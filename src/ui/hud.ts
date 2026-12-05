@@ -36,6 +36,8 @@ export interface HudCallbacks {
   readonly onMenu: () => void;
   readonly onScan: () => void;
   readonly onPhase: () => void;
+  /** STRAFE (M6-COMBAT-04): a sideways kick, on hulls with side thrusters. */
+  readonly onStrafe: () => void;
   readonly onComms: () => void;
   readonly onNextHull: () => void;
   /** The objective chip: the journal, with the whole objective. */
@@ -126,6 +128,7 @@ export class Hud {
   private readonly scan = el<HTMLButtonElement>('btn-scan');
   private readonly scanWait = this.scan.querySelector<HTMLElement>('.wait')!;
   private readonly phase = el<HTMLButtonElement>('btn-phase');
+  private readonly strafe = el<HTMLButtonElement>('btn-strafe');
   private readonly acts: Readonly<Record<ActionSlotId, HTMLButtonElement>> = { main: el('btn-action'), second: el('btn-action2'), third: el('btn-action3') };
   private readonly toast = el('toast');
   private readonly toastIconEl = el('toast-icon');
@@ -152,6 +155,7 @@ export class Hud {
     el('btn-pause').addEventListener('click', () => callbacks.onMenu());
     this.scan.addEventListener('click', () => callbacks.onScan());
     this.phase.addEventListener('click', () => callbacks.onPhase());
+    this.strafe.addEventListener('click', () => callbacks.onStrafe());
     this.comms.addEventListener('click', () => callbacks.onComms());
     this.objective.addEventListener('click', () => callbacks.onObjective());
     el('btn-info').addEventListener('click', () => callbacks.onInfo());
@@ -437,6 +441,14 @@ export class Hud {
       this.phase.disabled = !view.phase.enabled;
       this.phase.title = view.phase.reason;
       this.phase.setAttribute('aria-label', view.phase.enabled ? `Phase screen: ${view.phase.reason}` : `${view.phase.label}: ${view.phase.reason}`);
+    }
+    // STRAFE (M6-COMBAT-04): only on a hull with side thrusters, only in a fight; greyed with its countdown.
+    this.strafe.hidden = view.strafe === null;
+    if (view.strafe) {
+      this.strafe.dataset['label'] = view.strafe.label;
+      this.strafe.disabled = !view.strafe.enabled;
+      this.strafe.title = view.strafe.reason;
+      this.strafe.setAttribute('aria-label', view.strafe.enabled ? `Strafe: ${view.strafe.reason}` : `${view.strafe.label}: ${view.strafe.reason}`);
     }
 
     // ---- Context button and the icon buttons beside it.

@@ -1,6 +1,7 @@
 import { SIM_HZ } from './clock.ts';
 import type { BossPhaseDef, Content, EnemyDef, SectorDef, StationDef, WeaponDef } from './content-types.ts';
-import { applyBlow, applyDamage, applyHit, firesOn, hitPermille, recharge, shotDamage, tickDamage } from './damage.ts';
+import { applyBlow, applyDamage, applyHit, firesOn, recharge, shotDamage, tickDamage } from './damage.ts';
+import { beamDamage, gunSeed, hitDamage, missPass, shotChance, shotRoll } from './accuracy.ts';
 import { addHeat, adapt, enemyDefences, heatOutputPermille, heatPerTick, phaseActive, playerDefences, stepHeat, subsystemDown, takeHullLoss } from './systems.ts';
 import { advancePhase, bossPhase, enemyRhythm, enemySpeed, enemyWeapon, encounterHere, isRegrouping, LEASH_MARGIN, nextPhaseDue, resolveEncounter, scriptedEnemy, scriptedSafe, withdrawn } from './encounters.ts';
 import { resolveCollisions } from './sector.ts';
@@ -43,7 +44,9 @@ export { applyHit } from './damage.ts';
  * fire, lock out at the top of the budget and give 80% from the soft mark.
  *
  * M4-13 combat depth: every gun has a damage type that meets the target's shield resistance, then armour and
- * hull resistance (src/domain/damage.ts, content/combat.json); slow-tracking guns lose damage on small ships;
+ * hull resistance (src/domain/damage.ts, content/combat.json); every shot can miss (M6-COMBAT-04, src/domain/accuracy.ts:
+ * the gun's accuracy less the target's evasion from its speed across the line of fire, its size and the range; slow-tracking
+ * guns miss small, quick ships more often);
  * railguns land one slug per cadence; missile racks launch homing salvos that point defence can shoot down;
  * sustained hull damage knocks subsystems out for a few seconds on both sides; a phase screen makes incoming
  * fire miss for a moment.
@@ -351,7 +354,7 @@ interface Launch {
  * volley, the heat the guns made, any launches, and whether the guns should stop (a disabled prize is not shot to
  * pieces).
  */
-function playerVolley(content: Content, def: EnemyDef, enemy: EnemyState, stats: ShipStats, state: GameState, events: GameEvent[]): { enemy: EnemyState; struck: boolean; ceaseFire: boolean; heat: number; launches: Launch[] } {
+function playerVolley(content: Content, def: EnemyDef, enemy: EnemyState, stats: ShipStats, state: GameState, events: GameEvent[], moving: { readonly vx: number; readonly vy: number }): { enemy: EnemyState; struck: boolean; ceaseFire: boolean; heat: number; launches: Launch[] } {
   // Only the guns in reach and in arc fire (and heat up); the rest hold.
   const guns = playerGunsOn(content, state, stats, enemy);
   const none = { enemy, struck: false, ceaseFire: false, heat: 0, launches: [] };
@@ -366,15 +369,30 @@ function playerVolley(content: Content, def: EnemyDef, enemy: EnemyState, stats:
   const launches: Launch[] = [];
   const tally: Tally = { shield: 0, hull: 0, deflected: 0, type: 'kinetic' };
   let ceaseFire = false;
+  const target = { x: enemy.x, y: enemy.y, vx: moving.vx, vy: moving.vy, radius: def.collisionRadius };
   for (const g of guns) {
-    if (!firesOn(g.def, tick, stats.weapons.indexOf(g) * GUN_STAGGER)) continue;
+    const index = stats.weapons.indexOf(g);
+    if (!firesOn(g.def, tick, index * GUN_STAGGER)) continue;
     const raw = g.def.cadenceTicks > 1 ? shotDamage(g.def) : tickDamage(g.def);
-    const base = Math.floor((Math.floor((raw * output) / 1000) * hitPermille(g.def, def.collisionRadius, rules.tracking)) / 1000);
+    const nominal = Math.floor((raw * output) / 1000);
     if (g.def.missile !== null) {
-      // From its rack's hardpoint on the hull, turned with the ship (M6-FIX-02), as the renderer draws it.
-      launches.push({ weapon: g.def, base, origin: playerLaunchPoint(content, state, g.slot) });
+      // From its rack's hardpoint on the hull, turned with the ship (M6-FIX-02), as the renderer draws it. Missiles home: no roll.
+      launches.push({ weapon: g.def, base: nominal, origin: playerLaunchPoint(content, state, g.slot) });
       continue;
     }
+    // M6-COMBAT-04: a shot hits or misses as it is fired; a beam lands its chance as a share of each tick.
+    const chance = shotChance(rules, g.def, state.ship, target);
+    let base: number;
+    if (g.def.cadenceTicks > 1) {
+      const seed = gunSeed(state.rng, 'player', g.slot);
+      const shot = Math.floor((tick + index * GUN_STAGGER) / g.def.cadenceTicks);
+      if (shotRoll(seed, shot) >= chance) {
+        events.push({ type: 'ShotMissed', shooter: 'player', target: enemy.id, gun: index, tick, pass: missPass(seed, shot) });
+        continue;
+      }
+      events.push({ type: 'ShotLanded', shooter: 'player', target: enemy.id, gun: index, tick });
+      base = hitDamage(nominal, g.def.accuracyPermille, rules.accuracy.playerReferencePermille);
+    } else base = beamDamage(nominal, g.def.accuracyPermille, chance, rules.accuracy.playerReferencePermille);
     const r = strikeHostile(content, def, e, base, g.def, tick, disabledAtStart, tally, events, state.ship, guarded);
     e = r.enemy;
     if (e.hull <= 0) break;
@@ -484,7 +502,14 @@ function hitPlayer(content: Content, state: GameState, side: PlayerSide, weapon:
   return { combat: { ...side.combat, shield: hit.shield, hull: hit.hull, lastHitTick: state.tick }, systems: knocked.record };
 }
 
-/** A hostile's gun this tick at the player: continuous fire lands now; a missile gun launches on its cadence. */
+/**
+ * A hostile's gun this tick at the player. A missile gun launches on its cadence. Any other gun fires one shot on its
+ * beat (a continuous gun every HOSTILE_GUN_BEAT ticks at the same damage per second: each drawn bolt is one shot,
+ * M6-COMBAT-04) that hits or misses by its accuracy and your evasion (src/domain/accuracy.ts): your own speed across
+ * its line of fire, your hull's size, the range. A hit lands the shot over the gun's accuracy, so a ship holding course
+ * takes the gun's `dps`; a miss is a ShotMissed event (drawn flying past, with a near-miss sound). The phase screen
+ * makes every shot miss.
+ */
 function enemyFireAtPlayer(content: Content, state: GameState, side: PlayerSide, enemy: EnemyState, weapon: WeaponDef, stats: ShipStats, events: GameEvent[], spores: Launch['spores'] = null): PlayerSide {
   if (weapon.missile !== null) {
     if (!firesOn(weapon, state.tick, Number(enemy.id.slice(enemy.id.lastIndexOf('.') + 1)) * 5)) return side;
@@ -492,8 +517,19 @@ function enemyFireAtPlayer(content: Content, state: GameState, side: PlayerSide,
     const origin = def ? hostileLaunchPoint(content, def, enemy, state.ship.x, state.ship.y, state.tick) : { x: enemy.x, y: enemy.y };
     return { ...side, systems: launch(state, side.systems, enemy.id, 'player', enemy.x, enemy.y, state.ship.x, state.ship.y, [{ weapon, base: shotDamage(weapon), spores, origin }], events) };
   }
-  if (!firesOn(weapon, state.tick)) return side;
-  return hitPlayer(content, state, side, weapon, weapon.cadenceTicks > 1 ? shotDamage(weapon) : tickDamage(weapon), stats, events);
+  const every = weapon.cadenceTicks > 1 ? weapon.cadenceTicks : HOSTILE_GUN_BEAT;
+  if (state.tick % every !== 0) return side;
+  const seed = gunSeed(state.rng, enemy.id, '0');
+  const shot = Math.floor(state.tick / every);
+  const radius = content.hulls.get(state.hullId)?.collisionRadius ?? 14;
+  const chance = phaseActive(state) ? 0 : shotChance(content.combat, weapon, enemy, { x: state.ship.x, y: state.ship.y, vx: state.ship.vx, vy: state.ship.vy, radius });
+  if (shotRoll(seed, shot) >= chance) {
+    if (phaseActive(state)) events.push({ type: 'PhaseEvaded' });
+    events.push({ type: 'ShotMissed', shooter: enemy.id, target: 'player', gun: 0, tick: state.tick, pass: missPass(seed, shot) });
+    return side;
+  }
+  events.push({ type: 'ShotLanded', shooter: enemy.id, target: 'player', gun: 0, tick: state.tick });
+  return hitPlayer(content, state, side, weapon, hitDamage(shotDamage({ dps: weapon.dps, cadenceTicks: every }), weapon.accuracyPermille), stats, events);
 }
 
 /** A hostile's speed now: its phase speed, crawling while its engines are knocked out. */
@@ -751,9 +787,10 @@ export function stepCombat(content: Content, state: GameState, events: GameEvent
         s = autoTarget(s, enemy.id, events);
       }
     } else if (firing && range <= weaponNow.range && hostileBears(content.combat, def, enemy, s.ship.x, s.ship.y)) {
+      const before = events.length;
       ({ combat, systems } = enemyFireAtPlayer(content, s, { combat, systems }, enemy, weaponNow, stats, events));
-      // Shooting at a ship with nothing selected makes it the target (M6-COMBAT-03).
-      s = autoTarget(s, enemy.id, events);
+      // Shooting at a ship with nothing selected makes it the target (M6-COMBAT-03): from its first shot, hit or miss.
+      if (events.length > before) s = autoTarget(s, enemy.id, events);
     }
 
     // Player fire: every gun in range, auto-aimed at the selected hostile.
@@ -764,7 +801,7 @@ export function stepCombat(content: Content, state: GameState, events: GameEvent
         events.push({ type: 'PatrolProvoked', enemy: enemy.id, faction: def.faction });
         s = changeReputation(s, def.faction, def.patrol.provokedReputation, events);
       }
-      const volley = playerVolley(content, def, enemy, stats, { ...s, systems }, events);
+      const volley = playerVolley(content, def, enemy, stats, { ...s, systems }, events, { vx, vy });
       enemy = volley.enemy;
       struck ||= volley.struck;
       systems = launch(s, addHeat(systems, volley.heat, s.tick), 'player', enemy.id, s.ship.x, s.ship.y, enemy.x, enemy.y, volley.launches, events);
@@ -951,14 +988,18 @@ function stepWing(content: Content, sector: SectorDef, stats: ShipStats, state: 
     const toAim = Math.hypot(tx - enemy.x, ty - enemy.y);
     if (!disabled && enemy.hull > 0 && !subsystemDown(enemy.subsystems, 'weapons', s.tick) && mode === 'attack' && enemyIntent(enemy, def, s.tick) === 'firing' && toAim <= weapon.range + (point?.radius ?? 0) && hostileBears(content.combat, def, enemy, tx, ty) && s.dialogue === null) {
       if (aim === null) {
-        if (s.dockedAt === null) s = autoTarget({ ...s, ...enemyFireAtPlayer(content, s, { combat: s.combat, systems: s.systems }, enemy, weapon, stats, events, def.wildlife?.spores ?? null) }, enemy.id, events);
+        if (s.dockedAt === null) {
+          const before = events.length;
+          s = { ...s, ...enemyFireAtPlayer(content, s, { combat: s.combat, systems: s.systems }, enemy, weapon, stats, events, def.wildlife?.spores ?? null) };
+          if (events.length > before) s = autoTarget(s, enemy.id, events);
+        }
       } else s = hitAim(content, s, aim, weapon, events);
     }
 
     // The player's guns, when it is the one selected (or the limb guarding a selected core).
     const range = Math.hypot(s.ship.x - enemy.x, s.ship.y - enemy.y);
     if (s.combat.firing && aimedAt(s, enemy) && stats.weapons.length > 0 && s.dockedAt === null && playerGunsOn(content, s, stats, enemy).length > 0) {
-      const volley = playerVolley(content, def, enemy, stats, s, events);
+      const volley = playerVolley(content, def, enemy, stats, s, events, { vx, vy });
       enemy = volley.enemy;
       s = { ...s, systems: launch(s, addHeat(s.systems, volley.heat, s.tick), 'player', enemy.id, s.ship.x, s.ship.y, enemy.x, enemy.y, volley.launches, events) };
       // A construct knocked dark is down for good: the guns need not stop for a prize.

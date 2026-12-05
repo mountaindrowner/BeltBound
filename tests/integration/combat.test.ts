@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { decodeSave, encodeSave } from '../../src/application/save-codec.ts';
 import { selectHud, selectTarget, targetInfo } from '../../src/application/selectors.ts';
 import { bundledContent } from '../../src/content/bundled.ts';
+import { HOSTILE_GUN_BEAT } from '../../src/domain/arcs.ts';
 import { applyHit, CYCLE, enemyIntent } from '../../src/domain/combat.ts';
 import { applyCommand } from '../../src/domain/commands.ts';
 import type { FlightInput } from '../../src/domain/flight.ts';
@@ -188,7 +189,12 @@ describe('defeat and recovery', () => {
     s = { ...s, credits: 5000, cargo: { 'resource.ferrite-ore': 25, 'resource.ferrite-plates': 9 }, combat: { ...s.combat, hull: 200, shield: 0 } };
     s = { ...s, encounter: { ...s.encounter, enemy: { ...s.encounter.enemy!, mode: 'attack', cycle: CYCLE.charge, x: s.ship.x + 60, y: s.ship.y } } };
     const events: GameEvent[] = [];
-    s = steps(content, s, HOLD, 5, events);
+    // (M6-COMBAT-04: its gun fires one shot a beat and a shot can miss: step until one lands.)
+    const untilDown = (x: GameState, into: GameEvent[]): GameState => {
+      for (let i = 0; i < 6 * HOSTILE_GUN_BEAT && !into.some((e) => e.type === 'ShipDisabled'); i++) x = steps(content, x, HOLD, 1, into);
+      return x;
+    };
+    s = untilDown(s, events);
     const disabled = events.find((e) => e.type === 'ShipDisabled');
     expect(disabled).toEqual({ type: 'ShipDisabled', station: dock.id, fee: 300, lost: { 'resource.ferrite-ore': 2 } });
     expect(s.dockedAt).toBe(dock.id);
@@ -210,7 +216,7 @@ describe('defeat and recovery', () => {
     let broke = withPirate();
     broke = { ...broke, credits: 0, combat: { ...broke.combat, hull: 100, shield: 0 }, encounter: { ...broke.encounter, enemy: { ...broke.encounter.enemy!, mode: 'attack', cycle: CYCLE.charge, x: broke.ship.x + 60, y: broke.ship.y } } };
     const ev2: GameEvent[] = [];
-    broke = steps(content, broke, HOLD, 5, ev2);
+    broke = untilDown(broke, ev2);
     expect(ev2.find((e) => e.type === 'ShipDisabled')).toMatchObject({ fee: 0 });
     expect(broke.combat.hull).toBe(39_000);
   });

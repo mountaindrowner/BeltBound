@@ -28,7 +28,7 @@ import { choiceBlocker, nextObjective, objectiveStatus } from '../domain/mission
 import { gateRoute, presentLandmarks, rocksIn, sectorOfSite, visibleContacts } from '../domain/world.ts';
 import { cargoUsed, type BuildingState, type ColonyState, type ContractState, type DroneTask, type FleetOrder, type GameState, type StoredShip, type TradeOrder } from '../domain/state.ts';
 import { evaluateFit, shipStats, slotBlocker, sustainedShare, type ShipStats } from '../domain/stats.ts';
-import { heatOutputPermille, lockoutSeconds, phaseActive, phaseBlocker, subsystemDown } from '../domain/systems.ts';
+import { heatOutputPermille, lockoutSeconds, phaseActive, phaseBlocker, strafeBlocker, subsystemDown } from '../domain/systems.ts';
 import { DAMAGE_TYPES, SUBSYSTEMS, type CombatRulesDef, type DamageType, type EnemyDef } from '../domain/content-types.ts';
 import { hardnessWords, rockLook, type SizeClass } from '../domain/rock-looks.ts';
 import { edgeDepth } from '../domain/edge.ts';
@@ -64,6 +64,8 @@ export interface HudView {
   readonly fire: FireView | null;
   /** The phase screen button, when one is fitted. */
   readonly phase: { readonly label: string; readonly enabled: boolean; readonly reason: string } | null;
+  /** The STRAFE button (M6-COMBAT-04): only on a hull with side thrusters, and only in a fight. */
+  readonly strafe: { readonly label: string; readonly enabled: boolean; readonly reason: string } | null;
   /** A launched expedition's haul, clock and escort in one line (M4-15b), or null. */
   readonly expedition: string | null;
 }
@@ -147,7 +149,27 @@ export function selectHud(content: Content, state: GameState): HudView {
     fire: fireView(content, state),
     expedition: expeditionLine(content, state),
     phase: stats.phase === null ? null : phaseButton(stats, state),
+    strafe: strafeButton(content, state),
   };
+}
+
+/** How near a hostile on the attack has to be for the STRAFE button to show (world units). */
+export const STRAFE_SHOWN_WITHIN = 700;
+
+/**
+ * The STRAFE button (M6-COMBAT-04; owner: "some ships could come with like a strafe button or like a boost, a side
+ * boost, but not all"): shown only on a hull with side thrusters (content/hulls.json `strafe`), undocked, while a
+ * hostile is your target or is on the attack near you; greyed with the reason (recharging, engines out) from the same
+ * rule the Strafe command checks (src/domain/systems.ts `strafeBlocker`).
+ */
+export function strafeButton(content: Content, state: GameState): HudView['strafe'] {
+  const def = content.hulls.get(state.hullId)?.strafe ?? null;
+  if (def === null || state.dockedAt !== null) return null;
+  const fighting = hostileById(state, state.target) !== null || hostiles(state).some((h) => h.mode === 'attack' && Math.hypot(h.x - state.ship.x, h.y - state.ship.y) <= STRAFE_SHOWN_WITHIN);
+  if (!fighting) return null;
+  const blocked = strafeBlocker(content, state);
+  if (blocked !== null && state.tick < state.systems.strafe.readyTick) return { label: `Strafe ${Math.ceil((state.systems.strafe.readyTick - state.tick) / SIM_HZ)}s`, enabled: false, reason: blocked };
+  return { label: 'Strafe', enabled: blocked === null, reason: blocked ?? `A sideways kick out of the line of fire, every ${def.cooldownSeconds} s` };
 }
 
 function phaseButton(stats: ShipStats, state: GameState): NonNullable<HudView['phase']> {
@@ -710,7 +732,9 @@ function describeEffects(content: Content, m: ModuleDef): string {
     const w = e.weapon;
     parts.push(`${typeName(content, w.type)} ${w.dps} dps, range ${w.range}, vs hull ×${w.hullPermille / 1000}, vs shields ×${w.shieldPermille / 1000}, heat ${w.heatPerSecond}/s`);
     if (w.cadenceTicks > 1) parts.push(w.missile ? `salvo every ${(w.cadenceTicks / SIM_HZ).toFixed(1)} s` : `a slug every ${(w.cadenceTicks / SIM_HZ).toFixed(1)} s`);
-    if (w.trackingPermille < 1000) parts.push(`${Math.round(w.trackingPermille / 10)}% on small ships`);
+    // M6-COMBAT-04: every gun but a missile rack has an accuracy; a slow gun misses small, quick ships more often.
+    if (w.missile === null) parts.push(`accuracy ${Math.round(w.accuracyPermille / 10)}%`);
+    if (w.trackingPermille < 1000) parts.push('slow to track small, quick ships');
   }
   if (e.shield) parts.push(`+${e.shield.capacity} shield${e.shield.rechargeBonusPermille > 0 ? `, recharge +${Math.round(e.shield.rechargeBonusPermille / 10)}%` : ''}`);
   if (e.armour) {
@@ -770,8 +794,11 @@ export function advancedStats(content: Content, stats: ShipStats): AdvancedRow[]
     rows.push({ label: 'Effective range', value: stats.weaponMinRange === stats.weaponRange ? String(stats.weaponRange) : `${stats.weaponMinRange} to ${stats.weaponRange} (each gun its own)` });
     const byType = DAMAGE_TYPES.map((x) => [x, stats.weapons.filter((w) => w.def.type === x).reduce((n, w) => n + w.def.dps, 0)] as const).filter(([, n]) => n > 0);
     rows.push({ label: 'Damage types', value: byType.map(([x, n]) => `${typeName(content, x)} ${n}/s`).join(', ') });
+    // M6-COMBAT-04: each gun's share of shots on a target holding course; crossing, small and far targets slip more.
+    const aimed = stats.weapons.filter((w) => w.def.missile === null);
+    if (aimed.length > 0) rows.push({ label: 'Accuracy', value: `${aimed.map((w) => `${content.modules.get(w.module)?.name ?? w.module} ${Math.round(w.def.accuracyPermille / 10)}%`).join(', ')}; less on small, quick ships crossing your fire` });
     const slow = stats.weapons.filter((w) => w.def.trackingPermille < 1000);
-    rows.push({ label: 'Tracking', value: slow.length === 0 ? 'Every gun stays on small, quick ships' : slow.map((w) => `${content.modules.get(w.module)?.name ?? w.module}: ${Math.round(w.def.trackingPermille / 10)}% on small ships`).join('; ') });
+    rows.push({ label: 'Tracking', value: slow.length === 0 ? 'Every gun keeps up with small, quick ships' : `${slow.map((w) => content.modules.get(w.module)?.name ?? w.module).join(', ')}: slow to track, misses small, quick ships more` });
   }
   rows.push({ label: 'Shield recovery', value: stats.shieldMax === 0 ? 'No shield' : `${((stats.shieldMax * stats.shieldRechargePermille) / 1000).toFixed(1)}/s after ${(stats.shieldDelayTicks / SIM_HZ).toFixed(1)} s without a hit` });
   const res = DAMAGE_TYPES.filter((x) => stats.defences.hullResist[x] > 0).map((x) => `${typeName(content, x)} ${Math.round(stats.defences.hullResist[x] / 10)}%`);
@@ -1616,7 +1643,7 @@ const CLASS_NAMES = { S: 'Small', M: 'Medium', H: 'Heavy', C: 'Capital' } as con
 function hullSummary(content: Content, hullId: string): string {
   const h = content.hulls.get(hullId)!;
   const count = (t: string): number => h.slots.filter((s) => s.type === t).length;
-  return `Hull ${h.base.hull} · Shield ${h.base.shield} · Speed ${h.base.speed} · Cargo ${h.base.cargo} · Power ${h.base.power} · Slots: ${count('mining')} mining, ${count('weapon')} weapon, ${count('utility')} utility`;
+  return `Hull ${h.base.hull} · Shield ${h.base.shield} · Speed ${h.base.speed} · Cargo ${h.base.cargo} · Power ${h.base.power} · Slots: ${count('mining')} mining, ${count('weapon')} weapon, ${count('utility')} utility${h.strafe === null ? '' : ' · Side thrusters (STRAFE)'}`;
 }
 
 export function selectHangar(content: Content, state: GameState): HangarView | null {

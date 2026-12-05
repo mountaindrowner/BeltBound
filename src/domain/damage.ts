@@ -53,16 +53,6 @@ export const shotDamage = (weapon: Pick<WeaponDef, 'dps' | 'cadenceTicks'>): num
 /** Does a gun with this cadence fire on this tick? `offset` staggers several guns of one ship. Continuous guns fire every tick. */
 export const firesOn = (weapon: Pick<WeaponDef, 'cadenceTicks'>, tick: number, offset = 0): boolean => weapon.cadenceTicks <= 1 || (tick + offset) % weapon.cadenceTicks === 0;
 
-/**
- * Share of a gun's damage that lands on a target of this collision radius, permille (masterplan "tracking"):
- * a slow-tracking rail or lance loses its full shortfall on the smallest ships and nothing on large ones.
- */
-export function hitPermille(weapon: Pick<WeaponDef, 'trackingPermille'>, targetRadius: number, tracking: CombatRulesDef['tracking']): number {
-  if (weapon.trackingPermille >= 1000) return 1000;
-  const small = Math.max(0, Math.min(1000, Math.floor(((tracking.largeRadius - targetRadius) * 1000) / (tracking.largeRadius - tracking.smallRadius))));
-  return 1000 - Math.floor(((1000 - weapon.trackingPermille) * small) / 1000);
-}
-
 export interface HitResult {
   readonly shield: number;
   readonly hull: number;
@@ -89,7 +79,7 @@ export function applyDamage(base: number, weapon: Pick<WeaponDef, 'type' | 'hull
 
 /**
  * One tick of a continuous weapon's damage, split across shield then hull. `scalePermille` scales the tick first
- * (a colony shield field passes 600 of every 1000; heat at the soft limit 800; a slow gun on a small target its hit rate).
+ * (a colony shield field passes 600 of every 1000; heat at the soft limit 800).
  */
 export function applyHit(weapon: WeaponDef, target: { shield: number; hull: number }, scalePermille = 1000, defences: Defences = NO_DEFENCES): HitResult {
   return applyDamage(Math.floor((tickDamage(weapon) * scalePermille) / 1000), weapon, target, defences);

@@ -7,6 +7,7 @@ import { missionMarkers } from '../../src/application/navigation.ts';
 import { cueForEvent, playerFire, playerFires } from '../../src/audio/routing.ts';
 import { bundledContent } from '../../src/content/bundled.ts';
 import { loadContent, type RawContent } from '../../src/content/load.ts';
+import { hitDamage } from '../../src/domain/accuracy.ts';
 import { GUN_STAGGER } from '../../src/domain/combat.ts';
 import { applyCommand } from '../../src/domain/commands.ts';
 import type { Content } from '../../src/domain/content-types.ts';
@@ -149,27 +150,42 @@ describe('every fitted weapon fires (masterplan §8 "many weapon mounts")', () =
     expect([stats.weaponMinRange, stats.weaponRange]).toEqual([160, 190]);
     const before = s.encounter.enemy!;
     // M6-COMBAT-01: each gun fires shots on its own cadence, staggered so a battery ripples: tick by tick, exactly the
-    // guns whose cadence comes up land one shot each, in slot order (shield already down), through its armour.
+    // guns whose cadence comes up fire one shot each, in slot order (shield already down), through its armour.
+    // M6-COMBAT-04: each shot hits or misses as it is fired (a ShotLanded or a ShotMissed for that gun on that tick); a
+    // hit lands the gun's shot scaled to keep its dps (src/domain/accuracy.ts `hitDamage`), a miss lands nothing.
     const plate = enemyDefences(content, content.enemies.get(SKIRMISHER)!);
+    const ref = content.combat.accuracy.playerReferencePermille;
     const fired = new Set<string>();
     let cur = s;
     let disable = 0;
+    let landed = 0;
+    let missed = 0;
     for (let i = 0; i < 24; i++) {
       const t = cur.tick + 1;
-      const now = stats.weapons.filter((w, k) => firesOn(w.def, t, k * GUN_STAGGER));
+      const now = stats.weapons.map((w, k) => ({ w, k })).filter(({ w, k }) => firesOn(w.def, t, k * GUN_STAGGER));
+      const out = stepWorld(content, cur, HOLD);
+      const rolls = out.events.flatMap((e) => ((e.type === 'ShotLanded' || e.type === 'ShotMissed') && e.shooter === 'player' ? [e.gun] : []));
+      expect(rolls, `tick ${t}`).toEqual(now.map(({ k }) => k));
       let expected = { shield: 0, hull: cur.encounter.enemy!.hull };
-      for (const w of now) expected = applyDamage(shotDamage(w.def), w.def, expected, plate);
-      cur = stepWorld(content, cur, HOLD).state;
-      expect(cur.encounter.enemy!.hull, `tick ${t}`).toBe(expected.hull);
-      for (const w of now) {
+      for (const { w, k } of now) {
         fired.add(w.module);
-        // And each shot also works the disable meter by its gun's rating.
-        disable += Math.floor((shotDamage(w.def) * w.def.disablePermille) / 1000);
+        if (!out.events.some((e) => e.type === 'ShotLanded' && e.gun === k && e.tick === t)) {
+          missed++;
+          continue;
+        }
+        landed++;
+        const hit = hitDamage(shotDamage(w.def), w.def.accuracyPermille, ref);
+        expected = applyDamage(hit, w.def, expected, plate);
+        // And each hit also works the disable meter by its gun's rating.
+        disable += Math.floor((hit * w.def.disablePermille) / 1000);
       }
+      cur = out.state;
+      expect(cur.encounter.enemy!.hull, `tick ${t}`).toBe(expected.hull);
       expect(cur.encounter.enemy!.disable).toBe(disable);
     }
-    // Within one ion cadence every gun has fired, none on the same tick as another.
+    // Within one ion cadence every gun has fired, none on the same tick as another; most shots land.
     expect([...fired]).toEqual(expect.arrayContaining([AC, PL, ION]));
+    expect(landed).toBeGreaterThan(missed);
     expect(before.hull - cur.encounter.enemy!.hull).toBeGreaterThan(0);
     // At 170 the autocannon (160) cannot reach: only the laser and the ion cannon fire (no kinetic hit lands).
     // (Held where it is: engines and guns dark, so it cannot close into the autocannon's reach.)
@@ -191,12 +207,19 @@ describe('every fitted weapon fires (masterplan §8 "many weapon mounts")', () =
     // The first ion cannon's shot comes up on the next tick (cadence 24, slot 1 unstaggered; M6-COMBAT-01).
     const ion = shipped.modules.get(ION)!.effects.weapon!;
     // (Hit a moment ago, so its shield is not recharging.)
-    const ready = withRaider(pilot(content, [ION, ION]), SKIRMISHER, 120, { shield: 0, disable: 139_900, lastHitTick: ion.cadenceTicks * 10 - 1 });
-    const s = must(content, { ...ready, tick: ion.cadenceTicks * 10 - 1 }, { type: 'SetFiring', firing: true });
+    // (M6-COMBAT-04: a shot can miss; the first ion beat on which this game's seed lands one. A hit is scaled to keep the gun's dps.)
+    const at = (k: number): GameState => {
+      const ready = withRaider(pilot(content, [ION, ION]), SKIRMISHER, 120, { shield: 0, disable: 139_900, lastHitTick: ion.cadenceTicks * k - 1 });
+      return must(content, { ...ready, tick: ion.cadenceTicks * k - 1 }, { type: 'SetFiring', firing: true });
+    };
+    const k = [10, 11, 12, 13, 14, 15].find((n) => stepWorld(content, at(n), HOLD).events.some((e) => e.type === 'ShotLanded'))!;
+    const s = at(k);
     const out = stepWorld(content, s, HOLD);
+    expect(out.events).toContainEqual({ type: 'ShotLanded', shooter: 'player', target: 'enemy.instance.50', gun: 0, tick: s.tick + 1 });
     expect(out.events).toContainEqual({ type: 'EnemyDisabled', enemy: 'enemy.instance.50', untilTick: s.tick + 1 + 20 * SECOND });
     // One ion shot only, then the guns stood down so a prize is not shot to pieces.
-    expect(out.state.encounter.enemy!.hull).toBe(applyDamage(shotDamage(ion), ion, { shield: 0, hull: 140_000 }, enemyDefences(shipped, shipped.enemies.get(SKIRMISHER)!)).hull);
+    const hit = hitDamage(shotDamage(ion), ion.accuracyPermille, content.combat.accuracy.playerReferencePermille);
+    expect(out.state.encounter.enemy!.hull).toBe(applyDamage(hit, ion, { shield: 0, hull: 140_000 }, enemyDefences(shipped, shipped.enemies.get(SKIRMISHER)!)).hull);
     expect(out.state.combat.firing).toBe(false);
   });
 
@@ -298,13 +321,19 @@ describe('the Crownbreaker (masterplan §9 boss roster: chapter 4 raider flagshi
     // Into the shield-wall phase (a checkpoint), escorts gone, the boss beside the ship.
     s = { ...s, ship: { ...s.ship, heading: Math.PI / 2 }, target: boss.id, encounter: { ...s.encounter, wing: [], enemy: { ...boss, phase: 1, hull: 3_000_000, shield: 300_000, x: s.ship.x + 120, y: s.ship.y, mode: 'attack', cycle: 100 } } };
     s = must(shipped, s, { type: 'SetFiring', firing: true });
-    // One ion cadence: each of the two cannons lands exactly one shot (staggered; M6-COMBAT-01).
+    // One ion cadence: each of the two cannons fires exactly one shot (staggered; M6-COMBAT-01); each that lands
+    // (M6-COMBAT-04: a shot can miss; a hit is scaled to keep the gun's dps) feeds the generator.
     const ion = shipped.modules.get(ION)!.effects.weapon!;
-    const one = run(shipped, s, ion.cadenceTicks).state.encounter.enemy!;
+    const first = run(shipped, s, ion.cadenceTicks);
+    const one = first.state.encounter.enemy!;
+    const landed = first.events.filter((e) => e.type === 'ShotLanded' && e.shooter === 'player').length;
+    expect(landed + first.events.filter((e) => e.type === 'ShotMissed' && e.shooter === 'player').length).toBe(2);
+    expect(landed).toBeGreaterThan(0);
+    const hit = hitDamage(shotDamage(ion), ion.accuracyPermille, shipped.combat.accuracy.playerReferencePermille);
     expect(one.shield).toBe(300_000);
-    expect(one.generator).toBe(2 * Math.floor((shotDamage(ion) * ion.disablePermille) / 1000));
+    expect(one.generator).toBe(landed * Math.floor((hit * ion.disablePermille) / 1000));
     // A quarter of the hull damage still gets through.
-    expect(one.hull).toBe(3_000_000 - 2 * Math.floor((Math.floor((shotDamage(ion) * ion.hullPermille) / 1000) * 250) / 1000));
+    expect(one.hull).toBe(3_000_000 - landed * Math.floor((Math.floor((hit * ion.hullPermille) / 1000) * 250) / 1000));
     expect(selectTarget(shipped, { ...s, encounter: { ...s.encounter, enemy: one } })!.boss!.note).toMatch(/^SHIELD WALL: hits feed its generator \(ion best\) · \d+%$/);
     // Run it down: the generator falls, the shield drops to nothing and the hull takes full fire for 15 s. (The boss
     // circles: the pilot keeps the nose on it, turning being fully manual, M6-COMBAT-01b.)

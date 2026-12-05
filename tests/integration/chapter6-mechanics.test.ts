@@ -749,7 +749,8 @@ describe('content validation of the chapter 6 hooks', () => {
     expect(bad((r) => { (enemy(r, SHARD)['wildlife'] as Record<string, unknown>)['heat'] = null; })).toThrow(/a swarm is drawn by heat/);
     expect(bad((r) => { (enemy(r, RAY)['wildlife'] as Record<string, unknown>)['guard'] = 0; })).toThrow(/needs guard/);
     expect(bad((r) => { (enemy(r, RAY)['wildlife'] as Record<string, unknown>)['leash'] = 500; })).toThrow(/leash must reach past/);
-    expect(bad((r) => { (enemy(r, RAY)['weapon'] as Record<string, unknown>)['missile'] = null; })).toThrow(/spores fly as bursts/);
+    // (A gun that is not a missile states its accuracy, M6-COMBAT-04.)
+    expect(bad((r) => { Object.assign(enemy(r, RAY)['weapon'] as Record<string, unknown>, { missile: null, accuracyPermille: 750 }); })).toThrow(/spores fly as bursts/);
     expect(bad((r) => { enemy(r, SENTRY)['construct'] = false; })).toThrow(/capture gives unknown nothing|not a construct/);
     expect(bad((r) => { enemy(r, SENTRY)['creature'] = true; })).toThrow(/a construct is a machine/);
     expect(bad((r) => { (enemy(r, GLASS)['parts'] as Record<string, unknown>)['enemy'] = SHARD; })).toThrow(/a limb is a plain creature part/);
@@ -807,7 +808,7 @@ describe('save schema 19', () => {
     if (!d.ok) throw new Error(d.detail);
     const s = d.value.state;
     expect(s.schemaVersion).toBe(SAVE_SCHEMA_VERSION);
-    expect(SAVE_SCHEMA_VERSION).toBe(25);
+    expect(SAVE_SCHEMA_VERSION).toBe(26);
     expect(s.edgeRecall).toBeNull();
     expect(s.messageLog).toEqual([]);
     expect(s.fauna).toEqual(NO_FAUNA);

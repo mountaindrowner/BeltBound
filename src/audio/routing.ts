@@ -215,6 +215,11 @@ export function cueForEvent(e: GameEvent): string | null {
     case 'MiteLatched': return 'fauna.mite-skitter';
     case 'MitesDropped': return null;
     case 'PilotSet': return null;
+    // M6-COMBAT-04: a hostile shot going past you whooshes (at most one in 0.4 s); your own misses stay silent, so your
+    // fire still sounds as big as it looks (M6-COMBAT-03). Side thrusters cough.
+    case 'ShotMissed': return e.target === 'player' ? 'combat.near-miss' : null;
+    case 'Strafed': return 'ship.strafe';
+    case 'ShotLanded': return null; // ShipHit and HostileHit carry the hit sounds
     default: {
       const unhandled: never = e;
       return unhandled;
@@ -262,6 +267,8 @@ export const MIN_GAP_MS: Readonly<Record<string, number>> = {
   'combat.shield-hit': 220,
   'combat.hull-hit': 220,
   'combat.enemy-fire': 250,
+  // A near miss whooshes past at most every 0.4 s, under the hit sounds (M6-COMBAT-04).
+  'combat.near-miss': 400,
   // Once per engagement anyway (src/application/combat-clarity.ts); the gap only guards a double call.
   'combat.engaged': 2000,
   'industry.drone': 400,

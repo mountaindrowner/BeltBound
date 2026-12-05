@@ -9,6 +9,7 @@ export class DomInput {
   private mirrored: boolean;
   private brakeHeld = false;
   private actionRequested = false;
+  private strafeRequested = false;
 
   constructor(surface: HTMLElement, brakeButton: HTMLElement, mirrored: boolean) {
     this.surface = surface;
@@ -51,6 +52,8 @@ export class DomInput {
       // Typing in a text field (the pilot's name) is not flying.
       if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
       if (e.code === 'KeyE' || e.code === 'Enter') this.actionRequested = true;
+      // STRAFE (M6-COMBAT-04): Shift, toward the side the stick or keys push across the nose.
+      if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') this.strafeRequested = true;
       this.keys.keyDown(e.code);
     });
     window.addEventListener('keyup', (e) => this.keys.keyUp(e.code));
@@ -84,6 +87,7 @@ export class DomInput {
     this.keys.cancelAll();
     this.brakeHeld = false;
     this.actionRequested = false;
+    this.strafeRequested = false;
   }
 
   get stick(): StickView {
@@ -104,6 +108,13 @@ export class DomInput {
   takeActionRequest(): boolean {
     const v = this.actionRequested;
     this.actionRequested = false;
+    return v;
+  }
+
+  /** Desktop shortcut (Shift) for STRAFE. */
+  takeStrafeRequest(): boolean {
+    const v = this.strafeRequested;
+    this.strafeRequested = false;
     return v;
   }
 

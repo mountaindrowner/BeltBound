@@ -46,7 +46,8 @@ export class AudioDirector {
     const jump = jumpCue(events);
     if (jump) this.cue(jump);
     for (const e of events) {
-      if (e.type === 'ShipHit') {
+      // A hostile's shot sounds whether it lands or goes by (M6-COMBAT-04); a miss adds its whoosh (routing).
+      if (e.type === 'ShipHit' || (e.type === 'ShotMissed' && e.target === 'player')) {
         this.lastHitTick = state.tick;
         this.cue('combat.enemy-fire');
       }

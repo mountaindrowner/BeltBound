@@ -71,6 +71,12 @@ export interface WeaponDef {
   readonly trackingPermille: number;
   /** Ticks between shots: 1 = continuous; a railgun lands one heavy slug every `cadenceTicks`. */
   readonly cadenceTicks: number;
+  /**
+   * Share of its shots that hit a target holding its course, permille (M6-COMBAT-04; owner: "an accuracy percentage
+   * miss"). The target's evasion lowers it (src/domain/accuracy.ts); `dps` is what it does to such a target, so a hit
+   * lands `1000 / accuracyPermille` of a shot. Missile racks home instead (1000, never rolled).
+   */
+  readonly accuracyPermille: number;
   /** Homing missiles in flight that point defence can shoot down; null = it hits as it fires. */
   readonly missile: { readonly speed: number; readonly lifeSeconds: number } | null;
 }
@@ -155,6 +161,16 @@ export interface HullDef {
    * the art's slot anchor, kept equal to it by tests/unit/hardpoints.test.ts). Missiles leave from there (M6-FIX-02).
    */
   readonly slots: readonly { readonly id: string; readonly type: SlotType; readonly mount?: HullMountKind | undefined; readonly at?: readonly [number, number] | undefined }[];
+  /**
+   * Side thrusters (M6-COMBAT-04; owner: "some ships could come with ... a side boost, but not all"): STRAFE kicks the
+   * ship `kick` units a second across its nose without turning it, then waits `cooldownSeconds`. Null = none.
+   */
+  readonly strafe: StrafeDef | null;
+}
+
+export interface StrafeDef {
+  readonly kick: number;
+  readonly cooldownSeconds: number;
 }
 
 export interface StationDef {
@@ -648,10 +664,31 @@ export interface CombatRulesDef {
   };
   readonly subsystems: { readonly everyHullPermille: number; readonly playerSeconds: number; readonly enemySeconds: number; readonly order: readonly SubsystemId[]; readonly enginesSpeedPermille: number; readonly enginesThrustPermille: number };
   readonly tracking: { readonly smallRadius: number; readonly largeRadius: number };
+  /** Hit chance rules (M6-COMBAT-04, src/domain/accuracy.ts). */
+  readonly accuracy: AccuracyRulesDef;
   readonly sizes: Readonly<Record<HullClass, readonly ModuleSize[]>>;
   readonly editions: Readonly<Record<Exclude<EditionId, 'standard'>, EditionRuleDef>>;
   /** Firing arcs by mount kind (M6-COMBAT-01): a gun fires only at a target inside one of its mount's arcs. */
   readonly mounts: Readonly<Record<MountKind, MountRuleDef>>;
+}
+
+/**
+ * How a shot's hit chance is made (M6-COMBAT-04, docs/design/combat-misses-and-dodging.md): the gun's accuracy times
+ * one minus the target's evasion. Evasion grows with the target's own speed across the line of fire (full at
+ * `fullCrossing` units a second), with how small it is (`evSmallPermille` at the tracking rule's small radius,
+ * `evLargePermille` at its large one), with range (x`rangeNearPermille` point-blank to x`rangeFarPermille` at the gun's
+ * reach) and with slow tracking (x(2000 - tracking)/1000). The chance stays inside `floorPermille`..`ceilingPermille`.
+ */
+export interface AccuracyRulesDef {
+  readonly evSmallPermille: number;
+  readonly evLargePermille: number;
+  readonly fullCrossing: number;
+  readonly rangeNearPermille: number;
+  readonly rangeFarPermille: number;
+  readonly floorPermille: number;
+  readonly ceilingPermille: number;
+  /** The evasion hostiles show flying their attack circle, which your guns' hits make up for (src/domain/accuracy.ts `referencePermille`). */
+  readonly playerReferencePermille: number;
 }
 
 /**

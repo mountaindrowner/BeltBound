@@ -108,3 +108,16 @@ export function drawMissile(g: G, side: ShotSide, mx: number, my: number, headin
   g.fillStyle(spores ? 0x6d9257 : look.outline, 1).fillRect(mx - 2, my - 2, 5, 5);
   g.fillStyle(spores ? 0xa8c56a : side === 'ours' ? 0xffffff : 0xffd6a8, 1).fillRect(mx - 1, my - 1, 3, 3);
 }
+
+/**
+ * A bolt's shadow on the hull below it (a shot passing over, M6-COMBAT-04): a short dark dash `drop` pixels down the
+ * screen from the bolt's head at `progress`, so the lifted bolt reads as above the ship.
+ */
+export function drawBoltShadow(g: G, x0: number, y0: number, x1: number, y1: number, progress: number, drop: number): void {
+  const d = Math.hypot(x1 - x0, y1 - y0) || 1;
+  const ux = (x1 - x0) / d;
+  const uy = (y1 - y0) / d;
+  const hx = Math.round(x0 + ux * d * progress);
+  const hy = Math.round(y0 + uy * d * progress) + drop;
+  g.lineStyle(2, 0x080d19, 0.5).lineBetween(hx, hy, Math.round(hx - ux * 5), Math.round(hy - uy * 5));
+}

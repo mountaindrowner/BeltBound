@@ -48,6 +48,7 @@
       "sprite": "hull.vela.needle",
       "price": 5500,
       "collisionRadius": 11,
+      "strafe": { "kick": 110, "cooldownSeconds": 2.5 },
       "description": "Vela Dynamics light fighter. Fast and sharp, two weapon mounts, no mining gear and a small hold.",
       "base": {
         "cargo": 25,
@@ -140,6 +141,7 @@
       "sprite": "hull.vela.pipit",
       "price": 3200,
       "collisionRadius": 11,
+      "strafe": { "kick": 100, "cooldownSeconds": 2.5 },
       "description": "Vela Dynamics courier on the standard frame. Quick and thin-skinned, for carrying something small and urgent across a sector.",
       "base": {
         "cargo": 35,
@@ -758,6 +760,7 @@
       "sprite": "hull.ragline.shade",
       "price": 25000,
       "collisionRadius": 18,
+      "strafe": { "kick": 110, "cooldownSeconds": 2.5 },
       "description": "Blacked-out blockade runner on a stolen fast frame, with an engine it should not have. Red Wake favourite.",
       "base": {
         "cargo": 95,
@@ -806,6 +809,7 @@
       "sprite": "hull.helix.wasp",
       "price": 24000,
       "collisionRadius": 18,
+      "strafe": { "kick": 120, "cooldownSeconds": 2.5 },
       "description": "Helix Forge interceptor: a black stepped wedge with three gun mounts and very little else.",
       "base": {
         "cargo": 35,
@@ -972,6 +976,7 @@
       "sprite": "hull.pelagi.manta",
       "price": 68000,
       "collisionRadius": 22,
+      "strafe": { "kick": 100, "cooldownSeconds": 3 },
       "description": "Pelagi tide-works bio-adapted scout: a living wing with ribs under the skin. Fast and quiet, built for research flights.",
       "acquisition": {
         "kind": "shop"
