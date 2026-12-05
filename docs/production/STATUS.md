@@ -2,6 +2,34 @@
 
 **Phase:** M4 well under way: chapters 1–5 of the campaign and six systems (Anchor, Cinder, the Drift, Kepler, Pale, Nacre) are built, with chapter 6's mechanics (fauna, the Glassmother, the Silent Vault) ready for its missions, with several claims, chapter 4's set pieces and combat depth (damage types, shields, armour, heat, subsystems, missiles, a 42-module catalogue) (M4-01, M4-02, M4-06…M4-09, M4-13); chapters 1–3 are played by touch in the e2e (M4-05, M4-10). M5 presentation done (title and story intro, PixelLab portraits for every speaker and the title key art, PixelLab music and sound effects with the synthesis as fallback, PIP's coached tutorial, living planets). M3 complete in engineering; quality passes under way (sound, game feel and a balance harness done; balance tuning awaits an owner decision). Every M3 engineering item on the masterplan list is built (two systems, salvage, boarding and capture, contracts, faction standing, active scanning, fleet orders, the language prototype). The M3 gate (masterplan: capture and recover, multiple career paths, saves at boundaries, two systems tested) needs human play, which has not happened. **All M2 engineering tickets are done**; the M2 gate (a 1–2 hour slice played by real people on real devices) is **not passed** because **no human has played any build**. The M0/M1 gates that need people and devices also remain open.
 
+## 2026-12-05 — room on phones: the ship and PIP's card (M6-UI-MOBILE-01, P2 HUD/UI clarity)
+
+From the owner's phone screenshots (`docs/testing/evidence/m6-ui-mobile-01/owner/`): on a landscape phone the sheets shrank to make room for PIP's card, the Workshop ship was small with sockets over the hull, and names broke mid-word. Branch `m6-ui-mobile-01`. **Built, candidate.** No words, saves or game state changed; the UI only reads. Rules in DECISIONS.
+
+- **PIP's card on a sheet.** The sheet keeps the full screen. The card docks in the sheet's own free space (`placeOnSheet` in `src/ui/coach.ts`): a 6 px grid over the frame's screen area, with every name, price, button, picture, stat box and the tab bar blocked, and the target kept 10 px clear. The widest card that fits nearest its target wins (four widths, a slim docked look with a 32 px face crop). With no room it folds to a 44 px PIP chip in a clear corner; tapping the chip (or Why?) opens the card where it covers least, never on the chip.
+- **PIP's card in flight.** It keeps clear of its target, the line from the player's ship to it, the ship itself, the HUD bars, minimap, pause and action buttons, and prefers the side away from the target.
+- **Workshop.** Ship column about 46% of the sheet (list 24–26%, detail 28–30%) on phones and PCs; mirrored layouts reversed. The hull is drawn by `shipCallout` (`src/ui/hub.ts`) at a whole number of device pixels per sprite pixel (DPR-aware, `drawSpriteScaled` in `src/ui/icons.ts`), with the sockets in lanes beside it and leader lines to their anchors; each socket ≥44 CSS px (64 on large PC windows). The hub's Ship page keeps the old figure.
+- **Names.** List names wrap only between words (up to three lines), the button keeps its size first and the sub line takes the ellipsis; job rows' buttons shrink before their names.
+- **QA.** `tools/qa/mobile-layout-capture.ts` (new, focused). `tools/qa/capture.ts`'s coach check now says the card may sit on a sheet but not on its tab bar (the old "covers the open panel" rule was the layout this ticket replaces); its other coach checks are unchanged.
+
+| View | Workshop columns ship / list / detail, before → after (CSS px) | Kestrel drawn, before → after | Jackal drawn, before → after |
+|---|---|---|---|
+| 844×390, DPR 3 | 170 / 190 / 188 → 383 / 216 / 233 (46 / 26 / 28%) | 120×144 → 200×240 (15 device px per sprite px) | 96×106 → 208×230 (13) |
+| 932×430, DPR 3 | 170 / 190 / 276 → 423 / 239 / 258 | 120×144 → 227×272 (17) | 96×106 → 240×265 (15) |
+| 1280×720, DPR 1 | 170 / 190 / 561 → 572 / 299 / 373 (46 / 24 / 30%) | 160×192 → 360×432 (9) | 192×212 → 384×424 (8) |
+| 1920×1080, DPR 1 | 170 / 190 / 1123 → 867 / 452 / 565 | 160×192 → 480×576 (12) | 192×212 → 576×636 (12) |
+
+Sockets: before, closest centres 34–35 px and 3–9 drawn over the hull; after, closest 46 px (66 on 1920), smallest 44 (64), none over the hull. At the Largest text size the phone Workshop shows two columns, as before.
+
+### Verified
+- `node tools/qa/mobile-layout-capture.ts before|after` on the production build, headless Chromium, 844×390 and 932×430 (touch, DPR 3), 1280×720 and 1920×1080: Market (sell step, also at Largest text), Workshop (Kestrel; Jackal with PIP's extra-spots lesson, also at Largest; a forced chip, tapped open and shut), colony recipe picker, Build, Drones and Storage, Hangar, Jobs, People, flight with the caller on screen and off screen (edge arrow). After: 0 problems (card or chip on its target, the tab bar, a name, price or button, the ship or the line to the target, the HUD; names clipped, clamped or split), no console errors. Before (base 7def8a5): 24 problems, all names clamped or split mid-word. Every after image looked at.
+- `npm run check` (95 files, 1254 tests) and `npm run build` exit 0.
+
+### Not verified
+- Not on a device or by a person; headless browser emulation only. `qa:capture` not run (brief).
+- Not captured: the mirrored (left-handed) layout, 1600×900, the colony Yard tab (disabled without a yard), Expedition.
+- Left as they were: a list sub line's ellipsis can cut mid-word ("hot work i…"; names are whole); on phones the Workshop stats sit below the ship (scroll); the coach highlight on the colony Overview tab reaches past the sheet's edge (it did before).
+
 ## 2026-12-05 — extra spots bought at a shipyard (M6-HARDPOINTS-02, P9 ships)
 
 The owner: extra hardpoints are bought at a shipyard for a fee. Branch `m6-hardpoints-02`. **Save schema 28.** **Built, candidate: the fee rule, the words (unvoiced) and the cutter rule wait for the owner.** Rules in DECISIONS.

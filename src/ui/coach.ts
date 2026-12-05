@@ -22,12 +22,21 @@ export interface CoachDeps {
   readonly onEndReplay: () => void;
   /** Where an element a card points at would appear when it is not on screen (the menu system's tab or row; M5-UI-02). */
   readonly reveal?: (selector: string) => string | null;
+  /** The player's ship on screen (CSS px), so a card in flight never covers it (M6-UI-MOBILE-01). */
+  readonly ship?: () => { x: number; y: number; scale: number } | null;
 }
 
 type Rect = { left: number; top: number; right: number; bottom: number };
 type Placement = 'left' | 'right' | 'bottom';
 
 const SUCCESS_MS = 800;
+/** How often the free space on an open sheet is measured again while a card sits on it (ms). */
+const SHEET_SCAN_MS = 250;
+/** The grid the free-space search steps on (CSS px). */
+const CELL = 6;
+/** What a card on a sheet keeps clear of everything it must not cover, and of its target (CSS px). */
+const CLEAR = 4;
+const TARGET_CLEAR = 10;
 const rectOf = (node: Element | null): Rect | null => {
   if (!node) return null;
   const r = node.getBoundingClientRect();
@@ -57,6 +66,12 @@ export class Coach {
   private readonly bracket = h('div', { id: 'coach-bracket', hidden: true }, h('i', { class: 'tl' }), h('i', { class: 'tr' }), h('i', { class: 'bl' }), h('i', { class: 'br' }));
   private readonly edge = h('div', { id: 'coach-edge', hidden: true });
   private readonly stick = h('div', { id: 'coach-stick', hidden: true }, h('div', { class: 'ring' }), h('div', { class: 'knob' }), h('div', { class: 'finger' }));
+  /** On a sheet with no free space for the card: PIP's face as a small chip that opens the card on a tap (M6-UI-MOBILE-01). */
+  private readonly chip = h('button', { type: 'button', id: 'coach-chip', class: 'coach-chip', hidden: true, 'aria-expanded': 'false' });
+  private chipOpen = false;
+  /** Where the card (or chip) sits on the current sheet, and what it was placed for. */
+  private sheetSpot: { key: string; mode: 'card' | 'chip'; x: number; y: number; w: number } | null = null;
+  private sheetScan = 0;
   private shown: CoachCard | null = null;
   private shownKey = '';
   private element: Element | null = null;
@@ -74,8 +89,15 @@ export class Coach {
     const avatar = deps.portrait ?? h('div', { class: 'coach-avatar glyph', 'aria-hidden': 'true' }, h('span', { class: 'lens' }));
     const check = h('div', { class: 'coach-check', 'aria-hidden': 'true' }, '✓');
     this.card.append(h('div', { class: 'coach-face' }, avatar, check), h('div', { class: 'coach-main' }, h('div', { class: 'coach-head' }, this.speaker, h('span', { class: 'coach-actions' }, this.why, this.ok, this.end)), this.line, this.detail));
-    this.layer.append(this.lit, this.spot, this.bracket, this.edge, this.stick, this.card);
+    const chipFace = (deps.portrait?.cloneNode(true) as HTMLElement | undefined) ?? h('div', { class: 'coach-avatar glyph', 'aria-hidden': 'true' }, h('span', { class: 'lens' }));
+    this.chip.append(h('span', { class: 'coach-chip-face' }, chipFace), h('span', { class: 'coach-chip-dot', 'aria-hidden': 'true' }));
+    this.layer.append(this.lit, this.spot, this.bracket, this.edge, this.stick, this.card, this.chip);
     parent.insertBefore(this.layer, before);
+    this.chip.addEventListener('click', () => {
+      this.chipOpen = !this.chipOpen;
+      if (!this.chipOpen) this.detailOpen = false;
+      this.renderDetail();
+    });
     this.why.addEventListener('click', () => {
       this.detailOpen = !this.detailOpen;
       this.renderDetail();
@@ -121,7 +143,7 @@ export class Coach {
 
   /**
    * Once per frame. `cards` are candidates in order; the first whose highlight is on screen is shown.
-   * `side`: a panel is open, so the card sits in a column beside it instead of over the world.
+   * `side`: a panel is open, so the card sits in the sheet's free space (or folds to a chip) instead of over the world.
    */
   update(cards: readonly CoachCard[], side: boolean, now: number): void {
     if (this.success && now >= this.success.until) this.success = null;
@@ -139,7 +161,7 @@ export class Coach {
       }
     }
     document.body.classList.toggle('coaching', card !== null && card.kind !== 'lesson');
-    document.body.classList.toggle('coach-side', card !== null && side);
+    document.body.classList.toggle('coach-sheet', card !== null && side);
     document.body.dataset['coach'] = card?.id ?? '';
     if (!card) {
       this.hideAll();
@@ -183,7 +205,10 @@ export class Coach {
   private renderCard(card: CoachCard): void {
     const key = `${card.id}|${card.text}|${this.success ? 'done' : ''}`;
     if (key === this.shownKey) return;
-    if (this.shown?.id !== card.id) this.detailOpen = false;
+    if (this.shown?.id !== card.id) {
+      this.detailOpen = false;
+      this.chipOpen = false;
+    }
     this.shownKey = key;
     this.shown = card;
     this.card.hidden = false;
@@ -198,6 +223,8 @@ export class Coach {
     this.ok.hidden = !card.dismissable;
     this.end.hidden = card.kind !== 'replay';
     this.card.setAttribute('aria-label', `${card.speaker}: ${plainText(card.text)}`);
+    this.chip.setAttribute('aria-label', `${card.speaker}: ${plainText(card.text)}`);
+    this.chip.title = plainText(card.text);
     this.renderDetail();
   }
 
@@ -207,10 +234,15 @@ export class Coach {
     this.detail.replaceChildren(text === null ? '' : richText(text));
     this.why.setAttribute('aria-expanded', String(this.detailOpen));
     this.why.textContent = this.detailOpen ? 'Less' : 'Why?';
+    // The card grew or shrank: find it room again.
+    this.sheetScan = 0;
   }
 
   private hideAll(): void {
     this.card.hidden = true;
+    this.chip.hidden = true;
+    this.chipOpen = false;
+    this.sheetSpot = null;
     this.spot.hidden = true;
     this.lit.hidden = true;
     this.bracket.hidden = true;
@@ -286,20 +318,24 @@ export class Coach {
   }
 
   /**
-   * Put the card where it covers neither its target, the stick, nor the action buttons: under the status
-   * box if it can, else low in the middle (clear of both thumbs), else under the minimap. When nothing is
-   * entirely clear, the spot covering the least of what matters most wins.
+   * Put the card where it covers neither its target, the line from the ship to it, the ship, the stick, nor the
+   * action buttons: on the side of the screen away from the target (M6-UI-MOBILE-01), under the status box if it
+   * can, else low in the middle (clear of both thumbs), else under the minimap. When nothing is entirely clear, the
+   * spot covering the least of what matters most wins. Over an open sheet the card goes to its free space instead.
    */
   private place(side: boolean, target: Rect | null): void {
     const card = this.card;
-    card.classList.toggle('side', side);
+    card.classList.toggle('docked', side);
     card.classList.toggle('compact', this.shown?.kind === 'lesson' && !side);
     if (side) {
-      card.style.left = '';
-      card.style.top = '';
       card.classList.remove('faded');
+      this.placeOnSheet(target);
       return;
     }
+    this.chip.hidden = true;
+    this.sheetSpot = null;
+    card.hidden = false;
+    card.style.width = '';
     const W = window.innerWidth;
     const H = window.innerHeight;
     const w = card.offsetWidth;
@@ -314,7 +350,11 @@ export class Coach {
     const mirrored = document.getElementById('stage')?.classList.contains('mirrored') === true;
     // The thumbs: the stick's side of the lower screen, and the action buttons with the target card above them.
     const thumb: Rect = mirrored ? { left: W - 200, top: H - 130, right: W, bottom: H } : { left: 0, top: H - 130, right: 200, bottom: H };
-    const must = [target, byId('action-cluster'), byId('target-card'), rectOf(this.stick.hidden ? null : this.stick), byId('stick-base'), byId('toast'), byId('outages'), thumb].filter((r): r is Rect => r !== null);
+    // The player's ship (M6-UI-MOBILE-01): the card never sits on it.
+    const at = this.deps.ship?.() ?? null;
+    const half = at ? Math.max(30, 26 * at.scale) : 0;
+    const ship: Rect | null = at ? { left: at.x - half, top: at.y - half, right: at.x + half, bottom: at.y + half } : null;
+    const must = [target, ship, byId('action-cluster'), byId('target-card'), rectOf(this.stick.hidden ? null : this.stick), byId('stick-base'), byId('toast'), byId('outages'), thumb].filter((r): r is Rect => r !== null);
     const soft = [byId('top-buttons'), minimap, course, status, objective].filter((r): r is Rect => r !== null);
     // Low in the middle: as far toward the middle as the right-hand (or, mirrored, left-hand) controls allow.
     const controls = [byId('action-cluster'), byId('target-card')].filter((r): r is Rect => r !== null);
@@ -327,11 +367,29 @@ export class Coach {
       right: { x: W - 12 - w, y: Math.max(minimap?.bottom ?? 0, course?.bottom ?? 0) + 8 },
     };
     const area = (a: Rect, b: Rect): number => Math.max(0, Math.min(a.right, b.right + 6) - Math.max(a.left, b.left - 6)) * Math.max(0, Math.min(a.bottom, b.bottom + 6) - Math.max(a.top, b.top - 6));
+    // The way to the target: the line from the ship to it (or to its edge arrow), and which side of the screen it is on.
+    const tx = target ? (target.left + target.right) / 2 : 0;
+    const ty = target ? (target.top + target.bottom) / 2 : 0;
+    const lineHits = (r: Rect): number => {
+      if (!target || !at) return 0;
+      let n = 0;
+      for (let i = 0; i <= 24; i++) {
+        const x = at.x + ((tx - at.x) * i) / 24;
+        const y = at.y + ((ty - at.y) * i) / 24;
+        if (x >= r.left - 6 && x <= r.right + 6 && y >= r.top - 6 && y <= r.bottom + 6) n++;
+      }
+      return n;
+    };
+    const cx = at?.x ?? W / 2;
+    const cy = at?.y ?? H / 2;
+    const offCentre = target !== null && Math.hypot(tx - cx, ty - cy) > W * 0.12;
+    const towardTarget = (r: Rect): boolean => offCentre && ((r.left + r.right) / 2 - cx) * (tx - cx) + ((r.top + r.bottom) / 2 - cy) * (ty - cy) > 0;
     const score = (p: Placement): number => {
       const s = spots[p];
       const r = { left: s.x, top: s.y, right: s.x + w, bottom: s.y + hgt };
       const outside = r.left < 0 || r.top < 0 || r.right > W || r.bottom > H ? 1e9 : 0;
-      return outside + (target ? area(r, target) * 1000 : 0) + must.reduce((n, k) => n + area(r, k) * 10, 0) + soft.reduce((n, k) => n + area(r, k), 0);
+      const pad = { left: r.left - 8, top: r.top - 8, right: r.right + 8, bottom: r.bottom + 8 };
+      return outside + (target ? area(pad, target) * 1000 : 0) + lineHits(r) * 1e5 + (towardTarget(r) ? 5e5 : 0) + must.reduce((n, k) => n + area(r, k) * 10, 0) + soft.reduce((n, k) => n + area(r, k), 0);
     };
     // The preferred spot whenever it is clear; otherwise stay put while clear; otherwise the least bad.
     // A lesson (PIP's tip, M4-21/M5-HUD-01) stays small and out of the busy middle band, where the ship and what
@@ -349,4 +407,173 @@ export class Coach {
     const placed = { left: s.x, top: s.y, right: s.x + w, bottom: s.y + card.offsetHeight };
     card.classList.toggle('faded', stick !== null && area(placed, stick) > 0);
   }
+
+  /**
+   * A card over an open sheet (M6-UI-MOBILE-01): the sheet keeps its full width and the card goes where the sheet has
+   * nothing (no words, buttons, prices, pictures or tab bar, and well clear of the target), as close to the target as
+   * that allows. Where no such space exists the card folds to PIP's chip, itself in free space; a tap opens the card
+   * over the sheet (the player's choice) and another tap folds it again. Measured again a few times a second, so a
+   * scrolled list or a redrawn page moves it only when it must.
+   */
+  private placeOnSheet(target: Rect | null): void {
+    const card = this.card;
+    const panel = document.getElementById('panel');
+    // The screen inside the monitor's bezel (the frame's border is the bezel, its padding box the screen).
+    const screen = panel?.querySelector<HTMLElement>('.frame') ?? panel;
+    const outer = rectOf(screen ?? null);
+    const area = outer && screen ? { left: outer.left + screen.clientLeft, top: outer.top + screen.clientTop, right: outer.left + screen.clientLeft + screen.clientWidth, bottom: outer.top + screen.clientTop + screen.clientHeight } : null;
+    const now = performance.now();
+    const key = `${this.shownKey}|${this.detailOpen}|${this.chipOpen}|${target ? `${Math.round(target.left)},${Math.round(target.top)}` : '-'}|${window.innerWidth}x${window.innerHeight}`;
+    if (this.sheetSpot && this.sheetSpot.key === key && now - this.sheetScan < SHEET_SCAN_MS) return;
+    this.sheetScan = now;
+    if (!panel || !area) {
+      card.hidden = false;
+      return;
+    }
+    const grid = freeGrid(area, sheetBlocks(panel, target));
+    // Still clear where it is (same card, same target)? Then it stays.
+    const keep = this.sheetSpot;
+    if (keep && keep.key === key) {
+      const h = keep.mode === 'card' ? card.offsetHeight : this.chip.offsetHeight;
+      if (grid.cost(keep.x, keep.y, keep.w, h) === 0) return;
+    }
+    const W = window.innerWidth;
+    const k = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--ui-k')) || 1;
+    const goal = target ? { x: (target.left + target.right) / 2, y: (target.top + target.bottom) / 2 } : { x: area.right, y: area.top };
+    // The card at a few widths, widest first (a slim strip, e.g. along the header, then narrower and taller); the first
+    // width with any clear spot wins, at the spot nearest the target.
+    const widths = [Math.min(520 * k, W * 0.62), Math.min(320 * k, W * 0.42), Math.min(260 * k, W * 0.34), Math.min(210 * k, W * 0.28)].map(Math.round);
+    card.hidden = false;
+    if (!this.chipOpen) {
+      for (const w of widths) {
+        card.style.width = `${w}px`;
+        const best = grid.best(w, card.offsetHeight, goal, false);
+        if (best) {
+          this.sheetSpot = { key, mode: 'card', x: best.x, y: best.y, w };
+          this.showOnSheet('card', best.x, best.y);
+          return;
+        }
+      }
+    }
+    // No room: the chip, in free space near the top right; open, the card goes below it where it covers least. A card
+    // whose "Why?" was just opened stays open there rather than folding away under the player's finger.
+    const open = this.chipOpen || this.detailOpen;
+    this.chip.hidden = false;
+    const cw = this.chip.offsetWidth;
+    const ch = this.chip.offsetHeight;
+    const spot = grid.best(cw, ch, { x: area.right, y: area.top }, false) ?? { x: area.right - cw - 6, y: area.top + 6 };
+    this.chip.style.left = `${Math.round(spot.x)}px`;
+    this.chip.style.top = `${Math.round(spot.y)}px`;
+    this.chip.classList.toggle('open', open);
+    this.chip.setAttribute('aria-expanded', String(open));
+    this.sheetSpot = { key, mode: 'chip', x: spot.x, y: spot.y, w: cw };
+    if (open) {
+      const w = widths[1]!;
+      card.style.width = `${w}px`;
+      const chipRect = { left: spot.x, top: spot.y, right: spot.x + cw, bottom: spot.y + ch };
+      const near = grid.best(w, card.offsetHeight, { x: spot.x + cw / 2, y: spot.y + ch + 40 }, true, chipRect) ?? grid.best(w, card.offsetHeight, { x: spot.x, y: spot.y }, true) ?? spot;
+      this.showOnSheet('chip-open', near.x, near.y);
+      return;
+    }
+    this.showOnSheet('chip', spot.x, spot.y);
+  }
+
+  private showOnSheet(mode: 'card' | 'chip' | 'chip-open', x: number, y: number): void {
+    const card = this.card;
+    card.dataset['place'] = mode === 'card' ? 'sheet' : mode;
+    card.hidden = mode === 'chip';
+    this.chip.hidden = mode === 'card';
+    if (mode === 'chip') return;
+    card.style.left = `${Math.round(x)}px`;
+    card.style.top = `${Math.round(y)}px`;
+  }
+}
+
+/** Things drawn as a box (a frame or a fill), covered whole rather than by their words. */
+const BOXED = '.ship-fig, .meter, .fr-bottom, .fr-chip, .stats6 > *, .li, .job-row, .advice-box, .card, .dt-pic, .seg, .repair, details';
+
+/**
+ * What a card on a sheet must not cover: every word (the text itself, measured tightly), button, picture, meter and
+ * framed box (rows, stats, notes in a frame) in the panel, the bottom tab bar whole, and the target with a margin.
+ * Rows scrolled out of their list do not count.
+ */
+function sheetBlocks(panel: HTMLElement, target: Rect | null): Rect[] {
+  const blocks: Rect[] = [];
+  if (target) blocks.push({ left: target.left - TARGET_CLEAR, top: target.top - TARGET_CLEAR, right: target.right + TARGET_CLEAR, bottom: target.bottom + TARGET_CLEAR });
+  const range = document.createRange();
+  const clipOf = new Map<Element, Rect | null>();
+  for (const el of Array.from(panel.querySelectorAll('*'))) {
+    if (el.closest('.dock-backdrop')) continue;
+    const tag = el.tagName;
+    const solid = tag === 'BUTTON' || tag === 'CANVAS' || tag === 'IMG' || tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA' || tag === 'SUMMARY' || tag === 'svg' || el.matches(BOXED);
+    let r: Rect | null = null;
+    if (solid) r = rectOf(el);
+    else if (Array.from(el.childNodes).some((n) => n.nodeType === Node.TEXT_NODE && (n.textContent ?? '').trim() !== '')) {
+      range.selectNodeContents(el);
+      const b = range.getBoundingClientRect();
+      r = b.width > 0 && b.height > 0 ? { left: b.left, top: b.top, right: b.right, bottom: b.bottom } : null;
+    }
+    if (!r) continue;
+    const scroller = el.closest('.ld-list, .ld-detail, .scroll, .fr-body');
+    if (scroller) {
+      if (!clipOf.has(scroller)) clipOf.set(scroller, rectOf(scroller));
+      const c = clipOf.get(scroller);
+      if (c) r = { left: Math.max(r.left, c.left), top: Math.max(r.top, c.top), right: Math.min(r.right, c.right), bottom: Math.min(r.bottom, c.bottom) };
+      if (r.right <= r.left || r.bottom <= r.top) continue;
+    }
+    blocks.push(r);
+  }
+  return blocks;
+}
+
+interface FreeGrid {
+  /** How many blocked cells a box at (x, y) of w x h covers (0 = clear; Infinity = outside the area). */
+  readonly cost: (x: number, y: number, w: number, h: number) => number;
+  /** The clear box nearest `goal` (or, `leastBad`, the one covering least), or null when none is clear. */
+  readonly best: (w: number, h: number, goal: { x: number; y: number }, leastBad: boolean, avoid?: Rect) => { x: number; y: number } | null;
+}
+
+/** Free space inside `area` on a CELL grid, with a summed-area table so any box is checked at once. */
+function freeGrid(area: Rect, blocks: readonly Rect[]): FreeGrid {
+  const x0 = area.left + 4;
+  const y0 = area.top + 4;
+  const cols = Math.max(0, Math.floor((area.right - 4 - x0) / CELL));
+  const rows = Math.max(0, Math.floor((area.bottom - 4 - y0) / CELL));
+  const stride = cols + 1;
+  const sum = new Int32Array(stride * (rows + 1));
+  const busy = new Uint8Array(cols * rows);
+  for (const b of blocks) {
+    const c0 = Math.max(0, Math.floor((b.left - CLEAR - x0) / CELL));
+    const c1 = Math.min(cols - 1, Math.floor((b.right + CLEAR - x0) / CELL));
+    const r0 = Math.max(0, Math.floor((b.top - CLEAR - y0) / CELL));
+    const r1 = Math.min(rows - 1, Math.floor((b.bottom + CLEAR - y0) / CELL));
+    for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) busy[r * cols + c] = 1;
+  }
+  for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) sum[(r + 1) * stride + c + 1] = busy[r * cols + c]! + sum[r * stride + c + 1]! + sum[(r + 1) * stride + c]! - sum[r * stride + c]!;
+  const cells = (c: number, r: number, cw: number, rh: number): number => {
+    if (c < 0 || r < 0 || c + cw > cols || r + rh > rows) return Infinity;
+    return sum[(r + rh) * stride + c + cw]! - sum[r * stride + c + cw]! - sum[(r + rh) * stride + c]! + sum[r * stride + c]!;
+  };
+  // A box placed on a cell edge covers exactly the cells under it (blocks are already widened by CLEAR and to whole cells).
+  const span = (n: number): number => Math.ceil(n / CELL);
+  return {
+    cost: (x, y, w, h) => cells(Math.round((x - x0) / CELL), Math.round((y - y0) / CELL), span(w), span(h)),
+    best: (w, h, goal, leastBad, avoid) => {
+      const cw = span(w);
+      const rh = span(h);
+      let found: { x: number; y: number; cost: number; d: number } | null = null;
+      for (let r = 0; r + rh <= rows; r++) {
+        for (let c = 0; c + cw <= cols; c++) {
+          const cost = cells(c, r, cw, rh);
+          if (cost > 0 && !leastBad) continue;
+          const x = x0 + c * CELL;
+          const y = y0 + r * CELL;
+          if (avoid && x < avoid.right + CLEAR && x + w > avoid.left - CLEAR && y < avoid.bottom + CLEAR && y + h > avoid.top - CLEAR) continue;
+          const d = Math.hypot(x + w / 2 - goal.x, y + h / 2 - goal.y);
+          if (!found || cost < found.cost || (cost === found.cost && d < found.d)) found = { x, y, cost, d };
+        }
+      }
+      return found ? { x: found.x, y: found.y } : null;
+    },
+  };
 }

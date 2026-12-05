@@ -50,10 +50,6 @@
   }
 }
 
-body.coach-side #panel[data-monitor] {
-  --mon-pr: calc(var(--coach-side-w) + max(14px, env(safe-area-inset-right)) + 10px);
-}
-
 #panel.framed[data-monitor] {
   padding: 0 var(--mon-pr) 0 0;
   background: var(--mon-bezel-shade);

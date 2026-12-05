@@ -1031,7 +1031,8 @@ const objectiveOf = async (page: Page): Promise<string> => (await page.locator('
 /**
  * PIP's coaching: the card showing is `id`, its highlight is on `target` ("element:<selector>", "world:<id>",
  * "stick:<side>"), the frame really sits on that element, and the card covers neither the highlight, the
- * stick hint nor the action buttons (in a panel: nor the sheet).
+ * stick hint nor the action buttons. In a panel the card docks in the sheet's free space (M6-UI-MOBILE-01) or
+ * folds to PIP's chip, and neither may cover the sheet's tab bar.
  */
 async function coachOn(page: Page, id: string, target: string, timeout = 4000): Promise<void> {
   const ok = await page.waitForFunction(([i, t]) => document.body.dataset['coach'] === i && document.body.dataset['coachTarget'] === t, [id, target] as const, { timeout }).then(() => true, () => false);
@@ -1049,12 +1050,12 @@ async function coachOn(page: Page, id: string, target: string, timeout = 4000): 
     };
     const sel = t.startsWith('element:') ? t.slice('element:'.length) : null;
     return {
-      card: rect(document.getElementById('coach')),
+      card: rect(document.getElementById('coach')) ?? rect(document.getElementById('coach-chip')),
       frame: rect(document.getElementById(sel ? 'coach-spot' : t.startsWith('world:') ? (document.getElementById('coach-bracket')?.hidden ? 'coach-edge' : 'coach-bracket') : 'coach-stick')),
       el: sel ? rect(document.querySelector(sel)) : null,
       clip: sel ? rect(document.querySelector(sel)?.closest('.ld-list, .ld-detail, .scroll, .body') ?? null) : null,
       actions: document.body.dataset['panel'] === 'none' ? rect(document.getElementById('action-cluster')) : null,
-      sheet: rect(document.querySelector('#panel .frame')),
+      tabs: rect(document.querySelector('#panel .fr-bottom')),
       side: window.innerWidth / 2,
     };
   }, target);
@@ -1069,7 +1070,7 @@ async function coachOn(page: Page, id: string, target: string, timeout = 4000): 
   if (target.startsWith('stick:') && g.frame) check(target === 'stick:right' ? g.frame.l > g.side : g.frame.r < g.side, `coach "${id}": the drag hint should be on the ${target.slice(6)} half`);
   check(!hit(g.card, g.frame), `coach "${id}": the card covers what it points at`);
   check(!hit(g.card, g.actions), `coach "${id}": the card covers the action buttons`);
-  check(!hit(g.card, g.sheet), `coach "${id}": the card covers the open panel`);
+  check(!hit(g.card, g.tabs), `coach "${id}": the card covers the sheet's tab bar`);
 }
 
 /**

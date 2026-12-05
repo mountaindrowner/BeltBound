@@ -1,0 +1,142 @@
+phone-844-market-sell.png: coach sell -> element:#btn-sell-all (sheet), card 124,10 520x53, target 12,91 243x48
+  names checked 14, all whole
+phone-844-market-sell-largest.png: coach sell -> element:#btn-sell-all (sheet), card 148,10 520x57, target 12,95 403x48
+  names checked 14, all whole
+phone-844-workshop-kestrel.png: coach fit -> element:button[data-module="module.utility.cargo-rack"][data-slot="utility-1"]:not([disabled]) (sheet), card 220,10 520x53, target 617,269 186x48
+  names checked 6, all whole
+  workshop columns 383 | 216 | 233 px (46 / 26 / 28 %), hull drawn 200x240 CSS px, scale 15, 6 sockets, smallest 44 px, closest centres 46 px, 0 drawn over the hull
+phone-844-workshop-jackal.png: coach lesson.extra-spots -> element:button[data-extra-spot] (sheet), card 388,148 210x100, target 33,176 48x48
+  names checked 1, all whole
+  workshop columns 383 | 216 | 233 px (46 / 26 / 28 %), hull drawn 208x230 CSS px, scale 13, 9 sockets, smallest 44 px, closest centres 46 px, 0 drawn over the hull
+phone-844-workshop-kestrel-chip.png: coach fit -> element:button[data-module="module.utility.cargo-rack"][data-slot="utility-1"]:not([disabled]) (chip), card none, chip 694,10 44x44, target 617,269 186x48
+  names checked 6, all whole
+  workshop columns 383 | 216 | 233 px (46 / 26 / 28 %), hull drawn 200x240 CSS px, scale 15, 6 sockets, smallest 44 px, closest centres 46 px, 0 drawn over the hull
+  chip tapped: card open (chip-open)
+  chip tapped again: card folded
+phone-844-workshop-jackal-largest.png: coach lesson.extra-spots -> element:button[data-extra-spot] (sheet), card 418,148 320x98, target 49,175 48x48
+  names checked 1, all whole
+  workshop columns 416 | 416 | 0 px (50 / 50 / 0 %), hull drawn 208x230 CSS px, scale 13, 9 sockets, smallest 44 px, closest centres 46 px, 0 drawn over the hull
+phone-844-colony-recipe.png: coach lesson.recipe -> element:button[data-recipe]:not([disabled]) (sheet), card 509,77 320x68, target 759,169 59x48
+  names checked 8, all whole
+phone-844-colony-build.png: coach lesson.recipe -> element:#colony-tab-overview (sheet), card 305,227 520x68, target 3,335 146x52
+  names checked 13, all whole
+phone-844-colony-drones.png: coach lesson.recipe -> element:#colony-tab-overview (sheet), card 11,245 520x68, target 3,335 146x52
+  names checked 2, all whole
+phone-844-colony-storage.png: coach lesson.recipe -> element:#colony-tab-overview (sheet), card 11,245 520x68, target 3,335 146x52
+  names checked 1, all whole
+phone-844-flight-talk.png: coach talk -> world:contact.brrk-of-seven (right), card 494,78 338x110, target 79,218 71x71
+  names checked 0, all whole
+phone-844-flight-talk-far.png: coach talk -> world:contact.brrk-of-seven (right), card 494,78 338x110, target 17,351 21x22
+  names checked 0, all whole
+phone-844-hangar.png: coach lesson.hangar -> element:button[data-hire]:not([disabled]) (sheet), card 550,214 260x100, target 12,138 287x48
+  names checked 33, all whole
+phone-844-jobs.png: coach lesson.contracts -> element:button[data-accept]:not([disabled]) (sheet), card 304,226 520x68, target 318,156 102x48
+  names checked 4, all whole
+phone-844-people.png: coach none -> none (-), card none, target none
+  names checked 1, all whole
+phone-932-market-sell.png: coach sell -> element:#btn-sell-all (sheet), card 124,10 520x53, target 12,91 270x48
+  names checked 14, all whole
+phone-932-market-sell-largest.png: coach sell -> element:#btn-sell-all (sheet), card 148,10 520x57, target 12,95 447x48
+  names checked 14, all whole
+phone-932-workshop-kestrel.png: coach fit -> element:button[data-module="module.utility.cargo-rack"][data-slot="utility-1"]:not([disabled]) (sheet), card 310,10 520x53, target 680,251 186x48
+  names checked 6, all whole
+  workshop columns 423 | 239 | 258 px (46 / 26 / 28 %), hull drawn 227x272 CSS px, scale 17, 6 sockets, smallest 44 px, closest centres 46 px, 0 drawn over the hull
+phone-932-workshop-jackal.png: coach lesson.extra-spots -> element:button[data-extra-spot] (sheet), card 430,286 320x68, target 36,182 48x48
+  names checked 1, all whole
+  workshop columns 423 | 239 | 258 px (46 / 26 / 28 %), hull drawn 240x265 CSS px, scale 15, 9 sockets, smallest 44 px, closest centres 46 px, 0 drawn over the hull
+phone-932-workshop-kestrel-chip.png: coach fit -> element:button[data-module="module.utility.cargo-rack"][data-slot="utility-1"]:not([disabled]) (chip), card none, chip 784,10 44x44, target 680,251 186x48
+  names checked 6, all whole
+  workshop columns 423 | 239 | 258 px (46 / 26 / 28 %), hull drawn 227x272 CSS px, scale 17, 6 sockets, smallest 44 px, closest centres 46 px, 0 drawn over the hull
+  chip tapped: card open (chip-open)
+  chip tapped again: card folded
+phone-932-workshop-jackal-largest.png: coach lesson.extra-spots -> element:button[data-extra-spot] (sheet), card 466,154 320x98, target 55,181 48x48
+  names checked 1, all whole
+  workshop columns 460 | 460 | 0 px (50 / 50 / 0 %), hull drawn 240x265 CSS px, scale 15, 9 sockets, smallest 44 px, closest centres 46 px, 0 drawn over the hull
+phone-932-colony-recipe.png: coach lesson.recipe -> element:button[data-recipe]:not([disabled]) (sheet), card 593,77 320x68, target 847,169 59x48
+  names checked 8, all whole
+phone-932-colony-build.png: coach lesson.recipe -> element:#colony-tab-overview (sheet), card 317,299 520x68, target 3,375 161x52
+  names checked 13, all whole
+phone-932-colony-drones.png: coach lesson.recipe -> element:#colony-tab-overview (sheet), card 11,287 520x68, target 3,375 161x52
+  names checked 2, all whole
+phone-932-colony-storage.png: coach lesson.recipe -> element:#colony-tab-overview (sheet), card 11,287 520x68, target 3,375 161x52
+  names checked 1, all whole
+phone-932-flight-talk.png: coach talk -> world:contact.brrk-of-seven (right), card 548,78 372x110, target 123,237 73x73
+  names checked 0, all whole
+phone-932-flight-talk-far.png: coach talk -> world:contact.brrk-of-seven (right), card 548,78 372x110, target 17,391 21x22
+  names checked 0, all whole
+phone-932-hangar.png: coach lesson.hangar -> element:button[data-hire]:not([disabled]) (sheet), card 304,274 520x68, target 12,138 287x48
+  names checked 33, all whole
+phone-932-jobs.png: coach lesson.contracts -> element:button[data-accept]:not([disabled]) (sheet), card 304,226 520x68, target 318,156 102x48
+  names checked 4, all whole
+phone-932-people.png: coach none -> none (-), card none, target none
+  names checked 1, all whole
+pc-1280-market-sell.png: coach sell -> element:#btn-sell-all (sheet), card 148,22 598x55, target 26,107 366x48
+  names checked 14, all whole
+pc-1280-market-sell-largest.png: coach sell -> element:#btn-sell-all (sheet), card 178,22 598x60, target 26,110 366x52
+  names checked 14, all whole
+pc-1280-workshop-kestrel.png: coach fit -> element:button[data-module="module.utility.cargo-rack"][data-slot="utility-1"]:not([disabled]) (sheet), card 658,394 598x55, target 911,269 206x48
+  names checked 6, all whole
+  workshop columns 572 | 299 | 373 px (46 / 24 / 30 %), hull drawn 360x432 CSS px, scale 9, 6 sockets, smallest 44 px, closest centres 46 px, 0 drawn over the hull
+pc-1280-workshop-jackal.png: coach lesson.extra-spots -> element:button[data-extra-spot] (sheet), card 586,304 598x73, target 48,259 48x48
+  names checked 1, all whole
+  workshop columns 572 | 299 | 373 px (46 / 24 / 30 %), hull drawn 384x424 CSS px, scale 8, 9 sockets, smallest 44 px, closest centres 46 px, 0 drawn over the hull
+pc-1280-workshop-kestrel-chip.png: coach fit -> element:button[data-module="module.utility.cargo-rack"][data-slot="utility-1"]:not([disabled]) (sheet), card 658,394 598x199, target 911,269 206x48
+  names checked 6, all whole
+  workshop columns 572 | 299 | 373 px (46 / 24 / 30 %), hull drawn 360x432 CSS px, scale 9, 6 sockets, smallest 44 px, closest centres 46 px, 0 drawn over the hull
+pc-1280-workshop-jackal-largest.png: coach lesson.extra-spots -> element:button[data-extra-spot] (sheet), card 574,388 598x84, target 41,259 48x48
+  names checked 1, all whole
+  workshop columns 559 | 311 | 373 px (45 / 25 / 30 %), hull drawn 384x424 CSS px, scale 8, 9 sockets, smallest 44 px, closest centres 46 px, 0 drawn over the hull
+pc-1280-colony-recipe.png: coach lesson.recipe -> element:button[data-recipe]:not([disabled]) (sheet), card 655,97 598x73, target 1166,196 64x48
+  names checked 8, all whole
+pc-1280-colony-build.png: coach lesson.recipe -> element:#colony-tab-overview (sheet), card 397,571 598x73, target 17,650 214x53
+  names checked 13, all whole
+pc-1280-colony-drones.png: coach lesson.recipe -> element:#colony-tab-overview (sheet), card 25,553 598x73, target 17,650 214x53
+  names checked 2, all whole
+pc-1280-colony-storage.png: coach lesson.recipe -> element:#colony-tab-overview (sheet), card 25,553 598x73, target 17,650 214x53
+  names checked 1, all whole
+pc-1280-flight-talk.png: coach talk -> world:contact.brrk-of-seven (right), card 840,87 428x96, target 130,398 100x100
+  names checked 0, all whole
+pc-1280-flight-talk-far.png: coach talk -> world:contact.brrk-of-seven (right), card 840,87 428x96, target 17,681 21x22
+  names checked 0, all whole
+pc-1280-hangar.png: coach lesson.hangar -> element:button[data-hire]:not([disabled]) (sheet), card 388,256 598x73, target 26,154 356x48
+  names checked 33, all whole
+pc-1280-jobs.png: coach lesson.contracts -> element:button[data-accept]:not([disabled]) (sheet), card 172,364 598x73, target 413,161 110x48
+  names checked 4, all whole
+pc-1280-people.png: coach none -> none (-), card none, target none
+  names checked 1, all whole
+pc-1920-market-sell.png: coach sell -> element:#btn-sell-all (sheet), card 172,22 754x75, target 26,124 563x48
+  names checked 14, all whole
+pc-1920-market-sell-largest.png: coach sell -> element:#btn-sell-all (sheet), card 208,22 754x75, target 26,129 563x48
+  names checked 14, all whole
+pc-1920-workshop-kestrel.png: coach fit -> element:button[data-module="module.utility.cargo-rack"][data-slot="utility-1"]:not([disabled]) (sheet), card 1102,412 754x75, target 1359,320 246x48
+  names checked 6, all whole
+  workshop columns 867 | 452 | 565 px (46 / 24 / 30 %), hull drawn 480x576 CSS px, scale 12, 6 sockets, smallest 64 px, closest centres 66 px, 0 drawn over the hull
+pc-1920-workshop-jackal.png: coach lesson.extra-spots -> element:button[data-extra-spot] (sheet), card 880,352 754x82, target 75,362 68x68
+  names checked 1, all whole
+  workshop columns 867 | 452 | 565 px (46 / 24 / 30 %), hull drawn 576x636 CSS px, scale 12, 9 sockets, smallest 64 px, closest centres 66 px, 0 drawn over the hull
+pc-1920-workshop-kestrel-chip.png: coach fit -> element:button[data-module="module.utility.cargo-rack"][data-slot="utility-1"]:not([disabled]) (sheet), card 1102,412 754x241, target 1359,320 246x48
+  names checked 6, all whole
+  workshop columns 867 | 452 | 565 px (46 / 24 / 30 %), hull drawn 480x576 CSS px, scale 12, 6 sockets, smallest 64 px, closest centres 66 px, 0 drawn over the hull
+pc-1920-workshop-jackal-largest.png: coach lesson.extra-spots -> element:button[data-extra-spot] (sheet), card 880,400 754x100, target 75,362 68x68
+  names checked 1, all whole
+  workshop columns 867 | 452 | 565 px (46 / 24 / 30 %), hull drawn 576x636 CSS px, scale 12, 9 sockets, smallest 64 px, closest centres 66 px, 0 drawn over the hull
+pc-1920-colony-recipe.png: coach lesson.recipe -> element:button[data-recipe]:not([disabled]) (sheet), card 1135,121 754x82, target 1796,227 74x48
+  names checked 8, all whole
+pc-1920-colony-build.png: coach lesson.recipe -> element:#colony-tab-overview (sheet), card 25,883 754x82, target 17,983 321x80
+  names checked 13, all whole
+pc-1920-colony-drones.png: coach lesson.recipe -> element:#colony-tab-overview (sheet), card 25,883 754x82, target 17,983 321x80
+  names checked 2, all whole
+pc-1920-colony-storage.png: coach lesson.recipe -> element:#colony-tab-overview (sheet), card 25,883 754x82, target 17,983 321x80
+  names checked 1, all whole
+pc-1920-flight-talk.png: coach talk -> world:contact.brrk-of-seven (right), card 1369,97 539x135, target -52,624 184x184
+  names checked 0, all whole
+pc-1920-flight-talk-far.png: coach talk -> world:contact.brrk-of-seven (right), card 1369,97 539x135, target 17,1041 21x22
+  names checked 0, all whole
+pc-1920-hangar.png: coach lesson.hangar -> element:button[data-hire]:not([disabled]) (sheet), card 580,322 754x82, target 26,177 548x54
+  names checked 33, all whole
+pc-1920-jobs.png: coach lesson.contracts -> element:button[data-accept]:not([disabled]) (sheet), card 292,370 754x82, target 605,189 125x48
+  names checked 4, all whole
+pc-1920-people.png: coach none -> none (-), card none, target none
+  names checked 1, all whole
+console errors: none
+problems found: 0

@@ -5,7 +5,7 @@ import { selectContracts, selectExpeditions, selectHangar, selectTrade, selectWo
 import { HULL_ROLES, type HullRole } from '../domain/content-types.ts';
 import { contactReadings } from '../domain/species.ts';
 import { h } from './dom.ts';
-import { fleetBlock, shipFigure, spritePicture } from './hub.ts';
+import { fleetBlock, shipCallout, spritePicture } from './hub.ts';
 import { hullMonitorName } from './monitor.ts';
 import type { PanelHost } from './panels.ts';
 import { glyphText, itemPicture } from './art-pictures.ts';
@@ -156,7 +156,8 @@ function workshopPage(host: PanelHost): HTMLElement {
     ...view.slots.map((s) => ({ slot: s.slot, type: s.type, label: s.fitted?.name ?? 'empty', selected: s.slot === slot?.slot, filled: s.fitted !== null, onClick: () => setSocket(s.slot) })),
     ...view.lockedSpots.map((s) => ({ slot: s.spot, type: 'weapon', label: s.price === null ? SPOT_WORDS.socket : `${SPOT_WORDS.socket}, ${fmt(s.price)} Cr`, selected: s.spot === locked?.spot, filled: false, locked: true, onClick: () => setSocket(s.spot) })),
   ];
-  const fig = shipFigure(host, game.state.hullId, Object.values(game.state.fit).map((i) => game.state.modules[i]!), sockets, picBox(160));
+  // M6-UI-MOBILE-01: the ship fills its column (the largest), its sockets beside it with leaders to their anchors.
+  const fig = shipCallout(host, game.state.hullId, Object.values(game.state.fit).map((i) => game.state.modules[i]!), sockets);
   const left: (HTMLElement | null)[] = [];
   if (view.priceNote) left.push(note(view.priceNote, 'warn', 'price-note'));
   if (view.repair) {

@@ -119,3 +119,26 @@ export function drawSprite(canvas: HTMLCanvasElement, id: string, box: number): 
   else atlas.image.addEventListener('load', draw, { once: true });
   return true;
 }
+
+/**
+ * Draw a sprite into a canvas `w`x`h` CSS pixels at exactly `scale` device pixels per sprite pixel (a whole number, so
+ * every pixel stays square and sharp at any device pixel ratio), centred (M6-UI-MOBILE-01: the Workshop's ship). `dpr`
+ * is the whole device pixel ratio the canvas is sized for. Returns false when there is no such sprite.
+ */
+export function drawSpriteScaled(canvas: HTMLCanvasElement, id: string, w: number, h: number, scale: number, dpr: number): boolean {
+  const f = atlas?.frames.get(id);
+  canvas.width = Math.round(w * dpr);
+  canvas.height = Math.round(h * dpr);
+  canvas.style.width = `${w}px`;
+  canvas.style.height = `${h}px`;
+  const ctx = canvas.getContext('2d');
+  if (!ctx || !atlas || !f) return false;
+  ctx.imageSmoothingEnabled = false;
+  const draw = (): void => {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(atlas!.image, f.x, f.y, f.w, f.h, Math.round((canvas.width - f.w * scale) / 2), Math.round((canvas.height - f.h * scale) / 2), f.w * scale, f.h * scale);
+  };
+  if (atlas.image.complete) draw();
+  else atlas.image.addEventListener('load', draw, { once: true });
+  return true;
+}

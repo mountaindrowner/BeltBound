@@ -1,0 +1,162 @@
+phone-844-market-sell.png: coach sell -> element:#btn-sell-all (-), card 570,150 260x91, target 12,91 170x48
+  names checked 14, all whole
+phone-844-market-sell-largest.png: coach sell -> element:#btn-sell-all (-), card 570,144 260x102, target 12,95 261x48
+  names checked 14, all whole
+phone-844-workshop-kestrel.png: coach fit -> element:button[data-module="module.utility.cargo-rack"][data-slot="utility-1"]:not([disabled]) (-), card 570,140 260x110, target 378,279 164x48
+  names checked 6, all whole
+  workshop columns 170 | 190 | 188 px (31 / 35 / 34 %), hull drawn 120x144 CSS px, scale n/a, 6 sockets, smallest 44 px, closest centres 35 px, 6 drawn over the hull
+phone-844-workshop-jackal.png: coach lesson.extra-spots -> element:button[data-extra-spot] (-), card 570,131 260x129, target 53,122 48x48
+  names checked 1, all whole
+  workshop columns 170 | 190 | 188 px (31 / 35 / 34 %), hull drawn 96x106 CSS px, scale n/a, 9 sockets, smallest 44 px, closest centres 34 px, 7 drawn over the hull
+phone-844-workshop-kestrel-chip.png: coach fit -> element:button[data-module="module.utility.cargo-rack"][data-slot="utility-1"]:not([disabled]) (-), card 570,140 260x110, target 378,279 164x48
+  names checked 6, all whole
+  workshop columns 170 | 190 | 188 px (31 / 35 / 34 %), hull drawn 120x144 CSS px, scale n/a, 6 sockets, smallest 44 px, closest centres 35 px, 6 drawn over the hull
+phone-844-workshop-jackal-largest.png: coach lesson.extra-spots -> element:button[data-extra-spot] (-), card 570,99 260x192, target 102,122 48x48
+  names checked 1, all whole
+  workshop columns 274 | 274 | 0 px (50 / 50 / 0 %), hull drawn 96x106 CSS px, scale n/a, 9 sockets, smallest 44 px, closest centres 34 px, 7 drawn over the hull
+phone-844-colony-recipe.png: coach lesson.recipe -> element:button[data-recipe]:not([disabled]) (left), card 570,131 260x129, target 466,169 68x48
+  names checked 8
+  NAME: cut short (clamped): "Ferrite plates: 4 ferrite ore → 3 ferrite plates in 12s"
+  NAME: cut short (clamped): "Glass: 3 silicate → 2 glass in 12s"
+  NAME: cut short (clamped): "Coolant: 4 water ice → 3 coolant in 12s"
+  NAME: cut short (clamped): "Copper wire: 3 copper ore → 3 copper wire in 15s"
+  NAME: cut short (clamped): "Carbon composite: 3 carbon ore + 1 ferrite plates → 2 carbon composite in 20s"
+phone-844-colony-build.png: coach lesson.recipe -> element:#colony-tab-overview (left), card 570,131 260x129, target 3,335 99x52
+  names checked 13, all whole
+phone-844-colony-drones.png: coach lesson.recipe -> element:#colony-tab-overview (left), card 570,131 260x129, target 3,335 99x52
+  names checked 2, all whole
+phone-844-colony-storage.png: coach lesson.recipe -> element:#colony-tab-overview (left), card 570,131 260x129, target 3,335 99x52
+  names checked 1, all whole
+phone-844-flight-talk.png: coach talk -> world:contact.brrk-of-seven (right), card 460,78 372x110, target 78,217 74x74
+  names checked 0, all whole
+phone-844-flight-talk-far.png: coach talk -> world:contact.brrk-of-seven (left), card 12,109 372x110, target 17,351 21x22
+  COACH: card sits on the line from the ship to its target (2/41 samples)
+  names checked 0, all whole
+phone-844-hangar.png: coach lesson.hangar -> element:button[data-hire]:not([disabled]) (-), card 570,121 260x147, target 12,138 287x48
+  names checked 33, all whole
+phone-844-jobs.png: coach lesson.contracts -> element:button[data-accept]:not([disabled]) (-), card 570,131 260x129, target 318,174 102x48
+  names checked 4, all whole
+phone-844-people.png: coach none -> none (-), card none, target none
+  names checked 1, all whole
+phone-932-market-sell.png: coach sell -> element:#btn-sell-all (-), card 658,170 260x91, target 12,91 199x48
+  names checked 14, all whole
+phone-932-market-sell-largest.png: coach sell -> element:#btn-sell-all (-), card 658,164 260x102, target 12,95 305x48
+  names checked 14, all whole
+phone-932-workshop-kestrel.png: coach fit -> element:button[data-module="module.utility.cargo-rack"][data-slot="utility-1"]:not([disabled]) (-), card 658,160 260x110, target 378,238 186x48
+  names checked 6, all whole
+  workshop columns 170 | 190 | 276 px (27 / 30 / 43 %), hull drawn 120x144 CSS px, scale n/a, 6 sockets, smallest 44 px, closest centres 35 px, 6 drawn over the hull
+phone-932-workshop-jackal.png: coach lesson.extra-spots -> element:button[data-extra-spot] (-), card 658,151 260x129, target 53,122 48x48
+  names checked 1, all whole
+  workshop columns 170 | 190 | 276 px (27 / 30 / 43 %), hull drawn 96x106 CSS px, scale n/a, 9 sockets, smallest 44 px, closest centres 34 px, 7 drawn over the hull
+phone-932-workshop-kestrel-chip.png: coach fit -> element:button[data-module="module.utility.cargo-rack"][data-slot="utility-1"]:not([disabled]) (-), card 658,160 260x110, target 378,238 186x48
+  names checked 6, all whole
+  workshop columns 170 | 190 | 276 px (27 / 30 / 43 %), hull drawn 120x144 CSS px, scale n/a, 6 sockets, smallest 44 px, closest centres 35 px, 6 drawn over the hull
+phone-932-workshop-jackal-largest.png: coach lesson.extra-spots -> element:button[data-extra-spot] (-), card 658,119 260x192, target 124,122 48x48
+  names checked 1, all whole
+  workshop columns 318 | 318 | 0 px (50 / 50 / 0 %), hull drawn 96x106 CSS px, scale n/a, 9 sockets, smallest 44 px, closest centres 34 px, 7 drawn over the hull
+phone-932-colony-recipe.png: coach lesson.recipe -> element:button[data-recipe]:not([disabled]) (left), card 658,151 260x129, target 554,169 68x48
+  names checked 8
+  NAME: cut short (clamped): "Ferrite plates: 4 ferrite ore → 3 ferrite plates in 12s"
+  NAME: cut short (clamped): "Copper wire: 3 copper ore → 3 copper wire in 15s"
+  NAME: cut short (clamped): "Carbon composite: 3 carbon ore + 1 ferrite plates → 2 carbon composite in 20s"
+phone-932-colony-build.png: coach lesson.recipe -> element:#colony-tab-overview (left), card 658,151 260x129, target 3,375 114x52
+  names checked 13, all whole
+phone-932-colony-drones.png: coach lesson.recipe -> element:#colony-tab-overview (left), card 658,151 260x129, target 3,375 114x52
+  names checked 2, all whole
+phone-932-colony-storage.png: coach lesson.recipe -> element:#colony-tab-overview (left), card 658,151 260x129, target 3,375 114x52
+  names checked 1, all whole
+phone-932-flight-talk.png: coach talk -> world:contact.brrk-of-seven (left), card 12,109 372x110, target 123,237 74x74
+  names checked 0, all whole
+phone-932-flight-talk-far.png: coach talk -> world:contact.brrk-of-seven (left), card 12,109 372x110, target 17,391 21x22
+  names checked 0, all whole
+phone-932-hangar.png: coach lesson.hangar -> element:button[data-hire]:not([disabled]) (-), card 658,141 260x147, target 12,138 287x48
+  names checked 33, all whole
+phone-932-jobs.png: coach lesson.contracts -> element:button[data-accept]:not([disabled]) (-), card 658,151 260x129, target 318,156 102x48
+  names checked 4, all whole
+phone-932-people.png: coach none -> none (-), card none, target none
+  names checked 1, all whole
+pc-1280-market-sell.png: coach sell -> element:#btn-sell-all (-), card 967,312 299x96, target 26,107 228x48
+  names checked 14, all whole
+pc-1280-market-sell-largest.png: coach sell -> element:#btn-sell-all (-), card 967,305 299x110, target 26,110 228x52
+  names checked 14, all whole
+pc-1280-workshop-kestrel.png: coach fit -> element:button[data-module="module.utility.cargo-rack"][data-slot="utility-1"]:not([disabled]) (-), card 967,301 299x118, target 400,248 206x48
+  names checked 6, all whole
+  workshop columns 170 | 190 | 561 px (18 / 21 / 61 %), hull drawn 160x192 CSS px, scale n/a, 6 sockets, smallest 44 px, closest centres 35 px, 3 drawn over the hull
+pc-1280-workshop-jackal.png: coach lesson.extra-spots -> element:button[data-extra-spot] (-), card 967,290 299x140, target 111,161 48x48
+  names checked 1
+  NAME: cut short (clamped): "Cutting laser Mk II"
+  workshop columns 170 | 190 | 561 px (18 / 21 / 61 %), hull drawn 192x212 CSS px, scale n/a, 9 sockets, smallest 44 px, closest centres 34 px, 9 drawn over the hull
+pc-1280-workshop-kestrel-chip.png: coach fit -> element:button[data-module="module.utility.cargo-rack"][data-slot="utility-1"]:not([disabled]) (-), card 967,301 299x118, target 400,248 206x48
+  names checked 6, all whole
+  workshop columns 170 | 190 | 561 px (18 / 21 / 61 %), hull drawn 160x192 CSS px, scale n/a, 6 sockets, smallest 44 px, closest centres 35 px, 3 drawn over the hull
+pc-1280-workshop-jackal-largest.png: coach lesson.extra-spots -> element:button[data-extra-spot] (-), card 967,263 299x194, target 111,161 48x48
+  names checked 1
+  NAME: cut short (clamped): "Cutting laser Mk II"
+  workshop columns 170 | 190 | 561 px (18 / 21 / 61 %), hull drawn 192x212 CSS px, scale n/a, 9 sockets, smallest 44 px, closest centres 34 px, 9 drawn over the hull
+pc-1280-colony-recipe.png: coach lesson.recipe -> element:button[data-recipe]:not([disabled]) (left), card 967,290 299x140, target 839,196 68x48
+  names checked 8, all whole
+pc-1280-colony-build.png: coach lesson.recipe -> element:#colony-tab-overview (left), card 967,290 299x140, target 17,650 161x53
+  names checked 13, all whole
+pc-1280-colony-drones.png: coach lesson.recipe -> element:#colony-tab-overview (left), card 967,290 299x140, target 17,650 161x53
+  names checked 2, all whole
+pc-1280-colony-storage.png: coach lesson.recipe -> element:#colony-tab-overview (left), card 967,290 299x140, target 17,650 161x53
+  names checked 1, all whole
+pc-1280-flight-talk.png: coach talk -> world:contact.brrk-of-seven (left), card 12,113 428x96, target 130,398 101x101
+  names checked 0, all whole
+pc-1280-flight-talk-far.png: coach talk -> world:contact.brrk-of-seven (left), card 12,113 428x96, target 17,681 21x22
+  names checked 0, all whole
+pc-1280-hangar.png: coach lesson.hangar -> element:button[data-hire]:not([disabled]) (-), card 967,290 299x140, target 26,154 259x48
+  names checked 33, all whole
+pc-1280-jobs.png: coach lesson.contracts -> element:button[data-accept]:not([disabled]) (-), card 967,290 299x140, target 316,161 110x48
+  names checked 4, all whole
+pc-1280-people.png: coach none -> none (-), card none, target none
+  names checked 1, all whole
+pc-1920-market-sell.png: coach sell -> element:#btn-sell-all (-), card 1529,482 377x117, target 26,124 377x50
+  names checked 14, all whole
+pc-1920-market-sell-largest.png: coach sell -> element:#btn-sell-all (-), card 1529,475 377x129, target 26,129 377x64
+  names checked 14, all whole
+pc-1920-workshop-kestrel.png: coach fit -> element:button[data-module="module.utility.cargo-rack"][data-slot="utility-1"]:not([disabled]) (-), card 1529,472 377x135, target 400,215 246x48
+  names checked 6
+  NAME: cut short (clamped): "Bolt-on cargo rack"
+  NAME: cut short (clamped): "Thruster tuning kit"
+  NAME: word split across lines: "Thruster" in "Thruster tuning kit"
+  NAME: cut short (clamped): "Boarding pod"
+  NAME: word split across lines: "Boarding" in "Boarding pod"
+  workshop columns 170 | 190 | 1123 px (11 / 13 / 76 %), hull drawn 160x192 CSS px, scale n/a, 6 sockets, smallest 44 px, closest centres 35 px, 3 drawn over the hull
+pc-1920-workshop-jackal.png: coach lesson.extra-spots -> element:button[data-extra-spot] (-), card 1529,459 377x163, target 141,215 48x48
+  names checked 1
+  NAME: cut short (clamped): "Cutting laser Mk II"
+  workshop columns 170 | 190 | 1123 px (11 / 13 / 76 %), hull drawn 192x212 CSS px, scale n/a, 9 sockets, smallest 44 px, closest centres 35 px, 6 drawn over the hull
+pc-1920-workshop-kestrel-chip.png: coach fit -> element:button[data-module="module.utility.cargo-rack"][data-slot="utility-1"]:not([disabled]) (-), card 1529,472 377x135, target 400,215 246x48
+  names checked 6
+  NAME: cut short (clamped): "Bolt-on cargo rack"
+  NAME: cut short (clamped): "Thruster tuning kit"
+  NAME: word split across lines: "Thruster" in "Thruster tuning kit"
+  NAME: cut short (clamped): "Boarding pod"
+  NAME: word split across lines: "Boarding" in "Boarding pod"
+  workshop columns 170 | 190 | 1123 px (11 / 13 / 76 %), hull drawn 160x192 CSS px, scale n/a, 6 sockets, smallest 44 px, closest centres 35 px, 3 drawn over the hull
+pc-1920-workshop-jackal-largest.png: coach lesson.extra-spots -> element:button[data-extra-spot] (-), card 1529,404 377x272, target 141,215 48x48
+  names checked 1
+  NAME: cut short (clamped): "Cutting laser Mk II"
+  NAME: word split across lines: "Cutting" in "Cutting laser Mk II"
+  workshop columns 170 | 190 | 1123 px (11 / 13 / 76 %), hull drawn 192x212 CSS px, scale n/a, 9 sockets, smallest 44 px, closest centres 35 px, 6 drawn over the hull
+pc-1920-colony-recipe.png: coach lesson.recipe -> element:button[data-recipe]:not([disabled]) (left), card 1529,459 377x163, target 1391,227 78x48
+  names checked 8, all whole
+pc-1920-colony-build.png: coach lesson.recipe -> element:#colony-tab-overview (left), card 1529,459 377x163, target 17,983 254x80
+  names checked 13, all whole
+pc-1920-colony-drones.png: coach lesson.recipe -> element:#colony-tab-overview (left), card 1529,459 377x163, target 17,983 254x80
+  names checked 2, all whole
+pc-1920-colony-storage.png: coach lesson.recipe -> element:#colony-tab-overview (left), card 1529,459 377x163, target 17,983 254x80
+  names checked 1, all whole
+pc-1920-flight-talk.png: coach talk -> world:contact.brrk-of-seven (left), card 12,182 539x135, target -54,622 188x188
+  names checked 0, all whole
+pc-1920-flight-talk-far.png: coach talk -> world:contact.brrk-of-seven (left), card 12,182 539x135, target 17,1041 21x22
+  names checked 0, all whole
+pc-1920-hangar.png: coach lesson.hangar -> element:button[data-hire]:not([disabled]) (-), card 1529,445 377x190, target 26,177 428x54
+  names checked 33, all whole
+pc-1920-jobs.png: coach lesson.contracts -> element:button[data-accept]:not([disabled]) (-), card 1529,445 377x190, target 485,189 125x48
+  names checked 4, all whole
+pc-1920-people.png: coach none -> none (-), card none, target none
+  names checked 1, all whole
+console errors: none
+problems found: 24
