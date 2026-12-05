@@ -5,7 +5,8 @@ import { selectCoach, type CoachContext } from '../../src/application/coach.ts';
 import { Game } from '../../src/application/game.ts';
 import { decodeSave, encodeSave, SAVE_SCHEMA_VERSION } from '../../src/application/save-codec.ts';
 import { selectWorkshop } from '../../src/application/selectors.ts';
-import { clock, lineup, selectSim, selectSimCard, sinceLast } from '../../src/application/sim-view.ts';
+import { TOAST_MAX, toastShort } from '../../src/application/hud-views.ts';
+import { clock, lineup, selectSim, selectSimCard, SIM_HARDEST_TOAST, SIM_PIP, sinceLast } from '../../src/application/sim-view.ts';
 import { bundledContent } from '../../src/content/bundled.ts';
 import type { FlightInput } from '../../src/domain/flight.ts';
 import { SIM_REFUSALS } from '../../src/domain/hostile-log.ts';
@@ -308,8 +309,20 @@ describe('the Workshop’s words and lesson (src/application/sim-view.ts)', () =
     expect(lineup(content, [CORVETTE, CORVETTE])).toMatch(/ ×2$/);
     expect(lineup(content, [CORVETTE, SKIRMISHER])).toContain(' and ');
     expect(clock(83.9)).toBe('1:23');
+    // PIP's round lines on the toast: "Sim over" fits whole; the Hardest line keeps its point, not just "Hardest".
+    expect(toastShort(SIM_PIP.over)).toBe('Sim over. The damage was imaginary');
+    expect(SIM_HARDEST_TOAST.length).toBeLessThanOrEqual(TOAST_MAX);
+    expect(SIM_PIP.hardest.startsWith(SIM_HARDEST_TOAST)).toBe(true);
     const a = { outcome: 'beaten', seconds: 40, shieldTaken: 30, hullTaken: 10, dps: 20 } as SimResult;
     expect(sinceLast(a, null)).toBeNull();
+    // No rolled shots: a gun that fires shots stayed quiet, or the guns are beams (and missiles).
+    const quiet = { ...a, accuracy: null, guns: [{ slot: 'weapon-1', module: AC, damage: 0 }, { slot: 'weapon-2', module: PL, damage: 0 }], shieldMax: 1, hullMax: 1, peakHeatPercent: 0, lockedSeconds: 0, powerUsed: 0, powerBudget: 1, capSeconds: 180, trial: {}, opponent: { tier: 'basic', enemies: [GNAT], boss: false, capSeconds: 180, key: 'k' } } as SimResult;
+    const accuracy = (r: SimResult): string | undefined => selectSimCard(content, docked([GNAT]), r, null).facts.find((f) => f.label === 'Accuracy')?.value;
+    expect(accuracy(quiet)).toBe('No shots fired');
+    const lance = { slot: 'weapon-2', module: 'module.weapon.plasma-lance-mk1', damage: 0 };
+    expect(content.modules.get(lance.module)!.effects.weapon!.cadenceTicks).toBe(1);
+    expect(accuracy({ ...quiet, guns: [lance] })).toBe('Beams only: no shots to miss');
+    expect(accuracy({ ...quiet, guns: [lance, { slot: 'weapon-1', module: MISSILES, damage: 0 }] })).toBe('Beams and missiles: no shots to miss');
     expect(sinceLast({ ...a, seconds: 28, shieldTaken: 10, dps: 26 }, a)).toBe('12 s faster · 20 less damage taken · DPS +6');
     expect(sinceLast({ ...a, outcome: 'timeout' }, a)).toBe('not beaten this time · same damage taken · DPS +0');
   });

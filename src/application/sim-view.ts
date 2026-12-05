@@ -20,6 +20,12 @@ export const SIM_PIP = {
   hardest: 'Hardest: the worst thing in my log. I kept it accurate.',
 } as const;
 
+/**
+ * The toast's short words for PIP's Hardest line (34 characters, src/application/hud-views.ts TOAST_MAX): the
+ * ordinary cut stops at the colon and leaves "Hardest". The whole line is voiced and kept as the toast's label.
+ */
+export const SIM_HARDEST_TOAST = 'Hardest: the worst thing in my log';
+
 /** The sim's other words (candidate). */
 export const SIM_WORDS = {
   button: 'SIM',
@@ -39,7 +45,7 @@ export const SIM_WORDS = {
   end: 'End',
   lastRound: 'Last round',
   since: 'Since last round:',
-  trialFlown: (name: string, slot: string): string => `Flown with the ${name} in ${slot.toUpperCase()} on trial. Buying it costs the price here now.`,
+  trialFlown: (name: string, slot: string): string => `Flown with the ${name} in ${slot.toUpperCase()} on trial. Buy & fit pays this yard's price.`,
 } as const;
 
 const NAME = (content: Content, id: string): string => content.enemies.get(id)?.name ?? id;
@@ -61,7 +67,7 @@ export function lineup(content: Content, enemies: readonly string[]): string {
 /** What a tier's opponent is, in one plain line. */
 function tierText(o: SimOpponent): string {
   if (o.tier === 'basic') return 'The weakest hostile you have fought.';
-  if (o.tier === 'harder') return o.enemies.length === 1 ? 'The strongest hostile you have fought.' : o.enemies[0] === o.enemies[1] ? 'The strongest hostile you have fought, two of them.' : 'The two strongest hostiles you have fought, together.';
+  if (o.tier === 'harder') return o.enemies.length === 1 ? 'The strongest hostile you have fought.' : o.enemies[0] === o.enemies[1] ? 'Two of the strongest kind you have fought.' : 'The two strongest hostiles you have fought, together.';
   return o.boss ? 'The last boss you met, at its real strength.' : 'Three of the strongest kind you have fought. No boss in the log yet.';
 }
 
@@ -143,13 +149,24 @@ export function sinceLast(now: SimResult, before: SimResult | null): string | nu
   return parts.join(' · ');
 }
 
+/**
+ * Accuracy with no rolled shots: a gun that fires shots (src/domain/combat.ts: cadence over one tick, not a missile)
+ * never fired, or every gun is a beam or a missile rack, which land without a roll.
+ */
+function noShots(content: Content, result: SimResult): string {
+  const weapons = result.guns.map((g) => content.modules.get(g.module)?.effects.weapon);
+  if (weapons.some((w) => w !== undefined && w.missile === null && w.cadenceTicks > 1)) return 'No shots fired';
+  return weapons.some((w) => w?.missile != null) ? 'Beams and missiles: no shots to miss' : 'Beams only: no shots to miss';
+}
+
 /** The card for a finished round, with Buy & fit for a trial module when the Workshop offers it here. */
 export function selectSimCard(content: Content, state: GameState, result: SimResult, previous: SimResult | null): SimCardView {
   const t = clock(result.seconds);
   const facts = [
-    { label: 'Damage taken', value: `Shield ${result.shieldTaken}/${result.shieldMax} · Hull ${result.hullTaken}/${result.hullMax}` },
+    { label: 'Shield damage taken', value: `${result.shieldTaken}/${result.shieldMax}` },
+    { label: 'Hull damage taken', value: `${result.hullTaken}/${result.hullMax}` },
     { label: 'Damage per second', value: String(result.dps) },
-    { label: 'Accuracy', value: result.accuracy === null ? 'Beams only: no shots to miss' : `${result.accuracy}%` },
+    { label: 'Accuracy', value: result.accuracy === null ? noShots(content, result) : `${result.accuracy}%` },
     ...result.guns.map((g) => ({ label: `${g.slot.toUpperCase()} ${content.modules.get(g.module)?.name ?? g.module}`, value: `${g.damage} damage` })),
     { label: 'Peak heat', value: `${result.peakHeatPercent}%` },
     { label: 'Heat lock-out', value: `${result.lockedSeconds} s` },

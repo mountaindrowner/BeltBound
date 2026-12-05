@@ -39,7 +39,7 @@ import { NO_ENGAGEMENT, stepEngagement, type EngagementMemory } from '../applica
 import { barkQuiet, NO_BARKS, stepBarks, type BarkMemory } from '../application/combat-barks.ts';
 import { NO_PIP_VOICE, pipClipFor, pipLines, pipVoiceBook, stepPipVoice, type PipVoiceMemory } from '../application/pip-voice.ts';
 import { PipBark } from '../ui/pip-bark.ts';
-import { clock, SIM_PIP } from '../application/sim-view.ts';
+import { clock, SIM_HARDEST_TOAST, SIM_PIP } from '../application/sim-view.ts';
 import pkg from '../../package.json' with { type: 'json' };
 import { audioManifest } from '../audio/manifest.ts';
 import { voiceFile } from '../audio/voices.ts';
@@ -805,7 +805,7 @@ async function boot(): Promise<void> {
       // The first Hardest round this session: PIP's line about his log.
       if (change.round.opponent.tier === 'hardest' && !saidHardest) {
         saidHardest = true;
-        hud.showToast(SIM_PIP.hardest, 3600);
+        hud.showToast(SIM_PIP.hardest, 3600, SIM_HARDEST_TOAST);
         pipNewsClip = pipClipFor(pipBook, SIM_PIP.hardest) ?? pipNewsClip;
       }
     } else if (change.kind === 'ended') {

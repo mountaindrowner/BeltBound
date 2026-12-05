@@ -378,6 +378,10 @@ function openSimList(host: PanelHost): void {
   if (!game.state.tutorial.lessons.includes('lesson.sim') && game.content.lessons.some((l) => l.id === 'lesson.sim')) game.dispatch({ type: 'DismissLesson', lesson: 'lesson.sim' });
   host.mem.set('ws.mode', 'sim');
   host.setFocus(null);
+  // A new page: its detail starts at the top (a redraw keeps the old scroll, which "Try in sim" leaves far down).
+  host.after(() => {
+    for (const n of document.querySelectorAll('#panel .ld-detail')) n.scrollTop = 0;
+  });
   host.rerender();
 }
 
