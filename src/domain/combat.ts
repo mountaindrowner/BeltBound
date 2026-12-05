@@ -410,8 +410,8 @@ function playerVolley(content: Content, def: EnemyDef, enemy: EnemyState, stats:
  * turned with the ship; the ship's centre if the slot has none. Missiles launch from their rack, not the hull's middle
  * (M6-FIX-02; the renderer draws them from the rack's muzzle and eases the barrel's few pixels onto this point).
  */
-export function playerLaunchPoint(content: Content, state: Pick<GameState, 'ship' | 'hullId'>, slot: string): { x: number; y: number } {
-  const at = slotHardpoint(content, state.hullId, slot);
+export function playerLaunchPoint(content: Content, state: Pick<GameState, 'ship' | 'hullId'> & { readonly openedSpots?: readonly string[] | undefined }, slot: string): { x: number; y: number } {
+  const at = slotHardpoint(content, state.hullId, slot, state.openedSpots ?? []);
   if (at === null) return { x: state.ship.x, y: state.ship.y };
   const o = hardpointOffset(at, state.ship.heading);
   return { x: state.ship.x + o.x, y: state.ship.y + o.y };

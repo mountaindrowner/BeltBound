@@ -29,6 +29,7 @@ export function cueForEvent(e: GameEvent): string | null {
     case 'Bought': return 'ui.confirm';
     case 'ModuleBought': return 'ui.confirm';
     case 'ModuleInstalled': return 'ui.snap';
+    case 'ExtraSpotOpened': return 'ui.snap';
     case 'ModuleRemoved': return 'ui.snap';
     // Dialogue ids are namespaced by speaker: Klykk click, PIP chirps, people come in over a radio hiss.
     case 'DialogueOpened': return e.dialogue.startsWith('dialogue.brrk.') ? 'alien.klykk' : e.dialogue.startsWith('dialogue.pip.') ? 'comms.pip' : 'comms.open';

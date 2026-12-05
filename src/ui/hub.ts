@@ -112,10 +112,48 @@ export interface SocketMark {
   readonly label: string;
   readonly selected: boolean;
   readonly filled: boolean;
+  /** An extra spot not opened yet (M6-HARDPOINTS-02): drawn as a capped socket with a lock. */
+  readonly locked?: boolean;
   readonly onClick: () => void;
 }
 
 const SOCKET_ICON: Record<string, HudIcon> = { weapon: 'attack', mining: 'mine', utility: 'workshop' };
+
+/** Closest two socket centres may sit (CSS px): more than half a 44 px socket, so a tap on either centre hits that one. */
+const SOCKET_GAP = 34;
+
+/**
+ * Push sockets whose anchors sit closer than SOCKET_GAP apart (two extra spots side by side, two emitters at the nose)
+ * away from each other until each centre is its own, inside the figure. Small moves; the order of `at` is kept.
+ */
+function spreadSockets(at: { x: number; y: number }[], box: number): void {
+  const edge = 16;
+  for (let pass = 0; pass < 12; pass++) {
+    let moved = false;
+    for (let i = 0; i < at.length; i++) {
+      for (let j = i + 1; j < at.length; j++) {
+        const a = at[i]!;
+        const b = at[j]!;
+        let dx = b.x - a.x;
+        let dy = b.y - a.y;
+        let d = Math.hypot(dx, dy);
+        if (d >= SOCKET_GAP) continue;
+        if (d < 0.5) [dx, dy, d] = [1, 0, 1];
+        const push = (SOCKET_GAP - d) / 2 + 0.5;
+        a.x -= (dx / d) * push;
+        a.y -= (dy / d) * push;
+        b.x += (dx / d) * push;
+        b.y += (dy / d) * push;
+        moved = true;
+      }
+    }
+    for (const p of at) {
+      p.x = Math.max(edge, Math.min(box - edge, p.x));
+      p.y = Math.max(edge, Math.min(box - edge, p.y));
+    }
+    if (!moved) return;
+  }
+}
 
 /**
  * The ship as a silhouette with its sockets (the Ship page and the Workshop): the sprite at a whole scale, each socket
@@ -130,27 +168,24 @@ export function shipFigure(host: PanelHost, hullId: string, fitted: readonly str
   const top = meta ? (box - meta.size[1] * k) / 2 : box / 2;
   let spare = 0;
   const loose = sockets.filter((s) => !meta?.anchors.some((a) => a.id === s.slot)).length;
-  for (const s of sockets) {
+  const at = sockets.map((s) => {
     const a = meta?.anchors.find((x) => x.id === s.slot);
-    let x: number;
-    let y: number;
-    if (a && meta) {
-      x = left + (meta.pivot[0] + a.x) * k;
-      y = top + (meta.pivot[1] + a.y) * k;
-    } else {
-      // Beside the hull: alternate sides, spread down the height.
-      const i = spare++;
-      x = i % 2 === 0 ? 20 : box - 20;
-      y = 24 + Math.floor(i / 2) * Math.min(48, (box - 48) / Math.max(1, Math.ceil(loose / 2) - 1 || 1));
-    }
+    if (a && meta) return { x: left + (meta.pivot[0] + a.x) * k, y: top + (meta.pivot[1] + a.y) * k };
+    // Beside the hull: alternate sides, spread down the height.
+    const i = spare++;
+    return { x: i % 2 === 0 ? 20 : box - 20, y: 24 + Math.floor(i / 2) * Math.min(48, (box - 48) / Math.max(1, Math.ceil(loose / 2) - 1 || 1)) };
+  });
+  spreadSockets(at, box);
+  sockets.forEach((s, i) => {
+    const { x, y } = at[i]!;
     wrap.append(
       h(
         'button',
-        { type: 'button', class: `socket${s.selected ? ' on' : ''}${s.filled ? ' filled' : ''}`, 'data-socket': s.slot, 'aria-pressed': String(s.selected), 'aria-label': `${s.slot}: ${s.label}`, title: `${s.slot}: ${s.label}`, style: `left:${Math.round(x)}px;top:${Math.round(y)}px`, click: s.onClick },
-        ico(SOCKET_ICON[s.type] ?? 'workshop'),
+        { type: 'button', class: `socket${s.selected ? ' on' : ''}${s.filled ? ' filled' : ''}${s.locked ? ' locked' : ''}`, 'data-socket': s.slot, ...(s.locked ? { 'data-extra-spot': s.slot } : {}), 'aria-pressed': String(s.selected), 'aria-label': `${s.slot}: ${s.label}`, title: `${s.slot}: ${s.label}`, style: `left:${Math.round(x)}px;top:${Math.round(y)}px`, click: s.onClick },
+        ico(s.locked ? 'lock' : (SOCKET_ICON[s.type] ?? 'workshop')),
       ),
     );
-  }
+  });
   return wrap;
 }
 

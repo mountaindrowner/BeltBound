@@ -214,6 +214,9 @@ export function coachPoint(content: Content, state: GameState, ctx: CoachContext
       return flight ? el('#ship-alert') : null;
     case 'yard':
       return viaManage(el(['#btn-yard-plans', '[data-yard]']));
+    // M6-HARDPOINTS-02: the Workshop's locked sockets (or the Open button once one is picked).
+    case 'extra-spot':
+      return tab('workshop', el(['button[data-open-spot]:not([disabled])', 'button[data-extra-spot]', '#ws-spots-note'], false, true));
   }
 }
 

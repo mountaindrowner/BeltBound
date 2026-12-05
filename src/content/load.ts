@@ -833,7 +833,7 @@ export function loadContent(raw: RawContent): Content {
   for (const d of drones.values()) if (d.role === 'miner' && d.miningRateMilli === 0) errors.push(`${d.id}: a mining drone needs a mining rate`);
   checkWildEnemies(enemies, resources, errors);
   const scenarios = loadScenarios(raw.scenarios, sectors, enemies, factions, errors);
-  const shipyard = loadShipyard(raw.shipyard, hulls, resources, errors);
+  const shipyard = loadShipyard(raw.shipyard, hulls, resources, modules, errors);
   const expeditionsRaw = loadExpeditions(raw.expeditions, sectors, systems, resources, factions, hulls, errors);
   const bands = expeditionsRaw.bands;
   const expeditions = expeditionsRaw.expeditions;
@@ -1381,11 +1381,21 @@ const shipyardSchema = z.strictObject({
   }),
   plans: z.array(z.strictObject({ id: id('plan'), hull: id('hull'), extra: z.record(id('resource'), z.number().int().min(1).max(200)).default({}), requires: lock })),
   restoration: z.strictObject({ belowPermille: z.number().int().min(100).max(1000), commonPermille: z.number().int().min(100).max(1000), rarePermille: z.number().int().min(100).max(1000), secondsPermille: z.number().int().min(100).max(1000), rare: z.array(id('hull')).default([]) }),
+  extraSpots: z
+    .strictObject({
+      note: z.string().optional(),
+      listPermille: z.number().int().min(1).max(1000),
+      floors: z.strictObject({ S: quantity, M: quantity, H: quantity, C: quantity }),
+      stepPermille: z.number().int().min(1000).max(5000),
+      roundTo: z.number().int().min(1).max(1000),
+      alsoTakes: z.array(z.strictObject({ families: z.array(z.string()).min(1), mounts: z.array(z.enum(['fixed', 'port', 'starboard', 'turret'])).min(1) })).default([]),
+    })
+    .optional(),
 });
 
 /** content/shipyard.json: class bills and plans (masterplan §8 manufacturing). Absent = no plans at all. */
-function loadShipyard(raw: unknown, hulls: ReadonlyMap<string, HullDef>, resources: ReadonlyMap<string, ResourceDef>, errors: string[]): ShipyardDef {
-  if (raw === undefined) return { classes: {}, plans: new Map(), restoration: { belowPermille: 600, commonPermille: 400, rarePermille: 600, secondsPermille: 500, rare: [] } };
+function loadShipyard(raw: unknown, hulls: ReadonlyMap<string, HullDef>, resources: ReadonlyMap<string, ResourceDef>, modules: ReadonlyMap<string, ModuleDef>, errors: string[]): ShipyardDef {
+  if (raw === undefined) return { classes: {}, plans: new Map(), restoration: { belowPermille: 600, commonPermille: 400, rarePermille: 600, secondsPermille: 500, rare: [] }, extraSpots: null };
   const parsed = shipyardSchema.parse(raw);
   const classes = parsed.classes as Partial<Record<HullClass, HullBillDef>>;
   const plans = index<HullPlanDef>('plan', parsed.plans, errors);
@@ -1411,7 +1421,25 @@ function loadShipyard(raw: unknown, hulls: ReadonlyMap<string, HullDef>, resourc
   }
   for (const h of parsed.restoration.rare) if (!hulls.has(h)) errors.push(`shipyard: restoration lists unknown ${h}`);
   if (parsed.restoration.rarePermille < parsed.restoration.commonPermille) errors.push('shipyard: restoring a rare hull costs at least a common one');
-  return { classes, plans, restoration: parsed.restoration };
+  // Extra spots (M6-HARDPOINTS-02): floors rise with the class; what else a spot takes must be a real family that is
+  // not a gun (guns already fit) and fits every spot's size.
+  let extraSpots: ShipyardDef['extraSpots'] = null;
+  if (parsed.extraSpots !== undefined) {
+    const { note, ...x } = parsed.extraSpots;
+    void note;
+    const f = x.floors;
+    if (!(f.S <= f.M && f.M <= f.H && f.H <= f.C)) errors.push('shipyard: extra spot floors must rise with the class (S ≤ M ≤ H ≤ C)');
+    for (const t of x.alsoTakes) {
+      for (const fam of t.families) {
+        const def = modules.get(fam);
+        if (!def || def.family !== fam) errors.push(`shipyard: extra spots take unknown module family ${fam}`);
+        else if (def.slotType === 'weapon') errors.push(`shipyard: ${fam} is a gun; every opened spot takes guns already`);
+        else if (def.size !== 'S') errors.push(`shipyard: ${fam} is size ${def.size}; extras listed here must fit the smallest spot (S)`);
+      }
+    }
+    extraSpots = x;
+  }
+  return { classes, plans, restoration: parsed.restoration, extraSpots };
 }
 
 const manifestBase = { id: z.string().regex(/^[a-z0-9-]+$/), text: z.string().min(1).max(80), required: z.boolean() };

@@ -28,6 +28,7 @@ import { choiceBlocker, nextObjective, objectiveStatus } from '../domain/mission
 import { gateRoute, presentLandmarks, rocksIn, sectorOfSite, visibleContacts } from '../domain/world.ts';
 import { cargoUsed, type BuildingState, type ColonyState, type ContractState, type DroneTask, type FleetOrder, type GameState, type StoredShip, type TradeOrder } from '../domain/state.ts';
 import { evaluateFit, shipStats, slotBlocker, sustainedShare, type ShipStats } from '../domain/stats.ts';
+import { shipHull, slotTakes, spotQuotes } from '../domain/extra-spots.ts';
 import { heatOutputPermille, lockoutSeconds, phaseActive, phaseBlocker, strafeBlocker, subsystemDown } from '../domain/systems.ts';
 import { DAMAGE_TYPES, SUBSYSTEMS, type CombatRulesDef, type DamageType, type EnemyDef } from '../domain/content-types.ts';
 import { hardnessWords, rockLook, type SizeClass } from '../domain/rock-looks.ts';
@@ -685,6 +686,8 @@ export interface ModuleOffer {
 export interface SlotView {
   readonly slot: string;
   readonly type: string;
+  /** An opened extra spot (M6-HARDPOINTS-02): where it is, as the locked socket said ("Port side"); null for a built-in slot. */
+  readonly spot: string | null;
   readonly fitted: ModuleDef | null;
   readonly removeBlocked: string | null;
   readonly offers: readonly ModuleOffer[];
@@ -713,8 +716,43 @@ export interface WorkshopView {
   readonly stats: ShipStats;
   readonly credits: number;
   readonly slots: readonly SlotView[];
+  /**
+   * The ship's extra spots not opened yet (M6-HARDPOINTS-02): locked sockets with the yard fee here and why they cannot
+   * be opened now (the OpenExtraSpot command's own rule). Opened ones are ordinary `slots`.
+   */
+  readonly lockedSpots: readonly LockedSpotView[];
   /** e.g. "Belt Union: Trusted · prices -5%"; null at neutral. */
   readonly priceNote: string | null;
+}
+
+/** An extra spot that a shipyard can open (M6-HARDPOINTS-02). */
+export interface LockedSpotView {
+  readonly spot: string;
+  /** Where it sits and how it fires: "Port side", "Nose", "Turret on top". */
+  readonly place: string;
+  /** What it will take once open, in words. */
+  readonly takes: string;
+  /** The fee here now, or null where no yard opens spots. */
+  readonly price: number | null;
+  readonly blocked: string | null;
+  /** The ship it is on and the fit version and fee the command is made against. */
+  readonly ship: string;
+  readonly fitVersion: number;
+}
+
+const SPOT_PLACE: Readonly<Record<string, string>> = { fixed: 'Nose', port: 'Port side', starboard: 'Starboard side', turret: 'Turret on top' };
+
+/** What an opened spot takes, from the yard rules and the spot's size (M6-HARDPOINTS-02). */
+export function spotTakes(content: Content, mount: string, size: string): string {
+  const guns = size === 'S' ? 'small guns' : size === 'M' ? 'small and medium guns' : 'guns of any size';
+  const also = (content.shipyard.extraSpots?.alsoTakes ?? []).filter((t) => (t.mounts as readonly string[]).includes(mount)).flatMap((t) => t.families);
+  const word = (f: string): string => {
+    const m = content.modules.get(f);
+    return m?.slotType === 'mining' ? 'a cutting laser' : m?.effects.pointDefence ? 'point defence' : (m?.name.toLowerCase() ?? f);
+  };
+  const names = [...new Set(also.map(word))];
+  const items = [guns, ...names];
+  return items.length === 1 ? guns : `${items.slice(0, -1).join(', ')} or ${items[items.length - 1]!}`;
 }
 
 function typeName(content: Content, t: DamageType): string {
@@ -814,7 +852,8 @@ export function advancedStats(content: Content, stats: ShipStats): AdvancedRow[]
 export function selectWorkshop(content: Content, state: GameState): WorkshopView | null {
   const station = sectorOf(content, state).stations.find((s) => s.id === state.dockedAt);
   if (!station) return null;
-  const hull = content.hulls.get(state.hullId)!;
+  // The ship's hull with the extra spots a yard opened on it (M6-HARDPOINTS-02): each is an ordinary socket here.
+  const hull = shipHull(content, state);
   const stats = shipStats(content, state);
   const fittedInstances = new Set([...Object.values(state.fit), ...state.hangar.flatMap((sh) => Object.values(sh.fit))]);
   const spare = Object.entries(state.modules).filter(([instance]) => !fittedInstances.has(instance));
@@ -827,13 +866,13 @@ export function selectWorkshop(content: Content, state: GameState): WorkshopView
     const offers: ModuleOffer[] = [];
     const seen = new Set<string>();
     const consider = (module: ModuleDef, instance: string | null): void => {
-      if (module.slotType !== slot.type || seen.has(module.id) || module.id === fitted?.id) return;
+      if (!slotTakes(slot, module) || seen.has(module.id) || module.id === fitted?.id) return;
       seen.add(module.id);
       // Dry run with the same evaluator and validation the real command uses.
       const trialIds = [...Object.values(without).map((i) => state.modules[i]!), module.id];
-      const after = evaluateFit(content, state.hullId, trialIds);
+      const after = evaluateFit(content, state.hullId, trialIds, [...Object.keys(without), slot.id], state.openedSpots);
       // Size and one-per-ship first: the same rule the Install command applies (masterplan "explain the reason").
-      let blocked: string | null = slotBlocker(content, state.hullId, slot.id, module.id, Object.fromEntries(Object.entries(without).map(([s, i]) => [s, state.modules[i]!])));
+      let blocked: string | null = slotBlocker(content, state.hullId, slot.id, module.id, Object.fromEntries(Object.entries(without).map(([s, i]) => [s, state.modules[i]!])), state.openedSpots);
       if (blocked !== null) {
         // the reason stands
       } else if (after.powerUsed > after.powerBudget) blocked = `Power deficit: needs ${after.powerUsed}/${after.powerBudget}`;
@@ -845,12 +884,14 @@ export function selectWorkshop(content: Content, state: GameState): WorkshopView
     };
     for (const [instance, defId] of spare) consider(content.modules.get(defId)!, instance);
     for (const id of station.moduleShop) consider(content.modules.get(id)!, null);
-    return { slot: slot.id, type: slot.type, fitted, removeBlocked: removeCheck && !removeCheck.ok ? removeCheck.detail : null, offers };
+    const spot = hull.extraMounts.find((e) => e.id === slot.id);
+    return { slot: slot.id, type: slot.type, spot: spot ? SPOT_PLACE[spot.mount]! : null, fitted, removeBlocked: removeCheck && !removeCheck.ok ? removeCheck.detail : null, offers };
   });
+  const lockedSpots = spotQuotes(content, state, state.activeShipId).filter((q) => !q.opened).map((q): LockedSpotView => ({ spot: q.spot.id, place: SPOT_PLACE[q.spot.mount]!, takes: spotTakes(content, q.spot.mount, q.spot.size), price: q.price, blocked: q.blocker?.text ?? null, ship: state.activeShipId, fitVersion: state.fitVersion }));
   const missing = Math.ceil((stats.hullMax * 1000 - state.combat.hull) / 1000);
   const price = repairPrice(state, station);
   const repair = missing > 0 ? { hull: Math.ceil(state.combat.hull / 1000), hullMax: stats.hullMax, cost: missing * price, affordableHull: price === 0 ? missing : Math.min(missing, Math.floor(state.credits / price)) } : null;
-  return { fitVersion: state.fitVersion, basic: basicStats(stats, Math.ceil(state.combat.hull / 1000)), advanced: advancedStats(content, stats), repair, stats, credits: state.credits, slots, priceNote: priceNote(content, state, station) };
+  return { fitVersion: state.fitVersion, basic: basicStats(stats, Math.ceil(state.combat.hull / 1000)), advanced: advancedStats(content, stats), repair, stats, credits: state.credits, slots, lockedSpots, priceNote: priceNote(content, state, station) };
 }
 
 export interface DialogueView {
@@ -1657,7 +1698,7 @@ export function selectHangar(content: Content, state: GameState): HangarView | n
       summary: hullSummary(content, state.hullId), condition: `Hull ${Math.ceil(state.combat.hull / 1000)}/${activeStats.hullMax}`, blocked: null, brokerOffer: null, fleet: null,
     },
     ...state.hangar.map((sh): OwnedShipView => {
-      const st = evaluateFit(content, sh.hullId, Object.values(sh.fit).map((i) => state.modules[i]!));
+      const st = evaluateFit(content, sh.hullId, Object.values(sh.fit).map((i) => state.modules[i]!), Object.keys(sh.fit), sh.openedSpots);
       const h = content.hulls.get(sh.hullId)!;
       const blocked = sh.station !== station.id ? 'Parked at another station' : sh.job !== null ? 'Out on a job: recall it to fly it' : used > st.cargoCapacity ? `Hold too small for your cargo (${st.cargoCapacity})` : null;
       const fitted = Object.values(sh.fit).map((i) => content.modules.get(state.modules[i]!)!.name);
@@ -2414,7 +2455,7 @@ export function selectShipStatus(content: Content, state: GameState): ShipStatus
     cargo: { used: cargoUsed(state.cargo), capacity: stats.cargoCapacity },
     basic: basicStats(stats, hull),
     advanced: advancedStats(content, stats),
-    sockets: h.slots.map((slot) => {
+    sockets: shipHull(content, state).slots.map((slot) => {
       const instance = state.fit[slot.id];
       const def = instance === undefined ? null : content.modules.get(state.modules[instance]!)!;
       return { slot: slot.id, type: slot.type, module: def?.name ?? null, moduleId: def?.id ?? null, effects: def ? describeEffects(content, def) : null };
@@ -2444,7 +2485,7 @@ export interface FleetShipRow {
 export function selectFleetShips(content: Content, state: GameState): { readonly ships: readonly FleetShipRow[]; readonly commandPoints: { readonly used: number; readonly total: number } } {
   const ships = state.hangar.map((sh): FleetShipRow => {
     const h = content.hulls.get(sh.hullId)!;
-    const st = evaluateFit(content, sh.hullId, Object.values(sh.fit).map((i) => state.modules[i]!));
+    const st = evaluateFit(content, sh.hullId, Object.values(sh.fit).map((i) => state.modules[i]!), Object.keys(sh.fit), sh.openedSpots);
     const fleet = fleetView(content, state, sh);
     const hireBlocked = fleet.captain ? null : state.dockedAt !== sh.station ? `Dock at ${stationName(content, sh.station)} to hire a captain` : fleet.captainFee > state.credits ? `Needs ${fleet.captainFee.toLocaleString('en-US')} Cr` : null;
     return { id: sh.id, name: sh.name, hullName: h.name, hullId: h.id, station: stationName(content, sh.station), condition: `Hull ${Math.ceil(sh.hull / 1000)}/${st.hullMax}`, fleet, hireBlocked };

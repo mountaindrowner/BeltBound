@@ -59,7 +59,7 @@ function stationById(content: Content, id: string): { station: StationDef; secto
 }
 
 function shipStatsOf(content: Content, state: GameState, ship: StoredShip): ShipStats {
-  return evaluateFit(content, ship.hullId, Object.values(ship.fit).map((i) => state.modules[i]!));
+  return evaluateFit(content, ship.hullId, Object.values(ship.fit).map((i) => state.modules[i]!), Object.keys(ship.fit), ship.openedSpots);
 }
 
 /** Resources a remote miner can work in a sector: its field and its rich clusters. */

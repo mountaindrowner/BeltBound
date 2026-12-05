@@ -108,7 +108,7 @@ describe('save schema 22: the v21 world moved into the doubled sectors', () => {
     if (!d.ok) throw new Error(`${d.code}: ${d.detail}`);
     const s = d.value.state;
     expect(s.schemaVersion).toBe(SAVE_SCHEMA_VERSION);
-    expect(SAVE_SCHEMA_VERSION).toBe(27);
+    expect(SAVE_SCHEMA_VERSION).toBe(28);
     // The ship: the same place in the doubled corridor, its speed and heading kept.
     expect(s.ship).toEqual({ ...raw.ship, x: raw.ship.x * 2, y: raw.ship.y * 2 });
     const dx = raw.ship.x;
@@ -130,7 +130,7 @@ describe('save schema 22: the v21 world moved into the doubled sectors', () => {
     // (v25 added the Falserocks' state to `fauna`; v26 the side thrusters to `systems`.)
     const moved = ['schemaVersion', 'ship', 'asteroids', 'sectorRocks', 'colonies', 'encounter', 'scenarios', 'pilot', 'fauna'] as const;
     const rest = (x: Record<string, unknown>): Record<string, unknown> => Object.fromEntries(Object.entries(x).filter(([k]) => !(moved as readonly string[]).includes(k)));
-    expect(rest({ ...s, systems: { ...s.systems, strafe: undefined }, markets: withoutNewListings(s.markets) } as unknown as Record<string, unknown>)).toEqual(rest(raw as unknown as Record<string, unknown>));
+    expect(rest({ ...s, systems: { ...s.systems, strafe: undefined }, openedSpots: undefined, hangar: s.hangar.map((sh) => ({ ...sh, openedSpots: undefined })), markets: withoutNewListings(s.markets) } as unknown as Record<string, unknown>)).toEqual(rest(raw as unknown as Record<string, unknown>));
     expect({ ...s.encounter, wing: [], scripted: [] }).toEqual({ ...raw.encounter, wing: [], scripted: [] });
     assertInvariants(content, s);
     // It plays on: the convoy runs, the drone works, and a save mid-way round-trips exactly.
@@ -151,6 +151,7 @@ describe('save schema 22: the v21 world moved into the doubled sectors', () => {
       schemaVersion: 21,
       pilot: undefined, // v23's field: a v21 save never had it
       fauna: { nests: {} }, // v25 added the Falserocks' fields
+      openedSpots: undefined, // v28 added the opened extra spots
       tick: 300,
       ship: { ...fresh.ship, x: 100, y: 50 },
       target: rock.id,

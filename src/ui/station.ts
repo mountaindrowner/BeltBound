@@ -1,7 +1,7 @@
 import { resourceIcon } from '../application/menu-views.ts';
 import { selectSectorMap } from '../application/navigation.ts';
 import { selectCargo } from '../application/menu-views.ts';
-import { selectContracts, selectExpeditions, selectHangar, selectTrade, selectWorkshop, type ContractView, type ModuleOffer, type SlotView, type TradeRow } from '../application/selectors.ts';
+import { selectContracts, selectExpeditions, selectHangar, selectTrade, selectWorkshop, type ContractView, type LockedSpotView, type ModuleOffer, type SlotView, type TradeRow } from '../application/selectors.ts';
 import { HULL_ROLES, type HullRole } from '../domain/content-types.ts';
 import { contactReadings } from '../domain/species.ts';
 import { h } from './dom.ts';
@@ -144,13 +144,19 @@ function workshopPage(host: PanelHost): HTMLElement {
   const hull = game.content.hulls.get(game.state.hullId)!;
   const preferred = host.mem.get('ws.socket');
   const firstEmpty = view.slots.find((s) => s.fitted === null && s.offers.some((o) => o.blocked === null)) ?? view.slots.find((s) => s.fitted === null) ?? view.slots[0];
-  const slot: SlotView | undefined = view.slots.find((s) => s.slot === preferred) ?? firstEmpty;
+  // An extra spot not opened yet (M6-HARDPOINTS-02) is a locked socket: tapping it shows the yard fee and Open.
+  const locked: LockedSpotView | undefined = view.lockedSpots.find((s) => s.spot === preferred);
+  const slot: SlotView | undefined = locked ? undefined : (view.slots.find((s) => s.slot === preferred) ?? firstEmpty);
   const setSocket = (s: string): void => {
     host.mem.set('ws.socket', s);
     host.setFocus(null);
     host.rerender();
   };
-  const fig = shipFigure(host, game.state.hullId, Object.values(game.state.fit).map((i) => game.state.modules[i]!), view.slots.map((s) => ({ slot: s.slot, type: s.type, label: s.fitted?.name ?? 'empty', selected: s.slot === slot?.slot, filled: s.fitted !== null, onClick: () => setSocket(s.slot) })), picBox(160));
+  const sockets = [
+    ...view.slots.map((s) => ({ slot: s.slot, type: s.type, label: s.fitted?.name ?? 'empty', selected: s.slot === slot?.slot, filled: s.fitted !== null, onClick: () => setSocket(s.slot) })),
+    ...view.lockedSpots.map((s) => ({ slot: s.spot, type: 'weapon', label: s.price === null ? SPOT_WORDS.socket : `${SPOT_WORDS.socket}, ${fmt(s.price)} Cr`, selected: s.spot === locked?.spot, filled: false, locked: true, onClick: () => setSocket(s.spot) })),
+  ];
+  const fig = shipFigure(host, game.state.hullId, Object.values(game.state.fit).map((i) => game.state.modules[i]!), sockets, picBox(160));
   const left: (HTMLElement | null)[] = [];
   if (view.priceNote) left.push(note(view.priceNote, 'warn', 'price-note'));
   if (view.repair) {
@@ -159,17 +165,22 @@ function workshopPage(host: PanelHost): HTMLElement {
     left.push(h('div', { class: 'repair' }, h('span', { class: 'warn' }, `Hull ${r.hull}/${r.hullMax}`), btn(label, 'hull', () => host.run(game.dispatch({ type: 'Repair' })), { id: 'btn-repair', disabled: r.affordableHull === 0 }, true)));
   }
   left.push(fig);
+  if (view.lockedSpots.length > 0) left.push(note(SPOT_WORDS.figureNote, '', 'ws-spots-note'));
   // Six large stats (masterplan §06.2 basic view), the advanced view folded away, both from the fit's own stats.
   left.push(h('div', { class: 'stats6', id: 'ship-stats' }, ...view.basic.map((c) => h('span', {}, h('small', {}, c.label), ' ', h('b', {}, c.value), c.note ? h('small', { class: 'sub' }, ` ${c.note}`) : null))));
   left.push(h('details', { class: 'advanced', id: 'ship-advanced', open: host.mem.get('ws.advanced') === 'open', toggle: (e?: Event) => { host.mem.set('ws.advanced', (e?.currentTarget as HTMLDetailsElement | undefined)?.open ? 'open' : 'shut'); } }, h('summary', {}, 'Advanced'), h('dl', {}, ...view.advanced.flatMap((r) => [h('dt', {}, r.label), h('dd', {}, r.value)]))));
 
   const list: HTMLElement[] = [];
   let detail: HTMLElement = note('This hull has no sockets.');
-  if (slot) {
+  if (locked) {
+    list.push(listHead(`${locked.spot.toUpperCase()} · ${SPOT_WORDS.head}`));
+    list.push(listRow({ key: 'open', icon: 'lock', label: locked.place, sub: locked.takes, badge: locked.price === null ? '—' : fmt(locked.price), badgeTone: locked.blocked ? 'warn' : 'gold', dim: locked.blocked !== null, attrs: { 'data-spot-row': locked.spot } }, true, (k) => host.select(k)));
+    detail = spotDetail(host, locked);
+  } else if (slot) {
     const keys = [...(slot.fitted ? ['fitted'] : []), ...slot.offers.map((o) => o.module.id)];
     const unblocked = slot.offers.find((o) => o.blocked === null);
     const focus = host.focus !== null && keys.includes(host.focus) ? host.focus : (unblocked?.module.id ?? keys[0] ?? null);
-    list.push(listHead(`${slot.slot.toUpperCase()} · ${slot.type}`));
+    list.push(listHead(`${slot.slot.toUpperCase()} · ${slot.type}${slot.spot ? ` · ${slot.spot}` : ''}`));
     if (slot.fitted) list.push(listRow({ key: 'fitted', icon: 'workshop', label: slot.fitted.name, badge: 'fitted', badgeTone: 'good' }, focus === 'fitted', (k) => host.select(k)));
     if (slot.offers.length === 0) list.push(note('Nothing else fits this socket here.'));
     for (const o of slot.offers) list.push(listRow({ key: o.module.id, icon: o.instance !== null ? 'cargo' : 'credits', label: o.module.name, badge: o.instance !== null ? 'owned' : fmt(o.price), badgeTone: o.blocked ? 'warn' : null, dim: o.blocked !== null, attrs: { 'data-offer': o.module.id, 'data-offer-slot': slot.slot } }, focus === o.module.id, (k) => host.select(k)));
@@ -190,6 +201,45 @@ function workshopPage(host: PanelHost): HTMLElement {
   }
   void hull;
   return h('div', { class: `ld workshop${host.showDetail ? ' show-detail' : ''}` }, h('div', { class: 'ld-list ws-ship' }, ...left), h('div', { class: 'ld-list' }, ...list), h('div', { class: 'ld-detail' }, h('button', { type: 'button', class: 'ld-back', click: () => host.toList() }, ico('back'), h('span', {}, 'List')), detail));
+}
+
+/**
+ * Player-facing words for extra spots (M6-HARDPOINTS-02). Writing pass: narrative/passes/2026-12-05-extra-spots.md
+ * (candidate, unvoiced). The fee and what the spot takes come from the selectors.
+ */
+const SPOT_WORDS = {
+  socket: 'locked extra spot',
+  head: 'LOCKED SPOT',
+  figureNote: 'Padlocks are extra spots. A shipyard opens them for a fee.',
+  title: (place: string): string => `Extra spot · ${place}`,
+  kind: (price: number | null): string => (price === null ? 'Locked' : `Locked · yard fee ${fmt(price)} Cr`),
+  text: (takes: string): string => `The yard cuts a new hardpoint here. It stays with this ship for good and takes ${takes}.`,
+  power: 'Whatever you fit here draws power like any other module.',
+  open: (price: number): string => `Open · −${fmt(price)}`,
+  confirm: (price: number): string => `Pay ${fmt(price)} Cr?`,
+} as const;
+
+/** A locked extra spot: what it takes, the fee, and Open with a confirm step (the OpenExtraSpot command, M6-HARDPOINTS-02). */
+function spotDetail(host: PanelHost, s: LockedSpotView): HTMLElement {
+  const { game } = host;
+  const open = (): void => {
+    const r = game.dispatch({ type: 'OpenExtraSpot', ship: s.ship, spot: s.spot, expectedFitVersion: s.fitVersion, quotedPrice: s.price ?? -1 });
+    host.run(r);
+    // The spot is an ordinary socket now: stay on it, ready to fit.
+    if (r.ok) host.setFocus(null);
+    host.rerender();
+  };
+  const button = s.price === null ? null : confirmBtn(SPOT_WORDS.open(s.price), SPOT_WORDS.confirm(s.price), { 'data-open-spot': s.spot, title: s.blocked ?? '' }, open, 'workshop');
+  if (button && s.blocked !== null) button.disabled = true;
+  if (button) button.classList.add('primary');
+  return detailPane({
+    icon: 'lock',
+    title: SPOT_WORDS.title(s.place),
+    kind: SPOT_WORDS.kind(s.price),
+    text: SPOT_WORDS.text(s.takes),
+    body: [h('p', { class: 'dt-text sub' }, SPOT_WORDS.power), s.blocked ? note(s.blocked, 'warn') : null],
+    actions: [button],
+  });
 }
 
 function offerDetail(host: PanelHost, slot: SlotView, offer: ModuleOffer, fitVersion: number, undo: HTMLElement | null): HTMLElement {

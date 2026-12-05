@@ -1,6 +1,6 @@
 import { aimWithin, arcsContain } from './arc-set.ts';
 import { SIM_HZ } from './clock.ts';
-import type { ArcDef, CombatRulesDef, Content, EnemyDef, HullDef, HullMountKind, HullSlotDef, MountKind } from './content-types.ts';
+import type { ArcDef, CombatRulesDef, Content, EnemyDef, ExtraSpotRulesDef, HullDef, HullMountKind, HullSlotDef, MountKind } from './content-types.ts';
 import { normalizeAngle } from './flight.ts';
 import type { FittedWeapon, ShipStats } from './stats.ts';
 
@@ -127,9 +127,15 @@ export function hardpointOffset(at: readonly [number, number], heading: number):
   return { x: at[0] * c - at[1] * s + 0, y: at[0] * s + at[1] * c + 0 };
 }
 
-/** A hull's weapon slot's hardpoint (content/hulls.json `at`), or null for an unknown hull or slot. */
-export function slotHardpoint(content: Content, hullId: string, slot: string): readonly [number, number] | null {
-  return content.hulls.get(hullId)?.slots.find((x) => x.id === slot && x.type === 'weapon')?.at ?? null;
+/**
+ * A hull's weapon slot's hardpoint (content/hulls.json `at`), or null for an unknown hull or slot. `opened`: the ship's
+ * opened extra spots (M6-HARDPOINTS-02), whose hardpoints are weapon slots too.
+ */
+export function slotHardpoint(content: Content, hullId: string, slot: string, opened: readonly string[] = []): readonly [number, number] | null {
+  const hull = content.hulls.get(hullId);
+  if (hull === undefined) return null;
+  const withSpots = opened.length === 0 ? hull : withOpenedSpots(hull, opened, content.shipyard.extraSpots);
+  return withSpots?.slots.find((x) => x.id === slot && x.type === 'weapon')?.at ?? null;
 }
 
 /** Ticks between a hostile's alternating guns (a broadside ripples down its flank; the renderer uses the same beat). */
@@ -170,17 +176,19 @@ export interface MiningEmitter {
 /**
  * A hull with some of its extra spots opened (M6-HARDPOINTS-01 shapes the data; M6-HARDPOINTS-02 sells the opening):
  * each opened spot is an ordinary weapon slot after the hull's own, with the spot's id, mount, position and arcs, so
- * fitting, arcs, firing and loadouts treat it like any other gun. Null when an id is not one of the hull's spots or is
- * named twice.
+ * fitting, arcs, firing and loadouts treat it like any other gun. With the yard's rules (content/shipyard.json
+ * `extraSpots.alsoTakes`), a spot also takes the module families listed for its mount (`HullSlotDef.alsoTakes`). Null
+ * when an id is not one of the hull's spots or is named twice.
  */
-export function withOpenedSpots(hull: HullDef, opened: readonly string[]): HullDef | null {
+export function withOpenedSpots(hull: HullDef, opened: readonly string[], rules: Pick<ExtraSpotRulesDef, 'alsoTakes'> | null = null): HullDef | null {
   if (opened.length === 0) return hull;
   if (new Set(opened).size !== opened.length) return null;
   const added: HullSlotDef[] = [];
   for (const id of opened) {
     const e = hull.extraMounts.find((x) => x.id === id);
     if (e === undefined) return null;
-    added.push({ id: e.id, type: 'weapon', mount: e.mount, at: e.at, ...(e.clear === undefined ? {} : { clear: e.clear }), ...(e.arcs === undefined ? {} : { arcs: e.arcs }) });
+    const also = (rules?.alsoTakes ?? []).filter((t) => t.mounts.includes(e.mount)).flatMap((t) => t.families);
+    added.push({ id: e.id, type: 'weapon', mount: e.mount, at: e.at, ...(e.clear === undefined ? {} : { clear: e.clear }), ...(e.arcs === undefined ? {} : { arcs: e.arcs }), ...(also.length === 0 ? {} : { alsoTakes: also }) });
   }
   return { ...hull, slots: [...hull.slots, ...added] };
 }
@@ -190,8 +198,12 @@ export function withOpenedSpots(hull: HullDef, opened: readonly string[]): HullD
  * beam leaves the hull and the bearings it cuts without crossing the hull (content/hull-arcs.json). A slot loaded
  * without a cast (content without hull arcs) reaches all round from its point, or from the pivot if it has none.
  */
-export function miningEmitters(hull: { readonly slots: readonly HullSlotDef[] }): MiningEmitter[] {
-  return hull.slots.filter((s) => s.type === 'mining').map((s) => ({ slot: s.id, at: s.at ?? [0, 0], arcs: s.arcs ?? [{ centre: 0, width: 360 }] }));
+export function miningEmitters(hull: { readonly slots: readonly HullSlotDef[] }, alsoCutting: readonly string[] = []): MiningEmitter[] {
+  // `alsoCutting`: opened extra spots holding a mining laser (M6-HARDPOINTS-02). Such a spot cuts wherever its beam
+  // clears the hull (its cast `clear`), as a mining slot does, not inside a gun mount's cap.
+  return hull.slots
+    .filter((s) => s.type === 'mining' || (s.alsoTakes !== undefined && alsoCutting.includes(s.id)))
+    .map((s) => ({ slot: s.id, at: s.at ?? [0, 0], arcs: (s.type === 'mining' ? s.arcs : (s.clear ?? s.arcs)) ?? [{ centre: 0, width: 360 }] }));
 }
 
 /**

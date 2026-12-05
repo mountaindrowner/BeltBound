@@ -7,6 +7,7 @@ import type { FlightInput } from '../../src/domain/flight.ts';
 import { hostileById } from '../../src/domain/hostiles.ts';
 import { cargoUsed, type GameEvent, type GameState } from '../../src/domain/state.ts';
 import { shipStats } from '../../src/domain/stats.ts';
+import { shipHull } from '../../src/domain/extra-spots.ts';
 import { stepWorld } from '../../src/domain/world-step.ts';
 
 let counter = 0;
@@ -103,8 +104,8 @@ export function assertInvariants(content: Content, state: GameState): void {
   if (new Set(fitted).size !== fitted.length) problems.push('module fitted twice');
   for (const i of fitted) if (state.modules[i] === undefined) problems.push(`fitted unowned ${i}`);
   // Every fitted slot is one of the hull's (M6-HARDPOINTS-01: a test that sets a fit by hand cannot fly a gun on a slot
-  // the hull no longer has).
-  const hull = content.hulls.get(state.hullId);
+  // the hull no longer has). M6-HARDPOINTS-02: the hull with the ship's opened extra spots.
+  const hull = content.hulls.has(state.hullId) ? shipHull(content, state) : undefined;
   for (const slot of Object.keys(state.fit)) if (!hull?.slots.some((x) => x.id === slot)) problems.push(`fitted slot ${slot} not on ${state.hullId}`);
   for (const a of state.asteroids) if (a.remaining < 0 || a.remaining > a.initialYield || !Number.isSafeInteger(a.remaining)) problems.push(`asteroid ${a.id} remaining ${a.remaining}`);
   for (const m of Object.values(state.markets)) for (const [r, n] of Object.entries(m.stock)) if (!Number.isSafeInteger(n) || n < 0) problems.push(`stock ${r}=${n}`);

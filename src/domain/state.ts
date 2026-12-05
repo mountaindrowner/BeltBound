@@ -485,6 +485,8 @@ export interface StoredShip {
   readonly name: string;
   readonly fit: Readonly<Record<string, string>>;
   readonly fitVersion: number;
+  /** Extra spots a shipyard opened on this ship, in the hull's order (M6-HARDPOINTS-02, schema 28; src/domain/extra-spots.ts). */
+  readonly openedSpots: readonly string[];
   /** Hull in milli-points; shields are always full after a stay in the hangar. */
   readonly hull: number;
   readonly station: string;
@@ -547,7 +549,7 @@ export interface PilotState {
 }
 
 export interface GameState {
-  readonly schemaVersion: 27;
+  readonly schemaVersion: 28;
   readonly contentVersion: string;
   /** Bumped by every accepted command; used to order saves. */
   readonly revision: number;
@@ -578,6 +580,11 @@ export interface GameState {
   /** slot id -> owned module instance id */
   readonly fit: Readonly<Record<string, string>>;
   readonly fitVersion: number;
+  /**
+   * Extra spots a shipyard opened on the ship being flown, in the hull's order (M6-HARDPOINTS-02, schema 28): each is
+   * a weapon slot of this ship from then on (src/domain/extra-spots.ts `shipHull`). Moves with the ship to the hangar.
+   */
+  readonly openedSpots: readonly string[];
   /** owned module instance id -> module definition id (fitted or in storage) */
   readonly modules: Readonly<Record<string, string>>;
   readonly nextInstance: number;
@@ -646,6 +653,8 @@ export type GameEvent =
   | { readonly type: 'ModuleBought'; readonly module: string; readonly instance: string; readonly credits: number }
   | { readonly type: 'ModuleInstalled'; readonly slot: string; readonly module: string }
   | { readonly type: 'ModuleRemoved'; readonly slot: string; readonly module: string }
+  /** A shipyard opened an extra spot on one of your ships for `credits` (M6-HARDPOINTS-02). */
+  | { readonly type: 'ExtraSpotOpened'; readonly ship: string; readonly hull: string; readonly spot: string; readonly credits: number }
   | { readonly type: 'DialogueOpened'; readonly dialogue: string }
   | { readonly type: 'ChoiceResolved'; readonly dialogue: string; readonly node: string; readonly choice: string }
   | { readonly type: 'DialogueClosed'; readonly dialogue: string }

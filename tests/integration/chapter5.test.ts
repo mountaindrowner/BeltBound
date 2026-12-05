@@ -4,7 +4,6 @@ import { decodeSave, encodeSave } from '../../src/application/save-codec.ts';
 import { selectDialogue, selectExpeditions, selectHud, selectJournal, selectTransmissionLog } from '../../src/application/selectors.ts';
 import { bundledContent } from '../../src/content/bundled.ts';
 import { loadContent } from '../../src/content/load.ts';
-import { withOpenedSpots } from '../../src/domain/arcs.ts';
 import { applyCommand, FUEL_CELL } from '../../src/domain/commands.ts';
 import type { DialogueDef } from '../../src/domain/content-types.ts';
 import { expeditionOf } from '../../src/domain/expeditions.ts';
@@ -15,7 +14,7 @@ import type { GameEvent, GameState, StoredShip } from '../../src/domain/state.ts
 import { shipStats } from '../../src/domain/stats.ts';
 import { stepWorld } from '../../src/domain/world-step.ts';
 import { enterSector, gateRoute, visibleContacts } from '../../src/domain/world.ts';
-import { fightFlagship } from './encounter-helpers.ts';
+import { boughtSpot, fightFlagship } from './encounter-helpers.ts';
 import { assertInvariants, cmd, flyTo, must, openWorld, rawContent, steps } from './helpers.ts';
 import { lessonsDue } from '../../src/domain/tutorial.ts';
 
@@ -230,7 +229,7 @@ function chapterFourDone(route: 'fight' | 'hold' | 'ceasefire' = 'ceasefire', sh
   s = applyEffects(content, s, [{ type: 'giveStorage', resource: R('ferrite-plates'), units: 40, site: HOME_SITE }, { type: 'giveStorage', resource: R('glass'), units: 14, site: HOME_SITE }], []);
   for (const [def, socket] of [['building.industry.refinery', 0], ['building.power.solar-array', 1], ['building.power.solar-array', 2], ['building.storage.depot', 3], ['building.storage.depot', 4], ['building.industry.smelter', 5], ['building.industry.assembler', 6]] as const) s = must(content, s, { type: 'Build', def, socket });
   const modules = { ...s.modules, 'module-instance.80': 'module.utility.cargo-rack', 'module-instance.81': 'module.weapon.autocannon-mk1', 'module-instance.82': 'module.weapon.pulse-laser-mk1', 'module-instance.83': 'module.weapon.ion-cannon-mk1' };
-  const jackal: StoredShip = { id: 'ship.instance.3', hullId: 'hull.ragline.jackal', name: 'Jackal', fit: { 'weapon-1': 'module-instance.81', 'weapon-2': 'module-instance.82' }, fitVersion: 1, hull: 250_000, station: 'station.kepler.crown-watch', job: null };
+  const jackal: StoredShip = { id: 'ship.instance.3', hullId: 'hull.ragline.jackal', name: 'Jackal', fit: { 'weapon-1': 'module-instance.81', 'weapon-2': 'module-instance.82' }, fitVersion: 1, openedSpots: [], hull: 250_000, station: 'station.kepler.crown-watch', job: null };
   s = { ...s, credits, modules, fit: { ...s.fit, 'utility-1': 'module-instance.80' }, fitVersion: s.fitVersion + 1, hangar: [jackal], nextShip: 4 };
   if (ship === 'mule') s = { ...s, hullId: 'hull.union.mule', shipName: 'Mule', fitVersion: s.fitVersion + 1 };
   const rewarded = Object.fromEntries(CH1_4.flatMap((m) => content.missions.get(m)!.rewards.flatMap((e) => (e.type === 'flag' ? [[e.key, true] as const] : []))));
@@ -628,8 +627,8 @@ describe('chapter 5.2, A Thousand Tons', () => {
     let s = tonsStarted(chapterFourDone(), 'sign');
     // A chapter 5 fit on the Jackal (AC, railgun, ion; sink, shield booster, armour), as the TTK harness flies it. Since
     // M6-HARDPOINTS-01 the Jackal has two gun mounts; the chapter 5 player has bought its extra spot (owner: upgraded for
-    // a fee, M6-HARDPOINTS-02) and the ion sits there, its old third mount.
-    const spotted = { ...content, hulls: new Map(content.hulls).set('hull.ragline.jackal', withOpenedSpots(content.hulls.get('hull.ragline.jackal')!, ['extra-1'])!) };
+    // a fee, M6-HARDPOINTS-02: bought here through the OpenExtraSpot command) and the ion sits there, its old third mount.
+    s = boughtSpot(content, { ...s, hullId: 'hull.ragline.jackal', shipName: 'Jackal', fit: {}, fitVersion: s.fitVersion + 1, openedSpots: [] }, 'extra-1');
     const fit = { 'weapon-1': 'module.weapon.autocannon-mk1', 'weapon-2': 'module.weapon.railgun-mk1', 'extra-1': 'module.weapon.ion-cannon-mk1', 'utility-1': 'module.defence.thermal-sink', 'utility-2': 'module.defence.shield-booster', 'utility-3': 'module.defence.armour-tile' };
     const modules: Record<string, string> = { ...s.modules };
     const slots: Record<string, string> = {};
@@ -638,12 +637,13 @@ describe('chapter 5.2, A Thousand Tons', () => {
       slots[slot] = `module-instance.${300 + i}`;
     });
     s = { ...s, hullId: 'hull.ragline.jackal', shipName: 'Jackal', modules, fit: slots, fitVersion: s.fitVersion + 1, cargo: {} };
-    const stats = shipStats(spotted, s);
+    const stats = shipStats(content, s);
     s = { ...s, combat: { ...s.combat, hull: stats.hullMax * 1000, shield: stats.shieldMax * 1000 } };
     s = calm(go(s, CORE));
     s = at(s, 900 - 1000, -150);
     const reputation = { ...s.reputation };
-    const log = fightFlagship(spotted, calm(s), 14 * MINUTE, 0.3);
+    expect(s.openedSpots).toEqual(['extra-1']);
+    const log = fightFlagship(content, calm(s), 14 * MINUTE, 0.3);
     expect(log.events).toContainEqual({ type: 'EncounterResolved', encounter: MAW, outcome: 'destroyed' });
     const minutes = log.ticks / MINUTE;
     TIMES.maw = minutes;

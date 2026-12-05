@@ -32,6 +32,7 @@ import { pulseSignals } from '../domain/scanner.ts';
 import { NO_INPUT, type FlightInput } from '../domain/flight.ts';
 import type { GameEvent } from '../domain/state.ts';
 import { fittedModuleIds, shipStats, type FittedWeapon } from '../domain/stats.ts';
+import { shipHull } from '../domain/extra-spots.ts';
 import { blastTicks, cameraKick, hullShove, muzzleBlast } from './muzzle-blast.ts';
 import type { AssetRegistry, RegistryBackground, RegistrySprite } from './asset-registry.ts';
 import { edgeMarkerPoint, type Rect } from './edge-markers.ts';
@@ -1174,7 +1175,8 @@ export class FlightScene extends Phaser.Scene {
   /** The fitted modules' snap-on kits at their slots' anchors (src/render/weapon-mounts.ts `kitPlacements`). */
   private syncKits(): void {
     const { game, registry } = this.deps;
-    const hull = game.content.hulls.get(game.state.hullId)!;
+    // The ship's hull with its opened extra spots (M6-HARDPOINTS-02): a kit in one draws on its `extra-N` anchor.
+    const hull = shipHull(game.content, game.state);
     const fitted = Object.entries(game.state.fit).map(([slot, instance]) => {
       const def = game.content.modules.get(game.state.modules[instance]!)!;
       return { slot, kit: def.kit, composite: hull.spriteByModule[def.id] !== undefined };
@@ -1742,7 +1744,7 @@ export class FlightScene extends Phaser.Scene {
         if (w?.def.missile) {
           age = state.tick - missileLaunchTick(m.expiresTick, w.def.missile);
           const tip = this.playerMuzzle(w.slot, mounts[i]!, heading);
-          const at = slotHardpoint(game.content, state.hullId, w.slot);
+          const at = slotHardpoint(game.content, state.hullId, w.slot, state.openedSpots);
           const from = at === null ? { x: 0, y: 0 } : hardpointOffset(at, heading);
           muzzle = { x: tip.x - from.x, y: tip.y - from.y };
         }
@@ -2662,9 +2664,11 @@ export class FlightScene extends Phaser.Scene {
     // and parks at its limit (ochre tip) when the rock is where its beam would cross the ship. Shown while a rock is
     // selected; each fitted module cuts with its own beam. Presentation only: the simulation cuts as before (the mining
     // rate is the fitted modules' sum, src/domain/stats.ts).
-    const hullDef = game.content.hulls.get(state.hullId);
+    // An opened extra spot holding a mining laser (M6-HARDPOINTS-02) cuts from its own emitter too.
+    const hullDef = game.content.hulls.has(state.hullId) ? shipHull(game.content, state) : undefined;
     const rock = state.asteroids.find((a) => a.id === state.target);
-    const emitters = hullDef === undefined || rock === undefined || state.dockedAt !== null ? [] : miningEmitters(hullDef).filter((e) => state.fit[e.slot] !== undefined);
+    const spotCutters = Object.entries(state.fit).filter(([slot, i]) => /^extra-\d+$/.test(slot) && (game.content.modules.get(state.modules[i]!)?.effects.miningRateMilli ?? 0) > 0).map(([slot]) => slot);
+    const emitters = hullDef === undefined || rock === undefined || state.dockedAt !== null ? [] : miningEmitters(hullDef, spotCutters).filter((e) => state.fit[e.slot] !== undefined);
     const heads = emitters.map((e) => {
       const at = rotateAnchor(e.at[0], e.at[1], heading);
       return { at, head: cutterHead(e, heading, relativeBearing(heading, sx + at.x, sy + at.y, rock!.x, rock!.y)) };

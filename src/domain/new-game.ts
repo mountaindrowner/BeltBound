@@ -35,7 +35,7 @@ export function createNewGame(content: Content): GameState {
   const active = Object.fromEntries(opening.map((m) => [m.id, { stage: 0, counts: {}, done: [], missed: [], startedTick: 0 }]));
 
   return {
-    schemaVersion: 27,
+    schemaVersion: 28,
     contentVersion: def.contentVersion,
     revision: 0,
     tick: 0,
@@ -59,6 +59,7 @@ export function createNewGame(content: Content): GameState {
     scanner: { readyTick: 0, deep: null, knownRocks: [], organisms: [] },
     fit,
     fitVersion: 1,
+    openedSpots: [],
     modules,
     nextInstance: next,
     cargo: {},

@@ -47,7 +47,7 @@ export const EVENT_CATEGORY: Readonly<Partial<Record<GameEvent['type'], MessageC
   // Trade, credits and things given or bought.
   Sold: 'trade', ShipSold: 'trade', FleetSold: 'trade', DroneSold: 'trade', DockTraded: 'trade', CreditsPaid: 'trade', HullBought: 'trade',
   Repaired: 'trade', AmendsMade: 'trade', Salvaged: 'trade', RandomFindTaken: 'trade', HullGiven: 'trade', GoodsGiven: 'trade', ModuleGiven: 'trade', BuildingGranted: 'trade',
-  DroneGiven: 'trade', HullGranted: 'trade', EscrowSettled: 'trade', HullManufactured: 'trade', HullContracted: 'trade', FleetBought: 'trade', ModuleInstalled: 'trade',
+  DroneGiven: 'trade', HullGranted: 'trade', EscrowSettled: 'trade', HullManufactured: 'trade', HullContracted: 'trade', FleetBought: 'trade', ModuleInstalled: 'trade', ExtraSpotOpened: 'trade',
   // Combat: hostiles, boarding, bosses and their mechanics.
   EnemySpawned: 'combat', EnemyDestroyed: 'combat', EnemyLeft: 'combat', EnemyDisabled: 'combat', ShipDisabled: 'combat', PatrolProvoked: 'combat',
   BoardingStarted: 'combat', BoardingBroken: 'combat', BoardingRepelled: 'combat', ShipCaptured: 'combat', EnemySurrendered: 'combat', WreckRecovered: 'combat',
@@ -120,6 +120,8 @@ export class EventNews {
       if (e.type === 'MiningStopped' && REASONS[e.reason]) say(e, REASONS[e.reason]!, 2200, SHORT_REASONS[e.reason], e.reason === 'cargo-full' ? 'cargo' : 'mine');
       if (e.type === 'Sold') say(e, `Sold ${e.units} for ${fmt(e.credits)} Cr${e.fee > 0 ? ` (brokerage ${fmt(e.fee)})` : ''}`, 2200, `Sold ${e.units}`, 'cargo');
       if (e.type === 'ModuleInstalled') say(e, `${content.modules.get(e.module)!.name} fitted`);
+      // M6-HARDPOINTS-02 (narrative/passes/2026-12-05-extra-spots.md): the ship it was opened on, and the fee.
+      if (e.type === 'ExtraSpotOpened') say(e, `Extra spot open on your ${e.ship === state.activeShipId ? state.shipName : (state.hangar.find((sh) => sh.id === e.ship)?.name ?? 'ship')} (${fmt(e.credits)} Cr)`, 2600, 'Extra spot open', 'workshop');
       if (e.type === 'Claimed') say(e, state.colonies.length > 1 ? `Claim registered: claim ${state.colonies.length} of ${state.claimSlots}. This rock is yours too.` : 'Claim registered. This rock is yours.');
       if (e.type === 'LaneJumped') say(e, `Lane transit to ${content.systems.get(e.system)!.name}… (${e.fuel} fuel cell${e.fuel === 1 ? '' : 's'} burned)`, 2600, `Lane transit · ${e.fuel} fuel`, 'gate');
       // Arriving, the sector's name shows and fades (M5-HUD-01); the message log keeps the line.

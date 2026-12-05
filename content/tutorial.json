@@ -289,6 +289,14 @@
       "target": "yard",
       "text": "Your shipyard builds hulls from this rock's storage. [[SHOW PLANS]]: each bill says what is short.",
       "detail": "The job holds its materials and fee, so a cancel returns all of it. A medium hull takes two active minutes, then waits in the hangar at this rock's station."
+    },
+    {
+      "id": "lesson.extra-spots",
+      "trigger": "spots-at-yard",
+      "done": "spot-opened",
+      "target": "extra-spot",
+      "text": "Tap a padlock in the [[WORKSHOP]]. This yard opens extra spots for a fee.",
+      "detail": "An opened spot stays with this ship. Each new one costs half as much again as the last.\nAnything fitted there draws power. The reactor has been informed."
     }
   ]
 }
