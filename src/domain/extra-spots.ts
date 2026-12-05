@@ -5,12 +5,16 @@ import type { GameState, StoredShip } from './state.ts';
 
 /**
  * Extra spots bought at a shipyard (M6-HARDPOINTS-02; owner 2026-12-05 on the Jackal losing its third gun: "That's
- * fine. We should be able to upgrade it. With fists.", read as fees). A hull's `extraMounts` are hardpoints it does
- * not come with; a station shipyard's Workshop opens one on a ship for a yard fee, and from then on that ship has an
+ * fine. We should be able to upgrade it. With fists.", meaning fees: confirmed by the owner, M6-HARDPOINTS-03). A
+ * hull's `extraMounts` are hardpoints it does not come with; a station shipyard's Workshop opens one on a ship for a yard fee, and from then on that ship has an
  * ordinary weapon slot there (`withOpenedSpots`). Each ship keeps its own list of opened spots (`GameState.openedSpots`
  * for the ship being flown, `StoredShip.openedSpots` in the hangar); it moves with the ship and is never undone.
  * Pure: the fee rule is content (content/shipyard.json `extraSpots`), the command is `OpenExtraSpot`
  * (src/domain/commands.ts) and the Workshop previews with the same functions (src/application/selectors.ts).
+ *
+ * Resale (M6-HARDPOINTS-03; owner 2026-12-05: "Selling an upgraded ship: get half the extra-spot fees back"): each ship
+ * also keeps what was actually paid for each opened spot (`spotFees`, standing included), and the broker adds
+ * `resalePermille` of their sum to its offer for the hull (`spotRefund`; `saleOffer` in src/domain/commands.ts).
  */
 
 /** A ship as far as its hardpoints go: its hull and the spots opened on it. */
@@ -81,10 +85,10 @@ export interface SpotQuote {
 }
 
 /** The ship a spot command names: the one being flown, or one parked in the hangar. */
-export function spotShipById(state: GameState, shipId: string): (SpotShip & { readonly name: string; readonly fitVersion: number; readonly parked: StoredShip | null }) | null {
-  if (shipId === state.activeShipId) return { hullId: state.hullId, openedSpots: state.openedSpots, name: state.shipName, fitVersion: state.fitVersion, parked: null };
+export function spotShipById(state: GameState, shipId: string): (SpotShip & { readonly spotFees: Readonly<Record<string, number>>; readonly name: string; readonly fitVersion: number; readonly parked: StoredShip | null }) | null {
+  if (shipId === state.activeShipId) return { hullId: state.hullId, openedSpots: state.openedSpots, spotFees: state.spotFees, name: state.shipName, fitVersion: state.fitVersion, parked: null };
   const sh = state.hangar.find((x) => x.id === shipId);
-  return sh ? { hullId: sh.hullId, openedSpots: sh.openedSpots, name: sh.name, fitVersion: sh.fitVersion, parked: sh } : null;
+  return sh ? { hullId: sh.hullId, openedSpots: sh.openedSpots, spotFees: sh.spotFees, name: sh.name, fitVersion: sh.fitVersion, parked: sh } : null;
 }
 
 /** The yard station the player is docked at, or null. */
@@ -133,6 +137,26 @@ export function spotQuotes(content: Content, state: GameState, shipId: string): 
     const q = openSpotQuote(content, state, shipId, spot.id);
     return { spot, opened: false, price: q.price, blocker: q.blocker };
   });
+}
+
+/** What selling a ship gives back for its opened spots: `resalePermille` of the fees paid, rounded down, and how many. */
+export function spotRefund(content: Content, spotFees: Readonly<Record<string, number>>): { readonly credits: number; readonly spots: number } {
+  const fees = Object.values(spotFees);
+  const rules = content.shipyard.extraSpots;
+  const paid = fees.reduce((sum, fee) => sum + fee, 0);
+  return { credits: rules === null ? 0 : Math.floor((paid * rules.resalePermille) / 1000), spots: fees.length };
+}
+
+/**
+ * The fees a save from before schema 29 is taken to have paid for its opened spots (it kept no record): the list fee
+ * with no standing, the spots taken in the hull's order, so the n-th costs `extraSpotPrice(…, n − 1)`. The total is
+ * what the list fee rule charges for that many spots on that hull whatever the order they were bought in.
+ */
+export function listSpotFees(content: Content, hullId: string, opened: readonly string[]): Record<string, number> {
+  const rules = content.shipyard.extraSpots;
+  const hull = content.hulls.get(hullId);
+  if (rules === null || hull === undefined) return Object.fromEntries(opened.map((id) => [id, 0]));
+  return Object.fromEntries(sortedSpots(hull, opened).map((id, n) => [id, extraSpotPrice(rules, hull, n)]));
 }
 
 /** The opened spot ids in the hull's own order (so slot order, and firing order, never depend on when they were bought). */

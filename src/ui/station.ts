@@ -342,7 +342,12 @@ function hangarPage(host: PanelHost): HTMLElement {
       title: own.name === own.hullName ? own.name : `${own.name} (${own.hullName})`,
       kind: `${maker(own.manufacturer)} · ${own.condition}`,
       text: own.summary,
-      body: [own.blocked ? note(own.blocked, 'warn') : null, own.fleet ? fleetBlock(host, own.id, own.name, own.fleet, null) : note('Each ship keeps its own fit and damage; modules come from one shared locker.'), facts(monitorFact(own.hull))],
+      body: [
+        own.blocked ? note(own.blocked, 'warn') : null,
+        own.fleet ? fleetBlock(host, own.id, own.name, own.fleet, null) : note('Each ship keeps its own fit and damage; modules come from one shared locker.'),
+        // Half the extra spots' yard fees come back on sale (M6-HARDPOINTS-03): said where the sale price is.
+        facts([...(sale !== null && own.spotRefund !== null ? [{ icon: 'credits' as const, text: own.spotRefund.line, tone: 'good' as const, attrs: { 'data-spot-refund': String(own.spotRefund.credits) } }] : []), ...monitorFact(own.hull)]),
+      ],
       actions: [
         own.active ? btn('Flying', 'ship', () => undefined, { disabled: true, 'aria-pressed': 'true' }) : btn('Fly this ship', 'ship', () => host.run(game.dispatch({ type: 'SwitchShip', ship: own.id })), { 'data-fly': own.id, disabled: own.blocked !== null }, true),
         sale === null ? null : confirmBtn(`Sell · +${fmt(sale)}`, `Confirm sale · +${fmt(sale)}`, { 'data-sell-ship': own.id }, () => host.run(game.dispatch({ type: 'SellShip', ship: own.id })), 'credits'),

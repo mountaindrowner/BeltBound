@@ -59,13 +59,14 @@ describe('save schema 28: opened extra spots', () => {
   it('a v27 save written by the 7ce47b6 build (a Jackal docked at Dock Nine, a Kestrel and a Needle in the hangar) loads with no spot opened', () => {
     const { raw, s } = loadFixture();
     expect(raw.schemaVersion).toBe(27);
-    expect(SAVE_SCHEMA_VERSION).toBe(28);
-    expect(s.schemaVersion).toBe(28);
+    expect(SAVE_SCHEMA_VERSION).toBe(29);
+    expect(s.schemaVersion).toBe(29);
     expect(s.openedSpots).toEqual([]);
     expect(s.hangar.map((h) => [h.hullId, h.openedSpots])).toEqual([['hull.union.kestrel', []], ['hull.vela.needle', []]]);
     // Everything else is as written.
     for (const k of ['tick', 'ship', 'credits', 'hullId', 'fit', 'fitVersion', 'modules', 'rng', 'cargo', 'dockedAt'] as const) expect(s[k], k).toEqual(raw[k]);
-    expect(s.hangar.map(({ openedSpots, ...h }) => (void openedSpots, h))).toEqual(raw.hangar);
+    expect(s.hangar.map(({ openedSpots, spotFees, ...h }) => (void openedSpots, void spotFees, h))).toEqual(raw.hangar);
+    expect([s.spotFees, ...s.hangar.map((h) => h.spotFees)]).toEqual([{}, {}, {}]);
     assertInvariants(content, s);
     const back = decodeSave(encodeSave(s, 8, 2, content), content);
     expect(back.ok && back.value.state).toEqual(s);
@@ -81,7 +82,7 @@ describe('save schema 28: opened extra spots', () => {
     const ion = instanceOf(s, ION);
     expect(bad({ ...s, fit: { ...s.fit, 'extra-1': ion } })).toMatchObject({ ok: false, code: 'invalid' });
     // The same fit with the spot opened is a fine save.
-    const good = bad({ ...s, openedSpots: ['extra-1'], fit: { ...s.fit, 'extra-1': ion } });
+    const good = bad({ ...s, openedSpots: ['extra-1'], spotFees: { 'extra-1': 1700 }, fit: { ...s.fit, 'extra-1': ion } });
     expect(good.ok).toBe(true);
   });
 });

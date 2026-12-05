@@ -1,0 +1,46 @@
+M6-HARDPOINTS-03: the owner's answers on hardpoints (counts in the text, half the spot fees back)
+=================================================================================================
+
+Evidence notes. The write-up is in docs/production/STATUS.md (entry "M6-HARDPOINTS-03"); the rules are in
+docs/production/DECISIONS.md. Branch m6-hardpoints-03 from claude/optimistic-newton-c2ems9 at 4bdb869. Not merged,
+not pushed. Words and audio are candidate until the owner reviews them.
+
+Files here
+----------
+- changed-clips.txt: every file under audio/voice/ whose SHA-256 changed (3 of 1,233), Mara's clip before and after.
+- asr.json: Whisper base.en on Mara's new and old clip (WER 10.3% both; "two gun mounts" heard exactly).
+- economy-before.md: node tools/balance/run.ts 20 90 on 4bdb869 (extracted with git archive).
+- economy-after.md: the same on this branch's tree before commit (labelled "m6-hardpoints-03-worktree").
+- {phone,pc}-hangar-1-jackal.png, -2-confirm.png, -3-sold.png and capture-log.txt: node tools/qa/spot-resale-capture.ts
+  on the production build (phone 844x390 DPR 2, PC 1280x720).
+- make-v28-fixture.ts.txt: the script that wrote tests/fixtures/save-v28-jackal-one-spot-kestrel-two-spots-dock-nine.json
+  with the 4bdb869 build (run from an extracted copy of that commit, with the v27 fixture as input).
+
+Headless check (capture-log.txt)
+--------------------------------
+Both views: a Jackal with extra-1 opened for 1,700 Cr is parked at Dock Nine (the pilot flies the Kestrel). Hangar tab,
+the Jackal's row tapped: the line reads "Includes half the yard fee for 1 extra spot (850 Cr)", the button
+"Sell · +4,350". Sell, then "Confirm sale · +4,350": credits 14,300 -> 18,650 (+4,350 = bare hull 3,500 + 850).
+No console errors.
+
+Economy shift
+-------------
+Credits identical in all 80 runs: no scripted pilot sells a ship with an opened spot. Net worth counts each owned ship
+at the sale offer, so the 9 hunter runs that open the Kestrel's 500 Cr spot are worth +250 from then on (worth_30/60/90
+in runs.csv). Every median in the report is unchanged; the hunter's 90th-percentile credits/hour 1,446 -> 1,696.
+
+Checks
+------
+npm run art:compile exit 0; npm run check exit 0 (98 files, 1,285 tests); npm run build exit 0. A first npm run check
+timed out two slow tests (the chapter 5.2 wager, the hangar catalogue) while two balance runs held the CPU; rerun alone,
+all passed.
+
+Not verified
+------------
+- Not played by a person or on a device; qa:capture not run (brief).
+- Nobody has listened to Mara's new clip.
+- The changed hull descriptions were not captured in the game.
+- On the phone the resale line wraps before "Cr)"; on PC it sits in the right column, away from the Sell button.
+- 20 seeds; no agent sells an upgraded ship, so the refund's effect on real play is not measured.
+- Ships in saves migrated from v28 are credited the list fee for their spots (no standing), which can differ by a few
+  percent from what was actually paid.

@@ -487,6 +487,8 @@ export interface StoredShip {
   readonly fitVersion: number;
   /** Extra spots a shipyard opened on this ship, in the hull's order (M6-HARDPOINTS-02, schema 28; src/domain/extra-spots.ts). */
   readonly openedSpots: readonly string[];
+  /** What was paid to open each of those spots, by spot id (M6-HARDPOINTS-03, schema 29): the broker refunds half on sale. */
+  readonly spotFees: Readonly<Record<string, number>>;
   /** Hull in milli-points; shields are always full after a stay in the hangar. */
   readonly hull: number;
   readonly station: string;
@@ -549,7 +551,7 @@ export interface PilotState {
 }
 
 export interface GameState {
-  readonly schemaVersion: 28;
+  readonly schemaVersion: 29;
   readonly contentVersion: string;
   /** Bumped by every accepted command; used to order saves. */
   readonly revision: number;
@@ -585,6 +587,11 @@ export interface GameState {
    * a weapon slot of this ship from then on (src/domain/extra-spots.ts `shipHull`). Moves with the ship to the hangar.
    */
   readonly openedSpots: readonly string[];
+  /**
+   * Credits paid to open each of the flown ship's spots, by spot id (M6-HARDPOINTS-03, schema 29; standing included).
+   * Selling the ship refunds `resalePermille` of their sum (src/domain/extra-spots.ts `spotRefund`). Moves with the ship.
+   */
+  readonly spotFees: Readonly<Record<string, number>>;
   /** owned module instance id -> module definition id (fitted or in storage) */
   readonly modules: Readonly<Record<string, string>>;
   readonly nextInstance: number;
@@ -721,7 +728,7 @@ export type GameEvent =
   | { readonly type: 'FluencyReached'; readonly language: string; readonly rank: 'unfamiliar' | 'conversational' | 'fluent' | 'specialist' }
   | { readonly type: 'ChatterHeard'; readonly utterance: string }
   | { readonly type: 'PhrasebookBought'; readonly language: string; readonly credits: number }
-  | { readonly type: 'ShipSold'; readonly ship: string; readonly hull: string; readonly credits: number; readonly modulesReturned: number }
+  | { readonly type: 'ShipSold'; readonly ship: string; readonly hull: string; readonly credits: number; readonly spotRefund: number; readonly modulesReturned: number }
   | { readonly type: 'HullBought'; readonly ship: string; readonly hull: string; readonly credits: number }
   | { readonly type: 'ShipSwitched'; readonly from: string; readonly to: string; readonly hull: string }
   | { readonly type: 'Repaired'; readonly hull: number; readonly credits: number }

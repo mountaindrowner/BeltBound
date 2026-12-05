@@ -341,7 +341,7 @@
       "bounty": 6000,
       "fleeBelowPercent": 0,
       "fleeSpeedPercent": 100,
-      "description": "The Red Wake's raider flagship: a Helix Leviathan taken off the Crown corridor, its eight turrets kept and its colours burned off. It screens with pickets, hides behind a shield wall and rams what will not move.",
+      "description": "The Red Wake's raider flagship: a Helix Leviathan taken off the Crown corridor, its eight gun mounts kept and its colours burned off. It screens with pickets, hides behind a shield wall and rams what will not move.",
       "captureHull": "hull.helix.leviathan",
       "security": 500,
       "surrender": null,

@@ -1,0 +1,29 @@
+// Writes a v28 save with the 4bdb869 build: the v27 fixture (a Jackal docked at Dock Nine, a Kestrel and a Needle in
+// the hangar) with extra spots opened through the real OpenExtraSpot command: the Jackal's extra-1, the Kestrel's
+// extra-2 then extra-1 (two spots at escalating fees). M6-HARDPOINTS-03 fixture for the v28 -> v29 migration.
+import { readFileSync, writeFileSync } from 'node:fs';
+import { decodeSave, encodeSave, SAVE_SCHEMA_VERSION } from '../src/application/save-codec.ts';
+import { bundledContent } from '../src/content/bundled.ts';
+import { applyCommand } from '../src/domain/commands.ts';
+import { openSpotQuote } from '../src/domain/extra-spots.ts';
+import type { GameState } from '../src/domain/state.ts';
+
+const content = bundledContent();
+const text = readFileSync(process.argv[2]!, 'utf8').trim();
+const d = decodeSave(text, content);
+if (!d.ok) throw new Error(d.detail);
+let s: GameState = d.value.state;
+let n = 0;
+const open = (ship: string, spot: string): void => {
+  const q = openSpotQuote(content, s, ship, spot);
+  const fv = ship === s.activeShipId ? s.fitVersion : s.hangar.find((h) => h.id === ship)!.fitVersion;
+  const r = applyCommand(content, s, { id: `fixture.v28.${n++}`, type: 'OpenExtraSpot', ship, spot, expectedFitVersion: fv, quotedPrice: q.price ?? -1 });
+  if (!r.ok) throw new Error(`${r.code} ${r.detail}`);
+  console.log('opened', ship, spot, 'for', q.price);
+  s = r.value.state;
+};
+open(s.activeShipId, 'extra-1');
+open('ship.instance.1', 'extra-2');
+open('ship.instance.1', 'extra-1');
+console.log('schema', SAVE_SCHEMA_VERSION, 'credits', s.credits, s.openedSpots, JSON.stringify(s.hangar.map((h) => [h.id, h.openedSpots])));
+writeFileSync(process.argv[3]!, encodeSave(s, 8, 1796400600000, content) + '\n');

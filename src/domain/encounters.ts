@@ -156,7 +156,7 @@ export function parkHull(content: Content, state: GameState, hullId: string, hul
   const id = `ship.instance.${state.nextShip}`;
   const sameKind = 1 + state.hangar.filter((sh) => sh.hullId === prize.id).length + (state.hullId === prize.id ? 1 : 0);
   const hull = Math.max(1000, Math.min(prize.base.hull * 1000, hullMilli));
-  const stored: StoredShip = { id, hullId: prize.id, name: sameKind > 1 ? `${prize.name} ${sameKind}` : prize.name, fit: {}, fitVersion: 1, openedSpots: [], hull, station, job: null };
+  const stored: StoredShip = { id, hullId: prize.id, name: sameKind > 1 ? `${prize.name} ${sameKind}` : prize.name, fit: {}, fitVersion: 1, openedSpots: [], spotFees: {}, hull, station, job: null };
   return { state: { ...state, hangar: [...state.hangar, stored], nextShip: state.nextShip + 1 }, ship: id };
 }
 

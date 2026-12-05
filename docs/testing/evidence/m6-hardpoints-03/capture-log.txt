@@ -1,0 +1,11 @@
+phone: Jackal opened extra-1 for 1700 Cr; bare hull offer 3500 Cr
+phone: refund line "Includes half the yard fee for 1 extra spot (850 Cr)" (data-spot-refund=850); sell button "Sell · +4,350"
+phone: confirm button "Confirm sale · +4,350"
+phone: credits 14300 -> 18650 (+4350; expected 3500 + 850 = 4350)
+phone: OK
+pc: Jackal opened extra-1 for 1700 Cr; bare hull offer 3500 Cr
+pc: refund line "Includes half the yard fee for 1 extra spot (850 Cr)" (data-spot-refund=850); sell button "Sell · +4,350"
+pc: confirm button "Confirm sale · +4,350"
+pc: credits 14300 -> 18650 (+4350; expected 3500 + 850 = 4350)
+pc: OK
+console errors: none

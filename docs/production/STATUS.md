@@ -40,6 +40,33 @@ The owner answered M6-VOICE-PIP-01's questions. Branch `m6-voice-pip-02`. **Part
 - Not on a device. The replay clip and the chip's voice are checked by unit tests, not in a browser. `qa:capture` not run.
 - "Hull" is not fixed. Owner choice is in NEXT.
 
+## 2026-12-05 — the owner's answers on hardpoints: counts in the text, half the spot fees back (M6-HARDPOINTS-03, P9 ships)
+
+The owner's answers to M6-HARDPOINTS-01/02: "with fists" meant fees (confirmed); fix the ship descriptions and re-record Mara's line (yes); selling an upgraded ship gives back half the extra-spot fees; custom ship building "Not yet. Later. Maybe. Eventually." (parked). Branch `m6-hardpoints-03`. **Save schema 29.** **Built, candidate: the words and Mara's clip wait for the owner.** Rules in DECISIONS; evidence `docs/testing/evidence/m6-hardpoints-03/` (`notes.txt`).
+
+- **Hull text.** Every gun, turret and cutter count checked against `content/hulls.json` and fixed with the voice and jokes kept (`narrative/passes/2026-12-05-hardpoint-counts.md`): Jackal "Tough, two gun mounts to starboard, two cutting lasers at the port bow, room for cargo." (was "three weapon mounts … no mining gear"); Wasp three → five gun mounts; Dredger three → two cutters; Titan Five → Four excavation tools; Lantern "a light mining tool" → "two light mining tools"; Leviathan "eight turrets" → "eight gun mounts". Found in the sweep: the Gnat hull "a welded-on gun" → "three welded-on guns"; the Crownbreaker (a Leviathan) "its eight turrets kept" → "its eight gun mounts kept".
+- **Mara.** `mara-prize.report`: "Ragline hull, three gun mounts" → "two gun mounts", re-rendered in her cast voice through the same chain. No other voiced line states a count.
+- **Resale.** Each ship keeps what was actually paid for each opened spot (`spotFees`, standing included); selling it adds half their sum to the broker's bare-hull price (`saleOffer`; `resalePermille` 500 in `content/shipyard.json`). The Hangar shows "Includes half the yard fee for 1 extra spot (850 Cr)" beside Sell, and Sell's price includes it. Jackal at Dock Nine: 3,500 bare, 4,350 with one spot opened at 1,700 (850 more).
+- **Save schema 29.** `spotFees` on the flown ship and each hangar ship. v28 saves: each opened spot is credited the list fee with no standing, in the hull's order.
+- **PIP's extra-spots lesson** unchanged: resale is said where the price is, the detail is at 27 of 30 words, and the lesson is voiced.
+- **Ship builder** paper marked parked by the owner (`docs/design/ship-builder.md`).
+
+### Verified
+- `tests/integration/spot-resale.test.ts` (11 tests): v28 fixture `save-v28-jackal-one-spot-kestrel-two-spots-dock-nine.json` (written by the 4bdb869 build with the real OpenExtraSpot) migrates to Jackal `{extra-1: 1700}`, Kestrel `{extra-1: 500, extra-2: 750}`, Needle `{}` and round-trips; forged fee records refused; fees recorded on flown and hangar ships at escalating prices (1,700 then 2,500) and with standing (2,375 at trusted), carried by SwitchShip; refund rounding and the content share; the Jackal's 850 in the command, the Hangar view and the `ShipSold` event; two spots with standing (2,037); a migrated Kestrel (625); no line for a ship without spots; opening then selling always loses half the fee.
+- `tests/unit/hull-description-counts.test.ts` (3 tests): every count a hull description states (guns, gun mounts, batteries, turrets, cutters, cutting lasers, mining and excavation tools, utility mounts, "no mining gear", "to port/starboard") matches the slots; the old stale texts are read and fail; Mara's report matches the Jackal.
+- Voice: `render.ts --list-stale` listed only `mara-prize.report`; of 1,233 files under `audio/voice/`, 3 changed (the clip, its `clean/index.json` entry, its recipe) and 1,230 are byte-identical (`changed-clips.txt`); no PIP entry touched. Whisper base.en WER 10.3%, the same as the old clip, "two gun mounts" heard exactly (`asr.json`).
+- `node tools/qa/spot-resale-capture.ts` on the production build, phone 844×390 DPR 2 and PC 1280×720: the refund line and "Sell · +4,350" on the parked Jackal, Sell and Confirm by taps, credits +4,350 (3,500 + 850); no console errors.
+- Economy, `node tools/balance/run.ts 20 90` before (4bdb869) and after (`economy-{before,after}.md`): credits identical in all 80 runs (no scripted pilot sells a ship with an opened spot); the 9 hunter runs that open the Kestrel's 500 Cr spot gain +250 net worth from then on; every median unchanged; the hunter's 90th-percentile credits/hour 1,446 → 1,696.
+- `npm run art:compile`, `npm run check` (98 files, 1,285 tests) and `npm run build` exit 0. (A first `check` timed out two slow tests while two balance runs held the CPU; rerun alone, all passed.)
+
+### Not verified
+- Not played by a person or on a device; `qa:capture` not run (brief). Nobody has listened to Mara's new clip.
+- The changed hull descriptions were not captured in the game; only the resale line was. On the phone it wraps before "Cr)"; on PC it sits in the right column, away from Sell.
+- No scripted pilot sells an upgraded ship, so the refund's effect on real play is not measured; 20 seeds.
+- Saves migrated from v28 credit the list fee, which can differ by a few percent from what standing made the player pay.
+
+## 2026-12-05 — PIP voiced everywhere (M6-VOICE-PIP-01, P4 dialogue)
+
 The owner: "That access strip on the top is much better. Especially if we include voice for those lines. Basically anything he says, it would be good." Merged (cc1f8ca). **Built, candidate audio (nobody has listened).** No words, game state or saves changed; rules in DECISIONS.
 
 - **What.** Every line PIP says outside a conversation now has a clip in his cast voice (option B "talkbox robot", intercom preset), 207 in all: onboarding steps 17 (cards, docked line, "Why?"; "left" and "right" versions), lessons 60 (30 cards and 30 "Why?"), combat barks 113 (the 17 lines with no reading, plus the three hull-low lines for every reading 1-30% and the restart countdown for 1-6 s), news 11 (beacon-net edge warning and recalls, random encounters' announce and outcome), story end and boot sequence 6. Listed by `pipLines` (`src/application/pip-voice.ts`), recipes `audio/voice/pip/lines.json` (`node tools/voice/pip-lines.ts`), rendered by `node tools/voice/render.ts --stale` with the same Kokoro toolchain, chain, speech rules and `…` pauses as his dialogue; nothing installed, downloaded or paid for.

@@ -3,9 +3,9 @@ import { MAX_CLAIM_SLOTS, type Content } from '../domain/content-types.ts';
 import { burnTicks, storageCapacity, storageUsed } from '../domain/colony.ts';
 import { routeBlocker } from '../domain/trade-dock.ts';
 import { SIM_HZ } from '../domain/clock.ts';
-import { cargoUsed, fail, NO_FAUNA, NO_INDUSTRY, ok, type AsteroidState, type GameState, type Result } from '../domain/state.ts';
+import { cargoUsed, fail, MAX_CREDITS, NO_FAUNA, NO_INDUSTRY, ok, type AsteroidState, type GameState, type Result } from '../domain/state.ts';
 import { evaluateFit } from '../domain/stats.ts';
-import { shipHull, slotTakes, sortedSpots } from '../domain/extra-spots.ts';
+import { listSpotFees, shipHull, slotTakes, sortedSpots } from '../domain/extra-spots.ts';
 import { withOpenedSpots } from '../domain/arcs.ts';
 import { MAX_ACCEPTED } from '../domain/contracts.ts';
 import { lessonsAlreadyLearned } from '../domain/tutorial.ts';
@@ -67,9 +67,12 @@ import { falserockGroup, falserockPlan, MOON_ROCK } from '../domain/falserocks.t
  * 27 = the owner's hardpoints (M6-HARDPOINTS-01): same fields; a fit on a slot its hull lost goes to storage.
  * 28 = extra spots bought at a shipyard (M6-HARDPOINTS-02): `openedSpots` on the flown ship and on every hangar
  *      ship, the spot ids opened on it in the hull's order. Older saves have none opened.
+ * 29 = half the spot fees back on resale (M6-HARDPOINTS-03): `spotFees` on the flown ship and on every hangar ship,
+ *      the credits paid to open each opened spot, by spot id (standing included). A v28 save kept no record, so its
+ *      opened spots are taken to have cost the list fee with no standing, in the hull's order (`listSpotFees`).
  * Every shipped version keeps a migration and a fixture in tests/fixtures.
  */
-export const SAVE_SCHEMA_VERSION = 28;
+export const SAVE_SCHEMA_VERSION = 29;
 
 /** On-disk wrapper (masterplan §05.3). The checksum catches corruption, not tampering. */
 export interface SnapshotEnvelope {
@@ -451,11 +454,23 @@ const stateV27Schema = z.strictObject({ ...stateV26Shape, schemaVersion: z.liter
  * top level, each parked ship's on it). Which ids a hull has is checked after parsing, against content.
  */
 const openedSpotsSchema = z.array(z.string().regex(/^extra-\d+$/)).max(12);
-const stateSchema = z.strictObject({
+const stateV28Shape = {
   ...stateV26Shape,
   schemaVersion: z.literal(28),
   openedSpots: openedSpotsSchema,
   hangar: z.array(z.strictObject({ ...storedShipSchema.shape, openedSpots: openedSpotsSchema, job: z.strictObject({ ...fleetJob.shape, order: fleetOrderV16 }).nullable() })).max(16),
+};
+const stateV28Schema = z.strictObject(stateV28Shape);
+/**
+ * Schema 29 (M6-HARDPOINTS-03): what was paid to open each opened spot (`spotFees`, by spot id), on the flown ship and
+ * on each parked ship. That its keys are exactly the ship's opened spots is checked after parsing.
+ */
+const spotFeesSchema = z.record(z.string().regex(/^extra-\d+$/), z.number().int().min(0).max(MAX_CREDITS));
+const stateSchema = z.strictObject({
+  ...stateV28Shape,
+  schemaVersion: z.literal(29),
+  spotFees: spotFeesSchema,
+  hangar: z.array(z.strictObject({ ...storedShipSchema.shape, openedSpots: openedSpotsSchema, spotFees: spotFeesSchema, job: z.strictObject({ ...fleetJob.shape, order: fleetOrderV16 }).nullable() })).max(16),
 });
 
 /**
@@ -579,7 +594,7 @@ function migrateV13toV14(v13: z.infer<typeof stateV13Schema>, content: Content):
   // The lesson rules read today's state shape: the one colony is shown to them as a one-element list.
   const colonies = v13.colony === null ? [] : [{ ...v13.colony, id: 'colony.1', buildings: v13.colony.buildings.map((b) => ({ ...b, route: null, yard: null })) }];
   // (The chapter 5 lessons read expeditions and the industry state, which v13 saves never had.)
-  const lessons = lessonsAlreadyLearned(content, { ...(v13 as unknown as GameState), schemaVersion: 28, openedSpots: [], colonies, tutorial, expeditions: [], industry: NO_INDUSTRY, fauna: NO_FAUNA, vaults: [], messageLog: [], edgeRecall: null, pilot: defaultPilot(content.pilot) });
+  const lessons = lessonsAlreadyLearned(content, { ...(v13 as unknown as GameState), schemaVersion: 29, openedSpots: [], spotFees: {}, colonies, tutorial, expeditions: [], industry: NO_INDUSTRY, fauna: NO_FAUNA, vaults: [], messageLog: [], edgeRecall: null, pilot: defaultPilot(content.pilot) });
   return { ...v13, schemaVersion: 14, tutorial: { ...tutorial, lessons } };
 }
 
@@ -781,9 +796,21 @@ function migrateV26toV27(v26: z.infer<typeof stateV26Schema>, content: Content):
   return { ...v26, schemaVersion: 27, fit: flown.fit, fitVersion: flown.fitVersion, hangar };
 }
 
-function migrateV27toV28(v27: z.infer<typeof stateV27Schema>): z.infer<typeof stateSchema> {
+function migrateV27toV28(v27: z.infer<typeof stateV27Schema>): z.infer<typeof stateV28Schema> {
   // v28 (M6-HARDPOINTS-02): extra spots can be bought at a shipyard. No ship had any opened before.
   return { ...v27, schemaVersion: 28, openedSpots: [], hangar: v27.hangar.map((sh) => ({ ...sh, openedSpots: [] })) };
+}
+
+function migrateV28toV29(v28: z.infer<typeof stateV28Schema>, content: Content): z.infer<typeof stateSchema> {
+  // v29 (M6-HARDPOINTS-03): selling a ship refunds half of what its opened spots cost, so each ship keeps the fee paid
+  // per spot. A v28 save kept no record: each opened spot is taken to have cost the list fee with no standing, the
+  // spots in the hull's order (the same total as any order). A hull the content lacks is refused after migration.
+  return {
+    ...v28,
+    schemaVersion: 29,
+    spotFees: listSpotFees(content, v28.hullId, v28.openedSpots),
+    hangar: v28.hangar.map((sh) => ({ ...sh, spotFees: listSpotFees(content, sh.hullId, sh.openedSpots) })),
+  };
 }
 
 /** Generated rock layouts, once per content and sector (a save writes and reads them for every sector it holds). */
@@ -850,7 +877,7 @@ function expandRocks(content: Content, saved: z.infer<typeof stateSchema>): Resu
   });
 }
 
-const SCHEMAS = { 1: stateV1Schema, 2: stateV2Schema, 3: stateV3Schema, 4: stateV4Schema, 5: stateV5Schema, 6: stateV6Schema, 7: stateV7Schema, 8: stateV8Schema, 9: stateV9Schema, 10: stateV10Schema, 11: stateV11Schema, 12: stateV12Schema, 13: stateV13Schema, 14: stateV14Schema, 15: stateV15Schema, 16: stateV16Schema, 17: stateV17Schema, 18: stateV18Schema, 19: stateV19Schema, 20: stateV20Schema, 21: stateV21Schema, 22: stateV22Schema, 23: stateV23Schema, 24: stateV24Schema, 25: stateV25Schema, 26: stateV26Schema, 27: stateV27Schema, 28: stateSchema } as const;
+const SCHEMAS = { 1: stateV1Schema, 2: stateV2Schema, 3: stateV3Schema, 4: stateV4Schema, 5: stateV5Schema, 6: stateV6Schema, 7: stateV7Schema, 8: stateV8Schema, 9: stateV9Schema, 10: stateV10Schema, 11: stateV11Schema, 12: stateV12Schema, 13: stateV13Schema, 14: stateV14Schema, 15: stateV15Schema, 16: stateV16Schema, 17: stateV17Schema, 18: stateV18Schema, 19: stateV19Schema, 20: stateV20Schema, 21: stateV21Schema, 22: stateV22Schema, 23: stateV23Schema, 24: stateV24Schema, 25: stateV25Schema, 26: stateV26Schema, 27: stateV27Schema, 28: stateV28Schema, 29: stateSchema } as const;
 
 /** One migration step from version `from` to `from + 1`. The input has been validated against its own version's schema. */
 function migrateStep(from: number, s: unknown, savedAtUtcMs: number, content: Content): unknown {
@@ -882,6 +909,7 @@ function migrateStep(from: number, s: unknown, savedAtUtcMs: number, content: Co
     case 25: return migrateV25toV26(s as z.infer<typeof stateV25Schema>);
     case 26: return migrateV26toV27(s as z.infer<typeof stateV26Schema>, content);
     case 27: return migrateV27toV28(s as z.infer<typeof stateV27Schema>);
+    case 28: return migrateV28toV29(s as z.infer<typeof stateV28Schema>, content);
     default: throw new Error(`no migration from save schema ${from}`);
   }
 }
@@ -1002,10 +1030,14 @@ export function decodeSave(text: string, content: Content): Result<DecodedSave> 
     return h !== undefined && withOpenedSpots(h, ids) !== null && sortedSpots(h, ids).join() === ids.join();
   };
   if (!spotsOk(state.hullId, state.openedSpots)) return fail('invalid', 'the extra spots of your ship do not match its hull');
+  // Spot fees (M6-HARDPOINTS-03): one per opened spot, and none for a spot that is not open.
+  const feesOk = (ids: readonly string[], fees: Readonly<Record<string, number>>): boolean => Object.keys(fees).length === ids.length && ids.every((id) => Number.isSafeInteger(fees[id]) && fees[id]! >= 0 && fees[id]! <= MAX_CREDITS);
+  if (!feesOk(state.openedSpots, state.spotFees)) return fail('invalid', 'the spot fees of your ship do not match its extra spots');
   for (const sh of state.hangar) {
     const h0 = content.hulls.get(sh.hullId);
     if (!h0) return fail('unknown-content', `save references unknown hull ${sh.hullId}`);
     if (!spotsOk(sh.hullId, sh.openedSpots)) return fail('invalid', `the extra spots of your ${sh.name} do not match its hull`);
+    if (!feesOk(sh.openedSpots, sh.spotFees)) return fail('invalid', `the spot fees of your ${sh.name} do not match its extra spots`);
     const h = shipHull(content, sh);
     if (![...content.sectors.values()].some((sec) => sec.stations.some((st) => st.id === sh.station))) return fail('invalid', 'a ship is parked at an unknown station');
     for (const [slot, instance] of Object.entries(sh.fit)) {

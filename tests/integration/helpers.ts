@@ -107,6 +107,11 @@ export function assertInvariants(content: Content, state: GameState): void {
   // the hull no longer has). M6-HARDPOINTS-02: the hull with the ship's opened extra spots.
   const hull = content.hulls.has(state.hullId) ? shipHull(content, state) : undefined;
   for (const slot of Object.keys(state.fit)) if (!hull?.slots.some((x) => x.id === slot)) problems.push(`fitted slot ${slot} not on ${state.hullId}`);
+  // M6-HARDPOINTS-03: every ship keeps one fee per opened spot, and none for a spot that is not open.
+  for (const ship of [{ name: state.shipName, openedSpots: state.openedSpots, spotFees: state.spotFees }, ...state.hangar]) {
+    const keys = Object.keys(ship.spotFees);
+    if (keys.length !== ship.openedSpots.length || !ship.openedSpots.every((id) => Number.isSafeInteger(ship.spotFees[id]) && ship.spotFees[id]! >= 0)) problems.push(`spot fees ${keys.join()} do not match the ${ship.name}'s opened spots ${ship.openedSpots.join()}`);
+  }
   for (const a of state.asteroids) if (a.remaining < 0 || a.remaining > a.initialYield || !Number.isSafeInteger(a.remaining)) problems.push(`asteroid ${a.id} remaining ${a.remaining}`);
   for (const m of Object.values(state.markets)) for (const [r, n] of Object.entries(m.stock)) if (!Number.isSafeInteger(n) || n < 0) problems.push(`stock ${r}=${n}`);
   for (const v of Object.values(state.ship)) if (!Number.isFinite(v)) problems.push('ship not finite');

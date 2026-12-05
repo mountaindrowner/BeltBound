@@ -1,6 +1,6 @@
 import { SeededRandom } from '../../src/domain/random.ts';
 import { colonyAt } from '../../src/domain/colony.ts';
-import { applyCommand, brokerOffer, type Command } from '../../src/domain/commands.ts';
+import { applyCommand, saleOffer, type Command } from '../../src/domain/commands.ts';
 import type { Content } from '../../src/domain/content-types.ts';
 import type { FlightInput } from '../../src/domain/flight.ts';
 import { openSpotQuote, shipHull } from '../../src/domain/extra-spots.ts';
@@ -139,13 +139,16 @@ function dockStation(s: GameState, content: Content) {
   return content.sectors.get(s.sectorId)!.stations[0]!;
 }
 
-/** Credits, plus the hold at reference price, plus every owned ship at what the Dock Nine broker would pay for it. */
+/**
+ * Credits, plus the hold at reference price, plus every owned ship at what the Dock Nine broker would pay for it: the
+ * hull and, since M6-HARDPOINTS-03, half the yard fees paid for its opened extra spots (`saleOffer`, as SellShip pays).
+ */
 function worth(content: Content, s: GameState): number {
   let w = s.credits;
   for (const [r, n] of Object.entries(s.cargo)) w += n * (content.resources.get(r)?.referencePrice ?? 0);
   const broker = content.sectors.get('sector.anchor.dock-nine')!.stations[0]!.brokerPercent;
-  w += brokerOffer(content, broker, s.hullId, s.combat.hull);
-  for (const sh of s.hangar) w += brokerOffer(content, broker, sh.hullId, sh.hull);
+  w += saleOffer(content, broker, { hullId: s.hullId, hull: s.combat.hull, spotFees: s.spotFees }).credits;
+  for (const sh of s.hangar) w += saleOffer(content, broker, sh).credits;
   return w;
 }
 

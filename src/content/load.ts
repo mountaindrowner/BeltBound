@@ -1388,6 +1388,7 @@ const shipyardSchema = z.strictObject({
       floors: z.strictObject({ S: quantity, M: quantity, H: quantity, C: quantity }),
       stepPermille: z.number().int().min(1000).max(5000),
       roundTo: z.number().int().min(1).max(1000),
+      resalePermille: z.number().int().min(0).max(1000),
       alsoTakes: z.array(z.strictObject({ families: z.array(z.string()).min(1), mounts: z.array(z.enum(['fixed', 'port', 'starboard', 'turret'])).min(1) })).default([]),
     })
     .optional(),

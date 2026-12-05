@@ -130,7 +130,7 @@
       "sprite": "hull.ragline.jackal",
       "price": 14000,
       "collisionRadius": 20,
-      "description": "Ragline salvage raider, the hull Red Wake pirates fly. Tough, three weapon mounts, room for cargo, no mining gear.",
+      "description": "Ragline salvage raider, the hull Red Wake pirates fly. Tough, two gun mounts to starboard, two cutting lasers at the port bow, room for cargo.",
       "base": {
         "cargo": 60,
         "power": 72,
@@ -382,7 +382,7 @@
       "sprite": "hull.vela.lantern",
       "price": 8000,
       "collisionRadius": 16,
-      "description": "Vela Dynamics survey ship: sensor mast forward, four utility mounts, a light mining tool.",
+      "description": "Vela Dynamics survey ship: sensor mast forward, four utility mounts, two light mining tools.",
       "base": {
         "cargo": 55,
         "power": 60,
@@ -585,7 +585,7 @@
       "sprite": "hull.union.dredger",
       "price": 22000,
       "collisionRadius": 33,
-      "description": "Union Works deep miner: three cutters on a forward rig and bunkers for what they bring up.",
+      "description": "Union Works deep miner: two cutters on a forward rig and bunkers for what they bring up.",
       "base": {
         "cargo": 180,
         "power": 92,
@@ -1014,7 +1014,7 @@
       "sprite": "hull.union.titan",
       "price": 125000,
       "collisionRadius": 42,
-      "description": "Union Works bulk excavator. Five excavation tools and a hold the size of a small station.",
+      "description": "Union Works bulk excavator. Four excavation tools and a hold the size of a small station.",
       "base": {
         "cargo": 850,
         "power": 235,
@@ -1180,7 +1180,7 @@
       "price": 24000,
       "collisionRadius": 18,
       "strafe": { "kick": 120, "cooldownSeconds": 2.5 },
-      "description": "Helix Forge interceptor: a black stepped wedge with three gun mounts and very little else.",
+      "description": "Helix Forge interceptor: a black stepped wedge with five gun mounts and very little else.",
       "base": {
         "cargo": 35,
         "power": 90,
@@ -1805,7 +1805,7 @@
       "sprite": "hull.helix.leviathan",
       "price": 220000,
       "collisionRadius": 54,
-      "description": "Helix Forge battlecruiser: eight turrets on stepped decks along an armoured spine.",
+      "description": "Helix Forge battlecruiser: eight gun mounts on stepped decks along an armoured spine.",
       "acquisition": {
         "kind": "shop"
       },
@@ -2486,7 +2486,7 @@
       "sprite": "hull.ragline.gnat",
       "price": 1800,
       "collisionRadius": 9,
-      "description": "Scavenger swarm skiff: a stolen cockpit pod, one thruster and a welded-on gun. Nobody sells these; you take one.",
+      "description": "Scavenger swarm skiff: a stolen cockpit pod, one thruster and three welded-on guns. Nobody sells these; you take one.",
       "acquisition": {
         "kind": "capture",
         "how": "board a disabled scavenger swarm skiff"
