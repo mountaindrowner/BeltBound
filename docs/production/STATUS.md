@@ -28,6 +28,23 @@ The owner: "the base should sit aligned to the nearest edge … The base should 
 - Turret rings that overlap each other (Burro, Needle, Kestrel and other close turret pairs) are unchanged from M6-HARDPOINTS-01 and not addressed here.
 - The hostile capture shows one hull (the Jackal) in motion; other hostiles' docked kits are checked by the unit tests and the sheets, not in the game.
 
+## 2026-12-05 — ship builder deep dive, paper only (D-SHIPBUILDER-02, P9 ships)
+
+The owner reopened the ship builder the same day it was parked: modular ships with logic and light complexity, Armored Core trade-offs, Starfield's coupler logic, ships you can't build with their own advantages, building inside the Workshop and a battle sim. Branch `d-shipbuilder-02`. **Design paper only: no code, content, art or save changed. Everything in it is a proposal awaiting the owner; building starts after M6-HARDPOINTS-04.**
+
+- `docs/design/ship-builder.md` v2: 13 buildable frames and 18 signature ships (all 31 hulls sorted with reasons); part families; connector types and rules R1–R10 with three diagrams; power in whole pips, mass and a drive ratio for speed and turn, the frame's load as a hard limit, class caps; seven worked archetypes (artillery barge, interceptor, brawler, boarder, deep-core miner, freighter, salvager); fit with extra spots, the Hardpoint Grid counts, arcs, saves and hostile variants; the art pipeline; Build mode in the Workshop on the 844×390 phone; the battle sim; prices and unlock pacing; a phased plan; risks; 8 owner questions.
+- `docs/design/ship-builder-research.md`: Starfield and Armored Core VI in depth, eleven other games, a comparison table, 76 cited source URLs.
+- `docs/design/owner-feedback-2026-12-05.md`: the owner's words, sorted into ideas.
+
+### Verified
+- Hull, module, combat, shipyard, boarding and emergency-tow numbers quoted in the paper were read from `content/*.json` and `src/domain/{stats,boarding,combat}.ts` at d75233b; the archetype arithmetic was checked by hand.
+- Hardpoint counts: 109 built-in guns, 68 extra spots, 46 mining slots (the owner's 45 marks plus the Mule's kept slot).
+
+### Not verified
+- Web pages could not be opened in this session (the hosts are outside its network); every external fact comes from search summaries of the cited pages. Specific game numbers (Starfield's size limit, lander thrust, weapon-group limits; Armored Core stats) are as reported by community sources, which sometimes disagree; Armored Core titles before VI were not checked.
+- M6-HARDPOINTS-04 had no commits on its branch, so its gun-seat rule was not read; the paper assumes guns sit on a mount plate on solid hull.
+- No archetype was run in the harness; the part numbers are untested proposals. `npm run check` and `npm run build` were not run: no code or content changed.
+
 ## 2026-12-05 — the owner's answers on PIP's voice; "hull" tried, not fixed (M6-VOICE-PIP-02, P4 dialogue)
 
 The owner answered M6-VOICE-PIP-01's questions. Branch `m6-voice-pip-02`. **Partly done: the answers are recorded and acted on; the clearer "hull" was tried and not applied (no candidate passed).** No on-screen words, game rules or saves changed.

@@ -140,7 +140,9 @@ node_modules/                     [G,L]
 - `tools/voice/` [T] voice render tool (engine adapters for Kokoro-82M ONNX and eSpeak NG, the seeded translator chain; authoring only, never run by npm scripts or CI); `audio/voice/{recipes.json,clean/}` [T] voice recipes and the rendered candidate clips; `audio/provenance/voice.m5-voice-01.md` [T]; `docs/testing/evidence/m5-voice-01/` [R]
 - `docs/design/owner-feedback-2026-11-30.md` [T] the owner's PC playtest ideas sorted into tickets and waves (M6)
 - `docs/design/owner-feedback-2026-12-04.md` [T] ideas from the owner watching their brother play, checked against the code; phases not yet assigned
-- `docs/design/ship-builder.md` [T] draft design paper: growing and customising ships (sections, connectors, build box by class, paint); owner questions open, nothing built
+- `docs/design/ship-builder.md` [T] ship builder design paper v2 (D-SHIPBUILDER-02): buildable frames and signature ships, couplers and connector rules, pips, mass and frame load, archetype builds, Build mode in the Workshop, the battle sim, phased plan; owner questions open, nothing built
+- `docs/design/ship-builder-research.md` [T] research behind it: Starfield, Armored Core VI and eleven other games, with cited sources and a comparison table
+- `docs/design/owner-feedback-2026-12-05.md` [T] the owner's ship-building brief and the build-in-the-Workshop and battle-sim request, word for word, sorted into ideas
 - `docs/design/playtest-2026-12-04-transcript.md` [T] that session's raw speech-to-text transcript
 - `docs/design/visual-direction-2026-12-04.md` [T] the stunning-pixel-art and hopeful-light discussion (not approved; open owner questions)
 - `docs/production/HISTORY_AUDIT_2026-12-04.md` [T] every owner request in the project log, where it is stored, and the masterplan base features never built
