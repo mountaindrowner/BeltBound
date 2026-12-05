@@ -1,4 +1,5 @@
 import { applyCommand, type Command } from '../../src/domain/commands.ts';
+import { withOpenedSpots } from '../../src/domain/arcs.ts';
 import { bundledContent } from '../../src/content/bundled.ts';
 import { enemyIntent } from '../../src/domain/combat.ts';
 import { strafeBlocker } from '../../src/domain/systems.ts';
@@ -56,9 +57,15 @@ export interface Loadout {
   readonly hull: string;
   /** slot id -> module id */
   readonly fit: Readonly<Record<string, string>>;
+  /**
+   * Planned extra spots (content/hulls.json `extraMounts`, M6-HARDPOINTS-01) this harness fits as if bought. Extra spots
+   * are not purchasable in the game yet; the harness adds each as a weapon slot to a copy of the content (`contentFor`).
+   */
+  readonly extraSpots?: readonly string[];
 }
 
-export const LOADOUTS: readonly Loadout[] = [
+/** The Jackal fits as written before M6-HARDPOINTS-01, when the Jackal had three gun mounts (the owner's marks give it two). */
+const AS_WRITTEN: readonly Loadout[] = [
   { id: 'ch1 Kestrel AC', chapter: 1, hull: 'hull.union.kestrel', fit: { 'weapon-1': 'module.weapon.autocannon-mk1', 'mining-1': 'module.mining.laser-mk1' } },
   { id: 'ch2 Kestrel PL', chapter: 2, hull: 'hull.union.kestrel', fit: { 'weapon-1': 'module.weapon.pulse-laser-mk1', 'mining-1': 'module.mining.laser-mk2' } },
   { id: 'ch2 Needle AC+PL', chapter: 2, hull: 'hull.vela.needle', fit: { 'weapon-1': 'module.weapon.autocannon-mk1', 'weapon-2': 'module.weapon.pulse-laser-mk1' } },
@@ -68,8 +75,8 @@ export const LOADOUTS: readonly Loadout[] = [
   { id: 'ch4 Jackal AC+PL+ION', chapter: 4, hull: 'hull.ragline.jackal', fit: { 'weapon-1': 'module.weapon.autocannon-mk1', 'weapon-2': 'module.weapon.pulse-laser-mk1', 'weapon-3': 'module.weapon.ion-cannon-mk1' } },
 ];
 
-/** Loadouts that only exist with the M4-13 catalogue (skipped when a module is missing). */
-export const NEW_LOADOUTS: readonly Loadout[] = [
+/** Loadouts that only exist with the M4-13 catalogue (skipped when a module is missing), as written before M6-HARDPOINTS-01. */
+const NEW_AS_WRITTEN: readonly Loadout[] = [
   { id: 'ch2 Kestrel AC+shield', chapter: 2, hull: 'hull.union.kestrel', fit: { 'weapon-1': 'module.weapon.autocannon-mk1', 'mining-1': 'module.mining.laser-mk2', 'utility-1': 'module.defence.shield-booster', 'utility-2': 'module.defence.thermal-sink' } },
   { id: 'ch3 Jackal AC+PL+PL sink+shield', chapter: 3, hull: 'hull.ragline.jackal', fit: { 'weapon-1': 'module.weapon.autocannon-mk1', 'weapon-2': 'module.weapon.pulse-laser-mk1', 'weapon-3': 'module.weapon.pulse-laser-mk1', 'utility-1': 'module.defence.thermal-sink', 'utility-2': 'module.defence.shield-booster' } },
   { id: 'ch4 Jackal AC+PL+ION sink+shield+armour', chapter: 4, hull: 'hull.ragline.jackal', fit: { 'weapon-1': 'module.weapon.autocannon-mk1', 'weapon-2': 'module.weapon.pulse-laser-mk1', 'weapon-3': 'module.weapon.ion-cannon-mk1', 'utility-1': 'module.defence.thermal-sink', 'utility-2': 'module.defence.shield-booster', 'utility-3': 'module.defence.armour-tile' } },
@@ -83,6 +90,51 @@ export const NEW_LOADOUTS: readonly Loadout[] = [
   { id: 'ch5 Jackal AC+AC+MSL sink+shield+armour', chapter: 5, hull: 'hull.ragline.jackal', fit: { 'weapon-1': 'module.weapon.autocannon-mk1', 'weapon-2': 'module.weapon.autocannon-mk1', 'weapon-3': 'module.weapon.missile-rack-mk1', 'utility-1': 'module.defence.thermal-sink', 'utility-2': 'module.defence.shield-booster', 'utility-3': 'module.defence.armour-tile' } },
   { id: 'ch5 Jackal PL+PL+PL sink+shield+armour', chapter: 5, hull: 'hull.ragline.jackal', fit: { 'weapon-1': 'module.weapon.pulse-laser-mk1', 'weapon-2': 'module.weapon.pulse-laser-mk1', 'weapon-3': 'module.weapon.pulse-laser-mk1', 'utility-1': 'module.defence.thermal-sink', 'utility-2': 'module.defence.shield-booster', 'utility-3': 'module.defence.armour-tile' } },
 ];
+
+const JACKAL = 'hull.ragline.jackal';
+const THIRD_GUN = 'weapon-3';
+const threeGunJackal = (l: Loadout): boolean => l.hull === JACKAL && l.fit[THIRD_GUN] !== undefined;
+const without = (fit: Readonly<Record<string, string>>, slot: string): Record<string, string> => Object.fromEntries(Object.entries(fit).filter(([k]) => k !== slot));
+const guns = (id: string): string => id.split(' ')[2]!;
+
+/**
+ * M6-HARDPOINTS-01: the owner's marks give the Jackal two gun mounts (weapon-1 and weapon-2, both starboard) and two
+ * planned extra spots. Each fit written with a third gun is flown three ways, so the change shows rather than hides:
+ * - the Jackal as it now is, the third gun dropped (named for the guns it really carries, e.g. `ch4 Jackal AC+PL sink+shield+armour`);
+ * - the Jackal with its first extra spot (a turret amidships) filled by the old third gun, as if the spot were bought (`... +spot ION`);
+ * - the Shade (the other Ragline raider, three gun mounts) with the same three guns and utilities (`ch4 Shade AC+PL+ION ...`).
+ */
+export function twoGunJackal(l: Loadout): Loadout {
+  const g = guns(l.id).split('+');
+  return { ...l, id: l.id.replace(guns(l.id), g.slice(0, 2).join('+')), fit: without(l.fit, THIRD_GUN) };
+}
+export function spotJackal(l: Loadout): Loadout {
+  const g = guns(l.id).split('+');
+  return { ...l, id: l.id.replace(guns(l.id), `${g.slice(0, 2).join('+')}+spot ${g[2]}`), fit: { ...without(l.fit, THIRD_GUN), 'extra-1': l.fit[THIRD_GUN]! }, extraSpots: ['extra-1'] };
+}
+export function shadeCopy(l: Loadout): Loadout {
+  return { ...l, id: l.id.replace('Jackal', 'Shade'), hull: 'hull.ragline.shade' };
+}
+/** Each pre-M6-HARDPOINTS-01 three-gun Jackal fit id, with the ids of the rows that now stand for it. */
+export const RENAMED: readonly { was: string; jackal: string; spot: string; shade: string }[] = [...AS_WRITTEN, ...NEW_AS_WRITTEN].filter(threeGunJackal).map((l) => ({ was: l.id, jackal: twoGunJackal(l).id, spot: spotJackal(l).id, shade: shadeCopy(l).id }));
+
+export const LOADOUTS: readonly Loadout[] = AS_WRITTEN.map((l) => (threeGunJackal(l) ? twoGunJackal(l) : l));
+export const NEW_LOADOUTS: readonly Loadout[] = NEW_AS_WRITTEN.map((l) => (threeGunJackal(l) ? twoGunJackal(l) : l));
+/** The comparison rows (M6-HARDPOINTS-01): the Jackal with a bought extra spot, and the Shade, for each three-gun fit. */
+export const SPOT_LOADOUTS: readonly Loadout[] = [...AS_WRITTEN, ...NEW_AS_WRITTEN].filter(threeGunJackal).map(spotJackal);
+export const SHADE_LOADOUTS: readonly Loadout[] = [...AS_WRITTEN, ...NEW_AS_WRITTEN].filter(threeGunJackal).map(shadeCopy);
+
+/**
+ * The content a loadout flies in: as loaded, or (with `extraSpots`) a copy whose hull has each named extra spot as a
+ * weapon slot with the spot's own mount, position and arcs. Harness only: the game has no way to buy a spot yet.
+ */
+export function contentFor(content: Content, l: Loadout): Content {
+  if (l.extraSpots === undefined || l.extraSpots.length === 0) return content;
+  const hull = content.hulls.get(l.hull);
+  const opened = hull === undefined ? null : withOpenedSpots(hull, l.extraSpots);
+  if (opened === null) throw new Error(`${l.hull} cannot open extra spots ${l.extraSpots.join(', ')}`);
+  return { ...content, hulls: new Map(content.hulls).set(l.hull, opened) };
+}
 
 /** Extra fits for the strafe pilot (hulls with side thrusters; the Needle is the chapter 2 fighter). */
 export const STRAFE_LOADOUTS: readonly Loadout[] = [{ id: 'ch2 Needle AC+AC', chapter: 2, hull: 'hull.vela.needle', fit: { 'weapon-1': 'module.weapon.autocannon-mk1', 'weapon-2': 'module.weapon.autocannon-mk1' } }];
@@ -339,7 +391,13 @@ export function pacifyFight(content: Content, start: GameState, enemyId: string,
 const isMain = process.argv[1] !== undefined && import.meta.url.endsWith(process.argv[1].split('/').pop()!);
 if (isMain) {
   const content = bundledContent();
-  const all = [...LOADOUTS, ...NEW_LOADOUTS];
+  const all = [...LOADOUTS, ...NEW_LOADOUTS, ...SPOT_LOADOUTS, ...SHADE_LOADOUTS];
+  console.log('M6-HARDPOINTS-01: the Jackal now has two gun mounts. Each fit written with a third gun is flown as the Jackal now is (third gun dropped), with the third gun on a bought extra spot (planned only, not in the game yet), and on the Shade:');
+  console.log('');
+  console.log('| Fit as written before | Jackal now | Jackal + extra spot | Shade |');
+  console.log('|---|---|---|---|');
+  for (const r of RENAMED) console.log(`| ${r.was} | ${r.jackal} | ${r.spot} | ${r.shade} |`);
+  console.log('');
   const fmt = (d: Duel): string => (d.outcome === 'killed' ? `${d.seconds!.toFixed(1)}s` : d.outcome === 'fled' ? `fled ${d.seconds!.toFixed(0)}s` : d.outcome === 'lost' ? `LOST ${d.seconds!.toFixed(0)}s` : 'timeout') + ` (-${d.damagePercent}%${d.overheats > 0 ? `, ${d.overheats} OH` : ''}; ${rates(d.shots)})`;
   const enemies = ORDINARY.filter((e) => content.enemies.has(e));
   console.log('Duels, pilot holds. Each cell: time to kill (hull and shield lost, overheats; your hit rate on it / its hit rate on you).');
@@ -347,9 +405,13 @@ if (isMain) {
   console.log(`| Loadout | ${enemies.map((e) => e.replace('enemy.', '')).join(' | ')} |`);
   console.log(`|---|${enemies.map(() => '---').join('|')}|`);
   for (const l of all) {
-    const p = pilot(content, l);
-    if (p === null) continue;
-    console.log(`| ${l.id} | ${enemies.map((e) => fmt(duel(content, p, e))).join(' | ')} |`);
+    const c = contentFor(content, l);
+    const p = pilot(c, l);
+    if (p === null) {
+      console.log(`| ${l.id} | ${enemies.map(() => 'over power budget').join(' | ')} |`);
+      continue;
+    }
+    console.log(`| ${l.id} | ${enemies.map((e) => fmt(duel(c, p, e))).join(' | ')} |`);
   }
   console.log('');
   console.log('Duels, pilot strafes (hulls with side thrusters only, content/hulls.json `strafe`); the same fit holding in brackets.');
@@ -358,9 +420,10 @@ if (isMain) {
   console.log(`|---|${enemies.map(() => '---').join('|')}|`);
   for (const l of [...all, ...STRAFE_LOADOUTS]) {
     if ((content.hulls.get(l.hull)?.strafe ?? null) === null) continue;
-    const p = pilot(content, l);
+    const c = contentFor(content, l);
+    const p = pilot(c, l);
     if (p === null) continue;
-    console.log(`| ${l.id} | ${enemies.map((e) => `${fmt(duel(content, p, e, 120, 'strafes'))} [holds ${fmt(duel(content, p, e))}]`).join(' | ')} |`);
+    console.log(`| ${l.id} | ${enemies.map((e) => `${fmt(duel(c, p, e, 120, 'strafes'))} [holds ${fmt(duel(c, p, e))}]`).join(' | ')} |`);
   }
   console.log('');
   console.log('| Boss | Loadout | Minutes | Retreats | Phase changes | Overheats | Hit rates (yours/its) |');
@@ -388,21 +451,33 @@ if (isMain) {
     ['enemy.creature.glassmother', 'ch4 Jackal RAIL+PL+MSL sink+PD+armour'],
     ['enemy.creature.glassmother', 'ch4 Jackal AC+PL+ION sink+shield+armour'],
   ];
-  for (const [boss, lid] of bosses) {
-    const l = all.find((x) => x.id === lid)!;
-    const p = pilot(content, l);
-    if (p === null) continue;
-    const r = bossFight(content, p, boss);
-    console.log(`| ${boss.replace('enemy.', '')} | ${lid} | ${r.minutes === null ? 'not beaten' : r.minutes.toFixed(1)} | ${r.retreats} | ${r.phases} | ${r.overheats} | ${rates(r.shots)} |`);
+  // A fit written with a third Jackal gun (M6-HARDPOINTS-01) is fought three ways: the Jackal now, with a bought spot, the Shade.
+  const variants = (lid: string): string[] => {
+    const r = RENAMED.find((x) => x.was === lid);
+    return r === undefined ? [lid] : [r.jackal, r.spot, r.shade];
+  };
+  for (const [boss, written] of bosses) {
+    for (const lid of variants(written)) {
+      const l = all.find((x) => x.id === lid)!;
+      const c = contentFor(content, l);
+      const p = pilot(c, l);
+      if (p === null) {
+        console.log(`| ${boss.replace('enemy.', '')} | ${lid} | over power budget | - | - | - | - |`);
+        continue;
+      }
+      const r = bossFight(c, p, boss);
+      console.log(`| ${boss.replace('enemy.', '')} | ${lid} | ${r.minutes === null ? 'not beaten' : r.minutes.toFixed(1)} | ${r.retreats} | ${r.phases} | ${r.overheats} | ${rates(r.shots)} |`);
+    }
   }
   console.log('');
   console.log('| Pacify route | Loadout | Minutes | Retreats | Outcome |');
   console.log('|---|---|---|---|---|');
-  for (const lid of ['ch6 Jackal AC+RAIL+ION sink+shield+armour', 'ch6 Jackal ION+ION+AC sink+shield+armour', 'ch5 Jackal PL+PL+PL sink+shield+armour']) {
+  for (const lid of ['ch6 Jackal AC+RAIL+ION sink+shield+armour', 'ch6 Jackal ION+ION+AC sink+shield+armour', 'ch5 Jackal PL+PL+PL sink+shield+armour'].flatMap(variants)) {
     const l = all.find((x) => x.id === lid)!;
-    const p = pilot(content, l);
+    const c = contentFor(content, l);
+    const p = pilot(c, l);
     if (p === null) continue;
-    const r = pacifyFight(content, p, 'enemy.creature.glassmother');
+    const r = pacifyFight(c, p, 'enemy.creature.glassmother');
     console.log(`| creature.glassmother | ${lid} | ${r.minutes === null ? 'not calmed' : r.minutes.toFixed(1)} | ${r.retreats} | ${r.outcome ?? '-'} |`);
   }
 }

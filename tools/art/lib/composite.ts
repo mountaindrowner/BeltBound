@@ -74,7 +74,7 @@ export function composeLoadout(loadout: Loadout, recipes: ReadonlyMap<string, Sp
   const out = new Raster(maxX - minX, maxY - minY);
   out.blit(hullRaster, -minX, -minY);
   // Exhausts, lights and the gun hardpoints (M6-COMBAT-01: a fitted gun's kit and fire come from its slot's anchor).
-  const anchors: Anchor[] = hull.anchors.filter((a) => a.type === 'exhaust' || a.type === 'emission' || /^weapon-\d+$/.test(a.id));
+  const anchors: Anchor[] = hull.anchors.filter((a) => a.type === 'exhaust' || a.type === 'emission' || /^(weapon|extra)-\d+$/.test(a.id));
   for (const l of layers) {
     out.blit(l.raster, l.x - minX, l.y - minY);
     for (const ka of l.kit.anchors) {

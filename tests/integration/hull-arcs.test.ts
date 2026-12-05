@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { bundledContent } from '../../src/content/bundled.ts';
 import { gunArcs } from '../../src/content/hull-arcs.ts';
 import { loadContent } from '../../src/content/load.ts';
-import { cutterBears } from '../../src/domain/arcs.ts';
+import { cutterBears, miningEmitters } from '../../src/domain/arcs.ts';
 import { shipStats } from '../../src/domain/stats.ts';
 import { createNewGame } from '../../src/domain/new-game.ts';
 import { castArcs, hardpointArcs } from '../../tools/art/lib/hull-arcs.ts';
@@ -24,7 +24,7 @@ function slab(w: number, h: number, anchors: Sprite['anchors'] = []): Sprite {
   return { raster: raster as unknown as Sprite['raster'], pivot: [w / 2, h / 2], anchors };
 }
 
-type Raw = ReturnType<typeof rawContent> & { hullArcs: { hulls: Record<string, { guns: Record<string, { at: number[]; clear: { centre: number; width: number }[] }>; cutter?: { clear: { centre: number; width: number }[] } }> } };
+type Raw = ReturnType<typeof rawContent> & { hullArcs: { hulls: Record<string, { guns: Record<string, { at: number[]; clear: { centre: number; width: number }[] }>; mining?: Record<string, { at: number[]; clear: { centre: number; width: number }[] }>; extras?: Record<string, { at: number[]; clear: { centre: number; width: number }[] }> }> } };
 
 describe('hull-cast gun arcs (M6-COMBAT-05)', () => {
   it('casts a hardpoint\'s reach from the hull: open water ahead of a gun on the bow edge, the hull behind it', () => {
@@ -52,12 +52,13 @@ describe('hull-cast gun arcs (M6-COMBAT-05)', () => {
   it('widens each gun to where its hull is clear, inside its mount\'s cap, never losing its base arcs', () => {
     const rules = content.combat;
     // The caps: a fixed gun gimbals at most 180° forward; a side gun covers its flank and round past the nose and stern;
-    // a turret keeps its blind stern (M6-COMBAT-01's 300°: firing back over the hull between the engines is an owner
-    // question, and it cut the Breaker fight from 6.3 to 4.2 minutes in the harness).
+    // a turret on top of the ship fires in any direction (M6-HARDPOINTS-01, the owner: "guns on top or in the center or
+    // on solid parts of the ship ... are meant to be able to shoot in any direction").
     expect(rules.mounts.fixed.cap).toEqual([{ centre: 0, width: 180 }]);
     expect(rules.mounts.port.cap).toEqual([{ centre: -90, width: 300 }]);
-    expect(rules.mounts.turret.cap).toEqual([{ centre: 0, width: 300 }]);
-    expect(content.hulls.get('hull.ragline.jackal')!.slots.find((s) => s.id === 'weapon-1')!.arcs).toEqual([{ centre: 0, width: 300 }]);
+    expect(rules.mounts.turret.cap).toEqual([{ centre: 0, width: 360 }]);
+    expect(rules.mounts.turret.arcs).toEqual([{ centre: 0, width: 360 }]);
+    expect(content.hulls.get('hull.helix.bastion')!.slots.find((s) => s.id === 'weapon-1')!.arcs).toEqual([{ centre: 0, width: 360 }]);
     // Clear all round: the cap. Clear nowhere: the base arcs (M6-COMBAT-01's).
     expect(gunArcs(rules, 'fixed', [{ centre: 0, width: 360 }])).toEqual([{ centre: 0, width: 180 }]);
     expect(gunArcs(rules, 'fixed', [])).toEqual(rules.mounts.fixed.arcs);
@@ -81,27 +82,40 @@ describe('hull-cast gun arcs (M6-COMBAT-05)', () => {
     expect(kestrel.slots.find((s) => s.id === 'weapon-1')!.arcs).toEqual([{ centre: 22, width: 136 }]);
     // A fitted gun carries its hardpoint's arcs into the simulation.
     expect(shipStats(content, createNewGame(content)).weapons.map((w) => w.arcs)).toEqual([[{ centre: 22, width: 136 }]]);
-    // Hostiles fly hulls by the same rule: a fixed-gun raider on a Jackal gimbals 90° either way.
-    expect(content.enemies.get('enemy.red-wake.skirmisher')!.arcs).toEqual([{ centre: 0, width: 180 }]);
+    // Hostiles fly hulls by the same rule: a fixed-gun raider on a Jackal (whose guns the owner put on its starboard
+    // flank, M6-HARDPOINTS-01) gimbals round to starboard as far as that flank clears, and keeps its base 20° to port.
+    expect(content.enemies.get('enemy.red-wake.skirmisher')!.arcs).toEqual([{ centre: 35, width: 110 }]);
     expect(content.enemies.get('enemy.creature.comet-maw')!.arcs).toEqual([{ centre: 0, width: 360 }]);
   });
 
   it('the mining emitter reaches a rock only where its beam clears the hull', () => {
     const kestrel = content.hulls.get('hull.union.kestrel')!;
-    expect(kestrel.cutter).not.toBeNull();
+    expect(miningEmitters(kestrel).map((e) => e.slot)).toEqual(['mining-1']);
     const ship = { x: 0, y: 0, heading: 0 };
-    expect(cutterBears(content, kestrel.id, ship, 0, -200)).toBe(true);
-    expect(cutterBears(content, kestrel.id, ship, 0, 200)).toBe(false);
+    expect(cutterBears(content, kestrel.id, 'mining-1', ship, 0, -200)).toBe(true);
+    expect(cutterBears(content, kestrel.id, 'mining-1', ship, 0, 200)).toBe(false);
     // Turned round, the same rock astern is ahead.
-    expect(cutterBears(content, kestrel.id, { ...ship, heading: Math.PI }, 0, 200)).toBe(true);
-    // A hull without a cutter (a raider) or unknown: no limit.
-    expect(content.hulls.get('hull.ragline.jackal')!.cutter).toBeNull();
-    expect(cutterBears(content, 'hull.ragline.jackal', ship, 0, 200)).toBe(true);
-    expect(cutterBears(content, 'hull.nope', ship, 0, 200)).toBe(true);
-    // Every mining hull's emitter reaches dead ahead and at least 90°.
-    for (const hull of content.hulls.values()) if (hull.cutter) expect(hull.cutter.arcs.reduce((n, a) => n + a.width, 0), hull.id).toBeGreaterThanOrEqual(90);
+    expect(cutterBears(content, kestrel.id, 'mining-1', { ...ship, heading: Math.PI }, 0, 200)).toBe(true);
+    // A hull without a mining slot (the Gnat), a slot that is not one, or an unknown hull: no limit.
+    expect(miningEmitters(content.hulls.get('hull.ragline.gnat')!)).toEqual([]);
+    expect(cutterBears(content, 'hull.ragline.gnat', 'mining-1', ship, 0, 200)).toBe(true);
+    expect(cutterBears(content, kestrel.id, 'mining-9', ship, 0, 200)).toBe(true);
+    expect(cutterBears(content, 'hull.nope', 'mining-1', ship, 0, 200)).toBe(true);
+    // M6-HARDPOINTS-01: one emitter per mining slot, each on its own point; every one reaches dead ahead and at least 90°.
+    const hammerhead = miningEmitters(content.hulls.get('hull.union.hammerhead')!);
+    expect(hammerhead).toHaveLength(4);
+    expect(new Set(hammerhead.map((e) => e.at.join(','))).size).toBe(4);
+    let emitters = 0;
+    for (const hull of content.hulls.values()) {
+      for (const e of miningEmitters(hull)) {
+        emitters++;
+        expect(e.arcs.reduce((n, a) => n + a.width, 0), `${hull.id} ${e.slot}`).toBeGreaterThanOrEqual(90);
+        expect(e.arcs.some((a) => Math.abs(a.centre) <= a.width / 2), `${hull.id} ${e.slot}`).toBe(true);
+      }
+    }
+    expect(emitters).toBeGreaterThanOrEqual(40);
     // Invalid input: a NaN rock position is never in reach.
-    expect(cutterBears(content, kestrel.id, ship, Number.NaN, 0)).toBe(false);
+    expect(cutterBears(content, kestrel.id, 'mining-1', ship, Number.NaN, 0)).toBe(false);
   });
 
   it('content refuses hull arcs that do not match the hulls', () => {
@@ -120,9 +134,14 @@ describe('hull-cast gun arcs (M6-COMBAT-05)', () => {
     expect(broken((r) => { r.hullArcs.hulls['hull.union.kestrel']!.guns['weapon-1']!.at = [0, 0]; })).toMatch(/weapon-1 arcs were cast at 0,0, not at its hardpoint/);
     expect(broken((r) => { r.hullArcs.hulls['hull.union.kestrel']!.guns['weapon-9'] = { ...r.hullArcs.hulls['hull.union.kestrel']!.guns['weapon-1']! }; })).toMatch(/hull arcs list weapon-9, which is not one of its weapon slots/);
     expect(broken((r) => { r.hullArcs.hulls['hull.union.nope'] = r.hullArcs.hulls['hull.union.kestrel']!; })).toMatch(/hull-arcs: unknown hull\.union\.nope/);
-    expect(broken((r) => { r.hullArcs.hulls['hull.union.kestrel']!.cutter!.clear = [{ centre: 0, width: 40 }]; })).toMatch(/mining emitter reaches only 40°/);
-    expect(broken((r) => { r.hullArcs.hulls['hull.union.kestrel']!.cutter!.clear = [{ centre: 180, width: 200 }]; })).toMatch(/must reach dead ahead/);
-    expect(broken((r) => delete r.hullArcs.hulls['hull.union.kestrel']!.cutter)).toMatch(/a mining hull needs cutter arcs/);
+    expect(broken((r) => { r.hullArcs.hulls['hull.union.kestrel']!.mining!['mining-1']!.clear = [{ centre: 0, width: 40 }]; })).toMatch(/mining emitter mining-1 reaches only 40°/);
+    expect(broken((r) => { r.hullArcs.hulls['hull.union.kestrel']!.mining!['mining-1']!.clear = [{ centre: 180, width: 200 }]; })).toMatch(/must reach dead ahead/);
+    expect(broken((r) => delete r.hullArcs.hulls['hull.union.kestrel']!.mining)).toMatch(/mining-1's mining emitter has no arcs/);
+    expect(broken((r) => { r.hullArcs.hulls['hull.union.kestrel']!.mining!['mining-1']!.at = [0, 0]; })).toMatch(/mining-1 emitter arcs were cast at 0,0/);
+    expect(broken((r) => { r.hullArcs.hulls['hull.union.kestrel']!.mining!['mining-7'] = { ...r.hullArcs.hulls['hull.union.kestrel']!.mining!['mining-1']! }; })).toMatch(/hull arcs list mining-7, which is not one of its mining slots/);
+    // Planned extra spots (M6-HARDPOINTS-01) are cast and checked like guns.
+    expect(broken((r) => delete r.hullArcs.hulls['hull.union.kestrel']!.extras)).toMatch(/extra spot extra-1 has no arcs/);
+    expect(broken((r) => { r.hullArcs.hulls['hull.union.kestrel']!.extras!['extra-9'] = { ...r.hullArcs.hulls['hull.union.kestrel']!.extras!['extra-1']! }; })).toMatch(/hull arcs list extra-9, which is not one of its extra spots/);
     // Invalid numbers: a fractional width, a NaN centre.
     expect(broken((r) => { r.hullArcs.hulls['hull.union.kestrel']!.guns['weapon-1']!.clear = [{ centre: 0, width: 40.5 }]; })).not.toBe('loaded');
     expect(broken((r) => { r.hullArcs.hulls['hull.union.kestrel']!.guns['weapon-1']!.clear = [{ centre: Number.NaN, width: 40 }]; })).not.toBe('loaded');
@@ -132,6 +151,7 @@ describe('hull-cast gun arcs (M6-COMBAT-05)', () => {
     const raw = rawContent() as Partial<Raw>;
     delete raw.hullArcs;
     const bare = loadContent(raw as Raw);
-    expect(bare.hulls.get('hull.union.kestrel')!.cutter).toBeNull();
+    expect(bare.hulls.get('hull.union.kestrel')!.slots.find((s) => s.id === 'mining-1')!.arcs).toBeUndefined();
+    expect(miningEmitters(bare.hulls.get('hull.union.kestrel')!)[0]!.arcs).toEqual([{ centre: 0, width: 360 }]);
   });
 });

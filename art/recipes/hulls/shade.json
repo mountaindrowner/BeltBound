@@ -102,12 +102,15 @@
     ".........................................."
   ],
   "anchors": [
+    { "id": "weapon-1", "type": "utility", "x": 1, "y": -26, "layer": 30 },
+    { "id": "weapon-2", "type": "utility", "x": -2, "y": -21, "layer": 30 },
+    { "id": "weapon-3", "type": "utility", "x": 15, "y": -20, "layer": 30 },
+    { "id": "extra-1", "type": "utility", "x": -16, "y": -1, "layer": 30 },
+    { "id": "extra-2", "type": "utility", "x": -16, "y": 9, "layer": 30 },
     { "id": "exhaust-port-bell", "type": "exhaust", "x": -5, "y": 27, "layer": 5 },
     { "id": "exhaust-starboard-bell", "type": "exhaust", "x": 4, "y": 27, "layer": 5 },
     { "id": "exhaust-nacelle", "type": "exhaust", "x": -14, "y": 21, "layer": 5 },
     { "id": "cockpit-light", "type": "emission", "x": 0, "y": -14, "layer": 40 },
-    { "id": "weapon-1", "type": "utility", "x": 14, "y": -20, "layer": 30 },
-    { "id": "weapon-2", "type": "utility", "x": 0, "y": -25, "layer": 30 },
     { "id": "utility-1", "type": "utility", "x": -6, "y": 0, "layer": 25 },
     { "id": "utility-2", "type": "utility", "x": 6, "y": 0, "layer": 25 },
     { "id": "utility-3", "type": "utility", "x": -8, "y": 16, "layer": 25 },

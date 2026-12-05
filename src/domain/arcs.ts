@@ -1,6 +1,6 @@
 import { aimWithin, arcsContain } from './arc-set.ts';
 import { SIM_HZ } from './clock.ts';
-import type { ArcDef, CombatRulesDef, Content, EnemyDef, HullMountKind, MountKind } from './content-types.ts';
+import type { ArcDef, CombatRulesDef, Content, EnemyDef, HullDef, HullMountKind, HullSlotDef, MountKind } from './content-types.ts';
 import { normalizeAngle } from './flight.ts';
 import type { FittedWeapon, ShipStats } from './stats.ts';
 
@@ -160,13 +160,49 @@ export function hostileHardpoint(content: Content, def: EnemyDef, bearing: numbe
   return guns[0]!;
 }
 
+/** One mining emitter: the slot it serves, where its beam leaves the hull, and the bearings it can cut. */
+export interface MiningEmitter {
+  readonly slot: string;
+  readonly at: readonly [number, number];
+  readonly arcs: readonly ArcDef[];
+}
+
 /**
- * Can the mining emitter cut a rock at (tx, ty) (M6-COMBAT-05: the cutter, like a gun, reaches as far as its beam clears
- * the hull)? Measured from the emitter on the hull at its heading. A hull without cast arcs cuts all round.
+ * A hull with some of its extra spots opened (M6-HARDPOINTS-01 shapes the data; M6-HARDPOINTS-02 sells the opening):
+ * each opened spot is an ordinary weapon slot after the hull's own, with the spot's id, mount, position and arcs, so
+ * fitting, arcs, firing and loadouts treat it like any other gun. Null when an id is not one of the hull's spots or is
+ * named twice.
  */
-export function cutterBears(content: Content, hullId: string, ship: { readonly x: number; readonly y: number; readonly heading: number }, tx: number, ty: number): boolean {
-  const cutter = content.hulls.get(hullId)?.cutter ?? null;
-  if (cutter === null) return true;
-  const at = hardpointOffset(cutter.at, ship.heading);
-  return arcsContain(cutter.arcs, relativeBearing(ship.heading, ship.x + at.x, ship.y + at.y, tx, ty));
+export function withOpenedSpots(hull: HullDef, opened: readonly string[]): HullDef | null {
+  if (opened.length === 0) return hull;
+  if (new Set(opened).size !== opened.length) return null;
+  const added: HullSlotDef[] = [];
+  for (const id of opened) {
+    const e = hull.extraMounts.find((x) => x.id === id);
+    if (e === undefined) return null;
+    added.push({ id: e.id, type: 'weapon', mount: e.mount, at: e.at, ...(e.clear === undefined ? {} : { clear: e.clear }), ...(e.arcs === undefined ? {} : { arcs: e.arcs }) });
+  }
+  return { ...hull, slots: [...hull.slots, ...added] };
+}
+
+/**
+ * A hull's mining emitters (M6-HARDPOINTS-01: one per mining slot, from the owner's Hardpoint Grid marks): where each
+ * beam leaves the hull and the bearings it cuts without crossing the hull (content/hull-arcs.json). A slot loaded
+ * without a cast (content without hull arcs) reaches all round from its point, or from the pivot if it has none.
+ */
+export function miningEmitters(hull: { readonly slots: readonly HullSlotDef[] }): MiningEmitter[] {
+  return hull.slots.filter((s) => s.type === 'mining').map((s) => ({ slot: s.id, at: s.at ?? [0, 0], arcs: s.arcs ?? [{ centre: 0, width: 360 }] }));
+}
+
+/**
+ * Can a mining slot's emitter cut a rock at (tx, ty) (M6-COMBAT-05: the cutter, like a gun, reaches as far as its beam
+ * clears the hull)? Measured from the emitter on the hull at its heading. Presentation uses it; mining itself does not
+ * wait for it. A hull or slot without one cuts all round.
+ */
+export function cutterBears(content: Content, hullId: string, slot: string, ship: { readonly x: number; readonly y: number; readonly heading: number }, tx: number, ty: number): boolean {
+  const hull = content.hulls.get(hullId);
+  const emitter = hull ? miningEmitters(hull).find((e) => e.slot === slot) : undefined;
+  if (emitter === undefined) return true;
+  const at = hardpointOffset(emitter.at, ship.heading);
+  return arcsContain(emitter.arcs, relativeBearing(ship.heading, ship.x + at.x, ship.y + at.y, tx, ty));
 }

@@ -15,13 +15,14 @@
       "slots": [
         {
           "id": "mining-1",
-          "type": "mining"
+          "type": "mining",
+          "at": [-6, -25]
         },
         {
           "id": "weapon-1",
           "type": "weapon",
           "mount": "fixed",
-          "at": [5, -18]
+          "at": [6, -17]
         },
         {
           "id": "utility-1",
@@ -30,6 +31,20 @@
         {
           "id": "utility-2",
           "type": "utility"
+        }
+      ],
+      "extraMounts": [
+        {
+          "id": "extra-1",
+          "mount": "turret",
+          "at": [-4, 7],
+          "size": "S"
+        },
+        {
+          "id": "extra-2",
+          "mount": "turret",
+          "at": [4, 7],
+          "size": "S"
         }
       ],
       "manufacturer": "union-works",
@@ -61,14 +76,14 @@
         {
           "id": "weapon-1",
           "type": "weapon",
-          "mount": "fixed",
-          "at": [-13, -8]
+          "mount": "port",
+          "at": [-14, -6]
         },
         {
           "id": "weapon-2",
           "type": "weapon",
-          "mount": "fixed",
-          "at": [13, -8]
+          "mount": "starboard",
+          "at": [14, -6]
         },
         {
           "id": "utility-1",
@@ -77,6 +92,32 @@
         {
           "id": "utility-2",
           "type": "utility"
+        }
+      ],
+      "extraMounts": [
+        {
+          "id": "extra-1",
+          "mount": "turret",
+          "at": [-4, 3],
+          "size": "S"
+        },
+        {
+          "id": "extra-2",
+          "mount": "turret",
+          "at": [4, 3],
+          "size": "S"
+        },
+        {
+          "id": "extra-3",
+          "mount": "port",
+          "at": [-14, 15],
+          "size": "S"
+        },
+        {
+          "id": "extra-4",
+          "mount": "starboard",
+          "at": [14, 15],
+          "size": "S"
         }
       ],
       "role": "military",
@@ -99,22 +140,26 @@
       },
       "slots": [
         {
+          "id": "mining-1",
+          "type": "mining",
+          "at": [-21, -21]
+        },
+        {
+          "id": "mining-2",
+          "type": "mining",
+          "at": [-16, -20]
+        },
+        {
           "id": "weapon-1",
           "type": "weapon",
-          "mount": "turret",
-          "at": [2, -12]
+          "mount": "starboard",
+          "at": [20, -1]
         },
         {
           "id": "weapon-2",
           "type": "weapon",
-          "mount": "port",
-          "at": [-10, 6]
-        },
-        {
-          "id": "weapon-3",
-          "type": "weapon",
           "mount": "starboard",
-          "at": [16, -9]
+          "at": [20, 15]
         },
         {
           "id": "utility-1",
@@ -127,6 +172,20 @@
         {
           "id": "utility-3",
           "type": "utility"
+        }
+      ],
+      "extraMounts": [
+        {
+          "id": "extra-1",
+          "mount": "turret",
+          "at": [-4, -5],
+          "size": "M"
+        },
+        {
+          "id": "extra-2",
+          "mount": "turret",
+          "at": [4, -5],
+          "size": "M"
         }
       ],
       "role": "raider",
@@ -152,10 +211,21 @@
       },
       "slots": [
         {
+          "id": "mining-1",
+          "type": "mining",
+          "at": [0, -13]
+        },
+        {
           "id": "weapon-1",
           "type": "weapon",
-          "mount": "fixed",
-          "at": [0, -16]
+          "mount": "port",
+          "at": [-12, -1]
+        },
+        {
+          "id": "weapon-2",
+          "type": "weapon",
+          "mount": "starboard",
+          "at": [12, -1]
         },
         {
           "id": "utility-1",
@@ -168,6 +238,20 @@
         {
           "id": "utility-3",
           "type": "utility"
+        }
+      ],
+      "extraMounts": [
+        {
+          "id": "extra-1",
+          "mount": "port",
+          "at": [-12, 8],
+          "size": "S"
+        },
+        {
+          "id": "extra-2",
+          "mount": "starboard",
+          "at": [12, 8],
+          "size": "S"
         }
       ]
     },
@@ -191,13 +275,25 @@
       "slots": [
         {
           "id": "mining-1",
-          "type": "mining"
+          "type": "mining",
+          "at": [-2, -16]
+        },
+        {
+          "id": "mining-2",
+          "type": "mining",
+          "at": [2, -16]
         },
         {
           "id": "weapon-1",
           "type": "weapon",
           "mount": "turret",
-          "at": [0, -4]
+          "at": [-4, -4]
+        },
+        {
+          "id": "weapon-2",
+          "type": "weapon",
+          "mount": "turret",
+          "at": [4, -4]
         },
         {
           "id": "utility-1",
@@ -229,17 +325,25 @@
       "slots": [
         {
           "id": "mining-1",
-          "type": "mining"
+          "type": "mining",
+          "at": [-18, -26]
         },
         {
           "id": "mining-2",
-          "type": "mining"
+          "type": "mining",
+          "at": [18, -26]
         },
         {
           "id": "weapon-1",
           "type": "weapon",
-          "mount": "turret",
-          "at": [0, -18]
+          "mount": "fixed",
+          "at": [-4, -18]
+        },
+        {
+          "id": "weapon-2",
+          "type": "weapon",
+          "mount": "fixed",
+          "at": [4, -18]
         },
         {
           "id": "utility-1",
@@ -252,6 +356,20 @@
         {
           "id": "utility-3",
           "type": "utility"
+        }
+      ],
+      "extraMounts": [
+        {
+          "id": "extra-1",
+          "mount": "turret",
+          "at": [-4, 2],
+          "size": "M"
+        },
+        {
+          "id": "extra-2",
+          "mount": "turret",
+          "at": [4, 2],
+          "size": "M"
         }
       ]
     },
@@ -275,13 +393,25 @@
       "slots": [
         {
           "id": "mining-1",
-          "type": "mining"
+          "type": "mining",
+          "at": [-9, -21]
+        },
+        {
+          "id": "mining-2",
+          "type": "mining",
+          "at": [9, -21]
         },
         {
           "id": "weapon-1",
           "type": "weapon",
-          "mount": "turret",
-          "at": [0, -1]
+          "mount": "port",
+          "at": [-4, -2]
+        },
+        {
+          "id": "weapon-2",
+          "type": "weapon",
+          "mount": "starboard",
+          "at": [4, -2]
         },
         {
           "id": "utility-1",
@@ -298,6 +428,14 @@
         {
           "id": "utility-4",
           "type": "utility"
+        }
+      ],
+      "extraMounts": [
+        {
+          "id": "extra-1",
+          "mount": "starboard",
+          "at": [8, -10],
+          "size": "M"
         }
       ]
     },
@@ -321,19 +459,20 @@
       "slots": [
         {
           "id": "mining-1",
-          "type": "mining"
+          "type": "mining",
+          "at": [-10, -30]
         },
         {
           "id": "weapon-1",
           "type": "weapon",
-          "mount": "turret",
-          "at": [-8, -31]
+          "mount": "fixed",
+          "at": [-5, -32]
         },
         {
           "id": "weapon-2",
           "type": "weapon",
-          "mount": "turret",
-          "at": [7, -31]
+          "mount": "fixed",
+          "at": [5, -32]
         },
         {
           "id": "utility-1",
@@ -346,6 +485,32 @@
         {
           "id": "utility-3",
           "type": "utility"
+        }
+      ],
+      "extraMounts": [
+        {
+          "id": "extra-1",
+          "mount": "port",
+          "at": [-24, -9],
+          "size": "M"
+        },
+        {
+          "id": "extra-2",
+          "mount": "starboard",
+          "at": [24, -9],
+          "size": "M"
+        },
+        {
+          "id": "extra-3",
+          "mount": "port",
+          "at": [-26, 3],
+          "size": "M"
+        },
+        {
+          "id": "extra-4",
+          "mount": "starboard",
+          "at": [26, 3],
+          "size": "M"
         }
       ]
     },
@@ -369,13 +534,19 @@
       "slots": [
         {
           "id": "mining-1",
-          "type": "mining"
+          "type": "mining",
+          "at": [-4, -27]
+        },
+        {
+          "id": "mining-2",
+          "type": "mining",
+          "at": [21, -27]
         },
         {
           "id": "weapon-1",
           "type": "weapon",
           "mount": "starboard",
-          "at": [14, -4]
+          "at": [25, -27]
         },
         {
           "id": "utility-1",
@@ -388,6 +559,20 @@
         {
           "id": "utility-3",
           "type": "utility"
+        }
+      ],
+      "extraMounts": [
+        {
+          "id": "extra-1",
+          "mount": "turret",
+          "at": [1, 3],
+          "size": "M"
+        },
+        {
+          "id": "extra-2",
+          "mount": "turret",
+          "at": [1, 8],
+          "size": "M"
         }
       ]
     },
@@ -411,21 +596,37 @@
       "slots": [
         {
           "id": "mining-1",
-          "type": "mining"
+          "type": "mining",
+          "at": [-23, -32]
         },
         {
           "id": "mining-2",
-          "type": "mining"
-        },
-        {
-          "id": "mining-3",
-          "type": "mining"
+          "type": "mining",
+          "at": [23, -32]
         },
         {
           "id": "weapon-1",
           "type": "weapon",
-          "mount": "turret",
-          "at": [0, -24]
+          "mount": "port",
+          "at": [-28, -3]
+        },
+        {
+          "id": "weapon-2",
+          "type": "weapon",
+          "mount": "starboard",
+          "at": [28, -3]
+        },
+        {
+          "id": "weapon-3",
+          "type": "weapon",
+          "mount": "port",
+          "at": [-28, 15]
+        },
+        {
+          "id": "weapon-4",
+          "type": "weapon",
+          "mount": "starboard",
+          "at": [28, 15]
         },
         {
           "id": "utility-1",
@@ -438,6 +639,32 @@
         {
           "id": "utility-3",
           "type": "utility"
+        }
+      ],
+      "extraMounts": [
+        {
+          "id": "extra-1",
+          "mount": "turret",
+          "at": [-6, -9],
+          "size": "L"
+        },
+        {
+          "id": "extra-2",
+          "mount": "turret",
+          "at": [6, -9],
+          "size": "L"
+        },
+        {
+          "id": "extra-3",
+          "mount": "turret",
+          "at": [-6, 15],
+          "size": "L"
+        },
+        {
+          "id": "extra-4",
+          "mount": "turret",
+          "at": [6, 15],
+          "size": "L"
         }
       ]
     },
@@ -461,19 +688,25 @@
       "slots": [
         {
           "id": "mining-1",
-          "type": "mining"
+          "type": "mining",
+          "at": [-8, -46]
+        },
+        {
+          "id": "mining-2",
+          "type": "mining",
+          "at": [8, -46]
         },
         {
           "id": "weapon-1",
           "type": "weapon",
           "mount": "port",
-          "at": [-14, -4]
+          "at": [-14, -6]
         },
         {
           "id": "weapon-2",
           "type": "weapon",
           "mount": "starboard",
-          "at": [14, -4]
+          "at": [14, -6]
         },
         {
           "id": "utility-1",
@@ -490,6 +723,20 @@
         {
           "id": "utility-4",
           "type": "utility"
+        }
+      ],
+      "extraMounts": [
+        {
+          "id": "extra-1",
+          "mount": "turret",
+          "at": [-24, 26],
+          "size": "L"
+        },
+        {
+          "id": "extra-2",
+          "mount": "turret",
+          "at": [24, 26],
+          "size": "L"
         }
       ]
     },
@@ -513,19 +760,20 @@
       "slots": [
         {
           "id": "mining-1",
-          "type": "mining"
+          "type": "mining",
+          "at": [0, -27]
         },
         {
           "id": "weapon-1",
           "type": "weapon",
           "mount": "port",
-          "at": [-25, 1]
+          "at": [-25, 3]
         },
         {
           "id": "weapon-2",
           "type": "weapon",
           "mount": "starboard",
-          "at": [25, 1]
+          "at": [25, 3]
         },
         {
           "id": "utility-1",
@@ -546,6 +794,20 @@
         {
           "id": "utility-5",
           "type": "utility"
+        }
+      ],
+      "extraMounts": [
+        {
+          "id": "extra-1",
+          "mount": "turret",
+          "at": [0, 3],
+          "size": "M"
+        },
+        {
+          "id": "extra-2",
+          "mount": "turret",
+          "at": [0, 18],
+          "size": "M"
         }
       ]
     },
@@ -569,31 +831,35 @@
       "slots": [
         {
           "id": "mining-1",
-          "type": "mining"
+          "type": "mining",
+          "at": [-25, -44]
         },
         {
           "id": "mining-2",
-          "type": "mining"
+          "type": "mining",
+          "at": [-11, -44]
         },
         {
           "id": "mining-3",
-          "type": "mining"
+          "type": "mining",
+          "at": [11, -44]
         },
         {
           "id": "mining-4",
-          "type": "mining"
+          "type": "mining",
+          "at": [25, -44]
         },
         {
           "id": "weapon-1",
           "type": "weapon",
           "mount": "port",
-          "at": [-32, -33]
+          "at": [-32, -30]
         },
         {
           "id": "weapon-2",
           "type": "weapon",
           "mount": "starboard",
-          "at": [32, -33]
+          "at": [32, -30]
         },
         {
           "id": "utility-1",
@@ -610,6 +876,32 @@
         {
           "id": "utility-4",
           "type": "utility"
+        }
+      ],
+      "extraMounts": [
+        {
+          "id": "extra-1",
+          "mount": "port",
+          "at": [-18, 5],
+          "size": "L"
+        },
+        {
+          "id": "extra-2",
+          "mount": "starboard",
+          "at": [18, 5],
+          "size": "L"
+        },
+        {
+          "id": "extra-3",
+          "mount": "turret",
+          "at": [-18, 33],
+          "size": "L"
+        },
+        {
+          "id": "extra-4",
+          "mount": "turret",
+          "at": [18, 33],
+          "size": "L"
         }
       ]
     },
@@ -633,23 +925,49 @@
       "slots": [
         {
           "id": "mining-1",
-          "type": "mining"
+          "type": "mining",
+          "at": [-25, -43]
         },
         {
           "id": "mining-2",
-          "type": "mining"
+          "type": "mining",
+          "at": [25, -43]
         },
         {
           "id": "weapon-1",
           "type": "weapon",
           "mount": "port",
-          "at": [-27, -30]
+          "at": [-28, -32]
         },
         {
           "id": "weapon-2",
           "type": "weapon",
           "mount": "starboard",
-          "at": [27, -30]
+          "at": [28, -32]
+        },
+        {
+          "id": "weapon-3",
+          "type": "weapon",
+          "mount": "turret",
+          "at": [-18, -9]
+        },
+        {
+          "id": "weapon-4",
+          "type": "weapon",
+          "mount": "turret",
+          "at": [18, -9]
+        },
+        {
+          "id": "weapon-5",
+          "type": "weapon",
+          "mount": "turret",
+          "at": [-4, 19]
+        },
+        {
+          "id": "weapon-6",
+          "type": "weapon",
+          "mount": "turret",
+          "at": [4, 19]
         },
         {
           "id": "utility-1",
@@ -670,6 +988,20 @@
         {
           "id": "utility-5",
           "type": "utility"
+        }
+      ],
+      "extraMounts": [
+        {
+          "id": "extra-1",
+          "mount": "port",
+          "at": [-31, 19],
+          "size": "L"
+        },
+        {
+          "id": "extra-2",
+          "mount": "starboard",
+          "at": [31, 19],
+          "size": "L"
         }
       ]
     },
@@ -693,41 +1025,59 @@
       "slots": [
         {
           "id": "mining-1",
-          "type": "mining"
+          "type": "mining",
+          "at": [-28, -50]
         },
         {
           "id": "mining-2",
-          "type": "mining"
+          "type": "mining",
+          "at": [28, -50]
         },
         {
           "id": "mining-3",
-          "type": "mining"
+          "type": "mining",
+          "at": [-4, -49]
         },
         {
           "id": "mining-4",
-          "type": "mining"
-        },
-        {
-          "id": "mining-5",
-          "type": "mining"
+          "type": "mining",
+          "at": [4, -49]
         },
         {
           "id": "weapon-1",
           "type": "weapon",
           "mount": "port",
-          "at": [-36, -38]
+          "at": [-34, -35]
         },
         {
           "id": "weapon-2",
           "type": "weapon",
           "mount": "starboard",
-          "at": [36, -38]
+          "at": [34, -35]
         },
         {
           "id": "weapon-3",
           "type": "weapon",
           "mount": "turret",
-          "at": [0, 38]
+          "at": [-4, -26]
+        },
+        {
+          "id": "weapon-4",
+          "type": "weapon",
+          "mount": "turret",
+          "at": [4, -26]
+        },
+        {
+          "id": "weapon-5",
+          "type": "weapon",
+          "mount": "turret",
+          "at": [-4, 38]
+        },
+        {
+          "id": "weapon-6",
+          "type": "weapon",
+          "mount": "turret",
+          "at": [4, 38]
         },
         {
           "id": "utility-1",
@@ -774,13 +1124,19 @@
           "id": "weapon-1",
           "type": "weapon",
           "mount": "fixed",
-          "at": [14, -20]
+          "at": [1, -26]
         },
         {
           "id": "weapon-2",
           "type": "weapon",
           "mount": "fixed",
-          "at": [0, -25]
+          "at": [-2, -21]
+        },
+        {
+          "id": "weapon-3",
+          "type": "weapon",
+          "mount": "starboard",
+          "at": [15, -20]
         },
         {
           "id": "utility-1",
@@ -797,6 +1153,20 @@
         {
           "id": "utility-4",
           "type": "utility"
+        }
+      ],
+      "extraMounts": [
+        {
+          "id": "extra-1",
+          "mount": "port",
+          "at": [-16, -1],
+          "size": "M"
+        },
+        {
+          "id": "extra-2",
+          "mount": "port",
+          "at": [-16, 9],
+          "size": "M"
         }
       ]
     },
@@ -823,19 +1193,31 @@
           "id": "weapon-1",
           "type": "weapon",
           "mount": "fixed",
-          "at": [0, -22]
+          "at": [0, -23]
         },
         {
           "id": "weapon-2",
           "type": "weapon",
           "mount": "port",
-          "at": [-15, -6]
+          "at": [-14, -7]
         },
         {
           "id": "weapon-3",
           "type": "weapon",
           "mount": "starboard",
-          "at": [15, -6]
+          "at": [14, -7]
+        },
+        {
+          "id": "weapon-4",
+          "type": "weapon",
+          "mount": "turret",
+          "at": [-8, 5]
+        },
+        {
+          "id": "weapon-5",
+          "type": "weapon",
+          "mount": "turret",
+          "at": [8, 5]
         },
         {
           "id": "utility-1",
@@ -848,6 +1230,32 @@
         {
           "id": "utility-3",
           "type": "utility"
+        }
+      ],
+      "extraMounts": [
+        {
+          "id": "extra-1",
+          "mount": "port",
+          "at": [-20, 17],
+          "size": "M"
+        },
+        {
+          "id": "extra-2",
+          "mount": "turret",
+          "at": [-4, 17],
+          "size": "M"
+        },
+        {
+          "id": "extra-3",
+          "mount": "turret",
+          "at": [4, 17],
+          "size": "M"
+        },
+        {
+          "id": "extra-4",
+          "mount": "starboard",
+          "at": [20, 17],
+          "size": "M"
         }
       ]
     },
@@ -872,26 +1280,26 @@
         {
           "id": "weapon-1",
           "type": "weapon",
-          "mount": "fixed",
-          "at": [-12, -28]
+          "mount": "port",
+          "at": [-10, -26]
         },
         {
           "id": "weapon-2",
           "type": "weapon",
-          "mount": "fixed",
-          "at": [12, -28]
+          "mount": "starboard",
+          "at": [10, -26]
         },
         {
           "id": "weapon-3",
           "type": "weapon",
           "mount": "port",
-          "at": [-16, -2]
+          "at": [-15, -1]
         },
         {
           "id": "weapon-4",
           "type": "weapon",
           "mount": "starboard",
-          "at": [16, -2]
+          "at": [15, -1]
         },
         {
           "id": "utility-1",
@@ -904,6 +1312,20 @@
         {
           "id": "utility-3",
           "type": "utility"
+        }
+      ],
+      "extraMounts": [
+        {
+          "id": "extra-1",
+          "mount": "turret",
+          "at": [-5, 9],
+          "size": "M"
+        },
+        {
+          "id": "extra-2",
+          "mount": "turret",
+          "at": [5, 9],
+          "size": "M"
         }
       ]
     },
@@ -928,26 +1350,26 @@
         {
           "id": "weapon-1",
           "type": "weapon",
-          "mount": "port",
-          "at": [-14, -6]
+          "mount": "turret",
+          "at": [-12, -5]
         },
         {
           "id": "weapon-2",
           "type": "weapon",
-          "mount": "starboard",
-          "at": [13, -6]
+          "mount": "turret",
+          "at": [12, -5]
         },
         {
           "id": "weapon-3",
           "type": "weapon",
-          "mount": "port",
-          "at": [-20, 8]
+          "mount": "turret",
+          "at": [-18, 7]
         },
         {
           "id": "weapon-4",
           "type": "weapon",
-          "mount": "starboard",
-          "at": [19, 8]
+          "mount": "turret",
+          "at": [18, 7]
         },
         {
           "id": "utility-1",
@@ -964,6 +1386,14 @@
         {
           "id": "utility-4",
           "type": "utility"
+        }
+      ],
+      "extraMounts": [
+        {
+          "id": "extra-1",
+          "mount": "turret",
+          "at": [0, 13],
+          "size": "L"
         }
       ]
     },
@@ -991,25 +1421,25 @@
       "slots": [
         {
           "id": "mining-1",
-          "type": "mining"
+          "type": "mining",
+          "at": [-2, -22]
+        },
+        {
+          "id": "mining-2",
+          "type": "mining",
+          "at": [2, -22]
         },
         {
           "id": "weapon-1",
           "type": "weapon",
           "mount": "port",
-          "at": [-10, -10]
+          "at": [-12, -16]
         },
         {
           "id": "weapon-2",
           "type": "weapon",
           "mount": "starboard",
-          "at": [10, -10]
-        },
-        {
-          "id": "weapon-3",
-          "type": "weapon",
-          "mount": "turret",
-          "at": [0, -18]
+          "at": [12, -16]
         },
         {
           "id": "utility-1",
@@ -1030,6 +1460,20 @@
         {
           "id": "utility-5",
           "type": "utility"
+        }
+      ],
+      "extraMounts": [
+        {
+          "id": "extra-1",
+          "mount": "turret",
+          "at": [-8, -7],
+          "size": "M"
+        },
+        {
+          "id": "extra-2",
+          "mount": "turret",
+          "at": [8, -7],
+          "size": "M"
         }
       ]
     },
@@ -1058,31 +1502,31 @@
           "id": "weapon-1",
           "type": "weapon",
           "mount": "turret",
-          "at": [0, -30]
+          "at": [0, -26]
         },
         {
           "id": "weapon-2",
           "type": "weapon",
-          "mount": "fixed",
-          "at": [-11, -27]
+          "mount": "port",
+          "at": [-13, -25]
         },
         {
           "id": "weapon-3",
           "type": "weapon",
-          "mount": "fixed",
-          "at": [11, -27]
+          "mount": "starboard",
+          "at": [13, -25]
         },
         {
           "id": "weapon-4",
           "type": "weapon",
           "mount": "port",
-          "at": [-19, -11]
+          "at": [-20, -10]
         },
         {
           "id": "weapon-5",
           "type": "weapon",
           "mount": "starboard",
-          "at": [19, -11]
+          "at": [20, -10]
         },
         {
           "id": "utility-1",
@@ -1099,6 +1543,20 @@
         {
           "id": "utility-4",
           "type": "utility"
+        }
+      ],
+      "extraMounts": [
+        {
+          "id": "extra-1",
+          "mount": "turret",
+          "at": [-7, 16],
+          "size": "L"
+        },
+        {
+          "id": "extra-2",
+          "mount": "turret",
+          "at": [7, 16],
+          "size": "L"
         }
       ]
     },
@@ -1125,35 +1583,37 @@
       "slots": [
         {
           "id": "mining-1",
-          "type": "mining"
+          "type": "mining",
+          "at": [-15, -30]
         },
         {
           "id": "mining-2",
-          "type": "mining"
+          "type": "mining",
+          "at": [15, -30]
         },
         {
           "id": "weapon-1",
           "type": "weapon",
-          "mount": "fixed",
-          "at": [-9, -24]
+          "mount": "turret",
+          "at": [0, -22]
         },
         {
           "id": "weapon-2",
           "type": "weapon",
-          "mount": "fixed",
-          "at": [9, -24]
+          "mount": "port",
+          "at": [-24, -14]
         },
         {
           "id": "weapon-3",
           "type": "weapon",
-          "mount": "port",
-          "at": [-22, -13]
+          "mount": "starboard",
+          "at": [24, -14]
         },
         {
           "id": "weapon-4",
           "type": "weapon",
-          "mount": "starboard",
-          "at": [22, -13]
+          "mount": "turret",
+          "at": [0, 2]
         },
         {
           "id": "utility-1",
@@ -1200,43 +1660,25 @@
       "slots": [
         {
           "id": "mining-1",
-          "type": "mining"
+          "type": "mining",
+          "at": [-17, -42]
+        },
+        {
+          "id": "mining-2",
+          "type": "mining",
+          "at": [19, -35]
         },
         {
           "id": "weapon-1",
           "type": "weapon",
-          "mount": "port",
-          "at": [-14, -19]
+          "mount": "turret",
+          "at": [-9, -7]
         },
         {
           "id": "weapon-2",
           "type": "weapon",
-          "mount": "starboard",
-          "at": [13, -19]
-        },
-        {
-          "id": "weapon-3",
-          "type": "weapon",
-          "mount": "port",
-          "at": [-9, -11]
-        },
-        {
-          "id": "weapon-4",
-          "type": "weapon",
-          "mount": "starboard",
-          "at": [8, -11]
-        },
-        {
-          "id": "weapon-5",
-          "type": "weapon",
-          "mount": "port",
-          "at": [-16, 15]
-        },
-        {
-          "id": "weapon-6",
-          "type": "weapon",
-          "mount": "starboard",
-          "at": [14, 14]
+          "mount": "turret",
+          "at": [12, -7]
         },
         {
           "id": "utility-1",
@@ -1253,6 +1695,20 @@
         {
           "id": "utility-4",
           "type": "utility"
+        }
+      ],
+      "extraMounts": [
+        {
+          "id": "extra-1",
+          "mount": "turret",
+          "at": [5, 14],
+          "size": "L"
+        },
+        {
+          "id": "extra-2",
+          "mount": "turret",
+          "at": [-2, 21],
+          "size": "L"
         }
       ]
     },
@@ -1279,29 +1735,26 @@
       "slots": [
         {
           "id": "mining-1",
-          "type": "mining"
-        },
-        {
-          "id": "mining-2",
-          "type": "mining"
+          "type": "mining",
+          "at": [0, -40]
         },
         {
           "id": "weapon-1",
           "type": "weapon",
-          "mount": "port",
-          "at": [-30, -14]
+          "mount": "turret",
+          "at": [0, -26]
         },
         {
           "id": "weapon-2",
           "type": "weapon",
-          "mount": "starboard",
-          "at": [30, -14]
+          "mount": "port",
+          "at": [-28, -12]
         },
         {
           "id": "weapon-3",
           "type": "weapon",
-          "mount": "turret",
-          "at": [0, -32]
+          "mount": "starboard",
+          "at": [28, -12]
         },
         {
           "id": "utility-1",
@@ -1326,6 +1779,20 @@
         {
           "id": "utility-6",
           "type": "utility"
+        }
+      ],
+      "extraMounts": [
+        {
+          "id": "extra-1",
+          "mount": "turret",
+          "at": [-4, 30],
+          "size": "L"
+        },
+        {
+          "id": "extra-2",
+          "mount": "turret",
+          "at": [4, 30],
+          "size": "L"
         }
       ]
     },
@@ -1353,50 +1820,50 @@
         {
           "id": "weapon-1",
           "type": "weapon",
-          "mount": "fixed",
-          "at": [-10, -39]
+          "mount": "turret",
+          "at": [-11, -36]
         },
         {
           "id": "weapon-2",
           "type": "weapon",
-          "mount": "fixed",
-          "at": [9, -39]
+          "mount": "turret",
+          "at": [11, -36]
         },
         {
           "id": "weapon-3",
           "type": "weapon",
           "mount": "port",
-          "at": [-21, -11]
+          "at": [-22, -14]
         },
         {
           "id": "weapon-4",
           "type": "weapon",
           "mount": "starboard",
-          "at": [20, -11]
+          "at": [22, -14]
         },
         {
           "id": "weapon-5",
           "type": "weapon",
-          "mount": "port",
-          "at": [-21, 11]
+          "mount": "turret",
+          "at": [-22, 8]
         },
         {
           "id": "weapon-6",
           "type": "weapon",
-          "mount": "starboard",
-          "at": [20, 11]
+          "mount": "turret",
+          "at": [22, 8]
         },
         {
           "id": "weapon-7",
           "type": "weapon",
-          "mount": "port",
-          "at": [-31, 27]
+          "mount": "turret",
+          "at": [-33, 30]
         },
         {
           "id": "weapon-8",
           "type": "weapon",
-          "mount": "starboard",
-          "at": [30, 27]
+          "mount": "turret",
+          "at": [33, 30]
         },
         {
           "id": "utility-1",
@@ -1417,6 +1884,32 @@
         {
           "id": "utility-5",
           "type": "utility"
+        }
+      ],
+      "extraMounts": [
+        {
+          "id": "extra-1",
+          "mount": "turret",
+          "at": [0, -14],
+          "size": "L"
+        },
+        {
+          "id": "extra-2",
+          "mount": "turret",
+          "at": [0, 8],
+          "size": "L"
+        },
+        {
+          "id": "extra-3",
+          "mount": "turret",
+          "at": [-11, 41],
+          "size": "L"
+        },
+        {
+          "id": "extra-4",
+          "mount": "turret",
+          "at": [11, 41],
+          "size": "L"
         }
       ]
     },
@@ -1443,39 +1936,42 @@
       "slots": [
         {
           "id": "mining-1",
-          "type": "mining"
+          "type": "mining",
+          "at": [-24, -78]
         },
         {
           "id": "mining-2",
-          "type": "mining"
+          "type": "mining",
+          "at": [24, -78]
         },
         {
           "id": "mining-3",
-          "type": "mining"
+          "type": "mining",
+          "at": [0, -74]
         },
         {
           "id": "weapon-1",
           "type": "weapon",
           "mount": "port",
-          "at": [-44, -44]
+          "at": [-38, -45]
         },
         {
           "id": "weapon-2",
           "type": "weapon",
           "mount": "starboard",
-          "at": [43, -44]
+          "at": [38, -45]
         },
         {
           "id": "weapon-3",
           "type": "weapon",
           "mount": "port",
-          "at": [-36, 56]
+          "at": [-36, 55]
         },
         {
           "id": "weapon-4",
           "type": "weapon",
           "mount": "starboard",
-          "at": [35, 56]
+          "at": [36, 55]
         },
         {
           "id": "utility-1",
@@ -1501,6 +1997,32 @@
           "id": "utility-6",
           "type": "utility"
         }
+      ],
+      "extraMounts": [
+        {
+          "id": "extra-1",
+          "mount": "port",
+          "at": [-48, -6],
+          "size": "L"
+        },
+        {
+          "id": "extra-2",
+          "mount": "starboard",
+          "at": [48, -6],
+          "size": "L"
+        },
+        {
+          "id": "extra-3",
+          "mount": "turret",
+          "at": [-12, 54],
+          "size": "L"
+        },
+        {
+          "id": "extra-4",
+          "mount": "turret",
+          "at": [12, 54],
+          "size": "L"
+        }
       ]
     },
     {
@@ -1525,34 +2047,38 @@
       },
       "slots": [
         {
+          "id": "mining-1",
+          "type": "mining",
+          "at": [-8, -72]
+        },
+        {
+          "id": "mining-2",
+          "type": "mining",
+          "at": [9, -72]
+        },
+        {
           "id": "weapon-1",
           "type": "weapon",
           "mount": "turret",
-          "at": [-13, -36]
+          "at": [0, -72]
         },
         {
           "id": "weapon-2",
           "type": "weapon",
           "mount": "turret",
-          "at": [14, -36]
+          "at": [0, -60]
         },
         {
           "id": "weapon-3",
           "type": "weapon",
-          "mount": "port",
-          "at": [-13, 18]
+          "mount": "turret",
+          "at": [-12, -36]
         },
         {
           "id": "weapon-4",
           "type": "weapon",
-          "mount": "starboard",
-          "at": [14, 18]
-        },
-        {
-          "id": "weapon-5",
-          "type": "weapon",
-          "mount": "fixed",
-          "at": [-4, -63]
+          "mount": "turret",
+          "at": [13, -36]
         },
         {
           "id": "utility-1",
@@ -1581,6 +2107,32 @@
         {
           "id": "utility-7",
           "type": "utility"
+        }
+      ],
+      "extraMounts": [
+        {
+          "id": "extra-1",
+          "mount": "turret",
+          "at": [-36, 12],
+          "size": "L"
+        },
+        {
+          "id": "extra-2",
+          "mount": "turret",
+          "at": [37, 12],
+          "size": "L"
+        },
+        {
+          "id": "extra-3",
+          "mount": "turret",
+          "at": [-12, 24],
+          "size": "L"
+        },
+        {
+          "id": "extra-4",
+          "mount": "turret",
+          "at": [13, 24],
+          "size": "L"
         }
       ]
     },
@@ -1608,62 +2160,62 @@
         {
           "id": "weapon-1",
           "type": "weapon",
-          "mount": "port",
-          "at": [-24, -44]
+          "mount": "turret",
+          "at": [-21, -43]
         },
         {
           "id": "weapon-2",
           "type": "weapon",
-          "mount": "starboard",
-          "at": [23, -44]
+          "mount": "turret",
+          "at": [21, -43]
         },
         {
           "id": "weapon-3",
           "type": "weapon",
-          "mount": "port",
-          "at": [-38, -2]
+          "mount": "turret",
+          "at": [-35, -1]
         },
         {
           "id": "weapon-4",
           "type": "weapon",
-          "mount": "starboard",
-          "at": [37, -2]
+          "mount": "turret",
+          "at": [35, -1]
         },
         {
           "id": "weapon-5",
           "type": "weapon",
-          "mount": "port",
-          "at": [-38, 18]
+          "mount": "turret",
+          "at": [-35, 13]
         },
         {
           "id": "weapon-6",
           "type": "weapon",
-          "mount": "starboard",
-          "at": [37, 18]
+          "mount": "turret",
+          "at": [35, 13]
         },
         {
           "id": "weapon-7",
           "type": "weapon",
-          "mount": "port",
-          "at": [-38, 38]
+          "mount": "turret",
+          "at": [-7, 27]
         },
         {
           "id": "weapon-8",
           "type": "weapon",
-          "mount": "starboard",
-          "at": [37, 38]
+          "mount": "turret",
+          "at": [7, 27]
         },
         {
           "id": "weapon-9",
           "type": "weapon",
           "mount": "turret",
-          "at": [-6, 24]
+          "at": [-35, 41]
         },
         {
           "id": "weapon-10",
           "type": "weapon",
           "mount": "turret",
-          "at": [5, 24]
+          "at": [35, 41]
         },
         {
           "id": "utility-1",
@@ -1688,6 +2240,32 @@
         {
           "id": "utility-6",
           "type": "utility"
+        }
+      ],
+      "extraMounts": [
+        {
+          "id": "extra-1",
+          "mount": "turret",
+          "at": [-49, 41],
+          "size": "L"
+        },
+        {
+          "id": "extra-2",
+          "mount": "turret",
+          "at": [49, 41],
+          "size": "L"
+        },
+        {
+          "id": "extra-3",
+          "mount": "turret",
+          "at": [-35, 69],
+          "size": "L"
+        },
+        {
+          "id": "extra-4",
+          "mount": "turret",
+          "at": [35, 69],
+          "size": "L"
         }
       ]
     },
@@ -1715,51 +2293,35 @@
       "slots": [
         {
           "id": "mining-1",
-          "type": "mining"
+          "type": "mining",
+          "at": [-14, -84]
         },
         {
           "id": "mining-2",
-          "type": "mining"
+          "type": "mining",
+          "at": [14, -84]
         },
         {
           "id": "mining-3",
-          "type": "mining"
+          "type": "mining",
+          "at": [-28, -71]
         },
         {
           "id": "mining-4",
-          "type": "mining"
-        },
-        {
-          "id": "mining-5",
-          "type": "mining"
-        },
-        {
-          "id": "mining-6",
-          "type": "mining"
+          "type": "mining",
+          "at": [28, -71]
         },
         {
           "id": "weapon-1",
           "type": "weapon",
           "mount": "port",
-          "at": [-42, -28]
+          "at": [-42, -29]
         },
         {
           "id": "weapon-2",
           "type": "weapon",
           "mount": "starboard",
-          "at": [41, -28]
-        },
-        {
-          "id": "weapon-3",
-          "type": "weapon",
-          "mount": "port",
-          "at": [-46, 60]
-        },
-        {
-          "id": "weapon-4",
-          "type": "weapon",
-          "mount": "starboard",
-          "at": [45, 60]
+          "at": [42, -29]
         },
         {
           "id": "utility-1",
@@ -1789,6 +2351,20 @@
           "id": "utility-7",
           "type": "utility"
         }
+      ],
+      "extraMounts": [
+        {
+          "id": "extra-1",
+          "mount": "turret",
+          "at": [-28, 41],
+          "size": "L"
+        },
+        {
+          "id": "extra-2",
+          "mount": "turret",
+          "at": [28, 41],
+          "size": "L"
+        }
       ]
     },
     {
@@ -1815,57 +2391,61 @@
       "slots": [
         {
           "id": "mining-1",
-          "type": "mining"
+          "type": "mining",
+          "at": [-5, -66]
         },
         {
           "id": "mining-2",
-          "type": "mining"
-        },
-        {
-          "id": "mining-3",
-          "type": "mining"
+          "type": "mining",
+          "at": [5, -66]
         },
         {
           "id": "weapon-1",
           "type": "weapon",
-          "mount": "port",
-          "at": [-39, -22]
+          "mount": "turret",
+          "at": [-18, -42]
         },
         {
           "id": "weapon-2",
           "type": "weapon",
-          "mount": "port",
-          "at": [-22, -39]
+          "mount": "turret",
+          "at": [18, -42]
         },
         {
           "id": "weapon-3",
           "type": "weapon",
-          "mount": "starboard",
-          "at": [23, -39]
+          "mount": "port",
+          "at": [-42, -18]
         },
         {
           "id": "weapon-4",
           "type": "weapon",
           "mount": "starboard",
-          "at": [39, -22]
+          "at": [42, -18]
         },
         {
           "id": "weapon-5",
           "type": "weapon",
-          "mount": "starboard",
-          "at": [39, 22]
+          "mount": "port",
+          "at": [-42, 18]
         },
         {
           "id": "weapon-6",
           "type": "weapon",
-          "mount": "port",
-          "at": [-39, 22]
+          "mount": "starboard",
+          "at": [42, 18]
         },
         {
           "id": "weapon-7",
           "type": "weapon",
-          "mount": "turret",
-          "at": [0, 45]
+          "mount": "port",
+          "at": [-6, 54]
+        },
+        {
+          "id": "weapon-8",
+          "type": "weapon",
+          "mount": "starboard",
+          "at": [6, 54]
         },
         {
           "id": "utility-1",
@@ -1922,8 +2502,20 @@
         {
           "id": "weapon-1",
           "type": "weapon",
-          "mount": "fixed",
+          "mount": "starboard",
+          "at": [7, -12]
+        },
+        {
+          "id": "weapon-2",
+          "type": "weapon",
+          "mount": "starboard",
           "at": [7, -8]
+        },
+        {
+          "id": "weapon-3",
+          "type": "weapon",
+          "mount": "port",
+          "at": [-8, 0]
         },
         {
           "id": "utility-1",

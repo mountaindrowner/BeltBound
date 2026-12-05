@@ -64,7 +64,7 @@ import { falserockGroup, falserockPlan, MOON_ROCK } from '../domain/falserocks.t
  *      is a stateless hash of the seed, the tick and the shooter.
  * Every shipped version keeps a migration and a fixture in tests/fixtures.
  */
-export const SAVE_SCHEMA_VERSION = 26;
+export const SAVE_SCHEMA_VERSION = 27;
 
 /** On-disk wrapper (masterplan §05.3). The checksum catches corruption, not tampering. */
 export interface SnapshotEnvelope {
@@ -430,11 +430,17 @@ const stateV25Shape = {
 };
 const stateV25Schema = z.strictObject(stateV25Shape);
 /** Schema 26: side thrusters' cooldown and last side in `systems.strafe` (M6-COMBAT-04). */
-const stateSchema = z.strictObject({
+const stateV26Shape = {
   ...stateV25Shape,
   schemaVersion: z.literal(26),
   systems: z.strictObject({ ...systemsV19Schema.shape, strafe: z.strictObject({ readyTick: q, side: z.enum(['left', 'right']).nullable() }) }),
-});
+};
+const stateV26Schema = z.strictObject(stateV26Shape);
+/**
+ * Schema 27 (M6-HARDPOINTS-01): the same fields. The owner's hardpoints changed how many gun and mining slots some
+ * hulls have; a v26 fit may name a slot its hull no longer has, and the migration moves that module to storage.
+ */
+const stateSchema = z.strictObject({ ...stateV26Shape, schemaVersion: z.literal(27) });
 
 /**
  * Deterministic migrations, oldest first. Each takes a validated older payload
@@ -557,7 +563,7 @@ function migrateV13toV14(v13: z.infer<typeof stateV13Schema>, content: Content):
   // The lesson rules read today's state shape: the one colony is shown to them as a one-element list.
   const colonies = v13.colony === null ? [] : [{ ...v13.colony, id: 'colony.1', buildings: v13.colony.buildings.map((b) => ({ ...b, route: null, yard: null })) }];
   // (The chapter 5 lessons read expeditions and the industry state, which v13 saves never had.)
-  const lessons = lessonsAlreadyLearned(content, { ...(v13 as unknown as GameState), schemaVersion: 26, colonies, tutorial, expeditions: [], industry: NO_INDUSTRY, fauna: NO_FAUNA, vaults: [], messageLog: [], edgeRecall: null, pilot: defaultPilot(content.pilot) });
+  const lessons = lessonsAlreadyLearned(content, { ...(v13 as unknown as GameState), schemaVersion: 27, colonies, tutorial, expeditions: [], industry: NO_INDUSTRY, fauna: NO_FAUNA, vaults: [], messageLog: [], edgeRecall: null, pilot: defaultPilot(content.pilot) });
   return { ...v13, schemaVersion: 14, tutorial: { ...tutorial, lessons } };
 }
 
@@ -726,9 +732,37 @@ function migrateV24toV25(v24: z.infer<typeof stateV24Schema>, content: Content):
   };
 }
 
-function migrateV25toV26(v25: z.infer<typeof stateV25Schema>): z.infer<typeof stateSchema> {
+function migrateV25toV26(v25: z.infer<typeof stateV25Schema>): z.infer<typeof stateV26Schema> {
   // v26 adds side thrusters (M6-COMBAT-04): ready now, no kick yet. Hulls without them never use it.
   return { ...v25, schemaVersion: 26, systems: { ...v25.systems, strafe: { readyTick: 0, side: null } } };
+}
+
+/**
+ * A fit without the slots its hull no longer has (M6-HARDPOINTS-01): those modules stay owned (`modules`) and so sit in
+ * storage, unfitted; the fit version moves on when anything was taken off. Slots the hull gained start empty.
+ */
+export function fitOnHull(content: Content, hullId: string, fit: Readonly<Record<string, string>>, fitVersion: number): { fit: Record<string, string>; fitVersion: number; stored: string[] } {
+  const hull = content.hulls.get(hullId);
+  if (!hull) return { fit: { ...fit }, fitVersion, stored: [] };
+  const kept: Record<string, string> = {};
+  const stored: string[] = [];
+  for (const [slot, instance] of Object.entries(fit)) {
+    if (hull.slots.some((x) => x.id === slot)) kept[slot] = instance;
+    else stored.push(instance);
+  }
+  return { fit: kept, fitVersion: stored.length > 0 ? fitVersion + 1 : fitVersion, stored };
+}
+
+function migrateV26toV27(v26: z.infer<typeof stateV26Schema>, content: Content): z.infer<typeof stateSchema> {
+  // v27 (M6-HARDPOINTS-01): hulls take the owner's hardpoints. A gun or mining laser fitted to a slot its hull lost
+  // (the Chimera's guns 3-6, the Worldbreaker's guns 3-4 and mining lasers 5-6, the Jackal's third gun...) is taken
+  // off and kept in storage, on the ship being flown and on every ship in the hangar. Nothing is sold or lost.
+  const flown = fitOnHull(content, v26.hullId, v26.fit, v26.fitVersion);
+  const hangar = v26.hangar.map((sh) => {
+    const f = fitOnHull(content, sh.hullId, sh.fit, sh.fitVersion);
+    return { ...sh, fit: f.fit, fitVersion: f.fitVersion };
+  });
+  return { ...v26, schemaVersion: 27, fit: flown.fit, fitVersion: flown.fitVersion, hangar };
 }
 
 /** Generated rock layouts, once per content and sector (a save writes and reads them for every sector it holds). */
@@ -795,7 +829,7 @@ function expandRocks(content: Content, saved: z.infer<typeof stateSchema>): Resu
   });
 }
 
-const SCHEMAS = { 1: stateV1Schema, 2: stateV2Schema, 3: stateV3Schema, 4: stateV4Schema, 5: stateV5Schema, 6: stateV6Schema, 7: stateV7Schema, 8: stateV8Schema, 9: stateV9Schema, 10: stateV10Schema, 11: stateV11Schema, 12: stateV12Schema, 13: stateV13Schema, 14: stateV14Schema, 15: stateV15Schema, 16: stateV16Schema, 17: stateV17Schema, 18: stateV18Schema, 19: stateV19Schema, 20: stateV20Schema, 21: stateV21Schema, 22: stateV22Schema, 23: stateV23Schema, 24: stateV24Schema, 25: stateV25Schema, 26: stateSchema } as const;
+const SCHEMAS = { 1: stateV1Schema, 2: stateV2Schema, 3: stateV3Schema, 4: stateV4Schema, 5: stateV5Schema, 6: stateV6Schema, 7: stateV7Schema, 8: stateV8Schema, 9: stateV9Schema, 10: stateV10Schema, 11: stateV11Schema, 12: stateV12Schema, 13: stateV13Schema, 14: stateV14Schema, 15: stateV15Schema, 16: stateV16Schema, 17: stateV17Schema, 18: stateV18Schema, 19: stateV19Schema, 20: stateV20Schema, 21: stateV21Schema, 22: stateV22Schema, 23: stateV23Schema, 24: stateV24Schema, 25: stateV25Schema, 26: stateV26Schema, 27: stateSchema } as const;
 
 /** One migration step from version `from` to `from + 1`. The input has been validated against its own version's schema. */
 function migrateStep(from: number, s: unknown, savedAtUtcMs: number, content: Content): unknown {
@@ -825,6 +859,7 @@ function migrateStep(from: number, s: unknown, savedAtUtcMs: number, content: Co
     case 23: return migrateV23toV24(s as z.infer<typeof stateV23Schema>);
     case 24: return migrateV24toV25(s as z.infer<typeof stateV24Schema>, content);
     case 25: return migrateV25toV26(s as z.infer<typeof stateV25Schema>);
+    case 26: return migrateV26toV27(s as z.infer<typeof stateV26Schema>, content);
     default: throw new Error(`no migration from save schema ${from}`);
   }
 }

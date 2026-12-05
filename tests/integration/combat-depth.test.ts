@@ -263,8 +263,10 @@ describe('missiles and point defence', () => {
   // Builds the whole art set (buildArt), like the other art-reading tests: its own time budget.
   it('a missile leaves its rack\'s muzzle, not the ship\'s centre, and eases onto its flight path (M6-FIX-01)', { timeout: 30_000 }, () => {
     // Racks on the turret (weapon-1) and the starboard mount (weapon-3), a gun to port: the raider is to starboard, so
-    // both racks bear. Each missile is traced to the rack that launched it.
-    let s = must(content, withRaider(pilot({ 'weapon-1': MSL, 'weapon-2': AC, 'weapon-3': MSL }), SKIRMISHER, 240), { type: 'SetFiring', firing: true });
+    // both racks bear. Each missile is traced to the rack that launched it. On the Bastion, whose first three mounts are
+    // a turret, a port and a starboard gun (M6-HARDPOINTS-01: the Jackal, flown here before, has two starboard mounts).
+    const BASTION = 'hull.helix.bastion';
+    let s = must(content, withRaider(pilot({ 'weapon-1': MSL, 'weapon-2': AC, 'weapon-3': MSL }, BASTION), SKIRMISHER, 240), { type: 'SetFiring', firing: true });
     s = frozen(s);
     const stats = shipStats(content, s);
     expect(stats.weapons.map((w) => w.slot)).toEqual(['weapon-1', 'weapon-2', 'weapon-3']);
@@ -283,9 +285,9 @@ describe('missiles and point defence', () => {
     }
     // Both racks fired, each on its own staggered beat; the autocannon never launches.
     expect(new Set(seen.values())).toEqual(new Set([0, 2]));
-    // Drawn from the muzzle: the Jackal's weapon-3 anchor and the pod's barrel, at launch; on its simulated point after the ease.
+    // Drawn from the muzzle: the Bastion's weapon-3 anchor and the pod's barrel, at launch; on its simulated point after the ease.
     const art = buildArt();
-    const meta = art.sprites.get(content.hulls.get('hull.ragline.jackal')!.sprite)!;
+    const meta = art.sprites.get(content.hulls.get(BASTION)!.sprite)!;
     const mount = weaponMounts(meta, ['weapon-1', 'weapon-2', 'weapon-3'])[2]!;
     expect(mount.anchored).toBe(true);
     const muzzle = muzzleOffset(mount.x, mount.y, 0, 0, 3);
@@ -313,14 +315,14 @@ describe('missiles and point defence', () => {
 
 describe('heat: the shared 0-100 budget (masterplan §8, §9)', () => {
   it('guns heat the ship while they fire, give 80% from the soft mark, lock out at the top and resume below the mark', () => {
-    // Three guns on a Jackal out-heat its cooling.
+    // Three guns on a Shade out-heat its cooling (M6-HARDPOINTS-01: a Jackal now carries two, which stay inside its cooling).
     // A practically unkillable, harmless target so the guns keep firing: a content copy with a huge hull.
     const raw = rawContent() as ReturnType<typeof rawContent> & { enemies: { enemies: { id: string; hull: number; weapon: { dps: number } }[] } };
     const sk = raw.enemies.enemies.find((e) => e.id === SKIRMISHER)!;
     sk.hull = 100_000;
     sk.weapon.dps = 1;
     const tough = loadContent(raw);
-    let s = must(tough, withRaider(pilot({ 'weapon-1': AC, 'weapon-2': PL, 'weapon-3': PL }, 'hull.ragline.jackal', tough), SKIRMISHER, 120, { hull: 100_000_000 }), { type: 'SetFiring', firing: true });
+    let s = must(tough, withRaider(pilot({ 'weapon-1': AC, 'weapon-2': PL, 'weapon-3': PL }, 'hull.ragline.shade', tough), SKIRMISHER, 120, { hull: 100_000_000 }), { type: 'SetFiring', firing: true });
     const events: GameEvent[] = [];
     let soft = false;
     let lockedAt = -1;
@@ -351,8 +353,9 @@ describe('heat: the shared 0-100 budget (masterplan §8, §9)', () => {
     expect(kestrel.heat.weapons).toBeLessThanOrEqual(kestrel.heat.coolingActive);
     expect(kestrel.heat.mining).toBeLessThanOrEqual(kestrel.heat.coolingActive);
     expect(kestrel.sustainedDps).toBe(kestrel.weaponDps);
-    const hot = shipStats(content, pilot({ 'weapon-1': AC, 'weapon-2': PL, 'weapon-3': PL }));
-    const sunk = shipStats(content, pilot({ 'weapon-1': AC, 'weapon-2': PL, 'weapon-3': PL, 'utility-1': SINK }));
+    // Three guns on a Shade (M6-HARDPOINTS-01: the Jackal, flown here before, has two mounts now).
+    const hot = shipStats(content, pilot({ 'weapon-1': AC, 'weapon-2': PL, 'weapon-3': PL }, 'hull.ragline.shade'));
+    const sunk = shipStats(content, pilot({ 'weapon-1': AC, 'weapon-2': PL, 'weapon-3': PL, 'utility-1': SINK }, 'hull.ragline.shade'));
     expect(sunk.heat.coolingActive).toBe(hot.heat.coolingActive + 8);
     expect(hot.sustainedDps).toBeLessThan(hot.weaponDps);
     expect(sunk.sustainedDps).toBeGreaterThan(hot.sustainedDps);
@@ -565,11 +568,19 @@ describe('save schema 17', () => {
     expect(s.systems).toEqual(QUIET_SYSTEMS);
     expect(s.combat.firing).toBe(true);
     assertInvariants(content, s);
-    // It plays on: the pilot brings the guns to bear (turning is fully manual, M6-COMBAT-01b) and they heat the ship.
-    const later = run(s, 2 * SECOND, aimAtTarget).state;
-    expect(later.systems.heat).toBeGreaterThan(0);
-    // Saved mid-fight with heat (and any missiles) it comes back exactly.
+    // v27 (M6-HARDPOINTS-01): the Jackal has two gun mounts now; the ion cannon on its old third mount is in storage.
+    expect(s.fit).toEqual({ 'weapon-1': 'module-instance.2', 'weapon-2': 'module-instance.200' });
+    expect(s.modules['module-instance.201']).toBe('module.weapon.ion-cannon-mk1');
+    // It plays on: the pilot brings the guns to bear (turning is fully manual, M6-COMBAT-01b) and they fire. Two guns stay
+    // inside the Jackal's cooling (three heated it, before M6-HARDPOINTS-01), so the ship stays cool.
+    const played = run(s, 2 * SECOND, aimAtTarget);
+    const later = played.state;
+    expect(played.events.filter((e) => (e.type === 'ShotLanded' || e.type === 'ShotMissed') && e.shooter === 'player').length).toBeGreaterThan(0);
+    expect(later.systems.heat).toBe(0);
+    // Saved mid-fight it comes back exactly, and so does the same moment with the ship hot (three guns used to heat it).
     expect(roundTrip(later)).toEqual(later);
+    const hot = { ...later, systems: { ...later.systems, heat: 42_000 } };
+    expect(roundTrip(hot)).toEqual(hot);
   });
 
   it('refuses inconsistent ship systems', () => {
@@ -582,7 +593,8 @@ describe('save schema 17', () => {
   });
 
   it('is deterministic: the same fight with heat, missiles, subsystems and point defence gives the same state', () => {
-    const start = withRaider(pilot({ 'weapon-1': MSL, 'weapon-2': PL, 'weapon-3': AC, 'utility-1': PD }), MISSILER, 200);
+    // Three guns as before M6-HARDPOINTS-01: the Jackal has two mounts now, so this fit flies the three-gun Shade.
+    const start = withRaider(pilot({ 'weapon-1': MSL, 'weapon-2': PL, 'weapon-3': AC, 'utility-1': PD }, 'hull.ragline.shade'), MISSILER, 200);
     const go = (s0: GameState) => run(must(content, s0, { type: 'SetFiring', firing: true }), 20 * SECOND).state;
     const a = go(start);
     const b = go(start);

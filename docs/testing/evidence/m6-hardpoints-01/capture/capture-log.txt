@@ -1,0 +1,11 @@
+mining-hammerhead +400ms: tick 14, mining true, hold {"resource.ferrite-ore":3}
+mining-hammerhead +1500ms: tick 46, mining true, hold {"resource.ferrite-ore":12}
+mining-hammerhead-two +400ms: tick 14, mining true, hold {"resource.ferrite-ore":1}
+mining-hammerhead-two +1500ms: tick 44, mining true, hold {"resource.ferrite-ore":5}
+mining-titan +400ms: tick 14, mining true, hold {"resource.ferrite-ore":3}
+mining-titan +1500ms: tick 47, mining true, hold {"resource.ferrite-ore":12}
+guns-jackal +400ms: tick 14, mining false, hold {}, raider shield 20953 hull 140000 (started 40000 / 140000)
+guns-jackal +1500ms: tick 46, mining false, hold {}, raider shield 1189 hull 140000 (started 40000 / 140000)
+guns-bastion-astern +400ms: tick 14, mining false, hold {}, raider shield 30118 hull 140000 (started 40000 / 140000)
+guns-bastion-astern +1500ms: tick 44, mining false, hold {}, raider shield 0 hull 134133 (started 40000 / 140000)
+console errors: none

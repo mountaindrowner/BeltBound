@@ -195,11 +195,15 @@ describe('a gun shows what it can reach', () => {
       expect(bearingInArc(rules, 'turret', q)).toBe(true);
       expect(Math.abs(q / step - Math.round(q / step))).toBeLessThan(1e-9);
     }
-    const behind = gunPose(rules.mounts.turret.arcs, 179 * DEG);
+    // M6-HARDPOINTS-01 (owner: guns on top "are meant to be able to shoot in any direction"): a turret bears all round.
+    expect(gunPose(rules.mounts.turret.arcs, 179 * DEG)).toEqual({ aim: 179 * DEG, bears: true });
+    // A gimbal blind astern (the turret's 300° before M6-HARDPOINTS-01) parks at its limit for a target behind it.
+    const blindAstern = [{ centre: 0, width: 300 }];
+    const behind = gunPose(blindAstern, 179 * DEG);
     expect(behind.bears).toBe(false);
     expect(behind.aim).toBeCloseTo(150 * DEG, 6);
-    expect(quantizeAim(rules.mounts.turret.arcs, behind.aim, HEADING_STEPS)).toBeCloseTo(146.25 * DEG, 6);
-    expect(gunPose(rules.mounts.turret.arcs, 90 * DEG)).toEqual({ aim: 90 * DEG, bears: true });
+    expect(quantizeAim(blindAstern, behind.aim, HEADING_STEPS)).toBeCloseTo(146.25 * DEG, 6);
+    expect(gunPose(blindAstern, 90 * DEG)).toEqual({ aim: 90 * DEG, bears: true });
   });
 
   it('a side mount covers its own flank only; across the hull it parks on an edge of its arc', () => {
@@ -226,8 +230,8 @@ describe('a gun shows what it can reach', () => {
     expect(astern.aim).toBeCloseTo(90 * DEG, 6);
     expect(gunPose(kestrel, -120 * DEG).aim).toBeCloseTo(-46 * DEG, 6);
     for (const a of sweep) expect(arcsContain(kestrel, quantizeAim(kestrel, a, aimSteps(false)))).toBe(true);
-    // A turret blind astern swinging from one quarter to the other goes the long way, by the nose, a step at a time.
-    const turret = rules.mounts.turret.arcs;
+    // A gun blind astern (a 300° gimbal) swinging from one quarter to the other goes the long way, by the nose, a step at a time.
+    const turret = [{ centre: 0, width: 300 }];
     let angle = 140 * DEG;
     const path: number[] = [];
     for (let i = 0; i < 200 && Math.abs(angle - -140 * DEG) > 1e-9; i++) {

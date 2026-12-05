@@ -142,6 +142,8 @@ const hullSchema = z.strictObject({
   collisionRadius: z.number().positive(),
   base: z.strictObject({ cargo: quantity, power: quantity, hull: z.number().int().min(1).max(100_000), shield: z.number().int().min(0).max(100_000), speed: z.number().positive().max(400) }),
   slots: z.array(z.strictObject({ id: z.string().regex(/^[a-z]+-\d+$/), type: slotType, mount: z.enum(['fixed', 'port', 'starboard', 'turret']).optional(), at: z.tuple([z.number().int().min(-200).max(200), z.number().int().min(-200).max(200)]).optional() })).min(1),
+  /** Extra spots (M6-HARDPOINTS-01): planned hardpoints a shipyard could fit later. Not purchasable yet. */
+  extraMounts: z.array(z.strictObject({ id: z.string().regex(/^extra-\d+$/), mount: z.enum(['fixed', 'port', 'starboard', 'turret']), at: z.tuple([z.number().int().min(-200).max(200), z.number().int().min(-200).max(200)]), size: z.enum(['S', 'M', 'L']) })).max(12).default([]),
   /** Side thrusters (M6-COMBAT-04): STRAFE's kick across the nose (units a second) and its wait. Absent = none. */
   strafe: z.strictObject({ kick: z.number().int().min(20).max(300), cooldownSeconds: z.number().min(0.5).max(20) }).nullable().default(null),
 });
@@ -888,8 +890,15 @@ export function loadContent(raw: RawContent): Content {
       if (slot.type !== 'weapon' && slot.mount !== undefined) errors.push(`${hull.id}: ${slot.id} is not a weapon slot and cannot have a mount`);
       // Its hardpoint's place on the hull (M6-FIX-02): missiles leave from it.
       if (slot.type === 'weapon' && slot.at === undefined) errors.push(`${hull.id}: weapon slot ${slot.id} needs its hardpoint position (at)`);
-      if (slot.type !== 'weapon' && slot.at !== undefined) errors.push(`${hull.id}: ${slot.id} is not a weapon slot and has no hardpoint position`);
+      // A mining slot's emitter (M6-HARDPOINTS-01) has a place too; a utility slot has none.
+      if (slot.type === 'utility' && slot.at !== undefined) errors.push(`${hull.id}: ${slot.id} is a utility slot and has no hardpoint position`);
     }
+    const extraIds = hull.extraMounts.map((e) => e.id);
+    if (new Set(extraIds).size !== extraIds.length) errors.push(`${hull.id}: duplicate extra spot ids`);
+    for (const e of hull.extraMounts) if (hull.slots.some((x) => x.at !== undefined && x.at[0] === e.at[0] && x.at[1] === e.at[1])) errors.push(`${hull.id}: extra spot ${e.id} sits on a slot's hardpoint`);
+    // An opened spot (M6-HARDPOINTS-02) takes what the hull's own weapon slots take: the largest size its class takes.
+    const largest = combat.sizes[hull.class].at(-1);
+    for (const e of hull.extraMounts) if (e.size !== largest) errors.push(`${hull.id}: extra spot ${e.id} is size ${e.size}; a class ${hull.class} hull's spots are size ${largest ?? '?'} (content/combat.json sizes)`);
   }
   // A creature's bite or a construct's pulse has no gun to point; a crewed ship's guns always do.
   // Every gun's accuracy inside the rule's floor and ceiling (M6-COMBAT-04); a missile rack is 1000 and never rolled.

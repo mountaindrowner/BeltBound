@@ -634,7 +634,7 @@
       "name": "Comet Maw",
       "faction": "faction.farwatch",
       "sprite": "creature.comet-maw",
-      "hull": 8800,
+      "hull": 13000,
       "shield": 0,
       "speed": 64,
       "collisionRadius": 60,

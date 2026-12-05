@@ -87,11 +87,12 @@ const DEG = Math.PI / 180;
 describe('missiles leave their rack\'s hardpoint in the simulation (M6-FIX-02)', () => {
   it('a player missile starts at its slot\'s hardpoint turned with the hull, heading from there at its target', () => {
     for (const heading of [0, Math.PI / 2, -2.2]) {
-      // A rack on the Jackal's starboard mount (weapon-3, hardpoint 16,-9); the raider ahead of the starboard bow.
+      // A rack on the Jackal's aft starboard mount (weapon-2, hardpoint 20,15 from the owner's marks, M6-HARDPOINTS-01);
+      // the raider ahead of the starboard bow.
       const bearing = heading + 60 * DEG;
-      let s = must(content, withRaider(pilot({ 'weapon-1': AC, 'weapon-3': MSL }, 'hull.ragline.jackal', heading), SKIRMISHER, Math.sin(bearing) * 220, -Math.cos(bearing) * 220), { type: 'SetFiring', firing: true });
+      let s = must(content, withRaider(pilot({ 'weapon-1': AC, 'weapon-2': MSL }, 'hull.ragline.jackal', heading), SKIRMISHER, Math.sin(bearing) * 220, -Math.cos(bearing) * 220), { type: 'SetFiring', firing: true });
       s = pinned(s);
-      expect(slotHardpoint(content, s.hullId, 'weapon-3')).toEqual([16, -9]);
+      expect(slotHardpoint(content, s.hullId, 'weapon-2')).toEqual([20, 15]);
       let found = false;
       for (let i = 0; i < 3 * SECOND && !found; i++) {
         const before = s;
@@ -103,12 +104,12 @@ describe('missiles leave their rack\'s hardpoint in the simulation (M6-FIX-02)',
         const m = s.systems.missiles.find((x) => x.id === e.missile)!;
         // Launched this tick, then flown nothing (missiles step before guns): exactly at the hardpoint, which is where
         // the ship stood this tick (it holds still) with the slot's offset turned by its heading.
-        const at = playerLaunchPoint(content, s, 'weapon-3');
-        const o = hardpointOffset([16, -9], s.ship.heading);
+        const at = playerLaunchPoint(content, s, 'weapon-2');
+        const o = hardpointOffset([20, 15], s.ship.heading);
         expect(m.x).toBeCloseTo(s.ship.x + o.x, 9);
         expect(m.y).toBeCloseTo(s.ship.y + o.y, 9);
         expect({ x: m.x, y: m.y }).toEqual(at);
-        expect(Math.hypot(m.x - s.ship.x, m.y - s.ship.y)).toBeCloseTo(Math.hypot(16, 9), 9);
+        expect(Math.hypot(m.x - s.ship.x, m.y - s.ship.y)).toBeCloseTo(Math.hypot(20, 15), 9);
         expect(m.heading).toBeCloseTo(Math.atan2(before.encounter.enemy!.x - m.x, -(before.encounter.enemy!.y - m.y)), 9);
       }
       expect(found).toBe(true);
@@ -132,7 +133,8 @@ describe('missiles leave their rack\'s hardpoint in the simulation (M6-FIX-02)',
   });
 
   it('a hostile flying a hull launches from its gun\'s hardpoint; a broadside from the flank facing you; a creature from its centre', () => {
-    // The missile raider flies the Sifter: one turret gun at 14,-4.
+    // The missile raider flies the Sifter: one gun, on its starboard arm at 25,-27 (the owner's mark, M6-HARDPOINTS-01).
+    expect(slotHardpoint(content, 'hull.ragline.sifter', 'weapon-1')).toEqual([25, -27]);
     let s = withRaider(pilot({ 'weapon-1': AC }), MISSILER, 180, 0, { heading: 0.4 });
     s = { ...s, target: null };
     let seen = 0;
@@ -144,7 +146,7 @@ describe('missiles leave their rack\'s hardpoint in the simulation (M6-FIX-02)',
         if (e.type !== 'MissileLaunched' || e.from === 'player') continue;
         const m = s.systems.missiles.find((x) => x.id === e.missile)!;
         const enemy = s.encounter.enemy!;
-        const o = hardpointOffset([14, -4], enemy.heading);
+        const o = hardpointOffset([25, -27], enemy.heading);
         expect(m.x).toBeCloseTo(enemy.x + o.x, 9);
         expect(m.y).toBeCloseTo(enemy.y + o.y, 9);
         expect({ x: m.x, y: m.y }).toEqual(hostileLaunchPoint(content, content.enemies.get(MISSILER)!, enemy, before.ship.x, before.ship.y, s.tick));
@@ -169,7 +171,7 @@ describe('missiles leave their rack\'s hardpoint in the simulation (M6-FIX-02)',
   });
 
   it('is deterministic and keeps the missile save shape (no schema change): a save mid-flight replays the same', () => {
-    let s = must(content, withRaider(pilot({ 'weapon-1': MSL, 'weapon-3': MSL }), SKIRMISHER, 240, 0), { type: 'SetFiring', firing: true });
+    let s = must(content, withRaider(pilot({ 'weapon-1': MSL, 'weapon-2': MSL }), SKIRMISHER, 240, 0), { type: 'SetFiring', firing: true });
     s = pinned(s);
     const a = run(s, 2 * SECOND);
     const b = run(s, 2 * SECOND);
@@ -222,7 +224,7 @@ describe('escorts obey firing arcs and turn to bring their guns to bear (M6-FIX-
     for (const ship of escortShips(back)) expect(ship.heading).toBeCloseTo(back.ship.heading, 9);
   });
 
-  it('a turret escort fires all round except its blind arc astern, where it turns to face', () => {
+  it('a turret escort fires all round, astern too, and keeps the formation heading (M6-HARDPOINTS-01)', () => {
     const offer = content.expeditions.get(EXP)!.escorts.find((o) => o.id === KLYKK)!;
     expect(offer.mount.kind).toBe('turret');
     // Abeam: inside the turret's arc, it fires at once and keeps the formation heading.
@@ -230,14 +232,14 @@ describe('escorts obey firing arcs and turn to bring their guns to bear (M6-FIX-
     const abeam = run(s, 1).state;
     expect(life(abeam)).toBeLessThan(life(s));
     for (const ship of escortShips(abeam)) expect(ship.heading).toBe(0);
-    // Dead astern of the escorts (in the turret's 60° blind arc): no fire until they turn.
+    // Dead astern of the escorts: a turret on top fires in any direction (the owner's rule), so it fires at once without
+    // turning.
     s = pinned(withEscort(withRaider(pilot({ 'weapon-1': AC }), SKIRMISHER, 0, 300), KLYKK));
     const ships = escortShips(s);
-    for (const ship of ships) expect(bearingInArc(content.combat, 'turret', relativeBearing(ship.heading, ship.x, ship.y, s.encounter.enemy!.x, s.encounter.enemy!.y))).toBe(false);
-    expect(life(run(s, 1).state)).toBe(life(s));
-    const turned = run(s, 2 * SECOND).state;
-    expect(life(turned)).toBeLessThan(life(s));
-    for (const ship of escortShips(turned)) expect(Math.abs(ship.heading)).toBeGreaterThan(30 * DEG);
+    for (const ship of ships) expect(bearingInArc(content.combat, 'turret', relativeBearing(ship.heading, ship.x, ship.y, s.encounter.enemy!.x, s.encounter.enemy!.y))).toBe(true);
+    const astern = run(s, 1).state;
+    expect(life(astern)).toBeLessThan(life(s));
+    for (const ship of escortShips(astern)) expect(ship.heading).toBe(0);
   });
 
   it('a patrol that is not engaging is no quarry; a docked wing sits at the formation heading', () => {
@@ -275,7 +277,7 @@ describe('content: hardpoints and escort mounts are validated', () => {
 
   it('every weapon slot has a hardpoint, nothing else does, and an escort needs a mount with arcs', () => {
     expect(bad((raw) => delete (hulls(raw)[0]!['slots'] as Raw[]).find((x) => x['type'] === 'weapon')!['at'])).toThrow(/weapon slot weapon-1 needs its hardpoint position/);
-    expect(bad((raw) => ((hulls(raw)[0]!['slots'] as Raw[]).find((x) => x['type'] === 'utility')!['at'] = [0, 0]))).toThrow(/is not a weapon slot and has no hardpoint position/);
+    expect(bad((raw) => ((hulls(raw)[0]!['slots'] as Raw[]).find((x) => x['type'] === 'utility')!['at'] = [0, 0]))).toThrow(/is a utility slot and has no hardpoint position/);
     expect(bad((raw) => ((hulls(raw)[0]!['slots'] as Raw[]).find((x) => x['type'] === 'weapon')!['at'] = [0, Number.NaN]))).toThrow();
     expect(bad((raw) => ((hulls(raw)[0]!['slots'] as Raw[]).find((x) => x['type'] === 'weapon')!['at'] = [0, 999]))).toThrow();
     expect(bad((raw) => ((hulls(raw)[0]!['slots'] as Raw[]).find((x) => x['type'] === 'weapon')!['at'] = [0.5, 1]))).toThrow();

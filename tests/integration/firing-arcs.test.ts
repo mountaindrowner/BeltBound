@@ -72,14 +72,15 @@ function fire(s: GameState, ticks: number, input: typeof HOLD | typeof STEER_NOR
 const hits = (events: readonly GameEvent[]): number => events.filter((e) => e.type === 'HostileHit').length;
 
 describe('firing arcs (M6-COMBAT-01)', () => {
-  it('each mount covers its own arc: fixed a narrow cone off the nose, a side its own flank, a turret all but its stern', () => {
+  it('each mount covers its own arc: fixed a narrow cone off the nose, a side its own flank, a turret all round', () => {
     const at = (kind: Parameters<typeof bearingInArc>[1], degrees: number): boolean => bearingInArc(rules, kind, degrees * DEG);
     expect([at('fixed', 0), at('fixed', 19), at('fixed', -19), at('fixed', 25), at('fixed', 90)]).toEqual([true, true, true, false, false]);
     // A starboard gun reaches its own side, a little across the nose and the stern, never the port side.
     expect([at('starboard', 90), at('starboard', 5), at('starboard', 175), at('starboard', -90), at('starboard', -45)]).toEqual([true, true, true, false, false]);
     expect([at('port', -90), at('port', -5), at('port', 90), at('port', 45)]).toEqual([true, true, false, false]);
-    // A turret on top swings almost all round; its blind arc is the stern (its own engines).
-    expect([at('turret', 0), at('turret', 140), at('turret', -140), at('turret', 180), at('turret', 165)]).toEqual([true, true, true, false, false]);
+    // A turret on top of the ship fires in any direction (M6-HARDPOINTS-01, the owner: "guns on top or in the center or
+    // on solid parts of the ship ... are meant to be able to shoot in any direction").
+    expect([at('turret', 0), at('turret', 140), at('turret', -140), at('turret', 180), at('turret', 165)]).toEqual([true, true, true, true, true]);
     // A hostile broadside covers both flanks and not the nose; a creature reaches all round.
     expect([at('broadside', 90), at('broadside', -90), at('broadside', 0), at('broadside', 180)]).toEqual([true, true, false, false]);
     expect([at('omni', 0), at('omni', 180), at('omni', 77)]).toEqual([true, true, true]);
@@ -91,12 +92,12 @@ describe('firing arcs (M6-COMBAT-01)', () => {
     expect(relativeBearing(0, 0, 0, -100, 0)).toBeCloseTo(-Math.PI / 2);
   });
 
-  it('a turret tracks its target inside its arc and rests at the edge of its blind arc; a fixed gun gimbals inside its cone (M6-COMBAT-03)', () => {
+  it('a turret tracks its target all round; a fixed gun gimbals inside its cone and rests at its edge (M6-COMBAT-03)', () => {
     for (const deg of [-140, -60, 0, 35, 120]) expect(mountAim(rules, 'turret', deg * DEG)).toBeCloseTo(deg * DEG);
-    // Dead astern (blind): it swings as far as it goes, to the nearer edge (150° either way).
-    expect(Math.abs(mountAim(rules, 'turret', 179 * DEG))).toBeCloseTo(150 * DEG);
-    expect(mountAim(rules, 'turret', 170 * DEG)).toBeCloseTo(150 * DEG);
-    expect(mountAim(rules, 'turret', -170 * DEG)).toBeCloseTo(-150 * DEG);
+    // Dead astern too (M6-HARDPOINTS-01: a turret on top fires in any direction).
+    expect(mountAim(rules, 'turret', 179 * DEG)).toBeCloseTo(179 * DEG);
+    expect(mountAim(rules, 'turret', 170 * DEG)).toBeCloseTo(170 * DEG);
+    expect(mountAim(rules, 'turret', -170 * DEG)).toBeCloseTo(-170 * DEG);
     // A side gun swivels on its own flank; a fixed gun gimbals inside its 40° cone and parks on the cone's edge when the
     // target is outside it (the owner's rule: the gun's movement shows what it cannot reach).
     expect(mountAim(rules, 'starboard', 60 * DEG)).toBeCloseTo(60 * DEG);
@@ -106,8 +107,10 @@ describe('firing arcs (M6-COMBAT-01)', () => {
     expect(mountAim(rules, 'fixed', 170 * DEG)).toBeCloseTo(20 * DEG);
     // An all-round mount always follows.
     expect(mountAim(rules, 'omni', 135 * DEG)).toBeCloseTo(135 * DEG);
-    // Hull mounts come from content: the Jackal's turret on top and a gun on each flank; the Kestrel's fixed nose gun.
-    expect(content.hulls.get('hull.ragline.jackal')!.slots.filter((x) => x.type === 'weapon').map((x) => x.mount)).toEqual(['turret', 'port', 'starboard']);
+    // Hull mounts come from content (M6-HARDPOINTS-01, the owner's marks): the Bastion's turret on its spine and a gun on
+    // each flank, twice; the Jackal's two guns on its starboard flank; the Kestrel's fixed nose gun.
+    expect(content.hulls.get('hull.helix.bastion')!.slots.filter((x) => x.type === 'weapon').map((x) => x.mount)).toEqual(['turret', 'port', 'starboard', 'port', 'starboard']);
+    expect(content.hulls.get('hull.ragline.jackal')!.slots.filter((x) => x.type === 'weapon').map((x) => x.mount)).toEqual(['starboard', 'starboard']);
     expect(content.hulls.get('hull.union.kestrel')!.slots.find((x) => x.type === 'weapon')!.mount).toBe('fixed');
     for (const hull of content.hulls.values()) for (const slot of hull.slots) expect(slot.type === 'weapon' ? slot.mount !== undefined : slot.mount === undefined, `${hull.id} ${slot.id}`).toBe(true);
   });
@@ -143,8 +146,9 @@ describe('firing arcs (M6-COMBAT-01)', () => {
   });
 
   it('a side gun cannot fire across the hull; a turret on top tracks round to the flank', () => {
-    // The Jackal: turret (weapon-1, autocannon), port (weapon-2, pulse laser), starboard (weapon-3, pulse laser).
-    const s = pilot(content, 'hull.ragline.jackal', { 'weapon-1': AC, 'weapon-2': PL, 'weapon-3': PL });
+    // The Bastion (M6-HARDPOINTS-01): turret on its spine (weapon-1, autocannon), port (weapon-2, pulse laser),
+    // starboard (weapon-3, pulse laser), the side guns on its forward shoulders.
+    const s = pilot(content, 'hull.helix.bastion', { 'weapon-1': AC, 'weapon-2': PL, 'weapon-3': PL });
     const stats = shipStats(content, s);
     const slotsOn = (dx: number, dy: number): string[] => {
       const t = withTarget(s, dx, dy);
@@ -154,14 +158,15 @@ describe('firing arcs (M6-COMBAT-01)', () => {
     expect(slotsOn(120, 0)).toEqual(['weapon-1', 'weapon-3']);
     // To port: the turret and the port gun.
     expect(slotsOn(-120, 0)).toEqual(['weapon-1', 'weapon-2']);
-    // Ahead: everything bears. Dead astern: the turret's blind arc; both side guns reach a little past the stern.
+    // Ahead: everything bears. Dead astern: the turret on top, which fires in any direction (M6-HARDPOINTS-01), and both
+    // side guns, which reach a little past the stern.
     expect(slotsOn(0, -120)).toEqual(['weapon-1', 'weapon-2', 'weapon-3']);
-    expect(slotsOn(0, 120)).toEqual(['weapon-2', 'weapon-3']);
+    expect(slotsOn(0, 120)).toEqual(['weapon-1', 'weapon-2', 'weapon-3']);
     // The target line counts them.
     const flank = withTarget(s, 120, 0);
     expect(selectTarget(content, flank)!.action).toMatchObject({ kind: 'cease', reason: '2 of 3 guns bear · 1 out of arc' });
     // In play: a target on the port side is never hit by the starboard gun alone.
-    const starboardOnly = pilot(content, 'hull.ragline.jackal', { 'weapon-3': PL });
+    const starboardOnly = pilot(content, 'hull.helix.bastion', { 'weapon-3': PL });
     expect(hits(fire(withTarget(starboardOnly, -120, 0), 40, STEER_NORTH).events)).toBe(0);
     expect(hits(fire(withTarget(starboardOnly, 120, 0), 40, STEER_NORTH).events)).toBeGreaterThan(0);
     // The turret's aim follows the target round, as the renderer draws it.
@@ -239,8 +244,8 @@ describe('firing arcs (M6-COMBAT-01)', () => {
     const frigate = content.enemies.get('enemy.helix.shield-frigate')!;
     expect(frigate.mount.kind).toBe('turret');
     expect(hostileFacing(rules, frigate, at, 0.3, 100, 0)).toBe(0.3);
-    // A turret with you dead astern turns to face.
-    expect(hostileFacing(rules, frigate, at, 0, 0, 100)).toBeCloseTo(Math.PI);
+    // A turret fires all round (M6-HARDPOINTS-01): with you dead astern it keeps flying its path.
+    expect(hostileFacing(rules, frigate, at, 0, 0, 100)).toBe(0);
     // Turning is rate-limited.
     expect(hostileTurn(skirmisher, 0, Math.PI)).toBeCloseTo(5 * DEG);
     expect(turnToward(0, -0.01, 1)).toBeCloseTo(-0.01);
@@ -272,7 +277,7 @@ describe('firing arcs (M6-COMBAT-01)', () => {
     kestrel.slots.find((x) => x.type === 'mining')!.mount = 'turret';
     raw.enemies.enemies.find((e) => e.id === SKIRMISHER)!.mount.kind = 'omni';
     raw.combat.mounts.port!.arcs = [{ centre: 0, width: 360 }];
-    raw.combat.mounts.fixed!.arcs = [{ centre: 0, width: 320 }];
+    raw.combat.mounts.fixed!.arcs = [{ centre: 0, width: 360 }];
     let message = '';
     try {
       loadContent(raw);

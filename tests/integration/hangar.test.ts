@@ -187,11 +187,13 @@ describe('standardized catalogue', () => {
     let s = docked(200_000);
     s = must(content, s, { type: 'BuyHull', hull: 'hull.union.titan' });
     s = must(content, s, { type: 'SwitchShip', ship: s.hangar.at(-1)!.id });
-    for (let i = 1; i <= 5; i++) {
+    // Four mining emitters on the Titan's prow (the owner's marks, M6-HARDPOINTS-01; it had five slots before).
+    for (let i = 1; i <= 4; i++) {
       s = must(content, s, { type: 'BuyModule', module: 'module.mining.laser-mk2' });
       s = must(content, s, { type: 'Install', slot: `mining-${i}`, instance: inst(s, 'module.mining.laser-mk2'), expectedFitVersion: s.fitVersion });
     }
-    expect(shipStats(content, s)).toMatchObject({ miningRateMilli: 15_000, cargoCapacity: 850, powerUsed: 90, powerBudget: 235, maxSpeed: 55 });
+    expect(applyCommand(content, s, { id: 'fifth', type: 'Install', slot: 'mining-5', instance: Object.keys(s.modules)[0]!, expectedFitVersion: s.fitVersion })).toMatchObject({ ok: false });
+    expect(shipStats(content, s)).toMatchObject({ miningRateMilli: 12_000, cargoCapacity: 850, powerUsed: 72, powerBudget: 235, maxSpeed: 55 });
     assertInvariants(content, s);
   });
 

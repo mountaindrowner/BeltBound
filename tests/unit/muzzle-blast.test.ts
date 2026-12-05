@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { bundledContent } from '../../src/content/bundled.ts';
+import { miningEmitters } from '../../src/domain/arcs.ts';
 import { cutterHead } from '../../src/render/gun-pose.ts';
 import { BLAST_COLOURS, blastTicks, cameraKick, hullShove, muzzleBlast } from '../../src/render/muzzle-blast.ts';
 
@@ -76,7 +77,7 @@ describe('muzzle blast (M6-COMBAT-05)', () => {
 
 describe('the mining emitter swivels (M6-COMBAT-05)', () => {
   it('turns toward the rock inside the arcs its beam clears the hull, and parks at its limit beyond them', () => {
-    const cutter = bundledContent().hulls.get('hull.union.kestrel')!.cutter!;
+    const cutter = miningEmitters(bundledContent().hulls.get('hull.union.kestrel')!)[0]!;
     const ahead = cutterHead(cutter, 0, 0);
     expect(ahead.bears).toBe(true);
     expect(ahead.base).toEqual({ x: cutter.at[0], y: cutter.at[1] });
