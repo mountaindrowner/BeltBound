@@ -64,6 +64,94 @@
      "group": null
     }
    ]
+  },
+  {
+   "sentAt": "2026-12-05T22:54:43.473Z",
+   "hull": "hull.union.kestrel",
+   "label": "third send",
+   "note": "For the turrets an outline is good.\n\n",
+   "pieces": [
+    {
+     "part": "kit.module.autocannon.base.starboard",
+     "x": -10,
+     "y": -19,
+     "rot": 0,
+     "flip": false,
+     "group": "g1"
+    },
+    {
+     "part": "kit.module.autocannon.barrel.starboard",
+     "x": -10,
+     "y": -19,
+     "rot": 0,
+     "flip": false,
+     "group": "g1"
+    },
+    {
+     "part": "kit.module.autocannon",
+     "x": 8,
+     "y": -18,
+     "rot": 90,
+     "flip": false,
+     "group": null
+    },
+    {
+     "part": "kit.mount.turret-ring",
+     "x": -1,
+     "y": 7,
+     "rot": 0,
+     "flip": false,
+     "group": "g4"
+    },
+    {
+     "part": "kit.module.autocannon",
+     "x": -1,
+     "y": 7,
+     "rot": 0,
+     "flip": false,
+     "group": "g4"
+    }
+   ]
+  },
+  {
+   "sentAt": "2026-12-05T22:54:43.473Z",
+   "hull": "hull.union.hammerhead",
+   "label": "third send",
+   "note": "I feel missile racks are a little lack luster. ",
+   "pieces": [
+    {
+     "part": "kit.module.missile-pod.base.starboard",
+     "x": 24,
+     "y": 35,
+     "rot": 0,
+     "flip": false,
+     "group": "g7"
+    },
+    {
+     "part": "kit.module.missile-pod.barrel.starboard",
+     "x": 24,
+     "y": 35,
+     "rot": 0,
+     "flip": false,
+     "group": "g7"
+    },
+    {
+     "part": "kit.module.missile-pod.base.starboard",
+     "x": -27,
+     "y": 35,
+     "rot": 0,
+     "flip": false,
+     "group": "g10"
+    },
+    {
+     "part": "kit.module.missile-pod.barrel.starboard",
+     "x": -27,
+     "y": 35,
+     "rot": 0,
+     "flip": false,
+     "group": "g10"
+    }
+   ]
   }
  ]
 }
