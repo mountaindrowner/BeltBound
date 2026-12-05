@@ -30,6 +30,8 @@
  * M6-TEXT-05b: a `…` in a speaker's text is a pause (recipes.json `ellipsis`; `renderSegments` in recipes.ts): the text is
  *   cut there, the pieces synthesised apart, trimmed of the engine's padding at the cut and joined with the pause before
  *   the chain. The cut segments are part of the recipe hash, so only clips with a cut `…` go stale.
+ * M6-VOICE-PIP-01: PIP's lines outside conversations (audio/voice/pip/lines.json, tools/voice/pip-lines.ts) are rendered
+ *   after the dialogue lines in his cast voice, through the same casting and chain; they share the clean/ folder and index.
  * --stale: only clips whose recipe hash (in the index) changed or whose file is missing; --list-stale prints their ids
  *   and renders nothing (M5-VOICE-07).
  * --shard i/n --entries <file>: render every n-th clip and write its index entries to <file> (parallel runs);
@@ -47,7 +49,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { clickRun, join as joinPcm, limit, peak, rng, seedOf, translate, type Preset, type VoiceProfile } from './chain.ts';
 import { castPreset, castProfile, describeVoice, npcVoice, primaryVoice, readCast, speakerVoice, templateVoice, type Cast, type CastVoice } from './cast.ts';
-import { readProfiles, readRecipes, renderSegments, VOICE_ROOT, type Profile, type Profiles, type Recipes, type RenderSegment, type SaySegment, type VoiceLine } from './recipes.ts';
+import { readPipLines, readProfiles, readRecipes, renderSegments, VOICE_ROOT, type PipVoiceLine, type Profile, type Profiles, type Recipes, type RenderSegment, type SaySegment, type VoiceLine } from './recipes.ts';
 import { withPronunciations } from './speech.ts';
 import { pickStim, stim, type Stims } from './stims.ts';
 import { body } from './timbre.ts';
@@ -324,7 +326,7 @@ function finish(pcm: Float32Array, out: string, recipes: Recipes, work: string):
 }
 
 /** A line with the cast folded in: `species` and `preset` name the speaker's effective profile and preset. */
-type CastLine = Omit<VoiceLine, 'segments'> & { readonly segments: readonly RenderSegment[]; readonly basePreset: string };
+type CastLine = Omit<VoiceLine | PipVoiceLine, 'segments'> & { readonly segments: readonly RenderSegment[]; readonly basePreset: string };
 interface Casting {
   readonly cast: Cast;
   readonly profiles: Profiles;
@@ -337,11 +339,12 @@ interface Casting {
  * formant and effects under `@<id>`, and each preset it is heard in, with its effects, under `@<id>~<preset>`. A line
  * that names a speaker then renders through the same chain as before.
  */
-function withCast(cast: Cast, profiles: Profiles, recipes: Recipes): Casting {
+function withCast(cast: Cast, profiles: Profiles, recipes: Recipes, pipLines: readonly PipVoiceLine[] = []): Casting {
   const P: Record<string, Profile> = { ...profiles.profiles };
   const presets: Record<string, Recipes['presets'][string]> = { ...recipes.presets };
   const byId = new Map(Object.values(cast.speakers).map((s) => [s.id, s]));
-  const lines = recipes.lines.map((l): CastLine => {
+  // M6-VOICE-PIP-01: PIP's lines outside conversations come after the dialogue lines, cast the same way.
+  const lines = [...recipes.lines, ...pipLines].map((l): CastLine => {
     if (l.speaker === undefined) return { ...l, segments: renderSegments(l.segments, () => undefined, recipes.ellipsis), basePreset: l.preset };
     const sp = byId.get(l.speaker);
     if (!sp) throw new Error(`${l.id}: speaker ${l.speaker} is not cast`);
@@ -375,8 +378,8 @@ function readIndex(): Map<string, VoiceEntry> {
   return new Map((existsSync(path) ? (JSON.parse(readFileSync(path, 'utf8')) as { entries: VoiceEntry[] }).entries : []).map((e) => [e.id, e]));
 }
 
-function writeIndex(index: ReadonlyMap<string, VoiceEntry>, recipes: Recipes): void {
-  const known = new Set(recipes.lines.map((l) => l.id));
+function writeIndex(index: ReadonlyMap<string, VoiceEntry>, lines: readonly { readonly id: string }[]): void {
+  const known = new Set(lines.map((l) => l.id));
   const entries = [...index.values()].filter((e) => known.has(e.id)).sort((a, b) => a.id.localeCompare(b.id));
   writeFileSync(join(CLEAN, 'index.json'), JSON.stringify({ note: 'Written by node tools/voice/render.ts from audio/voice/recipes.json, audio/voice/lines/, audio/voice/cast.json and audio/voice/profiles.json; measured from the clips. Do not edit by hand.', entries }, null, 1) + '\n');
 }
@@ -525,14 +528,14 @@ function renderOptions(dir: string, c: Casting, recipes: Recipes, profiles: Prof
   const only = new Set(args.filter((a) => !a.startsWith('--')));
   const profiles = readProfiles();
   const recipes = readRecipes(undefined, profiles);
-  const cast = withCast(readCast(profiles, recipes), profiles, recipes);
+  const cast = withCast(readCast(profiles, recipes), profiles, recipes, readPipLines(undefined, new Set(recipes.lines.map((l) => l.id))));
   const work = mkdtempSync(join(tmpdir(), 'beltborn-voice-'));
   try {
     if (merge) {
       // Shards rendered in parallel each wrote their entries to a file; fold them into the index.
       const index = readIndex();
       for (const f of merge) for (const e of (JSON.parse(readFileSync(f, 'utf8')) as { entries: VoiceEntry[] }).entries) index.set(e.id, e);
-      writeIndex(index, recipes);
+      writeIndex(index, cast.lines);
       console.log(`merged ${merge.length} shard file(s): ${index.size} clips in the index`);
     } else if (listStale) {
       // The clips --stale would render, one id per line, without rendering anything (M5-VOICE-07).
@@ -569,7 +572,7 @@ function renderOptions(dir: string, c: Casting, recipes: Recipes, profiles: Prof
           }
         }
         if (entriesOut) writeFileSync(entriesOut, JSON.stringify({ entries: done }, null, 1) + '\n');
-        else writeIndex(index, recipes);
+        else writeIndex(index, cast.lines);
         rmSync(work, { recursive: true, force: true });
         mkdirSync(work, { recursive: true });
       }

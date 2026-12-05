@@ -129,6 +129,11 @@ export class Coach {
     return this.shown !== null && (this.shown.kind !== 'lesson' || this.success !== null);
   }
 
+  /** The card on screen (or folded to the chip) and whether its "Why?" is open, or null: for PIP's voice (M6-VOICE-PIP-01). */
+  get spoken(): { readonly card: CoachCard; readonly detail: boolean } | null {
+    return this.shown ? { card: this.shown, detail: this.detailOpen } : null;
+  }
+
   /** Game events: a check and a chirp (the chirp comes from audio routing) when a coached step or lesson is done. */
   onEvents(events: readonly GameEvent[], now: number): void {
     for (const e of events) {

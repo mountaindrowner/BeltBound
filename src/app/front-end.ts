@@ -39,6 +39,8 @@ export interface FrontEndHost {
   readonly faces: PilotArt;
   /** Give the screen to the game: wake the loop and let input, sound and saves run. */
   readonly enterGame: () => void;
+  /** PIP says this line aloud if it is voiced (M6-VOICE-PIP-01), cutting his last; null stops his last. */
+  readonly pipSay?: (text: string | null) => void;
 }
 
 type Mode = 'boot' | 'press' | 'menu' | 'intro' | 'pilot' | 'handoff' | 'off';
@@ -368,6 +370,8 @@ export class FrontEnd {
     const host = this.host!;
     const def = host.content.pilot;
     const pilot = skipped ? { name: def.defaultName, portrait: def.defaultPortrait } : this.pilotChoice;
+    // Into the game: PIP's boot line stops (his coaching takes over).
+    host.pipSay?.(null);
     this.pilotControls.replaceChildren();
     delete document.body.dataset['pilotStep'];
     this.plate.hidden = true;
@@ -386,6 +390,7 @@ export class FrontEnd {
     void this.pilotSay.offsetWidth;
     this.pilotSay.classList.add('arrive');
     this.host?.audio.cue('comms.pip');
+    this.host?.pipSay?.(text);
   }
 
   private showPilotStep(step: PilotStep): void {
@@ -570,6 +575,7 @@ export class FrontEnd {
       if (beat.speaker && this.chirped !== view.beat && view.elapsed >= textStartMs(view.beat)) {
         this.chirped = view.beat;
         this.host?.audio.cue('comms.pip');
+        this.host?.pipSay?.(beat.text);
       }
       if (view.beat === last) this.pipBoot(view.elapsed);
       return;

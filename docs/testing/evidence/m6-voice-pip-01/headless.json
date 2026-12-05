@@ -1,0 +1,36 @@
+{
+ "note": "node tools/qa/pip-voice-check.ts on the production build, headless Chromium 1280x720 (M6-VOICE-PIP-01). The clip on the voice channel as read through the ?e2e=1 probe; nothing is heard in headless Chromium.",
+ "results": [
+  {
+   "step": "card before the first touch",
+   "ok": true,
+   "detail": "voice channel null (sound cannot start before a gesture)"
+  },
+  {
+   "step": "Market step card says its line",
+   "ok": true,
+   "detail": "voice/pipcard.step-sell.mp3 started 81 ms after the first touch"
+  },
+  {
+   "step": "\"Why?\" plays the detail clip",
+   "ok": true,
+   "detail": "voice/pipcard.step-sell-why.mp3 after 79 ms"
+  },
+  {
+   "step": "\"Less\" stops the detail clip",
+   "ok": true,
+   "detail": "silent after 20 ms"
+  },
+  {
+   "step": "the next card says its own line",
+   "ok": true,
+   "detail": "voice/pipcard.step-fit.mp3 after 72 ms"
+  },
+  {
+   "step": "no console errors",
+   "ok": true,
+   "detail": "none"
+  }
+ ],
+ "errors": []
+}
