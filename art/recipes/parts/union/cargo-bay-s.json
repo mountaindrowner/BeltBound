@@ -1,0 +1,79 @@
+{
+  "id": "part.union.cargo-bay-s",
+  "assetVersion": 1,
+  "kind": "kit",
+  "approval": "candidate",
+  "description": "Ship builder mock-up part (D-SHIPBUILDER-03; candidate; not in the game build). Union Works cargo bay S: two standard cargo cages of ochre crates on a steel frame, a dark stern plate. It ends the spine. Joint on its top edge (the pivot); a side pair on its flanks.",
+  "forward": "north",
+  "manufacturer": "union-works",
+  "size": [
+    16,
+    10
+  ],
+  "pivot": [
+    8,
+    0
+  ],
+  "mirror": true,
+  "outline": {
+    "ramp": "space-navy",
+    "tone": 0
+  },
+  "legend": {
+    "S": {
+      "ramp": "steel",
+      "tone": 2,
+      "shade": "auto"
+    },
+    "D": {
+      "ramp": "steel",
+      "tone": 0,
+      "shade": "flat"
+    },
+    "O": {
+      "ramp": "industrial-ochre",
+      "tone": 2,
+      "shade": "auto"
+    },
+    "o": {
+      "ramp": "industrial-ochre",
+      "tone": 1,
+      "shade": "flat"
+    }
+  },
+  "rows": [
+    "........",
+    ".SSSSSSS",
+    ".SOOSOOS",
+    ".SOoSOoS",
+    ".SSSSSSS",
+    ".SOOSOOS",
+    ".SOoSOoS",
+    ".SSSSSSS",
+    ".DDDDDDD",
+    "........"
+  ],
+  "anchors": [
+    {
+      "id": "joint-top",
+      "type": "utility",
+      "x": 0,
+      "y": 0,
+      "layer": 20
+    },
+    {
+      "id": "conn-flank-l",
+      "type": "utility",
+      "x": -7,
+      "y": 1,
+      "layer": 20
+    },
+    {
+      "id": "conn-flank-r",
+      "type": "utility",
+      "x": 7,
+      "y": 1,
+      "layer": 20
+    }
+  ]
+}

@@ -1,0 +1,70 @@
+{
+  "id": "part.union.cutter-fork-s",
+  "assetVersion": 1,
+  "kind": "kit",
+  "approval": "candidate",
+  "description": "Ship builder mock-up part (D-SHIPBUILDER-03; candidate; not in the game build). Union Works cutter fork S: a third tool tine in the Kestrel's fork language (hazard band, dark root) that fills the nose between the two forks. Its emitter takes a cutting laser fixed forward. Joint on its bottom edge, the pivot.",
+  "forward": "north",
+  "manufacturer": "union-works",
+  "size": [
+    6,
+    8
+  ],
+  "pivot": [
+    3,
+    8
+  ],
+  "mirror": false,
+  "outline": {
+    "ramp": "space-navy",
+    "tone": 0
+  },
+  "legend": {
+    "S": {
+      "ramp": "steel",
+      "tone": 2,
+      "shade": "auto"
+    },
+    "D": {
+      "ramp": "steel",
+      "tone": 0,
+      "shade": "flat"
+    },
+    "Y": {
+      "ramp": "industrial-ochre",
+      "tone": 3,
+      "shade": "flat"
+    },
+    "K": {
+      "ramp": "space-navy",
+      "tone": 1,
+      "shade": "flat"
+    }
+  },
+  "rows": [
+    "......",
+    ".SSSS.",
+    ".SYKS.",
+    ".SKYS.",
+    ".SSSS.",
+    ".SDDS.",
+    ".SDDS.",
+    "......"
+  ],
+  "anchors": [
+    {
+      "id": "joint-bottom",
+      "type": "utility",
+      "x": 0,
+      "y": 0,
+      "layer": 20
+    },
+    {
+      "id": "emitter",
+      "type": "mining",
+      "x": 0,
+      "y": -5,
+      "layer": 30
+    }
+  ]
+}

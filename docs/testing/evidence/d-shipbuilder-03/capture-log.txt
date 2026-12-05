@@ -1,0 +1,42 @@
+console: Failed to load resource: net::ERR_FAILED
+ok   stock Kestrel numbers (mass 20, power 4/8, speed 110, cargo 50)
+ok   stock size 40x48 (40x48)
+ok   pc: no sideways page scroll (1280 <= 1280)
+ok   cargo pods: chips Cargo 50→70, Mass 20→22 t
+ok   booster on the nose refused: "R1Booster pair S goes on a rear pair (or a section flank). This is the nose."
+ok   refusal changed nothing
+ok   cargo bay with its coupler: Cargo 50→100; "Cargo bay S added.R2Coupler included: a section joins through a coupler (+150 Cr)."
+ok   a third cargo part refused (hold at most doubles): "R7A build can at most double its hold: +50 cargo. This would add +70."
+ok   Mirror on: both extra spots opened
+ok   Guns chip 1→3
+ok   Undo closes both spots
+ok   Mirror off
+ok   Mirror off: one spot
+ok   Redo brings the one spot back
+ok   pulse laser fitted: Power 4→7/8, Guns 1→2
+ok   railgun refused on a Small: "R1Size M: a Small frame's guns take S."
+ok   a Mk II mining laser over the power budget refused: "R9Not enough power: 9 of 8 pips. Take off a gun, or fit a hotter core."
+ok   remove asks first: "Take off Cargo bay S? It goes to storage.Take offKeep"
+ok   cargo bay off: Cargo 50→70
+ok   a midsection behind a midsection refused: "R3A midsection can only join the core."
+ok   midsection + bay refused by the build box: "R6Outside the build box: a Small grows about a quarter at most. This would be 72 of 60 px long."
+ok   connector first: 11 parts greyed with a reason
+ok   example Hauler builds: "Hauler: The paper's worked Small example (§5): a cargo bay ("
+     Hauler: mass 28/30, power 5/8, speed 110, turn 100%, cargo 80, hull 130, guns 1, size 40x60
+ok   example Interceptor builds: "Interceptor: Boosters on the stern, one extra spot with a pu"
+     Interceptor: mass 23/30, power 6/8, speed 132, turn 110%, cargo 50, hull 130, guns 2, size 40x52
+ok   example Artillery builds: "Artillery: Two missile racks on gun wings and a hot core to "
+     Artillery: mass 24/30, power 10/10, speed 92, turn 83%, cargo 50, hull 130, guns 3, size 50x43
+ok   Artillery: power 10/10, gun mounts 3
+ok   Hauler: cargo 80, length 60, speed 110
+ok   no db: "Not saving to the page here: kept in this browser only."
+ok   build saved locally
+console: Failed to load resource: net::ERR_FAILED
+     db writes: set builds/quick_one, set drafts/current, set marks/part_union_midsection-s, set notes/page
+ok   db keys: marks/<part id>, builds/<name>, drafts/current, notes/page
+ok   a saved build loads back
+console: Failed to load resource: net::ERR_FAILED
+ok   phone landscape: no sideways page scroll (844 <= 844)
+ok   phone landscape: a tap on the starboard side connector fits the pods (Cargo 50→70)
+console: Failed to load resource: net::ERR_FAILED
+ok   phone portrait: no sideways page scroll (390 <= 390)
