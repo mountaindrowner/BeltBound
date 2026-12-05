@@ -49,6 +49,7 @@ What the screenshots showed:
 - File names are `<view>-<scene>.png`.
   - Views: phone-844, phone-932, pc-1280 and pc-1920.
   - Scenes: market, Workshop (Kestrel, Jackal, chip), colony recipe, Build, Drones and Storage, flight (caller near and far), Hangar, Jobs, People.
+- `pairs/`: before over after for five phone-844 scenes (the lead composed these for the owner).
 - Problems found by the tool: 24 before (names clamped or split), 0 after. No console errors.
 - **Lead's review:** after images for the phone-844 Workshop (Kestrel and Jackal), Market, colony recipe and flight, and the pc-1920 Workshop Jackal.
   - The card sits in the header strip or free space.
