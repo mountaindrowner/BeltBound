@@ -1,0 +1,196 @@
+phone-844-market-sell.png: coach sell -> element:#btn-sell-all (sheet, strip), card 128,8 628x53, target 12,91 243x48
+  names checked 14, sub lines 13, all whole
+phone-844-market-sell-largest.png: coach sell -> element:#btn-sell-all (sheet, strip), card 152,10 598x48, target 12,95 403x48
+  names checked 14, sub lines 13, all whole
+phone-844-workshop-kestrel.png: coach fit -> element:button[data-module="module.utility.cargo-rack"][data-slot="utility-1"]:not([disabled]) (sheet, strip), card 128,8 615x53, target 617,257 186x48
+  names checked 6, sub lines 0, all whole
+  workshop columns 383 | 216 | 233 px (46 / 26 / 28 %), hull drawn 200x240 CSS px (100% on screen), scale 15 at DPR 3, 6 sockets, smallest 44 px, closest centres 46 px, 0 drawn over the hull; stats in the strip column, 100% on screen, 6 of 6 wholly (changing: Speed 100%→95%; Cargo 50→70); detail name on screen, button on screen
+phone-844-workshop-jackal.png: coach lesson.extra-spots -> element:button[data-extra-spot] (sheet, strip), card 128,8 608x53, target 33,178 48x48
+  names checked 1, sub lines 0, all whole
+  workshop columns 383 | 216 | 233 px (46 / 26 / 28 %), hull drawn 208x230 CSS px (100% on screen), scale 13 at DPR 3, 9 sockets, smallest 44 px, closest centres 46 px, 0 drawn over the hull; stats in the strip column, 100% on screen, 6 of 6 wholly (changing: Power 24/72→42/72); detail name on screen, button on screen
+phone-844-workshop-kestrel-chip.png: coach fit -> element:button[data-module="module.utility.cargo-rack"][data-slot="utility-1"]:not([disabled]) (chip, chip), card none, chip 694,10 44x44, target 617,257 186x48
+  names checked 6, sub lines 0, all whole
+  workshop columns 383 | 216 | 233 px (46 / 26 / 28 %), hull drawn 200x240 CSS px (100% on screen), scale 15 at DPR 3, 6 sockets, smallest 44 px, closest centres 46 px, 0 drawn over the hull; stats in the strip column, 100% on screen, 6 of 6 wholly (changing: Speed 100%→95%; Cargo 50→70); detail name on screen, button on screen
+  chip tapped: card open (chip-open)
+  chip tapped again: card folded
+phone-844-workshop-jackal-largest.png: coach lesson.extra-spots -> element:button[data-extra-spot] (sheet, strip), card 152,10 572x49, target 49,177 48x48
+  names checked 1, sub lines 0, all whole
+  workshop columns 416 | 416 | 0 px (50 / 50 / 0 %), hull drawn 208x230 CSS px (100% on screen), scale 13 at DPR 3, 9 sockets, smallest 44 px, closest centres 46 px, 0 drawn over the hull; stats in the strip column, 100% on screen, 6 of 6 wholly (changing: Power 24/72→42/72)
+phone-844-workshop-kestrel-largest.png: coach fit -> element:button[data-module="module.utility.cargo-rack"][data-slot="utility-1"]:not([disabled]) (sheet, strip), card 152,10 581x49, target 58,222 48x48
+  names checked 6, sub lines 0, all whole
+  workshop columns 416 | 416 | 0 px (50 / 50 / 0 %), hull drawn 200x240 CSS px (100% on screen), scale 15 at DPR 3, 6 sockets, smallest 44 px, closest centres 46 px, 0 drawn over the hull; stats in the strip column, 100% on screen, 6 of 6 wholly (changing: Speed 100%→95%; Cargo 50→70)
+phone-844-hub-ship.png: coach none -> none (-), card none, target none
+  names checked 0, sub lines 0, all whole
+  ship columns 412 | 358 px (53 / 47 %), hull drawn 256x283 CSS px (100% on screen), scale 16 at DPR 3, 7 sockets, smallest 44 px, closest centres 46 px, 0 drawn over the hull; stats in the detail column, 100% on screen, 6 of 6 wholly
+  header small print "Paused": shown
+phone-844-colony-recipe.png: coach lesson.recipe -> element:button[data-recipe]:not([disabled]) (sheet, strip), card 129,8 387x55, target 759,169 59x48
+  names checked 8, sub lines 3, all whole
+  header small print "Dock Nine · Claim 1 of 1 · licence 1/1": folded
+  Got it tapped: card gone, small print back
+phone-844-colony-build.png: coach lesson.recipe -> element:#colony-tab-overview (sheet, strip), card 129,8 387x55, target 7,335 142x48
+  names checked 13, sub lines 13, all whole
+  header small print "Dock Nine · Claim 1 of 1 · licence 1/1": folded
+  Got it tapped: card gone, small print back
+phone-844-colony-drones.png: coach lesson.recipe -> element:#colony-tab-overview (sheet, strip), card 129,8 387x55, target 7,335 142x48
+  names checked 2, sub lines 0, all whole
+  header small print "Dock Nine · Claim 1 of 1 · licence 1/1": folded
+  Got it tapped: card gone, small print back
+phone-844-colony-storage.png: coach lesson.recipe -> element:#colony-tab-overview (sheet, strip), card 129,8 387x55, target 7,335 142x48
+  names checked 1, sub lines 1, all whole
+  header small print "Dock Nine · Claim 1 of 1 · licence 1/1": folded
+  Got it tapped: card gone, small print back
+phone-844-flight-talk.png: coach talk -> world:contact.brrk-of-seven (right), card 494,78 338x110, target 78,217 74x74
+  names checked 0, sub lines 0, all whole
+phone-844-flight-talk-far.png: coach talk -> world:contact.brrk-of-seven (right), card 494,78 338x110, target 17,351 21x22
+  names checked 0, sub lines 0, all whole
+phone-844-hangar.png: coach lesson.hangar -> element:button[data-hire]:not([disabled]) (sheet, strip), card 128,12 608x44, target 12,138 287x48
+  names checked 33, sub lines 33, all whole
+phone-844-jobs.png: coach lesson.contracts -> element:button[data-accept]:not([disabled]) (sheet, strip), card 128,8 608x53, target 318,156 102x48
+  names checked 4, sub lines 0, all whole
+phone-844-people.png: coach none -> none (-), card none, target none
+  names checked 1, sub lines 1, all whole
+phone-932-market-sell.png: coach sell -> element:#btn-sell-all (sheet, strip), card 128,8 716x53, target 12,91 270x48
+  names checked 14, sub lines 13, all whole
+phone-932-market-sell-largest.png: coach sell -> element:#btn-sell-all (sheet, strip), card 152,10 686x48, target 12,95 447x48
+  names checked 14, sub lines 13, all whole
+phone-932-workshop-kestrel.png: coach fit -> element:button[data-module="module.utility.cargo-rack"][data-slot="utility-1"]:not([disabled]) (sheet, strip), card 128,8 703x53, target 680,239 186x48
+  names checked 6, sub lines 0, all whole
+  workshop columns 423 | 239 | 258 px (46 / 26 / 28 %), hull drawn 240x288 CSS px (100% on screen), scale 18 at DPR 3, 6 sockets, smallest 44 px, closest centres 46 px, 0 drawn over the hull; stats in the strip column, 100% on screen, 6 of 6 wholly (changing: Speed 100%→95%; Cargo 50→70); detail name on screen, button on screen
+phone-932-workshop-jackal.png: coach lesson.extra-spots -> element:button[data-extra-spot] (sheet, strip), card 128,8 696x53, target 28,177 48x48
+  names checked 1, sub lines 0, all whole
+  workshop columns 423 | 239 | 258 px (46 / 26 / 28 %), hull drawn 256x283 CSS px (100% on screen), scale 16 at DPR 3, 9 sockets, smallest 44 px, closest centres 46 px, 0 drawn over the hull; stats in the strip column, 100% on screen, 6 of 6 wholly (changing: Power 24/72→42/72); detail name on screen, button on screen
+phone-932-workshop-kestrel-chip.png: coach fit -> element:button[data-module="module.utility.cargo-rack"][data-slot="utility-1"]:not([disabled]) (chip, chip), card none, chip 784,10 44x44, target 680,239 186x48
+  names checked 6, sub lines 0, all whole
+  workshop columns 423 | 239 | 258 px (46 / 26 / 28 %), hull drawn 240x288 CSS px (100% on screen), scale 18 at DPR 3, 6 sockets, smallest 44 px, closest centres 46 px, 0 drawn over the hull; stats in the strip column, 100% on screen, 6 of 6 wholly (changing: Speed 100%→95%; Cargo 50→70); detail name on screen, button on screen
+  chip tapped: card open (chip-open)
+  chip tapped again: card folded
+phone-932-workshop-jackal-largest.png: coach lesson.extra-spots -> element:button[data-extra-spot] (sheet, strip), card 152,10 660x49, target 55,183 48x48
+  names checked 1, sub lines 0, all whole
+  workshop columns 460 | 460 | 0 px (50 / 50 / 0 %), hull drawn 240x265 CSS px (100% on screen), scale 15 at DPR 3, 9 sockets, smallest 44 px, closest centres 46 px, 0 drawn over the hull; stats in the strip column, 100% on screen, 6 of 6 wholly (changing: Power 24/72→42/72)
+phone-932-workshop-kestrel-largest.png: coach fit -> element:button[data-module="module.utility.cargo-rack"][data-slot="utility-1"]:not([disabled]) (sheet, strip), card 152,10 669x49, target 66,242 48x48
+  names checked 6, sub lines 0, all whole
+  workshop columns 460 | 460 | 0 px (50 / 50 / 0 %), hull drawn 227x272 CSS px (100% on screen), scale 17 at DPR 3, 6 sockets, smallest 44 px, closest centres 46 px, 0 drawn over the hull; stats in the strip column, 100% on screen, 6 of 6 wholly (changing: Speed 100%→95%; Cargo 50→70)
+phone-932-hub-ship.png: coach none -> none (-), card none, target none
+  names checked 0, sub lines 0, all whole
+  ship columns 459 | 399 px (53 / 47 %), hull drawn 288x318 CSS px (100% on screen), scale 18 at DPR 3, 7 sockets, smallest 44 px, closest centres 46 px, 0 drawn over the hull; stats in the detail column, 100% on screen, 6 of 6 wholly
+  header small print "Paused": shown
+phone-932-colony-recipe.png: coach lesson.recipe -> element:button[data-recipe]:not([disabled]) (sheet, strip), card 129,13 475x44, target 847,169 59x48
+  names checked 8, sub lines 3, all whole
+  header small print "Dock Nine · Claim 1 of 1 · licence 1/1": folded
+  Got it tapped: card gone, small print back
+phone-932-colony-build.png: coach lesson.recipe -> element:#colony-tab-overview (sheet, strip), card 129,13 475x44, target 7,375 157x48
+  names checked 13, sub lines 13, all whole
+  header small print "Dock Nine · Claim 1 of 1 · licence 1/1": folded
+  Got it tapped: card gone, small print back
+phone-932-colony-drones.png: coach lesson.recipe -> element:#colony-tab-overview (sheet, strip), card 129,13 475x44, target 7,375 157x48
+  names checked 2, sub lines 0, all whole
+  header small print "Dock Nine · Claim 1 of 1 · licence 1/1": folded
+  Got it tapped: card gone, small print back
+phone-932-colony-storage.png: coach lesson.recipe -> element:#colony-tab-overview (sheet, strip), card 129,13 475x44, target 7,375 157x48
+  names checked 1, sub lines 1, all whole
+  header small print "Dock Nine · Claim 1 of 1 · licence 1/1": folded
+  Got it tapped: card gone, small print back
+phone-932-flight-talk.png: coach talk -> world:contact.brrk-of-seven (right), card 548,78 372x110, target 122,236 74x74
+  names checked 0, sub lines 0, all whole
+phone-932-flight-talk-far.png: coach talk -> world:contact.brrk-of-seven (right), card 548,78 372x110, target 17,391 21x22
+  names checked 0, sub lines 0, all whole
+phone-932-hangar.png: coach lesson.hangar -> element:button[data-hire]:not([disabled]) (sheet, strip), card 128,8 696x53, target 12,138 287x48
+  names checked 33, sub lines 33, all whole
+phone-932-jobs.png: coach lesson.contracts -> element:button[data-accept]:not([disabled]) (sheet, strip), card 128,8 696x53, target 318,156 102x48
+  names checked 4, sub lines 0, all whole
+phone-932-people.png: coach none -> none (-), card none, target none
+  names checked 1, sub lines 1, all whole
+pc-1280-market-sell.png: coach sell -> element:#btn-sell-all (sheet, strip), card 152,19 874x55, target 26,107 366x48
+  names checked 14, sub lines 13, all whole
+pc-1280-market-sell-largest.png: coach sell -> element:#btn-sell-all (sheet, strip), card 179,21 874x50, target 26,110 366x52
+  names checked 14, sub lines 13, all whole
+pc-1280-workshop-kestrel.png: coach fit -> element:button[data-module="module.utility.cargo-rack"][data-slot="utility-1"]:not([disabled]) (sheet, strip), card 287,19 874x55, target 911,258 206x48
+  names checked 6, sub lines 0, all whole
+  workshop columns 572 | 299 | 373 px (46 / 24 / 30 %), hull drawn 360x432 CSS px (100% on screen), scale 9 at DPR 1, 6 sockets, smallest 44 px, closest centres 46 px, 0 drawn over the hull; stats in the strip column, 100% on screen, 6 of 6 wholly (changing: Speed 100%→95%; Cargo 50→70); detail name on screen, button on screen
+pc-1280-workshop-jackal.png: coach lesson.extra-spots -> element:button[data-extra-spot] (sheet, strip), card 152,19 874x55, target 48,303 48x48
+  names checked 1, sub lines 0, all whole
+  workshop columns 572 | 299 | 373 px (46 / 24 / 30 %), hull drawn 384x424 CSS px (100% on screen), scale 8 at DPR 1, 9 sockets, smallest 44 px, closest centres 46 px, 0 drawn over the hull; stats in the strip column, 100% on screen, 6 of 6 wholly (changing: Power 24/72→42/72); detail name on screen, button on screen
+pc-1280-workshop-kestrel-chip.png: coach fit -> element:button[data-module="module.utility.cargo-rack"][data-slot="utility-1"]:not([disabled]) (chip, chip), card none, chip 1114,22 44x44, target 911,258 206x48
+  names checked 6, sub lines 0, all whole
+  workshop columns 572 | 299 | 373 px (46 / 24 / 30 %), hull drawn 360x432 CSS px (100% on screen), scale 9 at DPR 1, 6 sockets, smallest 44 px, closest centres 46 px, 0 drawn over the hull; stats in the strip column, 100% on screen, 6 of 6 wholly (changing: Speed 100%→95%; Cargo 50→70); detail name on screen, button on screen
+  chip tapped: card open (chip-open)
+  chip tapped again: card folded
+pc-1280-workshop-jackal-largest.png: coach lesson.extra-spots -> element:button[data-extra-spot] (sheet, strip), card 179,19 874x55, target 41,301 48x48
+  names checked 1, sub lines 0, all whole
+  workshop columns 559 | 311 | 373 px (45 / 25 / 30 %), hull drawn 384x424 CSS px (100% on screen), scale 8 at DPR 1, 9 sockets, smallest 44 px, closest centres 46 px, 0 drawn over the hull; stats in the strip column, 100% on screen, 6 of 6 wholly (changing: Power 24/72→42/72); detail name on screen, button on screen
+pc-1280-workshop-kestrel-largest.png: coach fit -> element:button[data-module="module.utility.cargo-rack"][data-slot="utility-1"]:not([disabled]) (sheet, strip), card 276,21 874x50, target 911,314 252x48
+  names checked 6, sub lines 0, all whole
+  workshop columns 559 | 311 | 373 px (45 / 25 / 30 %), hull drawn 360x432 CSS px (100% on screen), scale 9 at DPR 1, 6 sockets, smallest 44 px, closest centres 46 px, 0 drawn over the hull; stats in the strip column, 100% on screen, 6 of 6 wholly (changing: Speed 100%→95%; Cargo 50→70); detail name on screen, button on screen
+pc-1280-hub-ship.png: coach none -> none (-), card none, target none
+  names checked 0, sub lines 0, all whole
+  ship columns 630 | 548 px (53 / 47 %), hull drawn 384x424 CSS px (100% on screen), scale 8 at DPR 1, 7 sockets, smallest 44 px, closest centres 46 px, 0 drawn over the hull; stats in the detail column, 100% on screen, 6 of 6 wholly
+  header small print "Paused": shown
+pc-1280-colony-recipe.png: coach lesson.recipe -> element:button[data-recipe]:not([disabled]) (sheet, strip), card 429,26 494x46, target 1166,196 64x48
+  names checked 8, sub lines 3, all whole
+  header small print "Dock Nine · Claim 1 of 1 · licence 1/1": shown
+pc-1280-colony-build.png: coach lesson.recipe -> element:#colony-tab-overview (sheet, strip), card 429,26 494x46, target 21,650 210x49
+  names checked 13, sub lines 13, all whole
+  header small print "Dock Nine · Claim 1 of 1 · licence 1/1": shown
+pc-1280-colony-drones.png: coach lesson.recipe -> element:#colony-tab-overview (sheet, strip), card 429,26 494x46, target 21,650 210x49
+  names checked 2, sub lines 0, all whole
+  header small print "Dock Nine · Claim 1 of 1 · licence 1/1": shown
+pc-1280-colony-storage.png: coach lesson.recipe -> element:#colony-tab-overview (sheet, strip), card 429,26 494x46, target 21,650 210x49
+  names checked 1, sub lines 1, all whole
+  header small print "Dock Nine · Claim 1 of 1 · licence 1/1": shown
+pc-1280-flight-talk.png: coach talk -> world:contact.brrk-of-seven (right), card 840,87 428x96, target 130,398 100x100
+  names checked 0, sub lines 0, all whole
+pc-1280-flight-talk-far.png: coach talk -> world:contact.brrk-of-seven (right), card 840,87 428x96, target 17,681 21x22
+  names checked 0, sub lines 0, all whole
+pc-1280-hangar.png: coach lesson.hangar -> element:button[data-hire]:not([disabled]) (sheet, strip), card 152,19 874x55, target 26,154 356x48
+  names checked 33, sub lines 33, all whole
+pc-1280-jobs.png: coach lesson.contracts -> element:button[data-accept]:not([disabled]) (sheet, strip), card 152,19 874x55, target 413,161 110x48
+  names checked 4, sub lines 0, all whole
+pc-1280-people.png: coach none -> none (-), card none, target none
+  names checked 1, sub lines 1, all whole
+pc-1920-market-sell.png: coach sell -> element:#btn-sell-all (sheet, strip), card 176,21 1102x64, target 26,124 563x48
+  names checked 14, sub lines 13, all whole
+pc-1920-market-sell-largest.png: coach sell -> element:#btn-sell-all (sheet, strip), card 210,21 1102x64, target 26,129 563x48
+  names checked 14, sub lines 13, all whole
+pc-1920-workshop-kestrel.png: coach fit -> element:button[data-module="module.utility.cargo-rack"][data-slot="utility-1"]:not([disabled]) (sheet, strip), card 689,21 1102x64, target 1359,305 246x48
+  names checked 6, sub lines 0, all whole
+  workshop columns 867 | 452 | 565 px (46 / 24 / 30 %), hull drawn 480x576 CSS px (100% on screen), scale 12 at DPR 1, 6 sockets, smallest 64 px, closest centres 66 px, 0 drawn over the hull; stats in the strip column, 100% on screen, 6 of 6 wholly (changing: Speed 100%→95%; Cargo 50→70); detail name on screen, button on screen
+pc-1920-workshop-jackal.png: coach lesson.extra-spots -> element:button[data-extra-spot] (sheet, strip), card 176,21 1102x64, target 75,447 68x68
+  names checked 1, sub lines 0, all whole
+  workshop columns 867 | 452 | 565 px (46 / 24 / 30 %), hull drawn 576x636 CSS px (100% on screen), scale 12 at DPR 1, 9 sockets, smallest 64 px, closest centres 66 px, 0 drawn over the hull; stats in the strip column, 100% on screen, 6 of 6 wholly (changing: Power 24/72→42/72); detail name on screen, button on screen
+pc-1920-workshop-kestrel-chip.png: coach fit -> element:button[data-module="module.utility.cargo-rack"][data-slot="utility-1"]:not([disabled]) (sheet, space), card 892,466 464x445, target 1359,305 246x48
+  names checked 6, sub lines 0, all whole
+  workshop columns 867 | 452 | 565 px (46 / 24 / 30 %), hull drawn 480x576 CSS px (100% on screen), scale 12 at DPR 1, 6 sockets, smallest 64 px, closest centres 66 px, 0 drawn over the hull; stats in the strip column, 100% on screen, 6 of 6 wholly (changing: Speed 100%→95%; Cargo 50→70); detail name on screen, button on screen
+pc-1920-workshop-jackal-largest.png: coach lesson.extra-spots -> element:button[data-extra-spot] (sheet, strip), card 210,20 1102x67, target 75,444 68x68
+  names checked 1, sub lines 0, all whole
+  workshop columns 867 | 452 | 565 px (46 / 24 / 30 %), hull drawn 576x636 CSS px (100% on screen), scale 12 at DPR 1, 9 sockets, smallest 64 px, closest centres 66 px, 0 drawn over the hull; stats in the strip column, 100% on screen, 6 of 6 wholly (changing: Power 24/72→42/72); detail name on screen, button on screen
+pc-1920-workshop-kestrel-largest.png: coach fit -> element:button[data-module="module.utility.cargo-rack"][data-slot="utility-1"]:not([disabled]) (sheet, strip), card 675,21 1102x64, target 1359,351 304x48
+  names checked 6, sub lines 0, all whole
+  workshop columns 867 | 452 | 565 px (46 / 24 / 30 %), hull drawn 480x576 CSS px (100% on screen), scale 12 at DPR 1, 6 sockets, smallest 64 px, closest centres 66 px, 0 drawn over the hull; stats in the strip column, 100% on screen, 6 of 6 wholly (changing: Speed 100%→95%; Cargo 50→70); detail name on screen, button on screen
+pc-1920-hub-ship.png: coach none -> none (-), card none, target none
+  names checked 0, sub lines 0, all whole
+  ship columns 960 | 834 px (53 / 47 %), hull drawn 576x636 CSS px (100% on screen), scale 12 at DPR 1, 7 sockets, smallest 64 px, closest centres 66 px, 0 drawn over the hull; stats in the detail column, 100% on screen, 6 of 6 wholly
+  header small print "Paused": shown
+pc-1920-colony-recipe.png: coach lesson.recipe -> element:button[data-recipe]:not([disabled]) (sheet, strip), card 524,24 1009x64, target 1796,227 74x48
+  names checked 8, sub lines 3, all whole
+  header small print "Dock Nine · Claim 1 of 1 · licence 1/1": shown
+pc-1920-colony-build.png: coach lesson.recipe -> element:#colony-tab-overview (sheet, strip), card 523,24 1009x64, target 21,983 317x76
+  names checked 13, sub lines 13, all whole
+  header small print "Dock Nine · Claim 1 of 1 · licence 1/1": shown
+pc-1920-colony-drones.png: coach lesson.recipe -> element:#colony-tab-overview (sheet, strip), card 523,24 1009x64, target 21,983 317x76
+  names checked 2, sub lines 0, all whole
+  header small print "Dock Nine · Claim 1 of 1 · licence 1/1": shown
+pc-1920-colony-storage.png: coach lesson.recipe -> element:#colony-tab-overview (sheet, strip), card 523,24 1009x64, target 21,983 317x76
+  names checked 1, sub lines 1, all whole
+  header small print "Dock Nine · Claim 1 of 1 · licence 1/1": shown
+pc-1920-flight-talk.png: coach talk -> world:contact.brrk-of-seven (right), card 1369,97 539x135, target -52,624 185x185
+  names checked 0, sub lines 0, all whole
+pc-1920-flight-talk-far.png: coach talk -> world:contact.brrk-of-seven (right), card 1369,97 539x135, target 17,1041 21x22
+  names checked 0, sub lines 0, all whole
+pc-1920-hangar.png: coach lesson.hangar -> element:button[data-hire]:not([disabled]) (sheet, strip), card 176,21 1102x64, target 26,177 548x54
+  names checked 33, sub lines 33, all whole
+pc-1920-jobs.png: coach lesson.contracts -> element:button[data-accept]:not([disabled]) (sheet, strip), card 176,21 1102x64, target 605,189 125x48
+  names checked 4, sub lines 0, all whole
+pc-1920-people.png: coach none -> none (-), card none, target none
+  names checked 1, sub lines 1, all whole
+console errors: none
+problems found: 0

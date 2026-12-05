@@ -486,7 +486,11 @@ export class Coach {
       // The strip's try left its own width on the card: back to the width it was placed at.
       if (keep.mode === 'card') card.style.width = `${keep.w}px`;
       const h = keep.mode === 'card' ? card.offsetHeight : this.chip.offsetHeight;
-      if (grid.cost(keep.x, keep.y, keep.w, h) === 0) return;
+      if (grid.cost(keep.x, keep.y, keep.w, h) === 0) {
+        // The card was shown above to measure the strip: folded to the chip (and not opened), it hides again.
+        if (keep.mode === 'chip') card.hidden = !(this.chipOpen || this.detailOpen);
+        return;
+      }
     }
     // Else the sheet's free space: the card at a few widths, widest first (slim, then narrower and taller); the first
     // width with any clear spot wins, at the spot nearest the target.
