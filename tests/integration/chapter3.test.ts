@@ -470,7 +470,7 @@ describe('chapter 3.2, A Ship Without a Captain', () => {
 
   it('full hangars: every way is refused with the fix named, Mara says how to make a berth, and selling one clears it', () => {
     let s = briefed();
-    const fleet: StoredShip[] = Array.from({ length: MAX_SHIPS - 1 }, (_, i) => ({ id: `ship.instance.${i + 40}`, hullId: 'hull.union.burro', name: `Burro ${i + 1}`, fit: {}, fitVersion: 1, openedSpots: [], hull: 170_000, station: freeport.id, job: null }));
+    const fleet: StoredShip[] = Array.from({ length: MAX_SHIPS - 1 }, (_, i) => ({ id: `ship.instance.${i + 40}`, hullId: 'hull.union.burro', name: `Burro ${i + 1}`, fit: {}, fitVersion: 1, openedSpots: [], spotFees: {}, hull: 170_000, station: freeport.id, job: null }));
     s = { ...s, hangar: fleet };
     s = leave(s);
     s = through(s, 'gate.freeport.shoal');

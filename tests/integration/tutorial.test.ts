@@ -342,7 +342,7 @@ describe('just-in-time lessons', () => {
     // The lesson's words are unchanged.
     expect(content.lessons.find((l) => l.id === 'lesson.standing')!.text).toBe('Factions remember what you do. Your standing with each is under Factions, in the [[CODEX]].');
     // A second ship in the hangar here: Hangar, then hire or fly.
-    const parked = { ...s, hangar: [{ id: 'ship.instance.9', hullId: 'hull.vela.pipit', name: 'Pipit', fit: {}, fitVersion: 1, openedSpots: [], hull: 95_000, station: dock.id, job: null }], nextShip: 10, credits: 50_000 };
+    const parked = { ...s, hangar: [{ id: 'ship.instance.9', hullId: 'hull.vela.pipit', name: 'Pipit', fit: {}, fitVersion: 1, openedSpots: [], spotFees: {}, hull: 95_000, station: dock.id, job: null }], nextShip: 10, credits: 50_000 };
     expect(due(parked)).toContain('lesson.hangar');
     expect(selectorsOf(selectCoach(content, parked, atStation('hangar')).find((c) => c.id === 'lesson.hangar'))).toEqual(['button[data-hire]:not([disabled])', 'button[data-fly]:not([disabled])']);
     out = act(parked, { type: 'HireCaptain', ship: 'ship.instance.9' });

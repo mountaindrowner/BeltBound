@@ -433,7 +433,7 @@ Full hashes and measurements: `audio/voice/clean/index.json`.
 | `mara-no-captain.you` | Mara Venn | comms | 4.83 s | 29 KB | -18.22 | -3.01 | `7d17046b1550` |
 | `mara-prize.cannon` | Mara Venn | comms | 9.61 s | 57 KB | -18.25 | -2.65 | `b94830f5af16` |
 | `mara-prize.next` | Mara Venn | comms | 13.76 s | 81 KB | -18.25 | -2.8 | `911e7fd908e9` |
-| `mara-prize.report` | Mara Venn | comms | 10.44 s | 62 KB | -18.15 | -3.02 | `f21e9f78a058` |
+| `mara-prize.report` | Mara Venn | comms | 10.54 s | 62 KB | -18.05 | -3.77 | `2d2702b8cdc8` (re-rendered in M6-HARDPOINTS-03: "two gun mounts") |
 | `mara-prize.report-terms` | Mara Venn | comms | 10.84 s | 64 KB | -18.14 | -2.82 | `c3639f6a7d3f` |
 | `mara-prize.report-terms.p2` | Mara Venn | comms | 8.31 s | 49 KB | -18.26 | -3.05 | `b499c9614e63` |
 | `mara-prize.report-towed` | Mara Venn | comms | 14.04 s | 83 KB | -18.23 | -3 | `e4bd703b1bdd` |

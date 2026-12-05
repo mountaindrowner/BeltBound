@@ -1588,6 +1588,11 @@ export interface ExtraSpotRulesDef {
   readonly floors: Readonly<Record<HullClass, number>>;
   readonly stepPermille: number;
   readonly roundTo: number;
+  /**
+   * The share of what was paid to open a ship's spots that the broker adds when the ship is sold (M6-HARDPOINTS-03;
+   * owner 2026-12-05: "get half the extra-spot fees back"), in permille of the fees actually paid (`spotFees`).
+   */
+  readonly resalePermille: number;
   /** Module families an opened spot takes besides guns, and on which mounts. */
   readonly alsoTakes: readonly { readonly families: readonly string[]; readonly mounts: readonly HullMountKind[] }[];
 }

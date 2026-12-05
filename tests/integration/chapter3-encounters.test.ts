@@ -84,7 +84,7 @@ describe('surrender (masterplan 3.2 "broker a surrender"; §9 "may surrender whe
     const far = beaten('enemy.red-wake.skirmisher');
     const away = { ...far, ship: { ...far.ship, x: 980 - SURRENDER_RANGE - 40, y: 600 } };
     expect(blocked(away)![0]).toBe('out-of-range');
-    const fleet: StoredShip[] = Array.from({ length: MAX_SHIPS - 1 }, (_, i) => ({ id: `ship.instance.${i + 10}`, hullId: 'hull.union.burro', name: 'Burro', fit: {}, fitVersion: 1, openedSpots: [], hull: 170_000, station: DOCK, job: null }));
+    const fleet: StoredShip[] = Array.from({ length: MAX_SHIPS - 1 }, (_, i) => ({ id: `ship.instance.${i + 10}`, hullId: 'hull.union.burro', name: 'Burro', fit: {}, fitVersion: 1, openedSpots: [], spotFees: {}, hull: 170_000, station: DOCK, job: null }));
     expect(blocked({ ...far, hangar: fleet })![0]).toBe('hangar-full');
     // Scavengers never take terms: no button, and the command says so.
     expect(selectTarget(content, beaten('enemy.scavenger.gnat'))!.secondary).toBeUndefined();
@@ -158,7 +158,7 @@ describe('vacant wreck recovery (masterplan 3.2 "recover a vacant equivalent wre
     };
     expect(refusal({ ...s, ship: { ...s.ship, x: wreck.x + 400 } })).toBe('Fly closer to attach the tow');
     expect(refusal({ ...s, credits: 200 })).toBe('The tow costs 300 Cr (you have 200)');
-    const fleet: StoredShip[] = Array.from({ length: MAX_SHIPS - 1 }, (_, i) => ({ id: `ship.instance.${i + 10}`, hullId: 'hull.union.burro', name: 'Burro', fit: {}, fitVersion: 1, openedSpots: [], hull: 170_000, station: DOCK, job: null }));
+    const fleet: StoredShip[] = Array.from({ length: MAX_SHIPS - 1 }, (_, i) => ({ id: `ship.instance.${i + 10}`, hullId: 'hull.union.burro', name: 'Burro', fit: {}, fitVersion: 1, openedSpots: [], spotFees: {}, hull: 170_000, station: DOCK, job: null }));
     expect(refusal({ ...s, hangar: fleet })).toBe('Your hangars are full: sell a ship');
     expect(applyCommand(content, near(pilot()), cmd({ type: 'RecoverWreck', landmark: wreck.id })).ok).toBe(false);
   });

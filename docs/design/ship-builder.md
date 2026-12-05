@@ -1,6 +1,6 @@
 # Ship builder: growing and customising your ship (design paper, draft)
 
-Status: **draft for the owner. Nothing is built.** Lead's proposal, 2026-12-05. Owner decisions are needed before any code or art (see "Questions for the owner").
+Status: **parked by the owner on 2026-12-05** ("Not yet. Later. Maybe. Eventually."). Draft for the owner. Nothing is built. Lead's proposal, 2026-12-05. Owner decisions are needed before any code or art (see "Questions for the owner").
 
 ## The owner's words
 

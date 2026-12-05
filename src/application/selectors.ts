@@ -21,7 +21,7 @@ import { assignBlocker, captainFee, commandCost, commandPoints, commandUsed, has
 import { completionBlocker, dockedBoardStation, MAX_ACCEPTED } from '../domain/contracts.ts';
 import { BAND_NAMES, bandOf, contractRefusal, priceAt, priceChangePercent, restitutionCost, type Band } from '../domain/reputation.ts';
 import { SIM_HZ } from '../domain/clock.ts';
-import { brokerOffer, checkFit, colonyInReach, FUEL_CELL, licenceBlocker, recoverBlocker, repairPrice, distanceToAsteroidSurface, JUMP_RANGE, miningBlocker, miningBlockerText, SALVAGE_RANGE, sectorOf } from '../domain/commands.ts';
+import { checkFit, colonyInReach, FUEL_CELL, licenceBlocker, recoverBlocker, repairPrice, saleOffer, distanceToAsteroidSurface, JUMP_RANGE, miningBlocker, miningBlockerText, SALVAGE_RANGE, sectorOf } from '../domain/commands.ts';
 import { contactReadings, enemyReading, organismReading, type SpeciesReading } from '../domain/species.ts';
 import type { ContactDef, Content, ConvoyDef, DialogueDef, Effect, HullRole, ModuleDef, ObjectiveDef, StationDef, TutorialStepDef } from '../domain/content-types.ts';
 import { choiceBlocker, nextObjective, objectiveStatus } from '../domain/missions.ts';
@@ -1634,8 +1634,10 @@ export interface OwnedShipView {
   readonly condition: string;
   /** Why it cannot be flown right now, or null. */
   readonly blocked: string | null;
-  /** What the station's broker pays for it, or null if it cannot be sold here. */
+  /** What the station's broker pays for it (hull and spot refund, `saleOffer`), or null if it cannot be sold here. */
   readonly brokerOffer: number | null;
+  /** The part of that offer refunding its extra spots' yard fees, or null when it has none or cannot be sold here (M6-HARDPOINTS-03). */
+  readonly spotRefund: { readonly credits: number; readonly spots: number; readonly line: string } | null;
   /** Fleet: null for the ship you fly. */
   readonly fleet: FleetShipView | null;
 }
@@ -1681,6 +1683,16 @@ export interface HangarView {
 
 const CLASS_NAMES = { S: 'Small', M: 'Medium', H: 'Heavy', C: 'Capital' } as const;
 
+/**
+ * The Hangar's sale line for a ship with opened extra spots (M6-HARDPOINTS-03; words in
+ * narrative/passes/2026-12-05-hardpoint-counts.md): "Includes half the yard fee for 1 extra spot (850 Cr)".
+ */
+export function spotRefundLine(refund: { readonly credits: number; readonly spots: number }, resalePermille: number): string {
+  const share = resalePermille === 500 ? 'half' : resalePermille === 1000 ? 'all' : `${resalePermille / 10}% of`;
+  const what = refund.spots === 1 ? 'the yard fee for 1 extra spot' : `the yard fees for ${refund.spots} extra spots`;
+  return `Includes ${share} ${what} (${refund.credits.toLocaleString('en-US')} Cr)`;
+}
+
 function hullSummary(content: Content, hullId: string): string {
   const h = content.hulls.get(hullId)!;
   const count = (t: string): number => h.slots.filter((s) => s.type === t).length;
@@ -1695,14 +1707,16 @@ export function selectHangar(content: Content, state: GameState): HangarView | n
   const owned: OwnedShipView[] = [
     {
       id: state.activeShipId, name: state.shipName, hull: state.hullId, hullName: content.hulls.get(state.hullId)!.name, manufacturer: content.hulls.get(state.hullId)!.manufacturer, active: true,
-      summary: hullSummary(content, state.hullId), condition: `Hull ${Math.ceil(state.combat.hull / 1000)}/${activeStats.hullMax}`, blocked: null, brokerOffer: null, fleet: null,
+      summary: hullSummary(content, state.hullId), condition: `Hull ${Math.ceil(state.combat.hull / 1000)}/${activeStats.hullMax}`, blocked: null, brokerOffer: null, spotRefund: null, fleet: null,
     },
     ...state.hangar.map((sh): OwnedShipView => {
       const st = evaluateFit(content, sh.hullId, Object.values(sh.fit).map((i) => state.modules[i]!), Object.keys(sh.fit), sh.openedSpots);
       const h = content.hulls.get(sh.hullId)!;
       const blocked = sh.station !== station.id ? 'Parked at another station' : sh.job !== null ? 'Out on a job: recall it to fly it' : used > st.cargoCapacity ? `Hold too small for your cargo (${st.cargoCapacity})` : null;
       const fitted = Object.values(sh.fit).map((i) => content.modules.get(state.modules[i]!)!.name);
-      return { id: sh.id, name: sh.name, hull: sh.hullId, hullName: h.name, manufacturer: h.manufacturer, active: false, summary: hullSummary(content, sh.hullId), condition: `Hull ${Math.ceil(sh.hull / 1000)}/${st.hullMax} · ${fitted.length ? fitted.join(', ') : 'nothing fitted'}`, blocked, brokerOffer: sh.station === station.id && sh.job === null ? brokerOffer(content, station.brokerPercent, sh.hullId, sh.hull) : null, fleet: fleetView(content, state, sh) };
+      // The broker's offer is the SellShip command's own (`saleOffer`): the hull plus half its spot fees back.
+      const sale = sh.station === station.id && sh.job === null ? saleOffer(content, station.brokerPercent, sh) : null;
+      return { id: sh.id, name: sh.name, hull: sh.hullId, hullName: h.name, manufacturer: h.manufacturer, active: false, summary: hullSummary(content, sh.hullId), condition: `Hull ${Math.ceil(sh.hull / 1000)}/${st.hullMax} · ${fitted.length ? fitted.join(', ') : 'nothing fitted'}`, blocked, brokerOffer: sale?.credits ?? null, spotRefund: sale !== null && sale.spots.spots > 0 ? { ...sale.spots, line: spotRefundLine(sale.spots, content.shipyard.extraSpots?.resalePermille ?? 0) } : null, fleet: fleetView(content, state, sh) };
     }),
   ];
   const order = { common: 0, industrial: 1, raider: 2, military: 3 } as const;

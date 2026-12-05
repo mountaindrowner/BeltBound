@@ -1,0 +1,12 @@
+[
+ {
+  "file": "audio/voice/clean/mara-prize.report.mp3",
+  "heard": "Saw your prize come into the Freeport hangar with a boarding collar still on its flank. Raglan Hall, two gun mounts, room for cargo and caves paint on it.",
+  "wer": 0.103
+ },
+ {
+  "file": "mara-prize.report.mp3 at 4bdb869 (before)",
+  "heard": "Saw your prize come into the Freeport hangar with a boarding collar still on its flank. Raglan Hall, three gun mounts, room for cargo, and caves paint on it.",
+  "wer": 0.103
+ }
+]

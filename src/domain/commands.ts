@@ -14,9 +14,9 @@ import type { ClaimSiteDef, Content, LandmarkDef, SectorDef, StationDef } from '
 import { droneBuyBlocker } from './drones.ts';
 import { arrivalAt, enterSector, gateOpen, presentLandmarks, visibleContacts } from './world.ts';
 import { applyEffects, choiceBlocker, openingNode, stepMissions } from './missions.ts';
-import { cargoUsed, fail, isQuantity, type ColonyState, type DroneTask, type FleetOrder, MAX_CREDITS, ok, type GameEvent, type GameState, type Result, type TradeOrder } from './state.ts';
+import { cargoUsed, fail, isQuantity, type ColonyState, type DroneTask, type FleetOrder, MAX_CREDITS, ok, type GameEvent, type GameState, type Result, type StoredShip, type TradeOrder } from './state.ts';
 import { evaluateFit, shipStats, slotBlocker } from './stats.ts';
-import { openSpotQuote, shipHull, slotTakes, sortedSpots, spotShipById } from './extra-spots.ts';
+import { openSpotQuote, shipHull, slotTakes, sortedSpots, spotRefund, spotShipById } from './extra-spots.ts';
 import { addHeat, phaseBlocker, strafeBlocker } from './systems.ts';
 import { driftSide, sideKick } from './flight.ts';
 import { hostileById, withdrawWing } from './hostiles.ts';
@@ -390,11 +390,13 @@ function execute(content: Content, state: GameState, command: Command): Exec {
       if (quote.price !== command.quotedPrice) return fail('stale-quote', `the fee is now ${quote.price!.toLocaleString('en-US')} Cr; review it again`);
       const hull = content.hulls.get(ship.hullId)!;
       const openedSpots = sortedSpots(hull, [...(ship.openedSpots ?? []), command.spot]);
+      // What was paid is kept with the ship (standing included): selling it refunds part of it (M6-HARDPOINTS-03).
+      const spotFees = { ...ship.spotFees, [command.spot]: quote.price! };
       const event: GameEvent = { type: 'ExtraSpotOpened', ship: command.ship, hull: hull.id, spot: command.spot, credits: quote.price! };
       const paid = state.credits - quote.price!;
       // The ship's hardpoints changed, so its fit version moves (a fit made against the old slots is stale).
-      if (ship.parked === null) return done(setFlag({ ...state, credits: paid, openedSpots, fitVersion: state.fitVersion + 1 }, 'did.open-spot'), event);
-      const hangar = state.hangar.map((sh) => (sh.id === command.ship ? { ...sh, openedSpots, fitVersion: sh.fitVersion + 1 } : sh));
+      if (ship.parked === null) return done(setFlag({ ...state, credits: paid, openedSpots, spotFees, fitVersion: state.fitVersion + 1 }, 'did.open-spot'), event);
+      const hangar = state.hangar.map((sh) => (sh.id === command.ship ? { ...sh, openedSpots, spotFees, fitVersion: sh.fitVersion + 1 } : sh));
       return done(setFlag({ ...state, credits: paid, hangar }, 'did.open-spot'), event);
     }
 
@@ -699,7 +701,7 @@ function execute(content: Content, state: GameState, command: Command): Exec {
       if (price > state.credits) return fail('insufficient-credits', `needs ${price} Cr`);
       const id = `ship.instance.${state.nextShip}`;
       const sameKind = 1 + state.hangar.filter((sh) => sh.hullId === hull.id).length + (state.hullId === hull.id ? 1 : 0);
-      const stored = { id, hullId: hull.id, name: sameKind > 1 ? `${hull.name} ${sameKind}` : hull.name, fit: {}, fitVersion: 1, openedSpots: [], hull: hull.base.hull * 1000, station: station.id, job: null };
+      const stored = { id, hullId: hull.id, name: sameKind > 1 ? `${hull.name} ${sameKind}` : hull.name, fit: {}, fitVersion: 1, openedSpots: [], spotFees: {}, hull: hull.base.hull * 1000, station: station.id, job: null };
       return done({ ...state, credits: state.credits - price, hangar: [...state.hangar, stored], nextShip: state.nextShip + 1 }, { type: 'HullBought', ship: id, hull: hull.id, credits: price });
     }
 
@@ -713,7 +715,7 @@ function execute(content: Content, state: GameState, command: Command): Exec {
       if (inYard(state, target.id)) return fail('in-yard', `the ${target.name} is in the shipyard`);
       const targetStats = evaluateFit(content, target.hullId, Object.values(target.fit).map((i) => state.modules[i]!), Object.keys(target.fit), target.openedSpots);
       if (cargoUsed(state.cargo) > targetStats.cargoCapacity) return fail('cargo-over-capacity', `sell cargo first: the ${target.name} holds ${targetStats.cargoCapacity}`);
-      const parked = { id: state.activeShipId, hullId: state.hullId, name: state.shipName, fit: state.fit, fitVersion: state.fitVersion, openedSpots: state.openedSpots, hull: state.combat.hull, station: station.id, job: null };
+      const parked = { id: state.activeShipId, hullId: state.hullId, name: state.shipName, fit: state.fit, fitVersion: state.fitVersion, openedSpots: state.openedSpots, spotFees: state.spotFees, hull: state.combat.hull, station: station.id, job: null };
       const next: GameState = {
         ...state,
         activeShipId: target.id,
@@ -722,6 +724,7 @@ function execute(content: Content, state: GameState, command: Command): Exec {
         fit: target.fit,
         fitVersion: state.fitVersion + target.fitVersion + 1,
         openedSpots: target.openedSpots,
+        spotFees: target.spotFees,
         hangar: state.hangar.map((sh) => (sh.id === target.id ? parked : sh)),
         combat: { hull: target.hull, shield: targetStats.shieldMax * 1000, lastHitTick: state.tick, firing: false },
         mining: { active: false, accumulator: 0 },
@@ -738,14 +741,15 @@ function execute(content: Content, state: GameState, command: Command): Exec {
       if (ship.station !== station.id) return fail('elsewhere', 'that ship is parked at another station');
       if (ship.job !== null) return fail('on-a-job', `the ${ship.name} is out on a job: recall it first`);
       if (inYard(state, ship.id)) return fail('in-yard', `the ${ship.name} is in the shipyard: cancel the job first`);
-      const credits = brokerOffer(content, station.brokerPercent, ship.hullId, ship.hull);
+      const offer = saleOffer(content, station.brokerPercent, ship);
+      const credits = offer.credits;
       if (state.credits + credits > MAX_CREDITS) return fail('credit-cap', 'credit balance limit reached');
-      // Its modules come off first and go to your locker; the broker buys the bare hull.
+      // Its modules come off first and go to your locker; the broker buys the hull and refunds part of its spot fees.
       // A ship out of your own yard (or an allied yard's contract) sets `did.sell-made` (5.3: sell the first hull or keep it).
       const sold: GameState = { ...state, credits: state.credits + credits, hangar: state.hangar.filter((sh) => sh.id !== ship.id) };
       return done(
         state.flags[`made.${ship.id}`] === true ? setFlag(sold, 'did.sell-made') : sold,
-        { type: 'ShipSold', ship: ship.id, hull: ship.hullId, credits, modulesReturned: Object.keys(ship.fit).length },
+        { type: 'ShipSold', ship: ship.id, hull: ship.hullId, credits, spotRefund: offer.spots.credits, modulesReturned: Object.keys(ship.fit).length },
       );
     }
 
@@ -1058,6 +1062,16 @@ export function brokerOffer(content: Content, brokerPercent: number, hullId: str
   const hull = content.hulls.get(hullId)!;
   const condition = Math.max(500, Math.floor(hullMilli / hull.base.hull));
   return Math.floor((hull.price * brokerPercent * condition) / 100_000);
+}
+
+/**
+ * What the broker pays for a ship: the bare hull (`brokerOffer`) plus `resalePermille` of the fees paid to open its
+ * extra spots (`spotRefund`, M6-HARDPOINTS-03). The SellShip command, the Hangar's sale line and net worth all use it.
+ */
+export function saleOffer(content: Content, brokerPercent: number, ship: Pick<StoredShip, 'hullId' | 'hull' | 'spotFees'>): { readonly credits: number; readonly hull: number; readonly spots: { readonly credits: number; readonly spots: number } } {
+  const hull = brokerOffer(content, brokerPercent, ship.hullId, ship.hull);
+  const spots = spotRefund(content, ship.spotFees);
+  return { credits: hull + spots.credits, hull, spots };
 }
 
 /** Hull and shield within the new fit's maximums (taking armour or a shield booster off lowers them). */

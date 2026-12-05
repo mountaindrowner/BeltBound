@@ -828,3 +828,18 @@ The owner's answers to M6-UI-MOBILE-01's questions. Branch `m6-ui-mobile-02`. **
 | Sub lines | A list row's sub line wraps between words up to three lines instead of one line with an ellipsis; job rows and expedition lines stay unclamped | — |
 | Highlight | The coach highlight (and the lit socket) is cut to its sheet's screen; when cut, its pulse rings inward. A target already wholly in view is not scrolled to the centre | — |
 
+## 2026-12-05 — the owner's answers on hardpoints (M6-HARDPOINTS-03; save schema 29)
+
+The owner answered the M6-HARDPOINTS-01 and -02 questions: (1) "with fists" meant **fees**, as built; (2) fix the ship descriptions and re-record Mara's line: yes; (3) selling an upgraded ship: get half the extra-spot fees back; (4) custom ship building: "Not yet. Later. Maybe. Eventually." Branch `m6-hardpoints-03`. **Built, candidate**: the words and Mara's clip wait for the owner.
+
+| Topic | Decision | Revisit when |
+|---|---|---|
+| Fees, not fists | Confirmed by the owner: extra spots are bought at a shipyard for a fee, the M6-HARDPOINTS-02 rule unchanged. `content/shipyard.json`'s note says so | — |
+| Hull text | Each count a description states must match the hull's slots (built-in weapon slots, their mounts, mining and utility slots; extra spots are not counted). The owner's approved proposals applied as written (Jackal, Wasp, Dredger, Titan, Lantern, Leviathan); the sweep also fixed the Gnat hull (three guns) and the Crownbreaker, which flies a Leviathan ("eight gun mounts"). Kept: the hostile Gnat's "a welded-on gun" (it fires one weapon of its own), wrecks' "cutter" (the rig), the Tern's "Guns forward" (placement). `tests/unit/hull-description-counts.test.ts` checks every count | owner reads the pass |
+| Mara's line | `mara-prize.report` "two gun mounts"; re-rendered through `tools/voice/lines.ts` and `render.ts --stale`, every other voice file byte-identical | owner listens |
+| Resale share | Selling a ship adds `resalePermille` (500) of the fees paid to open its spots to the broker's bare-hull price, rounded down (`spotRefund`, `saleOffer`). Not scaled by the broker's cut or the hull's condition: the owner said half the fees. `SellShip`, the Hangar's price and the balance net worth all use `saleOffer`; `ShipSold` carries `spotRefund`. No other path sells or trades in a ship | owner, if damage should cut it |
+| Stored, not derived | Each ship keeps the fee actually paid per opened spot (`spotFees`, spot id → credits, standing included), recorded by `OpenExtraSpot` and carried by `SwitchShip`. Chosen over deriving from the fee rule so a discount or surcharge at the time of purchase is what comes back half of | — |
+| Save schema 29 | `spotFees` on the flown ship and on each hangar ship; it must name exactly the opened spots, each a safe integer from 0 to the credit cap. **v28 saves kept no record**: each opened spot is credited the list fee with no standing, the spots taken in the hull's order (`listSpotFees`; the total equals any purchase order). Fixture `tests/fixtures/save-v28-jackal-one-spot-kestrel-two-spots-dock-nine.json` was written by the 4bdb869 build | — |
+| Where it shows | The Hangar detail of a parked ship with opened spots, in its facts beside Sell: "Includes half the yard fee for 1 extra spot (850 Cr)" (plural "fees … spots"); the word "half" follows `resalePermille`. Sell's price includes the refund | owner on a phone |
+| PIP's lesson | `lesson.extra-spots` unchanged: the resale note belongs at the broker, the detail is at 27 of its 30 words, and the lesson is voiced | — |
+| Ship builder | `docs/design/ship-builder.md` parked by the owner on 2026-12-05; nothing else in the paper changed | owner picks it up |

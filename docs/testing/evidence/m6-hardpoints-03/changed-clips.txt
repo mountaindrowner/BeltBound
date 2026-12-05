@@ -1,0 +1,21 @@
+# M6-HARDPOINTS-03: files under audio/voice/ whose SHA-256 changed (before = audio/voice/ at the branch point 4bdb869;
+# after = `node tools/voice/lines.ts` then `node tools/voice/render.ts --stale`).
+# 1233 files before and after: 3 changed, 1230 byte-identical, 0 removed, 0 added.
+# `render.ts --list-stale` listed exactly one id before the render (mara-prize.report) and nothing after.
+# clean/index.json: 1 entry changed (mara-prize.report: recipe, gainDb, seconds, peakDb, lufs, truePeakDb, bytes,
+# sha256); 0 entries added or removed; no other key changed. No PIP entry touched.
+
+## changed clips
+mara-prize.report   Mara Venn, comms preset, cast voice kokoro:af_bella*0.8+af_nicole*0.2@1.04
+  before: 10.715 s, 64,848 bytes, -17.99 LUFS, true peak -3.91 dBTP, sha256 2e64ae2411ca2f7a6d2278b9b69eb9f34b6c57305862c389bc35a56c02d7f404
+  after:  10.540 s, 63,840 bytes, -18.05 LUFS, true peak -3.77 dBTP, sha256 2d2702b8cdc8d7610bcb6c3a967254863cdfb5a2e932636b004b616830c8d88b
+  text:   "... Ragline hull, three gun mounts, ..." -> "... Ragline hull, two gun mounts, ..."
+  WER (Whisper base.en): 10.3% after, 10.3% before (asr.json)
+
+## changed files
+audio/voice/clean/mara-prize.report.mp3
+audio/voice/clean/index.json          (Mara's entry only)
+audio/voice/lines/mara-prize.json     (the recipe's text, written by tools/voice/lines.ts)
+
+## other speakers
+No other voiced line states a gun, cutter or turret count per hull (swept content/dialogues and audio/voice/pip/lines.json).

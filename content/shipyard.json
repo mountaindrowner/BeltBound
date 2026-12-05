@@ -31,11 +31,12 @@
     "rare": ["hull.ragline.jackal", "hull.ragline.shade", "hull.helix.wasp", "hull.helix.tern", "hull.tessel.osprey", "hull.ragline.chimera", "hull.helix.leviathan", "hull.helix.specter"]
   },
   "extraSpots": {
-    "note": "Opening a hull's extra spot at a station shipyard (M6-HARDPOINTS-02; owner 2026-12-05: 'We should be able to upgrade it. With fists.', read as fees). The fee is the larger of the class floor and 12% of the hull's list price, times 1.5 for each spot already opened on that ship (1st x1, 2nd x1.5, 3rd x2.25), rounded to the nearest 50 Cr; then the station's standing price, like every yard service. A hull with list price 0 (Meridian One) pays the floor. A station that sells hulls is a shipyard, and its Workshop opens spots. An opened spot stays with its ship and is not refunded on resale. It takes guns of its size, the point-defence module on any spot, and a mining laser on a fixed spot (near the nose).",
+    "note": "Opening a hull's extra spot at a station shipyard (M6-HARDPOINTS-02; owner 2026-12-05: 'We should be able to upgrade it. With fists.', meaning fees: confirmed by the owner the same day). The fee is the larger of the class floor and 12% of the hull's list price, times 1.5 for each spot already opened on that ship (1st x1, 2nd x1.5, 3rd x2.25), rounded to the nearest 50 Cr; then the station's standing price, like every yard service. A hull with list price 0 (Meridian One) pays the floor. A station that sells hulls is a shipyard, and its Workshop opens spots. An opened spot stays with its ship. Selling the ship adds resalePermille of the fees actually paid to open its spots to the broker's offer (M6-HARDPOINTS-03; owner 2026-12-05: half back). It takes guns of its size, the point-defence module on any spot, and a mining laser on a fixed spot (near the nose).",
     "listPermille": 120,
     "floors": { "S": 500, "M": 1500, "H": 4000, "C": 10000 },
     "stepPermille": 1500,
     "roundTo": 50,
+    "resalePermille": 500,
     "alsoTakes": [
       { "families": ["module.defence.point-defence"], "mounts": ["fixed", "port", "starboard", "turret"] },
       { "families": ["module.mining.laser-mk1", "module.mining.laser-mk2"], "mounts": ["fixed"] }
