@@ -4,13 +4,13 @@
 
 ## 2026-12-05 — room on phones: the ship and PIP's card (M6-UI-MOBILE-01, P2 HUD/UI clarity)
 
-From the owner's phone screenshots (`docs/testing/evidence/m6-ui-mobile-01/owner/`): on a landscape phone the sheets shrank to make room for PIP's card, the Workshop ship was small with sockets over the hull, and names broke mid-word. Branch `m6-ui-mobile-01`. **Built, candidate.** No words, saves or game state changed; the UI only reads. Rules in DECISIONS.
+From the owner's phone screenshots (`docs/testing/evidence/m6-ui-mobile-01/owner/`): on a landscape phone the sheets shrank to make room for PIP's card, the Workshop ship was small with sockets over the hull, and names broke mid-word. Merged into `claude/optimistic-newton-c2ems9` (merge 2efdbda). **Built, candidate.** No words, saves or game state changed; the UI only reads. Rules in DECISIONS.
 
 - **PIP's card on a sheet.** The sheet keeps the full screen. The card docks in the sheet's own free space (`placeOnSheet` in `src/ui/coach.ts`): a 6 px grid over the frame's screen area, with every name, price, button, picture, stat box and the tab bar blocked, and the target kept 10 px clear. The widest card that fits nearest its target wins (four widths, a slim docked look with a 32 px face crop). With no room it folds to a 44 px PIP chip in a clear corner; tapping the chip (or Why?) opens the card where it covers least, never on the chip.
 - **PIP's card in flight.** It keeps clear of its target, the line from the player's ship to it, the ship itself, the HUD bars, minimap, pause and action buttons, and prefers the side away from the target.
 - **Workshop.** Ship column about 46% of the sheet (list 24–26%, detail 28–30%) on phones and PCs; mirrored layouts reversed. The hull is drawn by `shipCallout` (`src/ui/hub.ts`) at a whole number of device pixels per sprite pixel (DPR-aware, `drawSpriteScaled` in `src/ui/icons.ts`), with the sockets in lanes beside it and leader lines to their anchors; each socket ≥44 CSS px (64 on large PC windows). The hub's Ship page keeps the old figure.
 - **Names.** List names wrap only between words (up to three lines), the button keeps its size first and the sub line takes the ellipsis; job rows' buttons shrink before their names.
-- **QA.** `tools/qa/mobile-layout-capture.ts` (new, focused). `tools/qa/capture.ts`'s coach check now says the card may sit on a sheet but not on its tab bar (the old "covers the open panel" rule was the layout this ticket replaces); its other coach checks are unchanged.
+- **QA.** `tools/qa/mobile-layout-capture.ts` (new, focused). `tools/qa/capture.ts`'s coach check now says the card may sit on a sheet but not on its tab bar (the old "covers the open panel" rule was the layout this ticket replaces). The lead added a content rule so the check is not weaker: a card docked on a sheet covers no button, row, price chip or ship picture (rows scrolled out of view excluded). Its other coach checks are unchanged.
 
 | View | Workshop columns ship / list / detail, before → after (CSS px) | Kestrel drawn, before → after | Jackal drawn, before → after |
 |---|---|---|---|
@@ -23,10 +23,10 @@ Sockets: before, closest centres 34–35 px and 3–9 drawn over the hull; after
 
 ### Verified
 - `node tools/qa/mobile-layout-capture.ts before|after` on the production build, headless Chromium, 844×390 and 932×430 (touch, DPR 3), 1280×720 and 1920×1080: Market (sell step, also at Largest text), Workshop (Kestrel; Jackal with PIP's extra-spots lesson, also at Largest; a forced chip, tapped open and shut), colony recipe picker, Build, Drones and Storage, Hangar, Jobs, People, flight with the caller on screen and off screen (edge arrow). After: 0 problems (card or chip on its target, the tab bar, a name, price or button, the ship or the line to the target, the HUD; names clipped, clamped or split), no console errors. Before (base 7def8a5): 24 problems, all names clamped or split mid-word. Every after image looked at.
-- `npm run check` (95 files, 1254 tests) and `npm run build` exit 0.
+- `npm run check` (95 files, 1254 tests) and `npm run build` exit 0; again by the lead on the merged branch, with `npm run art:compile` exit 0.
 
 ### Not verified
-- Not on a device or by a person; headless browser emulation only. `qa:capture` not run (brief).
+- Not on a device or by a person; headless browser emulation only. `qa:capture` not run (brief), so its changed coach check has only been type-checked.
 - Not captured: the mirrored (left-handed) layout, 1600×900, the colony Yard tab (disabled without a yard), Expedition.
 - Left as they were: a list sub line's ellipsis can cut mid-word ("hot work i…"; names are whole); on phones the Workshop stats sit below the ship (scroll); the coach highlight on the colony Overview tab reaches past the sheet's edge (it did before).
 
