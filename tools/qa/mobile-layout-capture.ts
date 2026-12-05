@@ -1,10 +1,16 @@
 /**
  * node tools/qa/mobile-layout-capture.ts <before|after>   (requires a prior `npm run build`)
  *
- * Options (environment): QA_TICKET picks the evidence folder (default m6-ui-mobile-02; m6-ui-mobile-01 for the first
- * set); QA_DIST previews another build's dist folder (a clean build of the base commit, for `before`); QA_SCENES is a
+ * Options (environment): QA_TICKET picks the evidence folder (default m6-ui-mobile-03; m6-ui-mobile-01 and -02 for the
+ * earlier sets); QA_DIST previews another build's dist folder (a clean build of the base commit, for `before`); QA_SCENES is a
  * comma list of scene names (default: every scene); QA_PHONE_DPR is the phones' device pixel ratio for every scene but
  * the measuring Workshop pair (default 3; workshop-kestrel and workshop-jackal are always captured at 3).
+ *
+ * M6-UI-MOBILE-03 adds (standing rule: the key stats are on screen without scrolling while shopping): in the Workshop,
+ * each of the six stat boxes wholly on screen as the page opens (inside the window and its scrolling column, not under
+ * PIP's card or chip), else a LAYOUT problem; the same for the detail's name and its button; which stats the chosen
+ * module changes; the sheet header's small print (shown, or folded while PIP's card sits in the strip) and, where it
+ * was folded and the card has Got it, that it comes back when the card goes.
  *
  * M6-UI-MOBILE-02 adds: workshop-kestrel-largest; hub-ship (the hub's Ship page, the Jackal, undocked); where PIP's card
  * docked on a sheet (the header strip, free space or the chip); where the Workshop's stats are and how much of them
@@ -47,7 +53,7 @@ import type { GameState } from '../../src/domain/state.ts';
 const ROOT = resolve(import.meta.dirname, '../..');
 const LABEL = process.argv[2] ?? 'after';
 if (!/^[a-z0-9-]+$/.test(LABEL)) throw new Error(`label must be a plain word, got ${LABEL}`);
-const TICKET = process.env['QA_TICKET'] ?? 'm6-ui-mobile-02';
+const TICKET = process.env['QA_TICKET'] ?? 'm6-ui-mobile-03';
 if (!/^[a-z0-9-]+$/.test(TICKET)) throw new Error(`QA_TICKET must be a plain word, got ${TICKET}`);
 const OUT = join(ROOT, 'docs/testing/evidence', TICKET, LABEL);
 const DIST = resolve(process.env['QA_DIST'] ?? join(ROOT, 'dist'));
@@ -175,7 +181,11 @@ type R = { left: number; top: number; right: number; bottom: number };
 interface Measure {
   coach: { id: string; target: string; place: string; dock: string; card: R | null; chip: R | null; targetRect: R | null; tabBar: R | null; problems: string[] };
   names: { checked: number; subs: number; problems: string[] };
-  workshop: null | { page: string; columns: number[]; columnShare: number[]; hull: { w: number; h: number } | null; scale: string | null; dpr: string | null; sockets: number; minSocket: number; minGap: number; overHull: number; hullShown: number; stats: null | { column: string; shown: number } };
+  workshop: null | { page: string; columns: number[]; columnShare: number[]; hull: { w: number; h: number } | null; scale: string | null; dpr: string | null; sockets: number; minSocket: number; minGap: number; overHull: number; hullShown: number; stats: null | { column: string; shown: number; chips: number; total: number; changed: string[] }; detail: null | { name: boolean; action: boolean } };
+  /** The sheet header's small print (`.fr-sub`): none, shown, or folded away while PIP's card sits in the strip. */
+  header: { sub: 'none' | 'shown' | 'folded' | 'hidden'; text: string };
+  /** Layout problems (M6-UI-MOBILE-03): key stats, or the detail's name or button, not on screen without scrolling. */
+  layout: string[];
 }
 
 /** Everything measured in the page: the coach card against what it must not cover, list names, and the Workshop. */
@@ -287,6 +297,7 @@ async function measure(page: Page, flight: boolean): Promise<Measure> {
     // The Workshop or the hub's Ship page: columns, the hull's drawn size (the canvas's opaque pixels), sockets, and
     // how much of the hull and of the stats show at once (each clipped to its scrolling column).
     let workshop: Measure['workshop'] = null;
+    const layout: string[] = [];
     const ws = document.querySelector('#panel .ld.workshop') ?? document.querySelector('#panel .split-fig');
     if (ws) {
       const shownShare = (el: Element | null): number => {
@@ -296,7 +307,8 @@ async function measure(page: Page, flight: boolean): Promise<Measure> {
         const vis = Math.max(0, Math.min(r.bottom, c.bottom) - Math.max(r.top, c.top)) * Math.max(0, Math.min(r.right, c.right) - Math.max(r.left, c.left));
         return Math.round((vis / Math.max(1, r.width * r.height)) * 100);
       };
-      const cols = Array.from(ws.children).map((c) => (c as HTMLElement).getBoundingClientRect().width);
+      // The columns (M6-UI-MOBILE-03: the stats strip across the shop side is not a column).
+      const cols = Array.from(ws.children).filter((c) => !c.classList.contains('ws-strip')).map((c) => (c as HTMLElement).getBoundingClientRect().width);
       const total = ws.getBoundingClientRect().width;
       const canvas = ws.querySelector<HTMLCanvasElement>('.ship-fig canvas');
       let hull: { w: number; h: number } | null = null;
@@ -322,16 +334,42 @@ async function measure(page: Page, flight: boolean): Promise<Measure> {
       // Sockets drawn over the hull: their visible plate (the middle 26 px) inside the hull's box.
       const overHull = hullRect ? sockets.filter((s) => overlap({ left: s.left + 9, top: s.top + 9, right: s.right - 9, bottom: s.bottom - 9 }, hullRect!) > 0).length : 0;
       const statsEl = ws.querySelector('#ship-stats, #ship-status-stats');
-      const statsCol = statsEl?.closest('.ws-ship') ? 'ship' : statsEl?.closest('.ld-detail') ? 'detail' : statsEl?.closest('.ld-list') ? 'list' : statsEl ? 'other' : 'none';
+      const statsCol = statsEl?.closest('.ws-strip') ? 'strip' : statsEl?.closest('.ws-ship') ? 'ship' : statsEl?.closest('.ld-detail') ? 'detail' : statsEl?.closest('.ld-list') ? 'list' : statsEl ? 'other' : 'none';
+      // M6-UI-MOBILE-03 (standing rule: the key stats are on screen without scrolling while shopping): each of the six
+      // stat boxes wholly on screen as the page opens: inside the window and its scrolling column, not under PIP's
+      // card or chip. And the detail's name and its action button (Buy & fit, Remove or Open) wholly on screen too.
+      const coachBox = card ?? chip;
+      const wholly = (el: Element): boolean => {
+        const r = rect(el);
+        if (!r) return false;
+        const c = el.closest('.ld-list, .ld-detail, .scroll, .fr-body')?.getBoundingClientRect();
+        const inWindow = r.left >= -0.5 && r.top >= -0.5 && r.right <= window.innerWidth + 0.5 && r.bottom <= window.innerHeight + 0.5;
+        const inColumn = !c || (r.left >= c.left - 0.5 && r.top >= c.top - 0.5 && r.right <= c.right + 0.5 && r.bottom <= c.bottom + 0.5);
+        return inWindow && inColumn && !(coachBox && overlap(coachBox, r) > 0);
+      };
+      const chipEls = statsEl ? Array.from(statsEl.children) : [];
+      const changed = chipEls.filter((c) => c.classList.contains('changed')).map((c) => (c.textContent ?? '').replace(/\s+/g, ' ').trim());
+      const dt = ws.matches('.ld.workshop') ? ws.querySelector('.ld-detail .dt') : null;
+      const detail = dt && rect(dt) ? { name: (() => { const n = dt.querySelector('.dt-head h3'); return n !== null && wholly(n); })(), action: (() => { const b = dt.querySelector('.btns button'); return b === null || wholly(b); })() } : null;
       // The hull's share on screen: its opaque box against its column's visible area.
       const col = canvas?.closest('.ld-list, .fig-col')?.getBoundingClientRect() ?? null;
       const hullShown = hullRect && col ? Math.round((Math.max(0, Math.min(hullRect.bottom, col.bottom) - Math.max(hullRect.top, col.top)) * Math.max(0, Math.min(hullRect.right, col.right) - Math.max(hullRect.left, col.left)) * 100) / Math.max(1, (hullRect.right - hullRect.left) * (hullRect.bottom - hullRect.top))) : 0;
-      workshop = { page: ws.matches('.split-fig') ? 'ship' : 'workshop', columns: cols.map(Math.round), columnShare: cols.map((c) => Math.round((c / total) * 100)), hull, scale: canvas?.dataset['scale'] ?? null, dpr: canvas?.dataset['dpr'] ?? null, sockets: sockets.length, minSocket: sockets.length ? Math.round(Math.min(...sockets.map((s) => Math.min(s.width, s.height)))) : 0, minGap: Number.isFinite(minGap) ? Math.round(minGap) : 0, overHull, hullShown, stats: statsEl ? { column: statsCol, shown: shownShare(statsEl) } : null };
+      workshop = { page: ws.matches('.split-fig') ? 'ship' : 'workshop', columns: cols.map(Math.round), columnShare: cols.map((c) => Math.round((c / total) * 100)), hull, scale: canvas?.dataset['scale'] ?? null, dpr: canvas?.dataset['dpr'] ?? null, sockets: sockets.length, minSocket: sockets.length ? Math.round(Math.min(...sockets.map((s) => Math.min(s.width, s.height)))) : 0, minGap: Number.isFinite(minGap) ? Math.round(minGap) : 0, overHull, hullShown, stats: statsEl ? { column: statsCol, shown: shownShare(statsEl), chips: chipEls.filter(wholly).length, total: chipEls.length, changed } : null, detail };
+      if (workshop.page === 'workshop') {
+        const st = workshop.stats;
+        if (!st || st.chips < st.total) layout.push(`only ${st?.chips ?? 0} of ${st?.total ?? 6} key stats on screen without scrolling`);
+        if (detail && !detail.name) layout.push("the detail's name is not wholly on screen");
+        if (detail && !detail.action) layout.push("the detail's button is not wholly on screen");
+      }
     }
+    const subEl = document.querySelector<HTMLElement>('#panel .frame > .fr-head .fr-sub');
+    const header: Measure['header'] = { sub: !subEl ? 'none' : rect(subEl) ? 'shown' : subEl.closest('.fr-head')?.classList.contains('pip-strip') ? 'folded' : 'hidden', text: subEl?.textContent ?? '' };
     return {
       coach: { id: document.body.dataset['coach'] ?? '', target: document.body.dataset['coachTarget'] ?? '', place: document.getElementById('coach')?.dataset['place'] ?? '', dock: card ? (document.getElementById('coach')?.dataset['dock'] ?? '') : chip ? 'chip' : '', card, chip, targetRect, tabBar, problems },
       names: { checked, subs, problems: names },
       workshop,
+      header,
+      layout,
     };
   }, ship);
 }
@@ -438,9 +476,24 @@ async function main(): Promise<void> {
         for (const p of m.names.problems) log.push(`  NAME: ${p}`);
         if (m.workshop) {
           const w = m.workshop;
-          log.push(`  ${w.page} columns ${w.columns.join(' | ')} px (${w.columnShare.join(' / ')} %), hull drawn ${w.hull ? `${w.hull.w}x${w.hull.h}` : '?'} CSS px (${w.hullShown}% on screen), scale ${w.scale ?? 'n/a'} at DPR ${w.dpr ?? '?'}, ${w.sockets} sockets, smallest ${w.minSocket} px, closest centres ${w.minGap} px, ${w.overHull} drawn over the hull${w.stats ? `; stats in the ${w.stats.column} column, ${w.stats.shown}% on screen` : ''}`);
+          log.push(`  ${w.page} columns ${w.columns.join(' | ')} px (${w.columnShare.join(' / ')} %), hull drawn ${w.hull ? `${w.hull.w}x${w.hull.h}` : '?'} CSS px (${w.hullShown}% on screen), scale ${w.scale ?? 'n/a'} at DPR ${w.dpr ?? '?'}, ${w.sockets} sockets, smallest ${w.minSocket} px, closest centres ${w.minGap} px, ${w.overHull} drawn over the hull${w.stats ? `; stats in the ${w.stats.column} column, ${w.stats.shown}% on screen, ${w.stats.chips} of ${w.stats.total} wholly${w.stats.changed.length > 0 ? ` (changing: ${w.stats.changed.join('; ')})` : ''}` : ''}${w.detail ? `; detail name ${w.detail.name ? 'on screen' : 'OFF screen'}, button ${w.detail.action ? 'on screen' : 'OFF screen'}` : ''}`);
         }
-        failures += c.problems.length + m.names.problems.length;
+        if (m.header.sub !== 'none') log.push(`  header small print "${m.header.text}": ${m.header.sub}`);
+        for (const p of m.layout) log.push(`  LAYOUT: ${p}`);
+        failures += c.problems.length + m.names.problems.length + m.layout.length;
+        // M6-UI-MOBILE-03: the header's small print comes back when PIP's card goes (Got it, where the card has one).
+        if (m.header.sub === 'folded' && c.card && (await page.locator('#coach-ok').isVisible())) {
+          await page.locator('#coach-ok').tap();
+          await page.waitForTimeout(1400);
+          const back = await page.evaluate(() => {
+            const sub = document.querySelector<HTMLElement>('#panel .frame > .fr-head .fr-sub');
+            const r = sub?.getBoundingClientRect();
+            return { shown: r !== undefined && r.width > 0 && r.height > 0, card: !document.getElementById('coach')!.hidden };
+          });
+          log.push(`  Got it tapped: card ${back.card ? 'still up (the next card)' : 'gone'}, small print ${back.shown ? 'back' : 'NOT back'}`);
+          writeFileSync(join(OUT, `${view.name}-${scene.name}-got-it.png`), await page.screenshot());
+          if (!back.card && !back.shown) failures++;
+        }
         if (c.chip) {
           await page.locator('#coach-chip').tap();
           await page.waitForTimeout(400);

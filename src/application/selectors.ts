@@ -678,6 +678,13 @@ export interface ModuleOffer {
   readonly effects: string;
   /** Stat changes versus the current fit, as signed text (never colour alone). */
   readonly delta: string;
+  /**
+   * The same changes without the six large stats (hull, shield, damage, speed, cargo, power), which `basic` shows as
+   * "before → after" (M6-UI-MOBILE-03): armour, mining, scan, sustained damage and cooling. Empty when none change.
+   */
+  readonly deltaRest: string;
+  /** The six large stats with this module fitted (the dry run's ShipStats), each changed one carrying its old value. */
+  readonly basic: readonly StatCell[];
   /** What it costs here today (after the owner's standing), for modules still to buy. */
   readonly price: number;
   readonly blocked: string | null;
@@ -699,6 +706,10 @@ export interface StatCell {
   readonly value: string;
   /** A short second line (what heat lets the guns keep up). */
   readonly note?: string;
+  /** In an offer's preview (M6-UI-MOBILE-03): the value now, when fitting the module changes it. */
+  readonly was?: string;
+  /** Whether that change is more (up) or less (down); none for power, whose draw is neither good nor bad by itself. */
+  readonly trend?: 'up' | 'down';
 }
 
 /** A row of the advanced view (heat, power, range, tracking, shield recovery, resistances, sustained output). */
@@ -788,22 +799,29 @@ function describeEffects(content: Content, m: ModuleDef): string {
   return parts.join(' · ');
 }
 
-function describeDelta(before: ShipStats, after: ShipStats): string {
+/**
+ * The stat changes as signed text: all of them (`delta`), and those the six large stats do not show (`rest`,
+ * M6-UI-MOBILE-03), in the same words and order.
+ */
+function describeDelta(before: ShipStats, after: ShipStats): { delta: string; rest: string } {
   const sign = (n: number): string => (n > 0 ? `+${n}` : String(n));
-  const parts: string[] = [];
-  if (after.hullMax !== before.hullMax) parts.push(`hull ${sign(after.hullMax - before.hullMax)}`);
-  if (after.shieldMax !== before.shieldMax) parts.push(`shield ${sign(after.shieldMax - before.shieldMax)}`);
-  if (after.defences.armourPermille !== before.defences.armourPermille) parts.push(`armour ${sign(Math.round((after.defences.armourPermille - before.defences.armourPermille) / 10))}%`);
-  if (after.cargoCapacity !== before.cargoCapacity) parts.push(`cargo ${sign(after.cargoCapacity - before.cargoCapacity)}`);
-  if (after.miningRateMilli !== before.miningRateMilli) parts.push(`mining ${sign((after.miningRateMilli - before.miningRateMilli) / 1000)}/s`);
-  if (after.speedPercent !== before.speedPercent) parts.push(`speed ${sign(after.speedPercent - before.speedPercent)}%`);
-  if (after.scanRange !== before.scanRange) parts.push(`scan ${sign(after.scanRange - before.scanRange)}`);
+  const parts: { text: string; basic: boolean }[] = [];
+  const add = (text: string, basic: boolean): void => {
+    parts.push({ text, basic });
+  };
+  if (after.hullMax !== before.hullMax) add(`hull ${sign(after.hullMax - before.hullMax)}`, true);
+  if (after.shieldMax !== before.shieldMax) add(`shield ${sign(after.shieldMax - before.shieldMax)}`, true);
+  if (after.defences.armourPermille !== before.defences.armourPermille) add(`armour ${sign(Math.round((after.defences.armourPermille - before.defences.armourPermille) / 10))}%`, false);
+  if (after.cargoCapacity !== before.cargoCapacity) add(`cargo ${sign(after.cargoCapacity - before.cargoCapacity)}`, true);
+  if (after.miningRateMilli !== before.miningRateMilli) add(`mining ${sign((after.miningRateMilli - before.miningRateMilli) / 1000)}/s`, false);
+  if (after.speedPercent !== before.speedPercent) add(`speed ${sign(after.speedPercent - before.speedPercent)}%`, true);
+  if (after.scanRange !== before.scanRange) add(`scan ${sign(after.scanRange - before.scanRange)}`, false);
   // Every fitted gun fires, so the change is to the whole battery's damage, and what heat lets it keep up.
-  if (after.weaponDps !== before.weaponDps) parts.push(`damage ${sign(after.weaponDps - before.weaponDps)} dps`);
-  if (after.sustainedDps !== before.sustainedDps) parts.push(`sustained ${sign(Math.round((after.sustainedDps - before.sustainedDps) * 10) / 10)} dps`);
-  if (after.heat.coolingActive !== before.heat.coolingActive) parts.push(`cooling ${sign(after.heat.coolingActive - before.heat.coolingActive)}/s`);
-  parts.push(`power ${after.powerUsed}/${after.powerBudget}`);
-  return parts.join(' · ');
+  if (after.weaponDps !== before.weaponDps) add(`damage ${sign(after.weaponDps - before.weaponDps)} dps`, true);
+  if (after.sustainedDps !== before.sustainedDps) add(`sustained ${sign(Math.round((after.sustainedDps - before.sustainedDps) * 10) / 10)} dps`, false);
+  if (after.heat.coolingActive !== before.heat.coolingActive) add(`cooling ${sign(after.heat.coolingActive - before.heat.coolingActive)}/s`, false);
+  add(`power ${after.powerUsed}/${after.powerBudget}`, true);
+  return { delta: parts.map((p) => p.text).join(' · '), rest: parts.filter((p) => !p.basic).map((p) => p.text).join(' · ') };
 }
 
 /** The six large stats (masterplan §06.2): hull, shield, damage, speed, cargo, power. */
@@ -816,6 +834,23 @@ export function basicStats(stats: ShipStats, hull: number): StatCell[] {
     { label: 'Cargo', value: String(stats.cargoCapacity) },
     { label: 'Power', value: `${stats.powerUsed}/${stats.powerBudget}` },
   ];
+}
+
+/**
+ * The six large stats with a module fitted (M6-UI-MOBILE-03): `basicStats` of the dry run's ShipStats, the hull kept
+ * at most the new maximum as the Install command's clampToFit does. Each stat it changes carries the value now and
+ * whether it goes up or down (power: neither).
+ */
+export function basicStatsAfter(before: ShipStats, after: ShipStats, hullMilli: number): StatCell[] {
+  const now = basicStats(before, Math.ceil(hullMilli / 1000));
+  const then = basicStats(after, Math.ceil(Math.min(hullMilli, after.hullMax * 1000) / 1000));
+  const change = [after.hullMax - before.hullMax, after.shieldMax - before.shieldMax, after.weaponDps - before.weaponDps, after.speedPercent - before.speedPercent, after.cargoCapacity - before.cargoCapacity, 0];
+  return then.map((c, i) => {
+    const was = now[i]!.value;
+    if (was === c.value) return c;
+    const d = change[i]!;
+    return { ...c, was, ...(d > 0 ? { trend: 'up' as const } : d < 0 ? { trend: 'down' as const } : {}) };
+  });
 }
 
 /** The advanced view, every number from the fit's ShipStats and the content heat rules (no rule re-derived here). */
@@ -880,7 +915,8 @@ export function selectWorkshop(content: Content, state: GameState): WorkshopView
       const price = priceAt(state, station, module.price);
       if (blocked === null && instance === null) blocked = restrictedBlocker(content, state, station, module.id);
       if (blocked === null && instance === null && price > state.credits) blocked = `Needs ${price} Cr`;
-      offers.push({ module, instance, line: module.description, effects: describeEffects(content, module), delta: describeDelta(stats, after), price, blocked });
+      const { delta, rest } = describeDelta(stats, after);
+      offers.push({ module, instance, line: module.description, effects: describeEffects(content, module), delta, deltaRest: rest, basic: basicStatsAfter(stats, after, state.combat.hull), price, blocked });
     };
     for (const [instance, defId] of spare) consider(content.modules.get(defId)!, instance);
     for (const id of station.moduleShop) consider(content.modules.get(id)!, null);
