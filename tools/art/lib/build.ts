@@ -17,6 +17,7 @@ import { deriveDamage, enginesFileSchema, gasColour, resolveEngine } from './eng
 import { rasterizeRecipe, spriteRecipeSchema, validateRecipe, type SpriteRecipe } from './sprite-recipe.ts';
 import { paletteSlots, rampTable, spriteLamps, spriteLight, spriteLightFromNormal, type LightKind } from './sprite-light.ts';
 import { animFileSchema } from './anim-schema.ts';
+import { kitPartRecipes } from './kit-parts.ts';
 import { buildShipAnim } from './ship-anim.ts';
 
 export const REPO_ROOT = resolve(import.meta.dirname, '../../..');
@@ -286,6 +287,11 @@ export function buildArt(): ArtBuild {
   };
   for (const recipe of recipes.values()) {
     add({ id: recipe.id, raster: rasterizeRecipe(recipe, palette), pivot: recipe.pivot, anchors: recipe.anchors, collisionRadius: recipe.collisionRadius }, recipe.approval);
+  }
+  // Gun kit parts generated from the authored ones (M6-HARDPOINTS-04): mirrored bases, edge-pivoted and even-width parts.
+  for (const recipe of kitPartRecipes(recipes, errors)) {
+    errors.push(...validateRecipe(recipe, palette));
+    add({ id: recipe.id, raster: rasterizeRecipe(recipe, palette), pivot: recipe.pivot, anchors: recipe.anchors }, recipe.approval);
   }
   for (const l of loadouts) {
     const parts = [l.hull, ...l.mounts.map((m) => m.kit)].map((id) => recipes.get(id)!);

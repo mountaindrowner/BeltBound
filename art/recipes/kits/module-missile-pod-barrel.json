@@ -1,0 +1,31 @@
+{
+  "id": "kit.module.missile-pod.barrel",
+  "assetVersion": 1,
+  "kind": "kit",
+  "approval": "candidate",
+  "description": "Missile rack, edge-mount barrel (M6-HARDPOINTS-04): a pod of four tubes, red warhead noses at the mouths, that turns on its root. It turns on its root, which sits on its base's top edge; pivot on the root's centre column, muzzle anchor at the tip. The seat variants (pivot on the root's hull-side edge) and the even-width variant are generated (tools/art/lib/kit-parts.ts).",
+  "forward": "north",
+  "size": [5, 6],
+  "pivot": [2, 6],
+  "mirror": false,
+  "outline": {
+    "ramp": "space-navy",
+    "tone": 0
+  },
+  "legend": {
+    "S": { "ramp": "steel", "tone": 2, "shade": "auto" },
+    "D": { "ramp": "steel", "tone": 0, "shade": "flat" },
+    "R": { "ramp": "hazard-red", "tone": 3, "shade": "flat" }
+  },
+  "rows": [
+    ".....",
+    ".RSR.",
+    ".DSD.",
+    ".SSS.",
+    ".RSR.",
+    ".DSD."
+  ],
+  "anchors": [
+    { "id": "muzzle", "type": "beam", "x": 0, "y": -5, "layer": 50 }
+  ]
+}

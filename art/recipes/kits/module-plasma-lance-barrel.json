@@ -1,0 +1,34 @@
+{
+  "id": "kit.module.plasma-lance.barrel",
+  "assetVersion": 1,
+  "kind": "kit",
+  "approval": "candidate",
+  "description": "Plasma lance, edge-mount barrel (M6-HARDPOINTS-04): a thick focusing barrel with a hot core and cooling collars. It turns on its root, which sits on its base's top edge; pivot on the root's centre column, muzzle anchor at the tip. The seat variants (pivot on the root's hull-side edge) and the even-width variant are generated (tools/art/lib/kit-parts.ts).",
+  "forward": "north",
+  "size": [5, 9],
+  "pivot": [2, 9],
+  "mirror": false,
+  "outline": {
+    "ramp": "space-navy",
+    "tone": 0
+  },
+  "legend": {
+    "S": { "ramp": "steel", "tone": 2, "shade": "auto" },
+    "H": { "ramp": "hazard-red", "tone": 4, "shade": "flat" },
+    "X": { "ramp": "exhaust", "tone": 1, "shade": "flat" }
+  },
+  "rows": [
+    ".....",
+    ".SSS.",
+    ".SHS.",
+    ".SHS.",
+    ".SSS.",
+    ".SHS.",
+    ".SHS.",
+    ".SSS.",
+    ".SXS."
+  ],
+  "anchors": [
+    { "id": "muzzle", "type": "beam", "x": 0, "y": -8, "layer": 50 }
+  ]
+}

@@ -75,7 +75,7 @@
     "...................."
   ],
   "anchors": [
-    { "id": "weapon-1", "type": "utility", "x": 6, "y": -17, "layer": 32 },
+    { "id": "weapon-1", "type": "utility", "x": 8, "y": -20, "layer": 32 },
     { "id": "mining-1", "type": "mining", "x": -6, "y": -25, "layer": 30 },
     { "id": "extra-1", "type": "utility", "x": -4, "y": 7, "layer": 32 },
     { "id": "extra-2", "type": "utility", "x": 4, "y": 7, "layer": 32 },

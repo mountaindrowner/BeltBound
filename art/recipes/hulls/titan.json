@@ -145,8 +145,8 @@
     "................................................................................"
   ],
   "anchors": [
-    { "id": "weapon-1", "type": "utility", "x": -34, "y": -35, "layer": 30 },
-    { "id": "weapon-2", "type": "utility", "x": 34, "y": -35, "layer": 30 },
+    { "id": "weapon-1", "type": "utility", "x": -39, "y": -41, "layer": 30 },
+    { "id": "weapon-2", "type": "utility", "x": 39, "y": -41, "layer": 30 },
     { "id": "weapon-3", "type": "utility", "x": -4, "y": -26, "layer": 30 },
     { "id": "weapon-4", "type": "utility", "x": 4, "y": -26, "layer": 30 },
     { "id": "weapon-5", "type": "utility", "x": -4, "y": 38, "layer": 30 },

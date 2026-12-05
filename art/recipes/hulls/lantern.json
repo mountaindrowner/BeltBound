@@ -93,11 +93,11 @@
     "........................................"
   ],
   "anchors": [
-    { "id": "weapon-1", "type": "utility", "x": -4, "y": -2, "layer": 32 },
-    { "id": "weapon-2", "type": "utility", "x": 4, "y": -2, "layer": 32 },
+    { "id": "weapon-1", "type": "utility", "x": -7, "y": -1, "layer": 32 },
+    { "id": "weapon-2", "type": "utility", "x": 7, "y": -1, "layer": 32 },
     { "id": "mining-1", "type": "mining", "x": -9, "y": -21, "layer": 30 },
     { "id": "mining-2", "type": "mining", "x": 9, "y": -21, "layer": 30 },
-    { "id": "extra-1", "type": "utility", "x": 8, "y": -10, "layer": 32 },
+    { "id": "extra-1", "type": "utility", "x": 7, "y": -8, "layer": 32 },
     { "id": "exhaust-left", "type": "exhaust", "x": -4, "y": 24, "layer": 5 },
     { "id": "exhaust-right", "type": "exhaust", "x": 4, "y": 24, "layer": 5 },
     { "id": "cockpit-light", "type": "emission", "x": 0, "y": -8, "layer": 40 },

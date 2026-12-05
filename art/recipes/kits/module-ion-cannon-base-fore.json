@@ -1,0 +1,27 @@
+{
+  "id": "kit.module.ion-cannon.base.fore",
+  "assetVersion": 1,
+  "kind": "kit",
+  "approval": "candidate",
+  "description": "Ion cannon Mk I, fore-seat base (M6-HARDPOINTS-04): a coil housing with violet windings, the plate on the hull. It docks on a forward face of the hull, its bottom outline on the face's outline (one shared seam); pivot (the barrel's hinge) on its body's top edge at the centre column. The even-width variant is generated.",
+  "forward": "north",
+  "size": [5, 4],
+  "pivot": [2, 1],
+  "mirror": false,
+  "outline": {
+    "ramp": "space-navy",
+    "tone": 0
+  },
+  "legend": {
+    "S": { "ramp": "steel", "tone": 2, "shade": "auto" },
+    "M": { "ramp": "steel", "tone": 1, "shade": "flat" },
+    "V": { "ramp": "quor-violet", "tone": 3, "shade": "flat" }
+  },
+  "rows": [
+    ".....",
+    ".SVS.",
+    ".MVM.",
+    "....."
+  ],
+  "anchors": []
+}

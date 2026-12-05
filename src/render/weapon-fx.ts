@@ -105,11 +105,13 @@ export function barrelLength(kit: Pick<RegistrySprite, 'pivot'> | undefined): nu
 
 /**
  * The muzzle in world offset from the ship's pivot: the mount's anchor turned with the hull, plus the barrel's length
- * along the gun's own angle (hull heading plus its aim on a tracking mount; the hull heading on a fixed one).
+ * along the gun's own angle (hull heading plus its aim on a tracking mount; the hull heading on a fixed one). An edge
+ * mount's barrel is hinged on its hull-side edge (M6-HARDPOINTS-04, `seatedKit`): its muzzle also sits `lateral` px
+ * across the barrel line (+ to the gun's right), turning with it.
  */
-export function muzzleOffset(ax: number, ay: number, heading: number, gunAngle: number, barrel: number): { x: number; y: number } {
+export function muzzleOffset(ax: number, ay: number, heading: number, gunAngle: number, barrel: number, lateral = 0): { x: number; y: number } {
   const base = rotateAnchor(ax, ay, heading);
-  return { x: base.x + Math.sin(gunAngle) * barrel, y: base.y - Math.cos(gunAngle) * barrel };
+  return { x: base.x + Math.cos(gunAngle) * lateral + Math.sin(gunAngle) * barrel, y: base.y + Math.sin(gunAngle) * lateral - Math.cos(gunAngle) * barrel };
 }
 
 /**

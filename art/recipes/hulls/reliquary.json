@@ -117,8 +117,8 @@
   ],
   "anchors": [
     { "id": "weapon-1", "type": "utility", "x": 0, "y": -26, "layer": 32 },
-    { "id": "weapon-2", "type": "utility", "x": -28, "y": -12, "layer": 32 },
-    { "id": "weapon-3", "type": "utility", "x": 28, "y": -12, "layer": 32 },
+    { "id": "weapon-2", "type": "utility", "x": -30, "y": -15, "layer": 32 },
+    { "id": "weapon-3", "type": "utility", "x": 30, "y": -15, "layer": 32 },
     { "id": "mining-1", "type": "mining", "x": 0, "y": -40, "layer": 30 },
     { "id": "extra-1", "type": "utility", "x": -4, "y": 30, "layer": 32 },
     { "id": "extra-2", "type": "utility", "x": 4, "y": 30, "layer": 32 },

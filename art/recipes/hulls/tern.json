@@ -93,10 +93,10 @@
     "............................................"
   ],
   "anchors": [
-    { "id": "weapon-1", "type": "utility", "x": -10, "y": -26, "layer": 30 },
-    { "id": "weapon-2", "type": "utility", "x": 10, "y": -26, "layer": 30 },
-    { "id": "weapon-3", "type": "utility", "x": -15, "y": -1, "layer": 30 },
-    { "id": "weapon-4", "type": "utility", "x": 15, "y": -1, "layer": 30 },
+    { "id": "weapon-1", "type": "utility", "x": -15, "y": -28, "layer": 30 },
+    { "id": "weapon-2", "type": "utility", "x": 15, "y": -28, "layer": 30 },
+    { "id": "weapon-3", "type": "utility", "x": -21, "y": 2, "layer": 30 },
+    { "id": "weapon-4", "type": "utility", "x": 21, "y": 2, "layer": 30 },
     { "id": "extra-1", "type": "utility", "x": -5, "y": 9, "layer": 30 },
     { "id": "extra-2", "type": "utility", "x": 5, "y": 9, "layer": 30 },
     { "id": "exhaust-left", "type": "exhaust", "x": -8, "y": 28, "layer": 5 },

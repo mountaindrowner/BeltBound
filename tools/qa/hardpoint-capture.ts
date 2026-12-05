@@ -1,5 +1,5 @@
 /**
- * node tools/qa/hardpoint-capture.ts   (requires a prior `npm run build`)
+ * node tools/qa/hardpoint-capture.ts [m6-hardpoints-01 | m6-hardpoints-04]   (requires a prior `npm run build`)
  *
  * M6-HARDPOINTS-01 evidence, focused (not `npm run qa:capture`): prepared saves loaded into the production build in
  * headless Chromium at a landscape phone (844x390, touch, 2 device pixels per CSS pixel). Each scenario gets full
@@ -9,6 +9,11 @@
  * - mining-hammerhead-two: the same hull with only two of its four lasers fitted (two heads, two beams);
  * - guns-jackal: the Jackal's two starboard guns (the owner's marks) firing at a raider off the starboard bow;
  * - guns-bastion-astern: the Bastion's turret (all round since M6-HARDPOINTS-01) and side guns firing at a raider astern.
+ * `m6-hardpoints-04` (guns docked on the hull, to docs/testing/evidence/m6-hardpoints-04/capture/):
+ * - kestrel-rest: the Kestrel's autocannon at rest, its base beside the starboard nub, the barrel forward;
+ * - kestrel-aimed / kestrel-aimed-port: the same gun turned on its hinge toward a raider off the starboard bow and off
+ *   the port bow, the base fixed;
+ * - hostile-skirmisher: a raider flying the Jackal, its autocannon docked on the Jackal's starboard flank, aiming at you.
  * Read-only: the saves are built through the same pure functions the game uses and put in the game's IndexedDB; the
  * page is only watched (?e2e=1 probe). QA_PORT picks the preview port (4184). Browser emulation is not device
  * verification (masterplan §16.1).
@@ -17,6 +22,7 @@ import { spawn } from 'node:child_process';
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { chromium, type BrowserContext, type Page } from 'playwright';
+import { Raster } from '../art/lib/raster.ts';
 import { encodeSave } from '../../src/application/save-codec.ts';
 import { bundledContent } from '../../src/content/bundled.ts';
 import { applyCommand } from '../../src/domain/commands.ts';
@@ -28,7 +34,9 @@ import { shipStats } from '../../src/domain/stats.ts';
 import { enterSector } from '../../src/domain/world.ts';
 
 const ROOT = resolve(import.meta.dirname, '../..');
-const OUT = join(ROOT, 'docs/testing/evidence/m6-hardpoints-01/capture');
+const SET = process.argv[2] ?? 'm6-hardpoints-01';
+if (SET !== 'm6-hardpoints-01' && SET !== 'm6-hardpoints-04') throw new Error(`unknown capture set ${SET}`);
+const OUT = join(ROOT, `docs/testing/evidence/${SET}/capture`);
 const PORT = Number(process.env['QA_PORT'] ?? 4184);
 if (!Number.isInteger(PORT) || PORT < 1024 || PORT > 65535) throw new Error(`QA_PORT must be a port number, got ${process.env['QA_PORT']}`);
 const BASE = `http://127.0.0.1:${PORT}/`;
@@ -85,6 +93,15 @@ interface Scenario {
 }
 
 function scenarios(): Scenario[] {
+  if (SET === 'm6-hardpoints-04') {
+    const kestrel = 'hull.union.kestrel';
+    return [
+      { name: 'kestrel-rest', state: pilot(kestrel, { 'weapon-1': AC }), box: 70 },
+      { name: 'kestrel-aimed', state: fighting(pilot(kestrel, { 'weapon-1': AC }), 90, -110), box: 70 },
+      { name: 'kestrel-aimed-port', state: fighting(pilot(kestrel, { 'weapon-1': AC }), -110, -110), box: 70 },
+      { name: 'hostile-skirmisher', state: fighting(pilot(kestrel, { 'weapon-1': AC }), 150, 10), box: 90 },
+    ];
+  }
   const hammer = 'hull.union.hammerhead';
   const titan = 'hull.union.titan';
   const four = { 'mining-1': LASER, 'mining-2': LASER, 'mining-3': LASER, 'mining-4': LASER };
@@ -148,7 +165,7 @@ async function openWith(context: BrowserContext, save: string, errors: string[])
 interface Probe {
   readonly tick: number;
   readonly ship: { readonly x: number; readonly y: number };
-  readonly encounter: { readonly enemy: { readonly hull: number; readonly shield: number } | null };
+  readonly encounter: { readonly enemy: { readonly x: number; readonly y: number; readonly hull: number; readonly shield: number } | null };
   readonly mining: { readonly active: boolean };
   readonly cargo: Readonly<Record<string, number>>;
 }
@@ -176,6 +193,14 @@ async function main(): Promise<void> {
         const clip = { x: Math.max(0, Math.min(vp.width - w, Math.round(xy.x - w / 2))), y: Math.max(0, Math.min(vp.height - h, Math.round(xy.y - h / 2))), width: w, height: h };
         writeFileSync(join(OUT, `phone-${sc.name}-${at}ms.png`), await page.screenshot());
         writeFileSync(join(OUT, `phone-${sc.name}-${at}ms-ship.png`), await page.screenshot({ clip }));
+        if (SET === 'm6-hardpoints-04') {
+          // A tight crop scaled 4x (nearest pixel) round the ship, or the raider, so the docked base and the hinge can be judged.
+          const on = sc.name.startsWith('hostile') && p.encounter.enemy !== null ? p.encounter.enemy : p.ship;
+          const c = await page.evaluate((s) => (window as unknown as { beltbornWorldToScreen: (x: number, y: number) => { x: number; y: number } }).beltbornWorldToScreen(s.x, s.y), on);
+          const z = sc.name.startsWith('hostile') ? 50 : 34;
+          const zoom = { x: Math.max(0, Math.round(c.x - z)), y: Math.max(0, Math.round(c.y - z)), width: 2 * z, height: 2 * z };
+          writeFileSync(join(OUT, `phone-${sc.name}-${at}ms-zoom.png`), Raster.fromPng(await page.screenshot({ clip: zoom })).scaled(4).toPng());
+        }
         const enemy = p.encounter.enemy;
         log.push(`${sc.name} +${at}ms: tick ${p.tick}, mining ${p.mining.active}, hold ${JSON.stringify(p.cargo)}${enemy === null ? '' : `, raider shield ${enemy.shield} hull ${enemy.hull} (started ${start.encounter.enemy!.shield} / ${start.encounter.enemy!.hull})`}`);
       }

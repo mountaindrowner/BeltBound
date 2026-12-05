@@ -17,8 +17,8 @@ import { hostileById, hostiles } from '../domain/hostiles.ts';
 import { aimPoint, defenceCentre, RUN_LOCK_FULL } from '../domain/scenarios.ts';
 import type { MissPass } from '../domain/accuracy.ts';
 import type { EnemyState } from '../domain/state.ts';
-import { kitPlacements, tracerStyle, weaponMounts } from './weapon-mounts.ts';
-import { barrelLength, boltsInFlight, flightTicks, HOSTILE_BOLT_EVERY, HOSTILE_BOLT_SPEED, HOSTILE_CORE, hostileGunAnchor, launchingGun, missileDrawPoint, missileLaunchTick, missKey, missLift, missLine, muzzleOffset, shotScale, type ShotSide } from './weapon-fx.ts';
+import { kitPlacements, seatedKit, tracerStyle, weaponMounts, type KitPart } from './weapon-mounts.ts';
+import { boltsInFlight, flightTicks, HOSTILE_BOLT_EVERY, HOSTILE_BOLT_SPEED, HOSTILE_CORE, hostileGunAnchor, launchingGun, missileDrawPoint, missileLaunchTick, missKey, missLift, missLine, muzzleOffset, shotScale, type ShotSide } from './weapon-fx.ts';
 import { drawBeam, drawBolt, drawBoltShadow, drawFlash, drawMissile } from './weapon-draw.ts';
 import { gunBearings, hardpointOffset, HOSTILE_GUN_BEAT, hostileBears, hostileHardpoint, miningEmitters, relativeBearing, slotHardpoint } from '../domain/arcs.ts';
 import { aimSteps, cutterHead, easeWithin, EDGE_TICK_RIM, edgeTickColour, GUN_PARKED_TINT, gunPose, quantizeAim, recoilPixels } from './gun-pose.ts';
@@ -169,13 +169,15 @@ export class FlightScene extends Phaser.Scene {
   /**
    * Snap-on module kits on the player's hull (M4-13), rebuilt when the fit changes. A gun's kit knows its slot and
    * mount: on a tracking mount (side, turret) it swivels toward the target (`angle`, relative to the hull, eased);
-   * a turret sits on a ring that turns with the hull (M6-COMBAT-01).
+   * a turret sits on a ring that turns with the hull (M6-COMBAT-01). M6-HARDPOINTS-04: an edge mount's kit is a base
+   * docked on the hull (turning with it, like a ring) and a barrel hinged on the base's hull-side corner (the slot's
+   * `at`), which is what aims; `base` is the ring or the docked base, `sprite` the part that aims.
    */
   /**
    * The fitted modules' kits. A gun's kit aims (M6-COMBAT-03): `angle` eased toward its pose, `drawn` the whole-step angle
    * it is drawn at (relative to the hull), `parkedAt` when it last parked at its arc's edge (real ms; null while it bears).
    */
-  private kits: { sprite: Phaser.GameObjects.Image; ax: number; ay: number; slot: string; mount: MountKind | null; tracks: boolean; angle: number; drawn: number; parkedAt: number | null; barrel: number; ring: Phaser.GameObjects.Image | null }[] = [];
+  private kits: { sprite: Phaser.GameObjects.Image; ax: number; ay: number; slot: string; mount: MountKind | null; tracks: boolean; angle: number; drawn: number; parkedAt: number | null; barrel: number; lateral: number; base: Phaser.GameObjects.Image | null; aims: boolean }[] = [];
   private kitKey = '';
   /** Shield bubbles, impacts, collapse and knitting, and plating glances, for every ship (M6-SHIELD-01; render memory only). */
   private readonly shields = new ShieldFx();
@@ -201,7 +203,7 @@ export class FlightScene extends Phaser.Scene {
   private colonyKey = '';
   private readonly droneSprites = new Map<string, Phaser.GameObjects.Image>();
   /** Every hostile ship (the lead slot and the wing), by enemy id: its sprite, hit flash and last hull seen. */
-  private readonly hostileSprites = new Map<string, { sprite: Phaser.GameObjects.Image; flash: number; lastHull: number; kits: { sprite: Phaser.GameObjects.Image; ax: number; ay: number; gun: boolean; barrel: number; rotation: number }[] }>();
+  private readonly hostileSprites = new Map<string, { sprite: Phaser.GameObjects.Image; flash: number; lastHull: number; kits: { sprite: Phaser.GameObjects.Image; base: Phaser.GameObjects.Image | null; ax: number; ay: number; gun: boolean; barrel: number; lateral: number; rotation: number }[] }>();
   /** Allied freighters by id, and when each last took fire (frame count) for its shield ring. */
   private readonly allySprites = new Map<string, Phaser.GameObjects.Image>();
   /** Hired escort ships (M4-15b), drawn where the expedition's formation puts them. */
@@ -699,12 +701,21 @@ export class FlightScene extends Phaser.Scene {
         const def = game.content.enemies.get(enemy.def)!;
         const meta = this.deps.registry.sprites[def.sprite]!;
         const sprite = this.add.image(0, 0, 'sprites', def.sprite).setOrigin(meta.pivot[0] / meta.size[0], meta.pivot[1] / meta.size[1]);
-        // Its shield emitters, plates and pods on its own anchors (content `kits`; presentation only).
+        // Its shield emitters, plates and pods on its own anchors (content `kits`; presentation only). A gun on a hull's
+        // weapon hardpoint docks as yours do (M6-HARDPOINTS-04, the slot's `seat`): an edge mount's base on the hull and its
+        // barrel on the hinge; a turret's gun alone, as before (no ring).
+        const flown = [...game.content.hulls.values()].find((h) => h.sprite === def.sprite);
         const kits = def.kits.flatMap((k) => {
           const a = meta.anchors.find((x) => x.id === k.anchor);
-          const km = this.deps.registry.sprites[k.kit];
-          if (!a || !km) return [];
-          return [{ sprite: this.add.image(0, 0, 'sprites', k.kit).setOrigin(km.pivot[0] / km.size[0], km.pivot[1] / km.size[1]), ax: a.x, ay: a.y, gun: /^weapon-\d+$/.test(a.id), barrel: barrelLength(km), rotation: 0 }];
+          if (!a || !this.deps.registry.sprites[k.kit]) return [];
+          const slot = flown?.slots.find((x) => x.id === a.id && x.type === 'weapon');
+          const seated = seatedKit(this.deps.registry.sprites, k.kit, slot?.seat, null);
+          const image = (part: KitPart): Phaser.GameObjects.Image => this.add.image(0, 0, 'sprites', part.sprite).setOrigin(part.pivot[0] / part.size[0], part.pivot[1] / part.size[1]);
+          const base = seated.base === null || slot?.seat?.on === 'top' ? null : image(seated.base);
+          const part = seated.gun ?? (base === null ? null : seated.base);
+          if (part === null) return [];
+          const sprite = seated.gun === null && base !== null ? base : image(part);
+          return [{ sprite, base: sprite === base ? null : base, ax: a.x, ay: a.y, gun: seated.gun !== null && /^weapon-\d+$/.test(a.id), barrel: seated.barrel, lateral: seated.lateral, rotation: 0 }];
         });
         entry = { sprite, flash: 0, lastHull: enemy.hull, kits };
         this.hostileSprites.set(enemy.id, entry);
@@ -749,8 +760,14 @@ export class FlightScene extends Phaser.Scene {
         // Each gun by its own hardpoint's line of fire past the hull (M6-COMBAT-05).
         k.rotation = k.gun && enemy.mode === 'attack' ? eh + quantizeAim(this.hostileGunArcs(def, k.ax, k.ay), relativeBearing(eh, kx, ky, tx, ty), aimSteps(tracks)) : eh;
         k.sprite.setPosition(kx, ky).setRotation(k.rotation);
-        if (isDisabled(enemy, game.state.tick)) k.sprite.setTint(0x6c7a93);
-        else k.sprite.clearTint();
+        k.base?.setPosition(kx, ky).setRotation(eh);
+        if (isDisabled(enemy, game.state.tick)) {
+          k.sprite.setTint(0x6c7a93);
+          k.base?.setTint(0x6c7a93);
+        } else {
+          k.sprite.clearTint();
+          k.base?.clearTint();
+        }
       }
       // A hull hit flashes it briefly; engines and guns down turn it dark (flat palette shades).
       if (enemy.hull < entry.lastHull && entry.flash <= 0) entry.flash = 60;
@@ -763,7 +780,10 @@ export class FlightScene extends Phaser.Scene {
     for (const [id, entry] of this.hostileSprites) {
       if (alive.has(id)) continue;
       entry.sprite.destroy();
-      for (const k of entry.kits) k.sprite.destroy();
+      for (const k of entry.kits) {
+        k.sprite.destroy();
+        k.base?.destroy();
+      }
       this.hostileSprites.delete(id);
       this.hostileFx.get(id)?.fx.destroy();
       this.hostileFx.delete(id);
@@ -1186,17 +1206,22 @@ export class FlightScene extends Phaser.Scene {
     this.kitKey = key;
     for (const k of this.kits) {
       k.sprite.destroy();
-      k.ring?.destroy();
+      k.base?.destroy();
     }
-    const ringMeta = registry.sprites['kit.mount.turret-ring'];
     this.kits = kitPlacements(this.shipMeta, fitted).flatMap((p) => {
       const km = registry.sprites[p.kit];
       if (!km) return [];
-      const mount = hull.slots.find((x) => x.id === p.slot)?.mount ?? null;
-      // The ring first, so the gun draws over it.
-      const ring = mount === 'turret' && ringMeta ? this.add.image(0, 0, 'sprites', 'kit.mount.turret-ring').setOrigin(ringMeta.pivot[0] / ringMeta.size[0], ringMeta.pivot[1] / ringMeta.size[1]) : null;
-      const sprite = this.add.image(0, 0, 'sprites', p.kit).setOrigin(km.pivot[0] / km.size[0], km.pivot[1] / km.size[1]);
-      return [{ sprite, ax: p.x, ay: p.y, slot: p.slot, mount, tracks: mount !== null && game.content.combat.mounts[mount].tracks, angle: 0, drawn: 0, parkedAt: null, barrel: barrelLength(km), ring }];
+      const slotDef = hull.slots.find((x) => x.id === p.slot);
+      const mount = slotDef?.mount ?? null;
+      // Its parts as seated (src/render/weapon-mounts.ts `seatedKit`): the base (ring) first, so the gun draws over it.
+      const seated = seatedKit(registry.sprites, p.kit, slotDef?.seat, mount);
+      const image = (part: KitPart): Phaser.GameObjects.Image => this.add.image(0, 0, 'sprites', part.sprite).setOrigin(part.pivot[0] / part.size[0], part.pivot[1] / part.size[1]);
+      const base = seated.base === null ? null : image(seated.base);
+      // A kit that is all base (nothing turns) is drawn as its base, turning only with the hull.
+      const aims = seated.gun !== null;
+      const sprite = seated.gun !== null ? image(seated.gun) : base;
+      if (sprite === null) return [];
+      return [{ sprite, ax: p.x, ay: p.y, slot: p.slot, mount, tracks: mount !== null && game.content.combat.mounts[mount].tracks, angle: 0, drawn: 0, parkedAt: null, barrel: seated.barrel, lateral: seated.lateral, base: aims ? base : null, aims }];
     });
     this.raiseShip();
     this.children.bringToTop(this.overlay);
@@ -1204,14 +1229,15 @@ export class FlightScene extends Phaser.Scene {
 
   /**
    * The player's hull to the top of the world layer, its snap-on kits over it (M6-COMBAT-01b, owner: turrets drawn on
-   * top of the ship so the swivel reads): other kits first, then each turret ring, then the turret guns on their rings.
+   * top of the ship so the swivel reads): other kits first, then each base (a turret's ring, an edge mount's docked base,
+   * M6-HARDPOINTS-04), then the guns on them.
    * Called wherever the hull is raised above newly made sprites; the fx graphics and the overlay are raised after.
    */
   private raiseShip(): void {
     this.children.bringToTop(this.ship);
-    for (const k of this.kits) if (k.ring === null) this.children.bringToTop(k.sprite);
-    for (const k of this.kits) if (k.ring !== null) this.children.bringToTop(k.ring);
-    for (const k of this.kits) if (k.ring !== null) this.children.bringToTop(k.sprite);
+    for (const k of this.kits) if (k.base === null) this.children.bringToTop(k.sprite);
+    for (const k of this.kits) if (k.base !== null) this.children.bringToTop(k.base);
+    for (const k of this.kits) if (k.base !== null) this.children.bringToTop(k.sprite);
   }
 
   /** Pick the composite that matches what is actually fitted. */
@@ -1677,10 +1703,10 @@ export class FlightScene extends Phaser.Scene {
       // Five whole pixels across the line of fire just past the muzzle (a stop), and one more out along it, each on a
       // dark rim so the tick reads over a pale moon or nebula as well as black space.
       const d = k.barrel + 3;
-      const cx = k.sprite.x + ux * d;
-      const cy = k.sprite.y + uy * d;
+      const cx = k.sprite.x + ux * d - uy * k.lateral;
+      const cy = k.sprite.y + uy * d + ux * k.lateral;
       const dots = [-2, -1, 0, 1, 2].map((t) => [Math.round(cx - uy * t), Math.round(cy + ux * t)] as const);
-      dots.push([Math.round(k.sprite.x + ux * (d + 3)), Math.round(k.sprite.y + uy * (d + 3))]);
+      dots.push([Math.round(cx + ux * 3), Math.round(cy + uy * 3)]);
       g.fillStyle(EDGE_TICK_RIM, 1);
       for (const [x, y] of dots) g.fillRect(x - 1, y - 1, 3, 3);
       g.fillStyle(colour, 1);
@@ -1691,7 +1717,7 @@ export class FlightScene extends Phaser.Scene {
   /** A player gun's muzzle as an offset from the ship's pivot: its kit's barrel tip, else its mount's anchor. */
   private playerMuzzle(slot: string, mount: { readonly x: number; readonly y: number }, heading: number): { x: number; y: number } {
     const kit = this.kits.find((k) => k.slot === slot);
-    return kit ? muzzleOffset(kit.ax, kit.ay, heading, heading + kit.drawn, kit.barrel) : rotateAnchor(mount.x, mount.y, heading);
+    return kit ? muzzleOffset(kit.ax, kit.ay, heading, heading + kit.drawn, kit.barrel, kit.lateral) : rotateAnchor(mount.x, mount.y, heading);
   }
 
   /** Each hostile gun kit's arcs by def and anchor (M6-COMBAT-05), worked out once. */
@@ -1722,7 +1748,7 @@ export class FlightScene extends Phaser.Scene {
     const clears = hull?.slots.filter((x) => x.type === 'weapon').map((x) => x.clear) ?? [];
     const anchor = meta ? hostileGunAnchor(meta, def.mount.kind, bearing, beat, clears) : { x: 0, y: 0 };
     const kit = kits.find((x) => x.ax === anchor.x && x.ay === anchor.y);
-    return muzzleOffset(anchor.x, anchor.y, eh, kit?.rotation ?? eh, kit?.barrel ?? 1);
+    return muzzleOffset(anchor.x, anchor.y, eh, kit?.rotation ?? eh, kit?.barrel ?? 1, kit?.lateral ?? 0);
   }
 
   /**
@@ -2324,7 +2350,7 @@ export class FlightScene extends Phaser.Scene {
       let py = by;
       let rotation = heading;
       let parked = false;
-      if (k.mount !== null) {
+      if (k.mount !== null && k.aims) {
         // The gun's own arcs: its hardpoint's, cast from the hull (M6-COMBAT-05), the same the simulation fires by.
         const arcs = armed.weapons.find((w) => w.slot === k.slot)?.arcs ?? game.content.combat.mounts[k.mount].arcs;
         const pose = gunPose(arcs, inReach && aimAt !== null ? relativeBearing(heading, px, py, aimAt.x, aimAt.y) : null);
@@ -2348,7 +2374,7 @@ export class FlightScene extends Phaser.Scene {
       // Parked out of arc: a dark palette shade, so "can't bear" reads on the gun itself.
       if (parked) k.sprite.setTint(GUN_PARKED_TINT);
       else k.sprite.clearTint();
-      k.ring?.setPosition(bx, by).setRotation(heading).setVisible(shown).setAlpha(phased ? 0.45 : 1);
+      k.base?.setPosition(bx, by).setRotation(heading).setVisible(shown).setAlpha(phased ? 0.45 : 1);
     }
 
 
