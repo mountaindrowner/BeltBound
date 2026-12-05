@@ -85,7 +85,7 @@ export class Coach {
   private readonly chip = h('button', { type: 'button', id: 'coach-chip', class: 'coach-chip', hidden: true, 'aria-expanded': 'false' });
   private chipOpen = false;
   /** Where the card (or chip) sits on the current sheet, and what it was placed for. */
-  private sheetSpot: { key: string; mode: 'card' | 'chip'; dock: 'strip' | 'space'; x: number; y: number; w: number } | null = null;
+  private sheetSpot: { key: string; mode: 'card' | 'chip'; dock: 'strip' | 'space'; x: number; y: number; w: number; fold?: boolean } | null = null;
   private sheetScan = 0;
   private shown: CoachCard | null = null;
   private shownKey = '';
@@ -263,6 +263,7 @@ export class Coach {
     this.chip.hidden = true;
     this.chipOpen = false;
     this.sheetSpot = null;
+    unfoldHeads();
     this.spot.hidden = true;
     this.lit.hidden = true;
     this.bracket.hidden = true;
@@ -370,6 +371,7 @@ export class Coach {
     }
     this.chip.hidden = true;
     this.sheetSpot = null;
+    unfoldHeads();
     card.hidden = false;
     card.style.width = '';
     const W = window.innerWidth;
@@ -460,8 +462,12 @@ export class Coach {
     const area = outer && screen ? { left: outer.left + screen.clientLeft, top: outer.top + screen.clientTop, right: outer.left + screen.clientLeft + screen.clientWidth, bottom: outer.top + screen.clientTop + screen.clientHeight } : null;
     const now = performance.now();
     const key = `${this.shownKey}|${this.detailOpen}|${this.chipOpen}|${target ? `${Math.round(target.left)},${Math.round(target.top)}` : '-'}|${window.innerWidth}x${window.innerHeight}`;
-    if (this.sheetSpot && this.sheetSpot.key === key && now - this.sheetScan < SHEET_SCAN_MS) return;
+    // A redrawn sheet brings its header's small print back: measure again at once rather than sit on it.
+    const refolded = this.sheetSpot?.fold !== true || (panel?.querySelector('.frame > .fr-head.pip-strip') ?? null) !== null;
+    if (this.sheetSpot && this.sheetSpot.key === key && refolded && now - this.sheetScan < SHEET_SCAN_MS) return;
     this.sheetScan = now;
+    // Measured with the header's small print showing; the strip folds it again only if it needs the room.
+    unfoldHeads();
     if (!panel || !area) {
       card.hidden = false;
       return;
@@ -472,7 +478,7 @@ export class Coach {
     const goal = target ? { x: (target.left + target.right) / 2, y: (target.top + target.bottom) / 2 } : { x: area.right, y: area.top };
     card.hidden = false;
     // The strip across the header first (M6-UI-MOBILE-02, owner: "That access strip on the top is much better").
-    if (!this.chipOpen && this.placeOnStrip(panel, area, blocks, goal.x, k, key)) return;
+    if (!this.chipOpen && this.placeOnStrip(panel, area, blocks, target, goal.x, k, key)) return;
     const grid = freeGrid(area, blocks);
     // Still clear where it is (same card, same target)? Then it stays.
     const keep = this.sheetSpot;
@@ -527,12 +533,27 @@ export class Coach {
    * it is no taller than the header's inside and covers nothing on the blocked list (the title, the chips, the target
    * and its margin); otherwise false and the free-space search runs.
    */
-  private placeOnStrip(panel: HTMLElement, area: Rect, blocks: readonly Rect[], goalX: number, k: number, key: string): boolean {
+  private placeOnStrip(panel: HTMLElement, area: Rect, blocks: readonly Rect[], target: Rect | null, goalX: number, k: number, key: string): boolean {
     const card = this.card;
     card.classList.remove('strip');
     const head = panel.querySelector<HTMLElement>('.frame > .fr-head');
     const space = head?.querySelector<HTMLElement>(':scope > .fr-space') ?? null;
     if (!head || !space) return false;
+    if (this.fitStrip(head, space, area, blocks, goalX, k, key, false)) return true;
+    // M6-UI-MOBILE-03 (owner: "yes"): a header too full for the card (the colony's "Dock Nine · Claim 1 of 1 · licence
+    // 1/1" on a phone) folds its small print away while the card sits there; the title and the chips stay. It comes
+    // back when the card leaves the strip or goes (unfoldHeads).
+    const sub = head.querySelector(':scope > .fr-title > .fr-sub');
+    if (!sub || rectOf(sub) === null) return false;
+    head.classList.add('pip-strip');
+    if (this.fitStrip(head, space, area, sheetBlocks(panel, target), goalX, k, key, true)) return true;
+    head.classList.remove('pip-strip');
+    return false;
+  }
+
+  /** The card in the header's gap as it is now (see placeOnStrip); `fold` records that the small print was folded for it. */
+  private fitStrip(head: HTMLElement, space: HTMLElement, area: Rect, blocks: readonly Rect[], goalX: number, k: number, key: string, fold: boolean): boolean {
+    const card = this.card;
     const hr = head.getBoundingClientRect();
     const sr = space.getBoundingClientRect();
     const top = Math.max(area.top, hr.top + head.clientTop);
@@ -550,7 +571,7 @@ export class Coach {
       const y = Math.round(top + (bottom - top - hgt) / 2);
       const r = { left: x, top: y, right: x + w, bottom: y + hgt };
       if (blocks.some((b) => r.left < b.right + CLEAR && r.right > b.left - CLEAR && r.top < b.bottom + CLEAR && r.bottom > b.top - CLEAR)) continue;
-      this.sheetSpot = { key, mode: 'card', dock: 'strip', x, y, w };
+      this.sheetSpot = { key, mode: 'card', dock: 'strip', x, y, w, fold };
       this.showOnSheet('card', x, y, true);
       return true;
     }
@@ -568,6 +589,11 @@ export class Coach {
     card.style.left = `${Math.round(x)}px`;
     card.style.top = `${Math.round(y)}px`;
   }
+}
+
+/** The header's small print back on every sheet (M6-UI-MOBILE-03): the card left the strip, or is gone. */
+function unfoldHeads(): void {
+  for (const head of Array.from(document.querySelectorAll('.fr-head.pip-strip'))) head.classList.remove('pip-strip');
 }
 
 /** Things drawn as a box (a frame or a fill), covered whole rather than by their words. */

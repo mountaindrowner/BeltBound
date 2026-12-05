@@ -65,6 +65,41 @@ The owner's answers to M6-HARDPOINTS-01/02: "with fists" meant fees (confirmed);
 - No scripted pilot sells an upgraded ship, so the refund's effect on real play is not measured; 20 seeds.
 - Saves migrated from v28 credit the list fee, which can differ by a few percent from what standing made the player pay.
 
+## 2026-12-05 — the key stats always on screen; the header's small print folds for PIP (M6-UI-MOBILE-03, P2 HUD/UI clarity)
+
+The owner's answers to M6-UI-MOBILE-02: "They just need to be appropriate. Let's make sure we keep that in mind" (the Workshop stats below the fold on the 844×390 phone), and yes to shortening the colony header while PIP talks. Branch `m6-ui-mobile-03`. **Built, candidate.** No words, saves, game state or economy changed; the UI only reads and writes only through the existing commands. Rules in DECISIONS, including the new standing rule: the key stats are always appropriately visible.
+
+- **Stats strip** (`statsStrip` and `workshopPage` in `src/ui/station.ts`, `.ws-strip` and `.stats6.strip` in `src/ui/menus.css`). With the list beside the ship (every screen 700 px wide and up, phones, tablets and PCs, any text size) the six stats are a strip of chips across the top of the list and the detail, three to a row in two rows (44 px tall on an 844×390 phone, 48 on 1280×720), each the existing label and value on one line. The ship keeps its column (46% of the width; half at the Largest text size on phones) and its drawn size on every view: columns and ship sizes are identical before and after in every capture. The padlock note and Advanced stay where M6-UI-MOBILE-02 put them. Single panes (narrower than 700 px) keep the stats below the ship.
+- **The module's effect on the chips.** With a module chosen: "Cargo 50→70", "Speed 100%→95%", "Power 24/72→42/72" (old value, arrow, new value; the new one teal when more, red when less, power neither). From the selector (`ModuleOffer.basic` via `basicStatsAfter` in `src/application/selectors.ts`: the same dry-run ShipStats as the delta, the hull cut to a lower maximum as the Install command does). Beside the strip the detail lists only the changes the chips do not show (`ModuleOffer.deltaRest`: armour, mining, scan, sustained damage, cooling) in the same words, so the name and Buy & fit keep their room.
+- **The header's small print folds for PIP's strip** (`placeOnStrip`, `fitStrip`, `unfoldHeads` in `src/ui/coach.ts`, placement only; `.fr-head.pip-strip` in `src/ui/menus.css`). When the card does not fit in a header's strip and the header shows small print, the small print folds away and the strip is tried again; it comes back when the card leaves the strip or goes. Title and chips stay. Generic: any sheet header with a sub line (the colony's "Dock Nine · Claim 1 of 1 · licence 1/1", the hub pages' "Paused").
+- **Grid areas.** The Workshop's columns are placed by area so the mirrored layout and the Largest text size swap areas. Mirrored at the Largest text size on phones is now two columns like the unmirrored one (before: one stacked column, the ship under the list).
+- **QA** (`tools/qa/mobile-layout-capture.ts`, default ticket now `m6-ui-mobile-03`): new LAYOUT check that all six stats, the detail's name and its button are wholly on screen without scrolling (inside the window and their scrolling column, not under PIP's card or chip); which stats the chosen module changes; the header's small print (shown or folded) and, after Got it, that it is back. The strip is not counted as a column.
+
+| View (Workshop) | Stats wholly on screen, Kestrel before → after | Jackal before → after |
+|---|---|---|
+| 844×390, DPR 3 | 0 of 6 (0%, detail column below the fold) → 6 of 6 (100%) | 0 of 6 (25%) → 6 of 6 |
+| 932×430, DPR 3 | 3 of 6 (87%) → 6 of 6 | 6 of 6 → 6 of 6 |
+| 844 / 932 Largest, DPR 2 | 0 of 6 (0%, below six offers in the list) → 6 of 6 | 6 of 6 → 6 of 6 |
+| 1280×720 (normal / Largest) | 3 of 6 (72%) / 0 of 6 (24%) → 6 of 6 | 3 (72%) / 0 (24%) → 6 of 6 |
+| 1920×1080 (normal / Largest) | 6 of 6 → 6 of 6 | 6 of 6 → 6 of 6 |
+
+The module's name and Buy & fit stay wholly on screen wherever the detail shows (844 and 932 phones, 1280, 1920). Ship drawn, unchanged on every view: Kestrel 200×240 (844), 240×288 (932), 360×432 (1280), 480×576 (1920); Jackal 208×230, 256×283, 384×424, 576×636.
+
+Where PIP's card lands on the colony screens (recipe picker and Build tab): on phones, before in free space over the sheet (844: 320×68 by the recipes, 520×68 over the Build detail), after in the header strip between "Home rock" and the power, storage and credits chips (844: 387×55 at 129,8; 932: 475×44), with the small print folded; on PC in the strip as before, the small print still showing (it fits there).
+
+### Verified
+- `node tools/qa/mobile-layout-capture.ts before|after` (`QA_TICKET=m6-ui-mobile-03 QA_SCENES=market-sell,workshop-kestrel,workshop-jackal,workshop-kestrel-largest,workshop-jackal-largest,colony-recipe,colony-build QA_PHONE_DPR=2`; `before` with `QA_DIST` on a clean build of 4bdb869 in a temporary worktree, removed afterwards), headless Chromium at 844×390 and 932×430 (touch; DPR 3 for the Workshop Kestrel and Jackal pair, DPR 2 otherwise), 1280×720 and 1920×1080, the new tool on both builds. Problems: **before 9** (all key stats not wholly on screen: 844 Kestrel and Jackal, 932 Kestrel, 844 and 932 Kestrel at Largest, 1280 Kestrel and Jackal normal and Largest), **after 0**; on the four phone colony captures the small print folded with the card in the strip and came back after Got it; no console errors. Every after image looked at.
+- An ad-hoc check (not evidence) on the after build: 844×390 mirrored, 844 Largest mirrored, 1280 mirrored: all six stats on screen, areas in mirror order; 844 Largest with the detail open (an offer tapped): stats 6 of 6, name on screen.
+- `tests/integration/workshop-strip.test.ts` (2 tests): every unblocked offer at Dock Nine, at full and at damaged hull, previews exactly the six stats the real BuyModule and Install commands then give, with the right old values and no trend on power; `deltaRest` is the delta without the six; a lower hull maximum cuts the hull shown.
+- `npm run check` (97 files, 1,273 tests) and `npm run build` exit 0. A first `check` run timed out one chapter 5 simulation test at 30 s on the shared machine (load average 7–9); that file passed alone and the full rerun passed.
+
+### Not verified
+- Not on a device or by a person; headless emulation only. `qa:capture` not run (brief); its `#ship-stats` text check ("Cargo 70") still matches the strip's words by reading.
+- At the Largest text size on an 844 phone with the detail open (one pane), Buy & fit is a few pixels below the fold, as it was before (further off before; the stats were not shown there at all before).
+- Single pane (narrower than 700 px): stats below the ship, unchanged and below the fold there.
+- Not captured as evidence: the mirrored layout, 1600×900, other sheets with small print (the hub's "Paused" pages) folding for the strip, "Why?" opened on a strip card, a fit whose hull or damage changes on the chips (covered by the test only).
+- Evidence PNGs other than the DPR 3 Workshop pair are reduced to 256 colours (no dithering); the set is 17 MB.
+
 ## 2026-12-05 — PIP voiced everywhere (M6-VOICE-PIP-01, P4 dialogue)
 
 The owner: "That access strip on the top is much better. Especially if we include voice for those lines. Basically anything he says, it would be good." Merged (cc1f8ca). **Built, candidate audio (nobody has listened).** No words, game state or saves changed; rules in DECISIONS.

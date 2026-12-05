@@ -128,6 +128,12 @@
   display: none;
 }
 
+/* M6-UI-MOBILE-03 (owner: "yes"): while PIP's card sits in the header strip and needed the room, the header's small
+   print folds away (src/ui/coach.ts placeOnStrip); the title and the chips stay. It comes back when the card goes. */
+.fr-head.pip-strip .fr-sub {
+  display: none;
+}
+
 .fr-title h2 {
   margin: 0;
   font-size: 1.06em;
@@ -1336,6 +1342,101 @@
   margin: 0;
 }
 
+/* M6-UI-MOBILE-03 (owner: "They just need to be appropriate"; standing rule in DECISIONS): the six key stats are on
+   screen without scrolling while shopping. With the list beside the ship they are a strip across the top of the shop
+   side, over the list and the detail; the ship keeps its whole column. Placed by area so the mirrored layout and the
+   Largest text size (below) only swap the areas. */
+.ld.workshop.stats-beside {
+  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-areas: 'ship stats stats' 'ship list detail';
+}
+
+#stage.mirrored .ld.workshop.stats-beside {
+  grid-template-areas: 'stats stats ship' 'detail list ship';
+}
+
+.ld.workshop.stats-beside > .ws-ship {
+  grid-area: ship;
+}
+
+.ld.workshop.stats-beside > .ws-strip {
+  grid-area: stats;
+}
+
+.ld.workshop.stats-beside > .ld-list:not(.ws-ship) {
+  grid-area: list;
+}
+
+.ld.workshop.stats-beside > .ld-detail {
+  grid-area: detail;
+}
+
+.ws-strip {
+  min-width: 0;
+  padding: 4px 6px;
+  border-bottom: 1px solid var(--line);
+}
+
+/* Chips: three to a row, two rows, the label and the value on one line ("Cargo 40", "Cargo 40→60"); a value too long
+   for its chip moves whole to a second line, never broken. */
+.stats6.strip {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 3px 4px;
+  font-size: 0.8em;
+}
+
+.stats6.strip > span {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.45em;
+  padding: 1px 6px;
+  min-width: 0;
+}
+
+.stats6.strip > span > b {
+  white-space: nowrap;
+}
+
+/* The value's parts are not boxes (the plain `.stats6 span` rule frames each chip). */
+.stats6.strip > span > b > span {
+  display: inline;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+}
+
+.stats6.strip > span > small:first-child {
+  font-size: 0.92em;
+}
+
+.stats6.strip > span > small.sub {
+  flex-basis: 100%;
+}
+
+.stats6.strip > span.changed {
+  border-color: var(--steel-3);
+}
+
+.stats6.strip .was {
+  color: var(--steel-3);
+  font-weight: normal;
+}
+
+.stats6.strip b > i {
+  font-style: normal;
+  color: var(--steel-3);
+  padding: 0 0.1em;
+}
+
+.stats6.strip > span.up .now {
+  color: var(--teal-3);
+}
+
+.stats6.strip > span.down .now {
+  color: var(--red-3);
+}
+
 .ship-fig.callout .leaders {
   position: absolute;
   inset: 0;
@@ -1764,6 +1865,24 @@ body:not(.reduce-motion) .dialogue-frame .dlg-next {
     display: none;
   }
 
+  /* The Workshop's stats strip (M6-UI-MOBILE-03) over the one pane right of the ship, and over the detail when it
+     replaces the ship and the list. */
+  :root[data-text-size='largest'] .ld.workshop.stats-beside:not(.show-detail),
+  :root[data-text-size='largest'] #stage.mirrored .ld.workshop.stats-beside:not(.show-detail) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas: 'ship stats' 'ship list';
+  }
+
+  :root[data-text-size='largest'] #stage.mirrored .ld.workshop.stats-beside:not(.show-detail) {
+    grid-template-areas: 'stats ship' 'list ship';
+  }
+
+  :root[data-text-size='largest'] .ld.workshop.stats-beside.show-detail,
+  :root[data-text-size='largest'] #stage.mirrored .ld.workshop.stats-beside.show-detail {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'stats' 'detail';
+  }
+
   :root[data-text-size='largest'] .ld.show-detail .ld-back {
     display: inline-flex !important;
     align-items: center;
@@ -1987,6 +2106,14 @@ body.reduce-motion .fr-bottom-item {
 
   .ship-fig.callout {
     height: min(100%, 66vh);
+  }
+
+  /* With the stats in the strip (M6-UI-MOBILE-03) the ship keeps its PC size (owner: PC proportions stay), centred in
+     its column. */
+  .ld.workshop.stats-beside .ship-fig.callout {
+    flex: none;
+    height: min(100%, 66vh);
+    margin: auto 0;
   }
 
 

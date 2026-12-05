@@ -1,7 +1,7 @@
 import { resourceIcon } from '../application/menu-views.ts';
 import { selectSectorMap } from '../application/navigation.ts';
 import { selectCargo } from '../application/menu-views.ts';
-import { selectContracts, selectExpeditions, selectHangar, selectTrade, selectWorkshop, type ContractView, type LockedSpotView, type ModuleOffer, type SlotView, type TradeRow } from '../application/selectors.ts';
+import { selectContracts, selectExpeditions, selectHangar, selectTrade, selectWorkshop, type ContractView, type LockedSpotView, type ModuleOffer, type SlotView, type StatCell, type TradeRow } from '../application/selectors.ts';
 import { HULL_ROLES, type HullRole } from '../domain/content-types.ts';
 import { contactReadings } from '../domain/species.ts';
 import { h } from './dom.ts';
@@ -10,7 +10,7 @@ import { hullMonitorName } from './monitor.ts';
 import type { PanelHost } from './panels.ts';
 import { glyphText, itemPicture } from './art-pictures.ts';
 import { portraitFull, portraitSmall } from './portraits.ts';
-import { btn, confirmBtn, detailPane, facts, ico, listDetail, listHead, listRow, note, pcSize, picBox, segmented, twoPane, type Fact, type IconName } from './sheet.ts';
+import { btn, confirmBtn, detailPane, facts, ico, listDetail, listHead, listRow, note, picBox, segmented, twoPane, type Fact, type IconName } from './sheet.ts';
 
 /**
  * The station screens on the bottom-nav frame (M5-UI-02): Market, Workshop, Hangar, Jobs, Expedition (where
@@ -120,6 +120,27 @@ function marketPage(host: PanelHost): { body: HTMLElement; chips?: HTMLElement[]
 
 // ---------- Workshop ----------
 
+/**
+ * The six large stats as a compact strip of chips, "Cargo 40", or with a module chosen "Cargo 40→60" (M6-UI-MOBILE-03):
+ * the old value, an arrow and the new one, so the change reads in numbers and never by colour alone.
+ */
+function statsStrip(cells: readonly StatCell[]): HTMLElement {
+  return h(
+    'div',
+    { class: 'stats6 strip', id: 'ship-stats' },
+    ...cells.map((c) =>
+      h(
+        'span',
+        { class: c.was === undefined ? '' : `changed${c.trend ? ` ${c.trend}` : ''}`, 'data-stat': c.label },
+        h('small', {}, c.label),
+        ' ',
+        c.was === undefined ? h('b', {}, c.value) : h('b', {}, h('span', { class: 'was' }, c.was), h('i', {}, '→'), h('span', { class: 'now' }, c.value)),
+        c.note ? h('small', { class: 'sub' }, ` ${c.note}`) : null,
+      ),
+    ),
+  );
+}
+
 /** "hull +10 · speed -5% · power 12/40" as +/− lines with words (never colour alone). */
 function deltaLines(delta: string): HTMLElement {
   return h(
@@ -166,22 +187,23 @@ function workshopPage(host: PanelHost): HTMLElement {
     left.push(h('div', { class: 'repair' }, h('span', { class: 'warn' }, `Hull ${r.hull}/${r.hullMax}`), btn(label, 'hull', () => host.run(game.dispatch({ type: 'Repair' })), { id: 'btn-repair', disabled: r.affordableHull === 0 }, true)));
   }
   left.push(fig);
-  // The padlock note, six large stats (masterplan §06.2 basic view) and the advanced view folded away, all from the
-  // fit's own stats. Where they go (M6-UI-MOBILE-02, owner: "Stats go to the right hand column"): on a phone or tablet
-  // the column right of the ship (the detail, under its button; at the Largest text size, the list, since the detail
-  // then replaces the list), so the ship keeps its column and both are seen without scrolling the ship away. On a PC
-  // screen, and on a single pane, below the ship as before.
-  const statsAt: 'ship' | 'detail' | 'list' = pcSize() || window.innerWidth < 700 ? 'ship' : twoPane() ? 'detail' : 'list';
+  // The six large stats (masterplan §06.2 basic view). Owner, 2026-12-05: "They just need to be appropriate"; the
+  // standing rule (DECISIONS, M6-UI-MOBILE-03): the key stats are on screen without scrolling while shopping, with the
+  // chosen module's change on them. With the list beside the ship (every screen 700 px wide and up: phones, tablets and
+  // PCs, any text size) they are a strip of six chips across the top of the shop side, over the list and the detail,
+  // which the ship's column and the detail's name and button do not give up room for. On a single pane they follow
+  // the ship as before. The padlock note and the advanced view (M6-UI-MOBILE-02) stay where they were on phones: the
+  // detail, under its button (the list at the Largest text size, where the detail replaces the list).
+  const beside = window.innerWidth >= 700;
+  const statsAt: 'ship' | 'detail' | 'list' = !beside ? 'ship' : twoPane() ? 'detail' : 'list';
   const stats: HTMLElement[] = [];
   const spotsNote = view.lockedSpots.length > 0 ? note(SPOT_WORDS.figureNote, '', 'ws-spots-note') : null;
-  // Below the ship the note comes first (it is about the picture); beside it the stats lead, so more of them show.
-  if (spotsNote && statsAt === 'ship') stats.push(spotsNote);
-  stats.push(h('div', { class: 'stats6', id: 'ship-stats' }, ...view.basic.map((c) => h('span', {}, h('small', {}, c.label), ' ', h('b', {}, c.value), c.note ? h('small', { class: 'sub' }, ` ${c.note}`) : null))));
-  if (spotsNote && statsAt !== 'ship') stats.push(spotsNote);
+  if (spotsNote) stats.push(spotsNote);
   stats.push(h('details', { class: 'advanced', id: 'ship-advanced', open: host.mem.get('ws.advanced') === 'open', toggle: (e?: Event) => { host.mem.set('ws.advanced', (e?.currentTarget as HTMLDetailsElement | undefined)?.open ? 'open' : 'shut'); } }, h('summary', {}, 'Advanced'), h('dl', {}, ...view.advanced.flatMap((r) => [h('dt', {}, r.label), h('dd', {}, r.value)]))));
-  if (statsAt === 'ship') left.push(...stats);
 
   const list: HTMLElement[] = [];
+  // The offer in the detail, if any: the strip shows the stats with it fitted.
+  let chosen: ModuleOffer | null = null;
   let detail: HTMLElement = note('This hull has no sockets.');
   if (locked) {
     list.push(listHead(`${locked.spot.toUpperCase()} · ${SPOT_WORDS.head}`));
@@ -207,17 +229,26 @@ function workshopPage(host: PanelHost): HTMLElement {
         actions: [btn(slot.removeBlocked ? 'Hold too full' : 'Remove', 'close', () => host.run(game.dispatch({ type: 'Uninstall', slot: slot.slot, expectedFitVersion: view.fitVersion })), { 'data-remove': slot.slot, disabled: slot.removeBlocked !== null, title: slot.removeBlocked ?? '' }), undo],
       });
     } else if (offer) {
-      detail = offerDetail(host, slot, offer, view.fitVersion, undo);
+      chosen = offer;
+      // Beside the strip, the detail lists only the changes the strip does not show (the strip shows the rest).
+      detail = offerDetail(host, slot, offer, view.fitVersion, undo, beside);
     } else if (undo) detail = detailPane({ icon: 'workshop', title: 'Fitted', actions: [undo] });
   }
   void hull;
-  const beside = statsAt === 'ship' ? null : h('div', { class: 'ws-stats' }, ...stats);
+  const strip = statsStrip(chosen?.basic ?? view.basic);
+  if (!beside) {
+    // Below the ship: the padlock note first (it is about the picture), then the stats and the advanced view.
+    left.push(...stats.slice(0, -1), strip, ...stats.slice(-1));
+    return h('div', { class: `ld workshop${host.showDetail ? ' show-detail' : ''}` }, h('div', { class: 'ld-list ws-ship' }, ...left), h('div', { class: 'ld-list' }, ...list), h('div', { class: 'ld-detail' }, h('button', { type: 'button', class: 'ld-back', click: () => host.toList() }, ico('back'), h('span', {}, 'List')), detail));
+  }
+  const rest = h('div', { class: 'ws-stats' }, ...stats);
   return h(
     'div',
-    { class: `ld workshop${host.showDetail ? ' show-detail' : ''}${statsAt === 'ship' ? '' : ' stats-beside'}` },
+    { class: `ld workshop stats-beside${host.showDetail ? ' show-detail' : ''}` },
     h('div', { class: 'ld-list ws-ship' }, ...left),
-    h('div', { class: 'ld-list' }, ...list, statsAt === 'list' ? beside : null),
-    h('div', { class: 'ld-detail' }, h('button', { type: 'button', class: 'ld-back', click: () => host.toList() }, ico('back'), h('span', {}, 'List')), detail, statsAt === 'detail' ? beside : null),
+    h('div', { class: 'ws-strip' }, strip),
+    h('div', { class: 'ld-list' }, ...list, statsAt === 'list' ? rest : null),
+    h('div', { class: 'ld-detail' }, h('button', { type: 'button', class: 'ld-back', click: () => host.toList() }, ico('back'), h('span', {}, 'List')), detail, statsAt === 'detail' ? rest : null),
   );
 }
 
@@ -260,7 +291,7 @@ function spotDetail(host: PanelHost, s: LockedSpotView): HTMLElement {
   });
 }
 
-function offerDetail(host: PanelHost, slot: SlotView, offer: ModuleOffer, fitVersion: number, undo: HTMLElement | null): HTMLElement {
+function offerDetail(host: PanelHost, slot: SlotView, offer: ModuleOffer, fitVersion: number, undo: HTMLElement | null, besideStrip: boolean): HTMLElement {
   const { game } = host;
   const owned = offer.instance !== null;
   const before = slot.fitted;
@@ -292,7 +323,7 @@ function offerDetail(host: PanelHost, slot: SlotView, offer: ModuleOffer, fitVer
     title: offer.module.name,
     kind: `${slot.slot} socket · ${before ? `replaces the ${before.name}` : 'empty now'}${owned ? ' · in your locker' : ` · ${fmt(offer.price)} Cr`}`,
     text: offer.line,
-    body: [deltaLines(offer.delta), h('p', { class: 'dt-text sub' }, offer.effects), offer.blocked ? note(offer.blocked, 'warn') : null],
+    body: [besideStrip ? (offer.deltaRest === '' ? null : deltaLines(offer.deltaRest)) : deltaLines(offer.delta), h('p', { class: 'dt-text sub' }, offer.effects), offer.blocked ? note(offer.blocked, 'warn') : null],
     actions: [btn(owned ? 'Fit (owned)' : `Buy & fit · −${offer.price}`, 'workshop', act, { 'data-module': offer.module.id, 'data-slot': slot.slot, disabled: offer.blocked !== null, title: offer.blocked ?? '' }, true), undo],
   });
 }
