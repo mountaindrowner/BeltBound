@@ -1,0 +1,69 @@
+{
+ "coords": "x,y: pixel-edge offsets from the hull pivot, ship facing up; a part is placed by its own pivot",
+ "sends": [
+  {
+   "sentAt": "2026-12-05T22:38:20Z",
+   "hull": "hull.union.kestrel",
+   "label": "first: on the side pods",
+   "note": "To me that side of the auto gun and the dirt, those are that are touching the ship. Those are the amounts the base because they\u2019re the flush.\n",
+   "pieces": [
+    {
+     "part": "kit.module.autocannon.base.starboard",
+     "x": -22,
+     "y": 0,
+     "rot": 0,
+     "flip": false,
+     "group": "g1"
+    },
+    {
+     "part": "kit.module.autocannon.barrel.starboard",
+     "x": -22,
+     "y": 0,
+     "rot": 0,
+     "flip": false,
+     "group": "g1"
+    },
+    {
+     "part": "kit.module.autocannon",
+     "x": 20,
+     "y": 4,
+     "rot": 90,
+     "flip": false,
+     "group": null
+    }
+   ]
+  },
+  {
+   "sentAt": "2026-12-05T22:49:19Z",
+   "hull": "hull.union.kestrel",
+   "label": "second: on the nose prongs",
+   "note": "To me that side of the auto gun and the dirt, those are that are touching the ship. Those are the amounts the base because they\u2019re the flush.\n",
+   "pieces": [
+    {
+     "part": "kit.module.autocannon.base.starboard",
+     "x": -10,
+     "y": -19,
+     "rot": 0,
+     "flip": false,
+     "group": "g1"
+    },
+    {
+     "part": "kit.module.autocannon.barrel.starboard",
+     "x": -10,
+     "y": -19,
+     "rot": 0,
+     "flip": false,
+     "group": "g1"
+    },
+    {
+     "part": "kit.module.autocannon",
+     "x": 8,
+     "y": -18,
+     "rot": 90,
+     "flip": false,
+     "group": null
+    }
+   ]
+  }
+ ]
+}

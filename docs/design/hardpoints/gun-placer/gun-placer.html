@@ -248,7 +248,7 @@ $('yes').onclick=async()=>{$('ask').hidden=true;const t=$('sendSt');t.className=
   dirty=false;status();
   const pack={sentAt:new Date().toISOString(),ships:docs};
   let art=null;try{art=window.claude&&window.claude.use?await window.claude.use('artifact'):null}catch(e){art=null}
-  if(db){try{await db.collection('sent').doc('latest').set(pack)}catch(e){}}
+  if(db){try{await db.collection('sent').doc('latest').set(pack)}catch(e){}try{await db.collection('sends').doc('s'+Date.now()).set(pack)}catch(e){}}
   if(art){try{await art.publish({'sent.json':JSON.stringify(pack,null,1)});t.className='sent ok';t.textContent=`Sent \u2713 Claude has been told and has your ${w.length} ship${w.length===1?'':'s'}.`;return}
     catch(e){if(e&&e.code==='rate_limited'){t.className='sent bad';t.textContent='Sent too often. Wait a minute and press Send again.';return}}}
   t.className='sent '+(db?'ok':'bad');t.textContent=db?'Saved \u2713 Claude can read it now. Say "sent" in the chat so Claude knows to look.':'Saved in this browser only. Open this page from claude.ai to send it.'};
