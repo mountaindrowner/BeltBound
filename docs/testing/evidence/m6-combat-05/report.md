@@ -55,3 +55,7 @@ Phone speakers and headphones by ear; blast and kick at play speed by a person; 
 2. Should turrets fire astern over the hull between the engines? The data is ready, but it shortens every boss.
 3. Should mining hold when the rock is behind the cutter? It would change the mining loop.
 4. Are the low-end gains and the blast size right, by ear and by eye?
+
+## After merging with M6-COMBAT-04 and M6-SHIELD-01 (lead, 2026-12-05)
+
+`npm run check` exit 0 (91 files, 1,215 tests); `npm run build` exit 0. `node tools/balance/ttk.ts` on the merged branch: `ttk-merged.md`, the same numbers as M6-COMBAT-04 after (the wide arcs change no harness fight).
