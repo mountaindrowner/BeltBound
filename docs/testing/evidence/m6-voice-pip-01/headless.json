@@ -9,22 +9,22 @@
   {
    "step": "Market step card says its line",
    "ok": true,
-   "detail": "voice/pipcard.step-sell.mp3 started 81 ms after the first touch"
+   "detail": "voice/pipcard.step-sell.mp3 started 76 ms after the first touch"
   },
   {
    "step": "\"Why?\" plays the detail clip",
    "ok": true,
-   "detail": "voice/pipcard.step-sell-why.mp3 after 79 ms"
+   "detail": "voice/pipcard.step-sell-why.mp3 after 75 ms"
   },
   {
    "step": "\"Less\" stops the detail clip",
    "ok": true,
-   "detail": "silent after 20 ms"
+   "detail": "silent after 6 ms"
   },
   {
    "step": "the next card says its own line",
    "ok": true,
-   "detail": "voice/pipcard.step-fit.mp3 after 72 ms"
+   "detail": "voice/pipcard.step-fit.mp3 after 73 ms"
   },
   {
    "step": "no console errors",
