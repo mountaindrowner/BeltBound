@@ -21,4 +21,11 @@ Lead's proposed rules (not yet confirmed):
 - **Circles:** rings with tick marks and simple polygons (triangle, square, hexagon) inside. No occult symbols. They appear when magic acts and turn slowly.
 - **Prismatic:** an accent, not a fill. One or two pixels of pink, cyan or pale yellow on crystal edges and on a circle at the moment it fires.
 - **Crystals and gems:** faceted, with a white glint pixel and a dark facet, held in metal clasps so the tech visibly holds the magic.
-- **Changes to the first sketch:** the gold rune rings become blue-violet geometric circles. Stolen enemy magic is the same blue-violet, cracked and flickering, not red (open question to the owner).
+- **Changes to the first sketch:** the gold rune rings become blue-violet geometric circles.
+
+## Owner decisions (2026-12-06)
+> Red and green, maybe, for the enemies. Yeah. Shapes mean jobs, that's cool.
+
+- **Enemy magic:** red for the Red Wake (skirmisher, missile raider) and green for the scavengers (Gnat). The lead's mapping, not yet confirmed. Enemy circles are broken and never get the prismatic glint.
+- **Shapes mean jobs:** square for flight, triangle for weapons, hexagon for wards. Mining is a circle split by a line (the seam), a lead proposal and question 4 on the page.
+- **Sketches redrawn** in this look (v2, `sheet-v2.png`), and the page republished.
