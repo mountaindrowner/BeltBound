@@ -1,0 +1,131 @@
+<title>The Chantry</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion-leaning work: a concept sheet the owner reacts to
+   IDEA a reliquary catalogue: each ship shown alive in its own dark niche, with its making described like a relic's
+   COLOUR night ground; violet-blue magic, cyan circuits, brass and old wood from the sprites themselves
+   TYPE Space Grotesk + Inter
+   LAYOUT laptop: intro left, the Vigil alive right; four making rules; four ships two by two; questions. phone: stacked */
+:root{color-scheme:dark;--bg:#0b0f1c;--panel:#121a2e;--line:#253052;--ink:#eef2fb;--soft:#aab5cf;--vio:#8fa0ff;--cy:#7fd8ff;--brass:#e8c45a;--wood:#c08a5a}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(22px,3.5vw,48px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));max-width:1240px;margin:0 auto}
+h1{font:700 clamp(40px,6vw,64px)/1.02 'Space Grotesk',sans-serif;letter-spacing:-.02em;margin:0 0 12px}
+h2{font:700 clamp(24px,3vw,32px)/1.1 'Space Grotesk',sans-serif;letter-spacing:-.01em;margin:0 0 8px}
+h3{font:700 22px/1.2 'Space Grotesk',sans-serif;margin:0 0 2px}
+p{margin:0 0 10px;max-width:66ch}
+.soft{color:var(--soft)}
+.pill{display:inline-block;font-size:13px;font-weight:600;color:#0b0f1c;background:var(--vio);border-radius:99px;padding:2px 10px;margin-bottom:12px}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:center}
+.niche{background:radial-gradient(110% 80% at 50% 45%,#141d3c 0,#070a16 72%);border:1px solid var(--line);border-radius:16px;padding:12px;display:grid;place-items:center}
+.cv{image-rendering:pixelated;display:block;width:100%;height:auto;max-width:420px;border-radius:10px}
+.ratio{display:flex;height:10px;border-radius:99px;overflow:hidden;margin:6px 0 4px;max-width:360px}
+.ratio span:first-child{background:var(--vio);flex:7}.ratio span:last-child{background:var(--brass);flex:3}
+.ratiolab{display:flex;justify-content:space-between;max-width:360px;font-size:13px;color:var(--soft)}
+.rules{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.rule{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}
+.rule b{display:block;font:700 17px/1.25 'Space Grotesk',sans-serif;margin-bottom:4px}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.ships{display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:22px;align-items:center}
+.card:nth-child(even){grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr)}.card:nth-child(even) .niche{order:2}
+.card .niche{padding:8px}
+.role{font-size:14px;color:var(--soft);margin-bottom:8px}
+dl{margin:0;display:grid;gap:6px}
+dt{font-weight:600;font-size:14px;color:var(--vio)}
+dt.tech{color:var(--brass)}
+dd{margin:0;font-size:15px}
+.q{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:10px}
+.q b{display:block;margin-bottom:4px}
+.q i{color:var(--vio);font-style:normal;font-weight:600}
+.note{font-size:13px;color:var(--soft);border-top:1px solid var(--line);padding-top:12px;margin-top:8px}
+@media(max-width:760px){.card,.card:nth-child(even){grid-template-columns:1fr}.card:nth-child(even) .niche{order:0}}
+@media(max-width:1000px){.rules{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.hero,.ships{grid-template-columns:1fr}.rules{grid-template-columns:1fr}}
+</style>
+
+<div class="band hero">
+  <div>
+    <span class="pill">Magitech, second option</span>
+    <h1>The Chantry</h1>
+    <p>An order of cyber priests who sing to humstone. They grow their hulls from ancient wood, carve sigils into the grain and lay circuits through the carvings. Their crystals carry the ship, so nothing has to be streamlined: a Chantry ship can be a lantern, a stump or a floating chapel floor.</p>
+    <p class="soft">The first Magitech pass put magic on today's ships. This one starts from the magic and adds only the tech it needs.</p>
+    <div class="ratio" aria-hidden="true"><span></span><span></span></div>
+    <div class="ratiolab"><span>70% magic: crystals, sigils, living wood</span><span>30% tech: brass</span></div>
+  </div>
+  <div class="niche"><canvas class="cv" data-ship="vigil" data-pad="6" aria-label="The Vigil: a carved wooden spire with a long crystal blade floating at its left, five crystal shards orbiting it, a weapon ring turning above its point, a brass gun on a wooden arm conjuring a spinning pyramid and firing, and two brass censers swinging on chains below with purple fire"></canvas></div>
+</div>
+
+<div class="band">
+  <h2>How the Chantry builds</h2>
+  <div class="rules">
+    <div class="rule"><b><span class="sw" style="background:var(--wood)"></span>Wood, never steel</b>Hulls are carved from ancient wood: red heartwood for the parts that work, silver old wood for the parts that last, living bark on the miners. Grain, knots and seams show.</div>
+    <div class="rule"><b><span class="sw" style="background:var(--vio)"></span>Crystals carry it</b>Mana crystals lift, steer and power everything. Parts float beside the hull, held by the crystals instead of bolts, and drift a little as the ship moves.</div>
+    <div class="rule"><b><span class="sw" style="background:var(--cy)"></span>Sigils and circuits</b>Sigils are carved into the wood and glow violet. Where tech meets magic, cyan circuit lines run through the same grooves. Turning rings carry the shapes: square for flight, triangle for weapons, the split circle for mining.</div>
+    <div class="rule"><b><span class="sw" style="background:var(--brass)"></span>Brass is the 30%</b>Brass does the plain jobs: censers on chains that burn mana for thrust, clasps, bands, one honest gun. Their wake is a string of small rings and dots, like prayer beads.</div>
+  </div>
+</div>
+
+<div class="band">
+  <h2>Four ships</h2>
+  <p class="soft">Working names. Every piece is drawn by script, pixel by pixel; the floating parts, rings, flames, ribbons and roots move live.</p>
+  <div class="ships">
+    <div class="card">
+      <div class="niche"><canvas class="cv" data-ship="lantern" aria-label="The Lantern: a carved wooden lantern with a crystal in its window, two carved wooden wings floating beside it, a small crystal floating over its finial inside a turning ring, a brass censer swinging below with purple fire, and two cloth ribbons trailing"></canvas></div>
+      <div>
+        <h3>Lantern</h3><div class="role">Pilgrim skiff. A first ship.</div>
+        <dl>
+          <dt>What you see</dt><dd>A carved lantern of old wood with its heart crystal in the window. Two carved wings float beside it, touching nothing. A crystal hangs above the finial inside a slow flight ring, and a censer swings below.</dd>
+          <dt>What the magic does</dt><dd>The heart crystal lifts and steers. The wings tilt to turn it, so it turns sharply but drifts in a straight line.</dd>
+          <dt class="tech">The tech</dt><dd>The censer is its thruster. Two small brass jets and the circuits in the grain.</dd>
+        </dl>
+      </div>
+    </div>
+    <div class="card">
+      <div class="niche"><canvas class="cv" data-ship="taproot" aria-label="The Taproot: a living tree stump with two root prongs curling forward around a turning mining ring, a cluster of crystals grown out of its left side, a brass-bracketed cutting laser on its right, and roots trailing behind"></canvas></div>
+      <div>
+        <h3>Taproot</h3><div class="role">Miner. A living stump.</div>
+        <dl>
+          <dt>What you see</dt><dd>Two root prongs, one long and one short, curl forward around a turning mining ring. A geode has grown out of one side. Roots trail behind, feeling for rock.</dd>
+          <dt>What the magic does</dt><dd>The prongs sing a seam open. Every load of humstone feeds the geode, and it grows bigger on the ship itself: the upgrade is grown, not bolted on.</dd>
+          <dt class="tech">The tech</dt><dd>A cutting laser in a brass bracket, for ordinary ore.</dd>
+        </dl>
+      </div>
+    </div>
+    <div class="card">
+      <div class="niche"><canvas class="cv" data-ship="cloister" aria-label="The Cloister: a floating plank deck with an open round shrine holding a great crystal, banded chests and a bell; four crystal pillars float at its corners, two broken planks drift alongside, and a wide flight ring turns around it"></canvas></div>
+      <div>
+        <h3>Cloister</h3><div class="role">Hauler. A chapel floor that flies.</div>
+        <dl>
+          <dt>What you see</dt><dd>A plank deck with an open round shrine, banded chests and a bell. Four crystal pillars float at the corners. Two corners broke off long ago, and their planks still keep pace with it.</dd>
+          <dt>What the magic does</dt><dd>The pillars carry the weight and a wide flight ring lightens the hold. Lose a pillar in a fight and the deck tilts and slows until it is regrown.</dd>
+          <dt class="tech">The tech</dt><dd>Two brass drives at the stern and the locks on the chests.</dd>
+        </dl>
+      </div>
+    </div>
+    <div class="card">
+      <div class="niche"><canvas class="cv" data-ship="vigil" aria-label="The Vigil at card size, the same ship as at the top"></canvas></div>
+      <div>
+        <h3>Vigil</h3><div class="role">Warship. Lopsided on purpose.</div>
+        <dl>
+          <dt>What you see</dt><dd>A carved spire with a crystal blade floating at its side and five shards circling it. A weapon ring turns above the point. One brass gun on a wooden arm, two censers on chains.</dd>
+          <dt>What the magic does</dt><dd>The blade swings out to cut whatever passes close. The orbiting shards are point defence: each one breaks away to stop a missile, then grows back.</dd>
+          <dt class="tech">The tech</dt><dd>The gun, which conjures its pyramid and fires through it, and the two censers.</dd>
+        </dl>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="band">
+  <h2>Questions for you</h2>
+  <div class="q"><b>1. Is 70% magic and 30% tech the right mix on these four, or should they go further?</b><i>Suggested:</i> keep this mix. Tech only does plain jobs (thrust, one gun, clasps), so it still shows.</div>
+  <div class="q"><b>2. Is the Chantry an order you meet, or the style of your own ships?</b><i>Suggested:</i> an order you meet, whose shipyard sells these ships, so the look stays special.</div>
+  <div class="q"><b>3. Should upgrades grow on Chantry ships instead of bolting on?</b><i>Suggested:</i> yes. The Taproot's geode getting bigger as you mine is the model: crystals, roots and planks grow.</div>
+  <div class="q"><b>4. Are the names right for now?</b><i>Suggested:</i> keep them as working names: the Chantry (they sing to humstone, which hums), and the Lantern, Taproot, Cloister and Vigil.</div>
+  <p class="note">Concept only, beside the first Magitech page. Nothing here is in the game. All four ships are drawn by script from shapes and are candidate art.</p>
+</div>
+<script src="chantry-data.js"></script>
+<script src="chantry.js"></script>
