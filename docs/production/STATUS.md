@@ -16,7 +16,7 @@ The owner: "Let's begin retrofitting the entire game to fit this new direction. 
 ### Verified
 - `tests/unit/magic-r1.test.ts` (new): the four ramps mirror the palette and every tone is on it; hostile magic by faction (Red Wake red, scavengers green, others none); enemy shot shape kept; wake kind by maker and faction, each a different geometry, colours, determinism, drift, sputter; the tetrahedron's projection, growth and shrink, whole and broken drawing; pixel lines, the sigil and motes; Reduce motion for each. `tests/unit/shield-look.test.ts` updated for the violet, red and green wards.
 - Production build in Playwright at 844×390 (DPR 2) and 1280×720 (`node tools/qa/magitech-r1-capture.ts`; 48 images and log in `docs/testing/evidence/magitech-r1/`, a summary sheet in `owner-sheet.png`): thrust wake (and late, and Reduce motion), firing with the conjure, a Red Wake skirmisher firing red, the ward taking hits, mining with the sigil, a scavenger skiff firing green. No console errors. The zooms were looked at.
-- `npm run art:compile`, `npm run check` (CHECK_RESULT) and `npm run build` exit 0. The concept pages under `docs/design/` are now linted as browser scripts (`eslint.config.js`), with three real lint errors in them fixed.
+- `npm run art:compile`, `npm run check` (103 files, 1359 tests) and `npm run build` exit 0. The concept pages under `docs/design/` are now linted as browser scripts (`eslint.config.js`), with three real lint errors in them fixed.
 
 ### Not verified
 - Not on a device; browser emulation only. `qa:capture` not run. Nobody has flown it by hand.
