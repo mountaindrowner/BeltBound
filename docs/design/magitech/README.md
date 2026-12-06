@@ -11,3 +11,14 @@ Status: **concept sketch, waiting on the owner.** Nothing in `src/`, `content/`,
 - **Enemies:** the scavenger Gnat, the Red Wake skirmisher (Jackal) and the Red Wake missile raider (Sifter), the first hostiles the player meets.
 - **Design rules** follow the bible's laws of magic (§ on fictional systems): the costs and limits are shown, and magic is tied to existing systems (mining, heat, power) rather than added on its own.
 - **Not verified:** the owner has not seen it. The sketches are script edits, not reviewed pixel art, and they are not style-gated.
+
+## Owner direction: how magic looks (2026-12-06)
+> I think magic is... recognized by the bluish purple hues, the slight bit of particulate particles that it leaves behind, the magic circles used, not like pentagrams or whatever, but just like maybe circles, geometric shapes. The prismatic look to it. The presence of crystals, like using crystals. Gems.
+
+Lead's proposed rules (not yet confirmed):
+- **Blue-violet belongs to magic only.** Tech keeps today's teal glass, orange heat and white exhaust. Any tech that already uses blue-violet (to be checked: ion cannon, phase screen, shields) would move off it.
+- **Particles:** magic leaves a few 1-pixel motes that drift and fade. Tech leaves smoke and orange sparks.
+- **Circles:** rings with tick marks and simple polygons (triangle, square, hexagon) inside. No occult symbols. They appear when magic acts and turn slowly.
+- **Prismatic:** an accent, not a fill. One or two pixels of pink, cyan or pale yellow on crystal edges and on a circle at the moment it fires.
+- **Crystals and gems:** faceted, with a white glint pixel and a dark facet, held in metal clasps so the tech visibly holds the magic.
+- **Changes to the first sketch:** the gold rune rings become blue-violet geometric circles. Stolen enemy magic is the same blue-violet, cracked and flickering, not red (open question to the owner).
