@@ -48,3 +48,10 @@ Owner feedback acted on in v3:
 - "A new ship ... the hull is made with science, but it's lifted with magic. Protected with magic. The weapons are a combination of flak and magic": the **Heron** (working name). Steel hull with armour plates, four lift crystals on outrigger arms and no main engine, a hexagon ward crystal on its back, two flak cannons with crystal shells that burst into shards.
 
 Open questions on the v3 page: the mining shape, the Heron's name, where the Heron fits, and orbiting gems as a charge readout.
+
+## Owner feedback on v3 (2026-12-06)
+> Yeah, that's cool. And it pulses and maybe a little bit smaller, but then shots come out of it. It rotates and pulses at the tip, like right on the tip of the shot. I also like the purple fire geometric wake. That's cool. Could be different depending on the ship or whatever. Informing the design language.
+
+Done in v4:
+- **Conjured shape:** smaller, sits right on the barrel tip, turns in 3D and pulses; a burst of shots comes out through it, each flashing it bright; it shrinks away after the burst. The Heron's flak works the same way.
+- **Wakes by maker** (lead proposal, question 4 on the page; `wakes-band.png`): fire colour says whose magic it is, wake shapes say who built the ship. Union Works: triangles and diamonds. Vela Dynamics: fast thin chevrons with a prismatic flicker. Red Wake: red fire, triangles with one side missing. Scavengers: green fire, uneven squares that sputter. Bigger ships shed bigger, slower shapes.

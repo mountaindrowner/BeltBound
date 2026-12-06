@@ -79,13 +79,30 @@ p{margin:0 0 10px;max-width:68ch}
     </div>
   </div>
   <div class="two" style="margin-top:24px">
+    <div class="cvbox">
+      <canvas class="cv" id="cvWakes" aria-label="Four engines side by side. Violet fire shedding triangles and diamonds; violet fire streaming thin chevrons with a prismatic flicker; red fire shedding triangles with one side missing; green fire shedding uneven squares that sputter in and out"></canvas>
+      <div class="legend4"><span>Union Works</span><span>Vela Dynamics</span><span>Red Wake</span><span>Scavengers</span></div>
+    </div>
+    <div>
+      <h3>A wake for every maker</h3>
+      <p>The wake is part of the design language. The fire's colour says whose magic it is, and the shapes it sheds say who built the ship:</p>
+      <ul class="steps">
+        <li><b>Union Works:</b> triangles and diamonds, steady and even (Kestrel, Burro).</li>
+        <li><b>Vela Dynamics:</b> thin chevrons that stream fast, with a prismatic flicker (Pipit).</li>
+        <li><b>Red Wake:</b> red fire, triangles with one side missing.</li>
+        <li><b>Scavengers:</b> green fire, uneven squares that sputter in and out.</li>
+      </ul>
+      <p style="margin-top:10px">Bigger ships shed bigger, slower shapes, so you can also tell size from the wake.</p>
+    </div>
+  </div>
+  <div class="two" style="margin-top:24px">
     <div>
       <h3>Weapons conjure a shape first</h3>
-      <p>Before a magic shot, a shape appears in front of the barrel and turns in 3D. It grows, folds into the muzzle with a flash, and the shot leaves with a short trail of triangles.</p>
+      <p>When a magic gun opens up, a small shape appears right on the tip of the barrel. It turns in 3D and pulses, and the shots come out through it, each one flashing it bright. When the burst ends, the shape shrinks away.</p>
       <p>The shape is the job, now in 3D: a <b>cube</b> for flight, a <b>pyramid with three sides</b> for weapons, a <b>hexagon prism</b> for wards and a <b>ring with a bar through it</b> for mining. An enemy's shape tells you what it is about to do, and its size tells you how hard.</p>
     </div>
     <div class="cvbox">
-      <canvas class="cv" id="cvConjure" aria-label="A side gun on a hull wall: a spinning three-sided pyramid of light grows in front of the barrel, collapses into the muzzle with a flash and a bolt fires to the right"></canvas>
+      <canvas class="cv" id="cvConjure" aria-label="A side gun on a hull wall: a small three-sided pyramid of light spins and pulses on the barrel tip, and bolts fire out through it, flashing it bright each time"></canvas>
       <canvas class="cv" id="cvShapes" aria-label="Four shapes turning in 3D: a cube, a three-sided pyramid, a hexagon prism and a ring with a bar through it"></canvas>
       <div class="legend4"><span>Flight</span><span>Weapons</span><span>Wards</span><span>Mining</span></div>
     </div>
@@ -142,12 +159,12 @@ p{margin:0 0 10px;max-width:68ch}
   <p>A ship that only makes sense with both sciences. <b>The hull is science:</b> steel, armour plates, a glass cockpit. <b>It is lifted by magic:</b> four long crystals on outrigger arms carry it, so it has no main engine. <b>It is protected by magic:</b> a hexagon crystal on its back throws a ward around the hull. <b>Its guns are both:</b> flak cannons that fire crystal shells.</p>
   <div class="trio" style="margin-top:12px">
       <div class="stagebox"><img class="pix" src="heron-8x.png" alt="The Heron, still: a steel hull with orange armour plates and a teal cockpit, two flak barrels at the prow, four long blue-violet crystals on outrigger arms, a hexagon-framed crystal on its back and a small crystal at the tail" width="384" height="464" style="max-height:420px;width:auto"></div>
-      <div class="cvbox"><canvas class="cv" id="cvHeron" aria-label="The Heron hovering: motes fall from its four lift crystals, a hexagon ward flickers around it, and its flak barrels conjure small spinning pyramids, fire, and the shells burst into triangle shards"></canvas></div>
+      <div class="cvbox"><canvas class="cv" id="cvHeron" aria-label="The Heron hovering: motes fall from its four lift crystals, a hexagon ward flickers around it, and small pyramids spin and pulse on its flak barrel tips while shells fire out through them and burst into triangle shards"></canvas></div>
     <div class="card" style="background:transparent;border:0;padding:0">
       <dl>
         <dt>Lift</dt><dd>The four crystals grip space and pull the ship along, with no exhaust. It glides quietly, turns on the spot and hangs still without drifting. Lift spends charge slowly. With the bar empty it crawls on its small steering thrusters.</dd>
         <dt>Ward</dt><dd>The crystal in the hexagon frame on its back throws a hexagon ward around the whole ship. It flickers where it takes a hit and refills from the magic bar.</dd>
-        <dt>Flak</dt><dd>Two flak cannons at the prow. Each barrel conjures a small spinning pyramid before it fires, and the shell bursts into crystal shards that shred missiles and small craft. The shards cut through enemy wards.</dd>
+        <dt>Flak</dt><dd>Two flak cannons at the prow. A small pyramid spins and pulses on each barrel tip, the shells come out through it, and each shell bursts into crystal shards that shred missiles and small craft. The shards cut through enemy wards.</dd>
         <dt>How it plays</dt><dd>Heavier and steadier than the Kestrel. Lift, ward and flak all draw on the same magic bar, so the choice is always which one to feed: run, hold, or fight.</dd>
       </dl>
     </div>
@@ -174,7 +191,8 @@ p{margin:0 0 10px;max-width:68ch}
   <div class="q"><b>1. Is a circle split by a line the right shape for mining?</b><i>Suggested:</i> yes. The line is the seam the rock splits along, and in 3D it becomes a ring with a bar through it.</div>
   <div class="q"><b>2. What should the new ship be called?</b><i>Suggested:</i> Heron, for a tall, still bird that hangs over the water before it strikes.</div>
   <div class="q"><b>3. Where does the Heron fit, if Magitech goes ahead?</b><i>Suggested:</i> a mid-campaign ship you earn after mining enough humstone, so it rewards learning the magic.</div>
-  <div class="q"><b>4. Should gems orbit the hull to show charge?</b><i>Suggested:</i> yes. Fast gems mean a full bar and slow gems mean a low one, so charge reads on the ship itself.</div>
+  <div class="q"><b>4. Should a ship's wake follow the shipyard that built it?</b><i>Suggested:</i> yes. Fire colour for whose magic it is, wake shapes for the maker, and size for the ship's size, as in the four engines above.</div>
+  <div class="q"><b>5. Should gems orbit the hull to show charge?</b><i>Suggested:</i> yes. Fast gems mean a full bar and slow gems mean a low one, so charge reads on the ship itself.</div>
   <p class="note">Concept sketches only, kept as an alternative option. The ship pictures are today's candidate art with a magic layer added by script; the Heron and the moving pieces are drawn by script from scratch. None of it is in the game.</p>
 </div>
 

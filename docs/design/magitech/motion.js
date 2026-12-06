@@ -3,6 +3,7 @@
 const M = {d: '#241a5c', m: '#5a4ae0', l: '#8fa0ff', w: '#eef0ff'};
 const PRISM = ['#ff9ad5', '#7ff0ff', '#fff3a0'];
 const FIRE = ['#eef0ff', '#c8ceff', '#a3a8ff', '#7d6cf0', '#5a4ae0', '#3d2fa8', '#241a5c'];
+const FLASH = {d: '#5a4ae0', m: '#8fa0ff', l: '#eef0ff', w: '#eef0ff'};
 const STILL = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let seed = 7; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
 
@@ -44,14 +45,14 @@ function shape3d(x, sh, cx, cy, size, ax, ay, pal = M, glint = true) {
   for (const [p, q, z] of edges) line(x, p[0], p[1], q[0], q[1], z > 0.2 ? pal.m : pal.l, z > 0.2 ? 0.7 : 1);
   if (glint) P.forEach((p, i) => { if (p[2] < -0.3) px(x, p[0], p[1], i % 3 === 0 && pal === M ? PRISM[i % 3] : pal.w); });
 }
-function flame(x, x0, x1, yb, len, t) {
+function flame(x, x0, x1, yb, len, t, ramp = FIRE) {
   const cx = (x0 + x1) / 2, half = Math.max(1, (x1 - x0) / 2 - 1);
   const L = len + Math.round(Math.sin(t * 0.7 + x0) * 1.5 + rnd() * 2);
   for (let i = 0; i < L; i++) {
     const f = i / Math.max(1, L - 1), w = half * (1 - f * 0.85);
     for (let xx = Math.floor(cx - w); xx <= Math.ceil(cx + w); xx++) {
-      const e = Math.abs(xx - cx) / (w + 0.6); const k = Math.min(FIRE.length - 1, Math.floor(f * 4.5 + e * 2.5 + rnd() * 0.8));
-      const a = (1 - f) ** 0.6 * (1 - 0.3 * e); if (a > 0.12) px(x, xx, yb + i, FIRE[k], a);
+      const e = Math.abs(xx - cx) / (w + 0.6); const k = Math.min(ramp.length - 1, Math.floor(f * 4.5 + e * 2.5 + rnd() * 0.8));
+      const a = (1 - f) ** 0.6 * (1 - 0.3 * e); if (a > 0.12) px(x, xx, yb + i, ramp[k], a);
     }
   }
 }
@@ -87,22 +88,53 @@ async function flight() {
   frame(); if (!STILL) setInterval(frame, 50);
 }
 
-// ---------- 2. conjure: the gun spins up its job shape, folds it in and fires ----------
+// ---------- 2. conjure: a small shape spins and pulses on the barrel tip, and the shots come out through it ----------
 function conjure() {
-  const W = 140, H = 60, x = stage('cvConjure', W, H); if (!x) return; const st = mkStars(W, H, 25); let t = 0; const shots = [];
+  const W = 140, H = 60, x = stage('cvConjure', W, H); if (!x) return; const st = mkStars(W, H, 25); let t = 0, fl = 0; const shots = [];
   function frame() {
-    t++; const c = t % 110; x.fillStyle = '#070a16'; x.fillRect(0, 0, W, H); for (const s of st) px(x, s.x, s.y, s.z > 0.7 ? '#9aa7c7' : '#3a4560');
+    t++; const c = t % 150; x.fillStyle = '#070a16'; x.fillRect(0, 0, W, H); for (const s of st) px(x, s.x, s.y, s.z > 0.7 ? '#9aa7c7' : '#3a4560');
     x.fillStyle = '#47596b'; x.fillRect(0, 14, 6, 34); x.fillStyle = '#a7bbc4'; x.fillRect(5, 14, 1, 34);   // hull wall
     x.fillStyle = '#70889a'; x.fillRect(6, 26, 3, 9); x.fillStyle = '#a7bbc4'; x.fillRect(6, 26, 1, 9);    // mount, widest edge on the hull
     x.fillStyle = '#dce5ea'; x.fillRect(9, 30, 12, 1); x.fillStyle = '#a7bbc4'; x.fillRect(9, 29, 12, 1);  // barrel centred on the far face
     px(x, 21, 29, M.l); px(x, 21, 30, M.w); px(x, 20, 28, M.m); px(x, 20, 31, M.m);                       // crystal focus
-    const cx = 34, cy = 30;
-    if (c < 55) { const s = Math.min(9, c / 4); shape3d(x, SHAPES.weapon, cx, cy, s, c / 9, c / 6); }
-    else if (c < 62) { const s = 9 * (1 - (c - 55) / 7); shape3d(x, SHAPES.weapon, cx, cy, Math.max(0.5, s), c / 3, c / 2); if (c === 61) px(x, cx, cy, M.w); }
-    if (c === 62) shots.push({x: cx, y: cy, t: 0});
+    const cx = 26, cy = 30; let r = 0;
+    if (c < 18) r = 4 * c / 18; else if (c < 120) r = 4 + Math.sin(c / 3) * 0.8; else if (c < 135) r = 4 * (1 - (c - 120) / 15);
+    if (c >= 30 && c <= 110 && (c - 30) % 16 === 0) { shots.push({x: cx + 4, y: cy, t: 0}); fl = 3; }
     for (const s of shots) { s.x += 3.2; s.t++; for (let k = 0; k < 4; k++) px(x, s.x - k * 2, s.y, k ? M.l : M.w, 1 - k * 0.22); px(x, s.x, s.y - 1, M.l); px(x, s.x, s.y + 1, M.l);
-      if (s.t % 3 === 0) { const a = s.t; poly(x, [[s.x - 8, s.y - 3], [s.x - 5, s.y + 2], [s.x - 11, s.y + 1]].map(([u, v]) => [u + Math.sin(a) , v]), M.m, 0.6); } }
+      if (s.t % 3 === 0) poly(x, [[s.x - 8, s.y - 2], [s.x - 6, s.y + 2], [s.x - 10, s.y + 1]], M.m, 0.6); }
     while (shots.length && shots[0].x > W + 10) shots.shift();
+    if (r > 0.3) { const p = (Math.sin(c / 3) + 1) / 2;
+      shape3d(x, SHAPES.weapon, cx, cy, r, c / 11, c / 7, fl ? FLASH : M);
+      px(x, cx, cy, fl ? M.w : M.l, 0.5 + 0.5 * p); px(x, cx + r + 1, cy, fl ? M.w : PRISM[1], 0.4 + 0.6 * p); }
+    if (fl) fl--;
+  }
+  frame(); if (!STILL) setInterval(frame, 50);
+}
+// ---------- wakes: the fire's colour says whose magic it is, the shapes it sheds say who built the ship ----------
+function wakes() {
+  const W = 160, H = 72, x = stage('cvWakes', W, H); if (!x) return; let t = 0;
+  const RF = ['#ffe0dc', '#ffb0a0', '#ff7a7a', '#d8283c', '#a01a2e', '#5c0f1e'], GF = ['#e8ffd8', '#c0ff9a', '#8af27a', '#2fae4a', '#1d6e30', '#103d1c'];
+  const R = {m: '#d8283c', l: '#ff7a7a'}, G = {m: '#2fae4a', l: '#8af27a'};
+  const L = [
+    {cx: 20, ramp: FIRE, every: 5, sp: 0.8, make: () => ({n: rnd() < 0.5 ? 3 : 4, r: 1.5 + rnd() * 2, vr: (rnd() - 0.5) * 0.2, pal: M})},
+    {cx: 60, ramp: FIRE, every: 3, sp: 1.6, make: () => ({chev: true, r: 1.5 + rnd(), pal: M, glint: rnd() < 0.25})},
+    {cx: 100, ramp: RF, every: 5, sp: 1.0, make: () => ({n: 3, r: 1.8 + rnd() * 2, vr: (rnd() - 0.5) * 0.35, pal: R, broken: true})},
+    {cx: 140, ramp: GF, every: 4, sp: 0.9, make: () => ({n: 4, r: 1 + rnd() * 2.5, vr: (rnd() - 0.5) * 0.15, pal: G, sputter: true})}];
+  for (const l of L) l.bits = [];
+  function frame() {
+    t++; x.fillStyle = '#070a16'; x.fillRect(0, 0, W, H);
+    for (const l of L) {
+      if (t % l.every === 0) l.bits.push(Object.assign({x: l.cx + (rnd() - 0.5) * 6, y: 15, rot: rnd() * 6, life: 1}, l.make()));
+      for (const b of l.bits) { b.y += l.sp; b.rot += b.vr || 0; b.life -= 0.022; }
+      while (l.bits.length && l.bits[0].life <= 0) l.bits.shift();
+      for (const b of l.bits) { const a = Math.max(0, b.life), col = b.life > 0.5 ? b.pal.l : b.pal.m;
+        if (b.sputter && rnd() < 0.3) continue;
+        if (b.chev) { line(x, b.x - b.r, b.y + b.r, b.x, b.y, col, a); line(x, b.x, b.y, b.x + b.r, b.y + b.r, col, a); if (b.glint) px(x, b.x, b.y, PRISM[(t >> 2) % 3], a); continue; }
+        const pts = []; for (let k = 0; k < b.n; k++) { const an = b.rot + k * 2 * Math.PI / b.n; pts.push([b.x + Math.cos(an) * b.r, b.y + Math.sin(an) * b.r]); }
+        for (let k = 0; k < pts.length; k++) if (!(b.broken && k === 0)) line(x, pts[k][0], pts[k][1], pts[(k + 1) % pts.length][0], pts[(k + 1) % pts.length][1], col, a); }
+      flame(x, l.cx - 4, l.cx + 4, 6, 7, t, l.ramp);
+      x.fillStyle = '#47596b'; x.fillRect(l.cx - 5, 1, 10, 5); x.fillStyle = '#70889a'; x.fillRect(l.cx - 5, 1, 10, 1);
+    }
   }
   frame(); if (!STILL) setInterval(frame, 50);
 }
@@ -116,7 +148,7 @@ function legend() {
 // ---------- 3. the new ship: lifted by crystals, warded by a hexagon, flak with crystal shells ----------
 async function heron() {
   const W = 84, H = 110, x = stage('cvHeron', W, H); if (!x) return; const im = await load('heron.png'); if (!im) return;
-  const st = mkStars(W, H, 40), motes = [], shells = [], shards = []; let t = 0; const ox = Math.round((W - im.width) / 2), oy0 = 36;
+  const st = mkStars(W, H, 40), motes = [], shells = [], shards = []; let t = 0, hfl = 0; const ox = Math.round((W - im.width) / 2), oy0 = 36;
   const LIFT = [[5, 7, 24], [40, 7, 24], [3, 9, 43], [40, 9, 43]];  // x, width, bottom y of each lift crystal
   const BAR = [[15, 3], [32, 3]];
   function frame() {
@@ -132,10 +164,13 @@ async function heron() {
       for (let k = 0; k < 6; k++) { const an = Math.PI / 6 + k * Math.PI / 3; pts.push([cx + Math.cos(an) * R, cy + Math.sin(an) * R * 1.05]); }
       for (let k = 0; k < 6; k++) if ((k + (wc >> 2)) % 5 !== 0) line(x, pts[k][0], pts[k][1], pts[(k + 1) % 6][0], pts[(k + 1) % 6][1], M.l, a * 0.9);
       pts.forEach((p, k) => px(x, p[0], p[1], k % 2 ? M.w : PRISM[k % 3], a)); }
-    const fc = (t + 70) % 120;  // flak: conjure, fold, fire, burst into shards
-    for (const [bx, by] of BAR) { const cx = ox + bx + 0.5, cy = oy + by - 5;
-      if (fc < 30) shape3d(x, SHAPES.weapon, cx, cy, Math.min(4, fc / 6), fc / 5, fc / 4);
-      if (fc === 30) shells.push({x: cx, y: cy, vy: -2.6, fuse: 12}); }
+    const fc = (t + 70) % 120;  // flak: a small pyramid spins and pulses on each barrel tip, shells come out through it
+    let r = 0; if (fc < 12) r = 2.6 * fc / 12; else if (fc < 84) r = 2.6 + Math.sin(fc / 2.5) * 0.5; else if (fc < 96) r = 2.6 * (1 - (fc - 84) / 12);
+    const fire = fc >= 20 && fc <= 76 && (fc - 20) % 14 === 0; if (fire) hfl = 2;
+    for (const [bx, by] of BAR) { const cx = ox + bx + 0.5, cy = oy + by - 3;
+      if (fire) shells.push({x: cx, y: cy - 3, vy: -2.6, fuse: 11});
+      if (r > 0.3) shape3d(x, SHAPES.weapon, cx, cy, r, fc / 5, fc / 4, hfl ? FLASH : M, false); }
+    if (hfl) hfl--;
     for (const s of shells) { s.y += s.vy; s.fuse--; px(x, s.x, s.y, M.w); px(x, s.x, s.y + 1, M.l); px(x, s.x, s.y + 2, M.m, 0.6);
       if (s.fuse === 0) for (let k = 0; k < 7; k++) { const a = k / 7 * Math.PI * 2 + rnd(); shards.push({x: s.x, y: s.y, vx: Math.cos(a) * 1.3, vy: Math.sin(a) * 1.3, rot: rnd() * 6, life: 1}); } }
     while (shells.length && shells[0].fuse <= 0) shells.shift();
@@ -145,5 +180,5 @@ async function heron() {
   }
   frame(); if (!STILL) setInterval(frame, 50);
 }
-flight(); conjure(); legend(); heron();
+flight(); conjure(); wakes(); legend(); heron();
 }
