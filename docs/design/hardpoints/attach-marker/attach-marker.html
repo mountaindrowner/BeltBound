@@ -140,7 +140,7 @@ function info(){const p=part;$('ttl').innerHTML='';const b=document.createElemen
   $('twin').parentElement.hidden=!p.twin;$('nmLbl').textContent='Note for the '+gun.name.toLowerCase()+' '+p.label.toLowerCase();$('note').value=st(p.id).note||'';status()}
 function render(){gunsBar();partsBar();z=fit();info();draw()}
 function cell(e){const r=cv.getBoundingClientRect();return [Math.floor((e.clientX-r.left)/r.width*(part.w+2*MG))-MG,Math.floor((e.clientY-r.top)/r.height*(part.h+2*MG))-MG]}
-function snap(){(hist[part.id]||(hist[part.id]=[])).push(JSON.stringify(st(part.id).marks));if(hist[part.id].length>80)hist[part.id].shift()}
+function snap(){const tw=part.twin&&PARTS[part.twin]?part.twin:null;(hist[part.id]||(hist[part.id]=[])).push(JSON.stringify({m:st(part.id).marks,tw,t:tw?st(tw).marks:null}));if(hist[part.id].length>80)hist[part.id].shift()}
 function setMark(id,x,y,k){const p=PARTS[id],m=st(id).marks;if(x<-MG||y<-MG||x>=p.w+MG||y>=p.h+MG)return;const key=x+','+y;
   if(k==='erase'){delete m[key];return}
   if(k==='turn')for(const [a,v] of Object.entries(m))if(v==='turn')delete m[a];
@@ -158,7 +158,7 @@ cv.addEventListener('pointermove',e=>{if(!drag)return;const [x,y]=cell(e),k=x+',
   for(let i=1;i<=n;i++)paint(Math.round(lx+(x-lx)*i/n),Math.round(ly+(y-ly)*i/n));pen=keep});
 const end=()=>{if(drag){drag=null;gunsBar();partsBar();info()}};cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
 $('pens').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;pen=b.dataset.k;for(const x of $('pens').children)x.setAttribute('aria-pressed',x===b)});
-$('undo').onclick=()=>{const h=hist[part.id];if(!h||!h.length)return;st(part.id).marks=JSON.parse(h.pop());draw();queue();render()};
+$('undo').onclick=()=>{const h=hist[part.id];if(!h||!h.length)return;const v=JSON.parse(h.pop());if(v&&v.m){st(part.id).marks=v.m;if(v.tw)st(v.tw).marks=v.t||{}}else st(part.id).marks=v;draw();queue();render()};
 $('clear').onclick=()=>{snap();st(part.id).marks={};if(part.twin&&$('twin').checked&&M[part.twin])M[part.twin].marks={};queue();render()};
 $('pivot').onchange=draw;$('outl').onchange=render;
 $('note').oninput=()=>{st(part.id).note=$('note').value.slice(0,3000);queue()};

@@ -22,3 +22,10 @@ Owner, 2026-12-05: "I also don't like it when the turrets overlap … Design lan
 
 ## Owner notes kept as data
 - Hammerhead: "I feel missile racks are a little lack luster."
+
+## Lead's checks on the placements (2026-12-06)
+- **Kestrel nose guns:** these are exact mirrors. The left side base covers cells x −11…−7 and y −20…−16 from the pivot. The right sideways turret's foot starts at x +6, the mirror of −7, and is centred on the same row (y −18).
+- **Kestrel centre turret:** the turret ring is 11 px wide and the Kestrel's mirror line falls between two pixels, so an odd-width ring can never sit exactly centred. At x −1 it has 6 px left of the line and 5 right. Fix: give turret rings an even width on even-width hulls (12 px), or let the art compiler choose per hull.
+- **Hammerhead racks:** exact mirrors. They replace the rear bar's end caps rather than sitting outside them.
+- **Outline-free side bases are small:** with the outline removed, a 5×5 side base shows only a 3×3 block. A flush wall mount may need a longer, flatter plate to read as bolted on.
+- **Gun Attachment Marker, first use:** only the autocannon's left side base holds marks, and nothing was sent. The marks look like leftovers from Undo on the right side base: Undo did not undo the mirrored copy, which is now fixed (`owner-marks-1.png`).
