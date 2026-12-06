@@ -21,6 +21,9 @@ import {
   type PlumeCells,
 } from './ship-fx.ts';
 import { choosePose, lampOn, recoilOffset, REST_ANIM, shiftAt, stepAnim, type AnimMemory } from './ship-anim.ts';
+import { MAGIC_FIRE, PRISM, type MagicKind } from './magic-palette.ts';
+import { plotLine } from './magic-shapes.ts';
+import { emptyFacet, facetSegments, MAX_SEGMENTS, shedFacet, sputtersOut, WAKE, wakeKind, type WakeFacet, type WakeKind } from './magic-wake.ts';
 
 /**
  * The Phaser side of ship engine and damage looks (M6-SHIP-FX-01; rules in src/render/ship-fx.ts). Render memory
@@ -71,6 +74,20 @@ export interface ShipFrame {
   readonly hitFrom?: number | null;
 }
 
+/**
+ * A ship's magic (Magitech retrofit R1): whose fire its engines burn (null: the hull's own engine colours) and the
+ * wake it sheds. Ours burn violet, the Red Wake's red, scavengers' green; other hostiles keep their own fire.
+ */
+export interface ShipMagic {
+  readonly fire: MagicKind | null;
+  readonly wake: WakeKind;
+}
+
+/** The magic a ship wears: `magic` is whose (ours, red, green) or null for a hostile of any other faction. */
+export function shipMagic(engine: Pick<RegistryEngine, 'style'>, magic: MagicKind | null): ShipMagic {
+  return { fire: magic, wake: wakeKind(engine.style, magic) };
+}
+
 /** What a ship sprite should show: atlas key and frame (undefined for a whole-texture look) and its origin. */
 export interface ShipLook {
   readonly key: string;
@@ -91,12 +108,61 @@ const SMOKE_PALE = 0xa7bbc4;
 export class ShipFxLayer {
   private readonly scene: Phaser.Scene;
   readonly graphics: Phaser.GameObjects.Graphics;
+  /** Engine wakes (Magitech R1, src/render/magic-wake.ts): under the hulls; the scene places it in the display list. */
+  readonly wake: Phaser.GameObjects.Graphics;
   private particles: Particle[] = [];
   private scratch: HTMLCanvasElement | null = null;
+  /** The wake pool: WAKE.cap slots made once (a `life` of 0 is free), so a long flight allocates nothing. */
+  private readonly facets: WakeFacet[] = Array.from({ length: WAKE.cap }, emptyFacet);
+  private readonly segments = new Float64Array(MAX_SEGMENTS * 4);
+  private wakeLive = 0;
 
   constructor(scene: Phaser.Scene) {
     this.scene = scene;
+    this.wake = scene.add.graphics();
     this.graphics = scene.add.graphics();
+  }
+
+  get wakeCount(): number {
+    return this.wakeLive;
+  }
+
+  /** Shed one wake facet if a pool slot is free (none are taken from live ones). See `shedFacet` for the arguments. */
+  shed(kind: WakeKind, x: number, y: number, vx: number, vy: number, heading: number, seq: number, width: number, own: { readonly light: number; readonly mid: number }, still: boolean): void {
+    if (this.wakeLive >= WAKE.cap) return;
+    const slot = this.facets.find((f) => f.life <= 0);
+    if (!slot) return;
+    shedFacet(slot, kind, x, y, vx, vy, heading, seq, width, own, still);
+    this.wakeLive++;
+  }
+
+  /** Step and draw every wake facet (call once per frame, after the ships have shed theirs). */
+  drawWake(dtMs: number, still: boolean): void {
+    const g = this.wake;
+    const dt = Math.max(0, dtMs);
+    const plot = (colour: number, alpha: number, x: number, y: number): void => void g.fillStyle(colour, alpha).fillRect(x, y, 1, 1);
+    let live = 0;
+    for (const f of this.facets) {
+      if (f.life <= 0) continue;
+      f.age += dt;
+      if (f.age >= f.life) {
+        f.life = 0;
+        continue;
+      }
+      live++;
+      f.x += (f.vx * dt) / 1000;
+      f.y += (f.vy * dt) / 1000;
+      f.rot += f.vr * dt;
+      if (sputtersOut(f, still)) continue;
+      const t = f.age / f.life;
+      const colour = t < 0.5 ? f.light : f.mid;
+      const alpha = Math.min(1, 1.15 - t);
+      const n = facetSegments(f, this.segments);
+      if (n === 0) plot(colour, alpha, Math.round(f.x), Math.round(f.y));
+      for (let k = 0; k < n; k++) plotLine(plot, this.segments[k * 4]!, this.segments[k * 4 + 1]!, this.segments[k * 4 + 2]!, this.segments[k * 4 + 3]!, colour, alpha);
+      if (f.glint && t < 0.6) plot(PRISM[(f.seed + Math.floor(f.age / 120)) % 3]!, alpha, Math.round(f.x), Math.round(f.y));
+    }
+    this.wakeLive = live;
   }
 
   get particleCount(): number {
@@ -110,8 +176,8 @@ export class ShipFxLayer {
   }
 
   /** The plume sheet for one sprite's engine profile, built on first use. Frame names: `i` idle, `<len>.<f>.<hot>`. */
-  plumeTexture(spriteId: string, engine: RegistryEngine): string {
-    const key = `fx.plume.${spriteId}`;
+  plumeTexture(spriteId: string, engine: RegistryEngine, fire: MagicKind | null = null): string {
+    const key = fire === null ? `fx.plume.${spriteId}` : `fx.plume.${spriteId}.${fire}`;
     if (this.scene.textures.exists(key)) return key;
     const max = maxPlume(engine);
     const w = engine.width + 6;
@@ -230,10 +296,13 @@ export class ShipFxLayer {
 
   clear(): void {
     this.graphics.clear();
+    this.wake.clear();
   }
 
   reset(): void {
     this.particles = [];
+    for (const f of this.facets) f.life = 0;
+    this.wakeLive = 0;
   }
 }
 
@@ -250,6 +319,12 @@ export class ShipFx {
   private smokeClock = 0;
   private sparkClock = 0;
   private lastStage: 0 | 1 | 2 = 0;
+  /** Its wake (Magitech R1): which shape, the emission clock, the facet count so far, the engine's own tones for a plain wake. */
+  private readonly wakeKind: WakeKind | null;
+  private wakeClock = 0;
+  private wakeSeq = 0;
+  private readonly ownTones: { readonly light: number; readonly mid: number };
+  private readonly plumeLens: number[];
   private readonly anim: RegistryAnim | null;
   private motion: AnimMemory = REST_ANIM;
   private poseName = 'rest';
@@ -258,12 +333,17 @@ export class ShipFx {
   /** Whole-pixel knock-back of a hull hit this frame (M6-SHIP-ANIM-01); the scene moves the hull and its guns by it. */
   offset: { x: number; y: number } = { x: 0, y: 0 };
 
-  constructor(scene: Phaser.Scene, layer: ShipFxLayer, spriteId: string, meta: RegistrySprite, below: Phaser.GameObjects.GameObject) {
+  constructor(scene: Phaser.Scene, layer: ShipFxLayer, spriteId: string, meta: RegistrySprite, below: Phaser.GameObjects.GameObject, magic: ShipMagic | null = null) {
     this.spriteId = spriteId;
     this.meta = meta;
-    this.engine = meta.engine!;
+    // Magic fire (Magitech R1): the same shape, flicker, boost and brake, burning the magic ramp instead of the hull's own.
+    const fire = magic?.fire ?? null;
+    this.engine = fire === null ? meta.engine! : { ...meta.engine!, colours: MAGIC_FIRE[fire] };
     this.layer = layer;
-    this.plumeKey = layer.plumeTexture(spriteId, this.engine);
+    this.wakeKind = magic?.wake ?? null;
+    this.ownTones = { light: hexToInt(this.engine.colours[3]), mid: hexToInt(this.engine.colours[2]) };
+    this.plumeLens = this.engine.nozzles.map(() => 0);
+    this.plumeKey = layer.plumeTexture(spriteId, this.engine, fire);
     const make = (): Phaser.GameObjects.Image => {
       const img = scene.add.image(0, 0, this.plumeKey, scene.textures.get(this.plumeKey).has('i') ? 'i' : '1.0.0').setOrigin(0.5, 0).setVisible(false);
       scene.children.moveBelow(img as Phaser.GameObjects.GameObject, below);
@@ -319,6 +399,7 @@ export class ShipFx {
       // Each nozzle a little out of step with its neighbours, so a row of burners does not blink as one.
       const own = i === 0 ? fl : flicker(e.flicker, e.flickerMs, e.seed + i * 7919, s.nowMs, s.reducedMotion);
       const len = plumeLength(e, n.scale, throttle, boost.length, own.length);
+      this.plumeLens[i] = len;
       const moved = shiftAt(pose, n.x, n.y);
       const off = rotateAnchor(n.x + moved.dx, n.y + moved.dy, s.heading);
       if (len > 0) img.setFrame(`${Math.min(len, maxPlume(e))}.${own.frame}.${boost.hot ? 1 : 0}`);
@@ -334,6 +415,9 @@ export class ShipFx {
       }
       img.setVisible(true).setPosition(Math.round(s.x + off.x), Math.round(s.y + off.y)).setRotation(s.heading).setAlpha(s.alpha);
     });
+
+    // The wake (Magitech R1): facets shed behind the plumes while thrusting, from each nozzle in turn.
+    if (this.wakeKind !== null && s.visible && !s.dead) this.shedWake(s, throttle, this.wakeKind);
 
     // Boost: a pixel shock ring (or its style's flourish) at each nozzle.
     if (boost.ring !== null && s.visible && !s.dead) this.drawBoost(g, s, boost.ring);
@@ -384,6 +468,30 @@ export class ShipFx {
 
   get panel(): number {
     return this.drive.panel;
+  }
+
+  /** Shed wake facets on this frame's clock: one per WAKE.everyMs at full throttle (fewer under Reduce motion). */
+  private shedWake(s: ShipFrame, throttle: number, kind: WakeKind): void {
+    const e = this.engine;
+    if (throttle <= 0.1) {
+      this.wakeClock = 0;
+      return;
+    }
+    const every = (WAKE.everyMs * (s.reducedMotion ? WAKE.reducedEvery : 1)) / Math.max(0.35, Math.min(1, throttle));
+    this.wakeClock += s.dtMs;
+    let budget = 3;
+    while (this.wakeClock >= every && budget-- > 0) {
+      this.wakeClock -= every;
+      const i = this.wakeSeq % e.nozzles.length;
+      const n = e.nozzles[i]!;
+      const len = this.plumeLens[i] ?? 0;
+      this.wakeSeq++;
+      if (len <= 0) continue;
+      // Just past the plume's tail, where the fire thins.
+      const at = this.world(n.x, n.y + Math.round(len * 0.8), s);
+      this.layer.shed(kind, at.x, at.y, s.vx, s.vy, s.heading, this.wakeSeq + e.seed * 131, Math.round(e.width * n.scale), this.ownTones, s.reducedMotion);
+    }
+    if (this.wakeClock > every) this.wakeClock = 0;
   }
 
   private world(x: number, y: number, s: ShipFrame): { x: number; y: number } {

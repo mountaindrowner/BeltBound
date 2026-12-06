@@ -113,10 +113,10 @@ async function boot() {
   const keys = {}; const touch = {stick: null, fire: false, grip: false};
   addEventListener('keydown', e => { if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' '].includes(e.key)) e.preventDefault(); keys[e.key.toLowerCase()] = true; if (e.key.toLowerCase() === 'e') ward(); if (/^[1-9]$/.test(e.key)) pick(+e.key - 1); });
   addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
-  const pads = {};
-  cv.addEventListener('pointerdown', e => { cv.setPointerCapture(e.pointerId); pads[e.pointerId] = {ox: e.clientX, oy: e.clientY, x: e.clientX, y: e.clientY}; });
-  cv.addEventListener('pointermove', e => { const p = pads[e.pointerId]; if (p) { p.x = e.clientX; p.y = e.clientY; } });
-  const up = e => { delete pads[e.pointerId]; }; cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+  const pads = new Map();
+  cv.addEventListener('pointerdown', e => { cv.setPointerCapture(e.pointerId); pads.set(e.pointerId, {ox: e.clientX, oy: e.clientY, x: e.clientX, y: e.clientY}); });
+  cv.addEventListener('pointermove', e => { const p = pads.get(e.pointerId); if (p) { p.x = e.clientX; p.y = e.clientY; } });
+  const up = e => { pads.delete(e.pointerId); }; cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
   const hold = (id, k) => { const b = document.getElementById(id); if (!b) return; const on = e => { e.preventDefault(); touch[k] = true; b.classList.add('on'); }, off = () => { touch[k] = false; b.classList.remove('on'); };
     b.addEventListener('pointerdown', on); b.addEventListener('pointerup', off); b.addEventListener('pointerleave', off); b.addEventListener('pointercancel', off); };
   hold('bFire', 'fire'); hold('bGrip', 'grip');
@@ -186,7 +186,7 @@ async function boot() {
     const s = P.ship; P.t++;
     let turn = 0, thrust = 0;
     if (keys['arrowleft'] || keys['a']) turn -= 1; if (keys['arrowright'] || keys['d']) turn += 1; if (keys['arrowup'] || keys['w']) thrust = 1;
-    const stick = Object.values(pads).find(p => p.ox < innerWidth * .6);
+    const stick = [...pads.values()].find(p => p.ox < innerWidth * .6);
     if (stick) { const dx = stick.x - stick.ox, dy = stick.y - stick.oy, L = Math.hypot(dx, dy); if (L > 8) { const want = Math.atan2(dx, -dy), d = Math.atan2(Math.sin(want - P.a), Math.cos(want - P.a)); turn = Math.max(-1, Math.min(1, d / .25)); thrust = Math.min(1, L / 50); } }
     P.grip = (keys['shift'] || touch.grip) && P.charge > 1;
     P.a += turn * s.turn * (P.grip ? 2.2 : 1);
@@ -201,7 +201,7 @@ async function boot() {
     if (s.wake === 'lift' && P.t % 6 === 0) spawnWake(s);
     const held = keys[' '] || keys['j'] || touch.fire; fire(s, held);
     if (s.gun === 'mine' && held) {  // the Taproot sings a seam: a beam to the first rock, a split circle where it touches
-      const [mx, my] = toWorld(s, s.muz[0][0], s.muz[0][1]); let hitR = null, L = 0;
+      const [mx, my] = toWorld(s, s.muz[0][0], s.muz[0][1]); let hitR = null, L;
       for (L = 0; L < 90; L += 2) { const X = mx + dirx() * L, Y = my + diry() * L; hitR = rocks.find(r => near(X, Y, r.x, r.y, r.r * .85)); if (hitR) break; }
       P.beam = {x: mx, y: my, L, hit: !!hitR}; if (hitR) { hurtRock(hitR, .35); P.charge = Math.min(100, P.charge + (hitR.hum ? .05 : 0)); }
     } else P.beam = null;

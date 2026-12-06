@@ -158,7 +158,7 @@ async function heron() {
     for (const m of motes) { m.y += m.vy; m.life -= 0.025; px(x, m.x, m.y, m.life > 0.6 ? M.l : M.m, Math.max(0, m.life)); }
     while (motes.length && motes[0].life <= 0) motes.shift();
     x.drawImage(im, ox, oy);
-    const pulse = (Math.sin(t / 10) + 1) / 2; for (const [lx, w, by] of LIFT) px(x, ox + lx + 1, oy + by - 9, pulse > 0.5 ? M.w : PRISM[1], 0.9);
+    const pulse = (Math.sin(t / 10) + 1) / 2; for (const [lx, , by] of LIFT) px(x, ox + lx + 1, oy + by - 9, pulse > 0.5 ? M.w : PRISM[1], 0.9);
     const wc = t % 160;  // ward: a hexagon shell flickers round the hull
     if (wc < 46) { const a = wc < 6 ? wc / 6 : 1 - (wc - 6) / 40; const R = 34, cx = ox + 24, cy = oy + 29, pts = [];
       for (let k = 0; k < 6; k++) { const an = Math.PI / 6 + k * Math.PI / 3; pts.push([cx + Math.cos(an) * R, cy + Math.sin(an) * R * 1.05]); }

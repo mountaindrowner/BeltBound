@@ -2,7 +2,7 @@
   "id": "palette.beltborn.provisional",
   "version": 3,
   "status": "provisional",
-  "note": "Ramps from masterplan \u00a707.3 plus belt-rock and exhaust (M0) and per-culture ramps added for the species design languages (see art/style/design-languages.md). All provisional until an owner-approved golden board.",
+  "note": "Ramps from masterplan \u00a707.3 plus belt-rock and exhaust (M0) and per-culture ramps added for the species design languages (see art/style/design-languages.md). All provisional until an owner-approved golden board. Magic ramps (ADR 0003, Magitech retrofit R1, 2026-12-06): magic-violet for player and allied magic, magic-prism accents (a glint, never a fill), magic-red for Red Wake magic and magic-green for scavenger magic; effects only until R2 puts them on hulls.",
   "ramps": {
     "space-navy": ["#080D19", "#152137", "#253651", "#435A73"],
     "steel": ["#26313E", "#47596B", "#70889A", "#A7BBC4", "#D7E0DE"],
@@ -29,6 +29,10 @@
     "morrow-dusk": ["#0E0F1C", "#1B1D33", "#2C2F50", "#454A75", "#6C73A6"],
     "pelagi-coral": ["#4A1F45", "#853268", "#C4557F", "#EE8E94", "#FFD0BC"],
     "eidu-ribbon": ["#16434F", "#1F7A7A", "#3DB89B", "#96E6A8", "#EEFFC8"],
-    "thrum-glow": ["#7A5A12", "#D9A21E", "#FFE66B", "#FFFBD0"]
+    "thrum-glow": ["#7A5A12", "#D9A21E", "#FFE66B", "#FFFBD0"],
+    "magic-violet": ["#241A5C", "#3D2FA8", "#5A4AE0", "#8FA0FF", "#C8CEFF", "#EEF0FF"],
+    "magic-prism": ["#FF9AD5", "#7FF0FF", "#FFF3A0"],
+    "magic-red": ["#5C0F1E", "#A01A2E", "#D8283C", "#FF7A7A", "#FFE0DC"],
+    "magic-green": ["#103D1C", "#1D6E30", "#2FAE4A", "#8AF27A", "#E8FFD8"]
   }
 }

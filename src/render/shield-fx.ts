@@ -29,6 +29,7 @@ import {
   type ImpactSize,
   type ShieldPattern,
   type ShieldSide,
+  WARD_GLINT,
 } from './shield-look.ts';
 
 /**
@@ -280,7 +281,7 @@ export class ShieldFx {
     let shell = -1;
     for (const imp of m.impacts) shell = Math.max(shell, impactFrame(this.now - imp.born, imp.size, { still: opts.still, minimal: opts.minimal, bright: false })?.shell ?? -1);
     if (shell >= 1 && mode !== 'down') for (let i = 0; i < shape.rim.length; i += 2) dot(shell, shape.rim[i]!.x, shape.rim[i]!.y);
-    m.impacts = m.impacts.filter((imp) => this.drawImpact(b, shape, imp, opts, light, dot));
+    m.impacts = m.impacts.filter((imp) => this.drawImpact(b, shape, imp, opts, light, dot, sink));
   }
 
   /** At rest: a sparse crescent on the star's side (wider when fuller) and a short glint running round the rim. */
@@ -364,7 +365,7 @@ export class ShieldFx {
   }
 
   /** One impact: the lattice patch where it struck, the core, and the ripple along the rim. False once it is over. */
-  private drawImpact(b: ShieldBody, shape: BubbleShape, imp: Impact, opts: ShieldFrameOptions, light: LightSink | null, dot: (tone: number, x: number, y: number) => void): boolean {
+  private drawImpact(b: ShieldBody, shape: BubbleShape, imp: Impact, opts: ShieldFrameOptions, light: LightSink | null, dot: (tone: number, x: number, y: number) => void, sink: PixelSink): boolean {
     const f = impactFrame(this.now - imp.born, imp.size, { still: opts.still, minimal: opts.minimal, bright: imp.bright });
     if (f === null || shape.rim.length === 0) return false;
     const rim = shape.rim;
@@ -394,6 +395,8 @@ export class ShieldFx {
       if (f.blend && bayer4(b.x + p.x, b.y + p.y) >= 8) tone -= 1;
       if (tone >= 1) dot(tone, p.x, p.y);
     }
+    // Our ward (Magitech R1): a prism glint on the point struck while the hit is fresh (not with Screen effects off).
+    if (b.side === 'ours' && !opts.minimal && f.step <= 2) sink.fill(WARD_GLINT[Math.floor(imp.born / STEP_MS + f.step) % WARD_GLINT.length]!, b.x + hit.x, b.y + hit.y, 1, 1);
     if (f.ripple !== null) {
       for (const dir of [-1, 1]) {
         for (let w = 0; w < 3; w++) {

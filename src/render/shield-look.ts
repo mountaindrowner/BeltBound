@@ -8,23 +8,34 @@
  *   nearly invisible at rest: a glint that runs round its rim and a sparse crescent on the star's side, both sized by
  *   the charge;
  * - a hit lights a patch of the maker's lattice where it lands and a ripple runs along the rim, in stepped frames and
- *   palette ramps (ours `coolant-teal` honeycomb; theirs `hazard-red` in their maker's pattern);
+ *   palette ramps (ours a `magic-violet` honeycomb ward with a prism glint where it is struck; theirs `hazard-red`, or
+ *   the Red Wake's and scavengers' magic ramps, in their maker's pattern);
  * - under 30% the bubble breaks into segments that drop out (and flicker) as the charge falls and knit back as it
  *   rises; at zero it shatters; from zero it knits round the hull;
  * - armour plating has no bubble: a hit it turns aside glints on the plate and sparks glance off.
  * The impure half (pools, timing, drawing into a pixel sink) is src/render/shield-fx.ts.
  */
+import { MAGIC_GREEN, MAGIC_RED, MAGIC_VIOLET, PRISM } from './magic-palette.ts';
 
-export type ShieldSide = 'ours' | 'theirs';
+/** Ours (player and allies), theirs (hostiles), or a hostile faction's magic: Red Wake red, scavenger green (Magitech R1). */
+export type ShieldSide = 'ours' | 'theirs' | 'red' | 'green';
 /** The lattice a shield shows where it is struck: ours a honeycomb; theirs by maker. */
 export type ShieldPattern = 'hex' | 'net' | 'slit' | 'arc';
 export type ImpactSize = 'small' | 'medium' | 'large';
 
-/** Palette ramps, dark to light (art/style/palette.json): ours `coolant-teal`, theirs `hazard-red` (colour meaning map). */
+/**
+ * Palette ramps, dark to light (art/style/palette.json). Since the Magitech retrofit R1 (docs/adr/0003-magitech-direction.md)
+ * ours is a ward in `magic-violet` (its five lightest tones; `coolant-teal` before), the Red Wake's `magic-red` and
+ * scavengers' `magic-green`; every other hostile keeps `hazard-red` (colour meaning map).
+ */
 export const SHIELD_RAMP: Readonly<Record<ShieldSide, readonly number[]>> = {
-  ours: [0x12383e, 0x235f67, 0x398b89, 0x74c5b3, 0xc2f1da],
+  ours: MAGIC_VIOLET.slice(1),
   theirs: [0x512636, 0x883a47, 0xc35454, 0xef8269, 0xffd6a8],
+  red: [...MAGIC_RED],
+  green: [...MAGIC_GREEN],
 };
+/** Ours glints with a prism pixel where a hit lands (magic-prism; never on enemy wards). */
+export const WARD_GLINT: readonly number[] = PRISM;
 /** Plating: `steel` for the plate's glint, `industrial-ochre` light tones for the sparks it throws. */
 export const PLATE_RAMP: readonly number[] = [0x26313e, 0x47596b, 0x70889a, 0xa7bbc4, 0xd7e0de];
 export const PLATE_SPARKS: readonly number[] = [0xe2ad58, 0xffe1a0];

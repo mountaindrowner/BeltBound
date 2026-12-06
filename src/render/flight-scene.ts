@@ -18,7 +18,7 @@ import { aimPoint, defenceCentre, RUN_LOCK_FULL } from '../domain/scenarios.ts';
 import type { MissPass } from '../domain/accuracy.ts';
 import type { EnemyState } from '../domain/state.ts';
 import { kitPlacements, seatedKit, tracerStyle, weaponMounts, type KitPart } from './weapon-mounts.ts';
-import { boltsInFlight, flightTicks, HOSTILE_BOLT_EVERY, HOSTILE_BOLT_SPEED, HOSTILE_CORE, hostileGunAnchor, launchingGun, missileDrawPoint, missileLaunchTick, missKey, missLift, missLine, muzzleOffset, shotScale, type ShotSide } from './weapon-fx.ts';
+import { boltsInFlight, flightTicks, HOSTILE_BOLT_EVERY, HOSTILE_BOLT_SPEED, HOSTILE_CORE, hostileGunAnchor, launchingGun, MAGIC_SHOT_LOOKS, missileDrawPoint, missileLaunchTick, missKey, missLift, missLine, muzzleOffset, shotScale, type ShotSide, type SideLook } from './weapon-fx.ts';
 import { drawBeam, drawBolt, drawBoltShadow, drawFlash, drawMissile } from './weapon-draw.ts';
 import { gunBearings, hardpointOffset, HOSTILE_GUN_BEAT, hostileBears, hostileHardpoint, miningEmitters, relativeBearing, slotHardpoint } from '../domain/arcs.ts';
 import { aimSteps, cutterHead, easeWithin, EDGE_TICK_RIM, edgeTickColour, GUN_PARKED_TINT, gunPose, quantizeAim, recoilPixels } from './gun-pose.ts';
@@ -39,7 +39,9 @@ import { edgeMarkerPoint, type Rect } from './edge-markers.ts';
 import { lerp, lerpAngle, LOGICAL_HEIGHT, quantizeHeading, rotateAnchor } from './pixel-math.ts';
 import { advanceSkyClock, driftOffset, SkyBody, SkyScheduler, type SkyClock, type SkyDrift } from './sky-body.ts';
 import { pushOffset, REST_RIG, SPEED_EFFECTS_ENABLED, stepCamera, type CameraRig } from './flight-camera.ts';
-import { applyLook, ShipFx, ShipFxLayer } from './ship-fx-layer.ts';
+import { applyLook, ShipFx, ShipFxLayer, shipMagic } from './ship-fx-layer.ts';
+import { hostileMagic, MAGIC_VIOLET, PRISM, type MagicKind } from './magic-palette.ts';
+import { CONJURE, conjureSize, drawConjure, drawMotes, drawSigil, sigilPose, stepConjure, type PixelPlot } from './magic-shapes.ts';
 import { SHIP_ANIM } from './ship-anim.ts';
 import { SHIP_FX } from './ship-fx.ts';
 import { SIM_HZ, STEP_SECONDS } from '../domain/clock.ts';
@@ -180,6 +182,15 @@ export class FlightScene extends Phaser.Scene {
    */
   private kits: { sprite: Phaser.GameObjects.Image; ax: number; ay: number; slot: string; mount: MountKind | null; tracks: boolean; angle: number; drawn: number; parkedAt: number | null; barrel: number; lateral: number; base: Phaser.GameObjects.Image | null; aims: boolean }[] = [];
   private kitKey = '';
+  /**
+   * Conjured shapes (Magitech R1, src/render/magic-shapes.ts): per player gun slot and per hostile, how far the
+   * tetrahedron on its muzzle has grown (0..1), whether it fired this frame and on a shot's beat, and where it was last
+   * (a hostile's muzzle offset and barrel angle), so it can shrink out after the burst. Render memory only.
+   */
+  private readonly conjures = new Map<string, { level: number; firing: boolean; shot: boolean; mount: { x: number; y: number } }>();
+  private readonly hostileConjures = new Map<string, { level: number; firing: boolean; shot: boolean; ox: number; oy: number; angle: number; kind: MagicKind }>();
+  /** One 1-px pixel into the overlay (magic shapes), made once. */
+  private readonly plotOverlay: PixelPlot = (colour, alpha, x, y) => void this.overlay.fillStyle(colour, alpha).fillRect(x, y, 1, 1);
   /** Shield bubbles, impacts, collapse and knitting, and plating glances, for every ship (M6-SHIELD-01; render memory only). */
   private readonly shields = new ShieldFx();
   /** Shots that missed (M6-COMBAT-04), by `missKey` of shooter, gun and tick: drawn passing by. Pruned as they fly off. */
@@ -477,7 +488,11 @@ export class FlightScene extends Phaser.Scene {
     this.underShots = this.add.graphics();
     this.ship = this.add.image(0, 0, 'sprites', 'ship.kestrel.base');
     this.fx = new ShipFxLayer(this);
+    // Engine wakes (Magitech R1) drift under the hulls: just below the ship, so every hull added later draws over them.
+    this.children.moveBelow(this.fx.wake as Phaser.GameObjects.GameObject, this.ship as Phaser.GameObjects.GameObject);
     this.fx.reset();
+    this.conjures.clear();
+    this.hostileConjures.clear();
     this.overlay = this.add.graphics();
     this.syncRocks();
     this.syncColony();
@@ -721,7 +736,8 @@ export class FlightScene extends Phaser.Scene {
         entry = { sprite, flash: 0, lastHull: enemy.hull, kits };
         this.hostileSprites.set(enemy.id, entry);
         // Its engines and damage looks, by its own hull's profile (M6-SHIP-FX-01); creatures and stations have none.
-        if (!def.creature && ShipFx.supports(meta)) this.hostileFx.set(enemy.id, { fx: new ShipFx(this, this.fx, def.sprite, meta, sprite), x: enemy.x, y: enemy.y, tick: game.state.tick, vx: 0, vy: 0, share: 0, low: 0, high: 0 });
+        // Magitech R1: Red Wake fire burns red, scavengers' green, each with its broken wake; any other faction keeps its own fire.
+        if (!def.creature && ShipFx.supports(meta)) this.hostileFx.set(enemy.id, { fx: new ShipFx(this, this.fx, def.sprite, meta, sprite, shipMagic(meta.engine!, hostileMagic(def.faction))), x: enemy.x, y: enemy.y, tick: game.state.tick, vx: 0, vy: 0, share: 0, low: 0, high: 0 });
         this.children.bringToTop(this.fx.graphics);
         this.children.bringToTop(this.overlay);
       }
@@ -1257,7 +1273,7 @@ export class FlightScene extends Phaser.Scene {
     this.playerFx?.destroy();
     this.ship.setTexture('sprites', id);
     // Its engines and damage looks: plumes on its own exhaust anchors, under the hull (M6-SHIP-FX-01).
-    this.playerFx = ShipFx.supports(meta) ? new ShipFx(this, this.fx, id, meta, this.ship) : null;
+    this.playerFx = ShipFx.supports(meta) ? new ShipFx(this, this.fx, id, meta, this.ship, shipMagic(meta.engine!, 'ours')) : null;
     this.ship.setFrame(id).setOrigin(meta.pivot[0] / meta.size[0], meta.pivot[1] / meta.size[1]);
     this.raiseShip();
     this.children.bringToTop(this.overlay);
@@ -1503,6 +1519,8 @@ export class FlightScene extends Phaser.Scene {
       const fired = (ticksAgo: number): boolean => firesOn(w.def, state.tick - ticksAgo, i * GUN_STAGGER);
       // Your own fire, a little bigger and brighter than anything shot at you (M6-COMBAT-03, src/render/weapon-fx.ts `shotScale`).
       const scale = shotScale('player', w.def.cadenceTicks >= 30 || style.kind === 'missile');
+      // Magitech R1: every gun but a missile pod conjures its pyramid on the muzzle while it fires (drawConjures).
+      if (style.kind !== 'missile') this.markConjure(w.slot, mounts[i]!, fired(0));
       if (style.kind === 'missile') {
         // Its missiles are drawn in flight; the launch flashes at the pod.
         if (fired(0) || fired(1)) {
@@ -1564,22 +1582,78 @@ export class FlightScene extends Phaser.Scene {
     });
   }
 
+  /** A player gun fired on the selected hostile this frame (`shot`: on the tick a round leaves): its conjure grows. */
+  private markConjure(slot: string, mount: { readonly x: number; readonly y: number }, shot: boolean): void {
+    const c = this.conjures.get(slot);
+    if (c) {
+      c.firing = true;
+      c.shot ||= shot;
+      c.mount = { x: mount.x, y: mount.y };
+    } else this.conjures.set(slot, { level: 0, firing: true, shot, mount: { x: mount.x, y: mount.y } });
+  }
+
+  /**
+   * The conjured shapes (Magitech R1, docs/adr/0003-magitech-direction.md): a small wireframe tetrahedron just past each
+   * firing gun's barrel tip, turning in 3D and breathing; it grows in as the gun starts, flashes a tone brighter on
+   * each shot and shrinks out after the burst. Ours glint with a prism pixel; hostile magic (red, green) is drawn with
+   * an edge missing and no glint. Shots leave the muzzle through it. Reduce motion: it neither turns nor breathes.
+   */
+  private drawConjures(sx: number, sy: number, heading: number, delta: number): void {
+    const state = this.deps.game.state;
+    const dt = this.deps.isPaused() ? 0 : delta;
+    const still = this.deps.reducedMotion();
+    const now = this.fxClock;
+    const ax = still ? 0.6 : now * CONJURE.spinX;
+    const ay = still ? 0.9 : now * CONJURE.spinY;
+    for (const [slot, c] of this.conjures) {
+      c.level = stepConjure(c.level, c.firing && state.dockedAt === null, dt);
+      const shot = c.shot;
+      c.firing = false;
+      c.shot = false;
+      if (c.level <= 0) {
+        this.conjures.delete(slot);
+        continue;
+      }
+      if (!this.ship.visible) continue;
+      const muzzle = this.playerMuzzle(slot, c.mount, heading);
+      const kit = this.kits.find((k) => k.slot === slot);
+      const a = kit ? heading + kit.drawn : heading;
+      const size = conjureSize(c.level, now, still, CONJURE.size);
+      const d = size + 2;
+      drawConjure(this.plotOverlay, Math.round(sx + muzzle.x + Math.sin(a) * d), Math.round(sy + muzzle.y - Math.cos(a) * d), size, ax, ay, 'ours', shot, Math.sin(now / 150) > 0.3);
+    }
+    for (const [id, c] of this.hostileConjures) {
+      const enemy = hostileById(state, id);
+      c.level = enemy === null ? 0 : stepConjure(c.level, c.firing, dt);
+      const shot = c.shot;
+      c.firing = false;
+      c.shot = false;
+      if (c.level <= 0 || enemy === null) {
+        this.hostileConjures.delete(id);
+        continue;
+      }
+      const size = conjureSize(c.level, now, still, CONJURE.hostileSize);
+      const d = size + 2;
+      drawConjure(this.plotOverlay, Math.round(enemy.x) + c.ox + Math.round(Math.sin(c.angle) * d), Math.round(enemy.y) + c.oy - Math.round(Math.cos(c.angle) * d), size, -ax, ay, c.kind, shot, false);
+    }
+  }
+
   /**
    * One missed bolt `k` ticks after it was fired (M6-COMBAT-04, src/render/weapon-fx.ts `missLine`): beside the target
    * and on past it with no spark; lifted with its shadow when it passes over; beneath the hull sprites when it passes
    * under. Nothing once it has flown its run.
    */
-  private drawMissedBolt(g: Phaser.GameObjects.Graphics, side: ShotSide, mx: number, my: number, tx: number, ty: number, k: number, speed: number, pass: MissPass, clearance: number, core: number, length: number, rimmed: boolean): void {
+  private drawMissedBolt(g: Phaser.GameObjects.Graphics, side: ShotSide, mx: number, my: number, tx: number, ty: number, k: number, speed: number, pass: MissPass, clearance: number, core: number, length: number, rimmed: boolean, look?: SideLook): void {
     const line = missLine(mx, my, tx, ty, pass, clearance, this.deps.reducedMotion());
     const run = flightTicks(Math.hypot(line.x1 - mx, line.y1 - my), speed);
     if (k > run) return;
     const progress = k / run;
-    if (line.layer === 'under') drawBolt(this.underShots, side, mx, my, line.x1, line.y1, progress, core, length, rimmed);
+    if (line.layer === 'under') drawBolt(this.underShots, side, mx, my, line.x1, line.y1, progress, core, length, rimmed, false, look);
     else if (line.layer === 'over') {
       const lift = missLift(progress, line.passAt, 6);
       if (lift > 1) drawBoltShadow(g, mx, my, line.x1, line.y1, progress, 1);
-      drawBolt(g, side, mx, my - lift, line.x1, line.y1 - lift, progress, core, length + Math.floor(lift / 3), rimmed);
-    } else drawBolt(g, side, mx, my, line.x1, line.y1, progress, core, length, rimmed);
+      drawBolt(g, side, mx, my - lift, line.x1, line.y1 - lift, progress, core, length + Math.floor(lift / 3), rimmed, false, look);
+    } else drawBolt(g, side, mx, my, line.x1, line.y1, progress, core, length, rimmed, false, look);
   }
 
   /**
@@ -1893,6 +1967,21 @@ export class FlightScene extends Phaser.Scene {
       // A shot at you that missed flies on past (M6-COMBAT-04): beside your hull, over it or under it.
       const clearance = (game.content.hulls.get(state.hullId)?.collisionRadius ?? 14) + 6;
       const longest = point === null ? Math.ceil(flight * 1.8) + 2 : flight;
+      // Magitech R1: Red Wake and scavenger fire in their magic (same diamond and broken trail), conjured on the muzzle.
+      const magic = hostileMagic(def.faction);
+      const look = magic === null ? undefined : MAGIC_SHOT_LOOKS[magic];
+      const core = look?.core ?? HOSTILE_CORE;
+      if (magic !== null) {
+        const beat = Math.floor(state.tick / HOSTILE_BOLT_EVERY);
+        const muzzle = this.hostileMuzzle(enemy, def, bearing, beat);
+        const c = this.hostileConjures.get(enemy.id) ?? { level: 0, firing: false, shot: false, ox: 0, oy: 0, angle: 0, kind: magic };
+        c.firing = true;
+        c.shot ||= state.tick % HOSTILE_BOLT_EVERY <= 1;
+        c.ox = Math.round(muzzle.x);
+        c.oy = Math.round(muzzle.y);
+        c.angle = Math.atan2(ax - (ex + c.ox), -(ay - (ey + c.oy)));
+        this.hostileConjures.set(enemy.id, c);
+      }
       for (let k = longest; k >= 0; k--) {
         const t = state.tick - k;
         if (t % HOSTILE_BOLT_EVERY !== 0) continue;
@@ -1902,11 +1991,11 @@ export class FlightScene extends Phaser.Scene {
         const muzzle = this.hostileMuzzle(enemy, def, bearing, Math.floor(t / HOSTILE_BOLT_EVERY));
         const mx = ex + Math.round(muzzle.x);
         const my = ey + Math.round(muzzle.y);
-        if (missed !== undefined) this.drawMissedBolt(g, 'theirs', mx, my, Math.round(ax), Math.round(ay), k, HOSTILE_BOLT_SPEED, missed.pass, clearance, HOSTILE_CORE, 4, false);
-        else drawBolt(g, 'theirs', mx, my, Math.round(land?.x ?? ax), Math.round(land?.y ?? ay), k / flight, HOSTILE_CORE, 4);
+        if (missed !== undefined) this.drawMissedBolt(g, 'theirs', mx, my, Math.round(ax), Math.round(ay), k, HOSTILE_BOLT_SPEED, missed.pass, clearance, core, 4, false, look);
+        else drawBolt(g, 'theirs', mx, my, Math.round(land?.x ?? ax), Math.round(land?.y ?? ay), k / flight, core, 4, false, false, look);
         if (k <= 1) {
           const scale = shotScale('hostile', false, def.boss !== null);
-          drawFlash(g, 'theirs', mx, my, scale.flash);
+          drawFlash(g, 'theirs', mx, my, scale.flash, false, look);
           this.light(mx, my, scale.light, 0.7);
         }
       }
@@ -2147,7 +2236,8 @@ export class FlightScene extends Phaser.Scene {
       const meta = registry.sprites[def.sprite];
       if (!entry || !meta) continue;
       const c = centre(entry.sprite.x, entry.sprite.y, entry.sprite.rotation, meta.size, meta.pivot);
-      const base = { x: c.x, y: c.y, w: meta.size[0], h: meta.size[1], heading: entry.sprite.rotation, side: 'theirs' as const, pattern: patternFor('theirs', def.sprite) };
+      // Magitech R1: Red Wake wards red, scavengers' green; other hostiles keep their own (theirs) ramp. Same lattice by maker.
+      const base = { x: c.x, y: c.y, w: meta.size[0], h: meta.size[1], heading: entry.sprite.rotation, side: hostileMagic(def.faction) ?? ('theirs' as const), pattern: patternFor('theirs', def.sprite) };
       const wall = bossPhase(def, enemy)?.shieldWall != null;
       const up = wall && wallUp(def, enemy, state.tick);
       if (def.shield > 0) bodies.push({ ...base, key: enemy.id, share: enemy.shield / (def.shield * 1000), margin: 2, rest: !up });
@@ -2424,6 +2514,8 @@ export class FlightScene extends Phaser.Scene {
     this.syncHostiles();
     // Engine and damage particles (brake puffs, smoke, gas, sparks), shared budget; frozen while paused.
     this.fx.drawParticles(this.deps.isPaused() ? 0 : delta);
+    // Engine wakes (Magitech R1): every ship has shed this frame's facets; frozen while paused.
+    this.fx.drawWake(this.deps.isPaused() ? 0 : delta, this.deps.reducedMotion());
     this.syncAllies();
     this.syncEscorts();
     this.drawOverlay(sx, sy, heading, delta);
@@ -2527,10 +2619,10 @@ export class FlightScene extends Phaser.Scene {
       const uy = (enemy.y - shot.y) / d;
       const phase = state.tick % 3;
       if (phase === 2) continue;
-      // Ours (M6-COMBAT-01): a teal-edged dash with a solid trail, and the pale muzzle cross at the barrels.
+      // Ours (M6-COMBAT-01): a violet-edged dash (Magitech R1) with a solid trail, and the pale muzzle cross at the barrels.
       const from = 6 + phase * Math.min(40, d / 3);
       const to = Math.min(d, from + 18);
-      drawBolt(g, 'ours', Math.round(shot.x + ux * 5), Math.round(shot.y + uy * 5), Math.round(shot.x + ux * to), Math.round(shot.y + uy * to), (from + 4) / Math.max(1, to), 0xffe1a0, 5);
+      drawBolt(g, 'ours', Math.round(shot.x + ux * 5), Math.round(shot.y + uy * 5), Math.round(shot.x + ux * to), Math.round(shot.y + uy * to), (from + 4) / Math.max(1, to), MAGIC_VIOLET[5], 5);
       if (phase === 0) drawFlash(g, 'ours', Math.round(shot.x + ux * 5), Math.round(shot.y + uy * 5));
     }
 
@@ -2606,6 +2698,7 @@ export class FlightScene extends Phaser.Scene {
     for (const enemy of all) this.drawHostile(g, enemy, sx, sy);
     // The player's guns: every fitted weapon in reach and in arc fires from its own muzzle, in its own style and cadence.
     this.drawPlayerGuns(g, sx, sy, heading);
+    this.drawConjures(sx, sy, heading, delta);
     this.drawShields(g, sx, sy, heading, delta);
     // Missiles in flight, out of the muzzle that launched them.
     this.drawMissiles(g, heading);
@@ -2683,7 +2776,8 @@ export class FlightScene extends Phaser.Scene {
       const by = Math.round(d.y + tip.y);
       const dist = Math.hypot(rock.x - bx, rock.y - by) || 1;
       const reach = Math.max(0, dist - rock.radius * 0.7);
-      g.lineStyle(1, state.tick % 6 < 3 ? 0xef8269 : 0xffd6a8, 1).lineBetween(bx, by, Math.round(bx + ((rock.x - bx) / dist) * reach), Math.round(by + ((rock.y - by) / dist) * reach));
+      // Magitech R1: a thin violet cut (coral before).
+      g.lineStyle(1, state.tick % 6 < 3 ? MAGIC_VIOLET[3] : MAGIC_VIOLET[4], 1).lineBetween(bx, by, Math.round(bx + ((rock.x - bx) / dist) * reach), Math.round(by + ((rock.y - by) / dist) * reach));
     }
 
     // The mining emitters (M6-COMBAT-05, M6-HARDPOINTS-01): one small head per fitted mining module, on its own slot's
@@ -2706,7 +2800,7 @@ export class FlightScene extends Phaser.Scene {
         const oy = sy + head.base.y;
         g.fillStyle(EDGE_TICK_RIM, 1);
         for (const p of head.pixels) g.fillRect(ox + p.x - 1, oy + p.y - 1, 3, 3);
-        for (const p of head.pixels) g.fillStyle(p.tip ? (head.bears ? 0xffd6a8 : 0xe2ad58) : 0xa7bbc4, 1).fillRect(ox + p.x, oy + p.y, 1, 1);
+        for (const p of head.pixels) g.fillStyle(p.tip ? (head.bears ? MAGIC_VIOLET[4] : 0xe2ad58) : 0xa7bbc4, 1).fillRect(ox + p.x, oy + p.y, 1, 1);
       }
     }
     if (state.mining.active && target) {
@@ -2726,18 +2820,23 @@ export class FlightScene extends Phaser.Scene {
         }
       }
       const pulse = state.tick % 6 < 3;
+      const still = this.deps.reducedMotion();
       origins.forEach(({ x: bx, y: by }, i) => {
         const d = Math.hypot(target.x - bx, target.y - by) || 1;
         const reach = Math.max(0, d - target.radius * 0.7);
-        const ex = Math.round(bx + ((target.x - bx) / d) * reach);
-        const ey = Math.round(by + ((target.y - by) / d) * reach);
-        g.lineStyle(3, pulse ? 0xc35454 : 0xef8269, 0.9).lineBetween(bx, by, ex, ey);
-        g.lineStyle(1, 0xffd6a8, 1).lineBetween(bx, by, ex, ey);
-        // Endpoint sparks, positions derived from the tick and the beam (no gameplay effect).
-        for (let k = 0; k < 4; k++) {
-          const n = (state.tick * 7 + k * 13 + i * 5) % 11;
-          g.fillStyle(k % 2 ? 0xffe1a0 : 0xffffff, 1).fillRect(ex + (n % 5) - 2, ey + ((n * 3) % 5) - 2, 1, 1);
-        }
+        const ux = (target.x - bx) / d;
+        const uy = (target.y - by) / d;
+        const ex = Math.round(bx + ux * reach);
+        const ey = Math.round(by + uy * reach);
+        // Magitech R1 (docs/adr/0003-magitech-direction.md): the beam sings a seam. Violet with a pale core and a little
+        // cyan flicker running along it; where it touches rock the mining sigil (a circle split by a line) turns, and
+        // motes drift off the cut. Presentation only; Reduce motion keeps the sigil still and drops the flicker and motes.
+        g.lineStyle(3, pulse ? MAGIC_VIOLET[2] : MAGIC_VIOLET[3], 0.9).lineBetween(bx, by, ex, ey);
+        g.lineStyle(1, MAGIC_VIOLET[5], 1).lineBetween(bx, by, ex, ey);
+        if (!still) for (let t = ((state.tick * 2 + i * 3) % 9) + 2; t < reach - 2; t += 9) g.fillStyle(PRISM[1], 1).fillRect(Math.round(bx + ux * t), Math.round(by + uy * t), 1, 1);
+        const pose = sigilPose(this.fxClock + i * 211, still);
+        drawSigil(this.plotOverlay, ex, ey, pose.r, pose.turn);
+        drawMotes(this.plotOverlay, ex, ey, this.fxClock + i * 333, still);
       });
     }
 

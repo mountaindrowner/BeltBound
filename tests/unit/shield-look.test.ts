@@ -27,6 +27,7 @@ import {
   segmentOrder,
   shatterTone,
   SHIELD_RAMP,
+  WARD_GLINT,
   shieldMode,
   standingSegments,
   STEP_MS,
@@ -47,9 +48,13 @@ const OPTS: ShieldFrameOptions = { still: false, minimal: false, sun: [-0.6, -0.
 const body = (patch: Partial<ShieldBody> = {}): ShieldBody => ({ key: 'player', x: 100, y: 100, w: 40, h: 43, heading: 0, share: 1, side: 'ours', pattern: 'hex', margin: 2, rest: true, ...patch });
 
 describe('shield palette (colour meaning map)', () => {
-  it('uses the palette ramps: ours coolant-teal, theirs hazard-red, plating steel and ochre', () => {
-    expect(SHIELD_RAMP.ours).toEqual(ramp('coolant-teal'));
+  it('uses the palette ramps: ours a magic-violet ward, theirs hazard-red (Red Wake and scavengers their magic), plating steel and ochre', () => {
+    // Magitech R1: our ward takes magic-violet's five lightest tones; its glint is the prism accents.
+    expect(SHIELD_RAMP.ours).toEqual(ramp('magic-violet').slice(1));
+    expect(WARD_GLINT).toEqual(ramp('magic-prism'));
     expect(SHIELD_RAMP.theirs).toEqual(ramp('hazard-red'));
+    expect(SHIELD_RAMP.red).toEqual(ramp('magic-red'));
+    expect(SHIELD_RAMP.green).toEqual(ramp('magic-green'));
     expect(PLATE_RAMP).toEqual(ramp('steel'));
     for (const c of PLATE_SPARKS) expect(ramp('industrial-ochre')).toContain(c);
   });
@@ -215,7 +220,7 @@ describe('impacts', () => {
 });
 
 describe('ShieldFx', () => {
-  const allColours = new Set([...SHIELD_RAMP.ours, ...SHIELD_RAMP.theirs, ...PLATE_RAMP, ...PLATE_SPARKS]);
+  const allColours = new Set([...SHIELD_RAMP.ours, ...SHIELD_RAMP.theirs, ...SHIELD_RAMP.red, ...SHIELD_RAMP.green, ...WARD_GLINT, ...PLATE_RAMP, ...PLATE_SPARKS]);
 
   it('draws nothing at zero, nothing at rest out of a fight, and only palette colours', () => {
     const fx = new ShieldFx();
@@ -328,5 +333,32 @@ describe('ShieldFx', () => {
     expect(r.px.some((p) => SHIELD_RAMP.ours.includes(p.colour) || SHIELD_RAMP.theirs.includes(p.colour))).toBe(false);
     fx.glance('e', 50, 50, Number.NaN, 10);
     expect(fx.counts().sparks).toBeLessThanOrEqual(SHIELD_CAPS.sparks);
+  });
+});
+
+describe('wards (Magitech R1)', () => {
+  it('our ward glints a prism pixel where a hit lands; Red Wake and scavenger wards take their magic and never glint', () => {
+    for (const side of ['ours', 'red', 'green'] as const) {
+      const fx = new ShieldFx();
+      const r = new Recorder();
+      fx.frame(r, [body({ key: side, side })], 16, OPTS);
+      fx.impact(side, 0, 'medium');
+      for (let i = 0; i < 4; i++) fx.frame(r, [body({ key: side, side })], 40, OPTS);
+      const glints = r.px.filter((p) => WARD_GLINT.includes(p.colour));
+      if (side === 'ours') expect(glints.length).toBeGreaterThan(0);
+      else expect(glints).toEqual([]);
+      const ramp = SHIELD_RAMP[side];
+      for (const p of r.px) if (!WARD_GLINT.includes(p.colour)) expect(ramp).toContain(p.colour);
+    }
+  });
+
+  it('shows no glint with Screen effects off', () => {
+    const fx = new ShieldFx();
+    const r = new Recorder();
+    const minimal = { ...OPTS, minimal: true };
+    fx.frame(r, [body()], 16, minimal);
+    fx.impact('player', 0, 'large');
+    for (let i = 0; i < 4; i++) fx.frame(r, [body()], 40, minimal);
+    expect(r.px.some((p) => WARD_GLINT.includes(p.colour))).toBe(false);
   });
 });

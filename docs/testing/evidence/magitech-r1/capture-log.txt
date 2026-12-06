@@ -1,0 +1,25 @@
+phone-thrust-wake +1178ms: tick 31, ship shield 60000 hull 130000, mining false
+phone-thrust-wake-late +1843ms: tick 52, ship shield 60000 hull 130000, mining false
+phone-thrust-reduced-wake +1846ms: tick 55, ship shield 60000 hull 130000, mining false
+phone-firing-conjure +930ms: tick 27, ship shield 60000 hull 130000, mining false, hostile shield 30118 hull 140000
+phone-firing-conjure-b +1437ms: tick 41, ship shield 60000 hull 130000, mining false, hostile shield 30118 hull 140000
+phone-firing-red-wake +1798ms: tick 54, ship shield 52800 hull 130000, mining false, hostile shield 20236 hull 140000
+phone-ward-ward +1538ms: tick 45, ship shield 56400 hull 130000, mining false, hostile shield 20236 hull 140000
+phone-ward-ward-b +3044ms: tick 90, ship shield 42000 hull 130000, mining false, hostile shield 472 hull 140000
+phone-mining-sigil +969ms: tick 25, ship shield 60000 hull 130000, mining true
+phone-mining-sigil-b +1477ms: tick 40, ship shield 60000 hull 130000, mining true
+phone-scavenger-green +1086ms: tick 34, ship shield 60000 hull 130000, mining false, hostile shield 0 hull 31629
+phone-scavenger-green-firing +1515ms: tick 45, ship shield 57600 hull 130000, mining false, hostile shield 0 hull 18258
+pc-thrust-wake +1064ms: tick 35, ship shield 60000 hull 130000, mining false
+pc-thrust-wake-late +1766ms: tick 56, ship shield 60000 hull 130000, mining false
+pc-thrust-reduced-wake +1786ms: tick 54, ship shield 60000 hull 130000, mining false
+pc-firing-conjure +858ms: tick 26, ship shield 60000 hull 130000, mining false, hostile shield 30118 hull 140000
+pc-firing-conjure-b +1310ms: tick 40, ship shield 60000 hull 130000, mining false, hostile shield 30118 hull 140000
+pc-firing-red-wake +1795ms: tick 55, ship shield 52800 hull 130000, mining false, hostile shield 20236 hull 140000
+pc-ward-ward +1798ms: tick 55, ship shield 52800 hull 130000, mining false, hostile shield 20236 hull 140000
+pc-ward-ward-b +2947ms: tick 90, ship shield 42000 hull 130000, mining false, hostile shield 472 hull 140000
+pc-mining-sigil +944ms: tick 31, ship shield 60000 hull 130000, mining true
+pc-mining-sigil-b +1442ms: tick 46, ship shield 60000 hull 130000, mining true
+pc-scavenger-green +1078ms: tick 31, ship shield 60000 hull 130000, mining false, hostile shield 0 hull 31629
+pc-scavenger-green-firing +1592ms: tick 45, ship shield 57600 hull 130000, mining false, hostile shield 0 hull 18258
+console errors: none

@@ -1,5 +1,5 @@
 import type Phaser from 'phaser';
-import { SIDE_LOOKS, type ShotSide } from './weapon-fx.ts';
+import { SIDE_LOOKS, type ShotSide, type SideLook } from './weapon-fx.ts';
 
 /**
  * Drawing the side-coded shots (src/render/weapon-fx.ts has the rules): bolts, beams, muzzle flashes and missiles,
@@ -9,12 +9,12 @@ import { SIDE_LOOKS, type ShotSide } from './weapon-fx.ts';
 type G = Phaser.GameObjects.Graphics;
 
 /**
- * One bolt `progress` (0..1) of the way from (x0, y0) to (x1, y1): ours a long dash, outlined teal, with a solid trail;
+ * One bolt `progress` (0..1) of the way from (x0, y0) to (x1, y1): ours a long dash, outlined violet, with a solid trail;
  * theirs a diamond head, outlined coral, with a broken trail. `core` is the weapon's own colour; `length` its dash.
- * `rimmed` (the player's own guns, M6-COMBAT-03): a dark rim under the outline and a longer, brighter trail.
+ * `rimmed` (the player's own guns, M6-COMBAT-03): a dark rim under the outline and a longer, brighter trail. `look`:
+ * the side's look, or a faction's magic look (weapon-fx.ts MAGIC_SHOT_LOOKS).
  */
-export function drawBolt(g: G, side: ShotSide, x0: number, y0: number, x1: number, y1: number, progress: number, core: number, length: number, rimmed = false, slug = false): void {
-  const look = SIDE_LOOKS[side];
+export function drawBolt(g: G, side: ShotSide, x0: number, y0: number, x1: number, y1: number, progress: number, core: number, length: number, rimmed = false, slug = false, look: SideLook = SIDE_LOOKS[side]): void {
   const d = Math.hypot(x1 - x0, y1 - y0) || 1;
   const ux = (x1 - x0) / d;
   const uy = (y1 - y0) / d;
@@ -81,8 +81,7 @@ export function drawBeam(g: G, side: ShotSide, x0: number, y0: number, x1: numbe
  * gun). `rimmed` (the player's own guns, M6-COMBAT-03): a dark-rimmed 5-pixel core and diagonal sparks, so your own
  * fire reads bigger than anything shot at you.
  */
-export function drawFlash(g: G, side: ShotSide, x: number, y: number, size = 1, rimmed = false): void {
-  const look = SIDE_LOOKS[side];
+export function drawFlash(g: G, side: ShotSide, x: number, y: number, size = 1, rimmed = false, look: SideLook = SIDE_LOOKS[side]): void {
   const r = 1 + size;
   if (rimmed) {
     g.fillStyle(look.rim, 1).fillRect(x - 3, y - 2, 7, 5).fillRect(x - 2, y - 3, 5, 7);

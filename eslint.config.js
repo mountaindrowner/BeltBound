@@ -13,6 +13,14 @@ export default tseslint.config(
     },
   },
   {
+    // Concept pages under docs/design are plain browser scripts published as artifacts.
+    files: ['docs/design/**/*.js'],
+    languageOptions: {
+      sourceType: 'script',
+      globals: Object.fromEntries(['window', 'document', 'Image', 'ResizeObserver', 'addEventListener', 'innerWidth', 'matchMedia', 'performance', 'requestAnimationFrame', 'setInterval', 'console'].map((g) => [g, 'readonly'])),
+    },
+  },
+  {
     // Domain is pure simulation: no renderer, DOM, storage or platform imports (masterplan §05.1).
     files: ['src/domain/**/*.ts'],
     rules: {

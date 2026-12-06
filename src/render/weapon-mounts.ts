@@ -1,5 +1,6 @@
 import type { RegistrySprite } from './asset-registry.ts';
 import { barrelLength } from './weapon-fx.ts';
+import { MAGIC_VIOLET } from './magic-palette.ts';
 
 /**
  * Where each fitted gun's tracer leaves the hull (art rules: "beam and exhaust origins come from anchors,
@@ -47,18 +48,20 @@ export interface TracerStyle {
 }
 
 const STYLES: Readonly<Record<string, TracerStyle>> = {
-  // Autocannon: heavy amber rounds, two a second (M6-COMBAT-01: bigger, slower shots read better than a stream).
-  'module.weapon.autocannon-mk1': { colour: 0xe2ad58, core: 0xffe1a0, length: 7, width: 1, speed: 480, beam: false },
-  // Pulse laser: a pale pulse the whole way, three every two seconds.
-  'module.weapon.pulse-laser-mk1': { colour: 0x74c5b3, core: 0xc2f1da, length: 0, width: 1, speed: 0, beam: true },
+  // Autocannon: heavy rounds, two a second (M6-COMBAT-01: bigger, slower shots read better than a stream); violet-white
+  // tracers since the Magitech retrofit R1 (amber before).
+  'module.weapon.autocannon-mk1': { colour: MAGIC_VIOLET[4], core: MAGIC_VIOLET[5], length: 7, width: 1, speed: 480, beam: false },
+  // Pulse laser: a pulse the whole way, three every two seconds; violet with a white core (Magitech R1; pale teal before).
+  'module.weapon.pulse-laser-mk1': { colour: MAGIC_VIOLET[2], core: MAGIC_VIOLET[5], length: 0, width: 1, speed: 0, beam: true },
   // Ion cannon: slow violet bolts that crackle.
   'module.weapon.ion-cannon-mk1': { colour: 0x8770c1, core: 0xf1d9ff, length: 9, width: 2, speed: 330, beam: false },
   // Railgun: a white-violet streak the whole way on each slug, fading over a few frames.
   'module.weapon.railgun-mk1': { colour: 0xbba5e5, core: 0xffffff, length: 0, width: 1, speed: 0, beam: false, kind: 'rail' },
   // Missile rack: the missiles are drawn as themselves (src/domain missiles in flight).
   'module.weapon.missile-rack-mk1': { colour: 0xef8269, core: 0xffd6a8, length: 0, width: 1, speed: 0, beam: false, kind: 'missile' },
-  // Plasma lance: a thick orange beam with a white-hot core that flickers, burning while it fires (the late, fast gun).
-  'module.weapon.plasma-lance-mk1': { colour: 0xf08a3c, core: 0xfff6d8, length: 0, width: 2, speed: 0, beam: true, kind: 'lance' },
+  // Plasma lance: a thick beam with a white-hot core that flickers, burning while it fires (the late, fast gun); deep
+  // violet since the Magitech retrofit R1 (orange before), so it stays the heaviest beam beside the pulse laser.
+  'module.weapon.plasma-lance-mk1': { colour: MAGIC_VIOLET[1], core: MAGIC_VIOLET[5], length: 0, width: 2, speed: 0, beam: true, kind: 'lance' },
 };
 
 /** A gun's look: its own, or its standard edition's (editions share the gun's art and fire). */

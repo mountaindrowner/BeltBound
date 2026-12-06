@@ -6,14 +6,16 @@ import type { ArcDef, MountKind, WeaponDef } from '../domain/content-types.ts';
 import { firesOn } from '../domain/damage.ts';
 import type { RegistrySprite } from './asset-registry.ts';
 import { rotateAnchor } from './pixel-math.ts';
+import { MAGIC_GREEN, MAGIC_RED, MAGIC_VIOLET } from './magic-palette.ts';
 
 /**
  * Who fired what, at a glance (M6-COMBAT-01; owner: "I can't tell who's from who … a unique look for ours, maybe a
  * different shading or bordering"). Every shot carries its side in three ways, so hue is never the only cue
  * (masterplan accessibility):
  *
- * - **Ours** (the player and allies): a long dash with a teal outline, a pale core and a short solid trail; beams
- *   carry a teal edge on both sides; missiles a teal rim and an unbroken trail; the muzzle flash is a pale cross.
+ * - **Ours** (the player and allies): a long dash with a violet outline (magic violet since the Magitech retrofit R1;
+ *   teal before), a pale core and a short solid trail; beams carry a violet edge on both sides; missiles a violet rim
+ *   and an unbroken trail; the muzzle flash is a pale cross.
  * - **Theirs** (hostiles): a diamond head with a coral outline, a hot core and a broken (dotted) trail; beams carry a
  *   broken coral edge; missiles a coral rim and a dotted trail; the muzzle flash is a coral star.
  *
@@ -41,10 +43,20 @@ export interface SideLook {
 }
 
 export const SIDE_LOOKS: Readonly<Record<ShotSide, SideLook>> = {
-  // coolant-teal 3 and 1; tessel-trace 3 (near white) for the flash.
-  ours: { outline: 0x74c5b3, rim: 0x235f67, trail: 0xc2f1da, head: 'dash', trailStyle: 'solid', flash: 0xf2ffff, flashShape: 'cross' },
+  // Magic violet (Magitech R1, src/render/magic-palette.ts): light outline, dark rim, pale trail, white flash.
+  ours: { outline: MAGIC_VIOLET[3], rim: MAGIC_VIOLET[0], trail: MAGIC_VIOLET[4], head: 'dash', trailStyle: 'solid', flash: MAGIC_VIOLET[5], flashShape: 'cross' },
   // pelagi-coral 2 and 0; hazard-red 3 for the dotted trail and the flash.
   theirs: { outline: 0xc4557f, rim: 0x4a1f45, trail: 0xef8269, head: 'diamond', trailStyle: 'broken', flash: 0xef8269, flashShape: 'star' },
+};
+
+/**
+ * Enemy magic (Magitech R1, docs/adr/0003-magitech-direction.md): a Red Wake or scavenger hostile's fire keeps the
+ * "theirs" shape (diamond head, broken trail, star flash) in its faction's magic ramp; any other hostile keeps
+ * SIDE_LOOKS.theirs. `core` is the bolt's hot centre in place of HOSTILE_CORE.
+ */
+export const MAGIC_SHOT_LOOKS: Readonly<Record<'red' | 'green', SideLook & { readonly core: number }>> = {
+  red: { ...SIDE_LOOKS.theirs, outline: MAGIC_RED[2], rim: MAGIC_RED[0], trail: MAGIC_RED[3], flash: MAGIC_RED[3], core: MAGIC_RED[4] },
+  green: { ...SIDE_LOOKS.theirs, outline: MAGIC_GREEN[2], rim: MAGIC_GREEN[0], trail: MAGIC_GREEN[3], flash: MAGIC_GREEN[3], core: MAGIC_GREEN[4] },
 };
 
 /**
