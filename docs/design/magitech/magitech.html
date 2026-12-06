@@ -33,41 +33,74 @@ p{margin:0 0 10px;max-width:68ch}
 .card dt{font-weight:600;font-size:14px;color:var(--vio)}
 .enemy dt{color:var(--red)}
 .card dd{margin:0;font-size:15px}
+.trio{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,.8fr) minmax(0,1.2fr);gap:20px;align-items:center}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:center}
 .steps{margin:0;padding-left:22px;display:grid;gap:8px}
 .q{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:10px}
 .q b{display:block;margin-bottom:4px}
 .q i{color:var(--gold);font-style:normal}
+.cv{image-rendering:pixelated;display:block;width:100%;height:auto;border-radius:10px;background:#070a16}
+.cvbox{background:#070a16;border:1px solid var(--line);border-radius:14px;padding:10px;display:grid;gap:8px;justify-items:center}
+.cvbox .cv{max-width:380px}
+.legend4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));font-size:13px;color:var(--soft);text-align:center;width:100%;max-width:400px}
+.pill{display:inline-block;font-size:13px;font-weight:600;color:#0b0f1c;background:var(--gold);border-radius:99px;padding:2px 10px;margin-bottom:10px}
 .note{font-size:13px;color:var(--soft);border-top:1px solid var(--line);padding-top:12px;margin-top:8px}
-@media(max-width:860px){.hero,.two{grid-template-columns:1fr}.grid3{grid-template-columns:1fr}}
+@media(max-width:860px){.hero,.two,.trio{grid-template-columns:1fr}.grid3{grid-template-columns:1fr}}
 </style>
 
 <div class="band hero">
   <div>
+    <span class="pill">Alternative option, on hold</span>
     <h1>Magitech</h1>
     <p>The same belt and the same ships. Machines still do the heavy work. Runes cut into humstone do what machines can't: hold a ship's momentum, bend a shot, split a rock along its seam.</p>
     <p class="soft">Humstone is a crystal ore that holds a charge and hums when it's full. You mine it, so magic is part of the economy, not a gift.</p>
     <div class="rules">
       <div class="rule"><span class="dot" style="background:var(--gold)">1</span><div><b>Tech makes the power, magic spends it.</b> The reactor charges the ship's humstone. Runes spend that charge to move force or light. Magic never makes ore or matter out of nothing.</div></div>
-      <div class="rule"><span class="dot" style="background:var(--vio)">2</span><div><b>Every rune has a cost.</b> Using one makes the crystal ring, the way guns make heat. Push it too hard and the crystal cracks, and only mined humstone replaces it.</div></div>
+      <div class="rule"><span class="dot" style="background:var(--vio)">2</span><div><b>Magic has its own bar.</b> Every rune spends charge from it, and it refills by itself over time. Mined humstone tops it up at once. Push the crystal too hard and it rings and then cracks, the way guns overheat.</div></div>
       <div class="rule"><span class="dot" style="background:var(--cy)">3</span><div><b>You can read it at a glance.</b> Magic glows blue-violet, leaves drifting motes, works through geometric circles and catches a prismatic glint on its crystals. Enemy magic is red for the Red Wake and green for the scavengers.</div></div>
     </div>
   </div>
   <div class="stagebox">
-    <img class="pix" src="kestrel-pair.png" alt="Today's Kestrel beside the Magitech Kestrel: crystal cockpit, rune bands, a resonance arc between the nose prongs and spell-light engines" width="672" height="420">
+    <img class="pix" src="kestrel-pair.png" alt="Today's Kestrel beside the Magitech Kestrel: crystal cockpit, crystal bands, an arc of light between the nose prongs, purple engine fire and two small gems floating beside the hull" width="672" height="420">
     <div class="cap"><span>Kestrel today</span><span>Magitech Kestrel</span></div>
   </div>
 </div>
 
 <div class="band">
+  <h2>In motion</h2>
+  <p class="soft">Drawn live in pixels, frame by frame, the way the game would draw them.</p>
+  <div class="two">
+    <div class="cvbox"><canvas class="cv" id="cvFlight" aria-label="The Magitech Kestrel flying up the screen with purple engine fire, a trail of fading spinning triangles and diamonds behind it, and two small gems circling the hull"></canvas></div>
+    <div>
+      <h3>Purple fire, geometric wake</h3>
+      <p>No circle behind the ship any more. The engines burn purple, like today's fire in a new colour. As the ship flies it sheds small facets, triangles and diamonds, that spin and fade behind it. A geometric shadow, not a blast.</p>
+      <h3>Gems that orbit</h3>
+      <p>Two small gems circle the hull, passing behind it and then in front, and drop motes as they go. They spin fast when the magic bar is full and slow down as it drains, so you can read your charge without looking at the bar.</p>
+    </div>
+  </div>
+  <div class="two" style="margin-top:24px">
+    <div>
+      <h3>Weapons conjure a shape first</h3>
+      <p>Before a magic shot, a shape appears in front of the barrel and turns in 3D. It grows, folds into the muzzle with a flash, and the shot leaves with a short trail of triangles.</p>
+      <p>The shape is the job, now in 3D: a <b>cube</b> for flight, a <b>pyramid with three sides</b> for weapons, a <b>hexagon prism</b> for wards and a <b>ring with a bar through it</b> for mining. An enemy's shape tells you what it is about to do, and its size tells you how hard.</p>
+    </div>
+    <div class="cvbox">
+      <canvas class="cv" id="cvConjure" aria-label="A side gun on a hull wall: a spinning three-sided pyramid of light grows in front of the barrel, collapses into the muzzle with a flash and a bolt fires to the right"></canvas>
+      <canvas class="cv" id="cvShapes" aria-label="Four shapes turning in 3D: a cube, a three-sided pyramid, a hexagon prism and a ring with a bar through it"></canvas>
+      <div class="legend4"><span>Flight</span><span>Weapons</span><span>Wards</span><span>Mining</span></div>
+    </div>
+  </div>
+</div>
+
+<div class="band">
   <h2>Flight and weapons</h2>
-  <p><b>Shapes mean jobs.</b> Every magic circle carries a shape that says what it does, so you can read an enemy's magic before it acts: <b>square</b> for flight, <b>triangle</b> for weapons, <b>hexagon</b> for wards, and a circle <b>split by a line</b> for mining (the line is the seam).</p>
+  <p><b>Shapes mean jobs.</b> Every piece of magic carries a shape that says what it does, so you can read an enemy's magic before it acts: <b>square</b> for flight, <b>triangle</b> for weapons, <b>hexagon</b> for wards, and a circle <b>split by a line</b> for mining (the line is the seam). Flat on runes and plates; turning in 3D when the magic is at work.</p>
   <div class="two">
     <div>
       <h3>Flight</h3>
-      <p>Thrusters still push. A flight circle (with a square inside) behind the main engine grips the ship's momentum, so it can stop dead or snap round a corner. Each grip spends charge. With the crystal empty, the ship drifts on plain thrusters like today.</p>
+      <p>Thrusters still push. Magic grips the ship's momentum, so it can stop dead or snap round a corner, and a small cube flickers at the engines as it does. Each grip spends charge. With the bar empty, the ship flies on plain thrusters like today.</p>
       <h3>Shields</h3>
-      <p>Shields become wards, a skin of light from a crystal mast. They work like today's shields but recharge from the crystal, not the reactor, so a long fight drains your magic.</p>
+      <p>Shields become wards, a skin of light from a crystal. They work like today's shields but draw on the magic bar, not the reactor, so a long fight drains your magic.</p>
     </div>
     <div class="stagebox">
       <img class="pix" src="weapons-8x.png" alt="A turret on a square base plate with a blue-violet crystal ring as its swivel; a side mount flush on the hull with a crystal focus at the barrel's end; a missile with a seeker rune on its warhead" width="576" height="176">
@@ -76,7 +109,7 @@ p{margin:0 0 10px;max-width:68ch}
   </div>
   <div class="grid3" style="margin-top:16px">
     <div class="card"><h3>Turrets</h3><p>Your square base plate, with the round swivel drawn as a blue-violet crystal ring. The ring is what turns the gun, so a turret with a spent crystal still fires but turns slowly.</p></div>
-    <div class="card"><h3>Side guns</h3><p>Mounted by your rule: the widest edge on the hull, the barrel centred on the far side. A crystal focus at the barrel's end gives each round a charge that cuts through wards.</p></div>
+    <div class="card"><h3>Side guns</h3><p>Mounted by your rule: the widest edge on the hull, the barrel centred on the far side. A crystal focus at the barrel's end conjures the weapon shape, and the charged round cuts through wards.</p></div>
     <div class="card"><h3>Missiles</h3><p>Each warhead carries a seeker mark, so it curves after its target. Point defence, or a ward pulse, scrubs the mark off, and the missile then flies straight.</p></div>
   </div>
 </div>
@@ -91,6 +124,34 @@ p{margin:0 0 10px;max-width:68ch}
   <h2>The first enemies</h2>
   <p class="soft">The Ragline crews steal their crystals and run them too hard. Their magic is stronger for a moment and then it breaks. Red Wake magic is red, scavenger magic is green; both show broken circles and never the prismatic glint.</p>
   <div class="grid3" id="enemies"></div>
+</div>
+
+<div class="band">
+  <h2>Magic at rest</h2>
+  <p class="soft">Magic should be felt even when nobody is casting. These are the quiet signs, on ships and in the places you dock.</p>
+  <div class="grid3">
+    <div class="card"><h3>On every ship</h3><p>Crystals hum: a slow light runs along each crystal band and a prismatic glint catches the tip now and then. Gems float beside the hull in metal clasps or orbit it. Motes drift off anything charged.</p></div>
+    <div class="card"><h3>In the stations</h3><p>Crystal is grown, not only cut. Stations keep humstone gardens in their docking rings, and a dock glows brighter when a full crystal is moored. Traders hang charged gems over their stalls as signs, and the gems chime when ships pass.</p></div>
+    <div class="card"><h3>In the makers</h3><p>Each shipyard treats magic its own way. Union Works stencils runes on like safety markings and bolts crystals into cages. Vela Dynamics etches runes like jewellery and sets its crystals bare. A glance at a ship's crystals tells you who built it.</p></div>
+  </div>
+</div>
+
+<div class="band">
+  <span class="pill">New ship</span>
+  <h2>Heron (working name)</h2>
+  <p>A ship that only makes sense with both sciences. <b>The hull is science:</b> steel, armour plates, a glass cockpit. <b>It is lifted by magic:</b> four long crystals on outrigger arms carry it, so it has no main engine. <b>It is protected by magic:</b> a hexagon crystal on its back throws a ward around the hull. <b>Its guns are both:</b> flak cannons that fire crystal shells.</p>
+  <div class="trio" style="margin-top:12px">
+      <div class="stagebox"><img class="pix" src="heron-8x.png" alt="The Heron, still: a steel hull with orange armour plates and a teal cockpit, two flak barrels at the prow, four long blue-violet crystals on outrigger arms, a hexagon-framed crystal on its back and a small crystal at the tail" width="384" height="464" style="max-height:420px;width:auto"></div>
+      <div class="cvbox"><canvas class="cv" id="cvHeron" aria-label="The Heron hovering: motes fall from its four lift crystals, a hexagon ward flickers around it, and its flak barrels conjure small spinning pyramids, fire, and the shells burst into triangle shards"></canvas></div>
+    <div class="card" style="background:transparent;border:0;padding:0">
+      <dl>
+        <dt>Lift</dt><dd>The four crystals grip space and pull the ship along, with no exhaust. It glides quietly, turns on the spot and hangs still without drifting. Lift spends charge slowly. With the bar empty it crawls on its small steering thrusters.</dd>
+        <dt>Ward</dt><dd>The crystal in the hexagon frame on its back throws a hexagon ward around the whole ship. It flickers where it takes a hit and refills from the magic bar.</dd>
+        <dt>Flak</dt><dd>Two flak cannons at the prow. Each barrel conjures a small spinning pyramid before it fires, and the shell bursts into crystal shards that shred missiles and small craft. The shards cut through enemy wards.</dd>
+        <dt>How it plays</dt><dd>Heavier and steadier than the Kestrel. Lift, ward and flak all draw on the same magic bar, so the choice is always which one to feed: run, hold, or fight.</dd>
+      </dl>
+    </div>
+  </div>
 </div>
 
 <div class="band two">
@@ -110,22 +171,21 @@ p{margin:0 0 10px;max-width:68ch}
 
 <div class="band">
   <h2>Questions for you</h2>
-  <div class="q"><b>1. Is Magitech a new game, a new direction for BELTBORN, or one region or faction inside BELTBORN?</b><i>Suggested:</i> treat it as a separate concept for now. Nothing in BELTBORN changes until you decide.</div>
-  <div class="q"><b>2. Where does the magic come from?</b><i>Suggested:</i> humstone mined in the belt, as on this page, so magic ties into mining and trade. The other option is people or aliens who can cast it themselves.</div>
-  <div class="q"><b>3. Should magic have its own bar?</b><i>Suggested:</i> yes, a charge bar beside power and heat, with the crystal's ring working like heat.</div>
-  <div class="q"><b>4. Is a circle split by a line right for mining?</b><i>Suggested:</i> yes. The line is the seam the rock splits along.</div>
-  <div class="q"><b>5. Proper art next?</b><i>Suggested:</i> these sketches are drawn by script over today's sprites. Once you pick a direction, a small PixelLab batch (about 40 images) would make real Magitech versions of these six ships. That spends PixelLab credits, so it needs your go-ahead and a budget.</div>
-  <p class="note">Concept sketches only. Every picture here is today's candidate art with a magic layer added by script, and none of it is in the game.</p>
+  <div class="q"><b>1. Is a circle split by a line the right shape for mining?</b><i>Suggested:</i> yes. The line is the seam the rock splits along, and in 3D it becomes a ring with a bar through it.</div>
+  <div class="q"><b>2. What should the new ship be called?</b><i>Suggested:</i> Heron, for a tall, still bird that hangs over the water before it strikes.</div>
+  <div class="q"><b>3. Where does the Heron fit, if Magitech goes ahead?</b><i>Suggested:</i> a mid-campaign ship you earn after mining enough humstone, so it rewards learning the magic.</div>
+  <div class="q"><b>4. Should gems orbit the hull to show charge?</b><i>Suggested:</i> yes. Fast gems mean a full bar and slow gems mean a low one, so charge reads on the ship itself.</div>
+  <p class="note">Concept sketches only, kept as an alternative option. The ship pictures are today's candidate art with a magic layer added by script; the Heron and the moving pieces are drawn by script from scratch. None of it is in the game.</p>
 </div>
 
 <script>
 {
 const SHIPS=[
- {img:'kestrel',name:'Kestrel',tag:'Union Works survey-miner, your first ship',art:'Crystal cockpit; the hazard bands on the nose prongs and pods become crystal bands; gems in metal clasps on the prong tips, humming with an arc of light; blue-violet engine light with a square flight circle behind it and a trail of motes.',does:'The nose prongs are the tuning fork for seam mining. The flight circle lets it stop and turn sharply for a few seconds of charge.',plays:'Forgiving, as today. A big crystal for a small ship, so beginners can lean on magic while they learn.'},
- {img:'pipit',name:'Pipit',tag:'Vela Dynamics courier',art:'Trails of light run along the outer edges of the wing pods; crystal glass and a nose gem; a square flight circle and motes trail behind the engines.',does:'Glide: after a burst of thrust, the light feathers carry it at full speed with the engines off, spending charge instead of fuel and making no heat.',plays:'The fastest charge refill but the smallest crystal. Short, bright bursts, for runs where speed matters.'},
+ {img:'kestrel',name:'Kestrel',tag:'Union Works survey-miner, your first ship',art:'Crystal cockpit; the hazard bands on the nose prongs and pods become crystal bands; gems in metal clasps on the prong tips, humming with an arc of light; purple engine fire with a wake of spinning facets; two small gems orbit the hull.',does:'The nose prongs are the tuning fork for seam mining. Its gripped flight lets it stop and turn sharply for a few seconds of charge.',plays:'Forgiving, as today. A big crystal for a small ship, so beginners can lean on magic while they learn.'},
+ {img:'pipit',name:'Pipit',tag:'Vela Dynamics courier',art:'Trails of light run along the outer edges of the wing pods; crystal glass and a nose gem; small gems float beside the pods, and motes trail behind the purple engine fire.',does:'Glide: after a burst of thrust, the light feathers carry it at full speed with the engines off, spending charge instead of fuel and making no heat.',plays:'The fastest charge refill but the smallest crystal. Short, bright bursts, for runs where speed matters.'},
  {img:'burro',name:'Burro',tag:'Union Works cargo skiff',art:'A crystal glows in the heart of every crate; the cage frames light up blue-violet; clasped gems on the two antennas.',does:'Lightening crystals take weight off a full hold, so a loaded Burro flies like an empty one while the charge lasts.',plays:'You choose when to spend: light on the long haul, heavy and slow when the crystal runs dry.'}];
 const FOES=[
- {img:'gnat',name:'Scavenger swarm skiff',tag:'Gnat, never alone for long',art:'A cracked green crystal lashed to its pod; a broken square circle under its engine; a faint ghost where it was a moment ago.',does:'Blink-hops: it jumps a short distance at a time. When it dies, the crystal bursts and drops humstone shards.',plays:'Watch the crystal: it dims while the hop recharges. That is the moment to shoot.'},
+ {img:'gnat',name:'Scavenger swarm skiff',tag:'Gnat, never alone for long',art:'A cracked green crystal lashed to its pod; a faint ghost where it was a moment ago.',does:'Blink-hops: it jumps a short distance at a time. When it dies, the crystal bursts and drops humstone shards.',plays:'Watch the crystal: it dims while the hop recharges. That is the moment to shoot.'},
  {img:'jackal',name:'Red Wake skirmisher',tag:'Jackal in Red Wake colours',art:'A red hunt mark on its chest, a weapon triangle in a broken circle; cracked gems on the claw tips.',does:'It marks you with the hunt mark. While you are marked, its rounds lean toward you.',plays:'Break the mark by putting a rock between you, or with a ward pulse.'},
  {img:'sifter',name:'Red Wake missile raider',tag:'Sifter with a welded-on rack',art:'Every warhead in its rack glows red, under a broken weapon circle.',does:'Its missiles curve after you instead of flying straight.',plays:'Point defence or a ward pulse scrubs the marks, and the missiles go dumb. Close in fast, as you do today.'}];
 const card=(s,foe)=>`<div class="card${foe?' enemy':''}"><div class="stagebox"><img class="pix" src="${s.img}-pair.png" alt="${s.name} today and as Magitech" style="max-height:300px;width:auto"></div><div><h3>${s.name}</h3><div class="tag">${s.tag}</div></div><dl><dt>What you see</dt><dd>${s.art}</dd><dt>What the magic does</dt><dd>${s.does}</dd><dt>How it plays</dt><dd>${s.plays}</dd></dl></div>`;
@@ -133,3 +193,4 @@ document.getElementById('ships').innerHTML=SHIPS.map(s=>card(s,false)).join('');
 document.getElementById('enemies').innerHTML=FOES.map(s=>card(s,true)).join('');
 }
 </script>
+<script src="motion.js"></script>

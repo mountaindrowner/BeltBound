@@ -136,6 +136,9 @@ class Ship:
         if P['prism']: s.put(x + 1, y - h, P['prism'][1], s.top)
         s.put(x - 1, y, CLAMP); s.put(x + 2, y, CLAMPD)
         if crack: s.put(x, y - h // 2, P['w']); s.put(x + 1, y - h // 2 + 1, P['w'])
+    def float_gem(s, x, y):
+        P = s.pal; s.put(x, y, P['w'], s.top); s.put(x, y + 1, P['l'], s.top); s.put(x + 1, y + 1, P['m'], s.top); s.put(x, y + 2, P['m'], s.top)
+        if P['prism']: s.put(x + 1, y, P['prism'][0][:3] + (200,), s.top)
     def done(s):
         out = Image.new('RGBA', s.im.size, (0, 0, 0, 0)); out.alpha_composite(s.fx); out.alpha_composite(s.im); out.alpha_composite(s.top); return out
 
@@ -149,8 +152,9 @@ k.glass()
 for r in ((14, 4, 16, 5), (14, 8, 16, 11), (24, 9, 26, 12), (2, 34, 6, 37), (34, 34, 38, 37)):
     k.remap(r, {OUTL[:3]: 'm', (226, 173, 88): 'w', (186, 123, 56): 'l'})
 k.put(14, 1, CLEAN['l']); k.put(15, 1, CLEAN['m']); k.gem(14, 0, 3); k.gem(25, 6, 2)
+k.done().save(f'{OUT}/kestrel-body.png'); print('kestrel engines', k.engines())
+k.float_gem(-4, 22); k.float_gem(42, 28)
 for x0, x1, yb in k.engines(): k.plume(x0, x1, yb, 8 if x1 - x0 > 8 else 5, seed=x0)
-k.sigil(20, 53, 5, 'flight')                      # drift circle behind the main engine
 for i, x in enumerate(range(16, 25)):              # the fork humming
     y = round(-4 + (x - 16) * 0.6 - 2.2 * math.sin((x - 16) / 8 * math.pi))
     if i % 2 == 0: k.put(x, y, CLEAN['l'][:3] + (210,), k.top)
@@ -168,7 +172,7 @@ for t in range(10):
     for x in (0, 1, 26, 27): p.put(x, 31 + t, CLEAN['m'][:3] + (a,), p.fx)
 for x0, x1, yb in p.engines(): p.plume(x0, x1, yb, 6, seed=x0)
 p.gem(13, 2, 2)
-p.sigil(14, 42, 4, 'flight')
+p.float_gem(-5, 12); p.float_gem(30, 18)
 p.motes(-2, 30, 32, 49, 14, seed=4)
 ships['pipit'] = ('hull.vela.pipit', p.done())
 
@@ -179,8 +183,8 @@ for r in ((5, 13, 17, 31), (22, 13, 34, 31)):
     b.remap(r, {(129, 80, 46): 'w', (112, 136, 154): 'm'})
 b.halo((4, 13, 35, 31), CLEAN['l'], 70)
 b.put(16, 4, CLEAN['l']); b.put(21, 4, CLEAN['l']); b.gem(16, 3, 2); b.gem(21, 3, 2)
+b.float_gem(-4, 8); b.float_gem(42, 20)
 for x0, x1, yb in b.engines(): b.plume(x0, x1, yb, 6, seed=x0)
-b.sigil(19, 48, 4, 'flight')
 b.motes(0, 40, 42, 57, 14, seed=6)
 ships['burro'] = ('hull.union.burro', b.done())
 
@@ -195,7 +199,6 @@ for y in range(ghost.height):
         if gs[x, y][3] and (x + y) % 2 == 0: gp[x + PAD - 6, y + PAD + 5] = GREEN['m'][:3] + (70,)
 gl.alpha_composite(g.fx); g.fx = gl
 for x0, x1, yb in g.engines(): g.plume(x0, x1, yb, 7, wobble=1, seed=7)
-g.sigil(12, 33, 4, 'flight', broken=0.35, seed=8)
 g.motes(-6, 18, 18, 38, 14, seed=5)
 ships['gnat'] = ('hull.ragline.gnat', g.done())
 
