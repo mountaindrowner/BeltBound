@@ -100,6 +100,8 @@ export class MonitorScreen {
       'div',
       { class: 'mon-fx', 'aria-hidden': 'true' },
       h('div', { class: 'mon-glass-box' }, h('div', { class: 'mon-glass' }, h('i', { class: 'mon-roll' })), h('div', { class: 'mon-boot' }, h('i', { class: 'mon-boot-line' }), this.bootText)),
+      // Magitech R3: a small violet crystal held in a clasp on the bezel (decoration only; nothing on the screen changes for it).
+      h('i', { class: 'mon-gem' }, h('b', {})),
     );
     root.append(this.fx);
     this.ghost = h('div', { class: 'mon-ghost', 'aria-hidden': 'true', hidden: true }, h('i', {}));

@@ -39,8 +39,8 @@ import { edgeMarkerPoint, type Rect } from './edge-markers.ts';
 import { lerp, lerpAngle, LOGICAL_HEIGHT, quantizeHeading, rotateAnchor } from './pixel-math.ts';
 import { advanceSkyClock, driftOffset, SkyBody, SkyScheduler, type SkyClock, type SkyDrift } from './sky-body.ts';
 import { pushOffset, REST_RIG, SPEED_EFFECTS_ENABLED, stepCamera, type CameraRig } from './flight-camera.ts';
-import { applyLook, ShipFx, ShipFxLayer, shipMagic } from './ship-fx-layer.ts';
-import { hostileMagic, MAGIC_VIOLET, PRISM, type MagicKind } from './magic-palette.ts';
+import { applyLook, flierShipMagic, ShipFx, ShipFxLayer, shipMagic } from './ship-fx-layer.ts';
+import { hostileMagic, MAGIC_VIOLET, OUR_MARKS, PRISM, type MagicKind } from './magic-palette.ts';
 import { CONJURE, conjureSize, drawConjure, drawMotes, drawSigil, sigilPose, stepConjure, type PixelPlot } from './magic-shapes.ts';
 import { SHIP_ANIM } from './ship-anim.ts';
 import { SHIP_FX } from './ship-fx.ts';
@@ -52,7 +52,7 @@ import { SPRITE_LIGHT_PIPELINE, SpriteLightPipeline, spriteLightSupported } from
 import { creatureClipFrame } from './creature-clip.ts';
 import { awakeRocks, bedsHere, falserockGroup, falserockPlan, latchedMites, mimicOf, MOON_ROCK, unfurlTicks } from '../domain/falserocks.ts';
 import { glintTint, gravelLayout, riderSpots, sleeperDrift, stirShake, unfurlFrame } from './falserock-draw.ts';
-import { ENCOUNTER_PROPS, trafficAt, trafficPlan, type TrafficPlan } from './station-traffic.ts';
+import { ENCOUNTER_PROPS, LANE_SPEED, trafficAt, trafficPlan, type TrafficPlan } from './station-traffic.ts';
 import { activeFind } from '../domain/random-encounters.ts';
 import { ShieldFx, type ShieldBody } from './shield-fx.ts';
 import { bubbleAxes, impactSize, patternFor, rimPoint } from './shield-look.ts';
@@ -73,6 +73,26 @@ const wallMargin = (collisionRadius: number, size: readonly [number, number]): n
 
 
 const TRADER_SPRITE = ENCOUNTER_PROPS.trader;
+/** Top speed the engines of a civilian lane ship are read against (Magitech R3): cruising at LANE_SPEED is a steady 60%. */
+const TRAFFIC_TOP = LANE_SPEED / 0.6;
+/** A hired escort's engines are read against this speed (its offer has none; they keep station on you). */
+const ESCORT_TOP = 120;
+
+/**
+ * Engine memory for a ship the simulation keeps no throttle for (hostiles, allies, escorts, traffic): its last place
+ * and time (ticks, fractional for interpolated traffic), the velocity read from them, and the drive's floor and ceiling.
+ */
+interface DrivenFx {
+  fx: ShipFx;
+  x: number;
+  y: number;
+  tick: number;
+  vx: number;
+  vy: number;
+  share: number;
+  low: number;
+  high: number;
+}
 const POD_SPRITE = ENCOUNTER_PROPS.pod;
 
 export interface FlightSceneDeps {
@@ -164,7 +184,11 @@ export class FlightScene extends Phaser.Scene {
   /** Engine and damage looks (M6-SHIP-FX-01, src/render/ship-fx-layer.ts): the player's ship and each hostile's. */
   private fx!: ShipFxLayer;
   private playerFx: ShipFx | null = null;
-  private readonly hostileFx = new Map<string, { fx: ShipFx; x: number; y: number; tick: number; vx: number; vy: number; share: number; low: number; high: number }>();
+  private readonly hostileFx = new Map<string, DrivenFx>();
+  /** Magitech R3: our violet fire on convoy freighters and hired escorts, and on civilian lane traffic (no glint). */
+  private readonly allyFx = new Map<string, DrivenFx>();
+  private readonly escortFx = new Map<string, DrivenFx>();
+  private trafficFx: (DrivenFx | null)[] = [];
   /** The pilot's last input as fed to the simulation (the brake drives the brake ports). */
   private lastInput: FlightInput = NO_INPUT;
   /** Real time for engine flicker; it stops while paused. */
@@ -269,7 +293,7 @@ export class FlightScene extends Phaser.Scene {
   private traffic: TrafficPlan = { lanes: [], drones: [], berths: [] };
   private trafficSprites: (Phaser.GameObjects.Image | null)[] = [];
   /** A trader in trouble (M6-WORLD-02 random encounter): where it was hailing from, the tick, and when its raiders were gone. */
-  private trader: { sprite: Phaser.GameObjects.Image; x: number; y: number; dx: number; dy: number; tick: number; clearTick: number | null } | null = null;
+  private trader: { sprite: Phaser.GameObjects.Image; fx: DrivenFx | null; x: number; y: number; dx: number; dy: number; tick: number; clearTick: number | null } | null = null;
   /** A drifting salvage find (M6-WORLD-02), drawn from the domain's `activeFind`. */
   private podSprite: Phaser.GameObjects.Image | null = null;
   /** The lead hostile as last drawn (so a creature calmed this tick can be left resting where it was). */
@@ -335,6 +359,9 @@ export class FlightScene extends Phaser.Scene {
     this.pendingFragments = [];
     this.playerFx = null;
     this.hostileFx.clear();
+    this.allyFx.clear();
+    this.escortFx.clear();
+    this.trafficFx = [];
     this.kits = [];
     this.kitKey = '';
     this.shields.clear();
@@ -471,7 +498,8 @@ export class FlightScene extends Phaser.Scene {
     for (const s of sector.stations) this.placeSprite(s.sprite, s.x, s.y, 0).setScale(s.scale);
     // Traffic under everything else that moves: shuttles on the gate lanes, drones, ships at their berths.
     this.traffic = trafficPlan(sector);
-    this.trafficSprites = trafficAt(this.traffic, 0, true).map((t) => (this.deps.registry.sprites[t.sprite] ? this.placeSprite(t.sprite, t.x, t.y, t.heading) : null));
+    const placed = trafficAt(this.traffic, 0, true);
+    this.trafficSprites = placed.map((t) => (this.deps.registry.sprites[t.sprite] ? this.placeSprite(t.sprite, t.x, t.y, t.heading) : null));
     // Every contact gets a sprite; ones who arrive with a mission stay hidden until they do.
     for (const c of sector.contacts) this.contactSprites.set(c.id, this.placeSprite(c.sprite, c.x, c.y, c.heading).setVisible(false));
     for (const site of sector.claimSites) this.add.image(site.x, site.y, 'sprites', site.sprite);
@@ -494,6 +522,9 @@ export class FlightScene extends Phaser.Scene {
     this.conjures.clear();
     this.hostileConjures.clear();
     this.overlay = this.add.graphics();
+    // Magitech R3: the lane ships (they come first) burn violet with their maker's wake, no prism glint; berths and drones
+    // idle. Made once the effects layer and the overlay exist.
+    this.trafficFx = this.trafficSprites.map((sprite, i) => (sprite !== null && i < this.traffic.lanes.length ? this.drivenFx(placed[i]!.sprite, sprite, 'civilian', placed[i]!.x, placed[i]!.y, game.state.tick) : null));
     this.syncRocks();
     this.syncColony();
     this.syncShipSprite();
@@ -812,25 +843,12 @@ export class FlightScene extends Phaser.Scene {
    * ship moves: speed as a share of its top speed burns the plume; a hard surge from slow flares it (boost); a hard
    * slow-down opens its brake ports. Disabled ships go dark and shed debris; damage follows its hull share.
    */
-  private hostileEngines(enemy: EnemyState, def: { readonly speed: number; readonly hull: number }, m: { fx: ShipFx; x: number; y: number; tick: number; vx: number; vy: number; share: number; low: number; high: number }, heading: number, sprite: Phaser.GameObjects.Image, hitFrom: number | null): void {
+  private hostileEngines(enemy: EnemyState, def: { readonly speed: number; readonly hull: number }, m: DrivenFx, heading: number, sprite: Phaser.GameObjects.Image, hitFrom: number | null): void {
     const state = this.deps.game.state;
     const paused = this.deps.isPaused();
     const dt = paused ? 0 : this.game.loop.delta;
-    if (state.tick !== m.tick) {
-      const secs = Math.max(STEP_SECONDS, (state.tick - m.tick) * STEP_SECONDS);
-      m.vx = (enemy.x - m.x) / secs;
-      m.vy = (enemy.y - m.y) / secs;
-      m.x = enemy.x;
-      m.y = enemy.y;
-      m.tick = state.tick;
-    }
-    const share = def.speed > 0 ? Math.min(1, Math.hypot(m.vx, m.vy) / def.speed) : 0;
     // A slow floor and a fast ceiling that drift back toward the current share: a surge or a slow-down stands out against them.
-    m.low = Math.min(share, m.low + (dt / 1000) * 0.6);
-    m.high = Math.max(share, m.high - (dt / 1000) * 0.8);
-    const surge = share - m.low > 0.25 && m.low < 0.35;
-    if (surge) m.low = share;
-    m.share = share;
+    const { share, surge, braking } = this.readDrive(m, enemy.x, enemy.y, state.tick, def.speed, dt, STEP_SECONDS);
     const dead = isDisabled(enemy, state.tick);
     m.fx.update({
       x: Math.round(enemy.x),
@@ -840,7 +858,7 @@ export class FlightScene extends Phaser.Scene {
       vy: m.vy,
       throttle: share > 0.05 ? 0.35 + 0.65 * share : 0,
       share,
-      braking: m.high - share > 0.2 && share > 0.08,
+      braking,
       surge,
       hullShare: def.hull > 0 ? enemy.hull / (def.hull * 1000) : 1,
       dead,
@@ -867,15 +885,23 @@ export class FlightScene extends Phaser.Scene {
         if (!meta) continue;
         sprite = this.add.image(0, 0, 'sprites', e.sprite).setOrigin(meta.pivot[0] / meta.size[0], meta.pivot[1] / meta.size[1]);
         this.escortSprites.set(e.id, sprite);
+        // Magitech R3: hired escorts fly with you, in our violet fire and their maker's wake.
+        const fx = this.drivenFx(e.sprite, sprite, 'ally', e.x, e.y, game.state.tick);
+        if (fx !== null) this.escortFx.set(e.id, fx);
         this.raiseShip();
         this.children.bringToTop(this.overlay);
       }
-      sprite.setPosition(Math.round(e.x), Math.round(e.y)).setRotation(quantizeHeading(e.heading));
+      const heading = quantizeHeading(e.heading);
+      sprite.setPosition(Math.round(e.x), Math.round(e.y)).setRotation(heading);
+      const fx = this.escortFx.get(e.id);
+      if (fx) this.drivenEngines(fx, sprite, e.x, e.y, heading, game.state.tick, ESCORT_TOP, e.hullPercent / 100, 1, true);
     }
     for (const [id, sprite] of this.escortSprites) {
       if (alive.has(id)) continue;
       sprite.destroy();
       this.escortSprites.delete(id);
+      this.escortFx.get(id)?.fx.destroy();
+      this.escortFx.delete(id);
     }
   }
 
@@ -1108,15 +1134,23 @@ export class FlightScene extends Phaser.Scene {
         const meta = this.deps.registry.sprites[a.sprite]!;
         sprite = this.add.image(0, 0, 'sprites', a.sprite).setOrigin(meta.pivot[0] / meta.size[0], meta.pivot[1] / meta.size[1]);
         this.allySprites.set(a.ship.id, sprite);
+        // Magitech R3: allies burn our violet fire with their maker's wake.
+        const fx = this.drivenFx(a.sprite, sprite, 'ally', a.ship.x, a.ship.y, game.state.tick);
+        if (fx !== null) this.allyFx.set(a.ship.id, fx);
         this.raiseShip();
         this.children.bringToTop(this.overlay);
       }
-      sprite.setPosition(Math.round(a.ship.x), Math.round(a.ship.y)).setRotation(quantizeHeading(a.ship.heading));
+      const heading = quantizeHeading(a.ship.heading);
+      sprite.setPosition(Math.round(a.ship.x), Math.round(a.ship.y)).setRotation(heading);
+      const fx = this.allyFx.get(a.ship.id);
+      if (fx) this.drivenEngines(fx, sprite, a.ship.x, a.ship.y, heading, game.state.tick, game.content.scenarios.convoys.get(a.convoy)?.speed ?? 0, a.hullMax > 0 ? a.ship.hull / (a.hullMax * 1000) : 1, 1, true);
     }
     for (const [id, sprite] of this.allySprites) {
       if (alive.has(id)) continue;
       sprite.destroy();
       this.allySprites.delete(id);
+      this.allyFx.get(id)?.fx.destroy();
+      this.allyFx.delete(id);
     }
     const zones = new Set<string>();
     for (const d of game.state.scenarios.defences) {
@@ -1141,8 +1175,80 @@ export class FlightScene extends Phaser.Scene {
   /** Station traffic at this moment of game time (stops while paused; a still picture with Reduce motion). Render only. */
   private syncTraffic(tick: number): void {
     const now = trafficAt(this.traffic, tick / SIM_HZ, this.deps.reducedMotion());
-    now.forEach((t, i) => this.trafficSprites[i]?.setPosition(Math.round(t.x), Math.round(t.y)).setRotation(quantizeHeading(t.heading)).setAlpha(t.alpha).setVisible(t.alpha > 0));
+    const view = this.cameras.main.worldView;
+    now.forEach((t, i) => {
+      const sprite = this.trafficSprites[i];
+      if (!sprite) return;
+      const heading = quantizeHeading(t.heading);
+      sprite.setPosition(Math.round(t.x), Math.round(t.y)).setRotation(heading).setAlpha(t.alpha).setVisible(t.alpha > 0);
+      // Its engines (Magitech R3), only while it can be seen: off screen it neither burns nor sheds a wake.
+      const m = this.trafficFx[i];
+      if (!m) return;
+      const seen = t.alpha > 0.05 && t.x > view.x - 40 && t.x < view.right + 40 && t.y > view.y - 40 && t.y < view.bottom + 40;
+      this.drivenEngines(m, sprite, t.x, t.y, heading, tick, TRAFFIC_TOP, 1, t.alpha, seen);
+    });
     this.syncEncounterProps(tick);
+  }
+
+  /** Engines for a ship drawn by the scene and read from how it moves (Magitech R3: allies, escorts, traffic), or null when its art has none. */
+  private drivenFx(spriteId: string, sprite: Phaser.GameObjects.Image, flier: 'ally' | 'civilian', x: number, y: number, tick: number): DrivenFx | null {
+    const meta = this.deps.registry.sprites[spriteId];
+    if (!meta || !ShipFx.supports(meta)) return null;
+    const fx = new ShipFx(this, this.fx, spriteId, meta, sprite, flierShipMagic(meta.engine!, flier));
+    this.children.bringToTop(this.fx.graphics);
+    this.children.bringToTop(this.overlay);
+    return { fx, x, y, tick, vx: 0, vy: 0, share: 0, low: 0, high: 0 };
+  }
+
+  /**
+   * How a driven ship's engines are burning (M6-SHIP-FX-01, shared by hostiles, allies, escorts and traffic): its
+   * velocity read from where it was at the last tick (`tick` may be fractional for interpolated traffic; a jump of more
+   * than `jump` units is a teleport, not speed), its speed as a share of `top`, a hard surge from slow (a boost) and a
+   * hard slow-down (the brakes), against a floor and a ceiling that drift back toward the current share.
+   */
+  private readDrive(m: DrivenFx, x: number, y: number, tick: number, top: number, dt: number, minSecs: number, jump = Infinity): { share: number; surge: boolean; braking: boolean } {
+    if (tick !== m.tick) {
+      const secs = Math.max(minSecs, (tick - m.tick) * STEP_SECONDS);
+      const far = Math.hypot(x - m.x, y - m.y) > jump;
+      m.vx = far ? 0 : (x - m.x) / secs;
+      m.vy = far ? 0 : (y - m.y) / secs;
+      m.x = x;
+      m.y = y;
+      m.tick = tick;
+    }
+    const share = top > 0 ? Math.min(1, Math.hypot(m.vx, m.vy) / top) : 0;
+    m.low = Math.min(share, m.low + (dt / 1000) * 0.6);
+    m.high = Math.max(share, m.high - (dt / 1000) * 0.8);
+    const surge = share - m.low > 0.25 && m.low < 0.35;
+    if (surge) m.low = share;
+    m.share = share;
+    return { share, surge, braking: m.high - share > 0.2 && share > 0.08 };
+  }
+
+  /** One frame of a friendly or civilian ship's engines (Magitech R3): our violet plumes and its wake, read from its motion. */
+  private drivenEngines(m: DrivenFx, sprite: Phaser.GameObjects.Image, x: number, y: number, heading: number, tick: number, top: number, hullShare: number, alpha: number, visible: boolean): void {
+    const dt = this.deps.isPaused() ? 0 : this.game.loop.delta;
+    const d = this.readDrive(m, x, y, tick, top, dt, 1e-3, 60);
+    m.fx.update({
+      x: Math.round(x),
+      y: Math.round(y),
+      heading,
+      vx: m.vx,
+      vy: m.vy,
+      throttle: d.share > 0.05 ? 0.35 + 0.65 * d.share : 0,
+      share: d.share,
+      braking: d.braking,
+      surge: d.surge,
+      hullShare,
+      dead: false,
+      visible,
+      dtMs: dt,
+      nowMs: this.fxClock,
+      reducedMotion: this.deps.reducedMotion(),
+      alpha,
+      hitFrom: null,
+    });
+    applyLook(sprite, m.fx.texture);
   }
 
   /**
@@ -1163,9 +1269,14 @@ export class FlightScene extends Phaser.Scene {
       const side = (slow * 6) / SIM_HZ;
       const away = (fast * 55) / SIM_HZ;
       const fade = tr.clearTick === null ? 1 : Math.max(0, 1 - fast / (8 * SIM_HZ));
-      tr.sprite.setPosition(Math.round(tr.x - tr.dy * side + tr.dx * away), Math.round(tr.y + tr.dx * side + tr.dy * away)).setRotation(quantizeHeading(tr.clearTick === null ? Math.atan2(-tr.dy, -tr.dx) : Math.atan2(tr.dx, -tr.dy))).setAlpha(fade);
+      const px = tr.x - tr.dy * side + tr.dx * away;
+      const py = tr.y + tr.dx * side + tr.dy * away;
+      const heading = quantizeHeading(tr.clearTick === null ? Math.atan2(-tr.dy, -tr.dx) : Math.atan2(tr.dx, -tr.dy));
+      tr.sprite.setPosition(Math.round(px), Math.round(py)).setRotation(heading).setAlpha(fade);
+      if (tr.fx) this.drivenEngines(tr.fx, tr.sprite, px, py, heading, tick, TRAFFIC_TOP, 1, fade, fade > 0.05);
       if (fade <= 0 || state.dockedAt !== null) {
         tr.sprite.destroy();
+        tr.fx?.fx.destroy();
         this.trader = null;
       }
     }
@@ -1287,11 +1398,14 @@ export class FlightScene extends Phaser.Scene {
       // A trader in trouble: its hull where the call came from, heading away from the raiders (render only).
       if (e.type === 'RandomEncounter' && e.kind === 'distress' && this.deps.registry.sprites[TRADER_SPRITE]) {
         this.trader?.sprite.destroy();
+        this.trader?.fx?.fx.destroy();
         const ship = this.deps.game.state.ship;
         const d = Math.hypot(e.x - ship.x, e.y - ship.y) || 1;
         const dx = (e.x - ship.x) / d;
         const dy = (e.y - ship.y) / d;
-        this.trader = { sprite: this.placeSprite(TRADER_SPRITE, e.x, e.y, Math.atan2(-dy, -dx)), x: e.x, y: e.y, dx, dy, tick: this.deps.game.state.tick, clearTick: null };
+        const sprite = this.placeSprite(TRADER_SPRITE, e.x, e.y, Math.atan2(-dy, -dx));
+        // Magitech R3: a civilian, so our violet fire and a wake by its maker, without the prism glint.
+        this.trader = { sprite, fx: this.drivenFx(TRADER_SPRITE, sprite, 'civilian', e.x, e.y, this.deps.game.state.tick), x: e.x, y: e.y, dx, dy, tick: this.deps.game.state.tick, clearTick: null };
       }
       if (e.type === 'RandomFindTaken') this.podSprite?.setVisible(false);
       // Chapter 6: a calmed creature stays where it stopped, in its pacified art, for the rest of the visit; vaults change their art.
@@ -1480,11 +1594,14 @@ export class FlightScene extends Phaser.Scene {
     }
   }
 
-  /** A small two-pixel health bar: hull in its colour over a dark back, shield as a teal line above it. */
-  private bar(g: Phaser.GameObjects.Graphics, x: number, y: number, w: number, hull: number, shield: number | null, colour: number): void {
+  /**
+   * A small two-pixel health bar: hull in its colour over a dark back, shield as a line above it (`ward`: violet on an
+   * ally's since Magitech R3, matching the HUD's ward bar; a hostile wing's keeps its teal line).
+   */
+  private bar(g: Phaser.GameObjects.Graphics, x: number, y: number, w: number, hull: number, shield: number | null, colour: number, ward = 0x74c5b3): void {
     g.fillStyle(0x080d19, 0.85).fillRect(x - 1, y - 1, w + 2, shield === null ? 4 : 6);
     g.fillStyle(colour, 1).fillRect(x, y + (shield === null ? 0 : 2), Math.max(0, Math.round(w * hull)), 2);
-    if (shield !== null) g.fillStyle(0x74c5b3, 1).fillRect(x, y, Math.max(0, Math.round(w * shield)), 1);
+    if (shield !== null) g.fillStyle(ward, 1).fillRect(x, y, Math.max(0, Math.round(w * shield)), 1);
   }
 
   /** One hostile's telegraphs, fire and phase mechanics (lead or wing). */
@@ -1755,12 +1872,12 @@ export class FlightScene extends Phaser.Scene {
     };
     // Coral for a hostile (theirs), steel for one that is not after you (a patrol, a resting creature).
     stroke(brackets(r, snapFor(age, still)), 1, hostile ? 0xef8269 : 0xa7bbc4);
-    // Our lock: teal notches, white on the tick a shot leaves.
-    stroke(lockNotches(r), 1, age === 0 && !still ? 0xf2ffff : 0xc2f1da);
-    g.fillStyle(0xc2f1da, 1).fillRect(tx - 1, ty - r - 6, 3, 2);
+    // Our lock: violet notches (Magitech R3; teal before), pale on the tick a shot leaves.
+    stroke(lockNotches(r), 1, age === 0 && !still ? OUR_MARKS.notchFlash : OUR_MARKS.notch);
+    g.fillStyle(OUR_MARKS.notch, 1).fillRect(tx - 1, ty - r - 6, 3, 2);
     if (firing) {
       // Firing: a second, inner pair of notch strokes (solid; with Reduce motion this is the only firing mark).
-      stroke(firingMarks(r), 1, 0x74c5b3);
+      stroke(firingMarks(r), 1, OUR_MARKS.firing);
     }
   }
 
@@ -1880,10 +1997,10 @@ export class FlightScene extends Phaser.Scene {
     const gun = enemyWeapon(def, enemy);
     const phase = bossPhase(def, enemy);
     if (disabled) {
-      // Ion arcs crawling over a dead hull: two flickering pixel sparks on the collision ring.
+      // Ion arcs crawling over a dead hull: two flickering pixel sparks on the collision ring (our arc magic, violet since Magitech R3).
       for (const k of [0, 1]) {
         const a = ((state.tick * (5 + k * 3) + k * 97) % 360) * (Math.PI / 180);
-        if ((state.tick + k * 2) % 5 < 3) g.fillStyle(k === 0 ? 0xc2f1da : 0x74c5b3, 1).fillRect(Math.round(ex + Math.cos(a) * def.collisionRadius * 0.7), Math.round(ey + Math.sin(a) * def.collisionRadius * 0.7), 2, 2);
+        if ((state.tick + k * 2) % 5 < 3) g.fillStyle(k === 0 ? MAGIC_VIOLET[4] : MAGIC_VIOLET[3], 1).fillRect(Math.round(ex + Math.cos(a) * def.collisionRadius * 0.7), Math.round(ey + Math.sin(a) * def.collisionRadius * 0.7), 2, 2);
       }
     }
     const d = Math.hypot(ex - sx, ey - sy) || 1;
@@ -1981,6 +2098,13 @@ export class FlightScene extends Phaser.Scene {
         c.oy = Math.round(muzzle.y);
         c.angle = Math.atan2(ax - (ex + c.ox), -(ay - (ey + c.oy)));
         this.hostileConjures.set(enemy.id, c);
+        // Magitech R3: its cannon blast in its own magic (red or green, no prism) for the few ticks after each bolt leaves.
+        const since = state.tick % HOSTILE_BOLT_EVERY;
+        if (since < blastTicks(def.boss !== null)) {
+          const bx = ex + c.ox;
+          const by = ey + c.oy;
+          for (const p of muzzleBlast(since, c.angle, def.boss !== null, beat * 7 + enemy.id.length, this.deps.reducedMotion(), magic)) g.fillStyle(p.colour, 1).fillRect(bx + p.x, by + p.y, p.size, p.size);
+        }
       }
       for (let k = longest; k >= 0; k--) {
         const t = state.tick - k;
@@ -2151,15 +2275,15 @@ export class FlightScene extends Phaser.Scene {
       const c = defenceCentre(game.content, def);
       this.bar(g, Math.round(c.x) - 20, Math.round(c.y) - def.structure.collisionRadius - 14, 40, d.integrity / (def.structure.integrity * 1000), null, 0xe2ad58);
     }
-    // Allies: a teal chevron over each, its hull and shield bar, and a shield ring as it takes fire.
+    // Allies: a violet chevron over each (ours, Magitech R3), its hull and ward bar, and a ring as it takes fire.
     for (const a of alliesHere(game.content, state)) {
       const ax = Math.round(a.ship.x);
       const ay = Math.round(a.ship.y);
       const top = ay - a.radius - 9;
-      g.fillStyle(0x74c5b3, 1).fillTriangle(ax - 3, top - 4, ax + 3, top - 4, ax, top - 1);
-      this.bar(g, ax - 10, top + 1, 20, a.ship.hull / (a.hullMax * 1000), a.shieldMax > 0 ? a.ship.shield / (a.shieldMax * 1000) : null, 0x74c5b3);
+      g.fillStyle(OUR_MARKS.ally, 1).fillTriangle(ax - 3, top - 4, ax + 3, top - 4, ax, top - 1);
+      this.bar(g, ax - 10, top + 1, 20, a.ship.hull / (a.hullMax * 1000), a.shieldMax > 0 ? a.ship.shield / (a.shieldMax * 1000) : null, 0x74c5b3, OUR_MARKS.ward);
       // A hit on an unshielded ally: a ring (shielded ones show the impact on their bubble, drawShields).
-      if (a.shieldMax <= 0 && this.frameCount - (this.allyHitFrame.get(a.ship.id) ?? -100) < 6) g.lineStyle(1, 0x74c5b3, 0.9).strokeCircle(ax, ay, a.radius + 4);
+      if (a.shieldMax <= 0 && this.frameCount - (this.allyHitFrame.get(a.ship.id) ?? -100) < 6) g.lineStyle(1, OUR_MARKS.ally, 0.9).strokeCircle(ax, ay, a.radius + 4);
     }
     // The interceptors' lock on you: a red arc round the ship that fills as it builds.
     for (const r of state.scenarios.runs) {
@@ -2610,7 +2734,9 @@ export class FlightScene extends Phaser.Scene {
     const all = hostiles(state);
     if (all.length > 0 && state.dockedAt === null) {
       const cover = shieldCover(game.content, state, state.ship.x, state.ship.y);
-      if (cover !== null) g.lineStyle(1, 0x8fd3f0, 0.25 + (this.frameCount % 120 < 60 ? 0.1 : 0)).strokeCircle(Math.round(cover.x), Math.round(cover.y), Math.round(cover.radius));
+      // Our colony's ward (Magitech R3: violet; pale blue before). The breath is held still under Reduce motion.
+      const breath = !this.deps.reducedMotion() && this.frameCount % 120 < 60 ? 0.1 : 0;
+      if (cover !== null) g.lineStyle(1, OUR_MARKS.ward, 0.25 + breath).strokeCircle(Math.round(cover.x), Math.round(cover.y), Math.round(cover.radius));
     }
     // Turret tracers: the guns hit every tick (turretShots, the same rule the combat step uses); the bursts are drawn two ticks in three.
     for (const enemy of all) for (const shot of turretShots(game.content, state, enemy, all)) {
@@ -2637,16 +2763,17 @@ export class FlightScene extends Phaser.Scene {
       const locked = hostileById(state, target.id);
       if (locked !== null) {
         // A hostile: the lock-on reticle (M6-COMBAT-03, src/render/lock-reticle.ts). Coral brackets (theirs) that snap in
-        // with each of your shots, teal lock notches (ours) and a pip; Reduce motion keeps them still and marks firing
-        // with solid strokes instead.
+        // with each of your shots, violet lock notches (ours, Magitech R3) and a pip; Reduce motion keeps them still and
+        // marks firing with solid strokes instead.
         this.drawLock(g, tx, ty, r, target.hostile === true);
       } else {
-        g.lineStyle(1, target.hostile ? 0xef8269 : target.ally ? 0x74c5b3 : inRange ? 0xc2f1da : 0xa7bbc4, 1);
+        // Coral for a hostile; violet (ours, Magitech R3) for an ally or anything you can act on now; steel otherwise.
+        g.lineStyle(1, target.hostile ? 0xef8269 : target.ally ? OUR_MARKS.ally : inRange ? OUR_MARKS.inReach : 0xa7bbc4, 1);
         for (const [dx, dy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]] as const) {
           g.lineBetween(tx + dx * r, ty + dy * r, tx + dx * (r - arm), ty + dy * r);
           g.lineBetween(tx + dx * r, ty + dy * r, tx + dx * r, ty + dy * (r - arm));
         }
-        if (inRange && this.frameCount % 40 < 20) g.fillStyle(0xc2f1da, 1).fillRect(tx - 1, ty - r - 4, 2, 2);
+        if (inRange && this.frameCount % 40 < 20) g.fillStyle(OUR_MARKS.inReach, 1).fillRect(tx - 1, ty - r - 4, 2, 2);
       }
     }
     // Your guns parked at their arc's edge: a short tick there (src/render/gun-pose.ts).
@@ -2899,9 +3026,9 @@ export class FlightScene extends Phaser.Scene {
     if (state.encounter.enemy?.encounter == null) for (const post of state.encounter.scripted) if (post.sector === state.sectorId) mark(post.x, post.y, 'chevron', 0xc35454);
     for (const h of all) if (h.id !== state.target) mark(h.x, h.y, 'triangle', 0xef8269);
     // Allies off screen: a teal diamond each; the next run waypoint and a live zone get a chevron.
-    for (const a of alliesHere(game.content, state)) if (a.ship.id !== state.target) mark(a.ship.x, a.ship.y, 'diamond', 0x74c5b3);
+    for (const a of alliesHere(game.content, state)) if (a.ship.id !== state.target) mark(a.ship.x, a.ship.y, 'diamond', OUR_MARKS.ally);
     for (const sm of scenarioMarkers(game.content, state)) if (sm.kind === 'run-next' || sm.kind === 'run-start' || sm.kind === 'zone' || sm.kind === 'zone-armed') mark(sm.x, sm.y, 'chevron', sm.kind === 'zone' ? 0xef8269 : 0xc2f1da);
-    if (target) mark(target.x, target.y, 'triangle', target.hostile ? 0xef8269 : 0xc2f1da);
+    if (target) mark(target.x, target.y, 'triangle', target.hostile ? 0xef8269 : OUR_MARKS.inReach);
     // Signals a pulse found but nobody has charted: a standing violet hint at the edge.
     for (const l of sector.landmarks) if (l.id !== state.target && state.flags[`signal.${l.id}`] && !state.flags[`seen.${l.id}`]) mark(l.x, l.y, 'diamond', 0xb48ee0);
     // Active pulse: a ring sweeping out from the ship, then every return pinged for four seconds.

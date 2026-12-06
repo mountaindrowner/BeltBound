@@ -15,6 +15,16 @@
   --red-2: #c35454;
   --red-3: #ef8269;
   --red-4: #ffd6a8;
+  /* Magic (Magitech R3, ADR 0003; art/style/palette.json "magic-violet", dark to light, and two "magic-prism" glints).
+     Mirrors src/render/magic-palette.ts; tests/unit/magic-r3.test.ts keeps them equal. */
+  --magic-0: #241a5c;
+  --magic-1: #3d2fa8;
+  --magic-2: #5a4ae0;
+  --magic-3: #8fa0ff;
+  --magic-4: #c8ceff;
+  --magic-5: #eef0ff;
+  --prism-pink: #ff9ad5;
+  --prism-cyan: #7ff0ff;
   /* In-game references in dialogue, tutorial and lesson text (M6-TEXT-02): a warm amber; monitor themes set their own. */
   --text-ref: #ffd27a;
   --text-scale: 1;

@@ -61,6 +61,42 @@
   background: rgb(116 197 179 / 10%);
 }
 
+/*
+ * Sigils (Magitech R3, src/ui/sigils.ts): a primary button whose job is flight, weapons, wards or mining carries that
+ * shape in its top right corner, 9 px (18 on the 2x desktop sizes), in a quiet violet; on the phosphor tubes it takes
+ * the screen's own colour (monitor.css). Decoration only: the words say what the button does.
+ */
+.frame {
+  --sigil-c: var(--magic-3);
+  --magic-line: var(--magic-2);
+}
+
+.frame button.primary[data-sigil] {
+  position: relative;
+}
+
+.frame button.primary[data-sigil]::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  width: calc(9px * var(--ui-px));
+  height: calc(9px * var(--ui-px));
+  background: var(--sigil-c);
+  -webkit-mask: var(--sigil-mask) center / 100% 100% no-repeat;
+  mask: var(--sigil-mask) center / 100% 100% no-repeat;
+  pointer-events: none;
+}
+
+.frame button.primary[data-sigil='flight'] { --sigil-mask: var(--sigil-flight); }
+.frame button.primary[data-sigil='weapons'] { --sigil-mask: var(--sigil-weapons); }
+.frame button.primary[data-sigil='wards'] { --sigil-mask: var(--sigil-wards); }
+.frame button.primary[data-sigil='mining'] { --sigil-mask: var(--sigil-mining); }
+
+.frame button.primary:disabled[data-sigil]::after {
+  background: var(--navy-3);
+}
+
 .frame button.primary:disabled,
 .frame button:disabled {
   border-color: var(--navy-2);
@@ -88,6 +124,8 @@
   min-height: 50px;
   padding: 3px max(10px, env(safe-area-inset-right)) 3px max(10px, env(safe-area-inset-left));
   border-bottom: 1px solid var(--line);
+  /* Magitech R3: one violet hairline under the header, the menus' only magic line (tubes keep their phosphor one). */
+  box-shadow: inset 0 -1px 0 var(--magic-line);
   min-width: 0;
 }
 
@@ -237,8 +275,9 @@
 }
 
 .m-hull { background: var(--teal-3); }
-.m-shield { background: #7fb4ff; }
-.m-heat { background: var(--ochre-3); }
+/* Magitech R3: the ward meter is the HUD's ward bar (a pale crest over violet), heat the crystal's ramp. */
+.m-shield { background: linear-gradient(var(--magic-3) 0 2px, var(--magic-2) 2px); }
+.m-heat { background: linear-gradient(90deg, var(--magic-3) 0 40%, var(--magic-4) 40% 65%, var(--ochre-4) 65% 80%, var(--red-3) 80%) 0 0 / var(--of, 100%) 100% no-repeat; }
 .m-dim { background: var(--steel-3); }
 .m-good { background: var(--teal-3); }
 .m-warn { background: var(--red-3); }

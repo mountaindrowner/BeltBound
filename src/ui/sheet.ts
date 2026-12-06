@@ -1,6 +1,7 @@
 import type { HudIcon } from '../application/selectors.ts';
 import { h } from './dom.ts';
 import { icon, type IconSize } from './icons.ts';
+import { markSigil, sigilForIcon } from './sigils.ts';
 import './menus.css';
 
 /**
@@ -59,6 +60,8 @@ export function gaugeChip(name: IconName, used: number, max: number, label: stri
 export function meter(share: number, tone: 'hull' | 'shield' | 'heat' | 'dim' | 'good' | 'warn' = 'dim', wide = false): HTMLElement {
   const fill = h('i', { class: `m-${tone}` });
   fill.style.width = `${Math.round(Math.max(0, Math.min(1, share)) * 100)}%`;
+  // Heat's ramp is pinned to the whole meter (Magitech R3), so the fill shows only as far as it has rung.
+  if (tone === 'heat' && share > 0) fill.style.setProperty('--of', `${Math.round(100 / Math.min(1, share))}%`);
   return h('span', { class: wide ? 'meter wide' : 'meter', 'aria-hidden': 'true' }, fill);
 }
 
@@ -205,7 +208,10 @@ export function detailPane(o: DetailOptions): HTMLElement {
 
 /** A button with an icon and a short word. */
 export function btn(label: string, iconName: IconName | null, onClick: () => void, attrs: Record<string, string | boolean | undefined> = {}, primary = false): HTMLButtonElement {
-  return h('button', { type: 'button', class: primary ? 'primary' : '', ...attrs, click: onClick }, iconName ? ico(iconName) : null, h('span', {}, label)) as HTMLButtonElement;
+  const button = h('button', { type: 'button', class: primary ? 'primary' : '', ...attrs, click: onClick }, iconName ? ico(iconName) : null, h('span', {}, label)) as HTMLButtonElement;
+  // Magitech R3: a primary button whose icon names a job (flight, weapons, wards, mining) carries that job's sigil.
+  if (primary) markSigil(button, sigilForIcon(iconName));
+  return button;
 }
 
 /** A button that asks again before doing something that cannot be undone. */

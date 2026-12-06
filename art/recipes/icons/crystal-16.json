@@ -1,0 +1,77 @@
+{
+  "id": "icon.hud.crystal.16",
+  "assetVersion": 1,
+  "kind": "icon",
+  "approval": "candidate",
+  "description": "HUD icon 16x16, crystal: a violet crystal held in a steel clasp with ring marks either side and a prism glint near the tip (Magitech R3: heat read as the crystal ringing; the rule is unchanged). A tracked recipe, original project work.",
+  "forward": "north",
+  "size": [
+    16,
+    16
+  ],
+  "pivot": [
+    8,
+    8
+  ],
+  "mirror": false,
+  "outline": {
+    "ramp": "space-navy",
+    "tone": 0
+  },
+  "legend": {
+    "2": {
+      "ramp": "magic-violet",
+      "tone": 1,
+      "shade": "flat"
+    },
+    "3": {
+      "ramp": "magic-violet",
+      "tone": 2,
+      "shade": "flat"
+    },
+    "4": {
+      "ramp": "magic-violet",
+      "tone": 3,
+      "shade": "flat"
+    },
+    "5": {
+      "ramp": "magic-violet",
+      "tone": 4,
+      "shade": "flat"
+    },
+    "p": {
+      "ramp": "magic-prism",
+      "tone": 1,
+      "shade": "flat"
+    },
+    "s": {
+      "ramp": "steel",
+      "tone": 3,
+      "shade": "flat"
+    },
+    "t": {
+      "ramp": "steel",
+      "tone": 2,
+      "shade": "flat"
+    }
+  },
+  "rows": [
+    "................",
+    ".......43.......",
+    ".......43.......",
+    "......5p32......",
+    "......5432......",
+    "..4..544322..4..",
+    ".4...544322...4.",
+    ".4...544322...4.",
+    "..4..544322..4..",
+    ".....544322.....",
+    ".....544322.....",
+    "......5432......",
+    "....ssssssss....",
+    ".....tttttt.....",
+    "................",
+    "................"
+  ],
+  "anchors": []
+}

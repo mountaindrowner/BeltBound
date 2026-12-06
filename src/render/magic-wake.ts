@@ -1,5 +1,5 @@
 import { hash3 } from './ship-fx.ts';
-import { MAGIC_TONES, type MagicKind } from './magic-palette.ts';
+import { flierMagic, MAGIC_TONES, type Flier, type MagicKind } from './magic-palette.ts';
 
 /**
  * Geometric engine wakes (Magitech retrofit R1, docs/adr/0003-magitech-direction.md; the approved look is `wakes()` in
@@ -34,7 +34,14 @@ export const WAKE = {
   drift: 18,
   /** Turn rate, radians per ms at most. */
   spin: 0.004,
+  /** Background ships (civilian traffic, Magitech R3) shed only while the pool is under this share of `cap`, so yours always has room. */
+  backgroundShare: 0.5,
 } as const;
+
+/** May a ship shed a facet with `live` facets in the pool? Background ships (traffic) only into the spare half. */
+export function mayShed(live: number, background: boolean): boolean {
+  return live < (background ? Math.floor(WAKE.cap * WAKE.backgroundShare) : WAKE.cap);
+}
 
 /**
  * The wake a ship sheds: by whose magic it is (`magic`: ours, the Red Wake's, the scavengers', or null for a hostile
@@ -79,9 +86,10 @@ export function emptyFacet(): WakeFacet {
 /**
  * Fill `f` as a new facet shed at (x, y) by a ship flying `heading` (0 north, clockwise) at (vx, vy) px/s, the
  * `seq`th of its wake (a deterministic hash, no randomness). `width` is the nozzle's aperture (wider nozzles shed
- * bigger facets); `own` the engine's own light and mid colours for a plain wake.
+ * bigger facets); `own` the engine's own light and mid colours for a plain wake. `glint` false (civilian traffic,
+ * Magitech R3) keeps the prism off a Vela chevron.
  */
-export function shedFacet(f: WakeFacet, kind: WakeKind, x: number, y: number, vx: number, vy: number, heading: number, seq: number, width: number, own: { readonly light: number; readonly mid: number }, still: boolean): WakeFacet {
+export function shedFacet(f: WakeFacet, kind: WakeKind, x: number, y: number, vx: number, vy: number, heading: number, seq: number, width: number, own: { readonly light: number; readonly mid: number }, still: boolean, glint = true): WakeFacet {
   const h = hash3(seq, 0x5eed, width);
   const u = (k: number): number => ((h >>> (k * 5)) & 31) / 31;
   const bx = -Math.sin(heading);
@@ -99,7 +107,7 @@ export function shedFacet(f: WakeFacet, kind: WakeKind, x: number, y: number, vx
   f.kind = kind;
   f.heading = heading;
   f.seed = h;
-  f.glint = kind === 'vela' && u(4) < 0.25;
+  f.glint = glint && kind === 'vela' && u(4) < 0.25;
   f.n = kind === 'union' ? (u(5) < 0.5 ? 3 : 4) : kind === 'red' ? 3 : kind === 'green' ? 4 : kind === 'ring' ? 8 : 0;
   const base = kind === 'plain' ? 0 : kind === 'vela' ? 1.5 + u(4) : kind === 'ring' ? 1.5 + u(4) : 1.2 + u(4) * 1.8;
   f.r = base + (kind === 'plain' ? 0 : width / 12);
@@ -169,4 +177,28 @@ export function facetSegments(f: WakeFacet, out: Float64Array): number {
 /** Is a scavenger facet dark this instant (it sputters)? Never under Reduce motion. */
 export function sputtersOut(f: WakeFacet, still: boolean): boolean {
   return f.kind === 'green' && !still && hash3(Math.floor(f.age / 60), f.seed) % 10 < 3;
+}
+
+/**
+ * A ship's magic (Magitech retrofit R1): whose fire its engines burn (null: the hull's own engine colours) and the
+ * wake it sheds. Ours burn violet, the Red Wake's red, scavengers' green; other hostiles keep their own fire.
+ */
+export interface ShipMagic {
+  readonly fire: MagicKind | null;
+  readonly wake: WakeKind;
+  /** May its wake show the prism glint (false for civilian traffic, Magitech R3)? */
+  readonly glint: boolean;
+  /** A background ship (civilian traffic) sheds only into the wake pool's spare half. */
+  readonly background: boolean;
+}
+
+/** The magic a ship wears: `magic` is whose (ours, red, green) or null for a hostile of any other faction. */
+export function shipMagic(engine: { readonly style: string }, magic: MagicKind | null): ShipMagic {
+  return { fire: magic, wake: wakeKind(engine.style, magic), glint: true, background: false };
+}
+
+/** The magic a ship wears by who flies it (src/render/magic-palette.ts `flierMagic`): yours, an ally's, a civilian's or a hostile's. */
+export function flierShipMagic(engine: { readonly style: string }, flier: Flier, faction = ''): ShipMagic {
+  const m = flierMagic(flier, faction);
+  return { fire: m.fire, wake: wakeKind(engine.style, m.fire), glint: m.glint, background: m.background };
 }

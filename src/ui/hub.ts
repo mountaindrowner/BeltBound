@@ -533,8 +533,8 @@ function shipPage(host: PanelHost): HTMLElement {
     'div',
     { class: 'stat-bars' },
     bar('hull', view.hull.max > 0 ? view.hull.value / view.hull.max : 0, 'hull', `Hull ${view.hull.value}/${view.hull.max}`),
-    bar('shield', view.shield.max > 0 ? view.shield.value / view.shield.max : 0, 'shield', `Shield ${view.shield.value}/${view.shield.max}`),
-    bar('heat', view.heat.percent / 100, 'heat', view.heat.label),
+    bar('ward', view.shield.max > 0 ? view.shield.value / view.shield.max : 0, 'shield', `Shield ${view.shield.value}/${view.shield.max}`),
+    bar('crystal', view.heat.percent / 100, 'heat', view.heat.label),
     bar('cargo', view.cargo.capacity > 0 ? view.cargo.used / view.cargo.capacity : 0, 'dim', `Hold ${view.cargo.used}/${view.cargo.capacity}`),
   );
   const stats = h('div', { class: 'stats6', id: 'ship-status-stats' }, ...view.basic.map((c) => h('span', {}, h('small', {}, c.label), ' ', h('b', {}, c.value))));

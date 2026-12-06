@@ -75,6 +75,7 @@ export class Hud {
   private readonly shieldFill = el('shield-fill');
   private readonly hullText = el('hull-text');
   private readonly hullbar = el('hullbar');
+  private readonly shieldbar = el('shieldbar');
   private readonly heatbar = el('heatbar');
   private readonly heatIcon = el('heat-icon');
   private readonly heatFill = el('heat-fill');
@@ -318,7 +319,7 @@ export class Hud {
 
   /** A hit on your ship (M6-FEEL-01): the shield or hull bar rings for a moment (render-side feedback, rate-limited by the caller). */
   hit(kind: 'hull' | 'shield'): void {
-    const row = kind === 'hull' ? this.hullbar : el('shieldbar');
+    const row = kind === 'hull' ? this.hullbar : this.shieldbar;
     row.classList.remove('hit');
     void row.offsetWidth;
     row.classList.add('hit');
@@ -351,6 +352,8 @@ export class Hud {
     const v = vitalsView(view);
     this.hullFill.style.width = `${Math.round(v.hullShare * 100)}%`;
     this.shieldFill.style.width = `${Math.round(v.shieldShare * 100)}%`;
+    // The ward's prism pixel sits on its leading edge; an empty ward has none (Magitech R3).
+    this.shieldbar.classList.toggle('empty', Math.round(v.shieldShare * 100) === 0);
     this.hullbar.classList.toggle('low', v.hullLow);
     setText(this.hullText, `${view.shipName}: hull ${view.hull}/${view.hullMax}${v.hullLow ? ' LOW' : ''} · shield ${view.shield}/${view.shieldMax}`);
     this.heatbar.hidden = view.heat.percent <= 0 && view.heat.level === 'cool';

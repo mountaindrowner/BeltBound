@@ -164,7 +164,7 @@ export interface OutageView {
 }
 
 export const OUTAGE_WORDS: Readonly<Record<SubsystemId, string>> = { engines: 'ENGINES HIT', weapons: 'GUNS OFFLINE', shields: 'SHIELD GENERATOR DOWN' };
-export const OUTAGE_ICON: Readonly<Record<SubsystemId, HudIcon>> = { engines: 'speed', weapons: 'attack', shields: 'shield' };
+export const OUTAGE_ICON: Readonly<Record<SubsystemId, HudIcon>> = { engines: 'speed', weapons: 'attack', shields: 'ward' };
 /** Why it happened and what it means (plain UI words; narrative pass 2026-12-04-combat-clarity). */
 export const OUTAGE_REASON: Readonly<Record<SubsystemId, string>> = {
   weapons: 'Heavy hull damage jammed your guns. They restart by themselves.',

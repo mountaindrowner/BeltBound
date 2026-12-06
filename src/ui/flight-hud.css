@@ -10,8 +10,15 @@
   --hud-bg: rgb(9 15 30 / 66%);
   --hud-line: rgb(116 197 179 / 30%);
   --hull: var(--teal-3);
-  --shield-c: #7fb4ff;
-  --heat: var(--ochre-3);
+  /* Magitech R3: the shield bar is the violet ward bar (same rule: it recharges after a delay). A pale crest over a
+     violet body, so it reads against the teal hull bar for every kind of colour vision (tests/unit/magic-r3.test.ts). */
+  --shield-c: var(--magic-3);
+  --ward-body: var(--magic-2);
+  --ward-hit: var(--magic-4);
+  /* The heat bar: the crystal rings as you fire, violet to white-violet, then pale hot and hot. Hard steps at fixed
+     places along the bar (the rule is unchanged: soft at 80, red from there, striped while locked out). */
+  --heat: var(--magic-3);
+  --heat-ramp: linear-gradient(90deg, var(--magic-3) 0 40%, var(--magic-4) 40% 65%, var(--ochre-4) 65% 80%, var(--red-3) 80%);
 }
 
 .ico {
@@ -83,12 +90,57 @@
   outline-offset: 1px;
 }
 
+/*
+ * The ward: a two-pixel pale crest over the violet body, and one prism pixel on the crest just inside its leading edge
+ * (gone when empty). Two pixels in, so the segment gaps (the last 2px of each fifth, full included) do not hide it.
+ */
 #shield-fill {
-  background: var(--shield-c);
+  background: linear-gradient(var(--shield-c) 0 2px, var(--ward-body) 2px);
 }
 
+#shield-fill::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 2px;
+  width: 1px;
+  height: 2px;
+  background: var(--prism-cyan);
+}
+
+#shieldbar.empty #shield-fill::after {
+  display: none;
+}
+
+/* Heat: the ramp is pinned to the whole bar (its width is the vitals column), so the colour says how far it has rung. */
 #heat-fill {
-  background: var(--heat);
+  background: var(--heat-ramp) 0 0 / calc(104px * var(--hk)) 100% no-repeat, var(--heat);
+}
+
+/* The crystal's ring: a fine comb across the fill (shape, not colour alone), which shivers a pixel while it is warm. */
+#heat-fill::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(90deg, transparent 0 3px, rgb(8 13 25 / 50%) 3px 4px);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  body:not(.reduce-motion) #heatbar[data-level='warm'] #heat-fill::after,
+  body:not(.reduce-motion) #heatbar[data-level='hot'] #heat-fill::after {
+    animation: heat-ring 0.5s steps(2, end) infinite;
+  }
+}
+
+/* Locked out: the stripes say it; no comb over them. */
+#heatbar[data-level='locked'] #heat-fill::after {
+  display: none;
+}
+
+@keyframes heat-ring {
+  to {
+    background-position: 2px 0;
+  }
 }
 
 #heatbar[data-level='hot'] #heat-fill,
@@ -167,7 +219,7 @@
 
 /* Hits on your ship (M6-FEEL-01): the bar that took it rings for a moment (an outline: shape as well as colour). */
 #shieldbar.hit .bar {
-  box-shadow: inset 0 0 0 1px rgb(8 13 25 / 60%), 0 0 0 1px var(--shield-c);
+  box-shadow: inset 0 0 0 1px rgb(8 13 25 / 60%), 0 0 0 1px var(--ward-hit);
 }
 
 #hullbar.hit .bar {

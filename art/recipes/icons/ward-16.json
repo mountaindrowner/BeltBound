@@ -1,0 +1,67 @@
+{
+  "id": "icon.hud.ward.16",
+  "assetVersion": 1,
+  "kind": "icon",
+  "approval": "candidate",
+  "description": "HUD icon 16x16, ward: a violet hexagon ward lit from the upper left, an inner hexagon and a prism glint (Magitech R3: hexagon = wards; the ward bar is the shield bar, same rule). A tracked recipe, original project work.",
+  "forward": "north",
+  "size": [
+    16,
+    16
+  ],
+  "pivot": [
+    8,
+    8
+  ],
+  "mirror": false,
+  "outline": {
+    "ramp": "space-navy",
+    "tone": 0
+  },
+  "legend": {
+    "2": {
+      "ramp": "magic-violet",
+      "tone": 1,
+      "shade": "flat"
+    },
+    "3": {
+      "ramp": "magic-violet",
+      "tone": 2,
+      "shade": "flat"
+    },
+    "4": {
+      "ramp": "magic-violet",
+      "tone": 3,
+      "shade": "flat"
+    },
+    "5": {
+      "ramp": "magic-violet",
+      "tone": 4,
+      "shade": "flat"
+    },
+    "p": {
+      "ramp": "magic-prism",
+      "tone": 1,
+      "shade": "flat"
+    }
+  },
+  "rows": [
+    "................",
+    "....p5554444....",
+    "...5333333332...",
+    "...5333333332...",
+    "..533334433332..",
+    "..533342243332..",
+    ".53334222243332.",
+    ".43334222243332.",
+    ".43334222243332.",
+    "..433342243332..",
+    "..433334433332..",
+    "...4333333332...",
+    "...4333333332...",
+    "....22222222....",
+    "................",
+    "................"
+  ],
+  "anchors": []
+}
