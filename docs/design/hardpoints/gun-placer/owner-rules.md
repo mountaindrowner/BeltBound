@@ -13,6 +13,14 @@ Owner, 2026-12-05: "I also don't like it when the turrets overlap … Design lan
 | Missile racks | Hammerhead: turret rings on the rear bar. | Built into the two ends of the rear bar, flush with its outer edge, exactly mirrored. |
 | Outlines | Dark outline on every gun part. | Side guns with no outline; turrets keep the outline ("For the turrets an outline is good"). |
 
+## Owner rule (stated 2026-12-06)
+> Every side bound attachment should have the widest edge touching the edge of the ship, and the gun on the other side centered with the mount.
+
+How it maps onto today's art:
+- **Today's side base breaks the rule.** It is square (3×3 once the outline is gone), so it has no widest edge, and its barrel joins at the outer corner (the orange pixel at the top-left).
+- **Today's front base already follows it.** It is 3×2: the wide bottom edge sits on the hull, and the orange joint pixel is centred on the opposite edge.
+- **Drawing:** `side-rule-kestrel.png` and `side-rule-zoom.png` use the front base turned sideways as the side mount. Its 3-pixel edge covers the hull's outline pixel, so metal meets metal, and the barrel leaves from the centre of the outer edge, mirrored on both sides. Built by the lead's scratch script; the game is unchanged.
+
 ## Candidate rules
 1. A gun's base touches the ship along a full edge, never at a corner, and never floats.
 2. Side guns sit on outer walls: pods, nose prongs or wing ends. Two styles have been shown: a side base with the barrel pointing forward, and a turret gun turned on its side with the barrel pointing out.
