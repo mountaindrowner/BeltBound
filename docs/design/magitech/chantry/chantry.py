@@ -14,7 +14,14 @@ MAT = {  # shadow, base, light, grain
     'brass': (hx('6b4a1e'), hx('a8782e'), hx('e8c45a'), None),
     'steel': (hx('47596b'), hx('70889a'), hx('a7bbc4'), None),
     'cloth': (hx('8a7d62'), hx('b8ab8c'), hx('e2d8bc'), None),
+    'iron':  (hx('2a3038'), hx('4a5562'), hx('7d8a99'), None),
+    'stone': (hx('4a4a55'), hx('7a7c88'), hx('a6a9b4'), hx('5a5c68')),
+    'slate': (hx('262d3e'), hx('414b64'), hx('68769a'), hx('303850')),
+    'earth': (hx('33251a'), hx('573f2c'), hx('7a5c40'), hx('42301f')),
+    'glass': (hx('235f67'), hx('398b89'), hx('74c5b3'), None),
 }
+RUST = hx('8a4a2a'); RIVET = hx('a7b4c2')
+_X = {}
 CRY = dict(v=hx('241a5c'), c=hx('5a4ae0'), C=hx('8fa0ff'), w=hx('eef0ff'), p=hx('ff9ad5'), k=hx('7ff0ff'))
 SIG = dict(d=hx('5a4ae0'), m=hx('8fa0ff'), w=hx('eef0ff'))
 CIR = dict(m=hx('7fd8ff'), w=hx('eef0ff'), d=hx('3a5ad0'))
@@ -47,7 +54,7 @@ def path(pts, w):
 
 class Layer:
     def __init__(s, W, H):
-        s.W, s.H = W, H; s.lab = {}; s.cry = []; s.glow = {}; s.over = {}
+        s.W, s.H = W, H; s.lab = {}; s.cry = []; s.glow = {}; s.over = {}; s.cyls = []
     def put(s, pts, mat, grain='v'):
         for p in pts:
             if 0 <= p[0] < s.W and 0 <= p[1] < s.H: s.lab[p] = (mat, grain)
@@ -64,6 +71,9 @@ class Layer:
                 if abs(d) <= hw: pts[(x, y)] = (t, d, hw)
         s.cry.append((pts, (nx, ny), a))
         for p in pts: s.lab[p] = ('cry', None)
+    def cyl(s, x0, x1):  # round body: lit on the left, falling into shadow on the right
+        s.cyls.append((x0, x1))
+    def rivets(s, pts): s.over.update({p: RIVET for p in pts})
     def carve(s, pts, pal=SIG, node=None):  # glowing lines cut into the surface
         for p in pts: s.glow[p] = pal['m']
         for p in node or []: s.glow[p] = pal['w']
@@ -79,12 +89,25 @@ class Layer:
             elif not same(x, y + 1, m) or not same(x + 1, y, m): c = sh
             else:
                 c = base
-                if gr is not None:
+                if m == 'stone':
+                    if y % 3 == 0 or x % 6 == (0 if (y // 3) % 2 else 3): c = gr
+                    elif H(x, y) % 13 == 0: c = sh
+                elif m == 'slate':
+                    if y % 3 == 2 or (x % 4 == ((y // 3) % 2) * 2): c = gr
+                elif m == 'earth':
+                    if H(x, y) % 3 == 0: c = gr
+                    elif H(x, y) % 11 == 0: c = li
+                elif gr is not None:
                     a, b = (x, y // 5) if g == 'v' else (y, x // 5)
                     if H(a, b) % 5 == 0: c = gr
                     if H(x * 3, y * 7) % 41 == 0: c = sh  # knot
                     if m == 'bark' and H(x, y) % 4 == 0: c = gr
             P[x, y] = c
+        for (x0, x1) in s.cyls:
+            for (x, y), (m, g) in lab.items():
+                if m == 'cry' or not x0 <= x <= x1: continue
+                f = (x - x0) / max(1, x1 - x0); k = 1.12 if f < .22 else (.78 if f > .7 else (.9 if f > .55 else 1))
+                if k != 1: r_, g_, b_, a_ = P[x, y]; P[x, y] = (min(255, int(r_ * k)), min(255, int(g_ * k)), min(255, int(b_ * k)), a_)
         for pts, (nx, ny), tip in s.cry:
             for (x, y), (t, d, hw) in pts.items():
                 side = 1 if d >= 0 else -1; lit = (side * nx * -1 + side * ny * -1) > 0
@@ -180,12 +203,26 @@ tr.put(rect(50, 52, 57, 54), 'brass'); tr.put(rect(55, 38, 58, 51), 'steel')    
 tr.detail({(56, 38), (57, 38)}, CIR['m']); tr.put(rect(54, 46, 54, 49), 'brass')
 tr.carve(line_pts((45, 58), (45, 66)) | line_pts((45, 66), (42, 69)), CIR, node={(45, 58), (42, 69)})
 tr.carve(line_pts((35, 58), (36, 64)), CIR, node={(36, 64)})
+# --- the takeover: iron grafted onto the living wood ---
+for yb in (37, 63):                                                                                # riveted iron bands clamped round the trunk
+    band = {(x, y) for (x, y) in trunk if yb <= y <= yb + 1}; tr.put(band, 'iron')
+    tr.rivets({(x, yb) for (x, y) in band if y == yb and x % 4 == 1})
+tr.put(poly([(46, 41), (51, 40), (52, 57), (46, 58)]), 'iron'); tr.rivets({(47, 42), (50, 42), (47, 56), (51, 56)})   # a plate bolted over a wound in the bark
+tr.detail({(49, 47), (49, 48), (50, 50)}, RUST)
+tr.put(rect(36, 30, 44, 35), 'iron'); tr.put(rect(38, 31, 42, 33), 'glass'); tr.rivets({(36, 30), (44, 30), (36, 35), (44, 35)})   # a pilot's cab sunk into the crown
+for (cx, cy) in ((29, 21), (31, 27), (50, 22), (48, 28)): tr.put(rect(cx - 2, cy - 1, cx + 2, cy), 'iron')               # iron collars up the prongs
+tr.put(rect(34, 70, 46, 75), 'iron'); tr.put(rect(36, 76, 44, 78), 'iron'); tr.detail({(x, 78) for x in range(37, 44)}, hx('15191f'))   # a ship's engine bolted into the roots
+tr.rivets({(35, 71), (45, 71), (35, 74), (45, 74)})
+tr.detail({(37, 72), (38, 73), (39, 74), (43, 71), (42, 72), (41, 73)}, MAT['bark'][1])         # roots growing back over the engine
+tr.put(path([(32, 60), (31, 66), (34, 70)], 2), 'brass')                                           # pipe from the geode to the engine
+tr.put(path([(52, 46), (55, 46)], 2), 'iron')                                                      # the laser bracket taps the plate
+tr.put(rect(50, 52, 59, 55), 'iron'); tr.put(rect(55, 34, 59, 51), 'steel'); tr.put(rect(56, 31, 58, 33), 'iron'); tr.detail({(56, 34), (57, 34), (58, 34)}, CIR['m'])
 fl = Layer(W, Hh); fl.crystal((63, 26), (64, 17), 4); fl.put(rect(62, 27, 65, 27), 'brass')
 lf = Layer(W, Hh); lf.put(poly([(16, 60), (21, 63), (19, 68), (14, 66)]), 'aged'); lf.carve({(18, 64), (17, 65)}, SIG)
 ship('taproot', W, Hh, {'body': (tr, B(0, 0)), 'fl': (fl, B(0, 1.5, 75, 0)), 'lf': (lf, B(.8, 1, 95, 2))},
     [dict(t='ring', x=40, y=15, rx=8, ry=3, job='mining', spd=1.3),
-     dict(t='roots', pts=[[34, 74], [38, 76], [42, 76], [46, 74]], len=22),
-     dict(t='flame', x=40, y=78, w=5, len=6, wake='beads'),
+     dict(t='roots', pts=[[33, 72], [35, 77], [45, 77], [47, 72]], len=22),
+     dict(t='flame', x=40, y=79, w=7, len=8, wake='beads'),
      dict(t='motes', x=21, y=44, w=8)])
 
 # ================= CLOISTER: hauler =================
@@ -235,6 +272,43 @@ ship('vigil', W, Hh, {'blade': (bl, B(.6, 1.8, 100, 0)), 'body': (vg, B(0, 0)), 
      dict(t='flame', x=44, y=97, w=5, len=7, layer='cl', wake='beads'), dict(t='flame', x=55, y=99, w=5, len=7, layer='cr', wake='beads'),
      dict(t='conjure', x=72, y=27),
      dict(t='ribbon', x=45, y=36, len=30, ph=0)])
+
+# ================= OLDSPIRE: a wizard's tower torn from its hill and refitted to fly =================
+W, Hh = 96, 128; C = 48; tw = Layer(W, Hh); m_ = lambda x: W - 1 - x
+tw.put(rect(38, 31, 57, 86), 'stone'); tw.cyl(38, 57)                                              # the tower, lying along its flight
+tw.put(poly([(47.5, 7), (49, 9), (60, 31), (35, 31), (46, 9)]), 'slate'); tw.cyl(35, 60)          # its slate cone is the prow
+tw.put(rect(36, 30, 59, 31), 'heart')                                                              # wooden eaves
+tw.put(rect(44, 17, 51, 24), 'heart'); tw.cut(rect(45, 18, 50, 23)); tw.crystal((47.5, 17.5), (47.5, 23.5), 6)   # the dormer and the old orb
+tw.put(rect(47, 2, 48, 7), 'iron'); tw.put({(46, 3), (49, 3), (45, 4), (50, 4)}, 'iron')        # weathervane
+for (wx, wy) in ((42, 38), (51, 50), (42, 62), (51, 74)):                                          # arrow-slit windows
+    tw.put(rect(wx, wy, wx + 1, wy + 4), 'iron'); tw.detail({(wx, wy + 1), (wx + 1, wy + 1), (wx, wy + 2), (wx + 1, wy + 2), (wx, wy + 3), (wx + 1, wy + 3)}, hx('15191f'))
+    tw.carve({(wx, wy + 2), (wx + 1, wy + 3)}, SIG, node={(wx + 1, wy + 2)})
+tw.put(rect(35, 45, 60, 47), 'heart', 'h'); tw.put({(x, 45) for x in range(35, 61, 3)}, 'iron')  # the old balcony
+tw.carve({(x, 58) for x in range(39, 57)} | {(x, 72) for x in range(39, 57)}, SIG, node={(41, 58), (47, 58), (53, 58), (44, 72), (50, 72)})   # sigil bands
+# the refit: iron ribs, a bolted bridge, a gun on scaffolding, pipes, engines clamped to the torn foundation
+for rx_ in (39, 56):
+    tw.put(rect(rx_, 32, rx_, 86), 'iron'); tw.rivets({(rx_, y) for y in range(34, 86, 5)})
+tw.put(rect(60, 50, 69, 61), 'iron'); tw.put(rect(64, 52, 68, 56), 'glass'); tw.put(rect(57, 53, 60, 58), 'iron')
+tw.rivets({(60, 50), (69, 50), (60, 61), (69, 61), (62, 59), (66, 59)}); tw.detail({(61, 60), (62, 61)}, RUST)
+tw.put(path([(37, 40), (31, 40)], 2) | path([(37, 44), (31, 42)], 1), 'iron')                    # scaffold arm
+tw.put(rect(24, 36, 31, 44), 'iron'); tw.put(rect(26, 24, 28, 35), 'steel'); tw.rivets({(24, 36), (31, 36), (24, 44), (31, 44)})
+tw.put(path([(62, 62), (62, 84), (58, 88)], 2), 'brass')                                           # steam pipe from the engines to the bridge
+earth = poly([(35, 86), (61, 86), (64, 90), (60, 95), (52, 97), (43, 97), (34, 94), (32, 89)])
+tw.put(earth, 'earth'); tw.put(rect(40, 90, 43, 92), 'stone'); tw.put(rect(52, 88, 54, 90), 'stone')   # the hill it was torn from, rocks and all
+tw.put(rect(34, 96, 62, 99), 'iron'); tw.rivets({(x, 96) for x in range(35, 62, 4)})              # clamp frame across the foundation
+for nx_ in (38, 52):                                                                               # two big engines
+    tw.put(rect(nx_, 100, nx_ + 6, 105), 'iron'); tw.detail({(x, 105) for x in range(nx_ + 1, nx_ + 6)}, hx('15191f'))
+tw.crystal((47.5, 99.5), (47.5, 106), 3)                                                           # a mana crystal wedged between them
+pb_ = {}
+for k, (bx, by) in enumerate([(27, 62), (66, 72), (29, 80)]):                                      # loose bricks that never fell
+    L = Layer(W, Hh); L.put(rect(bx, by, bx + 5, by + 2), 'stone'); L.detail({(bx + 3, by), (bx + 3, by + 1), (bx + 3, by + 2)} if k != 1 else set(), MAT['stone'][3]); L.carve({(bx + 1, by + 1)}, SIG); pb_[f'b{k}'] = (L, B(.8, 1.5, 70 + k * 13, k * 1.9))
+cr_ = Layer(W, Hh); cr_.crystal((60, 10), (62, 2), 4)
+ship('oldspire', W, Hh, dict(**{'body': (tw, B(0, 0)), 'cr': (cr_, B(0, 1.5, 80, .7))}, **pb_),
+    [dict(t='ring', x=48, y=66, rx=22, ry=6, job='flight', spd=.7),
+     dict(t='roots', pts=[[37, 94], [44, 97], [56, 96], [61, 92]], len=14),
+     dict(t='flame', x=41.5, y=106, w=6, len=9, wake='beads'), dict(t='flame', x=55.5, y=106, w=6, len=9, wake='beads'),
+     dict(t='ribbon', x=36, y=47, len=28, ph=1), dict(t='conjure', x=27, y=21),
+     dict(t='motes', x=44, y=24, w=7)])
 
 json.dump(SHIPS, open(f'{OUT}/chantry.json', 'w'))
 open(f'{OUT}/chantry-data.js', 'w').write('window.CHANTRY = ' + json.dumps(SHIPS) + ';\n')
