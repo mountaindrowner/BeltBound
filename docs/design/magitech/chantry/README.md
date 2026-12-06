@@ -25,3 +25,8 @@ Done (`relics-sheet.png`: Taproot before, Taproot after, Oldspire):
 - **Taproot, taken over:** riveted iron bands round the trunk, a plate bolted over a wound in the bark, a pilot's cab sunk into the crown, iron collars on the prongs, a ship's engine bolted into the roots with roots growing back over it, a brass pipe from the geode to the engine. About 60% magic, 40% iron. The first version is kept as `taproot-v1-still*.png`.
 - **Oldspire (new, working name):** a round stone wizard's tower lying along its flight, slate cone as the prow, the old orb in the dormer, sigil bands and glowing arrow slits. The refit: iron ribs, a bolted bridge, a gun on scaffolding, a steam pipe, and two engines under the torn-off hill still clamped to its base, roots and all. Loose bricks float beside it. About 50/50.
 - **Lead proposal:** taken-over relics as the Chantry's bigger, later ships (question 5 on the page).
+
+## Owner decision (2026-12-06)
+> Those are special, maybe reserved for special characters or purchases
+
+The Chantry ships and the taken-over relics are special: tied to special characters or sold as special purchases, not ordinary shipyard stock.
