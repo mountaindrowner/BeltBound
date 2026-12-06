@@ -14,6 +14,7 @@ import { pipClipFor, pipLines, pipVoiceBook } from '../application/pip-voice.ts'
 import type { SimResult, TrialFit } from '../domain/sim.ts';
 import { portraitFull, portraitSmall } from './portraits.ts';
 import { btn, confirmBtn, detailPane, facts, ico, listDetail, listHead, listRow, note, picBox, segmented, twoPane, type Fact, type IconName } from './sheet.ts';
+import { markSigil, sigilForModule } from './sigils.ts';
 
 /**
  * The station screens on the bottom-nav frame (M5-UI-02): Market, Workshop, Hangar, Jobs, Expedition (where
@@ -319,8 +320,14 @@ function offerDetail(host: PanelHost, slot: SlotView, offer: ModuleOffer, fitVer
     kind: `${slot.slot} socket · ${before ? `replaces the ${before.name}` : 'empty now'}${owned ? ' · in your locker' : ` · ${fmt(offer.price)} Cr`}`,
     text: offer.line,
     body: [besideStrip ? (offer.deltaRest === '' ? null : deltaLines(offer.deltaRest)) : deltaLines(offer.delta), h('p', { class: 'dt-text sub' }, offer.effects), offer.blocked ? note(offer.blocked, 'warn') : null],
-    actions: [btn(owned ? 'Fit (owned)' : `Buy & fit · −${offer.price}`, 'workshop', act, { 'data-module': offer.module.id, 'data-slot': slot.slot, disabled: offer.blocked !== null, title: offer.blocked ?? '' }, true), tryIt, undo],
+    actions: [fitButton(btn(owned ? 'Fit (owned)' : `Buy & fit · −${offer.price}`, 'workshop', act, { 'data-module': offer.module.id, 'data-slot': slot.slot, disabled: offer.blocked !== null, title: offer.blocked ?? '' }, true), offer.module), tryIt, undo],
   });
+}
+
+/** The Workshop's Buy & fit carries the sigil of the module's job (Magitech R3: a gun's triangle, a cutter's split circle, a ward's hexagon). */
+function fitButton(button: HTMLButtonElement, module: ModuleOffer['module']): HTMLButtonElement {
+  markSigil(button, sigilForModule(module.slotType, Object.entries(module.effects).filter(([, v]) => v !== undefined).map(([k]) => k)));
+  return button;
 }
 
 /** Buy (unless owned), then snap onto the socket: the Workshop's one decision, two real commands. Shared by the sim's card. */

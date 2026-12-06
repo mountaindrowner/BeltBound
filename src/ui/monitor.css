@@ -543,3 +543,98 @@ body.reduce-motion .mon-ghost {
 body.reduce-motion .mon-ghost > i {
   display: none;
 }
+
+/* ---- Magitech R3: a crystal on the bezel, and the tubes' own colour for sigils ---- */
+
+/* The phosphor tubes draw in one colour: their sigils and header line take the screen's own (menus.css "Sigils"). */
+#panel[data-monitor='patched-crt'] > .frame,
+#panel[data-monitor='surplus-crt'] > .frame {
+  --sigil-c: var(--mon-bright);
+  --magic-line: var(--mon-line);
+}
+
+/* A small violet crystal held in a clasp, centred on the top of the bezel (the patched tube's tape is there, so it sits
+   to the right). Hard edges in the magic palette with one prism pixel; the holo glass has no bezel to hold one. */
+.mon-gem {
+  display: none;
+}
+
+#panel[data-monitor] > .mon-fx > .mon-gem {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  top: calc(var(--bz-t) / 2 - 4px);
+  left: calc(50% - 7px);
+  width: 14px;
+  height: 8px;
+  background: var(--mon-bezel-shade);
+  box-shadow: inset 0 1px 0 var(--mon-bezel-light);
+}
+
+#panel[data-bezel='patched'] > .mon-fx > .mon-gem {
+  left: calc(72% - 7px);
+}
+
+#panel[data-bezel='holo'] > .mon-fx > .mon-gem {
+  display: none;
+}
+
+.mon-gem > b {
+  display: block;
+  position: relative;
+  width: 10px;
+  height: 6px;
+  clip-path: polygon(3px 0, 7px 0, 10px 3px, 7px 6px, 3px 6px, 0 3px);
+  background: linear-gradient(90deg, var(--magic-4) 0 4px, var(--magic-2) 4px 7px, var(--magic-1) 7px);
+}
+
+/* The glint: one prism pixel on the lit facet. */
+.mon-gem > b::after {
+  content: '';
+  position: absolute;
+  left: 3px;
+  top: 1px;
+  width: 1px;
+  height: 1px;
+  background: var(--prism-cyan);
+}
+
+/* Phones in landscape: the bezel is halved, so a smaller crystal and clasp. */
+@media (max-height: 500px) {
+  #panel[data-monitor] > .mon-fx > .mon-gem {
+    top: calc(var(--bz-t) / 2 - 3px);
+    left: calc(50% - 5px);
+    width: 10px;
+    height: 6px;
+  }
+
+  #panel[data-bezel='patched'] > .mon-fx > .mon-gem {
+    left: calc(72% - 5px);
+  }
+
+  .mon-gem > b {
+    width: 8px;
+    height: 4px;
+    clip-path: polygon(2px 0, 6px 0, 8px 2px, 6px 4px, 2px 4px, 0 2px);
+    background: linear-gradient(90deg, var(--magic-4) 0 3px, var(--magic-2) 3px 6px, var(--magic-1) 6px);
+  }
+
+  .mon-gem > b::after {
+    left: 2px;
+    top: 1px;
+  }
+}
+
+/* Now and then the glint turns through the prism (a few frames every six seconds); still under Reduce motion. */
+@media (prefers-reduced-motion: no-preference) {
+  body:not(.reduce-motion):not(.screen-fx-off) #panel[data-monitor] .mon-gem > b::after {
+    animation: gem-glint 6s steps(1, end) infinite;
+  }
+}
+
+@keyframes gem-glint {
+  0% { background: var(--prism-cyan); }
+  92% { background: var(--magic-5); }
+  94% { background: var(--prism-pink); }
+  96% { background: var(--prism-cyan); }
+}

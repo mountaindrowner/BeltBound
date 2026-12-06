@@ -23,7 +23,9 @@ import {
 import { choosePose, lampOn, recoilOffset, REST_ANIM, shiftAt, stepAnim, type AnimMemory } from './ship-anim.ts';
 import { MAGIC_FIRE, PRISM, type MagicKind } from './magic-palette.ts';
 import { plotLine } from './magic-shapes.ts';
-import { emptyFacet, facetSegments, MAX_SEGMENTS, shedFacet, sputtersOut, WAKE, wakeKind, type WakeFacet, type WakeKind } from './magic-wake.ts';
+import { emptyFacet, facetSegments, mayShed, MAX_SEGMENTS, shedFacet, sputtersOut, WAKE, type ShipMagic, type WakeFacet, type WakeKind } from './magic-wake.ts';
+
+export { flierShipMagic, shipMagic, type ShipMagic } from './magic-wake.ts';
 
 /**
  * The Phaser side of ship engine and damage looks (M6-SHIP-FX-01; rules in src/render/ship-fx.ts). Render memory
@@ -74,20 +76,6 @@ export interface ShipFrame {
   readonly hitFrom?: number | null;
 }
 
-/**
- * A ship's magic (Magitech retrofit R1): whose fire its engines burn (null: the hull's own engine colours) and the
- * wake it sheds. Ours burn violet, the Red Wake's red, scavengers' green; other hostiles keep their own fire.
- */
-export interface ShipMagic {
-  readonly fire: MagicKind | null;
-  readonly wake: WakeKind;
-}
-
-/** The magic a ship wears: `magic` is whose (ours, red, green) or null for a hostile of any other faction. */
-export function shipMagic(engine: Pick<RegistryEngine, 'style'>, magic: MagicKind | null): ShipMagic {
-  return { fire: magic, wake: wakeKind(engine.style, magic) };
-}
-
 /** What a ship sprite should show: atlas key and frame (undefined for a whole-texture look) and its origin. */
 export interface ShipLook {
   readonly key: string;
@@ -127,12 +115,15 @@ export class ShipFxLayer {
     return this.wakeLive;
   }
 
-  /** Shed one wake facet if a pool slot is free (none are taken from live ones). See `shedFacet` for the arguments. */
-  shed(kind: WakeKind, x: number, y: number, vx: number, vy: number, heading: number, seq: number, width: number, own: { readonly light: number; readonly mid: number }, still: boolean): void {
-    if (this.wakeLive >= WAKE.cap) return;
+  /**
+   * Shed one wake facet if a pool slot is free (none are taken from live ones). See `shedFacet` for the arguments;
+   * a `background` ship (civilian traffic) only while the pool is under its share (`mayShed`).
+   */
+  shed(kind: WakeKind, x: number, y: number, vx: number, vy: number, heading: number, seq: number, width: number, own: { readonly light: number; readonly mid: number }, still: boolean, glint = true, background = false): void {
+    if (!mayShed(this.wakeLive, background)) return;
     const slot = this.facets.find((f) => f.life <= 0);
     if (!slot) return;
-    shedFacet(slot, kind, x, y, vx, vy, heading, seq, width, own, still);
+    shedFacet(slot, kind, x, y, vx, vy, heading, seq, width, own, still, glint);
     this.wakeLive++;
   }
 
@@ -321,6 +312,8 @@ export class ShipFx {
   private lastStage: 0 | 1 | 2 = 0;
   /** Its wake (Magitech R1): which shape, the emission clock, the facet count so far, the engine's own tones for a plain wake. */
   private readonly wakeKind: WakeKind | null;
+  private readonly wakeGlint: boolean;
+  private readonly wakeBackground: boolean;
   private wakeClock = 0;
   private wakeSeq = 0;
   private readonly ownTones: { readonly light: number; readonly mid: number };
@@ -341,6 +334,8 @@ export class ShipFx {
     this.engine = fire === null ? meta.engine! : { ...meta.engine!, colours: MAGIC_FIRE[fire] };
     this.layer = layer;
     this.wakeKind = magic?.wake ?? null;
+    this.wakeGlint = magic?.glint ?? true;
+    this.wakeBackground = magic?.background ?? false;
     this.ownTones = { light: hexToInt(this.engine.colours[3]), mid: hexToInt(this.engine.colours[2]) };
     this.plumeLens = this.engine.nozzles.map(() => 0);
     this.plumeKey = layer.plumeTexture(spriteId, this.engine, fire);
@@ -489,7 +484,7 @@ export class ShipFx {
       if (len <= 0) continue;
       // Just past the plume's tail, where the fire thins.
       const at = this.world(n.x, n.y + Math.round(len * 0.8), s);
-      this.layer.shed(kind, at.x, at.y, s.vx, s.vy, s.heading, this.wakeSeq + e.seed * 131, Math.round(e.width * n.scale), this.ownTones, s.reducedMotion);
+      this.layer.shed(kind, at.x, at.y, s.vx, s.vy, s.heading, this.wakeSeq + e.seed * 131, Math.round(e.width * n.scale), this.ownTones, s.reducedMotion, this.wakeGlint, this.wakeBackground);
     }
     if (this.wakeClock > every) this.wakeClock = 0;
   }

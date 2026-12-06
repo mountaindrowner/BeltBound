@@ -1,0 +1,41 @@
+phone-ward-full-hud +1230ms: tick 32 (beat 5), ward 60000 hull 130000, heat 0, icons ward=ward heat=crystal [vrow], sigils [], convoy ships 0
+phone-ward-hit-hit +1792ms: tick 47 (beat 2), ward 56400 hull 130000, heat 0, icons ward=ward heat=crystal [vrow], sigils [], hostile ward 20236 hull 140000, convoy ships 0
+phone-ward-hit-hit-b +3056ms: tick 90 (beat 0), ward 42000 hull 130000, heat 0, icons ward=ward heat=crystal [vrow], sigils [], hostile ward 472 hull 140000, convoy ships 0
+phone-heat-warm-ring +954ms: tick 26 (beat 8), ward 60000 hull 130000, heat 58956, icons ward=ward heat=crystal [vrow], sigils [], hostile ward 30118 hull 140000, convoy ships 0
+phone-heat-warm-ring-b +1264ms: tick 34 (beat 7), ward 60000 hull 130000, heat 58684, icons ward=ward heat=crystal [vrow], sigils [], hostile ward 30118 hull 140000, convoy ships 0
+phone-heat-hot-hot +948ms: tick 28 (beat 1), ward 60000 hull 130000, heat 82888, icons ward=ward heat=warn [vrow], sigils [], hostile ward 32094 hull 140000, convoy ships 0
+phone-lock-reticle +1048ms: tick 30 (beat 3), ward 60000 hull 130000, heat 0, icons ward=ward heat=crystal [vrow], sigils [], hostile ward 30118 hull 140000, convoy ships 0
+phone-blast-ours +916ms: tick 29 (beat 2), ward 60000 hull 130000, heat 0, icons ward=ward heat=crystal [vrow], sigils [], hostile ward 30118 hull 140000, convoy ships 0
+phone-blast-ours-b +1236ms: tick 38 (beat 2), ward 60000 hull 130000, heat 0, icons ward=ward heat=crystal [vrow], sigils [], hostile ward 30118 hull 140000, convoy ships 0
+phone-blast-ours-c +1433ms: tick 45 (beat 0), ward 56400 hull 130000, heat 0, icons ward=ward heat=crystal [vrow], sigils [], hostile ward 20236 hull 140000, convoy ships 0
+phone-blast-red-red +1568ms: tick 46 (beat 1), ward 56400 hull 130000, heat 0, icons ward=ward heat=crystal [vrow], sigils [], hostile ward 20236 hull 140000, convoy ships 0
+phone-blast-red-red-b +2132ms: tick 65 (beat 2), ward 49200 hull 130000, heat 0, icons ward=ward heat=crystal [vrow], sigils [], hostile ward 10354 hull 140000, convoy ships 0
+phone-blast-red-red-c +2463ms: tick 75 (beat 3), ward 49200 hull 130000, heat 0, icons ward=ward heat=crystal [vrow], sigils [], hostile ward 10354 hull 140000, convoy ships 0
+phone-convoy-allies +1238ms: tick 34 (beat 7), ward 60000 hull 130000, heat 0, icons ward=ward heat=crystal [vrow], sigils [], convoy ships 3
+phone-convoy-allies-b +2177ms: tick 61 (beat 7), ward 60000 hull 130000, heat 0, icons ward=ward heat=crystal [vrow], sigils [], convoy ships 3
+phone-traffic-lane +1411ms: tick 40 (beat 4), ward 60000 hull 130000, heat 0, icons ward=ward heat=crystal [vrow], sigils [], convoy ships 0
+phone-traffic-lane-b +1996ms: tick 58 (beat 4), ward 60000 hull 130000, heat 0, icons ward=ward heat=crystal [vrow], sigils [], convoy ships 0
+phone-menu-ship-status +569ms: tick 9 (beat 0), ward 60000 hull 130000, heat 53806, icons ward=ward heat=crystal [vrow], sigils [], convoy ships 0
+phone-menu-workshop-buy-fit +484ms: tick 47 (beat 2), ward 60000 hull 130000, heat 0, icons ward=ward heat=crystal [vrow], sigils [weapons], convoy ships 0
+phone-menu-workshop-mining-buy-fit +417ms: tick 53 (beat 8), ward 60000 hull 130000, heat 0, icons ward=ward heat=crystal [vrow], sigils [mining], convoy ships 0
+pc-ward-full-hud +1086ms: tick 33 (beat 6), ward 60000 hull 130000, heat 0, icons ward=ward heat=crystal [vrow], sigils [], convoy ships 0
+pc-ward-hit-hit +1878ms: tick 54 (beat 0), ward 52800 hull 130000, heat 0, icons ward=ward heat=crystal [vrow], sigils [], hostile ward 20236 hull 140000, convoy ships 0
+pc-ward-hit-hit-b +3070ms: tick 90 (beat 0), ward 42000 hull 130000, heat 0, icons ward=ward heat=crystal [vrow], sigils [], hostile ward 472 hull 140000, convoy ships 0
+pc-heat-warm-ring +963ms: tick 25 (beat 7), ward 60000 hull 130000, heat 58990, icons ward=ward heat=crystal [vrow], sigils [], hostile ward 30118 hull 140000, convoy ships 0
+pc-heat-warm-ring-b +1167ms: tick 33 (beat 6), ward 60000 hull 130000, heat 58718, icons ward=ward heat=crystal [vrow], sigils [], hostile ward 30118 hull 140000, convoy ships 0
+pc-heat-hot-hot +1023ms: tick 28 (beat 1), ward 60000 hull 130000, heat 82888, icons ward=ward heat=warn [vrow], sigils [], hostile ward 32094 hull 140000, convoy ships 0
+pc-lock-reticle +1333ms: tick 26 (beat 8), ward 60000 hull 130000, heat 0, icons ward=ward heat=crystal [vrow], sigils [], hostile ward 30118 hull 140000, convoy ships 0
+pc-blast-ours +945ms: tick 25 (beat 7), ward 60000 hull 130000, heat 0, icons ward=ward heat=crystal [vrow], sigils [], hostile ward 30118 hull 140000, convoy ships 0
+pc-blast-ours-b +1292ms: tick 34 (beat 7), ward 60000 hull 130000, heat 0, icons ward=ward heat=crystal [vrow], sigils [], hostile ward 30118 hull 140000, convoy ships 0
+pc-blast-ours-c +1534ms: tick 42 (beat 6), ward 60000 hull 130000, heat 0, icons ward=ward heat=crystal [vrow], sigils [], hostile ward 30118 hull 140000, convoy ships 0
+pc-blast-red-red +1649ms: tick 46 (beat 1), ward 56400 hull 130000, heat 0, icons ward=ward heat=crystal [vrow], sigils [], hostile ward 20236 hull 140000, convoy ships 0
+pc-blast-red-red-b +1967ms: tick 56 (beat 2), ward 52800 hull 130000, heat 0, icons ward=ward heat=crystal [vrow], sigils [], hostile ward 20236 hull 140000, convoy ships 0
+pc-blast-red-red-c +2266ms: tick 66 (beat 3), ward 49200 hull 130000, heat 0, icons ward=ward heat=crystal [vrow], sigils [], hostile ward 10354 hull 140000, convoy ships 0
+pc-convoy-allies +1254ms: tick 35 (beat 8), ward 60000 hull 130000, heat 0, icons ward=ward heat=crystal [vrow], sigils [], convoy ships 3
+pc-convoy-allies-b +2150ms: tick 62 (beat 8), ward 60000 hull 130000, heat 0, icons ward=ward heat=crystal [vrow], sigils [], convoy ships 3
+pc-traffic-lane +1471ms: tick 41 (beat 5), ward 60000 hull 130000, heat 0, icons ward=ward heat=crystal [vrow], sigils [], convoy ships 0
+pc-traffic-lane-b +2059ms: tick 59 (beat 5), ward 60000 hull 130000, heat 0, icons ward=ward heat=crystal [vrow], sigils [], convoy ships 0
+pc-menu-ship-status +546ms: tick 5 (beat 5), ward 60000 hull 130000, heat 55670, icons ward=ward heat=crystal [vrow], sigils [], convoy ships 0
+pc-menu-workshop-buy-fit +331ms: tick 44 (beat 8), ward 60000 hull 130000, heat 0, icons ward=ward heat=crystal [vrow], sigils [weapons], convoy ships 0
+pc-menu-workshop-mining-buy-fit +326ms: tick 41 (beat 5), ward 60000 hull 130000, heat 0, icons ward=ward heat=crystal [vrow], sigils [mining], convoy ships 0
+console errors: none

@@ -18,7 +18,9 @@ export const HUD_ICONS = ['hull', 'shield', 'heat', 'cargo', 'credits', 'scan', 
   // The menu system (M5-UI-02): navigation and content icons.
   'journal', 'map', 'ship', 'fleet', 'claims', 'codex', 'settings', 'crew', 'market', 'workshop', 'hangar', 'jobs', 'expedition', 'people', 'undock', 'back', 'lesson', 'comms', 'person', 'station', 'wreck', 'rock', 'building', 'drone', 'yard', 'storage', 'faction', 'language', 'sound', 'textsize', 'mirror', 'motion', 'save', 'protect',
   // The speed gauge (M6-FEEL-01).
-  'speed'] as const;
+  'speed',
+  // Magitech R3 (ADR 0003): the ward bar's hexagon (it is the shield bar, same rule) and the ringing crystal on the heat bar.
+  'ward', 'crystal'] as const;
 export type HudIcon = (typeof HUD_ICONS)[number];
 
 // ---------- Objective chip ----------
@@ -251,9 +253,9 @@ export function holdOf(content: Content, state: GameState): { readonly used: num
   return { used: cargoUsed(state.cargo), capacity: shipStats(content, state).cargoCapacity };
 }
 
-/** Heat's icon: plain heat, throttled guns (a warning), or the lockout (a lock). */
+/** Heat's icon: the ringing crystal (Magitech R3; was the flame), throttled guns (a warning), or the lockout (a lock). */
 export function heatIcon(level: HudView['heat']['level']): HudIcon {
-  return level === 'locked' ? 'lock' : level === 'hot' ? 'warn' : 'heat';
+  return level === 'locked' ? 'lock' : level === 'hot' ? 'warn' : 'crystal';
 }
 
 // ---------- Context button and secondary actions ----------

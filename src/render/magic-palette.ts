@@ -60,3 +60,62 @@ export function hostileMagic(faction: string): 'red' | 'green' | null {
   if (faction === 'faction.scavengers') return 'green';
   return null;
 }
+
+/**
+ * Our marks in flight (Magitech R3): the lock reticle's notches, pip and firing marks on a hostile you have selected,
+ * the brackets round an ally or anything in reach, ally markers and their ward line, our colony's ward ring. Violet,
+ * like our magic. Hostile marking keeps its coral: it means danger, not magic.
+ */
+export const OUR_MARKS = {
+  /** Lock notches and the pip over the reticle. */
+  notch: MAGIC_VIOLET[4],
+  /** The notches on the frame a shot of yours leaves. */
+  notchFlash: MAGIC_VIOLET[5],
+  /** The firing marks inside the brackets (the only firing mark under Reduce motion). */
+  firing: MAGIC_VIOLET[3],
+  /** Brackets on something you can act on now (a rock in reach, a station, a gate), and its pip. */
+  inReach: MAGIC_VIOLET[4],
+  /** Allies: their brackets, chevron, edge marker and hit ring. */
+  ally: MAGIC_VIOLET[3],
+  /** A ward's share on an ally's small world bar, and our colony's ward ring. */
+  ward: MAGIC_VIOLET[3],
+} as const;
+
+/** Who flies a ship, for its fire and wake. */
+export type Flier = 'player' | 'ally' | 'civilian' | 'hostile';
+
+/**
+ * A ship's fire and wake by who flies it (Magitech R1 and R3): you and your allies (convoy freighters, hired escorts)
+ * burn our violet with a wake by maker; civilian traffic burns violet with its maker's wake but never the prism glint
+ * (the glint is ours), and sheds into what the wake pool has spare (`background`); the Red Wake burns red and
+ * scavengers green; any other hostile its own fire (`fire` null).
+ */
+export function flierMagic(flier: Flier, faction = ''): { readonly fire: MagicKind | null; readonly glint: boolean; readonly background: boolean } {
+  if (flier === 'hostile') return { fire: hostileMagic(faction), glint: false, background: false };
+  return { fire: 'ours', glint: flier !== 'civilian', background: flier === 'civilian' };
+}
+
+/** A muzzle blast's tones (src/render/muzzle-blast.ts): flash core, flash and ring, edge, casing, sparks, smoke thinning out. */
+export interface BlastTones {
+  readonly core: number;
+  readonly hot: number;
+  readonly flame: number;
+  readonly casing: number;
+  readonly spark: number;
+  readonly smoke: number;
+  readonly smokeThin: number;
+  readonly smokeLast: number;
+}
+
+/** Industrial ochre 2: a spent casing is brass whoever fires it. */
+const BRASS = 0xba7b38;
+
+/**
+ * The cannon blast by whose magic (Magitech R3; industrial ochre before): ours violet with prism sparks; the Red Wake's
+ * red and the scavengers' green, without the prism. The spent casing stays brass.
+ */
+export const BLAST_TONES: Readonly<Record<MagicKind, BlastTones>> = {
+  ours: { core: MAGIC_VIOLET[5], hot: MAGIC_VIOLET[4], flame: MAGIC_VIOLET[3], casing: BRASS, spark: PRISM[1], smoke: MAGIC_VIOLET[2], smokeThin: MAGIC_VIOLET[1], smokeLast: MAGIC_VIOLET[0] },
+  red: { core: MAGIC_RED[4], hot: MAGIC_RED[3], flame: MAGIC_RED[2], casing: BRASS, spark: MAGIC_RED[3], smoke: MAGIC_RED[1], smokeThin: MAGIC_RED[0], smokeLast: MAGIC_RED[0] },
+  green: { core: MAGIC_GREEN[4], hot: MAGIC_GREEN[3], flame: MAGIC_GREEN[2], casing: BRASS, spark: MAGIC_GREEN[3], smoke: MAGIC_GREEN[1], smokeThin: MAGIC_GREEN[0], smokeLast: MAGIC_GREEN[0] },
+};

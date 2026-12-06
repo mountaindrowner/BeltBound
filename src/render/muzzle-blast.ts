@@ -1,8 +1,11 @@
+import { BLAST_TONES, type BlastTones, type MagicKind } from './magic-palette.ts';
+
 /**
  * Cannon blast (M6-COMBAT-05; owner: "The ship doesn't seem to be blasting"). Pure pixel geometry for the few frames
  * after one of your guns fires a round: a hard-edged flash cone out of the muzzle, an expanding ring and smoke puff, hot
  * sparks thrown forward and a spent casing kicked out to the side, then the smoke thinning out. Colours only from the
- * palette ramps (art/style/palette.json): industrial ochre for the flash and sparks, steel for the smoke. Whole pixels,
+ * palette ramps (art/style/palette.json), by whose magic fired it (Magitech R3): violet with prism sparks for yours,
+ * red for the Red Wake, green for scavengers, a brass casing for all. Whole pixels,
  * hard alpha, no full-screen flash: the bright flash is one frame per shot at the muzzle only (a gun fires at most
  * about three rounds a second). The scene draws the pixels (src/render/flight-scene.ts); nothing here touches state.
  */
@@ -15,22 +18,11 @@ export interface BlastPixel {
   readonly colour: number;
 }
 
-/** Palette colours the blast uses (art/style/palette.json). */
-export const BLAST_COLOURS = {
-  /** Steel 4: the flash's white-hot core. */
-  core: 0xd7e0de,
-  /** Industrial ochre 4 and 3: the flash and the ring. */
-  hot: 0xffe1a0,
-  flame: 0xe2ad58,
-  /** Industrial ochre 2: a spent casing. */
-  casing: 0xba7b38,
-  /** Hazard red 4: sparks. */
-  spark: 0xffd6a8,
-  /** Steel 3, 2 and 1: smoke, thinning. */
-  smoke: 0xa7bbc4,
-  smokeThin: 0x70889a,
-  smokeLast: 0x47596b,
-} as const;
+/**
+ * Palette colours your blast uses (Magitech R3: our violet, sparks with the prism glint; `BLAST_TONES` in
+ * src/render/magic-palette.ts has the Red Wake's and the scavengers'). Industrial ochre before R3.
+ */
+export const BLAST_COLOURS: BlastTones = BLAST_TONES.ours;
 
 /** Ticks (30 Hz) a blast lasts after its shot: a light gun's four, a heavy gun's five. */
 export function blastTicks(heavy: boolean): number {
@@ -46,9 +38,9 @@ function share(seed: number, i: number): number {
 /**
  * The blast `since` ticks after a shot from a barrel pointing at `angle` (radians, 0 north, clockwise; the drawn gun's
  * rotation). `heavy`: a heavy gun's bigger flash, ring and smoke. `seed` varies the sparks shot by shot. Reduce motion
- * (`still`) keeps only the first frame's flash, a little smaller: nothing expands or flies.
+ * (`still`) keeps only the first frame's flash, a little smaller: nothing expands or flies. `kind`: whose magic fired it.
  */
-export function muzzleBlast(since: number, angle: number, heavy: boolean, seed: number, still: boolean): BlastPixel[] {
+export function muzzleBlast(since: number, angle: number, heavy: boolean, seed: number, still: boolean, kind: MagicKind = 'ours'): BlastPixel[] {
   if (!Number.isInteger(since) || since < 0 || since >= blastTicks(heavy) || !Number.isFinite(angle)) return [];
   if (still && since > 0) return [];
   const ux = Math.sin(angle);
@@ -66,7 +58,7 @@ export function muzzleBlast(since: number, angle: number, heavy: boolean, seed: 
     seen.add(key);
     out.push({ x, y, size, colour });
   };
-  const C = BLAST_COLOURS;
+  const C = BLAST_TONES[kind];
   if (since === 0) {
     // The flash: a cone of fire out of the muzzle, white-hot at its root, with a vent either side (the muzzle brake).
     const length = still ? 3 : heavy ? 7 : 5;
