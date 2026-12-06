@@ -910,3 +910,13 @@ The owner, 2026-12-05: "I would love it if we can build within the workshop … 
 | The card | Time to kill or "Not beaten in 3:00", shield and hull damage taken, DPS, accuracy (or why there is none), damage per gun (missiles counted to their rack via `MissileLaunched.gun`; the player's volley per gun via `HostileHit.guns`), peak heat, heat lock-out seconds, power used, and the change since the last round against that opponent. Last results and the round counter are for this session only (not saved) | owner |
 | PIP | The lesson (`lesson.sim`) is due docked at a yard once the log has a fight, points at SIM, and is learned when SIM is tapped. His trial line plays on Try in sim; "Sim over" at every round's end; the Hardest line at the first Hardest round of each session. All five lines are the §10 candidates, voiced, candidate | owner listens |
 | Shared with the balance harness | `postDuel` and `postBoss` (`src/domain/sim.ts`) are what `tools/balance/ttk.ts` uses to set up its duels and boss fights; its output is unchanged by the move | — |
+
+## 2026-12-06 — Magitech becomes the game's direction (ADR 0003)
+
+Owner, after flying the concept ships in the Magitech sandbox: "Amazing. Let's begin retrofitting the entire game to fit this new direction. I still want all the same mechanics but fitted to this type of world direction."
+
+- **Accepted direction:** the whole Reach in science-fantasy dress (magic and tech together, humstone crystals, blue-violet magic). `docs/adr/0003-magitech-direction.md`.
+- **Same mechanics:** rules, numbers, ids, saves and balance unchanged; the retrofit is render, art, UI, words and sound. Sandbox abilities (grip, cast ward, gem readouts) are not part of it.
+- **Plan:** `docs/design/magitech/RETROFIT_PLAN.md`, phases R1 effects, R2 ships, R3 HUD and menus, R4 words (bible addendum first), R5 world, R6 sound, R7 PixelLab portraits and scenes (paid, needs a budget).
+- **Special ships:** the Chantry ships and taken-over relics are reserved for special characters or purchases (owner, same day); new content, outside the retrofit.
+- Reversible defaults taken: the shield bar is proposed as the magic (ward) bar; quartz crystal proposed as humstone; both await the owner in the plan's questions.
