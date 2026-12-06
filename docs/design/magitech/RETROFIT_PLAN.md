@@ -2,7 +2,7 @@
 
 Owner, 2026-12-06: "Let's begin retrofitting the entire game to fit this new direction. I still want all the same mechanics but fitted to this type of world direction." Direction record: `docs/adr/0003-magitech-direction.md`.
 
-Status: **R1 in progress.** Everything is candidate art until the owner approves it.
+Status: **R1 built (candidate).** Owner answered the questions below on 2026-12-06 (all as suggested). Everything is candidate art until the owner approves it.
 
 ## 1. Rules for every phase
 
@@ -39,7 +39,7 @@ Status: **R1 in progress.** Everything is candidate art until the owner approves
 | **R6 Sound** | A shimmer layer on guns, wards and engines in the synth cues. | Listen |
 | **R7 Portraits and scenes** | Crystal and sigil details on PixelLab portraits and dock scenes. Paid; needs an approved batch and budget. | Budget |
 
-## 4. Open questions for the owner
+## 4. Questions for the owner (answered 2026-12-06: yes to every suggestion; DECISIONS)
 
 1. Does the shield bar become the magic (ward) bar, with no new rule? Suggested: yes.
 2. Is quartz crystal renamed humstone? Suggested: yes, so mining feeds the magic.

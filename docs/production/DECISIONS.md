@@ -920,3 +920,28 @@ Owner, after flying the concept ships in the Magitech sandbox: "Amazing. Let's b
 - **Plan:** `docs/design/magitech/RETROFIT_PLAN.md`, phases R1 effects, R2 ships, R3 HUD and menus, R4 words (bible addendum first), R5 world, R6 sound, R7 PixelLab portraits and scenes (paid, needs a budget).
 - **Special ships:** the Chantry ships and taken-over relics are reserved for special characters or purchases (owner, same day); new content, outside the retrofit.
 - Reversible defaults taken: the shield bar is proposed as the magic (ward) bar; quartz crystal proposed as humstone; both await the owner in the plan's questions.
+
+## 2026-12-06 — the owner's answers on Magitech, the special ships and gun seating
+
+Owner, answering sixteen questions each put with a suggested answer: "Yes. Do you like Humstone? I would say yes to all your suggestions." The lead said yes to humstone.
+
+| # | Question | Decided |
+|---|---|---|
+| 1 | Shield bar | Becomes the violet **ward** bar: the magic bar that recharges. Same rule, no new mechanic (R3). |
+| 2 | Quartz crystal | Renamed **humstone** in the game's words; id `quartz-crystal`, price and behaviour unchanged (R4). |
+| 3 | Where magic comes from | The **Quor** first taught the Reach crystal tuning (R4, bible addendum). |
+| 4 | Other hostiles' magic | Keep their own colours with no prism; only the Red Wake (red) and scavengers (green) glow. As built in R1. |
+| 5 | Mining shape | The circle split by a line. As built in R1. |
+| 6 | Wakes | Differ by maker (shipyard). As built in R1. |
+| 7 | The Heron | Keeps the name; sold at the Vela yards in the middle of the campaign. New content: a ticket of its own, not part of the retrofit. |
+| 8 | Orbiting gems as a charge readout | Later, after the HUD work (R3). |
+| 9 | Chantry mix | 70% magic, 30% tech is right. |
+| 10 | Chantry upgrades | Special ships visibly grow when upgraded. |
+| 11 | Chantry names | Lantern, Taproot, Cloister, Vigil and Oldspire kept. |
+| 12 | A side gun at rest | Points forward. |
+| 13 | Side mount | The front base turned sideways is the side mount (widest edge on the hull, barrel centred on the outer edge). |
+| 14 | Nose and pod guns | Same rule: widest edge flush on the hull, the gun centred on the mount. |
+| 15 | Missile racks | Built into the hull (the ends of a part, mirrored), not snap-on. |
+| 16 | Turret ring | 12 px, so it centres on an even-width hull's mirror line. |
+
+With 12–16 the candidate rules in `docs/design/hardpoints/gun-placer/owner-rules.md` are confirmed; the re-seat of all 31 hulls follows, with before-and-after pictures before it goes into the game.

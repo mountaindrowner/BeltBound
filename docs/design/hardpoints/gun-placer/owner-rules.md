@@ -1,6 +1,6 @@
 # Gun seating: what the owner's Gun Placer examples show
 
-Status: **lead's reading, not yet confirmed by the owner.** Source data: `owner-sends.json` (four sends on 2026-12-05: Kestrel ×3, Hammerhead ×1). Pictures: `owner-kestrel-1.png`, `owner-kestrel-2.png`, `owner-kestrel-3.png`, `owner-hammerhead-3.png`, `owner-hammerhead-3-pods-zoom.png`.
+Status: **confirmed by the owner on 2026-12-06** ("yes to all your suggestions"): side guns rest pointing forward; the front base turned sideways is the side mount; nose and pod guns follow the same flush rule; missile racks are built into the hull; turret rings are 12 px. Re-seat of the 31 hulls follows (DECISIONS 2026-12-06). Source data: `owner-sends.json` (four sends on 2026-12-05: Kestrel ×3, Hammerhead ×1). Pictures: `owner-kestrel-1.png`, `owner-kestrel-2.png`, `owner-kestrel-3.png`, `owner-hammerhead-3.png`, `owner-hammerhead-3-pods-zoom.png`.
 
 Owner, 2026-12-05: "I also don't like it when the turrets overlap … Design language should be more logical than that."
 

@@ -30,3 +30,8 @@ Done (`relics-sheet.png`: Taproot before, Taproot after, Oldspire):
 > Those are special, maybe reserved for special characters or purchases
 
 The Chantry ships and the taken-over relics are special: tied to special characters or sold as special purchases, not ordinary shipyard stock.
+
+## Owner answers (2026-12-06)
+- The 70% magic, 30% tech mix is right.
+- These special ships visibly grow when upgraded.
+- Names kept: Lantern, Taproot, Cloister, Vigil, Oldspire.

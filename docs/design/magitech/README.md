@@ -55,3 +55,11 @@ Open questions on the v3 page: the mining shape, the Heron's name, where the Her
 Done in v4:
 - **Conjured shape:** smaller, sits right on the barrel tip, turns in 3D and pulses; a burst of shots comes out through it, each flashing it bright; it shrinks away after the burst. The Heron's flak works the same way.
 - **Wakes by maker** (lead proposal, question 4 on the page; `wakes-band.png`): fire colour says whose magic it is, wake shapes say who built the ship. Union Works: triangles and diamonds. Vela Dynamics: fast thin chevrons with a prismatic flicker. Red Wake: red fire, triangles with one side missing. Scavengers: green fire, uneven squares that sputter. Bigger ships shed bigger, slower shapes.
+
+## Owner answers (2026-12-06, after R1)
+> Yes. Do you like Humstone? I would say yes to all your suggestions.
+
+- The shield bar becomes the violet ward bar; quartz crystal is called humstone; the Quor taught crystal tuning.
+- Other hostiles keep their own colours; the split circle stays for mining; wakes differ by shipyard.
+- The **Heron** keeps its name and is sold at the Vela yards mid-campaign (new content, its own ticket).
+- Orbiting gems as a charge readout: later, after the HUD work.
