@@ -2,6 +2,20 @@
 
 **Phase:** M4 well under way: chapters 1–5 of the campaign and six systems (Anchor, Cinder, the Drift, Kepler, Pale, Nacre) are built, with chapter 6's mechanics (fauna, the Glassmother, the Silent Vault) ready for its missions, with several claims, chapter 4's set pieces and combat depth (damage types, shields, armour, heat, subsystems, missiles, a 42-module catalogue) (M4-01, M4-02, M4-06…M4-09, M4-13); chapters 1–3 are played by touch in the e2e (M4-05, M4-10). M5 presentation done (title and story intro, PixelLab portraits for every speaker and the title key art, PixelLab music and sound effects with the synthesis as fallback, PIP's coached tutorial, living planets). M3 complete in engineering; quality passes under way (sound, game feel and a balance harness done; balance tuning awaits an owner decision). Every M3 engineering item on the masterplan list is built (two systems, salvage, boarding and capture, contracts, faction standing, active scanning, fleet orders, the language prototype). The M3 gate (masterplan: capture and recover, multiple career paths, saves at boundaries, two systems tested) needs human play, which has not happened. **All M2 engineering tickets are done**; the M2 gate (a 1–2 hour slice played by real people on real devices) is **not passed** because **no human has played any build**. The M0/M1 gates that need people and devices also remain open.
 
+## 2026-12-07 — alien magic v2: high strangeness that plays (P9 ships, design only)
+
+Owner: not humstone for everyone, a mix of slightly eldritch and completely out of left field, research for ideas, and alien magic that does something in play. **Proposal, candidate; nothing in the game changed.**
+
+- `docs/design/magitech/alien-magic/v2/`: `research.md` (23 searches; fiction, games and science sources with URLs, principles only), README with each people's source, kind and one play rule with a rough cost, a ranked first slice, canon-change table and seven draft canon lines (not written into the addendum), concept sheets for the changed peoples, a spread sheet and two gameplay-moment mocks (Quor chord field, Morrow between looks).
+- Five eldritch, humstone worked impossibly (Quor struck once and never stops; Glubbi remembers ahead; Thrum eat it; Eidu pairs that disagree; Ool is cold, not humstone) and six left field (Morrow not being watched, Klykk debt, Pelagi truth, Nimbri the reply, Tessel place, Varkuun humstone grown in wounds).
+- First slice: Quor chord field (Arcshell recharges 3x and Heat bleeds where two bell rings cross), with a shared alien-field helper; then the Morrow; then the Pelagi true clouds.
+
+### Verified
+- `validate:repo` passes after merging; palette-only and hard-alpha checked by script; deterministic script; the lead looked at the Quor moment and the spread.
+
+### Not verified
+- Mock-ups only; costs are estimates without a spike. Weak: Morrow hardest to read at 1x (by design), the chord field is busy in a fight, the Glubbi echo uses the HUD teal, Varkuun, Nimbri, Thrum and Tessel not redrawn.
+
 ## 2026-12-07 — signature magic pieces in the opening scenes (P9 ships, candidate)
 
 Owner said yes to the opening scenes showing the R2b pieces. **Built, candidate.** Presentation only.
