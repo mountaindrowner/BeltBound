@@ -1047,3 +1047,11 @@ Owner: "Yes to number 1. Yes to number 2. I'd like to find some really high qual
 | Alien canon lines | Yes, into the addendum. |
 | Voices | The owner wants **really high quality AI voices**, maybe a free ElevenLabs trial without sign-up, perhaps for the intro. Research first; no paid call or account without owner approval. |
 | Sanctums (not answered; lead went with the suggestions) | The plan, all three looks, build the Ninth first with the four sigils moved there, interior drawn by script, a far glimpse from the Freeport. |
+
+## 2026-12-07 — no intro voiceover for now
+
+Owner, after hearing the free trial (Kokoro and three Chatterbox Turbo takes of the intro narration): "I don't love the voiceovers. They lack so much emotion. Let's not do it for now."
+
+- The intro stays unvoiced (text slides as today). No ElevenLabs subscription; no paid voice work.
+- The trial takes stay in the scratchpad only; nothing from Chatterbox entered the project. Research kept in `docs/design/audio/voice-options-2026-12.md` for a later look.
+- Existing in-game voiced lines (Kokoro) are unchanged; the owner's note about missing emotion is logged for any future voice pass.
