@@ -1,119 +1,131 @@
-# Ship life: a motion language for every hull
+# Ship life: the ship itself moves
 
-Status: design proposal and showcase, candidate art. Nothing here is in the game yet.
-Owner, 2026-12-07: ships with moving parts feel hand-made and lived-in; do it for every
-ship; different interactions should make different movements; keep the roots and ribbons
-that trail behind the Chantry ship.
+Status: design proposal and showcase, version 2, candidate art. Nothing here is in the game yet.
 
-The live showcase is `index.html` in this folder. Previews are in `previews/` (one GIF per
-ship plus `contact-sheet.png`), and browser screenshots are in `shots/`.
+Owner, 2026-12-07: "one of the best things that you've done, which is adding moving animations around the ships and
+animating the ships whenever they move … Let's consider that for every ship. Different interactions create different
+movements. I like the branches or tentacles that flew behind one of the ships … minute nuanced details … feel hand
+drawn or cared about by hand."
+
+Owner, on version 1: "You started adding like little tassels to everything and like ribbons and stuff. No, that's not
+what I wanted."
+
+**The reading for version 2** (DECISIONS 2026-12-07, the owner can overrule): the ship's own parts move and react, the
+way the Kestrel's thruster arms already do in its recipe `anim` block. The only things that trail are what the ship is:
+the Manta's tendrils and tail, the Taproot's roots, and each maker's engine plume. Nothing is added to a hull.
+
+Removed from version 1: the Kestrel's remove-before-flight tag, its loose cable, the crew walking past its windows and
+the dust it shook off; the Burro's crates, nets and tow chain; the Needle's nose whip and wingtip vapour; the Jackal's
+rag, antenna and hose; the Tern's heat shimmer; the Taproot's prayer cloth, falling leaves, floating shard, floating
+lump and sigil ring; smoke and sparks when damaged; ore chips when mining. The Burro, Tern, Jackal and Meridian One are
+off the page so the owner can say yes or no to four ships quickly.
+
+The live showcase is `index.html` in this folder. Previews are in `previews/` (one GIF per ship plus
+`contact-sheet.png`), and browser screenshots are in `shots/`.
 
 ## 1. Principles
 
-1. **Hard pixels only.** Every offset is a whole pixel at 1x. No blur, smoothing, alpha
-   ramps or gradients. Parts move in steps of one pixel, the way a pixel artist would
-   redraw them.
-2. **Palette only.** Lights, sap, sparks and soot use ramps from `art/style/palette.json`. A light
-   "turning on" is a step up the ramp, never a glow.
-3. **Upper-left light.** Shadow sides stay shadow sides. A swinging part must not flip
-   its shading.
-4. **Follow-through and overlap.** The hull moves first. Loose things arrive late,
-   overshoot and settle. Two parts never stop on the same frame.
-5. **Springs that settle.** Every motion decays to rest within about a second. Nothing
-   wobbles forever, and nothing jitters while idle except one slow breath per ship.
-6. **Still under Reduce motion.** Chains hang in their rest pose, springs hold, no
-   particles, and poses snap. The ship still reads as itself.
-7. **Small and readable at 1x on a phone.** If a touch cannot be seen at the game's own
-   size, it gets bigger or it goes. A two-pixel flag that moves two pixels is enough.
-8. **Never cover what matters.** Guns, cockpit glass and the ward stone (R2b signature)
-   stay clear. Chains have keep-out boxes and are pushed out of them.
-9. **Costs nothing per frame.** No allocation in the loop, pooled particles, fixed
-   budgets per ship, and ships far from the camera freeze.
+1. **The hull is the animation.** Every moving thing is a piece of the hull's own drawing: a pod, a nozzle bell, a vent
+   cap, a fork, a plate, a nacelle, a fin tip, a wing, a barbel, a prong, a crystal. It is cut out of the compiled
+   sprite as its own layer and moved. Nothing is drawn that the hull does not already have, except the plume and the
+   trails that belong to the ship.
+2. **Hand-timed, not tweened.** Each part's move is shaped the way an animator would draw it: anticipation (a pixel
+   the wrong way first), overshoot, settle, and a few frames of lag between parts so two parts never move together.
+   Parts move on ones, twos or fours depending on the maker. One-shot moves (a kick, a shudder) are keyed by hand in
+   whole pixels.
+3. **Hard pixels only.** Every offset is a whole pixel. Gaps a move opens are filled by repeating the neighbouring row
+   or column, as an artist would redraw it. No rotation by resampling, no blur, no alpha ramps.
+4. **Palette only, upper-left light.** A part that banks slides its own shading one pixel; a vent that opens shows a
+   palette dark. Every drawn pixel is a palette colour (the capture script checks every frame).
+5. **Readable at game size.** Moves are one to three pixels on a 40-pixel hull: big enough to see at 1x on a phone (the
+   page's left view), never so big the silhouette breaks.
+6. **Rest pose under Reduce motion.** Every part returns to its rest place and holds; trails hang still; lights hold.
+   The capture script checks that nothing moves.
+7. **Costs nothing per frame.** Parts are cut once when a ship is built; each frame moves a few hundred pixels with no
+   allocation. Ships far from the camera can freeze in their rest pose.
 
 ## 2. Interactions
 
-The hull pose (from `art/recipes/ship-anim.json`) carries the big gesture. Ship life adds
-the secondary layer on top.
+| Interaction | What the ship's parts do |
+|---|---|
+| Idle | a slow breath: pods or prongs bob out of phase, wings ripple, lights pulse |
+| Thrust | engine pods or nacelles push back (after a pixel of anticipation) and overshoot; nozzle bells flare; the hull squashes a pixel, then stretches; the plume grows |
+| Turn | engines gimbal toward the turn, the far one late; the part on the inside of the turn tucks in and its shading slides a pixel (bank); trailing parts lag and swing out |
+| Brake | vent caps, fin tips or gills open; pods lean forward; crystals fan forward; the plume dies |
+| Fire | the hull kicks back a pixel; the gun-side part recoils; loose plates settle a frame later |
+| Hit | the whole hull jolts away from the hit; loose plates shudder; parts bounce out of step and settle in steps |
+| Mine | the tool reaches forward (a telescope: its shaft repeats) and chatters |
+| Dock | forks and tools retract, pods and nacelles tuck in, wings fold, trails curl up |
+| Damaged | one part hangs crooked and wobbles now and then; the stage-2 scorch shows |
 
-| Interaction | Big gesture (exists) | Secondary life (new) |
-|---|---|---|
-| Idle | none | one slow breath: a lamp blink, a sway of 1 px, a sail that never quite stops |
-| Thrust | nozzle travel, plume | trailing parts stream aft and lengthen with speed; a puff of dust at the first push |
-| Turn or bank | none | chains swing to the outside of the turn and lag; stiff parts lean 1 px; vapour off wingtips (Vela) |
-| Brake | brake-port puffs | trailing parts surge forward past the hull line, then fall back |
-| Boost | longer plume | flags snap flat; loose plates rattle; lights run nose to tail |
-| Firing recoil | 1 px recoil | barrels kick in turn; the nearest loose part jumps; brass slit flashes (Klykk, Helix) |
-| Taking a hit | hit pose | every spring gets an impulse from the hit side; a lamp stutters; one chip or spark |
-| Arcshell hit | (none yet) | the ward stone or seam flares one ramp step, then a ring of light steps outward over 3 frames |
-| Low hull, damaged | scorch frames | a cable hangs loose, one part droops, smoke puffs, sparks at a seam, one root goes limp |
-| Mining | none | forks or claws chatter; cargo grows (crates drop in with a bounce); ore dust |
-| Scanning | none | a scanner light sweeps; dishes turn; antennae lean toward the target |
-| Cargo filling | none | nets bulge, crate count grows, the hull sits 1 px lower at the tail |
-| Docking, undocking | dock pose | trailing parts draw in and fold; lights go to "berth" colour; on undock they unroll |
-| Heat lock | (none yet) | heat fins open, shimmer pixels rise, the warning strip goes red |
-| Spell cast | (none yet) | sigil ring halves step apart; sap or light pulses run to the tips of trailing parts |
-| Wreck | wreck sprite | parts break off on their own springs and drift; the last light blinks out |
+Not shown on the page yet: Arcshell hit, heat lock, spell cast, wreck, cargo filling, scanning by ships with a dish.
 
 ## 3. Per-maker character
 
-- **Union Works:** clunky and sturdy. Heavy springs with low overshoot; tags, chains and
-  hanging cables; work lights; forks and crates that chatter and bounce. Things clank.
-- **Vela Dynamics:** light and graceful. Fast, soft springs with long settles; thin
-  whips and nose antennae; vapour trails off wingtips; trim lights that run under thrust.
-- **Helix Forge:** rigid and precise. No dangling parts. Motion is mechanical and
-  stepped: gimballed bells, alternating barrel recoil, light strips that chase on a
-  fixed beat, heat fins that open in exact steps.
-- **Klykk Foundries:** brass and clockwork. Ticking dials and ratchets that move one
-  notch at a time, slit lamps that blink in sequence, little pistons.
-- **Glubbi Fluidworks:** soft and wet. Bulges that swell and relax, bubbles that rise,
-  jelly sacs that lag and wobble a beat after the hull.
-- **Pelagi Tide Works:** swimming creatures. Jet contraction on thrust, arms trailing like
-  a squid, a tail that follows the pose, skin spots that ripple colour.
-- **Tessel Assembly:** modular and orderly. Panels that shift in a rippling sequence,
-  rings that rotate one step at a time, parts that re-slot after a hit.
-- **Meridian Legacy:** ancient and assembled. Pieces float a pixel apart and breathe in
-  a slow wave, pull in when docking, and drift loose when damaged.
-- **Red Wake (Ragline):** ragged. Rags and streamers, a bent antenna, a hose that flops,
-  plates that rattle, soot backfires from a rough engine.
-- **Scavengers:** rattly. Odd parts bolted on that move a beat late and at their own
-  pace, as if held on by wire.
-- **Chantry:** wood and roots. Long trailing roots and ribbons that swim through space,
-  sap light that pulses toward the tips, leaves that shed under hard turns.
+The same interaction looks different on each maker's hull because the motion is timed differently:
 
-## 4. Palette of small touches
+- **Union Works (Kestrel):** clunky and heavy. Low spring stiffness with overshoot, on twos, a few frames of lag
+  between the two sides. Parts arrive late, swing a pixel too far and clunk back.
+- **Vela Dynamics (Needle):** precise and snappy. No springs: each part clicks to its new pixel, overshoots by exactly
+  one pixel for a single frame and is still. Almost no lag.
+- **Pelagi Tide Works (Manta):** soft and boneless. Very low stiffness and long lags; the wings ripple from the body
+  out to the tips; thrust is a squid jet (spread, pull in, stretch, pump).
+- **The Chantry (Taproot):** slow and creaking. Parts stick until they are well past the next pixel, then give one
+  pixel at a time, on fours; the right side answers long after the left. The roots drag.
+- To come, from the same tools: **Helix Forge** rigid and stepped on a clock (gimballed bells, alternating prongs, fins
+  that click open); **Klykk** ratcheting a notch at a time; **Glubbi** swelling and relaxing; **Tessel** panels
+  shifting in a rippling sequence; **Meridian Legacy** separate floating slabs breathing a pixel apart; **Red Wake**
+  plates that rattle and never quite settle; **Scavengers** bolted-on parts that move a beat late.
 
-Each touch is a reusable part type. Tags say which ships it suits first.
+## 4. The four ships
 
-| Touch | Part type | Suits |
-|---|---|---|
-| Hanging tag or tool on a short chain | chain | Kestrel, Mule, Mole, Dredger, Titan |
-| Loose cable that only shows when damaged | chain (damaged) | every Union hull |
-| Fork or claw chatter while mining | lift with spring | Kestrel, Mole, Dredger, Jackal, Sifter |
-| Crates that bounce in as cargo fills | lift cells | Burro, Mule, Hearth, Forge Ark |
-| Cargo net bulge | bend | Burro, Mule, Atlas |
-| Tow chain or hose | chain | Burro, Jackal, Sifter, Dredger |
-| Nose whip antenna | whip | Needle, Pipit, Nomad |
-| Wingtip vapour in turns | emitter | Needle, Pipit, Lantern, Nomad |
-| Trim light run under thrust | light group | Needle, Pipit, Lantern, Nomad |
-| Turning dish | existing pose plus light | Lantern, Osprey |
-| Chasing light strip | light group | Tern, Wasp, Specter, Bastion, Leviathan, Dominion |
-| Gimballed engine bells | lift | Tern, Wasp, Bastion |
-| Alternating barrel recoil | lift | Tern, Wasp, Specter, Atlas |
-| Heat fins and shimmer | lift plus emitter | Tern, Specter, Bastion, Leviathan |
-| Ratchet dial, slit lamp sequence | light group | Atlas, other Klykk |
-| Jelly sac wobble, rising bubbles | bend plus emitter | Hearth, Glubbi |
-| Squid arms, jet pulse, spot ripple | chain plus light | Manta |
-| Panel ripple, stepped ring | piece springs | Osprey, Mothership |
-| Floating pieces that breathe | piece springs | Meridian One, Reliquary |
-| Rag streamer on a bent antenna | chain plus bend | Jackal, Shade, Chimera, Gnat |
-| Plate rattle and soot backfire | lift plus emitter | Jackal, Sifter, Chimera, Gnat |
-| Trailing roots with sap pulses, ribbon cloth, leaves | chain plus emitter | Chantry ships |
+Each hull is cut into its own parts by `extract.py` (rects from the recipe's own `anim` parts where they exist, from
+the recipe's rows otherwise). Every pixel belongs to exactly one layer.
+
+**Kestrel (Union Works).** Parts: two outrigger pods, their nozzle bells, their vent caps, the two strut pairs, the two
+tool forks (under the core), the two ochre shoulder plates, and the core.
+- Thrust: pods lift a pixel, then shove back two and overshoot to three; nozzle bells flare; tail squashes, then stretches.
+- Turn: pods tilt toward the turn (a rigid tilt about their middle), the far pod late; the inside pod tucks in and banks.
+- Brake: vent caps lift open on the pods; pods lean forward. Fire: hull kick, starboard fork recoil, plates settle.
+- Hit: hull jolt, pods bounce out of step, plates rattle. Mine: forks telescope two pixels out and chatter.
+- Dock: forks slide back under the core, pods tuck in and forward. Idle: pods bob out of phase; lamp blinks.
+- Damaged: the port pod hangs crooked and wobbles.
+
+**Needle (Vela Dynamics).** Parts: the sensor spike, two fin tips, two nacelle nozzles, two nacelles, two pylons (they
+bend between nacelle and fuselage), and the core.
+- Thrust: nacelles click back a pixel; trim light runs nose to tail. Turn: each nacelle gimbals (nozzle toward the
+  turn, fin tip away); outer nacelle out, inner in and banked.
+- Brake: nacelles swing out, fin tips click open a frame later. Fire: nacelles kick back in turn. Hit: a quick double
+  shudder, then still. Scan: the spike telescopes three pixels out of the prow.
+- Dock: nacelles fold in and forward. Idle: nacelles tick a pixel out of phase. Damaged: the port nacelle sags crooked.
+
+**Manta (Pelagi).** Parts: two wings (each pixel column moves with a ripple from body to tip), two barbels, two
+siphons, the tail (each row bends), and the core. Its four tendrils are its own and stay.
+- Thrust: jet strokes (wings spread, pull in, body stretches, siphons pump), wingtips sweep back.
+- Turn: outer wingtip drags back, inner wing folds and banks, tail and tendrils swing out late.
+- Brake: wingtips cup forward two pixels, gill slits open on the wing edges. Fire: the firing-side wing flinches.
+- Hit: a shudder runs out along the wings; spots flash red. Mine: barbels reach forward and work the rock.
+- Dock: wings fold in, tail curls, tendrils draw up, spots turn teal. Damaged: port wingtip hangs and lags; one tendril limp.
+
+**Taproot (Chantry concept).** Parts: two root prongs, three geode crystals, the bolted iron plate, the cutting laser,
+the bolted engine, and the trunk. Its four roots are its own and stay; its violet flame and bead wake are its engine.
+- Thrust: engine lifts, then shoves back; nozzle glows open; crystals stream back; roots stretch.
+- Turn: prongs creak toward the outside, the right one long after the left; roots swing wide and drag.
+- Brake: crystals fan forward like gills, prongs lean forward. Fire: the laser recoils into its bracket.
+- Hit: trunk jolt, plate rattles in its rivets, prongs shiver. Mine: laser slides forward and chatters, prongs grip.
+- Dock: prongs fold in, crystals lie flat, roots curl up. Idle: prongs nod, the carved sigils pulse.
+- Damaged: the left prong hangs crooked and wobbles; one root goes limp; the sigil glow stutters.
+
+Controls: ship picker, Left, Thrust, Right, Brake, Fire, Hit, Mine (Scan on the Needle), and toggles for Dock,
+Damaged, Reduce motion and Auto demo. Left is the game's 1x size on this screen, right is enlarged. The page reads
+sprite pixels from a canvas, so open it through a local web server (for example `python3 -m http.server` in this
+folder), not as a `file://` URL.
 
 ## 5. Audit: what each hull has today
 
 Today every hull gets its family's generic nozzle travel, lamp blink and 1 px recoil from
-`art/recipes/ship-anim.json`, the plume, brake ports and scorch from `ship-fx.ts`, and an
-R2b signature piece from `ship-magic.ts`. Only four hulls have bespoke pose parts.
+`art/recipes/ship-anim.json`, the plume, brake ports and scorch from `ship-fx.ts`, and an R2b signature piece from
+`ship-magic.ts`. Only four hulls have bespoke pose parts, and those are whole pre-baked pose frames.
 
 | Hull | Maker | Size | Bespoke pose parts | Signature |
 |---|---|---|---|---|
@@ -149,108 +161,79 @@ R2b signature piece from `ship-magic.ts`. Only four hulls have bespoke pose part
 | Worldbreaker | Union | C | none | stone |
 | Meridian One | Meridian | C | none | ring |
 
-Ten more recipes are species concepts with no game hull yet: bell, bloom, cuttle,
-jellyjar, murmur, palisade, rookery, sporelight, thread and vow. The Chantry ship in the
-showcase is the Taproot concept art from `docs/design/magitech/chantry`, snapped to the palette.
-Nothing in the game has secondary motion (chains, springs, light groups) today.
+Ten more recipes are species concepts with no game hull yet: bell, bloom, cuttle, jellyjar, murmur, palisade, rookery,
+sporelight, thread and vow. The Chantry ship in the showcase is the Taproot concept art from
+`docs/design/magitech/chantry`, snapped to the palette.
 
-## 6. The showcase
+## 6. Build plan for all 31 hulls
 
-Eight ships, each with its own rig, all from the real compiled sprites:
-
-- **Kestrel (Union):** a tool tag on a short chain swings and trails; forks chatter while
-  mining; cabin windows light on dock; the lamp stutters on a hit; a loose cable, smoke
-  and sparks when damaged.
-- **Burro (Union):** twelve crate cells, each on its own spring; mining drops crates in
-  with a bounce, docking unloads them one by one; nets bulge when full; a tow chain.
-- **Needle (Vela):** a nose whip that lags turns; wingtip vapour in turns; a trim light
-  run under thrust; it droops and sparks when damaged. Mine shows a scan.
-- **Tern (Helix):** brass light strips chase on a beat; the scanner sweeps; engine bells
-  gimbal in steps; prongs recoil in turn; heat fins open with shimmer; a red strip when
-  damaged. Mine shows a scan.
-- **Manta (Pelagi):** four squid arms trail and spread; a jet contraction on each push;
-  the tail follows its pose; skin spots ripple, flash red on a hit and turn teal docked.
-- **Jackal (Red Wake):** a bent antenna that springs; a rag streamer; a flopping hose;
-  claws chew while mining; plates rattle; soot backfires.
-- **Meridian One (Meridian):** 28 floating pieces breathe in a slow wave, take hits as
-  impulses, pull in when docking, and a pillar drifts loose when damaged; seam lights.
-- **Taproot (Chantry):** four trailing roots with sap pulses that swim behind the ship;
-  a ribbon cloth; horns that flex; leaves shed in hard turns; roots draw in when docked
-  and one goes limp when damaged.
-
-Controls: ship picker, Left, Thrust, Right, Brake, Fire, Hit, Mine, and toggles for Dock,
-Damaged, Reduce motion and Auto demo. Left is the game's 1x size, right is enlarged.
-The page reads sprite pixels from a canvas, so open it through a local web server
-(for example `python3 -m http.server` in this folder), not as a `file://` URL.
-
-Not shown on the page: Arcshell hit, heat lock (fins only), spell cast and wreck, the R2b
-signature pieces and the guns.
-
-## 7. Build plan for all 31 hulls
-
-**Data.** Add an optional `life` block to each hull recipe, beside `anim`, attached to
-named anchors:
+**Data.** Grow each hull recipe's `anim` block from rects that bake pose frames into a list of cut parts with their
+motion, still attached to the recipe's own rects and anchors:
 
 ```json
-"life": {
-  "chains": [{ "anchor": "tag", "points": 10, "seg": 1.6, "drag": 0.05, "aft": 30,
-               "flutter": 18, "style": "tag", "keepOut": ["cockpit"] }],
-  "springs": [{ "id": "forkL", "rect": [6, 30, 10, 36], "kind": "lift",
-                "on": ["mine", "hit"], "stiff": 0.3, "damp": 0.2, "max": 2 }],
-  "lights": [{ "id": "trim", "ramp": "teal", "run": "noseToTail", "on": ["thrust"] }],
-  "emitters": [{ "kind": "vapour", "at": ["wingL", "wingR"], "on": ["turn"] }]
+"anim": {
+  "feel": "union",
+  "parts": [
+    { "id": "pod", "rect": [0, 17, 8, 25], "mirror": true, "hinge": "mid",
+      "thrust": { "dy": 2, "anticipate": -1 }, "turn": { "tilt": 1, "lag": 4 }, "brake": { "dy": -1 },
+      "dock": { "dx": "in" }, "damaged": { "tilt": -1, "dy": 1, "wobble": true } },
+    { "id": "noz", "rect": [0, 38, 8, 4], "mirror": true, "follows": "pod", "thrust": { "flare": 1 } },
+    { "id": "cap", "rect": [0, 17, 8, 3], "mirror": true, "follows": "pod", "brake": { "dy": -1, "open": "space-navy:1" } }
+  ]
 }
 ```
 
-`npm run art:compile` validates it (anchors exist, rects in bounds, budgets met) and
-writes a compact table into the registry, so the sprites and hashes do not change.
+`feel` names one of a few maker timings (spring, hold, stick, lag, snap). `npm run art:compile` validates the block
+(rects in bounds, every part non-empty, offsets within the budget) and writes the cut parts as a compact pixel list
+per hull into the registry, so the sprite atlas and hashes do not change.
 
-**Runtime.** A new pure module `src/render/ship-life.ts` steps springs and verlet chains
-at a fixed 60 Hz from the ship's felt acceleration, rotation and state flags (thrust,
-brake, fire, hit, mine, dock, damaged). A render layer draws chains and recolours light
-groups at whole pixels. It reads state only and never writes to the domain. Reduce motion
-returns the rest pose. The showcase's `ship-life.js` is the reference implementation.
+**Runtime.** A pure module `src/render/ship-life.ts` steps each part's channels at a fixed 60 Hz from the ship's
+render state (thrust, turn rate, brake, fire, hit, mine, dock, damaged) and returns whole-pixel offsets. A render layer
+draws the hull from its parts (or the plain sprite when nothing moved). It reads state only and never writes to the
+domain. Reduce motion returns the rest pose. The showcase's `ship-life.js` is the reference implementation (channels,
+part layout, gap fill, bank, plume lean). Trails stay where they belong: the existing plume in `ship-fx.ts`, and the
+Pelagi and Chantry trails as their own small chain module.
 
-**Budget per ship.** At most 4 chains and 48 chain points, 3 springs (32 pieces for
-Meridian hulls), 6 light groups and 24 live particles. Ships outside the view or at long
-range freeze in their rest pose. Target cost is about 0.1 ms per ship on a mid phone.
+**Budget per ship.** At most 16 parts (small and medium hulls 8 to 12), offsets up to 3 pixels, 4 trails of 13 points.
+Ships outside the view or at long range hold the rest pose. Target cost about 0.05 ms per ship on a mid phone.
 
 **Tests.**
 - Determinism: the same inputs give the same pixels.
-- Reduce motion: nothing moves after a few frames.
-- Keep-out: no chain point enters a keep-out box over 10,000 random steps.
+- Reduce motion: every part at rest, nothing moves.
+- Coverage: every sprite pixel belongs to exactly one part; drawing all parts at rest reproduces the sprite exactly.
 - Budget: every recipe stays inside it.
 - Palette: every drawn pixel is a palette colour.
-- A review sheet tool (like `previews.py`) for the owner to look at each ship.
+- A review sheet tool (like `previews.py`) for the owner to look at each ship at 1x and 2x.
 
-**Cost.** Engineering time only; no money, no PixelLab.
+**Cost.** Engineering time only; no money, no PixelLab. Slightly less than the version 1 estimate (140 h): no chains,
+ribbons or particles to tune per hull, but each hull's parts need cutting by hand.
 
 | Work | Estimate |
 |---|---|
 | Framework: schema, compiler checks, runtime, layer, tests, review tool | about 3 days (24 h) |
 | 5 small hulls at about 2 h | 10 h |
 | 10 medium hulls at about 2.5 h | 25 h |
-| 10 heavy hulls at about 3.5 h | 35 h |
-| 6 capital hulls at about 5 h | 30 h |
+| 10 heavy hulls at about 3 h | 30 h |
+| 6 capital hulls at about 4.5 h | 27 h |
 | Owner review rounds and fixes | about 2 days (16 h) |
-| **Total** | **about 140 h** |
+| **Total** | **about 130 h** |
 
-Suggested order: the starter ships first (Kestrel, Burro, Needle, Pipit), then one hull
-per maker to set its character, then the rest maker by maker. The 10 species concepts
-and enemy ships can reuse the same parts when they become hulls.
+Suggested order: the starter ships first (Kestrel, Burro, Needle, Pipit), then one hull per maker to set its
+character, then the rest maker by maker. The 10 species concepts and enemy ships can reuse the same parts when they
+become hulls.
 
-## 8. Player-facing words
+## 7. Player-facing words
 
 None. This is a design note; the showcase labels are for the owner only.
 
-## 9. Regenerating the showcase
+## 8. Regenerating the showcase
 
 From the repository root, after `npm run art:compile`:
 
-1. `python3 -I docs/design/ship-life/extract.py` copies sprites, bakes damaged frames
-   and writes `ships-data.js`.
-2. `node docs/design/ship-life/previews.mjs <out>` loads the page in Playwright, records
-   frames for each ship, checks Reduce motion and the phone and desktop layouts, and
-   writes screenshots and `report.json`.
-3. `python3 -I docs/design/ship-life/previews.py <out> docs/design/ship-life/previews`
-   writes the GIFs and the contact sheet.
+1. `python3 -I docs/design/ship-life/extract.py` cuts each hull into part layers in `sprites/` (with a stage-2 damaged
+   copy where scorch touches the part) and writes `ships-data.js`.
+2. `node docs/design/ship-life/previews.mjs <out>` loads the page in Playwright, flies every ship through the same
+   tour (idle, thrust, both turns, brake, fire, hit, mine, dock, damaged), checks every frame is palette-only, checks
+   Reduce motion holds the rest pose, checks the phone and desktop layouts, and writes screenshots and `report.json`.
+3. `python3 -I docs/design/ship-life/previews.py <out> docs/design/ship-life/previews` writes the GIFs (3x) and the
+   contact sheet (each moment at 1x and 2x).

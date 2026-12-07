@@ -28,17 +28,16 @@ const server = createServer(async (req, res) => {
 await new Promise((r) => server.listen(0, '127.0.0.1', r));
 const base = `http://127.0.0.1:${server.address().port}/`;
 
-// Each ship's signature: a timeline in milliseconds. holds: [from, to, key]; taps: [at, action].
-const SIG = {
-  kestrel: { ms: 3200, holds: [[0, 1300, 'thrust'], [1100, 2000, 'right'], [2000, 2500, 'brake']], taps: [[2700, 'hit']] },
-  burro: { ms: 3400, holds: [[0, 1700, 'mine'], [1800, 2500, 'thrust'], [2500, 3000, 'brake'], [2200, 2700, 'left']], taps: [] },
-  needle: { ms: 3200, holds: [[0, 2000, 'thrust'], [700, 1900, 'left']], taps: [[2300, 'hit']] },
-  tern: { ms: 3200, holds: [[0, 1300, 'thrust'], [900, 1600, 'right']], taps: [[1800, 'fire'], [2050, 'fire'], [2300, 'fire'], [2750, 'hit']] },
-  manta: { ms: 3400, holds: [[500, 2400, 'thrust'], [1500, 2500, 'left']], taps: [] },
-  jackal: { ms: 3200, holds: [[0, 1100, 'thrust'], [900, 1800, 'right']], taps: [[2000, 'fire'], [2350, 'fire'], [2750, 'hit']] },
-  meridian: { ms: 3600, holds: [[0, 1300, 'thrust'], [1200, 2200, 'left']], taps: [[2500, 'hit']] },
-  taproot: { ms: 3600, holds: [[0, 1100, 'thrust'], [900, 2000, 'right'], [2000, 2600, 'brake']], taps: [[2900, 'hit']] },
+// One tour for every ship, so the GIFs and the contact sheet compare like with like (milliseconds).
+// holds: [from, to, key]; taps: [at, action] where action is fire, hit, dock1, dock0, dmg1 or dmg0.
+const TOUR = {
+  ms: 10000,
+  holds: [[500, 2400, 'thrust'], [1300, 2000, 'right'], [2000, 2700, 'left'], [2700, 3300, 'brake'], [5000, 6400, 'mine'],
+    [8000, 8900, 'thrust'], [8400, 9000, 'right']],
+  taps: [[3500, 'fire'], [3750, 'fire'], [4000, 'fire'], [4500, 'hit'], [6600, 'dock1'], [7800, 'dock0'], [7950, 'dmg1'], [9300, 'hit'], [9950, 'dmg0']],
 };
+const SHIPS = ['kestrel', 'needle', 'manta', 'taproot'];
+const SIG = Object.fromEntries(SHIPS.map((s) => [s, TOUR]));
 const EVERY = 3; // one GIF frame every 3 steps of 1/60 s = 50 ms
 
 const browser = await chromium.launch();
@@ -55,8 +54,8 @@ try {
     if (only && !only.includes(ship)) continue;
     const frames = await page.evaluate(async ({ ship, sig, every }) => {
       const L = window.shipLife;
-      await L.select(ship);
       L.setReduced(false); L.setDamaged(false); L.dock(false);
+      await L.select(ship);
       for (const k of ['thrust', 'left', 'right', 'brake', 'mine']) L.hold(k, false);
       L.step(90); // settle
       const out = [];
@@ -64,9 +63,15 @@ try {
       for (let s = 0; s < steps; s++) {
         const t = s * (1000 / 60);
         for (const k of ['thrust', 'left', 'right', 'brake', 'mine']) L.hold(k, sig.holds.some(([a, b, key]) => key === k && t >= a && t < b));
-        for (const [at, act] of sig.taps) if (t >= at && t - 1000 / 60 < at) L.press(act);
+        for (const [at, act] of sig.taps) {
+          if (!(t >= at && t - 1000 / 60 < at)) continue;
+          if (act === 'dock1' || act === 'dock0') L.dock(act === 'dock1');
+          else if (act === 'dmg1' || act === 'dmg0') L.setDamaged(act === 'dmg1');
+          else L.press(act);
+        }
         L.step(1);
         if (s % every === 0) out.push(L.grab());
+        if (L.palette().length) throw new Error(ship + ': off-palette pixels ' + L.palette().join(','));
       }
       return out;
     }, { ship, sig, every: EVERY });
@@ -75,7 +80,7 @@ try {
     for (let i = 0; i < frames.length; i++) await writeFile(join(dir, String(i).padStart(3, '0') + '.png'), Buffer.from(frames[i].split(',')[1], 'base64'));
     console.log(ship, frames.length, 'frames');
   }
-  // Reduce motion must hold the secondary motion still: two idle frames a second apart are identical.
+  // Reduce motion must show the rest pose: two frames a second apart are identical, even while turning.
   report.reducedStill = await page.evaluate(async () => {
     const L = window.shipLife;
     const res = {};
@@ -85,7 +90,13 @@ try {
       L.step(30);
       const a = L.grab();
       L.step(60);
-      res[ship] = a === L.grab();
+      const still = a === L.grab();
+      // While thrusting, turning and firing, every part stays in its rest place (the sky still turns).
+      L.hold('right', true); L.hold('thrust', true); L.press('fire'); L.press('hit');
+      L.step(40);
+      const rest = L.parts().every((p) => !p.dx && !p.dy && !p.shx && !p.shy && !p.spread && !p.st && !p.bank);
+      L.hold('right', false); L.hold('thrust', false);
+      res[ship] = still && rest;
       L.setReduced(false);
     }
     return res;
@@ -118,7 +129,7 @@ try {
         await p.mouse.up();
       } else if (size.hasTouch) await el.tap(); else await el.click();
     };
-    const ships = ['kestrel', 'burro', 'needle', 'tern', 'manta', 'jackal', 'meridian', 'taproot'];
+    const ships = SHIPS;
     for (const ship of ships) {
       await click(`[data-ship="${ship}"]`);
       await p.waitForTimeout(150);
@@ -130,7 +141,7 @@ try {
       await click('[data-act="hit"]');
       await click('[data-act="mine"]');
       await p.waitForTimeout(300);
-      if (ship === 'taproot' || ship === 'kestrel' || ship === 'burro' || ship === 'meridian') {
+      if (process.env.ALL_SHOTS) {
         await p.locator('#stage').screenshot({ path: join(OUT, 'shots', `${size.name}-${ship}.png`) });
       }
     }

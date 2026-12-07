@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ship Life</title>
-<meta name="description" content="BELTBORN showcase: hand-crafted secondary motion on eight ships, live, at game size and enlarged. Candidate, not in the game.">
+<meta name="description" content="BELTBORN showcase v2: the ship itself moves. Four hulls cut into their own parts, each part reacting to thrust, turns, brake, fire, hits, mining and docking. Candidate, not in the game.">
 <style>
   :root {
     --bg: #080D19;
@@ -96,7 +96,7 @@
 <body>
 <header>
   <h1>Ship Life</h1>
-  <p>Hand-crafted secondary motion on real BELTBORN sprites: whole pixels, palette colours only, everything still under Reduce motion. Candidate, not in the game.</p>
+  <p>Version 2: nothing is added to the ships. Each hull is cut into its own parts, and those parts move: pods push back, nozzles flare, vents open, tools reach, plates rattle, wings ripple. Only what the ship is trails behind it. Whole pixels, palette colours only, the rest pose under Reduce motion. Candidate, not in the game.</p>
 </header>
 <main class="layout">
   <section class="stage" id="stage" aria-label="The ship, live">
@@ -108,15 +108,11 @@
   </section>
   <aside class="panel">
     <div class="group">
-      <h2>Ship</h2>
+      <h2>Ship (four for a quick yes or no)</h2>
       <div class="grid ships" role="group" aria-label="Pick a ship">
         <button type="button" data-ship="kestrel">Kestrel</button>
-        <button type="button" data-ship="burro">Burro</button>
         <button type="button" data-ship="needle">Needle</button>
-        <button type="button" data-ship="tern">Tern</button>
         <button type="button" data-ship="manta">Manta</button>
-        <button type="button" data-ship="jackal">Jackal</button>
-        <button type="button" data-ship="meridian">Meridian</button>
         <button type="button" data-ship="taproot">Taproot</button>
       </div>
     </div>

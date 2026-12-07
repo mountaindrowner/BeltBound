@@ -1,6 +1,11 @@
-// Ship Life: hand-crafted secondary motion on BELTBORN hulls. A showcase for the owner, not the game.
-// Real compiled sprites (extract.py copies them from public/assets), whole pixels, palette colours only, hard alpha.
-// One fixed 60 Hz simulation step drives everything, so a run is deterministic; every pool is allocated up front.
+// Ship Life v2: the ship itself moves. A showcase for the owner, not the game.
+// Owner, 2026-12-07, on v1: "You started adding like little tassels to everything and like ribbons and stuff. No,
+// that's not what I wanted." So nothing is added to a hull here. Each hull is cut into its own parts (extract.py:
+// one layer per real piece of its drawing) and those parts move: pods push back, nozzles flare, vents open, forks
+// reach, plates shudder, wings ripple, prongs creak. The only things that trail are what the ship is: the Manta's
+// tendrils and tail, the Taproot's roots, and each maker's engine plume.
+// Whole pixels, palette colours only, hard alpha. One fixed 60 Hz step drives everything (deterministic); pools and
+// per-part arrays are allocated when a ship is built, not per frame.
 (function () {
   'use strict';
   const D = window.SHIP_LIFE_DATA;
@@ -16,7 +21,7 @@
   }
   const P = (ramp, tone) => u32(RAMPS[ramp][tone]);
   const hexTone = {};
-  for (const ramp in RAMPS) RAMPS[ramp].forEach((h, i) => { hexTone[u32(h)] = ramp + ':' + i; });
+  for (const ramp in RAMPS) RAMPS[ramp].forEach((h, i) => { if (!hexTone[u32(h)]) hexTone[u32(h)] = ramp + ':' + i; });
   function hash(a, b, c) {
     let h = Math.imul(a | 0, 374761393) ^ Math.imul(b | 0, 668265263) ^ Math.imul(c | 0, 1274126177);
     h = Math.imul(h ^ (h >>> 13), 1103515245);
@@ -24,6 +29,7 @@
   }
   const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
   const rnd = (v) => Math.round(v) || 0;
+  const sgn = (v) => (v > 0 ? 1 : v < 0 ? -1 : 0);
 
   const BG = P('space-navy', 0);
   const STAR = [P('space-navy', 2), P('space-navy', 3), P('steel', 2)];
@@ -51,27 +57,12 @@
   }
   // Ship-local (pivot-relative, nose up) to the scene.
   const lput = (lx, ly, c) => put(OX + rnd(lx), OY + rnd(ly), c);
-  function line(x0, y0, x1, y1, c) {
-    x0 = rnd(x0); y0 = rnd(y0); x1 = rnd(x1); y1 = rnd(y1);
-    const dx = Math.abs(x1 - x0);
-    const dy = -Math.abs(y1 - y0);
-    const sx = x0 < x1 ? 1 : -1;
-    const sy = y0 < y1 ? 1 : -1;
-    let e = dx + dy;
-    for (let i = 0; i < 400; i++) {
-      put(x0, y0, c);
-      if (x0 === x1 && y0 === y1) break;
-      const e2 = 2 * e;
-      if (e2 >= dy) { e += dy; x0 += sx; }
-      if (e2 <= dx) { e += dx; y0 += sy; }
-    }
-  }
 
   // ---------- the flight (world space) ----------
   const S = {
     t: 0, step: 0, x: 0, y: 0, vx: 0, vy: 0, th: 0, om: 0, al: 0, axL: 0, ayL: 0, speed: 0,
-    throttle: 0, turn: 0, braking: false, mining: false, dock: 0, cargo: 6, damaged: false, reduced: false,
-    offSince: 0, recoilDX: 0, recoilDY: 0, hitN: 0, fireN: 0, lastFire: -9999, lastHit: -9999, boostAt: -9999, recoilAt: -9999, recoilX: 0, recoilY: 0,
+    throttle: 0, turn: 0, braking: false, mining: false, dock: 0, damaged: false, reduced: false,
+    offSince: 0, fireN: 0, lastFire: -9999, lastHit: -9999, boostAt: -9999, hx: 0, hy: 0,
   };
   let cosT = 1;
   let sinT = 0;
@@ -89,31 +80,62 @@
     WX = S.x + lx * cosT - ly * sinT;
     WY = S.y + lx * sinT + ly * cosT;
   }
-  // The acceleration a point on the hull feels (ship-local, px/s^2): the opposite of how that point is being pushed.
-  let FX = 0;
-  let FY = 0;
-  function felt(rx, ry) {
-    FX = -(S.axL - 0.3 * S.al * ry - S.om * S.om * rx);
-    FY = -(S.ayL + 0.3 * S.al * rx - S.om * S.om * ry);
+
+  // ---------- motion channels: hand-timed, not tweened ----------
+  // A channel turns a wish (a target in pixels) into whole-pixel steps the way an animator would draw them:
+  // - lag: the part hears the wish a few frames late, so parts never move together;
+  // - a spring (w, z) gives the overshoot and settle of the maker's character;
+  // - hold: the shown pixel only changes every `hold` steps (on ones, twos, fours), like drawn frames;
+  // - stick: the part sticks until it is well past the next pixel, then jumps (the Chantry's creak);
+  // - snap: no spring; the part jumps to its new pixel and overshoots by `over` for one held frame (Vela);
+  // - keys: one-shot hand-keyed moves in whole pixels on top (anticipation, kick, shudder), [[ms, px], ...].
+  function chan(o) {
+    return {
+      w: o.w || 12, z: o.z === undefined ? 0.3 : o.z, hold: o.hold || 1, stick: o.stick || 0, lag: o.lag || 0,
+      lo: o.lo === undefined ? -3 : o.lo, hi: o.hi === undefined ? 3 : o.hi, snap: !!o.snap, over: o.over || 0, overMs: o.overMs || 34,
+      raw: !!o.raw, buf: new Float32Array(64), bi: 0, x: 0, v: 0, shown: 0, hn: 0, keys: null, kt: 0, out: 0,
+    };
+  }
+  function kick(c, keys) { if (!S.reduced) { c.keys = keys; c.kt = S.t; } }
+  function keyVal(c) {
+    if (!c.keys) return 0;
+    const age = S.t - c.kt;
+    let v = 0;
+    for (let i = 0; i < c.keys.length; i++) if (age >= c.keys[i][0]) v = c.keys[i][1];
+    if (age > c.keys[c.keys.length - 1][0] + STEP_MS) c.keys = null;
+    return v;
+  }
+  function run(c, target) {
+    if (S.reduced) { c.x = 0; c.v = 0; c.shown = 0; c.keys = null; c.out = 0; c.buf.fill(0); return 0; }
+    c.buf[c.bi & 63] = target;
+    const d = c.buf[(c.bi - c.lag) & 63];
+    c.bi++;
+    if (c.raw) {
+      c.v += (-c.w * c.w * (c.x - d) - 2 * c.z * c.w * c.v) * DT;
+      c.x += c.v * DT;
+      c.out = c.x;
+      return c.out;
+    }
+    if (c.snap) {
+      const r = clamp(rnd(d), c.lo, c.hi);
+      if (r !== c.shown) {
+        if (c.over) kick(c, [[0, sgn(r - c.shown) * c.over], [c.overMs, 0]]);
+        c.shown = r;
+      }
+    } else {
+      c.v += (-c.w * c.w * (c.x - d) - 2 * c.z * c.w * c.v) * DT;
+      c.x += c.v * DT;
+      if (--c.hn <= 0) {
+        c.hn = c.hold;
+        if (Math.abs(c.x - c.shown) > 0.5 + c.stick) c.shown = clamp(rnd(c.x), c.lo, c.hi);
+      }
+    }
+    c.out = c.shown + keyVal(c);
+    return c.out;
   }
 
-  // ---------- springs (one per moving part) ----------
-  function spring(w, z, amp, max) {
-    return { w, z, g: (amp * w * w) / 60, max, x: 0, y: 0, vx: 0, vy: 0, rx: 0, ry: 0 };
-  }
-  function stepSpring(sp, fx, fy) {
-    const w = sp.w;
-    sp.vx += (-w * w * (sp.x - sp.rx) - 2 * sp.z * w * sp.vx + sp.g * fx) * DT;
-    sp.vy += (-w * w * (sp.y - sp.ry) - 2 * sp.z * w * sp.vy + sp.g * fy) * DT;
-    sp.x += sp.vx * DT;
-    sp.y += sp.vy * DT;
-  }
-  const sx = (sp) => clamp(rnd(sp.x), -sp.max, sp.max);
-  const sy = (sp) => clamp(rnd(sp.y), -sp.max, sp.max);
-  function stillSpring(sp) { sp.x = sp.rx; sp.y = sp.ry; sp.vx = 0; sp.vy = 0; }
-
-  // ---------- particles (pooled, world space) ----------
-  const PN = 480;
+  // ---------- particles: only the impact flash and the Chantry's bead wake (pooled, world space) ----------
+  const PN = 160;
   const pX = new Float32Array(PN);
   const pY = new Float32Array(PN);
   const pVX = new Float32Array(PN);
@@ -121,23 +143,12 @@
   const pAge = new Float32Array(PN);
   const pLife = new Float32Array(PN);
   const pKind = new Uint8Array(PN);
-  const pSeed = new Uint32Array(PN);
   let pNext = 0;
-  const K = { DUST: 1, SOOT: 2, SPARK: 3, SMOKE: 4, LEAF: 5, HEAT: 6, BEAD: 7, CHIP: 8, VAPOR: 9, FLASH: 10 };
+  const K = { BEAD: 1, FLASH: 2 };
   const KCOL = [];
-  KCOL[K.DUST] = [P('belt-rock', 4), P('belt-rock', 3), P('belt-rock', 2), P('belt-rock', 1)];
-  KCOL[K.SOOT] = [P('steel', 0), P('space-navy', 2), P('space-navy', 1)];
-  KCOL[K.SPARK] = [P('exhaust', 3), P('hazard-red', 4), P('exhaust', 1), P('hazard-red', 1)];
-  KCOL[K.SMOKE] = [P('steel', 2), P('steel', 1), P('space-navy', 3), P('space-navy', 2)];
-  KCOL[K.LEAF] = [P('varkuun-slate', 3), P('belt-rock', 3), P('belt-rock', 2), P('belt-rock', 1)];
-  KCOL[K.HEAT] = [P('exhaust', 1), P('exhaust', 0), P('hazard-red', 1)];
   KCOL[K.BEAD] = [P('magic-violet', 4), P('magic-violet', 3), P('magic-violet', 2), P('magic-violet', 1)];
-  KCOL[K.CHIP] = [P('belt-rock', 4), P('belt-rock', 3), P('belt-rock', 2)];
-  KCOL[K.VAPOR] = [P('vela-alloy', 4), P('vela-alloy', 3), P('vela-alloy', 2)];
   KCOL[K.FLASH] = [P('steel', 4), P('exhaust', 3), P('hazard-red', 3)];
-  const FRONT = [0, 1, 0, 1, 0, 1, 1, 0, 1, 0, 1];
-  // Spawn at a ship-local point with a ship-local drift (px/s) on top of the ship's own velocity.
-  function spawn(kind, lx, ly, dvx, dvy, lifeMs, seed) {
+  function spawn(kind, lx, ly, dvx, dvy, lifeMs) {
     const i = pNext;
     pNext = (pNext + 1) % PN;
     toWorld(lx, ly);
@@ -145,58 +156,34 @@
     pY[i] = WY;
     pVX[i] = S.vx + dvx * cosT - dvy * sinT;
     pVY[i] = S.vy + dvx * sinT + dvy * cosT;
-    if (kind === K.VAPOR) { pVX[i] = 0; pVY[i] = 0; }
     pAge[i] = 0;
     pLife[i] = lifeMs;
     pKind[i] = kind;
-    pSeed[i] = seed >>> 0;
   }
   function stepParticles() {
     for (let i = 0; i < PN; i++) {
       if (!pKind[i]) continue;
       pAge[i] += STEP_MS;
       if (pAge[i] >= pLife[i]) { pKind[i] = 0; continue; }
-      const k = pKind[i];
-      const drag = k === K.LEAF ? 0.985 : k === K.SMOKE || k === K.SOOT ? 0.97 : 0.99;
-      pVX[i] *= drag;
-      pVY[i] *= drag;
-      if (k === K.LEAF) {
-        // A leaf flutters across its path.
-        const f = Math.sin(pAge[i] / 160 + (pSeed[i] % 7)) * 14;
-        pX[i] += (pVX[i] + f * cosT) * DT;
-        pY[i] += (pVY[i] + f * sinT) * DT;
-      } else {
-        pX[i] += pVX[i] * DT;
-        pY[i] += pVY[i] * DT;
-      }
+      pVX[i] *= 0.99;
+      pVY[i] *= 0.99;
+      pX[i] += pVX[i] * DT;
+      pY[i] += pVY[i] * DT;
     }
   }
   function drawParticles(front) {
     for (let i = 0; i < PN; i++) {
       const k = pKind[i];
-      if (!k || FRONT[k] !== (front ? 1 : 0)) continue;
+      if (!k || (k === K.FLASH) !== front) continue;
       toLocal(pX[i], pY[i]);
       const cols = KCOL[k];
       const f = pAge[i] / pLife[i];
       const c = cols[Math.min(cols.length - 1, Math.floor(f * cols.length))];
       const x = OX + rnd(LX);
       const y = OY + rnd(LY);
-      if (k === K.SMOKE || k === K.SOOT) {
-        put(x, y, c);
-        if (f < 0.45) { put(x + 1, y, c); put(x, y + 1, c); put(x + 1, y + 1, c); }
-      } else if (k === K.LEAF) {
-        const flip = Math.floor(pAge[i] / 140 + (pSeed[i] % 3)) % 3;
-        put(x, y, c);
-        if (flip === 0) put(x + 1, y, cols[Math.min(cols.length - 1, Math.floor(f * cols.length) + 1)]);
-        else if (flip === 1) put(x, y + 1, cols[Math.min(cols.length - 1, Math.floor(f * cols.length) + 1)]);
-      } else if (k === K.BEAD) {
-        if (pSeed[i] % 5 < 2) { put(x - 1, y, c); put(x + 1, y, c); put(x, y - 1, c); put(x, y + 1, c); } else put(x, y, c);
-      } else if (k === K.FLASH) {
-        put(x, y, c);
-        if (f < 0.5) { put(x - 1, y, cols[1]); put(x + 1, y, cols[1]); put(x, y - 1, cols[1]); put(x, y + 1, cols[1]); }
-      } else if (k === K.VAPOR) {
-        if ((pSeed[i] & 1) === 0 || f < 0.4) put(x, y, c);
-      } else put(x, y, c);
+      put(x, y, c);
+      if (k === K.FLASH && f < 0.5) { put(x - 1, y, cols[1]); put(x + 1, y, cols[1]); put(x, y - 1, cols[1]); put(x, y + 1, cols[1]); }
+      if (k === K.BEAD && f < 0.35 && (i % 3) === 0) { put(x - 1, y, cols[1]); put(x + 1, y, cols[1]); put(x, y - 1, cols[1]); put(x, y + 1, cols[1]); }
     }
   }
   function clearParticles() { pKind.fill(0); }
@@ -236,25 +223,23 @@
     }
   }
 
-  // ---------- verlet chains: ropes, ribbons, roots, tendrils (world space, so they really trail) ----------
+  // ---------- verlet chains: the Manta's tendrils and the Taproot's roots (world space, so they really trail) ----------
   function makeChain(def) {
     const n = def.n;
-    return { def, n, p: new Float32Array(n * 2), q: new Float32Array(n * 2), seg: def.seg, segNow: def.seg, ready: false, ax: 0, ay: 0, kick: 0 };
+    return { def, n, p: new Float32Array(n * 2), q: new Float32Array(n * 2), seg: def.seg, segNow: def.seg, ready: false, ax: 0, ay: 0, limp: false, drag: def.drag };
   }
   function chainRoot(ch, sh) {
     const d = ch.def;
-    let ax = d.at[0];
-    let ay = d.at[1];
-    if (d.follow) { const o = d.follow(sh); ax += o[0]; ay += o[1]; } else { const o = poseShift(sh, ax, ay); ax += o[0]; ay += o[1]; }
-    ch.ax = ax + S.recoilX;
-    ch.ay = ay + S.recoilY;
+    const o = d.follow ? d.follow(sh) : ZERO2;
+    ch.ax = d.at[0] + o[0] + S.hx;
+    ch.ay = d.at[1] + o[1] + S.hy;
   }
   function restChain(ch) {
     // The pose shown under Reduce motion (and before the first step): hanging aft with a gentle fixed curve.
     const d = ch.def;
     for (let i = 0; i < ch.n; i++) {
       const lx = ch.ax + (d.spread || 0) * i * 0.35 + (d.curl || 0) * Math.sin(i / 3) * 0.8;
-      const ly = ch.ay + ch.segNow * i * (d.restDir || 1);
+      const ly = ch.ay + ch.segNow * i;
       toWorld(lx, ly);
       ch.p[i * 2] = WX; ch.p[i * 2 + 1] = WY; ch.q[i * 2] = WX; ch.q[i * 2 + 1] = WY;
     }
@@ -268,30 +253,26 @@
     const q = ch.q;
     toWorld(ch.ax, ch.ay);
     p[0] = WX; p[1] = WY; q[0] = WX; q[1] = WY;
-    const damp = 1 - d.drag;
-    // Pull toward the stern (the ship's own frame), a sideways spread, and the part's own living wave.
+    const damp = 1 - ch.drag;
     const fwx = sinT;
     const fwy = -cosT;
     const rx = cosT;
     const ry = sinT;
     const sp = S.speed;
-    // Drag is measured against the ship's own motion, so a part keeps its momentum when the ship lurches (it swings
-    // forward on a brake, lags into a turn) and is then pulled aft harder the faster the ship flies (it streams).
+    // Drag is measured against the ship's own motion, so a trailing part keeps its momentum when the ship lurches
+    // (it swings forward on a brake, lags into a turn) and is pulled aft harder the faster the ship flies.
     const svx = S.vx * DT;
     const svy = S.vy * DT;
     const aft = d.aft * (0.35 + 0.65 * Math.min(1, sp / 45));
     for (let i = 1; i < ch.n; i++) {
       const j = i * 2;
-      // Half of the hull's turning is shared with the part (the rest is left to lag behind as follow-through).
       const mx = svx - S.om * DT * 0.5 * (p[j + 1] - S.y);
       const my = svy + S.om * DT * 0.5 * (p[j] - S.x);
       const vx = mx + (p[j] - q[j] - mx) * damp;
       const vy = my + (p[j + 1] - q[j + 1] - my) * damp;
       q[j] = p[j]; q[j + 1] = p[j + 1];
-      const f = i / ch.n;
       let side = (d.spread || 0) * 6;
       if (d.wave) side += d.wave.amp * wave * Math.sin(S.t / 1000 * d.wave.w - i * d.wave.k + (d.phase || 0));
-      if (d.flutter) side += d.flutter * Math.min(1, sp / 50) * Math.sin(S.t / 55 + i * 1.7 + (d.phase || 0)) * f;
       const ax = -fwx * aft + rx * side;
       const ay = -fwy * aft + ry * side;
       p[j] += vx + ax * DT * DT * 9;
@@ -321,27 +302,8 @@
           p[j + 1] += (ty - p[j + 1]) * d.stiff * 0.25;
         }
       }
-      // Keep-out boxes: a hanging part never lies over the cockpit, a gun or the ward stone; it slides off the edge.
-      if (sh.keepOut) {
-        for (let i = 1; i < ch.n; i++) {
-          const j = i * 2;
-          toLocal(p[j], p[j + 1]);
-          for (const r of sh.keepOut) {
-            if (LX < r[0] || LX > r[2] || LY < r[1] || LY > r[3]) continue;
-            const l = LX - r[0];
-            const rr = r[2] - LX;
-            const t = LY - r[1];
-            const bb = r[3] - LY;
-            const m = Math.min(l, rr, t, bb);
-            if (m === l) LX = r[0] - 0.01; else if (m === rr) LX = r[2] + 0.01; else if (m === t) LY = r[1] - 0.01; else LY = r[3] + 0.01;
-          }
-          toWorld(LX, LY);
-          p[j] = WX; p[j + 1] = WY;
-        }
-      }
     }
   }
-  // Rounded ship-local points of a chain, reused (no allocation per frame).
   const CPX = new Int16Array(64);
   const CPY = new Int16Array(64);
   function chainLocal(ch) {
@@ -351,7 +313,7 @@
       CPY[i] = OY + rnd(LY);
     }
   }
-  // Walk a chain pixel by pixel: cb(x, y, segIndex, dirX, dirY).
+  // Walk a chain pixel by pixel: cb(x, y, segIndex, vertical).
   function walkChain(ch, cb) {
     for (let i = 1; i < ch.n; i++) {
       let x0 = CPX[i - 1];
@@ -373,6 +335,8 @@
       }
     }
   }
+  const ZERO2 = [0, 0];
+  const FOL = [0, 0];
 
   // ---------- sprites ----------
   function loadImage(src) {
@@ -391,122 +355,129 @@
     return { w: img.width, h: img.height, px };
   }
 
-  // A pose frame's pixel back to the rest sprite's pixel (inverse of the compiler's part travel).
-  function toBase(sh, fr, x, y) {
-    const lx = x - fr.pivot[0];
-    const ly = y - fr.pivot[1];
-    let bx = lx;
-    let by = ly;
-    for (const s of fr.shifts || []) {
-      const ux = lx - s[4];
-      const uy = ly - s[5];
-      if (ux + 0.5 >= s[0] && ux + 0.5 <= s[0] + s[2] && uy + 0.5 >= s[1] && uy + 0.5 <= s[1] + s[3]) { bx = ux; by = uy; break; }
-    }
-    return [bx + sh.pivot[0], by + sh.pivot[1]];
-  }
-  // How far a ship-local point moved in the pose shown now (anchors ride their parts).
-  function poseShift(sh, lx, ly) {
-    const fr = sh.cur;
-    if (!fr || !fr.shifts) return ZERO2;
-    for (const s of fr.shifts) if (lx >= s[0] && lx <= s[0] + s[2] && ly >= s[1] && ly <= s[1] + s[3]) { SH2[0] = s[4]; SH2[1] = s[5]; return SH2; }
-    return ZERO2;
-  }
-  const ZERO2 = [0, 0];
-  const SH2 = [0, 0];
-
-  // ---------- the hull drawn with its moving parts and lights ----------
-  // parts: lift (a rectangle that moves as one), bend (rows shift more toward the free end), piece (a separate slab).
-  function buildFrame(sh, name, img) {
-    const meta = sh.data.frames ? sh.data.frames[name] : null;
-    const pix = pixelsOf(img);
-    const fr = { name, w: pix.w, h: pix.h, px: pix.px, pivot: meta ? meta.pivot : sh.pivot, shifts: meta ? meta.shifts || [] : [] };
-    const n = fr.w * fr.h;
-    fr.map = new Uint8Array(n);
-    const lists = sh.parts.map(() => []);
-    const lIdx = [];
-    const lGrp = [];
-    const lPar = [];
-    for (let y = 0; y < fr.h; y++) {
-      for (let x = 0; x < fr.w; x++) {
-        const i = y * fr.w + x;
-        const c = fr.px[i];
+  // ---------- parts: one layer per real piece of the hull ----------
+  // Each frame a part is placed by whole-pixel fields the rig sets:
+  //   dx, dy        the whole part moves;
+  //   shx           swing: x shift at the free end (row fy), none at the hinge row (hy), stepped in between
+  //                 (with mid set the hinge is the middle: the other end moves the other way, a rigid tilt);
+  //   shy           swing for a part that points sideways: y shift at column fx, none at hx;
+  //   spread        the part opens about column cx (left half out left, right half out right): a nozzle flaring;
+  //   st            stretch: rows past sy (in direction sdir) shift by st; the seam row repeats to fill;
+  //   off(x, y)     any per-pixel shape (the Manta's wing ripple and tail), via OFX/OFY;
+  //   bank          the shading slides one pixel across the part (it rolls toward or away from the light);
+  //   backing, bk   while bk is set, this colour fills the part's own footprint (shifted by bdx, bdy): the dark of
+  //                 a vent or seam the part has opened.
+  // Gaps a move opens inside a part are filled by repeating the neighbouring pixel, as an artist would redraw it.
+  let OFX = 0;
+  let OFY = 0;
+  function makePart(sh, L, pix, dpix) {
+    const n = L.n;
+    const pt = {
+      id: L.id, z: L.z, x0: L.x, y0: L.y, w: L.w, h: L.h, n,
+      xs: new Int16Array(n), ys: new Int16Array(n), cols: new Uint32Array(n), dcols: new Uint32Array(n),
+      idx: new Int32Array(L.w * L.h).fill(-1), edge: new Uint8Array(n), lg: new Int8Array(n).fill(-1), lp: new Float32Array(n),
+      tx: new Int16Array(n), ty: new Int16Array(n),
+      dx: 0, dy: 0, shx: 0, hy: 0, fy: 1, shy: 0, hx: 0, fx: 1, spread: 0, cx: 0, st: 0, sy: 0, sdir: 1, off: null, bank: 0, mid: false, backing: 0, bk: false, bdx: 0, bdy: 0, lean: 0,
+    };
+    let k = 0;
+    for (let y = 0; y < L.h; y++) {
+      for (let x = 0; x < L.w; x++) {
+        const c = pix.px[y * L.w + x];
         if (!c) continue;
-        const b = toBase(sh, fr, x, y);
-        for (let k = 1; k < sh.parts.length; k++) {
-          const pt = sh.parts[k];
-          const hit = pt.kind === 'piece' ? sh.pieceAt(b[0], b[1]) === pt.piece : b[0] >= pt.rect[0] && b[0] <= pt.rect[2] && b[1] >= pt.rect[1] && b[1] <= pt.rect[3];
-          if (hit && (!pt.match || pt.match(hexTone[c] || ''))) { fr.map[i] = k; lists[k].push(i); break; }
-        }
-        for (let g = 0; g < sh.lights.length; g++) {
-          const L = sh.lights[g];
-          const tone = hexTone[c] || '';
-          if (L.match(tone, b[0], b[1])) { lIdx.push(i); lGrp.push(g); lPar.push(L.param ? L.param(b[0], b[1]) : 0); break; }
-        }
+        const X = L.x + x;
+        const Y = L.y + y;
+        pt.xs[k] = X; pt.ys[k] = Y; pt.cols[k] = c; pt.dcols[k] = dpix ? dpix.px[y * L.w + x] || c : c;
+        pt.idx[y * L.w + x] = k;
+        const R = sh.restPix;
+        const op = (xx, yy) => xx >= 0 && yy >= 0 && xx < R.w && yy < R.h && R.px[yy * R.w + xx] !== 0;
+        pt.edge[k] = op(X - 1, Y) && op(X + 1, Y) && op(X, Y - 1) && op(X, Y + 1) ? 0 : 1;
+        const tone = hexTone[c] || '';
+        const g = sh.rig.lightMatch ? sh.rig.lightMatch(tone, X, Y, L.id) : -1;
+        if (g >= 0) { pt.lg[k] = g; pt.lp[k] = sh.rig.lightParam ? sh.rig.lightParam(g, X, Y) : 0; }
+        sh.ownPart[Y * R.w + X] = sh.parts.length;
+        sh.ownIdx[Y * R.w + X] = k;
+        k++;
       }
     }
-    fr.lists = lists.map((l) => Int32Array.from(l));
-    fr.lIdx = Int32Array.from(lIdx);
-    fr.lGrp = Uint8Array.from(lGrp);
-    fr.lPar = Float32Array.from(lPar);
-    fr.ov = new Uint32Array(n);
-    return fr;
+    pt.n = k;
+    return pt;
   }
-  function drawHull(sh, fr, ox, oy) {
-    const px = fr.px;
-    const map = fr.map;
-    const ov = fr.ov;
-    const w = fr.w;
-    // Lights first: an override colour per lit pixel.
-    for (let k = 0; k < fr.lIdx.length; k++) {
-      const c = sh.light(fr.lGrp[k], fr.lPar[k], px[fr.lIdx[k]]);
-      ov[fr.lIdx[k]] = c || 0;
+  function at(pt, x, y) {
+    const lx = x - pt.x0;
+    const ly = y - pt.y0;
+    if (lx < 0 || ly < 0 || lx >= pt.w || ly >= pt.h) return -1;
+    return pt.idx[ly * pt.w + lx];
+  }
+  function layoutPart(pt) {
+    const sx = pt.fy - pt.hy;
+    const sy2 = pt.fx - pt.hx;
+    for (let i = 0; i < pt.n; i++) {
+      const x = pt.xs[i];
+      const y = pt.ys[i];
+      let ox = pt.dx;
+      let oy = pt.dy;
+      if (pt.shx) ox += rnd(pt.shx * clamp((y - pt.hy) / sx, pt.mid ? -1 : 0, 1));
+      if (pt.shy) oy += rnd(pt.shy * clamp((x - pt.hx) / sy2, 0, 1));
+      if (pt.spread) ox += x < pt.cx ? -pt.spread : pt.spread;
+      if (pt.st && (y - pt.sy) * pt.sdir > 0) oy += pt.st * pt.sdir;
+      if (pt.off) { pt.off(x, y); ox += OFX; oy += OFY; }
+      pt.tx[i] = x + ox;
+      pt.ty[i] = y + oy;
     }
-    const parts = sh.parts;
-    for (let y = 0; y < fr.h; y++) {
-      for (let x = 0; x < w; x++) {
-        const i = y * w + x;
-        const c = px[i];
-        if (!c) continue;
-        const pid = map[i];
-        if (pid && parts[pid].moved) continue;
-        put(ox + x, oy + y, ov[i] || c);
+  }
+  function colourOf(sh, pt, i) {
+    const cols = S.damaged ? pt.dcols : pt.cols;
+    let c = cols[i];
+    if (pt.bank && !pt.edge[i]) {
+      const j = at(pt, pt.xs[i] + pt.bank, pt.ys[i]);
+      if (j >= 0 && !pt.edge[j]) c = cols[j];
+    }
+    if (pt.lg[i] >= 0) c = sh.rig.light(pt.lg[i], pt.lp[i], c) || c;
+    return c;
+  }
+  function drawPart(sh, pt, X0, Y0) {
+    if (pt.backing && pt.bk) for (let i = 0; i < pt.n; i++) put(X0 + pt.xs[i] + pt.bdx, Y0 + pt.ys[i] + pt.bdy, pt.backing);
+    for (let i = 0; i < pt.n; i++) {
+      const c = colourOf(sh, pt, i);
+      const tx = pt.tx[i];
+      const ty = pt.ty[i];
+      put(X0 + tx, Y0 + ty, c);
+      // Fill what the move opened: up (a stretch or telescope) and left (a flare).
+      const u = at(pt, pt.xs[i], pt.ys[i] - 1);
+      if (u >= 0 && pt.tx[u] === tx) {
+        const gap = ty - pt.ty[u];
+        if (gap >= 2 && gap <= 4) { const cu = colourOf(sh, pt, u); for (let yy = pt.ty[u] + 1; yy < ty; yy++) put(X0 + tx, Y0 + yy, cu); }
+      }
+      const l = at(pt, pt.xs[i] - 1, pt.ys[i]);
+      if (l >= 0 && pt.ty[l] === ty) {
+        const gap = tx - pt.tx[l];
+        if (gap >= 2 && gap <= 4) { const cl = colourOf(sh, pt, l); for (let xx = pt.tx[l] + 1; xx < tx; xx++) put(X0 + xx, Y0 + ty, xx - pt.tx[l] <= gap / 2 ? cl : c); }
       }
     }
-    for (let k = 1; k < parts.length; k++) {
-      const pt = parts[k];
-      if (!pt.moved) continue;
-      const list = fr.lists[k];
-      if (pt.backing) for (let m = 0; m < list.length; m++) { const i = list[m]; put(ox + (i % w), oy + ((i / w) | 0), pt.backing); }
-    }
-    for (let k = 1; k < parts.length; k++) {
-      const pt = parts[k];
-      if (!pt.moved) continue;
-      const list = fr.lists[k];
-      for (let m = 0; m < list.length; m++) {
-        const i = list[m];
-        const x = i % w;
-        const y = (i / w) | 0;
-        let dx = pt.dx;
-        const dy = pt.dy;
-        if (pt.kind === 'bend') {
-          const f = clamp((pt.base - (y - fr.pivot[1] + sh.pivot[1])) / pt.span, 0, 1);
-          dx = rnd(pt.amt * Math.pow(f, 1.4));
-        }
-        if (pt.clip) {
-          const b = toBase(sh, fr, x + dx, y + dy);
-          if (b[0] < pt.rect[0] || b[0] > pt.rect[2] || b[1] < pt.rect[1] || b[1] > pt.rect[3]) continue;
-        }
-        put(ox + x + dx, oy + y + dy, ov[i] || px[i]);
-      }
-    }
+  }
+  // Where a sprite pixel is drawn now (after its part moved), as a pivot-relative point in PX, PY.
+  let PX = 0;
+  let PY = 0;
+  function follow(sh, lx, ly) {
+    const x = rnd(lx) + sh.pivot[0];
+    const y = rnd(ly) + sh.pivot[1];
+    PX = lx; PY = ly;
+    const R = sh.restPix;
+    if (x < 0 || y < 0 || x >= R.w || y >= R.h) return -1;
+    const p = sh.ownPart[y * R.w + x];
+    if (p < 0) return -1;
+    const pt = sh.parts[p];
+    const i = sh.ownIdx[y * R.w + x];
+    PX = lx + pt.tx[i] - pt.xs[i];
+    PY = ly + pt.ty[i] - pt.ys[i];
+    return p;
   }
 
   // ---------- engine plumes, a light pass at the engines' own rules (src/render/ship-fx.ts) ----------
-  function plume(sh, nx, ny, scale, level, boost) {
+  function plume(sh, nx, ny, scale, level, boost, lean) {
     const e = sh.engine;
     const cols = sh.plumeCols;
-    const seed = sh.seed;
-    const flick = S.reduced ? 1 : 0.86 + (hash(S.step >> 2, seed, nx) % 100) / 700;
+    const flick = S.reduced ? 1 : 0.86 + (hash(S.step >> 2, sh.seed, nx) % 100) / 700;
     if (level < 0.06) {
       for (let i = 0; i < (e.idleGlow || 1); i++) lput(nx, ny + i, cols[3 - i]);
       return;
@@ -515,6 +486,7 @@
     const st = S.reduced ? 0 : S.step;
     const W = Math.max(1, e.width * scale);
     const shape = e.shape;
+    const bend = (d) => rnd((lean * d) / Math.max(1, L));
     if (shape === 'rings') {
       lput(nx, ny, cols[4]);
       const gap = 5;
@@ -522,7 +494,8 @@
       for (let d = off + 2; d < L; d += gap) {
         const r = d < L * 0.5 ? 2 : 1;
         const c = cols[clamp(4 - Math.floor((d / L) * 4.5), 0, 4)];
-        lput(nx - r, ny + d, c); lput(nx + r, ny + d, c); lput(nx, ny + d - r, c); lput(nx, ny + d + r, c);
+        const b = bend(d);
+        lput(nx + b - r, ny + d, c); lput(nx + b + r, ny + d, c); lput(nx + b, ny + d - r, c); lput(nx + b, ny + d + r, c);
       }
       return;
     }
@@ -530,377 +503,373 @@
       const f = d / L;
       let hw = (W / 2) * (1 - f * 0.85);
       if (shape === 'needle' || shape === 'seam') hw = Math.max(0.5, (W / 2) * (1 - f * 0.6));
-      const x0 = Math.floor(nx - hw + 0.5);
-      const x1 = Math.ceil(nx + hw - 0.5);
+      const cx = nx + bend(d);
+      const x0 = Math.floor(cx - hw + 0.5);
+      const x1 = Math.ceil(cx + hw - 0.5);
       for (let x = x0; x <= x1; x++) {
-        const edge = hw > 0 ? Math.abs(x - nx) / (hw + 0.5) : 0;
+        const edge = hw > 0 ? Math.abs(x - cx) / (hw + 0.5) : 0;
         let k = 4 - Math.floor(f * 4.2 + edge * 1.4 - (boost ? 0.8 : 0));
-        if (shape === 'diamonds' && d % 5 === 2) k += 1;
-        if (shape === 'sooty' && hash(d, x, st >> 1) % 6 === 0) k = 0;
         if (f > 0.55 && hash(d, x + 7, st >> 2) % 3 === 0) continue;
         lput(x, ny + d, cols[clamp(k, 0, 4)]);
       }
     }
   }
-  function drawPlumes(sh, level) {
-    const e = sh.engine;
-    const boost = !S.reduced && S.t - S.boostAt < 300;
-    for (const nz of e.nozzles) {
-      const o = poseShift(sh, nz.x, nz.y - 1);
-      const g = sh.gimbal ? sh.gimbal() : 0;
-      plume(sh, nz.x + o[0] + g + S.recoilX, nz.y + o[1] + S.recoilY, nz.scale || 1, level, boost);
-    }
-  }
 
-  // ---------- pose choice, a port of src/render/ship-anim.ts ----------
-  const ANIM = { thrustAttackMs: 160, thrustReleaseMs: 360, brakeMs: 120, dockMs: 380, hitMs: 180, looseMs: 140, looseGapMs: 1100, looseSpreadMs: 1300 };
-  const toward = (v, t, r) => (v < t ? Math.min(t, v + r) : Math.max(t, v - r));
-  function stepAnim(m, sh, hitNow) {
-    const snap = S.reduced;
-    const want = S.throttle;
-    m.thrust = snap ? want : toward(m.thrust, want, STEP_MS / (want > m.thrust ? ANIM.thrustAttackMs : ANIM.thrustReleaseMs));
-    const bw = S.braking ? 1 : 0;
-    m.brake = snap ? bw : toward(m.brake, bw, STEP_MS / ANIM.brakeMs);
-    const dw = S.dock;
-    m.dock = snap ? dw : toward(m.dock, dw, STEP_MS / ANIM.dockMs);
-    if (m.hitAge !== null) { m.hitAge += STEP_MS; if (m.hitAge > ANIM.hitMs) m.hitAge = null; }
-    if (hitNow && !snap) m.hitAge = 0;
-    if (m.looseAge !== null) { m.looseAge += STEP_MS; if (m.looseAge > ANIM.looseMs) m.looseAge = null; }
-    if (S.damaged && !snap) {
-      m.looseClock += STEP_MS;
-      const gap = ANIM.looseGapMs + (hash(m.rattles, sh.seed, 5) % ANIM.looseSpreadMs);
-      if (m.looseClock >= gap) { m.looseClock = 0; m.looseAge = 0; m.rattles++; }
-    } else { m.looseClock = 0; m.looseAge = null; }
-  }
-  function stepOf(list, level) {
-    if (!list || list.length === 0 || level < 0.15) return null;
-    return list[Math.min(list.length - 1, Math.max(0, Math.ceil(level * list.length - 0.35) - 1))];
-  }
-  function choosePose(sh, m) {
-    const a = sh.data.poses;
-    if (!a) return 'rest';
-    if (m.hitAge !== null && a.hit) return a.hit;
-    if (m.looseAge !== null && a.loose && Math.floor(m.looseAge / 47) % 2 === 0) return a.loose;
-    return stepOf(a.dock, m.dock) || stepOf(a.brake, m.brake) || stepOf(a.thrust, m.thrust) || (a.idle && !S.reduced ? a.idle.poses[Math.floor(S.t / a.idle.stepMs) % a.idle.poses.length] : 'rest');
-  }
-  function lampOn(l) {
-    if (!l || l.blink === 'none') return false;
-    if (l.blink === 'steady' || S.reduced) return true;
-    const t = S.t % l.periodMs;
-    if (l.blink === 'beacon') return t < 140;
-    if (l.blink === 'double') return t < 90 || (t >= 200 && t < 290);
-    if (l.blink === 'pulse') return t < l.periodMs / 2;
-    return t < l.periodMs * 0.65;
-  }
-
-  // ---------- small drawing helpers used by several ships ----------
-  function whip(sh, w) {
-    // A springy rod: base fixed on the hull, the tip lags and overshoots; drawn as a bending line of whole pixels.
-    const tx = w.base[0] + w.dir[0] * w.len + sx(w.sp);
-    const ty = w.base[1] + w.dir[1] * w.len + sy(w.sp);
-    let lastX = 9999;
-    let lastY = 9999;
-    for (let s = 0; s <= w.len * 2; s++) {
-      const f = s / (w.len * 2);
-      const x = w.base[0] + w.dir[0] * w.len * f + (tx - w.base[0] - w.dir[0] * w.len) * f * f;
-      const y = w.base[1] + w.dir[1] * w.len * f + (ty - w.base[1] - w.dir[1] * w.len) * f * f;
-      const X = rnd(x);
-      const Y = rnd(y);
-      if (X === lastX && Y === lastY) continue;
-      lastX = X; lastY = Y;
-      lput(X + S.recoilX, Y + S.recoilY, f > 0.99 ? w.tipCol() : w.shaft);
-    }
-  }
-  function burst(kind, lx, ly, n, spd, life, seed) {
-    for (let k = 0; k < n; k++) {
-      const h = hash(seed, k, S.step);
-      const a = ((h % 628) / 100);
-      const v = spd * (0.4 + ((h >> 10) % 60) / 100);
-      spawn(kind, lx, ly, Math.cos(a) * v, Math.sin(a) * v, life * (0.7 + ((h >> 4) % 50) / 100), h);
-    }
-  }
-  // The first hull pixel on a ray from outside toward the pivot (the hit lands on the silhouette).
-  function hullEdge(sh, ang) {
-    const fr = sh.cur;
-    const dx = Math.cos(ang);
-    const dy = Math.sin(ang);
-    for (let r = 90; r >= 0; r--) {
-      const x = Math.round(fr.pivot[0] + dx * r);
-      const y = Math.round(fr.pivot[1] + dy * r);
-      if (x >= 0 && y >= 0 && x < fr.w && y < fr.h && fr.px[y * fr.w + x]) return [x - fr.pivot[0], y - fr.pivot[1]];
-    }
-    return [0, 0];
-  }
-  function randomHullPixel(sh, h, rect) {
-    const fr = sh.cur;
-    for (let k = 0; k < 24; k++) {
-      const hh = hash(h, k, 91);
-      const x = rect[0] + (hh % (rect[2] - rect[0] + 1));
-      const y = rect[1] + ((hh >> 8) % (rect[3] - rect[1] + 1));
-      const fx = x - sh.pivot[0] + fr.pivot[0];
-      const fy = y - sh.pivot[1] + fr.pivot[1];
-      if (fx >= 0 && fy >= 0 && fx < fr.w && fy < fr.h && fr.px[fy * fr.w + fx]) return [x - sh.pivot[0], y - sh.pivot[1]];
-    }
-    return [rect[0] - sh.pivot[0], rect[1] - sh.pivot[1]];
-  }
-  // A small rock for mining, lit from the upper left.
-  const ROCK = [];
-  for (let y = -5; y <= 5; y++) for (let x = -6; x <= 6; x++) {
-    const r = Math.hypot(x * 0.85, y) + (hash(x + 9, y + 9, 3) % 10) / 14;
-    if (r < 5.2) ROCK.push([x, y, r > 4.4 ? 0 : x + y < -3 ? 4 : x + y < 1 ? 3 : x + y < 5 ? 2 : 1]);
-  }
-  const ROCKC = [P('belt-rock', 0), P('belt-rock', 1), P('belt-rock', 2), P('belt-rock', 3), P('belt-rock', 4)];
-
-  // ---------- the eight ships ----------
-  // Each rig: where its hand-made parts hang (sprite pixel coordinates; converted to pivot-relative), and what each
-  // interaction does to them. A real build would read the same facts from the hull recipe (README, build plan).
+  // ---------- the four ships ----------
   const C = {
-    red2: P('hazard-red', 2), red1: P('hazard-red', 1), red3: P('hazard-red', 3), red4: P('hazard-red', 4),
-    st0: P('steel', 0), st1: P('steel', 1), st2: P('steel', 2), st3: P('steel', 3), st4: P('steel', 4),
-    nv1: P('space-navy', 1), nv2: P('space-navy', 2),
+    nv1: P('space-navy', 1), nv0: P('space-navy', 0),
+    st0: P('steel', 0), st4: P('steel', 4),
     teal4: P('coolant-teal', 4), teal3: P('coolant-teal', 3), teal1: P('coolant-teal', 1), teal0: P('coolant-teal', 0),
-    och0: P('industrial-ochre', 0), och1: P('industrial-ochre', 1), och3: P('industrial-ochre', 3), och4: P('industrial-ochre', 4),
-    rust0: P('ragline-rust', 0), rust1: P('ragline-rust', 1), rust2: P('ragline-rust', 2), rust3: P('ragline-rust', 3),
-    brass1: P('klykk-brass', 1), brass4: P('klykk-brass', 4), brass3: P('klykk-brass', 3),
-    gm1: P('helix-gunmetal', 1), gm3: P('helix-gunmetal', 3), gm4: P('helix-gunmetal', 4),
     v1: P('magic-violet', 1), v2: P('magic-violet', 2), v3: P('magic-violet', 3), v4: P('magic-violet', 4), v5: P('magic-violet', 5),
-    va4: P('vela-alloy', 4), va3: P('vela-alloy', 3), va2: P('vela-alloy', 2),
+    va4: P('vela-alloy', 4),
     cor0: P('pelagi-coral', 0), cor1: P('pelagi-coral', 1), cor2: P('pelagi-coral', 2), cor3: P('pelagi-coral', 3), cor4: P('pelagi-coral', 4),
-    sl4: P('varkuun-slate', 4), sl3: P('varkuun-slate', 3), sl2: P('varkuun-slate', 2),
-    seam0: P('meridian-seam', 0), seam1: P('meridian-seam', 1), seam2: P('meridian-seam', 2), mp4: P('meridian-pale', 4),
-    prism: [P('magic-prism', 0), P('magic-prism', 1), P('magic-prism', 2)],
+    red3: P('hazard-red', 3),
+    och0: P('industrial-ochre', 0), och1: P('industrial-ochre', 1),
+    rust0: P('ragline-rust', 0), brass1: P('klykk-brass', 1),
     exh3: P('exhaust', 3),
   };
+  // Inputs every rig reads, refreshed each step.
+  const I = { T: 0, tr: 0, br: 0, mine: 0, dock: 0, dmg: 0, idle: 0 };
+  // Hit direction (the side the hull is pushed toward), whole pixels.
+  let HDX = 0;
+  let HDY = 0;
 
   const RIGS = {
+    // ======================= Union Works Kestrel: clunky, heavy, overshoots =======================
     kestrel: {
-      name: 'Kestrel', maker: 'Union Works', character: 'Clunky and sturdy: heavy parts that clunk and wobble once, then sit.',
-      touches: [
-        'A red "remove before flight" tag still tied to the port arm: streams aft, swings wide on turns, slaps forward on a brake.',
-        'Belt dust shaken off the outrigger plates when the engines kick in or a shot lands.',
-        'Two crew windows: now and then someone walks past one; on a hit both go dark and come back one at a time.',
-        'Cockpit lamp stutters after a hit. Tool forks chatter while drilling.',
-        'Damaged: a cut cable hangs out of the port arm gap and sparks; smoke from the scorch.',
+      name: 'Kestrel', maker: 'Union Works',
+      character: 'Clunky and heavy. Parts are slow to start, swing a pixel too far, and clunk back. Everything moves on twos.',
+      notes: [
+        'Thrust: the outrigger pods lift a pixel (anticipation), then shove back two and overshoot to three before settling; the nozzle bells flare open a beat later; the tail squashes a pixel, then stretches.',
+        'Turn: the pods gimbal toward the turn, the far pod a few frames late; the pod on the inside of the turn tucks in and its shading slides a pixel (it banks).',
+        'Brake: the vent caps on top of the pods lift open, the pods lean forward, the plume dies.',
+        'Fire: the hull kicks back a pixel, the starboard fork recoils, the shoulder plates settle a frame later.',
+        'Hit: the hull jolts away from the hit, the pods bounce out of step, the ochre plates rattle and settle in steps.',
+        'Mine: the tool forks reach two pixels forward and chatter.',
+        'Dock: the forks retract into the core, the pods tuck in and forward.',
+        'Idle: the two pods bob out of phase; the cockpit lamp blinks.',
+        'Damaged: the port pod hangs crooked off its struts and wobbles now and then.',
       ],
       setup(sh) {
-        sh.chain({ id: 'tag', at: [0, 29], n: 10, seg: 1.6, drag: 0.05, aft: 30, stiff: 0.2, flutter: 18, style: 'tag', front: true, spread: -0.4 });
-        sh.chain({ id: 'cable', at: [8, 31], n: 7, seg: 1.5, drag: 0.1, aft: 26, stiff: 0.05, style: 'cable', when: 'damaged' });
-        sh.keep([8, 9, 31, 42]);
-        sh.lift('forkL', [12, 0, 17, 8], { backing: null });
-        sh.lift('forkR', [22, 0, 27, 8], { backing: null });
-        sh.lightGroup('win', (tone, x, y) => tone.startsWith('coolant-teal') && y === 21, (x) => x);
+        const c = (o) => chan(Object.assign({ w: 13, z: 0.28, hold: 2 }, o));
+        sh.k = {
+          py: [c({ lag: 0 }), c({ lag: 4 })],
+          px: [c({ w: 16 }), c({ w: 16, lag: 3 })],
+          sw: [c({ w: 10, lag: 4, lo: -2, hi: 2 }), c({ w: 10, lag: 9, lo: -2, hi: 2 })],
+          cap: [c({ w: 22, z: 0.35, lag: 2, lo: -1, hi: 0 }), c({ w: 22, z: 0.35, lag: 4, lo: -1, hi: 0 })],
+          noz: [c({ w: 22, z: 0.4, lag: 3, lo: 0, hi: 1 }), c({ w: 22, z: 0.4, lag: 5, lo: 0, hi: 1 })],
+          fork: [c({ w: 16 }), c({ w: 16, lag: 3 })], reach: [c({ w: 16, lo: 0, hi: 2 }), c({ w: 16, lag: 3, lo: 0, hi: 2 })],
+          plx: [c({}), c({})], ply: [c({}), c({})],
+          st: c({ lo: -1, hi: 1 }), hx: c({}), hy: c({}),
+        };
+        for (const s of [0, 1]) {
+          const L = s ? 'R' : 'L';
+          const pod = sh.P('pod' + L);
+          pod.hy = 29; pod.fy = 41; pod.mid = true;
+          sh.P('noz' + L).cx = s ? 36 : 4;
+          sh.P('noz' + L).hy = 29; sh.P('noz' + L).fy = 41; sh.P('noz' + L).mid = true;
+          sh.P('cap' + L).backing = C.nv1;
+          sh.P('plate' + L).backing = C.och0;
+          sh.P('fork' + L).sy = 7; sh.P('fork' + L).sdir = -1;
+        }
+        const core = sh.P('core');
+        core.sy = 33; core.sdir = 1;
         sh.lamp = { x: 0, y: -9 };
+        sh.nextWob = 0;
       },
       step(sh) {
-        const m = S.mining && !S.reduced && sh.hasMining;
-        const chatter = m ? Math.floor(S.t / 70) % 2 : 0;
-        sh.part('forkL').set(0, chatter);
-        sh.part('forkR').set(0, m ? 1 - chatter : 0);
-        if (S.damaged && !S.reduced && S.step % 24 === 0) spawn(K.SMOKE, -9 + (S.step % 3), 4, -6, 18, 900, S.step);
-        const cab = sh.chains[1];
-        if (S.damaged && !S.reduced && cab.ready && hash(S.step >> 3, 7, 1) % 9 === 0 && S.step % 8 === 0) {
-          toLocal(cab.p[(cab.n - 1) * 2], cab.p[(cab.n - 1) * 2 + 1]);
-          burst(K.SPARK, LX, LY, 3, 40, 260, S.step);
+        const k = sh.k;
+        for (const s of [0, 1]) {
+          const L = s ? 'R' : 'L';
+          const out = s ? 1 : -1;
+          const pod = sh.P('pod' + L);
+          const bob = I.idle && Math.sin(S.t / 1400 * Math.PI + s * Math.PI) > 0.3 ? 1 : 0;
+          pod.dy = run(k.py[s], 2 * I.T - I.br - I.dock + bob + (I.dmg && !s ? 1 : 0));
+          // Gimbal toward the turn (nozzles swing to the turn side); the damaged port pod hangs crooked.
+          pod.shx = run(k.sw[s], rnd(I.tr) + (I.dmg && !s ? -1 : 0));
+          const inside = (I.tr > 0.4 && s === 1) || (I.tr < -0.4 && s === 0);
+          pod.dx = run(k.px[s], (inside ? -out : 0) + (I.dock ? -out : 0));
+          pod.bank = inside && !S.reduced ? -out : 0;
+          pod.lean = pod.shx * 3;
+          const noz = sh.P('noz' + L);
+          noz.dx = pod.dx; noz.dy = pod.dy; noz.shx = pod.shx; noz.bank = pod.bank; noz.lean = pod.lean;
+          noz.spread = run(k.noz[s], I.T && !I.dock ? 1 : 0);
+          const cap = sh.P('cap' + L);
+          const vent = run(k.cap[s], I.br ? -1 : 0);
+          cap.dx = pod.dx - pod.shx; cap.dy = pod.dy + vent;
+          cap.bk = vent !== 0; cap.bdx = cap.dx; cap.bdy = pod.dy;
+          const strut = sh.P('strut' + L);
+          strut.dx = 0; strut.dy = rnd(pod.dy * 0.5);
+          const fork = sh.P('fork' + L);
+          // Mining: the fork shaft runs out of the core (a telescope, the shaft row repeats); docking: it slides back in under.
+          fork.st = run(k.reach[s], I.mine ? 2 : 0);
+          fork.dy = run(k.fork[s], I.dock ? 2 : 0) + (I.mine && !S.reduced ? (Math.floor(S.t / 67) + s) % 2 : 0);
+          const plate = sh.P('plate' + L);
+          plate.dx = run(k.plx[s], 0); plate.dy = run(k.ply[s], 0);
+          plate.bk = plate.dx !== 0 || plate.dy !== 0;
+        }
+        sh.P('core').st = run(k.st, 0);
+        S.hx = run(k.hx, 0);
+        S.hy = run(k.hy, 0);
+        if (I.dmg && !S.reduced && S.t > sh.nextWob) {
+          sh.nextWob = S.t + 1300 + (hash(S.step, 3, 1) % 1400);
+          kick(k.sw[0], [[0, -1], [100, 0], [200, -1], [300, 0]]);
         }
       },
-      light(g, x) {
+      on: {
+        thrustStart(sh) {
+          const k = sh.k;
+          kick(k.py[0], [[0, -1], [100, 0]]);
+          kick(k.py[1], [[0, 0], [33, -1], [133, 0]]);
+          kick(k.st, [[0, -1], [100, 0], [133, 1], [333, 1], [400, 0]]);
+          kick(k.ply[0], [[167, 1], [233, 0]]);
+          kick(k.ply[1], [[200, 1], [267, 0]]);
+        },
+        fire(sh) {
+          const k = sh.k;
+          kick(k.hy, [[0, 1], [67, 0]]);
+          kick(k.fork[1], [[0, 2], [50, 1], [117, 0]]);
+          kick(k.ply[0], [[67, 1], [133, 0]]);
+          kick(k.ply[1], [[100, 1], [167, 0]]);
+        },
+        hit(sh) {
+          const k = sh.k;
+          kick(k.hx, [[0, 2 * HDX], [67, -HDX], [133, HDX], [200, 0]]);
+          kick(k.hy, [[0, 2 * HDY], [67, -HDY], [133, HDY], [200, 0]]);
+          kick(k.py[0], [[0, 2], [67, -1], [133, 1], [200, 0]]);
+          kick(k.py[1], [[0, 0], [50, 2], [117, -1], [183, 1], [250, 0]]);
+          kick(k.plx[0], [[33, 1], [67, -1], [100, 1], [167, -1], [233, 0]]);
+          kick(k.plx[1], [[67, -1], [100, 1], [133, -1], [200, 1], [267, 0]]);
+          kick(k.sw[0], [[0, 1], [67, -1], [133, 0]]);
+          kick(k.sw[1], [[33, -1], [100, 1], [167, 0]]);
+        },
+      },
+      lightMatch(tone, x, y) { return tone.startsWith('coolant-teal') && y === 21 ? 0 : -1; },
+      light() {
+        // The two cabin windows: dim after a hit, a slow glow at idle.
         const since = S.t - S.lastHit;
-        if (since < 700) return since < 250 + (x < 20 ? 0 : 160) ? C.teal0 : 0;
-        if (S.damaged && x > 20 && hash(S.step >> 2, 3, 3) % 5 === 0) return C.teal0;
-        const slot = Math.floor(S.t / 1600);
-        if (!S.reduced && hash(slot, x, 11) % 6 === 0 && S.t % 1600 < 420) return C.teal1;
-        return 0;
+        if (since < 500) return C.teal0;
+        if (S.reduced) return 0;
+        return S.t % 3200 < 900 ? C.teal4 : 0;
       },
       lampOverride() { const since = S.t - S.lastHit; if (since < 520) return [0, 1, 0, 0, 1, 0, 1, 1][Math.floor(since / 65)] === 1; return null; },
-      on: {
-        thrustStart(sh) { for (let k = 0; k < 6; k++) { const p = randomHullPixel(sh, S.step * 7 + k, k % 2 ? [33, 18, 38, 38] : [1, 18, 6, 38]); spawn(K.DUST, p[0], p[1], (k % 2 ? 1 : -1) * (6 + k * 2), 18 + k * 3, 700 + k * 40, k); } },
-        hit(sh, a) { const p = hullEdge(sh, a); burst(K.DUST, p[0], p[1], 6, 26, 700, S.step); },
-      },
     },
 
-    burro: {
-      name: 'Burro', maker: 'Union Works', character: 'A pack mule: the cargo is the character. Crates jostle, settle and pile up.',
-      touches: [
-        'Twelve crate cages: crates slide a pixel in their cages when the hull lurches, front row first, the back row a beat later.',
-        'Mining fills the cages one crate at a time, each dropping in with a small bounce; docking unloads them one by one.',
-        'Full hold: the cargo nets bulge a pixel out of the flanks.',
-        'A tow chain with a hook swings between the engines and settles; on a brake it swings under the hull.',
-        'Belt dust shaken off the cages on thrust.',
-      ],
-      setup(sh) {
-        sh.cells = [];
-        const cols = [6, 12, 24, 30];
-        const rows = [15, 21, 27];
-        // Fill order: front row first, outside in.
-        for (const ry of rows) for (const cx of cols) {
-          const id = 'c' + sh.cells.length;
-          sh.lift(id, [cx, ry, cx + 3, ry + 3], { backing: C.st0, clip: true });
-          sh.cells.push({ id, row: rows.indexOf(ry), x: cx, y: ry, sp: spring(15 - rows.indexOf(ry) * 3, 0.32, 1.1, 1), drop: 0 });
-        }
-        sh.lift('netL', [4, 19, 5, 26], { backing: null });
-        sh.lift('netR', [34, 19, 35, 26], { backing: null });
-        sh.chain({ id: 'tow', at: [20, 42], n: 9, seg: 2, drag: 0.05, aft: 30, stiff: 0, wave: { amp: 4, k: 0.5, w: 1.3 }, style: 'tow' });
-        sh.lamp = { x: 0, y: -11 };
-        sh.hasCargo = true;
-      },
-      step(sh) {
-        for (let k = 0; k < sh.cells.length; k++) {
-          const c = sh.cells[k];
-          const part = sh.part(c.id);
-          const full = k < S.cargo;
-          if (S.reduced) { stillSpring(c.sp); part.set(0, 0); part.empty = !full; continue; }
-          felt(c.x - 18, c.y - 22);
-          stepSpring(c.sp, FX, FY);
-          let dy = sy(c.sp);
-          if (c.drop > 0) { c.drop -= STEP_MS; dy = c.drop > 120 ? -1 : c.drop > 60 ? 0 : c.drop > 30 ? 1 : 0; }
-          part.set(sx(c.sp), dy);
-          part.empty = !full;
-        }
-        const bulge = S.cargo >= 12 ? 1 : 0;
-        sh.part('netL').set(-bulge, 0);
-        sh.part('netR').set(bulge, 0);
-        if (!S.reduced && S.mining && S.cargo < 12 && S.step % 40 === 0) { S.cargo++; sh.cells[S.cargo - 1].drop = 180; }
-        if (S.dock > 0.5 && S.cargo > 0 && S.step % 24 === 0) S.cargo--;
-      },
-      on: {
-        thrustStart(sh) { for (let k = 0; k < 6; k++) { const p = randomHullPixel(sh, S.step * 5 + k, [5, 14, 34, 31]); spawn(K.DUST, p[0], p[1], (p[0] < 0 ? -1 : 1) * (8 + k), 16 + k * 3, 650, k); } },
-        hit(sh, a) { for (const c of sh.cells) { c.sp.vx += Math.cos(a) * -40; c.sp.vy += Math.sin(a) * -40; } },
-      },
-    },
-
+    // ======================= Vela Dynamics Needle: precise and snappy =======================
     needle: {
-      name: 'Needle', maker: 'Vela Dynamics', character: 'Light and graceful: long soft springs that overshoot once and glide home.',
-      touches: [
-        'A fine sensor whip on the nose: it lags into turns, overshoots once and settles slowly.',
-        'Wingtip vapour: in a turn, thin trails peel off the nacelle tips and hang where the ship was.',
-        'A light runs down the teal trim from nose to tail while the engines burn.',
-        'On a hit the trim flashes white, goes dark, then comes back.',
-        'Damaged: the whip droops a pixel and the port nacelle spits sparks.',
+      name: 'Needle', maker: 'Vela Dynamics',
+      character: 'Precise and snappy. No springs: each part clicks to its new pixel, overshoots by one for a single frame, and is still.',
+      notes: [
+        'Thrust: both nacelles click back a pixel with a one-frame overshoot; the trim light runs nose to tail.',
+        'Turn: each nacelle gimbals in one clean step (nozzle toward the turn, fin tip away); the outer nacelle swings out, the inner tucks in and its shading slides (bank); the pylons bend between.',
+        'Brake: the nacelles swing out as air-brakes, then the fin tips at their heads click open a frame later.',
+        'Fire: the nacelles kick back in turn, port then starboard; the hull kicks a pixel.',
+        'Hit: a one-pixel jolt and a quick double shudder through the nacelles, then dead still.',
+        'Scan (it has no mining gear): the sensor spike telescopes three pixels out of the prow.',
+        'Dock: the nacelles fold in against the fuselage and slide a pixel forward.',
+        'Idle: the nacelles tick up and down a pixel, out of phase; the cockpit beacon blinks.',
+        'Damaged: the port nacelle sags back and hangs crooked (fin tip out, nozzle in) and jerks now and then.',
       ],
       setup(sh) {
-        sh.whipPart = { base: [-1, -23], dir: [0, -1], len: 5, sp: spring(7, 0.2, 2.4, 2), shaft: C.va3, tipCol: () => (S.reduced || S.t % 2000 < 1000 ? C.teal4 : C.teal1) };
-        sh.lightGroup('trim', (tone, x) => tone.startsWith('coolant-teal') && x >= 9 && x <= 22, (x, y) => y);
+        const c = (o) => chan(Object.assign({ snap: true, over: 1, overMs: 34 }, o));
+        sh.k = {
+          ny: [c({}), c({ lag: 1 })], nx: [c({}), c({ lag: 1 })], gim: [c({ over: 0, lag: 2 }), c({ over: 0, lag: 3 })],
+          fin: [c({ lag: 4 }), c({ lag: 5 })], spike: c({ lo: 0, hi: 3, over: 0 }), hx: c({ over: 0 }), hy: c({ over: 0 }),
+        };
+        for (const s of [0, 1]) {
+          const L = s ? 'R' : 'L';
+          const nac = sh.P('nac' + L);
+          const pyl = sh.P('pylon' + L);
+          pyl.off = s
+            ? (x) => { const w = clamp((x - 21.5) / 5, 0, 1); OFX = rnd(nac.dx * w); OFY = rnd(nac.dy * w); }
+            : (x) => { const w = clamp((10.5 - x) / 5, 0, 1); OFX = rnd(nac.dx * w); OFY = rnd(nac.dy * w); };
+        }
+        const sp = sh.P('spike');
+        sp.sy = 4; sp.sdir = -1;
         sh.lamp = { x: 0, y: -7 };
+        sh.nextWob = 0;
       },
       step(sh) {
-        const w = sh.whipPart;
-        if (S.reduced) { stillSpring(w.sp); return; }
-        felt(0, -28);
-        w.sp.rx = S.damaged ? 1 : 0;
-        stepSpring(w.sp, FX, FY * 0.3);
-        const turning = Math.abs(S.om) > 0.5 && S.speed > 12;
-        if (turning || (S.t - S.boostAt < 250 && S.speed > 5)) {
-          const outer = S.om > 0 ? -1 : 1;
-          if (outer < 0 || S.step % 2) spawn(K.VAPOR, -16, 4, 0, 0, outer < 0 ? 520 : 260, S.step);
-          if (outer > 0 || S.step % 2) spawn(K.VAPOR, 15, 4, 0, 0, outer > 0 ? 520 : 260, S.step + 1);
+        const k = sh.k;
+        for (const s of [0, 1]) {
+          const L = s ? 'R' : 'L';
+          const out = s ? 1 : -1;
+          const nac = sh.P('nac' + L);
+          const tick = I.idle && Math.floor(S.t / 900 + s * 0.5) % 2 === 1 ? 1 : 0;
+          nac.dy = run(k.ny[s], I.T - I.dock + tick + (I.dmg && !s ? 1 : 0));
+          const outer = (I.tr > 0.4 && s === 0) || (I.tr < -0.4 && s === 1);
+          const inner = (I.tr > 0.4 && s === 1) || (I.tr < -0.4 && s === 0);
+          nac.dx = run(k.nx[s], (I.br ? out : 0) + (I.dock ? -out : 0) + (outer ? out : 0) + (inner ? -out : 0));
+          nac.bank = inner && !S.reduced ? -out : 0;
+          // Gimbal: the nacelle turns about its middle, nozzle toward the turn and fin tip the other way, one step.
+          const g = run(k.gim[s], Math.abs(I.tr) > 0.4 ? sgn(I.tr) : 0);
+          const noz = sh.P('noz' + L);
+          noz.dx = nac.dx + g + (I.dmg && !s && !S.reduced ? 1 : 0); noz.dy = nac.dy; noz.bank = nac.bank;
+          noz.lean = (noz.dx - nac.dx) * 4;
+          const fin = sh.P('fin' + L);
+          fin.dx = nac.dx - g + run(k.fin[s], I.br ? out : 0) + (I.dmg && !s && !S.reduced ? -1 : 0);
+          fin.dy = nac.dy;
+          fin.bank = nac.bank;
         }
-        if (S.damaged && S.step % 20 === 0 && hash(S.step, 4, 4) % 3 === 0) burst(K.SPARK, -14, 8, 2, 30, 240, S.step);
+        sh.P('spike').st = run(k.spike, I.mine ? 3 : 0);
+        S.hx = run(k.hx, 0);
+        S.hy = run(k.hy, 0);
+        if (I.dmg && !S.reduced && S.t > sh.nextWob) {
+          sh.nextWob = S.t + 1500 + (hash(S.step, 5, 1) % 1500);
+          kick(k.ny[0], [[0, 1], [50, 0], [84, 1], [117, 0]]);
+        }
       },
+      on: {
+        thrustStart(sh) { kick(sh.k.hy, [[0, -1], [34, 0]]); },
+        fire(sh) {
+          const s = S.fireN % 2;
+          kick(sh.k.ny[s], [[0, 1], [50, 0]]);
+          kick(sh.k.hy, [[0, 1], [34, 0]]);
+        },
+        hit(sh) {
+          kick(sh.k.hx, [[0, HDX], [50, 0]]);
+          kick(sh.k.hy, [[0, HDY], [50, 0]]);
+          kick(sh.k.nx[0], [[0, 1], [34, -1], [67, 1], [100, 0]]);
+          kick(sh.k.nx[1], [[17, -1], [50, 1], [84, -1], [117, 0]]);
+        },
+      },
+      lightMatch(tone, x, y, part) {
+        if (part === 'core' && tone.startsWith('coolant-teal') && x >= 10 && x <= 21) return 0;
+        if ((part === 'nacL' || part === 'nacR') && tone.startsWith('coolant-teal') && y >= 43) return 1;
+        return -1;
+      },
+      lightParam(g, x, y) { return y; },
       light(g, y) {
         const since = S.t - S.lastHit;
         if (since < 90) return C.va4;
         if (since < 260) return C.teal0;
-        if (S.reduced || S.throttle < 0.5) return 0;
-        const head = (S.t % 700) / 700 * 42 - 4;
+        if (S.reduced) return 0;
+        if (g === 1) return S.throttle > 0.5 ? C.teal4 : 0;
+        if (S.throttle < 0.5) return 0;
+        const head = (S.t % 600) / 600 * 46 - 4;
         return Math.abs(y - head) < 1.5 ? C.teal4 : 0;
       },
-      on: { hit(sh, a) { sh.whipPart.sp.vx += Math.cos(a) * -30; }, fire(sh) { sh.whipPart.sp.vy += 20; } },
     },
 
-    tern: {
-      name: 'Tern', maker: 'Helix Forge', character: 'Rigid and precise: nothing flexes. Parts step a pixel at a time, on a clock, and never overshoot.',
-      touches: [
-        'Status strips run a chase from nose to stern while the engines burn; at rest a scanner bar sweeps the stern strip.',
-        'Vectored nozzles step a pixel to the side in a turn, one clean step.',
-        'Each shot: the barrel prong snaps back a pixel, left then right; heat fins click out of the flanks and vent.',
-        'On a hit the light slit blanks and reboots: blink, blink, on; the strips come back in order.',
-        'Damaged: one strip flickers red and the scanner stutters.',
-      ],
-      setup(sh) {
-        const rows = [6, 10, 23, 32, 41, 44, 47];
-        sh.lightGroup('strip', (tone, x, y) => tone.startsWith('klykk-brass') && rows.includes(y), (x, y) => rows.indexOf(y) * 100 + x);
-        sh.lightGroup('slit', (tone, x, y) => tone.startsWith('magic-violet') && y === 15, (x) => x);
-        sh.lift('bellL', [9, 53, 17, 57], { backing: null });
-        sh.lift('bellR', [26, 53, 34, 57], { backing: null });
-        sh.lift('prongL', [7, 0, 12, 5], { backing: null, clip: true });
-        sh.lift('prongR', [31, 0, 36, 5], { backing: null, clip: true });
-        sh.gimbal = () => sh.gim;
-        sh.gim = 0;
-        sh.lamp = { x: 0, y: -14 };
-      },
-      step(sh) {
-        sh.gim = S.reduced ? 0 : S.om > 0.35 ? -1 : S.om < -0.35 ? 1 : 0;
-        sh.part('bellL').set(sh.gim, 0);
-        sh.part('bellR').set(sh.gim, 0);
-        const since = S.t - S.lastFire;
-        const recoil = !S.reduced && since < 90;
-        sh.part('prongL').set(0, recoil && S.fireN % 2 === 1 ? 1 : 0);
-        sh.part('prongR').set(0, recoil && S.fireN % 2 === 0 ? 1 : 0);
-        if (!S.reduced && since < 360 && since > 40 && S.step % 6 === 0) { spawn(K.HEAT, -22, 9, -18, 6, 380, S.step); spawn(K.HEAT, 21, 9, 18, 6, 380, S.step + 3); }
-        if (S.damaged && !S.reduced && S.step % 30 === 0 && hash(S.step, 2, 9) % 2) burst(K.SPARK, 18, 4, 2, 26, 220, S.step);
-      },
-      light(g, param) {
-        const since = S.t - S.lastHit;
-        if (g === 1) {
-          if (since < 80 || (since > 140 && since < 220)) return C.gm1;
-          return 0;
-        }
-        const row = Math.floor(param / 100);
-        const x = param % 100;
-        if (since < 120) return C.gm1;
-        if (since < 120 + 7 * 45) return row > (since - 120) / 45 ? C.gm1 : 0;
-        if (S.damaged && row === 3 && hash(S.step >> 2, 5, 1) % 3 === 0) return C.red3;
-        if (S.reduced) return 0;
-        if (S.throttle > 0.5) return Math.floor(S.t / 55) % 10 === row ? C.brass4 : 0;
-        if (row === 6) {
-          const tick = S.damaged && hash(S.step >> 3, 1, 1) % 4 === 0 ? 0 : Math.floor(S.t / 45);
-          const pos = 9 + Math.abs(((tick % 50) + 50) % 50 - 25);
-          return Math.abs(x - pos) <= 1 ? C.brass4 : 0;
-        }
-        return 0;
-      },
-      front() {
-        if (S.reduced || S.t - S.lastFire > 340) return;
-        // Heat fins: one pixel out of each flank, then back in.
-        for (let y = 7; y <= 9; y++) { lput(-22, y, C.gm3); lput(21, y, C.gm3); }
-        lput(-22, 8, C.exh3);
-        lput(21, 8, C.exh3);
-      },
-      on: {},
-    },
-
+    // ======================= Pelagi Manta: soft and boneless =======================
     manta: {
-      name: 'Manta', maker: 'Pelagi Tide Works', character: 'Alive and liquid: everything trails, curls and pulses like a swimmer.',
-      touches: [
-        'Four arm-fins trail from under the mantle, waving on their own; at each burn they pull together and flare out, like a squid jetting.',
-        'The tail runs on into a thin whip that follows the turns late.',
-        'Chromatophore spots: a slow colour wave runs nose to tail; faster under thrust; on a hit they flash red and fade back.',
-        'Docking: the arms curl up under the mantle and the spots turn a calm teal.',
-        'Damaged: spots dim and flicker, one arm hangs limp.',
+      name: 'Manta', maker: 'Pelagi Tide Works',
+      character: 'Soft and boneless. Nothing is rigid: the wings ripple from the body out to the tips, everything answers late and slowly, like a ray swimming.',
+      notes: [
+        'Thrust: a squid jet. The wings spread a pixel, then pull in and the lower body stretches as the siphons pump; it repeats every stroke while the burn holds, and the wingtips sweep back.',
+        'Turn: the outer wingtip drags back, the inner wing folds a pixel and its shading slides (bank); the tail swings out late; the four tendrils lag and swing wide.',
+        'Brake: the wings cup forward two pixels at the tips and the gill slits on the wing edges open.',
+        'Fire: the wing on the firing side flinches back; the hull kicks a pixel.',
+        'Hit: a shudder runs out along both wings and dies away; the skin spots flash red.',
+        'Mine: the barbels on the head reach two pixels forward and work the rock.',
+        'Dock: the wings fold in, the tail curls to one side, the tendrils draw up, the spots turn calm teal.',
+        'Idle: a slow ripple runs out along the wings; the spots pulse.',
+        'Damaged: the port wingtip hangs and ripples a beat behind; one tendril goes limp; the spots flicker.',
       ],
       setup(sh) {
-        const arm = (at, ph, spread) => sh.chain({ id: 'arm' + ph, at, n: 11, seg: 1.7, drag: 0.07, aft: 40, stiff: 0.45, wave: { amp: 8, k: 0.7, w: 3.1 }, phase: ph, spread, style: 'tendril', curl: 1, dockShrink: 0.5 });
+        const c = (o) => chan(Object.assign({ w: 7, z: 0.3, hold: 2 }, o));
+        sh.k = {
+          sweep: [c({ lag: 3 }), c({ lag: 8 })], fold: [c({ w: 9, lag: 0 }), c({ w: 9, lag: 4 })],
+          amp: chan({ raw: true, w: 3, z: 0.5 }), tail: c({ w: 5, z: 0.35, lag: 10, lo: -4, hi: 4 }), curl: c({ w: 5, lag: 6 }),
+          barb: [c({ w: 9 }), c({ w: 9, lag: 4 })], sip: [c({ w: 14 }), c({ w: 14, lag: 3 })],
+          st: c({ w: 12, lo: 0, hi: 1 }), hx: c({ w: 14 }), hy: c({ w: 14 }),
+        };
+        sh.ph = 0;
+        sh.ph2 = 0;
+        sh.jetAt = -9999;
+        const wl = sh.P('wingL');
+        const wr = sh.P('wingR');
+        const wing = (s) => (x) => {
+          const w = s ? clamp((x - 37.5) / 21.5, 0, 1) : clamp((21.5 - x) / 21.5, 0, 1);
+          const lagPh = s ? 0.5 : I.dmg ? 1.3 : 0;
+          const amp = sh.k.amp.out * (s || !I.dmg ? 1 : 0.6);
+          const sweep = sh.wSweep[s] + (I.dmg && !s && !S.reduced ? 1.6 * w : 0);
+          OFY = rnd(sweep * Math.pow(w, 1.5) + amp * Math.pow(w, 1.3) * Math.sin(sh.ph - lagPh - 2.4 * w));
+          OFX = rnd((s ? -1 : 1) * sh.wFold[s] * Math.pow(w, 1.2));
+        };
+        wl.off = wing(0);
+        wr.off = wing(1);
+        sh.wSweep = [0, 0];
+        sh.wFold = [0, 0];
+        sh.P('tail').off = (x, y) => {
+          const f = clamp((y - 51) / 12, 0, 1);
+          const sway = S.reduced ? 0 : (I.dmg ? 1.8 : 1) * Math.sin(sh.ph2 - 2.8 * f);
+          OFX = rnd(sh.tailX * Math.pow(f, 1.4) + sway * f * (I.dock ? 0.3 : 1));
+          OFY = rnd(-sh.tailC * f * f);
+        };
+        sh.tailX = 0;
+        sh.tailC = 0;
+        sh.P('core').sy = 38; sh.P('core').sdir = 1;
+        const arm = (at, ph, spread) => sh.chain({ at, n: 11, seg: 1.7, drag: 0.07, aft: 40, stiff: 0.45, wave: { amp: 8, k: 0.7, w: 3.1 }, phase: ph, spread, curl: 1, dockShrink: 0.5,
+          follow: () => { const st = sh.P('core').st; FOL[0] = 0; FOL[1] = st; return FOL; } });
         arm([17, 40], 0, -0.25);
         arm([21, 42], 1.4, -0.1);
         arm([42, 40], 2.9, 0.25);
         arm([38, 42], 4.1, 0.1);
-        sh.chain({ id: 'tail', at: [29, 63], n: 8, seg: 1.5, drag: 0.06, aft: 30, stiff: 0.3, wave: { amp: 10, k: 0.6, w: 2.4 }, style: 'tail', follow: () => { const o = poseShift(sh, -1, 30); FOL[0] = o[0]; FOL[1] = o[1]; return FOL; } });
-        sh.lightGroup('spots', (tone, x, y) => tone.startsWith('magic-violet') && !(x >= 26 && x <= 33 && y >= 29 && y <= 36), (x, y) => y + Math.abs(x - 30) * 0.3);
         sh.lamp = { x: -5, y: -16 };
-        sh.jet = 0;
       },
       step(sh) {
-        if (sh.jet > 0) sh.jet -= STEP_MS;
-        const j = sh.jet > 0 ? (sh.jet > 170 ? 0.78 : 1.1) : 1;
-        for (let k = 0; k < 4; k++) {
-          const ch = sh.chains[k];
-          const limp = S.damaged && k === 2;
-          ch.segNow = ch.seg * j * (1 - (ch.def.dockShrink || 0) * S.dock);
-          ch.def.drag = limp ? 0.12 : 0.07;
+        const k = sh.k;
+        // The ripple runs on drawn frames: the phase moves only every other step.
+        if (!S.reduced && S.step % 2 === 0) {
+          const per = I.dock ? 4200 : I.T ? 1100 : 2800;
+          sh.ph += (TAU * STEP_MS * 2) / per;
+          sh.ph2 += (TAU * STEP_MS * 2) / (I.T ? 900 : 2200);
         }
+        k.amp.out = run(k.amp, I.dock ? 0.4 : I.dmg ? 0.8 : I.T ? 1.6 : 1.1);
+        if (S.reduced) { sh.ph = 0; sh.ph2 = 0; k.amp.out = 0; }
+        for (const s of [0, 1]) {
+          const outer = (I.tr > 0.4 && s === 0) || (I.tr < -0.4 && s === 1);
+          const inner = (I.tr > 0.4 && s === 1) || (I.tr < -0.4 && s === 0);
+          sh.wSweep[s] = run(k.sweep[s], (I.T ? 2 : 0) - (I.br ? 2 : 0) + (outer ? 2 : 0));
+          sh.wFold[s] = run(k.fold[s], (I.dock ? 2 : 0) + (inner ? 1 : 0));
+          sh.P(s ? 'wingR' : 'wingL').bank = inner && !S.reduced ? (s ? -1 : 1) : 0;
+          const barb = sh.P(s ? 'barbR' : 'barbL');
+          barb.dy = run(k.barb[s], I.mine ? -2 : I.dock ? 1 : 0);
+          barb.dx = I.mine && !S.reduced ? ((Math.floor(S.t / 100) + s) % 2) * (s ? -1 : 1) : 0;
+          const sip = sh.P(s ? 'sipR' : 'sipL');
+          sip.dy = run(k.sip[s], 0) + sh.P('core').st;
+          sip.lean = 0;
+        }
+        sh.P('core').st = run(k.st, 0);
+        sh.tailX = run(k.tail, -I.tr * 4 + (I.dock ? 3 : 0));
+        sh.tailC = run(k.curl, I.dock ? 3 : 0);
+        sh.P('tail').dy = sh.P('core').st;
+        // Jet strokes while the burn holds.
+        if (I.T && !S.reduced && S.t - sh.jetAt > 760) jet(sh);
+        for (let i = 0; i < 4; i++) {
+          const ch = sh.chains[i];
+          ch.limp = I.dmg && i === 2;
+          ch.segNow = ch.seg * (1 - 0.5 * S.dock);
+          ch.drag = ch.limp ? 0.12 : 0.07;
+        }
+        S.hx = run(k.hx, 0);
+        S.hy = run(k.hy, 0);
       },
-      wave() { return S.damaged ? 0.4 : 1 + S.dock * 1.2; },
+      wave() { return I.dmg ? 0.4 : 1 + S.dock * 1.2; },
+      on: {
+        fire(sh) {
+          kick(sh.k.sweep[S.fireN % 2], [[0, 1], [133, 0]]);
+          kick(sh.k.hy, [[0, 1], [67, 0]]);
+        },
+        hit(sh) {
+          sh.k.amp.v += 26;
+          kick(sh.k.hx, [[0, 2 * HDX], [67, HDX], [167, 0]]);
+          kick(sh.k.hy, [[0, 2 * HDY], [67, HDY], [167, 0]]);
+        },
+      },
+      lightMatch(tone, x, y) {
+        if (tone.startsWith('magic-violet') && !(x >= 26 && x <= 33 && y >= 29 && y <= 36)) return 0;
+        for (const g of GILLS) if (y === g[1] && (g[0] < 30 ? x >= g[0] && x <= g[0] + 2 : x <= g[0] && x >= g[0] - 2)) return 1;
+        return -1;
+      },
+      lightParam(g, x, y) { return g === 0 ? y + Math.abs(x - 30) * 0.3 : Math.abs(x - 30); },
       light(g, y) {
+        if (g === 1) {
+          // Gill slits: dark slots open along the wing edge while braking, outer end first.
+          if (!S.braking || S.reduced) return 0;
+          return C.nv1;
+        }
         const since = S.t - S.lastHit;
         if (since < 120) return C.red3;
         if (since < 260) return C.cor4;
@@ -908,228 +877,169 @@
         if (S.dock > 0.5) return C.teal3;
         if (S.damaged) return hash(S.step >> 2, y | 0, 2) % 4 === 0 ? C.v1 : C.v2;
         if (S.reduced) return 0;
-        if (S.mining) return S.t % 500 < 120 ? C.v5 : 0;
         const spd = S.throttle > 0.5 ? 70 : 24;
         const head = ((S.t / 1000) * spd) % 70 - 6;
         const d = y - head;
         return d > -2 && d < 2 ? C.v5 : d > -5 && d <= -2 ? C.v4 : 0;
       },
-      on: { thrustStart(sh) { sh.jet = 300; } },
     },
 
-    jackal: {
-      name: 'Jackal', maker: 'Ragline (Red Wake)', character: 'Ragged: stolen parts that rattle, twang and never quite settle.',
-      touches: [
-        'A whip antenna that twangs on every shot and turn, flying a torn red rag that streams and snaps.',
-        'A taped fuel hose trails from under the hull and swings late into turns.',
-        'The stolen ochre panel rattles in its welds now and then; constantly when damaged.',
-        'The engines cough a soot puff when they light; the claw chews while it mines.',
-        'Damaged: the antenna stays bent, the hose end sparks.',
-      ],
-      setup(sh) {
-        sh.antenna = spring(15, 0.1, 1.8, 2);
-        sh.bend('ant', [33, 1, 37, 9], 10, 9);
-        sh.chain({ id: 'rag', at: [35, 2], n: 9, seg: 1.4, drag: 0.08, aft: 34, stiff: 0.1, flutter: 22, style: 'rag', front: true, follow: () => { FOL[0] = sh.part('ant').amt; FOL[1] = 0; return FOL; } });
-        sh.chain({ id: 'hose', at: [17, 40], n: 9, seg: 1.6, drag: 0.06, aft: 28, stiff: 0.05, style: 'hose' });
-        sh.keep([16, 0, 33, 16]);
-        sh.keep([17, 8, 35, 34]);
-        sh.lift('clawL', [0, 0, 5, 8], { backing: null });
-        sh.lift('clawR', [11, 0, 16, 8], { backing: null });
-        sh.lift('plate', [18, 31, 25, 34], { backing: C.rust1 });
-        sh.lamp = { x: -3, y: -16 };
-        sh.rattle = -9999;
-        sh.nextRattle = 2600;
-      },
-      step(sh) {
-        const ant = sh.antenna;
-        if (S.reduced) { stillSpring(ant); sh.part('ant').amt = S.damaged ? 1 : 0; sh.part('ant').moved = S.damaged; } else {
-          felt(9, -24);
-          ant.rx = S.damaged ? 1.2 : 0;
-          stepSpring(ant, FX, 0);
-          const p = sh.part('ant');
-          p.amt = clamp(rnd(ant.x), -2, 2);
-          p.moved = p.amt !== 0;
-        }
-        const chew = S.mining && !S.reduced ? Math.floor(S.t / 120) % 2 : 0;
-        sh.part('clawL').set(chew, 0);
-        sh.part('clawR').set(-chew, 0);
-        if (!S.reduced && S.t > sh.nextRattle) { sh.rattle = S.t; sh.nextRattle = S.t + (S.damaged ? 500 + hash(S.step, 1, 1) % 700 : 2400 + hash(S.step, 1, 1) % 2200); }
-        const r = S.t - sh.rattle;
-        sh.part('plate').set(0, !S.reduced && r < 160 ? [1, 0, 1, 0][Math.floor(r / 40)] : 0);
-        const hose = sh.chains[1];
-        if (S.damaged && !S.reduced && hose.ready && S.step % 16 === 0 && hash(S.step, 6, 2) % 2) { toLocal(hose.p[(hose.n - 1) * 2], hose.p[(hose.n - 1) * 2 + 1]); burst(K.SPARK, LX, LY, 2, 34, 240, S.step); }
-        if (S.damaged && !S.reduced && S.step % 30 === 0) spawn(K.SMOKE, 6, 6, 4, 16, 900, S.step);
-      },
-      on: {
-        thrustStart() { for (const n of [[-14, 21], [16, 25]]) for (let k = 0; k < 3; k++) spawn(K.SOOT, n[0] + (k - 1), n[1] + 2, (k - 1) * 6, 22 + k * 6, 700, k); spawn(K.SPARK, -14, 23, -6, 30, 200, 3); },
-        fire(sh) { sh.antenna.vx += 26; sh.rattle = S.t; },
-        hit(sh, a) { sh.antenna.vx += Math.cos(a) * -40; sh.rattle = S.t; },
-      },
-    },
-
-    meridian: {
-      name: 'Meridian One', maker: 'Meridian Legacy', character: 'Ancient and weightless: slabs held by nothing, moving like a slow breath, never touching.',
-      touches: [
-        'Twenty-eight slabs, each on its own soft spring: a breath goes round the rings, one slab easing out a pixel at a time.',
-        'Thrust and turns ripple outward from the core: the inner slabs answer first, the outer pillars a beat later.',
-        'The blue seams light with the breath, and run bow to stern while the seam engine burns.',
-        'A hit scatters the slabs on that side a pixel; they find their places again one by one. They never touch.',
-        'Docking: every slab draws in a pixel. Damaged: the port pillar drifts loose and its seam flickers.',
-      ],
-      setup(sh) {
-        sh.usePieces();
-        sh.lightGroup('seam', (tone) => tone.startsWith('meridian-seam'), (x, y) => sh.pieceAt(x, y) * 1000 + y);
-        sh.lamp = { x: 0, y: 0 };
-      },
-      step(sh) {
-        const br = S.t / 5200 * TAU;
-        for (const pc of sh.pieces) {
-          if (S.reduced) { stillSpring(pc.sp); pc.want[0] = 0; pc.want[1] = 0; continue; }
-          felt(pc.cx, pc.cy);
-          const outer = pc.dist > 30 ? 1 : 0;
-          const breath = outer * Math.max(0, Math.sin(br - pc.ang)) * 1.0;
-          const loose = S.damaged && pc.loose ? 1 : 0;
-          const wob = loose ? Math.sin(S.t / 700) * 1.6 : 0;
-          const r = breath * 0.75 - S.dock * 1.0 + loose * 0.8;
-          pc.sp.rx = pc.ux * r + wob;
-          pc.sp.ry = pc.uy * r;
-          stepSpring(pc.sp, FX, FY);
-          pc.want[0] = clamp(rnd(pc.sp.x), -pc.max, pc.max);
-          pc.want[1] = clamp(rnd(pc.sp.y), -pc.max, pc.max);
-        }
-        sh.placePieces();
-      },
-      light(g, param) {
-        const id = Math.floor(param / 1000);
-        const y = param % 1000;
-        const pc = sh_meridian_piece(id);
-        const since = S.t - S.lastHit;
-        if (since < 100) return C.mp4;
-        if (since < 260) return C.seam0;
-        if (S.damaged && pc && pc.loose && hash(S.step >> 2, id, 3) % 3 === 0) return C.seam0;
-        if (S.reduced || !pc) return 0;
-        if (S.throttle > 0.5) { const head = (S.t % 900) / 900 * 190 - 10; return Math.abs(y - head) < 6 ? C.seam2 : 0; }
-        const b = Math.sin(S.t / 5200 * TAU - pc.ang);
-        return pc.dist > 30 && b > 0.8 ? C.seam2 : 0;
-      },
-      on: {
-        hit(sh, a) {
-          const hx = Math.cos(a) * 60;
-          const hy = Math.sin(a) * 60;
-          for (const pc of sh.pieces) { const d = Math.hypot(pc.cx - hx, pc.cy - hy); const k = Math.max(0, 1 - d / 90); pc.sp.vx -= Math.cos(a) * 70 * k; pc.sp.vy -= Math.sin(a) * 70 * k; }
-        },
-        fire(sh) { for (const pc of sh.pieces) if (pc.cy < -30) pc.sp.vy += 10; },
-      },
-    },
-
+    // ======================= Chantry Taproot (concept): slow, creaking, roots dragging =======================
     taproot: {
-      name: 'Taproot', maker: 'The Chantry (concept)', character: 'Wood and roots: a living stump taken over by iron. Everything trails, sways and sheds like a tree in wind.',
-      touches: [
-        'Four roots trail from the bolted engine, writhing slowly on their own; they swing wide in turns and lash forward round the trunk on a brake.',
-        'Sap pulses run down the roots to their tips now and then, faster while it mines.',
-        'A prayer cloth tied to the right branch streams and flutters; the branch tips sway a pixel behind every turn.',
-        'Leaves come loose from the crown when it lurches or takes a hit, and tumble away.',
-        'Docking: the roots curl up under the trunk. Damaged: one root goes limp and dark.',
+      name: 'Taproot', maker: 'The Chantry (concept)',
+      character: 'Slow and creaking. A living stump with iron grafted on: parts stick, then give a pixel at a time, on fours. The roots drag behind.',
+      notes: [
+        'Thrust: the bolted engine lifts a pixel, then shoves back; the nozzle glows open; the geode crystals stream back; the roots stretch out behind.',
+        'Turn: the two prongs creak toward the outside of the turn, the right one long after the left; the near prong banks; the roots swing wide and drag.',
+        'Brake: the geode crystals fan forward like opened gills, the prongs lean forward, the flame dies, the roots surge past.',
+        'Fire: the cutting laser recoils into its bracket and creaks back out; the trunk kicks a pixel.',
+        'Hit: the trunk jolts, the bolted iron plate rattles in its rivets, the prongs shiver, all settling a pixel at a time.',
+        'Mine: the cutting laser slides two pixels forward and chatters; the prongs close in to grip, knocking in turn.',
+        'Dock: the prongs fold in, the crystals lie flat against the bark, the roots curl up under the trunk.',
+        'Idle: the prongs nod out of phase; the carved sigil glow pulses slowly; the roots sway.',
+        'Damaged: the left prong hangs crooked and wobbles; one root goes limp and dark; the sigil glow stutters.',
       ],
       setup(sh) {
-        const root = (at, ph, spread) => sh.chain({ id: 'root' + ph, at, n: 13, seg: 1.8, drag: 0.06, aft: 28, stiff: 0.35, wave: { amp: 15, k: 0.55, w: 2.1 }, phase: ph, spread, style: 'root', curl: 1.2, dockShrink: 0.55 });
-        root([33, 72], 0, -0.7);
-        root([35, 77], 1.9, -0.25);
-        root([45, 77], 3.3, 0.25);
-        root([47, 72], 4.6, 0.7);
-        sh.chain({ id: 'cloth', at: [53, 13], n: 10, seg: 1.6, drag: 0.06, aft: 26, stiff: 0.05, flutter: 26, wave: { amp: 5, k: 0.9, w: 2.6 }, phase: 1, style: 'ribbon', front: true, spread: 1.4 });
-        sh.keep([33, 28, 47, 36]);
-        sh.keep([24, 29, 52, 78]);
-        sh.hornL = spring(6, 0.22, 1.3, 1);
-        sh.hornR = spring(6.5, 0.22, 1.3, 1);
-        sh.bend('hornL', [24, 3, 37, 19], 19, 16);
-        sh.bend('hornR', [46, 9, 55, 20], 20, 11);
-        sh.lamp = null;
-        sh.sap = [0, 700, 1400, 2100];
-        sh.nextLeaf = 1800;
+        const c = (o) => chan(Object.assign({ w: 7.5, z: 0.4, hold: 4, stick: 0.3 }, o));
+        sh.k = {
+          psw: [c({ lag: 6 }), c({ lag: 14 })], py: [c({ lag: 4 }), c({ lag: 10 })],
+          cry: [c({ w: 9, lag: 2 }), c({ w: 9, lag: 6 }), c({ w: 9, lag: 10 })],
+          plx: c({ hold: 4 }), laser: c({ w: 12, lag: 3 }), eng: c({ w: 12, lag: 2 }), hx: c({ w: 9 }), hy: c({ w: 9 }),
+        };
+        const pl = sh.P('prongL');
+        pl.hy = 28; pl.fy = 3;
+        const pr = sh.P('prongR');
+        pr.hy = 28; pr.fy = 9;
+        const tips = { cryA: 19, cryB: 20, cryC: 25 };
+        for (const id of ['cryA', 'cryB', 'cryC']) { const p = sh.P(id); p.hx = 33; p.fx = tips[id]; }
+        sh.P('plate').backing = C.st0;
+        sh.P('engine').backing = C.nv1;
+        const eng = sh.P('engine');
+        const root = (at, ph, spread) => sh.chain({ at, n: 13, seg: 1.8, drag: 0.06, aft: 28, stiff: 0.35, wave: { amp: 15, k: 0.55, w: 2.1 }, phase: ph, spread, curl: 1.2, dockShrink: 0.55, style: 'root',
+          follow: () => { FOL[0] = eng.dx; FOL[1] = eng.dy; return FOL; } });
+        const R = D.taproot.roots;
+        root(R[0], 0, -0.7);
+        root(R[1], 1.9, -0.25);
+        root(R[2], 3.3, 0.25);
+        root(R[3], 4.6, 0.7);
+        sh.nextWob = 0;
       },
       step(sh) {
-        if (S.reduced) { stillSpring(sh.hornL); stillSpring(sh.hornR); sh.part('hornL').moved = false; sh.part('hornR').moved = false; sh.part('hornL').amt = 0; sh.part('hornR').amt = 0; } else {
-          felt(-8, -34); stepSpring(sh.hornL, FX, 0);
-          felt(10, -30); stepSpring(sh.hornR, FX, 0);
-          const l = sh.part('hornL'); l.amt = sx(sh.hornL); l.moved = l.amt !== 0;
-          const r = sh.part('hornR'); r.amt = sx(sh.hornR); r.moved = r.amt !== 0;
+        const k = sh.k;
+        for (const s of [0, 1]) {
+          const pr = sh.P(s ? 'prongR' : 'prongL');
+          const inward = s ? -1 : 1;
+          const nod = I.idle && Math.sin(S.t / 1700 * Math.PI + s * 2.1) > 0.45 ? -1 : 0;
+          pr.dy = run(k.py[s], (I.br ? -1 : 0) + (I.T ? 1 : 0) + (I.dock ? 1 : 0) + nod + (I.dmg && !s ? 1 : 0));
+          const sw = -3 * I.tr + (I.mine ? 2 * inward : 0) + (I.dock ? 2 * inward : 0) + (I.dmg && !s ? -2 : 0);
+          pr.shx = run(k.psw[s], sw);
+          if (I.mine && !S.reduced && Math.floor(S.t / 267) % 2 === s) pr.shx += inward;
+          const near = (I.tr > 0.4 && s === 1) || (I.tr < -0.4 && s === 0);
+          pr.bank = near && !S.reduced ? -inward : 0;
         }
-        for (let k = 0; k < 4; k++) {
-          const ch = sh.chains[k];
-          const limp = S.damaged && k === 3;
+        const cr = ['cryA', 'cryB', 'cryC'];
+        const fan = [-2, -1, -1];
+        for (let i = 0; i < 3; i++) {
+          const p = sh.P(cr[i]);
+          p.shy = run(k.cry[i], (I.br ? fan[i] : 0) + (I.T ? 1 : 0) + (I.dock ? 1 : 0) + (Math.abs(I.tr) > 0.4 ? 1 : 0));
+        }
+        sh.P('plate').dx = run(k.plx, 0);
+        sh.P('plate').bk = sh.P('plate').dx !== 0;
+        sh.P('laser').dy = run(k.laser, I.mine ? -2 : I.dock ? 1 : 0) + (I.mine && !S.reduced ? Math.floor(S.t / 133) % 2 : 0);
+        sh.P('engine').dy = run(k.eng, I.T && !I.dock ? 1 : 0);
+        sh.P('engine').bk = sh.P('engine').dy !== 0;
+        S.hx = run(k.hx, 0);
+        S.hy = run(k.hy, 0);
+        for (let i = 0; i < 4; i++) {
+          const ch = sh.chains[i];
+          ch.limp = I.dmg && i === 3;
           ch.segNow = ch.seg * (1 - ch.def.dockShrink * S.dock);
-          ch.def.drag = limp ? 0.14 : 0.06;
-          ch.limp = limp;
+          ch.drag = ch.limp ? 0.14 : 0.06;
         }
-        if (!S.reduced && S.t > sh.nextLeaf) {
-          sh.nextLeaf = S.t + 2600 + (hash(S.step, 8, 8) % 2600);
-          spawn(K.LEAF, -6 + (hash(S.step, 1, 2) % 18), -36, (hash(S.step, 3, 3) % 20) - 10, 14, 1700, S.step);
+        if (I.dmg && !S.reduced && S.t > sh.nextWob) {
+          sh.nextWob = S.t + 1600 + (hash(S.step, 7, 1) % 1600);
+          kick(k.psw[0], [[0, -1], [133, 0], [267, -1], [400, 0]]);
         }
+        if (!S.reduced && S.throttle > 0 && S.step % 4 === 0) spawn(K.BEAD, (hash(S.step, 1, 1) % 5) - 2, 36 + 8 + sh.P('engine').dy, 0, 26, 900);
       },
-      wave() { return S.damaged ? 0.7 : 1 + S.dock * 1.5 + (S.mining ? 0.6 : 0); },
-      light() { return 0; },
+      wave() { return I.dmg ? 0.7 : 1 + S.dock * 1.5 + (I.mine ? 0.6 : 0); },
       on: {
-        thrustStart() { for (let k = 0; k < 2; k++) spawn(K.LEAF, -10 + k * 18, -34 + k * 4, (k ? 12 : -12), 20, 1600, k + S.step); },
-        hit(sh, a) { sh.hornL.vx += Math.cos(a) * -30; sh.hornR.vx += Math.cos(a) * -30; for (let k = 0; k < 3; k++) spawn(K.LEAF, -8 + k * 8, -32, -Math.cos(a) * 20 + (k - 1) * 8, 10, 1500, k + S.step); },
-        fire(sh) { sh.hornL.vx -= 12; sh.hornR.vx += 12; },
+        thrustStart(sh) {
+          kick(sh.k.eng, [[0, -1], [133, 0]]);
+          kick(sh.k.plx, [[200, 1], [267, 0]]);
+        },
+        fire(sh) {
+          kick(sh.k.laser, [[0, 2], [133, 1], [267, 0]]);
+          kick(sh.k.hy, [[0, 1], [133, 0]]);
+        },
+        hit(sh) {
+          kick(sh.k.hx, [[0, 2 * HDX], [133, HDX], [267, 0]]);
+          kick(sh.k.hy, [[0, 2 * HDY], [133, HDY], [267, 0]]);
+          kick(sh.k.plx, [[0, 1], [67, -1], [133, 1], [200, -1], [267, 1], [400, 0]]);
+          kick(sh.k.psw[0], [[67, 1], [133, -1], [267, 0]]);
+          kick(sh.k.psw[1], [[133, -1], [200, 1], [333, 0]]);
+        },
+      },
+      lightMatch(tone, x, y, part) {
+        if (part === 'engine' && tone.startsWith('helix-gunmetal') && y === 78) return 0;
+        if (part === 'core' && tone.startsWith('coolant-teal') && y >= 31 && y <= 33) return 1;
+        return -1;
+      },
+      light(g) {
+        if (g === 0) return S.throttle > 0 && !S.reduced ? (S.step % 8 < 4 ? C.v4 : C.v3) : 0;
+        if (S.reduced) return 0;
+        return S.t % 4000 < 1200 ? C.teal4 : 0;
       },
     },
   };
-  const FOL = [0, 0];
-  let current = null;
-  function sh_meridian_piece(id) { return current && current.pieces ? current.pieces[id - 1] : null; }
+  // Manta gill slits, from the hull's brake ports (src: registry engine.brake.ports, pivot-relative + pivot).
+  const GILLS = [[3, 25], [56, 25], [4, 34], [55, 34], [19, 42], [40, 42]];
+  // One Manta jet stroke: the wings spread a pixel (anticipation), then pull in hard as the lower body stretches and
+  // the siphons pump, then ease back out. Hand-keyed on twos; the wings' springs add the soft follow-through.
+  function jet(sh) {
+    const k = sh.k;
+    sh.jetAt = S.t;
+    kick(k.fold[0], [[0, -1], [67, 1], [133, 2], [267, 1], [400, 0]]);
+    kick(k.fold[1], [[33, -1], [100, 1], [167, 2], [300, 1], [433, 0]]);
+    kick(k.st, [[67, 1], [300, 0]]);
+    kick(k.sip[0], [[67, 1], [200, 0]]);
+    kick(k.sip[1], [[100, 1], [233, 0]]);
+  }
 
-  // ---------- building a ship from its data and rig ----------
+  let current = null;
+
+  // ---------- building a ship from its layers and rig ----------
   async function buildShip(id) {
     const rig = RIGS[id];
     const data = D[id];
-    const concept = !data.frames;
     const sh = {
-      id, rig, data, concept, seed: hash(id.length, id.charCodeAt(0), id.charCodeAt(1)),
-      pivot: concept ? [40, 44] : data.pivot, size: concept ? [data.W, data.H] : data.size,
-      parts: [null], partById: {}, lights: [], chains: [], frames: {}, cur: null, gim: 0,
-      mem: { thrust: 0, brake: 0, dock: 0, hitAge: null, looseClock: 0, looseAge: null, rattles: 0 },
+      id, rig, data, seed: hash(id.length, id.charCodeAt(0), id.charCodeAt(1)),
+      pivot: data.pivot, size: data.size, parts: [], byId: {}, chains: [], drawOrder: [],
+      mem: { thrust: 0 },
     };
     const toL = (p) => [p[0] - sh.pivot[0], p[1] - sh.pivot[1]];
     sh.chain = (def) => { def.at = toL(def.at); sh.chains.push(makeChain(def)); };
-    sh.lift = (pid, rect, o) => {
-      const pt = { id: pid, kind: 'lift', rect, backing: o.backing || null, clip: !!o.clip, dx: 0, dy: 0, moved: false, empty: false,
-        set(dx, dy) { this.dx = dx; this.dy = dy; this.moved = dx !== 0 || dy !== 0; } };
-      sh.partById[pid] = sh.parts.length;
+    sh.P = (pid) => sh.parts[sh.byId[pid]];
+    const restImg = await loadImage(data.rest);
+    sh.restPix = pixelsOf(restImg);
+    const N = sh.restPix.w * sh.restPix.h;
+    sh.ownPart = new Int16Array(N).fill(-1);
+    sh.ownIdx = new Int32Array(N).fill(-1);
+    for (const L of data.layers) {
+      const img = await loadImage(L.src);
+      const dimg = L.dmg ? await loadImage(L.dmg) : null;
+      const pt = makePart(sh, L, pixelsOf(img), dimg ? pixelsOf(dimg) : null);
+      sh.byId[L.id] = sh.parts.length;
       sh.parts.push(pt);
-    };
-    sh.bend = (pid, rect, base, span) => {
-      const pt = { id: pid, kind: 'bend', rect, base, span, amt: 0, dx: 0, dy: 0, moved: false, clip: false, backing: null };
-      sh.partById[pid] = sh.parts.length;
-      sh.parts.push(pt);
-    };
-    sh.part = (pid) => sh.parts[sh.partById[pid]];
-    sh.keep = (r) => { (sh.keepOut = sh.keepOut || []).push([r[0] - sh.pivot[0] - 0.5, r[1] - sh.pivot[1] - 0.5, r[2] - sh.pivot[0] + 0.5, r[3] - sh.pivot[1] + 0.5]); };
-    sh.lightGroup = (name, match, param) => sh.lights.push({ name, match, param });
-    sh.pieceAt = () => 0;
-    sh.usePieces = () => { sh.wantPieces = true; };
-    rig.setup(sh);
-    sh.light = (g, param, orig) => (rig.light ? rig.light(g, param, orig) : 0);
-    sh.hasMining = !concept && Object.keys(data.anchors).some((k) => k.startsWith('mining') || k === 'beam' || k === 'claw');
-    if (concept) sh.hasMining = true;
-
-    // Images.
-    const names = concept ? ['rest'] : Object.keys(data.frames);
-    const imgs = {};
-    if (concept) {
-      for (const l of data.layers) { l.img = await loadImage(l.src); l.gimg = l.glow ? await loadImage(l.glow) : null; }
-      sh.layers = data.layers.map((l) => ({ id: l.id, bob: l.bob, pix: l.img ? pixelsOf(l.img) : null, glow: l.gimg ? pixelsOf(l.gimg) : null }));
-      // The body layer is the hull; floating layers are drawn over it.
-      const body = data.layers.find((l) => l.id === 'body');
-      imgs.rest = body.img;
-    } else {
-      for (const n of names) imgs[n] = await loadImage(data.frames[n].src);
     }
-    if (sh.wantPieces) setupPieces(sh, pixelsOf(imgs.rest));
-    for (const n of names) if (imgs[n]) sh.frames[n] = buildFrame(sh, n, imgs[n]);
-    sh.cur = sh.frames.rest;
-    sh.engine = concept ? { shape: 'cone', width: 7, length: 9, idleGlow: 2, nozzles: [] } : data.engine;
+    sh.drawOrder = sh.parts.slice().sort((a, b) => a.z - b.z);
+    if (data.glow) { const g = await loadImage(data.glow.src); sh.glow = { pix: pixelsOf(g), x: data.glow.x, y: data.glow.y }; }
+    rig.setup(sh);
+    const concept = id === 'taproot';
+    sh.hasMining = concept || Object.keys(data.anchors).some((k) => k.startsWith('mining') || k === 'beam');
+    sh.engine = concept
+      ? { shape: 'cone', width: 7, length: 9, idleGlow: 2, nozzles: [{ x: data.flame[0] - sh.pivot[0], y: data.flame[1] - sh.pivot[1], scale: 1 }] }
+      : data.engine;
     sh.plumeCols = concept ? [C.v1, C.v2, C.v3, C.v4, C.v5] : data.engine.colours.map(u32);
     sh.lampCol = !concept && data.lamp ? u32(data.lamp.colour) : 0;
     // Scene size: room above for the mining rock and below for plumes and trailing parts.
@@ -1144,151 +1054,11 @@
     return sh;
   }
 
-  // Meridian One: every separate slab of the sprite (4-connected) becomes its own piece on its own spring.
-  function setupPieces(sh, pix) {
-    const w = pix.w;
-    const h = pix.h;
-    const id = new Uint8Array(w * h);
-    const pieces = [];
-    const stack = [];
-    for (let i = 0; i < w * h; i++) {
-      if (!pix.px[i] || id[i]) continue;
-      const n = pieces.length + 1;
-      id[i] = n;
-      stack.length = 0;
-      stack.push(i);
-      const cells = [];
-      while (stack.length) {
-        const j = stack.pop();
-        cells.push(j);
-        const x = j % w;
-        const y = (j / w) | 0;
-        const nb = [x > 0 ? j - 1 : -1, x < w - 1 ? j + 1 : -1, y > 0 ? j - w : -1, y < h - 1 ? j + w : -1];
-        for (const k of nb) if (k >= 0 && pix.px[k] && !id[k]) { id[k] = n; stack.push(k); }
-      }
-      let cx = 0;
-      let cy = 0;
-      for (const j of cells) { cx += j % w; cy += (j / w) | 0; }
-      cx = cx / cells.length - sh.pivot[0];
-      cy = cy / cells.length - sh.pivot[1];
-      const dist = Math.hypot(cx, cy);
-      const ux = dist ? cx / dist : 0;
-      const uy = dist ? cy / dist : 0;
-      const outerness = Math.min(1, dist / 80);
-      pieces.push({ n, cells: Int32Array.from(cells), cx, cy, dist, ux, uy, ang: Math.atan2(cx, -cy), max: dist > 30 ? 2 : 1,
-        sp: spring(10 - outerness * 5, 0.28, 0.6 + outerness * 0.9, 2), want: [0, 0], off: [0, 0], loose: false });
-    }
-    // The loose one when damaged: the far port pillar.
-    let best = null;
-    for (const pc of pieces) if (pc.cells.length > 60 && (!best || pc.cx < best.cx || (pc.cx === best.cx && pc.cy > best.cy))) best = pc;
-    if (best) best.loose = true;
-    sh.pieceId = id;
-    sh.pieceW = w;
-    sh.pieces = pieces;
-    sh.pieceAt = (x, y) => (x >= 0 && y >= 0 && x < w && y < h ? id[y * w + x] : 0);
-    for (const pc of pieces) {
-      const pid = sh.parts.length;
-      sh.parts.push({ id: 'p' + pc.n, kind: 'piece', piece: pc.n, rect: [0, 0, 0, 0], dx: 0, dy: 0, moved: false, clip: false, backing: null });
-      pc.part = pid;
-    }
-    const PAD = 4;
-    const gw = w + PAD * 2;
-    const gh = h + PAD * 2;
-    const occ = new Int16Array(gw * gh);
-    const order = pieces.slice().sort((a, b) => a.dist - b.dist);
-    // Place each slab where it wants to be unless it would touch another (rest places of unplaced slabs count).
-    sh.placePieces = () => {
-      occ.fill(0);
-      for (const pc of pieces) for (const j of pc.cells) occ[((j / w) | 0) * gw + (j % w) + PAD * gw + PAD] = pc.n;
-      for (const pc of order) {
-        for (const j of pc.cells) occ[((j / w) | 0) * gw + (j % w) + PAD * gw + PAD] = 0;
-        const cand = [pc.want[0], pc.want[1], pc.want[0], 0, 0, pc.want[1], 0, 0];
-        let ox = 0;
-        let oy = 0;
-        for (let c = 0; c < 8; c += 2) {
-          const dx = cand[c];
-          const dy = cand[c + 1];
-          let ok = true;
-          for (let m = 0; m < pc.cells.length && ok; m++) {
-            const j = pc.cells[m];
-            const gx = (j % w) + dx + PAD;
-            const gy = ((j / w) | 0) + dy + PAD;
-            if (gx < 1 || gy < 1 || gx >= gw - 1 || gy >= gh - 1) { ok = false; break; }
-            const g = gy * gw + gx;
-            const a = occ[g] | occ[g - 1] | occ[g + 1] | occ[g - gw] | occ[g + gw];
-            if (a) ok = false;
-          }
-          if (ok) { ox = dx; oy = dy; break; }
-        }
-        pc.off[0] = ox;
-        pc.off[1] = oy;
-        for (const j of pc.cells) occ[(((j / w) | 0) + oy) * gw + (j % w) + ox + PAD * gw + PAD] = pc.n;
-        const part = sh.parts[pc.part];
-        part.dx = ox; part.dy = oy; part.moved = ox !== 0 || oy !== 0;
-      }
-    };
-  }
-
-  // ---------- chains drawn in their styles ----------
+  // ---------- chains drawn in their own materials ----------
   function drawChain(sh, ch) {
-    const d = ch.def;
     chainLocal(ch);
     const n = ch.n;
-    const style = d.style;
-    if (style === 'tow') {
-      walkChain(ch, (x, y, i) => put(x, y, i % 2 ? C.st1 : C.st3));
-      const ex = CPX[n - 1];
-      const ey = CPY[n - 1];
-      const dx = Math.sign(CPX[n - 1] - CPX[n - 2]);
-      const dy = Math.sign(CPY[n - 1] - CPY[n - 2]) || 1;
-      put(ex + dx, ey + dy, C.st3); put(ex + dx, ey + dy * 2, C.st3); put(ex + dx * 2 - dy, ey + dy * 2, C.och3); put(ex - dy, ey + dy + dx, C.st2);
-      return;
-    }
-    if (style === 'tag') {
-      walkChain(ch, (x, y, i, v) => { if (i < n - 3) put(x, y, C.red2); else { put(x, y, C.red2); put(x + (v ? 1 : 0), y + (v ? 0 : 1), i === n - 2 ? C.st4 : C.red1); } });
-      return;
-    }
-    if (style === 'cable') {
-      walkChain(ch, (x, y) => put(x, y, C.st1));
-      if (!S.reduced && hash(S.step >> 1, 5, 5) % 4 === 0) put(CPX[n - 1], CPY[n - 1], C.exh3);
-      return;
-    }
-    if (style === 'hose') {
-      walkChain(ch, (x, y, i) => put(x, y, i % 3 === 1 ? C.rust3 : C.st2));
-      put(CPX[n - 1], CPY[n - 1], C.st3);
-      return;
-    }
-    if (style === 'rag') {
-      walkChain(ch, (x, y, i, v) => {
-        put(x, y, i % 2 ? C.red2 : C.red3);
-        if (i < n - 2 && hash(i, x, 7) % 4) put(x + (v ? 1 : 0), y + (v ? 0 : 1), C.red1);
-        if (i < n - 3 && i > 0 && hash(i, y, 9) % 3 === 0) put(x + (v ? 2 : 0), y + (v ? 0 : 2), C.red1);
-      });
-      return;
-    }
-    if (style === 'ribbon') {
-      walkChain(ch, (x, y, i, v) => {
-        const stitch = i % 4 === 2;
-        put(x, y, stitch ? C.v3 : C.sl4);
-        if (i < n - 3) put(x + (v ? 1 : 0), y + (v ? 0 : 1), C.sl3);
-      });
-      return;
-    }
-    if (style === 'tail') {
-      walkChain(ch, (x, y, i) => put(x, y, i < 3 ? C.cor1 : C.cor0));
-      return;
-    }
-    if (style === 'tendril') {
-      walkChain(ch, (x, y, i, v) => {
-        let c = i < 3 ? C.cor2 : C.cor1;
-        if (i % 3 === 2) c = C.cor4;
-        if (i === n - 2) c = C.cor3;
-        put(x, y, c);
-        if (i < 2) put(x + (v ? 1 : 0), y + (v ? 0 : 1), C.cor0);
-      });
-      return;
-    }
-    if (style === 'root') {
+    if (ch.def.style === 'root') {
       const sapAt = ch.limp || S.reduced ? -1 : sapHead(sh, ch);
       walkChain(ch, (x, y, i, v) => {
         let c = ch.limp ? C.rust0 : i % 3 === 2 ? C.rust0 : C.och0;
@@ -1297,7 +1067,17 @@
         else if (sapAt >= 0 && i === Math.floor(sapAt) - 1) c = C.v2;
         if (i < 4) { put(x, y, ch.limp ? C.rust0 : C.och1); put(x + (v ? 1 : 0), y + (v ? 0 : 1), c === C.v4 ? c : C.rust0); } else put(x, y, c);
       });
+      return;
     }
+    // Manta tendril.
+    walkChain(ch, (x, y, i, v) => {
+      let c = i < 3 ? C.cor2 : C.cor1;
+      if (i % 3 === 2) c = C.cor4;
+      if (i === n - 2) c = C.cor3;
+      if (ch.limp) c = i % 2 ? C.cor0 : C.cor1;
+      put(x, y, c);
+      if (i < 2) put(x + (v ? 1 : 0), y + (v ? 0 : 1), C.cor0);
+    });
   }
   function sapHead(sh, ch) {
     const k = sh.chains.indexOf(ch);
@@ -1305,30 +1085,6 @@
     const t = (S.t + k * 730) % period;
     const head = t / 70;
     return head < ch.n ? head : -1;
-  }
-
-  // ---------- Taproot extras: the Chantry's sigil ring and its violet flame ----------
-  function ringHalf(cx, cy, rx, ry, near, speed) {
-    const rot = S.reduced ? 0.6 : S.t / 1000 * speed;
-    const N = 48;
-    for (let k = 0; k < N; k++) {
-      const a = (k / N) * TAU;
-      const back = Math.sin(a) < 0;
-      if (back === near) continue;
-      if (back && k % 2) continue;
-      lput(cx + Math.cos(a) * rx, cy + Math.sin(a) * ry, back ? C.v2 : C.v3);
-    }
-    // The split circle of mining: a line across that turns.
-    if (near) {
-      const a = -rot * 1.6;
-      line(OX + cx - Math.cos(a) * rx * 0.7, OY + cy - Math.sin(a) * ry * 0.7, OX + cx + Math.cos(a) * rx * 0.7, OY + cy + Math.sin(a) * ry * 0.7, C.v4);
-      const g = rot * 2.3;
-      if (Math.sin(g) > 0) lput(cx + Math.cos(g) * rx, cy + Math.sin(g) * ry, C.prism[Math.floor(S.t / 400) % 3]);
-    }
-  }
-  function blitPix(pix, x0, y0) {
-    if (!pix) return;
-    for (let y = 0; y < pix.h; y++) for (let x = 0; x < pix.w; x++) { const c = pix.px[y * pix.w + x]; if (c) put(x0 + x, y0 + y, c); }
   }
 
   // ---------- one simulation step ----------
@@ -1348,8 +1104,6 @@
     S.turn = S.dock > 0.5 ? 0 : turn;
     const prevThrottle = S.throttle;
     S.throttle = thrustOn ? 1 : 0;
-    if (S.throttle > 0 && prevThrottle === 0 && S.t - S.offSince > 300) { S.boostAt = S.t; fireEvent('thrustStart'); }
-    if (S.throttle === 0 && prevThrottle > 0) S.offSince = S.t;
     // Flight.
     const pvx = S.vx;
     const pvy = S.vy;
@@ -1360,9 +1114,9 @@
     S.vx += fx * acc * DT;
     S.vy += fy * acc * DT;
     const drag = S.braking ? 3.2 : S.dock > 0.2 || S.mining ? 2.2 : 0.7;
-    const k = Math.exp(-drag * DT);
-    S.vx *= k;
-    S.vy *= k;
+    const kk = Math.exp(-drag * DT);
+    S.vx *= kk;
+    S.vy *= kk;
     S.om += (S.turn * 2.0 - S.om) * Math.min(1, 9 * DT);
     S.al = (S.om - pom) / DT;
     S.th += S.om * DT;
@@ -1375,32 +1129,31 @@
     const ay = (S.vy - pvy) / DT;
     S.axL = ax * cosT + ay * sinT;
     S.ayL = -ax * sinT + ay * cosT;
+    // What the rig reads.
+    I.T = S.throttle;
+    I.tr = clamp(S.om / 1.6, -1, 1);
+    I.br = S.braking ? 1 : 0;
+    I.mine = S.mining ? 1 : 0;
+    I.dock = S.dock > 0.5 ? 1 : 0;
+    I.dmg = S.damaged ? 1 : 0;
+    I.idle = !I.T && !I.br && !I.dock && !I.mine && Math.abs(I.tr) < 0.2 ? 1 : 0;
+    if (S.throttle > 0 && prevThrottle === 0 && S.t - S.offSince > 300) { S.boostAt = S.t; fireEvent('thrustStart'); }
+    if (S.throttle === 0 && prevThrottle > 0) S.offSince = S.t;
     // One-shot actions.
-    let hitNow = false;
     if (IN.fire > 0) { IN.fire--; doFire(sh); }
-    if (IN.hit > 0) { IN.hit--; hitNow = true; doHit(sh); }
-    // Pose and recoil, then the rig, then everything that hangs off it.
-    stepAnim(sh.mem, sh, hitNow);
-    const pose = choosePose(sh, sh.mem);
-    const fname = S.damaged && sh.frames['dmg' + (pose === 'rest' ? '' : '-' + pose)] ? 'dmg' + (pose === 'rest' ? '' : '-' + pose) : pose;
-    sh.cur = sh.frames[fname] || sh.frames.rest;
-    const rAge = S.t - S.recoilAt;
-    S.recoilX = !S.reduced && rAge < 90 ? S.recoilDX : 0;
-    S.recoilY = !S.reduced && rAge < 90 ? S.recoilDY : 0;
+    if (IN.hit > 0) { IN.hit--; doHit(sh); }
+    // The plume's own level: quick to light, slower to die (src/render/ship-anim.ts timings).
+    const m = sh.mem;
+    m.thrust = S.reduced ? S.throttle : toward(m.thrust, S.throttle, STEP_MS / (S.throttle > m.thrust ? 160 : S.braking ? 90 : 360));
     sh.rig.step(sh);
+    for (const pt of sh.parts) layoutPart(pt);
     const wave = S.reduced ? 0 : sh.rig.wave ? sh.rig.wave() : 1;
-    for (const ch of sh.chains) {
-      if (ch.def.when === 'damaged' && !S.damaged) { ch.ready = false; continue; }
-      stepChain(ch, sh, wave);
-    }
-    // Taproot's bead wake and plume puffs.
-    if (sh.concept && !S.reduced && S.throttle > 0 && S.step % 4 === 0) spawn(K.BEAD, (hash(S.step, 1, 1) % 5) - 2, 36 + 8, 0, 26, 900, S.step);
-    if (S.mining && !S.reduced && S.step % 5 === 0) spawn(K.CHIP, (hash(S.step, 2, 2) % 7) - 3, -sh.pivot[1] - 14, (hash(S.step, 3, 2) % 13) - 6, 34, 500, S.step);
+    for (const ch of sh.chains) stepChain(ch, sh, wave);
     stepParticles();
     stepShots();
-    S.recenter = Math.abs(S.x) > 4400 || Math.abs(S.y) > 4400;
-    if (S.recenter) recenter(sh);
+    if (Math.abs(S.x) > 4400 || Math.abs(S.y) > 4400) recenter(sh);
   }
+  const toward = (v, t, r) => (v < t ? Math.min(t, v + r) : Math.max(t, v - r));
   function recenter(sh) {
     const kx = Math.round(S.x / 4400) * 4400;
     const ky = Math.round(S.y / 4400) * 4400;
@@ -1413,34 +1166,46 @@
     const h = current.rig.on && current.rig.on[name];
     if (h && !S.reduced) h(current, arg);
   }
-  function weapons(sh) {
-    if (sh.concept) return [[0, -40]];
+  // Where shots leave: the hull's weapon anchors (the Taproot fires from its cutting laser).
+  function muzzles(sh) {
+    if (sh.id === 'taproot') return [[17, -14]];
     const out = [];
     for (const k of Object.keys(sh.data.anchors).sort()) if (k.startsWith('weapon')) out.push(sh.data.anchors[k]);
     return out.length ? out : [[0, -sh.pivot[1]]];
   }
   function doFire(sh) {
-    const ws = weapons(sh);
-    const pair = Math.min(2, ws.length);
-    for (let k = 0; k < pair; k++) {
-      const w = ws[(S.fireN * pair + k) % ws.length];
-      fireShot(w[0], w[1] - 2);
-      spawn(K.FLASH, w[0], w[1] - 2, 0, 0, 70, k);
-    }
+    const ws = muzzles(sh);
+    const w = ws[S.fireN % ws.length];
+    fireEvent('fire');
+    let fx = w[0];
+    let fy = w[1] - 2;
+    if (follow(sh, w[0], w[1] + 1) >= 0) { fx = PX; fy = PY - 3; }
+    fireShot(fx + S.hx, fy + S.hy);
+    spawn(K.FLASH, fx + S.hx, fy + S.hy, 0, 0, 70);
     S.fireN++;
     S.lastFire = S.t;
-    S.recoilAt = S.t; S.recoilDX = 0; S.recoilDY = 1;
-    fireEvent('fire');
   }
   const HIT_DIRS = [-2.3, -0.7, 2.6, 0.4, -1.6, 1.9];
   function doHit(sh) {
     const a = HIT_DIRS[hitAngles++ % HIT_DIRS.length];
     S.lastHit = S.t;
-    S.recoilAt = S.t; S.recoilDX = -Math.round(Math.cos(a)); S.recoilDY = -Math.round(Math.sin(a));
+    HDX = -Math.round(Math.cos(a));
+    HDY = -Math.round(Math.sin(a));
     const p = hullEdge(sh, a);
-    if (!S.reduced) burst(K.SPARK, p[0], p[1], 5, 46, 320, S.step);
-    spawn(K.FLASH, p[0], p[1], 0, 0, 90, 1);
+    spawn(K.FLASH, p[0], p[1], 0, 0, 90);
     fireEvent('hit', a);
+  }
+  // The first hull pixel on a ray from outside toward the pivot (the hit lands on the silhouette).
+  function hullEdge(sh, ang) {
+    const R = sh.restPix;
+    const dx = Math.cos(ang);
+    const dy = Math.sin(ang);
+    for (let r = 90; r >= 0; r--) {
+      const x = Math.round(sh.pivot[0] + dx * r);
+      const y = Math.round(sh.pivot[1] + dy * r);
+      if (x >= 0 && y >= 0 && x < R.w && y < R.h && R.px[y * R.w + x]) return [x - sh.pivot[0], y - sh.pivot[1]];
+    }
+    return [0, 0];
   }
 
   // ---------- the auto demo: a fixed, looping script ----------
@@ -1469,14 +1234,13 @@
     H.right = t >= 5400 && t < 7000;
     H.brake = t >= 7000 && t < 7900;
     H.mine = t >= 11000 && t < 14000;
-    const at = (ms) => t >= ms && t - STEP_MS < ms;
-    if (at(8100) || at(8450) || at(8800) || at(9150)) IN.fire++;
-    if (at(9800) || at(10500) || at(22700)) IN.hit++;
-    if (at(14200)) S.dock = 1;
-    if (at(17600)) S.dock = 0;
-    if (at(18600)) setDamaged(true);
-    if (at(25600)) setDamaged(false);
-    if (at(100)) S.cargo = 6;
+    const at2 = (ms) => t >= ms && t - STEP_MS < ms;
+    if (at2(8100) || at2(8450) || at2(8800) || at2(9150)) IN.fire++;
+    if (at2(9800) || at2(10500) || at2(22700)) IN.hit++;
+    if (at2(14200)) S.dock = 1;
+    if (at2(17600)) S.dock = 0;
+    if (at2(18600)) setDamaged(true);
+    if (at2(25600)) setDamaged(false);
     let label = AUTO[0][1];
     for (const a of AUTO) if (t >= a[0]) label = a[1];
     autoLabel = label;
@@ -1484,7 +1248,7 @@
 
   // ---------- drawing one frame ----------
   const STARS = [];
-  for (let k = 0; k < 70; k++) { const h = hash(k, 77, 5); STARS.push([((h % 1000) / 1000) * 260, ((h >> 10) % 628) / 100, (h >> 20) % 3]); }
+  for (let k = 0; k < 70; k++) { const h = hash(k, 77, 5); STARS.push([((h % 1000) / 1000) * 260, ((h >>> 10) % 628) / 100, (h >>> 20) % 3]); }
   function drawSky() {
     buf.fill(BG);
     for (const s of STARS) {
@@ -1493,7 +1257,7 @@
       const y = OY + Math.round(Math.sin(a) * s[0]);
       put(x, y, STAR[s[2] === 2 ? 0 : s[2]]);
     }
-    // Near dust fixed in the world: it streams past and swings round as the ship turns.
+    // Near dust fixed in the world: it streams past and swings round as the ship turns (so speed reads).
     const cell = 11;
     const r = Math.hypot(SW, SH) / 2 + cell;
     const x0 = Math.floor((S.x - r) / cell);
@@ -1507,95 +1271,96 @@
       lput(LX, LY, SPECK[(h >> 16) & 1]);
     }
   }
+  // A small rock for mining, lit from the upper left.
+  const ROCK = [];
+  for (let y = -5; y <= 5; y++) for (let x = -6; x <= 6; x++) {
+    const r = Math.hypot(x * 0.85, y) + (hash(x + 9, y + 9, 3) % 10) / 14;
+    if (r < 5.2) ROCK.push([x, y, r > 4.4 ? 0 : x + y < -3 ? 4 : x + y < 1 ? 3 : x + y < 5 ? 2 : 1]);
+  }
+  const ROCKC = [P('belt-rock', 0), P('belt-rock', 1), P('belt-rock', 2), P('belt-rock', 3), P('belt-rock', 4)];
+  function lampOn(l) {
+    if (!l || l.blink === 'none') return false;
+    if (l.blink === 'steady' || S.reduced) return true;
+    const t = S.t % l.periodMs;
+    if (l.blink === 'beacon') return t < 140;
+    if (l.blink === 'double') return t < 90 || (t >= 200 && t < 290);
+    if (l.blink === 'pulse') return t < l.periodMs / 2;
+    return t < l.periodMs * 0.65;
+  }
   function render() {
     const sh = current;
     if (!sh) return;
     OX = sh.ox; OY = sh.oy;
     drawSky();
     drawParticles(false);
-    const level = sh.mem.thrust;
-    if (sh.concept) {
-      ringHalf(0, 15 - 44, 8, 3, false, S.mining ? 6 : 1.3);
-      // Violet flame, the Chantry's engine.
-      plume(sh, 0, 79 - 44, 1, Math.max(level, 0.25), !S.reduced && S.t - S.boostAt < 300);
-    } else drawPlumes(sh, level);
-    for (const ch of sh.chains) if (ch.ready && !ch.def.front) drawChain(sh, ch);
-    const fr = sh.cur;
-    const ox = OX - fr.pivot[0] + S.recoilX;
-    const oy = OY - fr.pivot[1] + S.recoilY;
-    drawHull(sh, fr, ox, oy);
-    if (sh.hasCargo) drawEmptyCells(sh, fr, ox, oy);
-    if (sh.concept) {
-      for (const l of sh.layers) {
-        if (l.id === 'body' || !l.pix) continue;
-        const b = l.bob;
-        const a = S.reduced ? 0 : (S.t / (b.per * 50)) * TAU + b.ph;
-        blitPix(l.pix, ox + rnd(b.ax * Math.sin(a)), oy + rnd(b.ay * Math.sin(a + 0.6)));
-        if (l.glow && S.t - S.lastHit > 300) blitPix(l.glow, ox + rnd(b.ax * Math.sin(a)), oy + rnd(b.ay * Math.sin(a + 0.6)));
-      }
-      const body = sh.layers.find((l) => l.id === 'body');
-      if (body && body.glow && (S.t - S.lastHit > 300 || Math.floor(S.t / 60) % 2)) blitPix(body.glow, ox, oy);
-      ringHalf(0, 15 - 44, 8, 3, true, S.mining ? 6 : 1.3);
+    // Plumes ride the part their nozzle belongs to, and lean as it gimbals.
+    const level = sh.mem.thrust * (S.braking ? 0.3 : 1);
+    const boost = !S.reduced && S.t - S.boostAt < 300;
+    for (const nz of sh.engine.nozzles) {
+      const p = follow(sh, nz.x, nz.y - 1);
+      const lean = p >= 0 ? sh.parts[p].lean : 0;
+      plume(sh, PX + S.hx, (p >= 0 ? PY + 1 : nz.y) + S.hy, nz.scale || 1, level, boost, lean);
     }
-    // Lamp.
+    for (const ch of sh.chains) if (ch.ready) drawChain(sh, ch);
+    const X0 = OX - sh.pivot[0] + S.hx;
+    const Y0 = OY - sh.pivot[1] + S.hy;
+    for (const pt of sh.drawOrder) drawPart(sh, pt, X0, Y0);
+    if (sh.glow) {
+      // The Taproot's carved sigils and circuits: a slow pulse at rest, steady under thrust, stuttering when hurt.
+      const since = S.t - S.lastHit;
+      let on = S.reduced || S.throttle > 0 || S.t % 3600 > 900;
+      if (since < 400) on = Math.floor(since / 67) % 2 === 1;
+      if (S.damaged && !S.reduced && hash(S.step >> 3, 9, 2) % 3 === 0) on = false;
+      if (on) {
+        const g = sh.glow.pix;
+        for (let y = 0; y < g.h; y++) for (let x = 0; x < g.w; x++) { const c = g.px[y * g.w + x]; if (c) put(X0 + sh.glow.x + x, Y0 + sh.glow.y + y, c); }
+      }
+    }
     const lamp = sh.lamp;
     if (lamp && sh.lampCol) {
       const ovr = sh.rig.lampOverride ? sh.rig.lampOverride() : null;
       const on = ovr === null ? lampOn(sh.data.lamp) : ovr;
-      if (on) { const o = poseShift(sh, lamp.x, lamp.y); lput(lamp.x + o[0] + S.recoilX, lamp.y + o[1] + S.recoilY, sh.lampCol); }
+      if (on) { follow(sh, lamp.x, lamp.y); lput(PX + S.hx, PY + S.hy, sh.lampCol); }
     }
-    if (sh.whipPart) whip(sh, sh.whipPart);
-    for (const ch of sh.chains) if (ch.ready && ch.def.front) drawChain(sh, ch);
-    if (sh.rig.front) sh.rig.front(sh);
     if (S.mining) drawMining(sh);
-    drawShots(sh.concept ? BOLT : SHOT);
+    drawShots(sh.id === 'taproot' ? BOLT : SHOT);
     drawParticles(true);
     sctx.putImageData(imgData, 0, 0);
-  }
-  // Burro: an empty cage shows its dark inside (shadow on the upper-left inner edges); a full one its crate.
-  function drawEmptyCells(sh, fr, ox, oy) {
-    for (let k = 0; k < sh.cells.length; k++) {
-      if (k < S.cargo) continue;
-      const c = sh.cells[k];
-      const o = poseShift(sh, c.x - sh.pivot[0], c.y - sh.pivot[1]);
-      const bx = ox + c.x - sh.pivot[0] + fr.pivot[0] + o[0];
-      const by = oy + c.y - sh.pivot[1] + fr.pivot[1] + o[1];
-      for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) put(bx + x, by + y, x === 0 || y === 0 ? C.nv1 : C.st0);
-      put(bx + 1, by + 3, C.st1); put(bx + 2, by + 3, C.st1);
-    }
   }
   function drawMining(sh) {
     const rockY = -sh.pivot[1] - 18;
     if (!sh.hasMining) {
-      // No mining gear: a scan instead, an instrument arc that sweeps ahead.
+      // No mining gear: a scan from the telescoped spike, an instrument arc that sweeps ahead.
+      follow(sh, 0, -sh.pivot[1] + 1);
       const t = S.t % 900;
-      const r = 6 + t / 18;
-      for (let k = -10; k <= 10; k++) { const a = -Math.PI / 2 + k * 0.07; if ((k + Math.floor(S.t / 80)) % 3) lput(Math.cos(a) * r, -sh.pivot[1] + Math.sin(a) * r, C.teal3); }
+      const r = 4 + t / 18;
+      for (let k = -10; k <= 10; k++) { const a = -Math.PI / 2 + k * 0.07; if ((k + Math.floor(S.t / 80)) % 3) lput(PX + S.hx + Math.cos(a) * r, PY + S.hy - 1 + Math.sin(a) * r, C.teal3); }
       return;
     }
     for (const p of ROCK) lput(p[0], rockY + p[1], ROCKC[p[2]]);
     let mx = 0;
     let my = -sh.pivot[1];
-    if (!sh.concept) {
+    if (sh.id === 'taproot') { mx = 17; my = -14; } else {
       const a = sh.data.anchors;
-      const m = a.beam || a.claw || a['mining-1'] || a['tool-1'];
+      const m = a.beam || a['mining-1'];
       if (m) { mx = m[0]; my = m[1]; }
-    } else my = 15 - 44;
-    const o = poseShift(sh, mx, my);
-    const x0 = OX + mx + o[0];
-    const y0 = OY + my + o[1] - 1;
+    }
+    // The beam leaves from the tool where it is now (forks, barbels, the laser).
+    if (follow(sh, mx, my + 1) >= 0) { mx = PX; my = PY - 1; }
+    const x0 = OX + mx + S.hx;
+    const y0 = OY + my + S.hy - 1;
     const y1 = OY + rockY + 5;
-    const c1 = sh.concept ? C.v4 : C.teal4;
-    const c2 = sh.concept ? C.v2 : C.teal3;
+    const c1 = sh.id === 'taproot' ? C.v4 : C.teal4;
+    const c2 = sh.id === 'taproot' ? C.v2 : C.teal3;
     for (let y = y0; y >= y1; y--) {
       const f = (y0 - y) / Math.max(1, y0 - y1);
-      const x = Math.round(x0 + (0 - mx - o[0]) * f);
+      const x = Math.round(x0 + (OX - x0) * f);
       put(x, y, (y + (S.reduced ? 0 : S.step)) % 3 ? c1 : c2);
     }
   }
 
   // ---------- page wiring ----------
-  const ORDER = ['kestrel', 'burro', 'needle', 'tern', 'manta', 'jackal', 'meridian', 'taproot'];
+  const ORDER = ['kestrel', 'needle', 'manta', 'taproot'];
   const built = {};
   const view1 = document.getElementById('view1');
   const view2 = document.getElementById('view2');
@@ -1611,7 +1376,6 @@
     const box = document.getElementById('stage');
     const inner = Math.max(120, box.clientWidth - 26);
     const maxH = Math.max(300, window.innerHeight * 0.85) * dpr;
-    // Beside the game-size view if it can be at least twice as big there, else on its own row.
     const side = Math.floor(Math.min((inner - (SW * s1) / dpr - 12) * dpr / SW, maxH / SH));
     const row = Math.floor(Math.min((inner * dpr) / SW, maxH / SH));
     const fit = side >= s1 * 2 ? side : row;
@@ -1643,20 +1407,19 @@
     setScene(sh.sw, sh.sh);
     clearParticles();
     shOn.fill(0);
-    S.x = 0; S.y = 0; S.vx = 0; S.vy = 0; S.th = 0; S.om = 0; S.al = 0; S.axL = 0; S.ayL = 0; S.speed = 0; S.cargo = 6;
+    S.x = 0; S.y = 0; S.vx = 0; S.vy = 0; S.th = 0; S.om = 0; S.al = 0; S.axL = 0; S.ayL = 0; S.speed = 0; S.hx = 0; S.hy = 0;
     cosT = 1; sinT = 0;
     for (const ch of sh.chains) ch.ready = false;
-    sh.mem.thrust = 0; sh.mem.brake = 0; sh.mem.dock = S.dock; sh.mem.hitAge = null;
+    sh.mem.thrust = 0;
     lastScale = '';
     for (const b of document.querySelectorAll('[data-ship]')) b.setAttribute('aria-pressed', String(b.dataset.ship === id));
     document.getElementById('ship-name').textContent = sh.rig.name;
-    document.getElementById('ship-maker').textContent = sh.rig.maker + (sh.concept ? ', concept ship, not in the game' : '');
+    document.getElementById('ship-maker').textContent = sh.rig.maker + (id === 'taproot' ? ', concept ship, not in the game' : '');
     document.getElementById('ship-char').textContent = sh.rig.character;
     const ul = document.getElementById('ship-touches');
     ul.textContent = '';
-    for (const t of sh.rig.touches) { const li = document.createElement('li'); li.textContent = t; ul.appendChild(li); }
+    for (const t of sh.rig.notes) { const li = document.createElement('li'); li.textContent = t; ul.appendChild(li); }
     document.querySelector('[data-act="mine"] span').textContent = sh.hasMining ? 'Mine' : 'Scan';
-    // Settle the parts before the first frame shows.
     for (let k = 0; k < 30; k++) step();
     render();
     present();
@@ -1677,7 +1440,6 @@
     if (act === 'hit') { IN.hit++; return; }
     IN.until[act] = Math.max(IN.until[act], S.t + ms);
   }
-  // Hold buttons: a tap gives a short burst, holding keeps it going.
   for (const b of document.querySelectorAll('[data-act]')) {
     const act = b.dataset.act;
     const hold = act !== 'fire' && act !== 'hit';
@@ -1712,7 +1474,6 @@
   });
   addEventListener('keyup', (e) => { const k = KEYS[e.key]; if (k) IN.hold[k] = false; });
 
-  // Status line, refreshed a few times a second (not every frame).
   const statusEl = document.getElementById('status');
   let statusAt = 0;
   function status() {
@@ -1729,12 +1490,10 @@
       if (S.dock > 0.5) parts.push('docked');
     }
     if (S.damaged) parts.push('damaged');
-    if (S.reduced) parts.push('Reduce motion on: everything holds still');
-    if (current && current.hasCargo) parts.push('hold ' + S.cargo + '/12');
+    if (S.reduced) parts.push('Reduce motion on: the rest pose, nothing moves');
     statusEl.textContent = parts.length ? parts.join(' · ') : 'idle';
   }
 
-  // The loop: fixed steps on real time, one draw per display frame.
   let last = 0;
   let acc = 0;
   function frame(now) {
@@ -1757,9 +1516,10 @@
     press,
     step(n) { for (let i = 0; i < n; i++) step(); render(); present(); status(); },
     grab() { return sceneCanvas.toDataURL('image/png'); },
-    state() { return { ship: current && current.id, t: S.t, cargo: S.cargo, dock: S.dock, damaged: S.damaged, reduced: S.reduced, pose: current && current.cur.name, w: SW, h: SH }; },
+    state() { return { ship: current && current.id, t: S.t, dock: S.dock, damaged: S.damaged, reduced: S.reduced, w: SW, h: SH }; },
     ships: ORDER,
-    chains() { return current.chains.map((ch) => { const o = []; for (let i = 0; i < ch.n; i += 3) { toLocal(ch.p[i * 2], ch.p[i * 2 + 1]); o.push([Math.round(LX * 10) / 10, Math.round(LY * 10) / 10]); } return o; }); },
+    parts() { return current.parts.map((p) => ({ id: p.id, dx: p.dx, dy: p.dy, shx: p.shx, shy: p.shy, spread: p.spread, st: p.st, bank: p.bank })); },
+    palette() { const bad = new Set(); for (let i = 0; i < buf.length; i++) if (!hexTone[buf[i]] && buf[i] !== BG) bad.add(buf[i].toString(16)); return [...bad]; },
   };
   const q = new window.URLSearchParams(window.location.search);
   const first = ORDER.includes(q.get('ship')) ? q.get('ship') : 'kestrel';
