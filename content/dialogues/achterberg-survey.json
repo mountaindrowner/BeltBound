@@ -24,6 +24,7 @@
     "rock": {
       "voice": ["achterberg-survey.rock", "achterberg-survey.rock.p2"],
       "speaker": "Pell Achterberg",
+      "expression": "sheepish",
       "text": "That it is the best nickel body in the Reach, by a lot. The Union's survey says the same thing with worse instruments.\n\nThe Shoulder, east of the Crown, runs twice the yield of anything at the Gate.\nI am not supposed to tell people that. It is also printed on the Union's beacon, so I feel all right about it.",
       "choices": [
         { "id": "job", "text": "Does Rook know you talk like this?", "next": "job", "effects": [] },
@@ -57,6 +58,7 @@
     "nickel": {
       "voice": "achterberg-survey.nickel",
       "speaker": "Pell Achterberg",
+      "expression": "sheepish",
       "text": "Then the Shoulder, east of the Crown: twice the yield of anything at the Gate. Forty units is a morning's work there. I'm not supposed to tell you that either. It is still printed on the Union's beacon.",
       "choices": [{ "id": "bye", "text": "A morning's work it is.", "next": null, "effects": [] }]
     },

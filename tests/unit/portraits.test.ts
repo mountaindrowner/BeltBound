@@ -49,6 +49,23 @@ describe('speaker → portrait mapping (content/portraits.json)', () => {
     expect(clean.filter((id) => !mapped.has(id))).toEqual([]);
   });
 
+  it('maps only speakers someone hears (a dialogue, a sanctum keeper, a sigil pointer), or an explicit list ready for content not written yet', () => {
+    // M7-ART-01b (owner: into the game, 2026-12-07): the Chantry priest and Mox are mapped under working names before
+    // any content uses them. They are listed here by name so a new unheard speaker still fails this test.
+    const READY_FOR_UPCOMING_CONTENT = ['Chantry priest', 'Mox'];
+    const content = bundledContent();
+    const heard = new Set<string>();
+    for (const d of content.dialogues.values()) for (const n of Object.values(d.nodes)) heard.add(n.speaker);
+    for (const sector of content.sectors.values()) for (const st of sector.stations) if (st.sanctum) heard.add(st.sanctum.keeper);
+    for (const p of content.sigils.pointers) heard.add(p.speaker);
+    const unheard = mapping.speakers.map((s) => s.speaker).filter((s) => !heard.has(s));
+    expect(unheard.sort()).toEqual([...READY_FOR_UPCOMING_CONTENT].sort());
+    for (const s of READY_FOR_UPCOMING_CONTENT) expect(mapping.speakers.find((x) => x.speaker === s)?.portrait, s).toBeTruthy();
+    // The sanctum keeper's face shows on the Keeper tab; the broker's line is still a text note in the Workshop.
+    expect(mapping.speakers.find((s) => s.speaker === 'Held-Chord')?.portrait).toBe('portrait.quor.held-chord');
+    expect(mapping.speakers.find((s) => s.speaker === 'Freeport broker')?.portrait).toBe('portrait.human.freeport-broker');
+  });
+
   it('lists the twenty player pilot portraits (M6-ART-PILOT, 01-12 and addendum B 13-20) apart from the speakers, each cleaned, candidate and with a face inside the image', () => {
     expect(mapping.pilots.map((p) => p.portrait)).toEqual(Array.from({ length: 20 }, (_, i) => `portrait.pilot.${String(i + 1).padStart(2, '0')}`));
     for (const p of mapping.pilots) {
@@ -100,7 +117,7 @@ describe('compiled portraits and scenes', () => {
   it('lists every cleaned portrait at 96x112 with alpha, and every scene at 480x270 opaque, as PixelLab candidates (the Ninth drawn by script)', () => {
     expect(build.errors).toEqual([]);
     const portraits = Object.entries(registry.portraits);
-    expect(portraits.length).toBe(83);
+    expect(portraits.length).toBe(109);
     for (const [id, p] of portraits) {
       expect(p, id).toMatchObject({ file: `portraits/${id}.png`, width: 96, height: 112, source: 'pixellab', approval: 'candidate' });
       const raster = build.images.get(p.file)!;

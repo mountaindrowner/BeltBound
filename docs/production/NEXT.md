@@ -6,6 +6,13 @@ Bounded tasks in priority order. The phase order above these tickets is in `docs
 
 Done: sound (synthesised prototype cues, music layers, mixer, measured levels); game feel (shake, flashes, explosions, HUD pulses, Reduce motion). Done: balance harness and findings (`docs/balance/FINDINGS.md`); accessibility (text size, ore legend) and a frame-time baseline in the busiest scenes (`docs/testing/evidence/performance.md`). Next once the owner decides the retune: apply it and rerun `npm run balance`; then device performance runs (needs phones).
 
+## M7-ART-01 wiring follow-ups (2026-12-07)
+
+- The Chantry priest and Mox have faces in `content/portraits.json` but no content: each needs a voice card (owner review) before any line, then a `cast.json` voice. They are listed by name in `tests/unit/portraits.test.ts` as ready for upcoming content; remove each from that list when its first line lands.
+- Held-Chord's face is on the Keeper tab; the dock hail is still a text toast and comms line without a face, and the Freeport broker's sigil pointer is still a text note in the Workshop. Showing a small face there is a small UI change if wanted.
+- Expressions not yet on any line: Held-Chord listening/approving/displeased, the broker's four, the priest's four, Mox's four (no lines use them yet).
+- Slide 01 on a landscape phone: while the long first line is on screen the text plate covers the lower half of the humstone crystal (PC shows all of it). Left as is; a framing lift would show the bench's bottom edge against stars.
+
 ## Owner ideas recorded for later (not scheduled)
 
 - **Crew members** (owner, 2026-11-29; continued growth of the game): crew aboard your ships, recruitable and assignable, found all over the Reach (stations, contacts, wrecks, missions). A project of its own after the campaign chapters and the UI redesign; not designed yet.

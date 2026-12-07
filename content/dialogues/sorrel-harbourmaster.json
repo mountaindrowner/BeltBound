@@ -213,6 +213,7 @@
     "unpapered": {
       "voice": ["sorrel-harbourmaster.unpapered", "sorrel-harbourmaster.unpapered.p2"],
       "speaker": "Sorrel Vane",
+      "expression": "disapproving",
       "text": "You went to Vess. That is your right, and it is in my ledger too; the ledger keeps a column for people who are not in it.\n\nIf you change your mind, the fee is still three hundred and the lamps are still lit.",
       "choices": [
         {
@@ -244,6 +245,7 @@
     "again": {
       "voice": "sorrel-harbourmaster.again",
       "speaker": "Sorrel Vane",
+      "expression": "disapproving",
       "text": "Still deciding? Register with me for two in the hundred, or see Vess Nine for the freeport way. The ledger is patient. I am mostly patient.",
       "choices": [
         {

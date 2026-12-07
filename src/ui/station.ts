@@ -634,15 +634,18 @@ function expeditionPage(host: PanelHost): HTMLElement {
 
 /**
  * A sigil sanctum's Keeper tab (M7-SANCTUM-01): the keeper, their greeting and word at the bench, what is for sale and
- * the place itself. Text only (the keeper has no voice yet); the Sigils tab does the selling with the Workshop commands.
+ * the place itself, with the keeper's portrait. Text only (the keeper has no voice yet); the Sigils tab does the selling with
+ * the Workshop commands.
  */
 function keeperPage(host: PanelHost): HTMLElement {
   const { game } = host;
   const view = selectSanctum(game.content, game.state)!;
   const focus = host.pick(['keeper', 'place']);
+  const face = host.portraits.art(view.keeper) !== null;
   const list: HTMLElement[] = [
     listHead('THE KEEPER'),
-    listRow({ key: 'keeper', icon: 'person', label: view.keeper, sub: view.role, attrs: { 'data-keeper': view.keeper } }, focus === 'keeper', (k) => host.select(k)),
+    // M7-ART-01b: the keeper's face (content/portraits.json) where one is mapped, as on the People tab.
+    listRow({ key: 'keeper', icon: face ? portraitSmall(host.portraits, view.keeper, null, '') : 'person', label: view.keeper, sub: view.role, attrs: { 'data-keeper': view.keeper } }, focus === 'keeper', (k) => host.select(k)),
     listHead('THE PLACE'),
     listRow({ key: 'place', icon: 'station', label: view.station, sub: 'Sigil sanctum' }, focus === 'place', (k) => host.select(k)),
   ];
@@ -650,7 +653,8 @@ function keeperPage(host: PanelHost): HTMLElement {
     focus === 'place'
       ? detailPane({ icon: 'station', title: view.station, kind: 'Sigil sanctum', text: view.about, body: [facts([{ icon: 'workshop', text: `Sells: ${view.stock.join(', ')}` }])] })
       : detailPane({
-          icon: 'person',
+          picture: face ? portraitFull(host.portraits, view.keeper, null) : null,
+          icon: face ? null : 'person',
           title: view.keeper,
           // "Quor tuner" already says who the keeper is; a role without the species gets it added.
           kind: view.species && !view.role.includes(view.species) ? `${view.role} · ${view.species}` : view.role,

@@ -36,3 +36,7 @@ Picked from each character's lines in `content/dialogues/` and voice cards: Nim 
 - Approval: everything is **candidate** until the owner decides in `docs/production/ART_REVIEW.md`.
 - Terms: this session did not read PixelLab's terms of service or licence; the terms snapshot or link that masterplan §09.1 asks for is still owed. Do not assume exclusive rights.
 - Evidence: `docs/testing/evidence/m7-art-01/portraits-sheet.png` (3× nearest-neighbour, labelled: each new character's expressions in a row, then each extra beside the character's existing two) and `ledger-b.jsonl`.
+
+## Wired, 2026-12-07
+
+Owner, shown the portraits sheet with the lead's recommendation (all the new portraits): "yes lets do it". The 26 files moved unchanged from `art/pixellab/clean/unwired/` up into `art/pixellab/clean/` (the subfolder is gone), are mapped in `content/portraits.json` (Held-Chord, Freeport broker, Chantry priest and Mox as speakers under working names; the ten extras added to their speakers' expressions and set on one to three existing dialogue lines each) and their hashes are in `art/recipes/expected-hashes.json`. Held-Chord's face shows on the Ninth's Keeper tab. The Chantry priest and Mox have no content yet; `tests/unit/portraits.test.ts` lists them by name as ready for upcoming content. Each asset record's Use, Cleaned and Owner decision lines were updated. Still candidate; not marked approved.

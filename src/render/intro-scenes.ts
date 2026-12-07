@@ -185,6 +185,9 @@ function bespoke(p: Painter, id: string, set: string, c: SceneClock): Placed | n
   return { x: x0, y: y0, w: img.width, h: img.height };
 }
 
+/** The bespoke Meridian yard's gate ring (image pixels): its centre and the radius the failure darkens (the dial included). */
+export const GATE_ART = { x: 288, y: 108, r: 74 } as const;
+
 /** The bespoke Meridian yard as the gates fail: the lights stutter, then the gate and the yard go dark in dither steps. */
 function gateFailsOver(p: Painter, at: Placed, c: SceneClock): void {
   const since = c.t - GATE_FAILS_MS / 1000;
@@ -192,22 +195,30 @@ function gateFailsOver(p: Painter, at: Placed, c: SceneClock): void {
   const flicker = !c.reduced && since < 0.9 && hash(Math.floor(c.t * 16)) > 0.45;
   if (flicker) return;
   const fade = c.reduced ? 1 : clamp01(since / 1.2);
-  // The gate ring sits at about (288, 104) in the image, radius 68: it goes darker than the yard around it.
-  const R = 70;
+  // The gate ring (M7-ART-01 painting: humstone segments in a steel frame, inside a tick-mark dial) is centred at about
+  // (288, 108) in the image, the frame's outer edge at radius 67 and the dial at 73: it goes darker than the yard around it.
+  // The painting already shows the first cracks and dark segments; this is the moment the rest goes out.
+  const R = GATE_ART.r;
   const level = Math.round(fade * 10);
-  if (level > 0) p.blit(p.cached(`gate-out-${level}`, R * 2 + 1, R * 2 + 1, (g) => g.ditherDisc(R, R, R, level / 16, NAVY0)), at.x + 288 - R, at.y + 104 - R);
+  if (level > 0) p.blit(p.cached(`gate-out-${R}-${level}`, R * 2 + 1, R * 2 + 1, (g) => g.ditherDisc(R, R, R, level / 16, NAVY0)), at.x + GATE_ART.x - R, at.y + GATE_ART.y - R);
   p.dither(fade * 0.4, NAVY0, at.x, at.y, at.w, at.h);
 }
 
-/** The bespoke transit image's Kestrel (image pixels): its hull, the claim transponder on the core, PIP's dome. */
-const TRANSIT_ART = { hull: [190, 126, 126, 104], transponder: [262, 186], dome: [238, 164] } as const;
+/**
+ * The bespoke transit image's Kestrel (image pixels): its hull, the claim transponder on the core, PIP's dome. Measured
+ * on the M7-ART-01 painting (violet fire, a faint hex Arcshell around the ship, which the brackets leave outside: they
+ * frame the hull, fork tips to nozzles).
+ */
+export const TRANSIT_ART = { hull: [190, 130, 133, 104], transponder: [262, 186], dome: [236, 162] } as const;
 
 /**
  * Signature pieces on ships painted into the bespoke images (Magitech R2b; owner, 2026-12-07): image pixels of the hull
  * pivot the piece is placed by, the sprite whose piece it wears, its quarter turn and look, and the painted hull's box.
  * The piece is the in-flight one at 1x, unscaled; only a piece with no far half can go on a painting (nothing can pass
- * behind painted pixels). The transit Kestrel's shard floats between its tool forks with its cradle on the dome's rim.
- * The title key art's Kestrel is left bare: it is painted smaller than the sprite, so the shard would be out of scale.
+ * behind painted pixels). The transit Kestrel's shard floats between its tool forks with its cradle on the dome's rim:
+ * the M7-ART-01 painting draws the violet fire and the Arcshell but no crystal on the hull, so the shard is the one
+ * magic piece laid over it (re-checked on that painting; the ship sits where it did). The title key art's Kestrel is left
+ * bare (owner, 2026-12-07: no shard on the title-screen Kestrel).
  */
 export interface PaintedPiece {
   readonly sprite: string;

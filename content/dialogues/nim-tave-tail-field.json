@@ -149,6 +149,7 @@
     "maw-dead": {
       "voice": "nim-tave-tail-field.maw-dead",
       "speaker": "Tave",
+      "expression": "relieved",
       "text": "It is dead. The Hollow is open, its plates are free for the taking, and nothing on this comet will bite a hauler this procession. Professionally, I am relieved. Nim is not speaking to either of us.",
       "choices": [
         {"id": "nim", "text": "Nim?", "next": "nim-dead", "effects": []},
@@ -158,6 +159,7 @@
     "nim-dead": {
       "voice": "nim-tave-tail-field.nim-dead",
       "speaker": "Nim",
+      "expression": "wistful",
       "text": "It was the only one, you know. Probably. Nobody counted. …Tave's right that you're safer.\nAnd it was beautiful.\nWe're both right. I hate that.",
       "choices": [
         {"id": "bye", "text": "I'm sorry, Nim.", "next": null, "effects": []}
@@ -176,6 +178,7 @@
     "tave-after": {
       "voice": "nim-tave-tail-field.tave-after",
       "speaker": "Tave",
+      "expression": "relieved",
       "text": "You came home every trip, Captain. In my line of work, that is the whole story. Go well.",
       "choices": [
         {"id": "bye", "text": "Go well, Tave.", "next": null, "effects": []}

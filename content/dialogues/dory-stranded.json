@@ -16,6 +16,7 @@
     "later": {
       "voice": "dory-stranded.later",
       "speaker": "Dory Kask",
+      "expression": "wry",
       "text": "I'll be here. Not going anywhere, literally.\nThe Foundry Exchange sells [[COOLANT]], and any refinery makes it out of [[WATER ICE]].",
       "choices": [{ "id": "ok", "text": "Hang on.", "next": null, "effects": [] }]
     },
@@ -43,6 +44,7 @@
     "claim": {
       "voice": "dory-stranded.claim",
       "speaker": "Dory Kask",
+      "expression": "wry",
       "text": "Fair. Salvage law's salvage law, and I'd rather it went to a working hold than to the vent. Pod's away. Thirty copper, lightly toasted. If anyone asks, I was never this cold.",
       "choices": [
         {

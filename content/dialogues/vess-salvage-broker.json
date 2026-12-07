@@ -60,6 +60,7 @@
     "garden": {
       "voice": ["vess-salvage-broker.garden", "vess-salvage-broker.garden.p2"],
       "speaker": "Vess Nine",
+      "expression": "fond",
       "text": "Seed trays. Eleven of them, bolted where the gun used to be.\nThe tallest thing in them comes up to my second knuckle, and it took eleven years.\n\nDo not tell the other brokers; they think I collect antique torpedoes.\nIf you ever find a seed capsule out there, sealed, any kind, bring it to me first.",
       "choices": [
         {
@@ -207,6 +208,7 @@
     "garden-papered": {
       "voice": "vess-salvage-broker.garden-papered",
       "speaker": "Vess Nine",
+      "expression": "fond",
       "text": "Seed trays, where the gun used to be. The tallest thing in them took eleven years to reach my second knuckle.\nPapers or no papers, if you find a sealed seed capsule out there, bring it to me first.",
       "choices": [
         {

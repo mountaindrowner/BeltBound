@@ -33,6 +33,7 @@
     "duty": {
       "voice": "varga-checkpoint.duty",
       "speaker": "Inspector Ilse Varga",
+      "expression": "wry",
       "text": "Eight in the hundred at this post, two with a Helix trade permit.\nThe Gate charges less, because the Gate has a marketing department.\nI have a stamp and a coffee machine, and only one of them works.",
       "choices": [{ "id": "bye", "text": "Good luck with the coffee.", "next": null, "effects": [] }]
     },
@@ -46,6 +47,7 @@
     "again": {
       "voice": "varga-checkpoint.again",
       "speaker": "Inspector Ilse Varga",
+      "expression": "wry",
       "text": "Transponder: read. Again.\nYou are becoming a regular, captain, which on my forms is a box I have to tick.\nAnything to declare?",
       "choices": [
         { "id": "rules", "text": "Remind me how the patrols work.", "next": "rules", "effects": [] },

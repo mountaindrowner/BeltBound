@@ -6,11 +6,11 @@ Provenance record for a PixelLab-assisted candidate (masterplan §09.1, §09.2 p
 - Approval: candidate
 - Tool: PixelLab (PixelLab REST API, `POST https://api.pixellab.ai/v2/edit-images-v2`)
 - Batch: M7-ART-01 sub-batch B, manifest `art/pixellab/manifest-m7-art-01b.json` (written and committed before the first call; owner approval 2026-12-07, batch cap 800 subscription generations, this sub-batch at most 380)
-- Use: a new character portrait under a working id. Not mapped in `content/portraits.json` and no dialogue uses it; working names only, no player-facing name or line was written. Nothing in the game uses it until the owner approves it.
+- Use: a new character portrait, in the game since M7-ART-01 wiring (owner: into the game, 2026-12-07): mapped in `content/portraits.json` as speaker `Mox` (working name), mapped ready for content that does not exist yet.
 - Generated: 2026-12-07T22:13:04.776225+00:00 (sidecar `date` of the chosen call); PixelLab reports generation started 2026-12-07T22:13:11.207477+00:00
 - Raw results (unmodified): `art/pixellab/raw/portrait.morrow.mox.dark/1.png`, `art/pixellab/raw/portrait.morrow.mox.dark/2.png`, `art/pixellab/raw/portrait.morrow.mox.dark/3.png`, `art/pixellab/raw/portrait.morrow.mox.dark/4.png`, each with its request sidecar `<n>.json`
 - Chosen: `art/pixellab/raw/portrait.morrow.mox.dark/2.png`
-- Cleaned: `art/pixellab/clean/unwired/portrait.morrow.mox.dark.png`. Kept out of `art/pixellab/clean/` itself, which `npm run art:compile` serves and whose portraits the tests require to be mapped to a speaker; promotion, once the owner approves, is a move into `art/pixellab/clean/` plus a `content/portraits.json` entry and its expected hash. The edit sidecars name the neutral at `art/pixellab/clean/portrait.morrow.mox.neutral.png`, where it sat during generation; it moved to `clean/unwired/` afterwards, unchanged.
+- Cleaned: `art/pixellab/clean/portrait.morrow.mox.dark.png` → served as `public/assets/portraits/portrait.morrow.mox.dark.png` by `npm run art:compile` (generated output, not committed). It sat in `art/pixellab/clean/unwired/` (not compiled) until the owner put it into the game on 2026-12-07; moved unchanged. The edit sidecars name the neutral at `art/pixellab/clean/portrait.morrow.mox.neutral.png`, where it sat during generation and sits again now (it was in `clean/unwired/` in between, unchanged).
 - Recorded by: M7-ART-01 sub-batch B art session, 2026-12-07
 
 ## Requests (from the sidecars)
@@ -42,5 +42,6 @@ The face sunk to near black inside the hood with only two pale eyeshine discs le
 ## Review
 
 - Looked at 1× and 3× on the review sheet `docs/testing/evidence/m7-art-01/portraits-sheet.png` by the M7-ART-01 sub-batch B session; not checked in the running game (it is not wired to any speaker). No text, logo or recognizable franchise character noticed. Not a substitute for the owner's review.
-- Owner decision: pending in `docs/production/ART_REVIEW.md`. Candidate until then.
+- Owner decision: into the game, 2026-12-07 (`docs/production/ART_REVIEW.md`). Not marked approved: still a candidate.
+- Wiring look (2026-12-07): not seen in the running game (no line uses this expression yet, or no content uses this speaker yet).
 - Terms: the sidecars and manifest record no PixelLab terms snapshot or licence; that record is still owed (masterplan §09.1: "terms snapshot or link"). Do not assume exclusive rights.

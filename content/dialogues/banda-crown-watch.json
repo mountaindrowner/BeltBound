@@ -107,6 +107,7 @@
     "registered": {
       "voice": ["banda-crown-watch.registered", "banda-crown-watch.registered.p2"],
       "speaker": "Oriel Banda",
+      "expression": "pleased",
       "text": "Registered. Ore Crown, K-114, holder: you. My staple is retired.\n\nThe Union pays a settlement fee to whoever ends a dispute, out of eleven years of filing fees from both sides; you will see it in your account.\n[[CLAIM]] the rock when you are ready. Nobody can stop you now except your licence.",
       "choices": [{ "id": "bye", "text": "Thank you, Oriel.", "next": null, "effects": [] }]
     },
@@ -122,6 +123,7 @@
     "supplied": {
       "voice": ["banda-crown-watch.supplied", "banda-crown-watch.supplied.p2"],
       "speaker": "Oriel Banda",
+      "expression": "pleased",
       "text": "A hundred units of alloy and plate on my shelves. I counted them again after I called you. Still a hundred.\nThe miners came in this morning and bought plate without asking me how long the wait was. I had forgotten what that sounds like.\n\nHere is the contract fee. And something else.",
       "choices": [{ "id": "else", "text": "Something else?", "next": "plan", "effects": [{ "type": "flag", "key": "supply.reported" }] }]
     },
@@ -177,6 +179,7 @@
     "after": {
       "voice": "banda-crown-watch.after",
       "speaker": "Oriel Banda",
+      "expression": "pleased",
       "text": "Crown Watch. The commons is empty, the shelves are full and my beacon is just a beacon again.\nEleven years I waited for this rock to be boring. It is wonderful.",
       "choices": [
         { "id": "watch", "text": "What do you buy here?", "next": "watch", "effects": [] },

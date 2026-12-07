@@ -11,6 +11,7 @@ Provenance record for a PixelLab-assisted candidate (masterplan §09.1). Generat
 - Raw results (unmodified): `art/pixellab/raw/scene.intro.05-void.magic/1.png`, `art/pixellab/raw/scene.intro.05-void.magic/2.png`, `art/pixellab/raw/scene.intro.05-void.magic/3.png`, each with its request sidecar `<n>.json`
 - Chosen: `art/pixellab/raw/scene.intro.05-void.magic/3.png`; second pick (`.alt`): `art/pixellab/raw/scene.intro.05-void.magic/2.png`
 - Cleaned: `art/pixellab/clean/intro-magic/scene.intro.05-void.magic.png` and `art/pixellab/clean/intro-magic/scene.intro.05-void.magic.alt.png` (a subfolder `npm run art:compile` does not read: not built into the game until the owner approves and the scene is wired)
+- Wired (2026-12-07): the pick was copied byte for byte over `art/pixellab/clean/scene.intro.05-void.png` and is served under that id (record `art/provenance/scene.intro.05-void.md`). The `.alt` stays in `intro-magic/`, kept as an alternative, not used.
 - Recorded by: M7-ART-01 sub-batch A session, 2026-12-07
 
 ## Requests (from the sidecars)
@@ -57,5 +58,5 @@ Picked take 3. It is the current 05's cockpit (seat, canopy, red contract-void s
 ## Review
 
 - Looked at 1× and 2× (review sheet `docs/testing/evidence/m7-art-01/intro-before-after.png`) by the sub-batch A session: the dead Arcshell gauge in take 3 is partly hidden by the headrest, so it is the subtler of the two; take 2 shows it whole. The red screen shows blocks and a crossed box, no characters. No text, logo or recognizable franchise character noticed. Not a substitute for the owner's review. Not yet seen in the running intro: the files are not wired into the game.
-- Owner decision: pending in `docs/production/ART_REVIEW.md`. Candidate until then.
+- Owner decision: the pick, into the game, 2026-12-07; the `.alt`, kept as alternative, not used (`docs/production/ART_REVIEW.md`). Not marked approved: candidate.
 - Terms: the sidecars and manifest record no PixelLab terms snapshot or licence; that record is still owed (masterplan §09.1: "terms snapshot or link"). Do not assume exclusive rights.

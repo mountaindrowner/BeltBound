@@ -79,6 +79,7 @@
     "swear": {
       "voice": ["zekk-arbiter.swear", "zekk-arbiter.swear.p2", "zekk-arbiter.swear.p3"],
       "speaker": "Zekk-of-Nine",
+      "expression": "solemn",
       "text": "Then the ritual, short form.\nThe Union's beacon reads one filing and no work.\nThe Helix marker reads one day and no work.\nThe camp's log reads forty hours, by a surveyor who belonged to neither.\n\nSo: the Union owes the rock its work, Helix owes it its first day, and the rock owes its walker the count.\n\nSwear the count is true, on all three arms.\nYou have two. Swear on both and owe me the third.",
       "choices": [{ "id": "swear", "text": "I swear, on both arms. [klik-vek-klik]", "next": "ruled", "effects": [{ "type": "flag", "key": "deed.by-arbitration" }, { "type": "learn", "language": "language.clicktrade", "phrase": "formal-pact" }], "requires": [{ "type": "flag", "key": "scanned.landmark.union-stake", "text": "Deep scan the Union filing beacon first (north of the rock)" }, { "type": "flag", "key": "scanned.landmark.helix-stake", "text": "Deep scan the Helix survey marker first (north-east of the rock)" }, { "type": "flag", "key": "salvaged.landmark.surveyors-camp", "text": "Recover the old survey camp's log first (west of the rock)" }] }]
     },
@@ -106,6 +107,7 @@
     "witness": {
       "voice": ["zekk-arbiter.witness", "zekk-arbiter.witness.p2"],
       "speaker": "Zekk-of-Nine",
+      "expression": "solemn",
       "text": "Honest Weight. Quiet Tally. I read: a corridor closed by Customs that day, a convoy sent round by the Breakwater, rock, and no raiders.\nI seal it, on three arms: the Mutual's witness.\n\nNow it must reach Crown Watch, and the Wake's pickets watch the Crown corridor from Crossing Customs to the Ore Crown Gate. Run it.",
       "choices": [{ "id": "seal", "text": "Seal it.", "next": null, "effects": [{ "type": "flag", "key": "carry.manifests" }, { "type": "evasion", "run": "run.kepler.manifest-run", "action": "arm" }], "requires": [{ "type": "flag", "key": "salvaged.landmark.honest-weight", "text": "Recover the Honest Weight's manifest first (Narrow Crossing, south-east)" }, { "type": "flag", "key": "salvaged.landmark.quiet-tally", "text": "Recover the Quiet Tally's manifest first (Narrow Crossing, south-east)" }] }]
     },

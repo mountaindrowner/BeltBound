@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import type { AssetRegistry } from '../../src/render/asset-registry.ts';
 import { introFrame, introLook, pieceStrip } from '../../src/render/intro-magic.ts';
-import { PAINTED_PIECES } from '../../src/render/intro-scenes.ts';
+import { GATE_ART, PAINTED_PIECES, TRANSIT_ART } from '../../src/render/intro-scenes.ts';
 import { magicSheet, SIGNATURE, SIGNATURE_FRAMES, type MagicSheet } from '../../src/render/ship-magic.ts';
 import { buildArt } from '../../tools/art/lib/build.ts';
 
@@ -13,6 +13,8 @@ import { buildArt } from '../../tools/art/lib/build.ts';
  */
 
 const art = buildArt();
+/** A compiled scene image's pixel (RGBA). */
+const pixel = (scene: string, x: number, y: number): readonly number[] => art.images.get(scenes[scene]!.file)!.get(x, y);
 const registry = art.json.get('registry.json') as AssetRegistry;
 const scenes = (registry as Partial<Pick<AssetRegistry, 'scenes'>>).scenes ?? {};
 
@@ -87,6 +89,42 @@ describe('Magitech R2b in the opening scenes', () => {
     // A ring has a far half (behind the hull) and a near half; a stone only a near half.
     const ring = registry.sprites['hull.meridian.meridian-one']!.magic!;
     expect(pieceStrip(magicSheet(ring, introLook(ring, 'civilian')), 'far')).not.toBeNull();
+  });
+
+  it('lines the overlays up with the M7-ART-01 paintings (owner: into the game, 2026-12-07)', () => {
+    // Slide 02: the gate's two red side lamps (on the frame at 3 and 9 o'clock) sit either side of the ring's centre,
+    // inside the radius the failure darkens.
+    const lamps: [number, number][] = [];
+    for (let y = 90; y < 130; y++)
+      for (let x = 200; x < 380; x++) {
+        const [r, g, b] = pixel('scene.intro.02-meridian', x, y);
+        if (r! > 180 && g! < 80 && b! < 80) lamps.push([x, y]);
+      }
+    const left = lamps.filter(([x]) => x < GATE_ART.x);
+    const right = lamps.filter(([x]) => x > GATE_ART.x);
+    expect(left.length).toBeGreaterThan(0);
+    expect(right.length).toBeGreaterThan(0);
+    const mid = (ps: [number, number][], i: 0 | 1): number => ps.reduce((sum, p) => sum + p[i], 0) / ps.length;
+    expect(Math.abs((mid(left, 0) + mid(right, 0)) / 2 - GATE_ART.x)).toBeLessThanOrEqual(2);
+    expect(Math.abs((mid(left, 1) + mid(right, 1)) / 2 - GATE_ART.y)).toBeLessThanOrEqual(2);
+    for (const [x, y] of lamps) expect(Math.hypot(x - GATE_ART.x, y - GATE_ART.y), `lamp ${x},${y}`).toBeLessThan(GATE_ART.r);
+    // Slide 04: PIP's call-out lands on the teal dome, the transponder's on the steel core, and the brackets hold every
+    // ochre hull pixel of the painted Kestrel (the Arcshell and the fire stay outside them).
+    const [dr, dg, db] = pixel('scene.intro.04-transit', TRANSIT_ART.dome[0], TRANSIT_ART.dome[1]);
+    expect(dg! - dr!, 'dome is teal').toBeGreaterThan(40);
+    expect(db! - dr!, 'dome is teal').toBeGreaterThan(40);
+    const [tr, tg, tb] = pixel('scene.intro.04-transit', TRANSIT_ART.transponder[0], TRANSIT_ART.transponder[1]);
+    expect(tr! + tg! + tb!, 'transponder sits on the hull, not on space').toBeGreaterThan(150);
+    const [hx, hy, hw, hh] = TRANSIT_ART.hull;
+    let ochre = 0;
+    for (let y = 90; y < 270; y++)
+      for (let x = 140; x < 360; x++) {
+        const [r, g, b] = pixel('scene.intro.04-transit', x, y);
+        if (!(r! > 190 && g! > 110 && g! < 200 && b! < 110)) continue;
+        ochre++;
+        expect(x >= hx && x < hx + hw && y >= hy && y < hy + hh, `ochre ${x},${y} outside the brackets`).toBe(true);
+      }
+    expect(ochre).toBeGreaterThan(200);
   });
 
   it('puts painted pieces on a painted hull, with no far half, inside the bespoke image', () => {

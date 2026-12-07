@@ -20,6 +20,7 @@
     "nephew": {
       "voice": "tikk-ember-run.nephew",
       "speaker": "Tikk-of-Two",
+      "expression": "exasperated",
       "text": "He talks about everything a lot. I count. Between us we are one efficient Klykk.",
       "choices": [{ "id": "options", "text": "So, the copper.", "next": "options", "effects": [] }]
     },
@@ -58,6 +59,7 @@
     "charge-1": {
       "voice": "tikk-ember-run.charge-1",
       "speaker": "Tikk-of-Two",
+      "expression": "exasperated",
       "text": "Forty. The hopper is half full, which my nephew would call half empty and then ask for lunch.\nForty more.",
       "choices": [
         { "id": "unload", "text": "Unload it. Back with the rest.", "next": null, "effects": [{ "type": "takeCargo", "resource": "resource.copper-ore", "units": 40 }, { "type": "flag", "key": "ember.copper-1" }], "requires": [{ "type": "cargo", "resource": "resource.copper-ore", "units": 40 }] }
