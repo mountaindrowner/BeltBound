@@ -1,62 +1,165 @@
 <title>Magitech Sandbox</title>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
-/* VOICE occasion: a toy to fly the concept ships
+/* VOICE occasion: a toy to fly the concept ships and try sigils (spells and auras)
    IDEA a ship's own cockpit glass: the belt fills the screen, the readouts sit in its corners
    PICTURE the live flight itself, full screen
    COLOUR night #070a16, violet magic, brass for the special ships
    TYPE Space Grotesk + Inter
-   LAYOUT laptop and phone alike: the game fills the screen; ship and magic bar top left, ship picker along the bottom, touch buttons bottom right on phones */
-:root{color-scheme:dark;--ink:#eef2fb;--soft:#aab5cf;--vio:#8fa0ff;--brass:#e8c45a;--panel:rgba(11,15,28,.78);--line:#2a3560}
+   LAYOUT laptop and phone alike: the game fills the screen; ship and bars top left, Sigils top right, ship picker along the bottom, spell buttons bottom right (plus touch buttons on phones) */
+:root{color-scheme:dark;--ink:#eef2fb;--soft:#aab5cf;--vio:#8fa0ff;--vio2:#5a4ae0;--brass:#e8c45a;--panel:rgba(11,15,28,.82);--line:#2a3560;--bg:#070a16}
 *{box-sizing:border-box;min-width:0}
-html,body{height:100%;margin:0;background:#070a16;color:var(--ink);overflow:hidden}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--ink);overflow:hidden}
 body{font:15px/1.4 Inter,system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
+button{font:inherit;color:inherit}
 #game{position:fixed;inset:0;width:100%;height:100%;image-rendering:pixelated;display:block;touch-action:none}
-.hud{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));left:calc(12px + env(safe-area-inset-left,0px));background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px;width:min(300px,calc(100vw - 24px));pointer-events:none}
-.hud h1{font:700 22px/1.1 'Space Grotesk',sans-serif;margin:0}
-.maker{font-size:13px;color:var(--soft);margin-bottom:8px}
-.barrow{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--soft)}
-.bar{flex:1;height:10px;border-radius:99px;background:#1a2140;overflow:hidden;border:1px solid var(--line)}
-.bar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#5a4ae0,#8fa0ff 70%,#eef0ff);transition:width .1s}
-.bar.low i{background:#5a4ae0}
-.hum{white-space:nowrap}
-.help{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));right:calc(12px + env(safe-area-inset-right,0px));background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:13px;color:var(--soft);max-width:260px;pointer-events:none}
+canvas.px{image-rendering:pixelated}
+.hud{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));left:calc(12px + env(safe-area-inset-left,0px));background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:9px 12px;width:min(300px,calc(100vw - 124px));pointer-events:none}
+.hud h1{font:700 20px/1.1 'Space Grotesk',sans-serif;margin:0}
+.maker{font-size:12px;color:var(--soft);margin-bottom:6px}
+.barrow{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--soft);margin-top:3px}
+.barrow .lab{width:42px;flex:none}
+.bar{flex:1;height:9px;border-radius:99px;background:#1a2140;overflow:hidden;border:1px solid var(--line)}
+.bar i{display:block;height:100%;width:100%;background:#8fa0ff}
+.bar.hull i{background:#a7bbc4}.bar.hull.low i{background:#ef8269}
+.bar.ward i{background:#c8ceff}
+.bar.mag i{background:#5a4ae0}.bar.mag.low i{background:#3d2fa8}
+.bar.ring{flex:none;width:70px}.bar.ring i{background:#ba7b38}.bar.ring.warm i{background:#e2ad58}
+.num{width:22px;text-align:right;color:var(--ink);font-weight:600}
+.hum{white-space:nowrap;margin-left:auto}
+.cost{display:flex;align-items:center;gap:6px;margin-top:7px;font-size:12px;color:var(--soft);pointer-events:auto;flex-wrap:wrap}
+.cost .seg{display:flex;border:1px solid var(--line);border-radius:99px;overflow:hidden}
+.cost button{background:transparent;border:0;padding:5px 10px;min-height:30px;cursor:pointer;font-size:12px;font-weight:600;color:var(--soft)}
+.cost button[aria-pressed=true]{background:var(--vio);color:#0b0f1c}
+.topr{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));right:calc(12px + env(safe-area-inset-right,0px));display:flex;flex-direction:column;align-items:flex-end;gap:8px;max-width:270px}
+.sigbtn{background:var(--vio2);border:2px solid var(--vio);border-radius:12px;padding:8px 14px;min-height:44px;font:700 15px 'Space Grotesk',sans-serif;cursor:pointer;display:flex;align-items:center;gap:6px}
+.sigbtn:focus-visible,.pads button:focus-visible,.picker button:focus-visible,.panel button:focus-visible,.cost button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.help{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:9px 12px;font-size:13px;color:var(--soft);pointer-events:none}
 .help b{color:var(--ink);font-weight:600}
+.msg{position:fixed;left:50%;top:calc(16px + env(safe-area-inset-top,0px));transform:translateX(-50%);background:var(--panel);border:1px solid var(--line);border-radius:99px;padding:6px 14px;font-size:13px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:calc(100vw - 32px);text-align:center}
+.msg.show{opacity:1}
 .picker{position:fixed;left:0;right:0;bottom:calc(10px + env(safe-area-inset-bottom,0px));display:flex;gap:6px;overflow-x:auto;padding:0 max(12px,env(safe-area-inset-left,0px));scrollbar-width:none}
-.picker button{flex:none;font:600 14px Inter,sans-serif;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:99px;padding:8px 13px;min-height:40px;cursor:pointer}
+.picker button{flex:none;font:600 14px Inter,sans-serif;background:var(--panel);border:1px solid var(--line);border-radius:99px;padding:8px 13px;min-height:40px;cursor:pointer}
 .picker button.sp{border-color:#6b5a2a;color:#f3dca0}
 .picker button[aria-pressed=true]{background:var(--vio);color:#0b0f1c;border-color:var(--vio)}
 .picker button.sp[aria-pressed=true]{background:var(--brass);border-color:var(--brass)}
-.picker button:focus-visible{outline:2px solid #fff;outline-offset:2px}
-.pads{position:fixed;right:calc(12px + env(safe-area-inset-right,0px));bottom:calc(64px + env(safe-area-inset-bottom,0px));display:none;flex-direction:column;align-items:flex-end;gap:10px}
-.pads button{width:74px;height:74px;border-radius:50%;border:2px solid var(--vio);background:rgba(90,74,224,.22);color:var(--ink);font:700 14px 'Space Grotesk',sans-serif;touch-action:none}
-.pads button.on{background:rgba(143,160,255,.55)}
+.pads{position:fixed;right:calc(12px + env(safe-area-inset-right,0px));bottom:calc(62px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;align-items:flex-end;gap:10px}
 .pads .row{display:flex;gap:10px}
-.pads .small{width:58px;height:58px;font-size:13px}
-.stickhint{position:fixed;left:calc(16px + env(safe-area-inset-left,0px));bottom:calc(66px + env(safe-area-inset-bottom,0px));font-size:13px;color:var(--soft);display:none;pointer-events:none}
-@media (pointer:coarse){.pads{display:flex}.stickhint{display:block}.help{display:none}}
+.pads .touch{display:none}
+.round{width:74px;height:74px;border-radius:50%;border:2px solid var(--vio);background:rgba(90,74,224,.22);font:700 14px 'Space Grotesk',sans-serif;touch-action:none}
+.round.small{width:58px;height:58px;font-size:13px}
+.round.on{background:rgba(143,160,255,.55)}
+.spell{position:relative;overflow:hidden;display:flex;align-items:center;gap:8px;width:168px;height:56px;padding:0 10px 0 6px;border-radius:12px;border:2px solid var(--vio);background:rgba(36,26,92,.82);cursor:pointer;touch-action:none;text-align:left}
+.spell canvas{width:44px;height:44px;flex:none;image-rendering:pixelated;position:relative;z-index:1}
+.spell .nm{font:700 14px/1.1 'Space Grotesk',sans-serif;flex:1;position:relative;z-index:1}
+.spell kbd{font:700 12px Inter,sans-serif;border:1px solid var(--vio);border-radius:5px;padding:1px 5px;color:var(--vio);position:relative;z-index:1}
+.spell .cd{position:absolute;left:0;right:0;bottom:0;height:0;background:rgba(7,10,22,.72)}
+.spell.poor{border-color:#3d2fa8;opacity:.75}
+.spell.empty{border-style:dashed;border-color:#3a4560;background:rgba(11,15,28,.7)}
+.spell.empty .nm{color:var(--soft);font-weight:500}
+.stickhint{position:fixed;left:calc(16px + env(safe-area-inset-left,0px));bottom:calc(64px + env(safe-area-inset-bottom,0px));font-size:13px;color:var(--soft);display:none;pointer-events:none}
+@media (pointer:coarse){.pads .touch{display:flex}.stickhint{display:block}.help{display:none}
+  .spell{width:74px;height:74px;flex-direction:column;justify-content:center;gap:0;padding:4px;text-align:center}
+  .spell canvas{width:36px;height:36px}.spell .nm{font-size:11px;flex:none}.spell kbd{display:none}}
 @media (max-width:700px){.help{display:none}}
+/* the sigil panel */
+.sheet{position:fixed;inset:0;background:rgba(7,10,22,.6);display:flex;align-items:center;justify-content:center;padding:12px;z-index:5;touch-action:pan-y}
+.sheet[hidden]{display:none}
+.panel{background:#0b0f1c;border:1px solid var(--line);border-radius:16px;width:min(820px,100%);max-height:100%;overflow:auto;padding:14px 16px 16px;touch-action:pan-y}
+.phead{display:flex;align-items:center;gap:10px}
+.phead h2{font:700 22px 'Space Grotesk',sans-serif;margin:0;flex:1}
+.close{background:transparent;border:1px solid var(--line);border-radius:10px;min-width:44px;min-height:40px;cursor:pointer;font-weight:600}
+.pinfo{display:flex;gap:12px;align-items:center;margin:8px 0}
+.pinfo canvas{width:auto;height:78px;image-rendering:pixelated;flex:none}
+.pinfo p{margin:0;font-size:13px;color:var(--soft)}
+.steps{display:flex;gap:6px;align-items:center;margin-top:6px;font-size:13px;color:var(--soft);flex-wrap:wrap}
+.steps button{width:36px;height:34px;border-radius:8px;border:1px solid var(--line);background:transparent;cursor:pointer;font-weight:700}
+.steps button[aria-pressed=true]{background:var(--vio);color:#0b0f1c;border-color:var(--vio)}
+.sockets{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:6px 0 4px}
+.socket{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 4px;min-height:84px;border-radius:12px;border:2px dashed #3a4560;background:#0e1430;cursor:pointer;touch-action:none}
+.socket.full{border-style:solid;border-color:var(--vio);background:#1a1650}
+.socket.over{border-color:#fff;border-style:solid}
+.socket canvas{width:44px;height:44px;image-rendering:pixelated}
+.socket b{font:700 13px/1.15 'Space Grotesk',sans-serif;text-align:center}
+.socket span{font-size:11px;color:var(--soft);text-align:center}
+.note{min-height:18px;font-size:13px;color:#c8ceff;margin:2px 0 6px}
+.panel h3{font:700 14px 'Space Grotesk',sans-serif;margin:8px 0 5px;color:var(--soft);text-transform:uppercase;letter-spacing:.06em}
+.tray{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+@media (max-width:760px){.tray{grid-template-columns:1fr 1fr}}
+.card{display:flex;gap:8px;align-items:flex-start;text-align:left;padding:8px;border-radius:12px;border:1px solid var(--line);background:#0e1430;cursor:grab;touch-action:none}
+.card.in{border-color:var(--vio);background:#1a1650}
+.card canvas{width:40px;height:40px;flex:none;image-rendering:pixelated}
+.card .ct{display:flex;flex-direction:column;gap:1px}
+.card b{font:700 14px 'Space Grotesk',sans-serif}
+.card i{font-style:normal;font-size:11px;color:var(--vio)}
+.card span span{font-size:12px;color:var(--soft);line-height:1.3}
+.pfoot{font-size:12px;color:var(--soft);margin:10px 0 0}
+.ghost{position:fixed;z-index:9;transform:translate(-50%,-120%);background:var(--vio);color:#0b0f1c;font:700 13px 'Space Grotesk',sans-serif;padding:6px 10px;border-radius:99px;pointer-events:none}
+.ghost[hidden]{display:none}
+@media (max-width:520px){
+  .sheet{align-items:flex-end;padding:8px}
+  .panel{padding:12px}
+  .pinfo canvas{height:56px}.pinfo p{font-size:12px}
+  .sockets{gap:6px}.socket{min-height:84px;padding:6px 2px}.socket b{font-size:12px}
+  .tray{gap:6px}.card{padding:6px;gap:6px}.card canvas{width:32px;height:32px}.card span span{font-size:11px}
+}
 </style>
 
-<canvas id="game" aria-label="Flight sandbox: your ship in the middle of an asteroid field, with Red Wake target ships circling"></canvas>
+<canvas id="game" aria-label="Flight sandbox: your ship in the middle of an asteroid field, with Red Wake and scavenger ships that shoot back"></canvas>
 <div class="hud" aria-live="polite">
   <h1 id="hName">Kestrel</h1>
   <div class="maker" id="hMaker">Union Works, Magitech</div>
-  <div class="barrow"><span>Magic</span><div class="bar"><i id="hBar"></i></div><span class="hum">Humstone <b id="hHum">0</b></span></div>
+  <div class="barrow"><span class="lab">Hull</span><div class="bar hull"><i id="bHull"></i></div></div>
+  <div class="barrow"><span class="lab">Ward</span><div class="bar ward"><i id="bWard"></i></div></div>
+  <div class="barrow" id="rowMagic" hidden><span class="lab">Magic</span><div class="bar mag"><i id="hBar"></i></div></div>
+  <div class="barrow"><span class="lab">Ring</span><div class="bar ring"><i id="bRing"></i></div><span class="num" id="hRing">0</span><span class="hum">Humstone <b id="hHum">0</b></span></div>
+  <div class="cost" role="group" aria-label="What spells spend"><span>Spells spend</span><span class="seg"><button type="button" data-cost="ward" aria-pressed="true">Ward</button><button type="button" data-cost="bar" aria-pressed="false">Magic bar</button></span></div>
 </div>
-<div class="help">
-  <b>Fly</b> arrows or WASD<br>
-  <b>Fire</b> hold Space: the gun conjures its shape, then shoots through it<br>
-  <b>Grip</b> hold Shift: stop dead and turn hard, costs magic<br>
-  <b>Ward</b> E: a hexagon shield, costs 30 magic<br>
-  <b>Ships</b> keys 1 to 9<br>
-  Shoot violet-veined rocks for humstone: it refills the bar. The Taproot mines with a beam instead of a gun.
+<div class="topr">
+  <button type="button" class="sigbtn" id="openSigils" aria-expanded="false" aria-controls="sheet">Sigils</button>
+  <div class="help">
+    <b>Fly</b> arrows or WASD<br>
+    <b>Fire</b> hold Space<br>
+    <b>Spells</b> Q and R. Fold jumps the way you steer.<br>
+    <b>Sigils</b> I, or the button above<br>
+    <b>Lock</b> T, or click a ship<br>
+    <b>Grip</b> hold Shift: stop and turn hard<br>
+    <b>Hexagon ward</b> E: blocks every hit for 3 s<br>
+    <b>Ships</b> keys 1 to 9<br>
+    Red Wake and scavengers shoot back. Shoot violet-veined rocks for humstone: it refills your bar.
+  </div>
 </div>
+<div class="msg" id="msg" role="status"></div>
 <div class="stickhint">Drag on the left to fly</div>
 <div class="pads">
-  <div class="row"><button type="button" id="bWard" class="small">Ward</button><button type="button" id="bGrip" class="small">Grip</button></div>
-  <button type="button" id="bFire">Fire</button>
+  <div class="row">
+    <button type="button" class="spell" id="sQ" aria-label="First spell"><canvas width="24" height="24"></canvas><span class="nm">Empty</span><kbd>Q</kbd><i class="cd"></i></button>
+    <button type="button" class="spell" id="sR" aria-label="Second spell"><canvas width="24" height="24"></canvas><span class="nm">Empty</span><kbd>R</kbd><i class="cd"></i></button>
+  </div>
+  <div class="row touch"><button type="button" id="bHex" class="round small">Hex</button><button type="button" id="bGrip" class="round small">Grip</button></div>
+  <button type="button" id="bFire" class="round touch">Fire</button>
 </div>
 <nav class="picker" id="picker" aria-label="Choose a ship"></nav>
+<div class="sheet" id="sheet" hidden>
+  <div class="panel" role="dialog" aria-modal="true" aria-labelledby="sTitle">
+    <div class="phead"><h2 id="sTitle">Sigils</h2><button type="button" class="close" id="closeSigils" aria-label="Close">Done</button></div>
+    <div class="pinfo">
+      <canvas id="sPlan" class="px" width="64" height="80" aria-hidden="true"></canvas>
+      <div>
+        <p>Sigils sit in sockets inside the <b id="sShip">Kestrel</b>. A spell goes on a button (Q, R). An aura is always on and adds a little ring.</p>
+        <div class="steps" role="group" aria-label="Number of sockets"><span>Sockets</span><button type="button" data-n="1">1</button><button type="button" data-n="2">2</button><button type="button" data-n="3">3</button><button type="button" data-n="4">4</button><span>The Kestrel has 2. Try up to 4 here.</span></div>
+      </div>
+    </div>
+    <div class="sockets" id="sockets"></div>
+    <div class="note" id="sNote" aria-live="polite">Drag a sigil into a socket, or tap it. Tap a socket to empty it.</div>
+    <h3>Spells</h3>
+    <div class="tray" id="traySpells"></div>
+    <h3>Auras</h3>
+    <div class="tray" id="trayAuras"></div>
+    <p class="pfoot">Grip is built in: hold Shift (or the Grip button). The game is paused while this is open.</p>
+  </div>
+</div>
+<div class="ghost" id="dragGhost" hidden></div>
 <script src="chantry-data.js"></script>
 <script src="sandbox.js"></script>
