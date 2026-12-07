@@ -1,0 +1,80 @@
+{
+  "asset": "scene.intro.01-reach.magic",
+  "batch": "M7-ART-01 sub-batch A",
+  "date": "2026-12-07T22:13:05.425198+00:00",
+  "tool": "PixelLab REST API",
+  "endpoint": "https://api.pixellab.ai/v2/generate-image-v2",
+  "request": {
+    "description": "Original 16-bit sci-fi space adventure pixel art cinematic scene, true native pixel art at one pixel per pixel, crisp hard pixels, no anti-aliasing, no blur, no smooth gradients (deliberate ordered dithering instead), light from the upper left, deep navy space with industrial ochre, steel grey and coolant teal accents and glowing violet humstone magic, strong readable silhouettes. Far in the future, magic is measured engineering: violet crystal and sigils held in steel instruments with gauges and cables. Inside a cluttered engineer's workshop at night, looking out through a huge wide observation window. On a worn steel workbench in the lower left foreground, a very old thick leather-bound spellbook lies open and shoved aside, its yellowed pages covered in softly glowing violet geometric sigils and circles, a little dusty. On the bench in the lower middle and right, a violet humstone crystal the size of a fist is clamped upright in a steel and brass measuring rig with calipers, dial gauges and coiled cables, wired to two small boxy CRT monitors, one glowing green and one amber, showing simple wave lines and bar graphs. Through the big window behind, filling the upper two thirds: a vast asteroid belt sweeping across deep navy space among the broken arcs and girders of an enormous ancient ring-gate wreck, and a giant ochre-banded gas planet with a thin tilted ring in the upper right. Quiet, clever, a little funny: the old book of magic replaced by instruments. Wide cinematic composition. No characters, no people, no text, no lettering, no numbers, no logo, no user interface, no border, no frame.",
+    "image_size": {
+      "width": 480,
+      "height": 270
+    },
+    "no_background": false,
+    "target_palette": {
+      "max_colors": 64
+    },
+    "style_image": {
+      "image": {
+        "file": "art/pixellab/clean/scene.intro.01-reach.png"
+      },
+      "size": {
+        "width": 480,
+        "height": 270
+      },
+      "usage_description": "art style only: pixel density, dithering, outline and shading of this intro scene series; not its subject or colours"
+    },
+    "style_options": {
+      "color_palette": false,
+      "outline": true,
+      "detail": true,
+      "shading": true
+    },
+    "reference_images": [
+      {
+        "image": {
+          "file": "art/pixellab/clean/scene.intro.01-reach.png"
+        },
+        "size": {
+          "width": 480,
+          "height": 270
+        },
+        "usage_description": "the view through the window only: this belt, the broken ring-gate arcs and the ringed ochre giant; draw it smaller, seen through the workshop window"
+      }
+    ]
+  },
+  "note": "round2: round 1 take (1.png) is on brief; a second take with the same prompt and references for an alternative pick",
+  "candidateIndex": 0,
+  "candidatesInCall": 1,
+  "backgroundJobId": "d1e0822c-4883-42d7-9d84-f431b95e816c",
+  "usage": {
+    "type": "generations",
+    "generations": 25.0
+  },
+  "chargeSource": "billing_usage of the job",
+  "quantized": null,
+  "sha256": "ec6150f5dfb7fb3b0fa6b1341b951653bdb42614dcf76921152d041a4d5cd8c4",
+  "responseMeta": {
+    "seed": 197280462,
+    "type": "message_done",
+    "action": "Touching up pixels",
+    "progress": 0.85,
+    "billing_usage": {
+      "usd": 0.0,
+      "type": "generations",
+      "generations": 25
+    },
+    "generation_id": "baabb086-a67d-4e64-a87f-7f566445426a",
+    "usage_cost_usd": 0.15,
+    "billing_charged": true,
+    "style_reference": "user style image",
+    "style_selection": null,
+    "style_reference_path": null,
+    "generation_started_at": "2026-12-07T22:13:12.650105+00:00",
+    "original_image_n_colors": 2793,
+    "quantized_image_n_colors": 64
+  },
+  "balanceBefore": 4444.10000000001,
+  "balanceAfter": 4399.10000000001,
+  "approval": "candidate"
+}
