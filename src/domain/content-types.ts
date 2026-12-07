@@ -1041,6 +1041,25 @@ export interface LandmarkDef {
   readonly rescue: { readonly item: string; readonly station: string } | null;
   /** A recording or log aboard that teaches a phrase when salvaged or deep scanned. */
   readonly teaches: Lesson | null;
+  /**
+   * An alien field round this landmark (M7-ALIEN-01, src/domain/alien-field.ts): a zone where one people's magic does
+   * one thing to a ship inside it. Absent (null) for ordinary landmarks.
+   */
+  readonly alienField: AlienFieldDef | null;
+}
+
+/**
+ * An alien field (M7-ALIEN-01, docs/design/magitech/alien-magic/v2/README.md "the alien field helper"): a zone round a
+ * landmark that switches one people's rule on. Only the Quor chord field exists so far: the landmark is a bell that
+ * sweeps rings outward on its own beat (`beatSeconds`, offset by `phase` of a beat), each ring dying at `reach`
+ * (world units in the field's tilted plane, src/domain/alien-field.ts `planeDistance`).
+ */
+export interface AlienFieldDef {
+  readonly people: 'quor';
+  readonly beatSeconds: number;
+  /** 0 up to 1: where in its beat this bell starts, so two bells never ring in step. */
+  readonly phase: number;
+  readonly reach: number;
 }
 
 export interface ClusterDef {

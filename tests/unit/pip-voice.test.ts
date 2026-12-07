@@ -219,7 +219,8 @@ describe("PIP's voice: every line he says has a clip (M6-VOICE-PIP-01)", () => {
     expect(count('bark')).toBe(19 + 3 * HULL_LOW_READINGS.length + countdownReadings(content).length);
     // News: the edge warning and recalls, each random encounter's announce and outcome, the end of a tutorial replay (M6-VOICE-PIP-02), the third calibration buoy (M7-WORDS-02).
     // ... plus the battle sim's three (M6-SIM-01: the trial fit, a round's end, the first Hardest round).
-    expect(count('news')).toBe(1 + EDGE_RECALL.length + [...content.randomEncounters.encounters.values()].reduce((n, e) => n + 1 + (e.done === null ? 0 : 1), 0) + 1 + Object.keys(SIM_PIP).length + 1);
+    // ... plus the Quor chord field's two (M7-ALIEN-01: the first node, the seam).
+    expect(count('news')).toBe(1 + EDGE_RECALL.length + [...content.randomEncounters.encounters.values()].reduce((n, e) => n + 1 + (e.done === null ? 0 : 1), 0) + 1 + Object.keys(SIM_PIP).length + 1 + 2);
     expect(count('tutorial')).toBeGreaterThanOrEqual(content.tutorialSteps.length);
     expect(count('boot')).toBe(6);
     for (const l of lines) expect(l.id).toMatch(/^pip(card|bark|news|boot)\.[a-z0-9-]+$/);

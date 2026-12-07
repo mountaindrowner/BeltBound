@@ -1,5 +1,6 @@
 import { SIM_HZ } from './clock.ts';
 import type { BossPhaseDef, Content, EnemyDef, SectorDef, StationDef, WeaponDef } from './content-types.ts';
+import { chordTouch, nodeRecharge } from './chord.ts';
 import { applyBlow, applyDamage, applyHit, firesOn, recharge, shotDamage, tickDamage } from './damage.ts';
 import { beamDamage, gunSeed, hitDamage, missPass, shotChance, shotRoll } from './accuracy.ts';
 import { addHeat, adapt, enemyDefences, evading, heatOutputPermille, heatPerTick, playerDefences, stepHeat, subsystemDown, takeHullLoss } from './systems.ts';
@@ -674,9 +675,12 @@ export function stepCombat(content: Content, state: GameState, events: GameEvent
   const flown = { state: spelled.state, struck: new Set([...missiled.struck, ...spelled.struck]) };
   // Spores burning on the hull (src/domain/fauna.ts), before shields recharge.
   let s = stepSpores(content, flown.state, stats, events);
-  // A cast holds the shield's recharge for a moment (its sigil's hold).
-  const noRecharge = subsystemDown(s.systems.subsystems, 'shields', s.tick) || s.tick < s.systems.sigils.holdUntilTick;
-  let combat: CombatState = noRecharge ? s.combat : { ...s.combat, shield: recharge(s.combat.shield, stats.shieldMax, s.combat.lastHitTick, s.tick, stats.shieldRechargePermille, stats.shieldDelayTicks) };
+  // A cast holds the shield's recharge for a moment (its sigil's hold). The Quor chord field (src/domain/chord.ts): in a
+  // node the Arcshell recharges three times as fast, under fire too; a lone ring passing over the ship holds it.
+  const touch = chordTouch(content, s);
+  const noRecharge = subsystemDown(s.systems.subsystems, 'shields', s.tick) || s.tick < s.systems.sigils.holdUntilTick || touch === 'ring';
+  const tuned = touch === 'node' ? nodeRecharge(stats.shieldRechargePermille) : { ratePermille: stats.shieldRechargePermille, delayTicks: stats.shieldDelayTicks };
+  let combat: CombatState = noRecharge ? s.combat : { ...s.combat, shield: recharge(s.combat.shield, stats.shieldMax, s.combat.lastHitTick, s.tick, tuned.ratePermille, tuned.delayTicks) };
   let systems = s.systems;
   let encounter = s.encounter;
   const threat = sector.threat;

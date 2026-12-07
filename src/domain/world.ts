@@ -3,6 +3,7 @@ import type { ContactDef, Content, GateDef, LandmarkDef, SectorDef, StationDef }
 import { withdrawn } from './encounters.ts';
 import { generateSectorRocks } from './new-game.ts';
 import { settled } from './rocks.ts';
+import { forgetChord } from './chord-bells.ts';
 import type { AsteroidState, GameEvent, GameState } from './state.ts';
 
 /**
@@ -55,6 +56,8 @@ export function enterSector(content: Content, state: GameState, to: string, x: n
   const from = state.sectorId;
   if (from === to) return state;
   sectorDef(content, to);
+  // The Quor bells left behind stop answering for you, and their seam closes (src/domain/chord-bells.ts): once per visit.
+  state = forgetChord(content.sectors.get(from), state);
   // Knocked meteoroids are back in orbit by the time anyone returns (src/domain/rocks.ts).
   const left = state.asteroids.some((a) => a.loose !== undefined) ? state.asteroids.map(settled) : state.asteroids;
   const parked = { ...state.sectorRocks, [from]: { asteroids: left, leftTick: state.tick } };

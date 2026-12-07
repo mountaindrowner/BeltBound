@@ -1,0 +1,31 @@
+phone-rings: tick 54062; tag next: NODE 2S; Arcshell 100000 hull 130000; struck []; seam none; target none
+phone-bell-info: tick 54046; tag next: NODE 2.5S; Arcshell 100000 hull 130000; struck []; seam none; target landmark.tuning-fork
+phone-bell-info: pressing #btn-info ""
+phone-readout: tick 54063; tag next: NODE 2S; Arcshell 100000 hull 130000; struck []; seam none; target landmark.tuning-fork
+phone-node: tick 54009; tag node: RECHARGE x3; Arcshell 96800 hull 130000; struck []; seam none; target enemy.instance.70
+phone-bell: tick 54048; tag next: NODE 2.5S; Arcshell 100000 hull 130000; struck []; seam none; target landmark.tuning-fork
+phone-bell: pressing #btn-action "STRIKE"
+phone-strike: tick 54064; tag ring: RECHARGE ON HOLD; Arcshell 100000 hull 130000; struck [tuning-fork]; seam none; target landmark.tuning-fork
+phone-seam-strike: tick 54051; tag next: NODE 2S; Arcshell 100000 hull 130000; struck [tuning-fork]; seam none; target landmark.overtone
+phone-seam-strike: pressing #btn-action "STRIKE"
+phone-seam: tick 54074; tag (none); Arcshell 100000 hull 130000; struck [tuning-fork, overtone]; seam shown; target landmark.overtone
+phone-seam-later: tick 54135; tag next: NODE 1.5S; Arcshell 100000 hull 130000; struck [tuning-fork, overtone]; seam shown; target landmark.overtone
+phone-seam-selected: tick 54085; tag next: NODE 3S; Arcshell 100000 hull 130000; struck [tuning-fork, overtone]; seam shown; target asteroid.quor-seam.drift.glass-shoal
+phone-reduced: tick 54010; tag node: RECHARGE x3; Arcshell 97200 hull 130000; struck []; seam none; target enemy.instance.70
+phone-reduced-b: tick 54038; tag node: RECHARGE x3; Arcshell 97200 hull 130000; struck []; seam none; target enemy.instance.70
+pc-rings: tick 54060; tag next: NODE 2S; Arcshell 100000 hull 130000; struck []; seam none; target none
+pc-bell-info: tick 54048; tag next: NODE 2.5S; Arcshell 100000 hull 130000; struck []; seam none; target landmark.tuning-fork
+pc-bell-info: pressing #btn-info ""
+pc-readout: tick 54064; tag next: NODE 2S; Arcshell 100000 hull 130000; struck []; seam none; target landmark.tuning-fork
+pc-node: tick 54002; tag node: RECHARGE x3; Arcshell 94000 hull 130000; struck []; seam none; target enemy.instance.70
+pc-bell: tick 54047; tag next: NODE 2.5S; Arcshell 100000 hull 130000; struck []; seam none; target landmark.tuning-fork
+pc-bell: pressing #btn-action "STRIKE"
+pc-strike: tick 54063; tag ring: RECHARGE ON HOLD; Arcshell 100000 hull 130000; struck [tuning-fork]; seam none; target landmark.tuning-fork
+pc-seam-strike: tick 54053; tag next: NODE 2S; Arcshell 100000 hull 130000; struck [tuning-fork]; seam none; target landmark.overtone
+pc-seam-strike: pressing #btn-action "STRIKE"
+pc-seam: tick 54072; tag (none); Arcshell 100000 hull 130000; struck [tuning-fork, overtone]; seam shown; target landmark.overtone
+pc-seam-later: tick 54134; tag next: NODE 1.5S; Arcshell 100000 hull 130000; struck [tuning-fork, overtone]; seam shown; target landmark.overtone
+pc-seam-selected: tick 54079; tag (none); Arcshell 100000 hull 130000; struck [tuning-fork, overtone]; seam shown; target asteroid.quor-seam.drift.glass-shoal
+pc-reduced: tick 54008; tag node: RECHARGE x3; Arcshell 96400 hull 130000; struck []; seam none; target enemy.instance.70
+pc-reduced-b: tick 54034; tag node: RECHARGE x3; Arcshell 99200 hull 130000; struck []; seam none; target enemy.instance.70
+console errors: none

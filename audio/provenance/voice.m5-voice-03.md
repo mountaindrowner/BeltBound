@@ -1090,6 +1090,17 @@ Whisper base.en (`tools/voice/asr-check.py`), word error per clip, scored with "
 | `pipbark.arcshell-hit-2` | PIP | intercom | 2.71 s | 16 KB | -18.06 | -3.18 | `a5750496ca2a` (new) |
 | `pipnews.calibration-done` | PIP | intercom | 9.31 s | 55 KB | -18.14 | -3.41 | `a3d26f84e2e7` (new) |
 
+## The Quor chord field (M7-ALIEN-01; 2 clips new, 123 KB, 20.8 s)
+
+PIP's two news lines for the chord field (`CHORD_NEWS` in `src/application/event-news.ts`; pass record `narrative/passes/2026-12-07-quor-chord/words.md`): the first time the ship sits in a node, and the humstone seam under the standing node. Rendered offline with the same tool, model and cast as above (`node tools/voice/render.ts --stale`; Kokoro-82M ONNX, PIP's cast voice, intercom chain); no cast or pronunciation change.
+
+Whisper base.en (`tools/voice/asr-check.py`): `pipnews.chord-seam` 9.4% ("humstone" heard as "homestone", "bells" as "Bell's"); `pipnews.chord-first-node` 32% by the tool's count, which scores "300%" against "300 percent", "2" against "two" and "arc shell" against "arcshell"; the real misses are "Quor" and "chord", both heard as "core". A re-seed gave the same clip. The subtitle carries the words; the owner's listen decides whether "chord" needs a pronunciation entry. Nobody has listened: candidate.
+
+| Clip | Speaker | Preset | Length | Size | LUFS | True peak dBTP | SHA-256 (first 12) |
+|---|---|---|---|---|---|---|---|
+| `pipnews.chord-first-node` | PIP | intercom | 10.74 s | 63 KB | -17.96 | -3.37 | `402e6fef7abe` (new) |
+| `pipnews.chord-seam` | PIP | intercom | 10.06 s | 60 KB | -18.13 | -2.72 | `a97ba06f9bcc` (new) |
+
 ## Checks
 
 - Whisper base.en (ONNX, QA only; `tools/voice/asr-check.py`) transcribed a round-robin sample of 72 clips across all 22 named speakers: median word error 6.7%, mean 8.6% (11.9% counting one recogniser loop on an Auntie Ool clip whose words are there when transcribed in halves). Two Auntie Ool clips were re-rolled and her extra pitch wander removed after this check. Full transcripts: `docs/testing/evidence/m5-voice-03/asr.md`.

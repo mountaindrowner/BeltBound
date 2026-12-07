@@ -60,11 +60,12 @@ export const EVENT_CATEGORY: Readonly<Partial<Record<GameEvent['type'], MessageC
   SectorChanged: 'discovery', LaneJumped: 'discovery', Discovered: 'discovery', ScanPulsed: 'discovery', DeepScanned: 'discovery', DeepScanBroken: 'discovery',
   PhraseLearned: 'discovery', FluencyReached: 'discovery', Claimed: 'discovery', ClaimSlotsRaised: 'discovery', OrganismScanned: 'discovery',
   NoduleScanned: 'discovery', GlyphRevealed: 'discovery', VaultConsolePowered: 'discovery', VaultSurge: 'discovery', VaultOpened: 'discovery',
+  BellStruck: 'discovery', SeamShown: 'discovery',
   // Comms: calls, hails, radio chatter and standing with the factions.
   TransmissionQueued: 'comms', PatrolHailed: 'comms', ChatterHeard: 'comms', ReputationBandChanged: 'comms',
   // System: the ship, the hold, hazards, the fleet and the claims at work, the tutorial.
   MiningStopped: 'system', EdgeEntered: 'system', EdgeRecall: 'system', HazardEntered: 'system', BandWarning: 'system', BandEntered: 'system', FleetJobEnded: 'system', FuelRanOut: 'system',
-  SupplyUsed: 'system', ShipSwitched: 'system', TutorialAdvanced: 'system', TutorialReplayed: 'system',
+  SupplyUsed: 'system', ShipSwitched: 'system', TutorialAdvanced: 'system', TutorialReplayed: 'system', ChordNodeEntered: 'system',
 };
 
 const REASONS: Readonly<Record<string, string>> = { 'cargo-full': 'Hold full: sell at a station', 'out-of-range': 'Mining stopped: the rock is out of range', depleted: 'Rock mined out', 'no-tool': 'No mining tool fitted' };
@@ -90,6 +91,19 @@ export const CALIBRATION = {
   mission: 'mission.ch1.broken-contract',
   buoys: ['buoy-1', 'buoy-2', 'buoy-3'],
   text: 'Calibration: done.\nCore tuned to local space. Pitch: steady.\nIt was a semitone flat in transit. I did not mention it at the time.',
+} as const;
+/**
+ * The Quor chord field (M7-ALIEN-01; narrative/passes/2026-12-07-quor-chord/words.md). PIP the first time the ship sits
+ * in a node: the reading, then the reading again where a Quor would put a word. A bell struck is the instruments'
+ * plain toast; the seam under the standing node is PIP's.
+ */
+export const CHORD_NEWS = {
+  firstNode: 'PIP: Node. Arcshell recharge 300%, heat bleeding off. Nodes hold about two seconds.\nThe Quor call this a chord. I log it as 300%.',
+  firstNodeShort: 'RECHARGE x3 in the node',
+  struck: 'Bell struck. It answers at half the beat.',
+  struckShort: 'Bell struck',
+  seam: 'PIP: Both bells answering. Their rings cross on one fixed point, and there is a [[HUMSTONE]] seam on it.\nIt was not on the chart a minute ago. I have updated the chart.',
+  seamShort: 'Humstone seam at the standing node',
 } as const;
 /** The HUD's few words for a random encounter starting. */
 const RANDOM_SHORT: Readonly<Record<string, string>> = { raiders: 'Raiders closing', distress: 'Distress call', salvage: 'Cargo pod marked', creature: 'Something alive, closing' };
@@ -160,6 +174,9 @@ export class EventNews {
       }
       // The wilds (M6-WORLD-01): PIP warns once per sector, and says so each time he takes the helm at the limit.
       if (e.type === 'EdgeEntered' && e.first) pipSays(e, EDGE_WARNING, 5000, 'PIP: comms end here. The wilds.', 'warn');
+      if (e.type === 'ChordNodeEntered' && e.first) pipSays(e, CHORD_NEWS.firstNode, 6000, CHORD_NEWS.firstNodeShort, 'shield');
+      if (e.type === 'BellStruck') say(e, CHORD_NEWS.struck, 2600, CHORD_NEWS.struckShort, 'ring');
+      if (e.type === 'SeamShown') pipSays(e, CHORD_NEWS.seam, 6000, CHORD_NEWS.seamShort, 'rock');
       if (e.type === 'EdgeRecall') pipSays(e, EDGE_RECALL[state.tick % EDGE_RECALL.length]!, 4000, 'Disengaging. Beacon net ends here.', 'warn');
       if (e.type === 'HazardEntered') {
         const hz = [...content.sectors.values()].flatMap((x) => x.hazards).find((x) => x.id === e.hazard);

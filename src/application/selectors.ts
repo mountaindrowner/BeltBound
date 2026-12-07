@@ -73,6 +73,8 @@ export interface HudView {
   readonly spells: readonly SpellButtonView[];
   /** Kit buttons left out in a fight so the persistent combat controls stay at six (src/application/spell-views.ts). */
   readonly kitHidden: readonly KitButton[];
+  /** The Quor chord field's tag beside the Arcshell bar (M7-ALIEN-01): RECHARGE x3, RECHARGE ON HOLD or the next node. */
+  readonly chord: ChordTagView | null;
 }
 
 const SUBSYSTEM_WORDS = OUTAGE_WORDS;
@@ -128,6 +130,8 @@ export { OUT_OF_ARC } from './hud-views.ts';
 import { inFight, kitHidden, sigilEffects, sigilRows, spellButtons, type KitButton, type SpellButtonView } from './spell-views.ts';
 export { COMBAT_CONTROL_LIMIT, hasSpell, inFight, kitHidden, SPELL_KEYS, spellButtons, type KitButton, type SpellButtonView } from './spell-views.ts';
 import { GUNS_OFFLINE, OUT_OF_ARC } from './hud-views.ts';
+import { bellReadout, CHORD_WORDS, chordTag, strikeAction, type ChordTagView } from './chord-views.ts';
+import { seamId } from '../domain/chord-bells.ts';
 export { actionBar, actionWord, alertIcon, chipHint, distanceText, heatIcon, holdOf, HOLD_COUNT_AT, HUD_ICONS, KIND_ICON, kindLabel, objectiveChip, objectiveIcon, SPEED_FAST_AT, speedGauge, STATUS_ICON, STATUS_WORDS, targetInfo, TOAST_MAX, toastIcon, toastShort, vitalsView, wayTo, type ActionBarView, type ActionSlot, type HudIcon, type InfoLine, type ObjectiveChip, type SpeedGauge, type TargetInfoView, type VitalsView } from './hud-views.ts';
 
 export function selectHud(content: Content, state: GameState): HudView {
@@ -158,6 +162,7 @@ export function selectHud(content: Content, state: GameState): HudView {
     phase: stats.phase === null ? null : phaseButton(stats, state),
     strafe: strafeButton(content, state),
     ...spellsAndKit(content, state, stats),
+    chord: chordTag(content, state),
   };
 }
 
@@ -212,7 +217,7 @@ export function defenceLine(content: Content, def: EnemyDef): string {
 export type ContextAction =
   | { readonly kind: 'none' }
   | {
-      readonly kind: 'mine' | 'stop' | 'dock' | 'talk' | 'claim' | 'manage' | 'attack' | 'cease' | 'jump' | 'salvage' | 'board' | 'abort-board' | 'deep-scan' | 'surrender' | 'recover' | 'lure' | 'power';
+      readonly kind: 'mine' | 'stop' | 'dock' | 'talk' | 'claim' | 'manage' | 'attack' | 'cease' | 'jump' | 'salvage' | 'board' | 'abort-board' | 'deep-scan' | 'surrender' | 'recover' | 'lure' | 'power' | 'strike';
       readonly label: string;
       readonly enabled: boolean;
       readonly reason: string;
@@ -265,6 +270,8 @@ export interface TargetView {
   readonly reading?: SpeciesReading;
   /** A rock's look read out (M6-WORLD-01): its size class, whether it is rich, how hard it cuts. */
   readonly look?: readonly string[];
+  /** A Quor bell's scanner readout (M7-ALIEN-01, src/application/chord-views.ts): its beat, its pitch, the standing node. */
+  readonly chord?: readonly string[];
   /** A vault console's glyph word and its vault (M6-ART-WORLD: drawn in the vault's relic glyphs beside the word). */
   readonly glyph?: { readonly word: string; readonly vault: string };
 }
@@ -332,7 +339,8 @@ export function selectTarget(content: Content, state: GameState): TargetView | n
     const look = rockLook(content, state.sectorId, asteroid);
     const size = look.sizeClass.charAt(0).toUpperCase() + look.sizeClass.slice(1);
     // The false moon is charted as a small moon until it wakes (src/domain/falserocks.ts).
-    const name = moonName(asteroid) ?? (reef ? 'Living reef' : look.rich ? `Rich ${look.sizeClass}` : size);
+    // The seam under a Quor standing node is named for what it is (M7-ALIEN-01).
+    const name = moonName(asteroid) ?? (asteroid.id === seamId(state.sectorId) ? CHORD_WORDS.seamName : reef ? 'Living reef' : look.rich ? `Rich ${look.sizeClass}` : size);
     const bio = bioLine(content, state, asteroid);
     const lookLines = [
       ...(bio !== null ? [bio] : []),
@@ -506,6 +514,14 @@ export function selectTarget(content: Content, state: GameState): TargetView | n
     }
     const charted = state.flags[`seen.${landmark.id}`] === true;
     const scan = deepScanAction(content, state, scanned && charted);
+    // A Quor bell (M7-ALIEN-01): STRIKE comes first while it is not struck this visit; salvage and the scan move along.
+    const strike = strikeAction(content, state, landmark.id);
+    const readout = bellReadout(content, state, landmark.id);
+    if (strike !== null || readout !== null) {
+      const rest = [action, scan.secondary].filter((a): a is ContextAction => a !== undefined && a.kind !== 'none');
+      const [main, second, third] = strike !== null ? [strike, ...rest] : [...rest];
+      return { id: landmark.id, kind: loot !== null ? 'wreck' : 'landmark', name: charted ? landmark.name : `Unknown ${landmark.kind} signal`, detail, sprite: landmark.sprite, status: [], distance: Math.max(0, Math.round(d - reach)), x: landmark.x, y: landmark.y, radius: Math.max(14, landmark.collisionRadius), action: main ?? { kind: 'none' }, ...(second ? { secondary: second } : {}), ...(third ? { tertiary: third } : {}), ...(readout !== null && charted ? { chord: readout } : {}) };
+    }
     // The tow is the main action when there is nothing to strip; otherwise it sits beside SALVAGE.
     const main = action.kind === 'none' && towAction ? towAction : action;
     const extra = main === towAction ? {} : towAction ? (scan.secondary ? { secondary: scan.secondary, tertiary: towAction } : { secondary: towAction }) : scan;

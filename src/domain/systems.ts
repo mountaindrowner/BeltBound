@@ -1,3 +1,4 @@
+import { chordTouch, nodeBleedPerTick } from './chord.ts';
 import { SIM_HZ } from './clock.ts';
 import type { CombatRulesDef, Content, DamageType, EnemyDef, SubsystemId } from './content-types.ts';
 import { defencesFor, type Defences } from './damage.ts';
@@ -66,7 +67,8 @@ export function stepHeat(content: Content, state: GameState, stats: ShipStats, e
   // Socketed auras warm the ship all the time (M7-SIGILS-01); that does not count as the guns or tools being in use.
   if (stats.heat.auras > 0) sys = { ...sys, heat: Math.min(rules.heat.max * 1000, sys.heat + heatPerTick(stats.heat.auras)) };
   const inUse = sys.heatedTick === state.tick;
-  const cool = heatPerTick(inUse ? stats.heat.coolingActive : stats.heat.coolingIdle);
+  // In a Quor chord node (src/domain/chord.ts) Heat bleeds off on top of the ship's own cooling.
+  const cool = heatPerTick(inUse ? stats.heat.coolingActive : stats.heat.coolingIdle) + (chordTouch(content, state) === 'node' ? nodeBleedPerTick() : 0);
   sys = { ...sys, heat: Math.max(0, sys.heat - cool) };
   if (sys.overheatedTick === null && sys.heat >= rules.heat.max * 1000 - cool) {
     // At the top (cooling this tick cannot pull it back below): lock out.
