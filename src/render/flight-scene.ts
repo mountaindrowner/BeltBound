@@ -221,6 +221,9 @@ export class FlightScene extends Phaser.Scene {
   private readonly misses = new Map<string, { pass: MissPass; tick: number }>();
   /** Shots passing under a ship: drawn beneath every hull sprite (M6-COMBAT-04). Cleared each frame. */
   private underShots!: Phaser.GameObjects.Graphics;
+  /** The far side of the wards' ripples, far facets and the idle shimmer (Magitech R1b): under the hulls, over the wakes. */
+  private wardBack!: Phaser.GameObjects.Graphics;
+  private wardBackSink: { fill(colour: number, x: number, y: number, w: number, h: number): void } = { fill: () => undefined };
   /** Point defence kills and missile hits: a small pop where it happened. Render-only. */
   private pops: { x: number; y: number; age: number; colour: number; from: { x: number; y: number } | null }[] = [];
   private readonly rocks = new Map<string, Phaser.GameObjects.Image>();
@@ -518,6 +521,11 @@ export class FlightScene extends Phaser.Scene {
     this.fx = new ShipFxLayer(this);
     // Engine wakes (Magitech R1) drift under the hulls: just below the ship, so every hull added later draws over them.
     this.children.moveBelow(this.fx.wake as Phaser.GameObjects.GameObject, this.ship as Phaser.GameObjects.GameObject);
+    // Ward ripples' far side (Magitech R1b) passes behind every hull: just under the ship, above its wake.
+    this.wardBack = this.add.graphics();
+    this.children.moveBelow(this.wardBack as Phaser.GameObjects.GameObject, this.ship as Phaser.GameObjects.GameObject);
+    const back = this.wardBack;
+    this.wardBackSink = { fill: (colour, x, y, w, h) => void back.fillStyle(colour, 1).fillRect(x, y, w, h) };
     this.fx.reset();
     this.conjures.clear();
     this.hostileConjures.clear();
@@ -2335,7 +2343,8 @@ export class FlightScene extends Phaser.Scene {
   /**
    * Shields (M6-SHIELD-01, src/render/shield-fx.ts): a bubble fitted to every shielded hull (yours and allies teal
    * honeycomb, hostiles coral in their maker's pattern), quiet at rest and shown only in a fight; impact patches and
-   * ripples, segments under 30%, a shatter at zero, knitting back from zero; a boss's shield wall while it holds.
+   * ripples (Magitech R1b: ripples run across the shell, the far side drawn under the hulls in `wardBack`), segments
+   * under 30%, a shatter at zero, knitting back from zero; a boss's shield wall while it holds.
    * Reads shares from state; never changes it. Lit by the sprite light (impacts and collapses add local lights).
    */
   private drawShields(g: Phaser.GameObjects.Graphics, sx: number, sy: number, heading: number, delta: number): void {
@@ -2376,7 +2385,7 @@ export class FlightScene extends Phaser.Scene {
     }
     const sink = { fill: (colour: number, x: number, y: number, w: number, h: number): void => void g.fillStyle(colour, 1).fillRect(x, y, w, h) };
     const sun = this.lightPipe?.sun ?? [0, 0];
-    this.shields.frame(sink, bodies, this.deps.isPaused() ? 0 : delta, { still: this.deps.reducedMotion(), minimal: !(this.deps.screenEffects?.() ?? true), sun }, (x, y, r, k) => this.light(x, y, r, k));
+    this.shields.frame(sink, bodies, this.deps.isPaused() ? 0 : delta, { still: this.deps.reducedMotion(), minimal: !(this.deps.screenEffects?.() ?? true), sun }, (x, y, r, k) => this.light(x, y, r, k), this.wardBackSink);
   }
 
   /** A pirate breaks up: a flash, a ring, hull plates flying apart, embers and smoke. */
@@ -2695,6 +2704,7 @@ export class FlightScene extends Phaser.Scene {
     const g = this.overlay;
     g.clear();
     this.underShots.clear();
+    this.wardBack.clear();
     // Misses are drawn while they fly past; anything older than four seconds is gone.
     for (const [k, m] of this.misses) if (state.tick - m.tick > 120 || m.tick > state.tick) this.misses.delete(k);
 
