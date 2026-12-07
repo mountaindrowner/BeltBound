@@ -1084,7 +1084,7 @@ function clampToFit(content: Content, state: GameState): GameState {
 
 export function checkFit(content: Content, state: GameState, fit: Readonly<Record<string, string>>): Result<null> {
   const stats = evaluateFit(content, state.hullId, Object.values(fit).map((instance) => state.modules[instance]!), Object.keys(fit), state.openedSpots);
-  if (stats.powerUsed > stats.powerBudget) return fail('power-deficit', `needs ${stats.powerUsed} power, reactor supplies ${stats.powerBudget}`);
+  if (stats.powerUsed > stats.powerBudget) return fail('power-deficit', `needs ${stats.powerUsed} power, the core supplies ${stats.powerBudget}`);
   if (cargoUsed(state.cargo) > stats.cargoCapacity) return fail('cargo-over-capacity', 'sell or store cargo first: the hold would overflow');
   return ok(null);
 }

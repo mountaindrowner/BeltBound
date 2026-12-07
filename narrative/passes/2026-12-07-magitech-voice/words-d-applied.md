@@ -88,12 +88,12 @@ Also: `audio/voice/cast.json` gains one pronunciation (`Humstone`), the three cl
 
 ## Held back, ready to apply
 
-**A. The approved Ward names** (owner still choosing between them and today's Shield names under a Shield bar). Proposed text is in `../2026-12-06-magitech-words/inventory.md`, rows:
+**A. The shield word** (update, later on 2026-12-07: the owner wants neither plain Shield nor plain Ward, but a new word between the two; options in `shield-word-options.md`). Where that word goes, whichever it is, by row in `../2026-12-06-magitech-words/inventory.md`:
 - Names: M1 and M2 (Shield coil, item and recipe), M3 and M4 (Shield array and its locked text), M6 (Shield booster), M15 (boss phase Shield wall), M16 (Helix shield frigate).
 - Text naming them: M14 and M18 (Crownbreaker and Bastion descriptions), M20 (supply-line reward), M21 (Crown claim defence), M42 (boss bar `SHIELD WALL`), M49 and M51 (defence and wall toasts), S13 (colony building status), and the assembler description as changed here ("shield coils" would become "ward coils").
 - Voiced, 7 clips to re-render if Ward is chosen: `banda-crown-watch.plan`, `banda-crown-watch.hold-warn`, `ivo-ore-crown.work`, `ivo-ore-crown.kade.p2`, `ivo-pale-call.licence`, `ivo-pale-call.else`, `pip-farwatch.note`. Three more say "shield wall" in passing and would be kept (Kade, Rook, Ivo's kade-options).
 
-**B. Words inside `src/domain`** (the owner has not yet said yes to word-only edits there):
+**B. Words inside `src/domain`** (applied later on 2026-12-07, words only; the owner read as yes):
 
 | Where | Now | Proposed |
 |---|---|---|
@@ -113,3 +113,7 @@ The shield refusals in `src/domain/boarding.ts` (lines 90 and 201) already match
 - Fit: `LOCKED 3s` is shorter than `OVERHEATED 3s`. Seen in the capture `docs/testing/evidence/m7-words-01/` (phone and PC): on the flight HUD the lock shows as the padlock icon and a hatched bar, and the words are for screen readers (`#heat-label` reads `LOCKED 2s`); the Ship page's heat bar shows `LOCKED 3s` in full; the Workshop shows the Crystal damper and Shield booster descriptions whole; the Market and the hold say Humstone. No console errors.
 - Voice: three clips re-rendered offline; Whisper heard "humstone" as one word in both.
 - Owner review: pending (the clips are candidate until heard).
+
+## Tone check against "poetry held in disdain" (later on 2026-12-07)
+
+Every line applied above is plain and measured: materials, numbers and what a part does. None of them talks about magic poetically, so all of them fit. The nearest to lyrical is the Glass Shoal's humstone that "hum[s] as you pass", which is a literal sound a pilot would report, so it stays. Superseded elsewhere: `vocabulary-options.md` suggested "the Hum" as a folk word for mystical characters; under the new rule (addendum §2b) "the hum" is a workaday nickname, and only cranks say it with a capital letter.
