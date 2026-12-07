@@ -18,6 +18,13 @@
     "ramp": "space-navy",
     "tone": 0
   },
+  "magitech": {
+    "magic": "violet", "glint": false, "clasp": "vela-alloy",
+    "note": "Farwatch reef probe: a sliver of humstone at its core.",
+    "features": [
+      {"kind": "glass", "rect": [9, 9, 2, 2], "from": "vela-alloy"}
+    ]
+  },
   "legend": {
     "M": {
       "ramp": "vela-alloy",

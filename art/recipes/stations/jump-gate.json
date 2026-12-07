@@ -14,6 +14,16 @@
     "ramp": "space-navy",
     "tone": 0
   },
+  "magitech": {
+    "magic": "violet", "glint": true, "clasp": "steel",
+    "note": "Union Works jump gate: the ring runs on humstone, four clamped cells at the quarter points of the ring.",
+    "features": [
+      {"kind": "cell", "at": [22, 2], "size": [4, 5], "axis": "h"},
+      {"kind": "cell", "at": [22, 41], "size": [4, 5], "axis": "h"},
+      {"kind": "cell", "at": [2, 22], "size": [5, 4], "axis": "v"},
+      {"kind": "cell", "at": [41, 22], "size": [5, 4], "axis": "v"}
+    ]
+  },
   "legend": {
     "S": { "ramp": "steel", "tone": 2, "shade": "auto" },
     "s": { "ramp": "steel", "tone": 1, "shade": "flat" },

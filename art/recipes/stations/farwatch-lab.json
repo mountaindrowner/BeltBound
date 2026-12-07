@@ -18,6 +18,14 @@
     "ramp": "space-navy",
     "tone": 0
   },
+  "magitech": {
+    "magic": "violet", "glint": false, "clasp": "vela-alloy",
+    "note": "Farwatch: the north specimen tank holds a humstone sample under study, and the docking arm carries the gauge that reads it.",
+    "features": [
+      {"kind": "glass", "rect": [50, 5, 12, 12], "from": "eidu-ribbon"},
+      {"kind": "gauge", "at": [53, 99], "size": 5}
+    ]
+  },
   "legend": {
     "H": {
       "ramp": "vela-alloy",

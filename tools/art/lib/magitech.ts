@@ -53,6 +53,32 @@ const featureSchema = z.discriminatedUnion('kind', [
    * (Union). `broken` leaves gaps (enemy magic).
    */
   z.strictObject({ kind: z.literal('band'), at: xy, length: z.number().int().min(2).max(160), dir: z.enum(['h', 'v']), style: z.enum(['strip', 'seam', 'chunky']), broken: z.boolean().optional(), ...common }),
+  /**
+   * R5 World (measured magic, art/style/depth-and-shapes.md §7): a humstone cell, a cut crystal block held in metal
+   * clamps at both ends of its `axis` (`v`: clamp rows top and bottom; `h`: clamp columns left and right), `size` the
+   * whole block with its clamps. `clamps: false` sets the crystal straight into the housing the art already has.
+   * `ticks` adds a one-pixel level scale along one side (outside the block), lit to `level` in the instrument teal.
+   */
+  z.strictObject({
+    kind: z.literal('cell'),
+    at: xy,
+    size: z.tuple([z.number().int().min(1).max(12), z.number().int().min(1).max(12)]),
+    axis: z.enum(['v', 'h']).optional(),
+    clamps: z.boolean().optional(),
+    ticks: z.enum(['left', 'right', 'top', 'bottom']).optional(),
+    level: z.number().min(0).max(1).optional(),
+    ...common,
+  }),
+  /**
+   * R5 World: a round gauge housing (`size` 5 or 7) in the clasp metal with a pale face and a dark needle, the
+   * instrument that reads the humstone beside it. Instrument colours, not magic: a gauge never glints.
+   */
+  z.strictObject({ kind: z.literal('gauge'), at: xy, size: z.union([z.literal(5), z.literal(7)]), needle: z.enum(['ne', 'nw', 'e', 'w']).optional(), ...common }),
+  /**
+   * R5 World: a sigil cut into a panel, 5 px, the shape of its job (owner, 2026-12-06): `square` flight, `triangle`
+   * weapons, `hex` wards (5x6), `split` mining (a circle split by a line). Strokes only, lit from the upper-left.
+   */
+  z.strictObject({ kind: z.literal('sigil'), at: xy, shape: z.enum(['square', 'triangle', 'hex', 'split']), ...common }),
 ]);
 export type MagitechFeature = z.infer<typeof featureSchema>;
 
@@ -262,7 +288,114 @@ function drawClasp(put: Put, metal: Metal, cells: readonly [number, number][], o
   }
 }
 
-function drawFeature(f: MagitechFeature, put: Put, soft: Put, t: Tones, metal: Metal, recolour: (x: number, y: number) => void): void {
+/** Instrument colours (art/style/depth-and-shapes.md §7: the scan is tech looking at magic, so not violet). */
+interface Instrument { readonly face: Rgba; readonly needle: Rgba; readonly on: Rgba; readonly off: Rgba }
+
+const SIGILS: Readonly<Record<string, readonly string[]>> = {
+  square: ['xxxxx', 'x...x', 'x.x.x', 'x...x', 'xxxxx'],
+  triangle: ['..x..', '.x.x.', '.x.x.', 'x...x', 'xxxxx'],
+  hex: ['..x..', '.x.x.', 'x...x', 'x...x', '.x.x.', '..x..'],
+  split: ['.xxx.', 'x.x.x', 'x.x.x', 'x.x.x', '.xxx.'],
+};
+
+/** A humstone cell: crystal faceted like a stone (light up-left, dark down-right, glint on its top-left), clamps lit. */
+function drawCell(f: Extract<MagitechFeature, { kind: 'cell' }>, put: Put, soft: Put, t: Tones, metal: Metal, ui: Instrument): void {
+  const [x0, y0] = f.at;
+  const [w, h] = f.size;
+  const axis = f.axis ?? (h >= w ? 'v' : 'h');
+  const clamps = f.clamps ?? true;
+  // The crystal's own rectangle, inside the clamps.
+  const cx0 = x0 + (clamps && axis === 'h' ? 1 : 0);
+  const cy0 = y0 + (clamps && axis === 'v' ? 1 : 0);
+  const cw = w - (clamps && axis === 'h' ? 2 : 0);
+  const ch = h - (clamps && axis === 'v' ? 2 : 0);
+  if (clamps) {
+    const bar = axis === 'v' ? w : h;
+    for (let k = 0; k < bar; k++) {
+      // Each clamp bar lit from the upper-left: the near (top or left) bar light to mid, the far bar mid to dark.
+      const near = k === 0 ? metal.light : metal.mid;
+      const far = k === 0 ? metal.mid : metal.dark;
+      if (axis === 'v') {
+        soft(x0 + k, y0, near);
+        soft(x0 + k, y0 + h - 1, far);
+      } else {
+        soft(x0, y0 + k, near);
+        soft(x0 + w - 1, y0 + k, far);
+      }
+    }
+  }
+  if (cw > 0 && ch > 0) {
+    const cells: [number, number][] = [];
+    for (let y = 0; y < ch; y++) for (let x = 0; x < cw; x++) cells.push([x, y]);
+    if (cw <= 2 && ch <= 2) {
+      // A tiny cell: glint top-left, light, mid, dark lower-right.
+      for (const [x, y] of cells) put(cx0 + x, cy0 + y, x === 0 && y === 0 ? (t.P ?? t.W) : x === 0 ? t.L : y === 0 ? t.M : t.D);
+    } else {
+      const mx = (cw - 1) / 2;
+      const my = (ch - 1) / 2;
+      const thin = (axis === 'v' ? cw : ch) <= 2;
+      for (const [x, y] of cells) {
+        // The long axis carries the ridge; the light face is up-left, the far face down-right.
+        const across = axis === 'v' ? x - mx : y - my;
+        const along = axis === 'v' ? y - my : x - mx;
+        let c = across < -0.3 ? t.L : across > 0.3 ? t.D : t.M;
+        if (Math.abs(across) <= 0.3 && along < 0) c = t.H;
+        if (thin) c = across < 0 ? t.L : t.M;
+        put(cx0 + x, cy0 + y, c);
+      }
+      put(cx0, cy0, t.P ?? t.W);
+    }
+  }
+  if (f.ticks) {
+    // One pixel outside the block: every other pixel a tick, lit from the low end up to the level.
+    const n = f.ticks === 'left' || f.ticks === 'right' ? h : w;
+    const lit = Math.round(n * (f.level ?? 0.75));
+    for (let k = 0; k < n; k++) {
+      const fromLow = f.ticks === 'left' || f.ticks === 'right' ? n - 1 - k : k;
+      const c = k % 2 === 1 ? metal.dark : fromLow < lit ? ui.on : ui.off;
+      if (f.ticks === 'left') soft(x0 - 1, y0 + k, c);
+      else if (f.ticks === 'right') soft(x0 + w, y0 + k, c);
+      else if (f.ticks === 'top') soft(x0 + k, y0 - 1, c);
+      else soft(x0 + k, y0 + h, c);
+    }
+  }
+}
+
+/** A gauge: a round metal housing (lit from the upper-left), a pale face, a dark needle from the hub. */
+function drawGauge(f: Extract<MagitechFeature, { kind: 'gauge' }>, put: Put, metal: Metal, ui: Instrument): void {
+  const n = f.size;
+  const r = (n - 1) / 2;
+  const [x0, y0] = f.at;
+  for (let y = 0; y < n; y++) {
+    for (let x = 0; x < n; x++) {
+      const dx = x - r;
+      const dy = y - r;
+      const d = Math.hypot(dx, dy);
+      if (d > r + 0.3) continue;
+      if (d > r - 0.75) put(x0 + x, y0 + y, dx + dy < -0.5 ? metal.light : dx + dy > 0.5 ? metal.dark : metal.mid);
+      else put(x0 + x, y0 + y, ui.face);
+    }
+  }
+  const dir = ({ ne: [1, -1], nw: [-1, -1], e: [1, 0], w: [-1, 0] } as const)[f.needle ?? 'ne'];
+  put(x0 + r, y0 + r, ui.needle);
+  for (let k = 1; k < r; k++) put(x0 + r + dir[0] * k, y0 + r + dir[1] * k, ui.needle);
+  // The scale's top end: an instrument tick on the face.
+  if (n >= 7) put(x0 + r, y0 + 1, ui.on);
+}
+
+/** A sigil: its strokes in the magic ramp, light toward the upper-left half of the glyph, mid on the rest. */
+function drawSigil(f: Extract<MagitechFeature, { kind: 'sigil' }>, put: Put, t: Tones): void {
+  const rows = SIGILS[f.shape]!;
+  const cy = (rows.length - 1) / 2;
+  rows.forEach((row, y) => {
+    for (let x = 0; x < row.length; x++) if (row[x] === 'x') put(f.at[0] + x, f.at[1] + y, x - 2 + (y - cy) < 0 ? t.L : t.M);
+  });
+}
+
+function drawFeature(f: MagitechFeature, put: Put, soft: Put, t: Tones, metal: Metal, recolour: (x: number, y: number) => void, ui: Instrument): void {
+  if (f.kind === 'cell') return drawCell(f, put, soft, t, metal, ui);
+  if (f.kind === 'gauge') return drawGauge(f, put, metal, ui);
+  if (f.kind === 'sigil') return drawSigil(f, put, t);
   if (f.kind === 'glass') {
     const [x0, y0, w, h] = f.rect;
     for (let y = y0; y < y0 + h; y++) for (let x = x0; x < x0 + w; x++) recolour(x, y);
@@ -316,7 +449,7 @@ export interface MagitechPaint {
  * hull raster (glass recolours read it). Every pixel must land on a hull cell; ones that do not are reported and
  * dropped, so the silhouette can never change.
  */
-export function magitechPaint(id: string, m: Magitech, grid: readonly (readonly string[])[], base: Raster, palette: Palette): MagitechPaint {
+export function magitechPaint(id: string, m: Magitech, grid: readonly (readonly string[])[], base: Raster, palette: Palette, hull = true): MagitechPaint {
   const errors: string[] = [];
   const paint = new Map<number, Rgba>();
   const w = base.width;
@@ -326,6 +459,7 @@ export function magitechPaint(id: string, m: Magitech, grid: readonly (readonly 
   if (errors.length > 0) return { paint, errors };
   const t = tonesOf(m, palette);
   const metal = metalOf(m, palette);
+  const ui: Instrument = { face: palette.colour('steel', 4), needle: palette.colour('space-navy', 1), on: palette.colour('coolant-teal', 3), off: palette.colour('coolant-teal', 1) };
   const axis = m.axis ?? w;
   const ramp = RAMP[m.magic];
   const rampLen = palette.rampLength(ramp);
@@ -365,12 +499,13 @@ export function magitechPaint(id: string, m: Magitech, grid: readonly (readonly 
         const x = map(x0);
         if (inHull(x, y)) paint.set(y * w + x, c);
       };
-      drawFeature(f, put, soft, t, metal, recolour);
+      drawFeature(f, put, soft, t, metal, recolour, ui);
       if (off.size > 0) errors.push(`${id}: magitech feature ${i} (${f.kind}${reflect ? ', mirrored' : ''}) paints outside the hull at ${[...off].slice(0, 4).join(' ')}`);
     }
   });
   const wards = m.features.filter((f) => f.kind === 'ward');
-  if (wards.length !== 1 || wards[0]!.mirror) errors.push(`${id}: magitech needs exactly one ward stone, not mirrored (has ${wards.length})`);
+  // A hull carries exactly one ward stone (R2); a station, building or drone (R5 World) at most one.
+  if (hull ? wards.length !== 1 || wards[0]!.mirror : wards.length > 1 || wards.some((f) => f.mirror)) errors.push(`${id}: magitech needs ${hull ? 'exactly' : 'at most'} one ward stone, not mirrored (has ${wards.length})`);
   return { paint, errors };
 }
 

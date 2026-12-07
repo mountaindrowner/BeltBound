@@ -19,6 +19,14 @@
     "ramp": "space-navy",
     "tone": 0
   },
+  "magitech": {
+    "magic": "violet", "glint": false, "clasp": "steel",
+    "note": "Freeport Compact: a humstone cell clamped to the old carrier spine with a gauge bolted beside it, as scrappy as the rest.",
+    "features": [
+      {"kind": "cell", "at": [47, 29], "size": [4, 6], "ticks": "left", "level": 0.66},
+      {"kind": "gauge", "at": [52, 29], "size": 5, "needle": "nw"}
+    ]
+  },
   "legend": {
     "S": {
       "ramp": "steel",

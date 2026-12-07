@@ -65,7 +65,10 @@ export const spriteRecipeSchema = z.strictObject({
   engine: engineOverrideSchema.optional(),
   /** Hulls: bespoke articulated parts (M6-SHIP-ANIM-01; generic motion comes from art/recipes/ship-anim.json). */
   anim: animOverrideSchema.optional(),
-  /** Hulls: the Magitech layer (retrofit R2, tools/art/lib/magitech.ts): crystal features painted inside the outline. */
+  /**
+   * The Magitech layer (tools/art/lib/magitech.ts): crystal features painted inside the outline. Hulls (retrofit R2);
+   * stations, colony buildings and drones (R5 World: humstone cells, gauges, seams, sigils; no ward stone required).
+   */
   magitech: magitechSchema.optional(),
   collisionRadius: z.number().positive().optional(),
   legend: z.record(z.string().length(1), legendEntry),
@@ -73,6 +76,9 @@ export const spriteRecipeSchema = z.strictObject({
   anchors: z.array(anchorSchema),
 });
 export type SpriteRecipe = z.infer<typeof spriteRecipeSchema>;
+
+/** Kinds that may carry a Magitech layer: hulls (R2) and the world's recipe-built things (R5 World). */
+const MAGITECH_KINDS: ReadonlySet<string> = new Set(['hull', 'station', 'building', 'drone']);
 
 export function validateRecipe(recipe: SpriteRecipe, palette: Palette): string[] {
   const errors: string[] = [];
@@ -103,7 +109,9 @@ export function validateRecipe(recipe: SpriteRecipe, palette: Palette): string[]
   }
   if (recipe.engine && recipe.kind !== 'hull') errors.push(`${recipe.id}: only hulls carry an engine block`);
   if (recipe.anim && recipe.kind !== 'hull') errors.push(`${recipe.id}: only hulls carry an anim block`);
-  if (recipe.magitech && recipe.kind !== 'hull') errors.push(`${recipe.id}: only hulls carry a magitech layer`);
+  // R2 hulls; R5 World: stations, colony buildings and drones (a layer only, never a signature piece).
+  if (recipe.magitech && !MAGITECH_KINDS.has(recipe.kind)) errors.push(`${recipe.id}: only hulls, stations, buildings and drones carry a magitech layer`);
+  if (recipe.magitech?.signature && recipe.kind !== 'hull') errors.push(`${recipe.id}: only hulls carry a magitech signature piece`);
   if (recipe.magitech && errors.length === 0) errors.push(...recipeMagitech(recipe, palette).errors);
   if (recipe.magitech?.signature && errors.length === 0) errors.push(...signatureErrors(recipe.id, recipe.magitech, expandRows(recipe), rasterizeShaded(recipe, palette), recipe.pivot, palette));
   const partIds = new Set<string>();
@@ -134,13 +142,13 @@ export function expandRows(recipe: SpriteRecipe): string[][] {
  */
 export function recipeMagitech(recipe: SpriteRecipe, palette: Palette): MagitechPaint {
   if (!recipe.magitech) return { paint: new Map(), errors: [] };
-  return magitechPaint(recipe.id, recipe.magitech, expandRows(recipe), rasterizeShaded(recipe, palette), palette);
+  return magitechPaint(recipe.id, recipe.magitech, expandRows(recipe), rasterizeShaded(recipe, palette), palette, recipe.kind === 'hull');
 }
 
 /** The recipe's pixels: shaded rows, outline, then the Magitech layer (which only recolours hull pixels). */
 export function rasterizeRecipe(recipe: SpriteRecipe, palette: Palette): Raster {
   const out = rasterizeShaded(recipe, palette);
-  if (recipe.magitech) applyPaint(out, magitechPaint(recipe.id, recipe.magitech, expandRows(recipe), out, palette).paint, out.width);
+  if (recipe.magitech) applyPaint(out, magitechPaint(recipe.id, recipe.magitech, expandRows(recipe), out, palette, recipe.kind === 'hull').paint, out.width);
   return out;
 }
 

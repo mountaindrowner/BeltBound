@@ -1,0 +1,9 @@
+phone-dock-nine: sector sector.anchor.dock-nine, subject at 0,-80 (screen 362,45)
+phone-freeport: sector sector.drift.freeport, subject at 0,-80 (screen 352,45)
+phone-humstone: sector sector.drift.glass-shoal, subject at 1312,1320 (screen 492,135)
+phone-home: sector sector.anchor.dock-nine, subject at 660,-500 (screen 412,85)
+pc-dock-nine: sector sector.anchor.dock-nine, subject at 0,-80 (screen 520,60)
+pc-freeport: sector sector.drift.freeport, subject at 0,-80 (screen 500,60)
+pc-humstone: sector sector.drift.glass-shoal, subject at 1312,1320 (screen 780,240)
+pc-home: sector sector.anchor.dock-nine, subject at 660,-500 (screen 620,140)
+console errors: none

@@ -47,6 +47,7 @@ const asteroidFileSchema = z.strictObject({
       fronds: z.number().int().min(0).max(8).optional(),
       segments: z.number().int().min(0).max(12).optional(),
       inlays: z.number().int().min(0).max(12).optional(),
+      seams: z.number().int().min(0).max(6).optional(),
       stretch: z.number().min(1).max(2).optional(),
       cracks: z.number().int().min(0).max(8).optional(),
       lobes: z.number().int().min(2).max(4).optional(),
@@ -72,7 +73,7 @@ type AsteroidFile = z.infer<typeof asteroidFileSchema>;
 type AsteroidEntry = AsteroidFile['asteroids'][number];
 /** The size classes every look comes in (the domain's ASTEROID_KINDS). */
 const ROCK_SIZES = ['small', 'medium', 'large'] as const;
-const FEATURES = ['crystals', 'veins', 'pockets', 'vents', 'fronds', 'inlays'] as const;
+const FEATURES = ['crystals', 'veins', 'pockets', 'vents', 'fronds', 'inlays', 'seams'] as const;
 
 /** Expand the look grammar into explicit specs: the authored base rocks, then each family's forms and rich versions. */
 export function expandAsteroidLooks(file: AsteroidFile, errors: string[]): AsteroidEntry[] {

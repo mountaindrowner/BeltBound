@@ -20,6 +20,14 @@
     "tone": 0
   },
   "collisionRadius": 46,
+  "magitech": {
+    "magic": "violet", "glint": false, "clasp": "steel",
+    "note": "Choir of Routes: a humstone heart in the lantern hall, and the flight sigil the Choir cuts into each pier it blesses.",
+    "features": [
+      {"kind": "gem", "at": [48, 51], "size": 5, "cut": "diamond", "clasp": "none"},
+      {"kind": "sigil", "at": [25, 52], "shape": "square", "mirror": true}
+    ]
+  },
   "legend": {
     "A": {
       "ramp": "vela-alloy",

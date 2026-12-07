@@ -18,6 +18,13 @@
     "ramp": "space-navy",
     "tone": 0
   },
+  "magitech": {
+    "magic": "violet", "glint": false, "clasp": "vela-alloy",
+    "note": "Farwatch buoy: a humstone heart inside the sensor sphere.",
+    "features": [
+      {"kind": "glass", "rect": [10, 18, 4, 4], "from": "vela-alloy"}
+    ]
+  },
   "legend": {
     "M": {
       "ramp": "vela-alloy",

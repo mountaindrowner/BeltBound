@@ -55,6 +55,12 @@ export interface AsteroidSpec {
    */
   readonly inlays?: number | undefined;
   /**
+   * Humstone seams (Magitech R5 World): thin crystal seams running in the rock under the prisms, in the fleck ramp,
+   * lit on the face toward the light with a hard glint where each catches it. Drawn from their own seeded stream after
+   * everything else, so the rest of the rock is exactly as before. 0 = none.
+   */
+  readonly seams?: number | undefined;
+  /**
    * The look grammar's variety (M6-WORLD-01, docs/design/world-edges-and-rocks.md). None of these change what a rock
    * means; they are its form. Unset, the rock is drawn exactly as before.
    * `stretch`: a slab, the silhouette drawn out along a seeded axis (1 = round, up to 2).
@@ -236,6 +242,7 @@ export function generateAsteroid(spec: AsteroidSpec, palette: Palette): Raster {
   if ((spec.segments ?? 0) > 0) drawSegments(out, rng, spec, c, maxR, inside, palette);
   if ((spec.inlays ?? 0) > 0) drawInlays(out, rng, spec, c, maxR, inside, palette);
   if (crystals > 0) drawCrystals(out, rng, spec, c, maxR, (n / 2 - 1.5), palette);
+  if ((spec.seams ?? 0) > 0) drawSeams(out, spec, c, maxR, inside, palette);
   if (fronds > 0) drawFronds(out, rng, spec, c, maxR, n / 2 - 1.5, inside, palette);
   if ((spec.lode ?? 0) > 0) drawLode(out, rng, spec, bodies[0]!, inside, palette);
 
@@ -301,6 +308,42 @@ function drawCrystals(out: Raster, rng: SeededRandom, spec: AsteroidSpec, c: num
     }
     // A hard glint just short of the tip.
     out.set(Math.floor(bx + ux * length * 0.86), Math.floor(by + uy * length * 0.86), palette.colour('meridian-pale', 4));
+  }
+}
+
+/**
+ * Humstone seams: each a thin, fairly straight crystal seam across the face (a vein of the stone the prisms grow from),
+ * light where it faces the upper-left light and mid beyond the centre, with one glint pixel (the ramp's top) on its lit
+ * run. Never on the outer rim, so the silhouette stays the rock's. Its own random stream: adding seams moves nothing else.
+ */
+function drawSeams(out: Raster, spec: AsteroidSpec, c: number, maxR: number, inside: (x: number, y: number) => boolean, palette: Palette): void {
+  const rng = new SeededRandom((spec.seed * 7919 + 4099) >>> 0);
+  const top = palette.rampLength(spec.fleckRamp) - 1;
+  const interior = (x: number, y: number): boolean => inside(x, y) && inside(x - 1, y) && inside(x + 1, y) && inside(x, y - 1) && inside(x, y + 1);
+  for (let i = 0; i < (spec.seams ?? 0); i++) {
+    const a = rng.nextFloat() * Math.PI * 2;
+    const r = maxR * (0.3 + rng.nextFloat() * 0.3);
+    let x = c + Math.cos(a) * r;
+    let y = c + Math.sin(a) * r;
+    let heading = a + Math.PI + (rng.nextFloat() - 0.5) * 0.8;
+    const length = Math.max(4, Math.floor(maxR * (0.6 + rng.nextFloat() * 0.4)));
+    let glinted = false;
+    for (let k = 0; k < length; k++) {
+      const px = Math.round(x);
+      const py = Math.round(y);
+      if (interior(px, py)) {
+        const lit = px - c + (py - c) < 0;
+        let tone = lit ? Math.max(0, top - 2) : Math.max(0, top - 3);
+        if (lit && !glinted && k >= 2) {
+          tone = top;
+          glinted = true;
+        }
+        out.set(px, py, palette.colour(spec.fleckRamp, tone));
+      }
+      heading += (rng.nextFloat() - 0.5) * 0.35;
+      x += Math.cos(heading);
+      y += Math.sin(heading);
+    }
   }
 }
 

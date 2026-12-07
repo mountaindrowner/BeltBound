@@ -20,6 +20,16 @@
     "ramp": "space-navy",
     "tone": 0
   },
+  "magitech": {
+    "magic": "violet", "glint": false, "clasp": "klykk-brass",
+    "note": "Klykk Mutual: a humstone core under the glass dome, and small stones set into the brass joints of the three arms, the way Klykk ships carry their stones.",
+    "features": [
+      {"kind": "glass", "rect": [40, 51, 16, 13]},
+      {"kind": "gem", "at": [46, 33], "size": 3, "cut": "diamond", "clasp": "none"},
+      {"kind": "gem", "at": [26, 67], "size": 3, "cut": "diamond", "clasp": "none"},
+      {"kind": "gem", "at": [66, 67], "size": 3, "cut": "diamond", "clasp": "none"}
+    ]
+  },
   "legend": {
     "S": {
       "ramp": "steel",

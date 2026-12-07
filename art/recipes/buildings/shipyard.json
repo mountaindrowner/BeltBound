@@ -14,6 +14,13 @@
     "ramp": "space-navy",
     "tone": 0
   },
+  "magitech": {
+    "magic": "violet", "glint": true, "clasp": "steel",
+    "note": "The hull in the cradle has its humstone core seated.",
+    "features": [
+      {"kind": "glass", "rect": [9, 8, 2, 1]}
+    ]
+  },
   "legend": {
     "S": { "ramp": "steel", "tone": 2, "shade": "auto" },
     "s": { "ramp": "steel", "tone": 1, "shade": "flat" },
