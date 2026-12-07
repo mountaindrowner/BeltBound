@@ -42,6 +42,21 @@ These are the real gates between "a lot built" and "a game ready to ship".
 | Chapter 7 (Red Meridian), chapter 8 (Terminus), endings and endgame | **E** |
 | Full catalogue (hulls, equipment, languages, factions, missions) | **F** |
 
+## Phase order, reconsidered (2026-12-07, lead's proposal; owner may reorder)
+
+Since the last Play build (v46) the game took on the Magitech direction: magic engines and wakes, Arcshell, the HUD, hull magic and signature pieces, the new words and opening, four sigils, the Ninth sanctum and the Quor chord field. All of it is candidate and nobody has played it. The order below puts playing it first, finishes the new direction before the story's last chapters are built, and keeps new systems behind a paper and an owner yes.
+
+1. **Play the magic.** One Play build with everything since v46, the small known fixes, the owner plays 20 to 30 minutes, the lead fixes what breaks.
+2. **Finish the Magitech retrofit.** R5 world (stations, colony buildings, asteroids with humstone veins, drones), R6 sound (shimmer layer, the Arcshell power-down), then the Morrow, the Pelagi and the Chantry people. R7 paid portraits waits for a budget.
+3. **Ship life.** The framework and the starter ships, then every hull (about 130 h; showcase v2 `docs/design/ship-life/`). Runs beside 2 (different code).
+4. **Words pass** for chapters 1 to 6 in the measured-magic voice (bible addendum). Voices stay off for now (owner, 2026-12-07).
+5. **Menus and moments.** Station menus rework (P3), the dialogue box (P4), docking and jump sequences (P8), living stations (P7), defeat moments.
+6. **Finish the story.** Red Meridian and chapter 7 (restart from the saved work), Terminus and chapter 8, the three endings, built with the magic from the start.
+7. **Deeper systems, one at a time, paper first.** Ship builder, shield bumps, the home rock paper, the economy retune, mini-games, crew.
+8. **Real people and real phones, then release.** Newcomer tests, long playthroughs, device performance, packaging, licences, owner sign-off. Phases G and H below.
+
+The lettered phases below are the earlier plan (2026-11-30), kept for reference; their items fold into the steps above.
+
 ## Phases
 
 The phases run in dependency order, not on a calendar. Each ends with a playable build, evidence, and the owner's look.
