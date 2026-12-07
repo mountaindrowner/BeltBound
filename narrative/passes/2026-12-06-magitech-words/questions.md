@@ -23,7 +23,14 @@ Ticket Magitech R4, part 1, 2026-12-06. Each question is in plain words with a s
 | 15 | Approved text goes in with its recordings | **Answered: yes in spirit** ("make sure that relevant texts are changed"). |
 | 16 | The Quor's teaching on screen | **Replaced** by the opening proposal (`../2026-12-07-magitech-voice/opening-proposal.md`), which shows it in play. |
 
-### Still open (each with a suggested answer)
+### Owner answers, later on 2026-12-07
+
+- **1, the words:** D, "Shields that sing" ("Like shield words"). Applied in M7-WORDS-01 (`../2026-12-07-magitech-voice/words-d-applied.md`), with magic measured like a science (addendum §2).
+- **5, the first new people:** the Chantry, then the Druse, each its own ticket.
+- **6, the name clash:** the Chantry's Lantern becomes Taper.
+- **2, 3 and 4 are still open:** Ward or Shield names for the shield gear (today's Shield names are kept meanwhile, the Ward text is ready), word-only edits inside `src/domain` (listed, not made), and the opening.
+
+### Still open on 2026-12-07, first round (each with a suggested answer)
 
 1. **Which set of words?** Four complete stylings are in `../2026-12-07-magitech-voice/vocabulary-options.md`: A keeps every word and only renames quartz to humstone; B uses ward, ring and locked on screen; C goes full sorcery (aegis, song, runes); D keeps Shield, Heat, Power and Lock on screen and puts the magic in what things are made of (humstone core, ward gear, sigils, spells). This choice also settles questions 2, 3 and 8. *Suggested: D. It reads at a glance on a phone and still feels like magic. It re-records 10 clips.*
 2. **Ward gear with a Shield bar.** In D, the bar says Shield, while the gear you approved says Ward (Ward booster, Ward coil, Ward array, Ward wall, Helix ward frigate). The idea: a ward is the stone that casts the shield. Is that clear enough, or should the gear go back to Shield names? *Suggested: keep the Ward gear. If you prefer Shield names, 7 fewer clips need re-recording.*

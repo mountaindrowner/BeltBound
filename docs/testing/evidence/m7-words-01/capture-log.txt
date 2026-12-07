@@ -1,0 +1,14 @@
+phone-hud-locked: heat label "LOCKED 2s" [vrow]; lines with the words: "LOCKED 2s"
+phone-ship-locked: heat label "LOCKED 3s" [vrow]; lines with the words: "LOCKED 3s"
+phone-workshop-damper: heat label "Heat 0" [vrow]; lines with the words: "Crystal damper" / "Crystal damper" / "Damping collars on the core's humstone and a coolant loop: sheds 8 more heat a second, so guns and cutters run longer before they lock."
+phone-workshop-booster: heat label "Heat 0" [vrow]; lines with the words: "Shield booster" / "Shield booster" / "A second shield emitter with its own humstone: forty more points of shield before anything reaches the hull."
+phone-cargo-humstone: heat label "Heat 0" [vrow]; lines with the words: "Humstone"
+phone-market-humstone: heat label "Heat 0" [vrow]; lines with the words: "Humstone" / "Humstone" / "Humstone"
+pc-hud-locked: heat label "LOCKED 2s" [vrow]; lines with the words: "LOCKED 2s"
+pc-ship-locked: heat label "LOCKED 3s" [vrow]; lines with the words: "LOCKED 3s"
+pc-workshop-damper: heat label "Heat 0" [vrow]; lines with the words: "Crystal damper" / "Crystal damper" / "Damping collars on the core's humstone and a coolant loop: sheds 8 more heat a second, so guns and cutters run longer before they lock."
+pc-workshop-booster: heat label "Heat 0" [vrow]; lines with the words: "Shield booster" / "Shield booster" / "A second shield emitter with its own humstone: forty more points of shield before anything reaches the hull."
+pc-cargo-humstone: heat label "Heat 0" [vrow]; lines with the words: "Humstone"
+pc-market-humstone: heat label "Heat 0" [vrow]; lines with the words: "Humstone" / "Humstone" / "Humstone"
+console errors: none
+expected words: all on screen

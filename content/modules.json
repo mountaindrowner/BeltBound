@@ -17,7 +17,7 @@
       "power": 18,
       "price": 900,
       "effects": { "miningRateMilli": 3000, "heatPerSecond": 7 },
-      "description": "Hotter focus, half again the extraction rate, and a bigger bite of the reactor."
+      "description": "A hotter-tuned focus stone: half again the extraction rate, and a bigger bite of the core."
     },
     {
       "id": "module.utility.cargo-rack",
@@ -144,7 +144,7 @@
       "kit": "kit.module.shield-emitter",
       "editions": ["efficient", "heavy", "precision"],
       "effects": { "shield": { "capacity": 40 } },
-      "description": "A second shield emitter: forty more points of shield before anything reaches the hull."
+      "description": "A second shield emitter with its own humstone: forty more points of shield before anything reaches the hull."
     },
     {
       "id": "module.defence.armour-tile",
@@ -180,13 +180,13 @@
     },
     {
       "id": "module.defence.thermal-sink",
-      "name": "Thermal sink",
+      "name": "Crystal damper",
       "slotType": "utility",
       "power": 0,
       "price": 1100,
       "kit": "kit.module.radiator",
       "effects": { "cooling": 8 },
-      "description": "Radiator fins and a coolant loop: sheds 8 more heat a second, so guns and cutters run longer before they lock."
+      "description": "Damping collars on the core's humstone and a coolant loop: sheds 8 more heat a second, so guns and cutters run longer before they lock."
     },
     {
       "id": "module.defence.phase-screen",

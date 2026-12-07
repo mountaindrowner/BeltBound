@@ -685,7 +685,7 @@
           "text": "Prepare the expedition and launch",
           "objectives": [
             { "id": "launch", "kind": "expedition", "expedition": "expedition.great-haul", "status": "launched", "text": "Fill the manifest and launch the Great Haul at Procession Watch (Expedition tab)", "short": "Launch the Great Haul" },
-            { "id": "coolant", "kind": "carry", "resource": "resource.coolant", "units": 10, "optional": true, "text": "Take 10 coolant aboard before launch (advised: each unit vents an overheat)", "short": "Take coolant aboard" },
+            { "id": "coolant", "kind": "carry", "resource": "resource.coolant", "units": 10, "optional": true, "text": "Take 10 coolant aboard before launch (advised: each unit clears a heat lock)", "short": "Take coolant aboard" },
             { "id": "escort", "kind": "escort", "expedition": "expedition.great-haul", "outcome": "hired", "optional": true, "text": "Hire a contract escort (advised: escrow, paid on arrival)", "short": "Hire an escort" },
             { "id": "meet-rill", "kind": "flag", "key": "rill.met", "at": "contact.rill", "optional": true, "text": "Hear the news, and the bands, from Rill at the lane beacon by the Watch", "short": "Hear Rill's news" }
           ],

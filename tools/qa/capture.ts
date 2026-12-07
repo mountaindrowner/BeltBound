@@ -2856,12 +2856,12 @@ async function crownbreakerFight(browser: Browser, crownSave: string): Promise<v
         }
       }
       const heat = ((await page.locator('#heat-label').textContent()) ?? '').trim();
-      heatPeak = Math.max(heatPeak, heat.startsWith('OVERHEATED') ? 100 : Number(heat.match(/^Heat (\d+)/)?.[1] ?? 0));
-      if (overheat === '' && heat.startsWith('OVERHEATED')) {
+      heatPeak = Math.max(heatPeak, heat.startsWith('LOCKED') ? 100 : Number(heat.match(/^Heat (\d+)/)?.[1] ?? 0));
+      if (overheat === '' && heat.startsWith('LOCKED')) {
         overheat = heat;
         // Read again now (`t` is from before the heat label was read).
         const locked = (await state()).systems.overheatedTick;
-        check(locked !== null, 'the heat bar says OVERHEATED: the guns should be locked');
+        check(locked !== null, 'the heat bar says LOCKED: the guns should be locked');
         await player.shot('135-jackal-overheated.png');
       }
       await page.waitForTimeout(70);

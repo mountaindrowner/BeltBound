@@ -5484,17 +5484,17 @@
    "file": "mara-drift-lane.bring.p2.mp3",
    "preset": "comms",
    "speaker": "mara-venn",
-   "recipe": "c0342a47aa2f9062de4dd52c97ca0887eb1c2b5f0c3ea3675e8e68e80054470f",
+   "recipe": "f2008dfe812b11cfe5859ebfd26df1f4faf094675d47ce291a75f6fb993f6719",
    "engines": [
     "kokoro:af_bella*0.8+af_nicole*0.2@1.04"
    ],
-   "gainDb": -7.42,
-   "seconds": 11.69,
-   "peakDb": -3.67,
-   "lufs": -18.04,
-   "truePeakDb": -3.62,
-   "bytes": 70752,
-   "sha256": "73fe648485cdd0fa4fe87accedbbb0f221c21977f2a42b94253664b0815989d8"
+   "gainDb": -7.22,
+   "seconds": 11.815,
+   "peakDb": -4.23,
+   "lufs": -18.01,
+   "truePeakDb": -4.18,
+   "bytes": 71472,
+   "sha256": "41945a19629430679782241a94ef517dd6b6e9a5a03c9bf4a63aa61247af381b"
   },
   {
    "id": "mara-drift-lane.hail",
@@ -10431,17 +10431,17 @@
    "file": "pipcard.lesson-extra-spots-why.mp3",
    "preset": "intercom",
    "speaker": "pip",
-   "recipe": "f91ca4c364387bb0da8776f0b7d089848c4faab29ba0f36844ba00b237ca6d75",
+   "recipe": "897f4188026972f4b5718646bbb15b1ff82fb0f9b21ad4bb6b76fffd38765743",
    "engines": [
     "kokoro:am_puck*0.6+am_michael*0.4@1.02"
    ],
-   "gainDb": 17.77,
-   "seconds": 10.485,
-   "peakDb": -2.93,
-   "lufs": -18.18,
-   "truePeakDb": -2.88,
-   "bytes": 63408,
-   "sha256": "da676afeb74ce21317a32bd1e8221892d589a0b6e3197b4e81a647ba80a8b1eb"
+   "gainDb": 16.9,
+   "seconds": 10.285,
+   "peakDb": -2.84,
+   "lufs": -18.07,
+   "truePeakDb": -2.78,
+   "bytes": 62256,
+   "sha256": "1ceb8c01ecf2bfcd8981d1393aeb1e1844ec0bc1e109bf0c34baffda4135215d"
   },
   {
    "id": "pipcard.lesson-fusion",
@@ -14443,17 +14443,17 @@
    "file": "sorrel-harbourmaster.trade.mp3",
    "preset": "working",
    "speaker": "sorrel-vane",
-   "recipe": "7461987c764bcac7669ac2bbddb802095e3f2a49304e395287e8119b17a9e20f",
+   "recipe": "9f7a22e31984566ca306fbba3a4341d0511354f4fd1713734d8cabedfddcdbd2",
    "engines": [
     "kokoro:af_bella*0.33+af_nicole*0.22+im_nicola*0.45@1.12"
    ],
-   "gainDb": 10.56,
-   "seconds": 8.394,
-   "peakDb": -3.48,
-   "lufs": -17.93,
-   "truePeakDb": -3.25,
-   "bytes": 50880,
-   "sha256": "3bb1dba5fde2c364f3822fa73af37ea299a75359b570b6d2f0c9aac64b015eb8"
+   "gainDb": 18.1,
+   "seconds": 8.291,
+   "peakDb": -3.1,
+   "lufs": -18.2,
+   "truePeakDb": -3.06,
+   "bytes": 50304,
+   "sha256": "668a255ebe275a3cf634c43297b0e4b65288fac9099964bafade8ee34bb1cdf7"
   },
   {
    "id": "sorrel-harbourmaster.trade.p2",

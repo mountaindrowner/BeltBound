@@ -100,7 +100,7 @@
     "trade": {
       "voice": ["sorrel-harbourmaster.trade", "sorrel-harbourmaster.trade.p2", "sorrel-harbourmaster.trade.p3"],
       "speaker": "Sorrel Vane",
-      "text": "[[CARBON]], [[QUARTZ]] and [[FERRITE PLATES]] are cheap here; the Armada keeps giving them up. Cinder and Dock Nine pay well for all three.\n\nThe [[TRADE]] tab remembers every station you have seen and works out a hold's run.\n\nThe Compact pays a bounty to captains who prove a lane pays: turn six hundred credits on Freeport goods and I will record it.",
+      "text": "[[CARBON]], [[HUMSTONE]] and [[FERRITE PLATES]] are cheap here; the Armada keeps giving them up. Cinder and Dock Nine pay well for all three.\n\nThe [[TRADE]] tab remembers every station you have seen and works out a hold's run.\n\nThe Compact pays a bounty to captains who prove a lane pays: turn six hundred credits on Freeport goods and I will record it.",
       "choices": [
         {
           "id": "ways",

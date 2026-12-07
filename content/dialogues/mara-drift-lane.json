@@ -14,7 +14,7 @@
     "bring": {
       "voice": ["mara-drift-lane.bring", "mara-drift-lane.bring.p2"],
       "speaker": "Mara Venn",
-      "text": "Two [[FUEL CELLS]], because nobody in the Freeport gives credit on a jump. And an empty [[HOLD]].\n\nDrift carbon and quartz go for nothing over there and fetch real money in Cinder and at Dock Nine.\nMind the brokers: the Freeport takes a slice of every trade.",
+      "text": "Two [[FUEL CELLS]], because nobody in the Freeport gives credit on a jump. And an empty [[HOLD]].\n\nDrift carbon and humstone go for nothing over there and fetch real money in Cinder and at Dock Nine.\nMind the brokers: the Freeport takes a slice of every trade.",
       "choices": [
         { "id": "papers", "text": "And these papers?", "next": "papers", "effects": [] },
         { "id": "ok", "text": "Two cells and an empty hold.", "next": null, "effects": [] }
