@@ -298,6 +298,7 @@ const WORDS: Readonly<Record<LiveAction['kind'], { readonly word: string; readon
   recover: { word: 'TOW', icon: 'tow' },
   lure: { word: 'LURE', icon: 'lure' },
   power: { word: 'POWER', icon: 'power' },
+  strike: { word: 'STRIKE', icon: 'attack' },
 };
 
 export function actionWord(kind: LiveAction['kind']): { readonly word: string; readonly icon: HudIcon } {
@@ -434,6 +435,8 @@ export function targetInfo(target: TargetView): TargetInfoView {
   if (target.reading) lines.push({ icon: 'scan', text: target.reading.text });
   // A rock's look, read out (M6-WORLD-01): size class, a rich lode, how hard it cuts.
   for (const l of target.look ?? []) lines.push({ icon: 'mine', text: l });
+  // A Quor bell's scanner readout (M7-ALIEN-01): measured, and honest about what it cannot read.
+  for (const l of target.chord ?? []) lines.push({ icon: 'scan', text: l });
   const codex = reading === undefined ? null : target.kind === 'creature' ? { tab: 'creatures' as const, id: reading.species } : target.kind === 'person' && reading.sentient ? { tab: 'peoples' as const, id: reading.species } : null;
   return { name: target.name, title: target.boss?.title ?? null, kind: target.kind, kindIcon: KIND_ICON[target.kind], kindLabel: kindLabel(target), sprite: target.sprite, hint, lines, codex, glyph: target.glyph ?? null };
 }

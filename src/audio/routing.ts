@@ -230,6 +230,11 @@ export function cueForEvent(e: GameEvent): string | null {
     case 'WardRippled': return null; // drawn: the shield's hit sound plays
     // M7-SANCTUM-01: a sanctum's keeper greets you with the glass chime (a Quor speaks in pitch).
     case 'SanctumHailed': return 'creature.glass-chime';
+    // M7-ALIEN-01, the Quor chord field: existing cues until it gets its own (a struck bell rings like the glass chime).
+    case 'ChordNodeEntered': return e.first ? 'comms.pip' : null;
+    case 'BellStruck': return 'creature.glass-chime';
+    case 'StandingNode': return null; // the seam's discovery cue plays
+    case 'SeamShown': return 'explore.discovery';
     default: {
       const unhandled: never = e;
       return unhandled;

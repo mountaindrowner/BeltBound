@@ -32,6 +32,7 @@ import { consoleAt, powerBlocker, routePower } from './vaults.ts';
 import { handOverRescues } from './rescue.ts';
 import { checkPilotName } from './pilot.ts';
 import { isSanctum, sanctumRefitBlocker } from './sanctum.ts';
+import { STRIKE_REFUSALS, strikeBell, strikeBlocker } from './chord-bells.ts';
 
 export type Command =
   | { readonly id: string; readonly type: 'SelectTarget'; readonly target: string | null }
@@ -63,6 +64,8 @@ export type Command =
   | { readonly id: string; readonly type: 'Build'; readonly def: string; readonly socket: number }
   | { readonly id: string; readonly type: 'SetRecipe'; readonly building: string; readonly recipe: string | null }
   | { readonly id: string; readonly type: 'SetFiring'; readonly firing: boolean }
+  /** One shot at a Quor bell (M7-ALIEN-01, src/domain/chord-bells.ts): it answers at half the beat for the visit. */
+  | { readonly id: string; readonly type: 'StrikeBell'; readonly landmark: string }
   | { readonly id: string; readonly type: 'Repair' }
   | { readonly id: string; readonly type: 'BuyHull'; readonly hull: string }
   | { readonly id: string; readonly type: 'Jump'; readonly gate: string }
@@ -655,6 +658,13 @@ function execute(content: Content, state: GameState, command: Command): Exec {
         if (shipStats(content, state).weapons.length === 0) return fail('no-weapon', 'fit a weapon at a station workshop first');
       }
       return done({ ...state, combat: { ...state.combat, firing: command.firing } }, { type: 'FiringChanged', firing: command.firing });
+    }
+
+    case 'StrikeBell': {
+      const blocker = strikeBlocker(content, state, command.landmark);
+      if (blocker !== null) return fail(blocker, STRIKE_REFUSALS[blocker]);
+      const events: GameEvent[] = [];
+      return done(strikeBell(content, state, command.landmark, events), ...events);
     }
 
     case 'Repair': {

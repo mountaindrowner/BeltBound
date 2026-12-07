@@ -311,6 +311,7 @@ async function boot(): Promise<void> {
       : action.kind === 'claim' ? game.dispatch({ type: 'Claim', site: target.id })
       : action.kind === 'talk' ? game.dispatch({ type: 'Talk', contact: target.id })
       : action.kind === 'attack' ? game.dispatch({ type: 'SetFiring', firing: true })
+      : action.kind === 'strike' ? game.dispatch({ type: 'StrikeBell', landmark: target.id })
       : action.kind === 'cease' ? game.dispatch({ type: 'SetFiring', firing: false })
       : action.kind === 'jump' ? game.dispatch({ type: 'Jump', gate: target.id })
       : action.kind === 'salvage' ? game.dispatch({ type: 'Salvage', landmark: target.id })

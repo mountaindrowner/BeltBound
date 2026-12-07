@@ -2354,9 +2354,10 @@
           "kind": "wreck",
           "sprite": "hull.quor.bell",
           "rotation": 0.9,
-          "x": 3300,
-          "y": -1900,
+          "x": -4350,
+          "y": -100,
           "collisionRadius": 0,
+          "alienField": { "people": "quor", "beatSeconds": 4, "phase": 0, "reach": 300 },
           "description": "A Quor prospector rung so long by the crystals round it that it shattered in sympathy. It still hums, a little flat.",
           "salvage": {
             "credits": 260,
@@ -2418,6 +2419,7 @@
           "rotation": 2.8,
           "x": -4700,
           "y": 0,
+          "alienField": { "people": "quor", "beatSeconds": 3.4, "phase": 0.45, "reach": 300 },
           "description": "A Quor bell-ship that came looking for the Tuning Fork and found the same note. It still hums when the Shoal turns.",
           "salvage": {
             "credits": 200,

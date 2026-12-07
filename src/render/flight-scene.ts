@@ -58,6 +58,7 @@ import { ShieldFx, type ShieldBody } from './shield-fx.ts';
 import { graphicsSink, SanctumView, drawStatic, type SanctumSink } from './sanctum-fx.ts';
 import { isSanctum, portsOf, stationCharted } from '../domain/sanctum.ts';
 import { SpellFx, type SeedView } from './spell-fx.ts';
+import { ChordFx, type ChordSink } from './chord-fx.ts';
 import { rippleWard, sunseedOf } from '../domain/sigils.ts';
 import { bubbleAxes, impactSize, patternFor, rimPoint } from './shield-look.ts';
 
@@ -237,6 +238,21 @@ export class FlightScene extends Phaser.Scene {
   /** The far side of the wards' ripples, far facets and the idle shimmer (Magitech R1b): under the hulls, over the wakes. */
   private wardBack!: Phaser.GameObjects.Graphics;
   private wardBackSink: { fill(colour: number, x: number, y: number, w: number, h: number): void } = { fill: () => undefined };
+  /**
+   * The Quor chord field (M7-ALIEN-01, src/render/chord-fx.ts): its rings' far halves behind the bell-ships
+   * (`chordBack`, under the landmarks) and their near halves, the nodes and the markers over them (`chordFront`).
+   */
+  private readonly chord = new ChordFx();
+  private chordBack!: Phaser.GameObjects.Graphics;
+  private chordFront!: Phaser.GameObjects.Graphics;
+  private readonly chordBackSink: ChordSink = {
+    line: (c, x0, y0, x1, y1) => void this.chordBack.lineStyle(1, c, 1).lineBetween(x0, y0, x1, y1),
+    fill: (c, x, y, w, h) => void this.chordBack.fillStyle(c, 1).fillRect(x, y, w, h),
+  };
+  private readonly chordFrontSink: ChordSink = {
+    line: (c, x0, y0, x1, y1) => void this.chordFront.lineStyle(1, c, 1).lineBetween(x0, y0, x1, y1),
+    fill: (c, x, y, w, h) => void this.chordFront.fillStyle(c, 1).fillRect(x, y, w, h),
+  };
   /** Point defence kills and missile hits: a small pop where it happened. Render-only. */
   private pops: { x: number; y: number; age: number; colour: number; from: { x: number; y: number } | null }[] = [];
   private readonly rocks = new Map<string, Phaser.GameObjects.Image>();
@@ -525,11 +541,15 @@ export class FlightScene extends Phaser.Scene {
     for (const c of sector.contacts) this.contactSprites.set(c.id, this.placeSprite(c.sprite, c.x, c.y, c.heading).setVisible(false));
     for (const site of sector.claimSites) this.add.image(site.x, site.y, 'sprites', site.sprite);
     for (const g of sector.gates) this.placeSprite('station.union.jump-gate', g.x, g.y, 0);
+    // The chord field's far halves pass behind the bell-ships; its near halves and nodes over them (M7-ALIEN-01).
+    this.chordBack = this.add.graphics();
     for (const l of sector.landmarks) {
       const meta = this.deps.registry.sprites[l.sprite]!;
       const img = this.add.image(l.x, l.y, 'sprites', l.sprite).setOrigin(meta.pivot[0] / meta.size[0], meta.pivot[1] / meta.size[1]).setRotation(quantizeHeading(l.rotation));
       this.landmarkSprites.set(l.id, img);
     }
+    this.chordFront = this.add.graphics();
+    this.chord.reset();
     this.syncLandmarks();
     this.syncNacre();
 
@@ -1549,6 +1569,9 @@ export class FlightScene extends Phaser.Scene {
       if (e.type === 'ModuleInstalled' || e.type === 'ModuleRemoved' || e.type === 'ShipSwitched') this.shipSpriteId = '';
       // A Falserock woke (its rock goes) or settled back (its rock returns), or one was killed (its rock is gone).
       if (e.type === 'FalserockWoke' || e.type === 'FalserockSettled' || e.type === 'EnemyDestroyed') rocksChanged = true;
+      // The Quor chord field (M7-ALIEN-01): a bell struck rings out; the seam under the standing node is a new rock.
+      if (e.type === 'BellStruck') this.chord.strike(e.x, e.y, this.fxClock);
+      if (e.type === 'SeamShown') rocksChanged = true;
     }
     if (rocksChanged) this.syncRocks();
     this.syncColony();
@@ -2755,6 +2778,7 @@ export class FlightScene extends Phaser.Scene {
     this.fx.drawWake(this.deps.isPaused() ? 0 : delta, this.deps.reducedMotion());
     this.syncAllies();
     this.syncEscorts();
+    this.drawChord(x, y, alpha);
     this.drawOverlay(sx, sy, heading, delta);
     if (state.dockedAt === null) this.engineLight(sx, sy, heading, this.shipMeta, ship.throttle, 0);
     this.publishLights();
@@ -2763,6 +2787,36 @@ export class FlightScene extends Phaser.Scene {
     this.timing.sim[i] = t1 - t0;
     this.timing.update[i] = performance.now() - t1;
     this.timing.interval[i] = delta;
+  }
+
+  /** The Quor chord field (M7-ALIEN-01): rings, nodes, the next node's brackets, the standing node and strikes. */
+  private drawChord(x: number, y: number, alpha: number): void {
+    this.chordBack.clear();
+    this.chordFront.clear();
+    const { game } = this.deps;
+    const state = game.state;
+    const cam = this.cameras.main;
+    const w = cam.width / cam.zoom;
+    const h = cam.height / cam.zoom;
+    this.chord.frame(
+      {
+        sector: sectorOf(game.content, state),
+        flags: state.flags,
+        tick: state.tick,
+        alpha: this.deps.isPaused() ? 0 : alpha,
+        shipX: x,
+        shipY: y,
+        viewX: cam.scrollX + (cam.width - w) / 2,
+        viewY: cam.scrollY + (cam.height - h) / 2,
+        viewW: w,
+        viewH: h,
+        still: this.deps.reducedMotion(),
+        docked: state.dockedAt !== null,
+        nowMs: this.fxClock,
+      },
+      this.chordBackSink,
+      this.chordFrontSink,
+    );
   }
 
   /** Speed as a share of the fitted top speed (the speed gauge's number, src/application/hud-views.ts). */

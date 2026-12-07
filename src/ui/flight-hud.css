@@ -112,6 +112,31 @@
   display: none;
 }
 
+/*
+ * The Quor chord field's tag (M7-ALIEN-01): a small readout after the Arcshell bar, in the HUD's own type. In a node it
+ * is boxed in the Quor's lilac (the field's colour, not our violet); under a lone ring it is dim and struck through
+ * (shape as well as colour); the next node charted is plain teal, an instrument reading.
+ */
+#chord-tag {
+  font-size: 0.78em;
+  font-weight: normal;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  color: var(--teal-4);
+}
+
+#chord-tag[data-kind='node'] {
+  color: #f1d9ff;
+  outline: 1px solid #bba5e5;
+  outline-offset: 1px;
+  padding: 0 2px;
+}
+
+#chord-tag[data-kind='ring'] {
+  color: var(--steel-3);
+  text-decoration: line-through;
+}
+
 /* Heat: the ramp is pinned to the whole bar (its width is the vitals column), so the colour says how far it has rung. */
 #heat-fill {
   background: var(--heat-ramp) 0 0 / calc(104px * var(--hk)) 100% no-repeat, var(--heat);

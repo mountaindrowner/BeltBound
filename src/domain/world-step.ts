@@ -34,6 +34,7 @@ import { knocksLoose, stepMeteoroids } from './rocks.ts';
 import { stepRandomEncounters } from './random-encounters.ts';
 import { noteFought } from './hostile-log.ts';
 import { stepSanctums } from './sanctum.ts';
+import { stepChord } from './chord.ts';
 
 /** One unit of ore is extracted each time the accumulator reaches this. */
 const UNIT_THRESHOLD = 1000 * SIM_HZ;
@@ -160,6 +161,8 @@ export function stepWorld(content: Content, state: GameState, input: FlightInput
   next = stepCombat(content, next, events);
   // PIP logs what was fought this tick (M6-SIM-01): the Workshop's battle sim plays the log back.
   next = noteFought(content, state, next, events, combatFrom);
+  // The Quor chord field's news: coming into a node (src/domain/chord.ts; its effects ran inside combat and heat).
+  next = stepChord(content, state, next, events);
   next = stepBoarding(content, next, events);
   // Random encounters after the fight is judged (a group cleared this tick is paid) and before missions (src/domain/random-encounters.ts).
   next = stepRandomEncounters(content, next, engaged, events, combatFrom);

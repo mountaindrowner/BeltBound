@@ -178,6 +178,8 @@ const sectorSchema = z.strictObject({
         teaches: z.strictObject({ language: id('language'), phrase: z.string() }).nullable().default(null),
         recover: z.strictObject({ hull: id('hull'), conditionPermille: z.number().int().min(100).max(1000), station: id('station'), credits: z.number().int().min(0).max(1_000_000) }).nullable().default(null),
         rescue: z.strictObject({ item: id('resource'), station: id('station') }).nullable().default(null),
+        // M7-ALIEN-01: an alien field round the landmark (src/domain/alien-field.ts); the Quor chord field only so far.
+        alienField: z.strictObject({ people: z.literal('quor'), beatSeconds: z.number().min(1).max(20), phase: z.number().min(0).max(1), reach: z.number().int().min(60).max(1200) }).nullable().default(null),
       }),
     )
     .default([]),

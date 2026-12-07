@@ -887,6 +887,14 @@ export type GameEvent =
   | { readonly type: 'EdgeEntered'; readonly sector: string; readonly first: boolean }
   /** At the wilds limit: the autopilot has the helm and is turning back. */
   | { readonly type: 'EdgeRecall'; readonly sector: string }
+  /** The Quor chord field (M7-ALIEN-01, src/domain/chord.ts): the ship came into a node; `first`: the first time ever. */
+  | { readonly type: 'ChordNodeEntered'; readonly first: boolean }
+  /** A Quor bell struck by your guns (src/domain/chord-bells.ts): it answers at half the beat for the rest of the visit. */
+  | { readonly type: 'BellStruck'; readonly landmark: string; readonly x: number; readonly y: number }
+  /** Every Quor bell of the sector struck: their answers meet at a standing node. */
+  | { readonly type: 'StandingNode'; readonly sector: string; readonly x: number; readonly y: number }
+  /** A humstone seam showed at the standing node: a rock added to the field. */
+  | { readonly type: 'SeamShown'; readonly asteroid: string; readonly x: number; readonly y: number }
   /** Back inside, the autopilot hands the helm back. */
   | { readonly type: 'EdgeReleased'; readonly sector: string }
   /** The ship knocked a meteoroid loose; `speed` is the closing speed in units a second. */

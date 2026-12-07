@@ -1105,6 +1105,16 @@ Whisper base.en (`tools/voice/asr-check.py`), word error per clip against its ow
 | `kade-crownbreaker.fight-warn.p2` | Captain Kade | comms | 7.59 s | 45 KB | -17.98 | -4.72 | `566f34327f01` (re-rendered) |
 | `rook-helix-gate.ship` | Director Sable Rook | comms | 11.46 s | 68 KB | -18.04 | -4.63 | `256685e9435b` (re-rendered) |
 | `ivo-ore-crown.kade-options` | Ivo Serrat | comms | 12.59 s | 74 KB | -18 | -5.02 | `8910fbdb8a33` (re-rendered) |
+## The Quor chord field (M7-ALIEN-01; 2 clips new, 123 KB, 20.8 s)
+
+PIP's two news lines for the chord field (`CHORD_NEWS` in `src/application/event-news.ts`; pass record `narrative/passes/2026-12-07-quor-chord/words.md`): the first time the ship sits in a node, and the humstone seam under the standing node. Rendered offline with the same tool, model and cast as above (`node tools/voice/render.ts --stale`; Kokoro-82M ONNX, PIP's cast voice, intercom chain); no cast or pronunciation change.
+
+Whisper base.en (`tools/voice/asr-check.py`): `pipnews.chord-seam` 9.4% ("humstone" heard as "homestone", "bells" as "Bell's"); `pipnews.chord-first-node` 32% by the tool's count, which scores "300%" against "300 percent", "2" against "two" and "arc shell" against "arcshell"; the real misses are "Quor" and "chord", both heard as "core". A re-seed gave the same clip. The subtitle carries the words; the owner's listen decides whether "chord" needs a pronunciation entry. Nobody has listened: candidate.
+
+| Clip | Speaker | Preset | Length | Size | LUFS | True peak dBTP | SHA-256 (first 12) |
+|---|---|---|---|---|---|---|---|
+| `pipnews.chord-first-node` | PIP | intercom | 10.74 s | 63 KB | -17.96 | -3.37 | `402e6fef7abe` (new) |
+| `pipnews.chord-seam` | PIP | intercom | 10.06 s | 60 KB | -18.13 | -2.72 | `a97ba06f9bcc` (new) |
 
 ## Checks
 

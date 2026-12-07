@@ -78,6 +78,8 @@ export class Hud {
   private readonly hullText = el('hull-text');
   private readonly hullbar = el('hullbar');
   private readonly shieldbar = el('shieldbar');
+  /** The Quor chord field's tag beside the Arcshell bar (M7-ALIEN-01): RECHARGE x3, RECHARGE ON HOLD, or the next node. */
+  private readonly chordTag = el('chord-tag');
   private readonly heatbar = el('heatbar');
   private readonly heatIcon = el('heat-icon');
   private readonly heatFill = el('heat-fill');
@@ -361,7 +363,10 @@ export class Hud {
     // The ward's prism pixel sits on its leading edge; an empty ward has none (Magitech R3).
     this.shieldbar.classList.toggle('empty', Math.round(v.shieldShare * 100) === 0);
     this.hullbar.classList.toggle('low', v.hullLow);
-    setText(this.hullText, `${view.shipName}: hull ${view.hull}/${view.hullMax}${v.hullLow ? ' LOW' : ''} · arcshell ${view.shield}/${view.shieldMax}`);
+    setText(this.hullText, `${view.shipName}: hull ${view.hull}/${view.hullMax}${v.hullLow ? ' LOW' : ''} · arcshell ${view.shield}/${view.shieldMax}${view.chord?.kind === 'node' ? ` · ${view.chord.text}` : ''}`);
+    this.chordTag.hidden = view.chord === null;
+    this.chordTag.dataset['kind'] = view.chord?.kind ?? '';
+    setText(this.chordTag, view.chord?.text ?? '');
     this.heatbar.hidden = view.heat.percent <= 0 && view.heat.level === 'cool';
     this.heatbar.dataset['level'] = view.heat.level;
     this.heatFill.style.width = `${view.heat.percent}%`;
