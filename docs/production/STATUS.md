@@ -2,6 +2,24 @@
 
 **Phase:** M4 well under way: chapters 1–5 of the campaign and six systems (Anchor, Cinder, the Drift, Kepler, Pale, Nacre) are built, with chapter 6's mechanics (fauna, the Glassmother, the Silent Vault) ready for its missions, with several claims, chapter 4's set pieces and combat depth (damage types, shields, armour, heat, subsystems, missiles, a 42-module catalogue) (M4-01, M4-02, M4-06…M4-09, M4-13); chapters 1–3 are played by touch in the e2e (M4-05, M4-10). M5 presentation done (title and story intro, PixelLab portraits for every speaker and the title key art, PixelLab music and sound effects with the synthesis as fallback, PIP's coached tutorial, living planets). M3 complete in engineering; quality passes under way (sound, game feel and a balance harness done; balance tuning awaits an owner decision). Every M3 engineering item on the masterplan list is built (two systems, salvage, boarding and capture, contracts, faction standing, active scanning, fleet orders, the language prototype). The M3 gate (masterplan: capture and recover, multiple career paths, saves at boundaries, two systems tested) needs human play, which has not happened. **All M2 engineering tickets are done**; the M2 gate (a 1–2 hour slice played by real people on real devices) is **not passed** because **no human has played any build**. The M0/M1 gates that need people and devices also remain open.
 
+## 2026-12-07 — the rippling ward (Magitech R1b) and sandbox v2 with sigils and spells
+
+Owner: "And I think auras are the next thing. And the shield auras, almost like a ripple." **Built, candidate.** The ward ripple is render only (no domain, content, number or save change). The sandbox is a concept toy beside the game.
+
+- **Ripple ward (game):** `src/render/ward-ripple.ts` models the ward as a 3D shell. Each hit opens a ring from the struck point (a 1 px light front with mid and dark trails, gone in 420 ms); on the far face it is darker, broken and under the hull (new `wardBack` layer), on the near face solid over it. Ours violet with a prism pixel; Red Wake red and scavengers green with gaps and no glint; others their own ramp. At most 12 ripples (4 per ward), oldest replaced. A break runs a bigger ripple round the shell, then six hexagon facets tumble off (24 at most). A faint shimmer sweeps the lattice every 4.2 s in a fight. Reduce motion: one 140 ms flash ring; Screen effects off: no ripples. Hits come from the existing `ShieldFx.impact()` path.
+- **Sandbox v2** (`docs/design/magitech/sandbox/`, published to the owner's existing sandbox page): sigil sockets (drag or tap), spells Arc chain, Sunseed, Fold, Stillfield (and Grip), auras Ripple ward, Swift, Lode, Ember, Mend, enemies that fire back (Red Wake with missiles, green scavengers), and a "Spells spend: Ward | Magic bar" switch for the owner's choice. Design paper `docs/design/magitech/runes-and-spells.md`.
+
+### Verified
+- `tests/unit/ward-ripple.test.ts` (18): front timing, trail and far tones, near/far split, no pixel past the rim, pool caps, Reduce motion, palette-only and glint only on ours, broken enemy rings, Screen effects off, break and facets, overlap. One `shield-look` test adjusted for the rim shards' new 280 ms timing (bounds unchanged).
+- Production build in Playwright at 844×390 (DPR 2) and 1280×720 (`node tools/qa/magitech-ripple-capture.ts`; offline frames by `tools/qa/ward-ripple-board.ts`; `docs/testing/evidence/magitech-ripple/`, summary `owner-sheet.png`): our ward hit, overlaps, the break, the Red Wake ward rippling red, Reduce motion. No console errors. Looked at by the builder and the lead.
+- Sandbox v2 in Playwright at 1280×800 and a 390×844 touch phone: every spell and aura on all nine ships, the socket panel by drag and tap, the cost switch, touch flight; no console errors, no sideways scroll; ESLint clean.
+- After merging: `npm run check` (105 files, 1405 tests) and `npm run build` exit 0.
+
+### Not verified
+- No device; `qa:capture` not run; nobody has flown either by hand. Ripple frame cost not profiled on a phone.
+- A clean single ripple was only captured offline (the skirmisher's bursts overlap them in the browser). The idle shimmer is barely visible on the Kestrel; break facets read as small gems at phone scale.
+- Sandbox numbers are first guesses; its words have not been through the narrative pass.
+
 ## 2026-12-07 — guns re-seated on all 31 hulls to the owner's rules (M6-HARDPOINTS-05, P9 ships)
 
 Owner rules confirmed 2026-12-06 ("Every side bound attachment should have the widest edge touching the edge of the ship, and the gun on the other side centered with the mount"; side guns rest forward; racks built in; 12 px turret rings) and the owner's answers of 2026-12-07 (DECISIONS). Branch `m6-hardpoints-05` merged. **Built, candidate.** Before-and-after sheets in `docs/design/hardpoints/reseat/` (shown to the owner), with `README.md` listing every slot before and after.
