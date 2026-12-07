@@ -2,6 +2,22 @@
 
 **Phase:** M4 well under way: chapters 1–5 of the campaign and six systems (Anchor, Cinder, the Drift, Kepler, Pale, Nacre) are built, with chapter 6's mechanics (fauna, the Glassmother, the Silent Vault) ready for its missions, with several claims, chapter 4's set pieces and combat depth (damage types, shields, armour, heat, subsystems, missiles, a 42-module catalogue) (M4-01, M4-02, M4-06…M4-09, M4-13); chapters 1–3 are played by touch in the e2e (M4-05, M4-10). M5 presentation done (title and story intro, PixelLab portraits for every speaker and the title key art, PixelLab music and sound effects with the synthesis as fallback, PIP's coached tutorial, living planets). M3 complete in engineering; quality passes under way (sound, game feel and a balance harness done; balance tuning awaits an owner decision). Every M3 engineering item on the masterplan list is built (two systems, salvage, boarding and capture, contracts, faction standing, active scanning, fleet orders, the language prototype). The M3 gate (masterplan: capture and recover, multiple career paths, saves at boundaries, two systems tested) needs human play, which has not happened. **All M2 engineering tickets are done**; the M2 gate (a 1–2 hour slice played by real people on real devices) is **not passed** because **no human has played any build**. The M0/M1 gates that need people and devices also remain open.
 
+## 2026-12-07 — Magitech R2b: one signature magic piece per hull (P9 ships, candidate)
+
+Owner asked for the hull magic "a little stronger". **Built, candidate.** Presentation only: no sprite pixel, domain, content id, number or save change (`expected-hashes.json`, `hull-arcs.json`, `hardpoint-plan.json` and `hulls.json` unchanged).
+
+- A `signature` in each hull recipe's `magitech` block, drawn at render time as two pooled images per ship on the hull's pivot (turns, poses and knock-back with it; nothing allocated per frame; 48-frame 4.8 s loop plus a still frame for Reduce motion).
+- By shipyard: Union floating shard on a cradle (9 hulls), Klykk joint stones (Atlas), Helix hex seam (6), Vela prism line with a travelling head (4), Tessel tilted bead ring (Osprey, Mothership), Meridian lens ring round the core (Reliquary, Meridian One), Red Wake cracked sputtering red stone (4), scavenger chipped green stone (Gnat), Glubbi round stone (Hearth), Pelagi spots lit in a wave (Manta).
+- Draw order: hull, utility kits, floating stone or ring, guns. Ship page, Workshop and shipyard pictures show the still piece (`spritePicture` in `src/ui/station.ts`).
+
+### Verified
+- `tests/unit/magitech-r2b.test.ts`: a piece per hull and tradition, validator refusals, palette per look, Reduce motion still frame, no per-frame allocation, pieces clear gun kits and never cover the ward stone or cockpit, no hull pixel drift.
+- Sheets `docs/design/magitech/r2b/` (before/after per class, motion strips, 1x) and flight capture `docs/testing/evidence/magitech-r2b/` (Kestrel, Tern, Jackal, Meridian One; no console errors; Reduce motion frames identical) looked at by the builder and the lead.
+- After merging: `npm run art:compile` (no hash change), `npm run check` (107 files, 1421 tests) and `npm run build` exit 0.
+
+### Not verified
+- Menu pictures not opened in a browser; no device; `qa:capture` not run. Not covered: intro scenes, ships docked at stations, the 10 alien landmark hulls. Weak spots listed in the R2b README (Manta and Reliquary read least at 1x; some stones float over a fitted utility kit; the Burro beam passes through its stone).
+
 ## 2026-12-07 — words styling D, "Shields that sing", applied (M7-WORDS-01, P4 words)
 
 Owner chose styling D: a sci-fi feel with magic in it. **Built, candidate.** Words only: no id, number, rule or save change; nothing in `src/domain` changed.
