@@ -1,0 +1,62 @@
+{
+  "asset": "portrait.human.chantry-priest.neutral",
+  "date": "2026-12-07T21:57:47.143839+00:00",
+  "tool": "PixelLab REST API",
+  "endpoint": "https://api.pixellab.ai/v2/generate-image-v2",
+  "request": {
+    "description": "Original high-end 16-bit sci-fi RPG pixel art portrait, true 96x112 pixels, transparent background, readable pixel clusters, no soft anti-aliasing, crisp hard pixels, directional key light from the upper left, 16-32 deliberate colors, selective dark outline. A human man in his sixties, weathered warm tan skin with a ruddy undertone, shaven head, a short neat white beard, calm deep-set grey eyes. A cyber priest of the Chantry, an order that tunes crystal by hand: a deep plum robe with the hood pushed back, over it a high mantle collar carved from ancient silver-grey wood with visible grain and knots, violet sigils carved into the wood with thin glowing cyan circuit lines running in the same grooves, a faceted violet crystal set in a brass clasp at the chest, a fine line of cyan circuitry inlaid along one temple ending in a small brass-ringed crystal lens over the right eye, a tiny brass censer on a short chain at the shoulder. Mostly old wood and crystal, a little brass and circuitry. Serene, gentle, composed expression. Three-quarter view facing slightly to the right, head and shoulders bust crop, clear silhouette and readable eyes, no text, no border, no frame, no logo, no recognizable franchise character.",
+    "image_size": {
+      "width": 96,
+      "height": 112
+    },
+    "no_background": true,
+    "target_palette": {
+      "max_colors": 32
+    },
+    "style_image": {
+      "image": {
+        "file": "art/pixellab/clean/portrait.human.mara.neutral.png"
+      },
+      "size": {
+        "width": 96,
+        "height": 112
+      },
+      "usage_description": "art style only: pixel density, outline, shading and detail level of this portrait series"
+    },
+    "style_options": {
+      "color_palette": false,
+      "outline": true,
+      "detail": true,
+      "shading": true
+    }
+  },
+  "note": "M7-ART-01 sub-batch B: Chantry priest portrait base (working name), Mara's cleaned neutral as style image; reroll: the first call drew a greenish skin tone",
+  "candidateIndex": 1,
+  "candidatesInCall": 4,
+  "backgroundJobId": "7da9e6e2-2222-4650-b97f-b7c9ba91ffb1",
+  "usage": {},
+  "responseMeta": {
+    "seed": 862362515,
+    "type": "message_done",
+    "action": "Touching up pixels",
+    "progress": 0.85,
+    "billing_usage": {
+      "usd": 0.0,
+      "type": "generations",
+      "generations": 10
+    },
+    "generation_id": "139ce762-6eea-45f6-91ae-f10f2f210e5a",
+    "usage_cost_usd": 0.08051866004202102,
+    "billing_charged": true,
+    "style_reference": "user style image",
+    "style_selection": null,
+    "style_reference_path": null,
+    "generation_started_at": "2026-12-07T21:57:53.723353+00:00",
+    "original_image_n_colors": 19248,
+    "quantized_image_n_colors": 126
+  },
+  "balanceBefore": 4649.10000000001,
+  "balanceAfter": 4614.10000000001,
+  "approval": "candidate",
+  "sha256": "23f911c32d7595fffcaee0d2246f797df7ac5db398bde658508192300bc6a95f"
+}

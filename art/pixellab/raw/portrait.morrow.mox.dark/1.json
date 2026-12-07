@@ -1,0 +1,99 @@
+{
+  "asset": "portrait.morrow.mox.dark",
+  "date": "2026-12-07T22:13:04.776225+00:00",
+  "tool": "PixelLab REST API",
+  "endpoint": "https://api.pixellab.ai/v2/edit-images-v2",
+  "request": {
+    "method": "edit_with_text",
+    "edit_images": [
+      {
+        "image": {
+          "file": "art/pixellab/clean/portrait.morrow.mox.neutral.png"
+        },
+        "width": 96,
+        "height": 112
+      },
+      {
+        "image": {
+          "file": "art/pixellab/clean/portrait.morrow.mox.neutral.png"
+        },
+        "width": 96,
+        "height": 112
+      },
+      {
+        "image": {
+          "file": "art/pixellab/clean/portrait.morrow.mox.neutral.png"
+        },
+        "width": 96,
+        "height": 112
+      },
+      {
+        "image": {
+          "file": "art/pixellab/clean/portrait.morrow.mox.neutral.png"
+        },
+        "width": 96,
+        "height": 112
+      }
+    ],
+    "image_size": {
+      "width": 96,
+      "height": 112
+    },
+    "description": "Same character, same pose, same outfit, same colors and pixel style, same crop; change only the facial expression to lights off and very still: the whole face sunk into deep shadow under the hood, nearly black, only the two big round eyes left showing, glinting with bright pale silver reflective eyeshine, an unblinking stare. Keep every other pixel the same.",
+    "no_background": true
+  },
+  "note": "M7-ART-01 sub-batch B: expression edit of art/pixellab/clean/portrait.morrow.mox.neutral.png (4 copies of the same base for candidate variety)",
+  "candidateIndex": 0,
+  "candidatesInCall": 4,
+  "backgroundJobId": "29a7864c-893c-49a7-8c8c-117a85bab3d9",
+  "usage": {},
+  "responseMeta": {
+    "seed": 1837095678,
+    "type": "message_done",
+    "action": "Touching up pixels",
+    "progress": 0.85,
+    "billing_usage": {
+      "usd": 0.0,
+      "type": "generations",
+      "generations": 10
+    },
+    "generation_id": "e0a1cd09-67b3-4aec-b626-686c5ff4bf9f",
+    "usage_cost_usd": 0.0804196112950643,
+    "billing_charged": true,
+    "generation_mode": "edit_images",
+    "quantized_images": [
+      {
+        "type": "base64",
+        "width": 96,
+        "base64": "<image>",
+        "height": 112
+      },
+      {
+        "type": "base64",
+        "width": 96,
+        "base64": "<image>",
+        "height": 112
+      },
+      {
+        "type": "base64",
+        "width": 96,
+        "base64": "<image>",
+        "height": 112
+      },
+      {
+        "type": "base64",
+        "width": 96,
+        "base64": "<image>",
+        "height": 112
+      }
+    ],
+    "generation_started_at": "2026-12-07T22:13:11.207477+00:00",
+    "original_image_n_colors": 5997,
+    "quantized_image_n_colors": 88
+  },
+  "balanceBefore": 4444.10000000001,
+  "balanceAfter": 4434.10000000001,
+  "approval": "candidate",
+  "sha256": "cc5f186b717ed1dd8867f47cdbb869b0a33c963d967cff45e3f85153896abba4",
+  "responseNote": "last_response carried the results twice (images and quantized_images, byte-identical); stored once"
+}

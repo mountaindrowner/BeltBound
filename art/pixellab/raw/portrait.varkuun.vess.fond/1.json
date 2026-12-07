@@ -1,0 +1,99 @@
+{
+  "asset": "portrait.varkuun.vess.fond",
+  "date": "2026-12-07T22:23:20.094931+00:00",
+  "tool": "PixelLab REST API",
+  "endpoint": "https://api.pixellab.ai/v2/edit-images-v2",
+  "request": {
+    "method": "edit_with_text",
+    "edit_images": [
+      {
+        "image": {
+          "file": "art/pixellab/clean/portrait.varkuun.vess.neutral.png"
+        },
+        "width": 96,
+        "height": 112
+      },
+      {
+        "image": {
+          "file": "art/pixellab/clean/portrait.varkuun.vess.neutral.png"
+        },
+        "width": 96,
+        "height": 112
+      },
+      {
+        "image": {
+          "file": "art/pixellab/clean/portrait.varkuun.vess.neutral.png"
+        },
+        "width": 96,
+        "height": 112
+      },
+      {
+        "image": {
+          "file": "art/pixellab/clean/portrait.varkuun.vess.neutral.png"
+        },
+        "width": 96,
+        "height": 112
+      }
+    ],
+    "image_size": {
+      "width": 96,
+      "height": 112
+    },
+    "description": "Same character, same pose, same outfit, same colors and pixel style, same crop; change only the facial expression to fond and tender: the six eyes softened and half closed, a gentle closed-mouth smile, the face turned a little toward the small seedling on the shoulder. Keep every other pixel the same.",
+    "no_background": true
+  },
+  "note": "M7-ART-01 sub-batch B: expression edit of art/pixellab/clean/portrait.varkuun.vess.neutral.png (4 copies of the same base for candidate variety)",
+  "candidateIndex": 0,
+  "candidatesInCall": 4,
+  "backgroundJobId": "84e49088-f463-4695-9af9-0574a08682d2",
+  "usage": {},
+  "responseMeta": {
+    "seed": 1974697115,
+    "type": "message_done",
+    "action": "Touching up pixels",
+    "progress": 0.85,
+    "billing_usage": {
+      "usd": 0.0,
+      "type": "generations",
+      "generations": 10
+    },
+    "generation_id": "e6906245-a343-40b1-809a-eea77884d6b9",
+    "usage_cost_usd": 0.08060103151533339,
+    "billing_charged": true,
+    "generation_mode": "edit_images",
+    "quantized_images": [
+      {
+        "type": "base64",
+        "width": 96,
+        "base64": "<image>",
+        "height": 112
+      },
+      {
+        "type": "base64",
+        "width": 96,
+        "base64": "<image>",
+        "height": 112
+      },
+      {
+        "type": "base64",
+        "width": 96,
+        "base64": "<image>",
+        "height": 112
+      },
+      {
+        "type": "base64",
+        "width": 96,
+        "base64": "<image>",
+        "height": 112
+      }
+    ],
+    "generation_started_at": "2026-12-07T22:23:26.688041+00:00",
+    "original_image_n_colors": 10846,
+    "quantized_image_n_colors": 71
+  },
+  "balanceBefore": 4244.10000000001,
+  "balanceAfter": 4209.10000000001,
+  "approval": "candidate",
+  "sha256": "e849815c8de3a2c2e0ff593b3b7b5a4f5852abeda028211bd5b56a9718f6bfad",
+  "responseNote": "last_response carried the results twice (images and quantized_images, byte-identical); stored once"
+}

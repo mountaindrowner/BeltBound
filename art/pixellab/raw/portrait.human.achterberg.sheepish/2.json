@@ -1,0 +1,99 @@
+{
+  "asset": "portrait.human.achterberg.sheepish",
+  "date": "2026-12-07T22:15:59.206446+00:00",
+  "tool": "PixelLab REST API",
+  "endpoint": "https://api.pixellab.ai/v2/edit-images-v2",
+  "request": {
+    "method": "edit_with_text",
+    "edit_images": [
+      {
+        "image": {
+          "file": "art/pixellab/clean/portrait.human.achterberg.neutral.png"
+        },
+        "width": 96,
+        "height": 112
+      },
+      {
+        "image": {
+          "file": "art/pixellab/clean/portrait.human.achterberg.neutral.png"
+        },
+        "width": 96,
+        "height": 112
+      },
+      {
+        "image": {
+          "file": "art/pixellab/clean/portrait.human.achterberg.neutral.png"
+        },
+        "width": 96,
+        "height": 112
+      },
+      {
+        "image": {
+          "file": "art/pixellab/clean/portrait.human.achterberg.neutral.png"
+        },
+        "width": 96,
+        "height": 112
+      }
+    ],
+    "image_size": {
+      "width": 96,
+      "height": 112
+    },
+    "description": "Same character, same pose, same outfit, same colors and pixel style, same crop; change only the facial expression to sheepish: an awkward guilty grin, eyes glancing sideways, brows raised in the middle, as if he just said something he was not supposed to. Keep every other pixel the same.",
+    "no_background": true
+  },
+  "note": "M7-ART-01 sub-batch B: expression edit of art/pixellab/clean/portrait.human.achterberg.neutral.png (4 copies of the same base for candidate variety)",
+  "candidateIndex": 1,
+  "candidatesInCall": 4,
+  "backgroundJobId": "0e2c7a36-1c48-4877-bf44-a297ed14ebb9",
+  "usage": {},
+  "responseMeta": {
+    "seed": 186174636,
+    "type": "message_done",
+    "action": "Touching up pixels",
+    "progress": 0.85,
+    "billing_usage": {
+      "usd": 0.0,
+      "type": "generations",
+      "generations": 10
+    },
+    "generation_id": "a6bbf263-b74b-467e-b368-ed132eecff4d",
+    "usage_cost_usd": 0.08044339198536343,
+    "billing_charged": true,
+    "generation_mode": "edit_images",
+    "quantized_images": [
+      {
+        "type": "base64",
+        "width": 96,
+        "base64": "<image>",
+        "height": 112
+      },
+      {
+        "type": "base64",
+        "width": 96,
+        "base64": "<image>",
+        "height": 112
+      },
+      {
+        "type": "base64",
+        "width": 96,
+        "base64": "<image>",
+        "height": 112
+      },
+      {
+        "type": "base64",
+        "width": 96,
+        "base64": "<image>",
+        "height": 112
+      }
+    ],
+    "generation_started_at": "2026-12-07T22:16:05.683066+00:00",
+    "original_image_n_colors": 11880,
+    "quantized_image_n_colors": 111
+  },
+  "balanceBefore": 4389.10000000001,
+  "balanceAfter": 4354.10000000001,
+  "approval": "candidate",
+  "sha256": "04d8c035385fb7a645e345e95edba1905c926201a88e1889016421d83fe63ca3",
+  "responseNote": "last_response carried the results twice (images and quantized_images, byte-identical); stored once"
+}

@@ -1,0 +1,99 @@
+{
+  "asset": "portrait.klykk.tikk.exasperated",
+  "date": "2026-12-07T22:20:35.055810+00:00",
+  "tool": "PixelLab REST API",
+  "endpoint": "https://api.pixellab.ai/v2/edit-images-v2",
+  "request": {
+    "method": "edit_with_text",
+    "edit_images": [
+      {
+        "image": {
+          "file": "art/pixellab/clean/portrait.klykk.tikk.neutral.png"
+        },
+        "width": 96,
+        "height": 112
+      },
+      {
+        "image": {
+          "file": "art/pixellab/clean/portrait.klykk.tikk.neutral.png"
+        },
+        "width": 96,
+        "height": 112
+      },
+      {
+        "image": {
+          "file": "art/pixellab/clean/portrait.klykk.tikk.neutral.png"
+        },
+        "width": 96,
+        "height": 112
+      },
+      {
+        "image": {
+          "file": "art/pixellab/clean/portrait.klykk.tikk.neutral.png"
+        },
+        "width": 96,
+        "height": 112
+      }
+    ],
+    "image_size": {
+      "width": 96,
+      "height": 112
+    },
+    "description": "Same character, same pose, same outfit, same colors and pixel style, same crop; change only the facial expression to exasperated: the eyes half lidded and rolled upward, the brow ridge lowered, the mandibles drooped slightly open in a tired sigh. Keep every other pixel the same.",
+    "no_background": true
+  },
+  "note": "M7-ART-01 sub-batch B: expression edit of art/pixellab/clean/portrait.klykk.tikk.neutral.png (4 copies of the same base for candidate variety)",
+  "candidateIndex": 1,
+  "candidatesInCall": 4,
+  "backgroundJobId": "598dba9e-6e2e-4a46-9d74-7510d04faea7",
+  "usage": {},
+  "responseMeta": {
+    "seed": 769708974,
+    "type": "message_done",
+    "action": "Touching up pixels",
+    "progress": 0.85,
+    "billing_usage": {
+      "usd": 0.0,
+      "type": "generations",
+      "generations": 10
+    },
+    "generation_id": "f4ca92c5-cb82-46fe-afe1-1b82358aa003",
+    "usage_cost_usd": 0.08048712746302288,
+    "billing_charged": true,
+    "generation_mode": "edit_images",
+    "quantized_images": [
+      {
+        "type": "base64",
+        "width": 96,
+        "base64": "<image>",
+        "height": 112
+      },
+      {
+        "type": "base64",
+        "width": 96,
+        "base64": "<image>",
+        "height": 112
+      },
+      {
+        "type": "base64",
+        "width": 96,
+        "base64": "<image>",
+        "height": 112
+      },
+      {
+        "type": "base64",
+        "width": 96,
+        "base64": "<image>",
+        "height": 112
+      }
+    ],
+    "generation_started_at": "2026-12-07T22:20:41.671761+00:00",
+    "original_image_n_colors": 12025,
+    "quantized_image_n_colors": 89
+  },
+  "balanceBefore": 4299.10000000001,
+  "balanceAfter": 4289.10000000001,
+  "approval": "candidate",
+  "sha256": "fdc837433ea4c852ac7d5dd7afc9972852d695ee435554e708971f0a6a9f8768",
+  "responseNote": "last_response carried the results twice (images and quantized_images, byte-identical); stored once"
+}
