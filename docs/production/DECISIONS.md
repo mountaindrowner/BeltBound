@@ -1055,3 +1055,10 @@ Owner, after hearing the free trial (Kokoro and three Chatterbox Turbo takes of 
 - The intro stays unvoiced (text slides as today). No ElevenLabs subscription; no paid voice work.
 - The trial takes stay in the scratchpad only; nothing from Chatterbox entered the project. Research kept in `docs/design/audio/voice-options-2026-12.md` for a later look.
 - Existing in-game voiced lines (Kokoro) are unchanged; the owner's note about missing emotion is logged for any future voice pass.
+
+## 2026-12-07 — ship life: hand-crafted motion on every ship is a core strength
+
+Owner: "one of the best things that you've done, which is adding moving animations around the ships and animating the ships whenever they move … adds a really unique, lived-in, hand-felt, handcrafted feel. Let's consider that for every ship. Different interactions create different movements. I like … the branches or tentacles that flew behind one of the ships of ours. … showcase what that looks like … almost like Studio Ghibli way, like minute nuanced details, but they stick out because they make it feel hand drawn or cared about by hand."
+
+- Secondary motion on ships (parts that react to thrust, turns, braking, hits, mining, docking; trailing roots, ribbons, cables; small hand-made touches) is treated as a signature strength of the game.
+- First step: a motion-language document and a live showcase page (`docs/design/ship-life/`), then a build plan to bring it to all 31 hulls. Intro voiceover is shelved (previous entry); next alien slice (the Morrow) waits behind this.
