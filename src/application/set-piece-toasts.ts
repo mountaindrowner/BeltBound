@@ -114,7 +114,7 @@ export function setPieceToast(content: Content, state: GameState, e: GameEvent):
     case 'ExpeditionCompleted':
       return { text: `${content.expeditions.get(e.expedition)?.name ?? 'The expedition'}: the haul is complete.`, ms: 5000 };
     case 'CoolantVented':
-      return { text: 'Coolant vented: the overheat is gone.', ms: 2500 };
+      return { text: 'Coolant vented: guns unlocked.', ms: 2500 };
     case 'EscortLost':
       return { text: `An escort ship is down. Its share of the escrow, ${e.refund.toLocaleString('en-US')} Cr, comes back to you.`, ms: 4000 };
     case 'EscrowSettled':

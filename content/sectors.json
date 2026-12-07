@@ -1556,7 +1556,7 @@
       },
       "miningRange": 70,
       "description": "The Freeport Compact's harbour: a ring of borrowed hulls round an ore carrier that never left. Anyone may dock, nobody asks where the cargo came from, and the brokers buy what the Armada gives up.",
-      "resourcesNote": "Thin carbon and silicate. Carbon, quartz and salvage plate sell cheap here; water, coolant and copper sell dear.",
+      "resourcesNote": "Thin carbon and silicate. Carbon, humstone and salvage plate sell cheap here; water, coolant and copper sell dear.",
       "threatNote": "Low. Scavenger skiffs work the edges; the Compact keeps its own harbour quiet.",
       "stations": [
         {
@@ -2121,7 +2121,7 @@
           "x": -4500,
           "y": -900,
           "collisionRadius": 0,
-          "description": "A Combine escort with its sensor mast snapped off. The targeting optics were quartz; most of them are still in their frames.",
+          "description": "A Combine escort with its sensor mast snapped off. The targeting optics were humstone; most of them are still in their frames.",
           "salvage": {
             "credits": 220,
             "cargo": {
@@ -2220,8 +2220,8 @@
         "y": -3280
       },
       "miningRange": 70,
-      "description": "A shallow of crystal-bearing rock under a red static nebula. Quartz grows out of the stone in clusters that catch the cold star; carbon reefs lie black between them. Easy to get lost in the glare, and easier to hide.",
-      "resourcesNote": "Quartz crystal and carbon everywhere; the Shoal itself is rich in quartz, the Soot Reef in carbon.",
+      "description": "A shallow of crystal-bearing rock under a red static nebula. Humstone grows out of the stone in clusters that catch the cold star and hum as you pass; carbon reefs lie black between them. Easy to get lost in the glare, and easier to hide.",
+      "resourcesNote": "Humstone and carbon everywhere; the Shoal itself is rich in humstone, the Soot Reef in carbon.",
       "threatNote": "Moderate. Red Wake runners wait in the glare for loaded haulers.",
       "stations": [],
       "contacts": [],
@@ -2348,7 +2348,7 @@
           "x": -900,
           "y": -1300,
           "collisionRadius": 0,
-          "description": "A Union dredger that cut quartz until its own canopy frosted over with it. The crew got out; the hopper did not.",
+          "description": "A Union dredger that cut humstone until its own canopy frosted over with it. The crew got out; the hopper did not.",
           "salvage": {
             "credits": 300,
             "cargo": {
@@ -2805,7 +2805,7 @@
       },
       "miningRange": 70,
       "description": "The Helix Consortium's hub: a stepped black-and-amber exchange beside the dead Meridian ring it is named after, mirror arrays turning in the beige light of the ring giant. Everything here is for sale, at the listed price, to the right customer.",
-      "resourcesNote": "Thin nickel and ferrite. Helix buys copper, carbon, quartz, glass and plate dear; nickel sells cheap here and alloy plate is on the restricted list.",
+      "resourcesNote": "Thin nickel and ferrite. Helix buys copper, carbon, humstone, glass and plate dear; nickel sells cheap here and alloy plate is on the restricted list.",
       "threatNote": "Low, unless Helix wants you: its patrols hail and move on, and fight only the wanted.",
       "stations": [
         {
@@ -5343,7 +5343,7 @@
       },
       "miningRange": 70,
       "description": "Under the dark side of the gas shell, an ancient Meridian structure older than the gates: a ring of black pylons round an empty nave, a sealed heart, and no sound on any band. Relic-bearing rock lies scattered where its outer works fell.",
-      "resourcesNote": "Relic-bearing rock (relic fragments, slow to cut) in the Rubble and under the Fallen Spire; silicate, carbon and crystal. No station: sell at Farwatch Lab.",
+      "resourcesNote": "Relic-bearing rock (relic fragments, slow to cut) in the Rubble and under the Fallen Spire; silicate, carbon and humstone. No station: sell at Farwatch Lab.",
       "threatNote": "High: relic hunters who shoot first. What guards the vault itself is not on any chart.",
       "stations": [],
       "contacts": [

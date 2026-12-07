@@ -361,7 +361,7 @@ describe('heat: the shared 0-100 budget (masterplan §8, §9)', () => {
     expect(sunk.sustainedDps).toBeGreaterThan(hot.sustainedDps);
     expect(sustainedShare(10, 20, 30, content.combat.heat)).toBe(1000);
     const rows = advancedStats(content, hot);
-    expect(rows.map((r) => r.label)).toEqual(expect.arrayContaining(['Heat', 'Overheat', 'Sustained damage', 'Effective range', 'Damage types', 'Tracking', 'Shield recovery', 'Armour', 'Mining', 'Power']));
+    expect(rows.map((r) => r.label)).toEqual(expect.arrayContaining(['Heat', 'Heat lock', 'Sustained damage', 'Effective range', 'Damage types', 'Tracking', 'Shield recovery', 'Armour', 'Mining', 'Power']));
     expect(rows.find((r) => r.label === 'Sustained damage')!.value).toBe(`${hot.sustainedDps}/s of ${hot.weaponDps}/s nominal (${Math.round(sustainedShare(hot.heat.weapons, hot.heat.coolingActive, hot.heat.coolingIdle, content.combat.heat) / 10)}%)`);
   });
 
@@ -369,7 +369,7 @@ describe('heat: the shared 0-100 budget (masterplan §8, §9)', () => {
     let s = pilot({ 'mining-1': 'module.mining.laser-mk1' }, 'hull.union.kestrel');
     s = { ...s, systems: { ...s.systems, heat: 100_000, overheatedTick: s.tick } };
     expect(heatView(content, s)).toMatchObject({ level: 'locked' });
-    expect(heatView(content, s).label).toMatch(/^OVERHEATED \ds$/);
+    expect(heatView(content, s).label).toMatch(/^LOCKED \ds$/);
     const docked = run({ ...s, dockedAt: 'station.anchor.dock-nine' }, 1);
     expect(docked.state.systems.heat).toBe(0);
     expect(docked.state.systems.overheatedTick).toBeNull();

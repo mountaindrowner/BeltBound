@@ -296,7 +296,7 @@
       "done": "spot-opened",
       "target": "extra-spot",
       "text": "Tap a padlock in the [[WORKSHOP]]. This yard opens extra spots for a fee.",
-      "detail": "An opened spot stays with this ship. Each new one costs half as much again as the last.\nAnything fitted there draws power. The reactor has been informed."
+      "detail": "An opened spot stays with this ship. Each new one costs half as much again as the last.\nAnything fitted there draws power. The core has been informed."
     },
     {
       "id": "lesson.sim",

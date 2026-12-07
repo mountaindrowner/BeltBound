@@ -383,7 +383,7 @@ Full hashes and measurements: `audio/voice/clean/index.json`.
 | `mara-drift-hail.hail` | Mara Venn | comms | 10.66 s | 63 KB | -18.21 | -2.75 | `22bdb0e5efd5` |
 | `mara-drift-hail.ship` | Mara Venn | comms | 2.48 s | 15 KB | -18.25 | -3 | `b8df2c165868` |
 | `mara-drift-lane.bring` | Mara Venn | comms | 6.74 s | 40 KB | -18.21 | -3.06 | `1a50e242585c` |
-| `mara-drift-lane.bring.p2` | Mara Venn | comms | 11.41 s | 67 KB | -18.27 | -2.75 | `ecd3d6646b79` |
+| `mara-drift-lane.bring.p2` | Mara Venn | comms | 11.81 s | 70 KB | -18.01 | -4.18 | `41945a196294` (re-rendered in M7-WORDS-01) |
 | `mara-drift-lane.hail` | Mara Venn | comms | 14.06 s | 83 KB | -18.2 | -2.93 | `05a81c1cba77` |
 | `mara-drift-lane.hail.p2` | Mara Venn | comms | 12.06 s | 71 KB | -18.2 | -3.06 | `4a167b574821` |
 | `mara-drift-lane.papers` | Mara Venn | comms | 9.79 s | 58 KB | -18.19 | -2.81 | `0cfc6fe08cd6` |
@@ -684,7 +684,7 @@ Full hashes and measurements: `audio/voice/clean/index.json`.
 | `sorrel-harbourmaster.rules-card.p2` | Sorrel Vane | working | 15.86 s | 93 KB | -18.16 | -2.22 | `b2ea07aa0444` |
 | `sorrel-harbourmaster.rules.p2` | Sorrel Vane | working | 14.57 s | 86 KB | -17.94 | -2.88 | `4c92652eee37` |
 | `sorrel-harbourmaster.sign` | Sorrel Vane | working | 7.67 s | 45 KB | -17.98 | -4.11 | `5ef6ff950212` |
-| `sorrel-harbourmaster.trade` | Sorrel Vane | working | 8.99 s | 53 KB | -17.99 | -3.51 | `74ff6a6325da` |
+| `sorrel-harbourmaster.trade` | Sorrel Vane | working | 8.29 s | 49 KB | -18.2 | -3.06 | `668a255ebe27` (re-rendered in M7-WORDS-01) |
 | `sorrel-harbourmaster.trade.p2` | Sorrel Vane | working | 5.71 s | 34 KB | -17.98 | -3.74 | `0f3dd7143aca` |
 | `sorrel-harbourmaster.trade.p3` | Sorrel Vane | working | 9.50 s | 56 KB | -17.93 | -4.37 | `b3fb017a11b7` |
 | `sorrel-harbourmaster.unpapered` | Sorrel Vane | working | 8.32 s | 49 KB | -17.95 | -2.67 | `7cb9e06c5366` |
@@ -900,7 +900,7 @@ The owner (2026-12-05): "Especially if we include voice for those lines. Basical
 | `pipcard.lesson-shipyard` | PIP | intercom | 6.18 s | 37 KB | -18.21 | -2.7 | `ce484e901e2d` |
 | `pipcard.lesson-shipyard-why` | PIP | intercom | 10.48 s | 62 KB | -18.23 | -2.33 | `53ada19e0aad` |
 | `pipcard.lesson-extra-spots` | PIP | intercom | 5.21 s | 31 KB | -18.19 | -2.65 | `3a6e78f96781` |
-| `pipcard.lesson-extra-spots-why` | PIP | intercom | 10.48 s | 62 KB | -18.18 | -2.88 | `da676afeb74c` |
+| `pipcard.lesson-extra-spots-why` | PIP | intercom | 10.29 s | 61 KB | -18.07 | -2.78 | `1ceb8c01ecf2` (re-rendered in M7-WORDS-01) |
 | `pipbark.fight-start-1` | PIP | intercom | 2.21 s | 14 KB | -18.02 | -5.21 | `9c19097e1042` |
 | `pipbark.fight-start-2` | PIP | intercom | 2.26 s | 14 KB | -17.93 | -3.87 | `55d4136722af` |
 | `pipbark.fight-start-3` | PIP | intercom | 2.73 s | 17 KB | -18.21 | -3.2 | `4c2bd26181fe` |
@@ -1053,6 +1053,16 @@ The Workshop's battle sim (`docs/design/ship-builder.md` §10) gives PIP a lesso
 | `pipnews.sim-trial` | PIP | intercom | 3.74 s | 22 KB | -18.06 | -4.77 | `166652950e6d` |
 | `pipnews.sim-over` | PIP | intercom | 3.01 s | 18 KB | -18.23 | -3.4 | `b52e2ce1495a` |
 | `pipnews.sim-hardest` | PIP | intercom | 3.86 s | 23 KB | -17.99 | -6.26 | `d4699dea100c` |
+
+## Words styling D (M7-WORDS-01; 3 clips re-rendered, 180 KB, 30.4 s)
+
+The owner chose styling D, "Shields that sing" (2026-12-07): quartz crystal is shown as Humstone, and a ship's reactor is its core. Three recorded lines named something the player must find on screen by its old name, so their words changed and their clips were re-rendered; every other line that says shields, heat or power stays as recorded. Recipes from `node tools/voice/lines.ts` and `node tools/voice/pip-lines.ts`; one pronunciation added to `audio/voice/cast.json` (`Humstone`: `hˈʌmstˌOn`, so the word is said as one word); rendered with `node tools/voice/render.ts --stale` (`--list-stale` listed exactly these three before and nothing after), each in its speaker's existing cast voice, through the same local tools, model, voices and dictionaries (SHA-256 checked on load). Offline, no paid calls, nothing downloaded. Whisper base.en (`tools/voice/asr-check.py`) heard "humstone" as one word in both clips that say it; word error 10.0% (Mara), 17.4% (Sorrel, through the translator; the old clip measured 26.1%) and 7.1% (PIP). Nobody has listened: candidate.
+
+| Clip | Speaker | Preset | Length | Size | LUFS | True peak dBTP | SHA-256 (first 12) |
+|---|---|---|---|---|---|---|---|
+| `mara-drift-lane.bring.p2` | Mara Venn | comms | 11.81 s | 70 KB | -18.01 | -4.18 | `41945a196294` |
+| `sorrel-harbourmaster.trade` | Sorrel Vane | working | 8.29 s | 49 KB | -18.2 | -3.06 | `668a255ebe27` |
+| `pipcard.lesson-extra-spots-why` | PIP | intercom | 10.29 s | 61 KB | -18.07 | -2.78 | `1ceb8c01ecf2` |
 
 ## Checks
 

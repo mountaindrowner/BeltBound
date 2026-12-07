@@ -77,7 +77,7 @@ const SUBSYSTEM_WORDS = OUTAGE_WORDS;
 export function heatView(content: Content, state: GameState): HudView['heat'] {
   const rules = content.combat;
   const percent = Math.min(100, Math.ceil(state.systems.heat / 1000));
-  if (state.systems.overheatedTick !== null) return { percent, level: 'locked', label: `OVERHEATED ${lockoutSeconds(rules, shipStats(content, state), state.systems, state.tick)}s` };
+  if (state.systems.overheatedTick !== null) return { percent, level: 'locked', label: `LOCKED ${lockoutSeconds(rules, shipStats(content, state), state.systems, state.tick)}s` };
   const soft = heatOutputPermille(rules, state.systems) < 1000;
   return { percent, level: soft ? 'hot' : percent >= 50 ? 'warm' : 'cool', label: soft ? `Heat ${percent} · guns ${Math.round(rules.heat.softOutputPermille / 10)}%` : `Heat ${percent}` };
 }
@@ -388,7 +388,7 @@ export function selectTarget(content: Content, state: GameState): TargetView | n
     const action: ContextAction = weapon === null
       ? { kind: 'attack', label: 'FIRE', enabled: false, reason: 'No weapon fitted' }
       : state.combat.firing
-        ? { kind: 'cease', label: 'CEASE FIRE', enabled: true, reason: state.systems.overheatedTick !== null ? 'Guns locked: overheated, cooling down' : subsystemDown(state.systems.subsystems, 'weapons', state.tick) ? GUNS_OFFLINE : inRange ? (reach ?? (guns > 1 ? `All ${guns} guns firing` : 'Your guns are firing')) : 'Out of range: close in' }
+        ? { kind: 'cease', label: 'CEASE FIRE', enabled: true, reason: state.systems.overheatedTick !== null ? 'Guns locked: the crystal is cooling' : subsystemDown(state.systems.subsystems, 'weapons', state.tick) ? GUNS_OFFLINE : inRange ? (reach ?? (guns > 1 ? `All ${guns} guns firing` : 'Your guns are firing')) : 'Out of range: close in' }
         : patrolling
           ? { kind: 'attack', label: 'FIRE', enabled: true, reason: `Not hostile: firing on it costs ${-(def.patrol?.provokedReputation ?? 0)} ${factionName(content, def.faction)} standing` }
           : { kind: 'attack', label: 'FIRE', enabled: true, reason: guardedReason(state, def, enemy) ?? (inRange ? (reach ?? 'In range') : 'Auto-fires once in range') };
@@ -860,7 +860,7 @@ export function advancedStats(content: Content, stats: ShipStats): AdvancedRow[]
   const h = stats.heat;
   rows.push({ label: 'Heat', value: `guns ${h.weapons}/s, cutters ${h.mining}/s · cooling ${h.coolingActive}/s in use, ${h.coolingIdle}/s idle` });
   const net = h.weapons - h.coolingActive;
-  rows.push({ label: 'Overheat', value: stats.weapons.length === 0 ? 'No guns fitted' : net <= 0 ? 'All guns together never overheat' : `All guns firing: ${heat.softAt} heat (guns at ${Math.round(heat.softOutputPermille / 10)}%) in ${(heat.softAt / net).toFixed(1)} s, locked ${heat.lockSeconds} s at ${heat.max}` });
+  rows.push({ label: 'Heat lock', value: stats.weapons.length === 0 ? 'No guns fitted' : net <= 0 ? 'All guns together never lock' : `All guns firing: ${heat.softAt} heat (guns at ${Math.round(heat.softOutputPermille / 10)}%) in ${(heat.softAt / net).toFixed(1)} s, locked ${heat.lockSeconds} s at ${heat.max}` });
   const share = sustainedShare(h.weapons, h.coolingActive, h.coolingIdle, heat);
   rows.push({ label: 'Sustained damage', value: stats.weapons.length === 0 ? '—' : `${stats.sustainedDps}/s of ${stats.weaponDps}/s nominal (${Math.round(share / 10)}%)` });
   if (stats.weapons.length > 0) {

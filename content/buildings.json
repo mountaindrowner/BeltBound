@@ -11,7 +11,7 @@
       "power": 20,
       "storage": 0,
       "machine": null,
-      "description": "Twenty units of power. Everything that works needs some.",
+      "description": "Mirror vanes tuned with humstone: twenty units of power. Everything that works needs some.",
       "drones": 0
     },
     {
@@ -140,7 +140,7 @@
       "storage": 0,
       "machine": null,
       "drones": 0,
-      "description": "Three projector vanes throw a field over the rock. While powered, ships inside it take 40% less damage from raiders.",
+      "description": "Three humstone vanes throw a shield over the rock. While powered, ships inside it take 40% less damage from raiders.",
       "shield": {
         "radius": 260,
         "reductionPermille": 400
@@ -192,7 +192,7 @@
       "storage": 0,
       "machine": null,
       "drones": 0,
-      "description": "Sixty units of power, three solar arrays' worth, for one fuel cell every ten minutes of work. It burns only while something asks for power, and goes dark when the cells run out.",
+      "description": "A humstone spark lights the burn: sixty units of power, three solar arrays' worth, for one fuel cell every ten minutes of work. It burns only while something asks for power, and goes dark when the cells run out.",
       "fuel": {
         "resource": "resource.fuel-cell",
         "units": 1,
@@ -219,7 +219,7 @@
       "storage": 0,
       "machine": "assembler",
       "drones": 0,
-      "description": "A gantry of pick-and-place arms: wire and glass into circuits, crystal into optical lattice, and those into drone chassis, power cores and shield coils.",
+      "description": "A gantry of pick-and-place arms: wire and glass into circuits, humstone into optical lattice, and those into drone chassis, shield coils and the power cores a ship's humstone sits in.",
       "requires": {
         "flag": "licence.assembler",
         "lockedText": "Needs an assembler licence"

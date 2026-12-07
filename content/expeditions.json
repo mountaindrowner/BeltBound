@@ -81,7 +81,7 @@
         { "id": "fuel", "kind": "cargo", "resource": "resource.fuel-cell", "units": 2, "required": true, "text": "Fuel cells for the lane out and back" },
         { "id": "hold", "kind": "space", "units": 40, "required": true, "text": "Free hold space for the first load" },
         { "id": "hull", "kind": "hull", "permille": 700, "required": true, "text": "A sound hull: the tail ice burns" },
-        { "id": "coolant", "kind": "cargo", "resource": "resource.coolant", "units": 10, "required": false, "text": "Coolant: each unit vents an overheat in the tail" },
+        { "id": "coolant", "kind": "cargo", "resource": "resource.coolant", "units": 10, "required": false, "text": "Coolant: each unit clears a heat lock in the tail" },
         { "id": "escort", "kind": "escort", "required": false, "text": "An escort contract (escrow, paid on arrival)" },
         { "id": "haulers", "kind": "fleet", "count": 1, "required": false, "text": "Allies: a fleet ship hauling on a job" }
       ],

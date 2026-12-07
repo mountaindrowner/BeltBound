@@ -1090,7 +1090,7 @@ export function decodeSave(text: string, content: Content): Result<DecodedSave> 
       if (!def || !sl || !slotTakes(sl, def)) return fail('invalid', `the fit of your ${sh.name} is inconsistent`);
     }
     const st = evaluateFit(content, sh.hullId, Object.values(sh.fit).map((i) => state.modules[i]!), Object.keys(sh.fit), sh.openedSpots);
-    if (st.powerUsed > st.powerBudget) return fail('invalid', `the fit of your ${sh.name} exceeds its reactor`);
+    if (st.powerUsed > st.powerBudget) return fail('invalid', `the fit of your ${sh.name} exceeds its core`);
     if (sh.hull === 0 || sh.hull > st.hullMax * 1000) return fail('invalid', `the hull of your ${sh.name} is out of range`);
     if (sh.job !== null) {
       const j = sh.job;
