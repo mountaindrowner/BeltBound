@@ -269,7 +269,7 @@ function count(tally: SimTally, s: GameState, events: readonly GameEvent[]): Sim
   let { shieldTaken, hullTaken, shots, hits } = tally;
   const byGun = [...tally.byGun];
   let missiles = tally.missiles;
-  let { spellDamage, casts } = tally;
+  let spellDamage = tally.spellDamage;
   for (const e of events) {
     if (e.type === 'ShipHit') {
       shieldTaken += e.shield;
@@ -279,8 +279,6 @@ function count(tally: SimTally, s: GameState, events: readonly GameEvent[]): Sim
       if (e.type === 'ShotLanded') hits++;
     } else if (e.type === 'HostileHit' && e.spell === true) {
       spellDamage += e.shield + e.hull;
-    } else if (e.type === 'SpellCast') {
-      casts++;
     } else if (e.type === 'HostileHit' && e.guns !== undefined) {
       e.guns.forEach((d, i) => (byGun[i] = (byGun[i] ?? 0) + d));
     } else if (e.type === 'MissileLaunched' && e.from === 'player' && e.gun !== undefined) {
@@ -293,7 +291,7 @@ function count(tally: SimTally, s: GameState, events: readonly GameEvent[]): Sim
       missiles = rest;
     }
   }
-  return { ticks: tally.ticks + 1, shieldTaken, hullTaken, shots, hits, byGun, peakHeat: Math.max(tally.peakHeat, s.systems.heat), lockedTicks: tally.lockedTicks + (s.systems.overheatedTick !== null ? 1 : 0), missiles, spellDamage, casts };
+  return { ticks: tally.ticks + 1, shieldTaken, hullTaken, shots, hits, byGun, peakHeat: Math.max(tally.peakHeat, s.systems.heat), lockedTicks: tally.lockedTicks + (s.systems.overheatedTick !== null ? 1 : 0), missiles, spellDamage, casts: tally.casts };
 }
 
 /**
@@ -346,7 +344,9 @@ export function simCommand(content: Content, round: SimRound, command: Command):
   if (!SIM_COMMANDS.has(command.type)) return fail('sim-open', 'Leave the sim first');
   const r = applyCommand(content, round.state, command);
   if (!r.ok) return r;
-  return ok({ round: { ...round, state: pinned(round.state, r.value.state) }, events: r.value.events });
+  // A cast is a command, not a tick: counted here (M7-SIGILS-01).
+  const casts = round.tally.casts + r.value.events.filter((e) => e.type === 'SpellCast').length;
+  return ok({ round: { ...round, state: pinned(round.state, r.value.state), tally: { ...round.tally, casts } }, events: r.value.events });
 }
 
 /** End a round early (the player stops it). */

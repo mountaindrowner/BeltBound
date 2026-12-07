@@ -11,6 +11,7 @@ import { arcFirstTarget, foldDistance, spellBlocker } from '../../src/domain/sig
 import type { EnemyState, GameEvent, GameState, MissileState } from '../../src/domain/state.ts';
 import { shipStats, slotBlocker } from '../../src/domain/stats.ts';
 import { evading } from '../../src/domain/systems.ts';
+import { simCommand, simResult, startSimRound, stepSimRound } from '../../src/domain/sim.ts';
 import { enterSector } from '../../src/domain/world.ts';
 import { stepWorld } from '../../src/domain/world-step.ts';
 import { assertInvariants, cmd, must, openWorld, rawContent } from './helpers.ts';
@@ -142,7 +143,7 @@ describe('casting', () => {
     if (!r.ok) throw new Error(r.detail);
     const t = r.value.state;
     expect(t.combat.shield).toBe(s.combat.shield - stats.shieldMax * 200);
-    expect(t.systems.sigils.ready['sigil-1']).toBe(s.tick + 8 * 30);
+    expect(t.systems.sigils.ready['sigil-1']).toBe(s.tick + 7 * 30);
     expect(t.systems.sigils.holdUntilTick).toBe(s.tick + 45);
     expect(r.value.events[0]).toMatchObject({ type: 'SpellCast', button: 1, slot: 'sigil-1', spell: 'arc-chain', shieldCost: stats.shieldMax * 200 });
     const again = applyCommand(content, t, c);
@@ -159,9 +160,9 @@ describe('casting', () => {
     expect(spellBlocker(content, flying({}), shipStats(content, flying({})), 1)).toBe('No spell sigil socketed');
     expect(spellBlocker(content, s, stats, 1)).toBe('No hostile in reach');
     expect(spellBlocker(content, { ...s, dockedAt: 'station.anchor.dock-nine' }, stats, 2)).toBe('Undock first');
-    expect(spellBlocker(content, { ...s, combat: { ...s.combat, shield: stats.shieldMax * 120 - 1 } }, stats, 2)).toBe(`Shield too low: needs ${Math.ceil((stats.shieldMax * 120) / 1000)}`);
+    expect(spellBlocker(content, { ...s, combat: { ...s.combat, shield: stats.shieldMax * 40 - 1 } }, stats, 2)).toBe(`Shield too low: needs ${Math.ceil((stats.shieldMax * 40) / 1000)}`);
     const t = cast(s, 2).state;
-    expect(spellBlocker(content, t, stats, 2)).toBe('Recharging 5s');
+    expect(spellBlocker(content, t, stats, 2)).toBe('Recharging 4s');
     expect(spellBlocker(content, { ...s, systems: { ...s.systems, subsystems: { ...s.systems.subsystems, engines: s.tick + 30 } } }, stats, 2)).toBe('Engines knocked out');
     // Bad commands are refused with the state untouched.
     for (const body of [{ type: 'CastSpell', button: 3, direction: null }, { type: 'CastSpell', button: 1.5, direction: null }, { type: 'CastSpell', button: 2, direction: Number.NaN }, { type: 'CastSpell', button: 2, direction: Infinity }] as const) {
@@ -186,7 +187,7 @@ describe('Arc chain', () => {
     const chain = events.find((e) => e.type === 'ArcChained');
     if (chain?.type !== 'ArcChained') throw new Error('no chain');
     expect(chain.links.map((l) => l.target)).toEqual([lead.id, near.id, far.id, 'missile.7']);
-    expect(chain.links.map((l) => l.damage)).toEqual([30_000, 19_500, 12_675, 8_238]);
+    expect(chain.links.map((l) => l.damage)).toEqual([40_000, 28_000, 19_600, 13_720]);
     expect(u.systems.missiles).toHaveLength(0);
     expect(u.systems.sigils.casts).toHaveLength(0);
     const hits = events.filter((e) => e.type === 'HostileHit' && e.spell === true);
@@ -273,7 +274,8 @@ describe('Fold', () => {
     expect(t.ship.heading).toBe(s.ship.heading);
     expect(out.events.map((e) => e.type).slice(0, 2)).toEqual(['SpellCast', 'Folded']);
     expect(evading(t)).toBe(true);
-    expect(evading({ ...t, tick: t.tick + 12 })).toBe(false);
+    expect(evading({ ...t, tick: t.tick + 17 })).toBe(true);
+    expect(evading({ ...t, tick: t.tick + 18 })).toBe(false);
     // Forward with the stick at rest.
     expect(cast(s, 1, null).state.ship.x).toBeCloseTo(s.ship.x + 80, 6);
   });
@@ -322,6 +324,32 @@ describe('Ripple ward', () => {
     expect(twoHits(late).taken).toBe(10_000 + 7_500);
     // Heat: one point a second on top of the guns', cooled away at once when nothing else runs.
     expect(shipStats(content, warded).heat.auras).toBe(1);
+  });
+});
+
+describe('the battle sim', () => {
+  it('a sigil the ship owns can be tried in a round: CastSpell is a fight command, and the result counts what spells dealt', () => {
+    const base = must(content, createNewGame(content), { type: 'SkipTutorial' });
+    const real: GameState = { ...base, hullId: JACKAL, modules: { 'module-instance.50': 'module.weapon.autocannon-mk1', 'module-instance.51': ARC }, fit: { 'weapon-1': 'module-instance.50' }, nextInstance: 60, fitVersion: base.fitVersion + 1, dockedAt: 'station.anchor.dock-nine', hostileLog: ['enemy.red-wake.skirmisher'] };
+    const started = startSimRound(content, real, 'basic', { 'sigil-1': ARC }, 0);
+    if (!started.ok) throw new Error(started.detail);
+    let round = started.value;
+    for (let t = 0; t < 30 * 60 && round.outcome === null; t++) {
+      const foe = round.state.encounter.enemy;
+      if (foe !== null && spellBlocker(content, round.state, shipStats(content, round.state), 1) === null) {
+        const r = simCommand(content, round, cmd({ type: 'CastSpell', button: 1, direction: null }));
+        if (r.ok) round = r.value.round;
+      }
+      const dx = (foe?.x ?? round.state.ship.x) - round.state.ship.x;
+      const dy = (foe?.y ?? round.state.ship.y) - round.state.ship.y;
+      const d = Math.hypot(dx, dy) || 1;
+      round = stepSimRound(content, round, d > 150 ? { thrust: { x: dx / d, y: dy / d }, brake: false } : { thrust: { x: (dx / d) * 0.2, y: (dy / d) * 0.2 }, brake: true }).round;
+    }
+    const result = simResult(content, round);
+    expect(result.casts).toBeGreaterThan(0);
+    expect(result.spellDamage).toBeGreaterThan(0);
+    // The real ship is untouched: the trial socketed nothing on it.
+    expect(real.fit['sigil-1']).toBeUndefined();
   });
 });
 

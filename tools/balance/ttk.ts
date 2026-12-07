@@ -2,8 +2,10 @@ import { applyCommand, type Command } from '../../src/domain/commands.ts';
 import { bundledContent } from '../../src/content/bundled.ts';
 import { enemyIntent } from '../../src/domain/combat.ts';
 import { strafeBlocker } from '../../src/domain/systems.ts';
+import { spellBlocker, shieldCost } from '../../src/domain/sigils.ts';
+import { hostiles } from '../../src/domain/hostiles.ts';
 import type { Content } from '../../src/domain/content-types.ts';
-import { enemyWeapon, LEASH_MARGIN } from '../../src/domain/encounters.ts';
+import { enemyRhythm, enemyWeapon, LEASH_MARGIN } from '../../src/domain/encounters.ts';
 import type { FlightInput } from '../../src/domain/flight.ts';
 import { guardingLimb, nodulesHere } from '../../src/domain/parts.ts';
 import { openSpotQuote } from '../../src/domain/extra-spots.ts';
@@ -27,7 +29,12 @@ import { aim, postBoss, postDuel } from '../../src/domain/sim.ts';
  * and **strafes** (the same, plus STRAFE across their line whenever it charges or fires and the thrusters are ready,
  * coasting a moment on the kick before braking again). Only hulls with side thrusters can strafe.
  *
- * Usage: node tools/balance/ttk.ts [--markdown]
+ * Sigils (M7-SIGILS-01): a third pilot, **casts**, flies as **holds** and casts the spells its sigils give
+ * (`castSpells`): Arc chain whenever it reaches, Sunseed with the nose on a hostile at seed range, Fold across the line
+ * of fire as a hostile fires; spells that only hurt keep a quarter of the shield in reserve. The sigil table flies each
+ * fit with and without sigils, in duels and against a pack (three raiders at once), with the same pilot.
+ *
+ * Usage: node tools/balance/ttk.ts [--markdown] [--sigils (the sigil table only)]
  */
 
 type Body = Command extends infer C ? (C extends { id: string } ? Omit<C, 'id'> : never) : never;
@@ -197,7 +204,41 @@ export interface Duel {
   readonly shots: HitCount;
 }
 
-export type Pilot = 'holds' | 'strafes';
+export type Pilot = 'holds' | 'strafes' | 'casts';
+
+/**
+ * The casting pilot's spells this tick (M7-SIGILS-01): each spell button whose spell can cast now and is worth it. Arc
+ * chain on cooldown; Sunseed with the nose within 15 degrees of `target` 120-300 units off; Fold sideways across the
+ * line of a missile about to land or of a hostile opening fire. Arc chain and Sunseed keep a quarter of the shield in reserve; Fold (a dodge) does not.
+ */
+export function castSpells(content: Content, s0: GameState, target: { readonly x: number; readonly y: number; readonly def: string } | null): GameState {
+  let s = s0;
+  const stats = shipStats(content, s);
+  stats.spells.forEach((sp, i) => {
+    const button = i + 1;
+    const spell = sp.def.spell;
+    const reserve = spell.kind === 'fold' ? 0 : stats.shieldMax * 250;
+    if (s.combat.shield < shieldCost(stats, sp.def) + reserve) return;
+    let direction: number | null = null;
+    if (spell.kind === 'sunseed') {
+      if (target === null) return;
+      const d = Math.hypot(target.x - s.ship.x, target.y - s.ship.y);
+      const off = Math.atan2(target.x - s.ship.x, -(target.y - s.ship.y)) - s.ship.heading;
+      if (d < 120 || d > 300 || Math.abs(Math.atan2(Math.sin(off), Math.cos(off))) > Math.PI / 12) return;
+    }
+    if (spell.kind === 'fold') {
+      // A missile about to land, or a hostile opening fire: fold across its line.
+      const missile = s.systems.missiles.find((m) => m.target === 'player' && Math.hypot(m.x - s.ship.x, m.y - s.ship.y) < 45);
+      const firing = hostiles(s).find((h) => enemyIntent(h, content.enemies.get(h.def)!, s.tick) === 'firing' && h.cycle === enemyRhythm(content.enemies.get(h.def), h).charge && Math.hypot(h.x - s.ship.x, h.y - s.ship.y) <= content.enemies.get(h.def)!.weapon.range);
+      const from = missile ?? firing;
+      if (!from) return;
+      direction = Math.atan2(from.x - s.ship.x, -(from.y - s.ship.y)) + Math.PI / 2;
+    }
+    if (spellBlocker(content, s, stats, button, direction) !== null) return;
+    s = must(content, s, { type: 'CastSpell', button, direction });
+  });
+  return s;
+}
 
 /** Strafe pilot: coast this many ticks on a kick (light steering, no brake) before braking to aim again. */
 const STRAFE_COAST = 36;
@@ -233,6 +274,7 @@ export function duel(content: Content, start: GameState, enemyId: string, maxSec
         }
         if (t - kicked < STRAFE_COAST) input = { thrust: { x: (dx / d) * 0.1, y: (dy / d) * 0.1 }, brake: false };
       }
+      if (flier === 'casts') s = castSpells(content, s, e);
     }
     const out = stepWorld(content, s, input);
     s = out.state;
@@ -247,6 +289,40 @@ export function duel(content: Content, start: GameState, enemyId: string, maxSec
     if (left) return { seconds: (t + 1) / 30, outcome: 'fled', damagePercent: dmg, overheats, shots };
   }
   return { seconds: null, outcome: 'timeout', damagePercent: Math.round(((full - s.combat.hull - s.combat.shield) * 100) / full), overheats, shots };
+}
+
+/**
+ * A pack (M7-SIGILS-01): `enemyIds` posted together as a duel's lead and its wing (as the battle sim posts several
+ * opponents), the pilot fighting the nearest; done when none is left. Hull and shield lost is percent, as in `duel`.
+ */
+export function pack(content: Content, start: GameState, enemyIds: readonly string[], maxSeconds = 180, flier: Pilot = 'holds'): Duel {
+  const shots = noHits();
+  const defs = enemyIds.map((id) => content.enemies.get(id)!);
+  const lead = postDuel(start, defs[0]!, 'enemy.instance.900');
+  const wing = defs.slice(1).map((d, i) => postDuel(start, d, `enemy.instance.${901 + i}`, 300, (i % 2 === 0 ? 1 : -1) * 60 * (Math.floor(i / 2) + 1), `sim:${lead.id}`));
+  let s: GameState = { ...start, encounter: { ...start.encounter, enemy: lead, wing, nextEnemy: 910 } };
+  const stats = shipStats(content, s);
+  const full = stats.hullMax * 1000 + stats.shieldMax * 1000;
+  let overheats = 0;
+  const dmg = (): number => Math.round(((full - s.combat.hull - s.combat.shield) * 100) / full);
+  for (let t = 0; t < maxSeconds * 30; t++) {
+    const foes = hostiles(s);
+    if (foes.length === 0) return { seconds: t / 30, outcome: 'killed', damagePercent: dmg(), overheats, shots };
+    const e = [...foes].sort((a, b) => Math.hypot(a.x - s.ship.x, a.y - s.ship.y) - Math.hypot(b.x - s.ship.x, b.y - s.ship.y) || (a.id < b.id ? -1 : 1))[0]!;
+    if (s.target !== e.id) s = must(content, s, { type: 'SelectTarget', target: e.id });
+    if (!s.combat.firing) s = must(content, s, { type: 'SetFiring', firing: true });
+    const dx = e.x - s.ship.x;
+    const dy = e.y - s.ship.y;
+    const d = Math.hypot(dx, dy) || 1;
+    const input = d > shipStats(content, s).weaponMinRange - 15 ? { thrust: { x: dx / d, y: dy / d }, brake: false } : aim(dx, dy);
+    if (flier === 'casts') s = castSpells(content, s, e);
+    const out = stepWorld(content, s, input);
+    s = out.state;
+    countShots(shots, out.events);
+    overheats += out.events.filter((x) => x.type === 'Overheated').length;
+    if (out.events.some((x) => x.type === 'ShipDisabled')) return { seconds: (t + 1) / 30, outcome: 'lost', damagePercent: 100, overheats, shots };
+  }
+  return { seconds: null, outcome: 'timeout', damagePercent: dmg(), overheats, shots };
 }
 
 /** A boss fight from its post: telegraph-reading pilot with retreats (see the file comment). */
@@ -388,8 +464,48 @@ export function pacifyFight(content: Content, start: GameState, enemyId: string,
   return { minutes: null, retreats, outcome: null };
 }
 
+/** Sigil rows (M7-SIGILS-01): a base fit and the sigils socketed on it (socket id to module). */
+export const SIGIL_BASES: readonly string[] = ['ch2 Kestrel AC+shield', 'ch3 Jackal AC+ION sink+shield', 'ch4 Jackal AC+PL sink+shield+armour'];
+export const SIGIL_SETS: readonly { readonly name: string; readonly fit: Readonly<Record<string, string>> }[] = [
+  { name: 'no sigils', fit: {} },
+  { name: '+Ripple ward', fit: { 'sigil-1': 'module.sigil.ripple-ward' } },
+  { name: '+Arc chain', fit: { 'sigil-1': 'module.sigil.arc-chain' } },
+  { name: '+Sunseed', fit: { 'sigil-1': 'module.sigil.sunseed' } },
+  { name: '+Fold', fit: { 'sigil-1': 'module.sigil.fold' } },
+  { name: '+Arc chain +Ripple ward', fit: { 'sigil-1': 'module.sigil.arc-chain', 'sigil-2': 'module.sigil.ripple-ward' } },
+  { name: '+Arc chain +Sunseed', fit: { 'sigil-1': 'module.sigil.arc-chain', 'sigil-2': 'module.sigil.sunseed' } },
+];
+export const SIGIL_DUELS = ['enemy.red-wake.skirmisher', 'enemy.red-wake.missile-raider', 'enemy.helix.patrol-corvette', 'enemy.helix.shield-frigate'] as const;
+export const SIGIL_PACKS: readonly (readonly string[])[] = [
+  ['enemy.red-wake.skirmisher', 'enemy.red-wake.skirmisher', 'enemy.red-wake.skirmisher'],
+  ['enemy.red-wake.missile-raider', 'enemy.red-wake.runner', 'enemy.red-wake.runner'],
+];
+
+/** The sigil table: each base fit with each sigil set, the casting pilot (the same pilot holding with no sigils). */
+export function sigilTable(content: Content, out: (line: string) => void = console.log): void {
+  const fmt = (d: Duel): string => (d.outcome === 'killed' ? `${d.seconds!.toFixed(1)}s` : d.outcome === 'fled' ? `fled ${d.seconds!.toFixed(0)}s` : d.outcome === 'lost' ? `LOST ${d.seconds!.toFixed(0)}s` : 'timeout') + ` (-${d.damagePercent}%)`;
+  out('Sigils (M7-SIGILS-01): time to kill and hull + shield lost, pilot casts (Arc chain when it reaches, Sunseed with the nose on at seed range, Fold across a firing hostile\'s line; a quarter of the shield kept back for the damage spells).');
+  out('');
+  out(`| Fit | Sigils | ${SIGIL_DUELS.map((e) => e.replace('enemy.', '')).join(' | ')} | ${SIGIL_PACKS.map((p) => p.map((e) => e.split('.').pop()).join('+')).join(' | ')} |`);
+  out(`|---|---|${SIGIL_DUELS.map(() => '---').join('|')}|${SIGIL_PACKS.map(() => '---').join('|')}|`);
+  const all = [...LOADOUTS, ...NEW_LOADOUTS];
+  for (const base of SIGIL_BASES) {
+    const l = all.find((x) => x.id === base);
+    if (!l) continue;
+    const sockets = content.sigils.sockets[content.hulls.get(l.hull)!.class];
+    for (const set of SIGIL_SETS) {
+      if (Object.keys(set.fit).length > sockets) continue;
+      const p = pilot(content, { ...l, fit: { ...l.fit, ...set.fit } });
+      if (p === null) continue;
+      const flier: Pilot = Object.keys(set.fit).length === 0 ? 'holds' : 'casts';
+      out(`| ${base} | ${set.name} | ${SIGIL_DUELS.map((e) => fmt(duel(content, p, e, 120, flier))).join(' | ')} | ${SIGIL_PACKS.map((pk) => fmt(pack(content, p, pk, 180, flier))).join(' | ')} |`);
+    }
+  }
+}
+
 const isMain = process.argv[1] !== undefined && import.meta.url.endsWith(process.argv[1].split('/').pop()!);
-if (isMain) {
+if (isMain && process.argv.includes('--sigils')) sigilTable(bundledContent());
+else if (isMain) {
   const content = bundledContent();
   const all = [...LOADOUTS, ...NEW_LOADOUTS, ...SPOT_LOADOUTS, ...SHADE_LOADOUTS];
   console.log('M6-HARDPOINTS-01: the Jackal now has two gun mounts. Each fit written with a third gun is flown as the Jackal now is (third gun dropped), with the third gun on an extra spot bought at a yard (OpenExtraSpot, M6-HARDPOINTS-02), and on the Shade:');
@@ -476,4 +592,6 @@ if (isMain) {
     const r = pacifyFight(content, p, 'enemy.creature.glassmother');
     console.log(`| creature.glassmother | ${lid} | ${r.minutes === null ? 'not calmed' : r.minutes.toFixed(1)} | ${r.retreats} | ${r.outcome ?? '-'} |`);
   }
+  console.log('');
+  sigilTable(content);
 }
