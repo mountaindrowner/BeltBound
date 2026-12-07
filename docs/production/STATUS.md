@@ -2,6 +2,20 @@
 
 **Phase:** M4 well under way: chapters 1–5 of the campaign and six systems (Anchor, Cinder, the Drift, Kepler, Pale, Nacre) are built, with chapter 6's mechanics (fauna, the Glassmother, the Silent Vault) ready for its missions, with several claims, chapter 4's set pieces and combat depth (damage types, shields, armour, heat, subsystems, missiles, a 42-module catalogue) (M4-01, M4-02, M4-06…M4-09, M4-13); chapters 1–3 are played by touch in the e2e (M4-05, M4-10). M5 presentation done (title and story intro, PixelLab portraits for every speaker and the title key art, PixelLab music and sound effects with the synthesis as fallback, PIP's coached tutorial, living planets). M3 complete in engineering; quality passes under way (sound, game feel and a balance harness done; balance tuning awaits an owner decision). Every M3 engineering item on the masterplan list is built (two systems, salvage, boarding and capture, contracts, faction standing, active scanning, fleet orders, the language prototype). The M3 gate (masterplan: capture and recover, multiple career paths, saves at boundaries, two systems tested) needs human play, which has not happened. **All M2 engineering tickets are done**; the M2 gate (a 1–2 hour slice played by real people on real devices) is **not passed** because **no human has played any build**. The M0/M1 gates that need people and devices also remain open.
 
+## 2026-12-07 — sigil sanctums: design proposal (P9 world, design only)
+
+Owner: sigils sold at rare bubbled meteoroids laced with tech, with old wizard houses or a castle on them, spinning in space. **Proposal, candidate; nothing in the game changed.**
+
+- `docs/design/magitech/sanctums/` (README, offline `sanctums.py`, three looks: tower, castle, crooked house, each a still plus spin frames at 1x and enlarged, a scale sheet with the Kestrel, a docking mock and a shop mock). A small rock spinning about once a minute inside a violet Arcshell bubble four Kestrels wide, with a fixed steel gimbal ring and a dock collar.
+- Suggested framing: reference rocks the old poets chose by accident that hold a dead-steady pitch; sigils can only be tuned beside one, and none can be made. Keepers: a Quor at the Ninth, Union and Helix on shifts at the Keep, an Ool at the Leaner, the Chantry at Seventh Bell, nobody at the First House.
+- Five working sanctums, at most one per system (Glass Shoal first, met in mission 3.2; Ore Crown; Tail Field; Nursery; Terminus Archive) plus a wreck in Red Meridian. Built as a station entry with `kind: "sanctum"` and the existing `shops` list: no new command, no save bump. First build: the Ninth alone, selling the four existing sigils.
+
+### Verified
+- `npm run check` (1461 tests) and `npm run build` in the builder's worktree; `validate:repo` after merging; the lead looked at the tower sheet and the docking mock.
+
+### Not verified
+- Not through the style gate or `art:review`; not in the game. Weak: a side-on house is new in a top-down world, one-pixel windows flicker at fine angles, the bubble is busy at 1x, later sanctums have nothing to sell until more sigils exist, keepers have no voice cards.
+
 ## 2026-12-07 — alien magic v2: high strangeness that plays (P9 ships, design only)
 
 Owner: not humstone for everyone, a mix of slightly eldritch and completely out of left field, research for ideas, and alien magic that does something in play. **Proposal, candidate; nothing in the game changed.**
