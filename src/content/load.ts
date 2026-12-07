@@ -129,7 +129,7 @@ const combatSchema = z.strictObject({
   mounts: z.strictObject({ fixed: mountRuleSchema, port: mountRuleSchema, starboard: mountRuleSchema, turret: mountRuleSchema, broadside: mountRuleSchema, omni: mountRuleSchema }),
 });
 /** How a gun kit docks on the hull (M6-HARDPOINTS-04, `HullSlotDef.seat`). */
-const kitSeat = z.strictObject({ on: z.enum(['port', 'starboard', 'fore', 'top']), hand: z.enum(['right', 'centre']).optional() });
+const kitSeat = z.strictObject({ on: z.enum(['port', 'starboard', 'fore', 'top']), hand: z.enum(['right', 'centre']).optional(), plate: z.enum(['short', 'tip']).optional() });
 const hullSchema = z.strictObject({
   id: id('hull'),
   name: z.string().min(1),
@@ -902,6 +902,8 @@ export function loadContent(raw: RawContent): Content {
       const ok = s.mount === 'turret' ? s.seat.on === 'top' : s.seat.on !== 'top' && !(s.mount === 'port' && s.seat.on === 'starboard') && !(s.mount === 'starboard' && s.seat.on === 'port');
       if (!ok) errors.push(`${hull.id}: ${s.id} is a ${s.mount} mount and cannot dock its kit on ${s.seat.on}`);
       if (s.seat.hand !== undefined && (s.seat.on === 'port' || s.seat.on === 'starboard')) errors.push(`${hull.id}: ${s.id} docks on a side face, which has no hand`);
+      if (s.seat.plate !== undefined && s.seat.on === 'top') errors.push(`${hull.id}: ${s.id} is a turret, which has no base plate`);
+      if (s.seat.plate === 'tip' && !(s.seat.on === 'fore' && s.seat.hand === 'centre')) errors.push(`${hull.id}: ${s.id} takes the tip plate only on a centred fore seat`);
     }
     const extraIds = hull.extraMounts.map((e) => e.id);
     if (new Set(extraIds).size !== extraIds.length) errors.push(`${hull.id}: duplicate extra spot ids`);

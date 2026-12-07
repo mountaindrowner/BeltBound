@@ -1,17 +1,14 @@
 {
   "id": "kit.module.railgun.barrel",
-  "assetVersion": 1,
+  "assetVersion": 2,
   "kind": "kit",
   "approval": "candidate",
-  "description": "Railgun, edge-mount barrel (M6-HARDPOINTS-04): twin long rails with violet capacitor bands, joined at the root. It turns on its root, which sits on its base's top edge; pivot on the root's centre column, muzzle anchor at the tip. The seat variants (pivot on the root's hull-side edge) and the even-width variant are generated (tools/art/lib/kit-parts.ts).",
+  "description": "Railgun, edge-mount barrel (M6-HARDPOINTS-04; no outline since M6-HARDPOINTS-05: side-gun parts drop it): twin long rails with violet capacitor bands, joined at the root. It turns on its root, which sits on its base's top edge; pivot on the root's centre column, muzzle anchor at the tip. The seat variants (pivot on the root's hull-side edge) and the even-width variant are generated (tools/art/lib/kit-parts.ts).",
   "forward": "north",
   "size": [5, 10],
   "pivot": [2, 10],
   "mirror": false,
-  "outline": {
-    "ramp": "space-navy",
-    "tone": 0
-  },
+  "outline": null,
   "legend": {
     "S": { "ramp": "steel", "tone": 2, "shade": "auto" },
     "V": { "ramp": "quor-violet", "tone": 3, "shade": "flat" }

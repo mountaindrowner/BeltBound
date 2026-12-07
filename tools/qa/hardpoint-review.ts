@@ -8,8 +8,8 @@
  * - every built-in gun and every extra spot fitted: an autocannon on an edge mount, an autocannon turret on its ring;
  * - the hull's mirror axis as a faint dashed line (none on an asymmetric hull);
  * - for each mount, a marker on the feature it docks to: on a straight face, a bright line along the face's whole run
- *   (the base is flush against part of it) with end caps; on a rounded edge (a `touch` seat), a dot on each seam pixel;
- *   for a turret, a small cross on its swivel. Before: a dot on each hardpoint.
+ *   (the base is flush against part of it) with end caps (M6-HARDPOINTS-05: every edge seat lies on a straight face;
+ *   there are no `touch` seats any more); for a turret, a small cross on its swivel. Before: a dot on each hardpoint.
  * After, it also writes `<out-dir>/index.json`: per hull, per mount, the side, the feature, the alignment, the mirror
  * partner and whether the pair is pixel-identical, the distance from the owner's tap, a plain-English note, and flags
  * where the rule could not be met cleanly. PNGs are written with an indexed palette (no dithering; every hull picture has
@@ -20,7 +20,7 @@ import { join } from 'node:path';
 import { crc32, deflateSync } from 'node:zlib';
 import { buildArt, REPO_ROOT } from '../art/lib/build.ts';
 import { maskOf, unionMask, type Mask } from '../art/lib/hardpoint-plan.ts';
-import { faceRun, pairMasks, seatFootprint, type EdgeSeat, type SeatAlign, type SeatHand } from '../art/lib/hardpoint-seat.ts';
+import { faceRun, pairMasks, seatFootprint, type EdgeSeat, type SeatAlign, type SeatHand, type SeatPlate } from '../art/lib/hardpoint-seat.ts';
 import { drawText, textWidth } from '../art/lib/pixel-font.ts';
 import { Raster, type Rgba } from '../art/lib/raster.ts';
 import type { RegistrySprite } from '../../src/render/asset-registry.ts';
@@ -31,7 +31,6 @@ const MARGIN = 16;
 const BG: Rgba = [8, 13, 25, 255];
 const AXIS: Rgba = [120, 150, 200, 255];
 const FACE: Rgba = [255, 70, 200, 255];
-const TOUCH: Rgba = [255, 170, 40, 255];
 const SWIVEL: Rgba = [90, 230, 255, 255];
 const TEXT: Rgba = [230, 230, 230, 255];
 const KIT = 'kit.module.autocannon';
@@ -157,10 +156,8 @@ function main(): void {
       } else {
         const on = m.seat.on as EdgeSeat;
         const hand: SeatHand = (m.seat.hand ?? 'left') as SeatHand;
-        const f = seatFootprint(mask, on, m.at, hand);
-        if (q?.seated?.align === 'touch') {
-          for (const [x, y] of f.seam) for (let dy = 2; dy < 4; dy++) for (let dx = 2; dx < 4; dx++) sheet.set(sx(x) + dx, sy(y) + dy, TOUCH);
-        } else {
+        const f = seatFootprint(mask, on, m.at, hand, (m.seat.plate ?? 'long') as SeatPlate);
+        {
           const pair = p.symmetric && q?.placed === 'pair';
           const run = faceRun(pair ? pairMasks(mask, p.axis) : { hull: mask, solid: mask }, on, f);
           if (on === 'fore') {
@@ -177,7 +174,7 @@ function main(): void {
       if (!beforeDir && q) entries.push(describe(p, mask, q, points));
     }
     // Legend.
-    const legend = beforeDir ? `${SCALE}X  KITS AS DRAWN BEFORE  CYAN CROSS HARDPOINT${p.symmetric ? '  DASHED MIRROR AXIS' : '  ASYMMETRIC HULL'}` : `${SCALE}X  PINK LINE FACE DOCKED TO  ORANGE DOTS EDGE TOUCHED  CYAN CROSS TURRET SWIVEL${p.symmetric ? '  DASHED MIRROR AXIS' : '  ASYMMETRIC HULL'}`;
+    const legend = beforeDir ? `${SCALE}X  KITS AS DRAWN BEFORE  CYAN CROSS HARDPOINT${p.symmetric ? '  DASHED MIRROR AXIS' : '  ASYMMETRIC HULL'}` : `${SCALE}X  PINK LINE FACE DOCKED TO  CYAN CROSS TURRET SWIVEL${p.symmetric ? '  DASHED MIRROR AXIS' : '  ASYMMETRIC HULL'}`;
     const lr = new Raster(textWidth(legend) + 1, 6);
     drawText(lr, legend, 0, 0, TEXT);
     sheet.blit(lr, 8, sheet.height - 10);
@@ -205,13 +202,9 @@ function main(): void {
       alignment = seat.hand === 'centre' ? 'centred on the mirror axis (even-width ring and gun)' : 'ring centred on its hardpoint';
     } else {
       const on = seat.on as EdgeSeat;
-      const f = seatFootprint(mask, on, q.at, (seat.hand ?? 'left') as SeatHand);
+      const f = seatFootprint(mask, on, q.at, (seat.hand ?? 'left') as SeatHand, (seat.plate ?? 'long') as SeatPlate);
       const align = q.seated!.align;
-      if (align === 'touch') {
-        feature = `a rounded or slanted ${on === 'fore' ? 'forward' : on} edge (no straight face within reach)`;
-        alignment = 'touching the outline: each seam pixel on the hull or right against it';
-        flags.push('no flat face: the base touches a rounded or slanted edge instead of lying flush along a straight one');
-      } else {
+      {
         const pair = p.symmetric && q.placed === 'pair';
         const run = faceRun(pair ? pairMasks(mask, p.axis) : { hull: mask, solid: mask }, on, f);
         const len = run.to - run.from + 1;
@@ -235,7 +228,8 @@ function main(): void {
           centre: 'centred on the face',
           axis: 'centred on the mirror axis',
           held: `kept at the owner's height on a long face (${before} px from the ${ends[0]} end, ${after} px from the ${ends[1]} end)`,
-          touch: 'touching the outline',
+          owner: 'where the owner placed it (docs/design/hardpoints/gun-placer/owner-sends.json)',
+          deck: 'on the deck',
         };
         alignment = words[align];
         if ((len - run.size) % 2 !== 0) flags.push(`odd-width feature: the ${len}-px face has no exact centre for a ${run.size}-px base, so it ${align === 'centre' ? 'cannot be centred' : `is ${align === 'tip' || align === 'end' ? 'aligned to an end' : 'held'} instead`}`);

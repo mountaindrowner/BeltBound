@@ -758,7 +758,8 @@ export class FlightScene extends Phaser.Scene {
           const slot = flown?.slots.find((x) => x.id === a.id && x.type === 'weapon');
           const seated = seatedKit(this.deps.registry.sprites, k.kit, slot?.seat, null);
           const image = (part: KitPart): Phaser.GameObjects.Image => this.add.image(0, 0, 'sprites', part.sprite).setOrigin(part.pivot[0] / part.size[0], part.pivot[1] / part.size[1]);
-          const base = seated.base === null || slot?.seat?.on === 'top' ? null : image(seated.base);
+          // (A missile rack is its own base, set into the hull, and is drawn on a turret spot too: M6-HARDPOINTS-05.)
+          const base = seated.base === null || (slot?.seat?.on === 'top' && seated.gun !== null) ? null : image(seated.base);
           const part = seated.gun ?? (base === null ? null : seated.base);
           if (part === null) return [];
           const sprite = seated.gun === null && base !== null ? base : image(part);

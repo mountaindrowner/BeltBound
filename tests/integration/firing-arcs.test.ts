@@ -117,9 +117,9 @@ describe('firing arcs (M6-COMBAT-01)', () => {
 
   it('a fixed gun fires only where it gimbals clear of the hull: abeam across its own hull it holds, and the target line says to turn', () => {
     // The Kestrel's autocannon sits on the starboard side of its nose (M6-COMBAT-05: its arcs are cast from the hull,
-    // content/hull-arcs.json): it gimbals from 61° to port round to dead abeam to starboard, never across the hull (M6-HARDPOINTS-04: seated beside the nub).
+    // content/hull-arcs.json): it gimbals from 54° to port round to dead abeam to starboard, never across the hull (M6-HARDPOINTS-05: seated flush on the starboard nose prong's outer wall).
     const arcs = shipStats(content, pilot(content, 'hull.union.kestrel', { 'weapon-1': AC })).weapons[0]!.arcs;
-    expect(arcs).toEqual([{ centre: 14.5, width: 151 }]);
+    expect(arcs).toEqual([{ centre: 18, width: 144 }]);
     // The pilot steering north, a skirmisher 100 to the west (abeam to port, the far side of the hull).
     const abeam = withTarget(pilot(content, 'hull.union.kestrel', { 'weapon-1': AC }), -100, 0);
     expect(playerGunsOn(content, abeam, shipStats(content, abeam), abeam.encounter.enemy!)).toEqual([]);

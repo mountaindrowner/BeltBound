@@ -96,7 +96,7 @@ describe('extra spots: planned hull data, opened later as ordinary weapon slots'
   const hull = content.hulls.get(JACKAL)!;
 
   it('are on the hulls with a mount, a place, a size and arcs, and are not slots: nothing can be fitted to one yet', () => {
-    expect(hull.extraMounts.map((e) => [e.id, e.mount, e.at, e.size])).toEqual([['extra-1', 'turret', [-4, -5], 'M'], ['extra-2', 'turret', [4, -5], 'M']]);
+    expect(hull.extraMounts.map((e) => [e.id, e.mount, e.at, e.size])).toEqual([['extra-1', 'turret', [-7, -5], 'M'], ['extra-2', 'turret', [7, -5], 'M']]);
     for (const e of hull.extraMounts) expect(e.arcs).toEqual([{ centre: 0, width: 360 }]);
     const spots = [...content.hulls.values()].reduce((n, h) => n + h.extraMounts.length, 0);
     expect(spots).toBeGreaterThanOrEqual(60);
@@ -112,8 +112,8 @@ describe('extra spots: planned hull data, opened later as ordinary weapon slots'
     const opened = withOpenedSpots(hull, ['extra-2', 'extra-1'])!;
     expect(opened.slots.slice(0, hull.slots.length)).toEqual(hull.slots);
     expect(opened.slots.slice(hull.slots.length)).toEqual([
-      { id: 'extra-2', type: 'weapon', mount: 'turret', at: [4, -5], seat: { on: 'top', hand: 'right' }, clear: hull.extraMounts[1]!.clear, arcs: hull.extraMounts[1]!.arcs },
-      { id: 'extra-1', type: 'weapon', mount: 'turret', at: [-4, -5], seat: { on: 'top' }, clear: hull.extraMounts[0]!.clear, arcs: hull.extraMounts[0]!.arcs },
+      { id: 'extra-2', type: 'weapon', mount: 'turret', at: [7, -5], seat: { on: 'top', hand: 'centre' }, clear: hull.extraMounts[1]!.clear, arcs: hull.extraMounts[1]!.arcs },
+      { id: 'extra-1', type: 'weapon', mount: 'turret', at: [-7, -5], seat: { on: 'top', hand: 'centre' }, clear: hull.extraMounts[0]!.clear, arcs: hull.extraMounts[0]!.arcs },
     ]);
     expect(withOpenedSpots(hull, ['extra-3'])).toBeNull();
     expect(withOpenedSpots(hull, ['extra-1', 'extra-1'])).toBeNull();
