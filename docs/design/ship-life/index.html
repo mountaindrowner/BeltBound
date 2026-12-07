@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ship Life</title>
+<meta name="description" content="BELTBORN showcase: hand-crafted secondary motion on eight ships, live, at game size and enlarged. Candidate, not in the game.">
+<style>
+  :root {
+    --bg: #080D19;
+    --panel: #152137;
+    --line: #253651;
+    --ink: #D7E0DE;
+    --muted: #A7BBC4;
+    --btn: #1d2b45;
+    --btn-ink: #D7E0DE;
+    --btn-line: #435A73;
+    --on: #74C5B3;
+    --on-ink: #08131a;
+    --focus: #FFE1A0;
+    --space: #080D19;
+    color-scheme: dark;
+  }
+  @media (prefers-color-scheme: light) {
+    :root:not([data-theme="dark"]) {
+      --bg: #eef1f2;
+      --panel: #ffffff;
+      --line: #c9d3d8;
+      --ink: #152137;
+      --muted: #47596B;
+      --btn: #e3e9ec;
+      --btn-ink: #152137;
+      --btn-line: #A7BBC4;
+      --on: #235F67;
+      --on-ink: #ffffff;
+      --focus: #BA7B38;
+      color-scheme: light;
+    }
+  }
+  :root[data-theme="light"] {
+    --bg: #eef1f2;
+    --panel: #ffffff;
+    --line: #c9d3d8;
+    --ink: #152137;
+    --muted: #47596B;
+    --btn: #e3e9ec;
+    --btn-ink: #152137;
+    --btn-line: #A7BBC4;
+    --on: #235F67;
+    --on-ink: #ffffff;
+    --focus: #BA7B38;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    padding: 12px 16px 24px;
+    overflow-x: hidden;
+  }
+  header { max-width: 1240px; margin: 0 auto 10px; }
+  h1 { font-size: 20px; margin: 0 0 2px; letter-spacing: 0.02em; }
+  header p { margin: 0; color: var(--muted); font-size: 13px; }
+  .layout { max-width: 1240px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  @media (min-width: 760px) { .layout { grid-template-columns: minmax(0, 1fr) 320px; } }
+  .stage { min-width: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px; }
+  .views { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-start; }
+  figure { margin: 0; min-width: 0; }
+  canvas { display: block; image-rendering: pixelated; image-rendering: crisp-edges; background: var(--space); border-radius: 4px; max-width: 100%; }
+  figcaption { color: var(--muted); font-size: 12px; margin-top: 4px; }
+  .status { margin: 10px 0 0; font-size: 13px; color: var(--ink); min-height: 1.45em; }
+  .panel { min-width: 0; display: flex; flex-direction: column; gap: 12px; }
+  .group { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 10px; }
+  .group h2 { font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin: 0 0 8px; font-weight: 600; }
+  .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .ships { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  button {
+    min-height: 44px; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--btn-line);
+    background: var(--btn); color: var(--btn-ink); font: inherit; font-size: 14px; cursor: pointer;
+    touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+  }
+  button:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+  button[aria-pressed="true"] { background: var(--on); color: var(--on-ink); border-color: var(--on); }
+  button:active { transform: translateY(1px); }
+  .wide { grid-column: span 3; }
+  .about h3 { font-size: 17px; margin: 0; }
+  .about .maker { color: var(--muted); margin: 0 0 6px; font-size: 13px; }
+  .about .char { margin: 0 0 6px; }
+  .about ul { margin: 0; padding-left: 18px; font-size: 13px; }
+  .about li { margin: 3px 0; }
+  footer { max-width: 1240px; margin: 14px auto 0; color: var(--muted); font-size: 12px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Ship Life</h1>
+  <p>Hand-crafted secondary motion on real BELTBORN sprites: whole pixels, palette colours only, everything still under Reduce motion. Candidate, not in the game.</p>
+</header>
+<main class="layout">
+  <section class="stage" id="stage" aria-label="The ship, live">
+    <div class="views">
+      <figure><canvas id="view1" width="120" height="130" aria-label="The ship at game size"></canvas><figcaption id="scale1">Game size</figcaption></figure>
+      <figure><canvas id="view2" width="240" height="260" aria-label="The ship enlarged"></canvas><figcaption id="scale2">Enlarged</figcaption></figure>
+    </div>
+    <p class="status" id="status" aria-live="polite">Loading</p>
+  </section>
+  <aside class="panel">
+    <div class="group">
+      <h2>Ship</h2>
+      <div class="grid ships" role="group" aria-label="Pick a ship">
+        <button type="button" data-ship="kestrel">Kestrel</button>
+        <button type="button" data-ship="burro">Burro</button>
+        <button type="button" data-ship="needle">Needle</button>
+        <button type="button" data-ship="tern">Tern</button>
+        <button type="button" data-ship="manta">Manta</button>
+        <button type="button" data-ship="jackal">Jackal</button>
+        <button type="button" data-ship="meridian">Meridian</button>
+        <button type="button" data-ship="taproot">Taproot</button>
+      </div>
+    </div>
+    <div class="group">
+      <h2>Do something (hold or tap)</h2>
+      <div class="grid" role="group" aria-label="Interactions">
+        <button type="button" data-act="left"><span>Turn left</span></button>
+        <button type="button" data-act="thrust"><span>Thrust</span></button>
+        <button type="button" data-act="right"><span>Turn right</span></button>
+        <button type="button" data-act="brake"><span>Brake</span></button>
+        <button type="button" data-act="fire"><span>Fire</span></button>
+        <button type="button" data-act="hit"><span>Hit</span></button>
+        <button type="button" data-act="mine"><span>Mine</span></button>
+        <button type="button" data-tog="dock" aria-pressed="false">Dock</button>
+        <button type="button" data-tog="damaged" aria-pressed="false">Damaged</button>
+        <button type="button" data-tog="reduced" aria-pressed="false" class="wide">Reduce motion</button>
+        <button type="button" data-tog="auto" aria-pressed="false" class="wide">Auto demo</button>
+      </div>
+    </div>
+    <div class="group about">
+      <h3 id="ship-name">Ship</h3>
+      <p class="maker" id="ship-maker"></p>
+      <p class="char" id="ship-char"></p>
+      <ul id="ship-touches"></ul>
+    </div>
+  </aside>
+</main>
+<footer>Keys: arrows or WASD fly, F or Space fires, H takes a hit, M mines. Design notes: README.md beside this page.</footer>
+<script src="ships-data.js"></script>
+<script src="ship-life.js"></script>
+</body>
+</html>
