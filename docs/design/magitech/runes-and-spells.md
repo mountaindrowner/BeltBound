@@ -47,6 +47,15 @@ Auras (always on while socketed; each adds a little ring):
 
 Enemies get their own sigils later (a Red Wake captain with a red Arc chain, scavengers with a sputtering green Grip), drawn broken and without the glint, like all enemy magic.
 
+## 3b. Familiars (owner, 2026-12-07)
+
+The owner: floating turrets and floating crystals, "familiars", measured "scientifically or sci-fi mechanically". Proposal: a third kind of sigil, beside spells and auras, that **binds a familiar**: a small crystal or crystal turret that orbits the ship on a charted path.
+- **Gun familiar:** a crystal turret that orbits and fires small bolts at the locked target (weak, but it covers your blind arc).
+- **Ward familiar:** a hexagon stone that orbits and catches one shot every few seconds.
+- **Miner familiar:** a split-circle stone that cuts the nearest rock while you mine.
+- Each has a readout when you tap it (orbit period, charge, tuning), drawn as instruments looking at magic (`art/style/depth-and-shapes.md` §7). Familiars take a socket like any sigil.
+- They fit the masterplan's drones (`content/drones.json`): a familiar is the Magitech cousin of a drone, bound to the ship instead of a colony.
+
 ## 4. Where sigils come from
 
 - **The Quor** tune and sell the basic ones (fits the canon: they taught the Reach crystal tuning).
@@ -80,3 +89,7 @@ All of it follows `art/style/depth-and-shapes.md`: real 3D shapes drawn as pixel
 7. What do people in the game call them? The words draft keeps out "rune" and "spell" so magic sounds like engineering. Suggested: the stones are **sigils**, the abilities have their own names (Arc chain, Sunseed, Fold), and nobody says "spell".
 8. Which to build first after the try-out? Suggested: Ripple ward, Arc chain, Sunseed and Fold.
 9. Should enemies get sigils too, later? Suggested: yes, after the player's are in.
+
+**Owner answers (2026-12-07):** spells spend ward (shield); two spell buttons; guns keep lock and ATTACK, spells aim with the nose; sigils belong to the ship; sockets 1/2/3/4 by size; the Quor sell the basics; first in the game: Ripple ward, Arc chain, Sunseed, Fold; enemies later. Words: the game uses styling D ("Shields that sing"), so the protection stays "Shield" on screen.
+
+10. Familiars as a third kind of sigil (orbiting gun, ward and miner crystals with readouts)? Suggested: yes, after the first four sigils are in.

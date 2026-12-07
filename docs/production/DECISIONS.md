@@ -966,3 +966,23 @@ Owner, verbatim excerpts: "I do like the new story rules. Let's keep it from bei
 - **Logged, not now:** the shield shown on the ship itself (a visible emitter or crystal on each hull), and a power-down sound when the shield is gone.
 - **Sigils (design paper questions):** yes to the suggestions: spells spend ward, two spell buttons, guns keep lock and ATTACK while spells aim with the nose, sigils belong to the ship, sockets 1/2/3/4 by size, the Quor sell the basics, enemies later. Which to build first is re-asked. Game work waits for the sandbox try-out.
 - **Re-seat:** Needle and Reliquary keep mirrored side pairs; plates approved; Manta wingtips kept for now; Meridian One's nose guns move to the nose's side faces; the Lantern question is re-asked with a picture; the re-seat goes in once those land.
+
+## 2026-12-07 — words styling D, sigils go into the game, stronger hull magic, measured magic
+
+Owner: "I'd say a little stronger for number 1. Yes to number 2. Yes to number 3. Yes to number 4. … let's do the [Shields that sing]. Like shield words. Yeah, number 9 is cool. Do it. Yeah, same with number 10. Let's try it. Yes, number 11. Yes, number 12. Yes, 13 and 14. I would like it if we also start approaching the magical side in a very similar technical way. … if they're floating turrets or floating crystal, what are they called? Familiars or whatever. … almost like scientifically or sci-fi mechanically like charted or viewed or measured … It's like 10,000 years in the future and magic has become a very understood thing, and science and magic have combined, and so it's measurable, but it's still, there's limits that are unknowable and mystical."
+
+| Question | Decided |
+|---|---|
+| Hull magic (R2) | Merged as the base; make it **a little stronger** (one signature piece per shipyard, R2b). |
+| Crownbreaker | Keeps the Helix Leviathan look for now; a red variant is its own ticket. |
+| Bastion front plate | Violet crystal plate kept. |
+| Ten showcase hulls | Get the layer when each enters the game. |
+| Words styling | **D, "Shields that sing"**: Shield, Heat, Power and Lock stay on screen, OVERHEATED becomes LOCKED, the ship's reactor is its humstone core, magic shows in what things are made of. |
+| First new people | **The Chantry, then the Druse**, each its own ticket after the words change. |
+| Name clash | The Chantry's Lantern is renamed **Taper** (the human Lantern hull keeps its name). |
+| Lantern's extra spot | Centred turret kept. |
+| First sigils in the game | Ripple ward, Arc chain, Sunseed, Fold. |
+| Spell cost | Spells spend shield (ward). |
+| **Measured magic (canon and style)** | Ten thousand years on, magic is charted and measured like science, with limits that stay unknowable. Style rule `art/style/depth-and-shapes.md` §7; familiars (floating crystals and turrets) proposed as a third kind of sigil in `docs/design/magitech/runes-and-spells.md` §3b. |
+
+Still open (re-asked): whether shield gear keeps the approved Ward names under a Shield bar; word-only edits to player messages inside `src/domain`; the opening (gradual reveal, with a "gates that once sang" first slide).

@@ -35,3 +35,7 @@ The Chantry ships and the taken-over relics are special: tied to special charact
 - The 70% magic, 30% tech mix is right.
 - These special ships visibly grow when upgraded.
 - Names kept: Lantern, Taproot, Cloister, Vigil, Oldspire.
+
+## Owner answers (2026-12-07)
+- The Chantry is the first new magical people to enter the game (its own ticket, after the words change); the Druse second.
+- The Chantry's first ship **Lantern is renamed Taper** (a thin church candle), because the game already has a human Lantern hull. The concept files keep the old file names until the Chantry enters the game.

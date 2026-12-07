@@ -48,7 +48,17 @@ This sheet is the standing rule for any effect, part or sprite that should read 
 - **Reduce motion:** shapes hold a fixed three-quarter pose (no turning, no breathing), orbits stop, ripples become a single short flash ring, wakes shed fewer facets.
 - **Performance:** keep 3D points in preallocated arrays, pool effects, and allocate nothing per frame.
 
-## 7. Checklist
+## 7. Measured magic (owner, 2026-12-07)
+
+> "I would like it if we also start approaching the magical side in a very similar technical way … if they're floating turrets or floating crystal … familiars … almost like scientifically or sci-fi mechanically like charted or viewed or measured … It's like 10,000 years in the future and magic has become a very understood thing, and science and magic have combined, and so it's measurable, but it's still, there's limits that are unknowable and mystical."
+
+Magic in BELTBORN is engineering that people have charted for ten thousand years. Draw it that way:
+- **Instruments on the magic.** Where the player inspects or scans a magical thing (a familiar, a ward, a sigil, a humstone seam), show it as an instrument would: a thin scale ring with tick marks round it, a leader line to a small readout (a number and a unit), an orbit path drawn as a dotted ellipse with its period, a bracket with a measured size. HUD and scan colours for these marks are the UI's own (teal or white), so the readout is clearly *tech looking at magic*; the magic itself stays violet.
+- **Charted, not mysterious, in everyday use.** A familiar's orbit is a clean ellipse with a fixed period; a ward has a measured strength; a sigil has a tuning value. Shapes repeat exactly, like machinery.
+- **The unknowable edge.** At the limits the instruments fail in a readable way: a readout that runs off its scale, ticks that stop at a ring's far side, a number shown as `???` or flickering between values, a measured shape with one part the scan cannot resolve (drawn as broken, darker pixels). Use this sparingly, for the deep things (the Meridian Heart, old vaults, the Quor's oldest stones), never on the player's everyday gear.
+- **Familiars** (floating crystals and turrets that attend a ship) follow §2: they orbit on a tilted ellipse, pass behind the hull on the far side, and bob on their own period. When selected or scanned they get the instrument marks above.
+
+## 8. Checklist
 
 1. Is it modelled in 3D and projected with a slight perspective?
 2. Are far edges darker and drawn first, near edges lighter and on top?
@@ -56,3 +66,4 @@ This sheet is the standing rule for any effect, part or sprite that should read 
 4. Only palette tones, whole pixels, light from the upper-left?
 5. Does its shape match its job, and its colour whose magic it is?
 6. Does it hold still under Reduce motion, and allocate nothing per frame?
+7. Where the player inspects it, is it measured like an instrument would (scale, leader line, readout), with mystery only at the true limits?
