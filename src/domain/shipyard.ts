@@ -3,6 +3,7 @@ import { SIM_HZ } from './clock.ts';
 import { addUnits, hasUnits, siteOf, withColony } from './colony.ts';
 import type { Content, HullBillDef, HullClass, HullPlanDef } from './content-types.ts';
 import { parkHull } from './encounters.ts';
+import { portsOf } from './sanctum.ts';
 import type { BuildingState, ColonyState, GameEvent, GameState, VoucherState, YardJob } from './state.ts';
 
 /**
@@ -75,11 +76,11 @@ export function yardStation(content: Content, colony: ColonyState): string | nul
   const site = siteOf(content, colony);
   for (const sector of content.sectors.values()) {
     if (!sector.claimSites.some((c) => c.id === site.id)) continue;
-    if (sector.stations.length > 0) return sector.stations[0]!.id;
+    if (portsOf(sector).length > 0) return portsOf(sector)[0]!.id;
     const system = content.systems.get(sector.system);
     for (const entry of system?.sectors ?? []) {
       const s = content.sectors.get(entry.sector);
-      if (s && s.stations.length > 0) return s.stations[0]!.id;
+      if (s && portsOf(s).length > 0) return portsOf(s)[0]!.id;
     }
   }
   return null;

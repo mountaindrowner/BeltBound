@@ -17,6 +17,7 @@ import { refreshBoardOnDock } from './contracts.ts';
 import { changeReputation, KILL_REPUTATION, nextRaidTick } from './reputation.ts';
 import { notePrices } from './trade.ts';
 import { engages, hailOf, provoked } from './patrols.ts';
+import { portsOf } from './sanctum.ts';
 import { activeEscort, coveringShip, escortCoverPermille } from './expeditions.ts';
 import { addUnits } from './colony.ts';
 import { facing, nestOfGroup, shellUp, sporeHit, stepSpores, takeSpoils, wildKilled, wildMove, NO_SPORES } from './fauna.ts';
@@ -96,11 +97,14 @@ export function platesUp(def: EnemyDef, enemy: EnemyState, tick: number): boolea
 /** Standing changes for a kill: none for a creature or an ancient construct (nobody's ship, nobody's crew). */
 const killReputation = (def: EnemyDef): number => (def.creature || def.construct ? 0 : KILL_REPUTATION);
 
-/** Where towed and captured ships end up: a station in this sector, or else the first station in the system. */
+/**
+ * Where towed and captured ships end up: a port in this sector, or else the first port in the system. A sigil sanctum
+ * is never a port (M7-SANCTUM-01: no hangar, no repairs).
+ */
 export function homeStation(content: Content, sector: SectorDef): { sector: SectorDef; station: StationDef } {
   const system = content.systems.get(sector.system);
-  const home = sector.stations.length > 0 ? sector : (system?.sectors.map((x) => content.sectors.get(x.sector)!).find((x) => x.stations.length > 0) ?? sector);
-  return { sector: home, station: home.stations[0]! };
+  const home = portsOf(sector).length > 0 ? sector : (system?.sectors.map((x) => content.sectors.get(x.sector)!).find((x) => portsOf(x).length > 0) ?? sector);
+  return { sector: home, station: portsOf(home)[0] ?? home.stations[0]! };
 }
 
 export function inSafeZone(sector: SectorDef, x: number, y: number): boolean {
@@ -111,7 +115,7 @@ export function inSafeZone(sector: SectorDef, x: number, y: number): boolean {
 function spawnEnemy(sector: SectorDef, state: GameState, def: EnemyDef): EnemyState {
   const threat = sector.threat!;
   // Come in from the side away from the station (or the gate home), so the way out is behind the player.
-  const station = sector.stations[0] ?? sector.gates[0] ?? { x: 0, y: 0 };
+  const station = portsOf(sector)[0] ?? sector.gates[0] ?? { x: 0, y: 0 };
   let dx = state.ship.x - station.x;
   let dy = state.ship.y - station.y;
   const len = Math.hypot(dx, dy) || 1;

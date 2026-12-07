@@ -26,11 +26,12 @@ const sigilsSchema = z.strictObject({
   sockets: z.strictObject({ S: z.number().int().min(0).max(6), M: z.number().int().min(0).max(6), H: z.number().int().min(0).max(6), C: z.number().int().min(0).max(6) }),
   spellButtons: z.number().int().min(0).max(2),
   shops: z.array(z.strictObject({ station: id('station'), sigils: z.array(id('module.sigil')).min(1) })),
+  pointers: z.array(z.strictObject({ station: id('station'), speaker: z.string().min(1).max(40), line: z.string().min(1).max(200) })).default([]),
   sigils: z.array(z.strictObject({ id: id('module.sigil'), name: z.string().min(1).max(30), price: z.number().int().min(1).max(1_000_000), sigil: sigilSchema, description: z.string().min(1).max(240) })),
 });
 
 /** No sigils.json: no sockets, nothing to sell. */
-export const NO_SIGILS: SigilRulesDef = { sockets: { S: 0, M: 0, H: 0, C: 0 }, spellButtons: 0, shops: [] };
+export const NO_SIGILS: SigilRulesDef = { sockets: { S: 0, M: 0, H: 0, C: 0 }, spellButtons: 0, shops: [], pointers: [] };
 
 /** The sigil rules and the sigils as modules. */
 export function loadSigils(raw: unknown, errors: string[]): { rules: SigilRulesDef; modules: ModuleDef[] } {
@@ -57,13 +58,15 @@ export function loadSigils(raw: unknown, errors: string[]): { rules: SigilRulesD
     if (icons.has(s.sigil.icon)) errors.push(`${s.id}: icon ${s.sigil.icon} is used twice`);
     icons.add(s.sigil.icon);
   }
-  return { rules: { sockets: parsed.sockets, spellButtons: parsed.spellButtons, shops: parsed.shops }, modules };
+  for (const p of parsed.pointers) if (parsed.shops.some((x) => x.station === p.station)) errors.push(`sigils: ${p.station} sells sigils and points elsewhere`);
+  return { rules: { sockets: parsed.sockets, spellButtons: parsed.spellButtons, shops: parsed.shops, pointers: parsed.pointers }, modules };
 }
 
 /** Adds the sigil shops to their stations' Workshops (an unknown station is an error; a duplicate listing is not added twice). */
 export function withSigilShops(sectors: readonly SectorDef[], rules: SigilRulesDef, errors: string[]): SectorDef[] {
   const stations = new Set(sectors.flatMap((s) => s.stations.map((st) => st.id)));
   for (const shop of rules.shops) if (!stations.has(shop.station)) errors.push(`sigils: unknown shop ${shop.station}`);
+  for (const p of rules.pointers) if (!stations.has(p.station)) errors.push(`sigils: unknown pointer station ${p.station}`);
   if (rules.shops.length === 0) return [...sectors];
   return sectors.map((sec) => ({
     ...sec,

@@ -1,9 +1,12 @@
 {
-  "note": "Sigils (M7-SIGILS-01, owner 2026-12-07): tuned stones in a ship's internal sockets, separate from its gun spots. Each loads as a module of slot type `sigil` (src/content/load.ts), so buying, fitting, storage, the hangar and the battle sim's trial use the module rules. `shops` adds them to those stations' Workshops. Numbers and why: docs/design/magitech/sigils-01-notes.md.",
+  "note": "Sigils (M7-SIGILS-01, owner 2026-12-07): tuned stones in a ship's internal sockets, separate from its gun spots. Each loads as a module of slot type `sigil` (src/content/load.ts), so buying, fitting, storage, the hangar and the battle sim's trial use the module rules. `shops` adds them to those stations' Workshops (since M7-SANCTUM-01 the first four are sold at the Ninth, a sigil sanctum in the Glass Shoal); `pointers` are lines in Workshops that no longer sell them. Numbers and why: docs/design/magitech/sigils-01-notes.md.",
   "sockets": { "S": 1, "M": 2, "H": 3, "C": 4 },
   "spellButtons": 2,
   "shops": [
-    { "station": "station.drift.freeport", "sigils": ["module.sigil.ripple-ward", "module.sigil.arc-chain", "module.sigil.sunseed", "module.sigil.fold"] }
+    { "station": "station.drift.ninth", "sigils": ["module.sigil.ripple-ward", "module.sigil.arc-chain", "module.sigil.sunseed", "module.sigil.fold"] }
+  ],
+  "pointers": [
+    { "station": "station.drift.freeport", "speaker": "Freeport broker", "line": "Sigils went to the Ninth, out in the Glass Shoal. A Quor tunes them there against a rock. We only ever sold the boxes." }
   ],
   "sigils": [
     {

@@ -369,6 +369,7 @@
           "effects": [
             { "type": "giveModule", "module": "module.weapon.ion-cannon-mk1" },
             { "type": "flag", "key": "seen.landmark.dazzle" },
+            { "type": "flag", "key": "seen.station.drift.ninth" },
             { "type": "encounter", "id": "encounter.marked-jackal", "enemy": "enemy.red-wake.skirmisher", "sector": "sector.drift.glass-shoal", "x": -3000, "y": -1200, "radius": 450, "hullPermille": 450 }
           ]
         },
@@ -392,6 +393,7 @@
         { "type": "credits", "amount": 3000 },
         { "type": "giveModule", "module": "module.utility.boarding-pod" },
         { "type": "flag", "key": "jackal.done" },
+        { "type": "flag", "key": "seen.station.drift.ninth" },
         { "type": "transmission", "dialogue": "dialogue.mara.prize" },
         { "type": "transmission", "dialogue": "dialogue.kade.first-call" }
       ],

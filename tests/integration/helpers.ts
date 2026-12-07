@@ -158,5 +158,7 @@ export function openWorld(state: GameState): GameState {
  */
 export function withoutNewListings<T>(markets: T): T {
   const NEW = ['resource.lure-ore'];
-  return Object.fromEntries(Object.entries(markets as Record<string, { stock: Record<string, number> }>).map(([id, m]) => [id, { ...m, stock: Object.fromEntries(Object.entries(m.stock).filter(([r]) => !NEW.includes(r))) }])) as T;
+  // Stations added since (their empty markets are filled in on load): the Ninth, a sigil sanctum (M7-SANCTUM-01).
+  const NEW_STATIONS = ['station.drift.ninth'];
+  return Object.fromEntries(Object.entries(markets as Record<string, { stock: Record<string, number> }>).filter(([id]) => !NEW_STATIONS.includes(id)).map(([id, m]) => [id, { ...m, stock: Object.fromEntries(Object.entries(m.stock).filter(([r]) => !NEW.includes(r))) }])) as T;
 }

@@ -228,6 +228,8 @@ export function cueForEvent(e: GameEvent): string | null {
     case 'SeedBurst': return 'combat.explosion';
     case 'Folded': return null; // the cast's cue plays
     case 'WardRippled': return null; // drawn: the shield's hit sound plays
+    // M7-SANCTUM-01: a sanctum's keeper greets you with the glass chime (a Quor speaks in pitch).
+    case 'SanctumHailed': return 'creature.glass-chime';
     default: {
       const unhandled: never = e;
       return unhandled;

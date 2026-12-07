@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { portsOf } from '../../src/domain/sanctum.ts';
 import { decodeSave, encodeSave } from '../../src/application/save-codec.ts';
 import { bundledContent } from '../../src/content/bundled.ts';
 import { loadContent } from '../../src/content/load.ts';
@@ -65,7 +66,8 @@ describe('random encounters: the table (content/random-encounters.json)', () => 
     // Raiders keep to the frontier; Nacre sends creatures, never raiders.
     for (const sec of content.sectors.values()) {
       const kinds = entriesFor(content, sec).map((e) => e.kind);
-      if (sec.stations.length > 0) expect(kinds).not.toContain('raiders');
+      // A sigil sanctum is not a port (M7-SANCTUM-01): the Glass Shoal stays frontier, raiders and all.
+      if (portsOf(sec).length > 0) expect(kinds).not.toContain('raiders');
       if (sec.system === 'system.nacre') expect(kinds).not.toContain('raiders');
       if (sec.system === 'system.nacre') expect(kinds).toContain('creature');
     }

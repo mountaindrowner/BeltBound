@@ -55,6 +55,8 @@ import { glintTint, gravelLayout, riderSpots, sleeperDrift, stirShake, unfurlFra
 import { ENCOUNTER_PROPS, LANE_SPEED, trafficAt, trafficPlan, type TrafficPlan } from './station-traffic.ts';
 import { activeFind } from '../domain/random-encounters.ts';
 import { ShieldFx, type ShieldBody } from './shield-fx.ts';
+import { graphicsSink, SanctumView, drawStatic, type SanctumSink } from './sanctum-fx.ts';
+import { isSanctum, portsOf, stationCharted } from '../domain/sanctum.ts';
 import { SpellFx, type SeedView } from './spell-fx.ts';
 import { rippleWard, sunseedOf } from '../domain/sigils.ts';
 import { bubbleAxes, impactSize, patternFor, rimPoint } from './shield-look.ts';
@@ -175,6 +177,8 @@ export class FlightScene extends Phaser.Scene {
   private lightPipe: SpriteLightPipeline | null = null;
   private frameLights: LocalLight[] = [];
   private lamps: { light: LocalLight; phase: number }[] = [];
+  /** Sigil sanctums in this sector (M7-SANCTUM-01, src/render/sanctum-fx.ts). */
+  private sanctums: SanctumView[] = [];
   /** Lighting quality (render memory; kept across sectors): full, star only, or off (sprites drawn as authored). */
   private lightQuality: LightQuality = 'full';
   private skyScheduler = new SkyScheduler([]);
@@ -342,6 +346,7 @@ export class FlightScene extends Phaser.Scene {
   /** The scene is rebuilt on every jump; drop references to the old sector's objects. */
   private resetSectorObjects(): void {
     this.contactSprites.clear();
+    this.sanctums = [];
     this.layers = [];
     this.living = [];
     this.skyScheduler = new SkyScheduler([]);
@@ -507,9 +512,13 @@ export class FlightScene extends Phaser.Scene {
     const sector = sectorOf(game.content, game.state);
 
     // Stations are drawn at a whole multiple of their sprite (M6-WORLD-02: larger); their collision radius matches.
-    for (const s of sector.stations) this.placeSprite(s.sprite, s.x, s.y, 0).setScale(s.scale);
-    // Traffic under everything else that moves: shuttles on the gate lanes, drones, ships at their berths.
-    this.traffic = trafficPlan(sector);
+    for (const s of sector.stations) {
+      if (isSanctum(s)) this.placeSanctum(s.id, s.sprite, s.x, s.y);
+      else this.placeSprite(s.sprite, s.x, s.y, 0).setScale(s.scale);
+    }
+    // Traffic under everything else that moves: shuttles on the gate lanes, drones, ships at their berths. A sanctum
+    // has no traffic (no lanes, no berths).
+    this.traffic = trafficPlan({ ...sector, stations: portsOf(sector) });
     const placed = trafficAt(this.traffic, 0, true);
     this.trafficSprites = placed.map((t) => (this.deps.registry.sprites[t.sprite] ? this.placeSprite(t.sprite, t.x, t.y, t.heading) : null));
     // Every contact gets a sprite; ones who arrive with a mission stay hidden until they do.
@@ -606,6 +615,35 @@ export class FlightScene extends Phaser.Scene {
       if (gl) gl.update(l.bytes, gl.width, gl.height, gl.flipY, gl.wrapS, gl.wrapT, gl.minFilter, gl.magFilter, gl.format);
       if (l.image.texture.key !== l.key) l.image.setTexture(l.key);
     }
+  }
+
+  /**
+   * A sigil sanctum (M7-SANCTUM-01): the far half of its ring and seams, the turning body, then the near half, rim
+   * and collar. The ring, rim and collar are baked once into a texture; the seams, orbiters and lamps are a pair of
+   * graphics layers redrawn only when their step changes (src/render/sanctum-fx.ts).
+   */
+  private placeSanctum(id: string, sprite: string, x: number, y: number): void {
+    const meta = this.deps.registry.sprites[sprite];
+    if (!meta) throw new Error(`asset registry has no ${sprite}`);
+    const half = 100;
+    const backKey = `sanctum.${id}.back`;
+    const frontKey = `sanctum.${id}.front`;
+    if (!this.textures.exists(backKey) || !this.textures.exists(frontKey)) {
+      const back = this.make.graphics({}, false);
+      const front = this.make.graphics({}, false);
+      drawStatic(graphicsSink(back, half, half), graphicsSink(front, half, half));
+      back.generateTexture(backKey, half * 2, half * 2);
+      front.generateTexture(frontKey, half * 2, half * 2);
+      back.destroy();
+      front.destroy();
+    }
+    const noop: SanctumSink = { px: () => undefined, clear: () => undefined };
+    this.add.image(x, y, backKey);
+    const liveBack = this.add.graphics();
+    const body = this.add.image(x, y, 'sprites', sprite).setOrigin(meta.pivot[0] / meta.size[0], meta.pivot[1] / meta.size[1]);
+    this.add.image(x, y, frontKey);
+    const liveFront = this.add.graphics();
+    this.sanctums.push(new SanctumView(body, noop, noop, graphicsSink(liveBack, x, y), graphicsSink(liveFront, x, y)));
   }
 
   private placeSprite(id: string, x: number, y: number, heading: number): Phaser.GameObjects.Image {
@@ -2584,6 +2622,7 @@ export class FlightScene extends Phaser.Scene {
     // braking, the damage look by hull share.
     this.fx.clear();
     if (!paused) this.fxClock += delta;
+    for (const s of this.sanctums) s.frame(this.fxClock, this.deps.reducedMotion());
     if (this.playerFx) {
       const docked = state.dockedAt !== null;
       const speed = Math.hypot(ship.vx, ship.vy);
@@ -3066,7 +3105,8 @@ export class FlightScene extends Phaser.Scene {
       } else if (shape === 'diamond') g.strokePoints([{ x: mx, y: my - 4 }, { x: mx + 4, y: my }, { x: mx, y: my + 4 }, { x: mx - 4, y: my }], true);
       else g.fillTriangle(mx - 4, my + 3, mx + 4, my + 3, mx, my - 4);
     };
-    for (const st of sector.stations) if (st.id !== state.target) mark(st.x, st.y, 'square', 0xa7bbc4);
+    // A sanctum is marked once it is charted (M7-SANCTUM-01): before that it is found, not pointed at.
+    for (const st of sector.stations) if (st.id !== state.target && stationCharted(state, st)) mark(st.x, st.y, 'square', isSanctum(st) ? 0xbba5e5 : 0xa7bbc4);
     for (const cs of sector.claimSites) if (cs.id !== state.target) mark(cs.x, cs.y, 'square', 0xe2ad58);
     for (const gt of sector.gates) if (gt.id !== state.target) mark(gt.x, gt.y, 'ring', 0x74c5b3);
     // A salvage find (M6-WORLD-02): a slow amber ring round the pod, a diamond at the screen edge.

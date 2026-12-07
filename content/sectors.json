@@ -2223,7 +2223,33 @@
       "description": "A shallow of crystal-bearing rock under a red static nebula. Humstone grows out of the stone in clusters that catch the cold star and hum as you pass; carbon reefs lie black between them. Easy to get lost in the glare, and easier to hide.",
       "resourcesNote": "Humstone and carbon everywhere; the Shoal itself is rich in humstone, the Soot Reef in carbon.",
       "threatNote": "Moderate. Red Wake runners wait in the glare for loaded haulers.",
-      "stations": [],
+      "stations": [
+        {
+          "id": "station.drift.ninth",
+          "name": "The Ninth",
+          "kind": "sanctum",
+          "sanctum": {
+            "keeper": "Held-Chord",
+            "role": "Quor tuner",
+            "species": "species.quor",
+            "hail": "Your hull rings low, a little flat at the stern. Come in. Mind the step.",
+            "bench": "All four stones are at pitch. The chain stone sits a clean fourth above your hull. Most humans cannot hear that. Most buy it anyway.",
+            "about": "A poet built it, named it the Spire of the Ninth Resonance and wrote nine hundred pages on the song of the rock. The rock's pitch is on page one, in a margin, in someone else's hand. The tuners kept the rock, the house and one word of the name."
+          },
+          "x": -700,
+          "y": -2200,
+          "collisionRadius": 88,
+          "sprite": "station.sanctum.ninth",
+          "dockRadius": 164,
+          "scale": 1,
+          "brokerPercent": 0,
+          "market": {},
+          "moduleShop": [],
+          "repairPricePerHull": 0,
+          "hangar": [],
+          "faction": "faction.sanctum-keepers"
+        }
+      ],
       "contacts": [],
       "fixedAsteroids": [],
       "claimSites": [],

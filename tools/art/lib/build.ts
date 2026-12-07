@@ -7,6 +7,8 @@ import { generateAsteroid } from './asteroid.ts';
 import { packAtlas } from './atlas.ts';
 import { generateDerelicts, generateDustTile, generateSkyBody, generateStarTile, generateStaticTile } from './background.ts';
 import { generateLanesTile, generateOrbitalWorks } from './orbital-works.ts';
+import { generateSanctumGlimpse } from './sanctum-glimpse.ts';
+import { drawNinthInterior } from './scene-ninth.ts';
 import { generateOpalTile, generateShardTile } from './comet-sky.ts';
 import { generateMonolithHorizon, generateReefHorizon, generateRibbonTile, generateSporeTile } from './nacre-sky.ts';
 import { skyWindow, type SkyBodySpec } from '../../../src/render/sky-body.ts';
@@ -159,6 +161,8 @@ const backgroundSchema = z.strictObject({
       z.strictObject({ ...layerBase, generator: z.literal('monoliths'), width: z.number().int().min(32).max(1024), height: z.number().int().min(16).max(256), foot: z.number().int().min(0).max(256).default(0), ramp: z.string(), accent: z.string(), screenAnchor }),
       z.strictObject({ ...layerBase, generator: z.literal('reef'), width: z.number().int().min(32).max(1024), height: z.number().int().min(16).max(256), foot: z.number().int().min(0).max(256).default(0), ramp: z.string(), accent: z.string(), screenAnchor }),
       z.strictObject({ ...layerBase, generator: z.literal('derelicts'), kind: z.enum(['arches', 'antennae', 'skyline', 'arrays']), width: z.number().int().min(32).max(512), height: z.number().int().min(16).max(256), ramp: z.string(), screenAnchor }),
+      /** A sigil sanctum seen far off in another sector's sky (M7-SANCTUM-01). */
+      z.strictObject({ ...layerBase, generator: z.literal('sanctum'), radius: z.number().int().min(6).max(40), ramp: z.string(), rock: z.string(), screenAnchor }),
       z.strictObject({ ...layerBase, generator: z.literal('shards'), size: z.number().int().min(64).max(1024), count: z.number().int().min(1).max(400), ramp: z.string() }),
       z.strictObject({ ...layerBase, generator: z.literal('opal'), size: z.number().int().min(64).max(1024), ramps: z.array(z.string()).min(2).max(4), cover: z.number().min(0.3).max(0.8).default(0.5) }),
       z.strictObject({ ...layerBase, generator: z.literal('lanes'), size: z.number().int().min(64).max(1024), ramp: z.string(), accent: z.string(), cover: z.number().min(0.3).max(0.8).default(0.47), wakeTone: z.number().int().min(0).max(3).default(0) }),
@@ -419,10 +423,11 @@ export function buildArt(): ArtBuild {
           : layer.generator === 'ribbon' ? generateRibbonTile(layer.seed, layer.size, palette, layer.ramp, layer.accent, layer.width)
           : layer.generator === 'reef' ? generateReefHorizon(layer.seed, layer.width, layer.height, palette, layer.ramp, layer.accent, layer.foot)
           : layer.generator === 'monoliths' ? generateMonolithHorizon(layer.seed, layer.width, layer.height, palette, layer.ramp, layer.accent, layer.foot)
+          : layer.generator === 'sanctum' ? generateSanctumGlimpse(layer.seed, layer.radius, palette, layer.ramp, layer.rock)
           : layer.generator === 'lanes' ? generateLanesTile(layer.seed, layer.size, palette, layer.ramp, layer.accent, layer.cover, layer.wakeTone)
           : layer.generator === 'derelicts' ? (layer.kind === 'skyline' || layer.kind === 'arrays' ? generateOrbitalWorks(layer.seed, layer.width, layer.height, palette, layer.ramp, layer.kind) : generateDerelicts(layer.seed, layer.width, layer.height, palette, layer.ramp, layer.kind))
           : generateSkyBody(sky!);
-        const landmark = sky !== null || layer.generator === 'derelicts' || layer.generator === 'reef' || layer.generator === 'monoliths';
+        const landmark = sky !== null || layer.generator === 'derelicts' || layer.generator === 'reef' || layer.generator === 'monoliths' || layer.generator === 'sanctum';
         const file = `bg/${layer.id.replace(/^bg\./, '').replaceAll('.', '-')}.png`;
         images.set(file, raster);
         hashes[layer.id] = raster.hash();
@@ -454,6 +459,7 @@ export function buildArt(): ArtBuild {
 
   const files = new Map<string, Uint8Array>();
   const bespoke = compileBespoke(errors, images, hashes, files);
+  compileScriptScenes(palette, errors, images, hashes, bespoke.scenes);
 
   const registry: AssetRegistry = {
     registryVersion: 1,
@@ -565,6 +571,40 @@ function compileBespoke(errors: string[], images: Map<string, Raster>, hashes: R
     (kind === BESPOKE_KINDS.portrait ? portraits : kind === BESPOKE_KINDS.scene ? scenes : kind === BESPOKE_KINDS.item ? items : plates)[id] = entry;
   }
   return { portraits, scenes, items, plates, fonts };
+}
+
+/**
+ * Scenes drawn by a tracked deterministic script instead of PixelLab (M7-SANCTUM-01): the same gates as a bespoke
+ * scene (size, opaque, hard alpha, the colour budget, palette colours only) and a provenance record whose tool is the
+ * script. A PixelLab image with the same id would be a conflict.
+ */
+const SCRIPT_SCENES: Readonly<Record<string, { tool: string; draw: (palette: Palette) => Raster }>> = {
+  'scene.dock.ninth': { tool: 'tools/art/lib/scene-ninth.ts', draw: drawNinthInterior },
+};
+
+function compileScriptScenes(palette: Palette, errors: string[], images: Map<string, Raster>, hashes: Record<string, string>, scenes: Record<string, RegistryImage>): void {
+  const kind = BESPOKE_KINDS.scene;
+  const allowed = new Set(Object.values(palette.data.ramps).flat().map((hex) => hex.toUpperCase()));
+  for (const [id, script] of Object.entries(SCRIPT_SCENES)) {
+    if (scenes[id]) errors.push(`${id}: drawn by ${script.tool} and also in art/pixellab/clean`);
+    if (!kind.pattern.test(id)) errors.push(`${id}: not a scene.<group>.<name> id`);
+    const raster = script.draw(palette);
+    if (raster.width !== kind.width || raster.height !== kind.height) errors.push(`${id}: ${raster.width}x${raster.height}, expected ${kind.width}x${kind.height}`);
+    if (raster.hasPartialAlpha()) errors.push(`${id}: partial alpha is not allowed`);
+    let clear = 0;
+    for (let i = 3; i < raster.data.length; i += 4) if (raster.data[i] === 0) clear++;
+    if (clear > 0) errors.push(`${id}: ${clear} transparent pixels; a scene must be opaque`);
+    const colours = raster.colours();
+    if (colours.size > kind.maxColours) errors.push(`${id}: ${colours.size} colours (at most ${kind.maxColours})`);
+    for (const c of colours) if (!allowed.has(c.toUpperCase())) errors.push(`${id}: colour ${c} is not in ${palette.data.id}`);
+    const provenance = bespokeProvenance(id);
+    if (!provenance) errors.push(`${id}: no provenance record art/provenance/${id}.md with "- Tool:" and "- Approval:" lines`);
+    else if (!provenance.tool.includes(script.tool)) errors.push(`${id}: provenance tool should name ${script.tool} (says ${provenance.tool})`);
+    const file = `${kind.dir}/${id}.png`;
+    images.set(file, raster);
+    hashes[id] = raster.hash();
+    scenes[id] = { file, width: raster.width, height: raster.height, source: 'script', approval: provenance?.approval ?? 'candidate', hash: hashes[id]! };
+  }
 }
 
 /** Bespoke creature sprites (M5-ART-03): `creature.<name>` or `creature.<name>.<state>`, 32-192 px (masterplan §07.2), at most 32 colours. */

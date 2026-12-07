@@ -66,12 +66,15 @@ describe('the compiled art (art:compile)', () => {
 
   it('compiles every mapped backdrop, item, plate and font with its size, a provenance record and candidate approval', () => {
     expect(build.errors).toEqual([]);
+    // The Ninth's tuning room is drawn by a tracked script (M7-SANCTUM-01, tools/art/lib/scene-ninth.ts), not PixelLab.
+    const SCRIPTED = new Set(['scene.dock.ninth']);
     const check = (set: Readonly<Record<string, RegistryImage>> | undefined, id: string, w: number, h: number, dir: string): void => {
       const img = set?.[id];
       expect(img, id).toBeDefined();
-      expect([img!.width, img!.height, img!.file, img!.source, img!.approval], id).toEqual([w, h, `${dir}/${id}.png`, 'pixellab', 'candidate']);
+      const scripted = SCRIPTED.has(id);
+      expect([img!.width, img!.height, img!.file, img!.source, img!.approval], id).toEqual([w, h, `${dir}/${id}.png`, scripted ? 'script' : 'pixellab', 'candidate']);
       expect(bespokeProvenance(id), id).toMatchObject({ approval: 'candidate' });
-      expect(existsSync(`art/pixellab/raw/${id}`), id).toBe(true);
+      expect(existsSync(`art/pixellab/raw/${id}`), id).toBe(!scripted);
     };
     for (const id of ill.dockBackdrops.values()) check(registry.scenes, id, 480, 270, 'scenes');
     for (const id of ill.items.values()) check(registry.items, id, 64, 64, 'items');

@@ -20,8 +20,16 @@ const art = buildArt();
 
 describe('stations drawn larger, with matching collision and docking', () => {
   it('every station is drawn at 2x, its collision radius the drawn size, its dock reach past the hull as before', () => {
-    expect(stations.length).toBe(8);
+    expect(stations.length).toBe(9);
     for (const { st } of stations) {
+      expect(st.dockRadius - st.collisionRadius, st.id).toBeGreaterThanOrEqual(widest);
+      // A sigil sanctum (M7-SANCTUM-01) is its body at 1x inside a bubble drawn in code: the collision radius is the
+      // bubble (src/render/sanctum-fx.ts SANCTUM.bubble), not the sprite.
+      if (st.kind === 'sanctum') {
+        expect(st.scale, st.id).toBe(1);
+        expect(st.collisionRadius, st.id).toBe(88);
+        continue;
+      }
       expect(st.scale, st.id).toBe(2);
       // The sprite's footprint at 1x times the scale (the 1x radius sits inside the 1x sprite's half-width).
       const meta = art.sprites.get(st.sprite)!;

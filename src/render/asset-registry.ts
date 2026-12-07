@@ -172,8 +172,11 @@ export interface RegistryImage {
   readonly file: string;
   readonly width: number;
   readonly height: number;
-  /** Where the pixels came from, for the credits: "pixellab" is PixelLab-assisted (see art/provenance/<id>.md). */
-  readonly source: 'pixellab';
+  /**
+   * Where the pixels came from, for the credits: "pixellab" is PixelLab-assisted, "script" is drawn by a tracked
+   * deterministic script in tools/art (see art/provenance/<id>.md).
+   */
+  readonly source: 'pixellab' | 'script';
   readonly approval: 'candidate' | 'approved';
   readonly hash: string;
 }

@@ -1,7 +1,7 @@
 {
   "id": "background.drift.freeport",
   "approval": "candidate",
-  "description": "Drift system, Freeport: the smuggler freeport at midnight. No sun on this side: a huge banded violet giant fills the right of the sky, only a crescent lit, a green aurora curtaining over its night side; a small slate moon above; a field of dead antenna masts low on the left with a few lamps still lit; thin violet dust and sparse stars.",
+  "description": "Drift system, Freeport: the smuggler freeport at midnight. No sun on this side: a huge banded violet giant fills the right of the sky, only a crescent lit, a green aurora curtaining over its night side; a small slate moon above; a field of dead antenna masts low on the left with a few lamps still lit; thin violet dust and sparse stars; far up and to the left, the Ninth's bubble over the Glass Shoal, a small violet ring round a speck of rock (M7-SANCTUM-01).",
   "light": { "azimuth": -145, "strength": 0.8 },
   "backdropColour": { "ramp": "space-navy", "tone": 0 },
   "layers": [
@@ -15,6 +15,7 @@
       "roll": 14, "pitch": 22, "spin": 1.9, "light": { "azimuth": -150, "elevation": -38, "sway": 8, "period": 300 }
     },
     { "id": "bg.freeport.small-moon", "generator": "moon", "seed": 9306, "radius": 9, "parallax": 0.05, "screenAnchor": [0.66, 0.17], "ramp": "varkuun-slate", "maxTone": 2, "night": { "ramp": "morrow-dusk", "tone": 1 }, "craters": 4, "roll": 0, "pitch": 6, "spin": 0.3, "drift": { "amplitude": [10, 3], "period": 260 } },
+    { "id": "bg.freeport.ninth", "generator": "sanctum", "seed": 9307, "radius": 14, "ramp": "magic-violet", "rock": "silicate-rock", "parallax": 0.04, "screenAnchor": [0.36, 0.24] },
     { "id": "bg.freeport.antennae", "generator": "derelicts", "seed": 9304, "kind": "antennae", "width": 168, "height": 64, "ramp": "morrow-dusk", "parallax": 0.05, "screenAnchor": [0.16, 0.86] }
   ]
 }

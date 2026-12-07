@@ -14,6 +14,10 @@
       "scene": "scene.dock.freeport"
     },
     {
+      "station": "station.drift.ninth",
+      "scene": "scene.dock.ninth"
+    },
+    {
       "station": "station.kepler.crossing-customs",
       "scene": "scene.dock.crossing-customs"
     },
