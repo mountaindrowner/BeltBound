@@ -1002,3 +1002,27 @@ Owner: "1 magic piece is strong enough. Yes to number 2. I would say alien magic
 | **Tone: poetry held in disdain (canon)** | The world treats old poetic, mystical talk about magic with disdain: "the ancient manuscripts said the weave … all of that poetic nonsense gave way to hard understanding of the arcane." The "gates that once sang" slide is dropped; the opening is redrafted in this voice. |
 | LOCKED on the flight HUD | Padlock only, as suggested. |
 | Familiars | Yes, a third kind of sigil; later. |
+
+## 2026-12-07 — Arcshell, the first slide, sigil sanctums, high-strangeness aliens that play
+
+Owner: "I like Arc Shell. That's good. Let's replace it with Arc Shell for number 2. Yeah, I like number 3. But instead, then somebody really smart decided to measure it and gauge it and attached some screens to it. Yeah, the chantry for number 4, that would be good. Yeah, for number 5. I think sigils are bought in special sections. Maybe not even space stations, but maybe like bubbled meteoroids with technologically advanced integrated meteorites, but with like old wizard houses on it, or like a castle, and it's just space spinning. There's only one per sector or one per galaxy or whatever, something like that. No, maybe eventually number 7. Eight, no, something high strangeness. Whichever you think first for number 9. But yeah, let's go with your suggestion. Same with number 10. Same with 11. For number 12, some are slightly eldritch, but then some are completely out of left field. Just like completely different. I want you to do some research for that and come up with some cool ideas. Yes to 13. Number 14, yes, something different. Let's play it out. Make it cool."
+
+The owner's numbers ran one behind the list from number 3 on (their 3 is the first-slide question); read in that order:
+
+| Question | Decided |
+|---|---|
+| Shield word | **Arcshell** (bar `Arcshell 60/60`, Arcshell booster, Arc coil, Arcshell array, Arcwall, Helix arcshell frigate). Replaces Shield on screen and in the 11 clips that name the gear or the shield. |
+| First slide | "Nine hundred pages", changed: after the manuscripts, *somebody really smart measured it, gauged it and attached screens to it*. |
+| Poetic speech | The Chantry keep the old poetic words, in ceremony only. |
+| `src/domain` word edits | Kept. |
+| Where sigils are sold | **Special places, not stations**: bubbled meteoroids built through with advanced tech, with old wizard houses or a castle on them, spinning in space; rare (one per sector or per system). Design proposal first; the Drift Freeport shop stays until they exist. |
+| PIP spell lesson | Not now; maybe eventually. |
+| Alien magic source | **High strangeness**: not humstone for everyone; some peoples use something else entirely. |
+| Build order | As suggested: Quor and Morrow first. |
+| Alien-built ships humans fly | As suggested: keep the violet shield stone, swap the human-style pieces for the yard's own magic, toned down. |
+| Alien colours | As suggested: each people's own colours, never our violet. |
+| How strange | **Mixed**: some slightly eldritch, some completely out of left field. Research and new ideas wanted. |
+| Canon lines | Yes (revised where high strangeness changes them; shown to the owner first). |
+| Alien magic in play | **Yes, it does something in play**: "Let's play it out. Make it cool." Design paper first. |
+
+Not answered (re-asked): the title-screen Kestrel's shard; re-recording the 8 lines that say "shields" in passing.
