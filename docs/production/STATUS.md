@@ -2,6 +2,37 @@
 
 **Phase:** M4 well under way: chapters 1–5 of the campaign and six systems (Anchor, Cinder, the Drift, Kepler, Pale, Nacre) are built, with chapter 6's mechanics (fauna, the Glassmother, the Silent Vault) ready for its missions, with several claims, chapter 4's set pieces and combat depth (damage types, shields, armour, heat, subsystems, missiles, a 42-module catalogue) (M4-01, M4-02, M4-06…M4-09, M4-13); chapters 1–3 are played by touch in the e2e (M4-05, M4-10). M5 presentation done (title and story intro, PixelLab portraits for every speaker and the title key art, PixelLab music and sound effects with the synthesis as fallback, PIP's coached tutorial, living planets). M3 complete in engineering; quality passes under way (sound, game feel and a balance harness done; balance tuning awaits an owner decision). Every M3 engineering item on the masterplan list is built (two systems, salvage, boarding and capture, contracts, faction standing, active scanning, fleet orders, the language prototype). The M3 gate (masterplan: capture and recover, multiple career paths, saves at boundaries, two systems tested) needs human play, which has not happened. **All M2 engineering tickets are done**; the M2 gate (a 1–2 hour slice played by real people on real devices) is **not passed** because **no human has played any build**. The M0/M1 gates that need people and devices also remain open.
 
+## 2026-12-07 — sigils in the game: sockets, two spell buttons and the first four sigils (M7-SIGILS-01, P9 ships; save schema 31)
+
+Owner: runes or internal upgrades that give a ship abilities, space versions of chain lightning and fireball, and a rippling shield aura. **Built, candidate.**
+
+- Sigil sockets by hull class (small 1, medium 2, heavy 3, capital 4), added as `sigil-N` slots at content load. Sigils are modules (power 0, one of each per ship, at most two spell sigils, one per button). Content `content/sigils.json`; rules `src/domain/sigils.ts`; `CastSpell` command.
+- **Ripple ward** (aura, 2,600 Cr): the next hit within 2 s of a Shield hit lands 25% lighter; Heat +1/s. **Arc chain** (2,400 Cr, 20% of the Shield, 7 s): 40 ion, up to 3 jumps, 30% weaker each. **Sunseed** (3,200 Cr, 25%, 12 s): thrown along the nose, pulls hostiles in, bursts for 45 and destroys missiles. **Fold** (2,000 Cr, 4%, 4 s): a 2-ship-length jump; shots in flight miss for 0.6 s. Every cast pauses Shield recharge briefly; spells skip patrols that are not after you and resting wildlife.
+- Two spell buttons (Q and R on PC) show in a fight only and take places first within the six-control cap; a greyed button still explains its refusal in a toast. Workshop, Ship page (crystal icon sockets) and the battle sim know sigils. Spell and aura visuals in `src/render/spell-fx.ts` follow `art/style/depth-and-shapes.md`.
+- All four are sold at the **Drift Freeport** Workshop (no Quor vendor exists in content; the Drift is where Quor humstones are found). One line in `content/sigils.json` moves the shop.
+- Save schema 31 with a v30 to v31 migration (empty sigil state) and load-time consistency checks; new fixture `tests/fixtures/save-v30-jackal-shale-missile-raider-in-flight.json`.
+
+### Verified
+- `tests/integration/sigils.test.ts` (23), `tests/unit/spell-fx.test.ts`, `tests/unit/spell-views.test.ts`; old-save tests moved to 31 with no bound loosened. Domain stays pure (no render, DOM, clock or random imports).
+- Time to kill (`node tools/balance/ttk.ts --sigils`, table in `docs/design/magitech/sigils-01-notes.md`): one damage spell takes about 8 to 25% off a fight, two take 20 to 47% off pack fights; Ripple ward cuts damage taken by up to about a fifth.
+- Capture `tools/qa/m7-sigils-capture.ts` (phone and PC, `docs/testing/evidence/m7-sigils-01/`, owner sheet), no console errors; looked at by the builder and the lead.
+- After merging with R2b and the words: `npm run art:compile`, `npm run check` (1456 tests) and `npm run build` exit 0; no hash change from the recompile.
+
+### Not verified
+- No device; `qa:capture` not run. Fold's balance unproven (needs a playtest); enemies do not use sigils yet; no tutorial or PIP hint for spells (would need voiced lines); the Arc chain bolt reads thin on a phone; Sunseed thrown straight up a landscape phone bursts near the top edge; spell damage not shown on the sim result card.
+
+## 2026-12-07 — words round 2: shield word options, opening redrafted with poetry held in disdain (P4 words)
+
+- The two `src/domain` player messages now read "Locked: wait for the crystal to cool" and "the core supplies" (words only; no test read them).
+- Six shield-word options drafted for the owner (`narrative/passes/2026-12-07-magitech-voice/shield-word-options.md`); suggested Hexshield. Not applied.
+- Opening redrafted (`opening-proposal.md`): the "gates that once sang" slide is gone; two first-slide versions in the owner's "poetic nonsense gave way to hard understanding" voice. Bible addendum §2b "Poetry held in disdain". Not applied.
+
+### Verified
+- `npm run check` and `npm run build` exit 0 after merging (107 files, 1421 tests).
+
+### Not verified
+- Nothing applied to the game beyond the two messages; the drafts wait for the owner.
+
 ## 2026-12-07 — Magitech R2b: one signature magic piece per hull (P9 ships, candidate)
 
 Owner asked for the hull magic "a little stronger". **Built, candidate.** Presentation only: no sprite pixel, domain, content id, number or save change (`expected-hashes.json`, `hull-arcs.json`, `hardpoint-plan.json` and `hulls.json` unchanged).
