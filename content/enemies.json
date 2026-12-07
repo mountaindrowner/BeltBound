@@ -341,7 +341,7 @@
       "bounty": 6000,
       "fleeBelowPercent": 0,
       "fleeSpeedPercent": 100,
-      "description": "The Red Wake's raider flagship: a Helix Leviathan taken off the Crown corridor, its eight gun mounts kept and its colours burned off. It screens with pickets, hides behind a shield wall and rams what will not move.",
+      "description": "The Red Wake's raider flagship: a Helix Leviathan taken off the Crown corridor, its eight gun mounts kept and its colours burned off. It screens with pickets, hides behind an arcwall and rams what will not move.",
       "captureHull": "hull.helix.leviathan",
       "security": 500,
       "surrender": null,
@@ -377,7 +377,7 @@
           },
           {
             "id": "shield-wall",
-            "name": "Shield wall",
+            "name": "Arcwall",
             "belowPermille": 850,
             "weapon": {
               "dps": 7,
@@ -566,7 +566,7 @@
     },
     {
       "id": "enemy.helix.shield-frigate",
-      "name": "Helix shield frigate",
+      "name": "Helix arcshell frigate",
       "faction": "faction.helix-consortium",
       "sprite": "hull.helix.bastion",
       "hull": 520,
@@ -589,7 +589,7 @@
       "bounty": 0,
       "fleeBelowPercent": 0,
       "fleeSpeedPercent": 100,
-      "description": "A Bastion on picket duty: a slow wall of shield projectors with five gun batteries. Built to hold a corridor, not to chase anything out of it. It does not run, and it does not take terms.",
+      "description": "A Bastion on picket duty: a slow wall of arcshell projectors with five gun batteries. Built to hold a corridor, not to chase anything out of it. It does not run, and it does not take terms.",
       "captureHull": "hull.helix.bastion",
       "security": 300,
       "patrol": {

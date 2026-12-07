@@ -114,7 +114,7 @@ describe('pirate encounter', () => {
     expect(Math.hypot(e.x - dock.x, e.y - dock.y)).toBeGreaterThan(Math.hypot(s.ship.x - dock.x, s.ship.y - dock.y));
     const view = selectTarget(content, s)!;
     expect(view.name).toBe('Red Wake skirmisher');
-    expect(view.detail).toMatch(/Hull 140\/140 · Shield 40\/40 · Closing in/);
+    expect(view.detail).toMatch(/Hull 140\/140 · Arcshell 40\/40 · Closing in/);
     expect(view.action).toMatchObject({ kind: 'attack', label: 'FIRE' });
   });
 

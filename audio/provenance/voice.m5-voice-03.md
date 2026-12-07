@@ -113,7 +113,7 @@ Full hashes and measurements: `audio/voice/clean/index.json`.
 | `banda-crown-watch.bye` | Oriel Banda | comms | 7.41 s | 44 KB | -18.13 | -2.78 | `37c34a3350cc` |
 | `banda-crown-watch.claim` | Oriel Banda | comms | 19.73 s | 116 KB | -18.29 | -2.37 | `c1f81aa68e78` |
 | `banda-crown-watch.claim.p2` | Oriel Banda | comms | 11.81 s | 70 KB | -18.25 | -2.31 | `f7a965038d19` |
-| `banda-crown-watch.hold-warn` | Oriel Banda | comms | 14.81 s | 87 KB | -18.23 | -2.26 | `ccc643d1f32d` |
+| `banda-crown-watch.hold-warn` | Oriel Banda | comms | 15.27 s | 90 KB | -18.24 | -4.98 | `5b1c8b6ce7b0` (re-rendered in M7-WORDS-02) |
 | `banda-crown-watch.hold-warn.p2` | Oriel Banda | comms | 8.84 s | 52 KB | -18.22 | -3.05 | `d6b18f514136` |
 | `banda-crown-watch.lit` | Oriel Banda | comms | 13.73 s | 81 KB | -18.28 | -2.98 | `531b6eab4de9` |
 | `banda-crown-watch.me` | Oriel Banda | comms | 17.43 s | 103 KB | -18.23 | -2.23 | `1156ef636bd9` |
@@ -122,7 +122,7 @@ Full hashes and measurements: `audio/voice/clean/index.json`.
 | `banda-crown-watch.meet.p2` | Oriel Banda | comms | 8.01 s | 47 KB | -18.29 | -2.77 | `45027f869d8a` |
 | `banda-crown-watch.other` | Oriel Banda | comms | 12.81 s | 76 KB | -18.14 | -2.8 | `5287b5018781` |
 | `banda-crown-watch.other.p2` | Oriel Banda | comms | 18.23 s | 107 KB | -18.27 | -2.66 | `442b13ab05a0` |
-| `banda-crown-watch.plan` | Oriel Banda | comms | 13.91 s | 82 KB | -18.23 | -3.02 | `f4e3b4567d18` |
+| `banda-crown-watch.plan` | Oriel Banda | comms | 14.54 s | 86 KB | -18.1 | -4.93 | `0817877759f0` (re-rendered in M7-WORDS-02) |
 | `banda-crown-watch.plan.p2` | Oriel Banda | comms | 14.63 s | 86 KB | -18.26 | -2.6 | `116a7ab98b10` |
 | `banda-crown-watch.plan.p3` | Oriel Banda | comms | 4.93 s | 29 KB | -18.16 | -2.97 | `0691e7734afe` |
 | `banda-crown-watch.register` | Oriel Banda | comms | 19.73 s | 116 KB | -18.16 | -2.08 | `0d7d4141e4c3` |
@@ -239,7 +239,7 @@ Full hashes and measurements: `audio/voice/clean/index.json`.
 | `ivo-ore-crown.kade` | Ivo Serrat | comms | 9.59 s | 57 KB | -18.22 | -2.81 | `abaa329dda9c` |
 | `ivo-ore-crown.kade-options` | Ivo Serrat | comms | 12.29 s | 72 KB | -18.26 | -2.97 | `bc61758ed41d` |
 | `ivo-ore-crown.kade-options.p2` | Ivo Serrat | comms | 9.88 s | 58 KB | -18.22 | -2.68 | `05f7e7093f76` |
-| `ivo-ore-crown.kade.p2` | Ivo Serrat | comms | 14.06 s | 83 KB | -18.13 | -2.44 | `474bed84df02` |
+| `ivo-ore-crown.kade.p2` | Ivo Serrat | comms | 14.41 s | 85 KB | -17.99 | -4.19 | `adb426aecf8f` (re-rendered in M7-WORDS-02) |
 | `ivo-ore-crown.meet` | Ivo Serrat | comms | 10.04 s | 59 KB | -18.15 | -2.87 | `884f671e07fc` |
 | `ivo-ore-crown.meet.p2` | Ivo Serrat | comms | 11.26 s | 67 KB | -18.21 | -2.68 | `7a76ee18f91b` |
 | `ivo-ore-crown.supply` | Ivo Serrat | comms | 13.06 s | 77 KB | -18.22 | -2.4 | `fa3fcd86bf65` |
@@ -249,12 +249,12 @@ Full hashes and measurements: `audio/voice/clean/index.json`.
 | `ivo-ore-crown.ways` | Ivo Serrat | comms | 9.34 s | 55 KB | -18.23 | -2.7 | `2cbe5f1332c3` |
 | `ivo-ore-crown.ways.p2` | Ivo Serrat | comms | 11.79 s | 70 KB | -18.28 | -2.73 | `ae2b11d09386` |
 | `ivo-ore-crown.ways.p3` | Ivo Serrat | comms | 9.23 s | 55 KB | -18.17 | -2.55 | `c4c8699fba75` |
-| `ivo-ore-crown.work` | Ivo Serrat | comms | 17.59 s | 104 KB | -18.2 | -2.38 | `290f57871c86` |
+| `ivo-ore-crown.work` | Ivo Serrat | comms | 17.96 s | 106 KB | -17.98 | -3.81 | `bbf31207de37` (re-rendered in M7-WORDS-02) |
 | `ivo-pale-call.call` | Ivo Serrat | comms | 16.89 s | 99 KB | -18.17 | -2.57 | `51f5c71d190d` |
 | `ivo-pale-call.comet` | Ivo Serrat | comms | 14.16 s | 83 KB | -18.27 | -2.53 | `0cc05e378ff5` |
 | `ivo-pale-call.cores` | Ivo Serrat | comms | 14.34 s | 85 KB | -18.23 | -2.84 | `51cb4961e9e6` |
-| `ivo-pale-call.else` | Ivo Serrat | comms | 14.36 s | 85 KB | -18.22 | -2.64 | `f7b3d701d0a4` |
-| `ivo-pale-call.licence` | Ivo Serrat | comms | 18.16 s | 107 KB | -18.27 | -2.56 | `43ace335b48b` |
+| `ivo-pale-call.else` | Ivo Serrat | comms | 14.56 s | 86 KB | -18 | -4.85 | `8bbc42951b6f` (re-rendered in M7-WORDS-02) |
+| `ivo-pale-call.licence` | Ivo Serrat | comms | 18.34 s | 108 KB | -18 | -4.93 | `797ccd7fffa6` (re-rendered in M7-WORDS-02) |
 | `ivo-registered.cinder` | Ivo Serrat | comms | 12.31 s | 73 KB | -18.18 | -2.82 | `51b7e76f1845` |
 | `ivo-registered.registered` | Ivo Serrat | comms | 9.54 s | 56 KB | -18.29 | -2.72 | `e7bb96ddc6ba` |
 | `ivo-registered.registered.p2` | Ivo Serrat | comms | 10.76 s | 64 KB | -18.21 | -2.75 | `8cdd4afe3d37` |
@@ -491,7 +491,7 @@ Full hashes and measurements: `audio/voice/clean/index.json`.
 | `pip-comet.more` | PIP | intercom | 13.19 s | 78 KB | -18.16 | -2.95 | `a3486cf11d23` |
 | `pip-comet.note` | PIP | intercom | 12.29 s | 72 KB | -18.2 | -2.79 | `6e518386844e` |
 | `pip-comet.note.p2` | PIP | intercom | 5.16 s | 31 KB | -18.11 | -3.29 | `9ca37fb69341` |
-| `pip-farwatch.note` | PIP | intercom | 13.94 s | 82 KB | -18.17 | -2.72 | `a182de399c1b` |
+| `pip-farwatch.note` | PIP | intercom | 16.26 s | 96 KB | -18.17 | -2.17 | `5432324974a9` (re-rendered in M7-WORDS-02) |
 | `pip-farwatch.note.p2` | PIP | intercom | 10.36 s | 61 KB | -18.15 | -2.73 | `638e1b584f53` |
 | `pip-farwatch.plates` | PIP | intercom | 9.73 s | 58 KB | -18.11 | -2.95 | `946fa804d28a` |
 | `pip-farwatch.plates.p2` | PIP | intercom | 5.91 s | 35 KB | -18.15 | -3.29 | `a89eb817d5bd` |
@@ -842,7 +842,7 @@ The owner (2026-12-05): "Especially if we include voice for those lines. Basical
 | `pipcard.step-talk-why` | PIP | intercom | 5.79 s | 35 KB | -18.18 | -2.64 | `e5a2bc0d9500` |
 | `pipcard.step-free` | PIP | intercom | 4.81 s | 29 KB | -18.17 | -2.31 | `c29ffd283562` |
 | `pipcard.lesson-raider` | PIP | intercom | 4.49 s | 27 KB | -18.05 | -3.42 | `c45d612338d0` |
-| `pipcard.lesson-raider-why` | PIP | intercom | 9.46 s | 56 KB | -18.11 | -2.7 | `200d7716777e` |
+| `pipcard.lesson-raider-why` | PIP | intercom | 9.71 s | 57 KB | -18.02 | -2.47 | `25b87a644fb8` (re-rendered in M7-WORDS-02) |
 | `pipcard.lesson-boss` | PIP | intercom | 5.41 s | 32 KB | -18.07 | -3.06 | `902ceebb67e1` |
 | `pipcard.lesson-boss-why` | PIP | intercom | 8.44 s | 50 KB | -18.14 | -2.64 | `0bbbb957202f` |
 | `pipcard.lesson-beaten` | PIP | intercom | 4.91 s | 29 KB | -18.22 | -2.73 | `767f69c64394` |
@@ -904,9 +904,9 @@ The owner (2026-12-05): "Especially if we include voice for those lines. Basical
 | `pipbark.fight-start-1` | PIP | intercom | 2.21 s | 14 KB | -18.02 | -5.21 | `9c19097e1042` |
 | `pipbark.fight-start-2` | PIP | intercom | 2.26 s | 14 KB | -17.93 | -3.87 | `55d4136722af` |
 | `pipbark.fight-start-3` | PIP | intercom | 2.73 s | 17 KB | -18.21 | -3.2 | `4c2bd26181fe` |
-| `pipbark.shields-down-1` | PIP | intercom | 2.29 s | 14 KB | -18.05 | -3.4 | `71a473243385` |
-| `pipbark.shields-down-2` | PIP | intercom | 2.01 s | 12 KB | -17.93 | -5.3 | `07282c3cc870` |
-| `pipbark.shields-down-3` | PIP | intercom | 2.86 s | 17 KB | -18.16 | -3.32 | `bf84c332defb` |
+| `pipbark.shields-down-1` | PIP | intercom | 2.13 s | 13 KB | -18.13 | -3.45 | `71abefb143cc` (re-rendered in M7-WORDS-02) |
+| `pipbark.shields-down-2` | PIP | intercom | 2.16 s | 13 KB | -18.01 | -3.04 | `3f69cbc789ad` (re-rendered in M7-WORDS-02) |
+| `pipbark.shields-down-3` | PIP | intercom | 3.01 s | 18 KB | -18.11 | -3.19 | `827d5f0a54bb` (re-rendered in M7-WORDS-02) |
 | `pipbark.hull-low-1-1` | PIP | intercom | 2.61 s | 16 KB | -17.91 | -5.37 | `aac3c56e5bad` |
 | `pipbark.hull-low-1-2` | PIP | intercom | 2.58 s | 16 KB | -17.98 | -4.29 | `bde3e04a738f` |
 | `pipbark.hull-low-1-3` | PIP | intercom | 2.58 s | 16 KB | -18 | -4.03 | `c39af5ef1cdd` |
@@ -1026,7 +1026,7 @@ The owner (2026-12-05): "Especially if we include voice for those lines. Basical
 | `pipnews.salvage-done` | PIP | intercom | 2.76 s | 17 KB | -18.13 | -3.41 | `89409c7ee8d0` |
 | `pipnews.nacre-creature-announce` | PIP | intercom | 5.68 s | 34 KB | -18.12 | -3.04 | `29300749f596` |
 | `pipboot.hello` | PIP | intercom | 2.83 s | 17 KB | -18.29 | -4.54 | `014a64654788` |
-| `pipboot.self-check` | PIP | intercom | 8.91 s | 53 KB | -18.08 | -2.22 | `1826c27183a4` |
+| `pipboot.self-check` | PIP | intercom | 11.04 s | 65 KB | -18.16 | -2.23 | `cf2df37c2b7f` (re-rendered in M7-WORDS-02) |
 | `pipboot.record` | PIP | intercom | 13.48 s | 80 KB | -18.12 | -2.94 | `61c0e7cc2d93` |
 | `pipboot.name-ask` | PIP | intercom | 4.26 s | 26 KB | -18.06 | -5.11 | `7399bced0177` |
 | `pipboot.confirm` | PIP | intercom | 4.81 s | 29 KB | -18.01 | -2.86 | `16a50e2b67e3` |
@@ -1063,6 +1063,32 @@ The owner chose styling D, "Shields that sing" (2026-12-07): quartz crystal is s
 | `mara-drift-lane.bring.p2` | Mara Venn | comms | 11.81 s | 70 KB | -18.01 | -4.18 | `41945a196294` |
 | `sorrel-harbourmaster.trade` | Sorrel Vane | working | 8.29 s | 49 KB | -18.2 | -3.06 | `668a255ebe27` |
 | `pipcard.lesson-extra-spots-why` | PIP | intercom | 10.29 s | 61 KB | -18.07 | -2.78 | `1ceb8c01ecf2` |
+
+## Arcshell and the opening (M7-WORDS-02; 12 clips re-rendered, 5 new, 965 KB, 163.2 s)
+
+The owner chose Arcshell as the shield word (2026-12-07) and the measured-magic opening. Re-rendered: the seven lines that name shield gear (now Arcshell array and Arc coils), PIP's three arcshell-down barks and his raider lesson's "Why?", and his boot self-check with its new reading ("Core: humming. Tuning: in range."). New, all PIP: the first-humstone lesson (2 clips), the first-arcshell-hit bark (2 variants) and the third calibration buoy's news line. The eight recorded lines that mention shields in passing (Mara x4, Tikk, Kade, Rook, Ivo) are held as recorded until the owner decides. Recipes from `node tools/voice/lines.ts` and `node tools/voice/pip-lines.ts`; one pronunciation added to `audio/voice/cast.json` (`Arcshell`: `ˈɑɹkʃˌɛl`, one word); three PIP clips re-seeded in `reseed` after a first Whisper pass (`pipbark.shields-down-1`, `pipbark.shields-down-3`, `pipcard.lesson-humstone`). Rendered with `node tools/voice/render.ts --stale` (`--list-stale` listed exactly these 17 and nothing after), each in its speaker's existing cast voice, through the same local tools, model, voices and dictionaries (SHA-256 checked on load). Offline, no paid calls, nothing downloaded.
+
+Whisper base.en (`tools/voice/asr-check.py`), word error per clip, scored with "arc shell" heard as the one word "arcshell" (the tool's own figure, which counts that as two errors, in brackets; the old clip's figure where there was one): `banda-crown-watch.plan` 0.0% (6.2%, old 6.2%); `banda-crown-watch.hold-warn` 3.1% (9.4%, old 12.5%); `ivo-ore-crown.work` 8.0% (12.0%, old 6.0%); `ivo-ore-crown.kade.p2` 11.6% (16.3%, old 16.3%); `ivo-pale-call.licence` 8.5% (8.5%, old 8.5%); `ivo-pale-call.else` 2.6% (2.6%, old 2.6%); `pip-farwatch.note` 17.9% (17.9%, old 25.6%); `pipcard.lesson-raider-why` 3.6% (10.7%, old 17.9%); `pipbark.shields-down-1` 75.0% (75.0%, old 100.0%); `pipbark.shields-down-2` 33.3% (33.3%, old 33.3%); `pipbark.shields-down-3` 0.0% (33.3%, old 33.3%); `pipboot.self-check` 0.0% (0.0%, old 29.6%); `pipcard.lesson-humstone` 0.0% (0.0%); `pipcard.lesson-humstone-why` 28.6% (28.6%); `pipbark.arcshell-hit-1` 0.0% (33.3%); `pipbark.arcshell-hit-2` 33.3% (33.3%); `pipnews.calibration-done` 8.3% (8.3%). The two-second barks are the weak spot: the recogniser hears PIP's "hull" as "whole" (as it did before) and blurs "Arcshell down" in `pipbark.shields-down-1`, which measured worse still before. Nobody has listened: candidate.
+
+| Clip | Speaker | Preset | Length | Size | LUFS | True peak dBTP | SHA-256 (first 12) |
+|---|---|---|---|---|---|---|---|
+| `banda-crown-watch.plan` | Oriel Banda | comms | 14.54 s | 86 KB | -18.1 | -4.93 | `0817877759f0` (re-rendered) |
+| `banda-crown-watch.hold-warn` | Oriel Banda | comms | 15.27 s | 90 KB | -18.24 | -4.98 | `5b1c8b6ce7b0` (re-rendered) |
+| `ivo-ore-crown.work` | Ivo Serrat | comms | 17.96 s | 106 KB | -17.98 | -3.81 | `bbf31207de37` (re-rendered) |
+| `ivo-ore-crown.kade.p2` | Ivo Serrat | comms | 14.41 s | 85 KB | -17.99 | -4.19 | `adb426aecf8f` (re-rendered) |
+| `ivo-pale-call.licence` | Ivo Serrat | comms | 18.34 s | 108 KB | -18 | -4.93 | `797ccd7fffa6` (re-rendered) |
+| `ivo-pale-call.else` | Ivo Serrat | comms | 14.56 s | 86 KB | -18 | -4.85 | `8bbc42951b6f` (re-rendered) |
+| `pip-farwatch.note` | PIP | intercom | 16.26 s | 96 KB | -18.17 | -2.17 | `5432324974a9` (re-rendered) |
+| `pipcard.lesson-raider-why` | PIP | intercom | 9.71 s | 57 KB | -18.02 | -2.47 | `25b87a644fb8` (re-rendered) |
+| `pipbark.shields-down-1` | PIP | intercom | 2.13 s | 13 KB | -18.13 | -3.45 | `71abefb143cc` (re-rendered) |
+| `pipbark.shields-down-2` | PIP | intercom | 2.16 s | 13 KB | -18.01 | -3.04 | `3f69cbc789ad` (re-rendered) |
+| `pipbark.shields-down-3` | PIP | intercom | 3.01 s | 18 KB | -18.11 | -3.19 | `827d5f0a54bb` (re-rendered) |
+| `pipboot.self-check` | PIP | intercom | 11.04 s | 65 KB | -18.16 | -2.23 | `cf2df37c2b7f` (re-rendered) |
+| `pipcard.lesson-humstone` | PIP | intercom | 6.04 s | 36 KB | -18.04 | -5.23 | `b4d1d487de90` (new) |
+| `pipcard.lesson-humstone-why` | PIP | intercom | 2.83 s | 17 KB | -18.1 | -2.56 | `d29ae4f9351e` (new) |
+| `pipbark.arcshell-hit-1` | PIP | intercom | 2.91 s | 18 KB | -18.1 | -3.24 | `8727f6499fac` (new) |
+| `pipbark.arcshell-hit-2` | PIP | intercom | 2.71 s | 16 KB | -18.06 | -3.18 | `a5750496ca2a` (new) |
+| `pipnews.calibration-done` | PIP | intercom | 9.31 s | 55 KB | -18.14 | -3.41 | `a3d26f84e2e7` (new) |
 
 ## Checks
 

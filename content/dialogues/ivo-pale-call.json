@@ -23,7 +23,7 @@
       "voice": "ivo-pale-call.licence",
       "speaker": "Ivo Serrat",
       "expression": "pleased",
-      "text": "Your [[ASSEMBLER]] licence: filed this morning, Union sponsor. An assembler on your claim makes circuits, lattice, power cores and shield coils. Feed it Pale's xenon and you have the parts of a ship.\nYour yard authorization from the Crown wants a yard, and a yard wants cores.",
+      "text": "Your [[ASSEMBLER]] licence: filed this morning, Union sponsor. An assembler on your claim makes circuits, lattice, power cores and arc coils. Feed it Pale's xenon and you have the parts of a ship.\nYour yard authorization from the Crown wants a yard, and a yard wants cores.",
       "choices": [
         {"id": "comet", "text": "And the comet?", "next": "comet", "effects": []},
         {"id": "ok", "text": "Thanks, Ivo.", "next": null, "effects": []}
@@ -42,7 +42,7 @@
       "voice": "ivo-pale-call.else",
       "speaker": "Ivo Serrat",
       "expression": "wary",
-      "text": "Helix wants the xenon for its shield coils.\nThe Mutual wants the escort fees.\nThe Red Wake wants whatever you're carrying.\nAnd the Choir wants everybody to come home, which in my experience is the hardest one to deliver.",
+      "text": "Helix wants the xenon for its arc coils.\nThe Mutual wants the escort fees.\nThe Red Wake wants whatever you're carrying.\nAnd the Choir wants everybody to come home, which in my experience is the hardest one to deliver.",
       "choices": [
         {"id": "ok", "text": "I'll come home.", "next": null, "effects": []}
       ]

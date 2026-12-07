@@ -1483,6 +1483,8 @@ export const LESSON_CONDITIONS = [
   'spots-at-yard', 'spot-opened',
   // M6-SIM-01: docked at a station shipyard with a fight in PIP's log (the Workshop's battle sim is open).
   'sim-at-yard',
+  // M7-WORDS-02: humstone in the hold (the opening's first-humstone beat).
+  'carrying-humstone',
 ] as const;
 export type LessonCondition = (typeof LESSON_CONDITIONS)[number];
 

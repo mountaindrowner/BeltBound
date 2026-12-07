@@ -280,6 +280,8 @@
 
 .intro-text {
   margin: 0;
+  /* A beat's `\n` starts a new line (M7-WORDS-02). */
+  white-space: pre-line;
   line-height: 1.45;
   color: var(--steel-4);
   font-size: 1.02em;

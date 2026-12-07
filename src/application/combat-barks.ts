@@ -20,7 +20,7 @@ import { fireView } from './combat-clarity.ts';
  * stable so they can be voiced later.
  */
 
-export type BarkMoment = 'fight-start' | 'shields-down' | 'hull-low' | 'system-out' | 'kill' | 'fight-over' | 'no-arc';
+export type BarkMoment = 'fight-start' | 'shields-down' | 'arcshell-hit' | 'hull-low' | 'system-out' | 'kill' | 'fight-over' | 'no-arc';
 
 export interface BarkLine {
   readonly id: string;
@@ -39,9 +39,14 @@ export const PIP_BARKS: Readonly<Record<BarkMoment, readonly BarkLine[]>> = {
     { id: 'bark.fight-start.3', text: 'Odds of a friendly visit: revised.' },
   ],
   'shields-down': [
-    { id: 'bark.shields-down.1', text: 'Shields at zero, hull next.' },
-    { id: 'bark.shields-down.2', text: 'Shield reading: zero.' },
-    { id: 'bark.shields-down.3', text: 'Shields recharge once the shooting stops.' },
+    { id: 'bark.shields-down.1', text: 'Arcshell down, hull next.' },
+    { id: 'bark.shields-down.2', text: 'Arcshell reading: zero.' },
+    { id: 'bark.shields-down.3', text: 'Arcshell recharges once the shooting stops.' },
+  ],
+  // The first hit your arcshell takes in a session (M7-WORDS-02, the opening's after-intro beat): which glow is whose.
+  'arcshell-hit': [
+    { id: 'bark.arcshell-hit.1', text: 'Arcshell holding; the violet is ours.' },
+    { id: 'bark.arcshell-hit.2', text: 'Arcshell holding; the red is theirs.' },
   ],
   'hull-low': [
     { id: 'bark.hull-low.1', text: 'Hull {hull}%, and I live here.' },
@@ -71,7 +76,7 @@ export const PIP_BARKS: Readonly<Record<BarkMoment, readonly BarkLine[]>> = {
 };
 
 /** When two moments meet in one frame, the first here speaks: safety first, then what just happened. */
-export const BARK_PRIORITY: readonly BarkMoment[] = ['hull-low', 'system-out', 'fight-start', 'fight-over', 'shields-down', 'kill', 'no-arc'];
+export const BARK_PRIORITY: readonly BarkMoment[] = ['hull-low', 'system-out', 'fight-start', 'fight-over', 'shields-down', 'arcshell-hit', 'kill', 'no-arc'];
 
 /** Moments that may be said again in the same engagement (still behind the gap). */
 const REPEATABLE: ReadonlySet<BarkMoment> = new Set(['kill']);
@@ -101,9 +106,11 @@ export interface BarkMemory {
   readonly noArcSince: number | null;
   /** The tick of the last step (a tick running backwards, a load or a new game, starts over). */
   readonly seenTick: number;
+  /** The first hit on your arcshell this session: not yet taken, taken and waiting to be said, or said (never again). */
+  readonly arcshellHit: 'unseen' | 'pending' | 'said';
 }
 
-export const NO_BARKS: BarkMemory = { inFight: false, said: [], lastTick: null, turns: {}, noArcSince: null, seenTick: -1 };
+export const NO_BARKS: BarkMemory = { inFight: false, said: [], lastTick: null, turns: {}, noArcSince: null, seenTick: -1, arcshellHit: 'unseen' };
 
 /** The caller's view of this frame: the engagement as combat-clarity's `stepEngagement` left it, and whether PIP must keep quiet. */
 export interface BarkContext {
@@ -144,6 +151,7 @@ export function fillBark(text: string, readings: { readonly hull: number; readon
  * - fight-start: the combat-start alert showed this frame (PIP's line sits beside the banner, never repeats it);
  * - fight-over: the fight ended with no hostile left (not by docking, not by a lull);
  * - kill: a hostile destroyed during a fight that goes on (the last one is fight-over);
+ * - arcshell-hit: the first hit your arcshell takes in a session, said once while it still holds (a load starts over);
  * - hull-low, shields-down, system-out: states during a fight (hull at or under 30%, shields at zero on a ship that has
  *   them, a system of yours knocked out), said once each when the gap allows, so a moment met in the gap is not lost;
  * - no-arc: your guns firing for NO_ARC_TICKS with none able to bear on the target.
@@ -154,6 +162,7 @@ export function stepBarks(memory: BarkMemory, content: Content, state: GameState
   if (events.some((e) => PIP_NEWS.has(e.type))) m = { ...m, lastTick: state.tick };
   const wasInFight = m.inFight;
   if (ctx.started) m = { ...m, said: [], noArcSince: null };
+  if (m.arcshellHit === 'unseen' && events.some((e) => e.type === 'ShipHit' && e.shield > 0)) m = { ...m, arcshellHit: 'pending' };
   const fighting = ctx.started || ctx.engaged;
   const moments = new Set<BarkMoment>();
   if (ctx.started) moments.add('fight-start');
@@ -172,6 +181,7 @@ export function stepBarks(memory: BarkMemory, content: Content, state: GameState
       if (state.combat.hull > 0 && state.combat.hull * 1000 <= hullMax * HULL_LOW_PERMILLE) moments.add('hull-low');
     }
     if (stats.shieldMax > 0 && state.combat.shield <= 0) moments.add('shields-down');
+    if (m.arcshellHit === 'pending' && state.combat.shield > 0) moments.add('arcshell-hit');
     const down = SUBSYSTEMS.find((s) => subsystemDown(state.systems.subsystems, s, state.tick));
     if (down !== undefined) {
       moments.add('system-out');
@@ -191,7 +201,7 @@ export function stepBarks(memory: BarkMemory, content: Content, state: GameState
   const line = lines[turn % lines.length]!;
   const bark: Bark = { moment, id: line.id, speaker: BARK_SPEAKER, text: fillBark(line.text, { hull, left }), ms: BARK_MS };
   return {
-    memory: { ...m, said: m.said.includes(moment) ? m.said : [...m.said, moment], lastTick: state.tick, turns: { ...m.turns, [moment]: (turn + 1) % lines.length } },
+    memory: { ...m, said: m.said.includes(moment) ? m.said : [...m.said, moment], lastTick: state.tick, turns: { ...m.turns, [moment]: (turn + 1) % lines.length }, arcshellHit: moment === 'arcshell-hit' ? 'said' : m.arcshellHit },
     bark,
   };
 }

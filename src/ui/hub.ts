@@ -537,7 +537,7 @@ function shipPage(host: PanelHost): HTMLElement {
     'div',
     { class: 'stat-bars' },
     bar('hull', view.hull.max > 0 ? view.hull.value / view.hull.max : 0, 'hull', `Hull ${view.hull.value}/${view.hull.max}`),
-    bar('ward', view.shield.max > 0 ? view.shield.value / view.shield.max : 0, 'shield', `Shield ${view.shield.value}/${view.shield.max}`),
+    bar('ward', view.shield.max > 0 ? view.shield.value / view.shield.max : 0, 'shield', `Arcshell ${view.shield.value}/${view.shield.max}`),
     bar('crystal', view.heat.percent / 100, 'heat', view.heat.label),
     bar('cargo', view.cargo.capacity > 0 ? view.cargo.used / view.cargo.capacity : 0, 'dim', `Hold ${view.cargo.used}/${view.cargo.capacity}`),
   );

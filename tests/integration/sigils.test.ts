@@ -161,7 +161,7 @@ describe('casting', () => {
     expect(spellBlocker(content, flying({}), shipStats(content, flying({})), 1)).toBe('No spell sigil socketed');
     expect(spellBlocker(content, s, stats, 1)).toBe('No hostile in reach');
     expect(spellBlocker(content, { ...s, dockedAt: 'station.anchor.dock-nine' }, stats, 2)).toBe('Undock first');
-    expect(spellBlocker(content, { ...s, combat: { ...s.combat, shield: stats.shieldMax * 40 - 1 } }, stats, 2)).toBe(`Shield too low: needs ${Math.ceil((stats.shieldMax * 40) / 1000)}`);
+    expect(spellBlocker(content, { ...s, combat: { ...s.combat, shield: stats.shieldMax * 40 - 1 } }, stats, 2)).toBe(`Arcshell too low: needs ${Math.ceil((stats.shieldMax * 40) / 1000)}`);
     const t = cast(s, 2).state;
     expect(spellBlocker(content, t, stats, 2)).toBe('Recharging 4s');
     expect(spellBlocker(content, { ...s, systems: { ...s.systems, subsystems: { ...s.systems.subsystems, engines: s.tick + 30 } } }, stats, 2)).toBe('Engines knocked out');
@@ -414,13 +414,13 @@ describe('the flight HUD, the Workshop and the ship page', () => {
       [2, 'R', 'sigil-fold', true],
     ]);
     const stats = shipStats(content, s);
-    expect(hud.spells[0]!.reason).toBe(`Costs ${Math.ceil((stats.shieldMax * 200) / 1000)} Shield`);
+    expect(hud.spells[0]!.reason).toBe(`Costs ${Math.ceil((stats.shieldMax * 200) / 1000)} Arcshell`);
     // Two spells: three kit buttons would make seven, so what does not fit gives way.
     const shown = (['phase', 'strafe', 'scan'] as const).filter((k) => (k === 'phase' ? hud.phase !== null : k === 'strafe' ? hud.strafe !== null : true) && !hud.kitHidden.includes(k));
     expect(3 + hud.spells.length + shown.length).toBeLessThanOrEqual(6);
     const low = selectHud(content, { ...s, target: 'enemy.instance.1', combat: { ...s.combat, shield: 1000 } });
     expect(low.spells[0]).toMatchObject({ enabled: false, blockedBy: 'shield' });
-    expect(low.spells[0]!.reason).toMatch(/^Shield too low: needs \d+$/);
+    expect(low.spells[0]!.reason).toMatch(/^Arcshell too low: needs \d+$/);
     const after = selectHud(content, { ...cast(s, 2).state, target: 'enemy.instance.1' });
     expect(after.spells[1]).toMatchObject({ enabled: false, blockedBy: 'cooldown', reason: 'Recharging 4s', wait: 4 });
     expect(after.spells[1]!.charged).toBeLessThan(0.1);
@@ -442,7 +442,7 @@ describe('the flight HUD, the Workshop and the ship page', () => {
       expect(o.line.length).toBeGreaterThan(20);
       expect(o.line).not.toMatch(/\u2014/);
     }
-    expect(offers.find((o) => o.module.id === ARC)!.effects).toBe('spell: 20% of the Shield a cast, 7 s recharge');
+    expect(offers.find((o) => o.module.id === ARC)!.effects).toBe('spell: 20% of the Arcshell a cast, 7 s recharge');
     expect(offers.find((o) => o.module.id === WARD)!.effects).toBe('always on, Heat +1/s');
     const ship = selectShipStatus(content, s);
     expect(ship.sockets.filter((x) => x.type === 'sigil').map((x) => x.slot)).toEqual(sockets.map((x) => x.slot));
@@ -451,7 +451,7 @@ describe('the flight HUD, the Workshop and the ship page', () => {
     s = must(content, s, { type: 'Install', instance, slot: 'sigil-1', expectedFitVersion: s.fitVersion });
     const fitted = selectShipStatus(content, s);
     expect(fitted.sockets.find((x) => x.slot === 'sigil-1')).toMatchObject({ module: 'Arc chain', moduleId: ARC });
-    expect(fitted.advanced.find((r) => r.label === 'Spells')?.value).toMatch(/^Q Arc chain, \d+ Shield, 7 s$/);
+    expect(fitted.advanced.find((r) => r.label === 'Spells')?.value).toMatch(/^Q Arc chain, \d+ Arcshell, 7 s$/);
   });
 });
 

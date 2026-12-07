@@ -361,7 +361,7 @@ export class Hud {
     // The ward's prism pixel sits on its leading edge; an empty ward has none (Magitech R3).
     this.shieldbar.classList.toggle('empty', Math.round(v.shieldShare * 100) === 0);
     this.hullbar.classList.toggle('low', v.hullLow);
-    setText(this.hullText, `${view.shipName}: hull ${view.hull}/${view.hullMax}${v.hullLow ? ' LOW' : ''} · shield ${view.shield}/${view.shieldMax}`);
+    setText(this.hullText, `${view.shipName}: hull ${view.hull}/${view.hullMax}${v.hullLow ? ' LOW' : ''} · arcshell ${view.shield}/${view.shieldMax}`);
     this.heatbar.hidden = view.heat.percent <= 0 && view.heat.level === 'cool';
     this.heatbar.dataset['level'] = view.heat.level;
     this.heatFill.style.width = `${view.heat.percent}%`;

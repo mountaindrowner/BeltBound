@@ -127,7 +127,7 @@
     },
     {
       "id": "building.defence.shield-array",
-      "name": "Shield array",
+      "name": "Arcshell array",
       "sprite": "building.union.shield-array",
       "cost": {
         "credits": 2800,
@@ -140,14 +140,14 @@
       "storage": 0,
       "machine": null,
       "drones": 0,
-      "description": "Three humstone vanes throw a shield over the rock. While powered, ships inside it take 40% less damage from raiders.",
+      "description": "Three humstone vanes throw an arcshell over the rock. While powered, ships inside it take 40% less damage from raiders.",
       "shield": {
         "radius": 260,
         "reductionPermille": 400
       },
       "requires": {
         "flag": "licence.shield-array",
-        "lockedText": "Needs a shield array plan: projector fields are licensed work"
+        "lockedText": "Needs an arcshell array plan: projector fields are licensed work"
       }
     },
     {
@@ -219,7 +219,7 @@
       "storage": 0,
       "machine": "assembler",
       "drones": 0,
-      "description": "A gantry of pick-and-place arms: wire and glass into circuits, humstone into optical lattice, and those into drone chassis, shield coils and the power cores a ship's humstone sits in.",
+      "description": "A gantry of pick-and-place arms: wire and glass into circuits, humstone into optical lattice, and those into drone chassis, arc coils and the power cores a ship's humstone sits in.",
       "requires": {
         "flag": "licence.assembler",
         "lockedText": "Needs an assembler licence"

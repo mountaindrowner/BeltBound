@@ -5,7 +5,7 @@
     "note": {
       "voice": ["pip-farwatch.note", "pip-farwatch.note.p2"],
       "speaker": "PIP",
-      "text": "Distress at Farwatch: logged. 12,000 Cr.\nFour [[ADAPTIVE PLATES]] are in your first claim's storage.\nThe advanced lab plan is in your registry: 9,000 Cr, 20 [[ALLOY PLATES]] and 4 [[SHIELD COILS]] to build, and it draws 30 power.\n\nThe lab presses [[CHITIN]], alloy and [[BIO-GEL]] into more adaptive plates.\nYour scans are in the Farwatch catalogue, under Creatures in the [[CODEX]]. A creature's card says what draws it.",
+      "text": "Distress at Farwatch: logged. 12,000 Cr.\nFour [[ADAPTIVE PLATES]] are in your first claim's storage.\nThe advanced lab plan is in your registry: 9,000 Cr, 20 [[ALLOY PLATES]] and 4 [[ARC COILS]] to build, and it draws 30 power.\n\nThe lab presses [[CHITIN]], alloy and [[BIO-GEL]] into more adaptive plates.\nYour scans are in the Farwatch catalogue, under Creatures in the [[CODEX]]. A creature's card says what draws it.",
       "choices": [
         { "id": "ok", "text": "Thanks, PIP.", "next": null, "effects": [] },
         { "id": "plates", "text": "What are adaptive plates for?", "next": "plates", "effects": [] }

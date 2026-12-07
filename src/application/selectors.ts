@@ -200,8 +200,8 @@ export function defenceLine(content: Content, def: EnemyDef): string {
   const d = def.defence;
   const parts: string[] = [];
   const shieldRes = DAMAGE_TYPES.filter((t) => d.shieldResist[t] > 0).map((t) => `${name(t)} ${Math.round(d.shieldResist[t] / 10)}%`);
-  if (def.shield > 0) parts.push(shieldRes.length > 0 ? `Shields resist ${shieldRes.join(', ')}` : 'Plain shields');
-  else parts.push('No shields');
+  if (def.shield > 0) parts.push(shieldRes.length > 0 ? `Arcshells resist ${shieldRes.join(', ')}` : 'Plain arcshells');
+  else parts.push('No arcshell');
   const hullRes = DAMAGE_TYPES.filter((t) => d.hullResist[t] > 0).map((t) => `${name(t)} ${Math.round(d.hullResist[t] / 10)}%`);
   if (d.armourPermille > 0) parts.push(`Armour ${Math.round(d.armourPermille / 10)}%${hullRes.length > 0 ? ` (+${hullRes.join(', ')})` : ''}`);
   else if (hullRes.length > 0) parts.push(`Hull resists ${hullRes.join(', ')}`);
@@ -389,9 +389,9 @@ export function selectTarget(content: Content, state: GameState): TargetView | n
     // Chapter 6: a wild creature's mood, a limb or a beacon of a boss, a vault sentry (src/application/chapter6-views.ts).
     const nacre = wing ? (faunaLine(content, state, enemy) ?? falserockLine(content, state, enemy) ?? partLine(content, state, enemy)) : null;
     // A creature's mood line already says what it is doing; a shieldless body does not list an empty shield.
-    const shieldText = def.shield > 0 ? ` · Shield ${Math.ceil(enemy.shield / 1000)}/${def.shield}` : '';
+    const shieldText = def.shield > 0 ? ` · Arcshell ${Math.ceil(enemy.shield / 1000)}/${def.shield}` : '';
     const doing = nacre !== null && def.wildlife !== null && !disabled ? '' : ` · ${intent}`;
-    const detail = `${reading ? `${reading.label} · ` : ''}${role}${nacre !== null ? `${nacre} · ` : ''}${boss ? `${boss.phaseName} (${boss.phase}/${boss.phases}) · ` : ''}Hull ${Math.ceil(enemy.hull / 1000)}/${def.hull}${def.creature || def.construct ? shieldText : ` · Shield ${Math.ceil(enemy.shield / 1000)}/${def.shield}`}${meter}${outage}${doing}`;
+    const detail = `${reading ? `${reading.label} · ` : ''}${role}${nacre !== null ? `${nacre} · ` : ''}${boss ? `${boss.phaseName} (${boss.phase}/${boss.phases}) · ` : ''}Hull ${Math.ceil(enemy.hull / 1000)}/${def.hull}${def.creature || def.construct ? shieldText : ` · Arcshell ${Math.ceil(enemy.shield / 1000)}/${def.shield}`}${meter}${outage}${doing}`;
     // Every fitted gun fires on its own range and inside its mount's arc (M6-COMBAT-01): say how many reach it, and
     // when the ones in reach cannot bear, why (the pilot turns the ship; turning is fully manual, M6-COMBAT-01b).
     const reaching = weaponsInRange(stats, d).length;
@@ -793,13 +793,13 @@ function describeEffects(content: Content, m: ModuleDef): string {
   if (e.scanRange) parts.push(`scan ${e.scanRange}`);
   if (e.weapon) {
     const w = e.weapon;
-    parts.push(`${typeName(content, w.type)} ${w.dps} dps, range ${w.range}, vs hull ×${w.hullPermille / 1000}, vs shields ×${w.shieldPermille / 1000}, heat ${w.heatPerSecond}/s`);
+    parts.push(`${typeName(content, w.type)} ${w.dps} dps, range ${w.range}, vs hull ×${w.hullPermille / 1000}, vs arcshells ×${w.shieldPermille / 1000}, heat ${w.heatPerSecond}/s`);
     if (w.cadenceTicks > 1) parts.push(w.missile ? `salvo every ${(w.cadenceTicks / SIM_HZ).toFixed(1)} s` : `a slug every ${(w.cadenceTicks / SIM_HZ).toFixed(1)} s`);
     // M6-COMBAT-04: every gun but a missile rack has an accuracy; a slow gun misses small, quick ships more often.
     if (w.missile === null) parts.push(`accuracy ${Math.round(w.accuracyPermille / 10)}%`);
     if (w.trackingPermille < 1000) parts.push('slow to track small, quick ships');
   }
-  if (e.shield) parts.push(`+${e.shield.capacity} shield${e.shield.rechargeBonusPermille > 0 ? `, recharge +${Math.round(e.shield.rechargeBonusPermille / 10)}%` : ''}`);
+  if (e.shield) parts.push(`+${e.shield.capacity} arcshell${e.shield.rechargeBonusPermille > 0 ? `, recharge +${Math.round(e.shield.rechargeBonusPermille / 10)}%` : ''}`);
   if (e.armour) {
     const res = DAMAGE_TYPES.filter((x) => e.armour!.resist[x] > 0).map((x) => `${typeName(content, x)} ${Math.round(e.armour!.resist[x] / 10)}%`);
     parts.push(`+${e.armour.hull} hull, armour ${Math.round(e.armour.armourPermille / 10)}%${res.length > 0 ? `, resists ${res.join(', ')}` : ''}`);
@@ -825,7 +825,7 @@ function describeDelta(before: ShipStats, after: ShipStats): { delta: string; re
     parts.push({ text, basic });
   };
   if (after.hullMax !== before.hullMax) add(`hull ${sign(after.hullMax - before.hullMax)}`, true);
-  if (after.shieldMax !== before.shieldMax) add(`shield ${sign(after.shieldMax - before.shieldMax)}`, true);
+  if (after.shieldMax !== before.shieldMax) add(`arcshell ${sign(after.shieldMax - before.shieldMax)}`, true);
   if (after.defences.armourPermille !== before.defences.armourPermille) add(`armour ${sign(Math.round((after.defences.armourPermille - before.defences.armourPermille) / 10))}%`, false);
   if (after.cargoCapacity !== before.cargoCapacity) add(`cargo ${sign(after.cargoCapacity - before.cargoCapacity)}`, true);
   if (after.miningRateMilli !== before.miningRateMilli) add(`mining ${sign((after.miningRateMilli - before.miningRateMilli) / 1000)}/s`, false);
@@ -843,7 +843,7 @@ function describeDelta(before: ShipStats, after: ShipStats): { delta: string; re
 export function basicStats(stats: ShipStats, hull: number): StatCell[] {
   return [
     { label: 'Hull', value: `${hull}/${stats.hullMax}` },
-    { label: 'Shield', value: String(stats.shieldMax) },
+    { label: 'Arcshell', value: String(stats.shieldMax) },
     { label: 'Damage', value: `${stats.weaponDps}/s`, ...(stats.weaponDps === stats.sustainedDps ? {} : { note: `${Math.round(stats.sustainedDps)}/s held` }) },
     { label: 'Speed', value: `${stats.speedPercent}%` },
     { label: 'Cargo', value: String(stats.cargoCapacity) },
@@ -888,7 +888,7 @@ export function advancedStats(content: Content, stats: ShipStats): AdvancedRow[]
     const slow = stats.weapons.filter((w) => w.def.trackingPermille < 1000);
     rows.push({ label: 'Tracking', value: slow.length === 0 ? 'Every gun keeps up with small, quick ships' : `${slow.map((w) => content.modules.get(w.module)?.name ?? w.module).join(', ')}: slow to track, misses small, quick ships more` });
   }
-  rows.push({ label: 'Shield recovery', value: stats.shieldMax === 0 ? 'No shield' : `${((stats.shieldMax * stats.shieldRechargePermille) / 1000).toFixed(1)}/s after ${(stats.shieldDelayTicks / SIM_HZ).toFixed(1)} s without a hit` });
+  rows.push({ label: 'Arcshell recovery', value: stats.shieldMax === 0 ? 'No arcshell' : `${((stats.shieldMax * stats.shieldRechargePermille) / 1000).toFixed(1)}/s after ${(stats.shieldDelayTicks / SIM_HZ).toFixed(1)} s without a hit` });
   const res = DAMAGE_TYPES.filter((x) => stats.defences.hullResist[x] > 0).map((x) => `${typeName(content, x)} ${Math.round(stats.defences.hullResist[x] / 10)}%`);
   rows.push({ label: 'Armour', value: stats.defences.armourPermille === 0 && res.length === 0 ? 'None: every hull hit lands in full' : `${Math.round(stats.defences.armourPermille / 10)}% of every hull hit${res.length > 0 ? `; resists ${res.join(', ')}` : ''}` });
   if (stats.adaptive) rows.push({ label: 'Adaptive plating', value: `up to ${Math.round(stats.adaptive.maxPermille / 10)}% against the type you are taking, ${Math.round(stats.adaptive.perSecondPermille / 10)}% a second` });
@@ -1748,7 +1748,7 @@ export function spotRefundLine(refund: { readonly credits: number; readonly spot
 function hullSummary(content: Content, hullId: string): string {
   const h = content.hulls.get(hullId)!;
   const count = (t: string): number => h.slots.filter((s) => s.type === t).length;
-  return `Hull ${h.base.hull} · Shield ${h.base.shield} · Speed ${h.base.speed} · Cargo ${h.base.cargo} · Power ${h.base.power} · Slots: ${count('mining')} mining, ${count('weapon')} weapon, ${count('utility')} utility${h.strafe === null ? '' : ' · Side thrusters (STRAFE)'}`;
+  return `Hull ${h.base.hull} · Arcshell ${h.base.shield} · Speed ${h.base.speed} · Cargo ${h.base.cargo} · Power ${h.base.power} · Slots: ${count('mining')} mining, ${count('weapon')} weapon, ${count('utility')} utility${h.strafe === null ? '' : ' · Side thrusters (STRAFE)'}`;
 }
 
 export function selectHangar(content: Content, state: GameState): HangarView | null {
@@ -2251,7 +2251,7 @@ function bossNote(state: GameState, def: EnemyDefLike, enemy: EnemyStateLike): {
   const secs = Math.ceil((enemy.generatorDownUntilTick - state.tick) / SIM_HZ);
   if (phase.shieldWall !== null) {
     const pct = Math.floor((enemy.generator * 100) / (phase.shieldWall.strength * 1000));
-    if (wallUp(def, enemy, state.tick)) return { full: `SHIELD WALL: hits feed its generator (ion best) · ${pct}%`, short: `SHIELD WALL ${pct}% · ION BEST` };
+    if (wallUp(def, enemy, state.tick)) return { full: `ARCWALL: hits feed its generator (ion best) · ${pct}%`, short: `ARCWALL ${pct}% · ION BEST` };
     return { full: `GENERATOR DOWN ${secs}s: its hull is open`, short: `WALL DOWN ${secs}s · HULL OPEN` };
   }
   if (phase.plates !== null) {

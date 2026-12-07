@@ -1,0 +1,16 @@
+phone-hud-arcshell: vitals (screen reader) "Kestrel: hull 130/130 · arcshell 60/60"; toast ""; lines with the words: "Kestrel: hull 130/130 · arcshell 60/60"
+phone-target-arcshell: vitals (screen reader) "Kestrel: hull 130/130 · arcshell 60/60"; toast ""; lines with the words: "Kestrel: hull 130/130 · arcshell 60/60" / "Hull 140/140 · Arcshell 40/40 · Repositioning" / "Plain arcshells · Armour 10%"
+phone-ship-arcshell: vitals (screen reader) "Kestrel: hull 130/130 · arcshell 60/60"; toast ""; lines with the words: "Arcshell 60/60"
+phone-workshop-booster: vitals (screen reader) "Kestrel: hull 130/130 · arcshell 60/60"; toast ""; lines with the words: "Arcshell booster" / "Arcshell booster" / "A second arcshell emitter with its own humstone: forty more points of arcshell before anything reaches the hull."
+phone-spell-refused: vitals (screen reader) "Kestrel: hull 250/250 · arcshell 1/110"; toast "Arcshell too low: needs 22"; lines with the words: "Arcshell too low: needs 22"
+phone-intro-01: plate 99 px tall at y 275; text "The Weave of all magic: nine hundred pages of ancient manuscript.\nThen someone really smart measured it, gauged it, attached screens.\nMagic is engineering now."
+phone-intro-02: plate 120 px tall at y 254; text "The Meridian Combine ran eight systems' gates on humstone, tuned to the percent.\nThen the gates failed, and the Combine with them.\nNobody has a table for that."
+pc-hud-arcshell: vitals (screen reader) "Kestrel: hull 130/130 · arcshell 60/60"; toast ""; lines with the words: "Kestrel: hull 130/130 · arcshell 60/60"
+pc-target-arcshell: vitals (screen reader) "Kestrel: hull 130/130 · arcshell 60/60"; toast ""; lines with the words: "Kestrel: hull 130/130 · arcshell 60/60" / "Hull 140/140 · Arcshell 40/40 · Repositioning" / "Plain arcshells · Armour 10%"
+pc-ship-arcshell: vitals (screen reader) "Kestrel: hull 130/130 · arcshell 60/60"; toast ""; lines with the words: "Arcshell 60/60" / "Arcshell recovery"
+pc-workshop-booster: vitals (screen reader) "Kestrel: hull 130/130 · arcshell 60/60"; toast ""; lines with the words: "Arcshell booster" / "Arcshell booster" / "A second arcshell emitter with its own humstone: forty more points of arcshell before anything reaches the hull."
+pc-spell-refused: vitals (screen reader) "Kestrel: hull 250/250 · arcshell 1/110"; toast "Arcshell too low: needs 22"; lines with the words: "Arcshell too low: needs 22"
+pc-intro-01: plate 111 px tall at y 593; text "The Weave of all magic: nine hundred pages of ancient manuscript.\nThen someone really smart measured it, gauged it, attached screens.\nMagic is engineering now."
+pc-intro-02: plate 135 px tall at y 569; text "The Meridian Combine ran eight systems' gates on humstone, tuned to the percent.\nThen the gates failed, and the Combine with them.\nNobody has a table for that."
+console errors: none
+expected words: all on screen

@@ -1,6 +1,6 @@
 # Magitech canon addendum
 
-> **Owner, 2026-12-07.** Approved in spirit: "keep it from being too convoluted, but make it feel cool and mystical". Words: styling D, **"Shields that sing"** ("Like shield words"): Shield, Heat, Power and Lock stay on screen, OVERHEATED becomes LOCKED, the ship's reactor is its humstone core, and the magic shows in what things are made of. Magic is **measured**: "It's like 10,000 years in the future and magic has become a very understood thing, and science and magic have combined, and so it's measurable, but it's still, there's limits that are unknowable and mystical." This version is rewritten for both (ticket M7-WORDS-01). Later the same day the owner added: poetry about magic is held in disdain (§2b), and the shield needs a new word "between the two", tech-adjacent (options in `../2026-12-07-magitech-voice/shield-word-options.md`; Shield stays until the pick). Word-only edits inside `src/domain` are applied.
+> **Owner, 2026-12-07.** Approved in spirit: "keep it from being too convoluted, but make it feel cool and mystical". Words: styling D, **"Shields that sing"** ("Like shield words"): Shield, Heat, Power and Lock stay on screen, OVERHEATED becomes LOCKED, the ship's reactor is its humstone core, and the magic shows in what things are made of. Magic is **measured**: "It's like 10,000 years in the future and magic has become a very understood thing, and science and magic have combined, and so it's measurable, but it's still, there's limits that are unknowable and mystical." This version is rewritten for both (ticket M7-WORDS-01). Later the same day the owner added: poetry about magic is held in disdain (§2b), and the shield needs a new word "between the two", tech-adjacent. **The owner picked Arcshell** (option 4 of `../2026-12-07-magitech-voice/shield-word-options.md`; applied in ticket M7-WORDS-02, §3). Word-only edits inside `src/domain` are applied.
 
 Ticket Magitech R4 (part 1, 2026-12-06), revised for M7-WORDS-01 (2026-12-07). **Candidate**: the owner has approved the direction; this text is the working canon until the bible itself is amended (§11 lists where).
 
@@ -31,19 +31,20 @@ The short version: **the Reach runs on tuned crystal the way a port runs on dies
 - **Who still talks that way.**
   - **Old texts:** manuscripts, Combine-era hymns on vault walls, a museum placard. Quoted briefly, then cut off ("…it goes on like that. Nine hundred pages.").
   - **Cranks:** a Weave preacher on a dock ring, a trinket seller with "attuned" charms, an old prospector who swears his stone loves him. Comic, harmless, never right about anything that matters.
-  - **The Chantry, in its liturgy only.** They chant the old words, and then their stones measure true to the percent, which annoys everyone. The Chantry's craft is real; its poetry is ceremony. Other people tolerate the chanting the way you tolerate a colleague's lucky socks.
+  - **The Chantry, in its liturgy only.** They chant the old words, and then their stones measure true to the percent, which annoys everyone. The Chantry's craft is real; its poetry is ceremony. Other people tolerate the chanting the way you tolerate a colleague's lucky socks. (Owner, 2026-12-07: the Chantry keep the old poetic words in ceremony only; their stones measure true anyway. Outside a rite a Chantry tuner says "arcshell" and quotes the pitch like everyone else.)
 - **How others react.** Short and dry: an eye-roll in words, a change of subject, a reading instead of an answer. Never a speech about why poetry is wrong (T27, T28), never cruelty. PIP files it ("Logged under: weather."). Mara asks what it costs. Ivo asks for the spec sheet. Brrk counts the adjectives.
 - **"The Hum."** A workaday nickname, like "the juice" for power: "she's got good hum", "the hum's gone flat". Said plainly it is fine anywhere. Said reverently, as a capital-letter force, it is crank talk.
 - **Mystery is not poetry.** At the deep limits (§2) the charts fail, and people say so flatly: "the gauge runs off the scale", "nobody has a table for that". The strangeness comes from what is measured and cannot be explained, not from ornate words. A character who meets the unknowable gets quieter and more exact, never more lyrical.
 - **Alien magic** (owner, 2026-12-07: "very strange… slightly eldritch, or just totally out of left field. Completely irregular to what humans do") is not poetry either. Humans describe it the way an instrument would and admit the instrument is confused. The Quor's resonance is evidence, not verse (their card: "Avoid: mystic fortune-teller").
 
-## 3. Shields
+## 3. Shields: the Arcshell
 
-- **The rule is the shield rule, unchanged.** The shield is a hexagon shell of light cast by the ship's shield stone. Hits land on the shield first. After a few seconds without a hit it recharges at its rate. Heavy hull damage can knock the shield system out, and then it does not recharge until the system comes back (the existing subsystem rule).
-- **Damage reads the same.** Kinetic fire is weaker on shields; energy fire strips them fast; ion fire overloads the stone and knocks systems out. Helix shields resist energy.
-- **The words.** On screen: Shield, shields, shield wall, shield array, shield coil, shield booster (today's names, kept until the owner picks). **To be replaced** by one new word "between the two", tech-adjacent, that bonds tech and magic (owner, 2026-12-07; neither plain Shield nor plain Ward), for the bar and all the gear: six options in `../2026-12-07-magitech-voice/shield-word-options.md`. "Ward" stays the family word for shield spells (Ripple ward).
-- **Seen and heard** (owner, logged for the art and sound phases): the shield shows on the ship as a shell when hit, and makes a power-down sound when it goes.
-- **Colours.** Your shield is violet; Red Wake shields red; scavengers green (§7).
+- **The word: Arcshell** (owner, 2026-12-07; ticket M7-WORDS-02). Arc for the tech side (an electrical arc) and for the magic side (arcane). On screen everywhere the player reads it: the bar `Arcshell 60/60`, the target card `Arcshells resist NRG 40%` or `Plain arcshells`, gear **Arcshell booster**, **Arc coil**, **Arcshell array**, the boss phase **Arcwall**, the **Helix arcshell frigate**, the outage `ARCSHELL GENERATOR DOWN`, PIP's "Arcshell down, hull next." and the spell refusal `Arcshell too low: needs N`. A capital at the start of a label or line, lower case in running text ("knock its arcshell down"); plural "arcshells" for many ships' ("strip arcshells fast"). **Arc chain** (the spell sigil) keeps its name: a chain of arcs, not a shell. Ids, code names, icon ids and save fields keep "shield" (ADR 0003). Recorded lines that say "shields" or "shield wall" in passing stay as recorded until the owner decides (8 clips, listed in `../2026-12-07-magitech-voice/arcshell-applied.md`); spacers' old word, and nobody corrects them.
+- **The rule is the shield rule, unchanged.** The arcshell is a hexagon shell of light cast by the ship's shield stone. Hits land on the arcshell first. After a few seconds without a hit it recharges at its rate. Heavy hull damage can knock the shield system out, and then it does not recharge until the system comes back (the existing subsystem rule).
+- **Damage reads the same.** Kinetic fire is weaker on arcshells; energy fire strips them fast; ion fire overloads the stone and knocks systems out. Helix arcshells resist energy.
+- **Other words.** "Ward" stays the family word for arcshell spells (Ripple ward). "Shielded" as a plain verb or adjective ("the core is shielded", "an unshielded hull") stays English, not gear.
+- **Seen and heard** (owner, logged for the art and sound phases): the arcshell shows on the ship as a shell when hit, and makes a power-down sound when it goes.
+- **Colours.** Your arcshell is violet; Red Wake arcshells red; scavengers green (§7).
 
 ## 4. Heat and the lock
 
@@ -74,11 +75,11 @@ The short version: **the Reach runs on tuned crystal the way a port runs on dies
 
 ## 8. How people talk about it
 
-- **Register.** Trade talk with instruments. Humstone is "humstone" or "stone"; the core is "the core"; shields, heat and lock as on the HUD; tuning, tuning kit, clasp, seat, seam, pitch. People talk about it the way they talk about fuel and hulls: cost, wear, who sold it, what it reads.
+- **Register.** Trade talk with instruments. Humstone is "humstone" or "stone"; the core is "the core"; the arcshell, heat and lock as on the HUD; tuning, tuning kit, clasp, seat, seam, pitch. People talk about it the way they talk about fuel and hulls: cost, wear, who sold it, what it reads.
 - **"Magic"** is the big word for the whole system, like "science": said when someone means all of it, rarely about one part. **Magitech** names the craft (codex, shop signs, a guild). Day to day it is "tuning" or "crystal work".
 - **Mystical, in measure.** Sigils and named spells are allowed (`docs/design/magitech/runes-and-spells.md`). The mystical feeling comes from the unknowable edge (§2), from alien strangeness, from pauses and from what a speaker will not claim to know, never from ornate words: poetry about magic is crank talk (§2b). Still never: mana, destiny, the chosen one, ancient power as a plot answer, or stock fantasy metaphors (bible line 47). Images come from the speaker's work, and nothing mystical may make a sentence hard to read.
 - **Target lock and guns are machinery** (owner). LOCK, FIRE, autocannon, pulse laser, ion cannon, railgun, missiles, plasma lance and the damage types keep their words and are never described as magic. A gun may have a humstone focus in its muzzle; the gun is still a gun.
-- **PIP** reports readings: "Shields at zero, hull next." "Heat 80, guns throttled." "Core: 40 of 40." "Pitch: steady." He is a cheap model, so he has no opinions on crystal theory, and he never calls it magic. His card does not change (`narrative/style/character-voices.md:5-16`).
+- **PIP** reports readings: "Arcshell down, hull next." "Arcshell holding; the violet is ours." "Heat 80, guns throttled." "Core: humming. Tuning: in range." "Pitch: steady." He is a cheap model, so he has no opinions on crystal theory, and he never calls it magic. His card does not change (`narrative/style/character-voices.md:5-16`).
 - **Per speaker** (cards unchanged; only what each would notice): Mara, what it costs and whether it works; Ivo, the licence and the spec sheet; Brrk, how many, counted in threes; Tikk, the invoice; Kade, a locked crystal as an expense; Rook, the Helix standard she signed; Prism-Under-Rain, the pitch; Quill, the graph of what Prism hears and the part of it that will not graph; the translator, its own bracketed self-importance (resonance is not a language it supports).
 
 ## 9. What must not change
@@ -94,7 +95,7 @@ The short version: **the Reach runs on tuned crystal the way a port runs on dies
 
 | Where | What it says now | Effect |
 |---|---|---|
-| `narrative/style/house-voice.md:49` | "The game's words: ... Credits, hold, hull, shields, ore, claim, rock" | Fits styling D; add humstone, core, heat, locked. |
+| `narrative/style/house-voice.md:49` | "The game's words: ... Credits, hold, hull, shields, ore, claim, rock" | "shields" becomes arcshell (M7-WORDS-02); add humstone, core, heat, locked. For the lead to edit. |
 | `narrative/style/house-voice.md:7` | "the strange is treated as business as usual" | Supports §2: magic told as charted engineering. |
 | `narrative/style/character-voices.md:12` | PIP "a cheap model on emergency power" | Fits. "Emergency power" stays (his boot line is voiced). |
 | `narrative/style/cards-reach.md:25-31` | Quor card: resonance as speech and evidence; "a pilot is greeted by how their hull rings" | Fits. One canon line added: the Quor first taught the Reach crystal tuning. |
@@ -114,9 +115,9 @@ The short version: **the Reach runs on tuned crystal the way a port runs on dies
 ## 11. Proposed amendments to the owner's bible (not written; the owner amends the bible)
 
 1. **Part IV.2, the project's spectrum (lines 941-953).** Record BELTBORN as measured science fantasy: magic is a charted science (Magitech) running on humstone, with an unknowable edge kept for deep things. Answer the seven premise questions for humstone (§1, §2).
-2. **The three laws of magic (line 71).** Add a worked example: a shield is a humstone shell with a strength, a recharge delay and a heat cost, all on the HUD; the unknowable edge never pays off a plot.
+2. **The three laws of magic (line 71).** Add a worked example: an arcshell is a humstone shell with a strength, a recharge delay and a heat cost, all on the HUD; the unknowable edge never pays off a plot.
 3. **Stock fantasy metaphors (line 47).** Add the Magitech never-list (mana, destiny, chosen one, ancient power as an answer), the rule that mystery comes from the instruments failing, not from ornate words, and the disdain rule (§2b): poetic talk about magic belongs to old texts, cranks and Chantry ceremony, and the world brushes it off.
-4. **The house's game words (the bible's word list behind `house-voice.md:49`).** Add Humstone, core, Heat and LOCKED, Magitech, sigil, spell; keep Shield.
+4. **The house's game words (the bible's word list behind `house-voice.md:49`).** Add Humstone, core, Heat and LOCKED, Magitech, sigil, spell; Shield becomes Arcshell (owner, 2026-12-07).
 5. **Species cards (IV.3), the Quor.** Add: the Quor first taught the Reach crystal tuning; their oldest stones sit past the charts.
 6. **World canon (setting paragraph, masterplan line 1509 mirror).** The Meridian Combine built on tuned humstone; the Heart stays an industrial control system at the edge of what can be measured.
 7. **The diagnosis watchlist (Part V.2).** A new code for "magic as decoration": a magical word or image that changes nothing a player can see, measure or use.
@@ -125,8 +126,8 @@ The short version: **the Reach runs on tuned crystal the way a port runs on dies
 
 - Load cards: done (house voice, character voices, cards-reach Quor and Prism, cards-klykk). No new speaker.
 - Context verified: numbers restated here (40 Cr, 0.55 hardness, two humstone and a glass to optical lattice, the Power core recipe) checked against `content/resources.json` and `content/recipes.json`.
-- Purpose and layer A: canon (layer D); the layer A facts are the HUD words (Shield, Heat, LOCKED, Power), which match the rules exactly.
+- Purpose and layer A: canon (layer D); the layer A facts are the HUD words (Arcshell since M7-WORDS-02, Heat, LOCKED, Power), which match the rules exactly.
 - Jokes: none in this file.
 - Diagnosis: watched T27, T33, T30, T17 and the soft-flag words.
 - Automated release check: no em dashes in this file (checked by script).
-- Owner review: direction approved 2026-12-07; this revision pending.
+- Owner review: direction approved 2026-12-07; Arcshell and the Chantry rule recorded from the owner's answers of the same day (M7-WORDS-02); this revision pending.

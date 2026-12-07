@@ -483,7 +483,7 @@ export function toastIcon(text: string): HudIcon {
     [/Raider|Pirate|destroyed|ATTACK|closing in|disabled|Engines and guns|Rammed|Wave|Ambush|Interceptor|escort|Limb|Sentry|down\b/i, 'attack'],
     // The FIRE button by name (M6-COMBAT-03b), in capitals only: "hold your fire" is not a fight.
     [/\bFIRE\b/, 'attack'],
-    [/shield/i, 'shield'],
+    [/shield|arcshell|arcwall/i, 'shield'],
     [/Repaired|hull|Captured|hangar|flying your/i, 'hull'],
     [/Lane transit|gate/i, 'gate'],
     [/Mission|Done:|Contract|objective/i, 'objective'],

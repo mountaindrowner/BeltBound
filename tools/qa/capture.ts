@@ -1246,7 +1246,7 @@ async function chapterTwo(page: Page, player: Player): Promise<void> {
     // That is the game working; so every rim starts from the same place, wait at rest until the shield is full again.
     const shieldWait = Date.now();
     // The HUD names the shield's capacity; the probe's shield counts thousandths of a point.
-    const shieldMax = Number(/shield \d+\/(\d+)/.exec((await page.locator('#hullbar').textContent()) ?? '')?.[1] ?? NaN) * 1000;
+    const shieldMax = Number(/arcshell \d+\/(\d+)/.exec((await page.locator('#hullbar').textContent()) ?? '')?.[1] ?? NaN) * 1000;
     const full = await page
       .waitForFunction((max) => (window as unknown as { beltbornState: () => { combat: { shield: number } } }).beltbornState().combat.shield >= max, shieldMax, { timeout: 30_000 })
       .then(() => true, () => false);

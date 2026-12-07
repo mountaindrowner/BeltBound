@@ -181,7 +181,7 @@ describe('shields as a system', () => {
     s = { ...s, combat: { ...s.combat, shield: 10_000, lastHitTick: 0 }, tick: 1000, systems: { ...s.systems, subsystems: { engines: 0, weapons: 0, shields: 1200 } } };
     expect(run(s, 30).state.combat.shield).toBe(10_000);
     // Its own HUD row since M6-COMBAT-03: the countdown and why it happened.
-    expect(selectHud(content, s).outages.map((o) => o.label)).toEqual(['SHIELD GENERATOR DOWN 7s']);
+    expect(selectHud(content, s).outages.map((o) => o.label)).toEqual(['ARCSHELL GENERATOR DOWN 7s']);
     expect(selectHud(content, s).outages[0]!.reason).toMatch(/hull damage.*No recharge/i);
     expect(selectHud(content, s).alert).toBeNull();
   });
@@ -361,7 +361,7 @@ describe('heat: the shared 0-100 budget (masterplan §8, §9)', () => {
     expect(sunk.sustainedDps).toBeGreaterThan(hot.sustainedDps);
     expect(sustainedShare(10, 20, 30, content.combat.heat)).toBe(1000);
     const rows = advancedStats(content, hot);
-    expect(rows.map((r) => r.label)).toEqual(expect.arrayContaining(['Heat', 'Heat lock', 'Sustained damage', 'Effective range', 'Damage types', 'Tracking', 'Shield recovery', 'Armour', 'Mining', 'Power']));
+    expect(rows.map((r) => r.label)).toEqual(expect.arrayContaining(['Heat', 'Heat lock', 'Sustained damage', 'Effective range', 'Damage types', 'Tracking', 'Arcshell recovery', 'Armour', 'Mining', 'Power']));
     expect(rows.find((r) => r.label === 'Sustained damage')!.value).toBe(`${hot.sustainedDps}/s of ${hot.weaponDps}/s nominal (${Math.round(sustainedShare(hot.heat.weapons, hot.heat.coolingActive, hot.heat.coolingIdle, content.combat.heat) / 10)}%)`);
   });
 
@@ -422,7 +422,7 @@ describe('subsystem damage (masterplan §9)', () => {
     // A hostile's outage on its card.
     const hurt = withRaider(s, SKIRMISHER, 120, { subsystems: { engines: s.tick + 4 * SECOND, weapons: 0, shields: 0 } });
     expect(selectTarget(content, hurt)!.detail).toContain('ENGINES HIT 4s');
-    expect(selectTarget(content, hurt)!.defence).toBe('Plain shields · Armour 10%');
+    expect(selectTarget(content, hurt)!.defence).toBe('Plain arcshells · Armour 10%');
   });
 
   it('a long fight knocks a raider\'s subsystems out and the event says which; docking repairs your own', () => {
@@ -528,7 +528,7 @@ describe('the Workshop and HUD views use the same stats as the commands', () => 
     let s = pilot({ 'weapon-1': AC }, 'hull.union.kestrel');
     s = { ...s, dockedAt: 'station.kepler.helix-gate', sectorId: 'sector.kepler.helix-gate', flags: { ...s.flags, 'helix.permit': true } };
     const view = selectWorkshop(content, s)!;
-    expect(view.basic.map((c) => c.label)).toEqual(['Hull', 'Shield', 'Damage', 'Speed', 'Cargo', 'Power']);
+    expect(view.basic.map((c) => c.label)).toEqual(['Hull', 'Arcshell', 'Damage', 'Speed', 'Cargo', 'Power']);
     expect(view.basic).toEqual(basicStats(shipStats(content, s), Math.ceil(s.combat.hull / 1000)));
     const weapon = view.slots.find((x) => x.slot === 'weapon-1')!;
     expect(weapon.offers.find((o) => o.module.id === RAIL)!.blocked).toBe('Size M: needs a medium or larger hull (the Kestrel takes size S)');
@@ -537,7 +537,7 @@ describe('the Workshop and HUD views use the same stats as the commands', () => 
     expect(lance.line).toBe(content.modules.get(LANCE)!.description);
     // A utility offer's preview counts the shield it adds.
     const util = view.slots.find((x) => x.slot === 'utility-1')!;
-    expect(util.offers.find((o) => o.module.id === SHIELD)!.delta).toContain('shield +40');
+    expect(util.offers.find((o) => o.module.id === SHIELD)!.delta).toContain('arcshell +40');
   });
 
   it('the HUD heat bar reads the heat budget in words, not only colour', () => {

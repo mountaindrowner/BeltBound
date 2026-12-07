@@ -38,9 +38,10 @@
     "Lian": "lˈiæn",
     "Eidu": "ˈAdu",
     "Tsk": "tˈɪsk",
-    "Humstone": "hˈʌmstˌOn"
+    "Humstone": "hˈʌmstˌOn",
+    "Arcshell": "ˈɑɹkʃˌɛl"
   },
-  "reseed": { "auntie-ool-procession-watch.waiting": 2, "auntie-ool-procession-watch.reported": 2 },
+  "reseed": { "auntie-ool-procession-watch.waiting": 2, "auntie-ool-procession-watch.reported": 2, "pipbark.shields-down-1": 3, "pipbark.shields-down-3": 2, "pipcard.lesson-humstone": 2 },
   "generic": {
     "human": {
       "a": {

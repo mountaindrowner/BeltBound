@@ -155,7 +155,7 @@ function hullEntry(h: HullDef, owned: boolean): CodexEntry {
     badge: owned ? 'yours' : classes[h.class].toLowerCase(),
     summary: h.description,
     facts: [
-      { icon: 'hull', text: `Hull ${h.base.hull} · shield ${h.base.shield}` },
+      { icon: 'hull', text: `Hull ${h.base.hull} · arcshell ${h.base.shield}` },
       { icon: 'cargo', text: `Cargo ${h.base.cargo} · power ${h.base.power} · speed ${h.base.speed}` },
       { icon: 'workshop', text: `Sockets: ${h.slots.map((s) => s.type).join(', ')}` },
       { icon: 'credits', text: sentence(how) },

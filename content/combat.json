@@ -1,9 +1,9 @@
 {
   "note": "Combat rule tables (src/domain/damage.ts, heat.ts, stats.ts; masterplan Part IV §9 combat rules, §13.3). Damage = base x the weapon's own hull/shield multiplier x heat output x (1 - mitigation), at least 1 milli-point on a hit. Misses (M6-COMBAT-04, src/domain/accuracy.ts): every gun but a missile rack has an accuracy; `accuracy` sets how much a target's evasion (its size between the tracking radii, its speed across the line of fire up to fullCrossing, the range as a share of the gun's reach, the gun's tracking) takes from it, inside floor and ceiling; a hit lands the shot over the gun's accuracy (your guns: less the playerReferencePermille evasion hostiles show circling), so dps holds. Shields meet the shield resistance for the weapon's type; hull meets armour and the hull resistance combined multiplicatively, mitigation capped. Resistances and armour are permille. Mounts (M6-COMBAT-01): a gun fires only at a target inside its mount's arcs, in degrees from the nose clockwise (starboard +90); every hull mount covers the nose.",
   "damageTypes": [
-    { "id": "kinetic", "name": "Kinetic", "short": "KIN", "summary": "Slugs and rails: chew through hull, weaker on shields. Armour plating resists it." },
-    { "id": "energy", "name": "Energy", "short": "NRG", "summary": "Lasers and plasma: strip shields fast. Helix shields resist it." },
-    { "id": "ion", "name": "Ion", "short": "ION", "summary": "Overloads shields and knocks systems out; barely scratches hull." },
+    { "id": "kinetic", "name": "Kinetic", "short": "KIN", "summary": "Slugs and rails: chew through hull, weaker on arcshells. Armour plating resists it." },
+    { "id": "energy", "name": "Energy", "short": "NRG", "summary": "Lasers and plasma: strip arcshells fast. Helix arcshells resist it." },
+    { "id": "ion", "name": "Ion", "short": "ION", "summary": "Overloads arcshells and knocks systems out; barely scratches hull." },
     { "id": "explosive", "name": "Explosive", "short": "EXP", "summary": "Homing warheads: heavy on hull, and point defence can shoot them down." }
   ],
   "caps": { "typeResistPermille": 500, "armourPermille": 600, "mitigationPermille": 750 },

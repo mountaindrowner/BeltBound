@@ -81,6 +81,16 @@ export const EDGE_RECALL: readonly string[] = [
  * Told as his (voiced in his voice); the words are unchanged.
  */
 export const TUTORIAL_REPLAY_DONE = 'That was the basics. The rest is in the [[JOURNAL]] lessons.';
+/**
+ * PIP when the last of Dock Nine's three calibration buoys is flown through (M7-WORDS-02, the opening's after-intro
+ * beat: magic, measured). The buoys are optional objectives of the first mission, in any order; the line is for the
+ * third, whichever it is.
+ */
+export const CALIBRATION = {
+  mission: 'mission.ch1.broken-contract',
+  buoys: ['buoy-1', 'buoy-2', 'buoy-3'],
+  text: 'Calibration: done.\nCore tuned to local space. Pitch: steady.\nIt was a semitone flat in transit. I did not mention it at the time.',
+} as const;
 /** The HUD's few words for a random encounter starting. */
 const RANDOM_SHORT: Readonly<Record<string, string>> = { raiders: 'Raiders closing', distress: 'Distress call', salvage: 'Cargo pod marked', creature: 'Something alive, closing' };
 const RANDOM_ICON: Readonly<Record<string, HudIcon>> = { raiders: 'warn', distress: 'comms', salvage: 'salvage', creature: 'creature' };
@@ -128,6 +138,13 @@ export class EventNews {
     for (const e of events) {
       if (e.type === 'TutorialReplayed' && e.finished) pipSays(e, TUTORIAL_REPLAY_DONE, 3500);
     }
+    // The third calibration buoy: buoys done before this batch (or still latched) and in it, all three.
+    const buoy = events.find((e) => e.type === 'ObjectiveCompleted' && e.mission === CALIBRATION.mission && (CALIBRATION.buoys as readonly string[]).includes(e.objective));
+    if (buoy) {
+      const done = new Set([...(this.before?.missions.active[CALIBRATION.mission]?.done ?? []), ...(state.missions.active[CALIBRATION.mission]?.done ?? [])]);
+      for (const e of events) if (e.type === 'ObjectiveCompleted' && e.mission === CALIBRATION.mission) done.add(e.objective);
+      if (CALIBRATION.buoys.every((b) => done.has(b))) pipSays(buoy, CALIBRATION.text, 6000, 'Calibration done · core tuned', 'objective');
+    }
     for (const e of events) {
       if (e.type === 'MiningStopped' && REASONS[e.reason]) say(e, REASONS[e.reason]!, 2200, SHORT_REASONS[e.reason], e.reason === 'cargo-full' ? 'cargo' : 'mine');
       if (e.type === 'Sold') say(e, `Sold ${e.units} for ${fmt(e.credits)} Cr${e.fee > 0 ? ` (brokerage ${fmt(e.fee)})` : ''}`, 2200, `Sold ${e.units}`, 'cargo');
@@ -146,7 +163,7 @@ export class EventNews {
       if (e.type === 'EdgeRecall') pipSays(e, EDGE_RECALL[state.tick % EDGE_RECALL.length]!, 4000, 'Disengaging. Beacon net ends here.', 'warn');
       if (e.type === 'HazardEntered') {
         const hz = [...content.sectors.values()].flatMap((x) => x.hazards).find((x) => x.id === e.hazard);
-        say(e, `Shields burning. Get clear of the ${(hz?.name ?? 'heat vent').toLowerCase()}.`, 3000);
+        say(e, `Arcshell burning. Get clear of the ${(hz?.name ?? 'heat vent').toLowerCase()}.`, 3000);
       }
       if (e.type === 'Discovered') {
         const l = content.sectors.get(state.sectorId)!.landmarks.find((x) => x.id === e.landmark);
@@ -216,7 +233,7 @@ export class EventNews {
         say(e, board && terms ? 'Engines and guns down. BOARD it, offer its crew TERMS, or finish it.' : board ? 'Engines and guns down. Close in and BOARD, or finish it.' : terms ? 'Engines and guns down. Offer its crew TERMS, or finish it.' : 'Engines and guns down. Fit a [[BOARDING POD]] to take ships like this.', 4000, board ? 'Disabled · BOARD it' : terms ? 'Disabled · offer TERMS' : 'Engines and guns down', 'disabled');
       }
       if (e.type === 'BoardingStarted') say(e, `Pod attached. Hold position for ${LINK_TICKS / SIM_HZ} seconds.`);
-      if (e.type === 'BoardingBroken' && e.reason !== 'cancelled') say(e, { range: 'Boarding link broken: you drifted out of range.', shields: 'Boarding link broken: its shields came back.', docked: 'Boarding team recalled.', gone: 'Boarding team recalled.' }[e.reason]);
+      if (e.type === 'BoardingBroken' && e.reason !== 'cancelled') say(e, { range: 'Boarding link broken: you drifted out of range.', shields: 'Boarding link broken: its arcshell came back.', docked: 'Boarding team recalled.', gone: 'Boarding team recalled.' }[e.reason]);
       if (e.type === 'BoardingRepelled') say(e, 'Boarders repelled: its crew held the bridge.', 4000);
       if (e.type === 'ShipCaptured') say(e, `Captured a ${content.hulls.get(e.hull)!.name}. It is parked at ${stationName(e.station)}.${e.chargeUsed ? ' One [[BOARDING CHARGE]] used.' : ''} Its owners will remember.`, 6000);
       if (e.type === 'ShipSold') say(e, `Broker paid ${fmt(e.credits)} Cr.${e.modulesReturned > 0 ? ` Its ${e.modulesReturned === 1 ? 'module is' : `${e.modulesReturned} modules are`} yours to refit.` : ''}`);

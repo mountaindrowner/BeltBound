@@ -1,6 +1,6 @@
 # The shield word: six options (draft for the owner)
 
-Magitech words, second pass of 2026-12-07. **Candidate, pending owner choice. Nothing is applied:** today's Shield names stay on screen until you pick.
+Magitech words, second pass of 2026-12-07. **The owner picked option 4, Arcshell (2026-12-07); applied in M7-WORDS-02, record in `arcshell-applied.md`.** The options below are kept as drafted.
 
 The owner (2026-12-07): "for the shield names and all shield things, I would say we need to come up with a word that's between the two. Not just a word, but something else that's more tech savvy. Tech adjacent. That bonds tech and magic."
 

@@ -1179,7 +1179,7 @@ export function decodeSave(text: string, content: Content): Result<DecodedSave> 
       if (d.task !== null && (d.task.kind === 'mine') !== (def.role === 'miner')) return fail('invalid', 'a drone has a job it cannot do');
     }
   }
-  if (state.combat.hull > stats.hullMax * 1000 || state.combat.shield > stats.shieldMax * 1000) return fail('invalid', 'hull or shield above maximum');
+  if (state.combat.hull > stats.hullMax * 1000 || state.combat.shield > stats.shieldMax * 1000) return fail('invalid', 'hull or arcshell above maximum');
   if (state.combat.hull === 0 && state.dockedAt === null) return fail('invalid', 'a wrecked ship cannot be in flight');
   const enemy = state.encounter.enemy;
   if (enemy !== null) {
@@ -1410,8 +1410,8 @@ function checkHostilesAndScenarios(content: Content, state: GameState): string |
     const meter = phase?.shieldWall ?? phase?.plates ?? null;
     // A crawler's shell (M4-17b) uses the same meter.
     const shell = meter ?? def.wildlife?.shell ?? null;
-    if (e.generator > 0 && shell === null) return 'a shield generator meter on a ship without a shield wall';
-    if (shell !== null && e.generator >= shell.strength * 1000) return 'a shield generator meter past its strength';
+    if (e.generator > 0 && shell === null) return 'an arcwall generator meter on a ship without an arcwall';
+    if (shell !== null && e.generator >= shell.strength * 1000) return 'an arcwall generator meter past its strength';
     if (e.mode === 'idle' && def.wildlife === null && !def.construct && !def.creature) return 'a ship at rest that is not a creature or a construct';
     if (e.generatorDownUntilTick > state.tick + 60 * SIM_HZ || e.rammedTick > state.tick || e.provokedTick > state.tick) return 'enemy timers are inconsistent';
     if (Object.values(e.subsystems).some((until) => until > state.tick + 60 * SIM_HZ) || e.hullLoss > def.hull * 1000) return 'enemy subsystem damage is inconsistent';

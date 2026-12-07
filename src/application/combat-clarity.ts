@@ -163,13 +163,13 @@ export interface OutageView {
   readonly reason: string;
 }
 
-export const OUTAGE_WORDS: Readonly<Record<SubsystemId, string>> = { engines: 'ENGINES HIT', weapons: 'GUNS OFFLINE', shields: 'SHIELD GENERATOR DOWN' };
+export const OUTAGE_WORDS: Readonly<Record<SubsystemId, string>> = { engines: 'ENGINES HIT', weapons: 'GUNS OFFLINE', shields: 'ARCSHELL GENERATOR DOWN' };
 export const OUTAGE_ICON: Readonly<Record<SubsystemId, HudIcon>> = { engines: 'speed', weapons: 'attack', shields: 'ward' };
 /** Why it happened and what it means (plain UI words; narrative pass 2026-12-04-combat-clarity). */
 export const OUTAGE_REASON: Readonly<Record<SubsystemId, string>> = {
   weapons: 'Heavy hull damage jammed your guns. They restart by themselves.',
   engines: 'Heavy hull damage tripped your engines. Half speed until they restart.',
-  shields: 'Heavy hull damage tripped the shield generator. No recharge until it restarts.',
+  shields: 'Heavy hull damage tripped the arcshell generator. No recharge until it restarts.',
 };
 
 /** Every system of yours knocked out now, in the content order, with its countdown and reason. */

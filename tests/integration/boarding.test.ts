@@ -225,7 +225,7 @@ describe('boarding in the HUD', () => {
     let view = selectTarget(content, s)!;
     expect(view.action.kind).toBe('attack');
     expect(view.secondary).toMatchObject({ kind: 'board', label: 'BOARD', enabled: false });
-    expect(view.secondary!.kind !== 'none' && view.secondary!.reason).toContain('Knock its shields down first');
+    expect(view.secondary!.kind !== 'none' && view.secondary!.reason).toContain('Knock its arcshell down first');
     s = hunt(s, (x) => x.encounter.enemy === null || isDisabled(enemyOf(x), x.tick), 120);
     expect(selectTarget(content, s)!.detail).toMatch(/ENGINES DOWN \d+s/);
     s = hunt(s, (x) => Math.hypot(x.ship.x - enemyOf(x).x, x.ship.y - enemyOf(x).y) <= BOARD_RANGE, BOARD_RANGE - 10);
