@@ -1,0 +1,99 @@
+{
+  "asset": "portrait.human.chantry-priest.disapproving",
+  "date": "2026-12-07T22:08:50.386577+00:00",
+  "tool": "PixelLab REST API",
+  "endpoint": "https://api.pixellab.ai/v2/edit-images-v2",
+  "request": {
+    "method": "edit_with_text",
+    "edit_images": [
+      {
+        "image": {
+          "file": "art/pixellab/clean/portrait.human.chantry-priest.neutral.png"
+        },
+        "width": 96,
+        "height": 112
+      },
+      {
+        "image": {
+          "file": "art/pixellab/clean/portrait.human.chantry-priest.neutral.png"
+        },
+        "width": 96,
+        "height": 112
+      },
+      {
+        "image": {
+          "file": "art/pixellab/clean/portrait.human.chantry-priest.neutral.png"
+        },
+        "width": 96,
+        "height": 112
+      },
+      {
+        "image": {
+          "file": "art/pixellab/clean/portrait.human.chantry-priest.neutral.png"
+        },
+        "width": 96,
+        "height": 112
+      }
+    ],
+    "image_size": {
+      "width": 96,
+      "height": 112
+    },
+    "description": "Same character, same pose, same outfit, same colors and pixel style, same crop; change only the facial expression to quiet disapproval: brows drawn together and down, eyes narrowed, mouth pressed into a thin line turned down at the corners under the beard, a cool judging stare. Keep every other pixel the same.",
+    "no_background": true
+  },
+  "note": "M7-ART-01 sub-batch B: expression edit of art/pixellab/clean/portrait.human.chantry-priest.neutral.png (4 copies of the same base for candidate variety)",
+  "candidateIndex": 1,
+  "candidatesInCall": 4,
+  "backgroundJobId": "02044e82-5ef5-49d5-9932-3277031988fb",
+  "usage": {},
+  "responseMeta": {
+    "seed": 2116696646,
+    "type": "message_done",
+    "action": "Touching up pixels",
+    "progress": 0.85,
+    "billing_usage": {
+      "usd": 0.0,
+      "type": "generations",
+      "generations": 10
+    },
+    "generation_id": "822bc3a8-a41a-407d-922b-dec37c4f3d10",
+    "usage_cost_usd": 0.08072396726078457,
+    "billing_charged": true,
+    "generation_mode": "edit_images",
+    "quantized_images": [
+      {
+        "type": "base64",
+        "width": 96,
+        "base64": "<image>",
+        "height": 112
+      },
+      {
+        "type": "base64",
+        "width": 96,
+        "base64": "<image>",
+        "height": 112
+      },
+      {
+        "type": "base64",
+        "width": 96,
+        "base64": "<image>",
+        "height": 112
+      },
+      {
+        "type": "base64",
+        "width": 96,
+        "base64": "<image>",
+        "height": 112
+      }
+    ],
+    "generation_started_at": "2026-12-07T22:08:56.766624+00:00",
+    "original_image_n_colors": 14766,
+    "quantized_image_n_colors": 113
+  },
+  "balanceBefore": 4484.10000000001,
+  "balanceAfter": 4474.10000000001,
+  "approval": "candidate",
+  "sha256": "436e250bc0322e32f7fcf89fced638f2f23673c00def83229378ab55e99b2057",
+  "responseNote": "last_response carried the results twice (images and quantized_images, byte-identical); stored once"
+}

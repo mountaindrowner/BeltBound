@@ -1,0 +1,46 @@
+# portrait.human.varga.wry
+
+Provenance record for a PixelLab-assisted candidate (masterplan §09.1, §09.2 portrait template). Generated from the request sidecars in `art/pixellab/raw/portrait.human.varga.wry/` and the charge ledger `docs/testing/evidence/m7-art-01/ledger-b.jsonl`; nothing here is invented beyond what they and the batch manifest say, and anything not recorded is marked so.
+
+- Asset: `portrait.human.varga.wry` (npc-portrait, 96×112, transparent background; speaker Inspector Ilse Varga, expression `wry`)
+- Approval: candidate
+- Tool: PixelLab (PixelLab REST API, `POST https://api.pixellab.ai/v2/edit-images-v2`)
+- Batch: M7-ART-01 sub-batch B, manifest `art/pixellab/manifest-m7-art-01b.json` (written and committed before the first call; owner approval 2026-12-07, batch cap 800 subscription generations, this sub-batch at most 380)
+- Use: an extra expression for an existing character. Not added to `content/portraits.json`; the existing expressions of `portrait.human.varga` are unchanged. Nothing in the game uses it until the owner approves it.
+- Generated: 2026-12-07T22:19:24.235204+00:00 (sidecar `date` of the chosen call); PixelLab reports generation started 2026-12-07T22:19:30.642811+00:00
+- Raw results (unmodified): `art/pixellab/raw/portrait.human.varga.wry/1.png`, `art/pixellab/raw/portrait.human.varga.wry/2.png`, `art/pixellab/raw/portrait.human.varga.wry/3.png`, `art/pixellab/raw/portrait.human.varga.wry/4.png`, each with its request sidecar `<n>.json`
+- Chosen: `art/pixellab/raw/portrait.human.varga.wry/3.png`
+- Cleaned: `art/pixellab/clean/unwired/portrait.human.varga.wry.png`. Kept out of `art/pixellab/clean/` itself, which `npm run art:compile` serves and whose portraits the tests require to be mapped to a speaker; promotion, once the owner approves, is a move into `art/pixellab/clean/` plus a `content/portraits.json` entry and its expected hash.
+- Recorded by: M7-ART-01 sub-batch B art session, 2026-12-07
+
+## Requests (from the sidecars)
+
+Call (1.png, 2.png, 3.png, 4.png): `POST https://api.pixellab.ai/v2/edit-images-v2`, background job `18434c66-807e-4ce0-b371-c798825f3c0f`; sidecar note: "M7-ART-01 sub-batch B: expression edit of art/pixellab/clean/portrait.human.varga.neutral.png (4 copies of the same base for candidate variety)".
+
+- `method`: `edit_with_text`
+- `image_size`: 96×112; `no_background`: true
+- `edit_images`: 4 × `art/pixellab/clean/portrait.human.varga.neutral.png` (96×112)
+- `description` (the prompt):
+
+  > Same character, same pose, same outfit, same colors and pixel style, same crop; change only the facial expression to dry wry amusement: the faintest one-sided smirk at one corner of the mouth, one eyebrow slightly raised, the same tired eyes. Keep every other pixel the same.
+
+- Response: usage 10 generations for the call (`billing_usage` {"usd": 0.0, "type": "generations", "generations": 10}); seed 616520698; generation id `d2b11b08-4614-4661-8557-736123b44be8`; usage_cost_usd 0.0806 (as reported; billed in subscription generations); colours 8080 → 88 after PixelLab's quantization; account balance 4309.1 → 4299.1 around the call (the account is shared with sub-batch A, which ran at the same time, so a drop can include its calls).
+- Note: last_response carried the results twice (images and quantized_images, byte-identical); stored once.
+
+Generations used for this asset: 10 (sum of the per-call `billing_usage` in the sidecars).
+
+## Selection
+
+The faintest one-sided smirk with the same tired eyes; candidates 1 and 4 added stray light pixels by the ear.
+
+## Cleaning
+
+- Colours: the chosen raw has 88 colours (edit requests set no palette limit). The cleaned file has 31, every one taken from the cleaned neutral `portrait.human.varga.neutral`, so the expression shares its palette.
+- Method: a per-colour remap (each raw colour replaced by its nearest neutral-palette colour in CIELAB; a throwaway local script, no generator called). Checked side by side with the raw at 3×: the expression reads the same.
+- Alpha and shape: the raw was already hard alpha (0 or 255); the transparent mask is the raw's, no pixel moved, no resampling.
+
+## Review
+
+- Looked at 1× and 3× on the review sheet `docs/testing/evidence/m7-art-01/portraits-sheet.png` by the M7-ART-01 sub-batch B session; not checked in the running game (it is not wired to any speaker). No text, logo or recognizable franchise character noticed. Not a substitute for the owner's review.
+- Owner decision: pending in `docs/production/ART_REVIEW.md`. Candidate until then.
+- Terms: the sidecars and manifest record no PixelLab terms snapshot or licence; that record is still owed (masterplan §09.1: "terms snapshot or link"). Do not assume exclusive rights.

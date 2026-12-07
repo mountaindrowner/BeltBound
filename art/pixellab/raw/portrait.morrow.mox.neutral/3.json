@@ -1,0 +1,74 @@
+{
+  "asset": "portrait.morrow.mox.neutral",
+  "date": "2026-12-07T21:56:37.382022+00:00",
+  "tool": "PixelLab REST API",
+  "endpoint": "https://api.pixellab.ai/v2/generate-image-v2",
+  "request": {
+    "description": "Original high-end 16-bit sci-fi RPG pixel art portrait, true 96x112 pixels, transparent background, readable pixel clusters, no soft anti-aliasing, crisp hard pixels, directional key light from the upper left, 16-32 deliberate colors, selective dark outline. An original Morrow alien, clearly not human: a nocturnal burrowing person with short dusky violet-grey fur, two very long upright ears rising through slits in a dark charcoal hood, a short blunt muzzle with small whiskers, and very large round dark eyes with bright reflective eyeshine catching the light. An auctioneer who runs a sale from a dark station: a dark hooded cloak fastened with a small brass clasp, a high collar hung with many tiny paper warranty tags on strings, a small brass auction gavel tucked in the collar. The lower face half in shadow under the hood, the eyes glinting. Still and watchful, quietly amused; a little uncanny but gentle, not menacing, not horror. Three-quarter view facing slightly to the right, head and shoulders bust crop, clear silhouette and readable eyes, no text, no border, no frame, no logo, no recognizable franchise character.",
+    "image_size": {
+      "width": 96,
+      "height": 112
+    },
+    "no_background": true,
+    "target_palette": {
+      "max_colors": 32
+    },
+    "style_image": {
+      "image": {
+        "file": "art/pixellab/clean/portrait.human.mara.neutral.png"
+      },
+      "size": {
+        "width": 96,
+        "height": 112
+      },
+      "usage_description": "art style only: pixel density, outline, shading and detail level of this portrait series"
+    },
+    "style_options": {
+      "color_palette": false,
+      "outline": true,
+      "detail": true,
+      "shading": true
+    },
+    "reference_images": [
+      {
+        "image": {
+          "file": "art/pixellab/clean/plate.morrow.png"
+        },
+        "size": {
+          "width": 128,
+          "height": 128
+        },
+        "usage_description": "Morrow species anatomy only: dusky violet-grey fur, very long upright ears, large round reflective eyes, dark hood. Draw a different individual as a head and shoulders bust."
+      }
+    ]
+  },
+  "note": "M7-ART-01 sub-batch B: Mox (Morrow auctioneer, working id) portrait base, Mara's cleaned neutral as style image, the Morrow plate as species reference",
+  "candidateIndex": 2,
+  "candidatesInCall": 4,
+  "backgroundJobId": "cce6c6ed-85f8-4157-b5a6-4340917d3992",
+  "usage": {},
+  "responseMeta": {
+    "seed": 1685417975,
+    "type": "message_done",
+    "action": "Touching up pixels",
+    "progress": 0.85,
+    "billing_usage": {
+      "usd": 0.0,
+      "type": "generations",
+      "generations": 10
+    },
+    "generation_id": "100ee065-903a-45c0-8123-122737c3678c",
+    "usage_cost_usd": 0.08056887518035041,
+    "billing_charged": true,
+    "style_reference": "user style image",
+    "style_selection": null,
+    "style_reference_path": null,
+    "generation_started_at": "2026-12-07T21:56:44.120577+00:00",
+    "original_image_n_colors": 8470,
+    "quantized_image_n_colors": 113
+  },
+  "balanceBefore": 4659.10000000001,
+  "balanceAfter": 4649.10000000001,
+  "approval": "candidate",
+  "sha256": "91e68f1f82cdd787840f61ff807cb304945f8e02a83a21d4fda4edb1177412c7"
+}

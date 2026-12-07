@@ -1,0 +1,84 @@
+{
+  "asset": "portrait.quor.held-chord.neutral",
+  "date": "2026-12-07T21:52:47.527107+00:00",
+  "tool": "PixelLab REST API",
+  "endpoint": "https://api.pixellab.ai/v2/generate-image-v2",
+  "request": {
+    "description": "Original high-end 16-bit sci-fi RPG pixel art portrait, true 96x112 pixels, transparent background, readable pixel clusters, no soft anti-aliasing, crisp hard pixels, directional key light from the upper left, 16-32 deliberate colors, selective dark outline. An original Quor alien, clearly not human, an older individual: a silicon crystalline person whose head and broad shoulders are heavy faceted crystal, deep violet in the shadows to pale lilac on the lit facets, the crystal a little clouded and milky with age, two old hairline cracks mended with small steel staples. The head is a broad low crown of short blunt crystal prisms, wider than tall, with two softly glowing pale cyan eye facets, no hair, no ears, no nose and no mouth. A steady even band of pale lilac light glows inside the chest like a held note. A tuner and shopkeeper: a heavy charcoal canvas work apron with tool loops, a steel jeweller's loupe on a hinged arm over one eye facet with a tiny teal indicator light, a long slim steel tuning fork in a holster on the apron strap, a small round steel gauge with a teal face clipped to the strap. Calm, attentive, patient and exact. Not a rock golem, not a gemstone on a human. Three-quarter view facing slightly to the right, head and shoulders bust crop, clear silhouette and readable eyes, no text, no border, no frame, no logo, no recognizable franchise character.",
+    "image_size": {
+      "width": 96,
+      "height": 112
+    },
+    "no_background": true,
+    "target_palette": {
+      "max_colors": 32
+    },
+    "style_image": {
+      "image": {
+        "file": "art/pixellab/clean/portrait.human.mara.neutral.png"
+      },
+      "size": {
+        "width": 96,
+        "height": 112
+      },
+      "usage_description": "art style only: pixel density, outline, shading and detail level of this portrait series"
+    },
+    "style_options": {
+      "color_palette": false,
+      "outline": true,
+      "detail": true,
+      "shading": true
+    },
+    "reference_images": [
+      {
+        "image": {
+          "file": "art/pixellab/clean/portrait.quor.prism-under-rain.neutral.png"
+        },
+        "size": {
+          "width": 96,
+          "height": 112
+        },
+        "usage_description": "Quor species anatomy and material only: faceted translucent violet crystal body and head, glowing pale cyan eye facets. Draw a different, older individual with a different head shape and outfit."
+      },
+      {
+        "image": {
+          "file": "art/pixellab/clean/plate.quor.png"
+        },
+        "size": {
+          "width": 128,
+          "height": 128
+        },
+        "usage_description": "Quor species anatomy and material only: violet crystal body. Draw a different individual."
+      }
+    ]
+  },
+  "note": "M7-ART-01 sub-batch B: Held-Chord portrait base (working name), Mara's cleaned neutral as style image, Prism-Under-Rain and the Quor plate as species references",
+  "candidateIndex": 1,
+  "candidatesInCall": 4,
+  "backgroundJobId": "9e725430-a446-4e21-b696-57daf5e743be",
+  "usage": {},
+  "responseMeta": {
+    "seed": 1572718616,
+    "type": "message_done",
+    "action": "Touching up pixels",
+    "progress": 0.85,
+    "billing_usage": {
+      "usd": 0.0,
+      "type": "generations",
+      "generations": 10
+    },
+    "generation_id": "76d35100-a557-446b-af11-d860d04fd8c5",
+    "usage_cost_usd": 0.08067310372988383,
+    "billing_charged": true,
+    "style_reference": "user style image",
+    "style_selection": null,
+    "style_reference_path": null,
+    "generation_started_at": "2026-12-07T21:52:53.929847+00:00",
+    "original_image_n_colors": 17103,
+    "quantized_image_n_colors": 127
+  },
+  "balanceBefore": 4739.10000000001,
+  "balanceAfter": 4704.10000000001,
+  "approval": "candidate",
+  "sha256": "9f5b64438552c7111be6f16ccb00e91a5b1b817ea2546c10a0cfe9beff513458"
+}
