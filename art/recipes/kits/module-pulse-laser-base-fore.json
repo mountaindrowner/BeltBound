@@ -1,28 +1,24 @@
 {
   "id": "kit.module.pulse-laser.base.fore",
-  "assetVersion": 1,
+  "assetVersion": 2,
   "kind": "kit",
   "approval": "candidate",
-  "description": "Pulse laser Mk I, fore-seat base (M6-HARDPOINTS-04): a cooled emitter block, the bright emitter under the lens, the plate on the hull. It docks on a forward face of the hull, its bottom outline on the face's outline (one shared seam); pivot (the barrel's hinge) on its body's top edge at the centre column. The even-width variant is generated.",
+  "description": "Pulse laser, edge-mount base (M6-HARDPOINTS-05, the owner's rule of 2026-12-06): a flat plate five pixels wide and two deep (the owner: a longer, flatter plate reads better with no outline) with no outline, a teal lens at the joint. Its wide bottom row covers the hull's outline along a straight face (metal on metal, the whole edge); the barrel is hinged on the middle of the top edge (pivot). Turned sideways it is the side mount (generated, tools/art/lib/kit-parts.ts); the even-width variant is generated.",
   "forward": "north",
-  "size": [5, 4],
-  "pivot": [2, 1],
+  "size": [5, 2],
+  "pivot": [2, 0],
   "mirror": false,
-  "outline": {
-    "ramp": "space-navy",
-    "tone": 0
-  },
+  "outline": null,
   "legend": {
-    "S": { "ramp": "steel", "tone": 2, "shade": "auto" },
+    "L": { "ramp": "steel", "tone": 3, "shade": "flat" },
+    "S": { "ramp": "steel", "tone": 2, "shade": "flat" },
     "M": { "ramp": "steel", "tone": 1, "shade": "flat" },
     "C": { "ramp": "coolant-teal", "tone": 4, "shade": "flat" },
     "T": { "ramp": "coolant-teal", "tone": 2, "shade": "flat" }
   },
   "rows": [
-    ".....",
-    ".SCS.",
-    ".MTM.",
-    "....."
+    "SLCLS",
+    "MSTSM"
   ],
   "anchors": []
 }

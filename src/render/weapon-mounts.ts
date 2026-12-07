@@ -130,15 +130,19 @@ export interface SeatedKit {
 export interface KitSeat {
   readonly on: 'port' | 'starboard' | 'fore' | 'top';
   readonly hand?: 'right' | 'centre' | undefined;
+  readonly plate?: 'short' | 'tip' | undefined;
 }
 
 export const TURRET_RING = 'kit.mount.turret-ring';
 
 /**
  * The parts to draw for `kit` on a slot with `seat` and `mount`. Side seats: that side's base and its edge-pivoted
- * barrel. Fore seats: the fore base and the barrel (even-width for the centre hand). Turrets (`top`): the ring and the
+ * barrel. Fore seats: the fore base and the barrel (even-width for the centre hand). A `short` or `tip` plate draws
+ * that variant of the base (and of a rack), falling back to the long one if a kit has none. Turrets (`top`): the ring and the
  * whole kit (even-width for the centre hand). A right hand mirrors each part's pivot, so a mirrored pair are exact pixel
- * mirrors; side seats need no hand (the port base is mirrored art, each barrel pivoted on its hull side). A kit without
+ * mirrors; side seats need no hand (the port base is mirrored art, each barrel pivoted on its hull side). A kit with a
+ * rack for its seat (the missile rack, M6-HARDPOINTS-05) is that rack alone, set into the hull: no ring, nothing turns,
+ * the muzzle on the hardpoint. A kit without
  * the parts its seat needs (a utility kit) or a slot without a seat is drawn whole on its own pivot, on a ring if its
  * mount is a turret, as before. Pure.
  */
@@ -160,13 +164,20 @@ export function seatedKit(sprites: Readonly<Record<string, Pick<RegistrySprite, 
     return { base: mount === 'turret' ? part(TURRET_RING, false) : null, gun, ...muzzle(gun, false) };
   };
   if (seat === undefined || !sprites[kit]) return whole();
+  // A missile rack is built into the hull (M6-HARDPOINTS-05, the owner: "built into the hull … not snap-on turret
+  // rings"): on any seat it is its rack set into the hull there, with no ring and nothing that turns; missiles leave from
+  // the hardpoint.
+  const short = seat.on !== 'top' && seat.plate !== undefined ? `.${seat.plate}` : '';
+  const rackId = seat.on === 'top' || seat.on === 'fore' ? `${kit}.rack.${seat.on}${centre ? '.wide' : ''}${short}` : `${kit}.rack.${seat.on}${short}`;
+  if (sprites[rackId]) return { base: part(rackId, right && seat.on !== 'port' && seat.on !== 'starboard'), gun: null, barrel: 0, lateral: 0 };
   if (seat.on === 'top') {
     const gun = part(centre && sprites[`${kit}.wide`] ? `${kit}.wide` : kit, right);
     const ring = part(centre && sprites[`${TURRET_RING}.wide`] ? `${TURRET_RING}.wide` : TURRET_RING, right);
     return { base: ring, gun, ...muzzle(gun, right) };
   }
-  const baseId = seat.on === 'fore' ? `${kit}.base.fore${centre ? '.wide' : ''}` : `${kit}.base.${seat.on}`;
-  if (!sprites[baseId]) return whole();
+  const longId = seat.on === 'fore' ? `${kit}.base.fore${centre ? '.wide' : ''}` : `${kit}.base.${seat.on}`;
+  if (!sprites[longId]) return whole();
+  const baseId = seat.plate !== undefined && sprites[`${longId}.${seat.plate}`] ? `${longId}.${seat.plate}` : longId;
   const barrelId = seat.on === 'fore' ? `${kit}.barrel${centre ? '.wide' : ''}` : `${kit}.barrel.${seat.on}`;
   const mirror = seat.on === 'fore' && right;
   const gun = part(sprites[barrelId] ? barrelId : null, mirror);

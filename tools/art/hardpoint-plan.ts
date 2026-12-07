@@ -17,7 +17,8 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { buildArt, REPO_ROOT } from './lib/build.ts';
 import { maskOf, planHull, solidity, unionMask, type HullPlan, type OwnerHullMarks, type PlannedPoint } from './lib/hardpoint-plan.ts';
-import { FORE_BASE, INWARD_PENALTY, LONG_FACE, SEAT_RADIUS, FAR_RADIUS, SEAT_SNAP, SIDE_BASE, TIP_BONUS, seatHull, type SeatedPlan } from './lib/hardpoint-seat.ts';
+import { FORE_BASE, INWARD_PENALTY, LONG_FACE, RACK_FORE, RACK_SIDE, RING_GAP, SEAT_RADIUS, FAR_RADIUS, SEAT_SNAP, SIDE_BASE, TIP_BONUS, TURRET_FAR, TURRET_RADIUS, WALL_RADIUS, WIDE_RADIUS, seatHull, type OwnerSeat, type RingShape, type RingShapes, type SeatedPlan } from './lib/hardpoint-seat.ts';
+import { TURRET_RING } from './lib/kit-parts.ts';
 import type { CompiledSprite } from './lib/composite.ts';
 
 export const MARKS_PATH = join(REPO_ROOT, 'docs/design/hardpoints/owner-marks-2026-12-05.json');
@@ -28,8 +29,8 @@ interface HullJson {
   id: string;
   sprite: string;
   spriteByModule?: Record<string, string>;
-  slots: { id: string; type: string; mount?: string; at?: [number, number]; seat?: { on: string; hand?: string } }[];
-  extraMounts?: { id: string; mount: string; at: [number, number]; size: string; seat?: { on: string; hand?: string } }[];
+  slots: { id: string; type: string; mount?: string; at?: [number, number]; seat?: { on: string; hand?: string; plate?: string } }[];
+  extraMounts?: { id: string; mount: string; at: [number, number]; size: string; seat?: { on: string; hand?: string; plate?: string } }[];
   [k: string]: unknown;
 }
 
@@ -62,9 +63,45 @@ type Sprite = Pick<CompiledSprite, 'raster' | 'pivot'> & { readonly anchors?: Co
  */
 export const UNMARKED_MINING_KEPT: Readonly<Record<string, number>> = { 'hull.union.mule': 1 };
 
+/**
+ * The owner's own placements (M6-HARDPOINTS-05; docs/design/hardpoints/gun-placer/owner-sends.json, confirmed
+ * 2026-12-06), seated exactly as the owner put them:
+ * - Kestrel (third send): a side gun on the outer wall of each nose prong, mirrored, centred on row -18 (the base's
+ *   seam on the prong's outline column, rows -19..-17); one turret centred on the mirror line at y 7. The built-in gun
+ *   keeps its starboard prong; extra-1 becomes the port prong's gun (a port mount: it takes what it took as a turret)
+ *   and extra-2 the centred turret, so the hull keeps one built-in gun and two extra spots.
+ * - Hammerhead (third send): missile racks built into the two ends of the rear bar, flush with its outer edge and
+ *   mirrored: extra-3 and extra-4 become port and starboard mounts on the bar's end walls (rows 30..38), the base
+ *   centred on each wall so a rack set in there fills the bar's end.
+ */
+export const OWNER_SEATS: Readonly<Record<string, Readonly<Record<string, OwnerSeat>>>> = {
+  'hull.union.kestrel': {
+    'weapon-1': { mount: 'fixed', on: 'starboard', seam: [7, -20] },
+    'extra-1': { mount: 'port', on: 'port', seam: [-8, -20] },
+    'extra-2': { mount: 'turret', on: 'top', at: [0, 7] },
+  },
+  'hull.union.hammerhead': {
+    'extra-3': { mount: 'port', on: 'port', seam: [-29, 32] },
+    'extra-4': { mount: 'starboard', on: 'starboard', seam: [28, 32] },
+  },
+};
+
+/** The turret ring's opaque pixels (outline included), odd and even width, from the compiled kit sprites. */
+export function ringShapes(sprites: ReadonlyMap<string, Pick<CompiledSprite, 'raster' | 'pivot'>>): RingShapes {
+  const shape = (id: string): RingShape => {
+    const s = sprites.get(id);
+    if (!s) throw new Error(`the art compiler produces no ${id}`);
+    const pixels: [number, number][] = [];
+    for (let y = 0; y < s.raster.height; y++) for (let x = 0; x < s.raster.width; x++) if (s.raster.alpha(x, y) !== 0) pixels.push([x, y]);
+    return { size: [s.raster.width, s.raster.height], pivot: [s.pivot[0], s.pivot[1]], pixels };
+  };
+  return { ring: shape(TURRET_RING), wide: shape(`${TURRET_RING}.wide`) };
+}
+
 /** The plan for every marked hull, from the marks and the compiled sprites. */
 export function computePlan(marks: readonly OwnerHullMarks[], hulls: readonly HullJson[], sprites: ReadonlyMap<string, Sprite>, errors: string[]): PlanFile {
   const out: SeatedPlan[] = [];
+  const rings = ringShapes(sprites);
   for (const m of [...marks].sort((a, b) => a.hull.localeCompare(b.hull))) {
     const hull = hulls.find((h) => h.id === m.hull);
     if (!hull) {
@@ -89,8 +126,8 @@ export function computePlan(marks: readonly OwnerHullMarks[], hulls: readonly Hu
         const at: [number, number] = a ? [a.x, a.y] : [0, 0];
         return { id: `mining-${i + 1}`, what: 'mining', at, marked: at, placed: 'kept', moved: 0, solidity: Math.round(solidity(mask, at) * 1000) / 1000 };
       });
-      out.push(seatHull({ ...plan, mining, remarks: [...plan.remarks, `no mining marks: keeps its ${keep} mining slot${keep > 1 ? 's' : ''} from before, at the recipe's tool anchor${keep > 1 ? 's' : ''} (owner question)`] }, mask));
-    } else out.push(seatHull(plan, mask));
+      out.push(seatHull({ ...plan, mining, remarks: [...plan.remarks, `no mining marks: keeps its ${keep} mining slot${keep > 1 ? 's' : ''} from before, at the recipe's tool anchor${keep > 1 ? 's' : ''} (owner question)`] }, mask, rings, OWNER_SEATS[hull.id]));
+    } else out.push(seatHull(plan, mask, rings, OWNER_SEATS[hull.id]));
   }
   for (const h of hulls) if (h.slots.some((s) => s.type === 'weapon') && !marks.some((m) => m.hull === h.id)) errors.push(`${h.id}: has guns but no owner marks`);
   return {
@@ -106,15 +143,23 @@ export function computePlan(marks: readonly OwnerHullMarks[], hulls: readonly Hu
       maxSnapSquares: 3,
       mount: 'interior (8x8 block solidity >= interiorSolidity) = turret, fires in any direction over the deck; outline: fixed if in the front frontShare of the hull and within noseHalfWidth of its half-width from the axis, turret if on the axis astern, else port or starboard by side',
       order: 'ids front to back, then port before starboard',
-      seat: "M6-HARDPOINTS-04, tools/art/lib/hardpoint-seat.ts: each edge mount (fixed, port, starboard) docks its gun kit's base flush on the nearest straight face of the hull outline, outside the hull (the base's hull-side outline on the face's outline pixels, its body on no hull), at the face's tip, rear end or exact centre, or at the hardpoint's own height on a long face; at becomes the barrel's hinge on the base's hull-side front corner. Mirrored pairs are seated together and mirror exactly. Turrets keep their ring (top). Cost: px from the hardpoint to the middle of the seam, plus inwardPenalty on a face toward the axis, less tipBonus at a nub's free tip",
-      sideBase: `${SIDE_BASE.depth}x${SIDE_BASE.length}`,
-      foreBase: `${FORE_BASE.width}x${FORE_BASE.depth} (${FORE_BASE.wideWidth} wide on an integer axis)`,
+      seat: "M6-HARDPOINTS-05 (the owner's rules confirmed 2026-12-06), tools/art/lib/hardpoint-seat.ts: each edge mount (fixed, port, starboard) docks its gun kit's base, a flat plate with no outline (sideways on a side wall; the long plate where the face takes it, else the short one, or the tip plate for a centred gun on a needle nose), with its wide edge on a straight face of the hull outline, every seam pixel on the face (never a corner, never past the face's end), its outer row out in space; at the face's tip, rear end or exact centre, or at the hardpoint's own height on a long face (with no straight face within wideRadius, the nearest one within wallRadius: an outer wall or wing end); at is the barrel's hinge on the middle of the base's outer edge (a side gun at rest points forward). A missile rack fitted there is set into the hull (rackSide, rackFore), so every edge seat leaves room for one. Turrets: a 12 px ring (11 on a hull whose mirror line runs through a pixel column) wholly inside the hull, at least ringGap px from every other ring; mirrored pairs move together, a pair that will not fit apart goes on the mirror line, and if two rings will not fit there either the pair becomes mirrored port and starboard mounts (converted; spot ids and counts kept). Mirrored pairs are seated together and mirror exactly. ownerSeats: placed as the owner sent them. Cost: px from the hardpoint to the middle of the seam, plus inwardPenalty on a face toward the axis, less tipBonus at a nub's free tip",
+      sideBase: `${SIDE_BASE.depth}x${SIDE_BASE.length} (short plate ${SIDE_BASE.depth}x${SIDE_BASE.shortLength})`,
+      foreBase: `${FORE_BASE.width}x${FORE_BASE.depth} (${FORE_BASE.wideWidth} wide on an integer axis; short plate ${FORE_BASE.shortWidth}, ${FORE_BASE.shortWideWidth} wide; tip plate ${FORE_BASE.tipWideWidth} wide, centred on a needle nose)`,
+      rackSide: `${RACK_SIDE.depth}x${RACK_SIDE.length}`,
+      rackFore: `${RACK_FORE.width}x${RACK_FORE.depth} (${RACK_FORE.wideWidth} wide on an integer axis)`,
+      ringGap: RING_GAP,
+      turretRadius: TURRET_RADIUS,
+      turretFar: TURRET_FAR,
       seatRadius: SEAT_RADIUS,
       farRadius: FAR_RADIUS,
+      wideRadius: WIDE_RADIUS,
+      wallRadius: WALL_RADIUS,
       longFace: LONG_FACE,
       seatSnap: SEAT_SNAP,
       inwardPenalty: INWARD_PENALTY,
       tipBonus: TIP_BONUS,
+      ownerSeats: 'docs/design/hardpoints/gun-placer/owner-sends.json: Kestrel (prong guns, centred turret) and Hammerhead (rear-bar racks), tools/art/hardpoint-plan.ts OWNER_SEATS',
     },
     hulls: out,
   };

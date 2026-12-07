@@ -88,12 +88,12 @@
     "................................................"
   ],
   "anchors": [
-    { "id": "weapon-1", "type": "utility", "x": -4, "y": -21, "layer": 30 },
-    { "id": "weapon-2", "type": "utility", "x": 4, "y": -21, "layer": 30 },
+    { "id": "weapon-1", "type": "utility", "x": -4, "y": -20, "layer": 30 },
+    { "id": "weapon-2", "type": "utility", "x": 4, "y": -20, "layer": 30 },
     { "id": "mining-1", "type": "mining", "x": -18, "y": -26, "layer": 30 },
     { "id": "mining-2", "type": "mining", "x": 18, "y": -26, "layer": 30 },
-    { "id": "extra-1", "type": "utility", "x": -4, "y": 2, "layer": 30 },
-    { "id": "extra-2", "type": "utility", "x": 4, "y": 2, "layer": 30 },
+    { "id": "extra-1", "type": "utility", "x": -7, "y": 13, "layer": 30 },
+    { "id": "extra-2", "type": "utility", "x": 7, "y": 13, "layer": 30 },
     { "id": "exhaust-left", "type": "exhaust", "x": -16, "y": 22, "layer": 5 },
     { "id": "exhaust-right", "type": "exhaust", "x": 16, "y": 22, "layer": 5 },
     { "id": "cockpit-light", "type": "emission", "x": 0, "y": -12, "layer": 40 },

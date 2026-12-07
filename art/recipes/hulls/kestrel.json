@@ -75,10 +75,10 @@
     "...................."
   ],
   "anchors": [
-    { "id": "weapon-1", "type": "utility", "x": 8, "y": -20, "layer": 32 },
+    { "id": "weapon-1", "type": "utility", "x": 9, "y": -18, "layer": 32 },
     { "id": "mining-1", "type": "mining", "x": -6, "y": -25, "layer": 30 },
-    { "id": "extra-1", "type": "utility", "x": -4, "y": 7, "layer": 32 },
-    { "id": "extra-2", "type": "utility", "x": 4, "y": 7, "layer": 32 },
+    { "id": "extra-1", "type": "utility", "x": -9, "y": -18, "layer": 32 },
+    { "id": "extra-2", "type": "utility", "x": 0, "y": 7, "layer": 32 },
     { "id": "engine-left", "type": "engine", "x": -16, "y": 15, "layer": 10 },
     { "id": "engine-right", "type": "engine", "x": 16, "y": 15, "layer": 10 },
     { "id": "tool-left", "type": "mining", "x": -5, "y": -19, "layer": 30 },

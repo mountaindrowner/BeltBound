@@ -77,11 +77,11 @@ describe('hull-cast gun arcs (M6-COMBAT-05)', () => {
       }
     }
     expect(guns).toBeGreaterThanOrEqual(60);
-    // The Kestrel's fixed gun sits starboard of its nose: it now gimbals round to dead abeam to starboard and 61° to port (seated beside the nub, M6-HARDPOINTS-04).
+    // The Kestrel's fixed gun sits starboard of its nose: it now gimbals round to dead abeam to starboard and 54° to port (seated flush on the starboard nose prong's outer wall, M6-HARDPOINTS-05).
     const kestrel = content.hulls.get('hull.union.kestrel')!;
-    expect(kestrel.slots.find((s) => s.id === 'weapon-1')!.arcs).toEqual([{ centre: 14.5, width: 151 }]);
+    expect(kestrel.slots.find((s) => s.id === 'weapon-1')!.arcs).toEqual([{ centre: 18, width: 144 }]);
     // A fitted gun carries its hardpoint's arcs into the simulation.
-    expect(shipStats(content, createNewGame(content)).weapons.map((w) => w.arcs)).toEqual([[{ centre: 14.5, width: 151 }]]);
+    expect(shipStats(content, createNewGame(content)).weapons.map((w) => w.arcs)).toEqual([[{ centre: 18, width: 144 }]]);
     // Hostiles fly hulls by the same rule: a fixed-gun raider on a Jackal (whose guns the owner put on its starboard
     // flank, M6-HARDPOINTS-01) gimbals round to starboard as far as that flank clears, and keeps its base 20° to port.
     expect(content.enemies.get('enemy.red-wake.skirmisher')!.arcs).toEqual([{ centre: 35, width: 110 }]);

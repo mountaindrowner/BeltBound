@@ -774,6 +774,11 @@ export type HullMountKind = 'fixed' | 'port' | 'starboard' | 'turret';
 export interface KitSeatDef {
   readonly on: 'port' | 'starboard' | 'fore' | 'top';
   readonly hand?: 'right' | 'centre' | undefined;
+  /**
+   * An edge seat's base plate (M6-HARDPOINTS-05): absent the long one, `short` on a face too short for it, `tip` a
+   * centred fore seat on a needle nose. Render only.
+   */
+  readonly plate?: 'short' | 'tip' | undefined;
 }
 export const HULL_MOUNTS: readonly HullMountKind[] = ['fixed', 'port', 'starboard', 'turret'];
 export const MOUNT_KINDS: readonly MountKind[] = ['fixed', 'port', 'starboard', 'turret', 'broadside', 'omni'];

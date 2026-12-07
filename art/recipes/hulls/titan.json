@@ -145,12 +145,12 @@
     "................................................................................"
   ],
   "anchors": [
-    { "id": "weapon-1", "type": "utility", "x": -39, "y": -41, "layer": 30 },
-    { "id": "weapon-2", "type": "utility", "x": 39, "y": -41, "layer": 30 },
-    { "id": "weapon-3", "type": "utility", "x": -4, "y": -26, "layer": 30 },
-    { "id": "weapon-4", "type": "utility", "x": 4, "y": -26, "layer": 30 },
-    { "id": "weapon-5", "type": "utility", "x": -4, "y": 38, "layer": 30 },
-    { "id": "weapon-6", "type": "utility", "x": 4, "y": 38, "layer": 30 },
+    { "id": "weapon-1", "type": "utility", "x": -40, "y": -41, "layer": 30 },
+    { "id": "weapon-2", "type": "utility", "x": 40, "y": -41, "layer": 30 },
+    { "id": "weapon-3", "type": "utility", "x": -7, "y": -11, "layer": 30 },
+    { "id": "weapon-4", "type": "utility", "x": 7, "y": -11, "layer": 30 },
+    { "id": "weapon-5", "type": "utility", "x": -7, "y": 38, "layer": 30 },
+    { "id": "weapon-6", "type": "utility", "x": 7, "y": 38, "layer": 30 },
     { "id": "mining-1", "type": "mining", "x": -28, "y": -50, "layer": 30 },
     { "id": "mining-2", "type": "mining", "x": 28, "y": -50, "layer": 30 },
     { "id": "mining-3", "type": "mining", "x": -4, "y": -49, "layer": 30 },

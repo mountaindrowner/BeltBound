@@ -1,0 +1,25 @@
+{
+  "id": "kit.module.missile-pod.rack.fore.short",
+  "assetVersion": 2,
+  "kind": "kit",
+  "approval": "candidate",
+  "description": "Missile rack built into the hull at a forward edge seat with the short plate (M6-HARDPOINTS-05), for a face too short for the long one. Three wide and three deep, set into the hull with its top row on the face's outline: two tubes with red warheads at the mouths, a steel spine between. Pivot on the hinge (the middle of the base plate's top edge, one row above the face). The even-width variant and the side racks (turned a quarter) are generated.",
+  "forward": "north",
+  "size": [3, 4],
+  "pivot": [1, 0],
+  "mirror": false,
+  "outline": null,
+  "legend": {
+    "R": { "ramp": "hazard-red", "tone": 3, "shade": "flat" },
+    "S": { "ramp": "steel", "tone": 2, "shade": "flat" },
+    "D": { "ramp": "steel", "tone": 0, "shade": "flat" },
+    "M": { "ramp": "steel", "tone": 1, "shade": "flat" }
+  },
+  "rows": [
+    "...",
+    "RSR",
+    "DSD",
+    "MSM"
+  ],
+  "anchors": []
+}
