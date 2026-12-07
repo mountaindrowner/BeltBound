@@ -1062,3 +1062,7 @@ Owner: "one of the best things that you've done, which is adding moving animatio
 
 - Secondary motion on ships (parts that react to thrust, turns, braking, hits, mining, docking; trailing roots, ribbons, cables; small hand-made touches) is treated as a signature strength of the game.
 - First step: a motion-language document and a live showcase page (`docs/design/ship-life/`), then a build plan to bring it to all 31 hulls. Intro voiceover is shelved (previous entry); next alien slice (the Morrow) waits behind this.
+
+## 2026-12-07 — ship life: the ship itself moves, no add-ons
+
+Owner, on the v1 showcase: "You started adding like little tassels to everything and like ribbons and stuff. No, that's not what I wanted." Lead's reading, going ahead unless the owner overrules: the ship's own parts move and react (engine pods push back on thrust and swing on turns, flaps open to brake, tools reach out to mine, gear tucks to dock, plates shudder on a hit, a part hangs crooked when damaged), in the way the Kestrel's arms already do, plus the trails that belong to what the ship is (the Taproot's roots, the Manta's tendrils, each maker's engine wake). No tags, rags, cables, antennae, dust or other bolted-on bits. v2 sample on four ships (Kestrel, Needle, Manta, Taproot) replaces v1 on the same page.
