@@ -1026,3 +1026,24 @@ The owner's numbers ran one behind the list from number 3 on (their 3 is the fir
 | Alien magic in play | **Yes, it does something in play**: "Let's play it out. Make it cool." Design paper first. |
 
 Not answered (re-asked): the title-screen Kestrel's shard; re-recording the 8 lines that say "shields" in passing.
+
+## 2026-12-07 — fewer questions; passing lines, slide 1, Chain bolt, alien v2 answers, voices
+
+Owner: "Yes to number 1. Yes to number 2. I'd like to find some really high quality AI voice creators. Maybe use a trial of 11 Labs without having to sign up. Like the free stuff, if possible, so we can voice the intro, maybe. … Let's change arc chain. Yeah, no to number 4. Sorry, it's because you're asking me too many questions … I just realized that you've asked me like 50 questions, dude. … Yeah, I like your alien magic stuff. Yeah, I like your out of nowhere magic. … Yes to number 3. We have to try it out, but yes, it sounds cool. You try it out and see if it works and all that. … No to number 7. Looks only. Maybe they have an extra ability or something interesting, but nothing game breaking. … Whatever you think on 16. Yeah, if you say no, then no."
+
+**Working rule (owner):** too many questions. From now on ask only what truly needs the owner (a few at most per report); for everything else go with the suggested answer, say plainly what was chosen, and let the owner overrule.
+
+| Question | Decided |
+|---|---|
+| 8 passing "shields" lines | Re-record 7 with Arcshell/Arcwall; Tikk keeps "strip your shields" as slang. |
+| Slide 01 | A fourth line is allowed so it can scoff properly. |
+| Arc chain | Renamed on screen (lead's pick: **Chain bolt**; id unchanged). |
+| Title-screen Kestrel | No shard. |
+| Alien v2 sources and mix | Yes (the owner likes the out-of-nowhere magic). |
+| Alien first slice | Quor chord field, then the Morrow, then the Pelagi. **Build it and try it.** |
+| Morrow watching | Lock and scan only; to be tried in play. |
+| Klykk favours, Varkuun rematch cap, Ool first step | Yes, as suggested. |
+| Alien-built ships humans fly | Looks first; maybe a small extra ability, nothing game breaking. |
+| Alien canon lines | Yes, into the addendum. |
+| Voices | The owner wants **really high quality AI voices**, maybe a free ElevenLabs trial without sign-up, perhaps for the intro. Research first; no paid call or account without owner approval. |
+| Sanctums (not answered; lead went with the suggestions) | The plan, all three looks, build the Ninth first with the four sigils moved there, interior drawn by script, a far glimpse from the Freeport. |
