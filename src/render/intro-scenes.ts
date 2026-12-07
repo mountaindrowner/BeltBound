@@ -1,4 +1,5 @@
 import type { Painter } from './cinematic.ts';
+import { drawPiece, type IntroFlier } from './intro-magic.ts';
 import { CALLOUT_MS, GATE_FAILS_MS, STAMP_MS } from './intro-script.ts';
 
 /**
@@ -95,8 +96,13 @@ function twinkles(p: Painter, seed: number, count: number, t: number, camX: numb
   }
 }
 
-/** A ship by its pivot with its exhaust flames on the registry's exhaust anchors (quarter turns only). */
-function ship(p: Painter, id: string, x: number, y: number, quarter: number, t: number, thrust: number, shade = 0): void {
+/**
+ * A ship by its pivot with its exhaust flames on the registry's exhaust anchors (quarter turns only), wearing its hull's
+ * signature magic piece (Magitech R2b, src/render/intro-magic.ts) in the look of `who` flies it: the far half under the
+ * hull, the near half over it, on the scene's clock (the still frame under Reduce motion), darkened with the hull.
+ */
+function ship(p: Painter, id: string, x: number, y: number, quarter: number, c: SceneClock, thrust: number, shade = 0, who: IntroFlier = 'ours', seed = 0): void {
+  const t = c.t;
   const meta = p.assets.registry.sprites[id];
   if (thrust > 0 && meta) {
     const fx = meta.exhaustFx ?? 'fx.exhaust.small';
@@ -108,7 +114,10 @@ function ship(p: Painter, id: string, x: number, y: number, quarter: number, t: 
       p.spriteAt(`${fx}-${frame}`, x + ox, y + oy, quarter);
     }
   }
+  const shown = p.frame(id) !== undefined;
+  if (shown) drawPiece(p, id, 'far', x, y, quarter, t, c.reduced, who, seed, shade);
   p.spriteAt(id, x, y, quarter, shade);
+  if (shown) drawPiece(p, id, 'near', x, y, quarter, t, c.reduced, who, seed, shade);
 }
 
 /** Ochre corner brackets around a box (the transit beat's call-outs). */
@@ -193,6 +202,33 @@ function gateFailsOver(p: Painter, at: Placed, c: SceneClock): void {
 /** The bespoke transit image's Kestrel (image pixels): its hull, the claim transponder on the core, PIP's dome. */
 const TRANSIT_ART = { hull: [190, 126, 126, 104], transponder: [262, 186], dome: [238, 164] } as const;
 
+/**
+ * Signature pieces on ships painted into the bespoke images (Magitech R2b; owner, 2026-12-07): image pixels of the hull
+ * pivot the piece is placed by, the sprite whose piece it wears, its quarter turn and look, and the painted hull's box.
+ * The piece is the in-flight one at 1x, unscaled; only a piece with no far half can go on a painting (nothing can pass
+ * behind painted pixels). The transit Kestrel's shard floats between its tool forks with its cradle on the dome's rim.
+ * The title key art's Kestrel is left bare: it is painted smaller than the sprite, so the shard would be out of scale.
+ */
+export interface PaintedPiece {
+  readonly sprite: string;
+  readonly x: number;
+  readonly y: number;
+  readonly quarter: number;
+  readonly who: IntroFlier;
+  readonly hull: readonly [number, number, number, number];
+}
+
+export const PAINTED_PIECES: Readonly<Record<string, PaintedPiece>> = {
+  'scene.intro.04-transit': { sprite: 'ship.kestrel.base', x: 222, y: 170, quarter: 0, who: 'ours', hull: TRANSIT_ART.hull },
+};
+
+/** A painted ship's piece over the bespoke image placed at `at`, on the scene's clock (the still under Reduce motion). */
+function paintedPiece(p: Painter, id: string, at: Placed, c: SceneClock): void {
+  const piece = PAINTED_PIECES[id];
+  if (!piece) return;
+  drawPiece(p, piece.sprite, 'near', at.x + piece.x, at.y + piece.y, piece.quarter, c.t, c.reduced, piece.who);
+}
+
 /** The transit call-outs pinned to the Kestrel in the bespoke image, one at a time, as on the procedural scene. */
 function transitCallouts(p: Painter, at: Placed, c: SceneClock): Callout[] {
   const out: Callout[] = [];
@@ -242,10 +278,10 @@ export function drawTitle(p: Painter, c: SceneClock): void {
     const phase = (c.t + 6) % 18;
     if (phase < 9) {
       const k = phase / 9;
-      ship(p, 'ship.kestrel.base', lerp(-40, p.w + 40, k), lerp(p.h * 0.8, p.h * 0.62, k), 1, c.t, 0.8);
+      ship(p, 'ship.kestrel.base', lerp(-40, p.w + 40, k), lerp(p.h * 0.8, p.h * 0.62, k), 1, c, 0.8);
     }
   } else {
-    ship(p, 'ship.kestrel.base', p.w * 0.72, p.h * 0.74, 1, 0, 0);
+    ship(p, 'ship.kestrel.base', p.w * 0.72, p.h * 0.74, 1, c, 0);
   }
   rockField(p, 113, 3, cam, 1.1, p.h * 0.92, p.h * 1.08, 0.55, ['asteroid.ferrite.large', 'asteroid.silicate.medium'], p.w * 0.45);
   leftShade(p);
@@ -288,6 +324,7 @@ export function drawBeat(p: Painter, id: string, c: SceneClock, chart: ReachChar
   const set = { 'scene.intro.01-reach': 'hollow', 'scene.intro.02-meridian': 'armada', 'scene.intro.03-rim': 'shale', 'scene.intro.04-transit': 'anchor', 'scene.intro.05-void': 'anchor' }[id] ?? 'anchor';
   const placed = id === 'scene.intro.06-pip' ? null : bespoke(p, id, set, c);
   if (placed) {
+    paintedPiece(p, id, placed, c);
     if (id === 'scene.intro.02-meridian') gateFailsOver(p, placed, c);
     if (id === 'scene.intro.04-transit') return transitCallouts(p, placed, c);
     return id === 'scene.intro.05-void' ? voidStamp(c) : [];
@@ -382,8 +419,8 @@ function meridian(p: Painter, c: SceneClock): void {
   const R = 52;
   const shade = failed ? clamp01(since / 1.2) * 0.55 : 0;
   // Hulls of the Combine at their berths.
-  ship(p, 'hull.meridian.meridian-one', gx - 150, gy + 30, 1, c.t, 0, shade);
-  ship(p, 'hull.meridian.reliquary', gx + 140, gy - 30, 3, c.t, 0, shade);
+  ship(p, 'hull.meridian.meridian-one', gx - 150, gy + 30, 1, c, 0, shade, 'civilian', 0);
+  ship(p, 'hull.meridian.reliquary', gx + 140, gy - 30, 3, c, 0, shade, 'civilian', 1700);
   // The field inside the ring.
   if (live) {
     const glow = p.cached('gate-field', R * 2, R * 2, (g) => {
@@ -437,7 +474,7 @@ function rim(p: Painter, c: SceneClock): void {
   const wx = p.w * 0.46 - cam * 0.6;
   const wy = p.h * 0.56;
   p.sprite('hull.helix.tern', wx, wy, 2, 0.6);
-  ship(p, 'hull.union.burro', wx - 34, wy + 6, 1, c.t, 0.25);
+  ship(p, 'hull.union.burro', wx - 34, wy + 6, 1, c, 0.25, 0, 'civilian', 900);
   if (!c.reduced && Math.floor(c.t * 3) % 3 === 0) p.rect(wx - 20, wy + 4, 8, 1, OCHRE4);
   // Something drifting in from deep space, late and slow.
   const drift = c.reduced ? 0.6 : clamp01((c.t - 2) / 8);
@@ -449,8 +486,8 @@ function rim(p: Painter, c: SceneClock): void {
   // A hauler crossing, a raider closing on it.
   const k = c.reduced ? 0.5 : clamp01(c.t / 11);
   const hx = lerp(-50, p.w * 0.75, k) - cam * 0.8;
-  ship(p, 'hull.union.mule', hx, p.h * 0.22, 1, c.t, 0.6);
-  ship(p, 'hull.ragline.jackal', hx - 90 + k * 30, p.h * 0.28, 1, c.t, 1);
+  ship(p, 'hull.union.mule', hx, p.h * 0.22, 1, c, 0.6, 0, 'civilian', 2300);
+  ship(p, 'hull.ragline.jackal', hx - 90 + k * 30, p.h * 0.28, 1, c, 1, 0, 'red', 3100);
   rockField(p, 19, 3, cam, 1.4, p.h * 0.9, p.h * 1.05, 0.6, ['asteroid.ferrite.large', 'asteroid.carbon.large']);
 }
 
@@ -482,7 +519,7 @@ function transit(p: Painter, c: SceneClock): Callout[] {
   const bob = c.reduced ? 0 : Math.round(Math.sin(c.t * 1.6));
   const sx = Math.round(p.w * 0.5);
   const sy = Math.round(p.h * 0.44) + bob;
-  ship(p, 'ship.kestrel.base', sx, sy, 1, c.t, 1);
+  ship(p, 'ship.kestrel.base', sx, sy, 1, c, 1);
   const out: Callout[] = [];
   const ms = c.t * 1000;
   // The Kestrel's pivot faces east here: the hull spans about 48 x 40 around it.
@@ -531,7 +568,7 @@ function voidScene(p: Painter, c: SceneClock): void {
   const gutter = c.t * 1000 - STAMP_MS;
   const thrust = gutter < 0 ? 0.7 : gutter < 900 && !c.reduced ? (Math.floor(c.t * 12) % 3 === 0 ? 0.4 : 0) : 0;
   const dim = gutter < 0 ? 0 : clamp01(gutter / 2500) * 0.35;
-  ship(p, 'ship.kestrel.base', lerp(p.w * 0.2, p.w * 0.34, coast) - cam * 0.9, p.h * 0.5, 1, c.t, thrust, dim);
+  ship(p, 'ship.kestrel.base', lerp(p.w * 0.2, p.w * 0.34, coast) - cam * 0.9, p.h * 0.5, 1, c, thrust, dim);
 }
 
 function voidStamp(c: SceneClock): Callout[] {
