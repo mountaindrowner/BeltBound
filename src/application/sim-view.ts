@@ -163,7 +163,7 @@ function noShots(content: Content, result: SimResult): string {
 export function selectSimCard(content: Content, state: GameState, result: SimResult, previous: SimResult | null): SimCardView {
   const t = clock(result.seconds);
   const facts = [
-    { label: 'Shield damage taken', value: `${result.shieldTaken}/${result.shieldMax}` },
+    { label: 'Arcshell damage taken', value: `${result.shieldTaken}/${result.shieldMax}` },
     { label: 'Hull damage taken', value: `${result.hullTaken}/${result.hullMax}` },
     { label: 'Damage per second', value: String(result.dps) },
     { label: 'Accuracy', value: result.accuracy === null ? noShots(content, result) : `${result.accuracy}%` },

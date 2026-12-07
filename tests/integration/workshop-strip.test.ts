@@ -13,7 +13,7 @@ import { must } from './helpers.ts';
  */
 const content = bundledContent();
 const dock = content.sectors.get('sector.anchor.dock-nine')!.stations[0]!;
-const BASIC = ['hull ', 'shield ', 'cargo ', 'speed ', 'damage ', 'power '];
+const BASIC = ['hull ', 'arcshell ', 'cargo ', 'speed ', 'damage ', 'power '];
 
 function docked(credits: number, hullMilli: number | null = null): GameState {
   let s = must(content, createNewGame(content), { type: 'SkipTutorial' });
@@ -58,7 +58,7 @@ describe('the Workshop stats strip (M6-UI-MOBILE-03)', () => {
     expect(cells.find((c) => c.label === 'Speed')).toMatchObject({ trend: 'down' });
     expect(cells.find((c) => c.label === 'Power')!.was).toBe(`${before.powerUsed}/${before.powerBudget}`);
     expect(cells.find((c) => c.label === 'Power')!.trend).toBeUndefined();
-    expect(cells.find((c) => c.label === 'Shield')!.was).toBeUndefined();
+    expect(cells.find((c) => c.label === 'Arcshell')!.was).toBeUndefined();
     const less = { ...before, hullMax: before.hullMax - 30 };
     const hull = basicStatsAfter(before, less, before.hullMax * 1000).find((c) => c.label === 'Hull')!;
     expect(hull).toMatchObject({ was: `${before.hullMax}/${before.hullMax}`, value: `${before.hullMax - 30}/${before.hullMax - 30}`, trend: 'down' });

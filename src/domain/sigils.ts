@@ -112,7 +112,7 @@ export function spellBlocker(content: Content, state: GameState, stats: ShipStat
   const ready = state.systems.sigils.ready[fitted.slot] ?? 0;
   if (state.tick < ready) return `Recharging ${Math.ceil((ready - state.tick) / SIM_HZ)}s`;
   const cost = shieldCost(stats, fitted.def);
-  if (state.combat.shield < cost) return `Shield too low: needs ${Math.ceil(cost / 1000)}`;
+  if (state.combat.shield < cost) return `Arcshell too low: needs ${Math.ceil(cost / 1000)}`;
   const spell = fitted.def.spell;
   if (spell.kind === 'arc-chain' && arcFirstTarget(content, state, spell, state.ship.x, state.ship.y, state.ship.heading) === null) return 'No hostile in reach';
   if (spell.kind === 'fold') {

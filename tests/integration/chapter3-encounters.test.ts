@@ -222,7 +222,7 @@ describe('scripted encounters and the Breaker (masterplan §9 boss roster; 3.3 "
     const view = selectTarget(content, charging)!;
     expect(view.boss).toEqual({ title: "Captain Kade's flagship", phase: 1, phases: 3, phaseName: 'Broadside', warning: 'Broadside charging: it fires in a moment', note: null, banner: 'BROADSIDE · BRACE', noteShort: null });
     const def = content.enemies.get('enemy.red-wake.breaker')!;
-    expect(view.detail).toBe(`Broadside (1/3) · Hull ${def.hull}/${def.hull} · Shield ${def.shield}/${def.shield} · CHARGING`);
+    expect(view.detail).toBe(`Broadside (1/3) · Hull ${def.hull}/${def.hull} · Arcshell ${def.shield}/${def.shield} · CHARGING`);
     // M5-HUD-01: the boss bar says the same, targeted or not, and the chip's status icon marks the charge.
     expect(view.kind).toBe('ship');
     expect(view.status).toContain('charging');
@@ -230,7 +230,7 @@ describe('scripted encounters and the Breaker (masterplan §9 boss roster; 3.3 "
     expect(selectBossBar(content, { ...charging, target: null })).toMatchObject({ banner: 'BROADSIDE · BRACE', targeted: false });
     expect(selectBossBar(content, { ...charging, encounter: { ...charging.encounter, enemy: null } })).toBeNull();
     // M4-13: its plating at a glance.
-    expect(view.defence).toBe('Shields resist NRG 15% · Armour 15% (+NRG 10%)');
+    expect(view.defence).toBe('Arcshells resist NRG 15% · Armour 15% (+NRG 10%)');
     // Fall through the second phase's threshold: phase two regroups (no fire, shields full) and is a checkpoint.
     const threshold = Math.floor((def.hull * 1000 * def.boss!.phases[1]!.belowPermille) / 1000);
     const hurt = { ...s, combat: { ...s.combat, firing: true }, encounter: { ...s.encounter, enemy: { ...boss, mode: 'attack' as const, x: s.ship.x + 100, y: s.ship.y, hull: threshold + 100, shield: 0 } } };

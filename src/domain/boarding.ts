@@ -87,7 +87,7 @@ export function boardingBlockerText(blocker: BoardingBlocker): string {
     case 'creature': return 'A creature cannot be boarded';
     case 'no-pod': return 'Fit a boarding pod (Dock Nine and the Freeport sell them)';
     case 'protected': return 'Not while it still fights in earnest: wear it down to its last stand';
-    case 'shields-up': return 'Knock its shields down first';
+    case 'shields-up': return 'Knock its arcshell down first';
     case 'out-of-range': return `Close to ${BOARD_RANGE} to attach the pod`;
     case 'hangar-full': return 'Your hangars are full: sell a ship';
     case 'too-strong': return 'Its crew is too strong: damage or disable it';
@@ -198,7 +198,7 @@ export function surrenderBlockerText(content: Content, state: GameState, blocker
     case 'no-hostile': return 'Select a hostile ship first';
     case 'no-terms': return 'This crew will not take terms';
     case 'protected': return 'Not while it still fights in earnest';
-    case 'not-beaten': return 'Not beaten yet: knock its shields down, then disable it or bring its hull under a quarter';
+    case 'not-beaten': return 'Not beaten yet: knock its arcshell down, then disable it or bring its hull under a quarter';
     case 'boarding': return 'Your boarding team is already aboard';
     case 'out-of-range': return `Close to ${SURRENDER_RANGE} to hail its crew`;
     case 'hangar-full': return 'Your hangars are full: sell a ship';

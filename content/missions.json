@@ -593,7 +593,7 @@
         { "type": "grantBuilding", "building": "building.logistics.trade-dock", "site": "site.kepler.ore-crown" },
         { "type": "flag", "key": "licence.shield-array" }
       ],
-      "rewardText": "8,000 Cr, a trade dock starter kit (your next dock is free; licence included) and the shield array plan"
+      "rewardText": "8,000 Cr, a trade dock starter kit (your next dock is free; licence included) and the arcshell array plan"
     },
     {
       "id": "mission.ch4.crownbreaker",

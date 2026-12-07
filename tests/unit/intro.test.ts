@@ -4,7 +4,7 @@ import { formatAgo, formatPlayTime, selectSaveSummary } from '../../src/applicat
 import { bundledContent } from '../../src/content/bundled.ts';
 import { createNewGame } from '../../src/domain/new-game.ts';
 import { coverFit } from '../../src/render/cover-fit.ts';
-import { BOOT_MS, FADE_IN_MS, FADE_OUT_MS, INTRO_BEATS, beatMs, introSkip, introTap, introTick, introView, readMs, startIntro, textStartMs, totalMs, typeMs, type IntroState } from '../../src/render/intro-script.ts';
+import { BOOT_MS, FADE_IN_MS, FADE_OUT_MS, GATE_FAILS_MS, INTRO_BEATS, TYPE_CPS, beatMs, introSkip, introTap, introTick, introView, readMs, startIntro, textStartMs, totalMs, typeMs, type IntroState } from '../../src/render/intro-script.ts';
 import { drawWordmark, WORDMARK_H, WORDMARK_W } from '../../src/render/wordmark.ts';
 import { audioManifest } from '../../src/audio/manifest.ts';
 
@@ -41,6 +41,21 @@ describe('story intro script', () => {
     const cues = new Set(audioManifest().cues.map((c) => c.id));
     for (const b of INTRO_BEATS) if (b.cue) expect(cues.has(b.cue), b.cue).toBe(true);
     for (const id of ['title.sting', 'title.start', 'comms.pip', 'ui.confirm', 'ui.back', 'ui.select']) expect(cues.has(id), id).toBe(true);
+  });
+
+  it('the gates fail on screen a second or so after slide 02 says so, and before its last line has typed (M7-WORDS-02)', () => {
+    const meridian = INTRO_BEATS[1]!;
+    const said = textStartMs(1) + ((meridian.text.indexOf('gates failed') + 'gates failed'.length) / TYPE_CPS) * 1000;
+    expect(meridian.cue).toBe('intro.fail');
+    expect(meridian.cueAt).toBe(GATE_FAILS_MS);
+    expect(GATE_FAILS_MS - said).toBeGreaterThanOrEqual(500);
+    expect(GATE_FAILS_MS - said).toBeLessThanOrEqual(1500);
+    expect(GATE_FAILS_MS).toBeLessThan(textStartMs(1) + typeMs(meridian));
+    // Every slide is one page: 50 words or fewer, no em dashes.
+    for (const b of INTRO_BEATS) {
+      expect(b.text.split(/\s+/).length, b.id).toBeLessThanOrEqual(50);
+      expect(b.text, b.id).not.toMatch(/[—–]/);
+    }
   });
 
   it('runs about a minute untouched, each beat long enough to read and none dragging', () => {

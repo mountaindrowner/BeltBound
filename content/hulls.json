@@ -1835,7 +1835,7 @@
       "sprite": "hull.helix.bastion",
       "price": 72000,
       "collisionRadius": 32,
-      "description": "Helix Forge defence frigate: a shield wall with five gun batteries and a forward shield projector.",
+      "description": "Helix Forge defence frigate: an arcwall with five gun batteries and a forward arcshell projector.",
       "acquisition": {
         "kind": "shop"
       },

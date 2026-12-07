@@ -586,7 +586,7 @@ describe('shield array', () => {
     expect(expected.toShield).toBe(Math.floor((Math.floor((shot * 600) / 1000) * def.weapon.shieldPermille) / 1000));
     // Outside the field: no cover.
     expect(shieldCover(content, shielded, at.x + 400, at.y)).toBeNull();
-    expect(selectColony(content, shielded)!.buildings.find((b) => b.name === 'Shield array')!.status).toBe('Field up · raiders do 40% less damage within 260');
+    expect(selectColony(content, shielded)!.buildings.find((b) => b.name === 'Arcshell array')!.status).toBe('Field up · raiders do 40% less damage within 260');
   });
 });
 

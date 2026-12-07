@@ -1,6 +1,6 @@
 # The opening: magic, measured (draft for the owner)
 
-Magitech words, second pass of 2026-12-07 (replaces the first draft of the same day). **Candidate, pending owner choice.** Nothing is applied to content, code or voice.
+Magitech words, second pass of 2026-12-07 (replaces the first draft of the same day). **The owner chose version 1 with his own turn ("then somebody really smart decided to measure it and gauge it and attached some screens to it"); applied in M7-WORDS-02 with beats 1, 3 and 4 and a first-arcshell-hit bark. Both slides were cut to the plate's 160 characters; the applied words are in `arcshell-applied.md`.** Beats 7 and 8 stay proposals. The drafts below are kept as written.
 
 The owner (2026-12-07): "anything that's poetic should be referred to with disdain. You know, the ancient manuscripts said that the weave that controlled the magics were blah, blah, blah. All of that poetic nonsense gave way to hard understanding of the arcane." Also: the opening scenes should show the ships' signature pieces, and the "gates that once sang" slide is dropped.
 

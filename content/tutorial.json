@@ -64,7 +64,7 @@
       "done": "fired",
       "target": "attack",
       "text": "Raider! Tap it, then [[FIRE]]. Your guns fire on their own in range.",
-      "detail": "Shields come back by themselves; hull needs a yard or a [[REPAIR KIT]].\nIf it goes badly, run for a station: raiders break off near a dock."
+      "detail": "Your arcshell comes back by itself; hull needs a yard or a [[REPAIR KIT]].\nIf it goes badly, run for a station: raiders break off near a dock."
     },
     {
       "id": "lesson.boss",
@@ -169,6 +169,14 @@
       "target": "deep-scan",
       "text": "[[DEEP SCAN]] reads what is inside. Hold steady for two seconds.",
       "detail": "Works on rocks, wrecks and signals within 1,500: yield, salvage, sometimes a phrase someone left behind."
+    },
+    {
+      "id": "lesson.humstone",
+      "trigger": "carrying-humstone",
+      "done": null,
+      "target": "sell",
+      "text": "[[HUMSTONE]] in the hold.\nIt hums when power runs through it. So does the stone in our core.",
+      "detail": "Dock Nine buys it. Everybody buys it."
     },
     {
       "id": "lesson.map",

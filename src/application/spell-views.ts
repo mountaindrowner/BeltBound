@@ -55,7 +55,7 @@ export function spellButtons(content: Content, state: GameState, stats: ShipStat
     const blockedBy = blocked === null ? null : left > 0 ? 'cooldown' : state.combat.shield < milli ? 'shield' : 'other';
     // The loader keeps sigil icons to `sigil-*` (src/content/sigils.ts).
     const icon = sp.def.icon as `sigil-${string}`;
-    return { button, key: SPELL_KEYS[i] ?? '', name, icon, enabled: blocked === null, blockedBy, reason: blocked ?? `Costs ${cost} Shield`, cost, wait: Math.ceil(left / SIM_HZ), charged: left === 0 ? 1 : 1 - left / total };
+    return { button, key: SPELL_KEYS[i] ?? '', name, icon, enabled: blocked === null, blockedBy, reason: blocked ?? `Costs ${cost} Arcshell`, cost, wait: Math.ceil(left / SIM_HZ), charged: left === 0 ? 1 : 1 - left / total };
   });
 }
 
@@ -67,14 +67,14 @@ export function hasSpell(content: Content, state: GameState, button: number): bo
 /** A sigil's numbers in the Workshop's effects line: what a cast costs and how long it recharges, or the aura's Heat. */
 export function sigilEffects(def: SigilDef): string {
   if (def.kind === 'aura') return `always on, Heat +${def.heatPerSecond}/s`;
-  return `spell: ${Math.round(def.shieldCostPermille / 10)}% of the Shield a cast, ${def.cooldownSeconds} s recharge`;
+  return `spell: ${Math.round(def.shieldCostPermille / 10)}% of the Arcshell a cast, ${def.cooldownSeconds} s recharge`;
 }
 
 /** The ship's spells and auras for the stats list (Workshop and ship page), button by button. */
 export function sigilRows(content: Content, stats: ShipStats): { label: string; value: string }[] {
   const name = (id: string): string => content.modules.get(id)?.name ?? id;
   const rows: { label: string; value: string }[] = [];
-  if (stats.spells.length > 0) rows.push({ label: 'Spells', value: stats.spells.slice(0, content.sigils.spellButtons).map((sp, i) => `${SPELL_KEYS[i] ?? ''} ${name(sp.module)}, ${Math.ceil(shieldCost(stats, sp.def) / 1000)} Shield, ${sp.def.cooldownSeconds} s`).join('; ') });
+  if (stats.spells.length > 0) rows.push({ label: 'Spells', value: stats.spells.slice(0, content.sigils.spellButtons).map((sp, i) => `${SPELL_KEYS[i] ?? ''} ${name(sp.module)}, ${Math.ceil(shieldCost(stats, sp.def) / 1000)} Arcshell, ${sp.def.cooldownSeconds} s`).join('; ') });
   if (stats.auras.length > 0) rows.push({ label: 'Auras', value: stats.auras.map((a) => `${name(a.module)}, Heat +${a.def.heatPerSecond}/s`).join('; ') });
   return rows;
 }

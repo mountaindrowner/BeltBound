@@ -111,7 +111,7 @@ const SCENARIOS: readonly Scenario[] = [
   { name: 'hud-locked', state: locked, at: 500, crops: ['#status', '#hud .act.ctx[data-fire]'], expect: ['LOCKED'] },
   { name: 'ship-locked', state: locked, presses: [{ selector: '#btn-pause' }, { selector: '#btn-ship' }], at: 0, crops: ['#panel .stat-bars'], expect: ['LOCKED'] },
   { name: 'workshop-damper', state: docked, presses: [{ selector: '#tab-workshop' }, { selector: '#panel [data-socket="utility-1"]', optional: true }, { selector: `#panel [data-offer="${DAMPER}"]` }], reveal: '#panel .ld-detail', at: 0, crops: ['#panel .ld-detail'], expect: ['Crystal damper', 'humstone'] },
-  { name: 'workshop-booster', state: docked, presses: [{ selector: '#tab-workshop' }, { selector: '#panel [data-socket="utility-1"]', optional: true }, { selector: `#panel [data-offer="${BOOSTER}"]` }], reveal: '#panel .ld-detail', at: 0, crops: ['#panel .ld-detail'], expect: ['Shield booster', 'humstone'] },
+  { name: 'workshop-booster', state: docked, presses: [{ selector: '#tab-workshop' }, { selector: '#panel [data-socket="utility-1"]', optional: true }, { selector: `#panel [data-offer="${BOOSTER}"]` }], reveal: '#panel .ld-detail', at: 0, crops: ['#panel .ld-detail'], expect: ['Arcshell booster', 'humstone'] }, // M7-WORDS-02: the booster is the Arcshell booster now
   { name: 'cargo-humstone', state: carrying, presses: [{ selector: '#btn-pause' }, { selector: '#btn-cargo' }], at: 0, crops: ['#panel'], expect: ['Humstone'] },
   { name: 'market-humstone', state: docked, presses: [{ selector: '#tab-trade', optional: true }], at: 0, crops: ['#panel'], expect: ['Humstone'] },
 ];

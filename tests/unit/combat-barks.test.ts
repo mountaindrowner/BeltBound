@@ -239,3 +239,38 @@ describe('PIP combat barks: the lines', () => {
     }
   });
 });
+
+describe('PIP combat barks: the first arcshell hit (M7-WORDS-02)', () => {
+  const shellHit: GameEvent = { type: 'ShipHit', shield: 4000, hull: 0 };
+  const hullHit: GameEvent = { type: 'ShipHit', shield: 0, hull: 4000 };
+
+  it('said once a session, after the gap, while the arcshell holds; never for a hit that only reached the hull', () => {
+    const s = inFight(pilot());
+    const first = stepBarks(NO_BARKS, content, s, [], START);
+    expect(first.memory.arcshellHit).toBe('unseen');
+    // A hull-only hit does not count.
+    expect(stepBarks(first.memory, content, later(s, 1), [hullHit], ON).memory.arcshellHit).toBe('unseen');
+    // A hit inside the gap: kept, and said once the gap runs out.
+    const early = stepBarks(first.memory, content, later(s, 1), [shellHit], ON);
+    expect(early.bark).toBeNull();
+    expect(early.memory.arcshellHit).toBe('pending');
+    const out = stepBarks(early.memory, content, later(s, BARK_GAP_TICKS), [], ON);
+    expect(out.bark?.moment).toBe('arcshell-hit');
+    expect(texts('arcshell-hit')).toContain(out.bark!.text);
+    expect(out.memory.arcshellHit).toBe('said');
+    // Never again this session, not even in a new fight.
+    const again = stepBarks(out.memory, content, later(s, 3 * BARK_GAP_TICKS), [shellHit], START);
+    expect(again.bark?.moment).toBe('fight-start');
+    expect(stepBarks(again.memory, content, later(s, 4 * BARK_GAP_TICKS), [shellHit], ON).bark).toBeNull();
+    // A load (the tick running backwards) starts the session over.
+    expect(stepBarks(out.memory, content, s, [shellHit], ON).bark?.moment).toBe('arcshell-hit');
+  });
+
+  it('not "holding" once it is down: the shields-down line speaks instead, and the first-hit line waits', () => {
+    const { memory, state } = opened(inFight(pilot()));
+    const down = { ...state, combat: { ...state.combat, shield: 0 } };
+    const out = stepBarks(memory, content, down, [shellHit], ON);
+    expect(out.bark?.moment).toBe('shields-down');
+    expect(out.memory.arcshellHit).toBe('pending');
+  });
+});

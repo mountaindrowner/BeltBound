@@ -27,7 +27,7 @@
       "voice": "ivo-ore-crown.work",
       "speaker": "Ivo Serrat",
       "expression": "pleased",
-      "text": "A [[SMELTER]], first. Nickel and ferrite plate in, alloy out, and alloy is what everything past this point is made of: trade docks, shield arrays, the big reactors.\nYour licence covers it. Your rock at home can run one if you haul the nickel. Here, it would not need hauling.",
+      "text": "A [[SMELTER]], first. Nickel and ferrite plate in, alloy out, and alloy is what everything past this point is made of: trade docks, arcshell arrays, the big reactors.\nYour licence covers it. Your rock at home can run one if you haul the nickel. Here, it would not need hauling.",
       "choices": [
         { "id": "helix", "text": "If the dispute ever ends.", "next": "helix", "effects": [] },
         { "id": "bye", "text": "I'll start with the haul.", "next": null, "effects": [] }
@@ -115,7 +115,7 @@
       "voice": ["ivo-ore-crown.kade", "ivo-ore-crown.kade.p2"],
       "speaker": "Ivo Serrat",
       "expression": "wary",
-      "text": "That's a Leviathan on the commons. A Helix capital hull in Red Wake paint with a ram welded on the front, and Kade is calling it a toll.\n\nOriel can light your claim beacon and call the miners in, if you mean to hold the claim; turrets and a shield array there will fight with you.\nWhatever you do, don't drag it to the station. Crown Watch can't take a broadside.",
+      "text": "That's a Leviathan on the commons. A Helix capital hull in Red Wake paint with a ram welded on the front, and Kade is calling it a toll.\n\nOriel can light your claim beacon and call the miners in, if you mean to hold the claim; turrets and an arcshell array there will fight with you.\nWhatever you do, don't drag it to the station. Crown Watch can't take a broadside.",
       "choices": [
         { "id": "options", "text": "What are my options?", "next": "kade-options", "effects": [] },
         { "id": "bye", "text": "I'll handle it.", "next": null, "effects": [] }

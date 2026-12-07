@@ -57,7 +57,7 @@
       "effects": {
         "weapon": { "dps": 16, "range": 160, "hullPermille": 1150, "shieldPermille": 850, "disablePermille": 300, "type": "kinetic", "heatPerSecond": 8, "cadenceTicks": 15, "accuracyPermille": 800 }
       },
-      "description": "Union Works autocannon: two heavy rounds a second. Chews through hull plating, less good against shields."
+      "description": "Union Works autocannon: two heavy rounds a second. Chews through hull plating, less good against arcshells."
     },
     {
       "id": "module.weapon.pulse-laser-mk1",
@@ -70,7 +70,7 @@
       "effects": {
         "weapon": { "dps": 18, "range": 190, "hullPermille": 900, "shieldPermille": 1200, "disablePermille": 300, "type": "energy", "heatPerSecond": 10, "cadenceTicks": 20, "accuracyPermille": 880 }
       },
-      "description": "Three pulses every two seconds, with longer reach; strips shields fast. Draws more power."
+      "description": "Three pulses every two seconds, with longer reach; strips arcshells fast. Draws more power."
     },
     {
       "id": "module.weapon.ion-cannon-mk1",
@@ -83,7 +83,7 @@
       "effects": {
         "weapon": { "dps": 9, "range": 175, "hullPermille": 400, "shieldPermille": 1300, "disablePermille": 2000, "type": "ion", "heatPerSecond": 9, "cadenceTicks": 24, "accuracyPermille": 850 }
       },
-      "description": "Strips shields and knocks out engines and guns while barely scratching the hull. The tool for taking ships, not wrecking them."
+      "description": "Strips arcshells and knocks out engines and guns while barely scratching the hull. The tool for taking ships, not wrecking them."
     },
     {
       "id": "module.weapon.railgun-mk1",
@@ -137,14 +137,14 @@
     },
     {
       "id": "module.defence.shield-booster",
-      "name": "Shield booster",
+      "name": "Arcshell booster",
       "slotType": "utility",
       "power": 8,
       "price": 900,
       "kit": "kit.module.shield-emitter",
       "editions": ["efficient", "heavy", "precision"],
       "effects": { "shield": { "capacity": 40 } },
-      "description": "A second shield emitter with its own humstone: forty more points of shield before anything reaches the hull."
+      "description": "A second arcshell emitter with its own humstone: forty more points of arcshell before anything reaches the hull."
     },
     {
       "id": "module.defence.armour-tile",

@@ -7,7 +7,7 @@ describe('goods names in player text', () => {
   it('countable goods take a plural; bulk goods stay as they are', () => {
     expect(goodsName(content, 'resource.comet-specimen')).toBe('comet specimens');
     expect(goodsName(content, 'resource.power-core')).toBe('power cores');
-    expect(goodsName(content, 'resource.shield-coil')).toBe('shield coils');
+    expect(goodsName(content, 'resource.shield-coil')).toBe('arc coils');
     expect(goodsName(content, 'resource.circuit')).toBe('circuits');
     expect(goodsName(content, 'resource.fuel-cell')).toBe('fuel cells');
     expect(goodsName(content, 'resource.boarding-charge')).toBe('boarding charges');

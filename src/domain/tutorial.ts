@@ -119,6 +119,9 @@ function faceToFace(content: Content): ReadonlySet<string> {
   return set;
 }
 
+/** Humstone (M7-WORDS-01 renamed the resource on screen; the id is unchanged). */
+export const HUMSTONE = 'resource.quartz-crystal';
+
 const anyFlag = (state: GameState, prefix: string): boolean => Object.keys(state.flags).some((k) => k.startsWith(prefix));
 
 /**
@@ -244,6 +247,8 @@ export function lessonCondition(content: Content, state: GameState, condition: L
     }
     case 'sim-at-yard':
       return simBlocker(content, state) === null;
+    case 'carrying-humstone':
+      return (state.cargo[HUMSTONE] ?? 0) > 0;
     case 'spot-opened':
       return state.flags['did.open-spot'] === true || happened((e) => e.type === 'ExtraSpotOpened');
     case 'hull-queued':

@@ -472,7 +472,7 @@ describe('the Comet Maw', () => {
     expect(roundTrip(shipped, { ...late, tick: 100, encounter: { ...late.encounter, scripted: late.encounter.scripted.map((e) => ({ ...e, phase: 2 })) } }).encounter.enemy!.phase).toBe(2);
     // A meter past the plates' strength is refused.
     const bad = engaged(shipped, { generator: maw.boss!.phases[0]!.plates!.strength * 1000 });
-    expect(decodeSave(encodeSave(bad, 2, 1), shipped)).toMatchObject({ ok: false, detail: 'a shield generator meter past its strength' });
+    expect(decodeSave(encodeSave(bad, 2, 1), shipped)).toMatchObject({ ok: false, detail: 'an arcwall generator meter past its strength' });
   });
 
   it('regrows its plates when a hazard band washes over it (the environmental mechanic)', () => {

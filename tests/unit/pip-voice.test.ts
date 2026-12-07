@@ -5,7 +5,7 @@ import { voiceFile } from '../../src/audio/voices.ts';
 import { bundledContent } from '../../src/content/bundled.ts';
 import { selectCoach, type CoachContext } from '../../src/application/coach.ts';
 import { fillBark, PIP_BARKS } from '../../src/application/combat-barks.ts';
-import { EDGE_RECALL, EDGE_WARNING, EventNews, TUTORIAL_REPLAY_DONE } from '../../src/application/event-news.ts';
+import { CALIBRATION, EDGE_RECALL, EDGE_WARNING, EventNews, TUTORIAL_REPLAY_DONE } from '../../src/application/event-news.ts';
 import { plainText } from '../../src/application/text-layout.ts';
 import { SIM_PIP } from '../../src/application/sim-view.ts';
 import { CARD_GONE_MS, CARD_REPEAT_MS, countdownReadings, fixedPart, HULL_LOW_READINGS, NO_PIP_VOICE, pipClipFor, pipKey, pipLines, pipVoiceBook, stepPipVoice, type PipVoiceFrame, type PipVoiceMemory } from '../../src/application/pip-voice.ts';
@@ -216,10 +216,10 @@ describe("PIP's voice: every line he says has a clip (M6-VOICE-PIP-01)", () => {
     const count = (k: string): number => lines.filter((l) => l.kind === k).length;
     // Tutorial steps with their docked and left/right variants and "Why?", lessons with "Why?", the 21 barks with one clip per reading.
     expect(count('lesson')).toBe(content.lessons.length + content.lessons.filter((l) => l.detail !== null).length);
-    expect(count('bark')).toBe(17 + 3 * HULL_LOW_READINGS.length + countdownReadings(content).length);
-    // News: the edge warning and recalls, each random encounter's announce and outcome, the end of a tutorial replay (M6-VOICE-PIP-02).
+    expect(count('bark')).toBe(19 + 3 * HULL_LOW_READINGS.length + countdownReadings(content).length);
+    // News: the edge warning and recalls, each random encounter's announce and outcome, the end of a tutorial replay (M6-VOICE-PIP-02), the third calibration buoy (M7-WORDS-02).
     // ... plus the battle sim's three (M6-SIM-01: the trial fit, a round's end, the first Hardest round).
-    expect(count('news')).toBe(1 + EDGE_RECALL.length + [...content.randomEncounters.encounters.values()].reduce((n, e) => n + 1 + (e.done === null ? 0 : 1), 0) + 1 + Object.keys(SIM_PIP).length);
+    expect(count('news')).toBe(1 + EDGE_RECALL.length + [...content.randomEncounters.encounters.values()].reduce((n, e) => n + 1 + (e.done === null ? 0 : 1), 0) + 1 + Object.keys(SIM_PIP).length + 1);
     expect(count('tutorial')).toBeGreaterThanOrEqual(content.tutorialSteps.length);
     expect(count('boot')).toBe(6);
     for (const l of lines) expect(l.id).toMatch(/^pip(card|bark|news|boot)\.[a-z0-9-]+$/);
@@ -300,6 +300,17 @@ describe("PIP's voice: every line he says has a clip (M6-VOICE-PIP-01)", () => {
     expect(replayDone[0]!.text).toBe(plainText(TUTORIAL_REPLAY_DONE));
     expect(pipClipFor(book, replayDone[0]!.text)).toBe('pipnews.tutorial-replay-done');
     EDGE_RECALL.forEach((t, i) => expect(pipClipFor(book, t)).toBe(`pipnews.edge-recall-${i + 1}`));
+    // The third calibration buoy (M7-WORDS-02), whichever it is: his line, once, with its clip; not for the first two.
+    const mission = content.missions.get(CALIBRATION.mission)!;
+    expect(CALIBRATION.buoys.every((b) => mission.stages[0]!.objectives.some((o) => o.id === b && o.optional))).toBe(true);
+    const fresh = createNewGame(content);
+    const withBuoys = (done: string[]) => ({ ...fresh, missions: { ...fresh.missions, active: { ...fresh.missions.active, [CALIBRATION.mission]: { ...fresh.missions.active[CALIBRATION.mission]!, done } } } });
+    const flown = (done: string[], objective: string) => new EventNews(content).read(withBuoys(done), [{ type: 'ObjectiveCompleted', mission: CALIBRATION.mission, objective }], false).filter((n) => n.pip);
+    expect(flown(['buoy-2'], 'buoy-2')).toEqual([]);
+    const third = flown(['buoy-3', 'buoy-1', 'buoy-2'], 'buoy-2');
+    expect(third).toHaveLength(1);
+    expect(third[0]!.text).toBe(plainText(CALIBRATION.text));
+    expect(pipClipFor(book, third[0]!.text)).toBe('pipnews.calibration-done');
     const raiders = content.randomEncounters.encounters.get('encounter.random.raiders')!;
     expect(pipClipFor(book, raiders.done!.replaceAll('{credits}', '1,250'))).toBe('pipnews.raiders-done');
     const salvage = content.randomEncounters.encounters.get('encounter.random.salvage')!;

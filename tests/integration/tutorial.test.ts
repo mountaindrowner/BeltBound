@@ -415,8 +415,29 @@ describe('just-in-time lessons', () => {
     expect(learnedBy(queued.events)).toContain('lesson.shipyard');
   });
 
+  it('humstone in the hold (M7-WORDS-02): points at a station that buys it, until put away', () => {
+    const s = skipped();
+    expect(due(s)).not.toContain('lesson.humstone');
+    const carrying = { ...s, cargo: { ...s.cargo, 'resource.quartz-crystal': 2 } };
+    expect(lessonCondition(content, carrying, 'carrying-humstone')).toBe(true);
+    expect(due(carrying)).toContain('lesson.humstone');
+    // In flight: the nearest station; docked: the Trade tab, then its sell button.
+    const card = (c: CoachContext, st: GameState = carrying) => selectCoach(content, st, c).find((x) => x.id === 'lesson.humstone');
+    expect(card(ctx())?.point.kind).toBe('world');
+    expect(card(ctx())!.text).toBe('[[HUMSTONE]] in the hold.\nIt hums when power runs through it. So does the stone in our core.');
+    const docked = must(content, flyTo(content, carrying, dock.x, dock.y, dock.dockRadius - 30), { type: 'Dock', station: dock.id });
+    expect(selectorsOf(card(atStation('workshop'), docked))).toEqual(['#tab-trade']);
+    // Dock Nine trades it, as the line says.
+    expect(dock.market['resource.quartz-crystal']).toBeDefined();
+    // Sold, the card goes (not learned); put away, it never comes back.
+    expect(due({ ...carrying, cargo: { ...carrying.cargo, 'resource.quartz-crystal': 0 } })).not.toContain('lesson.humstone');
+    const put = must(content, carrying, { type: 'DismissLesson', lesson: 'lesson.humstone' });
+    expect(due(put)).not.toContain('lesson.humstone');
+    expect(content.lessons.find((l) => l.id === 'lesson.humstone')!.done).toBeNull();
+  });
+
   it('every lesson in the content has a test above (a new lesson needs one)', () => {
-    const covered = ['lesson.raider', 'lesson.boss', 'lesson.beaten', 'lesson.tow', 'lesson.comms', 'lesson.claim', 'lesson.manage', 'lesson.build', 'lesson.recipe', 'lesson.unload', 'lesson.advice', 'lesson.drones', 'lesson.scan', 'lesson.deep-scan', 'lesson.map', 'lesson.gate', 'lesson.lane', 'lesson.journal', 'lesson.contracts', 'lesson.standing', 'lesson.hangar', 'lesson.trade-memory', 'lesson.second-claim', 'lesson.trade-dock', 'lesson.fusion', 'lesson.expedition', 'lesson.escrow', 'lesson.bands', 'lesson.shipyard',
+    const covered = ['lesson.humstone', 'lesson.raider', 'lesson.boss', 'lesson.beaten', 'lesson.tow', 'lesson.comms', 'lesson.claim', 'lesson.manage', 'lesson.build', 'lesson.recipe', 'lesson.unload', 'lesson.advice', 'lesson.drones', 'lesson.scan', 'lesson.deep-scan', 'lesson.map', 'lesson.gate', 'lesson.lane', 'lesson.journal', 'lesson.contracts', 'lesson.standing', 'lesson.hangar', 'lesson.trade-memory', 'lesson.second-claim', 'lesson.trade-dock', 'lesson.fusion', 'lesson.expedition', 'lesson.escrow', 'lesson.bands', 'lesson.shipyard',
       // M6-HARDPOINTS-02: tested in tests/integration/extra-spots.test.ts (the yard, the padlocks, learned by opening a spot).
       'lesson.extra-spots',
       // M6-SIM-01: tested in tests/integration/sim.test.ts (docked at a yard after the first fight, points at SIM).

@@ -128,7 +128,7 @@
     "plan": {
       "voice": ["banda-crown-watch.plan", "banda-crown-watch.plan.p2", "banda-crown-watch.plan.p3"],
       "speaker": "Oriel Banda",
-      "text": "A [[SHIELD ARRAY]] plan, from the Union's works, licensed to you: a projector over a claim that takes part of every hit meant for what is under it. You will want it.\n\nThe Wake has noticed the line. Three of their pickets have sat at the edge of the commons all week, counting what goes past.\n[[DEFENCE TURRETS]] too, if you have the [[ALLOY PLATES]].\n\nI do not like counting raiders. I prefer staples.",
+      "text": "An [[ARCSHELL ARRAY]] plan, from the Union's works, licensed to you: a projector over a claim that takes part of every hit meant for what is under it. You will want it.\n\nThe Wake has noticed the line. Three of their pickets have sat at the edge of the commons all week, counting what goes past.\n[[DEFENCE TURRETS]] too, if you have the [[ALLOY PLATES]].\n\nI do not like counting raiders. I prefer staples.",
       "choices": [{ "id": "bye", "text": "I'll build them.", "next": null, "effects": [] }]
     },
     "siege": {
@@ -144,7 +144,7 @@
     "hold-warn": {
       "voice": ["banda-crown-watch.hold-warn", "banda-crown-watch.hold-warn.p2"],
       "speaker": "Oriel Banda",
-      "text": "Then understand what that means.\nThree waves, coming for the beacon, not for you, unless you give them a reason.\n[[DEFENCE TURRETS]] and a [[SHIELD ARRAY]] on the rock fight with you.\n\nIf the beacon falls they regroup and come again; you can leave, mend and come back, and they will wait.",
+      "text": "Then understand what that means.\nThree waves, coming for the beacon, not for you, unless you give them a reason.\n[[DEFENCE TURRETS]] and an [[ARCSHELL ARRAY]] on the rock fight with you.\n\nIf the beacon falls they regroup and come again; you can leave, mend and come back, and they will wait.",
       "choices": [
         { "id": "light", "text": "Light it.", "next": "lit", "effects": [] },
         { "id": "back", "text": "On second thought...", "next": "siege", "effects": [] }

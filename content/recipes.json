@@ -168,7 +168,7 @@
     },
     {
       "id": "recipe.shield-coil",
-      "name": "Shield coil",
+      "name": "Arc coil",
       "machine": "assembler",
       "seconds": 30,
       "inputs": {

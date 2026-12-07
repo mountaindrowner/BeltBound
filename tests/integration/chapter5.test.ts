@@ -764,7 +764,7 @@ describe('chapter 5.3, From Rock to Ship', () => {
     expect(lessonsDue(content, s).map((l) => l.id)).toContain('lesson.shipyard');
     // The Mole's bill on the grant: 60% of every part, no assembly fee; storage short until stocked.
     const yard = building(s, YARD);
-    expect(buildQuote(content, s, s.colonies[0]!, yard, 'plan.hull.union.mole')!.blocker).toBe('Storage is short: 27 alloy plates, 14 carbon composite, 7 circuit, 2 power core, 1 shield coil');
+    expect(buildQuote(content, s, s.colonies[0]!, yard, 'plan.hull.union.mole')!.blocker).toBe('Storage is short: 27 alloy plates, 14 carbon composite, 7 circuit, 2 power core, 1 arc coil');
     s = stock(s, { [R('alloy-plates')]: 27, [R('carbon-composite')]: 14, [R('circuit')]: 7, [R('power-core')]: 2, [R('shield-coil')]: 1 });
     const quote = buildQuote(content, s, s.colonies[0]!, yard, 'plan.hull.union.mole')!;
     expect(quote).toMatchObject({ credits: 0, blocker: null, voucher: { id: 'voucher.ch5.starter-medium' } });
@@ -838,7 +838,7 @@ describe('chapter 5.3, From Rock to Ship', () => {
     expect(s.dialogue!.node).toBe('berth-order');
     // The grant applies here too: 60% of the Mule's parts, the assembly (and so the berth's fee) covered.
     const locked = selectDialogue(content, s)!.choices.find((c) => c.id === 'mule')!.locked;
-    expect(locked).toBe('Needs in the hold: 29 alloy plates (0), 15 carbon composite (0), 7 circuit (0), 2 power core (0), 1 shield coil (0)');
+    expect(locked).toBe('Needs in the hold: 29 alloy plates (0), 15 carbon composite (0), 7 circuit (0), 2 power core (0), 1 arc coil (0)');
     expect(applyCommand(content, s, cmd({ type: 'ResolveChoice', dialogue: s.dialogue!.id, node: 'berth-order', choice: 'mule' }))).toMatchObject({ ok: false, code: 'choice-locked' });
     s = say(s, 'bye');
     // Without the grant the berth charges half again the assembly fee.

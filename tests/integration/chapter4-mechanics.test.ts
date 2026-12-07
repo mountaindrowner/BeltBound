@@ -344,7 +344,7 @@ describe('the Crownbreaker (masterplan §9 boss roster: chapter 4 raider flagshi
     expect(one.generator).toBe(landed * Math.floor((hit * ion.disablePermille) / 1000));
     // A quarter of the hull damage still gets through.
     expect(one.hull).toBe(3_000_000 - landed * Math.floor((Math.floor((hit * ion.hullPermille) / 1000) * 250) / 1000));
-    expect(selectTarget(shipped, { ...s, encounter: { ...s.encounter, enemy: one } })!.boss!.note).toMatch(/^SHIELD WALL: hits feed its generator \(ion best\) · \d+%$/);
+    expect(selectTarget(shipped, { ...s, encounter: { ...s.encounter, enemy: one } })!.boss!.note).toMatch(/^ARCWALL: hits feed its generator \(ion best\) · \d+%$/);
     // Run it down: the generator falls, the shield drops to nothing and the hull takes full fire for 15 s. (The boss
     // circles: the pilot keeps the nose on it, turning being fully manual, M6-COMBAT-01b.)
     const broke = run(shipped, s, 30 * SECOND, aimAtTarget);

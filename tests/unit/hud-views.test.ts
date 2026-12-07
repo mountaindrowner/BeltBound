@@ -102,7 +102,7 @@ describe('the target chip and the info panel (M5-HUD-01)', () => {
       name: 'Breaker',
       detail: 'Broadside (1/3) · Hull 900/900 · CHARGING',
       status: ['charging'],
-      defence: 'Shields resist NRG 15% · Armour 15%',
+      defence: 'Arcshells resist NRG 15% · Armour 15%',
       hostile: true,
       action: act('attack', 'FIRE', true, 'In range'),
       secondary: act('board', 'BOARD', false, 'Shields still up'),
@@ -111,7 +111,7 @@ describe('the target chip and the info panel (M5-HUD-01)', () => {
     const info = targetInfo(ship);
     expect(info.title).toBe("Captain Kade's flagship");
     expect(info.kindLabel).toBe('Hostile ship');
-    expect(info.lines.map((l) => l.text)).toEqual(['Broadside (1/3) · Hull 900/900 · CHARGING', 'Charging', 'Shields resist NRG 15% · Armour 15%', 'Broadside charging: it fires in a moment', 'FIRE: In range', 'BOARD: Shields still up']);
+    expect(info.lines.map((l) => l.text)).toEqual(['Broadside (1/3) · Hull 900/900 · CHARGING', 'Charging', 'Arcshells resist NRG 15% · Armour 15%', 'Broadside charging: it fires in a moment', 'FIRE: In range', 'BOARD: Shields still up']);
     const creature = targetInfo(target({ kind: 'creature', reading: { species: 'species.shardling', name: 'Shardling', sentient: false, label: 'Creature', text: 'Creature: a shardling. An animal, not a person.' } }));
     expect(creature.kindLabel).toBe('Shardling · creature, not a person');
     expect(creature.lines.at(-1)).toEqual({ icon: 'scan', text: 'Creature: a shardling. An animal, not a person.' });

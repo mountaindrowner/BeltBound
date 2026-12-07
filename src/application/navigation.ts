@@ -105,7 +105,7 @@ export function selectSectorMap(content: Content, state: GameState, sectorId = s
   }
   for (const c of visibleContacts(sector, state)) places.push({ id: c.id, kind: 'contact', name: c.name, note: state.flags[`dialogue.done.${c.dialogue}`] ? 'Met' : 'Signalling', x: c.x, y: c.y, radius: c.collisionRadius });
   if (visited) for (const f of sector.field.clusters) places.push({ id: f.id, kind: 'field', name: f.name, note: `Rich field: ${[...new Set(f.resources.map((r) => content.resources.get(r.resource)!.name.toLowerCase()))].join(', ')}`, x: f.x, y: f.y, radius: f.radius });
-  if (visited) for (const hz of sector.hazards) places.push({ id: hz.id, kind: 'hazard', name: hz.name, note: `Burns ${hz.damagePerSecond} shield or hull a second inside`, x: hz.x, y: hz.y, radius: hz.radius });
+  if (visited) for (const hz of sector.hazards) places.push({ id: hz.id, kind: 'hazard', name: hz.name, note: `Burns ${hz.damagePerSecond} arcshell or hull a second inside`, x: hz.x, y: hz.y, radius: hz.radius });
   let uncharted = 0;
   for (const l of presentLandmarks(sector, state)) {
     if (!state.flags[`seen.${l.id}`]) {

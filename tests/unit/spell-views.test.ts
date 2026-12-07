@@ -29,6 +29,6 @@ describe('the combat-control budget with spell buttons (M7-SIGILS-01)', () => {
 
   it('says what a sigil does in the Workshop line', () => {
     expect(sigilEffects({ kind: 'aura', icon: 'sigil-x', heatPerSecond: 1, aura: { kind: 'ripple-ward', windowSeconds: 2, reducePermille: 250 } })).toBe('always on, Heat +1/s');
-    expect(sigilEffects({ kind: 'spell', icon: 'sigil-x', shieldCostPermille: 200, cooldownSeconds: 7, holdSeconds: 1.5, spell: { kind: 'fold', lengths: 2, minDistance: 64, immuneSeconds: 0.6 } })).toBe('spell: 20% of the Shield a cast, 7 s recharge');
+    expect(sigilEffects({ kind: 'spell', icon: 'sigil-x', shieldCostPermille: 200, cooldownSeconds: 7, holdSeconds: 1.5, spell: { kind: 'fold', lengths: 2, minDistance: 64, immuneSeconds: 0.6 } })).toBe('spell: 20% of the Arcshell a cast, 7 s recharge');
   });
 });

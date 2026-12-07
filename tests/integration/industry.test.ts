@@ -191,7 +191,7 @@ describe('the shipyard queue', () => {
     const built = must(content, s, { type: 'Build', def: YARD, socket: 7 });
     const yard = building(built, YARD);
     const short = buildQuote(content, built, built.colonies[0]!, yard, 'plan.hull.ragline.jackal')!;
-    expect(short.blocker).toBe('Storage is short: 45 alloy plates, 20 carbon composite, 16 circuit, 4 power core, 3 shield coil');
+    expect(short.blocker).toBe('Storage is short: 45 alloy plates, 20 carbon composite, 16 circuit, 4 power core, 3 arc coil');
     expect(short.lines.find((l) => l.resource === R('circuit'))).toEqual({ resource: R('circuit'), need: 16, have: 0, missing: 16 });
     expect(applyCommand(content, built, cmd({ type: 'QueueHull', building: yard, plan: 'plan.hull.ragline.jackal' }))).toMatchObject({ ok: false, code: 'yard-blocked', detail: short.blocker });
     const stocked = yardColony();
