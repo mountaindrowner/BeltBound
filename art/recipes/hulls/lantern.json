@@ -17,6 +17,15 @@
   },
   "collisionRadius": 16,
   "anim": {"note": "The Lantern's survey dish sweeps slowly from side to side at idle, stows down into its yoke to dock, and is knocked askew by a hit.", "idleMs": 1100, "parts": [{"id": "dish", "rect": [11, 0, 18, 12], "under": true, "dock": [0, 2], "hit": [1, 0], "loose": [1, 1], "idle": [[0, 0], [1, 0], [0, 0], [-1, 0]]}]},
+  "magitech": {
+    "magic": "violet", "glint": true, "clasp": "vela-alloy",
+    "note": "Vela Dynamics: humstone canopy, a thin prism strip along the crescent, a slim ward stone in the tail.",
+    "features": [
+      {"kind": "glass", "rect": [19, 18, 4, 4]},
+      {"kind": "band", "at": [14, 10], "length": 6, "dir": "h", "style": "strip", "mirror": true},
+      {"kind": "ward", "at": [17, 40], "size": 4}
+    ]
+  },
   "legend": {
     "S": { "ramp": "steel", "tone": 2, "shade": "auto" },
     "s": { "ramp": "steel", "tone": 1, "shade": "flat" },

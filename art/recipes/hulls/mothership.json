@@ -16,6 +16,15 @@
     "tone": 0
   },
   "collisionRadius": 52,
+  "magitech": {
+    "magic": "violet", "glint": true, "clasp": "tessel-graphite",
+    "note": "Tessel Assembly: the core module holds the ward stone, and square-cut stones sit in two of the module sockets. The trace lights stay.",
+    "features": [
+      {"kind": "ward", "at": [53, 52], "size": 5},
+      {"kind": "gem", "at": [43, 51], "size": 2, "cut": "square", "clasp": "none"},
+      {"kind": "gem", "at": [69, 60], "size": 2, "cut": "square", "clasp": "none"}
+    ]
+  },
   "legend": {
     "G": { "ramp": "tessel-graphite", "tone": 2, "shade": "auto" },
     "g": { "ramp": "tessel-graphite", "tone": 1, "shade": "auto" },

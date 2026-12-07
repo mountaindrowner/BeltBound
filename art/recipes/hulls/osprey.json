@@ -16,6 +16,15 @@
     "tone": 0
   },
   "collisionRadius": 24,
+  "magitech": {
+    "magic": "violet", "glint": true, "clasp": "tessel-graphite",
+    "note": "Tessel Assembly: the ward stone is a module of its own at the prow, and square-cut stones sit in the side modules' channels.",
+    "features": [
+      {"kind": "ward", "at": [25, 1], "size": 4},
+      {"kind": "gem", "at": [18, 23], "size": 2, "cut": "square", "clasp": "none", "mirror": true},
+      {"kind": "gem", "at": [18, 31], "size": 2, "cut": "square", "clasp": "none", "mirror": true}
+    ]
+  },
   "legend": {
     "G": { "ramp": "tessel-graphite", "tone": 2, "shade": "auto" },
     "g": { "ramp": "tessel-graphite", "tone": 1, "shade": "auto" },

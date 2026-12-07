@@ -17,6 +17,19 @@
   },
   "collisionRadius": 32,
   "engine": {"note": "Shield frigate: heavy retro jets in the bow rather than side vents.", "brake": "retro"},
+  "magitech": {
+    "magic": "violet", "glint": false, "clasp": "helix-gunmetal",
+    "note": "Helix Forge: the frontal arc is a humstone ward plate, a hex ward stone on the spine, grids of hex stones on the weapon flats. No prism.",
+    "features": [
+      {"kind": "glass", "rect": [16, 4, 32, 9]},
+      {"kind": "ward", "at": [28, 26], "size": 6},
+      {"kind": "gem", "at": [13, 45], "size": 3, "cut": "hex", "clasp": "none", "mirror": true},
+      {"kind": "gem", "at": [17, 45], "size": 3, "cut": "hex", "clasp": "none", "mirror": true},
+      {"kind": "gem", "at": [8, 63], "size": 3, "cut": "hex", "clasp": "none", "mirror": true},
+      {"kind": "gem", "at": [12, 63], "size": 3, "cut": "hex", "clasp": "none", "mirror": true},
+      {"kind": "gem", "at": [16, 63], "size": 3, "cut": "hex", "clasp": "none", "mirror": true}
+    ]
+  },
   "legend": {
     "A": { "ramp": "helix-gunmetal", "tone": 3, "shade": "auto" },
     "M": { "ramp": "helix-gunmetal", "tone": 2, "shade": "auto" },

@@ -14,6 +14,15 @@
   "outline": { "ramp": "space-navy", "tone": 0 },
   "collisionRadius": 18,
   "engine": {"note": "Runner: hot twin bells, a small nacelle jet, a faster flutter.", "nozzleScale": {"exhaust-nacelle": 0.6}, "flicker": "flutter", "flickerMs": 50},
+  "magitech": {
+    "magic": "red", "glint": false, "clasp": "steel",
+    "note": "Red Wake: red-tinted glass, a cracked red ward stone above the stern band, a small stolen stone on the gun mast.",
+    "features": [
+      {"kind": "glass", "rect": [19, 13, 4, 4]},
+      {"kind": "ward", "at": [18, 40], "size": 3, "cracked": true},
+      {"kind": "gem", "at": [33, 22], "size": 2}
+    ]
+  },
   "legend": {
     "R": { "ramp": "ragline-rust", "tone": 2, "shade": "auto" },
     "M": { "ramp": "ragline-rust", "tone": 1, "shade": "auto" },

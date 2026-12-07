@@ -14,6 +14,15 @@
   "outline": { "ramp": "space-navy", "tone": 0 },
   "collisionRadius": 9,
   "engine": {"note": "Tiny scavenger: one short, nervous burner.", "length": 9, "flickerMs": 45},
+  "magitech": {
+    "magic": "green", "glint": false, "clasp": "steel",
+    "note": "Scavengers: green-tinted glass, a chipped green ward stone lashed into the pod, one more chipped stone beside it.",
+    "features": [
+      {"kind": "glass", "rect": [10, 3, 6, 5]},
+      {"kind": "ward", "at": [8, 11], "size": 3, "chipped": true},
+      {"kind": "gem", "at": [5, 16], "size": 2, "chipped": true}
+    ]
+  },
   "legend": {
     "R": { "ramp": "ragline-rust", "tone": 2, "shade": "auto" },
     "M": { "ramp": "ragline-rust", "tone": 1, "shade": "auto" },

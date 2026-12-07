@@ -42,7 +42,7 @@ interface Hull { id: string; name: string; class: string; sprite: string; slots:
 interface SpotMeta { id: string; mount: string | null; at: [number, number]; box: [number, number, number, number] }
 interface Meta { id: string; name: string; class: string; pivot: [number, number]; spots?: SpotMeta[] }
 
-function render(dir: string): void {
+export function render(dir: string): void {
   mkdirSync(dir, { recursive: true });
   const art = buildArt();
   if (art.errors.length > 0) throw new Error(art.errors.join('\n'));

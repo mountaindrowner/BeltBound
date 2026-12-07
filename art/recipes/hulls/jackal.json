@@ -17,6 +17,16 @@
   },
   "collisionRadius": 20,
   "engine": {"note": "Mismatched salvage engines: the starboard burner is a smaller scavenged unit.", "nozzleScale": {"exhaust-starboard": 0.7}},
+  "magitech": {
+    "magic": "red", "glint": false, "clasp": "steel",
+    "note": "Red Wake: red-tinted glass, a cracked red ward stone wedged in the drive column, mismatched cracked stones on the claw and the stolen pod.",
+    "features": [
+      {"kind": "glass", "rect": [20, 8, 9, 5], "from": "hazard-red"},
+      {"kind": "ward", "at": [29, 30], "size": 3, "cracked": true},
+      {"kind": "gem", "at": [7, 10], "size": 3, "cracked": true, "clasp": "none"},
+      {"kind": "gem", "at": [42, 30], "size": 2}
+    ]
+  },
   "legend": {
     "R": { "ramp": "ragline-rust", "tone": 2, "shade": "auto" },
     "M": { "ramp": "ragline-rust", "tone": 1, "shade": "auto" },

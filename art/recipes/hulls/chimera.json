@@ -18,6 +18,16 @@
   },
   "collisionRadius": 34,
   "engine": {"note": "The Breaker: three welded main bells and an offset auxiliary.", "nozzleScale": {"exhaust-4": 0.6}},
+  "magitech": {
+    "magic": "red", "glint": false, "clasp": "steel",
+    "note": "Red Wake: red-tinted glass, a cracked red ward stone in the stern, mismatched cracked stones in the stolen pod and the hauled rock.",
+    "features": [
+      {"kind": "glass", "rect": [33, 27, 6, 4]},
+      {"kind": "ward", "at": [30, 75], "size": 4, "cracked": true},
+      {"kind": "gem", "at": [7, 34], "size": 3, "cracked": true},
+      {"kind": "gem", "at": [16, 52], "size": 2, "clasp": "none"}
+    ]
+  },
   "legend": {
     "U": { "ramp": "ragline-rust", "tone": 2, "shade": "auto" },
     "u": { "ramp": "ragline-rust", "tone": 1, "shade": "flat" },

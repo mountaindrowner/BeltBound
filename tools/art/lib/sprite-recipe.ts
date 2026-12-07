@@ -3,6 +3,7 @@ import type { Palette } from './palette.ts';
 import { Raster } from './raster.ts';
 import { engineOverrideSchema } from './engine-profile.ts';
 import { animOverrideSchema } from './anim-schema.ts';
+import { applyPaint, magitechPaint, magitechSchema, type MagitechPaint } from './magitech.ts';
 
 /**
  * Hand-authored indexed pixel templates. Each character of `rows` is one
@@ -64,6 +65,8 @@ export const spriteRecipeSchema = z.strictObject({
   engine: engineOverrideSchema.optional(),
   /** Hulls: bespoke articulated parts (M6-SHIP-ANIM-01; generic motion comes from art/recipes/ship-anim.json). */
   anim: animOverrideSchema.optional(),
+  /** Hulls: the Magitech layer (retrofit R2, tools/art/lib/magitech.ts): crystal features painted inside the outline. */
+  magitech: magitechSchema.optional(),
   collisionRadius: z.number().positive().optional(),
   legend: z.record(z.string().length(1), legendEntry),
   rows: z.array(z.string()).min(1),
@@ -100,6 +103,8 @@ export function validateRecipe(recipe: SpriteRecipe, palette: Palette): string[]
   }
   if (recipe.engine && recipe.kind !== 'hull') errors.push(`${recipe.id}: only hulls carry an engine block`);
   if (recipe.anim && recipe.kind !== 'hull') errors.push(`${recipe.id}: only hulls carry an anim block`);
+  if (recipe.magitech && recipe.kind !== 'hull') errors.push(`${recipe.id}: only hulls carry a magitech layer`);
+  if (recipe.magitech && errors.length === 0) errors.push(...recipeMagitech(recipe, palette).errors);
   const partIds = new Set<string>();
   for (const p of recipe.anim?.parts ?? []) {
     const [x, y, pw, ph] = p.rect;
@@ -122,7 +127,24 @@ export function expandRows(recipe: SpriteRecipe): string[][] {
   });
 }
 
+/**
+ * The hull's Magitech layer as cell colours (empty without one), computed on the shaded hull without it. Pose frames
+ * (tools/art/lib/ship-anim.ts) carry the same pixels along with the parts they sit on.
+ */
+export function recipeMagitech(recipe: SpriteRecipe, palette: Palette): MagitechPaint {
+  if (!recipe.magitech) return { paint: new Map(), errors: [] };
+  return magitechPaint(recipe.id, recipe.magitech, expandRows(recipe), rasterizeShaded(recipe, palette), palette);
+}
+
+/** The recipe's pixels: shaded rows, outline, then the Magitech layer (which only recolours hull pixels). */
 export function rasterizeRecipe(recipe: SpriteRecipe, palette: Palette): Raster {
+  const out = rasterizeShaded(recipe, palette);
+  if (recipe.magitech) applyPaint(out, magitechPaint(recipe.id, recipe.magitech, expandRows(recipe), out, palette).paint, out.width);
+  return out;
+}
+
+/** The recipe's shaded rows and outline, without the Magitech layer. */
+export function rasterizeShaded(recipe: SpriteRecipe, palette: Palette): Raster {
   const [w, h] = recipe.size;
   const grid = expandRows(recipe);
   const at = (x: number, y: number): string => (x < 0 || y < 0 || x >= w || y >= h ? '.' : grid[y]![x]!);

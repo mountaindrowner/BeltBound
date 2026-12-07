@@ -13,6 +13,16 @@
   "mirror": false,
   "outline": { "ramp": "space-navy", "tone": 0 },
   "collisionRadius": 24,
+  "magitech": {
+    "magic": "violet", "glint": false, "clasp": "helix-gunmetal",
+    "note": "Helix Forge: the light slit burns humstone violet, a hex ward stone on the spine between the forward turrets, paired hex stones on the rear weapon flats. No prism.",
+    "features": [
+      {"kind": "glass", "rect": [24, 16, 8, 1], "from": "vela-alloy"},
+      {"kind": "ward", "at": [23, 24], "size": 4},
+      {"kind": "gem", "at": [6, 53], "size": 3, "cut": "hex", "clasp": "none", "mirror": true},
+      {"kind": "gem", "at": [10, 53], "size": 3, "cut": "hex", "clasp": "none", "mirror": true}
+    ]
+  },
   "legend": {
     "M": { "ramp": "helix-gunmetal", "tone": 3, "shade": "flat" },
     "p": { "ramp": "steel", "tone": 3, "shade": "flat" },

@@ -16,6 +16,16 @@
     "tone": 0
   },
   "collisionRadius": 54,
+  "magitech": {
+    "magic": "violet", "glint": false, "clasp": "helix-gunmetal",
+    "note": "Helix Forge: the light slit burns humstone violet, a large hex ward stone in the prow, a grid of hex stones in each wing hatch. No prism.",
+    "features": [
+      {"kind": "glass", "rect": [45, 109, 8, 1], "from": "vela-alloy"},
+      {"kind": "ward", "at": [43, 18], "size": 8},
+      {"kind": "gem", "at": [14, 114], "size": 3, "cut": "hex", "clasp": "none", "mirror": true},
+      {"kind": "gem", "at": [18, 114], "size": 3, "cut": "hex", "clasp": "none", "mirror": true}
+    ]
+  },
   "legend": {
     "P": { "ramp": "helix-gunmetal", "tone": 4, "shade": "auto" },
     "p": { "ramp": "helix-gunmetal", "tone": 3, "shade": "auto" },
