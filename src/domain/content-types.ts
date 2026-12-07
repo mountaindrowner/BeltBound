@@ -152,7 +152,7 @@ export type SigilDef = SpellSigilDef | AuraSigilDef;
 
 export interface SpellSigilDef {
   readonly kind: 'spell';
-  /** The HUD icon (art/recipes/icons, `icon.sigil.*`). */
+  /** The HUD icon name (art/recipes/icons `icon.hud.<icon>.24`, `sigil-*`). */
   readonly icon: string;
   /** What a cast takes from the shield, permille of the ship's full shield; never more than the shield holds. */
   readonly shieldCostPermille: number;

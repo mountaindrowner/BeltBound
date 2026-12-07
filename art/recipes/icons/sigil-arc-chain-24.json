@@ -1,0 +1,80 @@
+{
+  "id": "icon.hud.sigil-arc-chain.24",
+  "assetVersion": 1,
+  "kind": "icon",
+  "approval": "candidate",
+  "description": "Sigil icon 24x24, Arc chain (a spell, weapons: a triangle): a violet triangle with a bright forked bolt across it; prism glints at the apex and the bolt's start (M7-SIGILS-01).",
+  "forward": "north",
+  "size": [
+    24,
+    24
+  ],
+  "pivot": [
+    12,
+    12
+  ],
+  "mirror": false,
+  "outline": {
+    "ramp": "space-navy",
+    "tone": 0
+  },
+  "legend": {
+    "2": {
+      "ramp": "magic-violet",
+      "tone": 1,
+      "shade": "flat"
+    },
+    "3": {
+      "ramp": "magic-violet",
+      "tone": 2,
+      "shade": "flat"
+    },
+    "4": {
+      "ramp": "magic-violet",
+      "tone": 3,
+      "shade": "flat"
+    },
+    "5": {
+      "ramp": "magic-violet",
+      "tone": 4,
+      "shade": "flat"
+    },
+    "6": {
+      "ramp": "magic-violet",
+      "tone": 5,
+      "shade": "flat"
+    },
+    "7": {
+      "ramp": "magic-prism",
+      "tone": 1,
+      "shade": "flat"
+    }
+  },
+  "rows": [
+    "........................",
+    "........................",
+    "............7...........",
+    "...........523..........",
+    "...........523..........",
+    "..........52223.........",
+    ".........752223.........",
+    ".........5622223........",
+    ".........5262223........",
+    "........522622223.......",
+    "........522262223.......",
+    ".......52222662223......",
+    "......522266222223......",
+    "......5222262222223.....",
+    ".....52222226222223.....",
+    ".....522222226222223....",
+    "....5222222226222223....",
+    "....52222222226622223...",
+    "...522222222226622223...",
+    "...5222222222222222223..",
+    "..53333333333333333333..",
+    "........................",
+    "........................",
+    "........................"
+  ],
+  "anchors": []
+}

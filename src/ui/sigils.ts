@@ -46,7 +46,9 @@ export function sigilForIcon(icon: IconName | null): Sigil | null {
  * mining, a shield booster wards, a module that only tunes speed flight. Anything else (cargo, scanners, armour, boarding,
  * cooling) has no sigil.
  */
-export function sigilForModule(slotType: string, effects: readonly string[]): Sigil | null {
+export function sigilForModule(slotType: string, effects: readonly string[], sigilKind: string | null = null): Sigil | null {
+  // A spell sigil (M7-SIGILS-01) by what it does: an aura wards, a fold flies, a thrown or chained spell is a weapon.
+  if (sigilKind !== null) return sigilKind === 'aura' ? 'wards' : sigilKind === 'fold' ? 'flight' : 'weapons';
   if (slotType === 'weapon' || effects.includes('weapon')) return 'weapons';
   if (slotType === 'mining' || effects.includes('miningRateMilli')) return 'mining';
   if (effects.includes('shield')) return 'wards';

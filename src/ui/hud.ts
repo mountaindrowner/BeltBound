@@ -38,6 +38,8 @@ export interface HudCallbacks {
   readonly onPhase: () => void;
   /** STRAFE (M6-COMBAT-04): a sideways kick, on hulls with side thrusters. */
   readonly onStrafe: () => void;
+  /** A spell button (M7-SIGILS-01), 1 or 2. A greyed one is still tapped through, so the refusal can say why. */
+  readonly onSpell: (button: number) => void;
   readonly onComms: () => void;
   readonly onNextHull: () => void;
   /** The objective chip: the journal, with the whole objective. */
@@ -134,6 +136,7 @@ export class Hud {
   private readonly scanWait = this.scan.querySelector<HTMLElement>('.wait')!;
   private readonly phase = el<HTMLButtonElement>('btn-phase');
   private readonly strafe = el<HTMLButtonElement>('btn-strafe');
+  private readonly spells = [el<HTMLButtonElement>('btn-spell-1'), el<HTMLButtonElement>('btn-spell-2')] as const;
   private readonly acts: Readonly<Record<ActionSlotId, HTMLButtonElement>> = { main: el('btn-action'), second: el('btn-action2'), third: el('btn-action3') };
   private readonly toast = el('toast');
   private readonly toastIconEl = el('toast-icon');
@@ -161,6 +164,7 @@ export class Hud {
     this.scan.addEventListener('click', () => callbacks.onScan());
     this.phase.addEventListener('click', () => callbacks.onPhase());
     this.strafe.addEventListener('click', () => callbacks.onStrafe());
+    this.spells.forEach((b, i) => b.addEventListener('click', () => callbacks.onSpell(i + 1)));
     this.comms.addEventListener('click', () => callbacks.onComms());
     this.objective.addEventListener('click', () => callbacks.onObjective());
     this.simTag.addEventListener('click', () => callbacks.onEndSim());
@@ -199,6 +203,8 @@ export class Hud {
         for (const id of BOX_IDS) {
           const r = rectOf(document.getElementById(id));
           if (r) this.boxCache.push(r);
+          // The toast sits beside the action cluster while spell buttons widen it (flight-hud.css).
+          if (r && id === 'action-cluster') this.cluster.parentElement?.style.setProperty('--cluster-w', `${Math.round(r.right - r.left)}px`);
         }
     }
     return this.boxCache;
@@ -472,6 +478,9 @@ export class Hud {
       this.strafe.title = view.strafe.reason;
       this.strafe.setAttribute('aria-label', view.strafe.enabled ? `Strafe: ${view.strafe.reason}` : `${view.strafe.label}: ${view.strafe.reason}`);
     }
+    // The persistent-controls budget (M7-SIGILS-01): in a fight with spells, kit buttons past six controls give way.
+    for (const k of view.kitHidden) (k === 'phase' ? this.phase : k === 'strafe' ? this.strafe : this.scan).hidden = true;
+    this.renderSpells(view);
 
     // ---- Context button and the icon buttons beside it.
     const shown = new Set<ActionSlotId>();
@@ -539,6 +548,32 @@ export class Hud {
       setText(this.targetDefence, target.defence ?? '');
     }
     this.boxesAt = Math.min(this.boxesAt, this.frame - MEASURE_EVERY + 2);
+  }
+
+  /**
+   * The spell buttons (M7-SIGILS-01): the sigil's icon, its Shield cost, its key on a keyboard, the seconds left and a
+   * ring filling while it recharges. A button that cannot cast is greyed (aria-disabled, not disabled, so a tap still
+   * reaches the command and its refusal is shown as a toast); its reason is its tooltip and accessible name.
+   */
+  private renderSpells(view: HudView): void {
+    this.cluster.dataset['spells'] = String(view.spells.length);
+    this.spells.forEach((b, i) => {
+      const s = view.spells[i];
+      b.hidden = s === undefined;
+      if (s === undefined) return;
+      setIcon(b.querySelector<HTMLElement>('.ico')!, s.icon, 24);
+      setText(b.querySelector<HTMLElement>('.cost')!, String(s.cost));
+      setText(b.querySelector<HTMLElement>('.key')!, s.key);
+      setText(b.querySelector<HTMLElement>('.wait')!, s.wait > 0 ? String(s.wait) : '');
+      const ring = b.querySelector<HTMLElement>('.ring')!;
+      ring.hidden = s.charged >= 1;
+      ring.style.setProperty('--p', s.charged.toFixed(2));
+      b.dataset['blocked'] = s.blockedBy ?? '';
+      b.dataset['label'] = s.name;
+      b.title = `${s.name} (${s.key}): ${s.reason}`;
+      b.setAttribute('aria-disabled', String(!s.enabled));
+      b.setAttribute('aria-label', `${s.name}: ${s.reason}`);
+    });
   }
 
   private renderAct(slot: ActionSlot, big: boolean, order: number): void {

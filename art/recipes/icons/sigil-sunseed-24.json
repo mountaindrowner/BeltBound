@@ -1,0 +1,80 @@
+{
+  "id": "icon.hud.sigil-sunseed.24",
+  "assetVersion": 1,
+  "kind": "icon",
+  "approval": "candidate",
+  "description": "Sigil icon 24x24, Sunseed (a spell, weapons: a triangle): a violet triangle holding a small faceted seed with a bright heart and four short rays; one prism glint at the apex (M7-SIGILS-01).",
+  "forward": "north",
+  "size": [
+    24,
+    24
+  ],
+  "pivot": [
+    12,
+    12
+  ],
+  "mirror": false,
+  "outline": {
+    "ramp": "space-navy",
+    "tone": 0
+  },
+  "legend": {
+    "2": {
+      "ramp": "magic-violet",
+      "tone": 1,
+      "shade": "flat"
+    },
+    "3": {
+      "ramp": "magic-violet",
+      "tone": 2,
+      "shade": "flat"
+    },
+    "4": {
+      "ramp": "magic-violet",
+      "tone": 3,
+      "shade": "flat"
+    },
+    "5": {
+      "ramp": "magic-violet",
+      "tone": 4,
+      "shade": "flat"
+    },
+    "6": {
+      "ramp": "magic-violet",
+      "tone": 5,
+      "shade": "flat"
+    },
+    "7": {
+      "ramp": "magic-prism",
+      "tone": 1,
+      "shade": "flat"
+    }
+  },
+  "rows": [
+    "........................",
+    "........................",
+    "............7...........",
+    "...........523..........",
+    "...........523..........",
+    "..........52223.........",
+    "..........52523.........",
+    ".........5225223........",
+    ".........5222223........",
+    "........522262223.......",
+    "........522644223.......",
+    ".......52226444223......",
+    "......522266444223......",
+    ".....552264464442255....",
+    ".....52222444442223.....",
+    ".....522224444222223....",
+    "....5222222444222223....",
+    "....52222222422222223...",
+    "...522222222222222223...",
+    "...5222222222222222223..",
+    "..53333333333333333333..",
+    "........................",
+    "........................",
+    "........................"
+  ],
+  "anchors": []
+}

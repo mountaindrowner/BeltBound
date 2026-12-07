@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { checksum, decodeSave, encodeSave, SAVE_SCHEMA_VERSION } from '../../src/application/save-codec.ts';
+import { hasSpell, selectHud, selectShipStatus, selectWorkshop } from '../../src/application/selectors.ts';
 import { cueForEvent } from '../../src/audio/routing.ts';
 import { bundledContent } from '../../src/content/bundled.ts';
 import { loadContent } from '../../src/content/load.ts';
@@ -99,7 +100,7 @@ describe('sigil sockets and the four sigils', () => {
     const sig = raw.sigils as { shops: { station: string; sigils: string[] }[]; sigils: { id: string; sigil: { icon: string } }[] };
     expect(() => loadContent({ ...raw, sigils: { ...sig, shops: [{ station: 'station.nowhere', sigils: ['module.sigil.nope'] }] } })).toThrow(/sells unknown module.sigil.nope[\s\S]*unknown shop station.nowhere/);
     expect(() => loadContent({ ...raw, sigils: { ...sig, spellButtons: 3 } })).toThrow();
-    expect(() => loadContent({ ...raw, sigils: { ...sig, sigils: sig.sigils.map((x) => ({ ...x, sigil: { ...x.sigil, icon: 'icon.sigil.same' } })) } })).toThrow(/used twice/);
+    expect(() => loadContent({ ...raw, sigils: { ...sig, sigils: sig.sigils.map((x) => ({ ...x, sigil: { ...x.sigil, icon: 'sigil-same' } })) } })).toThrow(/used twice/);
     // A hull cannot claim a sigil socket of its own, and no sigils file means no sockets.
     const bare = loadContent({ ...raw, sigils: undefined });
     expect(bare.hulls.get(JACKAL)!.slots.some((x) => x.type === 'sigil')).toBe(false);
@@ -399,10 +400,67 @@ describe('save schema 31: sigils', () => {
   });
 });
 
+describe('the flight HUD, the Workshop and the ship page', () => {
+  it('shows a spell button per spell sigil in a fight, greyed with its reason, and keeps the fight to six controls', () => {
+    const calm = flying({ 'sigil-1': ARC, 'sigil-2': FOLD });
+    expect(selectHud(content, calm).spells).toEqual([]);
+    expect(hasSpell(content, calm, 1) && hasSpell(content, calm, 2)).toBe(true);
+    expect(hasSpell(content, flying({}), 1)).toBe(false);
+    expect(hasSpell(content, calm, 3)).toBe(false);
+    const s = withFoes(calm, hostile(calm, 'enemy.red-wake.skirmisher', 1, 200, 0));
+    const hud = selectHud(content, { ...s, target: 'enemy.instance.1' });
+    expect(hud.spells.map((b) => [b.button, b.key, b.icon, b.enabled])).toEqual([
+      [1, 'Q', 'sigil-arc-chain', true],
+      [2, 'R', 'sigil-fold', true],
+    ]);
+    const stats = shipStats(content, s);
+    expect(hud.spells[0]!.reason).toBe(`Costs ${Math.ceil((stats.shieldMax * 200) / 1000)} Shield`);
+    // Two spells: three kit buttons would make seven, so what does not fit gives way.
+    const shown = (['phase', 'strafe', 'scan'] as const).filter((k) => (k === 'phase' ? hud.phase !== null : k === 'strafe' ? hud.strafe !== null : true) && !hud.kitHidden.includes(k));
+    expect(3 + hud.spells.length + shown.length).toBeLessThanOrEqual(6);
+    const low = selectHud(content, { ...s, target: 'enemy.instance.1', combat: { ...s.combat, shield: 1000 } });
+    expect(low.spells[0]).toMatchObject({ enabled: false, blockedBy: 'shield' });
+    expect(low.spells[0]!.reason).toMatch(/^Shield too low: needs \d+$/);
+    const after = selectHud(content, { ...cast(s, 2).state, target: 'enemy.instance.1' });
+    expect(after.spells[1]).toMatchObject({ enabled: false, blockedBy: 'cooldown', reason: 'Recharging 4s', wait: 4 });
+    expect(after.spells[1]!.charged).toBeLessThan(0.1);
+  });
+
+  it('the Freeport Workshop sells the four with price and what each does; sockets show on the ship page', () => {
+    let s = must(content, openWorld(createNewGame(content)), { type: 'SkipTutorial' });
+    const sector = [...content.sectors.values()].find((x) => x.stations.some((st) => st.id === 'station.drift.freeport'))!;
+    const st = sector.stations.find((x) => x.id === 'station.drift.freeport')!;
+    s = enterSector(content, s, sector.id, st.x, st.y + st.collisionRadius + 40, 0, []);
+    s = { ...s, dockedAt: st.id, credits: 10_000, ship: { ...s.ship, vx: 0, vy: 0 } };
+    const shop = selectWorkshop(content, s)!;
+    const sockets = shop.slots.filter((x) => x.type === 'sigil');
+    expect(sockets.length).toBeGreaterThan(0);
+    const offers = sockets[0]!.offers;
+    expect(offers.map((o) => o.module.id).sort()).toEqual([ARC, FOLD, WARD, SEED].sort());
+    for (const o of offers) {
+      expect(o.price).toBeGreaterThan(0);
+      expect(o.line.length).toBeGreaterThan(20);
+      expect(o.line).not.toMatch(/\u2014/);
+    }
+    expect(offers.find((o) => o.module.id === ARC)!.effects).toBe('spell: 20% of the Shield a cast, 7 s recharge');
+    expect(offers.find((o) => o.module.id === WARD)!.effects).toBe('always on, Heat +1/s');
+    const ship = selectShipStatus(content, s);
+    expect(ship.sockets.filter((x) => x.type === 'sigil').map((x) => x.slot)).toEqual(sockets.map((x) => x.slot));
+    s = must(content, s, { type: 'BuyModule', module: ARC });
+    const instance = Object.entries(s.modules).find(([, m]) => m === ARC)![0];
+    s = must(content, s, { type: 'Install', instance, slot: 'sigil-1', expectedFitVersion: s.fitVersion });
+    const fitted = selectShipStatus(content, s);
+    expect(fitted.sockets.find((x) => x.slot === 'sigil-1')).toMatchObject({ module: 'Arc chain', moduleId: ARC });
+    expect(fitted.advanced.find((r) => r.label === 'Spells')?.value).toMatch(/^Q Arc chain, \d+ Shield, 7 s$/);
+  });
+});
+
 describe('words and sounds', () => {
   it('every spell event has a cue decision (existing sounds) and no description carries an em dash', () => {
     for (const e of [{ type: 'SpellCast', spell: 'fold' }, { type: 'SpellCast', spell: 'arc-chain' }, { type: 'ArcChained', links: [] }, { type: 'SeedBurst' }, { type: 'Folded' }, { type: 'WardRippled' }, { type: 'SeedCollapsed' }] as const) {
       expect(() => cueForEvent(e as never)).not.toThrow();
     }
+    const raw = readFileSync('content/sigils.json', 'utf8');
+    expect(raw).not.toMatch(/\u2014/);
   });
 });

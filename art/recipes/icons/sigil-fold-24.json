@@ -1,0 +1,80 @@
+{
+  "id": "icon.hud.sigil-fold.24",
+  "assetVersion": 1,
+  "kind": "icon",
+  "approval": "candidate",
+  "description": "Sigil icon 24x24, Fold (a spell, flight: a cube): a violet cube, its back face broken and dark, a bright arrow jumping from the front face toward the back; one prism glint on the front corner (M7-SIGILS-01).",
+  "forward": "north",
+  "size": [
+    24,
+    24
+  ],
+  "pivot": [
+    12,
+    12
+  ],
+  "mirror": false,
+  "outline": {
+    "ramp": "space-navy",
+    "tone": 0
+  },
+  "legend": {
+    "2": {
+      "ramp": "magic-violet",
+      "tone": 1,
+      "shade": "flat"
+    },
+    "3": {
+      "ramp": "magic-violet",
+      "tone": 2,
+      "shade": "flat"
+    },
+    "4": {
+      "ramp": "magic-violet",
+      "tone": 3,
+      "shade": "flat"
+    },
+    "5": {
+      "ramp": "magic-violet",
+      "tone": 4,
+      "shade": "flat"
+    },
+    "6": {
+      "ramp": "magic-violet",
+      "tone": 5,
+      "shade": "flat"
+    },
+    "7": {
+      "ramp": "magic-prism",
+      "tone": 1,
+      "shade": "flat"
+    }
+  },
+  "rows": [
+    "........................",
+    "........................",
+    "........................",
+    ".........4.3.3.3.3.34...",
+    ".........3..............",
+    ".......4..........4.3...",
+    ".........3..............",
+    ".....4..........4...3...",
+    ".........3..............",
+    "...755555555554.....3...",
+    "...522222222223.........",
+    "...522222266623.....3...",
+    "...522222226623.........",
+    "...522222262623.....3...",
+    "...522222622223.3.3.4...",
+    "...522226222223.........",
+    "...522262222223...4.....",
+    "...522222222223.........",
+    "...522222222223.4.......",
+    "...522222222223.........",
+    "...533333333334.........",
+    "........................",
+    "........................",
+    "........................"
+  ],
+  "anchors": []
+}

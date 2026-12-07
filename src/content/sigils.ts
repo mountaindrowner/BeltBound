@@ -12,7 +12,7 @@ const id = (prefix: string) => z.string().regex(new RegExp(`^${prefix}\\.[a-z0-9
 const permille = z.number().int().min(0).max(1000);
 const seconds = (min: number, max: number) => z.number().min(min).max(max).refine((n) => Number.isFinite(n) && Math.round(n * 30) === n * 30, 'whole ticks (1/30 s)');
 const units = (min: number, max: number) => z.number().int().min(min).max(max);
-const icon = z.string().regex(/^icon\.sigil\.[a-z0-9-]+$/);
+const icon = z.string().regex(/^sigil-[a-z0-9-]+$/);
 
 const arcChain = z.strictObject({ kind: z.literal('arc-chain'), damage: units(1, 400), jumpPermille: z.number().int().min(100).max(1000), jumps: z.number().int().min(0).max(6), reach: units(40, 600), coneDegrees: units(10, 180), jumpRange: units(20, 400), hullPermille: z.number().int().min(0).max(2000), shieldPermille: z.number().int().min(0).max(3000), disablePermille: z.number().int().min(0).max(3000) });
 const sunseed = z.strictObject({ kind: z.literal('sunseed'), speed: units(20, 600), fuseSeconds: seconds(0.2, 5), contactRange: units(0, 60), collapseSeconds: seconds(0.1, 3), pullRadius: units(0, 400), pullSpeed: units(0, 300), burstRadius: units(10, 300), damage: units(1, 600), hullPermille: z.number().int().min(0).max(2000), shieldPermille: z.number().int().min(0).max(3000), disablePermille: z.number().int().min(0).max(3000) });

@@ -10,28 +10,28 @@
       "id": "module.sigil.ripple-ward",
       "name": "Ripple ward",
       "price": 2600,
-      "sigil": { "kind": "aura", "icon": "icon.sigil.ripple-ward", "heatPerSecond": 1, "aura": { "kind": "ripple-ward", "windowSeconds": 2, "reducePermille": 250 } },
+      "sigil": { "kind": "aura", "icon": "sigil-ripple-ward", "heatPerSecond": 1, "aura": { "kind": "ripple-ward", "windowSeconds": 2, "reducePermille": 250 } },
       "description": "A humstone tuned to the shield's own pitch. Each hit sets it ringing, and the next hit within 2 s lands 25% lighter. Always on; adds 1 Heat a second."
     },
     {
       "id": "module.sigil.arc-chain",
       "name": "Arc chain",
       "price": 2400,
-      "sigil": { "kind": "spell", "icon": "icon.sigil.arc-chain", "shieldCostPermille": 200, "cooldownSeconds": 7, "holdSeconds": 1.5, "spell": { "kind": "arc-chain", "damage": 40, "jumpPermille": 700, "jumps": 3, "reach": 260, "coneDegrees": 70, "jumpRange": 150, "hullPermille": 400, "shieldPermille": 1300, "disablePermille": 2000 } },
+      "sigil": { "kind": "spell", "icon": "sigil-arc-chain", "shieldCostPermille": 200, "cooldownSeconds": 7, "holdSeconds": 1.5, "spell": { "kind": "arc-chain", "damage": 40, "jumpPermille": 700, "jumps": 3, "reach": 260, "coneDegrees": 70, "jumpRange": 150, "hullPermille": 400, "shieldPermille": 1300, "disablePermille": 2000 } },
       "description": "Ion lightning at your lock, or the nearest hostile ahead, then up to 3 jumps to ships or missiles nearby, 30% weaker each time. Costs 20% of the Shield."
     },
     {
       "id": "module.sigil.sunseed",
       "name": "Sunseed",
       "price": 3200,
-      "sigil": { "kind": "spell", "icon": "icon.sigil.sunseed", "shieldCostPermille": 250, "cooldownSeconds": 12, "holdSeconds": 1.5, "spell": { "kind": "sunseed", "speed": 170, "fuseSeconds": 1, "contactRange": 8, "collapseSeconds": 0.5, "pullRadius": 130, "pullSpeed": 70, "burstRadius": 70, "damage": 45, "hullPermille": 1100, "shieldPermille": 900, "disablePermille": 300 } },
+      "sigil": { "kind": "spell", "icon": "sigil-sunseed", "shieldCostPermille": 250, "cooldownSeconds": 12, "holdSeconds": 1.5, "spell": { "kind": "sunseed", "speed": 170, "fuseSeconds": 1, "contactRange": 8, "collapseSeconds": 0.5, "pullRadius": 130, "pullSpeed": 70, "burstRadius": 70, "damage": 45, "hullPermille": 1100, "shieldPermille": 900, "disablePermille": 300 } },
       "description": "Throws a seed of light along the nose. After 1 s, or on touching a ship, it collapses, drags nearby hostiles in and bursts. Costs 25% of the Shield."
     },
     {
       "id": "module.sigil.fold",
       "name": "Fold",
       "price": 2000,
-      "sigil": { "kind": "spell", "icon": "icon.sigil.fold", "shieldCostPermille": 40, "cooldownSeconds": 4, "holdSeconds": 0.3, "spell": { "kind": "fold", "lengths": 2, "minDistance": 64, "immuneSeconds": 0.6 } },
+      "sigil": { "kind": "spell", "icon": "sigil-fold", "shieldCostPermille": 40, "cooldownSeconds": 4, "holdSeconds": 0.3, "spell": { "kind": "fold", "lengths": 2, "minDistance": 64, "immuneSeconds": 0.6 } },
       "description": "Folds the ship 2 lengths the way the stick points, nose unchanged; shots in flight miss for 0.6 s. Costs 4% of the Shield. Measured to the metre; nobody has measured why."
     }
   ]

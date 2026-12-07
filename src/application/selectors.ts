@@ -69,6 +69,10 @@ export interface HudView {
   readonly strafe: { readonly label: string; readonly enabled: boolean; readonly reason: string } | null;
   /** A launched expedition's haul, clock and escort in one line (M4-15b), or null. */
   readonly expedition: string | null;
+  /** The spell buttons (M7-SIGILS-01): one per spell sigil socketed, shown in a fight (as STRAFE is). */
+  readonly spells: readonly SpellButtonView[];
+  /** Kit buttons left out in a fight so the persistent combat controls stay at six (src/application/spell-views.ts). */
+  readonly kitHidden: readonly KitButton[];
 }
 
 const SUBSYSTEM_WORDS = OUTAGE_WORDS;
@@ -121,6 +125,8 @@ export function withControlSide(text: string, mirrored: boolean): string {
 export { bandAlert, bandShapes, creatureFrame, escortsHere, expeditionLine, lureAction, selectExpeditions, yardView, type BandShape, type ExpeditionView, type YardView } from './chapter5-views.ts';
 export { consoleTargetView, faunaLine, limbTurn, nacreMarks, noduleTargetView, partsNote, sporesAlert, vaultLine, type NacreMarks } from './chapter6-views.ts';
 export { OUT_OF_ARC } from './hud-views.ts';
+import { inFight, kitHidden, sigilEffects, sigilRows, spellButtons, type KitButton, type SpellButtonView } from './spell-views.ts';
+export { COMBAT_CONTROL_LIMIT, hasSpell, inFight, kitHidden, SPELL_KEYS, spellButtons, type KitButton, type SpellButtonView } from './spell-views.ts';
 import { GUNS_OFFLINE, OUT_OF_ARC } from './hud-views.ts';
 export { actionBar, actionWord, alertIcon, chipHint, distanceText, heatIcon, holdOf, HOLD_COUNT_AT, HUD_ICONS, KIND_ICON, kindLabel, objectiveChip, objectiveIcon, SPEED_FAST_AT, speedGauge, STATUS_ICON, STATUS_WORDS, targetInfo, TOAST_MAX, toastIcon, toastShort, vitalsView, wayTo, type ActionBarView, type ActionSlot, type HudIcon, type InfoLine, type ObjectiveChip, type SpeedGauge, type TargetInfoView, type VitalsView } from './hud-views.ts';
 
@@ -151,7 +157,15 @@ export function selectHud(content: Content, state: GameState): HudView {
     expedition: expeditionLine(content, state),
     phase: stats.phase === null ? null : phaseButton(stats, state),
     strafe: strafeButton(content, state),
+    ...spellsAndKit(content, state, stats),
   };
+}
+
+/** The spell buttons in a fight, and which kit buttons give way to them (M7-SIGILS-01). */
+function spellsAndKit(content: Content, state: GameState, stats: ShipStats): Pick<HudView, 'spells' | 'kitHidden'> {
+  const fight = inFight(state);
+  const spells = fight ? spellButtons(content, state, stats) : [];
+  return { spells, kitHidden: kitHidden(fight, spells.length, { phase: stats.phase !== null, strafe: strafeButton(content, state) !== null, scan: true }) };
 }
 
 /** How near a hostile on the attack has to be for the STRAFE button to show (world units). */
@@ -795,6 +809,7 @@ function describeEffects(content: Content, m: ModuleDef): string {
   if (e.cooling) parts.push(`cooling +${e.cooling}/s`);
   if (e.phase) parts.push(`${e.phase.seconds} s evasion, ${e.phase.cooldownSeconds} s recharge, +${e.phase.heat} heat`);
   if (e.speedPercent) parts.push(`${e.speedPercent > 0 ? '+' : ''}${e.speedPercent}% speed`);
+  if (e.sigil) return sigilEffects(e.sigil);
   parts.push(`power ${m.power}`);
   return parts.join(' · ');
 }
@@ -879,6 +894,7 @@ export function advancedStats(content: Content, stats: ShipStats): AdvancedRow[]
   if (stats.adaptive) rows.push({ label: 'Adaptive plating', value: `up to ${Math.round(stats.adaptive.maxPermille / 10)}% against the type you are taking, ${Math.round(stats.adaptive.perSecondPermille / 10)}% a second` });
   if (stats.pointDefence.length > 0) rows.push({ label: 'Point defence', value: stats.pointDefence.map((pd) => `one missile every ${(pd.everyTicks / SIM_HZ).toFixed(1)} s within ${pd.range}`).join('; ') });
   if (stats.phase) rows.push({ label: 'Phase screen', value: `${stats.phase.seconds} s of evasion, ${stats.phase.cooldownSeconds} s recharge, +${stats.phase.heat} heat` });
+  rows.push(...sigilRows(content, stats));
   rows.push({ label: 'Mining', value: stats.miningRateMilli === 0 ? 'No cutter' : `${(stats.miningRateMilli / 1000).toFixed(1)}/s on ordinary ore` });
   rows.push({ label: 'Power', value: `${stats.powerUsed} of ${stats.powerBudget} (static draw)` });
   return rows;
