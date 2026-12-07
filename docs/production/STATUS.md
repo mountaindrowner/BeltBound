@@ -25,6 +25,10 @@ Owner-approved, cap 800; spent 695 (A 375 of 420, B 320 of 380); balance 4739.1 
 ### Not verified
 - Not in the game (owner picks first). PixelLab terms still not recorded. Weak: Mox reads cute, Held-Chord's subtle faces, the 04 pick's small wake, the 05 pick's half-hidden Arcshell gauge.
 
+## 2026-12-07 — Play build v48: the magic intro and the new portraits
+
+Play page v48 (same link) adds the five new intro paintings and the 26 new portraits wired in (owner: "yes lets do it"). `npm run check` 1517 of 1517 and `npm run build` on the wiring branch; `npm run build` again after the merge; 33 files changed and one removed in the upload. Not played by anyone; no device.
+
 ## 2026-12-07 — Play build v47: the magic build (roadmap step 1)
 
 Play page v47 (same private link as before) carries everything since v46: R1 effects, R3 HUD, the gun re-seat, R2/R2b hull magic, words styling D, Arcshell and the new opening, the four sigils (schema 31), the Ninth sanctum and the Quor chord field.
