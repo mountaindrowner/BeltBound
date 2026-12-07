@@ -2,6 +2,18 @@
 
 **Phase:** M4 well under way: chapters 1–5 of the campaign and six systems (Anchor, Cinder, the Drift, Kepler, Pale, Nacre) are built, with chapter 6's mechanics (fauna, the Glassmother, the Silent Vault) ready for its missions, with several claims, chapter 4's set pieces and combat depth (damage types, shields, armour, heat, subsystems, missiles, a 42-module catalogue) (M4-01, M4-02, M4-06…M4-09, M4-13); chapters 1–3 are played by touch in the e2e (M4-05, M4-10). M5 presentation done (title and story intro, PixelLab portraits for every speaker and the title key art, PixelLab music and sound effects with the synthesis as fallback, PIP's coached tutorial, living planets). M3 complete in engineering; quality passes under way (sound, game feel and a balance harness done; balance tuning awaits an owner decision). Every M3 engineering item on the masterplan list is built (two systems, salvage, boarding and capture, contracts, faction standing, active scanning, fleet orders, the language prototype). The M3 gate (masterplan: capture and recover, multiple career paths, saves at boundaries, two systems tested) needs human play, which has not happened. **All M2 engineering tickets are done**; the M2 gate (a 1–2 hour slice played by real people on real devices) is **not passed** because **no human has played any build**. The M0/M1 gates that need people and devices also remain open.
 
+## 2026-12-07 — words round 3: passing lines in Arcshell, slide 01 scoffs again, Chain bolt, alien canon (M7-WORDS-03, P4 words)
+
+- Seven passing lines re-recorded offline with Kokoro (Mara x4, Kade, Rook, Ivo: arcshell/arcwall); Tikk keeps "strip your shields" as slang; `Arcshells` and `Arcwall` pronunciations added.
+- Slide 01 has four lines (intro test allows 240 characters for 01 only, citing the owner): "The manuscripts say the Weave of all magic is older than the stars, wiser than kings, and… it goes on like that. Nine hundred pages. / Then someone really smart measured it, gauged it, attached screens. / Magic is engineering now."
+- The Arc chain spell is **Chain bolt** on screen (id unchanged). The seven alien canon lines are in the bible addendum §7b. The first-arcshell-hit bark no longer repeats after loading a save that already has the raider lesson.
+
+### Verified
+- Whisper check on the seven clips (3 to 22% word error; Mara's "Arcshell first" heard as "Arxell"). Capture `docs/testing/evidence/m7-words-03/` (slide 01 on phone fits four lines, Chain bolt button and Workshop), no console errors. `npm run build` exit 0 after merging.
+
+### Not verified
+- **Full test run owed.** `npm run check` after merging hit 19 test timeouts while three other builders loaded the machine (load average 14 on 4 cores); re-run with a long CLI timeout, all passed except four tests with their own fixed timeouts (chapter 5.2 x3, the R2 byte-identity test), which timed out again. No assertion failed. A clean run on a quiet machine is due before the next merge. Nobody has listened to the clips.
+
 ## 2026-12-07 — Arcshell on screen and the new opening (M7-WORDS-02, P4 words)
 
 Owner chose **Arcshell** and the "Nine hundred pages" first slide with "somebody really smart measured it, gauged it and attached screens". **Built, candidate.** Words and tutorial beats; no id, save field or number change.
