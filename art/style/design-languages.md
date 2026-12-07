@@ -5,6 +5,7 @@ Why each culture's ships look the way they do, and the rules that keep them reco
 ## Rules shared by every hull
 
 - Authored facing north at true logical resolution; light from the upper-left; hard alpha; palette ramps only.
+- **Depth in flat pixels** (owner, 2026-12-07: "I want to use that way more"): anything that should read as a solid turning in space (conjured shapes, auras, ward ripples, spells, floating crystals, rings, orbiting parts) follows `art/style/depth-and-shapes.md`: modelled in 3D, projected with slight perspective, far edges darker and behind, near edges lighter and on top, rings passing behind the hull on the far side.
 - The front must be unambiguous. Engines are visible at the rear and each has an `exhaust` anchor on its nozzle.
 - Three reads, in order: **silhouette** (who built it), **mass distribution** (what it does), **accent** (one saturated signal colour, used sparingly).
 - Detail is structural, never noise: every cluster is a plate, seam, vent, window, joint, tank or light.

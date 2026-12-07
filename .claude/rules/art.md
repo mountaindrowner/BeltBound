@@ -10,6 +10,7 @@ paths:
 - Pivots and anchors are pixel-edge coordinates; anchors are relative to the pivot. Beam and exhaust origins come from anchors, never the sprite centre.
 - After changing a recipe or generator: run `npm run art:review`, look at the sheet at 1x and 4x and in the running game, then promote with `npm run art:compile -- --update-hashes` and commit the hash file with the recipe.
 - Guns dock on the hull (owner, 2026-12-05; standing rule in `art/style/design-languages.md`, "Guns dock on the hull"): an edge-mounted gun's base sits flush against a hull face, never straddling or overhanging it, aligned to the face's tip, end or centre; its barrel is hinged at the base's hull-side edge; mirrored pairs are exact pixel mirrors and a lone gun on the axis sits on it. Seats are computed by `node tools/art/hardpoint-plan.ts --apply`, never hand-placed.
+- Depth in flat pixels (owner, 2026-12-07): solids, auras, ripples, spells and orbiting parts follow `art/style/depth-and-shapes.md` (3D model, slight perspective, far edges dark and behind, near edges light, rings behind the hull on the far side, whole pixels, palette only, still under Reduce motion).
 - All art is `candidate` until the owner approves it in `docs/production/ART_REVIEW.md`. Do not mark anything approved yourself.
 - `art:compile` must stay offline and deterministic. PixelLab or any paid/external generator needs explicit owner approval per batch and is never wired into scripts or CI.
 - Every asset needs a covering record in `art/provenance/`. Do not add third-party art without a verified licence.

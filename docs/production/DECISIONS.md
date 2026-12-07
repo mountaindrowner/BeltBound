@@ -945,3 +945,11 @@ Owner, answering sixteen questions each put with a suggested answer: "Yes. Do yo
 | 16 | Turret ring | 12 px, so it centres on an even-width hull's mirror line. |
 
 With 12–16 the candidate rules in `docs/design/hardpoints/gun-placer/owner-rules.md` are confirmed; the re-seat of all 31 hulls follows, with before-and-after pictures before it goes into the game.
+
+## 2026-12-07 — sigils, spells and auras proposed; depth in flat pixels becomes a style rule
+
+Owner: "I'd love it if you could also add, like, say, runes or certain upgrades to your ship, like internally or something, that give you a new ability. I also like the new style of combat where you're actively moving and firing. … You also have a really awesome perspective on creating 2D but 3D perspectives and shapes. I want to use that way more. Make sure you put that into your style sheets. And I think auras are the next thing. And the shield auras, almost like a ripple. … Maybe even having classical spells like a chain lightning or a fireball. But obviously it's in space, so it has to be a little bit different."
+
+- **Style rule:** `art/style/depth-and-shapes.md`, linked from `design-languages.md` and `.claude/rules/art.md`.
+- **New scope proposed, not accepted yet:** sigil sockets, spells (Arc chain, Sunseed, Fold, Stillfield, Grip) and auras (Ripple ward, Swift, Lode, Ember, Mend) in `docs/design/magitech/runes-and-spells.md`, nine questions for the owner. This goes beyond ADR 0003's "same mechanics" on the owner's request; game rules, save and balance wait for the owner's answers. A sandbox try-out is built first.
+- **Ripple ward look** goes into the game now as part of the retrofit (render only: how today's shield hits are drawn).
