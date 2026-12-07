@@ -1,4 +1,5 @@
 import type { HudIcon } from '../application/selectors.ts';
+import { magicLook, magicSheet, SIGNATURE, type MagicSheet, type RegistryMagic } from '../render/ship-magic.ts';
 
 /**
  * HUD icons (M5-HUD-01): the pipeline icon sprites (`icon.hud.<name>.16|24`, art/recipes/icons) drawn straight out of
@@ -87,6 +88,43 @@ export function setIcon(node: HTMLElement, name: HudIcon | `res:${string}`, size
   paint(node);
 }
 
+/** Hull signature magic by sprite (Magitech R2b): drawn still round a ship picture, its far half behind the hull. */
+let magic: ReadonlyMap<string, { readonly pivot: readonly [number, number]; readonly magic: RegistryMagic }> = new Map();
+const stills = new Map<string, MagicSheet>();
+
+/** Set once the registry is known (main.ts). */
+export function setIconMagic(sprites: Readonly<Record<string, { readonly pivot: readonly [number, number]; readonly magic?: RegistryMagic }>>): void {
+  magic = new Map(Object.entries(sprites).flatMap(([id, s]) => (s.magic ? [[id, { pivot: s.pivot, magic: s.magic }] as const] : [])));
+  stills.clear();
+}
+
+/** Whose colours a picture's magic shows: the hull's own (shipyard, codex, a target) or ours (your own ship). */
+export type PictureMagic = 'own' | 'ours';
+
+/**
+ * Draw a sprite's signature piece in its still (Reduce motion) pose: `layer` far before the hull, near after it. (ox,
+ * oy) is the sprite's top-left in canvas pixels and `k` canvas pixels per sprite pixel.
+ */
+function drawMagic(ctx: CanvasRenderingContext2D, id: string, who: PictureMagic, layer: 'far' | 'near', ox: number, oy: number, k: number): void {
+  const m = magic.get(id);
+  if (!m) return;
+  const key = `${id}|${who}`;
+  let sheet = stills.get(key);
+  if (!sheet) {
+    sheet = magicSheet(m.magic, magicLook(m.magic, who === 'ours' ? 'ours' : undefined, true));
+    stills.set(key, sheet);
+  }
+  const cells = (layer === 'far' ? sheet.far : sheet.near)[SIGNATURE.still]!;
+  for (let i = 0; i < cells.length; i++) {
+    const c = cells[i]!;
+    if (c === 0) continue;
+    const x = m.pivot[0] + sheet.x + (i % sheet.w);
+    const y = m.pivot[1] + sheet.y + Math.floor(i / sheet.w);
+    ctx.fillStyle = `#${(c & 0xffffff).toString(16).padStart(6, '0')}`;
+    ctx.fillRect(ox + x * k, oy + y * k, k, k);
+  }
+}
+
 /** Whether the atlas has a sprite (the info panel falls back to the kind icon). */
 export function hasSprite(id: string): boolean {
   return atlas?.frames.has(id) === true;
@@ -97,7 +135,7 @@ export function hasSprite(id: string): boolean {
  * smoothed; a sprite larger than the box is drawn at 1x and cropped round its middle). Returns false when there is no
  * such sprite.
  */
-export function drawSprite(canvas: HTMLCanvasElement, id: string, box: number): boolean {
+export function drawSprite(canvas: HTMLCanvasElement, id: string, box: number, who: PictureMagic = 'own'): boolean {
   const f = atlas?.frames.get(id);
   const dpr = Math.max(1, Math.round(window.devicePixelRatio || 1));
   canvas.width = box * dpr;
@@ -113,7 +151,11 @@ export function drawSprite(canvas: HTMLCanvasElement, id: string, box: number): 
   const draw = (): void => {
     const w = f.w * k * dpr;
     const h = f.h * k * dpr;
-    ctx.drawImage(atlas!.image, f.x, f.y, f.w, f.h, Math.round((canvas.width - w) / 2), Math.round((canvas.height - h) / 2), w, h);
+    const ox = Math.round((canvas.width - w) / 2);
+    const oy = Math.round((canvas.height - h) / 2);
+    drawMagic(ctx, id, who, 'far', ox, oy, k * dpr);
+    ctx.drawImage(atlas!.image, f.x, f.y, f.w, f.h, ox, oy, w, h);
+    drawMagic(ctx, id, who, 'near', ox, oy, k * dpr);
   };
   if (atlas.image.complete) draw();
   else atlas.image.addEventListener('load', draw, { once: true });
@@ -123,9 +165,10 @@ export function drawSprite(canvas: HTMLCanvasElement, id: string, box: number): 
 /**
  * Draw a sprite into a canvas `w`x`h` CSS pixels at exactly `scale` device pixels per sprite pixel (a whole number, so
  * every pixel stays square and sharp at any device pixel ratio), centred (M6-UI-MOBILE-01: the Workshop's ship). `dpr`
- * is the whole device pixel ratio the canvas is sized for. Returns false when there is no such sprite.
+ * is the whole device pixel ratio the canvas is sized for. A hull's signature magic (Magitech R2b) is drawn round it,
+ * still, in `who`'s colours. Returns false when there is no such sprite.
  */
-export function drawSpriteScaled(canvas: HTMLCanvasElement, id: string, w: number, h: number, scale: number, dpr: number): boolean {
+export function drawSpriteScaled(canvas: HTMLCanvasElement, id: string, w: number, h: number, scale: number, dpr: number, who: PictureMagic = 'own'): boolean {
   const f = atlas?.frames.get(id);
   canvas.width = Math.round(w * dpr);
   canvas.height = Math.round(h * dpr);
@@ -136,7 +179,11 @@ export function drawSpriteScaled(canvas: HTMLCanvasElement, id: string, w: numbe
   ctx.imageSmoothingEnabled = false;
   const draw = (): void => {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
-    ctx.drawImage(atlas!.image, f.x, f.y, f.w, f.h, Math.round((canvas.width - f.w * scale) / 2), Math.round((canvas.height - f.h * scale) / 2), f.w * scale, f.h * scale);
+    const ox = Math.round((canvas.width - f.w * scale) / 2);
+    const oy = Math.round((canvas.height - f.h * scale) / 2);
+    drawMagic(ctx, id, who, 'far', ox, oy, scale);
+    ctx.drawImage(atlas!.image, f.x, f.y, f.w, f.h, ox, oy, f.w * scale, f.h * scale);
+    drawMagic(ctx, id, who, 'near', ox, oy, scale);
   };
   if (atlas.image.complete) draw();
   else atlas.image.addEventListener('load', draw, { once: true });

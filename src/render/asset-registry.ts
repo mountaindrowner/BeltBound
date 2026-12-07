@@ -1,3 +1,4 @@
+import type { RegistryMagic } from './ship-magic.ts';
 import type { SkyBodySpec, SkyDrift } from './sky-body.ts';
 
 /**
@@ -118,6 +119,8 @@ export interface RegistrySprite {
   readonly damage?: RegistryDamage;
   /** Hulls and ship composites: part animation (M6-SHIP-ANIM-01). */
   readonly anim?: RegistryAnim;
+  /** Hulls and ship composites: the hull's signature magic piece (Magitech R2b, src/render/ship-magic.ts), drawn at render time. */
+  readonly magic?: RegistryMagic;
   readonly manufacturer?: string;
   readonly species?: string;
   readonly description?: string;

@@ -24,7 +24,8 @@
       {"kind": "ward", "at": [35, 44], "size": 4},
       {"kind": "gem", "at": [37, 22], "size": 2},
       {"kind": "gem", "at": [24, 56], "size": 2, "mirror": true}
-    ]
+    ],
+    "signature": {"kind": "stone", "cut": "shard", "mount": "cradle", "stones": [{"at": [36, 17], "size": [4, 6], "beats": 1}, {"at": [19, 54], "size": [3, 5], "beats": 2}, {"at": [54, 54], "size": [3, 5], "beats": 2, "phase": 0.5}]}
   },
   "legend": {
     "B": { "ramp": "klykk-brass", "tone": 2, "shade": "auto" },

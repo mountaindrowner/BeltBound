@@ -23,6 +23,8 @@ import {
 import { choosePose, lampOn, recoilOffset, REST_ANIM, shiftAt, stepAnim, type AnimMemory } from './ship-anim.ts';
 import { MAGIC_FIRE, PRISM, type MagicKind } from './magic-palette.ts';
 import { plotLine } from './magic-shapes.ts';
+import { ShipMagicPieces } from './ship-magic-layer.ts';
+import { magicLook } from './ship-magic.ts';
 import { emptyFacet, facetSegments, mayShed, MAX_SEGMENTS, shedFacet, sputtersOut, WAKE, type ShipMagic, type WakeFacet, type WakeKind } from './magic-wake.ts';
 
 export { flierShipMagic, shipMagic, type ShipMagic } from './magic-wake.ts';
@@ -297,6 +299,10 @@ export class ShipFxLayer {
   }
 }
 
+/** Ships made so far, so two of one hull bob out of step. */
+let pieceCount = 0;
+const e0Seed = (meta: RegistrySprite): number => meta.engine?.seed ?? 0;
+
 /** One ship's engines and damage: plume sprites at its nozzles, retro jets, ports, smoke and sparks. */
 export class ShipFx {
   readonly spriteId: string;
@@ -323,6 +329,8 @@ export class ShipFx {
   private poseName = 'rest';
   /** The hull texture the scene should show (`sprites` atlas frame, a pose frame or a damaged look) and its origin. */
   texture: ShipLook;
+  /** The hull's signature magic piece (Magitech R2b, src/render/ship-magic-layer.ts), or null when its art has none. */
+  private readonly pieces: ShipMagicPieces | null;
   /** Whole-pixel knock-back of a hull hit this frame (M6-SHIP-ANIM-01); the scene moves the hull and its guns by it. */
   offset: { x: number; y: number } = { x: 0, y: 0 };
 
@@ -348,6 +356,9 @@ export class ShipFx {
     this.retros = this.engine.brake.kind === 'retro' ? this.engine.brake.ports.map(make) : [];
     this.anim = meta.anim && scene.textures.exists('poses') ? meta.anim : null;
     this.texture = { key: 'sprites', frame: spriteId, origin: [meta.pivot[0] / meta.size[0], meta.pivot[1] / meta.size[1]] };
+    // Its signature piece (Magitech R2b) in the flier's colours: ours violet (the glint for you and allies), the Red
+    // Wake's red and cracked, the scavengers' green and chipped, any other hostile its hull's own; no flier, the hull's own.
+    this.pieces = meta.magic ? new ShipMagicPieces(scene, spriteId, meta.magic, magicLook(meta.magic, magic ? magic.fire : undefined, magic?.glint ?? meta.magic.glint), below, e0Seed(meta) + (pieceCount++ % 64) * 977) : null;
     // Build every damaged look now (one small canvas readback each), not mid-fight when the hull first drops.
     if (meta.damage) for (const v of ['s0x', 's1', 's1x', 's2', 's2x']) layer.hullTexture(spriteId, meta, v);
   }
@@ -357,6 +368,7 @@ export class ShipFx {
   }
 
   destroy(): void {
+    this.pieces?.destroy();
     for (const p of this.plumes) p.destroy();
     for (const p of this.retros) p.destroy();
   }
@@ -411,6 +423,9 @@ export class ShipFx {
       img.setVisible(true).setPosition(Math.round(s.x + off.x), Math.round(s.y + off.y)).setRotation(s.heading).setAlpha(s.alpha);
     });
 
+    // The signature piece (Magitech R2b) rides the hull: its pivot, heading, pose and knock-back; gone with the ship.
+    this.pieces?.update(s.x, s.y, s.heading, pose, s.alpha, s.visible && !s.dead, s.nowMs, s.reducedMotion);
+
     // The wake (Magitech R1): facets shed behind the plumes while thrusting, from each nozzle in turn.
     if (this.wakeKind !== null && s.visible && !s.dead) this.shedWake(s, throttle, this.wakeKind);
 
@@ -432,6 +447,14 @@ export class ShipFx {
       }
     }
     return { boosted: step.boostStarted };
+  }
+
+  /**
+   * Re-seat the signature piece round the hull after the scene re-stacks the hull: its far half under the hull, its
+   * near half just over it, or (`top`) over everything so far, so it floats above the deck kits raised before it.
+   */
+  raiseMagic(top = false): void {
+    this.pieces?.raise(top);
   }
 
   /** The pose shown this frame (undefined at rest). */

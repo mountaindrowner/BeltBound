@@ -28,7 +28,8 @@
       {"kind": "gem", "at": [8, 63], "size": 3, "cut": "hex", "clasp": "none", "mirror": true},
       {"kind": "gem", "at": [12, 63], "size": 3, "cut": "hex", "clasp": "none", "mirror": true},
       {"kind": "gem", "at": [16, 63], "size": 3, "cut": "hex", "clasp": "none", "mirror": true}
-    ]
+    ],
+    "signature": {"kind": "seam", "style": "hex", "at": [31, 54], "length": 13, "dir": "v", "mirror": true}
   },
   "legend": {
     "A": { "ramp": "helix-gunmetal", "tone": 3, "shade": "auto" },

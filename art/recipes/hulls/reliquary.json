@@ -19,7 +19,8 @@
     "features": [
       {"kind": "glass", "rect": [34, 41, 8, 10], "from": "meridian-pale"},
       {"kind": "ward", "at": [35, 73], "size": 4}
-    ]
+    ],
+    "signature": {"kind": "ring", "style": "meridian", "at": [36.5, 44.5], "rx": 10, "ry": 3.5, "tilt": -12, "beads": 3}
   },
   "legend": {
     "P": { "ramp": "meridian-pale", "tone": 2, "shade": "auto" },

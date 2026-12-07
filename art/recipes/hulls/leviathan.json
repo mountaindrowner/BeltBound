@@ -24,7 +24,8 @@
       {"kind": "ward", "at": [43, 18], "size": 8},
       {"kind": "gem", "at": [14, 114], "size": 3, "cut": "hex", "clasp": "none", "mirror": true},
       {"kind": "gem", "at": [18, 114], "size": 3, "cut": "hex", "clasp": "none", "mirror": true}
-    ]
+    ],
+    "signature": {"kind": "seam", "style": "hex", "at": [47, 110], "length": 30, "dir": "v", "mirror": true}
   },
   "legend": {
     "P": { "ramp": "helix-gunmetal", "tone": 4, "shade": "auto" },

@@ -24,7 +24,8 @@
       {"kind": "gem", "at": [45, 10], "size": 3, "mirror": true},
       {"kind": "gem", "at": [40, 40], "size": 3, "clasp": "none"},
       {"kind": "gem", "at": [66, 46], "size": 3, "clasp": "none"}
-    ]
+    ],
+    "signature": {"kind": "stone", "cut": "shard", "mount": "cradle", "stones": [{"at": [56, 40], "size": [8, 12], "beats": 1, "lift": 2}]}
   },
   "legend": {
     "S": { "ramp": "steel", "tone": 2, "shade": "auto" },

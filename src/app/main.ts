@@ -23,7 +23,7 @@ import { zoomedHeight } from '../render/flight-camera.ts';
 import { DefeatCard } from '../ui/defeat-card.ts';
 import { el } from '../ui/dom.ts';
 import { Hud } from '../ui/hud.ts';
-import { setIconAtlas } from '../ui/icons.ts';
+import { setIconAtlas, setIconMagic } from '../ui/icons.ts';
 import { installSigils } from '../ui/sigils.ts';
 import { TargetInfo } from '../ui/target-info.ts';
 import { Coach, coachPortrait } from '../ui/coach.ts';
@@ -215,6 +215,7 @@ async function boot(): Promise<void> {
   // The HUD's icons come straight out of the sprite atlas (M5-HUD-01).
   const atlasData = await fetch(`assets/${registry.atlas.data}`);
   if (!atlasData.ok) throw new Error(`could not load the sprite atlas (${atlasData.status})`);
+  setIconMagic(registry.sprites);
   setIconAtlas(`assets/${registry.atlas.image}`, registry.atlas.size[0], registry.atlas.size[1], ((await atlasData.json()) as { frames: Record<string, { frame: { x: number; y: number; w: number; h: number } }> }).frames);
   // Magitech R3: the job sigils menu buttons carry, as CSS masks (src/ui/sigils.ts).
   installSigils(document.documentElement);

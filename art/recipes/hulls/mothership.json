@@ -23,7 +23,8 @@
       {"kind": "ward", "at": [53, 52], "size": 5},
       {"kind": "gem", "at": [43, 51], "size": 2, "cut": "square", "clasp": "none"},
       {"kind": "gem", "at": [69, 60], "size": 2, "cut": "square", "clasp": "none"}
-    ]
+    ],
+    "signature": {"kind": "ring", "style": "tessel", "at": [55, 122], "rx": 22, "ry": 4, "beads": 4}
   },
   "legend": {
     "G": { "ramp": "tessel-graphite", "tone": 2, "shade": "auto" },

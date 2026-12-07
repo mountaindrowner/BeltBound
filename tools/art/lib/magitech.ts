@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import type { Palette } from './palette.ts';
 import type { Raster, Rgba } from './raster.ts';
+import { magicSheet, type RegistryMagic, type RegistryMagicPiece } from '../../../src/render/ship-magic.ts';
 
 /**
  * The Magitech layer on a hull (retrofit R2, docs/adr/0003-magitech-direction.md, docs/design/magitech/r2/README.md):
@@ -55,6 +56,62 @@ const featureSchema = z.discriminatedUnion('kind', [
 ]);
 export type MagitechFeature = z.infer<typeof featureSchema>;
 
+/**
+ * The hull's signature piece (retrofit R2b, docs/design/magitech/r2b/README.md): ONE piece by its shipyard's tradition,
+ * drawn at render time over (and, for a ring's far half, under) the hull by src/render/ship-magic.ts, never baked into
+ * the sprite. Coordinates are pixels of the hull's raster, like the features; the compiler turns them pivot-relative
+ * for the registry (`signatureMagic`).
+ */
+const stoneSchema = z.strictObject({
+  /** The crystal's top-left cell at rest. */
+  at: z.tuple([z.number().int(), z.number().int()]),
+  /** Crystal width and height in pixels. */
+  size: z.tuple([z.number().int().min(2).max(9), z.number().int().min(3).max(14)]),
+  /** Bob cycles per loop (1..4). */
+  beats: z.number().int().min(1).max(4),
+  /** Bob and turn phase in turns (0..1). */
+  phase: z.number().min(0).max(1).optional(),
+  /** Bob height: 1 or 2 pixels. */
+  lift: z.union([z.literal(1), z.literal(2)]).optional(),
+  /** Scavengers: the hull cell the stone's wire hangs from. */
+  wire: xy.optional(),
+});
+const signatureSchema = z.discriminatedUnion('kind', [
+  /** Floating humstones: `cradle` (a clasp-metal pad on the hull under each), `wire` (hung from a hull cell) or `none`. */
+  z.strictObject({
+    kind: z.literal('stone'),
+    cut: z.enum(['shard', 'round']),
+    mount: z.enum(['cradle', 'wire', 'none']),
+    stones: z.array(stoneSchema).min(1).max(3),
+    cracked: z.boolean().optional(),
+    chipped: z.boolean().optional(),
+    sputter: z.boolean().optional(),
+  }),
+  /** A pulsing crystal seam inside the outline: Helix `hex` segments or a Vela `prism` line, from `at` along `dir`. */
+  z.strictObject({
+    kind: z.literal('seam'),
+    style: z.enum(['hex', 'prism']),
+    at: xy,
+    length: z.number().int().min(4).max(160),
+    dir: z.enum(['h', 'v']),
+    /** Drawn again reflected about the hull's mirror line, lit in step (a two-pixel spine, or a line running out to both wings). */
+    mirror: z.boolean().optional(),
+  }),
+  /** Spots that pulse in a wave from the nose to the tail (Pelagi). */
+  z.strictObject({ kind: z.literal('spots'), cells: z.array(xy).min(3).max(48) }),
+  /** A small tilted ring turning round a part, its far half behind the hull. `at` is the centre cell. */
+  z.strictObject({
+    kind: z.literal('ring'),
+    style: z.enum(['tessel', 'meridian']),
+    at: z.tuple([z.number().min(0), z.number().min(0)]),
+    rx: z.number().min(3).max(40),
+    ry: z.number().min(1).max(20),
+    tilt: z.number().min(-45).max(45).optional(),
+    beads: z.number().int().min(1).max(8),
+  }),
+]);
+export type MagitechSignature = z.infer<typeof signatureSchema>;
+
 export const magitechSchema = z.strictObject({
   /** Whose magic the hull carries: ours (violet), the Red Wake's (red) or the scavengers' (green). */
   magic: z.enum(['violet', 'red', 'green']),
@@ -67,6 +124,8 @@ export const magitechSchema = z.strictObject({
   /** What this hull's tradition does with magic, in a sentence (for the review notes). */
   note: z.string().min(1),
   features: z.array(featureSchema).min(1),
+  /** The signature piece (R2b): render-time, outside the sprite. */
+  signature: signatureSchema.optional(),
 });
 export type Magitech = z.infer<typeof magitechSchema>;
 
@@ -326,4 +385,143 @@ export function applyPaint(target: Raster, paint: ReadonlyMap<number, Rgba>, wid
     if (target.alpha(tx, ty) === 0) continue;
     target.set(tx, ty, c);
   }
+}
+
+/**
+ * What a signature piece must leave clear, in raster cells: the ward stone's clasp ring, and the glass (the cockpit):
+ * every cell a glass feature recolours (its `from` ramp inside its rect, on the shaded hull). Spots are the glass (the
+ * Pelagi chromatophores), so they are exempt from it; a ring may pass over the glass part it goes round (the rect that
+ * holds its centre: a Meridian floating core).
+ */
+export function keepClear(m: Magitech, shaded: Raster, palette: Palette): Set<string> {
+  const axis = m.axis ?? shaded.width;
+  const out = new Set<string>();
+  const sig = m.signature;
+  const hex = (c: Rgba): string => '#' + [c[0], c[1], c[2]].map((v) => v.toString(16).padStart(2, '0')).join('').toUpperCase();
+  for (const f of m.features) {
+    if (f.kind === 'ward') {
+      for (let y = f.at[1]; y < f.at[1] + f.size + 3; y++) {
+        for (let x = f.at[0]; x < f.at[0] + f.size + 2; x++) {
+          out.add(`${x},${y}`);
+          if (f.mirror) out.add(`${axis - 1 - x},${y}`);
+        }
+      }
+    }
+    if (f.kind !== 'glass' || sig?.kind === 'spots') continue;
+    const [x0, y0, w, h] = f.rect;
+    if (sig?.kind === 'ring' && sig.at[0] >= x0 && sig.at[0] < x0 + w && sig.at[1] >= y0 && sig.at[1] < y0 + h) continue;
+    const from = new Set(palette.data.ramps[f.from ?? 'coolant-teal'] ?? []);
+    for (let y = y0; y < y0 + h; y++) {
+      for (let x = x0; x < x0 + w; x++) {
+        for (const cx of f.mirror ? [x, axis - 1 - x] : [x]) {
+          if (cx < 0 || y < 0 || cx >= shaded.width || y >= shaded.height || shaded.alpha(cx, y) === 0) continue;
+          if (from.has(hex(shaded.get(cx, y)))) out.add(`${cx},${y}`);
+        }
+      }
+    }
+  }
+  return out;
+}
+
+/** A seam's cells in raster pixels, in order from `at`; a mirrored seam pairs each cell with its reflection. */
+function seamCells(s: Extract<MagitechSignature, { kind: 'seam' }>, axis: number): [number, number][] {
+  const out: [number, number][] = [];
+  for (let k = 0; k < s.length; k++) {
+    const [x, y] = s.dir === 'h' ? [s.at[0] + k, s.at[1]] : [s.at[0], s.at[1] + k];
+    out.push([x, y]);
+    if (s.mirror) out.push([axis - 1 - x, y]);
+  }
+  return out;
+}
+
+/** The signature in registry form: pivot-relative cells, the clasp metal resolved to palette colours. */
+export function signatureMagic(m: Magitech, pivot: readonly [number, number], palette: Palette, width: number): RegistryMagic | null {
+  const s = m.signature;
+  if (!s) return null;
+  const [px, py] = pivot;
+  let piece: RegistryMagicPiece;
+  if (s.kind === 'stone') {
+    piece = {
+      kind: 'stone',
+      cut: s.cut,
+      mount: s.mount,
+      stones: s.stones.map((st) => ({
+        x: st.at[0] - px,
+        y: st.at[1] - py,
+        w: st.size[0],
+        h: st.size[1],
+        beats: st.beats,
+        phase: (st.phase ?? 0) * Math.PI * 2,
+        lift: st.lift ?? 1,
+        ...(st.wire ? { wire: [st.wire[0] - px, st.wire[1] - py] as const } : {}),
+      })),
+      cracked: s.cracked ?? false,
+      chipped: s.chipped ?? false,
+      sputter: s.sputter ?? false,
+    };
+  } else if (s.kind === 'seam') {
+    piece = { kind: 'seam', style: s.style, lanes: s.mirror ? 2 : 1, cells: seamCells(s, m.axis ?? width).map(([x, y]): readonly [number, number] => [x - px, y - py]) };
+  } else if (s.kind === 'spots') {
+    piece = { kind: 'spots', cells: s.cells.map(([x, y]): readonly [number, number] => [x - px, y - py]) };
+  } else {
+    piece = { kind: 'ring', style: s.style, x: s.at[0] + 0.5 - px, y: s.at[1] + 0.5 - py, rx: s.rx, ry: s.ry, tilt: s.tilt ?? 0, beads: s.beads };
+  }
+  const n = palette.rampLength(m.clasp);
+  const hex = (c: Rgba): string => '#' + [c[0], c[1], c[2]].map((v) => v.toString(16).padStart(2, '0')).join('').toUpperCase();
+  const clasp = [hex(palette.colour(m.clasp, n - 2)), hex(palette.colour(m.clasp, Math.max(1, n - 3))), hex(palette.colour(m.clasp, 1))] as const;
+  return { own: m.magic, glint: m.glint, clasp, piece };
+}
+
+/** The three looks a piece can be drawn in (ours with the glint, the Red Wake's, the scavengers'): all are checked. */
+export const SIGNATURE_LOOKS = [
+  { ramp: 'violet', glint: true, cracked: false, chipped: false, sputter: false },
+  { ramp: 'red', glint: false, cracked: true, chipped: false, sputter: true },
+  { ramp: 'green', glint: false, cracked: false, chipped: true, sputter: false },
+] as const;
+
+/**
+ * Check a signature against its hull (`raster` is the shaded hull without the R2 layer): a seam or spot sits on hull
+ * cells inside the outline; a cradle stands on the hull and a wire hangs from it; and in no frame, in any look, does a
+ * piece cover the ward stone or the cockpit glass (`keepClear`). The gun seats are content data:
+ * tests/unit/magitech-r2b.test.ts keeps every piece off them.
+ */
+export function signatureErrors(id: string, m: Magitech, grid: readonly (readonly string[])[], raster: Raster, pivot: readonly [number, number], palette: Palette): string[] {
+  const s = m.signature;
+  if (!s) return [];
+  const errors: string[] = [];
+  const w = raster.width;
+  const h = raster.height;
+  const interior = (x: number, y: number): boolean => x >= 0 && y >= 0 && x < w && y < h && grid[y]![x] !== '.';
+  const opaque = (x: number, y: number): boolean => x >= 0 && y >= 0 && x < w && y < h && raster.alpha(x, y) > 0;
+  if (s.kind === 'seam' || s.kind === 'spots') {
+    const cells = s.kind === 'spots' ? s.cells : seamCells(s, m.axis ?? w);
+    for (const [x, y] of cells) if (!interior(x, y)) errors.push(`${id}: magitech signature ${s.kind} cell ${x},${y} is not inside the hull`);
+  }
+  if (s.kind === 'stone') {
+    for (const st of s.stones) {
+      if (s.mount === 'cradle') {
+        const cy = st.at[1] + st.size[1] + 2;
+        for (let x = st.at[0] - 1; x <= st.at[0] + st.size[0]; x++) if (!opaque(x, cy)) errors.push(`${id}: magitech signature cradle cell ${x},${cy} is not on the hull`);
+      }
+      if (s.mount === 'wire' && (!st.wire || !opaque(st.wire[0], st.wire[1]))) errors.push(`${id}: magitech signature wire must hang from a hull cell`);
+      if (s.mount !== 'wire' && st.wire) errors.push(`${id}: magitech signature wire on a stone that is not hung on one`);
+    }
+  }
+  const magic = signatureMagic(m, pivot, palette, w);
+  if (!magic) return errors;
+  const clear = keepClear(m, raster, palette);
+  const hits = new Set<string>();
+  for (const look of SIGNATURE_LOOKS) {
+    const sheet = magicSheet(magic, look);
+    for (const frame of sheet.near) {
+      for (let i = 0; i < frame.length; i++) {
+        if (frame[i] === 0) continue;
+        const x = sheet.x + (i % sheet.w) + pivot[0];
+        const y = sheet.y + Math.floor(i / sheet.w) + pivot[1];
+        if (clear.has(`${x},${y}`)) hits.add(`${x},${y}`);
+      }
+    }
+  }
+  if (hits.size > 0) errors.push(`${id}: magitech signature covers the ward stone or the cockpit at ${[...hits].slice(0, 4).join(' ')}`);
+  return errors;
 }
