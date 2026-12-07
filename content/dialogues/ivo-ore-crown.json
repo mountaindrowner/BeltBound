@@ -124,7 +124,7 @@
     "kade-options": {
       "voice": ["ivo-ore-crown.kade-options", "ivo-ore-crown.kade-options.p2"],
       "speaker": "Ivo Serrat",
-      "text": "Fight it: it's slow, it rams, and it hides behind a shield wall when it's hurt; ion fire breaks the wall fastest.\nHold the claim: three waves of its crews against your beacon.\n\nOr talk: Kade says Kepler framed the Wake for the convoy lost in the Crossing, and if he's right, the proof is in those wrecks south-east of Customs.",
+      "text": "Fight it: it's slow, it rams, and it hides behind an arcwall when it's hurt; ion fire breaks the wall fastest.\nHold the claim: three waves of its crews against your beacon.\n\nOr talk: Kade says Kepler framed the Wake for the convoy lost in the Crossing, and if he's right, the proof is in those wrecks south-east of Customs.",
       "choices": [{ "id": "bye", "text": "Thanks, Ivo.", "next": null, "effects": [] }]
     },
     "authorize": {

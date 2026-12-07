@@ -1,0 +1,8 @@
+phone-spell-button: spell buttons (label | tooltip) "Chain bolt | Chain bolt: Costs 22 Arcshell / Fold | Fold: Costs 5 Arcshell"; lines with the words: none
+phone-workshop-chain-bolt: spell buttons (label | tooltip) " |  /  | "; lines with the words: "Chain bolt" / "Chain bolt" / "A bolt of ion lightning at your lock, or the nearest hostile ahead, then up to 3 jumps to ships or missiles nearby, 30% weaker each time. Costs 20% of the Arcsh"
+phone-intro-01: plate 120 px tall at y 254 of 390; 4 lines on screen; text "The manuscripts say the Weave of all magic is older than the stars, wiser than kings, and… it goes on like that. Nine hundred pages.\nThen someone really smart measured it, gauged it, attached screens.\nMagic is engineering now."
+pc-spell-button: spell buttons (label | tooltip) "Chain bolt | Chain bolt: Costs 22 Arcshell / Fold | Fold: Costs 5 Arcshell"; lines with the words: none
+pc-workshop-chain-bolt: spell buttons (label | tooltip) " |  /  | "; lines with the words: "Chain bolt" / "Chain bolt" / "A bolt of ion lightning at your lock, or the nearest hostile ahead, then up to 3 jumps to ships or missiles nearby, 30% weaker each time. Costs 20% of the Arcsh"
+pc-intro-01: plate 135 px tall at y 569 of 720; 4 lines on screen; text "The manuscripts say the Weave of all magic is older than the stars, wiser than kings, and… it goes on like that. Nine hundred pages.\nThen someone really smart measured it, gauged it, attached screens.\nMagic is engineering now."
+console errors: none
+expected words: all on screen

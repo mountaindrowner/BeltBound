@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BARK_GAP_TICKS, BARK_PRIORITY, barkQuiet, fillBark, HULL_LOW_PERMILLE, NO_ARC_TICKS, NO_BARKS, PIP_BARKS, stepBarks, type BarkContext, type BarkMemory, type BarkMoment } from '../../src/application/combat-barks.ts';
+import { BARK_GAP_TICKS, BARK_PRIORITY, barkQuiet, fillBark, FIRST_FIGHT_LESSON, HULL_LOW_PERMILLE, NO_ARC_TICKS, NO_BARKS, PIP_BARKS, stepBarks, type BarkContext, type BarkMemory, type BarkMoment } from '../../src/application/combat-barks.ts';
 import { fireView, NO_ENGAGEMENT, stepEngagement } from '../../src/application/combat-clarity.ts';
 import { bundledContent } from '../../src/content/bundled.ts';
 import { enemyRhythm } from '../../src/domain/encounters.ts';
@@ -264,6 +264,23 @@ describe('PIP combat barks: the first arcshell hit (M7-WORDS-02)', () => {
     expect(stepBarks(again.memory, content, later(s, 4 * BARK_GAP_TICKS), [shellHit], ON).bark).toBeNull();
     // A load (the tick running backwards) starts the session over.
     expect(stepBarks(out.memory, content, s, [shellHit], ON).bark?.moment).toBe('arcshell-hit');
+  });
+
+  it('a session that starts on a save past the raider lesson has heard it already: a load does not bring it back (M7-WORDS-03)', () => {
+    expect(content.lessons.some((l) => l.id === FIRST_FIGHT_LESSON), FIRST_FIGHT_LESSON).toBe(true);
+    const base = inFight(pilot());
+    const learned: GameState = { ...base, tutorial: { ...base.tutorial, lessons: [...base.tutorial.lessons, FIRST_FIGHT_LESSON] } };
+    const first = stepBarks(NO_BARKS, content, learned, [], START);
+    expect(first.memory.arcshellHit).toBe('said');
+    expect(stepBarks(first.memory, content, later(learned, BARK_GAP_TICKS), [shellHit], ON).bark).toBeNull();
+    // Loaded again (the tick running backwards): still said.
+    const loaded = stepBarks(first.memory, content, later(learned, 2 * BARK_GAP_TICKS), [], ON).memory;
+    expect(stepBarks(loaded, content, learned, [shellHit], ON).memory.arcshellHit).toBe('said');
+    // Learned during this session (a new pilot's first fight): the first hit is still said once.
+    const fresh = stepBarks(NO_BARKS, content, base, [], START).memory;
+    const mid = stepBarks(fresh, content, later(learned, 1), [shellHit], ON);
+    expect(mid.memory.arcshellHit).toBe('pending');
+    expect(stepBarks(mid.memory, content, later(learned, BARK_GAP_TICKS), [], ON).bark?.moment).toBe('arcshell-hit');
   });
 
   it('not "holding" once it is down: the shields-down line speaks instead, and the first-hit line waits', () => {

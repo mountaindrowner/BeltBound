@@ -39,7 +39,7 @@ The short version: **the Reach runs on tuned crystal the way a port runs on dies
 
 ## 3. Shields: the Arcshell
 
-- **The word: Arcshell** (owner, 2026-12-07; ticket M7-WORDS-02). Arc for the tech side (an electrical arc) and for the magic side (arcane). On screen everywhere the player reads it: the bar `Arcshell 60/60`, the target card `Arcshells resist NRG 40%` or `Plain arcshells`, gear **Arcshell booster**, **Arc coil**, **Arcshell array**, the boss phase **Arcwall**, the **Helix arcshell frigate**, the outage `ARCSHELL GENERATOR DOWN`, PIP's "Arcshell down, hull next." and the spell refusal `Arcshell too low: needs N`. A capital at the start of a label or line, lower case in running text ("knock its arcshell down"); plural "arcshells" for many ships' ("strip arcshells fast"). **Arc chain** (the spell sigil) keeps its name: a chain of arcs, not a shell. Ids, code names, icon ids and save fields keep "shield" (ADR 0003). Recorded lines that say "shields" or "shield wall" in passing stay as recorded until the owner decides (8 clips, listed in `../2026-12-07-magitech-voice/arcshell-applied.md`); spacers' old word, and nobody corrects them.
+- **The word: Arcshell** (owner, 2026-12-07; ticket M7-WORDS-02). Arc for the tech side (an electrical arc) and for the magic side (arcane). On screen everywhere the player reads it: the bar `Arcshell 60/60`, the target card `Arcshells resist NRG 40%` or `Plain arcshells`, gear **Arcshell booster**, **Arc coil**, **Arcshell array**, the boss phase **Arcwall**, the **Helix arcshell frigate**, the outage `ARCSHELL GENERATOR DOWN`, PIP's "Arcshell down, hull next." and the spell refusal `Arcshell too low: needs N`. A capital at the start of a label or line, lower case in running text ("knock its arcshell down"); plural "arcshells" for many ships' ("strip arcshells fast"). The spell sigil once called Arc chain is **Chain bolt** on screen (owner, 2026-12-07; ticket M7-WORDS-03; id `module.sigil.arc-chain` unchanged), so "arc" on screen means the shell and nothing else. Ids, code names, icon ids and save fields keep "shield" (ADR 0003). Seven recorded lines that said "shields" or "shield wall" in passing were rewritten and re-recorded with arcshell and arcwall (owner, 2026-12-07; M7-WORDS-03). Tikk keeps "strip your shields" (`tikk-ember-run.heat`): spacers' old word as slang, and nobody corrects him.
 - **The rule is the shield rule, unchanged.** The arcshell is a hexagon shell of light cast by the ship's shield stone. Hits land on the arcshell first. After a few seconds without a hit it recharges at its rate. Heavy hull damage can knock the shield system out, and then it does not recharge until the system comes back (the existing subsystem rule).
 - **Damage reads the same.** Kinetic fire is weaker on arcshells; energy fire strips them fast; ion fire overloads the stone and knocks systems out. Helix arcshells resist energy.
 - **Other words.** "Ward" stays the family word for arcshell spells (Ripple ward). "Shielded" as a plain verb or adjective ("the core is shielded", "an unshielded hull") stays English, not gear.
@@ -71,7 +71,21 @@ The short version: **the Reach runs on tuned crystal the way a port runs on dies
 - **Red Wake magic is red.** The Wake flies free of the companies (`content/factions.json`: "Stay free of the companies by raiding their cargo"), so it runs stones without Helix tuning kits and pushes them hard. Overdriven crystal burns red, sheds broken shapes and never shows the prism. Achterberg already hears it on the Crownbreaker: "the third harmonic is flat. Somebody rebuilt the reactor without a Helix tuning kit."
 - **Scavenger magic is green.** Scavengers strip whatever drifts, stones included. Cracked, mismatched, salvaged crystal sputters green in uneven squares.
 - **Everyone else** keeps their own colour without the prism. Red is never evil magic and green is never poison: both are bad tuning.
-- **Violet that is not magic** (owner: keep the words for now): Nacre's living reef, the holo-glass monitor and the Drift's lavender graveyard.
+- **Violet that is not magic** (owner, 2026-12-07: keep the words for now): Nacre's living reef, the holo-glass monitor and the Drift's lavender graveyard.
+
+## 7b. Alien magic (owner, 2026-12-07)
+
+The owner said yes to these seven lines (DECISIONS 2026-12-07, "fewer questions; passing lines, slide 1, Chain bolt, alien v2 answers, voices"; ticket M7-WORDS-03). Source and reasons: `docs/design/magitech/alien-magic/v2/README.md`, "Revised canon lines". They refine §1 (humstone), §2 (the unknowable edge), §6 (the Quor's teaching) and the colour rule above; where they differ, these win.
+
+1. Humstone is the source of human magic and of most magic in the Reach. Not all of it. Some peoples work with something else entirely.
+2. Human instruments were built for humstone and read everything as humstone. That is why alien readings go wrong, and why they go wrong the same way every time. Humans have charted each rule. Nobody has charted the reason.
+3. Colour is pitch for cut stones. Alien colours are not bad tuning; most are not tuning at all.
+4. The Quor taught humans to tune humstone. Human tuning is the Quor method with the ringing stopped. A Quor stone, struck, answers at half the beat of what struck it, for ever. The oldest answer a beat before they are struck.
+5. What each people draws on: the Klykk, debt; the Glubbi, humstone in their tank water, which remembers both ways; the Varkuun, humstone grown where they were hurt; the Ool, cold; the Nimbri, the reply; the Thrum, humstone dust, eaten and grown; the Quor, whole humstone; the Tessel, place; the Morrow, not being watched; the Pelagi, truth; the Eidu, paired stones that disagree.
+6. Human records describe alien magic the way they describe anything: what it did, and what the gauge said. The old manuscripts' talk of alien "mysteries" is quoted only to be corrected.
+7. No alien magic resolves the plot, and none of it makes anyone chosen.
+
+Canon only: no player-facing line says any of this yet. Lines that do (scan readouts, the translator, species cards) get their own narrative pass.
 
 ## 8. How people talk about it
 

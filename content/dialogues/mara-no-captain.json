@@ -28,7 +28,7 @@
     "ways": {
       "voice": ["mara-no-captain.ways", "mara-no-captain.ways.p2"],
       "speaker": "Mara Venn",
-      "text": "Three ways.\nKnock its shields down, put its engines out and board it. You'll want a [[BOARDING POD]]; the Freeport sells them.\nOr beat it and offer its crew [[TERMS]]: fifteen hundred and a lift home, and they'll walk.\n\nOr don't touch it at all. Its wingmate, the Dazzle, went dark in the glare last week with nobody aboard. Pay the Compact tug two-fifty and [[TOW]] that home instead.",
+      "text": "Three ways.\nKnock its arcshell down, put its engines out and board it. You'll want a [[BOARDING POD]]; the Freeport sells them.\nOr beat it and offer its crew [[TERMS]]: fifteen hundred and a lift home, and they'll walk.\n\nOr don't touch it at all. Its wingmate, the Dazzle, went dark in the glare last week with nobody aboard. Pay the Compact tug two-fifty and [[TOW]] that home instead.",
       "choices": [
         { "id": "which", "text": "Which would you do?", "next": "loaner", "effects": [] },
         { "id": "full", "text": "My hangars are full.", "next": "full", "effects": [] }
@@ -43,7 +43,7 @@
     "loaner": {
       "voice": "mara-no-captain.loaner",
       "speaker": "Mara Venn",
-      "text": "I'd take it without getting shot.\nHere: my spare [[ION CANNON]]. It strips shields and puts out engines and guns without breaking the hull, which matters when you want to keep the hull.\nFit it in place of something you love less. It's a loan.",
+      "text": "I'd take it without getting shot.\nHere: my spare [[ION CANNON]]. It strips arcshells and puts out engines and guns without breaking the hull, which matters when you want to keep the hull.\nFit it in place of something you love less. It's a loan.",
       "choices": [
         { "id": "take", "text": "Thanks. I'll bring it back.", "next": "go", "effects": [{ "type": "flag", "key": "mara.loaner" }] },
         { "id": "terms", "text": "And if I'd rather pay than fight?", "next": "terms", "effects": [{ "type": "flag", "key": "mara.loaner" }] }
@@ -52,7 +52,7 @@
     "terms": {
       "voice": ["mara-no-captain.terms", "mara-no-captain.terms.p2"],
       "speaker": "Mara Venn",
-      "text": "Then you still have to make them want to stop. A crew takes [[TERMS]] when its shields are down and its engines are out, or when it's under a quarter hull.\n\nThe [[ION CANNON]] does the first without the second. Then hail them from your target card.\nHave the fifteen hundred ready; the Wake doesn't do credit either.",
+      "text": "Then you still have to make them want to stop. A crew takes [[TERMS]] when its arcshell is down and its engines are out, or when it's under a quarter hull.\n\nThe [[ION CANNON]] does the first without the second. Then hail them from your target card.\nHave the fifteen hundred ready; the Wake doesn't do credit either.",
       "choices": [{ "id": "go", "text": "Understood.", "next": "go", "effects": [] }]
     },
     "go": {
@@ -64,7 +64,7 @@
     "waiting": {
       "voice": "mara-no-captain.waiting",
       "speaker": "Mara Venn",
-      "text": "The Jackal's still out there. Shields first, then engines. If it comes to terms, they want fifteen hundred.\nIf you'd rather not shoot anything today, the Dazzle's in the east of the Shoal and the tug fee is two-fifty.",
+      "text": "The Jackal's still out there. Arcshell first, then engines. If it comes to terms, they want fifteen hundred.\nIf you'd rather not shoot anything today, the Dazzle's in the east of the Shoal and the tug fee is two-fifty.",
       "choices": [
         { "id": "full", "text": "My hangars are full.", "next": "full-again", "effects": [] },
         { "id": "bye", "text": "On it.", "next": null, "effects": [] }

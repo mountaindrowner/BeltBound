@@ -237,7 +237,7 @@ Full hashes and measurements: `audio/voice/clean/index.json`.
 | `ivo-ore-crown.ends.p2` | Ivo Serrat | comms | 4.61 s | 28 KB | -18.25 | -2.59 | `2310f4249e9a` |
 | `ivo-ore-crown.helix` | Ivo Serrat | comms | 16.54 s | 97 KB | -18.17 | -2.66 | `baa10564df32` |
 | `ivo-ore-crown.kade` | Ivo Serrat | comms | 9.59 s | 57 KB | -18.22 | -2.81 | `abaa329dda9c` |
-| `ivo-ore-crown.kade-options` | Ivo Serrat | comms | 12.29 s | 72 KB | -18.26 | -2.97 | `bc61758ed41d` |
+| `ivo-ore-crown.kade-options` | Ivo Serrat | comms | 12.59 s | 74 KB | -18 | -5.02 | `8910fbdb8a33` (re-rendered in M7-WORDS-03) |
 | `ivo-ore-crown.kade-options.p2` | Ivo Serrat | comms | 9.88 s | 58 KB | -18.22 | -2.68 | `05f7e7093f76` |
 | `ivo-ore-crown.kade.p2` | Ivo Serrat | comms | 14.41 s | 85 KB | -17.99 | -4.19 | `adb426aecf8f` (re-rendered in M7-WORDS-02) |
 | `ivo-ore-crown.meet` | Ivo Serrat | comms | 10.04 s | 59 KB | -18.15 | -2.87 | `884f671e07fc` |
@@ -323,7 +323,7 @@ Full hashes and measurements: `audio/voice/clean/index.json`.
 | `kade-crown-call.what` | Captain Kade | comms | 7.43 s | 44 KB | -18.15 | -2.85 | `c2af395ef5df` |
 | `kade-crownbreaker.again` | Captain Kade | comms | 5.46 s | 33 KB | -18.27 | -2.31 | `95bb4992aa1e` |
 | `kade-crownbreaker.fight-warn` | Captain Kade | comms | 5.54 s | 33 KB | -18.2 | -2.79 | `197416bc51bb` |
-| `kade-crownbreaker.fight-warn.p2` | Captain Kade | comms | 7.38 s | 44 KB | -18.27 | -2.99 | `4c086921c4e0` |
+| `kade-crownbreaker.fight-warn.p2` | Captain Kade | comms | 7.59 s | 45 KB | -17.98 | -4.72 | `566f34327f01` (re-rendered in M7-WORDS-03) |
 | `kade-crownbreaker.fight-warn.p3` | Captain Kade | comms | 4.49 s | 27 KB | -18.17 | -2.86 | `66ecb4ac16d7` |
 | `kade-crownbreaker.guns-warm` | Captain Kade | comms | 6.21 s | 37 KB | -18.22 | -2.89 | `8ad781a61822` |
 | `kade-crownbreaker.hail` | Captain Kade | comms | 6.13 s | 36 KB | -18.15 | -2.8 | `2fd16a8e8e22` |
@@ -424,11 +424,11 @@ Full hashes and measurements: `audio/voice/clean/index.json`.
 | `mara-no-captain.go` | Mara Venn | comms | 10.38 s | 61 KB | -18.24 | -2.82 | `da63d34ad53e` |
 | `mara-no-captain.kade` | Mara Venn | comms | 15.34 s | 90 KB | -18.17 | -2.91 | `dbfe5509eef9` |
 | `mara-no-captain.kepler` | Mara Venn | comms | 12.71 s | 75 KB | -18.2 | -3.01 | `78d7bee06ba3` |
-| `mara-no-captain.loaner` | Mara Venn | comms | 15.44 s | 91 KB | -18.22 | -2.55 | `a67c5cb2538e` |
-| `mara-no-captain.terms` | Mara Venn | comms | 9.41 s | 56 KB | -18.18 | -3.05 | `70eb2979e6b6` |
+| `mara-no-captain.loaner` | Mara Venn | comms | 15.77 s | 93 KB | -18.03 | -3.46 | `807681b73505` (re-rendered in M7-WORDS-03) |
+| `mara-no-captain.terms` | Mara Venn | comms | 9.94 s | 59 KB | -17.98 | -4.52 | `47e7ec388c07` (re-rendered in M7-WORDS-03) |
 | `mara-no-captain.terms.p2` | Mara Venn | comms | 10.01 s | 59 KB | -18.21 | -2.69 | `e0498136af9d` |
-| `mara-no-captain.waiting` | Mara Venn | comms | 14.21 s | 84 KB | -18.27 | -2.74 | `0077d3591731` |
-| `mara-no-captain.ways` | Mara Venn | comms | 13.51 s | 80 KB | -18.29 | -2.89 | `c478a80a90a0` |
+| `mara-no-captain.waiting` | Mara Venn | comms | 14.44 s | 85 KB | -18.02 | -4.03 | `781b7f95db39` (re-rendered in M7-WORDS-03) |
+| `mara-no-captain.ways` | Mara Venn | comms | 13.89 s | 82 KB | -17.99 | -3.3 | `26fd6eefc0a6` (re-rendered in M7-WORDS-03) |
 | `mara-no-captain.ways.p2` | Mara Venn | comms | 11.21 s | 66 KB | -18.24 | -3.08 | `41eac6915529` |
 | `mara-no-captain.you` | Mara Venn | comms | 4.83 s | 29 KB | -18.22 | -3.01 | `7d17046b1550` |
 | `mara-prize.cannon` | Mara Venn | comms | 9.61 s | 57 KB | -18.25 | -2.65 | `b94830f5af16` |
@@ -628,7 +628,7 @@ Full hashes and measurements: `audio/voice/clean/index.json`.
 | `rook-helix-gate.price` | Director Sable Rook | comms | 8.91 s | 53 KB | -18.13 | -2.9 | `0842b87df941` |
 | `rook-helix-gate.price.p2` | Director Sable Rook | comms | 9.76 s | 58 KB | -18.24 | -2.95 | `815efc3c112a` |
 | `rook-helix-gate.price.p3` | Director Sable Rook | comms | 7.29 s | 43 KB | -18.13 | -2.7 | `d9312f112bb0` |
-| `rook-helix-gate.ship` | Director Sable Rook | comms | 10.76 s | 64 KB | -18.29 | -2.38 | `cab2a4e1023d` |
+| `rook-helix-gate.ship` | Director Sable Rook | comms | 11.46 s | 68 KB | -18.04 | -4.63 | `256685e9435b` (re-rendered in M7-WORDS-03) |
 | `rook-helix-gate.ship.p2` | Director Sable Rook | comms | 6.08 s | 36 KB | -18.28 | -2.85 | `a2d25557e4b0` |
 | `rook-helix-gate.trust` | Director Sable Rook | comms | 9.61 s | 57 KB | -18.15 | -3 | `f08e397c037c` |
 | `rook-helix-gate.trust.p2` | Director Sable Rook | comms | 6.33 s | 38 KB | -18.09 | -3.06 | `9fa515f8e9bd` |
@@ -1089,6 +1089,22 @@ Whisper base.en (`tools/voice/asr-check.py`), word error per clip, scored with "
 | `pipbark.arcshell-hit-1` | PIP | intercom | 2.91 s | 18 KB | -18.1 | -3.24 | `8727f6499fac` (new) |
 | `pipbark.arcshell-hit-2` | PIP | intercom | 2.71 s | 16 KB | -18.06 | -3.18 | `a5750496ca2a` (new) |
 | `pipnews.calibration-done` | PIP | intercom | 9.31 s | 55 KB | -18.14 | -3.41 | `a3d26f84e2e7` (new) |
+
+## The passing lines in Arcshell (M7-WORDS-03; 7 clips re-rendered, 506 KB, 85.7 s)
+
+The owner asked (2026-12-07) for the lines held in M7-WORDS-02 to be re-recorded with the new words; Tikk keeps "strip your shields" as slang (`tikk-ember-run.heat`, not re-rendered). Mara (four lines) now says arcshell ("Knock its arcshell down", "It strips arcshells", "when its arcshell is down", "Arcshell first, then engines"); Kade, Rook and Ivo say arcwall for the boss's shield wall. Only the page that changed was re-rendered (`kade-crownbreaker.fight-warn.p2`; the first page of the others). Recipes from `node tools/voice/lines.ts`; two pronunciations added to `audio/voice/cast.json`: `Arcshells` (`ˈɑɹkʃˌɛlz`) and `Arcwall` (`ˈɑɹk wˈɔl`; the one-word form `ˈɑɹkwˌɔl` was heard as "aqua" in Ivo's and Rook's voices on the first pass, so it was rendered again with two stresses). Rendered with `node tools/voice/render.ts --stale` (`--list-stale` listed exactly these 7 and nothing after), each in its speaker's existing cast voice, through the same local tools, model, voices and dictionaries (SHA-256 checked on load). Offline, no paid calls, nothing downloaded.
+
+Whisper base.en (`tools/voice/asr-check.py`), word error per clip against its own text, scored with "arc shell" and "arc wall" heard as one word (the tool's own figure in brackets; then the old clip against the old text): `mara-no-captain.ways` 5.1% (10.3%, old 5.1%); `mara-no-captain.loaner` 11.1% (15.6%, old 11.1%); `mara-no-captain.terms` 3.2% (9.7%, old 3.2%); `mara-no-captain.waiting` 22.5% (22.5%, old 17.5%); `kade-crownbreaker.fight-warn.p2` 5.3% (15.8%, old 5.0%); `rook-helix-gate.ship` 3.6% (10.7%, old 3.4%); `ivo-ore-crown.kade-options` 9.4% (15.6%, old 9.1%). The rest of each figure is the recogniser's old habits on these clips (numbers written as digits, "ion" heard as "iron", "Dazzle" as "Davos"); the one new miss is "Arcshell first" at the start of Mara's waiting line, heard as "Arxell". Nobody has listened: candidate.
+
+| Clip | Speaker | Preset | Length | Size | LUFS | True peak dBTP | SHA-256 (first 12) |
+|---|---|---|---|---|---|---|---|
+| `mara-no-captain.ways` | Mara Venn | comms | 13.89 s | 82 KB | -17.99 | -3.3 | `26fd6eefc0a6` (re-rendered) |
+| `mara-no-captain.loaner` | Mara Venn | comms | 15.77 s | 93 KB | -18.03 | -3.46 | `807681b73505` (re-rendered) |
+| `mara-no-captain.terms` | Mara Venn | comms | 9.94 s | 59 KB | -17.98 | -4.52 | `47e7ec388c07` (re-rendered) |
+| `mara-no-captain.waiting` | Mara Venn | comms | 14.44 s | 85 KB | -18.02 | -4.03 | `781b7f95db39` (re-rendered) |
+| `kade-crownbreaker.fight-warn.p2` | Captain Kade | comms | 7.59 s | 45 KB | -17.98 | -4.72 | `566f34327f01` (re-rendered) |
+| `rook-helix-gate.ship` | Director Sable Rook | comms | 11.46 s | 68 KB | -18.04 | -4.63 | `256685e9435b` (re-rendered) |
+| `ivo-ore-crown.kade-options` | Ivo Serrat | comms | 12.59 s | 74 KB | -18 | -5.02 | `8910fbdb8a33` (re-rendered) |
 
 ## Checks
 

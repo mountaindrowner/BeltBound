@@ -15,10 +15,10 @@
     },
     {
       "id": "module.sigil.arc-chain",
-      "name": "Arc chain",
+      "name": "Chain bolt",
       "price": 2400,
       "sigil": { "kind": "spell", "icon": "sigil-arc-chain", "shieldCostPermille": 200, "cooldownSeconds": 7, "holdSeconds": 1.5, "spell": { "kind": "arc-chain", "damage": 40, "jumpPermille": 700, "jumps": 3, "reach": 260, "coneDegrees": 70, "jumpRange": 150, "hullPermille": 400, "shieldPermille": 1300, "disablePermille": 2000 } },
-      "description": "Ion lightning at your lock, or the nearest hostile ahead, then up to 3 jumps to ships or missiles nearby, 30% weaker each time. Costs 20% of the Arcshell."
+      "description": "A bolt of ion lightning at your lock, or the nearest hostile ahead, then up to 3 jumps to ships or missiles nearby, 30% weaker each time. Costs 20% of the Arcshell."
     },
     {
       "id": "module.sigil.sunseed",

@@ -32,7 +32,7 @@ export interface IntroBeat {
 }
 
 export const INTRO_BEATS: readonly IntroBeat[] = [
-  { id: 'scene.intro.01-reach', kicker: 'The Vesper Reach', text: 'The Weave of all magic: nine hundred pages of ancient manuscript.\nThen someone really smart measured it, gauged it, attached screens.\nMagic is engineering now.', speaker: null, mood: 'calm', cue: 'intro.whoosh', cueAt: 0 },
+  { id: 'scene.intro.01-reach', kicker: 'The Vesper Reach', text: 'The manuscripts say the Weave of all magic is older than the stars, wiser than kings, and… it goes on like that. Nine hundred pages.\nThen someone really smart measured it, gauged it, attached screens.\nMagic is engineering now.', speaker: null, mood: 'calm', cue: 'intro.whoosh', cueAt: 0 },
   { id: 'scene.intro.02-meridian', kicker: 'The Meridian Combine', text: "The Meridian Combine ran eight systems' gates on humstone, tuned to the percent.\nThen the gates failed, and the Combine with them.\nNobody has a table for that.", speaker: null, mood: 'calm', cue: 'intro.fail', cueAt: GATE_FAILS_MS },
   { id: 'scene.intro.03-rim', kicker: 'The rim', text: 'Now the rim is open again: claims for the taking, salvage crews, factions with plans, and things that drift in from deep space.', speaker: null, mood: 'tension', cue: 'intro.whoosh', cueAt: 0 },
   { id: 'scene.intro.04-transit', kicker: 'Calloway Survey & Freight', text: 'You signed with Calloway Survey & Freight. They gave you a worn Kestrel survey-miner, a dormant claim transponder and a navigation assistant called PIP.', speaker: null, mood: 'explore', cue: 'intro.signal', cueAt: 2600 },

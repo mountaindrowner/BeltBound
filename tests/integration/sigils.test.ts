@@ -110,7 +110,7 @@ describe('sigil sockets and the four sigils', () => {
   it('fits like a module: only in a socket, one of each, and at most two spells (one per spell button)', () => {
     expect(slotBlocker(content, JACKAL, 'weapon-1', ARC, {})).toMatch(/needs a sigil slot/);
     expect(slotBlocker(content, JACKAL, 'sigil-1', 'module.weapon.autocannon-mk1', {})).toMatch(/needs a weapon slot/);
-    expect(slotBlocker(content, JACKAL, 'sigil-2', ARC, { 'sigil-1': ARC })).toMatch(/Only one Arc chain/);
+    expect(slotBlocker(content, JACKAL, 'sigil-2', ARC, { 'sigil-1': ARC })).toMatch(/Only one Chain bolt/);
     expect(slotBlocker(content, 'hull.union.dredger', 'sigil-3', FOLD, { 'sigil-1': ARC, 'sigil-2': SEED })).toBe('2 spell sigils at most, one for each spell button');
     expect(slotBlocker(content, 'hull.union.dredger', 'sigil-3', WARD, { 'sigil-1': ARC, 'sigil-2': SEED })).toBeNull();
     const stats = shipStats(content, flying({ 'sigil-1': WARD, 'sigil-2': ARC }));
@@ -172,7 +172,7 @@ describe('casting', () => {
   });
 });
 
-describe('Arc chain', () => {
+describe('Chain bolt (module.sigil.arc-chain)', () => {
   it('strikes the locked target, then jumps to up to three more hostiles or missiles, weaker each jump; ion wears down shields and the disable meter', () => {
     let s = flying({ 'sigil-1': ARC });
     const lead = hostile(s, 'enemy.red-wake.missile-raider', 1, 220, 0);
@@ -450,8 +450,8 @@ describe('the flight HUD, the Workshop and the ship page', () => {
     const instance = Object.entries(s.modules).find(([, m]) => m === ARC)![0];
     s = must(content, s, { type: 'Install', instance, slot: 'sigil-1', expectedFitVersion: s.fitVersion });
     const fitted = selectShipStatus(content, s);
-    expect(fitted.sockets.find((x) => x.slot === 'sigil-1')).toMatchObject({ module: 'Arc chain', moduleId: ARC });
-    expect(fitted.advanced.find((r) => r.label === 'Spells')?.value).toMatch(/^Q Arc chain, \d+ Arcshell, 7 s$/);
+    expect(fitted.sockets.find((x) => x.slot === 'sigil-1')).toMatchObject({ module: 'Chain bolt', moduleId: ARC });
+    expect(fitted.advanced.find((r) => r.label === 'Spells')?.value).toMatch(/^Q Chain bolt, \d+ Arcshell, 7 s$/);
   });
 });
 
