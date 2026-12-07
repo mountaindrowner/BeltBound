@@ -17,6 +17,8 @@ Each hull twice, before (today's game, commit `a833062`) on the left and after o
 
 Made by `node tools/qa/reseat-sheet.ts render <dir>` (once on the tree before the change, once after) and `node tools/qa/reseat-sheet.ts sheets <before> <after> docs/design/hardpoints/reseat`.
 
+`lantern-explainer.png`: the Lantern before and after at 8x, its extra spot (`extra-1`) circled in each, for the owner's open question about it. Made by `node tools/qa/reseat-sheet.ts explain <before> <after> hull.vela.lantern extra-1 docs/design/hardpoints/reseat/lantern-explainer.png "before: extra gun spot on the right side" "after: the same spot as a turret in the middle"`.
+
 ## How each rule was applied
 
 1. **A base touches the ship along a full edge.** Every edge gun's base is a flat plate whose wide edge (the seam) lies on the hull's own outline along one straight face, every seam pixel on the face, nothing past the face's end, no other base pixel on the hull. There are no more "touching a rounded edge" seats. Tested on every seat.
@@ -25,28 +27,29 @@ Made by `node tools/qa/reseat-sheet.ts render <dir>` (once on the tree before th
 4. **Turrets inside the outline, apart, never over an edge.** Every ring pixel is on the hull, every two rings are at least one clear pixel apart, and no ring lies under an edge gun or a rack. Rings are 12 px (the even-width ring) on every hull whose mirror line falls between two pixels (and on the asymmetric hulls), so a ring on the line is exactly centred; 11 px only on the Mothership, whose mirror line runs through a pixel column. A pair that will not fit apart first moves apart, then goes onto the mirror line one behind the other, and only if neither fits does it change (see "Mount changes").
 5. **Missile racks built into the hull.** A missile pod on an edge seat is now a rack of tubes set into the hull at the seat, its outer edge on the face, and nothing that turns. Every edge seat leaves room for one (4 deep by 5 long with the long plate, 3 by 3 with the short one), so a pod can be fitted on any spot. On a turret spot it is a deck rack with no ring.
 6. **Turrets keep the outline; side-gun parts drop it.** Bases, barrels and racks have no outline; turret kits and rings keep it. Because the outline-free plate read too small (the lead's note and the Kestrel zoom), the plate is the longer, flatter one the owner allowed: **5 px long, 2 deep** (6 on the mirror line). Where a face is too short for it (a rounded wing tip, a narrow prong) the **short plate** (3 px, the long one without its end columns) is used; on the Wasp's needle nose, the only face for its centred nose gun is 2 px wide, so it takes a 2 px **tip plate**.
-7. **No overlapping turrets; exact mirror symmetry.** Mirrored pairs are seated together and drawn as exact pixel mirrors for every gun kit (tested), including the owner's Kestrel and Hammerhead placements.
+7. **No overlapping turrets; exact mirror symmetry.** Mirrored pairs are seated together and drawn as exact pixel mirrors for every gun kit (tested), including the owner's Kestrel, Hammerhead and Meridian One placements.
 
-The owner's examples are matched exactly: Kestrel `weapon-1` and `extra-1` on the outer walls of the two nose prongs, on the owner's rows (-20 to -16, centred on -18), mirrored; one 12 px turret (`extra-2`) centred on the mirror line at 0,7. Hammerhead `extra-3` and `extra-4` are racks built into both ends of the rear bar, centred on the bar's end wall, mirrored.
+The owner's examples are matched exactly: Kestrel `weapon-1` and `extra-1` on the outer walls of the two nose prongs, on the owner's rows (-20 to -16, centred on -18), mirrored; one 12 px turret (`extra-2`) centred on the mirror line at 0,7. Hammerhead `extra-3` and `extra-4` are racks built into both ends of the rear bar, centred on the bar's end wall, mirrored. Meridian One `weapon-1` and `weapon-2` (owner, 2026-12-07) are a mirrored pair of side guns on the two flat side faces of the nose.
 
 ## Mount changes (mechanics)
 
-Every hull keeps its number of built-in guns and extra spots, and every slot and spot keeps its id, so saves load unchanged (no save schema change). Eight spots change mount kind; this changes where those guns can fire (their arcs in `content/hull-arcs.json`), not what can be fitted there (weapons fit any mount; point defence fits every mount; mining lasers only fixed spots, and no fixed spot changed).
+Every hull keeps its number of built-in guns and extra spots, and every slot and spot keeps its id, so saves load unchanged (no save schema change). Ten spots change mount kind; this changes where those guns can fire (their arcs in `content/hull-arcs.json`), not what can be fitted there (weapons fit any mount; point defence fits every mount; mining lasers only fixed spots, and no fixed spot changed).
 
 | Hull | Spot | Before | After | Why |
 |---|---|---|---|---|
 | Kestrel | extra-1 | turret | port (side gun on the left nose prong) | Owner's example |
 | Hammerhead | extra-3, extra-4 | turret pair | port and starboard (racks in the rear bar's ends) | Owner's example |
+| Meridian One | weapon-1, weapon-2 | turret pair | port and starboard side guns on the nose's flat side faces | Owner, 2026-12-07: the rules had stacked the two turrets on the nose tip, which read cramped |
 | Needle | extra-1, extra-2 | turret pair | port and starboard side guns | No room for two rings apart, side by side or on the mirror line |
 | Reliquary | extra-1, extra-2 | turret pair | port and starboard guns on the tail's forward face | Same |
 | Lantern | extra-1 | starboard | turret, centred on the mirror line | No straight face for a base anywhere in reach on that side: a base there would float or its barrel would cross the hull |
 
-The owner's rule 4 says "if two won't fit apart, the ship gets one, centred". Taken literally that removes a spot, which would break saves that opened or fitted it, so it was not applied that way: the pair keeps both spots and becomes two mirrored side guns instead. This needs the owner's answer (see "Open questions").
+The owner's rule 4 says "if two won't fit apart, the ship gets one, centred". Taken literally that removes a spot, which would break saves that opened or fitted it, so it was not applied that way: the pair keeps both spots and becomes two mirrored side guns instead. The owner agreed on 2026-12-07 (see "Owner answers").
 
 ## Other notable moves
 
 - **Manta** `weapon-1`/`weapon-2`: the hull's edges are stepped curves with no straight run near the old points, so the guns moved 27 px to the wing ends (the outer walls, 5 rows straight), as rule 2 allows. A big visual and arc change.
-- **Meridian One** `weapon-1`/`weapon-2`: the two turrets could not fit apart on the ring; they now sit one behind the other on the mirror line in the nose (28 and 21 px moves).
+- **Meridian One** `weapon-1`/`weapon-2` (owner, 2026-12-07): the two turrets on the ring's front arms could not stay there (their rings did not fit wholly on the arms); the rules first stacked them one behind the other on the nose tip, which the owner found cramped. They are now a mirrored pair of side guns on the nose's two flat side faces (its widest run, rows -59 to -54), long plates flush at the face's front end, hinges at -11,-57 and 11,-57, barrels forward at rest: 16.6 px from the original points. Each fires over 138 degrees centred 49 degrees off the nose to its own side (was 356 degrees as a turret). No TTK row changed (no fight in `ttk.ts` flies the Meridian One).
 - **Forge Ark** `weapon-1`/`weapon-2`: from the claws' side walls (a corner contact) to their forward faces, 20 px; `weapon-3`/`weapon-4` 10 px.
 - **Titan** `weapon-3`/`weapon-4` 15 px, **Mole** `extra-1`/`extra-2` 11 px (rings moved inside the hull and apart).
 - **Wasp** `weapon-1`: the centred nose gun on the needle tip with the tip plate.
@@ -74,12 +77,13 @@ Before (`a833062`) and after, only rows flown on the re-seated Shade and one Jac
 
 No fight changed between beaten and not beaten.
 
-## Open questions for the owner
+## Owner answers (2026-12-07)
 
-1. Rule 4 ("the ship gets one, centred"): should a hull with no room for two turrets really lose a spot? Suggested answer: no; keep both spots as a mirrored pair of side guns, as done here for the Needle and Reliquary, so no save loses a spot.
-2. The long plate (5 by 2) with a short (3 by 2) and tip (2 by 2) fallback: do they read as bolted on? Suggested answer: yes for now; look at the Kestrel prongs and the Pipit on the small sheet.
-3. The Manta's front guns moved to its wing tips because its curved edge has no flat place to bolt a base. Keep that? Suggested answer: yes, until the Manta's art gets two flat gun pads near the head.
-4. The Lantern's lone extra spot became a centred turret because its side has no flat place for a base. Keep that? Suggested answer: yes.
+1. Rule 4 ("the ship gets one, centred"): a hull with no room for two turrets keeps both spots as a mirrored pair of side guns (Needle, Reliquary). **Yes.**
+2. The long plate (5 by 2) with short (3 by 2) and tip (2 by 2) fallbacks reads as bolted on. **Yes.**
+3. The Manta's front guns on its wing tips. **Yes, for now.**
+4. The Lantern's lone extra spot as a centred turret: the owner asked for a picture, `lantern-explainer.png` (the Lantern before and after at 8x, the spot circled in each). Still open: keep the Lantern's extra spot as a turret in the middle? Suggested answer: yes, because its right side has no flat place to bolt a gun base.
+5. Meridian One: the owner asked for the two nose guns on the nose's flat side faces instead of stacked on the tip. **Done** (OWNER_SEATS in `tools/art/hardpoint-plan.ts`).
 
 ## Per hull: what moved
 
@@ -134,8 +138,8 @@ Built-in guns 8 -> 8, extra spots 4 -> 4.
 ### Meridian One (C)
 Built-in guns 8 -> 8, extra spots 0 -> 0.
 
-- weapon-1: turret ring -> turret ring (centred); at -18,-42 -> 0,-64 (28.4 px); axis
-- weapon-2: turret ring -> turret ring (centred); at 18,-42 -> 0,-52 (20.6 px); axis
+- weapon-1: **mount turret -> port**; turret ring -> port wall; at -18,-42 -> -11,-57 (16.6 px); owner
+- weapon-2: **mount turret -> starboard**; turret ring -> starboard wall; at 18,-42 -> 11,-57 (16.6 px); owner
 - weapon-3: port wall -> port wall (short plate); at -46,-21 -> -47,-20 (1.4 px); tip
 - weapon-4: starboard wall -> starboard wall (short plate); at 46,-21 -> 47,-20 (1.4 px); tip
 - weapon-5: port wall -> port wall (short plate); at -46,18 -> -47,19 (1.4 px); tip
@@ -385,4 +389,3 @@ Built-in guns 2 -> 2, extra spots 2 -> 2.
 - weapon-2: at 13,-3 -> 14,-1 (2.2 px); tip
 - extra-1: at -13,11 -> -14,8 (3.2 px); held
 - extra-2: at 13,11 -> 14,8 (3.2 px); held
-

@@ -2997,21 +2997,19 @@
         {
           "id": "weapon-1",
           "type": "weapon",
-          "mount": "turret",
-          "at": [0, -64],
+          "mount": "port",
+          "at": [-11, -57],
           "seat": {
-            "on": "top",
-            "hand": "centre"
+            "on": "port"
           }
         },
         {
           "id": "weapon-2",
           "type": "weapon",
-          "mount": "turret",
-          "at": [0, -52],
+          "mount": "starboard",
+          "at": [11, -57],
           "seat": {
-            "on": "top",
-            "hand": "centre"
+            "on": "starboard"
           }
         },
         {

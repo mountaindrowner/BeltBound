@@ -73,6 +73,10 @@ export const UNMARKED_MINING_KEPT: Readonly<Record<string, number>> = { 'hull.un
  * - Hammerhead (third send): missile racks built into the two ends of the rear bar, flush with its outer edge and
  *   mirrored: extra-3 and extra-4 become port and starboard mounts on the bar's end walls (rows 30..38), the base
  *   centred on each wall so a rack set in there fills the bar's end.
+ * - Meridian One (owner, 2026-12-07): the two nose guns go on the two flat side faces of the nose (its widest run,
+ *   rows -59..-54, outline columns -10 and 9) as an exact mirrored pair of side guns, flush long plates at the face's
+ *   front end, barrels forward at rest. The rules stacked them as two turrets on the mirror line, which read cramped;
+ *   weapon-1 and weapon-2 become port and starboard mounts (ids and count kept).
  */
 export const OWNER_SEATS: Readonly<Record<string, Readonly<Record<string, OwnerSeat>>>> = {
   'hull.union.kestrel': {
@@ -83,6 +87,10 @@ export const OWNER_SEATS: Readonly<Record<string, Readonly<Record<string, OwnerS
   'hull.union.hammerhead': {
     'extra-3': { mount: 'port', on: 'port', seam: [-29, 32] },
     'extra-4': { mount: 'starboard', on: 'starboard', seam: [28, 32] },
+  },
+  'hull.meridian.meridian-one': {
+    'weapon-1': { mount: 'port', on: 'port', seam: [-10, -59] },
+    'weapon-2': { mount: 'starboard', on: 'starboard', seam: [9, -59] },
   },
 };
 
@@ -159,7 +167,7 @@ export function computePlan(marks: readonly OwnerHullMarks[], hulls: readonly Hu
       seatSnap: SEAT_SNAP,
       inwardPenalty: INWARD_PENALTY,
       tipBonus: TIP_BONUS,
-      ownerSeats: 'docs/design/hardpoints/gun-placer/owner-sends.json: Kestrel (prong guns, centred turret) and Hammerhead (rear-bar racks), tools/art/hardpoint-plan.ts OWNER_SEATS',
+      ownerSeats: 'docs/design/hardpoints/gun-placer/owner-sends.json: Kestrel (prong guns, centred turret) and Hammerhead (rear-bar racks); Meridian One (nose side guns, owner 2026-12-07); tools/art/hardpoint-plan.ts OWNER_SEATS',
     },
     hulls: out,
   };

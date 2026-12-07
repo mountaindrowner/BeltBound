@@ -27,7 +27,7 @@
     "seatSnap": 3,
     "inwardPenalty": 4,
     "tipBonus": 2,
-    "ownerSeats": "docs/design/hardpoints/gun-placer/owner-sends.json: Kestrel (prong guns, centred turret) and Hammerhead (rear-bar racks), tools/art/hardpoint-plan.ts OWNER_SEATS"
+    "ownerSeats": "docs/design/hardpoints/gun-placer/owner-sends.json: Kestrel (prong guns, centred turret) and Hammerhead (rear-bar racks); Meridian One (nose side guns, owner 2026-12-07); tools/art/hardpoint-plan.ts OWNER_SEATS"
   },
   "hulls": [
     {
@@ -1550,41 +1550,39 @@
         {
           "id": "weapon-1",
           "what": "gun",
-          "at": [0, -64],
-          "mount": "turret",
+          "at": [-11, -57],
+          "mount": "port",
           "marked": [-19, -42],
-          "placed": "centre",
+          "placed": "pair",
           "moved": 1,
           "solidity": 0.984,
           "seat": {
-            "on": "top",
-            "hand": "centre"
+            "on": "port"
           },
           "seated": {
             "from": [-18, -42],
-            "moved": 28.4,
+            "moved": 16.6,
             "shift": 0,
-            "align": "axis"
+            "align": "owner"
           }
         },
         {
           "id": "weapon-2",
           "what": "gun",
-          "at": [0, -52],
-          "mount": "turret",
+          "at": [11, -57],
+          "mount": "starboard",
           "marked": [17, -42],
-          "placed": "centre",
+          "placed": "pair",
           "moved": 1,
           "solidity": 0.984,
           "seat": {
-            "on": "top",
-            "hand": "centre"
+            "on": "starboard"
           },
           "seated": {
             "from": [18, -42],
-            "moved": 20.6,
+            "moved": 16.6,
             "shift": 0,
-            "align": "axis"
+            "align": "owner"
           }
         },
         {
@@ -1728,7 +1726,6 @@
       ],
       "extras": [],
       "remarks": [
-        "weapon-1 and weapon-2 (turrets) would not fit apart side by side: both on the mirror line, at 0,-64 and 0,-52",
         "weapon-3 (port) seated on a port face (tip) 3.8 px from its hardpoint -42,-18; hinge at -47,-20",
         "weapon-4 (starboard) seated on a starboard face (tip) 3.8 px from its hardpoint 42,-18; hinge at 47,-20",
         "weapon-5 (port) seated on a port face (tip) 3.8 px from its hardpoint -42,18; hinge at -47,19",

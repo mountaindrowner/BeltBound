@@ -1211,29 +1211,29 @@
       "guns": {
         "weapon-1": {
           "at": [
-            0,
-            -64
+            -11,
+            -57
           ],
-          "raised": true,
-          "platePx": 0,
+          "raised": false,
+          "platePx": 3,
           "clear": [
             {
-              "centre": 0,
-              "width": 356
+              "centre": -49,
+              "width": 138
             }
           ]
         },
         "weapon-2": {
           "at": [
-            0,
-            -52
+            11,
+            -57
           ],
-          "raised": true,
-          "platePx": 0,
+          "raised": false,
+          "platePx": 3,
           "clear": [
             {
-              "centre": 0,
-              "width": 356
+              "centre": 49,
+              "width": 138
             }
           ]
         },

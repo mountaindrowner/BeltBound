@@ -417,6 +417,29 @@ describe('every gun on every hull (the tracked content and art)', () => {
     }
   });
 
+  it('the owner\'s Meridian One (2026-12-07): the two nose guns are a mirrored pair of side guns on the nose\'s two flat side faces, not two turrets stacked on its tip', () => {
+    const mo = content.hulls.get('hull.meridian.meridian-one')!;
+    const mask = maskOfHull(mo);
+    const port = mo.slots.find((s) => s.id === 'weapon-1')!;
+    const star = mo.slots.find((s) => s.id === 'weapon-2')!;
+    expect([port.mount, port.seat, port.at, star.mount, star.seat, star.at]).toEqual(['port', { on: 'port' }, [-11, -57], 'starboard', { on: 'starboard' }, [11, -57]]);
+    // No turret is left on the hull (the two nose guns were its only turrets).
+    expect([...mo.slots, ...mo.extraMounts].filter((s) => s.mount === 'turret')).toEqual([]);
+    for (const [s, on, col] of [[port, 'port', -10], [star, 'starboard', 9]] as const) {
+      const f = seatFootprint(mask, on, s.at!);
+      // The nose's widest run (rows -59..-54) is its flat side face; the long plate's seam on its outline column, at its front end.
+      expect(f.seam.map(([x, y]) => [x - mask.pivot[0], y - mask.pivot[1]])).toEqual([-59, -58, -57, -56, -55].map((y) => [col, y]));
+      expect(checkSeat(mask, f)).toMatchObject({ flush: true, clear: true, rimClear: true, barrelClear: true, rackInside: true });
+    }
+    for (const g of GUN_KITS) {
+      const draw = (s: typeof port): string[] => {
+        const k = seatedKit(registry, `kit.module.${g}`, s.seat, s.mount!);
+        return [...placed(mask, k.base, s.at!), ...placed(mask, k.gun, s.at!)].sort();
+      };
+      expect(draw(star), g).toEqual(draw(port).map((k) => k.split(',').map(Number) as [number, number]).map(([x, y]) => key([2 * mask.pivot[0] - 1 - x, y])).sort());
+    }
+  });
+
   it('spots the rules could not keep as they were change mount kind, listed, ids and counts kept: turret pairs with no room for two rings become mirrored side guns, a lone side gun with no clean seat a centred turret', () => {
     const converted = Object.fromEntries(plan.filter((p) => p.converted !== undefined).map((p) => [p.hull, p.converted!.map((c) => [c.id, c.from, c.to])]));
     expect(converted).toEqual({
