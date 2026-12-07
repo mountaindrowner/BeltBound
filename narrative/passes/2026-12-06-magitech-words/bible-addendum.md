@@ -1,5 +1,7 @@
 # Magitech canon addendum (draft for owner approval)
 
+> **Owner, 2026-12-07: approved in spirit**, with a tone change: "keep it from being too convoluted, but make it feel cool and mystical"; familiar words stay readable "with a magical flair"; "magic" is used the way we use "science"; target lock stays mechanical. Until the vocabulary styling is chosen (`../2026-12-07-magitech-voice/vocabulary-options.md`), read every bar and item name below (ward, ring, lock, settle) as the B styling, which may change. Section 8 is updated below. Status of each question: `questions.md`.
+
 Ticket Magitech R4, part 1, 2026-12-06. **Candidate, pending owner review.** Nothing in `content/`, `src/` or `audio/` changes until the owner approves this addendum and then the text in `inventory.md`. Open decisions are in `questions.md`, each with a suggested answer.
 
 Sources: owner decisions of 2026-12-06 (`docs/production/DECISIONS.md`, both entries of that date), `docs/adr/0003-magitech-direction.md`, `docs/design/magitech/RETROFIT_PLAN.md` §2, `docs/design/magitech/README.md`. Authority for how it is written: the owner's bible (`narrative/doctrine/MASTER_GAME_NARRATIVE_AND_DIALOGUE_BIBLE_V4.md`), its three laws of magic (line 71) and the seven questions for a science-fiction premise (IV.2, lines 941-953).
@@ -56,9 +58,9 @@ The short version: **the Reach runs on tuned crystal the way a port runs on dies
 ## 8. How people talk about it
 
 - **Register.** Trade talk. Humstone is "humstone" or "stone"; the core is "the core"; wards, ring, lock and settle as on the HUD; tuning, tuning kit, clasp, seat, seam. People talk about it the way they talk about fuel and hulls: cost, wear, who sold it.
-- **"Magic."** The UI, the codex and PIP never say it. People rarely do; for most it is "tuning" or "crystal work". An outsider or a child might call it magic, once (question 9).
-- **Never:** mana, spell, arcane, mystic, enchanted, sorcery, wizard, rune, ancient power, destiny, the old magic, chosen. No stock fantasy metaphors (bible line 47); images come from the speaker's work.
-- **"Shield" is the old word.** Many spacers still say shields, the way people keep an old word for a new thing. The game's own words (HUD, items, codex, PIP) say ward. This is what lets voiced character lines that say "shields" stand (question 4).
+- **"Magic."** (updated 2026-12-07) Used the way we use "science": the big word for the whole system, said when someone means all of it, not for any one part. The Reach's own name for the craft is Magitech (vocabulary options); day to day it is "tuning" or "crystal work".
+- **Mystical, in measure** (updated 2026-12-07; was a "never" list). The owner wants it to feel cool and mystical. Sigils and named spells are allowed (`docs/design/magitech/runes-and-spells.md`), and the mystical peoples (the Quor, the Chantry, any new magical people) may sound it. Still never: mana, destiny, the chosen one, ancient power as a plot answer, or stock fantasy metaphors (bible line 47); images still come from the speaker's work, and nothing mystical may make a sentence hard to read.
+- **"Shield"** (updated 2026-12-07). The owner: "we can make it, shields." The recorded lines that say shields stand. Whether the bar and the gear also say Shield, or the gear says Ward ("ward gear casts the shield", styling D), is the vocabulary choice.
 - **PIP** reports readings: "Ward at zero." "Ring 80, guns throttled." "Core: 40 of 40." He is a cheap model, so he has no opinions on crystal theory, and he never calls it magic. His card does not change (`narrative/style/character-voices.md:5-16`).
 - **Per speaker** (cards unchanged; this is only what each would notice): Mara, what it costs and whether it works; Ivo, the licence and the spec sheet; Brrk, how many, counted in threes; Tikk, the invoice; Kade, a locked crystal as an expense; Rook, the Helix standard she signed; Prism-Under-Rain, the pitch; Quill, the graph of what Prism hears; the translator, its own bracketed self-importance (resonance is not a language it supports).
 

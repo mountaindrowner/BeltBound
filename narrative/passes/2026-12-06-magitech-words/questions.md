@@ -2,6 +2,39 @@
 
 Ticket Magitech R4, part 1, 2026-12-06. Each question is in plain words with a suggested answer. Saying "yes to all" accepts every suggestion. Nothing is applied until you answer; then the text in `inventory.md` goes into the game and the changed voice clips are re-rendered.
 
+## Status after the owner's answers of 2026-12-07
+
+| # | Question | Status |
+|---|---|---|
+| 1 | The canon | **Answered: yes in spirit.** "Keep it from being too convoluted, but make it feel cool and mystical." The addendum's "never mystic" rule is softened (addendum §8). |
+| 2 | The word on the heat bar | **Open:** part of the vocabulary choice (styling D keeps "Heat" and says "LOCKED" when guns stop). |
+| 3 | Heat in the world | **Open:** part of the vocabulary choice; heat in the world stays under every styling except C. |
+| 4 | "Shields" in recorded lines | **Answered:** "we can make it, shields." The recorded lines stay. New ask: show the shield on the ship itself, and a sound when it goes (for the art and sound phases, R2/R5 and R6). |
+| 5 | The Power core item | **Answered:** keep the name, with "a slight flair for the magic part" in its description. |
+| 6 | The ship's power | **Answered:** keep it understandable, with magical flair ("same thing with the core"). |
+| 7 | Colony power | **Answered:** keep the names, add a magical flair in descriptions, "but understandable". |
+| 8 | Gun names and damage types | **Open:** part of the vocabulary choice. Target lock stays mechanical (owner). |
+| 9 | The word "magic" | **Answered:** used like "science": for the whole system only. Magitech or another word names the field (options in the vocabulary file). |
+| 10 | The Combine and humstone | **Answered: yes.** |
+| 11 | Red and green | **Answered: yes,** bad tuning. |
+| 12 | Violet that is not magic | **Answered: yes,** keep the words for now. |
+| 13 | Text inside the simulation code | **Open:** asked again in plain words below. |
+| 14 | New names (Ward booster and the rest) | **Answered: yes.** With "shields" kept, see the new open question on Ward gear and a Shield bar. |
+| 15 | Approved text goes in with its recordings | **Answered: yes in spirit** ("make sure that relevant texts are changed"). |
+| 16 | The Quor's teaching on screen | **Replaced** by the opening proposal (`../2026-12-07-magitech-voice/opening-proposal.md`), which shows it in play. |
+
+### Still open (each with a suggested answer)
+
+1. **Which set of words?** Four complete stylings are in `../2026-12-07-magitech-voice/vocabulary-options.md`: A keeps every word and only renames quartz to humstone; B uses ward, ring and locked on screen; C goes full sorcery (aegis, song, runes); D keeps Shield, Heat, Power and Lock on screen and puts the magic in what things are made of (humstone core, ward gear, sigils, spells). This choice also settles questions 2, 3 and 8. *Suggested: D. It reads at a glance on a phone and still feels like magic. It re-records 10 clips.*
+2. **Ward gear with a Shield bar.** In D, the bar says Shield, while the gear you approved says Ward (Ward booster, Ward coil, Ward array, Ward wall, Helix ward frigate). The idea: a ward is the stone that casts the shield. Is that clear enough, or should the gear go back to Shield names? *Suggested: keep the Ward gear. If you prefer Shield names, 7 fewer clips need re-recording.*
+3. **Words inside the game-rules code.** A few messages the player sees, such as "Knock its shields down first", are typed inside the part of the code that runs the game's rules. The Magitech plan promised not to touch that part, so the rules cannot change by accident. Changing only the words there is safe, and the tests check that no rule moved. May we change those words? *Suggested: yes, words only.*
+4. **How the opening shows the magic.** Option A names humstone in one intro slide and then shows the magic bit by bit as you play (the core hums, the buoys tune it, the shield shows, the wrecks ring). Option B rewrites the intro around singing gates and stones, so you know from the first second. Details in `../2026-12-07-magitech-voice/opening-proposal.md`. *Suggested: A, plus B's first slide if you want a stronger start.*
+5. **Which new magical people first?** Four proposals in `../2026-12-07-magitech-voice/magical-races.md`: the Chantry (the wood-and-crystal order you have seen), the Nivi (snowflake ward-growers in the comet), the Auren (living aurora in humstone cages) and the Druse (soft people in humstone geodes). *Suggested: the Chantry first, then the Druse.*
+6. **A name clash.** The Chantry's first ship is called Lantern, and the game already has a human survey hull called Lantern. Which one changes? *Suggested: rename the Chantry's ship, for example to "Taper" (a thin church candle); the human Lantern is already in players' games.*
+7. **New peoples are new scope.** The masterplan has twelve species. Adding magical peoples means new species cards, voice cards, ships, art and recordings, done as their own tickets after the word change. Is that the plan? *Suggested: yes, one people at a time, starting with the one you pick.*
+
+## The questions of 2026-12-06 (as asked)
+
 1. **The canon.** Do you approve the addendum (`bible-addendum.md`): humstone is a crystal that hums when worked and is used like any other engineering material; wards, the ring and the core work exactly as shields, heat and power do now; the Quor first taught the Reach to tune it; red and green magic are badly tuned stones? *Suggested: yes.*
 
 2. **The word on the heat bar.** The bar would read "Ring 40". When it stops your guns it reads "LOCKED 3s", and as it falls the game says it "settles". Is "Ring" the word you want? (The other word that fits is "Hum", as in humstone; "Ring" matches what you said, "the crystal ringing".) *Suggested: Ring, locked and settles.*
