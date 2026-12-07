@@ -20,7 +20,36 @@
     "picks": "one pick per scene, and a second (.alt) where two takes are both good, for the owner to choose",
     "estimate": "about 375-400 generations; hard stop at 420 own spend or a balance of 3939.1"
   },
-  "attempts": [],
+  "attempts": [
+    {
+      "key": "round2",
+      "assetId": "scene.intro.01-reach.magic",
+      "reason": "round 1 take (1.png) is on brief; a second take with the same prompt and references for an alternative pick"
+    },
+    {
+      "key": "round2",
+      "assetId": "scene.intro.02-meridian.magic",
+      "reason": "round 1 take (1.png) is on brief; a second take with the same prompt and references for an alternative pick"
+    },
+    {
+      "key": "round2",
+      "assetId": "scene.intro.03-rim.magic",
+      "reason": "round 1 take (1.png) has the violet veins, violet engine fire and a clear castle sanctum, but nothing strange drifting in from deep space; the drifter is spelled out and placed at the left edge",
+      "prompt": "Original 16-bit sci-fi space adventure pixel art cinematic scene, true native pixel art at one pixel per pixel, crisp hard pixels, no anti-aliasing, no blur, no smooth gradients (deliberate ordered dithering instead), light from the upper left, deep navy space with industrial ochre, steel grey and coolant teal accents and glowing violet humstone magic, strong readable silhouettes. Far in the future, magic is measured engineering: violet crystal and sigils held in steel instruments with gauges and cables. A busy frontier space dock on the rim of an asteroid belt: a worn wheel-shaped station with docking arms, cargo cranes and many lit windows on the right, small mining ships, tugs and boxy cargo haulers coming and going with bright violet engine flames, the near asteroids on the left cracked with glowing violet humstone crystal veins, a ringed planet beyond. Far off in the upper middle, small: a sanctum, a little rock spinning inside a clear violet bubble of light, a tiny old stone castle with towers standing on the rock and a thin steel ring around the bubble. At the far left edge, half hidden among the dark rocks, something strange drifting in from deep space: a large dark angular unknown shape, not a ship and not a rock, with three cold pale green-white lights along it. Lively, scrappy, hopeful, a little uncanny. Wide cinematic composition. No characters, no people, no text, no lettering, no numbers, no logo, no user interface, no border, no frame."
+    },
+    {
+      "key": "round2",
+      "assetId": "scene.intro.04-transit.magic",
+      "reason": "round 1 take (1.png) is on brief (forks, teal dome, no crystal on the hull, a hex shell, violet fire), but the shell is strong rather than faint, the wake is loose sparkles more than geometric, and the lane streaks became a grid floor; those three are spelled out",
+      "prompt": "Original 16-bit sci-fi space adventure pixel art cinematic scene, true native pixel art at one pixel per pixel, crisp hard pixels, no anti-aliasing, no blur, no smooth gradients (deliberate ordered dithering instead), light from the upper left, deep navy space with industrial ochre, steel grey and coolant teal accents and glowing violet humstone magic, strong readable silhouettes. Far in the future, magic is measured engineering: violet crystal and sigils held in steel instruments with gauges and cables. A small battered orange and steel survey mining ship seen from above and slightly behind, flying fast along a shipping lane, the ship in the lower middle: a square steel core with a round teal glass cockpit dome, ochre orange side pods with hazard marks, two thruster arms on the sides and twin forward mining booms. Its engines burn bright violet, each trailing a crisp geometric wake: a neat line of small hollow violet triangles and hexagon outlines spaced evenly behind the flame, shrinking with distance. A very faint, thin, mostly transparent shell of violet hexagon cells, an energy shield, wraps around the ship like a bubble: only a few cells lit on the upper left rim, barely visible elsewhere. Long diagonal streaks of stretched starlight rushing past (no grid, no floor), a bright teal lane beacon ahead in the upper left, scattered asteroids and distant beacon towers. Motion and speed. No crystals or gems on the hull. Wide cinematic composition. No characters, no people, no text, no lettering, no numbers, no logo, no user interface, no border, no frame."
+    },
+    {
+      "key": "round2",
+      "assetId": "scene.intro.05-void.magic",
+      "reason": "round 1 take (1.png) is nearly the current cockpit with a small crystal beside a brass gauge; the dead Arcshell gauge does not read. Both instruments are moved to the near consoles and made larger",
+      "prompt": "Original 16-bit sci-fi space adventure pixel art cinematic scene, true native pixel art at one pixel per pixel, crisp hard pixels, no anti-aliasing, no blur, no smooth gradients (deliberate ordered dithering instead), light from the upper left, deep navy space with industrial ochre, steel grey and coolant teal accents and glowing violet humstone magic, strong readable silhouettes. Far in the future, magic is measured engineering: violet crystal and sigils held in steel instruments with gauges and cables. Inside the cramped cockpit of a small mining ship at night, seen from behind the empty pilot seat, worn steel consoles and switches, a central console screen glowing red with a large blocky warning panel of plain rectangles and a crossed-out box shape, red emergency lights washing the cabin, dark stars through the canopy glass beyond. Two new instruments, large and clear in the near foreground: on the right console, a round brass gauge housing with a glass window in which a small violet humstone crystal floats and glows, a dial with tick marks around it and cables running into it; on the left console, a matching round gauge with a hexagon cell pattern on its face, completely dark and dead, cracked glass, needle fallen to zero, no light at all. Tense, lonely. Wide cinematic composition. No characters, no people, no text, no lettering, no numbers, no logo, no user interface, no border, no frame."
+    }
+  ],
   "assets": [
     {
       "assetId": "scene.intro.01-reach.magic",

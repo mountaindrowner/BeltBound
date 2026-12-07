@@ -1,0 +1,80 @@
+{
+  "asset": "scene.intro.03-rim.magic",
+  "batch": "M7-ART-01 sub-batch A",
+  "date": "2026-12-07T21:56:42.798102+00:00",
+  "tool": "PixelLab REST API",
+  "endpoint": "https://api.pixellab.ai/v2/generate-image-v2",
+  "request": {
+    "description": "Original 16-bit sci-fi space adventure pixel art cinematic scene, true native pixel art at one pixel per pixel, crisp hard pixels, no anti-aliasing, no blur, no smooth gradients (deliberate ordered dithering instead), light from the upper left, deep navy space with industrial ochre, steel grey and coolant teal accents and glowing violet humstone magic, strong readable silhouettes. Far in the future, magic is measured engineering: violet crystal and sigils held in steel instruments with gauges and cables. A busy frontier space dock on the rim of an asteroid belt: a worn wheel-shaped station with docking arms, cargo cranes and many lit windows on the right, small mining ships, tugs and boxy cargo haulers coming and going with bright violet engine flames, the near asteroids on the left cracked with glowing violet humstone crystal veins, a ringed planet beyond. Far off in the upper middle, small: a sanctum, a little rock spinning inside a clear violet bubble of light, a tiny old stone castle with towers standing on the rock and a thin steel ring around the bubble. In the far upper left deep space, something strange drifting in: a faint dark unknown shape with a few cold pale lights. Lively, scrappy, hopeful, a little uncanny. Wide cinematic composition. No characters, no people, no text, no lettering, no numbers, no logo, no user interface, no border, no frame.",
+    "image_size": {
+      "width": 480,
+      "height": 270
+    },
+    "no_background": false,
+    "target_palette": {
+      "max_colors": 64
+    },
+    "style_image": {
+      "image": {
+        "file": "art/pixellab/clean/scene.intro.03-rim.png"
+      },
+      "size": {
+        "width": 480,
+        "height": 270
+      },
+      "usage_description": "art style only: pixel density, dithering, outline and shading of this intro scene series; not its subject or colours"
+    },
+    "style_options": {
+      "color_palette": false,
+      "outline": true,
+      "detail": true,
+      "shading": true
+    },
+    "reference_images": [
+      {
+        "image": {
+          "file": "art/pixellab/clean/scene.intro.03-rim.png"
+        },
+        "size": {
+          "width": 480,
+          "height": 270
+        },
+        "usage_description": "composition and the station design only: keep this wheel station on the right, the belt and ringed planet on the left; ship engine flames become violet"
+      }
+    ]
+  },
+  "note": "round 1, manifest prompt",
+  "candidateIndex": 0,
+  "candidatesInCall": 1,
+  "backgroundJobId": "8df6529f-3637-4e70-88c0-404e66979397",
+  "usage": {
+    "type": "generations",
+    "generations": 25.0
+  },
+  "chargeSource": "billing_usage of the job",
+  "quantized": null,
+  "sha256": "58c37d78ebaca47fde01722c415ff7bc901f095d075f30f4a07b4564a7469e1e",
+  "responseMeta": {
+    "seed": 1172473636,
+    "type": "message_done",
+    "action": "Touching up pixels",
+    "progress": 0.85,
+    "billing_usage": {
+      "usd": 0.0,
+      "type": "generations",
+      "generations": 25
+    },
+    "generation_id": "dd2f9397-49bb-4e93-8e4d-04e322837acb",
+    "usage_cost_usd": 0.15,
+    "billing_charged": true,
+    "style_reference": "user style image",
+    "style_selection": null,
+    "style_reference_path": null,
+    "generation_started_at": "2026-12-07T21:56:49.860021+00:00",
+    "original_image_n_colors": 3804,
+    "quantized_image_n_colors": 64
+  },
+  "balanceBefore": 4659.10000000001,
+  "balanceAfter": 4624.10000000001,
+  "approval": "candidate"
+}
