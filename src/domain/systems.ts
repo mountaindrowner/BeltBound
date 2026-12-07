@@ -127,7 +127,7 @@ export function phaseBlocker(stats: ShipStats, state: GameState): string | null 
   if (state.dockedAt !== null) return 'Undock first';
   if (phaseActive(state)) return 'Phase screen running';
   if (state.tick < state.systems.phase.readyTick) return `Recharging ${Math.ceil((state.systems.phase.readyTick - state.tick) / SIM_HZ)}s`;
-  if (isOverheated(state)) return 'Overheated: wait for the heat to fall';
+  if (isOverheated(state)) return 'Locked: wait for the crystal to cool';
   return null;
 }
 
