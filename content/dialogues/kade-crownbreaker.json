@@ -54,7 +54,7 @@
       "voice": ["kade-crownbreaker.fight-warn", "kade-crownbreaker.fight-warn.p2", "kade-crownbreaker.fight-warn.p3"],
       "speaker": "Captain Kade",
       "expression": "stern",
-      "text": "Good. Understand: once her guns are warm, we do not talk until it is done.\n\nShe screens with two pickets,\nhides behind a shield wall when she is hurt,\nand the ram is not decorative.\n\nRetreat if you must; she will wait where you left her. I would.",
+      "text": "Good. Understand: once her guns are warm, we do not talk until it is done.\n\nShe screens with two pickets,\nhides behind an arcwall when she is hurt,\nand the ram is not decorative.\n\nRetreat if you must; she will wait where you left her. I would.",
       "choices": [
         { "id": "go", "text": "Warm them up.", "next": "guns-warm", "effects": [] },
         { "id": "back", "text": "On second thought...", "next": "toll", "effects": [] }

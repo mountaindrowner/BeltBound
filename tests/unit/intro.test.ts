@@ -28,8 +28,9 @@ describe('story intro script', () => {
   it('tells the six beats the art is made for, in order, short and in the masterplan story', () => {
     expect(INTRO_BEATS.map((b) => b.id)).toEqual(['scene.intro.01-reach', 'scene.intro.02-meridian', 'scene.intro.03-rim', 'scene.intro.04-transit', 'scene.intro.05-void', 'scene.intro.06-pip']);
     for (const b of INTRO_BEATS) {
-      // One to three lines on a phone plate.
-      expect(b.text.length, b.id).toBeLessThanOrEqual(160);
+      // One to three lines on a phone plate. Slide 01 may run to four (owner, 2026-12-07, DECISIONS "fewer questions;
+      // passing lines, slide 1…": a fourth line so the opening can scoff at the manuscripts properly).
+      expect(b.text.length, b.id).toBeLessThanOrEqual(b.id === 'scene.intro.01-reach' ? 240 : 160);
       expect(b.text.length, b.id).toBeGreaterThan(20);
     }
     expect(INTRO_BEATS.at(-1)!.speaker).toBe('PIP');

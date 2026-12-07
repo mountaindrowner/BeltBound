@@ -2,7 +2,7 @@
 
 The owner's answers of 2026-12-07 (`docs/production/DECISIONS.md`, "Arcshell, the first slide, sigil sanctums, high-strangeness aliens that play"): **Arcshell** replaces Shield on screen (option 4 of `shield-word-options.md`); the first intro slide is "Nine hundred pages" with the owner's turn ("then somebody really smart decided to measure it and gauge it and attached some screens to it"); the opening's after-intro beats go in where they need no new world content; the Chantry keep the old poetic words in ceremony only. Canon: `../2026-12-06-magitech-words/bible-addendum.md` §2b and §3.
 
-**Candidate.** Applied to content, code and voice; the owner has not yet seen it in the game. Ids, code names, icon ids and save fields are unchanged (ADR 0003); "Arc chain" keeps its name.
+**Candidate.** Applied to content, code and voice; the owner has not yet seen it in the game. Ids, code names, icon ids and save fields are unchanged (ADR 0003). Follow-up M7-WORDS-03 (§4): Arc chain is now Chain bolt on screen, the held lines are re-recorded, slide 01 scoffs in four lines.
 
 ## 1. Arcshell on screen
 
@@ -35,7 +35,7 @@ Kept as English, not gear: "the core is shielded" (Glassmother limb), "limbs shi
 
 - **Re-rendered (12):** `banda-crown-watch.plan`, `banda-crown-watch.hold-warn`, `ivo-ore-crown.work`, `ivo-ore-crown.kade.p2`, `ivo-pale-call.licence`, `ivo-pale-call.else`, `pip-farwatch.note`, `pipbark.shields-down-1/2/3`, `pipcard.lesson-raider-why`, `pipboot.self-check`.
 - **New (5):** `pipcard.lesson-humstone`, `pipcard.lesson-humstone-why`, `pipbark.arcshell-hit-1/2`, `pipnews.calibration-done`.
-- **Held, as recorded (8 lines that say "shields" or "shield wall" in passing):**
+- **Held, as recorded (8 lines that say "shields" or "shield wall" in passing; seven re-recorded in M7-WORDS-03, §4, Tikk's kept):**
   - `mara-no-captain.ways`: "Knock its shields down, put its engines out and board it."
   - `mara-no-captain.loaner`: "It strips shields and puts out engines and guns without breaking the hull…"
   - `mara-no-captain.terms`: "A crew takes [[TERMS]] when its shields are down and its engines are out…"
@@ -86,4 +86,72 @@ Left as proposal: the Quor tone in the Shoal and the Prism node (`opening-propos
 - Automated release check: no em dashes in any changed line (script); `[[ ]]` balanced; pages under 50 words; the narrative lint and voice tests pass.
 - Ids and links: untouched (ids, bark ids, icon ids, save fields, `shields` subsystem and reason codes).
 - Fit: captured on a phone and a PC (`docs/testing/evidence/m7-words-02/`): the bar, the target details, the Workshop booster, the spell refusal toast and slides 01 and 02.
+- Owner review: pending.
+
+## 4. Follow-up: M7-WORDS-03 (owner, 2026-12-07)
+
+DECISIONS 2026-12-07, "fewer questions; passing lines, slide 1, Chain bolt, alien v2 answers, voices".
+
+### The passing lines, re-recorded
+
+| Clip | Before | After |
+|---|---|---|
+| `mara-no-captain.ways` | Knock its shields down | Knock its arcshell down |
+| `mara-no-captain.loaner` | It strips shields | It strips arcshells |
+| `mara-no-captain.terms` | when its shields are down | when its arcshell is down |
+| `mara-no-captain.waiting` | Shields first, then engines. | Arcshell first, then engines. |
+| `kade-crownbreaker.fight-warn.p2` | hides behind a shield wall | hides behind an arcwall |
+| `rook-helix-gate.ship` | throws a shield wall | throws an arcwall |
+| `ivo-ore-crown.kade-options` | hides behind a shield wall; ion fire breaks the wall fastest | hides behind an arcwall; ion fire breaks the wall fastest |
+
+Tikk keeps "Hot enough to strip your shields, then your hull." (`tikk-ember-run.heat`): spacers' slang, not re-rendered. Two pronunciations added (`Arcshells`, `Arcwall`). Whisper base.en word error, "arc shell" and "arc wall" heard as one word, new clip against new text and old clip against old text:
+
+| Clip | New | Old |
+|---|---|---|
+| `mara-no-captain.ways` | 5.1% | 5.1% |
+| `mara-no-captain.loaner` | 11.1% | 11.1% |
+| `mara-no-captain.terms` | 3.2% | 3.2% |
+| `mara-no-captain.waiting` | 22.5% | 17.5% |
+| `kade-crownbreaker.fight-warn.p2` | 5.3% | 5.0% |
+| `rook-helix-gate.ship` | 3.6% | 3.4% |
+| `ivo-ore-crown.kade-options` | 9.4% | 9.1% |
+
+The one new miss: "Arcshell first" opening Mara's waiting line is heard as "Arxell"; the rest is the recogniser's old habits (digits for "fifteen hundred", "iron" for "ion"). Nobody has listened.
+
+### Slide 01, four lines
+
+The owner allowed a fourth line so the opening can scoff properly. The intro test lets slide 01 run to 240 characters (the others stay at 160), with a comment citing the owner.
+
+> **01 · The Vesper Reach**
+> The manuscripts say the Weave of all magic is older than the stars, wiser than kings, and… it goes on like that. Nine hundred pages.
+> Then someone really smart measured it, gauged it, attached screens.
+> Magic is engineering now.
+
+39 words, 226 characters: the first line wraps to two on the plate, so four lines show (measured on both captures). A first try kept "ancient" ("The ancient manuscripts say…") and left "pages." alone on a fifth line on the phone, so "ancient" went; "Nine hundred pages" already says how old and how long. Read time stays inside the test's bounds (15 s per beat, 40 to 75 s in all). Captured on a phone (844x390) and a PC: `docs/testing/evidence/m7-words-03/`.
+
+### Chain bolt
+
+The spell sigil `module.sigil.arc-chain` is **Chain bolt** on screen (`content/sigils.json` name; its description now opens "A bolt of ion lightning…"). Everything else reads the module name: the Workshop row, the spell button's label and tooltip, the ship page's spells line (`Q Chain bolt, 22 Arcshell, 7 s`) and the one-per-ship refusal. Id, icon id, spell kind `arc-chain`, events and code names are unchanged. Not player-facing and left: code comments, the balance tool's row labels and design notes under `docs/design/magitech/`.
+
+### Alien canon lines
+
+The seven lines from `docs/design/magitech/alien-magic/v2/README.md` are in the bible addendum as §7b, word for word. No player-facing line says them yet.
+
+### The first-arcshell-hit bark after a load
+
+Small and save-free, so done: a session that starts on a save where the raider lesson (`lesson.raider`) is already learned or dismissed counts the bark as said (`FIRST_FIGHT_LESSON` in `src/application/combat-barks.ts`; test in `tests/unit/combat-barks.test.ts`). A new pilot still hears it once in the first fight. Edge: a pilot who skipped the onboarding and never met the raider lesson still hears it once per session.
+
+### Jokes
+
+Kept: "Nine hundred pages", "attached screens", "Magic is engineering now", "the ram is not decorative", "which is not in the design specification. I would know. …I signed it.", "Fit it in place of something you love less. It's a loan." Restored: "…it goes on like that" and "wiser than kings" (cut in M7-WORDS-02 to fit the plate). Cut: none.
+
+### Pass checklist (M7-WORDS-03)
+
+- Load cards: done (narrative-writing skill; Mara, Kade, Rook and Ivo cards unchanged; no new speaker).
+- Context verified: the Crownbreaker's phase is named Arcwall on screen (`content/enemies.json`), so the spoken word matches the HUD; the spell's numbers in its description are unchanged.
+- Purpose and layer A: the same facts as before (how to beat the Jackal, the Crownbreaker's mechanic) in the on-screen words.
+- Diagnosis: only the shield words changed; grammar fixed with them (singular "arcshell is down" for one ship, plural "arcshells" for any ship). T05 on "older than the stars, wiser than kings, and…": the owner's own list, broken off on purpose.
+- Automated release check: no em dashes; `[[ ]]` balanced; pages under 50 words; narrative lint and voice tests pass.
+- Ids and links: untouched.
+- Fit: slide 01 and the Chain bolt button and Workshop line captured.
 - Owner review: pending.

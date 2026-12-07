@@ -106,9 +106,16 @@ export interface BarkMemory {
   readonly noArcSince: number | null;
   /** The tick of the last step (a tick running backwards, a load or a new game, starts over). */
   readonly seenTick: number;
-  /** The first hit on your arcshell this session: not yet taken, taken and waiting to be said, or said (never again). */
+  /** The first hit on your arcshell: not yet taken, taken and waiting to be said, or said (never again; see FIRST_FIGHT_LESSON). */
   readonly arcshellHit: 'unseen' | 'pending' | 'said';
 }
+
+/**
+ * The lesson a save carries once its pilot has met a raider (learned or dismissed; content/tutorial.json). A session
+ * that starts on such a save counts the first arcshell hit as said: no repeat after a load, and nothing new saved
+ * (M7-WORDS-03).
+ */
+export const FIRST_FIGHT_LESSON = 'lesson.raider';
 
 export const NO_BARKS: BarkMemory = { inFight: false, said: [], lastTick: null, turns: {}, noArcSince: null, seenTick: -1, arcshellHit: 'unseen' };
 
@@ -151,7 +158,8 @@ export function fillBark(text: string, readings: { readonly hull: number; readon
  * - fight-start: the combat-start alert showed this frame (PIP's line sits beside the banner, never repeats it);
  * - fight-over: the fight ended with no hostile left (not by docking, not by a lull);
  * - kill: a hostile destroyed during a fight that goes on (the last one is fight-over);
- * - arcshell-hit: the first hit your arcshell takes in a session, said once while it still holds (a load starts over);
+ * - arcshell-hit: the first hit your arcshell takes, said once while it still holds; a session that starts on a save
+ *   past the raider lesson (FIRST_FIGHT_LESSON) has heard it already, so a load does not bring it back;
  * - hull-low, shields-down, system-out: states during a fight (hull at or under 30%, shields at zero on a ship that has
  *   them, a system of yours knocked out), said once each when the gap allows, so a moment met in the gap is not lost;
  * - no-arc: your guns firing for NO_ARC_TICKS with none able to bear on the target.
@@ -159,6 +167,7 @@ export function fillBark(text: string, readings: { readonly hull: number; readon
  */
 export function stepBarks(memory: BarkMemory, content: Content, state: GameState, events: readonly GameEvent[], ctx: BarkContext): { readonly memory: BarkMemory; readonly bark: Bark | null } {
   let m = state.tick < memory.seenTick ? NO_BARKS : memory;
+  if (m.seenTick === -1 && m.arcshellHit === 'unseen' && state.tutorial.lessons.includes(FIRST_FIGHT_LESSON)) m = { ...m, arcshellHit: 'said' };
   if (events.some((e) => PIP_NEWS.has(e.type))) m = { ...m, lastTick: state.tick };
   const wasInFight = m.inFight;
   if (ctx.started) m = { ...m, said: [], noArcSince: null };

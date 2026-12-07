@@ -154,7 +154,7 @@
     "ship": {
       "voice": ["rook-helix-gate.ship", "rook-helix-gate.ship.p2"],
       "speaker": "Director Sable Rook",
-      "text": "Slowly.\nIt was built to survive fleets… and you are one captain.\nIts generator throws a shield wall when it is hurt, and ion fire overloads a generator fastest.\n\nAnd it rams, which is not in the design specification. I would know.\n…I signed it.",
+      "text": "Slowly.\nIt was built to survive fleets… and you are one captain.\nIts generator throws an arcwall when it is hurt, and ion fire overloads a generator fastest.\n\nAnd it rams, which is not in the design specification. I would know.\n…I signed it.",
       "choices": [{ "id": "bye", "text": "Ion fire. Understood.", "next": null, "effects": [] }]
     },
     "after": {
