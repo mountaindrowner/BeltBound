@@ -2,6 +2,22 @@
 
 **Phase:** M4 well under way: chapters 1–5 of the campaign and six systems (Anchor, Cinder, the Drift, Kepler, Pale, Nacre) are built, with chapter 6's mechanics (fauna, the Glassmother, the Silent Vault) ready for its missions, with several claims, chapter 4's set pieces and combat depth (damage types, shields, armour, heat, subsystems, missiles, a 42-module catalogue) (M4-01, M4-02, M4-06…M4-09, M4-13); chapters 1–3 are played by touch in the e2e (M4-05, M4-10). M5 presentation done (title and story intro, PixelLab portraits for every speaker and the title key art, PixelLab music and sound effects with the synthesis as fallback, PIP's coached tutorial, living planets). M3 complete in engineering; quality passes under way (sound, game feel and a balance harness done; balance tuning awaits an owner decision). Every M3 engineering item on the masterplan list is built (two systems, salvage, boarding and capture, contracts, faction standing, active scanning, fleet orders, the language prototype). The M3 gate (masterplan: capture and recover, multiple career paths, saves at boundaries, two systems tested) needs human play, which has not happened. **All M2 engineering tickets are done**; the M2 gate (a 1–2 hour slice played by real people on real devices) is **not passed** because **no human has played any build**. The M0/M1 gates that need people and devices also remain open.
 
+## 2026-12-07 — words styling D, "Shields that sing", applied (M7-WORDS-01, P4 words)
+
+Owner chose styling D: a sci-fi feel with magic in it. **Built, candidate.** Words only: no id, number, rule or save change; nothing in `src/domain` changed.
+
+- 27 player-facing strings in 13 files (`content/` sectors, modules, buildings, resources, species, expeditions, missions, tutorial, two dialogues; `src/application/` selectors, set-piece toasts, save codec). Quartz crystal is shown as **Humstone** (id unchanged); the ship's reactor is its **core**; `OVERHEATED` reads **LOCKED** and "Overheat" reads "Heat lock"; Thermal sink is the **Crystal damper**; light humstone flair in seven item descriptions and the Quor codex line. Shield words, Heat, target lock, guns and the Power core/Solar array/Fusion reactor names are kept.
+- Three voiced lines re-rendered offline with the repo's own Kokoro pipeline (no network, nothing installed): `sorrel-harbourmaster.trade`, `mara-drift-lane.bring.p2`, `pipcard.lesson-extra-spots-why`; one pronunciation (`Humstone`) added to `audio/voice/cast.json`; provenance in `audio/provenance/voice.m5-voice-03.md`.
+- Bible addendum rewritten for D and measured magic (`narrative/passes/2026-12-06-magitech-words/bible-addendum.md`); seven proposed amendments to the owner's bible are listed there, not written. Held-back edits (Ward names, two `src/domain` messages) are ready in `narrative/passes/2026-12-07-magitech-voice/words-d-applied.md`.
+
+### Verified
+- Whisper check on the three clips (word error: Mara 10%, Sorrel 17%, was 26%; PIP 7%); `lines.ts --check` and `pip-lines.ts --check` clean, no stale clips.
+- Capture `tools/qa/m7-words-capture.ts`, phone and PC (`docs/testing/evidence/m7-words-01/`): Ship page `LOCKED 3s`, Workshop damper and booster text, Market and hold say Humstone; no console errors.
+- After merging: `npm run check` (106 files, 1412 tests; two combat-depth expectations and the `capture.ts` heat check read the new words, no bound changed) and `npm run build` exit 0.
+
+### Not verified
+- No device; `qa:capture` not run. On the flight HUD the lock shows as a padlock and hatched bar; the word is for screen readers only (owner question).
+
 ## 2026-12-07 — Magitech R2: the hull layer on all 31 hulls (P9 ships, candidate)
 
 Owner: "a little stronger" after seeing the sheets, so this is merged as the base and R2b adds one signature piece per shipyard. **Built, candidate.** Presentation only (no domain, content id, number or save change).
