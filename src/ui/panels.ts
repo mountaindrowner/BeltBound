@@ -1,6 +1,6 @@
 import type { Game } from '../application/game.ts';
 import type { CoachContext } from '../application/coach.ts';
-import { selectColony, selectContracts, selectDialogue, selectExpeditions, selectHud, selectTrade } from '../application/selectors.ts';
+import { selectColony, selectContracts, selectDialogue, selectExpeditions, selectHud, selectSanctum, selectTrade } from '../application/selectors.ts';
 import type { CodexTab } from '../application/menu-views.ts';
 import type { Course } from '../application/navigation.ts';
 import type { RegistrySprite } from '../render/asset-registry.ts';
@@ -127,6 +127,21 @@ const STATION_TABS: readonly { readonly tab: StationTab; readonly id: string; re
 ];
 
 /**
+ * A sigil sanctum's screen (M7-SANCTUM-01): three tabs instead of the station's six. Sigils is the Workshop showing the
+ * sigil sockets only; Keeper is the keeper's page; Undock is the usual button. No Market, Hangar, Jobs or repairs.
+ */
+const SANCTUM_TABS: readonly { readonly tab: StationTab; readonly id: string; readonly icon: TabItem['icon']; readonly label: string }[] = [
+  { tab: 'workshop', id: 'tab-sigils', icon: 'workshop', label: 'Sigils' },
+  { tab: 'people', id: 'tab-keeper', icon: 'people', label: 'Keeper' },
+];
+
+/** The tabs a docked screen offers: a sanctum's three, else the station's (Jobs and Expedition where offered). */
+export function stationTabs(sanctum: boolean, contracts: boolean, expeditions: boolean): readonly { readonly tab: StationTab; readonly id: string; readonly icon: TabItem['icon']; readonly label: string }[] {
+  if (sanctum) return SANCTUM_TABS;
+  return STATION_TABS.filter((t) => (t.tab !== 'contracts' || contracts) && (t.tab !== 'expedition' || expeditions));
+}
+
+/**
  * The menu system (M5-UI-02, docs/design/menu-system.md): one sheet frame for the ship menu hub (paused), the
  * station and colony screens (bottom nav, safe because docked) and the conversation. Every button dispatches a
  * real command through the Game controller and then re-renders from fresh selectors; the panel keeps no copy of
@@ -231,7 +246,8 @@ export class Panels implements PanelHost {
     if (this.open.kind === 'colony' && selectColony(this.game.content, state)?.inReach !== true) this.open = { kind: 'none' };
     if (this.open.kind !== 'menu' && this.open.kind !== 'dialogue' && this.open.kind !== 'colony') {
       if (state.dockedAt !== null) {
-        if (this.open.kind !== 'station') this.goto({ kind: 'station', tab: 'trade' });
+        if (this.open.kind !== 'station') this.goto({ kind: 'station', tab: this.dockedSanctum() ? 'workshop' : 'trade' });
+        else if (this.dockedSanctum() && !SANCTUM_TABS.some((t) => t.tab === (this.open as { tab: StationTab }).tab)) this.goto({ kind: 'station', tab: 'workshop' });
       } else if (this.open.kind === 'station') {
         this.open = { kind: 'none' };
         this.lastFit = null;
@@ -456,11 +472,12 @@ export class Panels implements PanelHost {
     const trade = selectTrade(game.content, game.state);
     const contracts = selectContracts(game.content, game.state) !== null;
     const expeditions = selectExpeditions(game.content, game.state).length > 0;
-    const bottom: TabItem[] = STATION_TABS.filter((t) => (t.tab !== 'contracts' || contracts) && (t.tab !== 'expedition' || expeditions)).map((t) => ({ id: t.id, icon: t.icon, label: t.label, selected: tab === t.tab, onClick: () => this.go({ kind: 'station', tab: t.tab }) }));
+    const sanctum = this.dockedSanctum();
+    const bottom: TabItem[] = stationTabs(sanctum, contracts, expeditions).map((t) => ({ id: t.id, icon: t.icon, label: t.label, selected: tab === t.tab, onClick: () => this.go({ kind: 'station', tab: t.tab }) }));
     bottom.push({ id: 'btn-undock', icon: 'undock', label: 'Undock', selected: false, onClick: () => this.run(game.dispatch({ type: 'Undock' })) });
     const page = stationBody(this, tab);
     const sheet = frame({
-      label: 'Station',
+      label: sanctum ? 'Sigil sanctum' : 'Station',
       lead: null,
       title: { icon: 'station', text: trade?.station ?? 'Station', sub: page.sub ?? null },
       chips: page.chips,
@@ -479,6 +496,11 @@ export class Panels implements PanelHost {
       this.after(() => fitDockBackdrop(layer, backdrop));
     }
     return sheet;
+  }
+
+  /** Docked at a sigil sanctum (M7-SANCTUM-01). */
+  private dockedSanctum(): boolean {
+    return selectSanctum(this.game.content, this.game.state) !== null;
   }
 
   private colony(tab: ColonyTab): HTMLElement {

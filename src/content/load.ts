@@ -11,7 +11,7 @@ import { arcsSpan, intersectArcs } from '../domain/arc-set.ts';
 import { pageCount } from '../application/text-layout.ts';
 import { insideNet } from '../domain/edge.ts';
 import { ASTEROID_KINDS } from '../domain/sector.ts';
-import { COACH_TARGETS, LESSON_CONDITIONS, MAX_CLAIM_SLOTS, type BandDef, type ExpeditionDef, type HullBillDef, type HullClass, type HullPlanDef, type ShipyardDef, type CombatRulesDef, type TypeTable, type BuildingDef, type Content, type Effect, type LessonDef, type MissionDef, type PortraitDef, type SupplyDef, type ContractTemplateDef, type FactionDef, type FleetDef, type FluencyRank, type LanguageDef, type UtteranceDef, type DroneDef, type EnemyDef, type ConvoyDef, type DefenceDef, type RunDef, type ScenariosDef, type SystemDef, type DialogueDef, type HullDef, type ModuleDef, type RecipeDef, type ResourceDef, type SectorDef, type SpeciesDef, type TutorialStepDef, type WeaponDef } from '../domain/content-types.ts';
+import { COACH_TARGETS, LESSON_CONDITIONS, MAX_CLAIM_SLOTS, type BandDef, type ExpeditionDef, type HullBillDef, type HullClass, type HullPlanDef, type ShipyardDef, type CombatRulesDef, type TypeTable, type BuildingDef, type Content, type Effect, type LessonDef, type MissionDef, type PortraitDef, type SupplyDef, type ContractTemplateDef, type FactionDef, type FleetDef, type FluencyRank, type LanguageDef, type UtteranceDef, type DroneDef, type EnemyDef, type ConvoyDef, type DefenceDef, type RunDef, type ScenariosDef, type SystemDef, type DialogueDef, type HullDef, type ModuleDef, type RecipeDef, type ResourceDef, type SectorDef, type SpeciesDef, type StationDef, type TutorialStepDef, type WeaponDef } from '../domain/content-types.ts';
 
 /**
  * Parse and cross-check raw content JSON. Used at boot, by tests and by
@@ -192,6 +192,12 @@ const sectorSchema = z.strictObject({
     z.strictObject({
       id: id('station'),
       name: z.string().min(1),
+      // M7-SANCTUM-01: a sigil sanctum is a station entry of its own kind, with its keeper's words.
+      kind: z.enum(['station', 'sanctum']).default('station'),
+      sanctum: z
+        .strictObject({ keeper: z.string().min(1).max(40), role: z.string().min(1).max(40), species: id('species'), hail: z.string().min(1).max(160), bench: z.string().min(1).max(240), about: z.string().min(1).max(320) })
+        .nullable()
+        .default(null),
       x: z.number(),
       y: z.number(),
       collisionRadius: z.number().positive(),
@@ -960,6 +966,7 @@ export function loadContent(raw: RawContent): Content {
       if (st.phrasebook) for (const ph of st.phrasebook.phrases) if (!phraseKnown({ language: st.phrasebook.language, phrase: ph })) errors.push(`${st.id}: phrasebook teaches unknown ${ph}`);
       for (const l of st.contractLessons) if (!phraseKnown(l)) errors.push(`${st.id}: contract lesson teaches unknown ${l.phrase}`);
       for (const r of st.brokerage.reductions) if (r.permille >= st.brokerage.permille) errors.push(`${st.id}: brokerage reduction "${r.label}" does not reduce it`);
+      errors.push(...sanctumProblems(st, (x) => species.has(x), (m) => modules.get(m)?.slotType));
     }
     if (sector.chatter && (!utterances.has(sector.chatter.utterance) || !phraseKnown(sector.chatter.teaches))) errors.push(`${sector.id}: chatter is inconsistent`);
     for (const l of sector.landmarks) if (l.teaches && !phraseKnown(l.teaches)) errors.push(`${l.id}: teaches unknown ${l.teaches.phrase}`);
@@ -1689,4 +1696,21 @@ function loadScenarios(raw: unknown, sectors: ReadonlyMap<string, SectorDef>, en
     if (r.interceptors.some((x, i) => i > 0 && x.delaySeconds < r.interceptors[i - 1]!.delaySeconds)) errors.push(`${r.id}: interceptors must launch in order`);
   }
   return { convoys, defences, runs };
+}
+
+/**
+ * A sanctum (M7-SANCTUM-01) carries its keeper and sells only sigils; it has no market, hangar, job board, repairs,
+ * language or restricted list (it is not a port). An ordinary station has no keeper block. Pure; exported for tests.
+ */
+export function sanctumProblems(st: StationDef, speciesKnown: (id: string) => boolean, slotTypeOf: (module: string) => string | undefined): string[] {
+  const out: string[] = [];
+  if (st.kind === 'station') {
+    if (st.sanctum !== null) out.push(`${st.id}: only a sanctum has a keeper`);
+    return out;
+  }
+  if (st.sanctum === null) out.push(`${st.id}: a sanctum needs its keeper`);
+  else if (!speciesKnown(st.sanctum.species)) out.push(`${st.id}: keeper of unknown ${st.sanctum.species}`);
+  if (Object.keys(st.market).length > 0 || st.hangar.length > 0 || st.contracts !== null || st.repairPricePerHull !== 0 || st.language !== null || st.hail !== null || st.phrasebook !== null || st.restricted !== null || st.brokerPercent !== 0) out.push(`${st.id}: a sanctum has no market, hangar, ship broker, jobs, repairs, language or restricted list`);
+  for (const m of st.moduleShop) if (slotTypeOf(m) !== 'sigil') out.push(`${st.id}: a sanctum sells only sigils (not ${m})`);
+  return out;
 }

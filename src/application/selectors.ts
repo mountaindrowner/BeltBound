@@ -10,6 +10,7 @@ import { hostileById, hostiles } from '../domain/hostiles.ts';
 import { allyDef, convoyOfAlly, defenceCentre, formConvoy, RUN_LOCK_FULL, runStartBlocker, scenarioFlag } from '../domain/scenarios.ts';
 import { bestHoldRun, brokerage, knownPrices, restrictedBlocker, tradeBuyQuote, tradeSellQuote } from '../domain/trade.ts';
 import { hailOf, passing } from '../domain/patrols.ts';
+import { isSanctum, sanctumRefitBlocker } from '../domain/sanctum.ts';
 import { enemyIntent, homeStation, isDisabled, playerGunsOn, wallUp, weaponsInRange } from '../domain/combat.ts';
 import { bandAlert, expeditionLine, lureAction, yardView, type YardView } from './chapter5-views.ts';
 import { consoleTargetView, faunaLine, guardedReason, nacreMarks, noduleTargetView, organismAction, partLine, partsNote, partsNoteShort, partsTelegraph, sporesAlert, vaultLine } from './chapter6-views.ts';
@@ -348,7 +349,7 @@ export function selectTarget(content: Content, state: GameState): TargetView | n
     const d = Math.hypot(state.ship.x - station.x, state.ship.y - station.y);
     const inRange = d <= station.dockRadius;
     return {
-      id: station.id, kind: 'station', name: station.name, detail: 'Station · trade and workshop', sprite: station.sprite, status: [], distance: Math.max(0, Math.round(d - station.dockRadius)), x: station.x, y: station.y, radius: station.collisionRadius,
+      id: station.id, kind: 'station', name: station.name, detail: station.sanctum ? `Sigil sanctum · ${station.sanctum.keeper}, ${station.sanctum.role}` : 'Station · trade and workshop', sprite: station.sprite, status: [], distance: Math.max(0, Math.round(d - station.dockRadius)), x: station.x, y: station.y, radius: station.collisionRadius,
       action: { kind: 'dock', label: 'DOCK', enabled: inRange, reason: inRange ? 'In range' : 'Fly closer' },
     };
   }
@@ -748,6 +749,13 @@ export interface WorkshopView {
   readonly lockedSpots: readonly LockedSpotView[];
   /** e.g. "Belt Union: Trusted · prices -5%"; null at neutral. */
   readonly priceNote: string | null;
+  /**
+   * M7-SANCTUM-01: true at a sigil sanctum, where only the sigil sockets are shown (the Install command refuses the
+   * others there) and there is no repair, sim or yard.
+   */
+  readonly sanctum: boolean;
+  /** Where sigils went, at a Workshop that no longer sells them (content/sigils.json `pointers`), or null. */
+  readonly sigilPointer: { readonly speaker: string; readonly line: string } | null;
 }
 
 /** An extra spot that a shipyard can open (M6-HARDPOINTS-02). */
@@ -909,7 +917,8 @@ export function selectWorkshop(content: Content, state: GameState): WorkshopView
   const fittedInstances = new Set([...Object.values(state.fit), ...state.hangar.flatMap((sh) => Object.values(sh.fit))]);
   const spare = Object.entries(state.modules).filter(([instance]) => !fittedInstances.has(instance));
 
-  const slots = hull.slots.map((slot): SlotView => {
+  const sanctum = isSanctum(station);
+  const slots = hull.slots.filter((slot) => sanctumRefitBlocker(station, slot.type) === null).map((slot): SlotView => {
     const current = state.fit[slot.id];
     const fitted = current === undefined ? null : content.modules.get(state.modules[current]!)!;
     const without = Object.fromEntries(Object.entries(state.fit).filter(([s]) => s !== slot.id));
@@ -939,11 +948,11 @@ export function selectWorkshop(content: Content, state: GameState): WorkshopView
     const spot = hull.extraMounts.find((e) => e.id === slot.id);
     return { slot: slot.id, type: slot.type, spot: spot ? SPOT_PLACE[spot.mount]! : null, fitted, removeBlocked: removeCheck && !removeCheck.ok ? removeCheck.detail : null, offers };
   });
-  const lockedSpots = spotQuotes(content, state, state.activeShipId).filter((q) => !q.opened).map((q): LockedSpotView => ({ spot: q.spot.id, place: SPOT_PLACE[q.spot.mount]!, takes: spotTakes(content, q.spot.mount, q.spot.size), price: q.price, blocked: q.blocker?.text ?? null, ship: state.activeShipId, fitVersion: state.fitVersion }));
+  const lockedSpots = sanctum ? [] : spotQuotes(content, state, state.activeShipId).filter((q) => !q.opened).map((q): LockedSpotView => ({ spot: q.spot.id, place: SPOT_PLACE[q.spot.mount]!, takes: spotTakes(content, q.spot.mount, q.spot.size), price: q.price, blocked: q.blocker?.text ?? null, ship: state.activeShipId, fitVersion: state.fitVersion }));
   const missing = Math.ceil((stats.hullMax * 1000 - state.combat.hull) / 1000);
   const price = repairPrice(state, station);
-  const repair = missing > 0 ? { hull: Math.ceil(state.combat.hull / 1000), hullMax: stats.hullMax, cost: missing * price, affordableHull: price === 0 ? missing : Math.min(missing, Math.floor(state.credits / price)) } : null;
-  return { fitVersion: state.fitVersion, basic: basicStats(stats, Math.ceil(state.combat.hull / 1000)), advanced: advancedStats(content, stats), repair, stats, credits: state.credits, slots, lockedSpots, priceNote: priceNote(content, state, station) };
+  const repair = missing > 0 && !sanctum ? { hull: Math.ceil(state.combat.hull / 1000), hullMax: stats.hullMax, cost: missing * price, affordableHull: price === 0 ? missing : Math.min(missing, Math.floor(state.credits / price)) } : null;
+  return { fitVersion: state.fitVersion, basic: basicStats(stats, Math.ceil(state.combat.hull / 1000)), advanced: advancedStats(content, stats), repair, stats, credits: state.credits, slots, lockedSpots, priceNote: priceNote(content, state, station), sanctum, sigilPointer: content.sigils.pointers.find((p) => p.station === station.id) ?? null };
 }
 
 export interface DialogueView {
@@ -2557,4 +2566,35 @@ export function selectFleetShips(content: Content, state: GameState): { readonly
     return { id: sh.id, name: sh.name, hullName: h.name, hullId: h.id, station: stationName(content, sh.station), condition: `Hull ${Math.ceil(sh.hull / 1000)}/${st.hullMax}`, fleet, hireBlocked };
   });
   return { ships, commandPoints: { used: commandUsed(content, state), total: commandPoints(content, state) } };
+}
+
+/** The keeper's page at a sigil sanctum (M7-SANCTUM-01): who keeps it, their words, and what it sells. */
+export interface SanctumView {
+  readonly station: string;
+  readonly keeper: string;
+  readonly role: string;
+  /** The keeper's species, e.g. "Quor". */
+  readonly species: string;
+  readonly hail: string;
+  readonly bench: string;
+  readonly about: string;
+  /** The sigils for sale here, by name. */
+  readonly stock: readonly string[];
+}
+
+/** Docked at a sigil sanctum: its keeper's page; null anywhere else. */
+export function selectSanctum(content: Content, state: GameState): SanctumView | null {
+  const station = sectorOf(content, state).stations.find((s) => s.id === state.dockedAt);
+  if (!station || !station.sanctum) return null;
+  const k = station.sanctum;
+  return {
+    station: station.name,
+    keeper: k.keeper,
+    role: k.role,
+    species: content.species.get(k.species)?.name ?? '',
+    hail: k.hail,
+    bench: k.bench,
+    about: k.about,
+    stock: station.moduleShop.map((m) => content.modules.get(m)?.name ?? m),
+  };
 }

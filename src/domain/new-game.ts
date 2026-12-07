@@ -117,7 +117,9 @@ export function generateSectorRocks(content: Content, sectorId: string): Asteroi
     // A station's sprite footprint at 1x: stations were drawn larger (M6-WORLD-02, `scale`) after every field was
     // laid out round them, and the fields stay exactly where they were (saves, missions and tests name their rocks).
     // Every rock still clears the larger hull (tests/integration/stations.test.ts).
-    ...sector.stations.map((s) => ({ x: s.x, y: s.y, r: s.collisionRadius / s.scale })),
+    // A sigil sanctum (M7-SANCTUM-01) came after the fields and is placed in a clear patch instead of clearing one, so
+    // no field moves (tests/integration/sanctum.test.ts checks the patch is clear).
+    ...sector.stations.filter((s) => s.kind !== 'sanctum').map((s) => ({ x: s.x, y: s.y, r: s.collisionRadius / s.scale })),
     ...sector.contacts.map((c) => ({ x: c.x, y: c.y, r: c.collisionRadius })),
     ...sector.claimSites.map((c) => ({ x: c.x, y: c.y, r: c.collisionRadius + 40 })),
     ...sector.gates.map((g) => ({ x: g.x, y: g.y, r: 70 })),

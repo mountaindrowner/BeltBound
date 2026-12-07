@@ -99,6 +99,18 @@ Status: **pending owner review**. Written before the 2026-11-30 reach pass touch
 - **Humour mode:** reading people by pitch ("ringing at a low and anxious pitch"); never jokes on purpose.
 - **Never:** breath or heartbeat images (species card); prophecy instead of directions.
 
+### Held-Chord (Quor tuner, keeper of the Ninth; candidate, pending owner review)
+
+Written for M7-SANCTUM-01 (2026-12-07) from the sanctum concept (`docs/design/magitech/sanctums/README.md`, keepers table: "greets every pilot by how their hull rings, and is usually right"). The three lines in `content/sectors.json` (`station.drift.ninth` `sanctum`: hail, bench, about) are the README's samples, kept word for word except "arc stone" changed to "chain stone" (the Arc chain is being renamed Chain bolt). Nothing here is approved until the owner says so.
+
+- **Want:** every stone it sells at pitch, and pilots who listen long enough to buy the right one.
+- **Worldview:** Quor: a pitch is a truth. A hull, a rock and a sigil each ring at a note, and a sigil works because it is tuned against the reference rock.
+- **Competence:** hears a hull from the dock and tunes stones to it; knows the old house's history (and that the poet got the rock's pitch from someone else).
+- **Limitation:** sells the four basic stones only; cannot tell a human which one they want, only which one rings with their hull.
+- **Register:** calm, short, practical; sound images only (ring, pitch, fourth, flat). A shopkeeper's courtesy, no mysticism.
+- **Humour mode:** dry and exact; the joke is that it is right about your hull, and that humans buy anyway ("Most buy it anyway", "Mind the step" on a spinning rock).
+- **Never:** prophecy, breath or heartbeat images (species card), or the Klykk patter of a market stall.
+
 ### Ink-in-a-Cup (Pelagi diplomat of the Verdant Accord, the Nursery)
 
 - **Canon:** masterplan: "color changes betray discomfort; can teach the player to read color tags." Pronoun she. Portrait expressions: neutral, polite, alarmed.

@@ -776,7 +776,10 @@ export type GameEvent =
   | { readonly type: 'ShipSwitched'; readonly from: string; readonly to: string; readonly hull: string }
   | { readonly type: 'Repaired'; readonly hull: number; readonly credits: number }
   | { readonly type: 'SectorChanged'; readonly from: string; readonly to: string }
+  /** A landmark, or a sigil sanctum (M7-SANCTUM-01: `landmark` is then the station id), charted by the passive scanner. */
   | { readonly type: 'Discovered'; readonly landmark: string }
+  /** The ship came into a sigil sanctum's dock range: its keeper hails (M7-SANCTUM-01; words in the station's `sanctum`). */
+  | { readonly type: 'SanctumHailed'; readonly station: string }
   | { readonly type: 'Salvaged'; readonly landmark: string; readonly credits: number; readonly cargo: Readonly<Record<string, number>> }
   /** A random encounter began (M6-WORLD-02): hostiles launched, or a find adrift at (x, y); for a trader in trouble, where the trader is. */
   | { readonly type: 'RandomEncounter'; readonly encounter: string; readonly kind: RandomEncounterKind; readonly tier: number; readonly x: number; readonly y: number }

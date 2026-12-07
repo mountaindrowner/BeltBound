@@ -97,7 +97,7 @@ export function loadRandomEncounters(raw: unknown, sectors: ReadonlyMap<string, 
   for (const sys of systems.values()) {
     if (sys.sectors.length === 0 || p.encounters.length === 0) continue;
     const secs = sys.sectors.map((x) => sectors.get(x.sector)).filter((x): x is SectorDef => x !== undefined);
-    const covered = secs.every((sec) => p.encounters.some((e) => e.systems.includes(sys.id) && (!e.frontierOnly || sec.stations.length === 0)));
+    const covered = secs.every((sec) => p.encounters.some((e) => e.systems.includes(sys.id) && (!e.frontierOnly || sec.stations.every((st) => st.kind === 'sanctum'))));
     if (!covered) errors.push(`${where}: a sector of ${sys.id} has no entry that can happen there`);
   }
   return { ...p, encounters };

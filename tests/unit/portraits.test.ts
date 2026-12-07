@@ -97,7 +97,7 @@ describe('compiled portraits and scenes', () => {
   const build = buildArt();
   const registry = build.json.get('registry.json') as { portraits: Record<string, RegistryImage>; scenes: Record<string, RegistryImage> };
 
-  it('lists every cleaned portrait at 96x112 with alpha, and every scene at 480x270 opaque, as PixelLab candidates', () => {
+  it('lists every cleaned portrait at 96x112 with alpha, and every scene at 480x270 opaque, as PixelLab candidates (the Ninth drawn by script)', () => {
     expect(build.errors).toEqual([]);
     const portraits = Object.entries(registry.portraits);
     expect(portraits.length).toBe(83);
@@ -106,9 +106,10 @@ describe('compiled portraits and scenes', () => {
       const raster = build.images.get(p.file)!;
       expect(raster.hasPartialAlpha(), id).toBe(false);
     }
-    expect(Object.keys(registry.scenes).sort()).toEqual([...['crossing-customs', 'crown-watch', 'dock-nine', 'farwatch-lab', 'foundry-exchange', 'freeport', 'helix-gate', 'procession-watch'].map((n) => `scene.dock.${n}`), 'scene.intro.01-reach', 'scene.intro.02-meridian', 'scene.intro.03-rim', 'scene.intro.04-transit', 'scene.intro.05-void', 'scene.title.keyart']);
+    expect(Object.keys(registry.scenes).sort()).toEqual([...['crossing-customs', 'crown-watch', 'dock-nine', 'farwatch-lab', 'foundry-exchange', 'freeport', 'helix-gate', 'ninth', 'procession-watch'].map((n) => `scene.dock.${n}`), 'scene.intro.01-reach', 'scene.intro.02-meridian', 'scene.intro.03-rim', 'scene.intro.04-transit', 'scene.intro.05-void', 'scene.title.keyart']);
     for (const [id, s] of Object.entries(registry.scenes)) {
-      expect(s, id).toMatchObject({ file: `scenes/${id}.png`, width: 480, height: 270, source: 'pixellab', approval: 'candidate' });
+      // M7-SANCTUM-01: the Ninth's tuning room is drawn by tools/art/lib/scene-ninth.ts.
+      expect(s, id).toMatchObject({ file: `scenes/${id}.png`, width: 480, height: 270, source: id === 'scene.dock.ninth' ? 'script' : 'pixellab', approval: 'candidate' });
       const raster = build.images.get(s.file)!;
       for (let i = 3; i < raster.data.length; i += 4) if (raster.data[i] !== 255) throw new Error(`${id}: pixel ${(i - 3) / 4} is not opaque`);
     }

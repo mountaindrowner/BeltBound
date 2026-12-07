@@ -61,7 +61,7 @@ export const EVENT_CATEGORY: Readonly<Partial<Record<GameEvent['type'], MessageC
   PhraseLearned: 'discovery', FluencyReached: 'discovery', Claimed: 'discovery', ClaimSlotsRaised: 'discovery', OrganismScanned: 'discovery',
   NoduleScanned: 'discovery', GlyphRevealed: 'discovery', VaultConsolePowered: 'discovery', VaultSurge: 'discovery', VaultOpened: 'discovery',
   // Comms: calls, hails, radio chatter and standing with the factions.
-  TransmissionQueued: 'comms', PatrolHailed: 'comms', ChatterHeard: 'comms', ReputationBandChanged: 'comms',
+  TransmissionQueued: 'comms', PatrolHailed: 'comms', SanctumHailed: 'comms', ChatterHeard: 'comms', ReputationBandChanged: 'comms',
   // System: the ship, the hold, hazards, the fleet and the claims at work, the tutorial.
   MiningStopped: 'system', EdgeEntered: 'system', EdgeRecall: 'system', HazardEntered: 'system', BandWarning: 'system', BandEntered: 'system', FleetJobEnded: 'system', FuelRanOut: 'system',
   SupplyUsed: 'system', ShipSwitched: 'system', TutorialAdvanced: 'system', TutorialReplayed: 'system',
@@ -166,8 +166,14 @@ export class EventNews {
         say(e, `Arcshell burning. Get clear of the ${(hz?.name ?? 'heat vent').toLowerCase()}.`, 3000);
       }
       if (e.type === 'Discovered') {
-        const l = content.sectors.get(state.sectorId)!.landmarks.find((x) => x.id === e.landmark);
+        const here = content.sectors.get(state.sectorId)!;
+        const l = here.landmarks.find((x) => x.id === e.landmark) ?? here.stations.find((x) => x.id === e.landmark);
         if (l) say(e, `${l.name} charted`);
+      }
+      // A sigil sanctum's keeper greets you at the dock (M7-SANCTUM-01).
+      if (e.type === 'SanctumHailed') {
+        const st = content.sectors.get(state.sectorId)!.stations.find((x) => x.id === e.station);
+        if (st?.sanctum) say(e, `${st.sanctum.keeper}: “${st.sanctum.hail}”`, 5000, `${st.sanctum.keeper} hails you`, 'talk');
       }
       if (e.type === 'Salvaged') say(e, `Salvaged ${[e.credits > 0 ? `${e.credits} Cr` : '', ...Object.entries(e.cargo).map(([r, n]) => `${n} ${content.resources.get(r)!.name.toLowerCase()}`)].filter(Boolean).join(', ')}`);
       // Random encounters (M6-WORLD-02): PIP's lines from content/random-encounters.json.

@@ -8,6 +8,7 @@ import { groupKey, isRandomGroup, launchWing } from './hostiles.ts';
 import { campaignChapter } from './missions.ts';
 import { SeededRandom } from './random.ts';
 import { scenarioActiveHere } from './scenarios.ts';
+import { portsOf } from './sanctum.ts';
 import { cargoUsed, MAX_CREDITS, type EnemyState, type GameEvent, type GameState } from './state.ts';
 import { shipStats } from './stats.ts';
 
@@ -82,7 +83,7 @@ export function scheduledTick(content: Content, state: Pick<GameState, 'rng'>, k
 
 /** The entries that can happen in this sector. */
 export function entriesFor(content: Content, sector: SectorDef): RandomEncounterDef[] {
-  return [...content.randomEncounters.encounters.values()].filter((e) => e.systems.includes(sector.system) && (!e.frontierOnly || sector.stations.length === 0));
+  return [...content.randomEncounters.encounters.values()].filter((e) => e.systems.includes(sector.system) && (!e.frontierOnly || portsOf(sector).length === 0));
 }
 
 /** Window `k`'s entry in this sector, by weight, from the seed. */

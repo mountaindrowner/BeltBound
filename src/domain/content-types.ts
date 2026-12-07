@@ -237,6 +237,11 @@ export interface SigilRulesDef {
   readonly spellButtons: number;
   /** Which stations sell which sigils (added to their Workshop's list). */
   readonly shops: readonly { readonly station: string; readonly sigils: readonly string[] }[];
+  /**
+   * Where sigils used to be sold (M7-SANCTUM-01): a line in that Workshop telling the player where they went (the
+   * Freeport's brokers point to the Ninth). Text only, unvoiced.
+   */
+  readonly pointers: readonly { readonly station: string; readonly speaker: string; readonly line: string }[];
 }
 
 export interface HullDef {
@@ -340,9 +345,34 @@ export interface HullSlotDef {
   readonly alsoTakes?: readonly string[] | undefined;
 }
 
+/**
+ * What a station entry is (M7-SANCTUM-01). `station`: a port with a market, workshop, hangar and repairs. `sanctum`: a
+ * sigil sanctum (docs/design/magitech/sanctums/README.md), a bubbled rock with an old wizard's house that its keeper
+ * tunes sigils against: docking, Buy & fit and Install only on sigil sockets, no market, hangar, jobs or repairs, and it
+ * is never where towed or captured ships are parked.
+ */
+export type StationKind = 'station' | 'sanctum';
+
+/** A sanctum's keeper and words (player-facing, through the narrative pass; text only, unvoiced). */
+export interface SanctumDef {
+  readonly keeper: string;
+  /** What the keeper is, shown beside the name ("Quor tuner"). */
+  readonly role: string;
+  readonly species: string;
+  /** Said once each time you come into dock range. */
+  readonly hail: string;
+  /** Said at the bench (the Keeper tab). */
+  readonly bench: string;
+  /** About the place (the Keeper tab). */
+  readonly about: string;
+}
+
 export interface StationDef {
   readonly id: string;
   readonly name: string;
+  readonly kind: StationKind;
+  /** The keeper and words of a sanctum; null on an ordinary station. */
+  readonly sanctum: SanctumDef | null;
   readonly x: number;
   readonly y: number;
   /** The station as drawn: its sprite at `scale` (M6-WORLD-02, stations larger). */

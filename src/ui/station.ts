@@ -1,7 +1,7 @@
 import { resourceIcon } from '../application/menu-views.ts';
 import { selectSectorMap } from '../application/navigation.ts';
 import { selectCargo } from '../application/menu-views.ts';
-import { selectContracts, selectExpeditions, selectHangar, selectTrade, selectWorkshop, type ContractView, type LockedSpotView, type ModuleOffer, type SlotView, type StatCell, type TradeRow } from '../application/selectors.ts';
+import { selectContracts, selectExpeditions, selectHangar, selectSanctum, selectTrade, selectWorkshop, type ContractView, type LockedSpotView, type ModuleOffer, type SlotView, type StatCell, type TradeRow } from '../application/selectors.ts';
 import { HULL_ROLES, type HullRole } from '../domain/content-types.ts';
 import { contactReadings } from '../domain/species.ts';
 import { h } from './dom.ts';
@@ -32,8 +32,11 @@ export function stationBody(host: PanelHost, tab: StationTab): { body: HTMLEleme
   switch (tab) {
     case 'trade':
       return marketPage(host);
-    case 'workshop':
-      return { body: workshopPage(host) };
+    case 'workshop': {
+      // At a sigil sanctum (M7-SANCTUM-01) this is the Sigils tab: the same Workshop, sigil sockets only.
+      const sanctum = selectSanctum(host.game.content, host.game.state);
+      return { body: workshopPage(host), sub: sanctum ? `${sanctum.keeper}'s bench · sigils, tuned here` : null };
+    }
     case 'hangar':
       return { body: hangarPage(host) };
     case 'contracts':
@@ -41,7 +44,7 @@ export function stationBody(host: PanelHost, tab: StationTab): { body: HTMLEleme
     case 'expedition':
       return { body: expeditionPage(host) };
     case 'people':
-      return { body: peoplePage(host) };
+      return { body: selectSanctum(host.game.content, host.game.state) ? keeperPage(host) : peoplePage(host) };
   }
 }
 
@@ -189,6 +192,8 @@ function workshopPage(host: PanelHost): HTMLElement {
   const fig = shipCallout(host, game.state.hullId, Object.values(game.state.fit).map((i) => game.state.modules[i]!), sockets);
   const left: (HTMLElement | null)[] = [];
   if (view.priceNote) left.push(note(view.priceNote, 'warn', 'price-note'));
+  // A Workshop that no longer sells sigils says where they went (M7-SANCTUM-01: the Freeport's brokers point to the Ninth).
+  if (view.sigilPointer) left.push(note(`${view.sigilPointer.speaker}: “${view.sigilPointer.line}”`, '', 'sigil-pointer'));
   if (view.repair) {
     const r = view.repair;
     const label = r.affordableHull === 0 ? 'Cannot afford repairs' : r.affordableHull < r.hullMax - r.hull ? `Repair ${r.affordableHull} of ${r.hullMax - r.hull} · −${r.affordableHull * (r.cost / (r.hullMax - r.hull))}` : `Repair hull · −${r.cost}`;
@@ -626,6 +631,35 @@ function expeditionPage(host: PanelHost): HTMLElement {
 }
 
 // ---------- People ----------
+
+/**
+ * A sigil sanctum's Keeper tab (M7-SANCTUM-01): the keeper, their greeting and word at the bench, what is for sale and
+ * the place itself. Text only (the keeper has no voice yet); the Sigils tab does the selling with the Workshop commands.
+ */
+function keeperPage(host: PanelHost): HTMLElement {
+  const { game } = host;
+  const view = selectSanctum(game.content, game.state)!;
+  const focus = host.pick(['keeper', 'place']);
+  const list: HTMLElement[] = [
+    listHead('THE KEEPER'),
+    listRow({ key: 'keeper', icon: 'person', label: view.keeper, sub: view.role, attrs: { 'data-keeper': view.keeper } }, focus === 'keeper', (k) => host.select(k)),
+    listHead('THE PLACE'),
+    listRow({ key: 'place', icon: 'station', label: view.station, sub: 'Sigil sanctum' }, focus === 'place', (k) => host.select(k)),
+  ];
+  const detail =
+    focus === 'place'
+      ? detailPane({ icon: 'station', title: view.station, kind: 'Sigil sanctum', text: view.about, body: [facts([{ icon: 'workshop', text: `Sells: ${view.stock.join(', ')}` }])] })
+      : detailPane({
+          icon: 'person',
+          title: view.keeper,
+          // "Quor tuner" already says who the keeper is; a role without the species gets it added.
+          kind: view.species && !view.role.includes(view.species) ? `${view.role} · ${view.species}` : view.role,
+          text: `“${view.bench}”`,
+          body: [facts([{ icon: 'talk', text: `At the dock: “${view.hail}”` }, { icon: 'workshop', text: 'Sigils are bought and fitted on the Sigils tab.' }])],
+          actions: [btn('Sigils', 'workshop', () => host.go({ kind: 'station', tab: 'workshop' }), { id: 'btn-keeper-sigils' }, true)],
+        });
+  return listDetail(list, detail, host.showDetail, () => host.toList());
+}
 
 /**
  * The people of this sector (M5-UI-02 People tab): who they are and whether you have spoken. A conversation is

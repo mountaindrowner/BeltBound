@@ -31,6 +31,8 @@ const ARC = 'module.sigil.arc-chain';
 const SEED = 'module.sigil.sunseed';
 const FOLD = 'module.sigil.fold';
 const WARD = 'module.sigil.ripple-ward';
+/** Sigils are sold at the Ninth, the Glass Shoal sanctum (M7-SANCTUM-01; the Freeport sold them before). */
+const NINTH = 'station.drift.ninth';
 
 /** Out in the Shale Belt on `hull`, facing east, rocks cleared, raids off, with `sigils` socketed (socket id to module). */
 function flying(sigils: Readonly<Record<string, string>>, hull = JACKAL): GameState {
@@ -83,15 +85,18 @@ describe('sigil sockets and the four sigils', () => {
     for (const h of content.hulls.values()) for (const slot of h.slots.filter((x) => x.type === 'sigil')) expect(slot.at ?? slot.mount ?? slot.seat ?? null).toBeNull();
   });
 
-  it('loads the four sigils as sigil modules, sold at the Freeport Workshop', () => {
+  it('loads the four sigils as sigil modules, sold at the Ninth (no longer at the Freeport)', () => {
     for (const id of [WARD, ARC, SEED, FOLD]) {
       const m = content.modules.get(id)!;
       expect(m).toMatchObject({ slotType: 'sigil', power: 0, size: 'S', unique: true, kit: null });
       expect(m.effects.sigil).toBeDefined();
       expect(m.description).not.toMatch(/—/);
     }
-    const freeport = [...content.sectors.values()].flatMap((x) => x.stations).find((x) => x.id === 'station.drift.freeport')!;
-    expect(freeport.moduleShop.slice(-4)).toEqual([WARD, ARC, SEED, FOLD]);
+    const stations = [...content.sectors.values()].flatMap((x) => x.stations);
+    const ninth = stations.find((x) => x.id === NINTH)!;
+    expect(ninth.moduleShop).toEqual([WARD, ARC, SEED, FOLD]);
+    // M7-SANCTUM-01: the Ninth is the only seller.
+    for (const st of stations) if (st.id !== NINTH) expect(st.moduleShop.filter((m) => m.startsWith('module.sigil.'))).toEqual([]);
     expect(content.sigils).toMatchObject({ sockets: { S: 1, M: 2, H: 3, C: 4 }, spellButtons: 2 });
   });
 
@@ -120,10 +125,10 @@ describe('sigil sockets and the four sigils', () => {
     expect(stats.powerUsed).toBe(0);
   });
 
-  it('is bought and socketed at the Freeport with the ordinary module commands', () => {
+  it('is bought and socketed at the Ninth with the ordinary module commands', () => {
     let s = must(content, openWorld(createNewGame(content)), { type: 'SkipTutorial' });
-    const sector = [...content.sectors.values()].find((x) => x.stations.some((st) => st.id === 'station.drift.freeport'))!;
-    const st = sector.stations.find((x) => x.id === 'station.drift.freeport')!;
+    const sector = [...content.sectors.values()].find((x) => x.stations.some((st) => st.id === NINTH))!;
+    const st = sector.stations.find((x) => x.id === NINTH)!;
     s = enterSector(content, s, sector.id, st.x, st.y + st.collisionRadius + 40, 0, []);
     s = { ...s, dockedAt: st.id, credits: 10_000, ship: { ...s.ship, vx: 0, vy: 0 } };
     s = must(content, s, { type: 'BuyModule', module: ARC });
@@ -426,10 +431,10 @@ describe('the flight HUD, the Workshop and the ship page', () => {
     expect(after.spells[1]!.charged).toBeLessThan(0.1);
   });
 
-  it('the Freeport Workshop sells the four with price and what each does; sockets show on the ship page', () => {
+  it('the Ninth sells the four with price and what each does; sockets show on the ship page', () => {
     let s = must(content, openWorld(createNewGame(content)), { type: 'SkipTutorial' });
-    const sector = [...content.sectors.values()].find((x) => x.stations.some((st) => st.id === 'station.drift.freeport'))!;
-    const st = sector.stations.find((x) => x.id === 'station.drift.freeport')!;
+    const sector = [...content.sectors.values()].find((x) => x.stations.some((st) => st.id === NINTH))!;
+    const st = sector.stations.find((x) => x.id === NINTH)!;
     s = enterSector(content, s, sector.id, st.x, st.y + st.collisionRadius + 40, 0, []);
     s = { ...s, dockedAt: st.id, credits: 10_000, ship: { ...s.ship, vx: 0, vy: 0 } };
     const shop = selectWorkshop(content, s)!;

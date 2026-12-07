@@ -11,6 +11,7 @@
     { "id": "faction.klykk-mutual", "name": "Klykk Mutual", "agenda": "Build trade on contracts both sides can enforce.", "benefit": "Bulk trade, fabrication and contract variants.", "conflict": "Freeport's flexible rules.", "minor": false },
     { "id": "faction.quiet-registry", "name": "Quiet Registry", "agenda": "Keep names private and information independent.", "benefit": "Stealth fits and anonymous brokerage.", "conflict": "Surveillance and bounty enforcement.", "minor": false },
     { "id": "faction.scavengers", "name": "Scavenger crews", "agenda": "Strip whatever drifts, and whatever does not.", "benefit": "None worth having.", "conflict": "Everyone with a cargo hold.", "minor": true },
+    { "id": "faction.sanctum-keepers", "name": "Sanctum keepers", "agenda": "Keep the reference rocks at pitch and sell the stones tuned against them.", "benefit": "Sigils, tuned true.", "conflict": "Anyone who would move a reference rock.", "minor": true },
     { "id": "faction.meridian-legacy", "name": "Meridian machines", "agenda": "None anyone alive can read: old sentries and beacons keeping watch for builders long gone.", "benefit": "None: they cannot be bargained with.", "conflict": "Anyone who wanders into what they guard.", "minor": true }
   ]
 }

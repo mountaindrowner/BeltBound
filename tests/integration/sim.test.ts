@@ -357,7 +357,12 @@ describe('save schema 30: PIP’s log of hostiles fought', () => {
     expect(s.hostileLog).toEqual(['enemy.creature.comet-maw', BREAKER]);
     // Nothing else changes. (On disk a rock list is a list of changes to the generated field, schema 24, so the rocks are
     // compared as loaded, against the same save's rocks loaded again below.)
-    expect({ ...s, schemaVersion: 29, hostileLog: undefined, systems: { ...s.systems, sigils: undefined }, asteroids: [] }).toEqual({ ...raw, hostileLog: undefined, asteroids: [] });
+    // The Ninth (M7-SANCTUM-01) is added on load: its empty market, and the flag mission 3.2's reward now gives.
+    const { 'station.drift.ninth': ninthMarket, ...markets } = s.markets;
+    expect(ninthMarket).toEqual({ version: 1, stock: {} });
+    const { 'seen.station.drift.ninth': charted, ...flags } = s.flags;
+    expect(charted).toBe(s.flags['jackal.done'] === true ? true : undefined);
+    expect({ ...s, schemaVersion: 29, hostileLog: undefined, systems: { ...s.systems, sigils: undefined }, asteroids: [], markets, flags }).toEqual({ ...raw, hostileLog: undefined, asteroids: [] });
     assertInvariants(content, s);
     const back = decodeSave(encodeSave(s, 9, 2, content), content);
     expect(back.ok && back.value.state).toEqual(s);

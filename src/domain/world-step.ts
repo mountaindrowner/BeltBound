@@ -33,6 +33,7 @@ import { edgeBounds, recallInput, stepEdge } from './edge.ts';
 import { knocksLoose, stepMeteoroids } from './rocks.ts';
 import { stepRandomEncounters } from './random-encounters.ts';
 import { noteFought } from './hostile-log.ts';
+import { stepSanctums } from './sanctum.ts';
 
 /** One unit of ore is extracted each time the accumulator reaches this. */
 const UNIT_THRESHOLD = 1000 * SIM_HZ;
@@ -140,6 +141,9 @@ export function stepWorld(content: Content, state: GameState, input: FlightInput
         events.push({ type: 'Discovered', landmark: l.id });
       }
     }
+    // Sigil sanctums (M7-SANCTUM-01): charted the same way; the keeper hails as you come into dock range.
+    const charted = stepSanctums(sectorOf(content, next), state, next, SCANNER_RANGE, events);
+    if (Object.keys(charted).length > 0) next = { ...next, flags: { ...next.flags, ...charted } };
   }
 
   // Heat before combat, so a hull burned out in a vent is towed by the same recovery path.

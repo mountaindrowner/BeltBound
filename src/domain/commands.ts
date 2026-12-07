@@ -31,6 +31,7 @@ import { noduleAt } from './parts.ts';
 import { consoleAt, powerBlocker, routePower } from './vaults.ts';
 import { handOverRescues } from './rescue.ts';
 import { checkPilotName } from './pilot.ts';
+import { isSanctum, sanctumRefitBlocker } from './sanctum.ts';
 
 export type Command =
   | { readonly id: string; readonly type: 'SelectTarget'; readonly target: string | null }
@@ -356,6 +357,8 @@ function execute(content: Content, state: GameState, command: Command): Exec {
       const hull = shipHull(content, state);
       const slot = hull.slots.find((s) => s.id === command.slot);
       if (!slot) return fail('unknown-slot', `no slot ${command.slot}`);
+      const sanctumInstall = sanctumRefitBlocker(sector.stations.find((s) => s.id === state.dockedAt), slot.type);
+      if (sanctumInstall !== null) return fail('sanctum', sanctumInstall);
       const defId = state.modules[command.instance];
       const def = defId === undefined ? undefined : content.modules.get(defId);
       if (!def) return fail('not-owned', 'you do not own that module');
@@ -381,6 +384,8 @@ function execute(content: Content, state: GameState, command: Command): Exec {
       if (command.expectedFitVersion !== state.fitVersion) return fail('stale-fit', 'the fit changed; review it again');
       const instance = state.fit[command.slot];
       if (instance === undefined) return fail('empty-slot', 'that slot is already empty');
+      const sanctumRemove = sanctumRefitBlocker(sector.stations.find((s) => s.id === state.dockedAt), shipHull(content, state).slots.find((x) => x.id === command.slot)?.type ?? '');
+      if (sanctumRemove !== null) return fail('sanctum', sanctumRemove);
       const fit = Object.fromEntries(Object.entries(state.fit).filter(([slot]) => slot !== command.slot));
       const check = checkFit(content, state, fit);
       if (!check.ok) return check;
@@ -655,6 +660,7 @@ function execute(content: Content, state: GameState, command: Command): Exec {
     case 'Repair': {
       const station = sector.stations.find((s) => s.id === state.dockedAt);
       if (!station) return fail('not-docked', 'dock to repair');
+      if (isSanctum(station)) return fail('sanctum', 'a sanctum has no repair dock');
       const stats = shipStats(content, state);
       const missing = Math.ceil((stats.hullMax * 1000 - state.combat.hull) / 1000);
       if (missing <= 0) return fail('no-damage', 'the hull is already sound');

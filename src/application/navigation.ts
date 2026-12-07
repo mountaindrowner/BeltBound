@@ -1,3 +1,4 @@
+import { stationCharted } from '../domain/sanctum.ts';
 import { catalogueEntryOf, nestsIn } from '../domain/fauna.ts';
 import { hostiles } from '../domain/hostiles.ts';
 import { nodulesHere, partOf } from '../domain/parts.ts';
@@ -89,7 +90,8 @@ export function selectSectorMap(content: Content, state: GameState, sectorId = s
   const visited = isVisited(content, state, sectorId);
   const places: Place[] = [];
   const claims = `Claims ${state.colonies.length}/${state.claimSlots}`;
-  for (const s of sector.stations) places.push({ id: s.id, kind: 'station', name: s.name, note: 'Trade, workshop, hangar, repairs', x: s.x, y: s.y, radius: s.collisionRadius });
+  // A sigil sanctum (M7-SANCTUM-01) shows once charted: by the passive scanner, or by mission 3.2.
+  for (const s of sector.stations) if (stationCharted(state, s)) places.push({ id: s.id, kind: 'station', name: s.name, note: s.sanctum ? `Sigil sanctum: ${s.sanctum.keeper} tunes and sells sigils` : 'Trade, workshop, hangar, repairs', x: s.x, y: s.y, radius: s.collisionRadius });
   for (const c of sector.claimSites) {
     const mine = colonyAt(state, c.id);
     const blocked = mine === null ? claimBlocker(state, c) : null;

@@ -60,7 +60,8 @@ describe('extra spot price', () => {
 describe('extra spot helpers', () => {
   it('a shipyard is a station that sells hulls', () => {
     const stations = [...content.sectors.values()].flatMap((s) => s.stations);
-    expect(stations.filter((s) => !hasShipyard(s)).map((s) => s.id)).toEqual(['station.kepler.crossing-customs']);
+    // The Ninth is a sigil sanctum (M7-SANCTUM-01): no hangar, no yard.
+    expect(stations.filter((s) => !hasShipyard(s)).map((s) => s.id).sort()).toEqual(['station.drift.ninth', 'station.kepler.crossing-customs']);
   });
 
   it('an opened spot takes its own kind plus the families it lists', () => {
