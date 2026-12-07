@@ -76,9 +76,12 @@ import { outcomeFlag } from '../domain/encounters.ts';
  *      Workshop's battle sim picks its opponents from it. A v29 save kept no record of raiders by kind, so the log
  *      starts with the hostiles of the mission encounters the save shows were met (resolved other than stood down, or
  *      fought into a later phase), in content order (`metScripted`); random raiders are logged from the next fight.
+ * 31 = sigils (M7-SIGILS-01): `systems.sigils` holds each spell's cooldown by socket, the shield hold after a cast,
+ *      Fold's and Ripple ward's windows and the spells still resolving (Arc chain, Sunseed). Sigil sockets are hull
+ *      slots (`sigil-<n>`) that every older save has empty; its systems start with nothing cast.
  * Every shipped version keeps a migration and a fixture in tests/fixtures.
  */
-export const SAVE_SCHEMA_VERSION = 30;
+export const SAVE_SCHEMA_VERSION = 31;
 
 /** On-disk wrapper (masterplan §05.3). The checksum catches corruption, not tampering. */
 export interface SnapshotEnvelope {
@@ -483,10 +486,22 @@ const stateV29Schema = z.strictObject(stateV29Shape);
  * Schema 30 (M6-SIM-01): PIP's log of hostiles fought (`hostileLog`, enemy definition ids, each at most once). Ids this
  * build's content no longer has are dropped on load (`withNewContent`): it is only a log.
  */
-const stateSchema = z.strictObject({
+const stateV30Shape = {
   ...stateV29Shape,
   schemaVersion: z.literal(30),
   hostileLog: z.array(z.string().min(1).max(120)).max(HOSTILE_LOG_MAX).refine((ids) => new Set(ids).size === ids.length, 'a hostile is logged twice'),
+};
+const stateV30Schema = z.strictObject(stateV30Shape);
+/**
+ * Schema 31 (M7-SIGILS-01): `systems.sigils` (src/domain/sigils.ts). Which sockets and spells exist is checked after
+ * parsing, against content (`sigilsProblem`).
+ */
+const castSchema = z.strictObject({ id: z.string().regex(/^cast\.\d+$/), kind: z.enum(['arc-chain', 'sunseed']), module: z.string().min(1).max(120), sector: z.string().min(1).max(120), x: finite, y: finite, vx: finite, vy: finite, heading: finite, target: z.string().min(1).max(120).nullable(), bornTick: q, collapseTick: q.nullable() });
+const sigilsSchema = z.strictObject({ ready: z.record(z.string().regex(/^sigil-\d+$/), q), holdUntilTick: q, foldUntilTick: q, wardUntilTick: q, casts: z.array(castSchema).max(8), nextCast: z.number().int().min(1).max(Number.MAX_SAFE_INTEGER) });
+const stateSchema = z.strictObject({
+  ...stateV30Shape,
+  schemaVersion: z.literal(31),
+  systems: z.strictObject({ ...stateV30Shape.systems.shape, sigils: sigilsSchema }),
 });
 
 /**
@@ -610,7 +625,7 @@ function migrateV13toV14(v13: z.infer<typeof stateV13Schema>, content: Content):
   // The lesson rules read today's state shape: the one colony is shown to them as a one-element list.
   const colonies = v13.colony === null ? [] : [{ ...v13.colony, id: 'colony.1', buildings: v13.colony.buildings.map((b) => ({ ...b, route: null, yard: null })) }];
   // (The chapter 5 lessons read expeditions and the industry state, which v13 saves never had.)
-  const lessons = lessonsAlreadyLearned(content, { ...(v13 as unknown as GameState), schemaVersion: 30, openedSpots: [], spotFees: {}, hostileLog: [], colonies, tutorial, expeditions: [], industry: NO_INDUSTRY, fauna: NO_FAUNA, vaults: [], messageLog: [], edgeRecall: null, pilot: defaultPilot(content.pilot) });
+  const lessons = lessonsAlreadyLearned(content, { ...(v13 as unknown as GameState), schemaVersion: 31, openedSpots: [], spotFees: {}, hostileLog: [], colonies, tutorial, expeditions: [], industry: NO_INDUSTRY, fauna: NO_FAUNA, vaults: [], messageLog: [], edgeRecall: null, pilot: defaultPilot(content.pilot) });
   return { ...v13, schemaVersion: 14, tutorial: { ...tutorial, lessons } };
 }
 
@@ -829,10 +844,15 @@ function migrateV28toV29(v28: z.infer<typeof stateV28Schema>, content: Content):
   };
 }
 
-function migrateV29toV30(v29: z.infer<typeof stateV29Schema>, content: Content): z.infer<typeof stateSchema> {
+function migrateV29toV30(v29: z.infer<typeof stateV29Schema>, content: Content): z.infer<typeof stateV30Schema> {
   // v30 (M6-SIM-01): PIP's log of hostiles fought. A v29 save recorded no random raider by kind, so only the mission
   // encounters it shows were met start the log; random raiders are logged from the next fight (no guessing which).
   return { ...v29, schemaVersion: 30, hostileLog: metScripted(content, v29) };
+}
+
+function migrateV30toV31(v30: z.infer<typeof stateV30Schema>): z.infer<typeof stateSchema> {
+  // v31 (M7-SIGILS-01): every socket is empty, so nothing has been cast.
+  return { ...v30, schemaVersion: 31, systems: { ...v30.systems, sigils: { ready: {}, holdUntilTick: 0, foldUntilTick: 0, wardUntilTick: 0, casts: [], nextCast: 1 } } };
 }
 
 /**
@@ -918,7 +938,7 @@ function expandRocks(content: Content, saved: z.infer<typeof stateSchema>): Resu
   });
 }
 
-const SCHEMAS = { 1: stateV1Schema, 2: stateV2Schema, 3: stateV3Schema, 4: stateV4Schema, 5: stateV5Schema, 6: stateV6Schema, 7: stateV7Schema, 8: stateV8Schema, 9: stateV9Schema, 10: stateV10Schema, 11: stateV11Schema, 12: stateV12Schema, 13: stateV13Schema, 14: stateV14Schema, 15: stateV15Schema, 16: stateV16Schema, 17: stateV17Schema, 18: stateV18Schema, 19: stateV19Schema, 20: stateV20Schema, 21: stateV21Schema, 22: stateV22Schema, 23: stateV23Schema, 24: stateV24Schema, 25: stateV25Schema, 26: stateV26Schema, 27: stateV27Schema, 28: stateV28Schema, 29: stateV29Schema, 30: stateSchema } as const;
+const SCHEMAS = { 1: stateV1Schema, 2: stateV2Schema, 3: stateV3Schema, 4: stateV4Schema, 5: stateV5Schema, 6: stateV6Schema, 7: stateV7Schema, 8: stateV8Schema, 9: stateV9Schema, 10: stateV10Schema, 11: stateV11Schema, 12: stateV12Schema, 13: stateV13Schema, 14: stateV14Schema, 15: stateV15Schema, 16: stateV16Schema, 17: stateV17Schema, 18: stateV18Schema, 19: stateV19Schema, 20: stateV20Schema, 21: stateV21Schema, 22: stateV22Schema, 23: stateV23Schema, 24: stateV24Schema, 25: stateV25Schema, 26: stateV26Schema, 27: stateV27Schema, 28: stateV28Schema, 29: stateV29Schema, 30: stateV30Schema, 31: stateSchema } as const;
 
 /** One migration step from version `from` to `from + 1`. The input has been validated against its own version's schema. */
 function migrateStep(from: number, s: unknown, savedAtUtcMs: number, content: Content): unknown {
@@ -952,6 +972,7 @@ function migrateStep(from: number, s: unknown, savedAtUtcMs: number, content: Co
     case 27: return migrateV27toV28(s as z.infer<typeof stateV27Schema>);
     case 28: return migrateV28toV29(s as z.infer<typeof stateV28Schema>, content);
     case 29: return migrateV29toV30(s as z.infer<typeof stateV29Schema>, content);
+    case 30: return migrateV30toV31(s as z.infer<typeof stateV30Schema>);
     default: throw new Error(`no migration from save schema ${from}`);
   }
 }
@@ -1356,6 +1377,24 @@ function checkWilds(content: Content, state: GameState): string | null {
   return null;
 }
 
+/** Sigils in flight (schema 31): cooldowns on the flown ship's own sockets, short windows, casts of socketable spells here. */
+function sigilsProblem(content: Content, state: GameState): string | null {
+  const g = state.systems.sigils;
+  const sockets = new Set(shipHull(content, state).slots.filter((x) => x.type === 'sigil').map((x) => x.id));
+  for (const [slot, tick] of Object.entries(g.ready)) if (!sockets.has(slot) || tick > state.tick + 120 * SIM_HZ) return 'a spell cooldown is inconsistent';
+  if ([g.holdUntilTick, g.foldUntilTick, g.wardUntilTick].some((t) => t > state.tick + 10 * SIM_HZ)) return 'a sigil window is inconsistent';
+  if (state.dockedAt !== null && g.casts.length > 0) return 'spells in flight while docked';
+  const ids = new Set<string>();
+  for (const c of g.casts) {
+    const sigil = content.modules.get(c.module)?.effects.sigil;
+    if (ids.has(c.id) || Number(c.id.slice('cast.'.length)) >= g.nextCast) return 'spell ids are inconsistent';
+    ids.add(c.id);
+    if (sigil?.kind !== 'spell' || sigil.spell.kind !== c.kind || c.sector !== state.sectorId) return 'a spell in flight that is not there';
+    if (c.bornTick > state.tick || (c.collapseTick !== null && (c.kind !== 'sunseed' || c.collapseTick < c.bornTick || c.collapseTick > state.tick))) return 'a spell in flight is inconsistent';
+  }
+  return null;
+}
+
 function checkHostilesAndScenarios(content: Content, state: GameState): string | null {
   const ids = new Set<string>();
   const lead = state.encounter.enemy;
@@ -1381,6 +1420,8 @@ function checkHostilesAndScenarios(content: Content, state: GameState): string |
   if (Object.values(sys.subsystems).some((until) => until > state.tick + 60 * SIM_HZ) || sys.overheatedTick !== null && sys.overheatedTick > state.tick || sys.heatedTick > state.tick) return 'ship systems are inconsistent';
   if (sys.phase.untilTick > state.tick + 60 * SIM_HZ || sys.phase.readyTick > state.tick + 600 * SIM_HZ) return 'the phase screen is inconsistent';
   if (sys.strafe.readyTick > state.tick + 60 * SIM_HZ) return 'the side thrusters are inconsistent';
+  const sigils = sigilsProblem(content, state);
+  if (sigils !== null) return sigils;
   if (state.dockedAt !== null && sys.missiles.length > 0) return 'missiles in flight while docked';
   const hostileIds = new Set([...(lead ? [lead.id] : []), ...state.encounter.wing.map((e) => e.id)]);
   const missileIds = new Set<string>();

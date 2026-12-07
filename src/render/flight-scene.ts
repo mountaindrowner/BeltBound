@@ -55,6 +55,8 @@ import { glintTint, gravelLayout, riderSpots, sleeperDrift, stirShake, unfurlFra
 import { ENCOUNTER_PROPS, LANE_SPEED, trafficAt, trafficPlan, type TrafficPlan } from './station-traffic.ts';
 import { activeFind } from '../domain/random-encounters.ts';
 import { ShieldFx, type ShieldBody } from './shield-fx.ts';
+import { SpellFx, type SeedView } from './spell-fx.ts';
+import { rippleWard, sunseedOf } from '../domain/sigils.ts';
 import { bubbleAxes, impactSize, patternFor, rimPoint } from './shield-look.ts';
 
 /** Pixels of sky-body rendering per frame, shared by every living body in the sector (see docs/testing/evidence/performance.md). */
@@ -217,6 +219,13 @@ export class FlightScene extends Phaser.Scene {
   private readonly plotOverlay: PixelPlot = (colour, alpha, x, y) => void this.overlay.fillStyle(colour, alpha).fillRect(x, y, 1, 1);
   /** Shield bubbles, impacts, collapse and knitting, and plating glances, for every ship (M6-SHIELD-01; render memory only). */
   private readonly shields = new ShieldFx();
+  /** Spells and the Ripple ward (M7-SIGILS-01): pooled; the seeds and the ward view are reused every frame. */
+  private readonly spells = new SpellFx();
+  private readonly seedPool: { x: number; y: number; fuse: number | null; collapse: number | null; pullRadius: number }[] = Array.from({ length: 6 }, () => ({ x: 0, y: 0, fuse: null, collapse: null, pullRadius: 0 }));
+  private readonly seedList: SeedView[] = [];
+  private readonly wardView = { x: 0, y: 0, w: 0, h: 0, fight: false, ringing: false };
+  private wardFit = { hull: '', fitVersion: -1, ward: false };
+  private readonly plotBack: PixelPlot = (colour, alpha, x, y) => void this.wardBack.fillStyle(colour, alpha).fillRect(x, y, 1, 1);
   /** Shots that missed (M6-COMBAT-04), by `missKey` of shooter, gun and tick: drawn passing by. Pruned as they fly off. */
   private readonly misses = new Map<string, { pass: MissPass; tick: number }>();
   /** Shots passing under a ship: drawn beneath every hull sprite (M6-COMBAT-04). Cleared each frame. */
@@ -1465,6 +1474,12 @@ export class FlightScene extends Phaser.Scene {
       if (e.type === 'ShipHit') this.shipHit(e.shield, e.hull);
       if (e.type === 'ShotMissed') this.misses.set(missKey(e.shooter, e.gun, e.tick), { pass: e.pass, tick: e.tick });
       if (e.type === 'Strafed') this.strafePuff(e.side);
+      if (e.type === 'ArcChained') this.spells.arc(e.cast, e.links);
+      if (e.type === 'SeedBurst') {
+        this.spells.burst(e.x, e.y, e.radius);
+        this.shake(1.5, 180);
+      }
+      if (e.type === 'Folded') this.spells.fold(e.fromX, e.fromY, e.x, e.y);
       if (e.type === 'ShipDisabled') this.shake(4, 450);
       if (e.type === 'BoardingStarted' || e.type === 'EnemyDisabled') this.shake(1, 120);
       if (e.type === 'Docked') {
@@ -2356,6 +2371,47 @@ export class FlightScene extends Phaser.Scene {
    * under 30%, a shatter at zero, knitting back from zero; a boss's shield wall while it holds.
    * Reads shares from state; never changes it. Lit by the sprite light (impacts and collapses add local lights).
    */
+  /**
+   * Spells and the Ripple ward (M7-SIGILS-01, src/render/spell-fx.ts): Sunseeds from state, the ward round your hull
+   * while it is socketed (its far side in `wardBack`, under the hull), the Arc's bolts, bursts and folds from events.
+   */
+  private drawSpells(sx: number, sy: number, heading: number): void {
+    const { game } = this.deps;
+    const state = game.state;
+    if (state.dockedAt !== null) {
+      this.spells.clear();
+      return;
+    }
+    // Whether the fit carries a Ripple ward, worked out again only when the hull or the fit changes.
+    if (this.wardFit.hull !== state.hullId || this.wardFit.fitVersion !== state.fitVersion) this.wardFit = { hull: state.hullId, fitVersion: state.fitVersion, ward: rippleWard(shipStats(game.content, state)) !== null };
+    let ward: typeof this.wardView | null = null;
+    if (this.wardFit.ward && this.ship.visible) {
+      const off = rotateAnchor(this.shipMeta.size[0] / 2 - this.shipMeta.pivot[0], this.shipMeta.size[1] / 2 - this.shipMeta.pivot[1], heading);
+      const w = this.wardView;
+      w.x = Math.round(sx + off.x);
+      w.y = Math.round(sy + off.y);
+      w.w = this.shipMeta.size[0];
+      w.h = this.shipMeta.size[1];
+      w.fight = hostiles(state).length > 0;
+      w.ringing = state.tick < state.systems.sigils.wardUntilTick;
+      ward = w;
+    }
+    this.seedList.length = 0;
+    for (const cast of state.systems.sigils.casts) {
+      if (cast.kind !== 'sunseed' || this.seedList.length >= this.seedPool.length) continue;
+      const def = sunseedOf(game.content, cast);
+      if (def === null) continue;
+      const v = this.seedPool[this.seedList.length]!;
+      v.x = cast.x;
+      v.y = cast.y;
+      v.fuse = cast.collapseTick === null ? (state.tick - cast.bornTick) / Math.max(1, def.fuseSeconds * SIM_HZ) : null;
+      v.collapse = cast.collapseTick === null ? null : (state.tick - cast.collapseTick) / Math.max(1, def.collapseSeconds * SIM_HZ);
+      v.pullRadius = def.pullRadius;
+      this.seedList.push(v);
+    }
+    this.spells.frame(this.plotOverlay, this.plotBack, this.fxClock, this.deps.reducedMotion(), ward, this.seedList);
+  }
+
   private drawShields(g: Phaser.GameObjects.Graphics, sx: number, sy: number, heading: number, delta: number): void {
     const { game, registry } = this.deps;
     const state = game.state;
@@ -2846,6 +2902,7 @@ export class FlightScene extends Phaser.Scene {
     this.drawPlayerGuns(g, sx, sy, heading);
     this.drawConjures(sx, sy, heading, delta);
     this.drawShields(g, sx, sy, heading, delta);
+    this.drawSpells(sx, sy, heading);
     // Missiles in flight, out of the muzzle that launched them.
     this.drawMissiles(g, heading);
     // Point defence kills and missile hits: a tracer from the gun and a small ring that grows and fades.

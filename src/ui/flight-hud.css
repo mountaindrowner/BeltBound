@@ -753,6 +753,82 @@ body.info-open #coach-layer {
   order: 4;
 }
 
+/* The spell buttons (M7-SIGILS-01): nearest the context button, button 1 then 2; violet like the Shield they spend. */
+#btn-spell-1 {
+  order: 8;
+}
+
+#btn-spell-2 {
+  order: 9;
+}
+
+.iconbtn.spell {
+  border-color: var(--magic-3);
+}
+
+.iconbtn.spell[aria-disabled='true'] {
+  background: rgb(8 13 25 / 50%);
+  border-style: dashed;
+  border-color: var(--navy-3);
+}
+
+.iconbtn.spell[aria-disabled='true'] .ico {
+  opacity: 0.45;
+}
+
+/* What a cast takes from the Shield: top left; red when the Shield is too low to pay it. */
+.iconbtn.spell .cost {
+  position: absolute;
+  left: 3px;
+  top: 1px;
+  font-size: 0.68em;
+  color: var(--magic-4);
+}
+
+.iconbtn.spell[data-blocked='shield'] .cost {
+  color: var(--red-3);
+}
+
+.iconbtn.spell[data-blocked='shield'] {
+  border-color: var(--red-3);
+}
+
+.iconbtn.spell .wait {
+  position: absolute;
+  right: 3px;
+  bottom: 1px;
+  font-size: 0.68em;
+  color: var(--steel-3);
+}
+
+/* Q or R, top right, only where there is a keyboard and mouse. */
+.iconbtn.spell .key {
+  position: absolute;
+  right: 3px;
+  top: 1px;
+  font-size: 0.6em;
+  color: var(--steel-3);
+  display: none;
+}
+
+@media (pointer: fine) {
+  .iconbtn.spell .key {
+    display: block;
+  }
+}
+
+.iconbtn.spell .ring {
+  position: absolute;
+  inset: -4px;
+  border-radius: 11px;
+  padding: 2px;
+  background: conic-gradient(var(--magic-3) calc(var(--p, 0) * 360deg), transparent 0);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
 #btn-brake.active {
   border-color: var(--ochre-3);
   background: rgb(72 48 34 / 70%);
@@ -955,6 +1031,20 @@ body.info-open #coach-layer {
   background: rgb(8 13 25 / 88%);
   border: 1px solid var(--navy-3);
   border-radius: 6px;
+}
+
+/* With the spell buttons the cluster reaches the middle of a phone (M7-SIGILS-01): the toast sits on the same row,
+   just inside the cluster's edge (its width measured by src/ui/hud.ts), instead of under it. */
+#action-cluster[data-spells]:not([data-spells='0']) ~ #toast {
+  left: auto;
+  right: calc(var(--pad-r) + var(--cluster-w, 50vw) + 10px);
+  transform: none;
+  max-width: min(36vw, calc(320px * var(--hk)));
+}
+
+.mirrored #action-cluster[data-spells]:not([data-spells='0']) ~ #toast {
+  right: auto;
+  left: calc(var(--pad-l) + var(--cluster-w, 50vw) + 10px);
 }
 
 #toast-text {

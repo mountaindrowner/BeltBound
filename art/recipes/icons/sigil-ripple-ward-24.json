@@ -1,0 +1,80 @@
+{
+  "id": "icon.hud.sigil-ripple-ward.24",
+  "assetVersion": 1,
+  "kind": "icon",
+  "approval": "candidate",
+  "description": "Sigil icon 24x24, Ripple ward (an aura sigil, wards: a hexagon): a violet hexagon shell with a broken inner ripple and a bright heart; one prism glint at the top corner (M7-SIGILS-01 spell and aura buttons, Workshop).",
+  "forward": "north",
+  "size": [
+    24,
+    24
+  ],
+  "pivot": [
+    12,
+    12
+  ],
+  "mirror": false,
+  "outline": {
+    "ramp": "space-navy",
+    "tone": 0
+  },
+  "legend": {
+    "2": {
+      "ramp": "magic-violet",
+      "tone": 1,
+      "shade": "flat"
+    },
+    "3": {
+      "ramp": "magic-violet",
+      "tone": 2,
+      "shade": "flat"
+    },
+    "4": {
+      "ramp": "magic-violet",
+      "tone": 3,
+      "shade": "flat"
+    },
+    "5": {
+      "ramp": "magic-violet",
+      "tone": 4,
+      "shade": "flat"
+    },
+    "6": {
+      "ramp": "magic-violet",
+      "tone": 5,
+      "shade": "flat"
+    },
+    "7": {
+      "ramp": "magic-prism",
+      "tone": 1,
+      "shade": "flat"
+    }
+  },
+  "rows": [
+    "........................",
+    "........................",
+    "............7...........",
+    "..........55255.........",
+    "........55222225........",
+    "......552222222255......",
+    "....5522222242222255....",
+    "...522222224222222223...",
+    "...522222422224222223...",
+    "...522242222222232223...",
+    "...522242222222222223...",
+    "...522222226622232223...",
+    "...522242226622222223...",
+    "...522222222222232223...",
+    "...522242222222232223...",
+    "...522223222222222223...",
+    "...522222232223222223...",
+    "....3322222232222233....",
+    "......332222222223......",
+    "........332222233.......",
+    "..........33233.........",
+    "............3...........",
+    "........................",
+    "........................"
+  ],
+  "anchors": []
+}

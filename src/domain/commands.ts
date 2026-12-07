@@ -18,6 +18,7 @@ import { cargoUsed, fail, isQuantity, type ColonyState, type DroneTask, type Fle
 import { evaluateFit, shipStats, slotBlocker } from './stats.ts';
 import { openSpotQuote, shipHull, slotTakes, sortedSpots, spotRefund, spotShipById } from './extra-spots.ts';
 import { addHeat, phaseBlocker, strafeBlocker } from './systems.ts';
+import { castSpell, spellBlocker } from './sigils.ts';
 import { driftSide, sideKick } from './flight.ts';
 import { hostileById, withdrawWing } from './hostiles.ts';
 import { convoyOfAlly } from './scenarios.ts';
@@ -99,6 +100,11 @@ export type Command =
    * the way the ship already drifts across its nose (20 u/s or more), else the other side from the last kick. Only hulls with side thrusters (content/hulls.json `strafe`).
    */
   | { readonly id: string; readonly type: 'Strafe'; readonly side: 'left' | 'right' | null }
+  /**
+   * Cast the spell behind spell button `button` (1 or 2; M7-SIGILS-01, src/domain/sigils.ts): pays its share of the
+   * shield. `direction`: where Fold goes (radians, 0 = north; the stick), null = along the nose; other spells ignore it.
+   */
+  | { readonly id: string; readonly type: 'CastSpell'; readonly button: number; readonly direction: number | null }
   /** Start an offered expedition's clock (docked where it launches, every required manifest line ticked). */
   | { readonly id: string; readonly type: 'LaunchExpedition'; readonly expedition: string }
   /** Hire an expedition's escort wing: its escrow leaves your credits now and is paid out on arrival. */
@@ -623,6 +629,16 @@ function execute(content: Content, state: GameState, command: Command): Exec {
       const readyTick = state.tick + Math.round(thrusters.cooldownSeconds * SIM_HZ);
       const ship = sideKick(state.ship, side, thrusters.kick, shipStats(content, state).maxSpeed);
       return done({ ...state, ship, systems: { ...state.systems, strafe: { readyTick, side } } }, { type: 'Strafed', side, readyTick });
+    }
+
+    case 'CastSpell': {
+      if (!Number.isInteger(command.button) || command.button < 1 || command.button > content.sigils.spellButtons) return fail('invalid-button', 'no such spell button');
+      if (command.direction !== null && (typeof command.direction !== 'number' || !Number.isFinite(command.direction))) return fail('invalid-direction', 'fold toward a direction, or along the nose');
+      const stats = shipStats(content, state);
+      const blocked = spellBlocker(content, state, stats, command.button, command.direction);
+      if (blocked !== null) return fail('spell-unavailable', blocked);
+      const events: GameEvent[] = [];
+      return done(castSpell(content, state, stats, command.button, command.direction, events), ...events);
     }
 
     case 'SetFiring': {

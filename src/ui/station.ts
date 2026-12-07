@@ -326,7 +326,8 @@ function offerDetail(host: PanelHost, slot: SlotView, offer: ModuleOffer, fitVer
 
 /** The Workshop's Buy & fit carries the sigil of the module's job (Magitech R3: a gun's triangle, a cutter's split circle, a ward's hexagon). */
 function fitButton(button: HTMLButtonElement, module: ModuleOffer['module']): HTMLButtonElement {
-  markSigil(button, sigilForModule(module.slotType, Object.entries(module.effects).filter(([, v]) => v !== undefined).map(([k]) => k)));
+  const sigil = module.effects.sigil;
+  markSigil(button, sigilForModule(module.slotType, Object.entries(module.effects).filter(([, v]) => v !== undefined).map(([k]) => k), sigil === undefined ? null : sigil.kind === 'aura' ? 'aura' : sigil.spell.kind));
   return button;
 }
 

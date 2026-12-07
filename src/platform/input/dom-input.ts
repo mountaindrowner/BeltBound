@@ -10,6 +10,8 @@ export class DomInput {
   private brakeHeld = false;
   private actionRequested = false;
   private strafeRequested = false;
+  /** Spell buttons 1 and 2 (M7-SIGILS-01): Q and R. */
+  private spellRequested = 0;
 
   constructor(surface: HTMLElement, brakeButton: HTMLElement, mirrored: boolean) {
     this.surface = surface;
@@ -54,6 +56,9 @@ export class DomInput {
       if (e.code === 'KeyE' || e.code === 'Enter') this.actionRequested = true;
       // STRAFE (M6-COMBAT-04): Shift, toward the side the stick or keys push across the nose.
       if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') this.strafeRequested = true;
+      // The spell buttons (M7-SIGILS-01): Q casts button 1, R button 2.
+      if (e.code === 'KeyQ') this.spellRequested = 1;
+      if (e.code === 'KeyR') this.spellRequested = 2;
       this.keys.keyDown(e.code);
     });
     window.addEventListener('keyup', (e) => this.keys.keyUp(e.code));
@@ -88,6 +93,7 @@ export class DomInput {
     this.brakeHeld = false;
     this.actionRequested = false;
     this.strafeRequested = false;
+    this.spellRequested = 0;
   }
 
   get stick(): StickView {
@@ -115,6 +121,13 @@ export class DomInput {
   takeStrafeRequest(): boolean {
     const v = this.strafeRequested;
     this.strafeRequested = false;
+    return v;
+  }
+
+  /** Desktop shortcut (Q / R) for spell button 1 or 2; 0 when none was pressed. */
+  takeSpellRequest(): number {
+    const v = this.spellRequested;
+    this.spellRequested = 0;
     return v;
   }
 

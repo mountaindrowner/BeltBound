@@ -5,6 +5,7 @@ import { loadMonitors } from './monitors.ts';
 import { loadPilot } from './pilot.ts';
 import { loadRandomEncounters } from './random-encounters.ts';
 import { loadIllustrations } from './illustrations.ts';
+import { loadSigils, withSigilShops, withSockets } from './sigils.ts';
 import { enemyArcs, withHullArcs } from './hull-arcs.ts';
 import { arcsSpan, intersectArcs } from '../domain/arc-set.ts';
 import { pageCount } from '../application/text-layout.ts';
@@ -639,6 +640,8 @@ export interface RawContent {
   readonly illustrations?: unknown;
   /** content/hull-arcs.json: the bearings each hull's hardpoints clear its own hull (M6-COMBAT-05; absent = mount caps only). */
   readonly hullArcs?: unknown;
+  /** content/sigils.json: sigil sockets by hull class and the sigils (M7-SIGILS-01; absent = no sockets). */
+  readonly sigils?: unknown;
 }
 
 /** People, creatures and growths (masterplan v1.1 §3 and §10): `sentient` is the flag; `form` must agree with it. */
@@ -691,10 +694,12 @@ export function loadContent(raw: RawContent): Content {
   const resources = index<ResourceDef>('resource', z.strictObject({ resources: z.array(resourceSchema) }).parse(raw.resources).resources, errors);
   const combat = combatSchema.parse(raw.combat) as unknown as CombatRulesDef;
   const authored = z.strictObject({ note: z.string().optional(), modules: z.array(moduleSchema) }).parse(raw.modules).modules.map((m) => ({ ...m, edition: 'standard' as const, family: m.id }));
-  const modules = index<ModuleDef>('module', expandEditions(authored as Parameters<typeof expandEditions>[0], combat), errors);
+  const sigilsLoaded = loadSigils(raw.sigils, errors);
+  const sigils = sigilsLoaded.rules;
+  const modules = index<ModuleDef>('module', [...expandEditions(authored as Parameters<typeof expandEditions>[0], combat), ...sigilsLoaded.modules], errors);
   errors.push(...checkCombatContent(combat, authored as unknown as (ModuleDef & { editions: readonly string[] })[]));
   const hulls = index<HullDef>('hull', withHullArcs(z.strictObject({ hulls: z.array(hullSchema) }).parse(raw.hulls).hulls, raw.hullArcs, combat, errors), errors);
-  const sectors = index<SectorDef>('sector', z.strictObject({ sectors: z.array(sectorSchema) }).parse(raw.sectors).sectors, errors);
+  const sectors = index<SectorDef>('sector', withSigilShops(z.strictObject({ sectors: z.array(sectorSchema) }).parse(raw.sectors).sectors as SectorDef[], sigils, errors), errors);
   const dialogues = index<DialogueDef>('dialogue', raw.dialogues.map((d) => dialogueSchema.parse(d)), errors);
   const buildings = index<BuildingDef>('building', z.strictObject({ buildings: z.array(buildingSchema) }).parse(raw.buildings).buildings, errors);
   const recipes = index<RecipeDef>('recipe', z.strictObject({ recipes: z.array(recipeSchema) }).parse(raw.recipes).recipes, errors);
@@ -874,6 +879,7 @@ export function loadContent(raw: RawContent): Content {
   }
 
   for (const m of modules.values()) if ((m.slotType === 'weapon') !== (m.effects.weapon !== undefined)) errors.push(`${m.id}: weapon modules, and only they, need weapon stats`);
+  for (const m of modules.values()) if ((m.slotType === 'sigil') !== (m.effects.sigil !== undefined)) errors.push(`${m.id}: sigils, and only they, go in sigil sockets`);
   for (const m of modules.values()) if (m.slotType !== 'utility' && (m.effects.shield || m.effects.armour || m.effects.adaptive || m.effects.pointDefence || m.effects.cooling || m.effects.phase)) errors.push(`${m.id}: shields, armour, point defence, sinks and screens go in utility slots`);
   for (const m of modules.values()) if (m.effects.adaptive && !m.effects.armour) errors.push(`${m.id}: adaptive plating is armour (needs armour stats)`);
   for (const m of modules.values()) if (!Object.values(combat.sizes).some((sizes) => sizes.includes(m.size))) errors.push(`${m.id}: size ${m.size} fits no hull class`);
@@ -1379,8 +1385,9 @@ export function loadContent(raw: RawContent): Content {
     if (!missions.has(fr.fromMission)) errors.push(`fauna falserocks: unknown ${fr.fromMission}`);
     for (const t of [fr.lurker.transmission, fr.mites.transmission, ...(fr.moon ? [fr.moon.transmission] : [])]) if (!dialogues.has(t)) errors.push(`fauna falserocks: unknown ${t}`);
   }
+  for (const [k, h] of hulls) hulls.set(k, withSockets(h, sigils, errors));
   if (errors.length > 0) throw new Error(`content validation failed:\n  ${errors.join('\n  ')}`);
-  return { resources, modules, hulls, sectors, dialogues, buildings, recipes, drones, enemies, contractTemplates, factions, fleet, languages, utterances, fluency, systems, systemLinks: systemsRaw.links, tutorialSteps, lessons, missions, supplies, newGame, portraits, scenarios, combat, bands, expeditions, shipyard, species, fauna, vaults, monitors, pilot, randomEncounters, illustrations };
+  return { resources, modules, hulls, sectors, dialogues, buildings, recipes, drones, enemies, contractTemplates, factions, fleet, languages, utterances, fluency, systems, systemLinks: systemsRaw.links, tutorialSteps, lessons, missions, supplies, newGame, portraits, scenarios, combat, bands, expeditions, shipyard, species, fauna, vaults, monitors, pilot, randomEncounters, illustrations, sigils };
 }
 
 const shipyardSchema = z.strictObject({

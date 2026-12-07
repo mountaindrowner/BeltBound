@@ -1,4 +1,4 @@
-import type { ArcDef, CombatRulesDef, Content, HullClass, HullMountKind, ModuleDef, ModuleSize, TypeTable, WeaponDef } from './content-types.ts';
+import type { ArcDef, AuraSigilDef, CombatRulesDef, Content, HullClass, HullMountKind, ModuleDef, ModuleSize, SpellSigilDef, TypeTable, WeaponDef } from './content-types.ts';
 import { DAMAGE_TYPES } from './content-types.ts';
 import { defencesFor, type Defences } from './damage.ts';
 import { SIM_HZ } from './clock.ts';
@@ -15,6 +15,13 @@ export interface FittedWeapon {
   readonly mount: HullMountKind;
   /** Where it can fire (M6-COMBAT-05): its hardpoint's arcs, its mount's cap inside what the hull clears (src/domain/arcs.ts). */
   readonly arcs: readonly ArcDef[];
+}
+
+/** A socketed sigil (M7-SIGILS-01): the socket it sits in, its module and what it does. */
+export interface FittedSigil<D = SpellSigilDef | AuraSigilDef> {
+  readonly slot: string;
+  readonly module: string;
+  readonly def: D;
 }
 
 export interface ShipStats {
@@ -42,8 +49,15 @@ export interface ShipStats {
   readonly pointDefence: readonly { readonly range: number; readonly everyTicks: number }[];
   /** A phase screen, if fitted. */
   readonly phase: { readonly seconds: number; readonly cooldownSeconds: number; readonly heat: number } | null;
-  /** The heat budget: heat per second of all guns firing and of the mining tools cutting, and cooling (in use, idle). */
-  readonly heat: { readonly weapons: number; readonly mining: number; readonly coolingActive: number; readonly coolingIdle: number };
+  /**
+   * The heat budget: heat per second of all guns firing, of the mining tools cutting and of socketed auras (always,
+   * out of a dock), and cooling (in use, idle).
+   */
+  readonly heat: { readonly weapons: number; readonly mining: number; readonly auras: number; readonly coolingActive: number; readonly coolingIdle: number };
+  /** Spell sigils in socket order: the first is spell button 1, the second spell button 2 (at most `spellButtons`). */
+  readonly spells: readonly FittedSigil<SpellSigilDef>[];
+  /** Aura sigils, always on while socketed. */
+  readonly auras: readonly FittedSigil<AuraSigilDef>[];
   /** The first fitted weapon (slot order), or null: kept for views that name one gun. */
   readonly weapon: WeaponDef | null;
   /**
@@ -115,6 +129,8 @@ export function evaluateFit(content: Content, hullId: string, fittedModuleIds: r
   let phase: ShipStats['phase'] = null;
   let miningHeat = 0;
   let cooling = 0;
+  const spells: FittedSigil<SpellSigilDef>[] = [];
+  const auras: FittedSigil<AuraSigilDef>[] = [];
   fittedModuleIds.forEach((id, i) => {
     const def: ModuleDef | undefined = content.modules.get(id);
     if (!def) throw new Error(`unknown module ${id}`);
@@ -146,16 +162,23 @@ export function evaluateFit(content: Content, hullId: string, fittedModuleIds: r
     if (e.pointDefence) pointDefence.push({ ...e.pointDefence });
     if (e.phase) phase = { ...e.phase };
     cooling += e.cooling ?? 0;
+    if (e.sigil?.kind === 'spell') spells.push({ slot: slots[i] ?? `sigil-${spells.length + auras.length + 1}`, module: id, def: e.sigil });
+    if (e.sigil?.kind === 'aura') auras.push({ slot: slots[i] ?? `sigil-${spells.length + auras.length + 1}`, module: id, def: e.sigil });
   });
   // Slot order, so the same fit always fires in the same order (the hull lists its slots).
   const order = hull.slots.map((x) => x.id);
-  weapons.sort((a, b) => (order.indexOf(a.slot) + 1 || 999) - (order.indexOf(b.slot) + 1 || 999));
+  const bySlot = (a: { slot: string }, b: { slot: string }): number => (order.indexOf(a.slot) + 1 || 999) - (order.indexOf(b.slot) + 1 || 999);
+  weapons.sort(bySlot);
+  spells.sort(bySlot);
+  auras.sort(bySlot);
+  const auraHeat = auras.reduce((n, a) => n + a.def.heatPerSecond, 0);
   const weapon = weapons[0]?.def ?? null;
   const ranges = weapons.map((w) => w.def.range);
   const base = rules.heat.cooling[hull.class];
-  const heat = { weapons: weapons.reduce((n, w) => n + w.def.heatPerSecond, 0), mining: miningHeat, coolingActive: base.active + cooling, coolingIdle: base.idle + cooling };
+  const heat = { weapons: weapons.reduce((n, w) => n + w.def.heatPerSecond, 0), mining: miningHeat, auras: auraHeat, coolingActive: base.active + cooling, coolingIdle: base.idle + cooling };
   const weaponDps = weapons.reduce((n, w) => n + w.def.dps, 0);
-  const share = sustainedShare(heat.weapons, heat.coolingActive, heat.coolingIdle, rules.heat);
+  // An aura's heat comes on top of the guns', and keeps coming while they cool.
+  const share = sustainedShare(heat.weapons + auraHeat, heat.coolingActive, Math.max(0, heat.coolingIdle - auraHeat), rules.heat);
   const speedPercent = Math.max(40, speed);
   const baseRecharge = rules.shields.rechargePermillePerSecond;
   const baseDelay = rules.shields.delaySeconds * SIM_HZ;
@@ -176,6 +199,8 @@ export function evaluateFit(content: Content, hullId: string, fittedModuleIds: r
     pointDefence,
     phase,
     heat,
+    spells,
+    auras,
     weapon,
     weapons,
     weaponDps,
@@ -220,6 +245,9 @@ export function slotBlocker(content: Content, hullId: string, slotId: string, mo
   const sizes = sizesFor(content, hull.class);
   if (!sizes.includes(def.size)) return `Size ${def.size}: needs a ${def.size === 'L' ? 'heavy or capital' : 'medium or larger'} hull (the ${hull.name} takes size ${sizes.join('/')})`;
   if (def.unique && Object.entries(others).some(([s, m]) => s !== slotId && content.modules.get(m)?.family === def.family)) return `Only one ${content.modules.get(def.family)?.name ?? def.name} per ship`;
+  // One spell per spell button (M7-SIGILS-01): the rest of the sockets take auras.
+  const buttons = content.sigils.spellButtons;
+  if (def.effects.sigil?.kind === 'spell' && Object.entries(others).filter(([s, m]) => s !== slotId && content.modules.get(m)?.effects.sigil?.kind === 'spell').length >= buttons) return `${buttons} spell sigils at most, one for each spell button`;
   return null;
 }
 

@@ -120,7 +120,7 @@ export interface SocketMark {
   readonly onClick: () => void;
 }
 
-const SOCKET_ICON: Record<string, HudIcon> = { weapon: 'attack', mining: 'mine', utility: 'workshop' };
+const SOCKET_ICON: Record<string, HudIcon> = { weapon: 'attack', mining: 'mine', utility: 'workshop', sigil: 'crystal' };
 
 /**
  * The Workshop's socket buttons beside the ship (M6-UI-MOBILE-01): rows 2 px and lanes 6 px further apart than a button
@@ -177,7 +177,8 @@ export function shipCallout(host: PanelHost, hullId: string, fitted: readonly st
     let count = [0, 0];
     const marks = sockets.map((s, i) => {
       const a = meta?.anchors.find((x) => x.id === s.slot);
-      const fx = a ? pivot[0] + a.x : null;
+      // A sigil socket is inside the hull (M7-SIGILS-01): its leader runs to the hull's heart.
+      const fx = a ? pivot[0] + a.x : s.type === 'sigil' ? sw / 2 : null;
       const fy = a ? pivot[1] + a.y : sh / 2;
       const side = fx === null || Math.abs(fx - sw / 2) < 1 ? (count[0]! <= count[1]! ? 0 : 1) : fx < sw / 2 ? 0 : 1;
       count = side === 0 ? [count[0]! + 1, count[1]!] : [count[0]!, count[1]! + 1];

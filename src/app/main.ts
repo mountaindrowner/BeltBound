@@ -3,7 +3,7 @@ import Phaser from 'phaser';
 import { Game } from '../application/game.ts';
 import { SaveService } from '../application/save-service.ts';
 import { courseWaypoint, selectSectorMap, type Course } from '../application/navigation.ts';
-import { objectiveChip, pickEntity, selectBossBar, selectHud, selectTarget, speedGauge, strafeButton, targetInfo } from '../application/selectors.ts';
+import { hasSpell, objectiveChip, pickEntity, selectBossBar, selectHud, selectTarget, speedGauge, strafeButton, targetInfo } from '../application/selectors.ts';
 import { EventNews, newsDrafts } from '../application/event-news.ts';
 import type { MessageCategory } from '../domain/message-log.ts';
 import { drawSector } from '../ui/map-draw.ts';
@@ -290,6 +290,14 @@ async function boot(): Promise<void> {
     const r = game.dispatch({ type: 'Strafe', side: strafeSideFor(input.read().thrust, game.flight.state.ship.heading) });
     if (!r.ok) hud.showToast(r.detail);
   };
+  // The spell buttons (M7-SIGILS-01): Fold goes the way the stick points (along the nose when it is centred); the
+  // other spells aim themselves. A refused cast says why in a toast, so a greyed button tapped on a phone explains itself.
+  const castSpell = (button: number): void => {
+    const t = input.read().thrust;
+    const direction = Math.hypot(t.x, t.y) >= 0.33 ? Math.atan2(t.x, -t.y) : null;
+    const r = game.dispatch({ type: 'CastSpell', button, direction });
+    if (!r.ok) hud.showToast(r.detail);
+  };
   const doAction = (which: 'main' | 'second' | 'third' = 'main'): void => {
     // The flown game (M6-SIM-01: the battle sim's arena while a round runs); the commands go through dispatch either way.
     const flown = game.flight.state;
@@ -339,6 +347,7 @@ async function boot(): Promise<void> {
         if (!r.ok) hud.showToast(r.detail);
       },
       onStrafe: () => strafe(),
+      onSpell: (button) => castSpell(button),
       onMenu: () => {
         closeInfo();
         menuPaused = true;
@@ -672,10 +681,14 @@ async function boot(): Promise<void> {
         }
         if (input.takeActionRequest()) doAction();
         if (input.takeStrafeRequest() && strafeButton(content, flown) !== null) strafe();
+        const spell = input.takeSpellRequest();
+        // Q and R do nothing on a ship without that many spell sigils (no toast for a stray key).
+        if (spell !== 0 && hasSpell(content, flown, spell)) castSpell(spell);
       } else {
         input.takeTaps();
         input.takeActionRequest();
         input.takeStrafeRequest();
+        input.takeSpellRequest();
       }
       // The menu system's sheets cover the screen (M5-UI-02): the flight HUD hides under any of them.
       hud.setFlightVisible(panels.kind === 'none');

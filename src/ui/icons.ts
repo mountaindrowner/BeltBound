@@ -80,8 +80,8 @@ export function icon(name: HudIcon | `res:${string}`, size: IconSize = 16, extra
   return node;
 }
 
-/** Point an icon element at another icon (no work when it already shows it). */
-export function setIcon(node: HTMLElement, name: HudIcon | `res:${string}`, size: IconSize = 16): void {
+/** Point an icon element at another icon (no work when it already shows it); `sigil-*` are the spell sigils' icons (content/sigils.json). */
+export function setIcon(node: HTMLElement, name: HudIcon | `res:${string}` | `sigil-${string}`, size: IconSize = 16): void {
   if (node.dataset['icon'] === name && node.dataset['size'] === String(size) && node.style.backgroundImage !== '') return;
   node.dataset['icon'] = name;
   node.dataset['size'] = String(size);

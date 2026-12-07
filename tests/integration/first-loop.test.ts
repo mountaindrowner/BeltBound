@@ -44,7 +44,8 @@ describe('content', () => {
     // M6-FAUNA-MIMIC: lure ore, from a glintback's gut.
     expect(content.resources.size).toBe(32);
     // M4-13: 18 standard modules, and three editions each of the six guns, the shield booster and the armour tile.
-    expect(content.modules.size).toBe(18 + 8 * 3);
+    // M7-SIGILS-01: the four sigils load as modules.
+    expect(content.modules.size).toBe(18 + 8 * 3 + 4);
     expect(s.asteroids.length).toBe(sector.fixedAsteroids.length + sector.field.count + sector.field.clusters.reduce((n, c) => n + c.count, 0));
     expect(createNewGame(content)).toEqual(s);
   });

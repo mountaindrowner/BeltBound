@@ -35,6 +35,8 @@ try {
   }
   for (const b of content.buildings.values()) need(b.sprite, b.id);
   for (const d of content.drones.values()) need(d.sprite, d.id);
+  // Sigils (M7-SIGILS-01): each one's HUD icon is a compiled icon sprite.
+  for (const m of content.modules.values()) if (m.effects.sigil) need(`icon.hud.${m.effects.sigil.icon}.24`, m.id);
   for (const e of content.enemies.values()) need(e.sprite, e.id);
   // Set pieces: convoy freighters and any structure sprite are compiled art too.
   for (const c of content.scenarios.convoys.values()) for (const sh of c.ships) need(sh.sprite, `${c.id}/${sh.name}`);

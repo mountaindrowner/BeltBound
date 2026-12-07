@@ -221,6 +221,13 @@ export function cueForEvent(e: GameEvent): string | null {
     case 'ShotMissed': return e.target === 'player' ? 'combat.near-miss' : null;
     case 'Strafed': return 'ship.strafe';
     case 'ShotLanded': return null; // ShipHit and HostileHit carry the hit sounds
+    // M7-SIGILS-01: spells borrow existing cues until audio gets its own (a cast rings like the phase screen coming on).
+    case 'SpellCast': return e.spell === 'fold' ? 'combat.phase-on' : 'creature.glass-chime';
+    case 'ArcChained': return e.links.length > 0 ? 'combat.ion' : null;
+    case 'SeedCollapsed': return null; // the burst carries the sound
+    case 'SeedBurst': return 'combat.explosion';
+    case 'Folded': return null; // the cast's cue plays
+    case 'WardRippled': return null; // drawn: the shield's hit sound plays
     default: {
       const unhandled: never = e;
       return unhandled;
