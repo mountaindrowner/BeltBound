@@ -50,15 +50,21 @@ export function stepHeat(content: Content, state: GameState, stats: ShipStats, e
   const rules = content.combat;
   let sys = state.systems;
   if (state.dockedAt !== null) {
-    const docked: ShipSystemsState = { ...sys, heat: 0, overheatedTick: null, subsystems: { engines: 0, weapons: 0, shields: 0 }, hullLoss: 0, adaptive: { type: null, permille: 0 }, missiles: [], spores: { untilTick: 0, sensorsUntilTick: 0, milliPerTick: 0 } };
+    const g = sys.sigils;
+    const sigilsQuiet = g.casts.length === 0 && g.holdUntilTick === 0 && g.foldUntilTick === 0 && g.wardUntilTick === 0;
+    // Sigils (M7-SIGILS-01): nothing left in flight, no window running; cooldowns keep counting.
+    const sigils = sigilsQuiet ? g : { ...g, casts: [], holdUntilTick: 0, foldUntilTick: 0, wardUntilTick: 0 };
+    const docked: ShipSystemsState = { ...sys, heat: 0, overheatedTick: null, subsystems: { engines: 0, weapons: 0, shields: 0 }, hullLoss: 0, adaptive: { type: null, permille: 0 }, missiles: [], spores: { untilTick: 0, sensorsUntilTick: 0, milliPerTick: 0 }, sigils };
     if (sys.overheatedTick !== null) events.push({ type: 'HeatRecovered' });
     // Spores are washed off in the dock (M4-17b).
     const spored = sys.spores.untilTick !== 0 || sys.spores.sensorsUntilTick !== 0;
     if (spored) events.push({ type: 'SporesCleared', reason: 'docked' });
-    const same = !spored && sys.heat === 0 && sys.overheatedTick === null && sys.hullLoss === 0 && sys.missiles.length === 0 && sys.adaptive.type === null && sys.subsystems.engines === 0 && sys.subsystems.weapons === 0 && sys.subsystems.shields === 0;
+    const same = !spored && sigilsQuiet && sys.heat === 0 && sys.overheatedTick === null && sys.hullLoss === 0 && sys.missiles.length === 0 && sys.adaptive.type === null && sys.subsystems.engines === 0 && sys.subsystems.weapons === 0 && sys.subsystems.shields === 0;
     return same ? state : { ...state, systems: docked };
   }
   if (state.mining.active && sys.overheatedTick === null) sys = addHeat(sys, heatPerTick(stats.heat.mining), state.tick);
+  // Socketed auras warm the ship all the time (M7-SIGILS-01); that does not count as the guns or tools being in use.
+  if (stats.heat.auras > 0) sys = { ...sys, heat: Math.min(rules.heat.max * 1000, sys.heat + heatPerTick(stats.heat.auras)) };
   const inUse = sys.heatedTick === state.tick;
   const cool = heatPerTick(inUse ? stats.heat.coolingActive : stats.heat.coolingIdle);
   sys = { ...sys, heat: Math.max(0, sys.heat - cool) };
@@ -120,6 +126,9 @@ export function enemyDefences(content: Content, def: EnemyDef): Defences {
 }
 
 export const phaseActive = (state: Pick<GameState, 'systems' | 'tick'>): boolean => state.tick < state.systems.phase.untilTick;
+
+/** Fire at the ship misses now: the phase screen is running, or it has just folded (a Fold sigil, M7-SIGILS-01). */
+export const evading = (state: Pick<GameState, 'systems' | 'tick'>): boolean => phaseActive(state) || state.tick < state.systems.sigils.foldUntilTick;
 
 /** Why the phase screen cannot be used now, or null. The ActivatePhase command and the HUD button share it. */
 export function phaseBlocker(stats: ShipStats, state: GameState): string | null {

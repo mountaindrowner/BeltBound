@@ -46,7 +46,7 @@ export const SIM_BOSS_ENCOUNTER = 'encounter.sim-boss';
  * The commands a round takes: flying a fight (target, guns, strafe, phase screen, scans, boarding and surrender, a
  * lure). Everything else (trading, fitting, docking, jumping, talking, supplies) is refused while a round runs.
  */
-export const SIM_COMMANDS: ReadonlySet<Command['type']> = new Set(['SelectTarget', 'SetFiring', 'Strafe', 'ActivatePhase', 'ScanPulse', 'StartDeepScan', 'StartBoarding', 'CancelBoarding', 'OfferSurrender', 'ReleaseLure']);
+export const SIM_COMMANDS: ReadonlySet<Command['type']> = new Set(['SelectTarget', 'SetFiring', 'Strafe', 'ActivatePhase', 'CastSpell', 'ScanPulse', 'StartDeepScan', 'StartBoarding', 'CancelBoarding', 'OfferSurrender', 'ReleaseLure']);
 
 /** A trial fit: slot id to module id, fitted to the sandbox's copy only (never bought). */
 export type TrialFit = Readonly<Record<string, string>>;
@@ -69,6 +69,9 @@ export interface SimTally {
   readonly lockedTicks: number;
   /** Your missiles in the air, by id, to the rack that fired them. */
   readonly missiles: Readonly<Record<string, number>>;
+  /** Damage your spells put into the opponents' shields and hulls (M7-SIGILS-01), and how many you cast. */
+  readonly spellDamage: number;
+  readonly casts: number;
 }
 
 /** One round in progress (or just ended): the sandbox and what it is counting. */
@@ -104,13 +107,16 @@ export interface SimResult {
   readonly accuracy: number | null;
   /** Per weapon fitted: slot, module and whole points dealt. */
   readonly guns: readonly { readonly slot: string; readonly module: string; readonly damage: number }[];
+  /** What spells dealt (whole points) and how many were cast (M7-SIGILS-01). */
+  readonly spellDamage: number;
+  readonly casts: number;
   readonly peakHeatPercent: number;
   readonly lockedSeconds: number;
   readonly powerUsed: number;
   readonly powerBudget: number;
 }
 
-const NO_TALLY: SimTally = { ticks: 0, shieldTaken: 0, hullTaken: 0, shots: 0, hits: 0, byGun: [], peakHeat: 0, lockedTicks: 0, missiles: {} };
+const NO_TALLY: SimTally = { ticks: 0, shieldTaken: 0, hullTaken: 0, shots: 0, hits: 0, byGun: [], peakHeat: 0, lockedTicks: 0, missiles: {}, spellDamage: 0, casts: 0 };
 
 /** A stable string hash (FNV-1a) for the sandbox seed. */
 function hashText(text: string): number {
@@ -263,6 +269,7 @@ function count(tally: SimTally, s: GameState, events: readonly GameEvent[]): Sim
   let { shieldTaken, hullTaken, shots, hits } = tally;
   const byGun = [...tally.byGun];
   let missiles = tally.missiles;
+  let { spellDamage, casts } = tally;
   for (const e of events) {
     if (e.type === 'ShipHit') {
       shieldTaken += e.shield;
@@ -270,6 +277,10 @@ function count(tally: SimTally, s: GameState, events: readonly GameEvent[]): Sim
     } else if ((e.type === 'ShotLanded' || e.type === 'ShotMissed') && e.shooter === 'player') {
       shots++;
       if (e.type === 'ShotLanded') hits++;
+    } else if (e.type === 'HostileHit' && e.spell === true) {
+      spellDamage += e.shield + e.hull;
+    } else if (e.type === 'SpellCast') {
+      casts++;
     } else if (e.type === 'HostileHit' && e.guns !== undefined) {
       e.guns.forEach((d, i) => (byGun[i] = (byGun[i] ?? 0) + d));
     } else if (e.type === 'MissileLaunched' && e.from === 'player' && e.gun !== undefined) {
@@ -282,7 +293,7 @@ function count(tally: SimTally, s: GameState, events: readonly GameEvent[]): Sim
       missiles = rest;
     }
   }
-  return { ticks: tally.ticks + 1, shieldTaken, hullTaken, shots, hits, byGun, peakHeat: Math.max(tally.peakHeat, s.systems.heat), lockedTicks: tally.lockedTicks + (s.systems.overheatedTick !== null ? 1 : 0), missiles };
+  return { ticks: tally.ticks + 1, shieldTaken, hullTaken, shots, hits, byGun, peakHeat: Math.max(tally.peakHeat, s.systems.heat), lockedTicks: tally.lockedTicks + (s.systems.overheatedTick !== null ? 1 : 0), missiles, spellDamage, casts };
 }
 
 /**
@@ -348,7 +359,7 @@ export function simResult(content: Content, round: SimRound): SimResult {
   const stats = shipStats(content, round.state);
   const t = round.tally;
   const seconds = t.ticks / 30;
-  const dealt = t.byGun.reduce((a, b) => a + b, 0);
+  const dealt = t.byGun.reduce((a, b) => a + b, 0) + t.spellDamage;
   return {
     opponent: round.opponent,
     trial: round.trial,
@@ -362,6 +373,8 @@ export function simResult(content: Content, round: SimRound): SimResult {
     dps: seconds === 0 ? 0 : Math.round(dealt / 1000 / seconds),
     accuracy: t.shots === 0 ? null : Math.round((t.hits * 100) / t.shots),
     guns: stats.weapons.map((w, i) => ({ slot: w.slot, module: w.module, damage: Math.round((t.byGun[i] ?? 0) / 1000) })),
+    spellDamage: Math.round(t.spellDamage / 1000),
+    casts: t.casts,
     peakHeatPercent: Math.round(t.peakHeat / 1000),
     lockedSeconds: Math.round(t.lockedTicks / 30),
     powerUsed: stats.powerUsed,

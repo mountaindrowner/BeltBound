@@ -40,7 +40,11 @@ export interface SpeciesDef {
   readonly scan: string;
 }
 
-export type SlotType = 'mining' | 'weapon' | 'utility';
+/**
+ * A hull slot's kind. `sigil` (M7-SIGILS-01): an internal socket for a sigil, separate from the gun spots; every hull has
+ * the sockets its class gives it (content/sigils.json `sockets`), added to its slots by `hullOf` (src/domain/extra-spots.ts).
+ */
+export type SlotType = 'mining' | 'weapon' | 'utility' | 'sigil';
 export type HullRole = 'common' | 'industrial' | 'raider' | 'military';
 export const HULL_ROLES: readonly HullRole[] = ['common', 'industrial', 'raider', 'military'];
 
@@ -133,8 +137,106 @@ export interface ModuleDef {
     readonly cooling?: number | undefined;
     /** Phase screen (an active module): incoming fire misses for `seconds`, then it recharges. */
     readonly phase?: { readonly seconds: number; readonly cooldownSeconds: number; readonly heat: number } | undefined;
+    /** A sigil (M7-SIGILS-01, content/sigils.json): a spell on a spell button, or an aura that is always on. Sigil sockets only. */
+    readonly sigil?: SigilDef | undefined;
   };
   readonly description: string;
+}
+
+/**
+ * Sigils (M7-SIGILS-01; owner 2026-12-07; docs/design/magitech/runes-and-spells.md): tuned stones in a ship's internal
+ * sockets. A spell sigil gives a spell on one of the HUD's spell buttons, paid for with a slice of the shield; an aura
+ * sigil is always on while socketed and adds a little heat. Each is a module of slot type `sigil` (content/sigils.json).
+ */
+export type SigilDef = SpellSigilDef | AuraSigilDef;
+
+export interface SpellSigilDef {
+  readonly kind: 'spell';
+  /** The HUD icon (art/recipes/icons, `icon.sigil.*`). */
+  readonly icon: string;
+  /** What a cast takes from the shield, permille of the ship's full shield; never more than the shield holds. */
+  readonly shieldCostPermille: number;
+  readonly cooldownSeconds: number;
+  /** A cast holds the shield's recharge this long. */
+  readonly holdSeconds: number;
+  readonly spell: SpellDef;
+}
+
+export interface AuraSigilDef {
+  readonly kind: 'aura';
+  readonly icon: string;
+  /** Heat it adds every second while socketed (out of a dock). */
+  readonly heatPerSecond: number;
+  readonly aura: AuraDef;
+}
+
+export type SpellDef = ArcChainDef | SunseedDef | FoldDef;
+
+/** Arc chain: ion damage to the locked target (or the nearest hostile in front), then on to more hostiles or missiles nearby, weaker each jump. */
+export interface ArcChainDef {
+  readonly kind: 'arc-chain';
+  /** The first strike's damage (points) and each jump's share of the last, permille. */
+  readonly damage: number;
+  readonly jumpPermille: number;
+  /** Further strikes after the first. */
+  readonly jumps: number;
+  /** How far the first strike reaches, and the cone in front of the nose (whole width, degrees) it looks in without a lock. */
+  readonly reach: number;
+  readonly coneDegrees: number;
+  /** How far a jump reaches from the last thing struck. */
+  readonly jumpRange: number;
+  /** The ion profile it strikes with (content/combat.json's types and the ion cannon's ratings). */
+  readonly hullPermille: number;
+  readonly shieldPermille: number;
+  readonly disablePermille: number;
+}
+
+/** Sunseed: thrown along the nose, it grows, collapses after its fuse or on contact (pulling hostiles in), then bursts. */
+export interface SunseedDef {
+  readonly kind: 'sunseed';
+  /** Speed along the nose (units a second, on top of the ship's own) and the fuse before it collapses. */
+  readonly speed: number;
+  readonly fuseSeconds: number;
+  /** It collapses early on touching a hostile within this many units of its hull. */
+  readonly contactRange: number;
+  /** The collapse: this long, pulling hostiles within `pullRadius` toward it at `pullSpeed` units a second. */
+  readonly collapseSeconds: number;
+  readonly pullRadius: number;
+  readonly pullSpeed: number;
+  /** The burst: explosive damage (points) to every hostile, and every hostile missile, within `burstRadius`. */
+  readonly burstRadius: number;
+  readonly damage: number;
+  /** Its explosive profile against hull, shield and engines (as a missile's ratings). */
+  readonly hullPermille: number;
+  readonly shieldPermille: number;
+  readonly disablePermille: number;
+}
+
+/** Fold: a short jump the way the stick points (forward if it is centred), keeping the nose; shots miss for a moment. */
+export interface FoldDef {
+  readonly kind: 'fold';
+  /** How far: `lengths` ship lengths (two collision radii each), never under `minDistance` units. */
+  readonly lengths: number;
+  readonly minDistance: number;
+  /** Fire at the ship misses for this long after the jump. */
+  readonly immuneSeconds: number;
+}
+
+export type AuraDef = RippleWardAuraDef;
+
+/** Ripple ward: every hit on the shield makes the next hit within `windowSeconds` `reducePermille` lighter. */
+export interface RippleWardAuraDef {
+  readonly kind: 'ripple-ward';
+  readonly windowSeconds: number;
+  readonly reducePermille: number;
+}
+
+/** Sigil rules (content/sigils.json): sockets by hull class, and how many spell sigils a ship may carry (one per spell button). */
+export interface SigilRulesDef {
+  readonly sockets: Readonly<Record<HullClass, number>>;
+  readonly spellButtons: number;
+  /** Which stations sell which sigils (added to their Workshop's list). */
+  readonly shops: readonly { readonly station: string; readonly sigils: readonly string[] }[];
 }
 
 export interface HullDef {
@@ -1763,6 +1865,8 @@ export interface Content {
   readonly randomEncounters: RandomEncountersDef;
   /** Bespoke illustrations (M6-ART-WORLD, content/illustrations.json; presentation only, absent = none). */
   readonly illustrations: IllustrationsDef;
+  /** Sigil sockets and where sigils are sold (M7-SIGILS-01, content/sigils.json; absent = no sockets). The sigils themselves are modules. */
+  readonly sigils: SigilRulesDef;
 }
 
 /**

@@ -2,7 +2,8 @@ import { SIM_HZ } from './clock.ts';
 import type { BossPhaseDef, Content, EnemyDef, SectorDef, StationDef, WeaponDef } from './content-types.ts';
 import { applyBlow, applyDamage, applyHit, firesOn, recharge, shotDamage, tickDamage } from './damage.ts';
 import { beamDamage, gunSeed, hitDamage, missPass, shotChance, shotRoll } from './accuracy.ts';
-import { addHeat, adapt, enemyDefences, heatOutputPermille, heatPerTick, phaseActive, playerDefences, stepHeat, subsystemDown, takeHullLoss } from './systems.ts';
+import { addHeat, adapt, enemyDefences, evading, heatOutputPermille, heatPerTick, playerDefences, stepHeat, subsystemDown, takeHullLoss } from './systems.ts';
+import { stepSpells, wardAfterHit, wardScaled, type SpellStrike } from './sigils.ts';
 import { advancePhase, bossPhase, enemyRhythm, enemySpeed, enemyWeapon, encounterHere, isRegrouping, LEASH_MARGIN, nextPhaseDue, resolveEncounter, scriptedEnemy, scriptedSafe, withdrawn } from './encounters.ts';
 import { resolveCollisions } from './sector.ts';
 import { edgeBounds } from './edge.ts';
@@ -484,7 +485,7 @@ interface PlayerSide {
  * plating. Hull lost counts toward the next subsystem outage.
  */
 function hitPlayer(content: Content, state: GameState, side: PlayerSide, weapon: Pick<WeaponDef, 'type' | 'hullPermille' | 'shieldPermille'>, base: number, stats: ShipStats, events: GameEvent[]): PlayerSide {
-  if (phaseActive(state)) {
+  if (evading(state)) {
     if (state.tick % 10 === 0) events.push({ type: 'PhaseEvaded' });
     return side;
   }
@@ -501,9 +502,11 @@ function hitPlayer(content: Content, state: GameState, side: PlayerSide, weapon:
       scaled -= taken;
     }
   }
+  // A ringing Ripple ward takes its share off; a hit that reaches the shield sets it ringing again (M7-SIGILS-01).
+  scaled = wardScaled(stats, side.systems, state.tick, scaled, events);
   const hit = applyDamage(scaled, weapon, side.combat, playerDefences(content, stats, side.systems));
   events.push({ type: 'ShipHit', shield: hit.toShield, hull: hit.toHull });
-  const knocked = takeHullLoss(rules, adapt(stats, side.systems, weapon.type), hit.toHull, stats.hullMax, state.tick, rules.subsystems.playerSeconds);
+  const knocked = takeHullLoss(rules, adapt(stats, wardAfterHit(stats, side.systems, state.tick, hit.toShield), weapon.type), hit.toHull, stats.hullMax, state.tick, rules.subsystems.playerSeconds);
   if (knocked.down !== null) events.push({ type: 'SubsystemDown', ship: 'player', subsystem: knocked.down, untilTick: knocked.untilTick });
   return { combat: { ...side.combat, shield: hit.shield, hull: hit.hull, lastHitTick: state.tick }, systems: knocked.record };
 }
@@ -528,9 +531,9 @@ function enemyFireAtPlayer(content: Content, state: GameState, side: PlayerSide,
   const seed = gunSeed(state.rng, enemy.id, '0');
   const shot = Math.floor(state.tick / every);
   const radius = content.hulls.get(state.hullId)?.collisionRadius ?? 14;
-  const chance = phaseActive(state) ? 0 : shotChance(content.combat, weapon, enemy, { x: state.ship.x, y: state.ship.y, vx: state.ship.vx, vy: state.ship.vy, radius });
+  const chance = evading(state) ? 0 : shotChance(content.combat, weapon, enemy, { x: state.ship.x, y: state.ship.y, vx: state.ship.vx, vy: state.ship.vy, radius });
   if (shotRoll(seed, shot) >= chance) {
-    if (phaseActive(state)) events.push({ type: 'PhaseEvaded' });
+    if (evading(state)) events.push({ type: 'PhaseEvaded' });
     events.push({ type: 'ShotMissed', shooter: enemy.id, target: 'player', gun: 0, tick: state.tick, pass: missPass(seed, shot) });
     return side;
   }
@@ -550,6 +553,24 @@ function hostileRecharge(content: Content, def: EnemyDef, enemy: EnemyState, tic
   const r = content.combat.shields;
   const shield = recharge(enemy.shield, def.shield, enemy.lastHitTick, tick, r.rechargePermillePerSecond, r.delaySeconds * SIM_HZ);
   return shield === enemy.shield ? enemy : { ...enemy, shield };
+}
+
+/**
+ * A spell's hit on a hostile (M7-SIGILS-01): the same rules as a missile's (shells, walls, guarded cores, shields,
+ * armour, the disable meter), a HostileHit for the sparks, and the guns stop on a target it knocks dark.
+ */
+function spellStrike(content: Content): SpellStrike {
+  return (state, enemyId, base, profile, from, events) => {
+    const enemy = hostileById(state, enemyId);
+    if (enemy === null) return state;
+    const def = content.enemies.get(enemy.def)!;
+    const tally: Tally = { shield: 0, hull: 0, deflected: 0, type: profile.type };
+    const r = strikeHostile(content, def, { ...enemy, lastHitTick: state.tick, provokedTick: state.tick }, base, profile, state.tick, isDisabled(enemy, state.tick), tally, events, from, coreGuarded(def, state, enemy));
+    events.push({ type: 'HostileHit', enemy: enemy.id, shield: tally.shield, hull: tally.hull, deflected: tally.deflected, damageType: profile.type, spell: true });
+    let s: GameState = state.encounter.enemy?.id === enemy.id ? { ...state, encounter: { ...state.encounter, enemy: r.enemy } } : { ...state, encounter: { ...state.encounter, wing: state.encounter.wing.map((w) => (w.id === enemy.id ? r.enemy : w)) } };
+    if (r.ceaseFire && s.target === enemy.id) s = { ...s, combat: { ...s.combat, firing: false } };
+    return s;
+  };
 }
 
 /**
@@ -610,7 +631,7 @@ function stepMissiles(content: Content, state: GameState, stats: ShipStats, even
       const before = side.combat;
       side = hitPlayer(content, s, side, m, m.damage, stats, events);
       // A spore burst sticks: it burns on and fouls the scanner (a phase screen lets it pass through).
-      if (m.spores !== null && !phaseActive(s)) side = { ...side, systems: sporeHit(side.systems, s.tick, m.spores, events) };
+      if (m.spores !== null && !evading(s)) side = { ...side, systems: sporeHit(side.systems, s.tick, m.spores, events) };
       events.push({ type: 'MissileHit', missile: m.id, target: 'player', shield: before.shield - side.combat.shield, hull: before.hull - side.combat.hull, x: tx, y: ty });
       continue;
     }
@@ -647,11 +668,15 @@ export function stepCombat(content: Content, state: GameState, events: GameEvent
   const eventsFrom = events.length;
   const stats = shipStats(content, state);
   // Missiles first: this tick's hits are in before guns, kills and phase changes are judged.
-  const flown = stepMissiles(content, state, stats, events);
+  const missiled = stepMissiles(content, state, stats, events);
+  // Spells resolving (M7-SIGILS-01, src/domain/sigils.ts): after missiles, before guns, through the same damage rules.
+  const spelled = stepSpells(content, missiled.state, spellStrike(content), events);
+  const flown = { state: spelled.state, struck: new Set([...missiled.struck, ...spelled.struck]) };
   // Spores burning on the hull (src/domain/fauna.ts), before shields recharge.
   let s = stepSpores(content, flown.state, stats, events);
-  const shieldsDown = subsystemDown(s.systems.subsystems, 'shields', s.tick);
-  let combat: CombatState = shieldsDown ? s.combat : { ...s.combat, shield: recharge(s.combat.shield, stats.shieldMax, s.combat.lastHitTick, s.tick, stats.shieldRechargePermille, stats.shieldDelayTicks) };
+  // A cast holds the shield's recharge for a moment (its sigil's hold).
+  const noRecharge = subsystemDown(s.systems.subsystems, 'shields', s.tick) || s.tick < s.systems.sigils.holdUntilTick;
+  let combat: CombatState = noRecharge ? s.combat : { ...s.combat, shield: recharge(s.combat.shield, stats.shieldMax, s.combat.lastHitTick, s.tick, stats.shieldRechargePermille, stats.shieldDelayTicks) };
   let systems = s.systems;
   let encounter = s.encounter;
   const threat = sector.threat;
@@ -783,7 +808,7 @@ export function stepCombat(content: Content, state: GameState, events: GameEvent
       const runStart = s.tick - (enemy.cycle - rhythm.charge);
       if (range <= reach && enemy.rammedTick < runStart) {
         enemy = { ...enemy, rammedTick: s.tick };
-        if (phaseActive(s)) events.push({ type: 'PhaseEvaded' });
+        if (evading(s)) events.push({ type: 'PhaseEvaded' });
         else {
           const cover = shieldCover(content, s, s.ship.x, s.ship.y);
           const blow = applyBlow(Math.floor((Math.floor((ram.damage * agitation) / 1000) * (1000 - (cover?.reductionPermille ?? 0))) / 1000), combat, playerDefences(content, stats, systems));
