@@ -986,3 +986,19 @@ Owner: "I'd say a little stronger for number 1. Yes to number 2. Yes to number 3
 | **Measured magic (canon and style)** | Ten thousand years on, magic is charted and measured like science, with limits that stay unknowable. Style rule `art/style/depth-and-shapes.md` §7; familiars (floating crystals and turrets) proposed as a third kind of sigil in `docs/design/magitech/runes-and-spells.md` §3b. |
 
 Still open (re-asked): whether shield gear keeps the approved Ward names under a Shield bar; word-only edits to player messages inside `src/domain`; the opening (gradual reveal, with a "gates that once sang" first slide).
+
+## 2026-12-07 — R2b strength, alien magic, shield words, and poetry held in disdain
+
+Owner: "1 magic piece is strong enough. Yes to number 2. I would say alien magic is very different. Very strange. Maybe slightly eldritch, or just totally out of left field. Completely irregular to what humans do. To number 4, yes. I think the opening scenes should. Number 5, I would say for the shield names and all shield things, I would say we need to come up with a word that's between the two. Not just a word, but something else that's more tech savvy. Tech adjacent. That bonds tech and magic. … Yeah, I like your suggestions for number 5. I don't like your wording for things like number 7. The ambiguous gates … no, anything that's poetic should be referred to with disdain. You know, the ancient manuscripts said that the weave that controlled the magics were blah, blah, blah. All of that poetic nonsense gave way to hard understanding of the arcane. Something like that. Yeah, number 8 probably better. Number 9, yeah. And we'll work on that later."
+
+| Question | Decided |
+|---|---|
+| R2b strength | **One signature piece per ship is enough.** |
+| Red Wake stones | Keep the sputter. |
+| Alien landmark ships | **Alien magic is its own language**: very strange, slightly eldritch or out of left field, completely irregular to what humans do. Not the human pieces; a design proposal first. |
+| Opening scenes | Show the signature pieces. |
+| Shield gear and shield words | **A new word between Shield and Ward**, tech-adjacent, that bonds tech and magic. Options to be drafted for the owner to pick; today's Shield names stay until then. |
+| Words in `src/domain` messages | Read as yes (the owner said "I like your suggestions" while on number 6; confirm with the owner). Words only. |
+| **Tone: poetry held in disdain (canon)** | The world treats old poetic, mystical talk about magic with disdain: "the ancient manuscripts said the weave … all of that poetic nonsense gave way to hard understanding of the arcane." The "gates that once sang" slide is dropped; the opening is redrafted in this voice. |
+| LOCKED on the flight HUD | Padlock only, as suggested. |
+| Familiars | Yes, a third kind of sigil; later. |
