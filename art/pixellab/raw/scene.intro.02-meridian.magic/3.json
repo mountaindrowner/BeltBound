@@ -1,0 +1,80 @@
+{
+  "asset": "scene.intro.02-meridian.magic",
+  "batch": "M7-ART-01 sub-batch A",
+  "date": "2026-12-07T22:34:33.822740+00:00",
+  "tool": "PixelLab REST API",
+  "endpoint": "https://api.pixellab.ai/v2/generate-image-v2",
+  "request": {
+    "description": "Original 16-bit sci-fi space adventure pixel art cinematic scene, true native pixel art at one pixel per pixel, crisp hard pixels, no anti-aliasing, no blur, no smooth gradients (deliberate ordered dithering instead), light from the upper left, deep navy space with industrial ochre, steel grey and coolant teal accents and glowing violet humstone magic, strong readable silhouettes. Far in the future, magic is measured engineering: violet crystal and sigils held in steel instruments with gauges and cables. The Meridian Combine at the moment its gates fail: colossal industrial mining platforms and shipyard scaffolds clamped onto asteroids on both sides, cranes and rows of warm amber work lights, and in the centre background a huge ring gate built from segments of glowing violet humstone crystal, each segment held in a heavy steel measuring scaffold with clamps and cables, and on every scaffold a small lit square readout panel with a bar gauge (teal and white instrument light); around the whole gate a thin steel scale ring with evenly spaced tick marks, like a giant dial measuring the gate. The ring is beginning to fail: jagged cracks of white light run through some crystal segments, a few segments have gone dark and grey, crystal shards and sparks drift off, the violet glow inside the ring flickering out, and the readout panels beside the dark segments flashing red, their bars running off the scale. Long lines of cargo haulers stream away from the gate toward the viewer with small violet engine glows. Monumental, prosperous industrial yards on the edge of disaster. Wide cinematic composition. No characters, no people, no text, no lettering, no numbers, no logo, no user interface, no border, no frame.",
+    "image_size": {
+      "width": 480,
+      "height": 270
+    },
+    "no_background": false,
+    "target_palette": {
+      "max_colors": 64
+    },
+    "style_image": {
+      "image": {
+        "file": "art/pixellab/clean/scene.intro.02-meridian.png"
+      },
+      "size": {
+        "width": 480,
+        "height": 270
+      },
+      "usage_description": "art style only: pixel density, dithering, outline and shading of this intro scene series; not its subject or colours"
+    },
+    "style_options": {
+      "color_palette": false,
+      "outline": true,
+      "detail": true,
+      "shading": true
+    },
+    "reference_images": [
+      {
+        "image": {
+          "file": "art/pixellab/clean/scene.intro.02-meridian.png"
+        },
+        "size": {
+          "width": 480,
+          "height": 270
+        },
+        "usage_description": "composition and layout only: keep this gate yard framing, platforms and cranes on both sides, the ring gate in the centre, ship lines streaming toward the viewer; the ring itself becomes violet crystal segments in steel scaffolds"
+      }
+    ]
+  },
+  "note": "round4: leftover spent on the weakest scene against the brief: takes 1 and 2 crack and darken the humstone ring well, but the 'measuring scaffolds with readout panels' (the gates 'tuned to the percent') barely read; this take adds an instrument scale ring with tick marks around the gate and lit readout panels on each scaffold, some running off their scale (art/style/depth-and-shapes.md §7, the unknowable edge, which the Meridian is)",
+  "candidateIndex": 0,
+  "candidatesInCall": 1,
+  "backgroundJobId": "06c54ac4-0f51-4574-9202-8d8089cb96cd",
+  "usage": {
+    "type": "generations",
+    "generations": 25.0
+  },
+  "chargeSource": "billing_usage of the job",
+  "quantized": null,
+  "sha256": "35603007a3e58437c1ce96be05da155997eef14aee6c640045d0ab24aebcac66",
+  "responseMeta": {
+    "seed": 229087974,
+    "type": "message_done",
+    "action": "Touching up pixels",
+    "progress": 0.85,
+    "billing_usage": {
+      "usd": 0.0,
+      "type": "generations",
+      "generations": 25
+    },
+    "generation_id": "92102147-05a6-4261-b670-1e47f14b208a",
+    "usage_cost_usd": 0.15,
+    "billing_charged": true,
+    "style_reference": "user style image",
+    "style_selection": null,
+    "style_reference_path": null,
+    "generation_started_at": "2026-12-07T22:34:41.653457+00:00",
+    "original_image_n_colors": 2390,
+    "quantized_image_n_colors": 64
+  },
+  "balanceBefore": 4069.1000000000104,
+  "balanceAfter": 4044.1000000000104,
+  "approval": "candidate"
+}

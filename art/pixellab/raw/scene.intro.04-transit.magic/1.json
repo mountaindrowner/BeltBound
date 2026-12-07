@@ -1,0 +1,90 @@
+{
+  "asset": "scene.intro.04-transit.magic",
+  "batch": "M7-ART-01 sub-batch A",
+  "date": "2026-12-07T21:58:30.401371+00:00",
+  "tool": "PixelLab REST API",
+  "endpoint": "https://api.pixellab.ai/v2/generate-image-v2",
+  "request": {
+    "description": "Original 16-bit sci-fi space adventure pixel art cinematic scene, true native pixel art at one pixel per pixel, crisp hard pixels, no anti-aliasing, no blur, no smooth gradients (deliberate ordered dithering instead), light from the upper left, deep navy space with industrial ochre, steel grey and coolant teal accents and glowing violet humstone magic, strong readable silhouettes. Far in the future, magic is measured engineering: violet crystal and sigils held in steel instruments with gauges and cables. A small battered orange and steel survey mining ship seen from above and slightly behind, flying fast along a shipping lane, the ship in the lower middle: a square steel core with a round teal glass cockpit dome, ochre orange side pods with hazard marks, two thruster arms on the sides and twin forward mining booms. Its engines burn bright violet, each trailing a crisp geometric wake of small violet triangles and hexagon outlines. A faint thin shell of violet hexagon cells, an energy shield, wraps around the ship like a bubble, brighter on the upper left rim, faint on the far side. Long streaks of stretched starlight rushing past, a bright teal lane beacon ahead in the upper left, scattered asteroids and distant beacon towers. Motion and speed. No crystals or gems on the hull. Wide cinematic composition. No characters, no people, no text, no lettering, no numbers, no logo, no user interface, no border, no frame.",
+    "image_size": {
+      "width": 480,
+      "height": 270
+    },
+    "no_background": false,
+    "target_palette": {
+      "max_colors": 64
+    },
+    "style_image": {
+      "image": {
+        "file": "art/pixellab/clean/scene.intro.04-transit.png"
+      },
+      "size": {
+        "width": 480,
+        "height": 270
+      },
+      "usage_description": "art style only: pixel density, dithering, outline and shading of this intro scene series; not its subject or colours"
+    },
+    "style_options": {
+      "color_palette": false,
+      "outline": true,
+      "detail": true,
+      "shading": true
+    },
+    "reference_images": [
+      {
+        "image": {
+          "file": "art/pixellab/clean/scene.intro.04-transit.png"
+        },
+        "size": {
+          "width": 480,
+          "height": 270
+        },
+        "usage_description": "composition and framing only: keep this camera, the ship's size and place in the lower middle, the lane streaks and the beacon; engine fire becomes violet"
+      },
+      {
+        "image": {
+          "file": "scratch ref/kestrel-4x.png (public/assets/sprites.png frame ship.kestrel.base, 40x48, nearest-neighbour 4x; throwaway, not kept)"
+        },
+        "size": {
+          "width": 160,
+          "height": 192
+        },
+        "usage_description": "the ship's design only (the game sprite ship.kestrel.base, top-down, nose up, nearest-neighbour 4x): square steel core, ochre side pods, thruster arms, twin forward mining booms; the dome is teal glass and there is no crystal on the hull"
+      }
+    ]
+  },
+  "note": "round 1, manifest prompt",
+  "candidateIndex": 0,
+  "candidatesInCall": 1,
+  "backgroundJobId": "628f604f-9a7d-4e81-9fdb-dd2f618fb877",
+  "usage": {
+    "type": "generations",
+    "generations": 25.0
+  },
+  "chargeSource": "billing_usage of the job",
+  "quantized": null,
+  "sha256": "51197eae3ddccbb3b57743ecd7019dff486f38d8482359c267635713f0c040d3",
+  "responseMeta": {
+    "seed": 1104015791,
+    "type": "message_done",
+    "action": "Touching up pixels",
+    "progress": 0.85,
+    "billing_usage": {
+      "usd": 0.0,
+      "type": "generations",
+      "generations": 25
+    },
+    "generation_id": "37a21245-4904-412e-b51d-c05b7c841686",
+    "usage_cost_usd": 0.15,
+    "billing_charged": true,
+    "style_reference": "user style image",
+    "style_selection": null,
+    "style_reference_path": null,
+    "generation_started_at": "2026-12-07T21:58:37.059305+00:00",
+    "original_image_n_colors": 35,
+    "quantized_image_n_colors": 35
+  },
+  "balanceBefore": 4624.10000000001,
+  "balanceAfter": 4579.10000000001,
+  "approval": "candidate"
+}

@@ -1,0 +1,80 @@
+{
+  "asset": "scene.intro.05-void.magic",
+  "batch": "M7-ART-01 sub-batch A",
+  "date": "2026-12-07T22:31:43.507097+00:00",
+  "tool": "PixelLab REST API",
+  "endpoint": "https://api.pixellab.ai/v2/generate-image-v2",
+  "request": {
+    "description": "Original 16-bit sci-fi space adventure pixel art cinematic scene, true native pixel art at one pixel per pixel, crisp hard pixels, no anti-aliasing, no blur, no smooth gradients (deliberate ordered dithering instead), light from the upper left, deep navy space with industrial ochre, steel grey and coolant teal accents and glowing violet humstone magic, strong readable silhouettes. Far in the future, magic is measured engineering: violet crystal and sigils held in steel instruments with gauges and cables. Inside the cramped cockpit of a small mining ship at night, seen from behind the empty pilot seat, worn steel consoles and switches, a central console screen glowing red with a large blocky warning panel of plain rectangles and a crossed-out box shape, red emergency lights washing the cabin, dark stars through the canopy glass beyond. Two new instruments, large and clear, mounted at the same height as the red screen on the consoles either side of it: on the right, a round brass gauge housing with a glass window in which a small violet humstone crystal floats and glows, a dial with tick marks around it and cables running into it; on the left, a matching round gauge with a hexagon cell pattern on its face, completely dark and dead, cracked glass, needle fallen to zero, no light at all. Tense, lonely. Wide cinematic composition. No characters, no people, no text, no lettering, no numbers, no logo, no user interface, no border, no frame.",
+    "image_size": {
+      "width": 480,
+      "height": 270
+    },
+    "no_background": false,
+    "target_palette": {
+      "max_colors": 64
+    },
+    "style_image": {
+      "image": {
+        "file": "art/pixellab/clean/scene.intro.05-void.png"
+      },
+      "size": {
+        "width": 480,
+        "height": 270
+      },
+      "usage_description": "art style only: pixel density, dithering, outline and shading of this intro scene series; not its subject or colours"
+    },
+    "style_options": {
+      "color_palette": false,
+      "outline": true,
+      "detail": true,
+      "shading": true
+    },
+    "reference_images": [
+      {
+        "image": {
+          "file": "art/pixellab/clean/scene.intro.05-void.png"
+        },
+        "size": {
+          "width": 480,
+          "height": 270
+        },
+        "usage_description": "the cockpit's design and composition only: the same seat, consoles, canopy and red screen, from the same camera"
+      }
+    ]
+  },
+  "note": "round3: take 2 has both instruments clearly (the humstone gauge, the dead hexagon Arcshell gauge), but in the bottom corners, partly under the text plate (image rows about 203-253); this take puts them at the height of the red screen",
+  "candidateIndex": 0,
+  "candidatesInCall": 1,
+  "backgroundJobId": "359efb09-5beb-4c73-816f-b5d4781b4717",
+  "usage": {
+    "type": "generations",
+    "generations": 25.0
+  },
+  "chargeSource": "billing_usage of the job",
+  "quantized": null,
+  "sha256": "e015685494a8e39c95e37bd1bcbbda4be70ed0f11c553b90ceeea618fe2db01f",
+  "responseMeta": {
+    "seed": 1867746944,
+    "type": "message_done",
+    "action": "Touching up pixels",
+    "progress": 0.85,
+    "billing_usage": {
+      "usd": 0.0,
+      "type": "generations",
+      "generations": 25
+    },
+    "generation_id": "ebb97dcc-2732-4784-9da4-c957e90774e3",
+    "usage_cost_usd": 0.15,
+    "billing_charged": true,
+    "style_reference": "user style image",
+    "style_selection": null,
+    "style_reference_path": null,
+    "generation_started_at": "2026-12-07T22:31:49.283793+00:00",
+    "original_image_n_colors": 2324,
+    "quantized_image_n_colors": 64
+  },
+  "balanceBefore": 4094.1000000000104,
+  "balanceAfter": 4069.1000000000104,
+  "approval": "candidate"
+}

@@ -1,0 +1,80 @@
+{
+  "asset": "scene.intro.02-meridian.magic",
+  "batch": "M7-ART-01 sub-batch A",
+  "date": "2026-12-07T22:15:01.585756+00:00",
+  "tool": "PixelLab REST API",
+  "endpoint": "https://api.pixellab.ai/v2/generate-image-v2",
+  "request": {
+    "description": "Original 16-bit sci-fi space adventure pixel art cinematic scene, true native pixel art at one pixel per pixel, crisp hard pixels, no anti-aliasing, no blur, no smooth gradients (deliberate ordered dithering instead), light from the upper left, deep navy space with industrial ochre, steel grey and coolant teal accents and glowing violet humstone magic, strong readable silhouettes. Far in the future, magic is measured engineering: violet crystal and sigils held in steel instruments with gauges and cables. The Meridian Combine at the moment its gates fail: colossal industrial mining platforms and shipyard scaffolds clamped onto asteroids on both sides, cranes and rows of warm amber work lights, and in the centre background a huge ring gate built from segments of glowing violet humstone crystal, each segment held in a steel measuring scaffold with clamps, cables and small square readout panels. The ring is beginning to fail: jagged cracks of white light run through some crystal segments, a few segments have gone dark and grey, crystal shards and sparks drift off, the violet glow inside the ring flickering out. Long lines of cargo haulers stream away from the gate toward the viewer with small violet engine glows. Monumental, prosperous industrial yards on the edge of disaster. Wide cinematic composition. No characters, no people, no text, no lettering, no numbers, no logo, no user interface, no border, no frame.",
+    "image_size": {
+      "width": 480,
+      "height": 270
+    },
+    "no_background": false,
+    "target_palette": {
+      "max_colors": 64
+    },
+    "style_image": {
+      "image": {
+        "file": "art/pixellab/clean/scene.intro.02-meridian.png"
+      },
+      "size": {
+        "width": 480,
+        "height": 270
+      },
+      "usage_description": "art style only: pixel density, dithering, outline and shading of this intro scene series; not its subject or colours"
+    },
+    "style_options": {
+      "color_palette": false,
+      "outline": true,
+      "detail": true,
+      "shading": true
+    },
+    "reference_images": [
+      {
+        "image": {
+          "file": "art/pixellab/clean/scene.intro.02-meridian.png"
+        },
+        "size": {
+          "width": 480,
+          "height": 270
+        },
+        "usage_description": "composition and layout only: keep this gate yard framing, platforms and cranes on both sides, the ring gate in the centre, ship lines streaming toward the viewer; the ring itself becomes violet crystal segments in steel scaffolds"
+      }
+    ]
+  },
+  "note": "round2: round 1 take (1.png) is on brief; a second take with the same prompt and references for an alternative pick",
+  "candidateIndex": 0,
+  "candidatesInCall": 1,
+  "backgroundJobId": "9081d7d4-46b3-474e-88e2-0958d88c7489",
+  "usage": {
+    "type": "generations",
+    "generations": 25.0
+  },
+  "chargeSource": "billing_usage of the job",
+  "quantized": null,
+  "sha256": "6399b18c2152547c30f8ae9a4648cacab79e85d412d169bf7ebb7784a7c0be5d",
+  "responseMeta": {
+    "seed": 2057023000,
+    "type": "message_done",
+    "action": "Touching up pixels",
+    "progress": 0.85,
+    "billing_usage": {
+      "usd": 0.0,
+      "type": "generations",
+      "generations": 25
+    },
+    "generation_id": "a766b6b3-e922-4707-8aca-ca1eb5db331d",
+    "usage_cost_usd": 0.15,
+    "billing_charged": true,
+    "style_reference": "user style image",
+    "style_selection": null,
+    "style_reference_path": null,
+    "generation_started_at": "2026-12-07T22:15:08.498312+00:00",
+    "original_image_n_colors": 2378,
+    "quantized_image_n_colors": 64
+  },
+  "balanceBefore": 4399.10000000001,
+  "balanceAfter": 4364.10000000001,
+  "approval": "candidate"
+}
