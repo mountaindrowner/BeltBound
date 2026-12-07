@@ -31,6 +31,7 @@ import {
   type ShieldSide,
   WARD_GLINT,
 } from './shield-look.ts';
+import { RIPPLE, shimmerFront, WardRipples, type RingSinks, type WardGeometry } from './ward-ripple.ts';
 
 /**
  * Shields on screen (M6-SHIELD-01), the impure half: per-ship memory of impacts and charge, pooled collapse pieces
@@ -64,7 +65,7 @@ export interface ShieldBody {
   readonly pattern: ShieldPattern;
   /** Pixels between the sprite's edge and the bubble. */
   readonly margin: number;
-  /** Show the resting look (in a fight). Impacts, collapse and knitting show regardless. */
+  /** Show the resting look (in a fight; with the idle shimmer). Impacts, ripples, collapse and knitting show regardless. */
   readonly rest: boolean;
   /** A boss's shield wall: drawn whole while it holds. */
   readonly wall?: boolean;
@@ -93,7 +94,13 @@ interface Memo {
   knitAt: number | null;
   collapseAt: number | null;
   collapseBright: boolean;
+  /** When the broken ward's rim flies apart (Magitech R1b: after its breaking ripple has run half way); null if not pending. */
+  shatterAt: number | null;
   seen: number;
+  /** When this ward was first seen (the idle shimmer's clock). */
+  readonly born: number;
+  /** The last hit's direction (the breaking ripple starts there); null before any. */
+  lastAngle: number | null;
   lastImpact: number;
   lastGlance: number;
   /** Segments that just knitted back, and when. */
@@ -144,6 +151,17 @@ export class ShieldFx {
   private pieces: Piece[] = [];
   private sparks: Spark[] = [];
   private glances: Glance[] = [];
+  /** Ward ripples and the facets a breaking ward shatters into (Magitech R1b, src/render/ward-ripple.ts): pooled. */
+  private readonly ripples = new WardRipples();
+  /** This frame's sinks: over the hulls, and under them (the far side of a ward). */
+  private front: PixelSink = { fill: () => undefined };
+  private back: PixelSink = { fill: () => undefined };
+  private readonly rings: RingSinks = {
+    near: (colour, x, y) => this.front.fill(colour, x, y, 1, 1),
+    far: (colour, x, y) => this.back.fill(colour, x, y, 1, 1),
+  };
+  /** One ward's geometry for the ripples, refilled per body (no per-frame allocation). */
+  private readonly geo: { -readonly [K in keyof WardGeometry]: WardGeometry[K] } = { x: 0, y: 0, rx: 1, ry: 1, heading: 0, ramp: SHIELD_RAMP.ours, broken: false, glint: false };
 
   /** Forget everything (a sector change). */
   clear(): void {
@@ -151,12 +169,18 @@ export class ShieldFx {
     this.pieces = [];
     this.sparks = [];
     this.glances = [];
+    this.ripples.clear();
   }
 
   /** Is a shield with this key up (or collapsing) in memory? (A wall whose phase ended still needs its collapse drawn.) */
   knows(key: string): boolean {
     const m = this.memos.get(key);
-    return m !== undefined && (m.share > 0 || m.collapseAt !== null);
+    return m !== undefined && (m.share > 0 || m.collapseAt !== null || m.shatterAt !== null);
+  }
+
+  /** Live ripples and facets (Magitech R1b), for tests and the frame budget. */
+  rippleCounts(): { readonly ripples: number; readonly facets: number } {
+    return { ripples: this.ripples.count(), facets: this.ripples.facets.count() };
   }
 
   /** Live effect counts, for tests and the frame budget. */
@@ -169,7 +193,7 @@ export class ShieldFx {
   private memo(key: string): Memo {
     let m = this.memos.get(key);
     if (!m) {
-      m = { share: Number.NaN, standing: 0, impacts: [], knitAt: null, collapseAt: null, collapseBright: false, seen: this.now, lastImpact: -Infinity, lastGlance: -Infinity, knitted: new Map(), seed: keySeed(key) };
+      m = { share: Number.NaN, standing: 0, impacts: [], knitAt: null, collapseAt: null, collapseBright: false, shatterAt: null, seen: this.now, born: this.now, lastAngle: null, lastImpact: -Infinity, lastGlance: -Infinity, knitted: new Map(), seed: keySeed(key) };
       this.memos.set(key, m);
     }
     return m;
@@ -193,6 +217,9 @@ export class ShieldFx {
     m.lastImpact = this.now;
     if (m.impacts.length >= SHIELD_CAPS.impactsPerBody) m.impacts.shift();
     m.impacts.push({ angle, size, born: this.now, bright: this.claimFlash() });
+    m.lastAngle = angle;
+    // Magitech R1b: the hit sends a ripple across the ward's shell (drawn unless Screen effects are off).
+    this.ripples.spawn(key, angle, false, this.now);
   }
 
   /**
@@ -218,10 +245,17 @@ export class ShieldFx {
     }
   }
 
-  /** Advance the clock by `dt` ms (0 while paused), draw every body, then the pieces and sparks. */
-  frame(sink: PixelSink, bodies: readonly ShieldBody[], dt: number, opts: ShieldFrameOptions, light: LightSink | null = null): void {
+  /**
+   * Advance the clock by `dt` ms (0 while paused), draw every body, then the pieces and sparks. `back` takes what lies
+   * behind the hulls (the far side of a ward's ripples, far facets, the idle shimmer); without one it all goes to `sink`.
+   */
+  frame(sink: PixelSink, bodies: readonly ShieldBody[], dt: number, opts: ShieldFrameOptions, light: LightSink | null = null, back: PixelSink | null = null): void {
     this.now += Math.max(0, Number.isFinite(dt) ? dt : 0);
+    this.front = sink;
+    this.back = back ?? sink;
     for (const b of bodies) this.body(sink, b, opts, light);
+    if (!opts.minimal) this.ripples.facets.draw(this.rings, this.now, opts.still);
+    this.ripples.sweep(this.now);
     this.drawPieces(sink, opts);
     this.drawSparks(sink, opts);
     this.drawGlances(sink, opts);
@@ -249,6 +283,7 @@ export class ShieldFx {
       if (m.share > 0 && share <= 0) this.collapse(b, shape, m, opts);
       else if (m.share <= 0 && share > 0) {
         m.knitAt = this.now;
+        m.shatterAt = null;
         m.knitted.clear();
       } else if (share > 0 && standing !== m.standing && !b.wall) {
         const order = segmentOrder(n);
@@ -259,6 +294,10 @@ export class ShieldFx {
       m.standing = standing;
     }
     const mode = shieldMode(share);
+    if (m.shatterAt !== null && this.now >= m.shatterAt) {
+      m.shatterAt = null;
+      this.shatter(b, shape, m, opts);
+    }
     // The collapse's first step: the whole lattice shows at once, then breaks (the pieces fly from the next step).
     if (m.collapseAt !== null) {
       const age = this.now - m.collapseAt;
@@ -282,6 +321,41 @@ export class ShieldFx {
     for (const imp of m.impacts) shell = Math.max(shell, impactFrame(this.now - imp.born, imp.size, { still: opts.still, minimal: opts.minimal, bright: false })?.shell ?? -1);
     if (shell >= 1 && mode !== 'down') for (let i = 0; i < shape.rim.length; i += 2) dot(shell, shape.rim[i]!.x, shape.rim[i]!.y);
     m.impacts = m.impacts.filter((imp) => this.drawImpact(b, shape, imp, opts, light, dot, sink));
+    if (opts.minimal) return;
+    // Magitech R1b: the idle shimmer while the ward holds (behind the hull), then each hit's ripple over the shell.
+    if (mode === 'up' && b.rest && b.wall !== true) this.drawShimmer(b, shape, opts, m);
+    const g = this.geo;
+    g.x = b.x;
+    g.y = b.y;
+    g.rx = rx;
+    g.ry = ry;
+    g.heading = b.heading;
+    g.ramp = ramp;
+    g.broken = b.side === 'red' || b.side === 'green';
+    g.glint = b.side === 'ours';
+    this.ripples.draw(this.rings, b.key, g, this.now, opts.still);
+  }
+
+  /**
+   * The idle shimmer (Magitech R1b): every few seconds a band of the light tone travels across the lattice, from the
+   * light's side to the other, behind the hull (so the hull reads): light front, mid then dark behind it, lattice pixels only. Off under
+   * Reduce motion.
+   */
+  private drawShimmer(b: ShieldBody, shape: BubbleShape, opts: ShieldFrameOptions, m: Memo): void {
+    const extent = Math.max(shape.rx, shape.ry);
+    const front = shimmerFront(this.now - m.born, extent, opts.still);
+    if (front === null) return;
+    // The light direction as lightDirection gives it, without a new array each frame.
+    const sm = Math.hypot(opts.sun[0], opts.sun[1]);
+    const lx = sm > 0.05 ? opts.sun[0] / sm : -Math.SQRT1_2;
+    const ly = sm > 0.05 ? opts.sun[1] / sm : -Math.SQRT1_2;
+    const ramp = SHIELD_RAMP[b.side];
+    for (const p of shape.band) {
+      if (p.depth === 0 || !latticeOn(b.pattern, p.x, p.y)) continue;
+      const s = -(p.x * lx + p.y * ly);
+      if (s > front || s <= front - 4) continue;
+      this.back.fill(ramp[s > front - 1.5 ? 3 : s > front - 3 ? 2 : 1]!, b.x + p.x, b.y + p.y, 1, 1);
+    }
   }
 
   /** At rest: a sparse crescent on the star's side (wider when fuller) and a short glint running round the rim. */
@@ -397,26 +471,28 @@ export class ShieldFx {
     }
     // Our ward (Magitech R1): a prism glint on the point struck while the hit is fresh (not with Screen effects off).
     if (b.side === 'ours' && !opts.minimal && f.step <= 2) sink.fill(WARD_GLINT[Math.floor(imp.born / STEP_MS + f.step) % WARD_GLINT.length]!, b.x + hit.x, b.y + hit.y, 1, 1);
-    if (f.ripple !== null) {
-      for (const dir of [-1, 1]) {
-        for (let w = 0; w < 3; w++) {
-          const tone = w === 0 ? f.rippleTone : f.rippleTone - 1;
-          if (tone < 1) continue;
-          const q = rim[(((i0 + dir * (f.ripple - w)) % rim.length) + rim.length) % rim.length]!;
-          dot(tone, q.x, q.y);
-        }
-      }
-    }
+    // The ripple itself runs across the shell (Magitech R1b, src/render/ward-ripple.ts), not along the rim.
     return true;
   }
 
-  /** At zero: the rim breaks into pieces (cut at the segments) that fly outward, step down the ramp and dissolve. */
+  /** At zero: the lattice flashes and the breaking ripple runs round the shell (Magitech R1b); then the rim shatters. */
   private collapse(b: ShieldBody, shape: BubbleShape, m: Memo, opts: ShieldFrameOptions): void {
     m.collapseAt = this.now;
     m.collapseBright = !opts.minimal && this.claimFlash();
     m.impacts = [];
     m.knitAt = null;
+    // Magitech R1b: the breaking hit's bigger ripple runs round the whole shell and shatters into hexagon facets.
+    this.ripples.dropHits(b.key);
     if (opts.minimal) return;
+    const [lx, ly] = lightDirection(opts.sun);
+    this.ripples.spawn(b.key, m.lastAngle ?? Math.atan2(ly, lx), true, this.now);
+    // The rim flies apart once the ripple has run half way round (with its facets); under Reduce motion at once.
+    if (opts.still) this.shatter(b, shape, m, opts);
+    else m.shatterAt = this.now + RIPPLE.shatterMs;
+  }
+
+  /** The broken ward's rim: pieces cut at the segments fly outward, step down the ramp and dissolve; motes thrown wider. */
+  private shatter(b: ShieldBody, shape: BubbleShape, m: Memo, opts: ShieldFrameOptions): void {
     const rim = shape.rim;
     const n = segmentCount(rim.length) * 2;
     const groups = new Map<number, { x: number; y: number }[]>();

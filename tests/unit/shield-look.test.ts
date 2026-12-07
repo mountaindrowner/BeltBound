@@ -33,6 +33,7 @@ import {
   STEP_MS,
   type ShieldPattern,
 } from '../../src/render/shield-look.ts';
+import { RIPPLE } from '../../src/render/ward-ripple.ts';
 
 const palette = JSON.parse(readFileSync('art/style/palette.json', 'utf8')) as { ramps: Record<string, string[]> };
 const ramp = (name: string): number[] => palette.ramps[name]!.map((h) => parseInt(h.slice(1), 16));
@@ -279,9 +280,12 @@ describe('ShieldFx', () => {
     const fx = new ShieldFx();
     fx.frame(new Recorder(), [body({ share: 0.1 })], 16, OPTS);
     fx.frame(new Recorder(), [body({ share: 0 })], 16, OPTS);
+    // Magitech R1b: the rim flies apart once the breaking ripple has run half way round (RIPPLE.shatterMs).
+    expect(fx.counts().pieces).toBe(0);
+    expect(fx.knows('player')).toBe(true);
+    fx.frame(new Recorder(), [body({ share: 0 })], RIPPLE.shatterMs, OPTS);
     expect(fx.counts().pieces).toBeGreaterThan(4);
     expect(fx.counts().pieces).toBeLessThanOrEqual(SHIELD_CAPS.pieces);
-    expect(fx.knows('player')).toBe(true);
     for (let i = 0; i < 60; i++) fx.frame(new Recorder(), [body({ share: 0 })], 16, OPTS);
     expect(fx.counts().pieces).toBe(0);
     expect(fx.knows('player')).toBe(false);

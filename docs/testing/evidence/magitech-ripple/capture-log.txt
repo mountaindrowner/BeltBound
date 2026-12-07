@@ -1,0 +1,17 @@
+phone-ward: hit seen at tick 46; full still after the zooms; zooms at 13, 166, 356, 463, 606 ms; ship shield 56400 hull 130000, lead hostile shield 40000
+phone-ward-b: hit seen at tick 108; full still at 206 ms; zooms at 206, 353, 542, 704, 820 ms; ship shield 38400 hull 130000, lead hostile shield 40000
+phone-multi: hit seen at tick 45; full still after the zooms; zooms at 160, 265, 412, 530, 669, 829 ms; ship shield 56400 hull 130000, lead hostile shield 40000
+phone-break: hit seen at tick 45; full still after the zooms; zooms at 6, 168, 286, 386, 482, 567, 651, 734 ms; ship shield 0 hull 127000, lead hostile shield 40000
+phone-red: hit seen at tick 45; full still after the zooms; zooms at 11, 103, 198, 284, 354 ms; ship shield 56400 hull 130000, lead hostile shield 30118
+phone-red-b: hit seen at tick 90; full still at 129 ms; zooms at 129, 210, 292, 389, 476 ms; ship shield 42000 hull 130000, lead hostile shield 10354
+phone-reduced: hit seen at tick 45; full still after the zooms; zooms at 17, 121, 247 ms; ship shield 56400 hull 130000, lead hostile shield 40000
+phone-reduced-b: hit seen at tick 81; full still at 126 ms; zooms at 126, 206, 288 ms; ship shield 45600 hull 130000, lead hostile shield 40000
+pc-ward: hit seen at tick 46; full still after the zooms; zooms at 16, 178, 286, 372, 439 ms; ship shield 56400 hull 130000, lead hostile shield 40000
+pc-ward-b: hit seen at tick 81; full still at 139 ms; zooms at 139, 267, 391, 483, 638 ms; ship shield 45600 hull 130000, lead hostile shield 40000
+pc-multi: hit seen at tick 45; full still after the zooms; zooms at 155, 228, 344, 463, 597, 727 ms; ship shield 56400 hull 130000, lead hostile shield 40000
+pc-break: hit seen at tick 45; full still after the zooms; zooms at 11, 93, 176, 262, 358, 442, 525, 612 ms; ship shield 0 hull 127000, lead hostile shield 40000
+pc-red: hit seen at tick 45; full still after the zooms; zooms at 24, 142, 312, 457, 557 ms; ship shield 56400 hull 130000, lead hostile shield 30118
+pc-red-b: hit seen at tick 90; full still at 148 ms; zooms at 148, 262, 344, 410, 481 ms; ship shield 42000 hull 130000, lead hostile shield 10354
+pc-reduced: hit seen at tick 45; full still after the zooms; zooms at 6, 87, 166 ms; ship shield 56400 hull 130000, lead hostile shield 40000
+pc-reduced-b: hit seen at tick 81; full still at 72 ms; zooms at 72, 169, 238 ms; ship shield 45600 hull 130000, lead hostile shield 40000
+console errors: none
