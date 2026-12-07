@@ -2,6 +2,25 @@
 
 **Phase:** M4 well under way: chapters 1–5 of the campaign and six systems (Anchor, Cinder, the Drift, Kepler, Pale, Nacre) are built, with chapter 6's mechanics (fauna, the Glassmother, the Silent Vault) ready for its missions, with several claims, chapter 4's set pieces and combat depth (damage types, shields, armour, heat, subsystems, missiles, a 42-module catalogue) (M4-01, M4-02, M4-06…M4-09, M4-13); chapters 1–3 are played by touch in the e2e (M4-05, M4-10). M5 presentation done (title and story intro, PixelLab portraits for every speaker and the title key art, PixelLab music and sound effects with the synthesis as fallback, PIP's coached tutorial, living planets). M3 complete in engineering; quality passes under way (sound, game feel and a balance harness done; balance tuning awaits an owner decision). Every M3 engineering item on the masterplan list is built (two systems, salvage, boarding and capture, contracts, faction standing, active scanning, fleet orders, the language prototype). The M3 gate (masterplan: capture and recover, multiple career paths, saves at boundaries, two systems tested) needs human play, which has not happened. **All M2 engineering tickets are done**; the M2 gate (a 1–2 hour slice played by real people on real devices) is **not passed** because **no human has played any build**. The M0/M1 gates that need people and devices also remain open.
 
+## 2026-12-07 — guns re-seated on all 31 hulls to the owner's rules (M6-HARDPOINTS-05, P9 ships)
+
+Owner rules confirmed 2026-12-06 ("Every side bound attachment should have the widest edge touching the edge of the ship, and the gun on the other side centered with the mount"; side guns rest forward; racks built in; 12 px turret rings) and the owner's answers of 2026-12-07 (DECISIONS). Branch `m6-hardpoints-05` merged. **Built, candidate.** Before-and-after sheets in `docs/design/hardpoints/reseat/` (shown to the owner), with `README.md` listing every slot before and after.
+
+- Every edge gun sits on a flat, outline-free plate whose long edge lies along a straight hull face (5×2, a short 3×2 where a face is short, a 2×2 tip plate for a centred nose gun); side bases are the front base turned sideways; barrels hinge on the outer edge and rest forward.
+- Missile racks are built into the hull at the seat. Turret rings are inside the hull, apart, never under an edge gun (12 px on even-width hulls, 11 px on the Mothership). Mirrored pairs are exact pixel mirrors. No compromise seats remain.
+- The owner's examples matched exactly (Kestrel nose prongs and one centred turret; Hammerhead racks in the rear bar ends).
+- Ten spots changed mount kind, ids and counts kept (no save change): Kestrel extra-1, Hammerhead extra-3/4 (racks), Needle and Reliquary extra pairs (side guns: no room for two rings; owner kept the spots), Lantern extra-1 (centred turret; owner question open), Meridian One weapon-1/2 (the nose's side faces, owner request 2026-12-07, an `OWNER_SEATS` override).
+- TTK: only fights flown on the Shade changed (largest: Glassmother ch6 8.0 to 9.0 min, ch5 10.0 to 8.0 min); no fight changed between beaten and not beaten.
+
+### Verified
+- `tests/unit/hardpoint-seat.test.ts` (36): flush bases matching their footprint, racks inside and mirrored, rings inside and apart, exact mirrors, outline-free side parts, the owner's two examples, the mount conversions, the Meridian One override. Seven older tests that pinned positions updated with no bound loosened (Kestrel weapon-1 arc now 54° to port instead of 61°).
+- Sheets and the Lantern explainer looked at by the builder and the lead.
+- After merging with R3 and the words drafts: `npm run art:compile -- --update-hashes` (only the atlases and R3's icons), typecheck, `vitest` (104 files, 1387 tests), `validate:content`, ESLint on `src`, `tests`, `tools`, and `npm run build` exit 0.
+
+### Not verified
+- The new seats were not seen in the running game (sheets, zoomed renders and tests only); no device; `qa:capture` not run.
+- `tools/art/shipbuilder-mockup.ts` may still show the old seats (not checked).
+
 ## 2026-12-06 — Magitech R3: ward bar, ringing heat, menu marks, R1 leftovers; R4 words draft (P2 HUD, P4 words)
 
 Owner answers of 2026-12-06 (DECISIONS): the shield bar becomes the violet ward bar; heat reads as the crystal ringing. **Built, candidate.** Presentation only: no domain, content, id, number or save change; no words changed (R4 is a draft awaiting the owner).
