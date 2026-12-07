@@ -190,7 +190,8 @@ export function wardAfterHit(stats: ShipStats, systems: ShipSystemsState, tick: 
   return { ...systems, sigils: { ...systems.sigils, wardUntilTick: tick + ticks(ward.windowSeconds) } };
 }
 
-const sunseedOf = (content: Content, cast: SpellCastState): SunseedDef | null => {
+/** The Sunseed a cast was thrown with (its numbers), or null. */
+export const sunseedOf = (content: Content, cast: SpellCastState): SunseedDef | null => {
   const s = content.modules.get(cast.module)?.effects.sigil;
   return s?.kind === 'spell' && s.spell.kind === 'sunseed' ? s.spell : null;
 };
