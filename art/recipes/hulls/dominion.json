@@ -16,6 +16,17 @@
     "tone": 0
   },
   "collisionRadius": 72,
+  "magitech": {
+    "magic": "violet", "glint": false, "clasp": "helix-gunmetal",
+    "note": "Helix Forge: the light slit and the sensor blisters burn humstone violet, a large hex ward stone in the prow, a grid of hex stones beside the stern spine. No prism.",
+    "features": [
+      {"kind": "glass", "rect": [0, 0, 120, 184]},
+      {"kind": "glass", "rect": [58, 80, 12, 3], "from": "vela-alloy"},
+      {"kind": "ward", "at": [55, 22], "size": 8},
+      {"kind": "gem", "at": [46, 144], "size": 3, "cut": "hex", "clasp": "none", "mirror": true},
+      {"kind": "gem", "at": [46, 149], "size": 3, "cut": "hex", "clasp": "none", "mirror": true}
+    ]
+  },
   "legend": {
     "P": { "ramp": "helix-gunmetal", "tone": 4, "shade": "auto" },
     "p": { "ramp": "helix-gunmetal", "tone": 3, "shade": "auto" },

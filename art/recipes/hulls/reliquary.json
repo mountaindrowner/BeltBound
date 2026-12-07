@@ -13,6 +13,14 @@
   "mirror": false,
   "outline": { "ramp": "meridian-pale", "tone": 0, "mode": "ramp" },
   "collisionRadius": 28,
+  "magitech": {
+    "magic": "violet", "glint": true, "clasp": "meridian-pale",
+    "note": "Meridian Legacy: the floating core is ancient tuned humstone, and the ward stone is set in the tail monolith. The blue seams stay.",
+    "features": [
+      {"kind": "glass", "rect": [34, 41, 8, 10], "from": "meridian-pale"},
+      {"kind": "ward", "at": [35, 73], "size": 4}
+    ]
+  },
   "legend": {
     "P": { "ramp": "meridian-pale", "tone": 2, "shade": "auto" },
     "Q": { "ramp": "meridian-pale", "tone": 3, "shade": "auto" },

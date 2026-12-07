@@ -17,6 +17,15 @@
     "mode": "ramp"
   },
   "collisionRadius": 34,
+  "magitech": {
+    "magic": "violet", "glint": true, "clasp": "klykk-brass",
+    "note": "Klykk Foundries: the ward stone is the core of the tripod, ringed in brass, with three stones on the three joints (Klykk count in threes). The amber lamps stay.",
+    "features": [
+      {"kind": "ward", "at": [35, 44], "size": 4},
+      {"kind": "gem", "at": [37, 22], "size": 2},
+      {"kind": "gem", "at": [24, 56], "size": 2, "mirror": true}
+    ]
+  },
   "legend": {
     "B": { "ramp": "klykk-brass", "tone": 2, "shade": "auto" },
     "b": { "ramp": "klykk-brass", "tone": 1, "shade": "flat" },

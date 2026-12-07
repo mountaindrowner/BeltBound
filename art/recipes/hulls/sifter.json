@@ -17,6 +17,16 @@
   },
   "collisionRadius": 20,
   "engine": {"note": "Mismatched: a weak port burner.", "nozzleScale": {"exhaust-port": 0.75}},
+  "magitech": {
+    "magic": "red", "glint": false, "clasp": "steel",
+    "note": "Red Wake: red-tinted glass, a cracked red ward stone in the drive housing, a big cracked stone on the rack and a small one on the mast.",
+    "features": [
+      {"kind": "glass", "rect": [24, 14, 6, 5]},
+      {"kind": "ward", "at": [27, 20], "size": 3, "cracked": true},
+      {"kind": "gem", "at": [6, 40], "size": 3, "cracked": true},
+      {"kind": "gem", "at": [43, 4], "size": 2}
+    ]
+  },
   "legend": {
     "R": { "ramp": "ragline-rust", "tone": 2, "shade": "auto" },
     "M": { "ramp": "ragline-rust", "tone": 1, "shade": "auto" },

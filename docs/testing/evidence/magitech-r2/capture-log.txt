@@ -1,0 +1,9 @@
+phone-kestrel: tick 32, ship at -1500,1350 (screen 422,195)
+phone-jackal: tick 32, enemy at -1440,1260 (screen 482,105), hostile present
+phone-gnat: tick 32, enemy at -1496,1264 (screen 426,109), hostile present
+phone-tern: tick 31, enemy at -1280,1256 (screen 642,101), hostile present
+pc-kestrel: tick 35, ship at -1500,1350 (screen 640,360)
+pc-jackal: tick 30, enemy at -1436,1262 (screen 768,183), hostile present
+pc-gnat: tick 34, enemy at -1502,1264 (screen 636,189), hostile present
+pc-tern: tick 34, enemy at -1272,1252 (screen 1095,165), hostile present
+console errors: none

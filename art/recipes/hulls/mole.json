@@ -15,6 +15,16 @@
     "tone": 0
   },
   "collisionRadius": 21,
+  "magitech": {
+    "magic": "violet", "glint": true, "clasp": "steel",
+    "note": "Union Works: humstone canopy, one big ward stone clasped in the core behind the crates, a crystal in each tool-fork tip.",
+    "features": [
+      {"kind": "glass", "rect": [23, 15, 4, 4]},
+      {"kind": "ward", "at": [21, 27], "size": 4},
+      {"kind": "gem", "at": [6, 2], "size": 2, "cut": "shard"},
+      {"kind": "gem", "at": [41, 2], "size": 2, "cut": "shard"}
+    ]
+  },
   "legend": {
     "S": { "ramp": "steel", "tone": 2, "shade": "auto" },
     "s": { "ramp": "steel", "tone": 1, "shade": "flat" },

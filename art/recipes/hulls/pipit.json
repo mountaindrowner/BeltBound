@@ -16,6 +16,15 @@
     "tone": 0
   },
   "collisionRadius": 11,
+  "magitech": {
+    "magic": "violet", "glint": true, "clasp": "vela-alloy",
+    "note": "Vela Dynamics: humstone canopy, thin prism strips down the spine, a small ward stone amidships.",
+    "features": [
+      {"kind": "glass", "rect": [12, 6, 4, 4]},
+      {"kind": "ward", "at": [12, 15], "size": 2},
+      {"kind": "band", "at": [13, 22], "length": 6, "dir": "v", "style": "strip", "mirror": true}
+    ]
+  },
   "legend": {
     "S": { "ramp": "steel", "tone": 2, "shade": "auto" },
     "D": { "ramp": "steel", "tone": 0, "shade": "flat" },

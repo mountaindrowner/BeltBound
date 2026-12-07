@@ -15,6 +15,18 @@
     "tone": 0
   },
   "collisionRadius": 33,
+  "magitech": {
+    "magic": "violet", "glint": true, "clasp": "steel",
+    "note": "Union Works: humstone canopy, one big ward stone in place of the rear hatch, a crystal in each tool head, humstone glinting in the ore bins.",
+    "features": [
+      {"kind": "glass", "rect": [29, 25, 6, 4]},
+      {"kind": "ward", "at": [28, 64], "size": 6},
+      {"kind": "gem", "at": [11, 8], "size": 2, "mirror": true},
+      {"kind": "gem", "at": [32, 5], "size": 2},
+      {"kind": "gem", "at": [8, 35], "size": 3, "clasp": "none", "mirror": true},
+      {"kind": "gem", "at": [9, 47], "size": 3, "clasp": "none", "mirror": true}
+    ]
+  },
   "legend": {
     "S": { "ramp": "steel", "tone": 2, "shade": "auto" },
     "s": { "ramp": "steel", "tone": 1, "shade": "flat" },

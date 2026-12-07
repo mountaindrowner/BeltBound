@@ -17,6 +17,18 @@
     "mode": "ramp"
   },
   "collisionRadius": 48,
+  "magitech": {
+    "magic": "violet", "glint": true, "clasp": "meridian-pale",
+    "note": "Meridian Legacy: the floating core and the four stones round it are ancient tuned humstone, and the ward stone is set in the prow monolith. The blue seams stay.",
+    "features": [
+      {"kind": "glass", "rect": [52, 78, 18, 18], "from": "meridian-pale"},
+      {"kind": "glass", "rect": [44, 82, 8, 8], "from": "meridian-pale"},
+      {"kind": "glass", "rect": [79, 82, 8, 8], "from": "meridian-pale"},
+      {"kind": "glass", "rect": [57, 64, 8, 8], "from": "meridian-pale"},
+      {"kind": "glass", "rect": [57, 97, 8, 8], "from": "meridian-pale"},
+      {"kind": "ward", "at": [57, 22], "size": 6}
+    ]
+  },
   "legend": {
     "M": { "ramp": "meridian-pale", "tone": 3, "shade": "auto" },
     "P": { "ramp": "meridian-pale", "tone": 2, "shade": "auto" },

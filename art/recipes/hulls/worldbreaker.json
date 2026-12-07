@@ -15,6 +15,17 @@
     "tone": 0
   },
   "collisionRadius": 58,
+  "magitech": {
+    "magic": "violet", "glint": true, "clasp": "steel",
+    "note": "Union Works: humstone canopy, gripping crystals in the claw tips, humstone veins in the held rock, one big ward stone in the stern deck.",
+    "features": [
+      {"kind": "glass", "rect": [57, 92, 6, 4]},
+      {"kind": "ward", "at": [55, 161], "size": 8},
+      {"kind": "gem", "at": [45, 10], "size": 3, "mirror": true},
+      {"kind": "gem", "at": [40, 40], "size": 3, "clasp": "none"},
+      {"kind": "gem", "at": [66, 46], "size": 3, "clasp": "none"}
+    ]
+  },
   "legend": {
     "S": { "ramp": "steel", "tone": 2, "shade": "auto" },
     "s": { "ramp": "steel", "tone": 1, "shade": "flat" },

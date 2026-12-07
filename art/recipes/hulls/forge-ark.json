@@ -15,6 +15,15 @@
     "tone": 0
   },
   "collisionRadius": 56,
+  "magitech": {
+    "magic": "violet", "glint": true, "clasp": "steel",
+    "note": "Union Works: humstone canopy, the forge mouth glows humstone violet, one big ward stone set in the stern furnace deck.",
+    "features": [
+      {"kind": "glass", "rect": [53, 52, 6, 4]},
+      {"kind": "glass", "rect": [41, 39, 32, 7], "from": "space-navy"},
+      {"kind": "ward", "at": [51, 126], "size": 8}
+    ]
+  },
   "legend": {
     "S": { "ramp": "steel", "tone": 2, "shade": "auto" },
     "s": { "ramp": "steel", "tone": 1, "shade": "flat" },

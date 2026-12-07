@@ -3,7 +3,8 @@ import type { AnimFamily, AnimFile, AnimPart, Travel } from './anim-schema.ts';
 import type { Loadout } from './composite.ts';
 import type { Palette } from './palette.ts';
 import { Raster } from './raster.ts';
-import { expandRows, rasterizeRecipe, type Anchor, type SpriteRecipe } from './sprite-recipe.ts';
+import { expandRows, rasterizeRecipe, recipeMagitech, type Anchor, type SpriteRecipe } from './sprite-recipe.ts';
+import { applyPaint } from './magitech.ts';
 
 /**
  * Ship part animation (M6-SHIP-ANIM-01): pre-rendered pose frames built from the tracked recipes.
@@ -172,8 +173,21 @@ export function renderPose(hull: SpriteRecipe, loadout: Loadout | null, recipes:
       }
     }
   }
-  const posed: SpriteRecipe = { ...hull, mirror: false, size: [W, H], pivot: [hull.pivot[0] + pad, hull.pivot[1] + pad], rows: out.map((r) => r.join('')) };
+  const plain: SpriteRecipe = { ...hull };
+  delete plain.magitech;
+  const posed: SpriteRecipe = { ...plain, mirror: false, size: [W, H], pivot: [hull.pivot[0] + pad, hull.pivot[1] + pad], rows: out.map((r) => r.join('')) };
   const hullRaster = rasterizeRecipe(posed, palette);
+  // The Magitech layer (R2) rides with the cell it was painted on: a static cell stays, a moving part's cell travels
+  // with the part, and a cell another part now covers keeps that part's pixel.
+  if (hull.magitech) {
+    applyPaint(hullRaster, recipeMagitech(hull, palette).paint, w, 0, 0, (x, y) => {
+      const i = owner[y * w + x]!;
+      const [dx, dy] = i < 0 ? [0, 0] : offsets.get(moving[i]!.id)!;
+      const tx = x + dx + pad;
+      const ty = y + dy + pad;
+      return out[ty]?.[tx] === grid[y]![x] ? [tx, ty] : null;
+    });
+  }
   const shiftAt = (ax: number, ay: number): Travel => {
     for (const p of moving) {
       const [rx, ry, rw, rh] = p.rect;
