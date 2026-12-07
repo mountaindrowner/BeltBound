@@ -22,7 +22,8 @@
       {"kind": "glass", "rect": [53, 52, 6, 4]},
       {"kind": "glass", "rect": [41, 39, 32, 7], "from": "space-navy"},
       {"kind": "ward", "at": [51, 126], "size": 8}
-    ]
+    ],
+    "signature": {"kind": "stone", "cut": "shard", "mount": "cradle", "stones": [{"at": [52, 88], "size": [8, 12], "beats": 1, "lift": 2}]}
   },
   "legend": {
     "S": { "ramp": "steel", "tone": 2, "shade": "auto" },

@@ -23,7 +23,8 @@
       {"kind": "glass", "rect": [12, 6, 4, 4]},
       {"kind": "ward", "at": [12, 15], "size": 2},
       {"kind": "band", "at": [13, 22], "length": 6, "dir": "v", "style": "strip", "mirror": true}
-    ]
+    ],
+    "signature": {"kind": "seam", "style": "prism", "at": [13, 21], "length": 10, "dir": "v", "mirror": true}
   },
   "legend": {
     "S": { "ramp": "steel", "tone": 2, "shade": "auto" },

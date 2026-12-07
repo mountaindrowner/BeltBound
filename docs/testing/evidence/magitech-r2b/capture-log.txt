@@ -1,0 +1,10 @@
+phone-kestrel: tick 32, ship at -1500,1350 (screen 422,195)
+phone-tern: tick 32, enemy at -1304,1296 (screen 618,141), hostile present
+phone-jackal: tick 33, enemy at -1392,1338 (screen 530,183), hostile present
+phone-meridian: tick 32, ship at -1500,1350 (screen 422,195)
+pc-kestrel: tick 32, ship at -1500,1350 (screen 640,360)
+pc-tern: tick 32, enemy at -1304,1296 (screen 1033,253), hostile present
+pc-jackal: tick 34, enemy at -1393,1336 (screen 854,331), hostile present
+pc-meridian: tick 34, ship at -1500,1350 (screen 640,360)
+pc-kestrel-reduce-motion: reducedMotion "reduce", two zooms 1.2 s apart
+console errors: none

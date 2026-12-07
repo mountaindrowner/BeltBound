@@ -3,7 +3,7 @@ import type { Palette } from './palette.ts';
 import { Raster } from './raster.ts';
 import { engineOverrideSchema } from './engine-profile.ts';
 import { animOverrideSchema } from './anim-schema.ts';
-import { applyPaint, magitechPaint, magitechSchema, type MagitechPaint } from './magitech.ts';
+import { applyPaint, magitechPaint, magitechSchema, signatureErrors, type MagitechPaint } from './magitech.ts';
 
 /**
  * Hand-authored indexed pixel templates. Each character of `rows` is one
@@ -105,6 +105,7 @@ export function validateRecipe(recipe: SpriteRecipe, palette: Palette): string[]
   if (recipe.anim && recipe.kind !== 'hull') errors.push(`${recipe.id}: only hulls carry an anim block`);
   if (recipe.magitech && recipe.kind !== 'hull') errors.push(`${recipe.id}: only hulls carry a magitech layer`);
   if (recipe.magitech && errors.length === 0) errors.push(...recipeMagitech(recipe, palette).errors);
+  if (recipe.magitech?.signature && errors.length === 0) errors.push(...signatureErrors(recipe.id, recipe.magitech, expandRows(recipe), rasterizeShaded(recipe, palette), recipe.pivot, palette));
   const partIds = new Set<string>();
   for (const p of recipe.anim?.parts ?? []) {
     const [x, y, pw, ph] = p.rect;

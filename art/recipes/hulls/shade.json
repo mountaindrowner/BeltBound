@@ -21,7 +21,8 @@
       {"kind": "glass", "rect": [19, 13, 4, 4]},
       {"kind": "ward", "at": [18, 40], "size": 3, "cracked": true},
       {"kind": "gem", "at": [33, 22], "size": 2}
-    ]
+    ],
+    "signature": {"kind": "stone", "cut": "shard", "mount": "cradle", "cracked": true, "sputter": true, "stones": [{"at": [32, 31], "size": [5, 8], "beats": 2}]}
   },
   "legend": {
     "R": { "ramp": "ragline-rust", "tone": 2, "shade": "auto" },

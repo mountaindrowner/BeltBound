@@ -704,7 +704,10 @@ export class FlightScene extends Phaser.Scene {
       const o = rotateAnchor(spots[i]!.x, spots[i]!.y, heading);
       r.setPosition(Math.round(sx + o.x), Math.round(sy + o.y)).setRotation(heading + (i % 2 === 0 ? Math.PI : 0));
     });
-    if (this.riders.length > 0) this.children.bringToTop(this.ship);
+    if (this.riders.length > 0) {
+      this.children.bringToTop(this.ship);
+      this.playerFx?.raiseMagic();
+    }
     for (const r of this.riders) this.children.bringToTop(r);
   }
 
@@ -1366,13 +1369,18 @@ export class FlightScene extends Phaser.Scene {
 
   /**
    * The player's hull to the top of the world layer, its snap-on kits over it (M6-COMBAT-01b, owner: turrets drawn on
-   * top of the ship so the swivel reads): other kits first, then each base (a turret's ring, an edge mount's docked base,
+   * top of the ship so the swivel reads): deck kits first, then the signature magic piece's near half, then fixed guns, then each base (a turret's ring, an edge mount's docked base,
    * M6-HARDPOINTS-04), then the guns on them.
    * Called wherever the hull is raised above newly made sprites; the fx graphics and the overlay are raised after.
    */
   private raiseShip(): void {
     this.children.bringToTop(this.ship);
-    for (const k of this.kits) if (k.base === null) this.children.bringToTop(k.sprite);
+    // Deck kits (utility modules) sit on the hull; its signature magic piece (Magitech R2b) floats over them if it is a
+    // stone or a ring (a seam or spots stay set into the hull, under them), its far half back under the hull; the guns
+    // come last, so no piece ever covers a gun.
+    for (const k of this.kits) if (k.base === null && k.mount === null) this.children.bringToTop(k.sprite);
+    this.playerFx?.raiseMagic(true);
+    for (const k of this.kits) if (k.base === null && k.mount !== null) this.children.bringToTop(k.sprite);
     for (const k of this.kits) if (k.base !== null) this.children.bringToTop(k.base);
     for (const k of this.kits) if (k.base !== null) this.children.bringToTop(k.sprite);
   }

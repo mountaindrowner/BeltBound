@@ -24,7 +24,8 @@
       {"kind": "glass", "rect": [27, 13, 6, 6]},
       {"kind": "ward", "at": [27, 3], "size": 4},
       {"kind": "band", "at": [18, 44], "length": 12, "dir": "h", "style": "strip", "mirror": true}
-    ]
+    ],
+    "signature": {"kind": "seam", "style": "prism", "at": [29, 59], "length": 31, "dir": "v", "mirror": true}
   },
   "legend": {
     "A": { "ramp": "vela-alloy", "tone": 3, "shade": "auto" },

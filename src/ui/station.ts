@@ -518,7 +518,7 @@ function hangarPage(host: PanelHost): HTMLElement {
   if (own) {
     const sale = own.brokerOffer;
     detail = detailPane({
-      picture: spritePicture(game.content.hulls.get(own.hull)!.sprite, picBox(96), 'ship'),
+      picture: spritePicture(game.content.hulls.get(own.hull)!.sprite, picBox(96), 'ship', 'ours'),
       title: own.name === own.hullName ? own.name : `${own.name} (${own.hullName})`,
       kind: `${maker(own.manufacturer)} · ${own.condition}`,
       text: own.summary,
@@ -536,7 +536,7 @@ function hangarPage(host: PanelHost): HTMLElement {
   } else if (hull) {
     const locked = hull.blocked?.startsWith('Not for sale') || hull.blocked?.startsWith('Capture only');
     detail = detailPane({
-      picture: spritePicture(game.content.hulls.get(hull.hull)!.sprite, picBox(96), 'ship'),
+      picture: spritePicture(game.content.hulls.get(hull.hull)!.sprite, picBox(96), 'ship', 'ours'),
       title: hull.name,
       kind: `${maker(hull.manufacturer)} · ${hull.className} ${hull.role}`,
       text: hull.description,

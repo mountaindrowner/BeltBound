@@ -19,6 +19,7 @@ import { paletteSlots, rampTable, spriteLamps, spriteLight, spriteLightFromNorma
 import { animFileSchema } from './anim-schema.ts';
 import { kitPartRecipes } from './kit-parts.ts';
 import { buildShipAnim } from './ship-anim.ts';
+import { signatureMagic } from './magitech.ts';
 
 export const REPO_ROOT = resolve(import.meta.dirname, '../../..');
 export const ART_ROOT = join(REPO_ROOT, 'art');
@@ -375,6 +376,7 @@ export function buildArt(): ArtBuild {
       ...(damage ? { damage } : {}),
       ...(lightKind(id) === 'station' ? { lamps: spriteLamps(s.raster, s.pivot, s.anchors, slots) } : {}),
       ...(anim ? { anim: anim.anim } : {}),
+      ...(hullMeta?.magitech?.signature ? { magic: signatureMagic(hullMeta.magitech, hullMeta.pivot, palette, hullMeta.size[0])! } : {}),
       ...(hullMeta ? { hull: hullMeta.id, exhaustFx: hullMeta.exhaustFx ?? 'fx.exhaust.small', ...(hullMeta.manufacturer ? { manufacturer: hullMeta.manufacturer } : {}), ...(hullMeta.species ? { species: hullMeta.species } : {}), description: hullMeta.description } : {}),
       ...(pixellabSprites.has(id) ? { source: 'pixellab' as const } : {}),
       ...(clips.has(id) ? { clips: clips.get(id)! } : {}),

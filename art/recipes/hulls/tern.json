@@ -23,7 +23,8 @@
       {"kind": "glass", "rect": [18, 15, 10, 1], "from": "vela-alloy"},
       {"kind": "ward", "at": [19, 16], "size": 4},
       {"kind": "gem", "at": [4, 33], "size": 3, "cut": "hex", "clasp": "none", "mirror": true}
-    ]
+    ],
+    "signature": {"kind": "seam", "style": "hex", "at": [21, 33], "length": 19, "dir": "v", "mirror": true}
   },
   "legend": {
     "H": { "ramp": "helix-gunmetal", "tone": 3, "shade": "auto" },

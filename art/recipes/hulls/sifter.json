@@ -25,7 +25,8 @@
       {"kind": "ward", "at": [27, 20], "size": 3, "cracked": true},
       {"kind": "gem", "at": [6, 40], "size": 3, "cracked": true},
       {"kind": "gem", "at": [43, 4], "size": 2}
-    ]
+    ],
+    "signature": {"kind": "stone", "cut": "shard", "mount": "cradle", "cracked": true, "sputter": true, "stones": [{"at": [12, 13], "size": [5, 8], "beats": 2}]}
   },
   "legend": {
     "R": { "ramp": "ragline-rust", "tone": 2, "shade": "auto" },

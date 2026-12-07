@@ -23,7 +23,8 @@
       {"kind": "ward", "at": [32, 11], "size": 6},
       {"kind": "gem", "at": [10, 4], "size": 2, "mirror": true},
       {"kind": "gem", "at": [26, 4], "size": 2, "mirror": true}
-    ]
+    ],
+    "signature": {"kind": "stone", "cut": "shard", "mount": "cradle", "stones": [{"at": [33, 62], "size": [6, 9], "beats": 1, "lift": 2}]}
   },
   "legend": {
     "S": { "ramp": "steel", "tone": 2, "shade": "auto" },

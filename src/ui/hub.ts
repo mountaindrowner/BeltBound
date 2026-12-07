@@ -7,7 +7,7 @@ import { MESSAGE_LOG_SIZE } from '../domain/message-log.ts';
 import { replayBlocker } from '../domain/tutorial.ts';
 import { plainText } from '../application/text-layout.ts';
 import { h } from './dom.ts';
-import { drawSprite, drawSpriteScaled, hasSprite } from './icons.ts';
+import { drawSprite, drawSpriteScaled, hasSprite, type PictureMagic } from './icons.ts';
 import { drawReach, drawSector, drawSystem, ROCK_COLOUR } from './map-draw.ts';
 import type { Open, PanelHost } from './panels.ts';
 import { pilotEditor, pilotFace } from './pilot.ts';
@@ -96,11 +96,14 @@ export function hubBody(host: PanelHost, o: HubOpen): { body: HTMLElement; chips
 
 // ---------- Pictures ----------
 
-/** A sprite drawn as large as whole pixels allow in a `box` square, or a kind icon when the atlas has none. */
-export function spritePicture(id: string | null, box: number, fallback: IconName): HTMLElement {
+/**
+ * A sprite drawn as large as whole pixels allow in a `box` square, or a kind icon when the atlas has none. A hull's
+ * signature magic piece (Magitech R2b) shows in its own look, or ours (`who`) for a ship that is or would be yours.
+ */
+export function spritePicture(id: string | null, box: number, fallback: IconName, who: PictureMagic = 'own'): HTMLElement {
   if (id !== null && hasSprite(id)) {
     const canvas = h('canvas', { class: 'sprite-pic', 'aria-hidden': 'true' });
-    drawSprite(canvas, id, box);
+    drawSprite(canvas, id, box, who);
     return canvas;
   }
   return h('div', { class: 'pic-fallback', style: `width:${box}px;height:${box}px` }, ico(fallback, 24));
@@ -186,7 +189,7 @@ export function shipCallout(host: PanelHost, hullId: string, fitted: readonly st
     // The hull at the largest whole device scale that fits between the socket columns.
     const scale = Math.max(1, Math.min(CALLOUT.maxScale * dpr, Math.floor(Math.min(((W - 2 * margin) * dpr) / sw, ((H - 12) * dpr) / sh))));
     const k = scale / dpr;
-    if (!fallback) drawSpriteScaled(canvas, id, W, H, scale, dpr);
+    if (!fallback) drawSpriteScaled(canvas, id, W, H, scale, dpr, 'ours');
     canvas.dataset['scale'] = `${scale}`;
     canvas.dataset['dpr'] = `${dpr}`;
     const ox = Math.round((W * dpr - sw * scale) / 2) / dpr;
