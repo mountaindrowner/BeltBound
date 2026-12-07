@@ -1,0 +1,25 @@
+phone-bespoke: title, canvas 563x260, our violet not shown
+phone-bespoke: beat 2 meridian captured
+phone-bespoke: beat 3 rim captured
+phone-bespoke: transit shard zooms 0.6 s apart differ (canvas 563x260, crop at 240,97)
+phone-bespoke: beat 4 transit captured
+phone-bespoke: beat 5 void captured
+phone-procedural: title, canvas 563x260, our violet at x 237
+phone-procedural: beat 2 meridian captured
+phone-procedural: beat 3 rim captured
+phone-procedural: beat 4 transit captured
+phone-procedural: beat 5 void captured
+pc-bespoke: title, canvas 427x240, our violet not shown
+pc-bespoke: beat 2 meridian captured
+pc-bespoke: beat 3 rim captured
+pc-bespoke: transit shard zooms 0.6 s apart differ (canvas 427x240, crop at 172,89)
+pc-bespoke: beat 4 transit captured
+pc-bespoke: beat 5 void captured
+pc-procedural: title, canvas 427x240, our violet at x 176
+pc-procedural: beat 2 meridian captured
+pc-procedural: beat 3 rim captured
+pc-procedural: beat 4 transit captured
+pc-procedural: beat 5 void captured
+pc-bespoke-reduce-motion: transit shard zooms 1.2 s apart identical (canvas 427x240, crop at 172,86)
+pc-bespoke-reduce-motion: beat 4 transit captured
+console errors (procedural pass's aborted scene images excluded: 28): none

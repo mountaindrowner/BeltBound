@@ -93,10 +93,14 @@ Made by `node tools/qa/magitech-r2b-sheet.ts docs/design/magitech/r2b`, offline 
 | Shipyard (your ships and hulls for sale) | ours |
 | Target panel, codex and other pictures | the hull's own look |
 | Ship FX review page | the hull's own look |
+| Story intro, transit beat: the Kestrel painted into the bespoke image | ours (its shard between the tool forks, 1x, cradle on the hull left of the dome) |
+| Title and intro scenes drawn live (the fallback when a bespoke image is missing) | your Kestrel ours; Meridian One, Reliquary, Burro and Mule civilian; the Jackal Red Wake |
+
+In the opening scenes (owner, 2026-12-07: "the opening scenes should" show the pieces) the piece is drawn on the canvas by `src/render/intro-magic.ts` from the same built frames and clock, turned with the hull's quarter turn, darkened with the hull when the Meridian yard's lights go out, and held on the still frame under Reduce motion. A painted ship takes its piece from `PAINTED_PIECES` in `src/render/intro-scenes.ts` (image pixels; only pieces with no far half). Evidence: `docs/testing/evidence/magitech-r2b-intro/` (`tools/qa/magitech-r2b-intro-capture.ts`).
 
 Not covered:
 
-- the intro cinematics (`src/render/intro-scenes.ts`);
+- ships painted into the other bespoke images: the title key art's Kestrel is painted smaller than the sprite, so the 1x shard would be out of scale; the rim, Meridian yard and void paintings show no named hull at a size a piece fits;
 - station-berthed ships;
 - the ten alien hulls with no R2 layer (Quor Bell, Glubbi Bloom, Pelagi Cuttle, Ool Jellyjar, Morrow Murmur, Varkuun Palisade, Nimbri Rookery, Verdant Sporelight, Eidu Thread, Klykk Vow). They are landmarks and wrecks, not flown ships.
 
@@ -113,4 +117,4 @@ Not covered:
 1. Is one piece per hull the right strength, or should it be stronger still? Suggested answer: keep it at one piece, and grow it later only on the hulls that read least (Manta, Reliquary).
 2. Should the Red Wake keep sputtering stones, or should the stones only be cracked? Suggested answer: keep the sputter; it says "stolen and failing" at a glance.
 3. Should the ten alien landmark hulls (Quor Bell and the others) get a piece too? Suggested answer: not now; give them one when they become flyable or get an R2 layer.
-4. Should the intro cinematics show the pieces? Suggested answer: yes, in a later pass that adds a still piece to the intro ship.
+4. Should the intro cinematics show the pieces? Suggested answer: yes, in a later pass that adds a still piece to the intro ship. (Owner, 2026-12-07: yes. Done: see "Where it shows".)
