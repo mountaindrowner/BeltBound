@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Humstone shimmer clips</title>
+<style>
+  :root { --bg: #f6f5fa; --fg: #1c1a26; --muted: #5d5a6e; --card: #ffffff; --line: #d9d5e8; --accent: #6b3fd1; --accent-fg: #ffffff; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #14121c; --fg: #ece9f7; --muted: #a29fb5; --card: #1e1b2a; --line: #332e47; --accent: #a585ff; --accent-fg: #14121c; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.5 system-ui, sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 24px 16px 48px; }
+  h1 { font-size: 1.5rem; margin: 0 0 4px; }
+  h2 { font-size: 1.05rem; margin: 0 0 4px; }
+  p { margin: 0 0 8px; }
+  .lede { color: var(--muted); margin-bottom: 20px; }
+  section { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; margin: 0 0 12px; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 6px 0 8px; }
+  button { font: inherit; padding: 8px 18px; border-radius: 8px; border: 1px solid var(--line); background: transparent; color: var(--fg); cursor: pointer; min-width: 96px; }
+  button.after { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+  button.playing { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .none { color: var(--muted); font-size: 0.9rem; }
+  .num { color: var(--muted); font-size: 0.85rem; }
+  code { font-size: 0.85em; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Humstone shimmer (Magitech R6)</h1>
+  <p class="lede">Each sound before and after the shimmer, rendered offline from the game's own numbers (candidate). Headphones or a phone speaker both help. Levels are at full sliders (the group levels the game mixes at), before the limiter.</p>
+    <section>
+      <h2>Autocannon (conjured shot)</h2>
+      <p><code>combat.autocannon</code>: 3 shots at its cadence (2 a second).</p>
+      <div class="row">
+        <button data-src="gun-autocannon.before.mp3">Before</button>
+        <button data-src="gun-autocannon.after.mp3" class="after">After</button>
+      </div>
+      <p class="num">RMS before -24.5 dB, after -24.3 dB; shimmer alone -37.3 dB (12.8 dB under the sound); peak -5.8 dBFS before the limiter.</p>
+    </section>
+    <section>
+      <h2>Pulse laser (conjured shot)</h2>
+      <p><code>combat.pulse-laser</code>: 3 shots at its cadence (1.5 a second).</p>
+      <div class="row">
+        <button data-src="gun-pulse-laser.before.mp3">Before</button>
+        <button data-src="gun-pulse-laser.after.mp3" class="after">After</button>
+      </div>
+      <p class="num">RMS before -27.7 dB, after -27.4 dB; shimmer alone -39 dB (11.3 dB under the sound); peak -7.5 dBFS before the limiter.</p>
+    </section>
+    <section>
+      <h2>Ion cannon (conjured shot)</h2>
+      <p><code>combat.ion</code>: 3 shots at its cadence (1.25 a second).</p>
+      <div class="row">
+        <button data-src="gun-ion.before.mp3">Before</button>
+        <button data-src="gun-ion.after.mp3" class="after">After</button>
+      </div>
+      <p class="num">RMS before -26 dB, after -25.7 dB; shimmer alone -37.5 dB (11.5 dB under the sound); peak -9 dBFS before the limiter.</p>
+    </section>
+    <section>
+      <h2>Railgun (conjured shot)</h2>
+      <p><code>combat.railgun</code>: 3 shots at its cadence (0.5 a second).</p>
+      <div class="row">
+        <button data-src="gun-railgun.before.mp3">Before</button>
+        <button data-src="gun-railgun.after.mp3" class="after">After</button>
+      </div>
+      <p class="num">RMS before -26.6 dB, after -26.3 dB; shimmer alone -38.9 dB (12.3 dB under the sound); peak -6.3 dBFS before the limiter.</p>
+    </section>
+    <section>
+      <h2>Plasma lance (conjured shot)</h2>
+      <p><code>combat.plasma</code>: 6 shots at its cadence (6 a second); rapid fire thins the shimmer.</p>
+      <div class="row">
+        <button data-src="gun-plasma.before.mp3">Before</button>
+        <button data-src="gun-plasma.after.mp3" class="after">After</button>
+      </div>
+      <p class="num">RMS before -23 dB, after -22.8 dB; shimmer alone -35.3 dB (12.3 dB under the sound); peak -8 dBFS before the limiter.</p>
+    </section>
+    <section>
+      <h2>Arcshell hit</h2>
+      <p><code>combat.shield-hit</code>: two hits on your Arcshell, 0.4 s apart.</p>
+      <div class="row">
+        <button data-src="arcshell-hit.before.mp3">Before</button>
+        <button data-src="arcshell-hit.after.mp3" class="after">After</button>
+      </div>
+      <p class="num">RMS before -36.2 dB, after -35.3 dB; shimmer alone -42.7 dB (6.5 dB under the sound); peak -17.9 dBFS before the limiter.</p>
+    </section>
+    <section>
+      <h2>Ripple ward</h2>
+      <p>A hit with the ripple ward up: <code>combat.shield-hit</code> and the new <code>spell.ripple</code> (before, only the hit played).</p>
+      <div class="row">
+        <button data-src="ripple-ward.before.mp3">Before</button>
+        <button data-src="ripple-ward.after.mp3" class="after">After</button>
+      </div>
+      <p class="num">RMS before -38.5 dB, after -35.4 dB; shimmer alone -38.4 dB (0.1 dB over what played before: a new sound on top); peak -17 dBFS before the limiter.</p>
+    </section>
+    <section>
+      <h2>Arc chain</h2>
+      <p>The cast (<code>spell.cast</code>, was the glass chime) and the chain (<code>spell.arc</code>, was the ion shot) together.</p>
+      <div class="row">
+        <button data-src="spell-arc-chain.before.mp3">Before</button>
+        <button data-src="spell-arc-chain.after.mp3" class="after">After</button>
+      </div>
+      <p class="num">RMS before -22.7 dB, after -22.2 dB; shimmer alone -32.7 dB (10 dB under the sound); peak -7.3 dBFS before the limiter.</p>
+    </section>
+    <section>
+      <h2>Sunseed</h2>
+      <p>The cast (<code>spell.cast</code>), then the burst (<code>spell.sunseed</code>, was the explosion) a second later (the delay here is illustrative).</p>
+      <div class="row">
+        <button data-src="spell-sunseed.before.mp3">Before</button>
+        <button data-src="spell-sunseed.after.mp3" class="after">After</button>
+      </div>
+      <p class="num">RMS before -22.7 dB, after -22.3 dB; shimmer alone -32.9 dB (10.2 dB under the sound); peak -6.1 dBFS before the limiter.</p>
+    </section>
+    <section>
+      <h2>Fold</h2>
+      <p><code>spell.fold</code> (was the phase screen coming on).</p>
+      <div class="row">
+        <button data-src="spell-fold.before.mp3">Before</button>
+        <button data-src="spell-fold.after.mp3" class="after">After</button>
+      </div>
+      <p class="num">RMS before -28.8 dB, after -28.3 dB; shimmer alone -38.2 dB (9.4 dB under the sound); peak -10.9 dBFS before the limiter.</p>
+    </section>
+    <section>
+      <h2>Arcshell power-down (new)</h2>
+      <p>The hit that empties the bar (<code>combat.shield-hit</code>), then the new <code>combat.arcshell-down</code>. Before, only the hit played.</p>
+      <div class="row">
+        <button data-src="arcshell-down.before.mp3">Before</button>
+        <button data-src="arcshell-down.after.mp3" class="after">After</button>
+      </div>
+      <p class="num">RMS before -40.3 dB, after -30.5 dB; shimmer alone -30.9 dB (9.4 dB over what played before: a new sound on top); peak -12.6 dBFS before the limiter.</p>
+    </section>
+    <section>
+      <h2>Arcshell back (new)</h2>
+      <p>The new <code>combat.arcshell-up</code> as the bar starts to recharge. Before, nothing played.</p>
+      <div class="row">
+        <span class="none">Before: nothing played</span>
+        <button data-src="arcshell-up.after.mp3" class="after">After</button>
+      </div>
+      <p class="num">RMS after -37.3 dB; shimmer alone -37.3 dB (new); peak -19.7 dBFS before the limiter.</p>
+    </section>
+    <section>
+      <h2>Engine, rest to top speed</h2>
+      <p><code>loop.engine</code> from rest to top speed over 4 s, then holding; the humstone shimmer rises from a fifth of top speed.</p>
+      <div class="row">
+        <button data-src="engine.before.mp3">Before</button>
+        <button data-src="engine.after.mp3" class="after">After</button>
+      </div>
+      <p class="num">RMS before -31.6 dB, after -31.3 dB; shimmer alone -43.4 dB (11.8 dB under the sound); peak -20.4 dBFS before the limiter.</p>
+    </section>
+    <section>
+      <h2>Mining beam</h2>
+      <p><code>loop.mining.ferrite</code> for about 2.6 s; the beam shimmer sings under it.</p>
+      <div class="row">
+        <button data-src="mining-beam.before.mp3">Before</button>
+        <button data-src="mining-beam.after.mp3" class="after">After</button>
+      </div>
+      <p class="num">RMS before -35.2 dB, after -34.6 dB; shimmer alone -43.5 dB (8.3 dB under the sound); peak -18.4 dBFS before the limiter.</p>
+    </section>
+</main>
+<script>
+  let current = null;
+  let currentButton = null;
+  for (const b of document.querySelectorAll('button[data-src]')) {
+    b.addEventListener('click', () => {
+      if (current) { current.pause(); current.currentTime = 0; }
+      if (currentButton) currentButton.classList.remove('playing');
+      if (currentButton === b) { current = null; currentButton = null; return; }
+      current = new Audio(b.dataset.src);
+      currentButton = b;
+      b.classList.add('playing');
+      current.addEventListener('ended', () => { b.classList.remove('playing'); if (currentButton === b) { current = null; currentButton = null; } });
+      void current.play();
+    });
+  }
+</script>
+</body>
+</html>

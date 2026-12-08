@@ -7,6 +7,7 @@ import { effectFiles, loopPosition, mapPosition, takeFor, takeLevel, themeTakes,
 import { loopSource, playSample, seamCheck, startSampleLoop } from '../../audio/sample-voice.ts';
 import { playCue, playVoice, startLoop, type LoopHandle } from '../../audio/synth.ts';
 import { bodyGate, CANNON_VARIANTS, nextVariant, renderCannonBody, variantSeed, type CannonFamily } from '../../audio/cannon-body.ts';
+import { renderShimmer, renderShimmerLoop, SHIMMER_LOOP_SECONDS, SHIMMER_LOOPS, SHIMMER_VOICES, shimmerGate, shimmerVariants, type ShimmerLoop, type ShimmerVoice } from '../../audio/shimmer.ts';
 import { SampleBank } from './sample-bank.ts';
 
 /**
@@ -168,6 +169,7 @@ export class WebAudioEngine {
     this.ctx = ctx;
     this.applySettings();
     for (const loop of this.manifest.loops) this.loops.set(loop.id, startLoop(ctx, this.groups[loop.group], loop));
+    this.warmShimmers();
     this.timer = window.setInterval(() => this.schedule(), TICK_MS);
     if (this.wantedTheme) {
       const wanted = this.wantedTheme;
@@ -231,11 +233,67 @@ export class WebAudioEngine {
     playSample(ctx, this.groups.effects, set[variant]!, gain * gate, now + 0.005);
   }
 
+  /** Rendered humstone shimmers (R6) per voice, every variant, made once in this context (see warmShimmers). */
+  private readonly shimmers = new Map<ShimmerVoice, AudioBuffer[]>();
+  /** Per cue: when its shimmer last played (context seconds) and how many plays so far (the variant walk). */
+  private readonly shimmerLast = new Map<string, { at: number; plays: number }>();
+
+  /**
+   * Render the shimmer loops and voices a little at a time after the first touch (one every 30 ms), so a phone never
+   * renders one in the middle of a fight; a voice asked for before its turn is rendered then. Each loop starts at the
+   * level the game already wants for it.
+   */
+  private warmShimmers(): void {
+    const jobs: (() => void)[] = [...SHIMMER_LOOPS.map((which) => () => this.startShimmerLoop(which)), ...SHIMMER_VOICES.map((voice) => () => void this.shimmerSet(voice))];
+    const next = (): void => {
+      const job = jobs.shift();
+      if (!job || !this.ctx) return;
+      job();
+      window.setTimeout(next, 30);
+    };
+    window.setTimeout(next, 120);
+  }
+
+  private startShimmerLoop(which: ShimmerLoop): void {
+    if (!this.ctx || !this.groups) return;
+    const id = shimmerLoopId(which);
+    const def = this.manifest.shimmerLoops[which];
+    const handle = startSampleLoop(this.ctx, this.groups[def.group], toBuffer(this.ctx, renderShimmerLoop(which, this.ctx.sampleRate)), { gain: def.gain, loopStart: 0, loopEnd: SHIMMER_LOOP_SECONDS });
+    handle.setLevel(Math.max(0, this.loopTargets.get(id) ?? 0), this.ctx.currentTime, 0.15);
+    this.loops.set(id, handle);
+  }
+
+  /** A voice's rendered variants in this context (made once). */
+  private shimmerSet(voice: ShimmerVoice): AudioBuffer[] {
+    const ctx = this.ctx!;
+    let set = this.shimmers.get(voice);
+    if (!set) {
+      set = Array.from({ length: shimmerVariants(voice) }, (_, n) => toBuffer(ctx, renderShimmer(voice, ctx.sampleRate, n)));
+      this.shimmers.set(voice, set);
+    }
+    return set;
+  }
+
+  /** A cue's humstone shimmer (src/audio/shimmer.ts), in the cue's group: a gun's thins out in rapid fire. */
+  private playShimmer(cueId: string, voice: ShimmerVoice, out: AudioNode, gain: number): void {
+    if (!this.ctx) return;
+    const ctx = this.ctx;
+    const now = ctx.currentTime;
+    const last = this.shimmerLast.get(cueId) ?? { at: -Infinity, plays: 0 };
+    const gate = shimmerGate(voice, (now - last.at) * 1000);
+    if (gate <= 0) return;
+    const set = this.shimmerSet(voice);
+    this.shimmerLast.set(cueId, { at: now, plays: last.plays + 1 });
+    playSample(ctx, out, set[last.plays % set.length]!, gain * gate, now + 0.005);
+  }
+
   /** Play a cue; `level` scales it for one side of a fight (src/audio/routing.ts `SHOT_LEVEL`, M6-COMBAT-03). */
   play(cueId: string, level = 1): void {
     const cue = this.cues.get(cueId);
     if (!cue || !this.ctx || !this.groups || this.ctx.state !== 'running') return;
     if (cue.body) this.playBody(cue.id, cue.body.family, cue.body.gain * level);
+    if (cue.shimmer) this.playShimmer(cue.id, cue.shimmer.voice, this.groups[cue.group], cue.shimmer.gain * level);
+    if (cue.layers.length === 0 && !cue.sample) return; // the shimmer is the whole cue
     const pitch = VARIATION[this.variation++ % VARIATION.length]!;
     const buffer = cue.sample ? this.bank.get(cue.sample.file) : null;
     if (cue.sample && buffer) playSample(this.ctx, this.groups[cue.group], buffer, cue.sample.gain * level, this.ctx.currentTime + 0.005, cue.ui ? 1 : pitch);
@@ -366,7 +424,7 @@ export class WebAudioEngine {
   /** Continuous sounds for this frame; only changes are sent to the audio thread. */
   setLoops(levels: LoopLevels): void {
     if (!this.ctx) return;
-    const targets = new Map<string, number>([['loop.engine', levels.engine], ['loop.vent', levels.vent ? 1 : 0], ['loop.deep-scan', levels.deepScan ? 1 : 0]]);
+    const targets = new Map<string, number>([['loop.engine', levels.engine], ['loop.vent', levels.vent ? 1 : 0], ['loop.deep-scan', levels.deepScan ? 1 : 0], [shimmerLoopId('engine'), levels.shimmer.engine], [shimmerLoopId('beam'), levels.shimmer.beam]]);
     for (const loop of this.manifest.loops) if (loop.id.startsWith('loop.mining.')) targets.set(loop.id, levels.mining === loop.id ? 1 : 0);
     const now = this.ctx.currentTime;
     for (const [id, v] of targets) {
@@ -537,6 +595,18 @@ export class WebAudioEngine {
   }
 }
 
+/** A shimmer loop's handle id, beside the manifest's loops. */
+function shimmerLoopId(which: ShimmerLoop): string {
+  return `shimmer.${which}`;
+}
+
+/** Mono samples rendered in plain code (the shimmer) as a buffer of this context. */
+function toBuffer(ctx: BaseAudioContext, data: Float32Array<ArrayBuffer>): AudioBuffer {
+  const buf = ctx.createBuffer(1, data.length, ctx.sampleRate);
+  buf.copyToChannel(data, 0);
+  return buf;
+}
+
 /** Peak and loudness of a rendered buffer, for the mastering check. */
 export interface RenderStats {
   readonly id: string;
@@ -633,9 +703,18 @@ export async function renderAll(manifest: AudioManifest, wantWav: boolean): Prom
     }
   };
   for (const cue of manifest.cues) {
-    const ctx = new OfflineAudioContext(1, Math.ceil((cueDuration(cue) + 0.1) * rate), rate);
-    playCue(ctx, chain(ctx, cue.group), cue, 0.01, 1);
-    keep(cue.id, cue.group, await ctx.startRendering());
+    if (cue.layers.length > 0) {
+      const ctx = new OfflineAudioContext(1, Math.ceil((cueDuration(cue) + 0.1) * rate), rate);
+      playCue(ctx, chain(ctx, cue.group), cue, 0.01, 1);
+      keep(cue.id, cue.group, await ctx.startRendering());
+    }
+    if (cue.shimmer) {
+      // The humstone shimmer (R6), its first variant, through the same chain.
+      const data = renderShimmer(cue.shimmer.voice, rate, 0);
+      const s = new OfflineAudioContext(1, data.length + Math.ceil(0.05 * rate), rate);
+      playSample(s, chain(s, cue.group), toBuffer(s, data), cue.shimmer.gain, 0.01);
+      keep(`${cue.id}.shimmer`, cue.group, await s.startRendering());
+    }
     if (cue.body) {
       // The gun's low end (M6-COMBAT-05), its first variant, through the same chain.
       const data = renderCannonBody(cue.body.family, rate, variantSeed(cue.body.family, 0));
@@ -651,6 +730,13 @@ export async function renderAll(manifest: AudioManifest, wantWav: boolean): Prom
     const h = startLoop(ctx, chain(ctx, loop.group), loop);
     h.setLevel(1, 0, 0.01);
     keep(loop.id, loop.group, await ctx.startRendering());
+  }
+  for (const which of SHIMMER_LOOPS) {
+    const def = manifest.shimmerLoops[which];
+    const data = renderShimmerLoop(which, rate);
+    const ctx = new OfflineAudioContext(1, data.length, rate);
+    playSample(ctx, chain(ctx, def.group), toBuffer(ctx, data), def.gain, 0);
+    keep(shimmerLoopId(which), def.group, await ctx.startRendering());
   }
   for (const theme of manifest.music) {
     for (const mood of ['explore', 'tension', 'combat'] as const) {

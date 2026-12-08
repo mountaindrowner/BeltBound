@@ -90,6 +90,8 @@ describe('cannon bodies (M6-COMBAT-05)', () => {
       expect(cue.body!.gain).toBeGreaterThan(0);
     }
     const bodied = manifest.cues.filter((c) => c.body).map((c) => c.id).sort();
-    expect(bodied).toEqual(Object.keys(family).sort());
+    // Arc chain (R6) kept the ion shot it borrowed, body and all, as its own cue `spell.arc`.
+    expect(bodied).toEqual([...Object.keys(family), 'spell.arc'].sort());
+    expect(manifest.cues.find((c) => c.id === 'spell.arc')!.body?.family).toBe('ion');
   });
 });

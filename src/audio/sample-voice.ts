@@ -30,7 +30,7 @@ export function loopSource(ctx: BaseAudioContext, buffer: AudioBuffer, def: Pick
 }
 
 /** A continuous sample loop at zero level, behind the same handle as a synthesised loop (level, pitch, stop). */
-export function startSampleLoop(ctx: BaseAudioContext, out: AudioNode, buffer: AudioBuffer, def: LoopSampleDef): LoopHandle {
+export function startSampleLoop(ctx: BaseAudioContext, out: AudioNode, buffer: AudioBuffer, def: Pick<LoopSampleDef, 'gain' | 'loopStart' | 'loopEnd'>): LoopHandle {
   const level = ctx.createGain();
   level.gain.value = 0;
   level.connect(out);

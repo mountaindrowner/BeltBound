@@ -23,7 +23,7 @@ describe('audio manifest', () => {
 
   it('every cue the code asks for exists, and every cue in the manifest is used', () => {
     const sources = ['src/audio/routing.ts', 'src/app/audio-director.ts', 'src/app/main.ts', 'src/platform/audio/web-audio-engine.ts', 'src/app/front-end.ts', 'src/render/intro-script.ts'].map((f) => readFileSync(f, 'utf8')).join('\n');
-    const asked = new Set([...sources.matchAll(/'((?:ui|ship|mining|combat|industry|explore|alien|faction|comms|mission|title|intro|hazard|creature|expedition|fauna|scan|vault|lab)\.[a-z-]+)'/g)].map((m) => m[1]!));
+    const asked = new Set([...sources.matchAll(/'((?:ui|ship|mining|combat|industry|explore|alien|faction|comms|mission|title|intro|hazard|creature|expedition|fauna|scan|vault|lab|spell)\.[a-z-]+)'/g)].map((m) => m[1]!));
     // Content asks too: each monitor theme's opening cue (content/monitors.json, M6-UI-CRT-01) must exist.
     for (const t of content.monitors.themes.values()) asked.add(t.boot.cue);
     for (const id of asked) expect(cueIds.has(id), `${id} is asked for but not in content/audio.json`).toBe(true);

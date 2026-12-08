@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import raw from '../../content/audio.json' with { type: 'json' };
+import { SHIMMER_MAX_GAIN, SHIMMER_VOICES, shimmerSeconds } from './shimmer.ts';
 
 /**
  * The audio manifest (masterplan §11): every cue with its id, volume group,
@@ -32,7 +33,16 @@ const loopSample = z.strictObject({ file: sampleFile, gain: z.number().min(0).ma
  * shots get a sub thump, a body and a crack by weapon family, at `gain` in the cue's group.
  */
 const body = z.strictObject({ family: z.enum(['autocannon', 'railgun', 'plasma', 'pulse', 'ion']), gain: z.number().min(0).max(2) });
-const cue = z.strictObject({ id: z.string().regex(/^[a-z]+\.[a-z-]+$/), group: z.enum(['effects', 'ambience', 'dialogue']), ui: z.boolean().default(false), gain: z.number().min(0).max(1), layers: z.array(layer).min(1).max(6), sample: sample.optional(), body: body.optional() });
+/**
+ * The humstone shimmer played with the cue, sample or not (Magitech R6, src/audio/shimmer.ts): a light glassy layer
+ * under the player's magic, at `gain` in the cue's group. A cue may be the shimmer alone (no layers, no sample).
+ */
+const shimmer = z.strictObject({ voice: z.enum(SHIMMER_VOICES), gain: z.number().min(0).max(SHIMMER_MAX_GAIN) });
+const cue = z
+  .strictObject({ id: z.string().regex(/^[a-z]+\.[a-z-]+$/), group: z.enum(['effects', 'ambience', 'dialogue']), ui: z.boolean().default(false), gain: z.number().min(0).max(1), layers: z.array(layer).max(6), sample: sample.optional(), body: body.optional(), shimmer: shimmer.optional() })
+  .refine((c) => c.layers.length > 0 || c.shimmer !== undefined, 'a cue needs synthesis layers or a shimmer');
+/** A continuous shimmer (the engine at speed, the mining beam): its group and its level at full. */
+const shimmerLoop = z.strictObject({ group: z.enum(['effects', 'ambience']), gain: z.number().min(0).max(SHIMMER_MAX_GAIN) });
 const loopFilter = z.strictObject({ type: z.enum(['lowpass', 'highpass', 'bandpass']), freq: z.number().positive(), q: z.number().positive() });
 const loopLayer = z.discriminatedUnion('kind', [
   z.strictObject({ kind: z.literal('tone'), wave: z.enum(['sine', 'square', 'sawtooth', 'triangle']), freq: z.number().min(20).max(12000), gain: z.number().min(0).max(1), filter: loopFilter.optional(), lfo: z.strictObject({ rate: z.number().positive().max(40), depth: z.number().min(0).max(1) }).optional() }),
@@ -70,6 +80,8 @@ const manifestSchema = z.strictObject({
   duck: z.number().min(0.05).max(1),
   cues: z.array(cue).min(1),
   loops: z.array(loop),
+  /** Magitech R6: the humstone shimmer under the engine at speed and under the mining beam. */
+  shimmerLoops: z.strictObject({ engine: shimmerLoop, beam: shimmerLoop }),
   music: z.array(theme).min(1),
 });
 
@@ -79,6 +91,8 @@ export type LoopDef = z.infer<typeof loop>;
 export type LoopLayer = z.infer<typeof loopLayer>;
 export type ThemeDef = z.infer<typeof theme>;
 export type SampleDef = z.infer<typeof sample>;
+export type ShimmerDef = z.infer<typeof shimmer>;
+export type ShimmerLoopDef = z.infer<typeof shimmerLoop>;
 export type LoopSampleDef = z.infer<typeof loopSample>;
 export type AudioManifest = z.infer<typeof manifestSchema>;
 
@@ -99,5 +113,5 @@ export function audioManifest(): AudioManifest {
 
 /** Length of a one-shot cue in seconds. */
 export function cueDuration(c: CueDef): number {
-  return Math.max(...c.layers.map((l) => (l.kind === 'clicks' ? l.start + l.count * l.interval + 0.03 : l.start + l.attack + l.hold + l.release)));
+  return Math.max(0, ...c.layers.map((l) => (l.kind === 'clicks' ? l.start + l.count * l.interval + 0.03 : l.start + l.attack + l.hold + l.release)), c.shimmer ? shimmerSeconds(c.shimmer.voice) : 0);
 }

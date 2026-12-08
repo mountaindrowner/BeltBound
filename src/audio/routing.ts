@@ -221,13 +221,15 @@ export function cueForEvent(e: GameEvent): string | null {
     case 'ShotMissed': return e.target === 'player' ? 'combat.near-miss' : null;
     case 'Strafed': return 'ship.strafe';
     case 'ShotLanded': return null; // ShipHit and HostileHit carry the hit sounds
-    // M7-SIGILS-01: spells borrow existing cues until audio gets its own (a cast rings like the phase screen coming on).
-    case 'SpellCast': return e.spell === 'fold' ? 'combat.phase-on' : 'creature.glass-chime';
-    case 'ArcChained': return e.links.length > 0 ? 'combat.ion' : null;
+    // M7-SIGILS-01 spells, with the humstone shimmer since R6 (src/audio/shimmer.ts): each keeps the recorded sound it
+    // borrowed (the glass chime, the phase screen, the ion shot, the explosion) as its own cue with a tuned layer on top.
+    case 'SpellCast': return e.spell === 'fold' ? 'spell.fold' : 'spell.cast';
+    case 'ArcChained': return e.links.length > 0 ? 'spell.arc' : null;
     case 'SeedCollapsed': return null; // the burst carries the sound
-    case 'SeedBurst': return 'combat.explosion';
+    case 'SeedBurst': return 'spell.sunseed';
     case 'Folded': return null; // the cast's cue plays
-    case 'WardRippled': return null; // drawn: the shield's hit sound plays
+    // The shield's hit sound plays as well; the ripple runs up the humstone scale over it.
+    case 'WardRippled': return 'spell.ripple';
     // M7-SANCTUM-01: a sanctum's keeper greets you with the glass chime (a Quor speaks in pitch).
     case 'SanctumHailed': return 'creature.glass-chime';
     // M7-ALIEN-01, the Quor chord field: existing cues until it gets its own (a struck bell rings like the glass chime).
@@ -303,7 +305,39 @@ export const MIN_GAP_MS: Readonly<Record<string, number>> = {
   'fauna.spore-burst': 300,
   'fauna.crawler-shell': 300,
   'lab.process': 400,
+  // R6: the ripple ward turns part of every hit while it is up; the Arcshell's edges only guard a double call.
+  'spell.ripple': 300,
+  'combat.arcshell-down': 1500,
+  'combat.arcshell-up': 1500,
 };
+
+/** The Arcshell's power-down (Magitech R6; owner: "a power-down sound when the shield is gone") and its return. */
+export const ARCSHELL_DOWN_CUE = 'combat.arcshell-down';
+export const ARCSHELL_UP_CUE = 'combat.arcshell-up';
+
+/** What the Arcshell edge needs from a frame: the bar (milli-points), its capacity, and whether the ship is docked. */
+export interface ArcshellReading {
+  readonly shield: number;
+  readonly max: number;
+  readonly docked: boolean;
+}
+
+export function arcshellReading(content: Content, state: GameState): ArcshellReading {
+  return { shield: state.combat.shield, max: shipStats(content, state).shieldMax, docked: state.dockedAt !== null };
+}
+
+/**
+ * The Arcshell's state edges (no event of their own; read like systemCues): the power-down once as the bar reaches
+ * zero, from any cause (a hit, spores, a spell's cost), and the return once as it starts to recharge. Silent across a
+ * dock (the hangar refills it), a hull or fitting change (the capacity moved), or a hull with no Arcshell. Pure: the
+ * caller keeps the previous frame's reading.
+ */
+export function arcshellCues(before: ArcshellReading | null, now: ArcshellReading): readonly string[] {
+  if (!before || before.docked || now.docked || now.max <= 0 || before.max !== now.max) return [];
+  if (before.shield > 0 && now.shield <= 0) return [ARCSHELL_DOWN_CUE];
+  if (before.shield <= 0 && now.shield > 0) return [ARCSHELL_UP_CUE];
+  return [];
+}
 
 /**
  * Sounds for state edges that have no event of their own (M4-13): a knocked-out subsystem of yours coming
@@ -325,6 +359,19 @@ export interface LoopLevels {
   readonly mining: string | null;
   readonly vent: boolean;
   readonly deepScan: boolean;
+  /**
+   * The humstone shimmer loops (Magitech R6), 0..1: the core at speed (silent below a fifth of top speed, full from
+   * four fifths: it rises as you open up and boost), and the mining beam while it cuts.
+   */
+  readonly shimmer: { readonly engine: number; readonly beam: number };
+}
+
+/** No continuous sound (docked, paused, the front end). */
+export const QUIET_LOOPS: LoopLevels = { engine: 0, enginePitch: 1, mining: null, vent: false, deepScan: false, shimmer: { engine: 0, beam: 0 } };
+
+/** The engine shimmer's level by the share of top speed. */
+export function engineShimmer(speedShare: number): number {
+  return Math.max(0, Math.min(1, (speedShare - 0.2) / 0.6));
 }
 
 const MINING_LOOP: Readonly<Record<string, string>> = {
@@ -344,17 +391,19 @@ const MINING_LOOP: Readonly<Record<string, string>> = {
 
 /** Continuous sounds for this frame. Paused or docked ships are quiet. */
 export function loopLevels(content: Content, state: GameState, thrust: number, paused: boolean): LoopLevels {
-  if (paused || state.dockedAt !== null) return { engine: 0, enginePitch: 1, mining: null, vent: false, deepScan: false };
+  if (paused || state.dockedAt !== null) return QUIET_LOOPS;
   const speed = Math.hypot(state.ship.vx, state.ship.vy);
   const top = shipStats(content, state).maxSpeed || 1;
   const engine = Math.min(1, 0.25 + 0.75 * Math.max(Math.min(1, thrust), speed / top));
   const rock = state.mining.active ? state.asteroids.find((a) => a.id === state.target) : undefined;
+  const share = speed / top;
   return {
     engine,
     enginePitch: 0.85 + 0.5 * Math.min(1, speed / top),
     mining: rock ? (MINING_LOOP[rock.resource] ?? 'loop.mining.ferrite') : null,
     vent: hazardAt(content, state, state.ship.x, state.ship.y) !== null,
     deepScan: state.scanner.deep !== null,
+    shimmer: { engine: Number.isFinite(share) ? engineShimmer(share) : 0, beam: rock ? 1 : 0 },
   };
 }
 

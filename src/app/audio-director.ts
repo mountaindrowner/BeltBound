@@ -1,5 +1,5 @@
 import { audioManifest } from '../audio/manifest.ts';
-import { bossCharging, cueForEventIn, ENGAGED_CUE, jumpCue, levelForEvent, loopLevels, MIN_GAP_MS, nextMood, playerFires, systemCues, telegraphCue, wantedMood, type Mood } from '../audio/routing.ts';
+import { arcshellCues, arcshellReading, bossCharging, cueForEventIn, ENGAGED_CUE, jumpCue, levelForEvent, loopLevels, MIN_GAP_MS, nextMood, playerFires, QUIET_LOOPS, systemCues, telegraphCue, wantedMood, type ArcshellReading, type Mood } from '../audio/routing.ts';
 import type { Content } from '../domain/content-types.ts';
 import type { GameEvent, GameState } from '../domain/state.ts';
 import { phaseActive, subsystemDown } from '../domain/systems.ts';
@@ -19,6 +19,8 @@ export class AudioDirector {
   private wasCharging = false;
   /** Last frame's own-ship subsystem outages and phase screen, for the restored and dropped sounds. */
   private systemsBefore: { down: number; phase: boolean } | null = null;
+  /** Last frame's Arcshell, for its power-down and return (Magitech R6). */
+  private arcshellBefore: ArcshellReading | null = null;
   private readonly content: Content;
   private readonly engine: WebAudioEngine;
   private readonly now: () => number;
@@ -61,7 +63,8 @@ export class AudioDirector {
    * theme for `use`, and the layers for `mood`. The game's own theme takes over again in onFrame.
    */
   frontEnd(use: 'title' | 'story', mood: Mood): void {
-    this.engine.setLoops({ engine: 0, enginePitch: 1, mining: null, vent: false, deepScan: false });
+    this.engine.setLoops(QUIET_LOOPS);
+    this.arcshellBefore = null;
     const theme = audioManifest().music.find((m) => m.use === use);
     if (theme) this.engine.setTheme(theme.id);
     this.mood = { mood, pending: null, since: this.now() };
@@ -82,6 +85,10 @@ export class AudioDirector {
     const systemsNow = { down: (['engines', 'weapons', 'shields'] as const).filter((w) => subsystemDown(state.systems.subsystems, w, state.tick)).length, phase: phaseActive(state) };
     for (const id of paused ? [] : systemCues(this.systemsBefore, systemsNow)) this.cue(id);
     this.systemsBefore = systemsNow;
+    // The Arcshell bar reaching zero powers down once; it chimes back as it starts to recharge (read, never written).
+    const arcshellNow = arcshellReading(this.content, state);
+    for (const id of paused ? [] : arcshellCues(this.arcshellBefore, arcshellNow)) this.cue(id);
+    this.arcshellBefore = arcshellNow;
     for (const fire of paused ? [] : playerFires(this.content, state)) {
       if (t < (this.nextShotAt.get(fire.slot) ?? 0)) continue;
       this.engine.play(fire.cue, fire.level);
