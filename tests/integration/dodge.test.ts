@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { decodeSave, encodeSave } from '../../src/application/save-codec.ts';
+import { checksum, decodeSave, encodeSave } from '../../src/application/save-codec.ts';
 import { LOCKED_ON_YOU, selectTarget } from '../../src/application/selectors.ts';
 import { cueForEvent, extraCuesForEvent, KILL_BOOM_CUE } from '../../src/audio/routing.ts';
 import { bundledContent } from '../../src/content/bundled.ts';
@@ -120,14 +120,14 @@ describe('the rule, pure', () => {
     expect(noteCode(-80)).toBe(0);
     expect(noteCode(500)).toBe(32);
     expect(noteCode(Number.NaN)).toBe(16);
-    expect(lockNote({ rammedTick: 0 }, 0)).toBeNull();
-    expect(lockNote({ rammedTick: 50 - noteCode(0) }, 50)).toBe(0);
-    expect(lockNote({ rammedTick: 50 - noteCode(-22) }, 50)).toBe(-20);
-    expect(lockNote({ rammedTick: 50 - noteCode(23) }, 50)).toBe(25);
-    expect(lockNote({ rammedTick: 50 - 33 }, 50)).toBeNull();
-    expect(lockNote({ rammedTick: 51 }, 50)).toBeNull();
-    // A fixture's "never" rammedTick 0 never reads as a dodged volley on an early tick.
-    expect(volleyDodged({ boss: null }, { cycle: 22, rammedTick: 0 }, CYCLE, 1)).toBe(false);
+    expect(lockNote({ lockTick: 0 }, 0)).toBeNull();
+    expect(lockNote({ lockTick: 50 - noteCode(0) }, 50)).toBe(0);
+    expect(lockNote({ lockTick: 50 - noteCode(-22) }, 50)).toBe(-20);
+    expect(lockNote({ lockTick: 50 - noteCode(23) }, 50)).toBe(25);
+    expect(lockNote({ lockTick: 50 - 33 }, 50)).toBeNull();
+    expect(lockNote({ lockTick: 51 }, 50)).toBeNull();
+    // A "none" lockTick 0 never reads as a dodged volley on an early tick.
+    expect(volleyDodged({ boss: null }, { cycle: 22, lockTick: 0 }, CYCLE, 1)).toBe(false);
   });
 
   it('bosses are not dodged this way (their telegraphs have their own answer)', () => {
@@ -221,7 +221,32 @@ describe('in the fight', () => {
     expect(a.events.some((e) => e.type === 'VolleyDodged')).toBe(true);
     expect(b.events.filter((e) => e.type !== 'Strafed')).toEqual(a.events.filter((e) => e.type !== 'Strafed'));
     expect(b.state.combat).toEqual(a.state.combat);
-    expect(lead(b.state).rammedTick).toBe(lead(a.state).rammedTick);
+    expect(lead(b.state).lockTick).toBe(lead(a.state).lockTick);
+  });
+
+  it('lockTick is optional on disk: a save without it loads with 0, and a bad one is refused', () => {
+    const s = until(underFire(flying()), W.lock + 1, []);
+    expect(lead(s).lockTick).toBeGreaterThan(0);
+    // Rewrite the payload as a save from before M7-COMBAT-FEEL (no lockTick on any hostile), or with a bad value.
+    const resealed = (lockTick: unknown): string => {
+      const envelope = JSON.parse(encodeSave(s, 1, 0, content)) as { payload: string; checksum: string };
+      const payload = JSON.parse(envelope.payload) as { encounter: { enemy: Record<string, unknown> } };
+      if (lockTick === undefined) delete payload.encounter.enemy['lockTick'];
+      else payload.encounter.enemy['lockTick'] = lockTick;
+      const text = JSON.stringify(payload);
+      return JSON.stringify({ ...envelope, payload: text, checksum: checksum(text) });
+    };
+    const old = decodeSave(resealed(undefined), content);
+    if (!old.ok) throw new Error(old.detail);
+    expect(lead(old.value.state).lockTick).toBe(0);
+    expect({ ...lead(old.value.state), lockTick: lead(s).lockTick }).toEqual(lead(s));
+    // With no note, that charge's volley is not dodged: it plays as it did before the dodge existed.
+    const t = must(content, old.value.state, { type: 'Strafe', side: 'left' });
+    const events: GameEvent[] = [];
+    until(t, W.fire + 2, events);
+    expect(events.some((e) => e.type === 'VolleyDodged')).toBe(false);
+    expect(decodeSave(resealed(s.tick + 1), content)).toMatchObject({ ok: false, code: 'invalid' });
+    for (const bad of [-1, 1.5, 'x', null]) expect(decodeSave(resealed(bad), content).ok).toBe(false);
   });
 
   it('a refused STRAFE changes nothing and gives no dodge', () => {

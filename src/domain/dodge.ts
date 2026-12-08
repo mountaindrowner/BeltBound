@@ -27,9 +27,8 @@ import type { EnemyState, GameEvent, GameState } from './state.ts';
  *
  * Ordinary hostiles only: a boss's charge has its own telegraph (a danger ring or a ram lane) and its own answer.
  *
- * No new saved field: the note is kept in the hostile's `rammedTick`, which only a boss's ram phase uses (its last
- * contact). For any other hostile the field holds `lock tick - code` (code 0 to 32: the speed across in 5 u/s steps
- * from -80 to +80), written on every lock tick while it attacks you, and then the volley's first tick once a clean
+ * The note is the hostile's own `lockTick` (optional on disk: older saves load with 0). It holds `lock tick - code`
+ * (code 0 to 32: the speed across in 5 u/s steps from -80 to +80), written on every lock tick while it attacks you, and then the volley's first tick once a clean
  * dodge is judged. Every value is at or before the current tick and above 0 (0 is never), so the save codec's timer
  * check holds and a reload mid-charge judges the same. An older value is at least 108 ticks back, outside the codes.
  */
@@ -103,9 +102,9 @@ export function noteCode(crossing: number): number {
 }
 
 /** The speed across the line noted at this charge's lock (to its 5 u/s step), or null when nothing was noted then. */
-export function lockNote(enemy: Pick<EnemyState, 'rammedTick'>, lockTick: number): number | null {
-  if (enemy.rammedTick <= 0) return null;
-  const code = lockTick - enemy.rammedTick;
+export function lockNote(enemy: Pick<EnemyState, 'lockTick'>, at: number): number | null {
+  if (enemy.lockTick <= 0) return null;
+  const code = at - enemy.lockTick;
   return code >= 0 && code <= NOTE_SIDE * 2 ? (code - NOTE_SIDE) * NOTE_STEP + 0 : null;
 }
 
@@ -120,7 +119,7 @@ export function stepDodge(content: Content, state: GameState, def: Pick<EnemyDef
   if (w === null) return enemy;
   if (enemy.cycle === w.lock) {
     const note = state.tick - noteCode(signedCrossing(enemy, state.ship));
-    return note >= 1 ? { ...enemy, rammedTick: note } : enemy;
+    return note >= 1 ? { ...enemy, lockTick: note } : enemy;
   }
   if (enemy.cycle === w.fire && engaging) {
     const lockTick = state.tick - (w.fire - w.lock);
@@ -129,16 +128,16 @@ export function stepDodge(content: Content, state: GameState, def: Pick<EnemyDef
     const crossing = signedCrossing(enemy, state.ship);
     if (!cleanDodge(atLock, crossing, lockTick, state.tick, strafeTick(content, state), state.ship.throttle)) return enemy;
     events.push({ type: 'VolleyDodged', enemy: enemy.id, side: crossing < 0 ? 'left' : 'right' });
-    return { ...enemy, rammedTick: state.tick };
+    return { ...enemy, lockTick: state.tick };
   }
   return enemy;
 }
 
 /** Whether this firing phase's volley was dodged cleanly: every shot of it misses. `cycle` is in the firing phase. */
-export function volleyDodged(def: Pick<EnemyDef, 'boss'>, enemy: Pick<EnemyState, 'cycle' | 'rammedTick'>, rhythm: { readonly charge: number }, tick: number): boolean {
-  // 0 is "never": a note is always written at tick 1 or later.
-  if (!dodgeable(def) || enemy.cycle < rhythm.charge || enemy.rammedTick <= 0) return false;
-  return enemy.rammedTick === tick - (enemy.cycle - rhythm.charge);
+export function volleyDodged(def: Pick<EnemyDef, 'boss'>, enemy: Pick<EnemyState, 'cycle' | 'lockTick'>, rhythm: { readonly charge: number }, tick: number): boolean {
+  // 0 is "none": a note is always written at tick 1 or later.
+  if (!dodgeable(def) || enemy.cycle < rhythm.charge || enemy.lockTick <= 0) return false;
+  return enemy.lockTick === tick - (enemy.cycle - rhythm.charge);
 }
 
 /** For the telegraph (render, HUD): the hostile has locked and the dodge window is open now. */

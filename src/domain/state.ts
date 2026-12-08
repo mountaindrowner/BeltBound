@@ -228,11 +228,14 @@ export interface EnemyState {
   /** A boss's shield generator meter in milli-points (a shield-wall phase), and when the knocked-out generator comes back (0 = never down). */
   readonly generator: number;
   readonly generatorDownUntilTick: number;
-  /**
-   * A boss's ram phase: the tick its ram last connected (a ram phase hits at most once per run; 0 = never). Any other
-   * hostile never rams, and keeps its clean-dodge note here instead (M7-COMBAT-FEEL, src/domain/dodge.ts): no new saved field.
-   */
+  /** Tick its ram last connected (a ram phase hits at most once per run; 0 = never). */
   readonly rammedTick: number;
+  /**
+   * The clean-dodge note (M7-COMBAT-FEEL, src/domain/dodge.ts): `lock tick - code` written at its charge lock (code 0
+   * to 32, the ship's speed across its line), then the volley's first tick once a clean dodge is judged; 0 = none.
+   * Optional on disk (saves before it load with 0); never above the current tick.
+   */
+  readonly lockTick: number;
   /** Subsystem damage (masterplan §9): engines, guns and shield generator each down until a tick (0 = working). */
   readonly subsystems: SubsystemsState;
   /** Hull lost since its last subsystem was knocked out, milli-points; and which subsystem goes next. */

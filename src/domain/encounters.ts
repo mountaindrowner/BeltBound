@@ -110,7 +110,7 @@ export function scriptedEnemy(content: Content, state: GameState, e: ScriptedEnc
   const permille = phase > 0 ? Math.min(e.hullPermille, def.boss!.phases[phase]!.belowPermille) : e.hullPermille;
   const hull = Math.max(1000, Math.floor((def.hull * 1000 * permille) / 1000));
   const heading = Math.atan2(state.ship.x - e.x, -(state.ship.y - e.y)) + 0;
-  return { id: `enemy.instance.${state.encounter.nextEnemy}`, def: def.id, x: e.x, y: e.y, heading, hull, shield: def.shield * 1000, lastHitTick: 0, mode: 'approach', cycle: 0, disable: 0, disabledUntilTick: 0, phase, regroupUntilTick: 0, encounter: e.id, group: null, provokedTick: 0, aim: null, generator: 0, generatorDownUntilTick: 0, rammedTick: 0, ...ENEMY_SYSTEMS };
+  return { id: `enemy.instance.${state.encounter.nextEnemy}`, def: def.id, x: e.x, y: e.y, heading, hull, shield: def.shield * 1000, lastHitTick: 0, mode: 'approach', cycle: 0, disable: 0, disabledUntilTick: 0, phase, regroupUntilTick: 0, encounter: e.id, group: null, provokedTick: 0, aim: null, generator: 0, generatorDownUntilTick: 0, rammedTick: 0, lockTick: 0, ...ENEMY_SYSTEMS };
 }
 
 /** A scripted enemy left without being beaten: it waits again (from the phase it reached). */
