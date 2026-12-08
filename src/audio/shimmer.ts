@@ -31,8 +31,11 @@ export function humstone(step: number): number {
 export const SHIMMER_VOICES = ['conjure-autocannon', 'conjure-pulse', 'conjure-ion', 'conjure-railgun', 'conjure-plasma', 'ward', 'ripple', 'cast', 'arc', 'sunseed', 'fold', 'collapse', 'restore'] as const;
 export type ShimmerVoice = (typeof SHIMMER_VOICES)[number];
 
-/** The highest a shimmer may sit in its group (content/audio.json): a layer under the sound, never a wall of chimes. */
-export const SHIMMER_MAX_GAIN = 0.35;
+/**
+ * The highest a shimmer may sit in its group (content/audio.json): a layer under the sound, never a wall of chimes.
+ * v50 allowed 0.35; the smaller pass (owner 2026-12-08, "too big") put every shimmer about 5 dB down, under 0.2.
+ */
+export const SHIMMER_MAX_GAIN = 0.2;
 
 export interface ShimmerNote {
   /** Start (ms), humstone step, decay time constant (ms), level. */
@@ -66,44 +69,48 @@ const BLOCK = 32;
 const PARTIALS: readonly (readonly [number, number, number])[] = [[1, 1, 1], [2, 0.32, 0.55], [3, 0.1, 0.35]];
 
 export const SHIMMER_RECIPES: Readonly<Record<ShimmerVoice, ShimmerRecipe>> = {
+  // Smaller pass (owner 2026-12-08, "too big"): every ring about a third shorter than v50's (decays and tails x0.65),
+  // the ripple ward a three-note flick, the Arcshell back a quick small chime, the power-down about half a second.
+  // v50 values are recorded in docs/production/STATUS.md (2026-12-08, smaller magic) so this can be undone.
   // Guns: one short glass ping per conjured shot, a note per family; rapid fire alternates root and fifth.
-  'conjure-autocannon': { notes: [{ at: 0, step: 0, decay: 70, gain: 1 }], attackMs: 2, beat: 6, tick: 0.2, variants: [0, 3], tailMs: 360 },
-  'conjure-pulse': { notes: [{ at: 0, step: 3, decay: 85, gain: 1 }], attackMs: 3, beat: 7, tick: 0.1, variants: [0, 2], tailMs: 400 },
-  'conjure-ion': { notes: [{ at: 0, step: 2, decay: 55, gain: 0.8 }, { at: 28, step: 4, decay: 70, gain: 1 }], attackMs: 2, beat: 9, tick: 0.15, variants: [0, 3], tailMs: 400 },
-  'conjure-railgun': { notes: [{ at: 0, step: -5, decay: 190, gain: 1 }, { at: 0, step: -2, decay: 150, gain: 0.6 }], attackMs: 1, beat: 3, tick: 0.3, variants: [0], tailMs: 900 },
-  'conjure-plasma': { notes: [{ at: 0, step: 1, decay: 90, gain: 1 }], attackMs: 14, beat: 5, tick: 0, variants: [0, 3], tailMs: 450 },
+  'conjure-autocannon': { notes: [{ at: 0, step: 0, decay: 45, gain: 1 }], attackMs: 2, beat: 6, tick: 0.2, variants: [0, 3], tailMs: 240 },
+  'conjure-pulse': { notes: [{ at: 0, step: 3, decay: 55, gain: 1 }], attackMs: 3, beat: 7, tick: 0.1, variants: [0, 2], tailMs: 260 },
+  'conjure-ion': { notes: [{ at: 0, step: 2, decay: 36, gain: 0.8 }, { at: 28, step: 4, decay: 45, gain: 1 }], attackMs: 2, beat: 9, tick: 0.15, variants: [0, 3], tailMs: 260 },
+  'conjure-railgun': { notes: [{ at: 0, step: -5, decay: 120, gain: 1 }, { at: 0, step: -2, decay: 95, gain: 0.6 }], attackMs: 1, beat: 3, tick: 0.3, variants: [0], tailMs: 560 },
+  'conjure-plasma': { notes: [{ at: 0, step: 1, decay: 58, gain: 1 }], attackMs: 14, beat: 5, tick: 0, variants: [0, 3], tailMs: 300 },
   // The Arcshell takes a hit: a bright glass tink on the octave and its fifth.
-  ward: { notes: [{ at: 0, step: 5, decay: 70, gain: 1 }, { at: 0, step: 8, decay: 55, gain: 0.55 }, { at: 18, step: 3, decay: 95, gain: 0.5 }], attackMs: 1.5, beat: 8, tick: 0.35, variants: [0, 2], tailMs: 480 },
-  // The ripple ward turning part of a hit: a quick run up the scale.
-  ripple: { notes: [3, 4, 5, 6, 8].map((step, i) => ({ at: i * 38, step, decay: 80, gain: 1 - i * 0.09 })), attackMs: 3, beat: 6, tick: 0, variants: [0], tailMs: 650 },
+  ward: { notes: [{ at: 0, step: 5, decay: 45, gain: 1 }, { at: 0, step: 8, decay: 36, gain: 0.55 }, { at: 18, step: 3, decay: 62, gain: 0.5 }], attackMs: 1.5, beat: 8, tick: 0.35, variants: [0, 2], tailMs: 320 },
+  // The ripple ward turning part of a hit: a quick three-note flick up the scale (v50: five notes over 650 ms).
+  ripple: { notes: [3, 5, 8].map((step, i) => ({ at: i * 30, step, decay: 50, gain: 1 - i * 0.15 })), attackMs: 3, beat: 6, tick: 0, variants: [0], tailMs: 340 },
   // A spell leaving the crystal: root, fifth, octave.
-  cast: { notes: [{ at: 0, step: 0, decay: 120, gain: 0.8 }, { at: 55, step: 3, decay: 130, gain: 0.9 }, { at: 110, step: 5, decay: 170, gain: 1 }], attackMs: 4, beat: 4, tick: 0.1, variants: [0], tailMs: 950 },
+  cast: { notes: [{ at: 0, step: 0, decay: 80, gain: 0.8 }, { at: 55, step: 3, decay: 85, gain: 0.9 }, { at: 110, step: 5, decay: 110, gain: 1 }], attackMs: 4, beat: 4, tick: 0.1, variants: [0], tailMs: 620 },
   // Arc chain jumping: quick high notes that skip about like the arc.
-  arc: { notes: [7, 4, 7, 9, 6].map((step, i) => ({ at: i * 22, step, decay: 32, gain: 1 - i * 0.08 })), attackMs: 1, beat: 11, tick: 0.25, variants: [0], tailMs: 450 },
+  arc: { notes: [7, 4, 7, 9, 6].map((step, i) => ({ at: i * 22, step, decay: 22, gain: 1 - i * 0.08 })), attackMs: 1, beat: 11, tick: 0.25, variants: [0], tailMs: 260 },
   // Sunseed bursting: a warm bloom of root, fifth and ninth that swells and fades.
-  sunseed: { notes: [{ at: 0, step: -5, decay: 260, gain: 0.9 }, { at: 0, step: -2, decay: 230, gain: 0.75 }, { at: 10, step: 1, decay: 200, gain: 0.6 }, { at: 30, step: 5, decay: 150, gain: 0.45 }], attackMs: 45, beat: 3, tick: 0, variants: [0], tailMs: 1300 },
+  sunseed: { notes: [{ at: 0, step: -5, decay: 170, gain: 0.9 }, { at: 0, step: -2, decay: 150, gain: 0.75 }, { at: 10, step: 1, decay: 130, gain: 0.6 }, { at: 30, step: 5, decay: 100, gain: 0.45 }], attackMs: 45, beat: 3, tick: 0, variants: [0], tailMs: 850 },
   // Fold: a fast fall through the scale and one high note where the ship comes out.
-  fold: { notes: [{ at: 0, step: 8, decay: 30, gain: 0.8 }, { at: 22, step: 6, decay: 30, gain: 0.75 }, { at: 44, step: 4, decay: 30, gain: 0.7 }, { at: 66, step: 2, decay: 30, gain: 0.65 }, { at: 150, step: 10, decay: 110, gain: 1 }], attackMs: 2, beat: 7, tick: 0.15, variants: [0], tailMs: 750 },
-  // The Arcshell gone: a crack, then the scale falling and losing its tune, and a hollow low fourth as the power drains.
+  fold: { notes: [{ at: 0, step: 8, decay: 20, gain: 0.8 }, { at: 22, step: 6, decay: 20, gain: 0.75 }, { at: 44, step: 4, decay: 20, gain: 0.7 }, { at: 66, step: 2, decay: 20, gain: 0.65 }, { at: 150, step: 10, decay: 72, gain: 1 }], attackMs: 2, beat: 7, tick: 0.15, variants: [0], tailMs: 480 },
+  // The Arcshell gone: a crack, then the scale tumbling down and losing its tune, and a hollow low fourth as the power
+  // drains. About half a second (v50: 1.1 s); still a fall, still out of tune at the bottom: clearly bad news.
   collapse: {
     notes: [
-      ...[10, 8, 7, 5, 3, 2, 0].map((step, i) => ({ at: [0, 60, 115, 165, 210, 250, 285][i]!, step, decay: 75, gain: 1 - i * 0.07, fall: 0.05 })),
-      { at: 320, step: -5, decay: 180, gain: 0.8, fall: 0.1 },
-      { at: 320, step: -7, decay: 160, gain: 0.6, fall: 0.12 },
+      ...[10, 8, 7, 5, 3, 2, 0].map((step, i) => ({ at: [0, 30, 58, 83, 105, 125, 143][i]!, step, decay: 40, gain: 1 - i * 0.07, fall: 0.05 })),
+      { at: 165, step: -5, decay: 90, gain: 0.8, fall: 0.1 },
+      { at: 165, step: -7, decay: 80, gain: 0.6, fall: 0.12 },
     ],
     attackMs: 2,
     beat: 5,
     tick: 0.6,
-    drain: { from: 300, to: 70, ms: 520, level: 0.35 },
+    drain: { from: 300, to: 70, ms: 320, level: 0.3 },
     variants: [0],
-    tailMs: 1100,
+    tailMs: 560,
   },
-  // The Arcshell coming back: root, fifth, octave, small and quick.
-  restore: { notes: [{ at: 0, step: 0, decay: 60, gain: 0.7 }, { at: 65, step: 3, decay: 60, gain: 0.8 }, { at: 130, step: 5, decay: 110, gain: 1 }], attackMs: 4, beat: 5, tick: 0.1, variants: [0], tailMs: 650 },
+  // The Arcshell coming back: root, fifth, octave, small and quick (v50: 650 ms).
+  restore: { notes: [{ at: 0, step: 0, decay: 35, gain: 0.7 }, { at: 40, step: 3, decay: 35, gain: 0.8 }, { at: 80, step: 5, decay: 60, gain: 1 }], attackMs: 4, beat: 5, tick: 0.1, variants: [0], tailMs: 380 },
 };
 
-/** The longest one-shot shimmer (ms). */
-export const MAX_SHIMMER_MS = 1300;
+/** The longest one-shot shimmer (ms). v50: 1300. */
+export const MAX_SHIMMER_MS = 900;
 
 /** Seconds a voice lasts. */
 export function shimmerSeconds(voice: ShimmerVoice): number {

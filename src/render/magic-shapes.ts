@@ -74,15 +74,43 @@ export const CONJURE = {
   /** It grows in over this long when a gun starts firing and shrinks out over `shrinkMs` after the burst. */
   growMs: 160,
   shrinkMs: 280,
-  /** Its size (px, the cube half-width the corners sit on) on a player gun and a hostile one. */
-  size: 3.5,
-  hostileSize: 3,
-  /** How much it breathes (px) while it holds. */
-  pulse: 0.5,
+  /**
+   * Its size (px, the cube half-width the corners sit on) on a player gun and a hostile one. Owner 2026-12-08 ("a little
+   * bit too big … maybe you just can't see the guns because of them"): under half of R1's 3.5 and 3, so the shape is
+   * about 5 or 6 px across and the gun sprite under it reads.
+   */
+  size: 1.6,
+  hostileSize: 1.4,
+  /** How much it breathes (px) while it holds (R1: 0.5). */
+  pulse: 0.2,
+  /** Clear pixels between the muzzle tip and the nearest corner the shape can turn to. */
+  gap: 1,
   /** Turn rates (radians per ms) about the two axes. */
   spinX: 0.0021,
   spinY: 0.0034,
 } as const;
+
+/**
+ * How far a turning tetrahedron of `size` can reach from its centre on screen, at any turn: its corners sit √3·size
+ * out, and the perspective (camera 4 units away) stretches a near corner by 4 / (4 + z); the most is at z = -3/4,
+ * 4·√39 / 13 ≈ 1.92 sizes.
+ */
+export const CONJURE_REACH = (4 * Math.sqrt(39)) / 13;
+
+/** The conjure's farthest corner from its centre (px) at `size`. */
+export function conjureReach(size: number): number {
+  return Math.max(0, size) * CONJURE_REACH;
+}
+
+/**
+ * Where a conjure of `size` sits for a muzzle tip at (mx, my) firing along `angle` (0 = north, clockwise): just past the
+ * tip, its centre far enough out that no corner, at any turn, reaches back over the gun (`CONJURE.gap` clear pixels,
+ * plus a pixel for rounding the centre and the corners to whole pixels). Whole pixels.
+ */
+export function conjureSeat(mx: number, my: number, angle: number, size: number): { readonly x: number; readonly y: number } {
+  const d = conjureReach(size) + CONJURE.gap + 1;
+  return { x: Math.round(mx + Math.sin(angle) * d), y: Math.round(my - Math.cos(angle) * d) };
+}
 
 /** The conjure's level (0 gone .. 1 whole) `dtMs` later, growing while its gun fires and shrinking after. */
 export function stepConjure(level: number, firing: boolean, dtMs: number): number {

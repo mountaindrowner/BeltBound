@@ -1,0 +1,12 @@
+after: serving this checkout's dist at 1280x720
+after-kestrel-arcshell: tick 46, shield 52800, firing true, ship at -1500,1350, hostile present
+after-kestrel-ward: tick 43, shield 56400, firing true, ship at -1500,1350, hostile present
+after-needle-arcshell: tick 44, shield 81400, firing true, ship at -1500,1350, hostile present
+after-needle-ward: tick 40, shield 81400, firing true, ship at -1500,1350, hostile present
+after-burro-arcshell: tick 40, shield 46400, firing true, ship at -1500,1350, hostile present
+after-burro-ward: tick 41, shield 46400, firing true, ship at -1500,1350, hostile present
+after-manta-arcshell: tick 41, shield 356400, firing true, ship at -1500,1350, hostile present
+after-manta-ward: tick 40, shield 356400, firing true, ship at -1500,1350, hostile present
+after-hostile: tick 44, shield 56400, firing true, enemy at -1572,1273, hostile present
+after-kestrel-calm: tick 44, shield 60000, firing false, ship at -1500,1350, no hostile
+console errors: none

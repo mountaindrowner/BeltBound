@@ -18,6 +18,9 @@ const pixel = (scene: string, x: number, y: number): readonly number[] => art.im
 const registry = art.json.get('registry.json') as AssetRegistry;
 const scenes = (registry as Partial<Pick<AssetRegistry, 'scenes'>>).scenes ?? {};
 
+/** The Kestrel's composite: its piece is removed for now (owner, 2026-12-08). */
+const KESTREL = 'ship.kestrel.base';
+
 const hasCells = (frames: readonly Uint32Array[]): boolean => frames.some((f) => f.some((c) => c !== 0));
 
 /** Pivot-relative cells of a layer in every frame, turned clockwise by quarter turns like the hull sprite. */
@@ -37,15 +40,17 @@ function cells(sheet: MagicSheet, layer: 'far' | 'near', quarter: number): [numb
 }
 
 describe('Magitech R2b in the opening scenes', () => {
-  it('every ship the procedural title and intro scenes fly has a signature piece', () => {
+  it('every ship the procedural title and intro scenes fly has a signature piece, but the Kestrel for now', () => {
     const source = readFileSync(new URL('../../src/render/intro-scenes.ts', import.meta.url), 'utf8');
     const ids = [...source.matchAll(/\bship\(p, '([^']+)'/g)].map((m) => m[1]!);
     expect(new Set(ids)).toEqual(new Set(['ship.kestrel.base', 'hull.meridian.meridian-one', 'hull.meridian.reliquary', 'hull.union.burro', 'hull.union.mule', 'hull.ragline.jackal']));
-    for (const id of ids) expect(registry.sprites[id]?.magic, id).toBeDefined();
+    // Owner, 2026-12-08: the Kestrel's stone between its prongs is removed for now (a smaller one comes later); the
+    // scenes draw nothing where a hull has no piece.
+    for (const id of ids) expect(registry.sprites[id]?.magic, id)[id === KESTREL ? 'toBeUndefined' : 'toBeDefined']();
   });
 
   it('wears the look of who flies it: ours glints, civilians do not, the Red Wake is red and cracked', () => {
-    const kestrel = registry.sprites['ship.kestrel.base']!.magic!;
+    const kestrel = registry.sprites['hull.union.burro']!.magic!;
     expect(introLook(kestrel, 'ours')).toMatchObject({ ramp: 'violet', glint: true, cracked: false });
     expect(introLook(kestrel, 'civilian')).toMatchObject({ ramp: 'violet', glint: false });
     expect(introLook(registry.sprites['hull.ragline.jackal']!.magic!, 'red')).toMatchObject({ ramp: 'red', glint: false, cracked: true, sputter: true });
@@ -63,7 +68,7 @@ describe('Magitech R2b in the opening scenes', () => {
   });
 
   it('lays the built frames out unchanged: frame n at x = n * w, hard alpha, the sheet colours only', () => {
-    for (const id of ['ship.kestrel.base', 'hull.meridian.meridian-one', 'hull.ragline.jackal', 'hull.union.mule']) {
+    for (const id of ['hull.union.burro', 'hull.meridian.meridian-one', 'hull.ragline.jackal', 'hull.union.mule']) {
       const meta = registry.sprites[id]!.magic!;
       for (const who of ['ours', 'civilian', 'red'] as const) {
         const sheet = magicSheet(meta, introLook(meta, who));
@@ -133,6 +138,11 @@ describe('Magitech R2b in the opening scenes', () => {
       const img = scenes[scene];
       expect(img, scene).toBeDefined();
       const meta = registry.sprites[piece.sprite]?.magic;
+      // The painted transit Kestrel has no piece while the Kestrel's is removed (owner, 2026-12-08): nothing is drawn.
+      if (piece.sprite === KESTREL) {
+        expect(meta, piece.sprite).toBeUndefined();
+        continue;
+      }
       expect(meta, piece.sprite).toBeDefined();
       const sheet = magicSheet(meta!, introLook(meta!, piece.who));
       expect(hasCells(sheet.far), `${scene}: nothing can pass behind painted pixels`).toBe(false);

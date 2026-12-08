@@ -13,6 +13,12 @@ Done: sound (synthesised prototype cues, music layers, mixer, measured levels); 
 - Expressions not yet on any line: Held-Chord listening/approving/displeased, the broker's four, the priest's four, Mox's four (no lines use them yet).
 - Slide 01 on a landscape phone: while the long first line is on screen the text plate covers the lower half of the humstone crystal (PC shows all of it). Left as is; a framing lift would show the bench's bottom edge against stars.
 
+## M7 combat polish follow-ups (2026-12-08)
+
+- The Kestrel has no signature magic piece: the owner removed the stone between the prongs ("too big, jammed in between"). It needs a smaller replacement piece later that fits the gap without touching the forks (owner review).
+- R6 shimmer is now about 5 dB quieter (8 dB on the ripple ward and the Arcshell-back chime) with shorter tails, set by measurement. Owner to listen (`docs/testing/evidence/m7-sound-r6/listen.html`) and say if it is right.
+- The Ripple ward hex must clear the ship at every turn and spin, so it is about 1.45 times the ship's reach (Kestrel radius 41 px). If it reads too big in play, the next step is an ellipse ward instead of the hex.
+
 ## Owner ideas recorded for later (not scheduled)
 
 - **Crew members** (owner, 2026-11-29; continued growth of the game): crew aboard your ships, recruitable and assignable, found all over the Reach (stations, contacts, wrecks, missions). A project of its own after the campaign chapters and the UI redesign; not designed yet.

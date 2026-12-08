@@ -310,3 +310,11 @@ All **candidate**. The owner found the first pass too quiet (many touches 1–2 
 | `drone.union.hauler`, `drone.union.miner` | 12×9, 11×10 | candidate | a 2×2 lens (hauler) and a five-pixel diamond lens (miner); both read at 1x | owner: pending |
 
 Not changed on purpose: the Meridian stations (their own ancient seam), the Ninth (owner-approved concept), the claim rocks, ship hulls (R2). The PixelLab normal maps (`normal.station.union.dock-nine`, `normal.station.klykk.foundry-exchange`) still match the sprites' alpha but were made from the pre-R5 colours; they are used only with `?normals=1`.
+
+## M7 combat polish: the Kestrel's signature stone removed (2026-12-08)
+
+The owner: "the crystal between the prongs of the kestrel is too big, its jammed in between. just remove it for now". Recipe change only (`art/recipes/hulls/kestrel.json`: the `magitech.signature` is gone; the humstone canopy, the clasped ward stone and the fork-tip gems are kept). No other hull changed. Before and after at 3x: `docs/testing/evidence/m7-combat-polish/compare-kestrel-calm.png`.
+
+| Asset | Size | State | Author's notes (not approval) | Owner decision |
+|---|---|---|---|---|
+| `hull.union.kestrel` R2b signature (floating shard stone in a cradle between the tool forks, 4×6) | 4×6 | removed | the gap between the prongs is empty again; the ship has no signature piece until a smaller one is made | owner: removed for now, 2026-12-08 |

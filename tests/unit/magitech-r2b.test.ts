@@ -19,7 +19,10 @@ const art = buildArt();
 const content = bundledContent();
 const palette = art.palette;
 const registry = art.json.get('registry.json') as AssetRegistry;
-const hullRecipes: SpriteRecipe[] = [...content.hulls.values()].map((h) => art.recipes.get(h.id)!);
+/** Hulls whose piece the owner took off for now (2026-12-08: the Kestrel's stone between its prongs, "too big, its jammed in between. just remove it for now"); a smaller one comes later. */
+const REMOVED = new Set(['hull.union.kestrel']);
+const allHullRecipes: SpriteRecipe[] = [...content.hulls.values()].map((h) => art.recipes.get(h.id)!);
+const hullRecipes: SpriteRecipe[] = allHullRecipes.filter((r) => !REMOVED.has(r.id));
 const rgb = (hex: string): number => parseInt(hex.slice(1), 16);
 const rampInts = (name: string): Set<number> => new Set(palette.data.ramps[name]!.map(rgb));
 const RAMP = { violet: 'magic-violet', red: 'magic-red', green: 'magic-green' } as const;
@@ -39,9 +42,17 @@ const magicOf = (r: SpriteRecipe): RegistryMagic => signatureMagic(r.magitech!, 
 const LOOKS = (m: RegistryMagic) => [undefined, 'ours', 'red', 'green', null].map((fire) => magicLook(m, fire as never, fire === 'ours'));
 
 describe('Magitech R2b signature pieces', () => {
-  it('compiles clean; every content hull has a signature, and the registry carries it on hulls and their composites', () => {
+  it('compiles clean; every content hull has a signature (but the ones removed for now), and the registry carries it on hulls and their composites', () => {
     expect(art.errors).toEqual([]);
-    expect(hullRecipes).toHaveLength(31);
+    expect(allHullRecipes).toHaveLength(31);
+    expect(hullRecipes).toHaveLength(31 - REMOVED.size);
+    for (const id of REMOVED) {
+      // Removed for now: no piece on the hull, its composites or in the registry; the rest of its magic layer stays.
+      const r = art.recipes.get(id)!;
+      expect(r.magitech?.signature, id).toBeUndefined();
+      expect(r.magitech?.features.length, id).toBeGreaterThan(0);
+      expect(registry.sprites[id]!.magic, id).toBeUndefined();
+    }
     for (const r of hullRecipes) {
       expect(r.magitech?.signature, r.id).toBeDefined();
       expect(registry.sprites[r.id]!.magic, r.id).toEqual(magicOf(r));
@@ -67,7 +78,8 @@ describe('Magitech R2b signature pieces', () => {
   });
 
   it('rejects a piece off the hull, over the ward stone or the cockpit, on a cradle in space or on a loose wire', () => {
-    const kestrel = art.recipes.get('hull.union.kestrel')!;
+    // The Burro (Union, a stone like the Kestrel had before 2026-12-08) is the worked example.
+    const kestrel = art.recipes.get('hull.union.burro')!;
     const errorsFor = (signature: unknown): string[] => {
       const m = { ...kestrel.magitech!, signature } as Magitech;
       return signatureErrors(kestrel.id, m, expandRows(kestrel), rasterizeShaded(kestrel, palette), kestrel.pivot, palette);
@@ -101,7 +113,7 @@ describe('Magitech R2b signature pieces', () => {
       if (m.glint) expect([...sheetColours(magicSheet(m, magicLook(m, 'ours', true)))].some((c) => PRISM.has(c)), r.id).toBe(true);
     }
     // Who flies decides the look: the player and allies ours with a glint, civilians ours without, hostiles theirs.
-    const kestrel = magicOf(art.recipes.get('hull.union.kestrel')!);
+    const kestrel = magicOf(art.recipes.get('hull.union.burro')!);
     const as = (flier: Parameters<typeof flierMagic>[0], faction?: string) => {
       const f = flierMagic(flier, faction);
       return magicLook(kestrel, f.fire, f.glint);
@@ -181,6 +193,7 @@ describe('Magitech R2b signature pieces', () => {
     const kits = [...new Set([...content.modules.values()].filter((d) => d.slotType === 'weapon' && d.kit && sprites[d.kit]).map((d) => d.kit!))];
     expect(kits.length).toBeGreaterThan(5);
     for (const h of content.hulls.values()) {
+      if (REMOVED.has(h.id)) continue;
       const r = art.recipes.get(h.id)!;
       const m = magicOf(r);
       const cells = new Set<string>();

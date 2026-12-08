@@ -17,13 +17,13 @@ import { hostileById, hostiles } from '../domain/hostiles.ts';
 import { aimPoint, defenceCentre, RUN_LOCK_FULL } from '../domain/scenarios.ts';
 import type { MissPass } from '../domain/accuracy.ts';
 import type { EnemyState } from '../domain/state.ts';
-import { kitPlacements, seatedKit, tracerStyle, weaponMounts, type KitPart } from './weapon-mounts.ts';
+import { kitPlacements, seatedKit, tracerStyle, weaponMounts, type KitPart, type SeatedKit } from './weapon-mounts.ts';
 import { boltsInFlight, flightTicks, HOSTILE_BOLT_EVERY, HOSTILE_BOLT_SPEED, HOSTILE_CORE, hostileGunAnchor, launchingGun, MAGIC_SHOT_LOOKS, missileDrawPoint, missileLaunchTick, missKey, missLift, missLine, muzzleOffset, shotScale, type ShotSide, type SideLook } from './weapon-fx.ts';
 import { drawBeam, drawBolt, drawBoltShadow, drawFlash, drawMissile } from './weapon-draw.ts';
 import { gunBearings, hardpointOffset, HOSTILE_GUN_BEAT, hostileBears, hostileHardpoint, miningEmitters, relativeBearing, slotHardpoint } from '../domain/arcs.ts';
 import { aimSteps, cutterHead, easeWithin, EDGE_TICK_RIM, edgeTickColour, GUN_PARKED_TINT, gunPose, quantizeAim, recoilPixels } from './gun-pose.ts';
 import { brackets, firingMarks, lockNotches, snapFor, type Segment } from './lock-reticle.ts';
-import { gunArcs } from '../domain/arc-set.ts';
+import { arcsContain, gunArcs } from '../domain/arc-set.ts';
 import type { ArcDef, EnemyDef, MountKind } from '../domain/content-types.ts';
 import { sectorOf } from '../domain/commands.ts';
 import { edgeDepth } from '../domain/edge.ts';
@@ -41,7 +41,7 @@ import { advanceSkyClock, driftOffset, SkyBody, SkyScheduler, type SkyClock, typ
 import { pushOffset, REST_RIG, SPEED_EFFECTS_ENABLED, stepCamera, type CameraRig } from './flight-camera.ts';
 import { applyLook, flierShipMagic, ShipFx, ShipFxLayer, shipMagic } from './ship-fx-layer.ts';
 import { hostileMagic, MAGIC_VIOLET, OUR_MARKS, PRISM, type MagicKind } from './magic-palette.ts';
-import { CONJURE, conjureSize, drawConjure, drawMotes, drawSigil, sigilPose, stepConjure, type PixelPlot } from './magic-shapes.ts';
+import { CONJURE, conjureSeat, conjureSize, drawConjure, drawMotes, drawSigil, sigilPose, stepConjure, type PixelPlot } from './magic-shapes.ts';
 import { SHIP_ANIM } from './ship-anim.ts';
 import { SHIP_FX } from './ship-fx.ts';
 import { SIM_HZ, STEP_SECONDS } from '../domain/clock.ts';
@@ -57,7 +57,9 @@ import { activeFind } from '../domain/random-encounters.ts';
 import { ShieldFx, type ShieldBody } from './shield-fx.ts';
 import { graphicsSink, SanctumView, drawStatic, type SanctumSink } from './sanctum-fx.ts';
 import { isSanctum, portsOf, stationCharted } from '../domain/sanctum.ts';
-import { SpellFx, type SeedView } from './spell-fx.ts';
+import { SPELL_FX, SpellFx, type SeedView } from './spell-fx.ts';
+import { sheetPart, shipExtents, sweepAngles, wardEllipse, wardHex, type AlphaMask, type ExtentPart, type WardEllipse, type WardHex } from './ship-extents.ts';
+import { magicLook, magicSheet } from './ship-magic.ts';
 import { ChordFx, type ChordSink } from './chord-fx.ts';
 import { rippleWard, sunseedOf } from '../domain/sigils.ts';
 import { bubbleAxes, impactSize, patternFor, rimPoint } from './shield-look.ts';
@@ -87,6 +89,17 @@ const ESCORT_TOP = 120;
  * Engine memory for a ship the simulation keeps no throttle for (hostiles, allies, escorts, traffic): its last place
  * and time (ticks, fractional for interpolated traffic), the velocity read from them, and the drive's floor and ceiling.
  */
+/** A ship's wards fitted to its real pixels (src/render/ship-extents.ts). */
+interface WardFit {
+  /** The Arcshell bubble: its centre from the hull's pivot (ship facing north) and half-axes. */
+  readonly bubble: WardEllipse;
+  /** The ripple ward prism: its centre from the pivot and corner radius. */
+  readonly ward: WardHex;
+}
+
+/** Atlas frames' opaque pixels, read once per session (the atlas does not change while the game runs). */
+const SPRITE_MASKS = new Map<string, AlphaMask | null>();
+
 interface DrivenFx {
   fx: ShipFx;
   x: number;
@@ -211,8 +224,14 @@ export class FlightScene extends Phaser.Scene {
    * The fitted modules' kits. A gun's kit aims (M6-COMBAT-03): `angle` eased toward its pose, `drawn` the whole-step angle
    * it is drawn at (relative to the hull), `parkedAt` when it last parked at its arc's edge (real ms; null while it bears).
    */
-  private kits: { sprite: Phaser.GameObjects.Image; ax: number; ay: number; slot: string; mount: MountKind | null; tracks: boolean; angle: number; drawn: number; parkedAt: number | null; barrel: number; lateral: number; base: Phaser.GameObjects.Image | null; aims: boolean }[] = [];
+  private kits: { sprite: Phaser.GameObjects.Image; ax: number; ay: number; slot: string; mount: MountKind | null; tracks: boolean; angle: number; drawn: number; parkedAt: number | null; barrel: number; lateral: number; base: Phaser.GameObjects.Image | null; aims: boolean; seated: SeatedKit }[] = [];
   private kitKey = '';
+  /**
+   * Ward fits by ship (src/render/ship-extents.ts; owner 2026-12-08: the ward covers the whole ship, about 10% bigger):
+   * the extents' centre from the pivot, the Arcshell bubble's half-axes and the ripple ward's radius, worked out once per
+   * sprite and fit from the atlas pixels. null: the pixels could not be read (the old box fit is used).
+   */
+  private readonly wardFits = new Map<string, WardFit | null>();
   /**
    * Conjured shapes (Magitech R1, src/render/magic-shapes.ts): per player gun slot and per hostile, how far the
    * tetrahedron on its muzzle has grown (0..1), whether it fired this frame and on a shot's beat, and where it was last
@@ -228,7 +247,7 @@ export class FlightScene extends Phaser.Scene {
   private readonly spells = new SpellFx();
   private readonly seedPool: { x: number; y: number; fuse: number | null; collapse: number | null; pullRadius: number }[] = Array.from({ length: 6 }, () => ({ x: 0, y: 0, fuse: null, collapse: null, pullRadius: 0 }));
   private readonly seedList: SeedView[] = [];
-  private readonly wardView = { x: 0, y: 0, w: 0, h: 0, fight: false, ringing: false };
+  private readonly wardView: { x: number; y: number; w: number; h: number; fight: boolean; ringing: boolean; r: number | undefined } = { x: 0, y: 0, w: 0, h: 0, fight: false, ringing: false, r: undefined };
   private wardFit = { hull: '', fitVersion: -1, ward: false };
   private readonly plotBack: PixelPlot = (colour, alpha, x, y) => void this.wardBack.fillStyle(colour, alpha).fillRect(x, y, 1, 1);
   /** Shots that missed (M6-COMBAT-04), by `missKey` of shooter, gun and tick: drawn passing by. Pruned as they fly off. */
@@ -1428,7 +1447,7 @@ export class FlightScene extends Phaser.Scene {
       const aims = seated.gun !== null;
       const sprite = seated.gun !== null ? image(seated.gun) : base;
       if (sprite === null) return [];
-      return [{ sprite, ax: p.x, ay: p.y, slot: p.slot, mount, tracks: mount !== null && game.content.combat.mounts[mount].tracks, angle: 0, drawn: 0, parkedAt: null, barrel: seated.barrel, lateral: seated.lateral, base: aims ? base : null, aims }];
+      return [{ sprite, ax: p.x, ay: p.y, slot: p.slot, mount, tracks: mount !== null && game.content.combat.mounts[mount].tracks, angle: 0, drawn: 0, parkedAt: null, barrel: seated.barrel, lateral: seated.lateral, base: aims ? base : null, aims, seated }];
     });
     this.raiseShip();
     this.children.bringToTop(this.overlay);
@@ -1804,7 +1823,7 @@ export class FlightScene extends Phaser.Scene {
 
   /**
    * The conjured shapes (Magitech R1, docs/adr/0003-magitech-direction.md): a small wireframe tetrahedron just past each
-   * firing gun's barrel tip, turning in 3D and breathing; it grows in as the gun starts, flashes a tone brighter on
+   * firing gun's barrel tip (src/render/magic-shapes.ts `conjureSeat`; about 5 px across since 2026-12-08), turning in 3D and breathing; it grows in as the gun starts, flashes a tone brighter on
    * each shot and shrinks out after the burst. Ours glint with a prism pixel; hostile magic (red, green) is drawn with
    * an edge missing and no glint. Shots leave the muzzle through it. Reduce motion: it neither turns nor breathes.
    */
@@ -1829,8 +1848,9 @@ export class FlightScene extends Phaser.Scene {
       const kit = this.kits.find((k) => k.slot === slot);
       const a = kit ? heading + kit.drawn : heading;
       const size = conjureSize(c.level, now, still, CONJURE.size);
-      const d = size + 2;
-      drawConjure(this.plotOverlay, Math.round(sx + muzzle.x + Math.sin(a) * d), Math.round(sy + muzzle.y - Math.cos(a) * d), size, ax, ay, 'ours', shot, Math.sin(now / 150) > 0.3);
+      // Seated just past the barrel tip at its largest size, so it never covers the gun (owner 2026-12-08).
+      const seat = conjureSeat(sx + muzzle.x, sy + muzzle.y, a, CONJURE.size + CONJURE.pulse);
+      drawConjure(this.plotOverlay, seat.x, seat.y, size, ax, ay, 'ours', shot, Math.sin(now / 150) > 0.3);
     }
     for (const [id, c] of this.hostileConjures) {
       const enemy = hostileById(state, id);
@@ -1843,8 +1863,8 @@ export class FlightScene extends Phaser.Scene {
         continue;
       }
       const size = conjureSize(c.level, now, still, CONJURE.hostileSize);
-      const d = size + 2;
-      drawConjure(this.plotOverlay, Math.round(enemy.x) + c.ox + Math.round(Math.sin(c.angle) * d), Math.round(enemy.y) + c.oy - Math.round(Math.cos(c.angle) * d), size, -ax, ay, c.kind, shot, false);
+      const seat = conjureSeat(Math.round(enemy.x) + c.ox, Math.round(enemy.y) + c.oy, c.angle, CONJURE.hostileSize + CONJURE.pulse);
+      drawConjure(this.plotOverlay, seat.x, seat.y, size, -ax, ay, c.kind, shot, false);
     }
   }
 
@@ -2402,10 +2422,12 @@ export class FlightScene extends Phaser.Scene {
     let rot: number;
     let meta: RegistrySprite | undefined;
     let margin = 2;
+    let fit: WardFit | null = null;
     if (key === 'player') {
       if (state.combat.shield <= 0) return null;
       ({ x, y, rotation: rot } = this.ship);
       meta = this.shipMeta;
+      fit = this.playerWardFit();
     } else {
       const enemy = hostileById(state, key);
       const entry = this.hostileSprites.get(key);
@@ -2415,12 +2437,14 @@ export class FlightScene extends Phaser.Scene {
       const wall = wallUp(def, enemy, state.tick);
       if (!meta || (!wall && enemy.shield <= 0)) return null;
       if (wall) margin = wallMargin(def.collisionRadius, meta.size);
+      else fit = this.hostileWardFit(def);
       ({ x, y, rotation: rot } = entry.sprite);
     }
-    const off = rotateAnchor(meta.size[0] / 2 - meta.pivot[0], meta.size[1] / 2 - meta.pivot[1], rot);
+    // The bubble as drawn (drawShields): fitted to the ship's real extents, or a boss's wall round its sprite box.
+    const off = fit === null ? rotateAnchor(meta.size[0] / 2 - meta.pivot[0], meta.size[1] / 2 - meta.pivot[1], rot) : rotateAnchor(fit.bubble.cx, fit.bubble.cy, rot);
     const cx = Math.round(x + off.x);
     const cy = Math.round(y + off.y);
-    const { rx, ry } = bubbleAxes(meta.size[0], meta.size[1], margin);
+    const { rx, ry } = fit?.bubble ?? bubbleAxes(meta.size[0], meta.size[1], margin);
     const p = rimPoint(rx, ry, rot, Math.atan2(fromY - cy, fromX - cx));
     return { x: cx + p.x, y: cy + p.y };
   }
@@ -2447,8 +2471,11 @@ export class FlightScene extends Phaser.Scene {
     if (this.wardFit.hull !== state.hullId || this.wardFit.fitVersion !== state.fitVersion) this.wardFit = { hull: state.hullId, fitVersion: state.fitVersion, ward: rippleWard(shipStats(game.content, state)) !== null };
     let ward: typeof this.wardView | null = null;
     if (this.wardFit.ward && this.ship.visible) {
-      const off = rotateAnchor(this.shipMeta.size[0] / 2 - this.shipMeta.pivot[0], this.shipMeta.size[1] / 2 - this.shipMeta.pivot[1], heading);
+      // Round the whole ship (owner 2026-12-08): centred on its real extents and sized to them (src/render/ship-extents.ts).
+      const fit = this.playerWardFit();
+      const off = fit === null ? rotateAnchor(this.shipMeta.size[0] / 2 - this.shipMeta.pivot[0], this.shipMeta.size[1] / 2 - this.shipMeta.pivot[1], heading) : rotateAnchor(fit.ward.cx, fit.ward.cy, heading);
       const w = this.wardView;
+      w.r = fit?.ward.r;
       w.x = Math.round(sx + off.x);
       w.y = Math.round(sy + off.y);
       w.w = this.shipMeta.size[0];
@@ -2473,41 +2500,161 @@ export class FlightScene extends Phaser.Scene {
     this.spells.frame(this.plotOverlay, this.plotBack, this.fxClock, this.deps.reducedMotion(), ward, this.seedList);
   }
 
+  /** An atlas frame's opaque pixels (src/render/ship-extents.ts), read from the loaded atlas once; null if unreadable. */
+  private spriteMask(id: string): AlphaMask | null {
+    const hit = SPRITE_MASKS.get(id);
+    if (hit !== undefined) return hit;
+    let mask: AlphaMask | null = null;
+    const meta = this.deps.registry.sprites[id];
+    const frame = meta && this.textures.exists('sprites') ? this.textures.getFrame('sprites', id) : null;
+    const image = frame?.source.image as CanvasImageSource | undefined;
+    // The packed atlas is not trimmed: a frame of another size is not read (the box fit is used instead).
+    if (meta && frame && image && frame.cutWidth === meta.size[0] && frame.cutHeight === meta.size[1]) {
+      const [w, h] = meta.size;
+      const canvas = document.createElement('canvas');
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext('2d', { willReadFrequently: true });
+      if (ctx) {
+        ctx.drawImage(image, frame.cutX, frame.cutY, w, h, 0, 0, w, h);
+        const data = ctx.getImageData(0, 0, w, h).data;
+        const opaque = new Uint8Array(w * h);
+        for (let i = 0; i < opaque.length; i++) opaque[i] = data[i * 4 + 3]! > 0 ? 1 : 0;
+        mask = { w, h, opaque };
+      }
+    }
+    SPRITE_MASKS.set(id, mask);
+    return mask;
+  }
+
+  /** A ship's ward fit from its parts (`build`), kept by `key` (its sprite and fit). */
+  private wardFitFor(key: string, build: () => ExtentPart[] | null): WardFit | null {
+    const hit = this.wardFits.get(key);
+    if (hit !== undefined) return hit;
+    const parts = build();
+    let fit: WardFit | null = null;
+    if (parts !== null) {
+      const ext = shipExtents(parts);
+      fit = { bubble: wardEllipse(ext), ward: wardHex(ext, SPELL_FX.wardTilt, SPELL_FX.wardHeight) };
+    }
+    if (this.wardFits.size > 64) this.wardFits.clear();
+    this.wardFits.set(key, fit);
+    return fit;
+  }
+
+  /** A kit's drawn parts as extents: its base fixed to the hull, its gun at every angle its arcs allow (`arcs`; null: fixed). */
+  private kitParts(seated: SeatedKit, ax: number, ay: number, baseDrawn: boolean, arcs: readonly ArcDef[] | null): ExtentPart[] | null {
+    const out: ExtentPart[] = [];
+    for (const [part, turns] of [[baseDrawn ? seated.base : null, false], [seated.gun, true]] as const) {
+      if (part === null) continue;
+      const mask = this.spriteMask(part.sprite);
+      if (mask === null) return null;
+      const angles = turns && arcs !== null ? sweepAngles((a) => arcsContain(arcs, a), gunPose(arcs, null).aim) : [0];
+      out.push({ mask, pivot: part.pivot, x: ax, y: ay, angles });
+    }
+    return out;
+  }
+
+  /** A hull's signature magic piece over all its frames and looks, as extents (none if the hull has none). */
+  private magicParts(spriteId: string): ExtentPart[] {
+    const magic = this.deps.registry.sprites[spriteId]?.magic;
+    if (!magic) return [];
+    return ([undefined, 'ours', 'red', 'green'] as const).map((fire) => sheetPart(magicSheet(magic, magicLook(magic, fire, fire === 'ours'))));
+  }
+
+  /** The player's wards fitted to the hull, its fitted kits (guns over their arcs) and its magic piece. */
+  private playerWardFit(): WardFit | null {
+    return this.wardFitFor(`player|${this.shipSpriteId}|${this.kitKey}`, () => {
+      const { game } = this.deps;
+      const hull = this.spriteMask(this.shipSpriteId);
+      if (hull === null) return null;
+      const parts: ExtentPart[] = [{ mask: hull, pivot: this.shipMeta.pivot, x: 0, y: 0, angles: [0] }, ...this.magicParts(this.shipSpriteId)];
+      const armed = shipStats(game.content, game.state);
+      for (const k of this.kits) {
+        const arcs = k.mount === null || !k.aims ? null : (armed.weapons.find((w) => w.slot === k.slot)?.arcs ?? game.content.combat.mounts[k.mount].arcs);
+        const more = this.kitParts(k.seated, k.ax, k.ay, true, arcs);
+        if (more === null) return null;
+        parts.push(...more);
+      }
+      return parts;
+    });
+  }
+
+  /** A hostile's wards fitted to its hull, its kits (guns over their arcs) and its magic piece, once per enemy kind. */
+  private hostileWardFit(def: EnemyDef): WardFit | null {
+    return this.wardFitFor(`enemy|${def.id}`, () => {
+      const { game, registry } = this.deps;
+      const meta = registry.sprites[def.sprite];
+      const hull = this.spriteMask(def.sprite);
+      if (!meta || hull === null) return null;
+      const parts: ExtentPart[] = [{ mask: hull, pivot: meta.pivot, x: 0, y: 0, angles: [0] }, ...this.magicParts(def.sprite)];
+      // Its kits as hostileSprites draws them: a turret's gun alone (no ring), an edge mount's base and barrel.
+      const flown = [...game.content.hulls.values()].find((h) => h.sprite === def.sprite);
+      for (const k of def.kits) {
+        const a = meta.anchors.find((x) => x.id === k.anchor);
+        if (!a || !registry.sprites[k.kit]) continue;
+        const slot = flown?.slots.find((x) => x.id === a.id && x.type === 'weapon');
+        const seated = seatedKit(registry.sprites, k.kit, slot?.seat, null);
+        const baseDrawn = seated.base !== null && !(slot?.seat?.on === 'top' && seated.gun !== null);
+        const gun = seated.gun !== null && /^weapon-\d+$/.test(a.id);
+        const more = this.kitParts(seated, a.x, a.y, baseDrawn, gun ? this.hostileGunArcs(def, a.x, a.y) : null);
+        if (more === null) return null;
+        parts.push(...more);
+      }
+      return parts;
+    });
+  }
+
+  /** An ally's wards fitted to its hull and magic piece. */
+  private hullWardFit(spriteId: string): WardFit | null {
+    return this.wardFitFor(`hull|${spriteId}`, () => {
+      const meta = this.deps.registry.sprites[spriteId];
+      const hull = this.spriteMask(spriteId);
+      return !meta || hull === null ? null : [{ mask: hull, pivot: meta.pivot, x: 0, y: 0, angles: [0] }, ...this.magicParts(spriteId)];
+    });
+  }
+
   private drawShields(g: Phaser.GameObjects.Graphics, sx: number, sy: number, heading: number, delta: number): void {
     const { game, registry } = this.deps;
     const state = game.state;
     const all = hostiles(state);
     const fight = all.length > 0 && state.dockedAt === null;
     const bodies: ShieldBody[] = [];
-    const centre = (x: number, y: number, h: number, size: readonly [number, number], pivot: readonly [number, number]): { x: number; y: number } => {
-      const off = rotateAnchor(size[0] / 2 - pivot[0], size[1] / 2 - pivot[1], h);
+    // The bubble's centre: where it was fitted to the ship's pixels (src/render/ship-extents.ts), else its sprite box's.
+    const centre = (x: number, y: number, h: number, size: readonly [number, number], pivot: readonly [number, number], fit: WardFit | null = null): { x: number; y: number } => {
+      const off = fit === null ? rotateAnchor(size[0] / 2 - pivot[0], size[1] / 2 - pivot[1], h) : rotateAnchor(fit.bubble.cx, fit.bubble.cy, h);
       return { x: Math.round(x + off.x), y: Math.round(y + off.y) };
     };
     if (state.dockedAt === null) {
       // The fit's shield maximum, cached by state revision with the top speed (speedShare runs earlier this frame).
       const max = this.topSpeed.revision === state.revision ? this.topSpeed.shieldMax : shipStats(game.content, state).shieldMax;
-      const c = centre(sx, sy, heading, this.shipMeta.size, this.shipMeta.pivot);
-      if (max > 0) bodies.push({ key: 'player', x: c.x, y: c.y, w: this.shipMeta.size[0], h: this.shipMeta.size[1], heading, share: state.combat.shield / (max * 1000), side: 'ours', pattern: 'hex', margin: 2, rest: fight });
+      const fit = this.playerWardFit();
+      const c = centre(sx, sy, heading, this.shipMeta.size, this.shipMeta.pivot, fit);
+      if (max > 0) bodies.push({ key: 'player', x: c.x, y: c.y, w: this.shipMeta.size[0], h: this.shipMeta.size[1], heading, share: state.combat.shield / (max * 1000), side: 'ours', pattern: 'hex', margin: 2, axes: fit?.bubble, rest: fight });
     }
     for (const enemy of all) {
       const def = game.content.enemies.get(enemy.def)!;
       const entry = this.hostileSprites.get(enemy.id);
       const meta = registry.sprites[def.sprite];
       if (!entry || !meta) continue;
-      const c = centre(entry.sprite.x, entry.sprite.y, entry.sprite.rotation, meta.size, meta.pivot);
+      const fit = this.hostileWardFit(def);
+      const c = centre(entry.sprite.x, entry.sprite.y, entry.sprite.rotation, meta.size, meta.pivot, fit);
+      // A boss's shield wall stays round its sprite box at its own margin.
+      const box = centre(entry.sprite.x, entry.sprite.y, entry.sprite.rotation, meta.size, meta.pivot);
       // Magitech R1: Red Wake wards red, scavengers' green; other hostiles keep their own (theirs) ramp. Same lattice by maker.
       const base = { x: c.x, y: c.y, w: meta.size[0], h: meta.size[1], heading: entry.sprite.rotation, side: hostileMagic(def.faction) ?? ('theirs' as const), pattern: patternFor('theirs', def.sprite) };
       const wall = bossPhase(def, enemy)?.shieldWall != null;
       const up = wall && wallUp(def, enemy, state.tick);
-      if (def.shield > 0) bodies.push({ ...base, key: enemy.id, share: enemy.shield / (def.shield * 1000), margin: 2, rest: !up });
-      if (wall || this.shields.knows(`${enemy.id}#wall`)) bodies.push({ ...base, key: `${enemy.id}#wall`, share: up ? 1 : 0, margin: wallMargin(def.collisionRadius, meta.size), rest: true, wall: true });
+      if (def.shield > 0) bodies.push({ ...base, key: enemy.id, share: enemy.shield / (def.shield * 1000), margin: 2, axes: fit?.bubble, rest: !up });
+      if (wall || this.shields.knows(`${enemy.id}#wall`)) bodies.push({ ...base, x: box.x, y: box.y, key: `${enemy.id}#wall`, share: up ? 1 : 0, margin: wallMargin(def.collisionRadius, meta.size), rest: true, wall: true });
     }
     for (const a of alliesHere(game.content, state)) {
       const sprite = this.allySprites.get(a.ship.id);
       const meta = registry.sprites[a.sprite];
       if (!sprite || !meta || a.shieldMax <= 0) continue;
-      const c = centre(sprite.x, sprite.y, sprite.rotation, meta.size, meta.pivot);
-      bodies.push({ key: a.ship.id, x: c.x, y: c.y, w: meta.size[0], h: meta.size[1], heading: sprite.rotation, share: a.ship.shield / (a.shieldMax * 1000), side: 'ours', pattern: 'hex', margin: 2, rest: fight });
+      const fit = this.hullWardFit(a.sprite);
+      const c = centre(sprite.x, sprite.y, sprite.rotation, meta.size, meta.pivot, fit);
+      bodies.push({ key: a.ship.id, x: c.x, y: c.y, w: meta.size[0], h: meta.size[1], heading: sprite.rotation, share: a.ship.shield / (a.shieldMax * 1000), side: 'ours', pattern: 'hex', margin: 2, axes: fit?.bubble, rest: fight });
     }
     const sink = { fill: (colour: number, x: number, y: number, w: number, h: number): void => void g.fillStyle(colour, 1).fillRect(x, y, w, h) };
     const sun = this.lightPipe?.sun ?? [0, 0];

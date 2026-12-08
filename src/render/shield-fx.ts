@@ -63,8 +63,14 @@ export interface ShieldBody {
   readonly share: number;
   readonly side: ShieldSide;
   readonly pattern: ShieldPattern;
-  /** Pixels between the sprite's edge and the bubble. */
+  /** Pixels between the sprite's edge and the bubble (used when `axes` is not given). */
   readonly margin: number;
+  /**
+   * The bubble's half-axes fitted to the ship's real extents (src/render/ship-extents.ts `wardEllipse`: every opaque
+   * pixel of the hull, its kits and guns, plus 10%); `x`, `y` are then the extents' centre. Absent: the sprite's box plus
+   * `margin` (a boss's shield wall, tools).
+   */
+  readonly axes?: { readonly rx: number; readonly ry: number } | undefined;
   /** Show the resting look (in a fight; with the idle shimmer). Impacts, ripples, collapse and knitting show regardless. */
   readonly rest: boolean;
   /** A boss's shield wall: drawn whole while it holds. */
@@ -267,7 +273,7 @@ export class ShieldFx {
     const m = this.memo(b.key);
     m.seen = this.now;
     const share = Number.isFinite(b.share) ? Math.max(0, Math.min(1, b.share)) : 0;
-    const { rx, ry } = bubbleAxes(b.w, b.h, b.margin);
+    const { rx, ry } = b.axes ?? bubbleAxes(b.w, b.h, b.margin);
     const shape = bubbleShape(rx, ry, b.heading);
     const n = segmentCount(bubbleShape(rx, ry, 0).rim.length);
     const standing = standingSegments(share, n);
