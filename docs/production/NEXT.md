@@ -32,6 +32,12 @@ Done: sound (synthesised prototype cues, music layers, mixer, measured levels); 
 - Decide whether the flag stays on in release builds (suggested: off for release, on for candidates).
 - Not checked: the flag-off build in a browser; a phone (only headless Chromium at 844x390); the tester's words with the owner (`narrative/passes/2026-12-08-combat-tester-words.md`).
 
+## M7-COMBAT-FIREMODES: Auto and Manual guns (owner 2026-12-08)
+
+- **Built, candidate (branch `m7-combat-firemodes`, STATUS 2026-12-08):** each gun fires Auto or Manual; turrets default to Auto, fixed, port, starboard and missiles to Manual; the switch is in the Workshop and the combat tester; Aim reads "All automatic" or "Per gun". Owner: fly a turret ship on Per gun and say whether the default mapping and the two labels are right.
+- Decide whether the Workshop switch should hide on phones (it does nothing there; suggested: keep it, so a save set up on a phone plays right on PC).
+- Not checked: a phone, sound, the reticle's auto square at 1:1, the words with the owner (`narrative/passes/2026-12-08-fire-mode-words.md`).
+
 ## M7 combat polish follow-ups (2026-12-08)
 
 - The Kestrel has no signature magic piece: the owner removed the stone between the prongs ("too big, jammed in between"). It needs a smaller replacement piece later that fits the gap without touching the forks (owner review).

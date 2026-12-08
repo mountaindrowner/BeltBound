@@ -24,7 +24,7 @@ import { gunBearings, hardpointOffset, HOSTILE_GUN_BEAT, hostileBears, hostileHa
 import { aimSteps, cutterHead, easeWithin, EDGE_TICK_RIM, edgeTickColour, GUN_PARKED_TINT, gunPose, quantizeAim, recoilPixels } from './gun-pose.ts';
 import { brackets, firingMarks, lockNotches, notchesShown, snapFor, type Segment } from './lock-reticle.ts';
 import { arcsContain, gunArcs } from '../domain/arc-set.ts';
-import { manualGuns } from '../domain/aim.ts';
+import { autoFireHostile, pilotGuns } from '../domain/aim.ts';
 import { reticleView } from '../application/aim-views.ts';
 import { RETICLE_REACH, reticleRects } from './aim-reticle.ts';
 import { addChunks, bigHitOf, chunkAlpha, chunkSize, dodgeStreaks, DODGE_CUE_MS, hitstop, KILL_MARK_MS, KILL_SHAKE, killDebris, killKick, killMark, NO_HITSTOP, shotLineAlpha, stepChunks, type BigHit, type DriftChunk, type HitstopMemory } from './hit-juice.ts';
@@ -1809,8 +1809,9 @@ export class FlightScene extends Phaser.Scene {
     if (game.aim !== null) {
       // Manual aim (M7-COMBAT-ACTIVE, src/domain/aim.ts): each gun the domain has firing shoots toward the reticle: at
       // the hostile it is on (its shield, its misses, as the auto-aim draws them), or on into open space to its range.
+      // An Auto gun (M7-COMBAT-FIREMODES) shoots at its own target, which is never null while it fires.
       if (state.dockedAt !== null) return;
-      for (const m of manualGuns(game.content, state, stats, game.aim, gunsLive(state))) {
+      for (const m of pilotGuns(game.content, state, stats, game.aim, gunsLive(state))) {
         if (!m.firing) continue;
         if (m.target === null) this.drawGunFire(g, m.weapon, m.index, mounts[m.index]!, sx, sy, heading, null, game.aim.x, game.aim.y);
         else {
@@ -1844,7 +1845,7 @@ export class FlightScene extends Phaser.Scene {
     const view = reticleView(game.content, state, game.aim);
     const x = Math.round(view.x);
     const y = Math.round(view.y);
-    for (const r of reticleRects(view.marks, view.on !== null)) g.fillStyle(r.colour, 1).fillRect(x + r.x, y + r.y, r.w, r.h);
+    for (const r of reticleRects(view.marks, view.on !== null, view.auto)) g.fillStyle(r.colour, 1).fillRect(x + r.x, y + r.y, r.w, r.h);
   }
 
   /** The auto-aim's target: the selected hostile while FIRE is on, the guns live and the ship in flight; never under manual aim. */
@@ -2058,7 +2059,7 @@ export class FlightScene extends Phaser.Scene {
     const state = game.state;
     const stats = shipStats(game.content, state);
     // Manual aim: the guns the domain has firing toward the reticle (src/domain/aim.ts); else the auto-aim's target.
-    const manual = game.aim !== null && state.dockedAt === null ? manualGuns(game.content, state, stats, game.aim, gunsLive(state)) : null;
+    const manual = game.aim !== null && state.dockedAt === null ? pilotGuns(game.content, state, stats, game.aim, gunsLive(state)) : null;
     const aimed = manual === null ? this.autoAimed() : null;
     if (manual === null && aimed === null) return null;
     const ax = aimed?.x ?? game.aim?.x ?? state.ship.x;
@@ -2081,6 +2082,12 @@ export class FlightScene extends Phaser.Scene {
   private playerShotAge(): number | null {
     const { game } = this.deps;
     const state = game.state;
+    if (game.aim !== null) {
+      // Aim per gun (M7-COMBAT-FIREMODES): the Auto guns firing on their own at it.
+      let best: number | null = null;
+      for (const m of this.autoFiring()) for (const t of [0, 1]) if (firesOn(m.weapon.def, state.tick - t, m.index * GUN_STAGGER) && (best === null || t < best)) best = t;
+      return best;
+    }
     const aimed = this.autoAimed();
     if (aimed === null) return null;
     const stats = shipStats(game.content, state);
@@ -2098,10 +2105,20 @@ export class FlightScene extends Phaser.Scene {
   private gunsOnTarget(): boolean {
     const { game } = this.deps;
     const state = game.state;
+    // Aim per gun (M7-COMBAT-FIREMODES): the lock shows the Auto guns firing on their own; the reticle shows the rest.
+    if (game.aim !== null) return this.autoFiring().length > 0;
     const aimed = this.autoAimed();
     if (aimed === null) return false;
     const stats = shipStats(game.content, state);
     return gunBearings(game.content, stats, state.ship, aimed.x, aimed.y, Math.hypot(aimed.x - state.ship.x, aimed.y - state.ship.y)).some((b) => b.inRange && b.inArc);
+  }
+
+  /** Under Aim per gun, the Auto guns firing on their own this tick (M7-COMBAT-FIREMODES); none under All automatic. */
+  private autoFiring(): ReturnType<typeof pilotGuns> {
+    const { game } = this.deps;
+    const state = game.state;
+    if (game.aim === null || state.dockedAt !== null) return [];
+    return pilotGuns(game.content, state, shipStats(game.content, state), game.aim, gunsLive(state)).filter((m) => m.mode === 'auto' && m.firing);
   }
 
   /** The lock-on reticle round a selected hostile at (tx, ty), radius r (src/render/lock-reticle.ts). */
@@ -3016,7 +3033,9 @@ export class FlightScene extends Phaser.Scene {
     // Under manual aim (M7-COMBAT-ACTIVE) every gun follows the reticle instead, inside its own arcs, and kicks when the
     // domain has it firing.
     const armed = shipStats(game.content, state);
-    const manual = game.aim !== null && state.dockedAt === null ? manualGuns(game.content, state, armed, game.aim, gunsLive(state)) : null;
+    const manual = game.aim !== null && state.dockedAt === null ? pilotGuns(game.content, state, armed, game.aim, gunsLive(state)) : null;
+    // Under Aim per gun an Auto gun (M7-COMBAT-FIREMODES) follows its own target, not the reticle.
+    const autoAt = manual === null ? null : autoFireHostile(game.content, state);
     const aimAt = state.dockedAt === null ? (game.aim !== null ? { x: game.aim.x, y: game.aim.y } : hostileById(state, state.target)) : null;
     const reach = aimAt === null ? 0 : armed.weaponRange + 120;
     const inReach = aimAt !== null && (manual !== null || Math.hypot(aimAt.x - x, aimAt.y - y) <= reach);
@@ -3037,7 +3056,9 @@ export class FlightScene extends Phaser.Scene {
       if (k.mount !== null && k.aims) {
         // The gun's own arcs: its hardpoint's, cast from the hull (M6-COMBAT-05), the same the simulation fires by.
         const arcs = armed.weapons.find((w) => w.slot === k.slot)?.arcs ?? game.content.combat.mounts[k.mount].arcs;
-        const pose = gunPose(arcs, inReach && aimAt !== null ? relativeBearing(heading, px, py, aimAt.x, aimAt.y) : null);
+        const autoGun = manual !== null && manual[armed.weapons.findIndex((w) => w.slot === k.slot)]?.mode === 'auto';
+        const kitAt = autoGun ? autoAt : aimAt;
+        const pose = gunPose(arcs, (autoGun || inReach) && kitAt !== null ? relativeBearing(heading, px, py, kitAt.x, kitAt.y) : null);
         k.angle = still ? pose.aim : easeWithin(arcs, k.angle, pose.aim, (delta / 1000) * (k.tracks ? 6 : 4));
         k.drawn = quantizeAim(arcs, k.angle, aimSteps(k.tracks));
         rotation = heading + k.drawn;

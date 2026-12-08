@@ -59,7 +59,7 @@ export function createNewGame(content: Content): GameState {
     scanner: { readyTick: 0, deep: null, knownRocks: [], organisms: [] },
     fit,
     fitVersion: 1,
-    openedSpots: [], spotFees: {},
+    openedSpots: [], spotFees: {}, fireModes: {},
     modules,
     nextInstance: next,
     cargo: {},

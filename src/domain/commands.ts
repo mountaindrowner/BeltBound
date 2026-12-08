@@ -17,6 +17,7 @@ import { applyEffects, choiceBlocker, openingNode, stepMissions } from './missio
 import { cargoUsed, fail, isQuantity, type ColonyState, type DroneTask, type FleetOrder, MAX_CREDITS, ok, type GameEvent, type GameState, type Result, type StoredShip, type TradeOrder } from './state.ts';
 import { evaluateFit, shipStats, slotBlocker } from './stats.ts';
 import { openSpotQuote, shipHull, slotTakes, sortedSpots, spotRefund, spotShipById } from './extra-spots.ts';
+import { isFireMode, weaponSlotIds, withFireMode, type FireMode } from './fire-modes.ts';
 import { addHeat, phaseBlocker, strafeBlocker } from './systems.ts';
 import { castSpell, spellBlocker } from './sigils.ts';
 import { driftSide, sideKick } from './flight.ts';
@@ -126,7 +127,13 @@ export type Command =
   /** Route a vault's power to one of its consoles (masterplan 6.3): the next in its sequence lights; any other surges (src/domain/vaults.ts). */
   | { readonly id: string; readonly type: 'RouteVaultPower'; readonly vault: string; readonly console: string }
   /** Set the pilot's face and name (M6-PILOT-01): at a new game, or later from the Ship tab's Pilot card. Look only. */
-  | { readonly id: string; readonly type: 'SetPilot'; readonly name: string; readonly portrait: string };
+  | { readonly id: string; readonly type: 'SetPilot'; readonly name: string; readonly portrait: string }
+  /**
+   * Set how the gun in a weapon slot of the flown ship fires under Aim per gun (M7-COMBAT-FIREMODES,
+   * src/domain/fire-modes.ts): `auto` on its own at the target, `manual` at the reticle on its button. Docked or in
+   * flight: it is a control choice like the Aim setting (no power, stats, price or fit version changes).
+   */
+  | { readonly id: string; readonly type: 'SetGunFireMode'; readonly slot: string; readonly mode: FireMode };
 
 export interface Outcome {
   readonly state: GameState;
@@ -747,7 +754,7 @@ function execute(content: Content, state: GameState, command: Command): Exec {
       if (inYard(state, target.id)) return fail('in-yard', `the ${target.name} is in the shipyard`);
       const targetStats = evaluateFit(content, target.hullId, Object.values(target.fit).map((i) => state.modules[i]!), Object.keys(target.fit), target.openedSpots);
       if (cargoUsed(state.cargo) > targetStats.cargoCapacity) return fail('cargo-over-capacity', `sell cargo first: the ${target.name} holds ${targetStats.cargoCapacity}`);
-      const parked = { id: state.activeShipId, hullId: state.hullId, name: state.shipName, fit: state.fit, fitVersion: state.fitVersion, openedSpots: state.openedSpots, spotFees: state.spotFees, hull: state.combat.hull, station: station.id, job: null };
+      const parked: StoredShip = { id: state.activeShipId, hullId: state.hullId, name: state.shipName, fit: state.fit, fitVersion: state.fitVersion, openedSpots: state.openedSpots, spotFees: state.spotFees, ...(Object.keys(state.fireModes).length > 0 ? { fireModes: state.fireModes } : {}), hull: state.combat.hull, station: station.id, job: null };
       const next: GameState = {
         ...state,
         activeShipId: target.id,
@@ -757,6 +764,7 @@ function execute(content: Content, state: GameState, command: Command): Exec {
         fitVersion: state.fitVersion + target.fitVersion + 1,
         openedSpots: target.openedSpots,
         spotFees: target.spotFees,
+        fireModes: target.fireModes ?? {},
         hangar: state.hangar.map((sh) => (sh.id === target.id ? parked : sh)),
         combat: { hull: target.hull, shield: targetStats.shieldMax * 1000, lastHitTick: state.tick, firing: false },
         mining: { active: false, accumulator: 0 },
@@ -1055,6 +1063,14 @@ function execute(content: Content, state: GameState, command: Command): Exec {
       if (state.pilot.name === name.value && state.pilot.portrait === command.portrait) return done(state);
       const pilot = { name: name.value, portrait: command.portrait };
       return done({ ...state, pilot }, { type: 'PilotSet', ...pilot });
+    }
+
+    case 'SetGunFireMode': {
+      if (!isFireMode(command.mode)) return fail('bad-fire-mode', `unknown fire mode ${String(command.mode)}`);
+      if (typeof command.slot !== 'string' || !weaponSlotIds(content, state).includes(command.slot)) return fail('unknown-slot', `no weapon slot ${String(command.slot)}`);
+      const fireModes = withFireMode(state.fireModes, command.slot, command.mode);
+      if (fireModes === state.fireModes) return done(state);
+      return done({ ...state, fireModes }, { type: 'FireModeSet', slot: command.slot, mode: command.mode });
     }
 
     case 'SkipTutorial': {

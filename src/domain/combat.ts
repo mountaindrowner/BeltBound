@@ -14,7 +14,7 @@ import { aimPoint, chooseAim, hitAim, scenarioActiveHere } from './scenarios.ts'
 import { enterSector, stationApron } from './world.ts';
 import { ENEMY_SYSTEMS, type CombatState, type EnemyState, type GameEvent, type GameState, type MissileState, type ShipSystemsState } from './state.ts';
 import { shipStats, type FittedWeapon, type ShipStats } from './stats.ts';
-import { aimedHostile, manualGuns, manualGunsOn, type AimInput } from './aim.ts';
+import { aimedHostile, autoMayFire, manualGuns, type AimInput } from './aim.ts';
 import { stepDodge, volleyDodged } from './dodge.ts';
 import { refreshBoardOnDock } from './contracts.ts';
 import { changeReputation, KILL_REPUTATION, nextRaidTick } from './reputation.ts';
@@ -358,6 +358,20 @@ interface Launch {
 }
 
 /**
+ * Under Aim per gun (M7-COMBAT-FIREMODES), the guns that fire on this hostile this tick, in slot order: the held Manual
+ * guns bearing on the reticle when the reticle is on it (`aimedId`), and the Auto guns in range and arc when it is the
+ * auto-aim's hostile (src/domain/aim.ts `autoMayFire`). `autoHeat`: what those Auto guns add to the crystal this tick
+ * (the Manual guns' heat is counted once for the whole tick, at a hostile or into open space).
+ */
+function perGunOn(content: Content, now: GameState, stats: ShipStats, aim: AimInput, enemy: EnemyState, aimedId: string | null): { guns: FittedWeapon[]; autoHeat: number } {
+  const auto = autoMayFire(content, now, enemy) ? enemy : null;
+  if (aimedId !== enemy.id && auto === null) return { guns: [], autoHeat: 0 };
+  const all = manualGuns(content, now, stats, aim, gunsLive(now), aimedId === enemy.id ? enemy : null, auto);
+  const on = all.filter((g) => g.firing && g.target?.id === enemy.id);
+  return { guns: on.map((g) => g.weapon), autoHeat: on.filter((g) => g.mode === 'auto').reduce((n, g) => n + heatPerTick(g.weapon.def.heatPerSecond), 0) };
+}
+
+/**
  * The player's guns on one hostile for one tick. Each weapon in range and in arc fires in slot order on its own cadence, its
  * damage scaled by heat (80% from the soft mark) and its hit rate on a ship this size; missile racks launch instead
  * of hitting. Nothing fires while locked out or with the weapons subsystem down. Returns the hostile after the
@@ -691,7 +705,8 @@ export function stepCombat(content: Content, state: GameState, events: GameEvent
   // Manual aim (src/domain/aim.ts): the hostile under the reticle as the tick starts (where the pilot saw it), and the
   // heat of every gun firing this tick, at a hostile or into open space. Null aim: Auto, exactly as before.
   const aimedId = aim === null ? null : (aimedHostile(content, s, aim)?.id ?? null);
-  const manualHeat = aim === null ? 0 : manualGuns(content, s, stats, aim, gunsLive(s)).filter((g) => g.firing).reduce((n, g) => n + heatPerTick(g.weapon.def.heatPerSecond), 0);
+  // Only the Manual guns here (M7-COMBAT-FIREMODES): an Auto gun heats as the auto-aim's guns do, when it fires on its hostile.
+  const manualHeat = aim === null ? 0 : manualGuns(content, s, stats, aim, gunsLive(s)).filter((g) => g.firing && g.mode === 'manual').reduce((n, g) => n + heatPerTick(g.weapon.def.heatPerSecond), 0);
   // A cast holds the shield's recharge for a moment (its sigil's hold). The Quor chord field (src/domain/chord.ts): in a
   // node the Arcshell recharges three times as fast, under fire too; a lone ring passing over the ship holds it.
   const touch = chordTouch(content, s);
@@ -847,12 +862,14 @@ export function stepCombat(content: Content, state: GameState, events: GameEvent
       if (events.length > before) s = autoTarget(s, enemy.id, events);
     }
 
-    // Player fire: every gun in range, auto-aimed at the selected hostile; under manual aim, the held guns that bear on
-    // the reticle when it is on this hostile (or on the line to it).
+    // Player fire: every gun in range, auto-aimed at the selected hostile; under manual aim (Aim per gun), the held
+    // Manual guns that bear on the reticle when it is on this hostile (or on the line to it), and the Auto guns on their
+    // own when it is the auto-aim's hostile (M7-COMBAT-FIREMODES).
     let struck = flown.struck.has(enemy.id);
     if (aim !== null) {
       const now: GameState = { ...s, systems, encounter: { ...encounter, enemy } };
-      const guns = aimedId === enemy.id ? manualGunsOn(manualGuns(content, now, stats, aim, gunsLive(now), enemy), enemy.id) : [];
+      const picked = perGunOn(content, now, stats, aim, enemy, aimedId);
+      const guns = picked.guns;
       if (guns.length > 0) {
         if (def.patrol !== null && !fights) {
           events.push({ type: 'PatrolProvoked', enemy: enemy.id, faction: def.faction });
@@ -862,7 +879,8 @@ export function stepCombat(content: Content, state: GameState, events: GameEvent
         const volley = playerVolley(content, def, enemy, stats, { ...s, systems, encounter: { ...encounter, enemy } }, events, { vx, vy }, guns);
         enemy = volley.enemy;
         struck ||= volley.struck;
-        systems = launch(s, systems, 'player', enemy.id, s.ship.x, s.ship.y, enemy.x, enemy.y, volley.launches, events);
+        // The Auto guns heat the crystal after their volley, as the auto-aim's guns do.
+        systems = launch(s, picked.autoHeat > 0 ? addHeat(systems, picked.autoHeat, s.tick) : systems, 'player', enemy.id, s.ship.x, s.ship.y, enemy.x, enemy.y, volley.launches, events);
         s = autoTarget(s, enemy.id, events);
       }
     } else if (combat.firing && s.target === enemy.id && stats.weapons.length > 0 && s.dockedAt === null && playerGunsOn(content, s, stats, enemy).length > 0 && !coreGuarded(def, { ...s, encounter }, enemy)) {
@@ -1073,14 +1091,16 @@ function stepWing(content: Content, sector: SectorDef, stats: ShipStats, state: 
     // The player's guns, when it is the one selected (or the limb guarding a selected core).
     const range = Math.hypot(s.ship.x - enemy.x, s.ship.y - enemy.y);
     if (pilotAim !== null) {
-      // Manual aim: the held guns that bear on the reticle, when it is on this one (a limb, a beacon, an escort).
+      // Manual aim: the held Manual guns that bear on the reticle, when it is on this one (a limb, a beacon, an escort),
+      // and the Auto guns when it is the auto-aim's hostile (M7-COMBAT-FIREMODES).
       const here = enemy;
       const now: GameState = { ...s, encounter: { ...s.encounter, wing: s.encounter.wing.map((e) => (e.id === here.id ? here : e)) } };
-      const guns = aimedId === enemy.id ? manualGunsOn(manualGuns(content, now, stats, pilotAim, gunsLive(now), enemy), enemy.id) : [];
+      const picked = perGunOn(content, now, stats, pilotAim, enemy, aimedId);
+      const guns = picked.guns;
       if (guns.length > 0) {
         const volley = playerVolley(content, def, enemy, stats, now, events, { vx, vy }, guns);
         enemy = volley.enemy;
-        s = { ...s, systems: launch(s, s.systems, 'player', enemy.id, s.ship.x, s.ship.y, enemy.x, enemy.y, volley.launches, events) };
+        s = { ...s, systems: launch(s, picked.autoHeat > 0 ? addHeat(s.systems, picked.autoHeat, s.tick) : s.systems, 'player', enemy.id, s.ship.x, s.ship.y, enemy.x, enemy.y, volley.launches, events) };
         s = autoTarget(s, enemy.id, events);
       }
     } else if (s.combat.firing && aimedAt(s, enemy) && stats.weapons.length > 0 && s.dockedAt === null && playerGunsOn(content, s, stats, enemy).length > 0) {

@@ -6,6 +6,7 @@ import { SIM_HZ } from '../domain/clock.ts';
 import { cargoUsed, fail, MAX_CREDITS, NO_FAUNA, NO_INDUSTRY, ok, type AsteroidState, type EnemyState, type GameState, type Result } from '../domain/state.ts';
 import { evaluateFit } from '../domain/stats.ts';
 import { listSpotFees, shipHull, slotTakes, sortedSpots } from '../domain/extra-spots.ts';
+import { keptFireModes, type FireModes } from '../domain/fire-modes.ts';
 import { withOpenedSpots } from '../domain/arcs.ts';
 import { MAX_ACCEPTED } from '../domain/contracts.ts';
 import { lessonsAlreadyLearned } from '../domain/tutorial.ts';
@@ -81,6 +82,9 @@ import { outcomeFlag } from '../domain/encounters.ts';
  *      slots (`sigil-<n>`) that every older save has empty; its systems start with nothing cast.
  *      Later in 31 (M7-COMBAT-FEEL), without a bump: hostiles may carry `lockTick` (the clean-dodge note); a save
  *      written before it has none, and every hostile loads with 0 (`withLockTicks`).
+ *      Later in 31 (M7-COMBAT-FIREMODES), without a bump: `fireModes` on the flown ship and on each parked ship, the
+ *      pilot's Auto or Manual choice per gun slot; a save written before it has none, and every gun loads on its
+ *      mount's default (`withFireModes`).
  * Every shipped version keeps a migration and a fixture in tests/fixtures.
  */
 export const SAVE_SCHEMA_VERSION = 31;
@@ -502,9 +506,17 @@ const castSchema = z.strictObject({ id: z.string().regex(/^cast\.\d+$/), kind: z
 const sigilsSchema = z.strictObject({ ready: z.record(z.string().regex(/^sigil-\d+$/), q), holdUntilTick: q, foldUntilTick: q, wardUntilTick: q, casts: z.array(castSchema).max(8), nextCast: z.number().int().min(1).max(Number.MAX_SAFE_INTEGER) });
 /** A hostile in schema 31: `lockTick` (M7-COMBAT-FEEL, the clean-dodge note) is optional, absent in saves before it. */
 const enemyV31Schema = z.strictObject({ ...enemyV19Schema.shape, lockTick: q.optional() });
+/**
+ * Fire modes (M7-COMBAT-FIREMODES), later in 31 without a bump like `lockTick`: the pilot's choice per gun slot on the
+ * flown ship and on each parked ship, optional (a save written before it has none: every gun takes its mount's
+ * default). Entries that name no weapon slot of the ship are dropped on load (`withFireModes`).
+ */
+const fireModesSchema = z.record(z.string().min(1).max(120), z.enum(['auto', 'manual'])).refine((m) => Object.keys(m).length <= 64, 'too many fire modes');
 const stateSchema = z.strictObject({
   ...stateV30Shape,
   schemaVersion: z.literal(31),
+  fireModes: fireModesSchema.optional(),
+  hangar: z.array(z.strictObject({ ...stateV30Shape.hangar.element.shape, fireModes: fireModesSchema.optional() })).max(16),
   systems: z.strictObject({ ...stateV30Shape.systems.shape, sigils: sigilsSchema }),
   encounter: z.strictObject({ ...stateV30Shape.encounter.shape, enemy: enemyV31Schema.nullable(), wing: z.array(enemyV31Schema).max(MAX_WING) }),
 });
@@ -992,6 +1004,23 @@ function migrateStep(from: number, s: unknown, savedAtUtcMs: number, content: Co
 type LockTicksOptional = Omit<GameState, 'encounter'> & { readonly encounter: Omit<GameState['encounter'], 'enemy' | 'wing'> & { readonly enemy: OptionalLock | null; readonly wing: readonly OptionalLock[] } };
 type OptionalLock = Omit<EnemyState, 'lockTick'> & { readonly lockTick?: number };
 
+/** The state as parsed and migrated, where the fire modes may be absent (saves written before M7-COMBAT-FIREMODES). */
+type FireModesOptional = Omit<GameState, 'fireModes'> & { readonly fireModes?: FireModes | undefined };
+
+/**
+ * The flown ship without fire modes gets none ({}: every gun on its mount's default); on every ship, a mode for a slot
+ * the ship does not have as a weapon slot (a content update took it away) is dropped. A parked ship keeps no empty map.
+ */
+function withFireModes(content: Content, state: FireModesOptional): GameState {
+  const hangar = state.hangar.map((sh) => {
+    if (sh.fireModes === undefined) return sh;
+    const { fireModes, ...rest } = sh;
+    const kept = keptFireModes(content, sh, fireModes);
+    return Object.keys(kept).length === 0 ? rest : kept === fireModes ? sh : { ...rest, fireModes: kept };
+  });
+  return { ...state, fireModes: keptFireModes(content, state, state.fireModes), hangar };
+}
+
 /** Every hostile without a clean-dodge note gets none (0): the only default the optional `lockTick` needs. */
 function withLockTicks(state: LockTicksOptional): GameState {
   const fill = (e: OptionalLock): EnemyState => ({ ...e, lockTick: e.lockTick ?? 0 });
@@ -1078,7 +1107,7 @@ export function decodeSave(text: string, content: Content): Result<DecodedSave> 
     migrated = expanded.value;
   }
   for (let v = version; v < SAVE_SCHEMA_VERSION; v++) migrated = migrateStep(v, migrated, envelope.data.savedAtUtcMs, content);
-  const state = withNewContent(content, withLockTicks(migrated as LockTicksOptional));
+  const state = withFireModes(content, withNewContent(content, withLockTicks(migrated as LockTicksOptional)));
 
   const sector = content.sectors.get(state.sectorId);
   const hull = content.hulls.get(state.hullId);

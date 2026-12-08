@@ -1,0 +1,17 @@
+setup: hull hull.helix.wasp, aim "Per gun" (checked true), fire modes shown: weapon-2 Manual, weapon-3 Manual, weapon-4 Auto, mode switches for empty slots: 0, blocker none
+round 1: fire modes {}, guns ["weapon-2","weapon-3","weapon-4"], foe enemy.red-wake.skirmisher at 143,0 from the ship, heading 1.57
+round 1, no button, reticle in open space: shots by slot {"weapon-4":6}, foe shield+hull 170118 -> 116510, aim {"x":-3500,"y":710,"held":[]}
+hostile bearing before the clicks: -102 deg
+round 1, left button on the hostile (bearing -138 deg): shots by slot {"weapon-2":3,"weapon-4":3}, foe shield+hull 116510 -> 68378
+round 1, right button on the hostile (bearing -155 deg): shots by slot {"weapon-4":3}
+readout: ["You took 7 Arcshell","You hit Red Wake skirmisher: 12 hull","You took 4 Arcshell","You missed Red Wake skirmisher","You took 4 Arcshell","Red Wake skirmisher missed you"]
+setup flipped: weapon-2 Auto, weapon-3 Manual, weapon-4 Manual; aim still "Per gun"
+round 2: fire modes {"weapon-4":"manual","weapon-2":"auto"}, target enemy.instance.1, shots so far {"0":1}
+round 2, no button (hostile bearing -123 deg, 105 away, target enemy.instance.1, heat 0, aim {"x":-3500,"y":710,"held":[]}): shots by slot {"weapon-2":7}
+workshop before: auto false, manual true, line "Fires at the mouse while you hold its button. Counts on PC with Aim set to Per gun.", state fireModes {}
+workshop after Auto: auto true, manual false, line "Fires on its own at your target. Counts on PC with Aim set to Per gun.", state fireModes {"weapon-1":"auto"}
+settings, Aim: "All automatic" inside its row true, clipped false, note "Select a target and press FIRE. Your guns aim themselves."
+settings, Aim flipped: "Per gun" inside its row true, clipped false, note "Manual guns fire at the mouse on their button. Auto guns fire on their own."
+settings, Aim back: "All automatic" inside its row true, clipped false, note "Select a target and press FIRE. Your guns aim themselves."
+expected pattern (turret alone with no button; the left gun only on its click; flipped: the left gun alone, the turret silent): yes
+page errors: none

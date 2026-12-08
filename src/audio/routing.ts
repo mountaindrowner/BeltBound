@@ -5,7 +5,7 @@ import { hazardAt } from '../domain/hazards.ts';
 import type { GameEvent, GameState } from '../domain/state.ts';
 import { shipStats } from '../domain/stats.ts';
 import { hostileById, hostiles } from '../domain/hostiles.ts';
-import { manualGuns, type AimInput } from '../domain/aim.ts';
+import { pilotGuns, type AimInput } from '../domain/aim.ts';
 
 /**
  * What the game should sound like, decided from events and state only. Pure:
@@ -217,6 +217,7 @@ export function cueForEvent(e: GameEvent): string | null {
     case 'MiteLatched': return 'fauna.mite-skitter';
     case 'MitesDropped': return null;
     case 'PilotSet': return null;
+    case 'FireModeSet': return null;
     // M6-COMBAT-04: a hostile shot going past you whooshes (at most one in 0.4 s); your own misses stay silent, so your
     // fire still sounds as big as it looks (M6-COMBAT-03). Side thrusters cough.
     case 'ShotMissed': return e.target === 'player' ? 'combat.near-miss' : null;
@@ -476,10 +477,11 @@ export function weaponCue(module: string): WeaponFire {
  * (a Precision edition faster), a beam at its cue's beat. The director keeps one cadence clock per slot.
  */
 export function playerFires(content: Content, state: GameState, aim: AimInput | null = null): readonly (WeaponFire & { readonly slot: string; readonly level: number })[] {
-  // Manual aim (src/domain/aim.ts): every gun firing toward the reticle sounds, on a hostile or into open space.
+  // Manual aim (src/domain/aim.ts): every gun firing toward the reticle sounds, on a hostile or into open space, and
+  // every Auto gun firing on its own (M7-COMBAT-FIREMODES).
   const enemy = hostileById(state, state.target);
   const firing = aim !== null
-    ? manualGuns(content, state, shipStats(content, state), aim, gunsLive(state)).filter((g) => g.firing).map((g) => g.weapon)
+    ? pilotGuns(content, state, shipStats(content, state), aim, gunsLive(state)).filter((g) => g.firing).map((g) => g.weapon)
     : !state.combat.firing || !enemy || state.dockedAt !== null || !gunsLive(state) ? [] : playerGunsOn(content, state, shipStats(content, state), enemy);
   return firing.map((w) => {
     const cue = weaponCue(w.module);

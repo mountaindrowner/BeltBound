@@ -2397,3 +2397,21 @@ dl.sim-card dd {
   max-width: 11em;
   text-align: right;
 }
+
+/* A gun's fire mode in the Workshop (M7-COMBAT-FIREMODES): its name, the two-way switch, and one line on what it does. */
+.fire-mode-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  padding: 4px 8px 6px;
+}
+
+.fire-mode-row .fire-mode-name {
+  color: var(--teal-3);
+}
+
+.fire-mode-row .fire-mode-line {
+  flex-basis: 100%;
+  margin: 0;
+}

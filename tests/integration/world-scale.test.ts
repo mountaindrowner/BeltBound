@@ -131,7 +131,7 @@ describe('save schema 22: the v21 world moved into the doubled sectors', () => {
     // (v25 added the Falserocks' state to `fauna`; v26 the side thrusters to `systems`.)
     const moved = ['schemaVersion', 'ship', 'asteroids', 'sectorRocks', 'colonies', 'encounter', 'scenarios', 'pilot', 'fauna'] as const;
     const rest = (x: Record<string, unknown>): Record<string, unknown> => Object.fromEntries(Object.entries(x).filter(([k]) => !(moved as readonly string[]).includes(k)));
-    expect(rest({ ...s, systems: { ...s.systems, strafe: undefined, sigils: undefined }, openedSpots: undefined, spotFees: undefined, hostileLog: undefined, hangar: s.hangar.map((sh) => ({ ...sh, openedSpots: undefined, spotFees: undefined })), markets: withoutNewListings(s.markets) } as unknown as Record<string, unknown>)).toEqual(rest(raw as unknown as Record<string, unknown>));
+    expect(rest({ ...s, systems: { ...s.systems, strafe: undefined, sigils: undefined }, openedSpots: undefined, spotFees: undefined, hostileLog: undefined, fireModes: undefined, hangar: s.hangar.map((sh) => ({ ...sh, openedSpots: undefined, spotFees: undefined })), markets: withoutNewListings(s.markets) } as unknown as Record<string, unknown>)).toEqual(rest(raw as unknown as Record<string, unknown>));
     expect({ ...s.encounter, wing: [], scripted: [] }).toEqual({ ...raw.encounter, wing: [], scripted: [] });
     assertInvariants(content, s);
     // It plays on: the convoy runs, the drone works, and a save mid-way round-trips exactly.
@@ -154,7 +154,7 @@ describe('save schema 22: the v21 world moved into the doubled sectors', () => {
       fauna: { nests: {} }, // v25 added the Falserocks' fields
       openedSpots: undefined, // v28 added the opened extra spots
       spotFees: undefined, // v29 added the fees paid for them
-      hostileLog: undefined, // v30 added PIP's log of hostiles fought
+      hostileLog: undefined, fireModes: undefined, // v30 added PIP's log of hostiles fought
       tick: 300,
       ship: { ...fresh.ship, x: 100, y: 50 },
       target: rock.id,

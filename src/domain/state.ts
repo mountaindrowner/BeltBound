@@ -2,6 +2,7 @@ import type { ShipState } from './flight.ts';
 import type { RandomState } from './random.ts';
 import type { DamageType, RandomEncounterKind, SpellDef, SubsystemId } from './content-types.ts';
 import type { MessageEntry } from './message-log.ts';
+import type { FireMode, FireModes } from './fire-modes.ts';
 
 export type Result<T> = { readonly ok: true; readonly value: T } | { readonly ok: false; readonly code: string; readonly detail: string };
 export const ok = <T>(value: T): Result<T> => ({ ok: true, value });
@@ -533,6 +534,8 @@ export interface StoredShip {
   readonly openedSpots: readonly string[];
   /** What was paid to open each of those spots, by spot id (M6-HARDPOINTS-03, schema 29): the broker refunds half on sale. */
   readonly spotFees: Readonly<Record<string, number>>;
+  /** The pilot's fire mode choices for this ship's guns (M7-COMBAT-FIREMODES, src/domain/fire-modes.ts); absent: every default. */
+  readonly fireModes?: FireModes | undefined;
   /** Hull in milli-points; shields are always full after a stay in the hangar. */
   readonly hull: number;
   readonly station: string;
@@ -636,6 +639,12 @@ export interface GameState {
    * Selling the ship refunds `resalePermille` of their sum (src/domain/extra-spots.ts `spotRefund`). Moves with the ship.
    */
   readonly spotFees: Readonly<Record<string, number>>;
+  /**
+   * The pilot's fire mode for each gun slot of the flown ship they have set (M7-COMBAT-FIREMODES, src/domain/fire-modes.ts):
+   * Auto guns fire on their own at the target, Manual guns at the reticle on their button, under Aim per gun. A slot not
+   * listed takes its mount's default. Optional on disk in schema 31 (saves before it load with {}). Moves with the ship.
+   */
+  readonly fireModes: FireModes;
   /** owned module instance id -> module definition id (fitted or in storage) */
   readonly modules: Readonly<Record<string, string>>;
   readonly nextInstance: number;
@@ -697,6 +706,8 @@ export interface GameState {
 export type GameEvent =
   /** The pilot's face or name changed (M6-PILOT-01). */
   | { readonly type: 'PilotSet'; readonly name: string; readonly portrait: string }
+  /** A gun slot's fire mode was set (M7-COMBAT-FIREMODES): Auto fires on its own at the target, Manual on its button. */
+  | { readonly type: 'FireModeSet'; readonly slot: string; readonly mode: FireMode }
   | { readonly type: 'OreExtracted'; readonly resource: string; readonly units: number; readonly asteroid: string }
   | { readonly type: 'MiningStarted'; readonly asteroid: string }
   | { readonly type: 'MiningStopped'; readonly reason: 'manual' | 'cargo-full' | 'out-of-range' | 'depleted' | 'docked' | 'no-tool' | 'woke' }

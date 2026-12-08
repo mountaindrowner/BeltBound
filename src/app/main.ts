@@ -47,12 +47,13 @@ import { voiceFile } from '../audio/voices.ts';
 import { renderAll, WebAudioEngine } from '../platform/audio/web-audio-engine.ts';
 import { startShipFxReview } from '../render/ship-fx-review.ts';
 import { actionsHeld, groupsFor, parseAimMode, parseBindings, serializeBindings, type AimMode, type FireBindings } from '../application/bindings.ts';
-import { withManualAim } from '../application/aim-views.ts';
+import { autoGunCount, withManualAim } from '../application/aim-views.ts';
 import { hostileById } from '../domain/hostiles.ts';
 import { COMBAT_TESTER } from './build-flags.ts';
 import { saveUnlessHeld } from '../application/save-service.ts';
 import { noteNames, pushTesterLog, setupDraft, draftSetup, type TesterDraft, type TesterLogEntry } from '../application/tester-views.ts';
 import { defaultSetup } from '../domain/tester.ts';
+import { shipStats } from '../domain/stats.ts';
 import { TesterBar } from '../ui/tester.ts';
 
 const MIRROR_KEY = 'beltborn.settings.mirror-controls';
@@ -350,7 +351,7 @@ async function boot(): Promise<void> {
   const doAction = (which: 'main' | 'second' | 'third' = 'main'): void => {
     // The flown game (M6-SIM-01: the battle sim's arena while a round runs); the commands go through dispatch either way.
     const flown = game.flight.state;
-    const target = manualAim() ? withManualAim(selectTarget(content, flown)) : selectTarget(content, flown);
+    const target = manualAim() ? withManualAim(selectTarget(content, flown), autoGunCount(content, flown)) : selectTarget(content, flown);
     const action = which === 'second' ? target?.secondary : which === 'third' ? target?.tertiary : target?.action;
     if (!target || !action || action.kind === 'none') return;
     const result =
@@ -651,7 +652,7 @@ async function boot(): Promise<void> {
       if (t === null) return { open: false };
       const s = t.state;
       const foes = [...(s.encounter.enemy === null ? [] : [s.encounter.enemy]), ...s.encounter.wing].map((e) => ({ id: e.id, def: e.def, x: e.x, y: e.y, hull: e.hull, shield: e.shield }));
-      return { open: true, lost: t.lost, posts: t.posts, setup: t.setup, tick: s.tick, sector: s.sectorId, hullId: s.hullId, fit: Object.fromEntries(Object.entries(s.fit).map(([slot, i]) => [slot, s.modules[i]])), ship: s.ship, combat: s.combat, heat: s.systems.heat, foes, rocks: s.asteroids.length, log: testerLog.map((e) => e.text) };
+      return { open: true, lost: t.lost, posts: t.posts, setup: t.setup, tick: s.tick, sector: s.sectorId, hullId: s.hullId, fit: Object.fromEntries(Object.entries(s.fit).map(([slot, i]) => [slot, s.modules[i]])), ship: s.ship, combat: s.combat, heat: s.systems.heat, foes, rocks: s.asteroids.length, log: testerLog.map((e) => e.text), target: s.target, fireModes: s.fireModes, guns: shipStats(content, s).weapons.map((w) => w.slot), shots: { ...testerShots } };
     };
     // QA: sprite lighting quality for A/B frame timing (M6-ART-LIGHT-01); render only, no game state.
     (window as unknown as { beltbornLighting: (q: 'full' | 'star' | 'off') => void }).beltbornLighting = (q) => scene.setLightQuality(q);
@@ -845,7 +846,7 @@ async function boot(): Promise<void> {
       }
       document.body.dataset['sector'] = game.state.sectorId;
       if (liveCounter % 6 === 0 && !panels.isOpen) drawSector(minimap, selectSectorMap(content, flown), { compact: true, waypoint: wp, selected: flown.target });
-      const targetView = manualAim() ? withManualAim(selectTarget(content, flown)) : selectTarget(content, flown);
+      const targetView = manualAim() ? withManualAim(selectTarget(content, flown), autoGunCount(content, flown)) : selectTarget(content, flown);
       const hudView = selectHud(content, flown);
       hud.setSpeed(speedGauge(content, flown));
       const bossView = selectBossBar(content, flown);
@@ -974,16 +975,19 @@ async function boot(): Promise<void> {
   // with a small bar of its own. It flies its own throwaway state; the real game waits and is never saved meanwhile.
   let testerDraft: TesterDraft = setupDraft(defaultSetup(content));
   let testerLog: readonly TesterLogEntry[] = [];
+  let testerShots: Record<number, number> = {};
   let testerNames: ReadonlyMap<string, string> = new Map();
-  const leaveTester = (): void => {
+  // `keepAim`: Back to setup keeps the tester's Aim pick for the next start (M7-COMBAT-FIREMODES found it reset to the
+  // Controls setting); leaving for the title forgets it.
+  const leaveTester = (keepAim = false): void => {
     game.closeTester();
-    testerAim = null;
+    if (!keepAim) testerAim = null;
     input.setManualMouse(manualAim());
     input.cancelAll();
     phaser.loop.sleep();
   };
   const testerToSetup = (): void => {
-    leaveTester();
+    leaveTester(true);
     front?.showTester();
   };
   const testerBar = new TesterBar(el('tester-bar'), el('tester-log'), {
@@ -1007,6 +1011,8 @@ async function boot(): Promise<void> {
     if (!game.testerOpen) return;
     testerNames = noteNames(content, state, testerNames);
     testerLog = pushTesterLog(testerLog, testerNames, state.tick, events);
+    // QA: shots each of your guns put out at hostiles (by fitting index), for the e2e probe (M7-COMBAT-FIREMODES).
+    for (const e of events) if ((e.type === 'ShotLanded' || e.type === 'ShotMissed') && e.shooter === 'player') testerShots[e.gun] = (testerShots[e.gun] ?? 0) + 1;
   });
   game.onTester((change) => {
     input.cancelAll();
@@ -1019,6 +1025,7 @@ async function boot(): Promise<void> {
     input.setManualMouse(manualAim());
     if (change.kind === 'opened') {
       testerLog = [];
+      testerShots = {};
       testerNames = noteNames(content, change.round.state, new Map());
     } else if (change.kind === 'respawned') {
       testerNames = noteNames(content, change.round.state, testerNames);

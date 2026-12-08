@@ -1,4 +1,4 @@
-import type { ReticleMark } from '../application/aim-views.ts';
+import type { AutoMark, ReticleMark } from '../application/aim-views.ts';
 import type { WeaponGroup } from '../domain/aim.ts';
 import { MAGIC_VIOLET } from './magic-palette.ts';
 
@@ -16,6 +16,10 @@ import { MAGIC_VIOLET } from './magic-palette.ts';
  * - The centre pixel is coral when the mark is on a hostile in reach, pale otherwise.
  * - Every lit pixel sits on a dark rim, so the mark reads over a bright moon or a nebula. Nothing moves under Reduce
  *   motion except the firing length, which is a state, not an animation.
+ * - The arms count Manual guns only (M7-COMBAT-FIREMODES). Guns set to Auto get one small square off the lower right
+ *   of the crosshair: teal (the HUD palette teal, apart from the violet arms) while any of them fires on its own,
+ *   slate while they hold.
+ *   No square when every gun is on Manual.
  */
 
 export interface ReticleRect {
@@ -35,6 +39,8 @@ export const RETICLE_COLOURS = {
   firing: MAGIC_VIOLET[5],
   centre: 0xd7e0de,
   onHostile: 0xef8269,
+  autoFiring: 0x74c5b3,
+  autoHolding: 0x435a73,
 } as const;
 
 /** Where each group's arm points: unit steps from the centre. */
@@ -43,6 +49,9 @@ const ARMS: Readonly<Record<WeaponGroup, readonly [number, number]>> = { left: [
 const GAP = 5;
 const ARM = 8;
 const FIRING_EXTRA = 2;
+/** The Auto guns' square: its size and where its top left sits (down and right of the centre). */
+const AUTO_SIZE = 3;
+const AUTO_AT = GAP + 2;
 
 /** How far the reticle reaches from its centre (gap, arm and firing length), for keeping other marks off it. */
 export const RETICLE_REACH = GAP + 1 + ARM + FIRING_EXTRA;
@@ -56,7 +65,7 @@ export function armColour(mark: ReticleMark | undefined): number | null {
 }
 
 /** The reticle's rectangles, relative to the aim point (dark rims first, then the lit pixels). */
-export function reticleRects(marks: readonly ReticleMark[], onHostile: boolean): ReticleRect[] {
+export function reticleRects(marks: readonly ReticleMark[], onHostile: boolean, auto: AutoMark | null = null): ReticleRect[] {
   const rims: ReticleRect[] = [];
   const lit: ReticleRect[] = [];
   const line = (dx: number, dy: number, from: number, length: number, colour: number): void => {
@@ -77,5 +86,10 @@ export function reticleRects(marks: readonly ReticleMark[], onHostile: boolean):
   }
   rims.push({ x: -1, y: -1, w: 3, h: 3, colour: RETICLE_COLOURS.rim });
   lit.push({ x: 0, y: 0, w: 1, h: 1, colour: onHostile ? RETICLE_COLOURS.onHostile : RETICLE_COLOURS.centre });
+  if (auto !== null && auto.guns > 0) {
+    // The Auto guns' square, in the quarter between the right and bottom arms, clear of both.
+    rims.push({ x: AUTO_AT - 1, y: AUTO_AT - 1, w: AUTO_SIZE + 2, h: AUTO_SIZE + 2, colour: RETICLE_COLOURS.rim });
+    lit.push({ x: AUTO_AT, y: AUTO_AT, w: AUTO_SIZE, h: AUTO_SIZE, colour: auto.firing > 0 ? RETICLE_COLOURS.autoFiring : RETICLE_COLOURS.autoHolding });
+  }
   return [...rims, ...lit];
 }

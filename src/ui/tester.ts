@@ -1,4 +1,6 @@
-import { TESTER_WORDS as W, testerSetupView, withHull, withModule, type TesterDraft, type TesterLogEntry } from '../application/tester-views.ts';
+import { TESTER_WORDS as W, testerSetupView, withFireModeDraft, withHull, withModule, type TesterDraft, type TesterLogEntry } from '../application/tester-views.ts';
+import { FIRE_MODE_WORDS as FW } from '../application/aim-views.ts';
+import type { FireMode } from '../domain/fire-modes.ts';
 import type { AimMode } from '../application/bindings.ts';
 import type { Content } from '../domain/content-types.ts';
 import { standardFit, type TesterCheats } from '../domain/tester.ts';
@@ -60,7 +62,10 @@ export function testerSheet(host: TesterSheetHost): HTMLElement {
       h('div', { class: 'tester-pic' }, spritePicture(v.hull.sprite, 72, 'ship', 'ours')),
       h('div', { class: 'grow' }, select('tester-hull', W.ship, v.hulls, v.hull.id, null, (id) => id !== null && set(withHull(content, draft, id))), h('div', { class: 'sub' }, v.hull.line)),
     );
-    const slots = v.slots.map((s) => h('div', { class: 'set-row', 'data-slot': s.slot }, h('span', { class: 'set-name' }, s.label), select(`tester-slot-${s.slot}`, s.label, s.options, s.current, W.empty, (id) => set(withModule(draft, s.slot, id)))));
+    // Each gun gets its fire mode beside it (M7-COMBAT-FIREMODES): one small switch, Auto or Manual.
+    const modeButton = (slot: string, label: string, mode: FireMode): HTMLElement =>
+      h('button', { type: 'button', id: `tester-mode-${slot}`, class: `tester-mode ${mode}`, 'aria-label': `${label}, ${FW.label}: ${mode === 'auto' ? FW.auto : FW.manual}`, title: mode === 'auto' ? FW.autoLine : FW.manualLine, click: () => set(withFireModeDraft(draft, slot, mode === 'auto' ? 'manual' : 'auto')) }, mode === 'auto' ? FW.auto : FW.manual);
+    const slots = v.slots.map((s) => h('div', { class: 'set-row', 'data-slot': s.slot }, h('span', { class: 'set-name' }, s.label), select(`tester-slot-${s.slot}`, s.label, s.options, s.current, W.empty, (id) => set(withModule(draft, s.slot, id))), s.fireMode === null ? null : modeButton(s.slot, s.label, s.fireMode)));
     const power = h('span', { class: `tester-power${v.power.used > v.power.budget ? ' warn' : ''}`, id: 'tester-power' }, `Power ${v.power.used}/${v.power.budget}`);
     const foes = v.groups.map((g, i) =>
       h(
@@ -82,7 +87,7 @@ export function testerSheet(host: TesterSheetHost): HTMLElement {
     const cheat = (key: keyof TesterCheats): void => set({ ...draft, cheats: { ...draft.cheats, [key]: !draft.cheats[key] } });
     const aim = host.aim();
     const options = [
-      aim === null ? null : toggle('tester-aim', W.aim, 'attack', aim === 'manual', () => { host.toggleAim(); host.cue('ui.select'); draw(); }, ['Manual', 'Auto']),
+      aim === null ? null : toggle('tester-aim', W.aim, 'attack', aim === 'manual', () => { host.toggleAim(); host.cue('ui.select'); draw(); }, [FW.aimPerGun, FW.aimAll]),
       toggle('tester-keep-hull', W.keepHull, 'hull', draft.cheats.keepHull, () => cheat('keepHull')),
       toggle('tester-arcshell', W.endlessArcshell, 'shield', draft.cheats.endlessArcshell, () => cheat('endlessArcshell')),
       toggle('tester-no-heat', W.noHeat, 'heat', draft.cheats.noHeat, () => cheat('noHeat')),

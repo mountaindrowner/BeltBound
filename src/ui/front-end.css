@@ -510,3 +510,25 @@
 .title-row .title-tester {
   border-style: dashed;
 }
+
+/* A gun's fire mode beside its slot in the tester (M7-COMBAT-FIREMODES): Auto in teal, Manual in violet like the reticle. */
+.tester-setup .tester-mode {
+  flex: 0 0 auto;
+  min-width: 64px;
+  min-height: 40px;
+  padding: 0 8px;
+  font: inherit;
+  font-size: 0.82em;
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+
+.tester-setup .tester-mode.auto {
+  color: var(--teal-4);
+  border-color: var(--teal-3);
+}
+
+.tester-setup .tester-mode.manual {
+  color: var(--steel-4);
+}

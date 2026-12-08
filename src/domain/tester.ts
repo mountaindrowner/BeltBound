@@ -7,6 +7,7 @@ import { FOUND_PREFIX, windowOf } from './random-encounters.ts';
 import { arenaGround, DUEL_DISTANCE, pinned, postBoss, postDuel, SIM_BOSS_RADIUS, SIM_COMMANDS, SIM_START, SIM_SECTOR, towEvent, WING_SPACING } from './sim.ts';
 import { fail, ok, type EnemyState, type GameEvent, type GameState, type Result } from './state.ts';
 import { evaluateFit, shipStats, slotBlocker } from './stats.ts';
+import { fireModesProblem, type FireModes } from './fire-modes.ts';
 import { stepWorld, type WorldRules } from './world-step.ts';
 
 /**
@@ -53,6 +54,8 @@ export const NO_CHEATS: TesterCheats = Object.freeze({ keepHull: false, endlessA
 export interface TesterSetup {
   readonly hull: string;
   readonly fit: Readonly<Record<string, string>>;
+  /** Fire mode per gun slot (M7-COMBAT-FIREMODES, src/domain/fire-modes.ts); a slot not listed takes its mount's default. */
+  readonly fireModes?: FireModes | undefined;
   readonly enemies: readonly string[];
   readonly distance: number;
   readonly cheats: TesterCheats;
@@ -143,6 +146,7 @@ export function testerBlocker(content: Content, setup: TesterSetup): string | nu
   }
   const stats = evaluateFit(content, setup.hull, Object.values(setup.fit), Object.keys(setup.fit));
   if (stats.powerUsed > stats.powerBudget) return `Power deficit: needs ${stats.powerUsed}/${stats.powerBudget}`;
+  if (setup.fireModes !== undefined && fireModesProblem(content, { hullId: setup.hull }, setup.fireModes) !== null) return 'Bad fire modes';
   if (!Array.isArray(setup.enemies) || setup.enemies.length < 1) return 'Pick at least one enemy';
   if (setup.enemies.length > TESTER_MAX_FOES) return `${TESTER_MAX_FOES} enemies at most`;
   const fieldable = new Set(testerFoes(content).map((d) => d.id));
@@ -221,7 +225,7 @@ export function startTester(content: Content, setup: TesterSetup, round: number)
   }
   const reputation: Record<string, number> = {};
   for (const id of setup.enemies) reputation[content.enemies.get(id)!.faction] = -100;
-  const base: GameState = { ...fresh, hullId: hull.id, shipName: hull.name, openedSpots: [], spotFees: {} };
+  const base: GameState = { ...fresh, hullId: hull.id, shipName: hull.name, openedSpots: [], spotFees: {}, fireModes: { ...(setup.fireModes ?? {}) } };
   let s = arenaGround(content, base, { seed: hashText(`tester|${setup.hull}|${round}`), modules, fit, flags: {}, reputation, asteroids: coverRocks(content, setup) });
   s = holdFinds(content, postFoes(content, s, setup, 1));
   return ok({ setup, round, state: cheated(content, setup.cheats, s), posts: 1, lost: false });

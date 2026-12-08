@@ -1,4 +1,5 @@
 import type { Content, HullSlotDef } from '../domain/content-types.ts';
+import { defaultFireMode, withFireMode, type FireMode, type FireModes } from '../domain/fire-modes.ts';
 import { hostiles } from '../domain/hostiles.ts';
 import type { GameEvent, GameState } from '../domain/state.ts';
 import { evaluateFit } from '../domain/stats.ts';
@@ -50,13 +51,15 @@ export interface FoeGroup {
 export interface TesterDraft {
   readonly hull: string;
   readonly fit: Readonly<Record<string, string>>;
+  /** Fire mode per gun slot (M7-COMBAT-FIREMODES); a slot not listed takes its mount's default. */
+  readonly fireModes?: FireModes | undefined;
   readonly groups: readonly FoeGroup[];
   readonly distance: number;
   readonly cheats: TesterCheats;
 }
 
 export function draftSetup(draft: TesterDraft): TesterSetup {
-  return { hull: draft.hull, fit: draft.fit, enemies: draft.groups.flatMap((g) => Array.from({ length: Math.max(0, g.count) }, () => g.def)), distance: draft.distance, cheats: draft.cheats };
+  return { hull: draft.hull, fit: draft.fit, ...(draft.fireModes === undefined ? {} : { fireModes: draft.fireModes }), enemies: draft.groups.flatMap((g) => Array.from({ length: Math.max(0, g.count) }, () => g.def)), distance: draft.distance, cheats: draft.cheats };
 }
 
 export function setupDraft(setup: TesterSetup): TesterDraft {
@@ -66,12 +69,17 @@ export function setupDraft(setup: TesterSetup): TesterDraft {
     if (last && last.def === id) groups[groups.length - 1] = { def: id, count: last.count + 1 };
     else groups.push({ def: id, count: 1 });
   }
-  return { hull: setup.hull, fit: setup.fit, groups, distance: setup.distance, cheats: setup.cheats };
+  return { hull: setup.hull, fit: setup.fit, ...(setup.fireModes === undefined ? {} : { fireModes: setup.fireModes }), groups, distance: setup.distance, cheats: setup.cheats };
 }
 
-/** The draft with another ship: that hull's Standard guns, the rest emptied (the old fit may not fit it). */
+/** The draft with another ship: that hull's Standard guns, the rest emptied (the old fit may not fit it), every gun on its default mode. */
 export function withHull(content: Content, draft: TesterDraft, hull: string): TesterDraft {
-  return content.hulls.has(hull) ? { ...draft, hull, fit: standardFit(content, hull) } : draft;
+  return content.hulls.has(hull) ? { ...draft, hull, fit: standardFit(content, hull), fireModes: {} } : draft;
+}
+
+/** The draft with the gun in `slot` on `mode` (M7-COMBAT-FIREMODES). */
+export function withFireModeDraft(draft: TesterDraft, slot: string, mode: FireMode): TesterDraft {
+  return { ...draft, fireModes: withFireMode(draft.fireModes ?? {}, slot, mode) };
 }
 
 /** The draft with `module` in `slot` (null: emptied). */
@@ -92,6 +100,8 @@ export interface SlotView {
   readonly label: string;
   readonly current: string | null;
   readonly options: readonly { readonly id: string; readonly label: string }[];
+  /** The fitted gun's fire mode (its toggle), or null when the slot holds no gun (M7-COMBAT-FIREMODES). */
+  readonly fireMode: FireMode | null;
 }
 
 export interface TesterSetupView {
@@ -119,7 +129,10 @@ export function testerSetupView(content: Content, draft: TesterDraft): TesterSet
     counters[s.type] = (counters[s.type] ?? 0) + 1;
     const n = counters[s.type]!;
     const label = s.type === 'weapon' ? `Gun ${n} · ${MOUNT_WORDS[s.mount ?? 'fixed'] ?? s.mount}` : s.type === 'sigil' ? `Sigil ${n}` : `Utility ${n}`;
-    return { slot: s.id, kind: s.type, label, current: draft.fit[s.id] ?? null, options: testerChoices(content, hull.id, s.id).map((m) => ({ id: m.id, label: m.name })) };
+    const current = draft.fit[s.id] ?? null;
+    const weapon = current === null ? undefined : content.modules.get(current)?.effects.weapon;
+    const fireMode = weapon === undefined ? null : (draft.fireModes?.[s.id] ?? defaultFireMode(s.mount ?? 'fixed', weapon.missile != null));
+    return { slot: s.id, kind: s.type, label, current, options: testerChoices(content, hull.id, s.id).map((m) => ({ id: m.id, label: m.name })), fireMode };
   });
   const stats = evaluateFit(content, hull.id, Object.values(draft.fit).filter((m) => content.modules.has(m)), Object.keys(draft.fit).filter((s) => content.modules.has(draft.fit[s]!)));
   const foeCount = draft.groups.reduce((n, g) => n + g.count, 0);

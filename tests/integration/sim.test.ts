@@ -362,7 +362,7 @@ describe('save schema 30: PIP’s log of hostiles fought', () => {
     expect(ninthMarket).toEqual({ version: 1, stock: {} });
     const { 'seen.station.drift.ninth': charted, ...flags } = s.flags;
     expect(charted).toBe(s.flags['jackal.done'] === true ? true : undefined);
-    expect({ ...s, schemaVersion: 29, hostileLog: undefined, systems: { ...s.systems, sigils: undefined }, asteroids: [], markets, flags }).toEqual({ ...raw, hostileLog: undefined, asteroids: [] });
+    expect({ ...s, schemaVersion: 29, hostileLog: undefined, fireModes: undefined, systems: { ...s.systems, sigils: undefined }, asteroids: [], markets, flags }).toEqual({ ...raw, hostileLog: undefined, asteroids: [] });
     assertInvariants(content, s);
     const back = decodeSave(encodeSave(s, 9, 2, content), content);
     expect(back.ok && back.value.state).toEqual(s);

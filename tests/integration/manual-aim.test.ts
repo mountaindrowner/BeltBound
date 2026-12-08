@@ -35,7 +35,10 @@ const KESTREL = 'hull.union.kestrel'; // one fixed nose gun weapon-1 (9, -18)
 const HOLD = { thrust: { x: 0, y: 0 }, brake: true } as const;
 const SECOND = 30;
 
-/** A pilot in open Shale space flying `hull` with `fit`, heading north, raids off. */
+/**
+ * A pilot in open Shale space flying `hull` with `fit`, heading north, raids off. Every gun slot is set to Manual: these
+ * tests are about the reticle and the buttons (M7-COMBAT-FIREMODES puts turrets on Auto by default; see fire-modes.test.ts).
+ */
 function pilot(c: Content, hull: string, fit: Readonly<Record<string, string>>): GameState {
   let s = must(c, openWorld(createNewGame(c)), { type: 'SkipTutorial' });
   s = enterSector(c, s, SHALE, -1500, 1350, 0, []);
@@ -45,7 +48,8 @@ function pilot(c: Content, hull: string, fit: Readonly<Record<string, string>>):
     modules[`module-instance.${400 + i}`] = m;
     slots[slot] = `module-instance.${400 + i}`;
   });
-  s = { ...s, hullId: hull, modules: { ...s.modules, ...modules }, fit: slots, fitVersion: s.fitVersion + 1, asteroids: [], encounter: { ...s.encounter, nextSpawnTick: null } };
+  const fireModes = Object.fromEntries(c.hulls.get(hull)!.slots.filter((x) => x.type === 'weapon').map((x) => [x.id, 'manual' as const]));
+  s = { ...s, hullId: hull, modules: { ...s.modules, ...modules }, fit: slots, fitVersion: s.fitVersion + 1, fireModes, asteroids: [], encounter: { ...s.encounter, nextSpawnTick: null } };
   const stats = shipStats(c, s);
   return { ...s, combat: { hull: stats.hullMax * 1000, shield: stats.shieldMax * 1000, lastHitTick: 0, firing: false } };
 }

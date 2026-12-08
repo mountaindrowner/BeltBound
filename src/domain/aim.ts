@@ -2,7 +2,10 @@ import { arcsContain } from './arc-set.ts';
 import { relativeBearing, slotHardpoint } from './arcs.ts';
 import type { Content } from './content-types.ts';
 import { firesOn } from './damage.ts';
+import { gunFireMode, type FireMode } from './fire-modes.ts';
 import { hostiles } from './hostiles.ts';
+import { aimedAt, coreGuarded } from './parts.ts';
+import { engages } from './patrols.ts';
 import type { EnemyState, GameState } from './state.ts';
 import type { FittedWeapon, ShipStats } from './stats.ts';
 
@@ -17,6 +20,10 @@ import type { FittedWeapon, ShipStats } from './stats.ts';
  * The aim is per-tick input, like the stick (`FlightInput.aim`): the application holds it (src/application/game.ts
  * `Game.aim`, validated by `aimProblem`) and passes it into every tick. Nothing here is saved, nothing keeps state,
  * and with no aim (Auto, the default) combat is exactly what it was.
+ *
+ * Fire modes (M7-COMBAT-FIREMODES, src/domain/fire-modes.ts): with an aim (Aim per gun), only the guns set to Manual
+ * answer the reticle and the group buttons. The guns set to Auto fire on their own at the auto-aim's hostile
+ * (`autoFireHostile`: the selected one, or the limb guarding it) while it is in their range and arc, as gunners do.
  */
 
 /** A gun's group: its side of the hull, the guns on the centre line, or the missile racks. */
@@ -120,38 +127,80 @@ export function aimedHostile(content: Content, state: Pick<GameState, 'ship' | '
   return first;
 }
 
+/**
+ * May the Auto guns fire on this hostile now, under Aim per gun? It is the selected one (or the limb guarding the
+ * selected core: `aimedAt`), not a core its limbs still guard, still flying, not knocked out (a disabled prize is not
+ * shot to pieces; a Manual gun can finish it), and not a patrol that is not fighting you (opening fire on one stays the
+ * pilot's choice, with a Manual gun). In flight, out of conversation.
+ */
+export function autoMayFire(content: Content, state: GameState, enemy: EnemyState): boolean {
+  if (state.dockedAt !== null || state.dialogue !== null || enemy.hull <= 0 || state.tick < enemy.disabledUntilTick || !aimedAt(state, enemy)) return false;
+  const def = content.enemies.get(enemy.def);
+  if (def === undefined) return false;
+  if (state.encounter.enemy?.id === enemy.id && coreGuarded(def, state, enemy)) return false;
+  return engages(def, enemy, state);
+}
+
+/** The hostile the Auto guns fire on under Aim per gun (`autoMayFire`), or null. */
+export function autoFireHostile(content: Content, state: GameState): EnemyState | null {
+  return hostiles(state).find((e) => autoMayFire(content, state, e)) ?? null;
+}
+
 /** One fitted gun under manual aim this tick. */
 export interface ManualGun {
   readonly weapon: FittedWeapon;
   /** Fitting index (the combat step's stagger and the battle sim's tally use it). */
   readonly index: number;
   readonly group: WeaponGroup;
-  /** Its group is held down. */
+  /** Its fire mode (src/domain/fire-modes.ts): Manual answers the reticle and its group; Auto fires on its own. */
+  readonly mode: FireMode;
+  /** Its group is held down (always false for an Auto gun: the buttons do not reach it). */
   readonly held: boolean;
-  /** The reticle is inside the gun's own arcs: it can bear on it. */
+  /** It can bear: a Manual gun on the reticle, an Auto gun on its hostile (inside the gun's own arcs). */
   readonly bears: boolean;
-  /** The hostile its shots go to (the aimed one, inside this gun's range), or null: it fires into open space. */
+  /**
+   * The hostile its shots go to, inside this gun's range: for a Manual gun the aimed one, or null when it fires into
+   * open space; for an Auto gun the auto-aim's hostile, or null when it holds.
+   */
   readonly target: EnemyState | null;
-  /** It is firing this tick: held, bearing, guns live, in flight; a missile rack also needs a hostile to lock. */
+  /**
+   * It is firing this tick, guns live and in flight. Manual: held and bearing (a missile rack also needs a hostile to
+   * lock). Auto: bearing on its hostile, in range.
+   */
   readonly firing: boolean;
 }
 
 /**
- * Every fitted gun under the pilot's aim, in slot order: its group, whether it is held and bears on the reticle, what it
- * would hit, and whether it fires. `live`: the guns may fire at all (src/domain/combat.ts `gunsLive`, passed in so
- * this module does not import the combat step). The combat step, the renderer and the audio all read this.
+ * Every fitted gun under the pilot's aim, in slot order: its mode and group, whether it is held and bears, what it would
+ * hit, and whether it fires. `live`: the guns may fire at all (src/domain/combat.ts `gunsLive`, passed in so this
+ * module does not import the combat step). `auto`: the hostile the Auto guns fire on (`autoFireHostile`; null: they
+ * hold). The combat step, the renderer and the audio all read this.
  */
-export function manualGuns(content: Content, state: Pick<GameState, 'ship' | 'encounter' | 'hullId' | 'openedSpots' | 'dockedAt'>, stats: ShipStats, aim: AimInput, live: boolean, aimed: EnemyState | null = aimedHostile(content, state, aim)): ManualGun[] {
+export function manualGuns(content: Content, state: Pick<GameState, 'ship' | 'encounter' | 'hullId' | 'openedSpots' | 'dockedAt' | 'fireModes'>, stats: ShipStats, aim: AimInput, live: boolean, aimed: EnemyState | null = aimedHostile(content, state, aim), auto: EnemyState | null = null): ManualGun[] {
   const bearing = relativeBearing(state.ship.heading, state.ship.x, state.ship.y, aim.x, aim.y);
   const distance = aimed === null ? Infinity : Math.hypot(aimed.x - state.ship.x, aimed.y - state.ship.y);
+  const autoBearing = auto === null ? 0 : relativeBearing(state.ship.heading, state.ship.x, state.ship.y, auto.x, auto.y);
+  const autoDistance = auto === null ? Infinity : Math.hypot(auto.x - state.ship.x, auto.y - state.ship.y);
+  const flying = live && state.dockedAt === null;
   return stats.weapons.map((weapon, index) => {
     const group = weaponGroup(content, state, weapon);
+    const mode = gunFireMode(state.fireModes, weapon);
+    if (mode === 'auto') {
+      const bears = auto !== null && arcsContain(weapon.arcs, autoBearing);
+      const target = auto !== null && autoDistance <= weapon.def.range ? auto : null;
+      return { weapon, index, group, mode, held: false, bears, target, firing: flying && bears && target !== null };
+    }
     const held = aim.held.includes(group);
     const bears = arcsContain(weapon.arcs, bearing);
     const target = aimed !== null && distance <= weapon.def.range ? aimed : null;
-    const firing = held && bears && live && state.dockedAt === null && (weapon.def.missile === null || target !== null);
-    return { weapon, index, group, held, bears, target, firing };
+    const firing = held && bears && flying && (weapon.def.missile === null || target !== null);
+    return { weapon, index, group, mode, held, bears, target, firing };
   });
+}
+
+/** Every fitted gun under Aim per gun with the Auto guns on the auto-aim's hostile: what the renderer and the audio read. */
+export function pilotGuns(content: Content, state: GameState, stats: ShipStats, aim: AimInput, live: boolean): ManualGun[] {
+  return manualGuns(content, state, stats, aim, live, aimedHostile(content, state, aim), autoFireHostile(content, state));
 }
 
 /** The guns firing on one hostile this tick (in slot order), out of `manualGuns`. */

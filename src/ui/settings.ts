@@ -1,4 +1,5 @@
 import { h } from './dom.ts';
+import { FIRE_MODE_WORDS } from '../application/aim-views.ts';
 import { codeLabel, DEFAULT_BINDINGS, FIRE_ACTIONS, rebind, unbind, type AimMode, type FireAction, type FireBindings } from '../application/bindings.ts';
 import type { SoundSettings } from './panels.ts';
 import { ico, type IconName } from './sheet.ts';
@@ -80,7 +81,10 @@ function listenOnce(done: (code: string | null) => void): () => void {
   return stop;
 }
 
-/** The Controls section (M7-COMBAT-ACTIVE): Aim (Auto or Manual) and one row per fire action with two slots each. */
+/**
+ * The Controls section (M7-COMBAT-ACTIVE): Aim (All automatic, or Per gun since M7-COMBAT-FIREMODES: each gun on its own
+ * fire mode) and one row per fire action with two slots each.
+ */
 function controlsSection(c: ControlSettings, id: (inGame: string, title: string) => string, rerender: () => void): HTMLElement[] {
   if (!c.available()) return [];
   const manual = c.aimMode() === 'manual';
@@ -119,9 +123,9 @@ function controlsSection(c: ControlSettings, id: (inGame: string, title: string)
       'div',
       { class: 'set-row' },
       h('span', { class: 'set-name' }, ico('lock'), 'Aim'),
-      h('button', { type: 'button', id: id('btn-aim-mode', 'title-aim-mode'), class: 'toggle', role: 'switch', 'aria-checked': String(manual), 'aria-pressed': String(manual), 'aria-label': `Aim: ${manual ? 'Manual' : 'Auto'}`, click: () => { c.toggleAimMode(); rerender(); } }, h('i', {}), h('span', {}, manual ? 'Manual' : 'Auto')),
+      h('button', { type: 'button', id: id('btn-aim-mode', 'title-aim-mode'), class: 'toggle', role: 'switch', 'aria-checked': String(manual), 'aria-pressed': String(manual), 'aria-label': `Aim: ${manual ? FIRE_MODE_WORDS.aimPerGun : FIRE_MODE_WORDS.aimAll}`, click: () => { c.toggleAimMode(); rerender(); } }, h('i', {}), h('span', {}, manual ? FIRE_MODE_WORDS.aimPerGun : FIRE_MODE_WORDS.aimAll)),
     ),
-    h('div', { class: 'set-row set-note' }, h('span', { class: 'sub' }, manual ? 'The mouse aims. A gun fires only if it can turn that way.' : 'Select a target and press FIRE. Your guns aim themselves.')),
+    h('div', { class: 'set-row set-note' }, h('span', { class: 'sub' }, manual ? FIRE_MODE_WORDS.aimPerGunNote : FIRE_MODE_WORDS.aimAllNote)),
     ...FIRE_ACTIONS.map((a) => h('div', { class: `set-row bind-row${manual ? '' : ' idle'}` }, h('span', { class: 'set-name' }, FIRE_ACTION_LABELS[a]), slotButton(a, 0), slotButton(a, 1))),
     h(
       'div',

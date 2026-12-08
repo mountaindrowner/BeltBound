@@ -3,6 +3,8 @@ import { selectSectorMap } from '../application/navigation.ts';
 import { selectCargo } from '../application/menu-views.ts';
 import { selectContracts, selectExpeditions, selectHangar, selectSanctum, selectTrade, selectWorkshop, type ContractView, type LockedSpotView, type ModuleOffer, type SlotView, type StatCell, type TradeRow } from '../application/selectors.ts';
 import { HULL_ROLES, type HullRole } from '../domain/content-types.ts';
+import type { FireMode } from '../domain/fire-modes.ts';
+import { FIRE_MODE_WORDS } from '../application/aim-views.ts';
 import { contactReadings } from '../domain/species.ts';
 import { h } from './dom.ts';
 import { fleetBlock, shipCallout, spritePicture } from './hub.ts';
@@ -235,6 +237,7 @@ function workshopPage(host: PanelHost): HTMLElement {
     const unblocked = slot.offers.find((o) => o.blocked === null);
     const focus = host.focus !== null && keys.includes(host.focus) ? host.focus : (unblocked?.module.id ?? keys[0] ?? null);
     list.push(listHead(`${slot.slot.toUpperCase()} · ${slot.type}${slot.spot ? ` · ${slot.spot}` : ''}`));
+    if (slot.fireMode) list.push(fireModeRow(host, slot.slot, slot.fireMode.mode));
     if (slot.fitted) list.push(listRow({ key: 'fitted', icon: 'workshop', label: slot.fitted.name, badge: 'fitted', badgeTone: 'good' }, focus === 'fitted', (k) => host.select(k)));
     if (slot.offers.length === 0) list.push(note('Nothing else fits this socket here.'));
     for (const o of slot.offers) list.push(listRow({ key: o.module.id, icon: o.instance !== null ? 'cargo' : 'credits', label: o.module.name, badge: o.instance !== null ? 'owned' : fmt(o.price), badgeTone: o.blocked ? 'warn' : null, dim: o.blocked !== null, attrs: { 'data-offer': o.module.id, 'data-offer-slot': slot.slot } }, focus === o.module.id, (k) => host.select(k)));
@@ -270,6 +273,25 @@ function workshopPage(host: PanelHost): HTMLElement {
     h('div', { class: 'ws-strip' }, strip),
     h('div', { class: 'ld-list' }, ...list, statsAt === 'list' ? rest : null),
     h('div', { class: 'ld-detail' }, h('button', { type: 'button', class: 'ld-back', click: () => host.toList() }, ico('back'), h('span', {}, 'List')), detail, statsAt === 'detail' ? rest : null),
+  );
+}
+
+/**
+ * The gun's fire mode toggle (M7-COMBAT-FIREMODES): Auto fires on its own at the target, Manual at the mouse on its
+ * button, under Aim per gun. One small two-way switch under the socket's heading, through the SetGunFireMode command.
+ */
+function fireModeRow(host: PanelHost, slot: string, mode: FireMode): HTMLElement {
+  const W = FIRE_MODE_WORDS;
+  const pick = (key: string): void => {
+    if (key === mode) return;
+    host.run(host.game.dispatch({ type: 'SetGunFireMode', slot, mode: key as FireMode }));
+  };
+  return h(
+    'div',
+    { class: 'fire-mode-row', 'data-fire-mode': slot },
+    h('span', { class: 'fire-mode-name' }, W.label),
+    segmented(`${W.label}: ${slot}`, [{ key: 'auto', text: W.auto, attrs: { id: `fire-mode-${slot}-auto` } }, { key: 'manual', text: W.manual, attrs: { id: `fire-mode-${slot}-manual` } }], mode, pick),
+    h('p', { class: 'sub fire-mode-line' }, `${mode === 'auto' ? W.autoLine : W.manualLine} ${W.when}`),
   );
 }
 
