@@ -321,7 +321,7 @@ const html = `<!doctype html>
 <body>
 <main>
   <h1>Humstone shimmer (Magitech R6)</h1>
-  <p class="lede">Each sound before and after the shimmer, rendered offline from the game's own numbers (candidate). Headphones or a phone speaker both help. Levels are at full sliders (the group levels the game mixes at), before the limiter.</p>
+  <p class="lede">Each sound before and after the shimmer, rendered offline from the game's own numbers (candidate). Before: no shimmer. After: the smaller pass (2026-12-08, after "too big"): every shimmer about 5 dB down with shorter rings, the ripple ward and the Arcshell back about 8 dB down and quicker, the power-down about half a second. Headphones or a phone speaker both help. Levels are at full sliders (the group levels the game mixes at), before the limiter.</p>
 ${cards}
 </main>
 <script>

@@ -543,7 +543,7 @@
     },
     {
       "id": "combat.autocannon",
-      "shimmer": { "voice": "conjure-autocannon", "gain": 0.22 },
+      "shimmer": { "voice": "conjure-autocannon", "gain": 0.124 },
       "group": "effects",
       "gain": 1,
       "layers": [
@@ -589,7 +589,7 @@
     },
     {
       "id": "combat.pulse-laser",
-      "shimmer": { "voice": "conjure-pulse", "gain": 0.16 },
+      "shimmer": { "voice": "conjure-pulse", "gain": 0.09 },
       "group": "effects",
       "gain": 0.59,
       "layers": [
@@ -621,7 +621,7 @@
     },
     {
       "id": "combat.ion",
-      "shimmer": { "voice": "conjure-ion", "gain": 0.18 },
+      "shimmer": { "voice": "conjure-ion", "gain": 0.101 },
       "group": "effects",
       "gain": 0.36,
       "layers": [
@@ -692,7 +692,7 @@
     },
     {
       "id": "combat.shield-hit",
-      "shimmer": { "voice": "ward", "gain": 0.13 },
+      "shimmer": { "voice": "ward", "gain": 0.073 },
       "group": "effects",
       "gain": 0.34,
       "layers": [
@@ -1960,7 +1960,7 @@
     },
     {
       "id": "combat.railgun",
-      "shimmer": { "voice": "conjure-railgun", "gain": 0.22 },
+      "shimmer": { "voice": "conjure-railgun", "gain": 0.124 },
       "group": "effects",
       "ui": false,
       "gain": 0.5,
@@ -2009,7 +2009,7 @@
     },
     {
       "id": "combat.plasma",
-      "shimmer": { "voice": "conjure-plasma", "gain": 0.15 },
+      "shimmer": { "voice": "conjure-plasma", "gain": 0.084 },
       "group": "effects",
       "ui": false,
       "gain": 0.54,
@@ -4199,7 +4199,7 @@
       "id": "spell.cast",
       "group": "effects",
       "gain": 0.45,
-      "shimmer": { "voice": "cast", "gain": 0.25 },
+      "shimmer": { "voice": "cast", "gain": 0.141 },
       "layers": [
         { "kind": "tone", "wave": "sine", "from": 1319, "to": 1976, "start": 0, "attack": 0.3, "hold": 0.6, "release": 0.4, "gain": 0.35, "vibrato": { "rate": 7, "depth": 0.02 } },
         { "kind": "tone", "wave": "triangle", "from": 1760, "to": 2637, "start": 0.1, "attack": 0.3, "hold": 0.6, "release": 0.4, "gain": 0.25 },
@@ -4212,7 +4212,7 @@
       "id": "spell.fold",
       "group": "effects",
       "gain": 0.35,
-      "shimmer": { "voice": "fold", "gain": 0.16 },
+      "shimmer": { "voice": "fold", "gain": 0.09 },
       "layers": [
         { "kind": "tone", "wave": "sine", "from": 300, "to": 900, "start": 0, "attack": 0.05, "hold": 0.2, "release": 0.3, "gain": 0.6, "vibrato": { "rate": 9, "depth": 0.05 } },
         { "kind": "noise", "color": "white", "start": 0, "attack": 0.05, "hold": 0.1, "release": 0.3, "gain": 0.3, "filter": { "type": "bandpass", "from": 600, "to": 3000, "q": 2 } }
@@ -4223,7 +4223,7 @@
       "id": "spell.arc",
       "group": "effects",
       "gain": 0.36,
-      "shimmer": { "voice": "arc", "gain": 0.22 },
+      "shimmer": { "voice": "arc", "gain": 0.124 },
       "body": { "family": "ion", "gain": 0.4 },
       "layers": [
         { "kind": "tone", "wave": "sine", "from": 520, "to": 900, "attack": 0.005, "hold": 0.08, "release": 0.1, "gain": 0.7, "vibrato": { "rate": 38, "depth": 0.12 } },
@@ -4235,7 +4235,7 @@
       "id": "spell.sunseed",
       "group": "effects",
       "gain": 0.7,
-      "shimmer": { "voice": "sunseed", "gain": 0.28 },
+      "shimmer": { "voice": "sunseed", "gain": 0.157 },
       "layers": [
         { "kind": "noise", "color": "brown", "attack": 0.003, "hold": 0.12, "release": 0.9, "gain": 1, "filter": { "type": "lowpass", "from": 2400, "to": 120, "q": 0.9 } },
         { "kind": "tone", "wave": "sine", "from": 90, "to": 30, "attack": 0.003, "hold": 0.1, "release": 0.6, "gain": 0.8 },
@@ -4247,21 +4247,21 @@
       "id": "spell.ripple",
       "group": "effects",
       "gain": 0.3,
-      "shimmer": { "voice": "ripple", "gain": 0.11 },
+      "shimmer": { "voice": "ripple", "gain": 0.044 },
       "layers": []
     },
     {
       "id": "combat.arcshell-down",
       "group": "effects",
       "gain": 0.4,
-      "shimmer": { "voice": "collapse", "gain": 0.32 },
+      "shimmer": { "voice": "collapse", "gain": 0.18 },
       "layers": []
     },
     {
       "id": "combat.arcshell-up",
       "group": "effects",
       "gain": 0.3,
-      "shimmer": { "voice": "restore", "gain": 0.16 },
+      "shimmer": { "voice": "restore", "gain": 0.064 },
       "layers": []
     }
   ],
@@ -4697,7 +4697,7 @@
       }
     }
   ],
-  "shimmerLoops": { "engine": { "group": "ambience", "gain": 0.06 }, "beam": { "group": "effects", "gain": 0.04 } },
+  "shimmerLoops": { "engine": { "group": "ambience", "gain": 0.034 }, "beam": { "group": "effects", "gain": 0.022 } },
   "music": [
     {
       "id": "music.anchor-of-home",

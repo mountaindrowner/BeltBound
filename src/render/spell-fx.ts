@@ -46,6 +46,12 @@ export const SPELL_FX = {
   wardGap: 5,
   wardHeight: 2,
   wardSpin: 0.0007,
+  /**
+   * The ward prism's own tilt toward the camera (rad). Since 2026-12-08 (owner: the ward "should cover the whole ship")
+   * it wraps the whole hull, so it is seen nearer face-on than the rings (0.95): at that tilt a prism round the ship
+   * would be more than twice its width.
+   */
+  wardTilt: 0.45,
   /** Reduce motion: how long a still burst, fold or bolt holds. */
   stillMs: 160,
   /** Turn rates (rad per ms) about two axes, unrelated, so a shape keeps showing new faces. */
@@ -107,6 +113,11 @@ export interface WardView {
   readonly h: number;
   readonly fight: boolean;
   readonly ringing: boolean;
+  /**
+   * The prism's corner radius fitted to the ship's real extents (src/render/ship-extents.ts `wardHexRadius`: the disc the
+   * hull, its guns and parts sweep, plus 10%), so no part pokes through it. Absent: the sprite's box plus `wardGap`.
+   */
+  readonly r?: number | undefined;
 }
 
 /** A small integer hash of a string (a cast id), with no allocation. */
@@ -318,12 +329,12 @@ export class SpellFx {
     }
   }
 
-  /** The Ripple ward: a hexagonal prism round the hull, its upper (far) half under the hull. */
+  /** The Ripple ward: a hexagonal prism round the whole hull, its upper (far) half under the hull. */
   private drawWard(front: PixelPlot, back: PixelPlot, w: WardView, nowMs: number, still: boolean): void {
     const t = MAGIC_TONES.ours;
-    const r = Math.max(w.w, w.h) / 2 + SPELL_FX.wardGap;
-    const ct = Math.cos(SPELL_FX.tilt);
-    const st = Math.sin(SPELL_FX.tilt);
+    const r = w.r ?? Math.max(w.w, w.h) / 2 + SPELL_FX.wardGap;
+    const ct = Math.cos(SPELL_FX.wardTilt);
+    const st = Math.sin(SPELL_FX.wardTilt);
     const spin = still ? Math.PI / 12 : nowMs * SPELL_FX.wardSpin;
     const near = w.ringing ? t.white : w.fight ? t.light : t.mid;
     const far = w.ringing ? t.light : w.fight ? t.mid : t.dark;

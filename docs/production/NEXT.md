@@ -19,6 +19,12 @@ Done: sound (synthesised prototype cues, music layers, mixer, measured levels); 
 - **Paper for the owner:** `docs/design/combat-active-2026-12.md`, six more additions ranked by fun per effort, 3 questions. Suggested next ticket: dodge through the charge telegraph plus hit and kill juice, together.
 - Follow-ups from the play-test: the HUD's big FIRE button still reads FIRE under Manual (it toggles the auto fire, which Manual ignores; relabel or hide it under Manual); the reticle sits over the lock-on brackets on a selected hostile and is small at 1280x720 (try a 2 px arm or hide the lock ticks while aiming); the tutorial and QA scripts assume Auto (to check before Manual could become a default); the FOCUS ring paper proposed F, which is now the missiles.
 
+## M7 combat polish follow-ups (2026-12-08)
+
+- The Kestrel has no signature magic piece: the owner removed the stone between the prongs ("too big, jammed in between"). It needs a smaller replacement piece later that fits the gap without touching the forks (owner review).
+- R6 shimmer is now about 5 dB quieter (8 dB on the ripple ward and the Arcshell-back chime) with shorter tails, set by measurement. Owner to listen (`docs/testing/evidence/m7-sound-r6/listen.html`) and say if it is right.
+- The Ripple ward hex must clear the ship at every turn and spin, so it is about 1.45 times the ship's reach (Kestrel radius 41 px). If it reads too big in play, the next step is an ellipse ward instead of the hex.
+
 ## Owner ideas recorded for later (not scheduled)
 
 - **Crew members** (owner, 2026-11-29; continued growth of the game): crew aboard your ships, recruitable and assignable, found all over the Reach (stations, contacts, wrecks, missions). A project of its own after the campaign chapters and the UI redesign; not designed yet.

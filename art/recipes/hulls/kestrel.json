@@ -19,13 +19,12 @@
   "anim": {"note": "The Kestrel's character: its twin thruster arms are pushed back under thrust (one pixel, two at full stick) and ease back after, lean forward to brake, and tuck forward to dock while the split tool forks retract into the core. A hull hit jolts the arms back; below 30% the port arm hangs off its struts.", "parts": [{"id": "arm", "rect": [0, 18, 7, 24], "mirror": true, "thrust": [0, 2], "brake": [0, -1], "dock": [0, -1], "hit": [0, 1], "loose": [-1, 0]}, {"id": "fork", "rect": [13, 1, 4, 8], "mirror": true, "under": true, "dock": [0, 2], "hit": [0, 1]}]},
   "magitech": {
     "magic": "violet", "glint": true, "clasp": "steel",
-    "note": "Union Works: humstone canopy, one big ward stone clasped in the rear deck, a crystal in each tool-fork tip.",
+    "note": "Union Works: humstone canopy, one big ward stone clasped in the rear deck, a crystal in each tool-fork tip. No signature piece for now: the floating stone between the tool forks was removed by the owner on 2026-12-08 (too big, jammed between the prongs); a smaller replacement comes later.",
     "features": [
       {"kind": "glass", "rect": [15, 10, 10, 8]},
       {"kind": "ward", "at": [17, 35], "size": 4},
       {"kind": "gem", "at": [14, 2], "size": 2, "cut": "shard", "mirror": true}
-    ],
-    "signature": {"kind": "stone", "cut": "shard", "mount": "cradle", "stones": [{"at": [18, 1], "size": [4, 6], "beats": 1}]}
+    ]
   },
   "legend": {
     "S": { "ramp": "steel", "tone": 2, "shade": "auto" },

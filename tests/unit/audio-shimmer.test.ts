@@ -70,7 +70,18 @@ describe('shimmer voices', () => {
     for (let i = 1; i < steps.length; i++) expect(steps[i]!).toBeLessThanOrEqual(steps[i - 1]!);
     expect(r.notes.every((n) => (n.fall ?? 0) > 0)).toBe(true);
     expect(r.drain!.to).toBeLessThan(r.drain!.from);
-    expect(r.tailMs).toBeLessThanOrEqual(1200);
+    // Smaller pass (owner 2026-12-08, "too big"): about half a second (v50: 1.1 s), and still a clear fall.
+    expect(r.tailMs).toBeGreaterThanOrEqual(500);
+    expect(r.tailMs).toBeLessThanOrEqual(600);
+    expect(steps[0]! - steps[steps.length - 1]!).toBeGreaterThanOrEqual(15);
+  });
+
+  it('the smaller pass: rings are short, the ripple ward and the Arcshell back are small', () => {
+    expect(MAX_SHIMMER_MS).toBeLessThanOrEqual(900);
+    for (const voice of SHIMMER_VOICES) if (voice.startsWith('conjure-') && voice !== 'conjure-railgun') expect(SHIMMER_RECIPES[voice].tailMs, voice).toBeLessThanOrEqual(300);
+    expect(SHIMMER_RECIPES.ripple.notes.length).toBeLessThanOrEqual(3);
+    expect(SHIMMER_RECIPES.ripple.tailMs).toBeLessThanOrEqual(400);
+    expect(SHIMMER_RECIPES.restore.tailMs).toBeLessThanOrEqual(400);
   });
 
   it('rapid fire thins a gun shimmer instead of a wall of chimes; other voices are not gated', () => {
@@ -159,8 +170,13 @@ describe('shimmer in the mix', () => {
       const def = manifest.shimmerLoops[which];
       expect(def.gain).toBeGreaterThan(0);
       // A continuous shimmer stays well under the loop it shimmers on.
-      expect(def.gain).toBeLessThanOrEqual(0.1);
+      expect(def.gain).toBeLessThanOrEqual(0.04);
     }
+    // Smaller pass: every shimmer at least about 5 dB under v50's (the ripple and the return about 8 dB), and the
+    // power-down quieter than any spell's bloom was.
+    const V50: Readonly<Record<string, number>> = { 'combat.autocannon': 0.22, 'combat.pulse-laser': 0.16, 'combat.ion': 0.18, 'combat.railgun': 0.22, 'combat.plasma': 0.15, 'combat.shield-hit': 0.13, 'spell.ripple': 0.11, 'spell.cast': 0.25, 'spell.arc': 0.22, 'spell.sunseed': 0.28, 'spell.fold': 0.16, 'combat.arcshell-down': 0.32, 'combat.arcshell-up': 0.16 };
+    for (const [id, old] of Object.entries(V50)) expect(20 * Math.log10(cue(id).shimmer!.gain / old), id).toBeLessThanOrEqual(-4.9);
+    for (const id of ['spell.ripple', 'combat.arcshell-up']) expect(20 * Math.log10(cue(id).shimmer!.gain / V50[id]!), id).toBeLessThanOrEqual(-7.9);
     expect(manifest.shimmerLoops.engine.group).toBe(manifest.loops.find((l) => l.id === 'loop.engine')!.group);
     // The schema refuses a shimmer over its bound, and a cue with nothing to play.
     const raw = JSON.parse(JSON.stringify(manifest)) as { cues: { shimmer?: { gain: number }; layers: unknown[] }[] };
