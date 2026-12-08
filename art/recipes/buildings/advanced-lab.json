@@ -22,9 +22,9 @@
   },
   "magitech": {
     "magic": "violet", "glint": true, "clasp": "steel",
-    "note": "The lab's sample tank is a humstone cell in clamps.",
+    "note": "The lab's sample tank is a tall humstone cell in clamps.",
     "features": [
-      {"kind": "cell", "at": [18, 7], "size": [3, 5]}
+      {"kind": "cell", "at": [18, 7], "size": [3, 6]}
     ]
   },
   "legend": {

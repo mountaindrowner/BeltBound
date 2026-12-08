@@ -22,10 +22,10 @@
   "collisionRadius": 46,
   "magitech": {
     "magic": "violet", "glint": false, "clasp": "steel",
-    "note": "Choir of Routes: a humstone heart in the lantern hall, and the flight sigil the Choir cuts into each pier it blesses.",
+    "note": "Choir of Routes: a big humstone heart in the lantern hall's eye, and the flight sigil (a square stood on its point) the Choir cuts into each pier it blesses.",
     "features": [
-      {"kind": "gem", "at": [48, 51], "size": 5, "cut": "diamond", "clasp": "none"},
-      {"kind": "sigil", "at": [25, 52], "shape": "square", "mirror": true}
+      {"kind": "gem", "at": [48, 50], "size": 8, "cut": "diamond", "clasp": "none"},
+      {"kind": "sigil", "at": [24, 52], "shape": "turned", "mirror": true}
     ]
   },
   "legend": {

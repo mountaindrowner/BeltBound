@@ -16,9 +16,9 @@
   },
   "magitech": {
     "magic": "violet", "glint": true, "clasp": "steel",
-    "note": "The claim stake carries a clasped humstone marker.",
+    "note": "The claim stake is a humstone shard held in prongs.",
     "features": [
-      {"kind": "gem", "at": [2, 4], "size": 2, "cut": "square"}
+      {"kind": "gem", "at": [2, 2], "size": 2, "cut": "shard"}
     ]
   },
   "legend": {

@@ -22,9 +22,9 @@
   },
   "magitech": {
     "magic": "violet", "glint": true, "clasp": "steel",
-    "note": "A humstone igniter clasped on the reactor's crown.",
+    "note": "A humstone igniter bar clamped on the reactor's crown.",
     "features": [
-      {"kind": "gem", "at": [8, 1], "size": 3, "cut": "diamond"}
+      {"kind": "cell", "at": [6, 1], "size": [6, 2], "axis": "h"}
     ]
   },
   "legend": {

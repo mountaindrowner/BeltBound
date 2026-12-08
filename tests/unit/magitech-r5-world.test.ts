@@ -101,6 +101,9 @@ describe('Magitech R5 World layer', () => {
     expect(validateRecipe({ ...dock, magitech: { ...m, features: [...m.features, ward, ward] } }, palette).join('\n')).toMatch(/at most one ward/);
     const outside: SpriteRecipe = { ...dock, magitech: { ...m, features: [...m.features, { kind: 'gauge', at: [0, 0], size: 5 }] } };
     expect(validateRecipe(outside, palette).join('\n')).toMatch(/paints outside the hull/);
+    // A seam ring must sit on the object's own cells all the way round: one wider than the station is refused.
+    const wide: SpriteRecipe = { ...dock, magitech: { ...m, features: [...m.features, { kind: 'ring', at: [48, 48], r: 52 }] } };
+    expect(validateRecipe(wide, palette).join('\n')).toMatch(/feature \d+ \(ring\) paints outside the hull/);
     const kit = [...art.recipes.values()].find((r) => r.kind === 'kit')!;
     expect(validateRecipe({ ...kit, magitech: m }, palette).join('\n')).toMatch(/only hulls, stations, buildings and drones/);
   });

@@ -3,10 +3,10 @@
  *
  * Magitech retrofit R5 World evidence (measured magic on the world's recipe-built art), focused (not `npm run
  * qa:capture`): the production build in headless Chromium at a landscape phone (844x390, touch, 2 device pixels per
- * CSS pixel) and a PC window (1280x720). Per scenario a full still and a nearest-pixel zoom on the subject, to
+ * CSS pixel) and a PC window (1280x720). Per scenario a full still and a wide nearest-pixel crop round the subject (the whole object and its neighbours), to
  * docs/testing/evidence/m7-world-r5/game/ (or `out-dir`):
  * - dock-nine: beside Dock Nine (the humstone core and its gauge);
- * - freeport: beside the Freeport (the cell and gauge on the spine);
+ * - freeport: beside the Freeport (the cell bank and gauge on the spine);
  * - humstone: in a field among humstone rocks (violet crystal and seams) and other ores;
  * - home: the home rock with a colony of buildings on every socket.
  * Read-only: the saves are built through the same pure functions the game uses and put in the game's IndexedDB; the
@@ -79,7 +79,7 @@ function humstone(): { state: GameState; focus: { x: number; y: number } } {
   // The humstone rock with the most humstone neighbours within 260 units.
   const score = (a: { x: number; y: number }): number => rocks.filter((b) => Math.hypot(a.x - b.x, a.y - b.y) < 260).length;
   const pick = [...rocks].sort((a, b) => score(b) - score(a))[0]!;
-  const st = at(best.id, pick.x - 70, pick.y + 60);
+  const st = at(best.id, pick.x - 60, pick.y + 30);
   return { state: st, focus: { x: pick.x, y: pick.y } };
 }
 
@@ -100,7 +100,7 @@ function home(): { state: GameState; focus: { x: number; y: number } } {
     if (socket < site.sockets.length) s = must(s, { type: 'Build', def, socket });
   });
   // Then an empty store again (a save holding more than the colony can store does not load).
-  s = { ...s, colonies: [{ ...s.colonies[0]!, storage: {} }], ship: { ...s.ship, x: site.x + 10, y: site.y + 110, vx: 0, vy: 0 }, target: null };
+  s = { ...s, colonies: [{ ...s.colonies[0]!, storage: {} }], ship: { ...s.ship, x: site.x + 90, y: site.y + 30, vx: 0, vy: 0 }, target: null };
   return { state: s, focus: { x: site.x, y: site.y } };
 }
 
@@ -110,10 +110,11 @@ interface Scenario {
   readonly half: number;
 }
 const SCENARIOS: readonly Scenario[] = [
-  { name: 'dock-nine', make: () => nearStation('station.anchor.dock-nine', 60, 150), half: 64 },
-  { name: 'freeport', make: () => nearStation('station.drift.freeport', 70, 150), half: 64 },
-  { name: 'humstone', make: humstone, half: 72 },
-  { name: 'home', make: home, half: 72 },
+  // The ship parks beside the subject (not below it), so the whole station sits on screen at phone size too.
+  { name: 'dock-nine', make: () => nearStation('station.anchor.dock-nine', 110, 30), half: 120 },
+  { name: 'freeport', make: () => nearStation('station.drift.freeport', 120, 30), half: 120 },
+  { name: 'humstone', make: humstone, half: 120 },
+  { name: 'home', make: home, half: 110 },
 ];
 
 const VIEWS = [

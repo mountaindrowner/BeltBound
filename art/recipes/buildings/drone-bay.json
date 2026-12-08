@@ -16,9 +16,9 @@
   },
   "magitech": {
     "magic": "violet", "glint": true, "clasp": "steel",
-    "note": "A clamped humstone cell between the two bays charges the drones.",
+    "note": "A tall clamped humstone cell between the two bays charges the drones.",
     "features": [
-      {"kind": "cell", "at": [8, 2], "size": [2, 4]}
+      {"kind": "cell", "at": [8, 1], "size": [2, 6]}
     ]
   },
   "legend": {

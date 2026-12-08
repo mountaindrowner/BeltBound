@@ -16,10 +16,9 @@
   },
   "magitech": {
     "magic": "violet", "glint": true, "clasp": "steel",
-    "note": "A humstone sight glass in the gauge box, and a seam under the hopper.",
+    "note": "A humstone flux bed under the hopper.",
     "features": [
-      {"kind": "glass", "rect": [15, 6, 1, 1]},
-      {"kind": "band", "at": [9, 9], "length": 4, "dir": "h", "style": "seam"}
+      {"kind": "cell", "at": [9, 8], "size": [4, 2], "clamps": false}
     ]
   },
   "legend": {

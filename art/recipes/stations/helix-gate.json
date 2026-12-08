@@ -22,8 +22,9 @@
   "collisionRadius": 52,
   "magitech": {
     "magic": "violet", "glint": false, "clasp": "helix-gunmetal",
-    "note": "Helix Forge: one violet light slit down the armoured spine, north and south of the core, in step on both sides of the axis.",
+    "note": "Helix Forge: a glowing humstone seam ring round the core, clamped where the spine crosses it, and a violet light slit down the armoured spine north and south, in step on both sides of the axis.",
     "features": [
+      {"kind": "ring", "at": [56, 56], "r": 12, "width": 2, "clamps": 4},
       {"kind": "band", "at": [55, 30], "length": 10, "dir": "v", "style": "seam", "mirror": true},
       {"kind": "band", "at": [55, 72], "length": 10, "dir": "v", "style": "seam", "mirror": true}
     ]

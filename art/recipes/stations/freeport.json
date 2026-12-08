@@ -21,10 +21,12 @@
   },
   "magitech": {
     "magic": "violet", "glint": false, "clasp": "steel",
-    "note": "Freeport Compact: a humstone cell clamped to the old carrier spine with a gauge bolted beside it, as scrappy as the rest.",
+    "note": "Freeport Compact: a bank of three humstone cells clamped across the old carrier spine below the core, read by a big gauge bolted to the spine above it, as scrappy as the rest.",
     "features": [
-      {"kind": "cell", "at": [47, 29], "size": [4, 6], "ticks": "left", "level": 0.66},
-      {"kind": "gauge", "at": [52, 29], "size": 5, "needle": "nw"}
+      {"kind": "cell", "at": [46, 64], "size": [4, 8]},
+      {"kind": "cell", "at": [50, 64], "size": [4, 8]},
+      {"kind": "cell", "at": [54, 64], "size": [4, 8]},
+      {"kind": "gauge", "at": [49, 28], "size": 7, "needle": "nw"}
     ]
   },
   "legend": {

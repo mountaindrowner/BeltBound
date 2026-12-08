@@ -20,9 +20,9 @@
   },
   "magitech": {
     "magic": "violet", "glint": false, "clasp": "vela-alloy",
-    "note": "Farwatch reef probe: a sliver of humstone at its core.",
+    "note": "Farwatch reef probe: a humstone lens at its core, inside the green ring.",
     "features": [
-      {"kind": "glass", "rect": [9, 9, 2, 2], "from": "vela-alloy"}
+      {"kind": "glass", "rect": [8, 8, 4, 5], "from": "vela-alloy"}
     ]
   },
   "legend": {

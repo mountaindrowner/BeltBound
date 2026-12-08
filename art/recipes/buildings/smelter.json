@@ -16,9 +16,9 @@
   },
   "magitech": {
     "magic": "violet", "glint": true, "clasp": "steel",
-    "note": "A humstone flux cell in the tower window.",
+    "note": "The smelter's stack is a clamped humstone flux column.",
     "features": [
-      {"kind": "cell", "at": [2, 5], "size": [2, 3], "clamps": false}
+      {"kind": "cell", "at": [2, 1], "size": [2, 7]}
     ]
   },
   "legend": {

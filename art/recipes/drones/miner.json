@@ -16,9 +16,9 @@
   },
   "magitech": {
     "magic": "violet", "glint": true, "clasp": "steel",
-    "note": "The drone's core is humstone.",
+    "note": "The drone's core is a humstone lens.",
     "features": [
-      {"kind": "glass", "rect": [5, 5, 1, 1]}
+      {"kind": "gem", "at": [4, 4], "size": 3, "cut": "diamond", "clasp": "none"}
     ]
   },
   "legend": {

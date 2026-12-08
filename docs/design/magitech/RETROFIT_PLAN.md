@@ -35,7 +35,7 @@ Status: **R1 built (candidate).** Owner answered the questions below on 2026-12-
 | **R2 Ships** | The Magitech layer on all 31 hulls through the recipe pipeline (crystal glass, crystal bands, gems in clasps, one maker look each), style-gated, before-and-after sheets. | Approve the sheets |
 | **R3 HUD and menus** | Ward bar violet, ring bar, a magic accent in the menu themes, small sigil marks on buttons. | Look at the capture |
 | **R4 Words** | Names and descriptions (wards, humstone, ring), codex and lesson text, PIP's lines where they name tech, through the narrative skill. | Approve the bible addendum, then the text |
-| **R5 World** | Stations and colony buildings with crystals, asteroids with humstone veins, sky sigils, drones. First pass built 2026-12-07, candidate (rocks, stations, buildings, drones; sheets in `docs/testing/evidence/m7-world-r5/`); sky sigils not yet. | Approve the sheets |
+| **R5 World** | Stations and colony buildings with crystals, asteroids with humstone veins, sky sigils, drones. First pass built 2026-12-07 and a stronger pass 2026-12-08 (owner: the first was too quiet), candidate (rocks, stations, buildings, drones; sheets in `docs/testing/evidence/m7-world-r5/`); sky sigils not yet. | Approve the sheets |
 | **R6 Sound** | A shimmer layer on guns, wards and engines in the synth cues. | Listen |
 | **R7 Portraits and scenes** | Crystal and sigil details on PixelLab portraits and dock scenes. Paid; needs an approved batch and budget. | Budget |
 

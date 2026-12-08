@@ -16,9 +16,9 @@
   },
   "magitech": {
     "magic": "violet", "glint": true, "clasp": "steel",
-    "note": "A collector stone where the two panels meet the mast.",
+    "note": "A collector stone set in the mast where the two panels meet.",
     "features": [
-      {"kind": "gem", "at": [7, 4], "size": 2, "cut": "square", "clasp": "none"}
+      {"kind": "cell", "at": [7, 3], "size": [2, 3], "clamps": false}
     ]
   },
   "legend": {

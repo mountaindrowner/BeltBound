@@ -16,9 +16,9 @@
   },
   "magitech": {
     "magic": "violet", "glint": true, "clasp": "steel",
-    "note": "One crate of humstone among the stock.",
+    "note": "One stack of humstone crates among the stock.",
     "features": [
-      {"kind": "gem", "at": [8, 5], "size": 2, "cut": "square", "clasp": "none"}
+      {"kind": "glass", "rect": [8, 2, 2, 5], "from": "industrial-ochre"}
     ]
   },
   "legend": {

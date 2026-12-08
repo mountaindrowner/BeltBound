@@ -16,9 +16,9 @@
   },
   "magitech": {
     "magic": "violet", "glint": true, "clasp": "steel",
-    "note": "The hull in the cradle has its humstone core seated.",
+    "note": "The hull in the cradle has its humstone core seated, clamped top and bottom.",
     "features": [
-      {"kind": "glass", "rect": [9, 8, 2, 1]}
+      {"kind": "cell", "at": [9, 5], "size": [2, 6]}
     ]
   },
   "legend": {

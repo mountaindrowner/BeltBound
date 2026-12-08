@@ -78,7 +78,21 @@ const featureSchema = z.discriminatedUnion('kind', [
    * R5 World: a sigil cut into a panel, 5 px, the shape of its job (owner, 2026-12-06): `square` flight, `triangle`
    * weapons, `hex` wards (5x6), `split` mining (a circle split by a line). Strokes only, lit from the upper-left.
    */
-  z.strictObject({ kind: z.literal('sigil'), at: xy, shape: z.enum(['square', 'triangle', 'hex', 'split']), ...common }),
+  z.strictObject({ kind: z.literal('sigil'), at: xy, shape: z.enum(['square', 'turned', 'triangle', 'hex', 'split']), ...common }),
+  /**
+   * R5 World, stronger pass: a glowing humstone seam ring seen face-on (a gate's ring, a collar round a hub), centred on
+   * `at` (pixel-edge coordinates, so 56 is the line between columns 55 and 56), `r` its outer radius, `width` 1 or 2 px.
+   * Lit from the upper-left round the ring (light there, dark at the lower-right), one glint at its brightest pixel;
+   * `clamps` metal clamps evenly round it, the first at the top. It must sit on the object's own cells all the way round.
+   */
+  z.strictObject({
+    kind: z.literal('ring'),
+    at: z.tuple([z.number().min(0), z.number().min(0)]),
+    r: z.number().min(2).max(60),
+    width: z.union([z.literal(1), z.literal(2)]).optional(),
+    clamps: z.number().int().min(0).max(8).optional(),
+    ...common,
+  }),
 ]);
 export type MagitechFeature = z.infer<typeof featureSchema>;
 
@@ -293,6 +307,8 @@ interface Instrument { readonly face: Rgba; readonly needle: Rgba; readonly on: 
 
 const SIGILS: Readonly<Record<string, readonly string[]>> = {
   square: ['xxxxx', 'x...x', 'x.x.x', 'x...x', 'xxxxx'],
+  /** Flight's square stood on its point, an open outline: a glyph, never a window (the Choir cut it this way). */
+  turned: ['..x..', '.x.x.', 'x...x', '.x.x.', '..x..'],
   triangle: ['..x..', '.x.x.', '.x.x.', 'x...x', 'xxxxx'],
   hex: ['..x..', '.x.x.', 'x...x', 'x...x', '.x.x.', '..x..'],
   split: ['.xxx.', 'x.x.x', 'x.x.x', 'x.x.x', '.xxx.'],
@@ -392,7 +408,49 @@ function drawSigil(f: Extract<MagitechFeature, { kind: 'sigil' }>, put: Put, t: 
   });
 }
 
+/** A seam ring seen face-on: crystal lit from the upper-left round the ring, clamps in the clasp metal, one glint. */
+function drawRing(f: Extract<MagitechFeature, { kind: 'ring' }>, put: Put, t: Tones, metal: Metal): void {
+  const [cx, cy] = f.at;
+  const width = f.width ?? 2;
+  const n = f.clamps ?? 0;
+  const step = n > 0 ? (2 * Math.PI) / n : 0;
+  let glint: [number, number] | null = null;
+  let best = -Infinity;
+  for (let y = Math.floor(cy - f.r - 1); y <= Math.ceil(cy + f.r + 1); y++) {
+    for (let x = Math.floor(cx - f.r - 1); x <= Math.ceil(cx + f.r + 1); x++) {
+      const dx = x + 0.5 - cx;
+      const dy = y + 0.5 - cy;
+      const d = Math.hypot(dx, dy);
+      if (d > f.r || d <= f.r - width) continue;
+      // 1 where the ring faces the light (upper-left), -1 at the lower-right.
+      const lit = -(dx + dy) / (d * Math.SQRT2);
+      if (n > 0) {
+        // Angle from the top, clockwise; a clamp is about two pixels wide across the ring at each step.
+        const a = (Math.atan2(dy, dx) + Math.PI / 2 + 4 * Math.PI) % step;
+        if (Math.min(a, step - a) * d < 1.0) {
+          put(x, y, lit > 0.3 ? metal.light : lit < -0.3 ? metal.dark : metal.mid);
+          continue;
+        }
+      }
+      // The inner row of a two-pixel ring is its far face: one tone darker, never darker than the dark tone.
+      const inner = width === 2 && d <= f.r - 1;
+      // A one-pixel seam stays saturated (light, never near-white, so it holds against pale metal); a two-pixel ring
+      // takes the high tone on its lit outer row, with the darker inner row beside it for contrast.
+      const tones = width === 2 ? [t.D, t.M, t.L, t.H] : [t.D, t.M, t.M, t.L];
+      let k = lit > 0.55 ? 3 : lit > 0.1 ? 2 : lit > -0.45 ? 1 : 0;
+      if (inner) k = Math.max(0, k - 1);
+      put(x, y, tones[k]!);
+      if (!inner && lit > best) {
+        best = lit;
+        glint = [x, y];
+      }
+    }
+  }
+  if (glint) put(glint[0], glint[1], t.P ?? t.W);
+}
+
 function drawFeature(f: MagitechFeature, put: Put, soft: Put, t: Tones, metal: Metal, recolour: (x: number, y: number) => void, ui: Instrument): void {
+  if (f.kind === 'ring') return drawRing(f, put, t, metal);
   if (f.kind === 'cell') return drawCell(f, put, soft, t, metal, ui);
   if (f.kind === 'gauge') return drawGauge(f, put, metal, ui);
   if (f.kind === 'sigil') return drawSigil(f, put, t);

@@ -22,9 +22,9 @@
   "collisionRadius": 30,
   "magitech": {
     "magic": "violet", "glint": false, "clasp": "helix-gunmetal",
-    "note": "Helix Forge: a violet light slit across the customs block, the only magic a checkpoint shows.",
+    "note": "Helix Forge: the customs block's bright panel is a humstone bar held in gunmetal clamps, the only magic a checkpoint shows.",
     "features": [
-      {"kind": "band", "at": [28, 44], "length": 8, "dir": "h", "style": "seam"}
+      {"kind": "cell", "at": [27, 43], "size": [10, 4], "axis": "h"}
     ]
   },
   "legend": {
