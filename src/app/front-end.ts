@@ -12,6 +12,7 @@ import { nameField, pilotFace, portraitPicker, type PilotArt } from '../ui/pilot
 import { withPilotName } from '../domain/pilot.ts';
 import { confirmSheet, creditsSheet, menuView, settingsSheet, type TitleSettings, type TitleSheet } from '../ui/title.ts';
 import type { AudioDirector } from './audio-director.ts';
+import { testerSheet, type TesterSheetHost } from '../ui/tester.ts';
 
 /**
  * The front end (ticket M5-INTRO-01): a short boot beat, the title screen and
@@ -41,6 +42,11 @@ export interface FrontEndHost {
   readonly enterGame: () => void;
   /** PIP says this line aloud if it is voiced (M6-VOICE-PIP-01), cutting his last; null stops his last. */
   readonly pipSay?: (text: string | null) => void;
+  /**
+   * The combat tester (owner, 2026-12-08), when the build shows it: its setup sheet's draft and aim, and `start`, which
+   * opens the fight (the reason when refused). The fight takes the screen like Continue, through `enterTester`.
+   */
+  readonly tester?: (Omit<TesterSheetHost, 'close' | 'cue' | 'content'> & { readonly enterTester: () => void }) | undefined;
 }
 
 type Mode = 'boot' | 'press' | 'menu' | 'intro' | 'pilot' | 'handoff' | 'off';
@@ -247,6 +253,7 @@ export class FrontEnd {
           onContinue: () => this.continueGame(),
           onNewGame: () => this.startIntro('new'),
           onStory: () => this.startIntro('replay'),
+          onTester: host.tester ? () => this.openSheet('tester') : undefined,
         },
         (sheet) => this.openSheet(sheet),
         (portrait: string) => pilotFace(host.faces, portrait, host.content.pilot.portraits.indexOf(portrait), 'small'),
@@ -270,8 +277,24 @@ export class FrontEnd {
     const summary = host.summary();
     // Foreground layers ("<id>.fg") belong to their scene and are not counted on their own.
     const scenes = [...(this.assets?.sceneInfo ?? [])].filter(([id]) => !id.endsWith('.fg')).map(([, s]) => s);
+    const tester = host.tester;
     this.sheetEl.replaceChildren(
-      sheet === 'settings'
+      sheet === 'tester' && tester
+        ? testerSheet({
+            content: host.content,
+            draft: tester.draft,
+            setDraft: tester.setDraft,
+            aim: tester.aim,
+            toggleAim: tester.toggleAim,
+            cue: (name) => host.audio.cue(name),
+            close,
+            start: () => {
+              const refused = tester.start();
+              if (refused === null) this.enterTester();
+              return refused;
+            },
+          })
+        : sheet === 'settings'
         ? settingsSheet(host.settings, () => this.startIntro('replay'), rerender, close)
         : sheet === 'credits'
           ? creditsSheet({ version: host.version, scenes: scenes.length, pixellabScenes: scenes.filter((s) => /pixellab/i.test(s.source ?? '')).length, portraits: this.assets?.portraitCount ?? 0, portraitCharacters: this.assets?.portraitCharacters ?? 0, pixellabPortraits: this.assets?.pixellabPortraits ?? 0 }, close)
@@ -280,6 +303,23 @@ export class FrontEnd {
             : h('div', {}),
     );
     if (this.keyboard) this.sheetEl.querySelector<HTMLElement>('button')?.focus({ preventScroll: true });
+  }
+
+  /** The tester's fight takes the screen (as Continue does): the title dithers away over it. */
+  private enterTester(): void {
+    const host = this.host!;
+    host.audio.cue('ui.confirm');
+    this.handoffPlate = false;
+    this.handoffScene = 'title';
+    this.setMode('handoff');
+    this.plate.hidden = true;
+    host.tester?.enterTester();
+  }
+
+  /** Back to the title from a tester fight, with its setup sheet open (the host has put the game to sleep). */
+  showTester(): void {
+    this.showTitle();
+    if (this.mode === 'menu') this.openSheet('tester', true);
   }
 
   private continueGame(): void {

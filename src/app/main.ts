@@ -49,6 +49,11 @@ import { startShipFxReview } from '../render/ship-fx-review.ts';
 import { actionsHeld, groupsFor, parseAimMode, parseBindings, serializeBindings, type AimMode, type FireBindings } from '../application/bindings.ts';
 import { withManualAim } from '../application/aim-views.ts';
 import { hostileById } from '../domain/hostiles.ts';
+import { COMBAT_TESTER } from './build-flags.ts';
+import { saveUnlessHeld } from '../application/save-service.ts';
+import { noteNames, pushTesterLog, setupDraft, draftSetup, type TesterDraft, type TesterLogEntry } from '../application/tester-views.ts';
+import { defaultSetup } from '../domain/tester.ts';
+import { TesterBar } from '../ui/tester.ts';
 
 const MIRROR_KEY = 'beltborn.settings.mirror-controls';
 const SOUND_KEY = 'beltborn.settings.sound';
@@ -294,11 +299,17 @@ async function boot(): Promise<void> {
   let saving = false;
   let lastSavedTick = game.state.tick;
   const save = (): void => {
-    if (reviewMode) return;
+    // The combat tester never saves (owner, 2026-12-08): while it is open nothing is written, not even the clock.
+    if (reviewMode || game.savesHeld) return;
     saving = true;
     game.recordWallClock(Date.now());
     lastSavedTick = game.state.tick;
-    void saves.save(game.state).then((okay) => {
+    const written = saveUnlessHeld(saves, game);
+    if (written === null) {
+      saving = false;
+      return;
+    }
+    void written.then((okay) => {
       saving = false;
       saveNote = okay ? `Saved at ${new Date().toLocaleTimeString()}.` : 'Could not save: storage is unavailable or full. Progress is kept while the game stays open.';
       if (okay) savedAtUtcMs = Date.now();
@@ -317,7 +328,9 @@ async function boot(): Promise<void> {
   // mouse. The mouse is then the reticle and the bindings fire the weapon groups (src/domain/aim.ts).
   let aimMode: AimMode = parseAimMode(readSetting(AIM_KEY));
   let fireBindings: FireBindings = parseBindings(readSetting(BINDINGS_KEY));
-  const manualAim = (): boolean => aimMode === 'manual' && hasMouse();
+  /** The combat tester's own aim (its setup sheet starts it from the setting; never written back to the store). */
+  let testerAim: AimMode | null = null;
+  const manualAim = (): boolean => (game.testerOpen && testerAim !== null ? testerAim : aimMode) === 'manual' && hasMouse();
   input.setManualMouse(manualAim());
   /** Mouse buttons whose press selected a thing (a rock, a station, a gate): they do not fire until released. */
   const selectingButtons = new Set<string>();
@@ -360,7 +373,7 @@ async function boot(): Promise<void> {
       : action.kind === 'power' ? game.dispatch({ type: 'RouteVaultPower', vault: consoleAt(content, flown, target.id)?.def.id ?? '', console: consoleAt(content, flown, target.id)?.console.id ?? '' })
       : null;
     if (result === null) {
-      if (game.simOpen) return;
+      if (game.simOpen || game.testerOpen) return;
       input.cancelAll();
       panels.openColony();
       return;
@@ -386,12 +399,17 @@ async function boot(): Promise<void> {
       onStrafe: () => strafe(),
       onSpell: (button) => castSpell(button),
       onMenu: () => {
+        if (game.testerOpen) {
+          testerToSetup();
+          return;
+        }
         closeInfo();
         menuPaused = true;
         input.cancelAll();
         panels.openMenu();
       },
       onObjective: () => {
+        if (game.testerOpen) return;
         closeInfo();
         menuPaused = true;
         input.cancelAll();
@@ -549,6 +567,8 @@ async function boot(): Promise<void> {
   );
   const minimap = el<HTMLCanvasElement>('minimap');
   minimap.addEventListener('click', () => {
+    // The map is the real game's: not over a tester fight.
+    if (game.testerOpen) return;
     menuPaused = true;
     input.cancelAll();
     panels.openMap('sector');
@@ -625,6 +645,14 @@ async function boot(): Promise<void> {
     (window as unknown as { beltbornState: () => unknown }).beltbornState = () => game.state;
     // QA (M6-SIM-01): the battle sim as the player sees it: whether a round is flying, its arena and tally, and the last card.
     (window as unknown as { beltbornSim: () => unknown }).beltbornSim = () => ({ open: game.simOpen, round: game.simRound === null ? null : { opponent: game.simRound.opponent, outcome: game.simRound.outcome, ticks: game.simRound.tally.ticks, sector: game.simRound.state.sectorId, hull: game.simRound.state.combat.hull, foes: game.simRound.foes }, report: game.simReport });
+    // QA (combat tester): whether a tester fight is flying, its setup, the ship and the hostiles in its own state.
+    (window as unknown as { beltbornTester: () => unknown }).beltbornTester = () => {
+      const t = game.testerRound;
+      if (t === null) return { open: false };
+      const s = t.state;
+      const foes = [...(s.encounter.enemy === null ? [] : [s.encounter.enemy]), ...s.encounter.wing].map((e) => ({ id: e.id, def: e.def, x: e.x, y: e.y, hull: e.hull, shield: e.shield }));
+      return { open: true, lost: t.lost, posts: t.posts, setup: t.setup, tick: s.tick, sector: s.sectorId, hullId: s.hullId, fit: Object.fromEntries(Object.entries(s.fit).map(([slot, i]) => [slot, s.modules[i]])), ship: s.ship, combat: s.combat, heat: s.systems.heat, foes, rocks: s.asteroids.length, log: testerLog.map((e) => e.text) };
+    };
     // QA: sprite lighting quality for A/B frame timing (M6-ART-LIGHT-01); render only, no game state.
     (window as unknown as { beltbornLighting: (q: 'full' | 'star' | 'off') => void }).beltbornLighting = (q) => scene.setLightQuality(q);
     // QA: render every cue and music layer offline and report peaks (no sound is played).
@@ -770,7 +798,12 @@ async function boot(): Promise<void> {
       // What is flown and drawn: the arena while a battle sim round runs (M6-SIM-01), else the real game.
       const flown = game.flight.state;
       const sim = game.simRound;
+      // A sandbox flies (the battle sim's arena or the combat tester): the real game's course, arrival and coaching wait.
+      const sandbox = sim !== null || game.testerOpen;
       hud.setSim(sim === null ? null : `${clock(sim.tally.ticks / 30)} / ${clock(sim.opponent.capSeconds)}`);
+      const testing = game.testerRound;
+      testerBar.show(testing !== null);
+      if (testing !== null) testerBar.update(testerLog, testing.lost);
       if (!front?.blocking) audio.onFrame(flown, isPaused() || panels.kind === 'map', game.flight.aim);
       if (!panels.isOpen) {
         for (const tap of input.takeTaps()) {
@@ -796,16 +829,16 @@ async function boot(): Promise<void> {
       if (info.isOpen && (panels.isOpen || flown.target === null)) closeInfo();
       if (++liveCounter % 20 === 0) panels.refreshLive();
       // Course: arrive, or show where to go next.
-      const wp = sim === null ? waypoint() : null;
+      const wp = !sandbox ? waypoint() : null;
       if (course && wp && !wp.viaGate && wp.distance < 90) {
         tell('system', `Arrived: ${course.label}`);
         course = null;
       }
-      const courseText = sim !== null ? '' : course && wp ? `${wp.label} · ${wp.distance.toLocaleString('en-US')}` : course ? `${course.label} · no route` : '';
+      const courseText = sandbox ? '' : course && wp ? `${wp.label} · ${wp.distance.toLocaleString('en-US')}` : course ? `${course.label} · no route` : '';
       const courseEl = el('course');
       if (courseEl.textContent !== courseText) courseEl.textContent = courseText;
       // The sector's name on arrival (and when the game first shows), fading after a few seconds.
-      if (sim === null && announcedSector !== game.state.sectorId && !panels.isOpen && !(front?.blocking ?? false)) {
+      if (!sandbox && announcedSector !== game.state.sectorId && !panels.isOpen && !(front?.blocking ?? false)) {
         const here = content.sectors.get(game.state.sectorId)!;
         hud.arrive(here.name, content.systems.get(here.system)?.name ?? null);
         announcedSector = game.state.sectorId;
@@ -834,7 +867,8 @@ async function boot(): Promise<void> {
           audio.engaged();
         }
         // PIP's few words in a fight (M6-COMBAT-03c): never over a screen, a conversation, his own coaching or a boss's telegraph.
-        const quiet = barkQuiet(flown, { screenOpen: panels.isOpen || isPaused() || info.isOpen, coaching: coach.coaching, telegraph: bossView?.banner != null });
+        // PIP stays quiet over a tester fight: his barks sit where its bar is, and the arena is not his fight.
+        const quiet = game.testerOpen || barkQuiet(flown, { screenOpen: panels.isOpen || isPaused() || info.isOpen, coaching: coach.coaching, telegraph: bossView?.banner != null });
         const said = stepBarks(barks, content, flown, barkEvents, { started: fight.alert !== null, engaged: engagement.active, quiet });
         barks = said.memory;
         if (said.bark !== null) {
@@ -849,7 +883,7 @@ async function boot(): Promise<void> {
       if (liveCounter % 3 === 0 || coachRevision !== game.state.revision) {
         coachRevision = game.state.revision;
         // No coaching over a sim round: the arena is not the real game, and its lessons would point at the wrong ship.
-        coachCards = sim !== null ? [] : selectCoach(content, game.state, { ...panels.coachContext, mirrored, hints });
+        coachCards = sandbox ? [] : selectCoach(content, game.state, { ...panels.coachContext, mirrored, hints });
       }
       coach.update(coachCards, panels.isOpen, performance.now());
       // PIP's voice (M6-VOICE-PIP-01): his card's line (or its "Why?"), a bark or a news line, by the rules in pip-voice.ts.
@@ -936,6 +970,64 @@ async function boot(): Promise<void> {
     }
   });
 
+  // The combat tester (owner, 2026-12-08; src/domain/tester.ts): its setup lives on the title, its fight in flight
+  // with a small bar of its own. It flies its own throwaway state; the real game waits and is never saved meanwhile.
+  let testerDraft: TesterDraft = setupDraft(defaultSetup(content));
+  let testerLog: readonly TesterLogEntry[] = [];
+  let testerNames: ReadonlyMap<string, string> = new Map();
+  const leaveTester = (): void => {
+    game.closeTester();
+    testerAim = null;
+    input.setManualMouse(manualAim());
+    input.cancelAll();
+    phaser.loop.sleep();
+  };
+  const testerToSetup = (): void => {
+    leaveTester();
+    front?.showTester();
+  };
+  const testerBar = new TesterBar(el('tester-bar'), el('tester-log'), {
+    respawn: () => {
+      input.cancelAll();
+      game.respawnTester();
+    },
+    reset: () => {
+      const round = game.testerRound;
+      if (round === null) return;
+      input.cancelAll();
+      game.openTester(round.setup);
+    },
+    setup: () => testerToSetup(),
+    exit: () => {
+      leaveTester();
+      front?.showTitle();
+    },
+  });
+  game.flight.subscribe((events, state) => {
+    if (!game.testerOpen) return;
+    testerNames = noteNames(content, state, testerNames);
+    testerLog = pushTesterLog(testerLog, testerNames, state.tick, events);
+  });
+  game.onTester((change) => {
+    input.cancelAll();
+    closeInfo();
+    engagement = NO_ENGAGEMENT;
+    barks = NO_BARKS;
+    barkEvents = [];
+    coachRevision = -1;
+    pipBark.hide();
+    input.setManualMouse(manualAim());
+    if (change.kind === 'opened') {
+      testerLog = [];
+      testerNames = noteNames(content, change.round.state, new Map());
+    } else if (change.kind === 'respawned') {
+      testerNames = noteNames(content, change.round.state, testerNames);
+    }
+    panels.sync();
+    // The world is rebuilt for the state now flown (the tester's arena, or the real game again).
+    if (change.kind !== 'respawned') scene.scene.restart();
+  });
+
   const phaser = new Phaser.Game({
     type: Phaser.WEBGL,
     parent: 'game',
@@ -991,6 +1083,31 @@ async function boot(): Promise<void> {
         else if (frontPipFile !== null) audioEngine.hush(frontPipFile);
         frontPipFile = file;
       },
+      tester: COMBAT_TESTER
+        ? {
+            draft: () => testerDraft,
+            setDraft: (d) => {
+              testerDraft = d;
+            },
+            // Starts from the Controls setting; a change here lasts for this session's tester only (never stored).
+            aim: () => (hasMouse() ? (testerAim ?? aimMode) : null),
+            toggleAim: () => {
+              testerAim = (testerAim ?? aimMode) === 'manual' ? 'auto' : 'manual';
+            },
+            start: () => {
+              if (testerAim === null) testerAim = aimMode;
+              const r = game.openTester(draftSetup(testerDraft));
+              return r.ok ? null : r.detail;
+            },
+            enterTester: () => {
+              menuPaused = false;
+              input.cancelAll();
+              input.setManualMouse(manualAim());
+              phaser.loop.wake();
+              panels.sync();
+            },
+          }
+        : undefined,
       enterGame: () => {
         menuPaused = false;
         hasGame = true;
@@ -1006,7 +1123,9 @@ async function boot(): Promise<void> {
   // Backgrounding saves and pauses; the player resumes from the menu deliberately.
   document.addEventListener('visibilitychange', () => {
     // On the title or in the intro there is no game running to save or pause: only the sound follows the app.
-    if (front?.blocking) {
+    if (front?.blocking || game.testerOpen) {
+      // On the title, in the intro or in the combat tester there is nothing to save: only the sound follows the app
+      // (the tester's fight waits while the app is hidden, like any flight).
       if (document.hidden) audioEngine.suspend();
       else audioEngine.resume();
       return;
@@ -1036,6 +1155,11 @@ async function boot(): Promise<void> {
   window.addEventListener('keydown', (e) => {
     if (e.code !== 'Escape') return;
     if (front?.back()) return;
+    // In the combat tester, Escape goes back to its setup (the ship menu is the real game's).
+    if (game.testerOpen) {
+      testerToSetup();
+      return;
+    }
     if (defeat.isOpen) {
       defeat.close();
       return;

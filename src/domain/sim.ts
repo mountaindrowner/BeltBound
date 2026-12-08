@@ -182,6 +182,64 @@ export function startSimRound(content: Content, real: GameState, tier: SimTier, 
   return ok(arena(content, real, opponent, trial, round));
 }
 
+/** What an arena is laid out with (`arenaGround`): the sandbox seed, the fit, flags, standing, and the rocks left in it. */
+export interface ArenaGroundSpec {
+  readonly seed: number;
+  readonly modules: Readonly<Record<string, string>>;
+  readonly fit: Readonly<Record<string, string>>;
+  readonly flags: Readonly<Record<string, true>>;
+  readonly reputation: Readonly<Record<string, number>>;
+  /** The rocks in the arena (none for the battle sim). */
+  readonly asteroids?: GameState['asteroids'];
+}
+
+/**
+ * The arena's ground, shared by the battle sim and the combat tester (src/domain/tester.ts): `base` moved to open Shale
+ * space with everything that is not the fight cleared (hangar, cargo, colonies, missions, contracts, lessons, comms,
+ * set pieces, scripted encounters), the ship at full hull and shield, cold, with `spec`'s fit, flags and standing.
+ */
+export function arenaGround(content: Content, base: GameState, spec: ArenaGroundSpec): GameState {
+  const s: GameState = {
+    ...base,
+    revision: 0,
+    tick: 0,
+    sectorId: SIM_SECTOR,
+    rng: new SeededRandom(spec.seed).getState(),
+    hangar: [],
+    ship: { x: SIM_START.x, y: SIM_START.y, vx: 0, vy: 0, heading: SIM_START.heading, throttle: 0 },
+    systems: QUIET_SYSTEMS,
+    encounter: { enemy: null, wing: [], nextSpawnTick: null, defeated: 0, nextEnemy: 1, scripted: [] },
+    scenarios: { convoys: [], defences: [], runs: [], arrivals: {} },
+    boarding: null,
+    contracts: { ...base.contracts, accepted: [] },
+    scanner: { readyTick: 0, deep: null, knownRocks: [], organisms: [] },
+    fit: spec.fit,
+    modules: spec.modules,
+    fitVersion: base.fitVersion + 1,
+    cargo: {},
+    asteroids: spec.asteroids ?? [],
+    sectorRocks: {},
+    colonies: [],
+    dockedAt: null,
+    target: null,
+    mining: { active: false, accumulator: 0 },
+    flags: spec.flags,
+    reputation: spec.reputation,
+    dialogue: null,
+    tutorial: { step: lastTutorialStep(content), skipped: true, lessons: content.lessons.map((l) => l.id), replay: null },
+    missions: { active: {}, completed: [...content.missions.keys()], pinned: null },
+    comms: [],
+    supplies: {},
+    expeditions: [],
+    vaults: [],
+    messageLog: [],
+    edgeRecall: null,
+    processedCommands: [],
+  };
+  const stats = shipStats(content, s);
+  return { ...s, combat: { hull: stats.hullMax * 1000, shield: stats.shieldMax * 1000, lastHitTick: 0, firing: false } };
+}
+
 function arena(content: Content, real: GameState, opponent: SimOpponent, trial: TrialFit, round: number): SimRound {
   const capTicks = opponent.capSeconds * 30;
   const modules: Record<string, string> = { ...real.modules };
@@ -196,45 +254,8 @@ function arena(content: Content, real: GameState, opponent: SimOpponent, trial: 
   for (let w = 0; w <= windowOf(content, capTicks + 60 * 30) + 1; w++) flags[`${FOUND_PREFIX}${w}`] = true;
   const reputation: Record<string, number> = { ...real.reputation };
   for (const id of opponent.enemies) reputation[content.enemies.get(id)!.faction] = -100;
-  let s: GameState = {
-    ...real,
-    revision: 0,
-    tick: 0,
-    sectorId: SIM_SECTOR,
-    rng: new SeededRandom(hashText(`${real.rng.join(',')}|sim|${round}`)).getState(),
-    hangar: [],
-    ship: { x: SIM_START.x, y: SIM_START.y, vx: 0, vy: 0, heading: SIM_START.heading, throttle: 0 },
-    systems: QUIET_SYSTEMS,
-    encounter: { enemy: null, wing: [], nextSpawnTick: null, defeated: 0, nextEnemy: 1, scripted: [] },
-    scenarios: { convoys: [], defences: [], runs: [], arrivals: {} },
-    boarding: null,
-    contracts: { ...real.contracts, accepted: [] },
-    scanner: { readyTick: 0, deep: null, knownRocks: [], organisms: [] },
-    fit,
-    modules,
-    fitVersion: real.fitVersion + 1,
-    cargo: {},
-    asteroids: [],
-    sectorRocks: {},
-    colonies: [],
-    dockedAt: null,
-    target: null,
-    mining: { active: false, accumulator: 0 },
-    flags,
-    reputation,
-    dialogue: null,
-    tutorial: { step: lastTutorialStep(content), skipped: true, lessons: content.lessons.map((l) => l.id), replay: null },
-    missions: { active: {}, completed: [...content.missions.keys()], pinned: null },
-    comms: [],
-    supplies: {},
-    expeditions: [],
-    vaults: [],
-    messageLog: [],
-    edgeRecall: null,
-    processedCommands: [],
-  };
+  let s = arenaGround(content, real, { seed: hashText(`${real.rng.join(',')}|sim|${round}`), modules, fit, flags, reputation });
   const stats = shipStats(content, s);
-  s = { ...s, combat: { hull: stats.hullMax * 1000, shield: stats.shieldMax * 1000, lastHitTick: 0, firing: false } };
   let foes: string[];
   if (opponent.boss) {
     s = postBoss(content, s, opponent.enemies[0]!, SIM_BOSS_ENCOUNTER, s.ship.x + SIM_BOSS_DISTANCE, s.ship.y, SIM_BOSS_RADIUS);
@@ -252,7 +273,7 @@ function arena(content: Content, real: GameState, opponent: SimOpponent, trial: 
  * What the arena keeps as it was whatever happens: no rewards (a bounty, a cleared group's pay, a boss's spoils in the
  * hold) and no raids (a beaten lead reschedules them). The real state never sees any of it; this keeps the HUD honest.
  */
-function pinned(before: GameState, after: GameState): GameState {
+export function pinned(before: GameState, after: GameState): GameState {
   if (after.credits === before.credits && after.cargo === before.cargo && after.encounter.nextSpawnTick === null) return after;
   return { ...after, credits: before.credits, cargo: before.cargo, encounter: after.encounter.nextSpawnTick === null ? after.encounter : { ...after.encounter, nextSpawnTick: null } };
 }
@@ -327,7 +348,7 @@ export function stepSimRound(content: Content, round: SimRound, input: FlightInp
 }
 
 /** An event the tow emits ahead of ShipDisabled (src/domain/combat.ts disableShip, world.ts enterSector). */
-function towEvent(e: GameEvent): boolean {
+export function towEvent(e: GameEvent): boolean {
   return (
     (e.type === 'EnemyLeft' && e.reason === 'broke-off') ||
     (e.type === 'TargetChanged' && e.target === null) ||

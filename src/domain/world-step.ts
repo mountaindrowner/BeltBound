@@ -41,10 +41,22 @@ import { stepChord } from './chord.ts';
 const UNIT_THRESHOLD = 1000 * SIM_HZ;
 
 /**
+ * Rules a tick can run under besides the game's own. Only the combat tester (src/domain/tester.ts) passes anything but
+ * `GAME_RULES`; nothing here is part of the state, so no save can carry it.
+ */
+export interface WorldRules {
+  /** "Can't die": the hull holds at 1 point instead of breaking (src/domain/combat.ts `stepCombat`). */
+  readonly keepHull: boolean;
+}
+
+/** The game's own rules: every tick the game and the battle sim run. */
+export const GAME_RULES: WorldRules = Object.freeze({ keepHull: false });
+
+/**
  * Advance the world by one fixed tick. Pure. Ore quantities move in whole
  * units through an integer accumulator, never from frame time.
  */
-export function stepWorld(content: Content, state: GameState, input: FlightInput): { state: GameState; events: GameEvent[] } {
+export function stepWorld(content: Content, state: GameState, input: FlightInput, rules: WorldRules = GAME_RULES): { state: GameState; events: GameEvent[] } {
   const events: GameEvent[] = [];
   // Conversations pause the world so nothing happens behind the text.
   if (state.dialogue !== null) return { state, events };
@@ -159,7 +171,7 @@ export function stepWorld(content: Content, state: GameState, input: FlightInput
   next = stepFalserocks(content, next, events);
   next = stepVaults(content, next, events);
   const combatFrom = events.length;
-  next = stepCombat(content, next, events, sanitizeAim(input.aim));
+  next = stepCombat(content, next, events, sanitizeAim(input.aim), rules.keepHull);
   // PIP logs what was fought this tick (M6-SIM-01): the Workshop's battle sim plays the log back.
   next = noteFought(content, state, next, events, combatFrom);
   // The Quor chord field's news: coming into a node (src/domain/chord.ts; its effects ran inside combat and heat).

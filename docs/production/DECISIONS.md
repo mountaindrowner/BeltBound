@@ -1092,3 +1092,15 @@ The lead chose items 1 and 2 of `docs/design/combat-active-2026-12.md`, as the p
 - **Juice is render and audio only:** hitstop skips drawing, never the sim. It follows Screen effects and Reduce motion.
 - **No PIP bark yet:** every PIP bark must have a voice clip and the renderer is not on this machine. The target card line "Locked on you: cross its line" teaches the lock instead; the drafted bark waits for the owner.
 - **Manual aim:** the HUD FIRE button reads AIM under Manual; the lock notches hide under the reticle; the reticle grew (gap 5, arms 8).
+
+## 2026-12-08 — the combat tester off the title menu (M7-COMBAT-TESTER)
+
+Owner: "Could you build a combat tester off the main menu that has options to select all the ships so I can test things?" Lead's and agent's choices, going ahead unless the owner overrules:
+
+- **Behind one build flag, on by default:** `COMBAT_TESTER` (`src/app/build-flags.ts`, a Vite define). `BELTBORN_COMBAT_TESTER=0 npm run build` hides the title row. On for candidate builds so the owner can use it; a release build should turn it off unless the owner wants it shipped.
+- **Its own throwaway state:** a new game (`createNewGame`) with the picked hull and fit, put in the battle sim's arena (`arenaGround`, shared with the sim). The player's state is never read or changed; `Game.savesHeld` is true while it is open and every save path goes through `saveUnlessHeld`, so nothing is written. The aim choice on the setup screen is for the session only and is not stored.
+- **Cheats live on the round, never in a state or save:** Can't die (the hull stops at 1, passed to `stepWorld` as `WorldRules.keepHull`, false in the game), Endless Arcshell and No heat (applied after each tick). A save carrying such fields is refused on load (the codec's strict shape), tested.
+- **"Standard guns":** hulls carry no stock guns in the content, so the default fit is an autocannon Mk I on each weapon mount, as many as the hull's power allows (the Gnat gets two of three).
+- **What is offered:** all 31 hulls; every gun, utility module and sigil a slot accepts (the domain's own slot check); every hostile the battle sim can field (15), bosses alone. Not offered: the Glassmother's limbs (parts of a boss), the Meridian beacon and sentry (vault constructs) and the pebble mite (it latches onto rocks); mining modules (not combat).
+- **Skipped:** allies (no standalone allied ship to spawn) and game speed (the sim has no deterministic slow factor; it steps at 30 Hz only).
+- **In the fight:** PIP's barks, waypoints, the course line and the tutorial coach are quiet; the objective, minimap, pause and comms buttons are hidden; the bar has Respawn enemies, Reset fight, Back to setup and Exit to title, and Escape goes back to setup. A lost fight without Can't die stops before any tow and waits for a reset.

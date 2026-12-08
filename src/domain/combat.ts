@@ -668,11 +668,16 @@ function generatorTick(def: EnemyDef, enemy: EnemyState, tick: number, events: G
   return enemy;
 }
 
+/** The hull the tester's "can't die" holds a breaking ship at: 1 point, in milli-points. */
+export const KEPT_HULL = 1000;
+
 /**
  * One combat tick. Runs after the player's ship has moved. Pure.
  * Docked or talking: the encounter ends or pauses as appropriate.
+ * `keepHull`: the combat tester's "can't die" (src/domain/tester.ts; never set by the game or carried by a save): a
+ * hull that would break holds at 1 point instead, with no tow.
  */
-export function stepCombat(content: Content, state: GameState, events: GameEvent[], aim: AimInput | null = null): GameState {
+export function stepCombat(content: Content, state: GameState, events: GameEvent[], aim: AimInput | null = null, keepHull = false): GameState {
   const sector = content.sectors.get(state.sectorId)!;
   const eventsFrom = events.length;
   const stats = shipStats(content, state);
@@ -928,7 +933,7 @@ export function stepCombat(content: Content, state: GameState, events: GameEvent
   s = { ...s, combat, systems, encounter };
   if (s.encounter.wing.length > 0) s = stepWing(content, sector, stats, s, events, aim, aimedId);
   s = scoopShed(content, s, events, eventsFrom);
-  if (s.combat.hull <= 0) s = disableShip(content, sector, s, events);
+  if (s.combat.hull <= 0) s = keepHull ? { ...s, combat: { ...s.combat, hull: KEPT_HULL } } : disableShip(content, sector, s, events);
   return stepHeat(content, s, stats, events);
 }
 

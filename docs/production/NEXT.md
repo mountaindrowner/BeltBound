@@ -26,6 +26,12 @@ Done: sound (synthesised prototype cues, music layers, mixer, measured levels); 
 - Listen to `combat.dodge` and `combat.kill-boom` in the game; measure the kill chunks' frame cost on a phone.
 - Next from the paper: item 3, part targeting that pays.
 
+## M7-COMBAT-TESTER: combat tester (owner 2026-12-08)
+
+- **Built, candidate (branch `m7-combat-tester`, STATUS 2026-12-08):** Combat tester on the title menu, behind the `COMBAT_TESTER` build flag (on). Owner: try it and say what else you want to set (allies, game speed and mining modules were left out; reasons in DECISIONS).
+- Decide whether the flag stays on in release builds (suggested: off for release, on for candidates).
+- Not checked: the flag-off build in a browser; a phone (only headless Chromium at 844x390); the tester's words with the owner (`narrative/passes/2026-12-08-combat-tester-words.md`).
+
 ## M7 combat polish follow-ups (2026-12-08)
 
 - The Kestrel has no signature magic piece: the owner removed the stone between the prongs ("too big, jammed in between"). It needs a smaller replacement piece later that fits the gap without touching the forks (owner review).

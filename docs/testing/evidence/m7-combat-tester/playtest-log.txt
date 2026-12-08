@@ -1,0 +1,19 @@
+before: slot-a 5973 bytes, slot-b empty, settings keys [], aim setting (unset: Auto)
+title menu: Continue shown 1, Combat tester shown 1
+setup defaults: hull hull.union.kestrel, gun 1 module.weapon.autocannon-mk1, enemy enemy.scavenger.gnat, power Power 10/40
+setup lists: 31 ships, 15 enemy kinds
+setup picked: hull hull.helix.wasp, gun 1 module.weapon.railgun-mk1 (20 guns offered for it), gun 3 module.weapon.pulse-laser-mk1.precision, enemy enemy.helix.patrol-corvette x2, aim true, can't die true, power Power 67/90, blocker none
+fight: hull hull.helix.wasp, fit {"weapon-1":"module.weapon.railgun-mk1","weapon-2":"module.weapon.autocannon-mk1","weapon-3":"module.weapon.pulse-laser-mk1.precision","weapon-4":"module.weapon.autocannon-mk1","weapon-5":"module.weapon.autocannon-mk1"}, tick 47, foes enemy.helix.patrol-corvette, enemy.helix.patrol-corvette, rocks 8, ship hull 190000 shield 170000
+X held, reticle on enemy.instance.1: aim {"x":-3454.4343872070312,"y":474.58261489868164,"held":["left","right","centre"]}
+after 3.2 s of all guns: foes' shield+hull 840000 -> 702091, ship hull 190000, heat 58906, foes left 2
+readout: ["You missed Helix patrol corvette","You hit Helix patrol corvette: 10 Arcshell","Helix patrol corvette missed you","You hit Helix patrol corvette: 30 Arcshell","You missed Helix patrol corvette","You hit Helix patrol corvette: 10 Arcshell"]
+readout on screen: ["You missed Helix patrol corvette","You hit Helix patrol corvette: 10 Arcshell","Helix patrol corvette missed you","You hit Helix patrol corvette: 30 Arcshell","You missed Helix patrol corvette","You hit Helix patrol corvette: 10 Arcshell"]
+respawn: posts 2, foes enemy.instance.1,enemy.instance.2 -> enemy.instance.3@225,0 hull 260000 enemy.instance.4@266,80 hull 260000
+reset: tick 180 -> 13, posts 1, ship hull 190000, foes 2
+back to setup: hull hull.helix.wasp, gun 1 module.weapon.railgun-mk1, tester open false
+started again: tester open true
+exit: tester open false, Continue shown 1 (Kit Marrow)
+after: saves and settings byte-identical: true; aim setting (unset: Auto)
+phone: aim toggle shown 0 (no mouse), sheet scrolls true, page scrolls sideways false
+phone fight: hull hull.ragline.shade, foes 1, readout ["You took 2 Arcshell","Scavenger swarm skiff missed you"]
+page errors: none

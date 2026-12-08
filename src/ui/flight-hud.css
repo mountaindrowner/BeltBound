@@ -1543,3 +1543,118 @@ body.screen-fx-off #combat-edge {
     font-size: 1.15em;
   }
 }
+
+/* The combat tester's bar (owner, 2026-12-08): where the objective chip sits, in the alert colour like the sim's tag,
+   with its four buttons and the last few combat events. The real game's menu, map and objective step aside. */
+#tester-bar {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  pointer-events: none;
+}
+
+#tester-bar[hidden],
+#tester-down[hidden] {
+  display: none;
+}
+
+#tester-bar .tester-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 6px;
+  background: var(--hud-bg);
+  border: 1px solid var(--ochre-3);
+  border-radius: 18px;
+  pointer-events: auto;
+}
+
+#tester-bar .tester-tag {
+  padding: 0 6px;
+  color: var(--ochre-3);
+  letter-spacing: 0.08em;
+}
+
+#tester-bar button {
+  min-height: calc(34px * var(--hk));
+  min-width: 0;
+  padding: 0 10px;
+  font-size: 0.8em;
+  white-space: nowrap;
+}
+
+#tester-down {
+  margin: 0;
+  padding: 3px 10px;
+  font-size: 0.82em;
+  color: var(--ochre-4);
+  background: var(--hud-bg);
+  border-radius: 10px;
+}
+
+/* The readout sits low on the left, clear of the fight above and the action buttons on the right. */
+#tester-log {
+  position: absolute;
+  left: var(--pad-l);
+  bottom: calc(var(--pad-b) + 6px);
+  max-width: min(42vw, calc(380px * var(--hk)));
+  margin: 0;
+  padding: 4px 8px;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+  font-size: 0.74em;
+  color: var(--steel-3);
+  background: rgb(8 13 25 / 62%);
+  border-radius: 8px;
+}
+
+#tester-log:empty,
+#tester-log[hidden] {
+  display: none;
+}
+
+/* The bar keeps one row: the centre column takes the bar's own width (it would otherwise stop at half the screen). */
+body.tester #center-top {
+  width: max-content;
+  max-width: calc(100vw - 2 * var(--pad-l));
+}
+
+#tester-bar .tester-buttons {
+  flex-wrap: nowrap;
+}
+
+@media (max-width: 960px) {
+  #tester-bar .tester-buttons {
+    gap: 3px;
+    padding: 2px 4px;
+  }
+  #tester-bar button {
+    min-height: calc(30px * var(--hk));
+    padding: 0 6px;
+    font-size: 0.68em;
+  }
+  #tester-bar .tester-tag {
+    padding: 0 3px;
+    font-size: 0.8em;
+  }
+  #tester-bar {
+    max-width: none;
+  }
+}
+
+#tester-log li:last-child {
+  color: var(--steel-4);
+}
+
+body.tester #objective,
+body.tester #btn-pause,
+body.tester #btn-comms,
+body.tester #minimap {
+  display: none;
+}

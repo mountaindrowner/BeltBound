@@ -9,6 +9,7 @@ import { stepWorld } from '../domain/world-step.ts';
 import type { SimTier } from '../domain/hostile-log.ts';
 import { aimProblem, groupsProblem, type AimInput, type WeaponGroup } from '../domain/aim.ts';
 import { simCommand, simResult, startSimRound, stepSimRound, stopSimRound, type SimResult, type SimRound, type TrialFit } from '../domain/sim.ts';
+import { respawnTester, startTester, stepTester, testerCommand, type TesterRound, type TesterSetup } from '../domain/tester.ts';
 
 type CommandBody = Command extends infer C ? (C extends { id: string } ? Omit<C, 'id'> : never) : never;
 
@@ -23,6 +24,9 @@ type Listener = (events: readonly GameEvent[], state: GameState) => void;
 
 /** A round of the Workshop's battle sim changed (M6-SIM-01): it opened, it ended (with its card), or the arena closed. */
 export type SimChange = { readonly kind: 'opened'; readonly round: SimRound } | { readonly kind: 'ended'; readonly result: SimResult } | { readonly kind: 'closed' };
+
+/** The combat tester changed (src/domain/tester.ts): a round started (or was reset), its hostiles were posted again, or it closed. */
+export type TesterChange = { readonly kind: 'opened' | 'respawned'; readonly round: TesterRound } | { readonly kind: 'closed' };
 
 /** The last round's card for the Workshop, with the card from the round before against the same opponent (this session). */
 export interface SimReport {
@@ -77,6 +81,12 @@ export class Game {
   private report: SimReport | null = null;
   /** Manual aim (`aim`): the reticle and the groups held, passed into every tick; null under Auto. */
   private manualAim: AimInput | null = null;
+  /** The combat tester's round (its own throwaway state), or null. */
+  private tester: TesterRound | null = null;
+  private testerPreviousShip: ShipState | null = null;
+  /** Tester rounds started this session: each round's seed mixes it in (never the clock). */
+  private testerCounter = 0;
+  private readonly testerListeners = new Set<(change: TesterChange) => void>();
   /** The view the flight scene draws: the arena while a round runs, else the real game. */
   readonly flight: FlightView;
 
@@ -85,8 +95,8 @@ export class Game {
     this.current = state ?? createNewGame(content);
     this.previousShip = this.current.ship;
     this.sessionId = sessionId;
-    const stateNow = (): GameState => this.sim?.state ?? this.current;
-    const previousNow = (): ShipState => (this.sim === null ? this.previousShip : (this.simPreviousShip ?? this.sim.state.ship));
+    const stateNow = (): GameState => this.tester?.state ?? this.sim?.state ?? this.current;
+    const previousNow = (): ShipState => (this.tester !== null ? (this.testerPreviousShip ?? this.tester.state.ship) : this.sim === null ? this.previousShip : (this.simPreviousShip ?? this.sim.state.ship));
     const aimNow = (): AimInput | null => this.manualAim;
     this.flight = {
       content,
@@ -117,6 +127,64 @@ export class Game {
     return this.sim;
   }
 
+  /** The combat tester is flying (its own throwaway state; the real game waits, untouched). */
+  get testerOpen(): boolean {
+    return this.tester !== null;
+  }
+
+  /** The tester's round, or null. */
+  get testerRound(): TesterRound | null {
+    return this.tester;
+  }
+
+  /**
+   * True while nothing may be saved: the combat tester is open. The real state does not change then, and the app must
+   * not write it either (a save stamps the clock and the sequence, so even the same state would change the bytes).
+   */
+  get savesHeld(): boolean {
+    return this.tester !== null;
+  }
+
+  /** Hear when the tester opens, is reset, posts its hostiles again, or closes. */
+  onTester(listener: (change: TesterChange) => void): () => void {
+    this.testerListeners.add(listener);
+    return () => this.testerListeners.delete(listener);
+  }
+
+  /**
+   * Start a combat tester round (src/domain/tester.ts) with this setup, or start it again (Reset fight): a fresh
+   * throwaway state, never the player's. Refused, with nothing changed, while a battle sim round runs or for a setup
+   * the domain refuses.
+   */
+  openTester(setup: TesterSetup): Result<TesterRound> {
+    if (this.sim !== null) return this.refuse('sim-open', 'A round is already running');
+    const started = startTester(this.content, setup, this.testerCounter);
+    if (!started.ok) return this.refuse(started.code, started.detail);
+    this.testerCounter++;
+    this.tester = started.value;
+    this.testerPreviousShip = this.tester.state.ship;
+    // A new fight starts with nothing held (the reticle stays if manual aim is on).
+    if (this.manualAim !== null) this.manualAim = { ...this.manualAim, held: [] };
+    for (const l of this.testerListeners) l({ kind: 'opened', round: this.tester });
+    return started;
+  }
+
+  /** Post the tester's hostiles again where the ship is (Respawn enemies). Nothing while it is closed or the ship is down. */
+  respawnTester(): void {
+    if (this.tester === null || this.tester.lost) return;
+    this.tester = respawnTester(this.content, this.tester);
+    for (const l of this.testerListeners) l({ kind: 'respawned', round: this.tester });
+  }
+
+  /** Close the tester: its state is thrown away, and the real game is as it was. */
+  closeTester(): void {
+    if (this.tester === null) return;
+    this.tester = null;
+    this.testerPreviousShip = null;
+    if (this.manualAim !== null) this.manualAim = { ...this.manualAim, held: [] };
+    for (const l of this.testerListeners) l({ kind: 'closed' });
+  }
+
   /** The last round's card and the one before it against the same opponent, or null before the first round. */
   get simReport(): SimReport | null {
     return this.report;
@@ -134,6 +202,7 @@ export class Game {
    */
   openSim(tier: SimTier, trial: TrialFit = {}): Result<SimRound> {
     if (this.sim !== null) return this.refuse('sim-open', 'A round is already running');
+    if (this.tester !== null) return this.refuse('tester-open', 'Leave the combat tester first');
     const started = startSimRound(this.content, this.current, tier, trial, this.simCounter);
     if (!started.ok) return this.refuse(started.code, started.detail);
     this.simCounter++;
@@ -194,7 +263,12 @@ export class Game {
   private emit(events: readonly GameEvent[]): void {
     if (events.length === 0) return;
     for (const l of this.listeners) l(events, this.current);
-    if (this.sim === null) for (const l of this.flightListeners) l(events, this.current);
+    if (this.sim === null && this.tester === null) for (const l of this.flightListeners) l(events, this.current);
+  }
+
+  private emitTester(events: readonly GameEvent[]): void {
+    if (events.length === 0 || this.tester === null) return;
+    for (const l of this.flightListeners) l(events, this.tester.state);
   }
 
   private emitSim(events: readonly GameEvent[]): void {
@@ -203,6 +277,14 @@ export class Game {
   }
 
   dispatch(body: CommandBody): Result<readonly GameEvent[]> {
+    if (this.tester !== null) {
+      // While the tester flies only the fight's commands reach its state; nothing reaches the real one.
+      const result = testerCommand(this.content, this.tester, { ...body, id: `${this.sessionId}.test.${this.commandCounter++}` } as Command);
+      if (!result.ok) return this.refuse(result.code, result.detail);
+      this.tester = result.value.round;
+      this.emitTester(result.value.events);
+      return { ok: true, value: result.value.events };
+    }
     if (this.sim !== null) {
       // While a round runs only the fight's commands reach the arena; nothing reaches the real state.
       const result = simCommand(this.content, this.sim, { ...body, id: `${this.sessionId}.sim.${this.commandCounter++}` } as Command);
@@ -259,6 +341,13 @@ export class Game {
   step(input: FlightInput): void {
     // The tick's aim is the application's (`aim`), never whatever the caller's input carried.
     input = { thrust: input.thrust, brake: input.brake, aim: this.manualAim };
+    if (this.tester !== null) {
+      this.testerPreviousShip = this.tester.state.ship;
+      const out = stepTester(this.content, this.tester, input);
+      this.tester = out.round;
+      this.emitTester(out.events);
+      return;
+    }
     if (this.sim !== null) {
       if (this.sim.outcome !== null) {
         // The round is over: the arena holds still a moment, then closes.
@@ -307,6 +396,7 @@ export class Game {
   /** Replace the whole state (new game / load). */
   reset(state: GameState): void {
     this.closeSim();
+    this.closeTester();
     // A new game or a load starts with nothing held (the reticle stays if manual aim is on).
     if (this.manualAim !== null) this.manualAim = { ...this.manualAim, held: [] };
     this.current = state;

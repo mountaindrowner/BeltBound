@@ -1,4 +1,5 @@
 import type { SaveSummary } from '../application/save-summary.ts';
+import { TESTER_WORDS } from '../application/tester-views.ts';
 import { h } from './dom.ts';
 import type { SoundSettings } from './panels.ts';
 import { settingsBody, type ControlSettings } from './settings.ts';
@@ -31,6 +32,8 @@ export interface TitleActions {
   /** New game chosen (after the confirmation when a save exists). */
   readonly onNewGame: () => void;
   readonly onStory: () => void;
+  /** The combat tester (owner, 2026-12-08), when this build shows it (src/app/build-flags.ts). */
+  readonly onTester?: (() => void) | undefined;
 }
 
 export interface CreditsInfo {
@@ -44,7 +47,7 @@ export interface CreditsInfo {
   readonly pixellabPortraits: number;
 }
 
-export type TitleSheet = 'none' | 'settings' | 'credits' | 'confirm';
+export type TitleSheet = 'none' | 'settings' | 'credits' | 'confirm' | 'tester';
 
 export function menuView(summary: SaveSummary | null, notice: string | null, actions: TitleActions, open: (sheet: TitleSheet) => void, face: (portrait: string) => HTMLElement): HTMLElement {
   const nav = h('nav', { id: 'title-menu', 'aria-label': 'Title menu' });
@@ -74,6 +77,7 @@ export function menuView(summary: SaveSummary | null, notice: string | null, act
       h('button', { type: 'button', id: 'title-credits', click: () => open('credits') }, 'Credits'),
     ),
   );
+  if (actions.onTester) nav.append(h('div', { class: 'title-row' }, h('button', { type: 'button', id: 'title-tester', class: 'title-tester', click: actions.onTester }, TESTER_WORDS.menu)));
   if (notice) nav.append(h('p', { class: 'note warn', id: 'title-notice' }, notice));
   return nav;
 }

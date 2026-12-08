@@ -26,6 +26,8 @@
         <div id="center-top">
         <!-- The battle sim's tag (M6-SIM-01): SIM, the round's clock and End; only while a round runs. -->
         <button id="sim-tag" type="button" class="chip" hidden aria-label="Battle sim: end the round"><b>SIM</b><span id="sim-clock"></span><span class="sim-end">End</span></button>
+        <!-- The combat tester's bar (owner, 2026-12-08): TEST, its buttons and the last few combat events; only in a tester fight. -->
+        <div id="tester-bar" hidden></div>
         <button id="objective" type="button" class="chip" hidden><i class="ico" id="objective-icon" aria-hidden="true"></i><span id="objective-text"></span><b id="objective-count"></b><span id="objective-way"></span></button>
         <div id="expedition" hidden></div>
         <div id="boss-bar" hidden>
@@ -38,6 +40,8 @@
         </div>
         <div id="sector-name" aria-live="polite" hidden></div>
         </div>
+        <!-- The combat tester's readout: the last few combat events, low on the left; only in a tester fight. -->
+        <ol id="tester-log" aria-hidden="true" hidden></ol>
         <canvas id="minimap" aria-label="Minimap: tap to open the map"></canvas>
         <div id="course" aria-live="polite"></div>
         <div id="top-buttons">

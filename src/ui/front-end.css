@@ -420,3 +420,93 @@
     gap: 5px;
   }
 }
+
+/* The combat tester's setup sheet (owner, 2026-12-08): the title's settings frame, a little wider for its lists. */
+#front-sheet .tester-sheet {
+  width: min(100%, calc(560px * var(--ui-k)));
+}
+
+.tester-setup select {
+  min-height: 40px;
+  max-width: 100%;
+  min-width: 0;
+  flex: 1 1 auto;
+  padding: 0 6px;
+  font: inherit;
+  font-size: 0.9em;
+  color: var(--steel-4);
+  background: var(--panel-bg);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+
+.tester-setup .set-row > .set-name + select {
+  flex: 0 1 58%;
+}
+
+.tester-ship {
+  height: auto;
+  min-height: 86px;
+  padding-top: 6px;
+  padding-bottom: 6px;
+}
+
+.tester-ship .tester-pic {
+  flex: 0 0 auto;
+}
+
+.tester-ship .grow {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.tester-ship .sub {
+  font-size: 0.8em;
+  color: var(--steel-3);
+}
+
+.tester-head-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.tester-power {
+  font-size: 0.86em;
+  color: var(--steel-3);
+}
+
+.tester-power.warn {
+  color: var(--red-3);
+}
+
+.tester-foe {
+  flex-wrap: wrap;
+}
+
+.tester-count {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.tester-count b {
+  min-width: 1.6em;
+  text-align: center;
+}
+
+.tester-count button {
+  min-width: 40px;
+}
+
+.tester-go {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.title-row .title-tester {
+  border-style: dashed;
+}

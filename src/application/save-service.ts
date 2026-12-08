@@ -88,3 +88,12 @@ export class SaveService {
     this.newestSlot = -1;
   }
 }
+
+/**
+ * Save the game as played, unless the game holds its saves (the combat tester is open, `Game.savesHeld`): then nothing
+ * is written or read and the result is null. The app's every save goes through here.
+ */
+export function saveUnlessHeld(saves: Pick<SaveService, 'save'>, game: { readonly savesHeld: boolean; readonly state: GameState }): Promise<boolean> | null {
+  if (game.savesHeld) return null;
+  return saves.save(game.state);
+}
