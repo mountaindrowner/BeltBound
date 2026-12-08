@@ -5,6 +5,7 @@ import { hazardAt } from '../domain/hazards.ts';
 import type { GameEvent, GameState } from '../domain/state.ts';
 import { shipStats } from '../domain/stats.ts';
 import { hostileById, hostiles } from '../domain/hostiles.ts';
+import { manualGuns, type AimInput } from '../domain/aim.ts';
 
 /**
  * What the game should sound like, decided from events and state only. Pure:
@@ -459,10 +460,13 @@ export function weaponCue(module: string): WeaponFire {
  * mount's arc: the combat rule), by slot, with its cue and cadence: a gun that fires shots sounds at its own cadence
  * (a Precision edition faster), a beam at its cue's beat. The director keeps one cadence clock per slot.
  */
-export function playerFires(content: Content, state: GameState): readonly (WeaponFire & { readonly slot: string; readonly level: number })[] {
+export function playerFires(content: Content, state: GameState, aim: AimInput | null = null): readonly (WeaponFire & { readonly slot: string; readonly level: number })[] {
+  // Manual aim (src/domain/aim.ts): every gun firing toward the reticle sounds, on a hostile or into open space.
   const enemy = hostileById(state, state.target);
-  if (!state.combat.firing || !enemy || state.dockedAt !== null || !gunsLive(state)) return [];
-  return playerGunsOn(content, state, shipStats(content, state), enemy).map((w) => {
+  const firing = aim !== null
+    ? manualGuns(content, state, shipStats(content, state), aim, gunsLive(state)).filter((g) => g.firing).map((g) => g.weapon)
+    : !state.combat.firing || !enemy || state.dockedAt !== null || !gunsLive(state) ? [] : playerGunsOn(content, state, shipStats(content, state), enemy);
+  return firing.map((w) => {
     const cue = weaponCue(w.module);
     return { cue: cue.cue, perSecond: w.def.cadenceTicks > 1 ? Math.round((SIM_HZ * 100) / w.def.cadenceTicks) / 100 : cue.perSecond, slot: w.slot, level: shotLevel('player', cue.cue) };
   });

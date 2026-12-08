@@ -1,3 +1,4 @@
+import type { AimInput } from '../domain/aim.ts';
 import { audioManifest } from '../audio/manifest.ts';
 import { arcshellCues, arcshellReading, bossCharging, cueForEventIn, ENGAGED_CUE, jumpCue, levelForEvent, loopLevels, MIN_GAP_MS, nextMood, playerFires, QUIET_LOOPS, systemCues, telegraphCue, wantedMood, type ArcshellReading, type Mood } from '../audio/routing.ts';
 import type { Content } from '../domain/content-types.ts';
@@ -75,7 +76,7 @@ export class AudioDirector {
     this.cue('ui.invalid');
   }
 
-  onFrame(state: GameState, paused: boolean): void {
+  onFrame(state: GameState, paused: boolean, aim: AimInput | null = null): void {
     this.engine.setLoops(loopLevels(this.content, state, 0, paused));
     const t = this.now();
     // A boss's charge is a telegraph: the warning plays as each charge starts.
@@ -89,7 +90,7 @@ export class AudioDirector {
     const arcshellNow = arcshellReading(this.content, state);
     for (const id of paused ? [] : arcshellCues(this.arcshellBefore, arcshellNow)) this.cue(id);
     this.arcshellBefore = arcshellNow;
-    for (const fire of paused ? [] : playerFires(this.content, state)) {
+    for (const fire of paused ? [] : playerFires(this.content, state, aim)) {
       if (t < (this.nextShotAt.get(fire.slot) ?? 0)) continue;
       this.engine.play(fire.cue, fire.level);
       this.nextShotAt.set(fire.slot, t + 1000 / fire.perSecond);

@@ -13,7 +13,8 @@ import { groupKey, hostileById, hostiles, launchWing, obstaclesOf, withdrawGroup
 import { aimPoint, chooseAim, hitAim, scenarioActiveHere } from './scenarios.ts';
 import { enterSector, stationApron } from './world.ts';
 import { ENEMY_SYSTEMS, type CombatState, type EnemyState, type GameEvent, type GameState, type MissileState, type ShipSystemsState } from './state.ts';
-import { shipStats, type ShipStats } from './stats.ts';
+import { shipStats, type FittedWeapon, type ShipStats } from './stats.ts';
+import { aimedHostile, manualGuns, manualGunsOn, type AimInput } from './aim.ts';
 import { refreshBoardOnDock } from './contracts.ts';
 import { changeReputation, KILL_REPUTATION, nextRaidTick } from './reputation.ts';
 import { notePrices } from './trade.ts';
@@ -362,9 +363,10 @@ interface Launch {
  * volley, the heat the guns made, any launches, and whether the guns should stop (a disabled prize is not shot to
  * pieces).
  */
-function playerVolley(content: Content, def: EnemyDef, enemy: EnemyState, stats: ShipStats, state: GameState, events: GameEvent[], moving: { readonly vx: number; readonly vy: number }): { enemy: EnemyState; struck: boolean; ceaseFire: boolean; heat: number; launches: Launch[] } {
-  // Only the guns in reach and in arc fire (and heat up); the rest hold.
-  const guns = playerGunsOn(content, state, stats, enemy);
+function playerVolley(content: Content, def: EnemyDef, enemy: EnemyState, stats: ShipStats, state: GameState, events: GameEvent[], moving: { readonly vx: number; readonly vy: number }, chosen: readonly FittedWeapon[] | null = null): { enemy: EnemyState; struck: boolean; ceaseFire: boolean; heat: number; launches: Launch[] } {
+  // Only the guns in reach and in arc fire (and heat up); the rest hold. Under manual aim (src/domain/aim.ts) the
+  // caller names the guns: those held, bearing on the reticle and in reach of this hostile.
+  const guns = chosen ?? playerGunsOn(content, state, stats, enemy);
   const none = { enemy, struck: false, ceaseFire: false, heat: 0, launches: [] };
   if (guns.length === 0 || !gunsLive(state)) return none;
   const tick = state.tick;
@@ -668,7 +670,7 @@ function generatorTick(def: EnemyDef, enemy: EnemyState, tick: number, events: G
  * One combat tick. Runs after the player's ship has moved. Pure.
  * Docked or talking: the encounter ends or pauses as appropriate.
  */
-export function stepCombat(content: Content, state: GameState, events: GameEvent[]): GameState {
+export function stepCombat(content: Content, state: GameState, events: GameEvent[], aim: AimInput | null = null): GameState {
   const sector = content.sectors.get(state.sectorId)!;
   const eventsFrom = events.length;
   const stats = shipStats(content, state);
@@ -679,6 +681,10 @@ export function stepCombat(content: Content, state: GameState, events: GameEvent
   const flown = { state: spelled.state, struck: new Set([...missiled.struck, ...spelled.struck]) };
   // Spores burning on the hull (src/domain/fauna.ts), before shields recharge.
   let s = stepSpores(content, flown.state, stats, events);
+  // Manual aim (src/domain/aim.ts): the hostile under the reticle as the tick starts (where the pilot saw it), and the
+  // heat of every gun firing this tick, at a hostile or into open space. Null aim: Auto, exactly as before.
+  const aimedId = aim === null ? null : (aimedHostile(content, s, aim)?.id ?? null);
+  const manualHeat = aim === null ? 0 : manualGuns(content, s, stats, aim, gunsLive(s)).filter((g) => g.firing).reduce((n, g) => n + heatPerTick(g.weapon.def.heatPerSecond), 0);
   // A cast holds the shield's recharge for a moment (its sigil's hold). The Quor chord field (src/domain/chord.ts): in a
   // node the Arcshell recharges three times as fast, under fire too; a lone ring passing over the ship holds it.
   const touch = chordTouch(content, s);
@@ -832,9 +838,25 @@ export function stepCombat(content: Content, state: GameState, events: GameEvent
       if (events.length > before) s = autoTarget(s, enemy.id, events);
     }
 
-    // Player fire: every gun in range, auto-aimed at the selected hostile.
+    // Player fire: every gun in range, auto-aimed at the selected hostile; under manual aim, the held guns that bear on
+    // the reticle when it is on this hostile (or on the line to it).
     let struck = flown.struck.has(enemy.id);
-    if (combat.firing && s.target === enemy.id && stats.weapons.length > 0 && s.dockedAt === null && playerGunsOn(content, s, stats, enemy).length > 0 && !coreGuarded(def, { ...s, encounter }, enemy)) {
+    if (aim !== null) {
+      const now: GameState = { ...s, systems, encounter: { ...encounter, enemy } };
+      const guns = aimedId === enemy.id ? manualGunsOn(manualGuns(content, now, stats, aim, gunsLive(now), enemy), enemy.id) : [];
+      if (guns.length > 0) {
+        if (def.patrol !== null && !fights) {
+          events.push({ type: 'PatrolProvoked', enemy: enemy.id, faction: def.faction });
+          s = changeReputation(s, def.faction, def.patrol.provokedReputation, events);
+        }
+        // Limbs still standing: a hit on the core glances off as ever (strikeHostile); aim at a limb to break it.
+        const volley = playerVolley(content, def, enemy, stats, { ...s, systems, encounter: { ...encounter, enemy } }, events, { vx, vy }, guns);
+        enemy = volley.enemy;
+        struck ||= volley.struck;
+        systems = launch(s, systems, 'player', enemy.id, s.ship.x, s.ship.y, enemy.x, enemy.y, volley.launches, events);
+        s = autoTarget(s, enemy.id, events);
+      }
+    } else if (combat.firing && s.target === enemy.id && stats.weapons.length > 0 && s.dockedAt === null && playerGunsOn(content, s, stats, enemy).length > 0 && !coreGuarded(def, { ...s, encounter }, enemy)) {
       // The first shot at a patrol that was not engaging is an attack on its faction.
       if (def.patrol !== null && !fights) {
         events.push({ type: 'PatrolProvoked', enemy: enemy.id, faction: def.faction });
@@ -897,8 +919,10 @@ export function stepCombat(content: Content, state: GameState, events: GameEvent
     }
   }
 
+  // Manual aim: every firing gun heats the crystal, on a hostile or not (the auto-aim heats only guns on the target).
+  if (manualHeat > 0) systems = addHeat(systems, manualHeat, s.tick);
   s = { ...s, combat, systems, encounter };
-  if (s.encounter.wing.length > 0) s = stepWing(content, sector, stats, s, events);
+  if (s.encounter.wing.length > 0) s = stepWing(content, sector, stats, s, events, aim, aimedId);
   s = scoopShed(content, s, events, eventsFrom);
   if (s.combat.hull <= 0) s = disableShip(content, sector, s, events);
   return stepHeat(content, s, stats, events);
@@ -910,7 +934,7 @@ export function stepCombat(content: Content, state: GameState, events: GameEvent
  * player's guns when selected and the colony's turrets in range, and leaves when beaten, when its flagship is
  * gone, or when it has broken off far enough.
  */
-function stepWing(content: Content, sector: SectorDef, stats: ShipStats, state: GameState, events: GameEvent[]): GameState {
+function stepWing(content: Content, sector: SectorDef, stats: ShipStats, state: GameState, events: GameEvent[], pilotAim: AimInput | null = null, aimedId: string | null = null): GameState {
   let s = state;
   for (const original of state.encounter.wing) {
     let enemy = s.encounter.wing.find((e) => e.id === original.id);
@@ -1037,7 +1061,18 @@ function stepWing(content: Content, sector: SectorDef, stats: ShipStats, state: 
 
     // The player's guns, when it is the one selected (or the limb guarding a selected core).
     const range = Math.hypot(s.ship.x - enemy.x, s.ship.y - enemy.y);
-    if (s.combat.firing && aimedAt(s, enemy) && stats.weapons.length > 0 && s.dockedAt === null && playerGunsOn(content, s, stats, enemy).length > 0) {
+    if (pilotAim !== null) {
+      // Manual aim: the held guns that bear on the reticle, when it is on this one (a limb, a beacon, an escort).
+      const here = enemy;
+      const now: GameState = { ...s, encounter: { ...s.encounter, wing: s.encounter.wing.map((e) => (e.id === here.id ? here : e)) } };
+      const guns = aimedId === enemy.id ? manualGunsOn(manualGuns(content, now, stats, pilotAim, gunsLive(now), enemy), enemy.id) : [];
+      if (guns.length > 0) {
+        const volley = playerVolley(content, def, enemy, stats, now, events, { vx, vy }, guns);
+        enemy = volley.enemy;
+        s = { ...s, systems: launch(s, s.systems, 'player', enemy.id, s.ship.x, s.ship.y, enemy.x, enemy.y, volley.launches, events) };
+        s = autoTarget(s, enemy.id, events);
+      }
+    } else if (s.combat.firing && aimedAt(s, enemy) && stats.weapons.length > 0 && s.dockedAt === null && playerGunsOn(content, s, stats, enemy).length > 0) {
       const volley = playerVolley(content, def, enemy, stats, s, events, { vx, vy });
       enemy = volley.enemy;
       s = { ...s, systems: launch(s, addHeat(s.systems, volley.heat, s.tick), 'player', enemy.id, s.ship.x, s.ship.y, enemy.x, enemy.y, volley.launches, events) };

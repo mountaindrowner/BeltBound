@@ -13,6 +13,12 @@ Done: sound (synthesised prototype cues, music layers, mixer, measured levels); 
 - Expressions not yet on any line: Held-Chord listening/approving/displeased, the broker's four, the priest's four, Mox's four (no lines use them yet).
 - Slide 01 on a landscape phone: while the long first line is on screen the text plate covers the lower half of the humstone crystal (PC shows all of it). Left as is; a framing lift would show the bench's bottom edge against stars.
 
+## M7-COMBAT-ACTIVE: active combat (owner 2026-12-08, "combat's just not exciting")
+
+- **Built, candidate (branch `m7-combat-active`, STATUS 2026-12-08):** manual aim on PC (mouse reticle, guns fire by group toward it only inside their arcs, rebindable in Settings > Controls). Auto stays the default. Owner: try Manual in Settings > Controls and say whether it should become the PC default.
+- **Paper for the owner:** `docs/design/combat-active-2026-12.md`, six more additions ranked by fun per effort, 3 questions. Suggested next ticket: dodge through the charge telegraph plus hit and kill juice, together.
+- Follow-ups from the play-test: the HUD's big FIRE button still reads FIRE under Manual (it toggles the auto fire, which Manual ignores; relabel or hide it under Manual); the reticle sits over the lock-on brackets on a selected hostile and is small at 1280x720 (try a 2 px arm or hide the lock ticks while aiming); the tutorial and QA scripts assume Auto (to check before Manual could become a default); the FOCUS ring paper proposed F, which is now the missiles.
+
 ## Owner ideas recorded for later (not scheduled)
 
 - **Crew members** (owner, 2026-11-29; continued growth of the game): crew aboard your ships, recruitable and assignable, found all over the Reach (stations, contacts, wrecks, missions). A project of its own after the campaign chapters and the UI redesign; not designed yet.

@@ -1,7 +1,7 @@
 import type { SaveSummary } from '../application/save-summary.ts';
 import { h } from './dom.ts';
 import type { SoundSettings } from './panels.ts';
-import { settingsBody } from './settings.ts';
+import { settingsBody, type ControlSettings } from './settings.ts';
 import { btn, frame, ico } from './sheet.ts';
 
 /**
@@ -22,6 +22,8 @@ export interface TitleSettings {
   readonly toggleMirror: () => void;
   readonly screenEffects: () => boolean;
   readonly toggleScreenEffects: () => void;
+  /** Aim and fire controls (M7-COMBAT-ACTIVE, src/ui/settings.ts). */
+  readonly controls?: ControlSettings;
 }
 
 export interface TitleActions {

@@ -1,4 +1,5 @@
 import { h } from './dom.ts';
+import { codeLabel, DEFAULT_BINDINGS, FIRE_ACTIONS, rebind, unbind, type AimMode, type FireAction, type FireBindings } from '../application/bindings.ts';
 import type { SoundSettings } from './panels.ts';
 import { ico, type IconName } from './sheet.ts';
 
@@ -15,6 +16,121 @@ export interface DeviceSettings {
   /** The cockpit monitor's scanlines, curvature, flicker and glow (M6-UI-CRT-01); the bezel and colours stay. */
   readonly screenEffects: () => boolean;
   readonly toggleScreenEffects: () => void;
+  /** Aim and fire controls (M7-COMBAT-ACTIVE); shown only on a device with a mouse. */
+  readonly controls?: ControlSettings;
+}
+
+/** The Controls section: the aim mode and the fire bindings, kept in the browser's settings store by the app. */
+export interface ControlSettings {
+  /** A mouse is there to aim with (phones and tablets do not see the section). */
+  readonly available: () => boolean;
+  readonly aimMode: () => AimMode;
+  readonly toggleAimMode: () => void;
+  readonly bindings: () => FireBindings;
+  readonly setBindings: (b: FireBindings) => void;
+}
+
+/** The fire actions' names in the list. */
+export const FIRE_ACTION_LABELS: Readonly<Record<FireAction, string>> = { 'fire-left': 'Left guns', 'fire-right': 'Right guns', 'fire-all': 'All guns', 'fire-missiles': 'Missiles' };
+
+/** A binding slot waiting for its key or button (one at a time, across both settings screens), and the last refusal. */
+let listening: { readonly action: FireAction; readonly slot: 0 | 1 } | null = null;
+let refusal: string | null = null;
+let stopListening: (() => void) | null = null;
+
+/**
+ * Wait for the next key or mouse button and give it to `done` (null: cancelled with Escape). The press is swallowed so
+ * it reaches neither the game nor the menu, and a right click opens no browser menu.
+ */
+function listenOnce(done: (code: string | null) => void): () => void {
+  const finish = (code: string | null): void => {
+    stop();
+    done(code);
+  };
+  const key = (e: KeyboardEvent): void => {
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    finish(e.code === 'Escape' ? null : e.code);
+  };
+  const press = (e: PointerEvent): void => {
+    if (e.pointerType !== 'mouse') return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    finish(`Mouse${e.button}`);
+  };
+  const quiet = (e: Event): void => {
+    e.preventDefault();
+    e.stopImmediatePropagation();
+  };
+  const stop = (): void => {
+    window.removeEventListener('keydown', key, true);
+    window.removeEventListener('pointerdown', press, true);
+    // The click and the menu that follow the press are swallowed a moment longer.
+    setTimeout(() => {
+      window.removeEventListener('click', quiet, true);
+      window.removeEventListener('auxclick', quiet, true);
+      window.removeEventListener('contextmenu', quiet, true);
+    }, 0);
+  };
+  window.addEventListener('keydown', key, true);
+  window.addEventListener('pointerdown', press, true);
+  window.addEventListener('click', quiet, true);
+  window.addEventListener('auxclick', quiet, true);
+  window.addEventListener('contextmenu', quiet, true);
+  return stop;
+}
+
+/** The Controls section (M7-COMBAT-ACTIVE): Aim (Auto or Manual) and one row per fire action with two slots each. */
+function controlsSection(c: ControlSettings, id: (inGame: string, title: string) => string, rerender: () => void): HTMLElement[] {
+  if (!c.available()) return [];
+  const manual = c.aimMode() === 'manual';
+  const b = c.bindings();
+  const slotButton = (action: FireAction, slot: 0 | 1): HTMLElement => {
+    const code = b[action][slot];
+    const waiting = listening?.action === action && listening.slot === slot;
+    const label = waiting ? 'Press a key or button…' : code === null ? 'Not set' : codeLabel(code);
+    return h('button', {
+      type: 'button',
+      id: id(`bind-${action}-${slot}`, `title-bind-${action}-${slot}`),
+      class: `bind${waiting ? ' on' : ''}${code === null ? ' empty' : ''}`,
+      'aria-label': `${FIRE_ACTION_LABELS[action]}, ${slot === 0 ? 'first' : 'second'} control: ${label}`,
+      click: () => {
+        stopListening?.();
+        refusal = null;
+        listening = { action, slot };
+        stopListening = listenOnce((pressed) => {
+          stopListening = null;
+          listening = null;
+          if (pressed === 'Backspace' || pressed === 'Delete') c.setBindings(unbind(c.bindings(), action, slot));
+          else if (pressed !== null) {
+            const next = rebind(c.bindings(), action, slot, pressed);
+            if (next === null) refusal = `${codeLabel(pressed)} already flies the ship. Pick another.`;
+            else c.setBindings(next);
+          }
+          rerender();
+        });
+        rerender();
+      },
+    }, label);
+  };
+  const rows: HTMLElement[] = [
+    h('div', { class: 'set-row wide set-head' }, h('span', { class: 'set-name' }, ico('attack'), 'Controls')),
+    h(
+      'div',
+      { class: 'set-row' },
+      h('span', { class: 'set-name' }, ico('lock'), 'Aim'),
+      h('button', { type: 'button', id: id('btn-aim-mode', 'title-aim-mode'), class: 'toggle', role: 'switch', 'aria-checked': String(manual), 'aria-pressed': String(manual), 'aria-label': `Aim: ${manual ? 'Manual' : 'Auto'}`, click: () => { c.toggleAimMode(); rerender(); } }, h('i', {}), h('span', {}, manual ? 'Manual' : 'Auto')),
+    ),
+    h('div', { class: 'set-row set-note' }, h('span', { class: 'sub' }, manual ? 'The mouse aims. A gun fires only if it can turn that way.' : 'Select a target and press FIRE. Your guns aim themselves.')),
+    ...FIRE_ACTIONS.map((a) => h('div', { class: `set-row bind-row${manual ? '' : ' idle'}` }, h('span', { class: 'set-name' }, FIRE_ACTION_LABELS[a]), slotButton(a, 0), slotButton(a, 1))),
+    h(
+      'div',
+      { class: 'set-row wide set-note' },
+      h('span', { class: refusal ? 'warn' : 'sub' }, refusal ?? 'Nose guns fire with either side. Click a control, then press a key or button. Backspace clears it.'),
+      h('button', { type: 'button', id: id('btn-bind-reset', 'title-bind-reset'), class: 'bind', click: () => { c.setBindings(DEFAULT_BINDINGS); refusal = null; rerender(); } }, 'Reset'),
+    ),
+  ];
+  return rows;
 }
 
 const TEXT_SIZES = ['Normal', 'Large', 'Largest'] as const;
@@ -60,5 +176,6 @@ export function settingsBody(s: DeviceSettings, scope: 'btn' | 'title', rerender
     toggle(id('btn-mirror', 'title-controls'), 'Mirror controls', 'mirror', s.isMirrored(), () => s.toggleMirror(), ['Stick right', 'Stick left']),
     toggle(id('btn-motion', 'title-motion'), 'Reduce motion', 'motion', s.reducedMotion(), () => s.toggleReducedMotion()),
     toggle(id('btn-screen-fx', 'title-screen-fx'), 'Screen effects', 'scan', s.screenEffects(), () => s.toggleScreenEffects()),
+    ...(s.controls ? controlsSection(s.controls, id, rerender) : []),
   );
 }

@@ -2,6 +2,7 @@ import { SIM_HZ } from './clock.ts';
 import { stepColony } from './colony.ts';
 import { stepBoarding } from './boarding.ts';
 import { stepCombat } from './combat.ts';
+import { sanitizeAim } from './aim.ts';
 import { stepContracts } from './contracts.ts';
 import { stepScanner } from './scanner.ts';
 import { stepFleet } from './fleet.ts';
@@ -158,7 +159,7 @@ export function stepWorld(content: Content, state: GameState, input: FlightInput
   next = stepFalserocks(content, next, events);
   next = stepVaults(content, next, events);
   const combatFrom = events.length;
-  next = stepCombat(content, next, events);
+  next = stepCombat(content, next, events, sanitizeAim(input.aim));
   // PIP logs what was fought this tick (M6-SIM-01): the Workshop's battle sim plays the log back.
   next = noteFought(content, state, next, events, combatFrom);
   // The Quor chord field's news: coming into a node (src/domain/chord.ts; its effects ran inside combat and heat).

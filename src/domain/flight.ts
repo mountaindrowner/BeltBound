@@ -1,3 +1,4 @@
+import type { AimInput } from './aim.ts';
 import { STEP_SECONDS } from './clock.ts';
 
 export type Vec2 = Readonly<{ x: number; y: number }>;
@@ -10,6 +11,11 @@ export type Vec2 = Readonly<{ x: number; y: number }>;
 export interface FlightInput {
   readonly thrust: Vec2;
   readonly brake: boolean;
+  /**
+   * Manual aim (src/domain/aim.ts): the reticle's world point and the weapon groups held this tick. Absent or null is
+   * Auto, today's auto-aim at the selected hostile. The combat step sanitises it (`sanitizeAim`).
+   */
+  readonly aim?: AimInput | null;
 }
 
 export const NO_INPUT: FlightInput = Object.freeze({ thrust: Object.freeze({ x: 0, y: 0 }), brake: false });

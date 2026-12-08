@@ -166,6 +166,11 @@ export class KeyboardControls {
     this.held.clear();
   }
 
+  /** The key codes held now (manual aim's fire bindings read them). */
+  heldCodes(): ReadonlySet<string> {
+    return this.held;
+  }
+
   read(): FlightInput {
     const has = (...codes: string[]): boolean => codes.some((c) => this.held.has(c));
     let x = (has('KeyD', 'ArrowRight') ? 1 : 0) - (has('KeyA', 'ArrowLeft') ? 1 : 0);

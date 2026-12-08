@@ -1,0 +1,13 @@
+start: tick 55, under the mouse div#surface, aim {"x":-1370,"y":1340,"held":[]}, hostile hull 140000 shield 40000, heat 0
+left held: aim {"x":-1370,"y":1340,"held":["left","centre"]}
+left held 1 s: hostile hull 140000 shield 20236 (was 140000/40000), heat 0 -> 0
+F held 2 s: aim {"x":-1370,"y":1340,"held":["missiles"]}, most player missiles in flight at once 1
+after the missiles: hostile hull 132026 shield 0 (was 140000/20236)
+right held: aim {"x":-1370,"y":1340,"held":["right","centre"]}
+right held 1 s: hostile hull 83071 shield 0 (was 132026/0), heat 0 -> 10865
+both held, open space: aim {"x":-1520,"y":1230,"held":["left","right","centre"]}
+open space 0.6 s: heat 7665 -> 17417; hostile hull 83071 -> 83071
+browser context menus not prevented: 0
+rebound missiles slot 2 to G: stored {"fire-left":["Mouse0",null],"fire-right":["Mouse2",null],"fire-all":["Mouse1","KeyX"],"fire-missiles":["KeyF","KeyG"]}
+tried Space (the brake): Space already flies the ship. Pick another.
+errors: none

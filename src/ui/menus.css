@@ -1304,6 +1304,47 @@
   font-size: 0.86em;
 }
 
+/* Controls (M7-COMBAT-ACTIVE): the aim mode and the fire bindings, two slots per action. */
+.set-row.set-head {
+  min-height: 36px;
+  border-color: transparent;
+  color: var(--steel-4);
+}
+
+.set-row.set-note {
+  min-height: 36px;
+  border-style: dashed;
+  font-size: 0.86em;
+}
+
+.set-row.set-note .sub,
+.set-row.set-note .warn {
+  flex: 1 1 auto;
+}
+
+.bind-row.idle {
+  opacity: 0.6;
+}
+
+.bind {
+  min-width: 6.5em;
+  min-height: 36px;
+  padding: 0 8px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: transparent;
+  font-size: 0.86em;
+}
+
+.bind.empty {
+  color: var(--steel-3);
+}
+
+.bind.on {
+  border-color: var(--teal-3);
+  color: var(--teal-4);
+}
+
 .seg-cycle {
   display: flex;
   align-items: center;

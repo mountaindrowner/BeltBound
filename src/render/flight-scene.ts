@@ -24,6 +24,9 @@ import { gunBearings, hardpointOffset, HOSTILE_GUN_BEAT, hostileBears, hostileHa
 import { aimSteps, cutterHead, easeWithin, EDGE_TICK_RIM, edgeTickColour, GUN_PARKED_TINT, gunPose, quantizeAim, recoilPixels } from './gun-pose.ts';
 import { brackets, firingMarks, lockNotches, snapFor, type Segment } from './lock-reticle.ts';
 import { gunArcs } from '../domain/arc-set.ts';
+import { manualGuns } from '../domain/aim.ts';
+import { reticleView } from '../application/aim-views.ts';
+import { reticleRects } from './aim-reticle.ts';
 import type { ArcDef, EnemyDef, MountKind } from '../domain/content-types.ts';
 import { sectorOf } from '../domain/commands.ts';
 import { edgeDepth } from '../domain/edge.ts';
@@ -1707,89 +1710,136 @@ export class FlightScene extends Phaser.Scene {
   private drawPlayerGuns(g: Phaser.GameObjects.Graphics, sx: number, sy: number, heading: number): void {
     const { game } = this.deps;
     const state = game.state;
-    const aimed = state.combat.firing && state.dockedAt === null && gunsLive(state) ? hostileById(state, state.target) : null;
+    const stats = shipStats(game.content, state);
+    const mounts = weaponMounts(this.shipMeta, stats.weapons.map((w) => w.slot));
+    if (game.aim !== null) {
+      // Manual aim (M7-COMBAT-ACTIVE, src/domain/aim.ts): each gun the domain has firing shoots toward the reticle: at
+      // the hostile it is on (its shield, its misses, as the auto-aim draws them), or on into open space to its range.
+      if (state.dockedAt !== null) return;
+      for (const m of manualGuns(game.content, state, stats, game.aim, gunsLive(state))) {
+        if (!m.firing) continue;
+        if (m.target === null) this.drawGunFire(g, m.weapon, m.index, mounts[m.index]!, sx, sy, heading, null, game.aim.x, game.aim.y);
+        else {
+          const land = this.shotLands(m.target.id, sx, sy);
+          this.drawGunFire(g, m.weapon, m.index, mounts[m.index]!, sx, sy, heading, m.target, land?.x ?? m.target.x, land?.y ?? m.target.y);
+        }
+      }
+      return;
+    }
+    const aimed = this.autoAimed();
     if (!aimed) return;
     // Shots that land stop on its shield while it holds (M6-SHIELD-01); misses fly past the hull (M6-COMBAT-04).
     const land = this.shotLands(aimed.id, sx, sy);
-    const tx = Math.round(land?.x ?? aimed.x);
-    const ty = Math.round(land?.y ?? aimed.y);
-    const cx = Math.round(aimed.x);
-    const cy = Math.round(aimed.y);
-    const aimedDef = game.content.enemies.get(aimed.def)!;
-    const stats = shipStats(game.content, state);
     const bearings = gunBearings(game.content, stats, state.ship, aimed.x, aimed.y, Math.hypot(aimed.x - state.ship.x, aimed.y - state.ship.y));
-    const mounts = weaponMounts(this.shipMeta, stats.weapons.map((w) => w.slot));
     stats.weapons.forEach((w, i) => {
       const b = bearings[i]!;
       if (!b.inRange || !b.inArc) return;
-      const style = tracerStyle(w.module);
-      const muzzle = this.playerMuzzle(w.slot, mounts[i]!, heading);
-      const mx = sx + Math.round(muzzle.x);
-      const my = sy + Math.round(muzzle.y);
-      const fired = (ticksAgo: number): boolean => firesOn(w.def, state.tick - ticksAgo, i * GUN_STAGGER);
-      // Your own fire, a little bigger and brighter than anything shot at you (M6-COMBAT-03, src/render/weapon-fx.ts `shotScale`).
-      const scale = shotScale('player', w.def.cadenceTicks >= 30 || style.kind === 'missile');
-      // Magitech R1: every gun but a missile pod conjures its pyramid on the muzzle while it fires (drawConjures).
-      if (style.kind !== 'missile') this.markConjure(w.slot, mounts[i]!, fired(0));
-      if (style.kind === 'missile') {
-        // Its missiles are drawn in flight; the launch flashes at the pod.
-        if (fired(0) || fired(1)) {
-          drawFlash(g, 'ours', mx, my, scale.flash, true);
-          this.light(mx, my, scale.light, 0.8);
-        }
-        return;
-      }
-      if (style.kind === 'lance') {
-        // A continuous beam while it fires (the late, fast gun): flickering width, teal edges.
-        const flicker = this.deps.reducedMotion() ? 0 : this.frameCount % 4 < 2 ? 1 : 0;
-        drawBeam(g, 'ours', mx, my, tx, ty, style.colour, style.core, 3 + flicker, 1, true);
-        this.light(mx, my, scale.light, 0.65);
-        this.light(tx, ty, 26, 0.6);
-        if (this.frameCount % 6 < 3) drawFlash(g, 'ours', mx, my, scale.flash, true);
-        return;
-      }
-      if (style.kind === 'rail' || style.beam) {
-        // A rail's streak or a pulse the whole way on each shot, fading over a few ticks.
-        const since = [0, 1, 2, 3].find((k) => fired(k));
-        if (since === undefined) return;
-        // A miss streaks past the hull (M6-COMBAT-04): the beam drawn to beside it and on, with no spark.
-        const missed = this.misses.get(missKey('player', i, state.tick - since));
-        if (missed !== undefined) {
-          const line = missLine(mx, my, cx, cy, missed.pass, aimedDef.collisionRadius + 6, this.deps.reducedMotion());
-          drawBeam(missed.pass === 'under' ? this.underShots : g, 'ours', mx, my, line.x1, line.y1, style.colour, style.core, style.kind === 'rail' ? (since === 0 ? 3 : 2) : style.width + 2, 1 - since * 0.22, since <= 1);
-          if (since <= 1) {
-            drawFlash(g, 'ours', mx, my, scale.flash, true);
-            this.light(mx, my, scale.light, 0.8);
-          }
-          return;
-        }
-        drawBeam(g, 'ours', mx, my, tx, ty, style.colour, style.core, style.kind === 'rail' ? (since === 0 ? 3 : 2) : style.width + 2, 1 - since * 0.22, since <= 1);
-        if (since <= 1) {
-          drawFlash(g, 'ours', mx, my, scale.flash, true);
-          this.light(mx, my, scale.light, 0.8);
-        }
-        if (since === 0) g.fillStyle(0xffffff, 1).fillRect(tx - 1, ty - 1, 3, 3);
-        if (style.kind === 'rail') this.drawBlast(g, w, i, mx, my, heading, tx, ty);
-        return;
-      }
-      // Bolts in flight: one per shot fired, muzzle to target; a miss flies on past it (M6-COMBAT-04).
-      const flight = flightTicks(Math.hypot(tx - mx, ty - my), style.speed);
-      for (const progress of boltsInFlight((k) => fired(k) && !this.misses.has(missKey('player', i, state.tick - k)), flight)) {
-        // A cannon round is a heavy slug (M6-COMBAT-05): a hot square head on the dash.
-        drawBolt(g, 'ours', mx, my, tx, ty, progress, style.core, style.length + scale.boltBonus, true, true);
-        // Arrived: a spark on the target.
-        if (progress >= 1) g.fillStyle(0xffffff, 1).fillRect(tx - 1 + ((state.tick * 3 + i * 5) % 5) - 2, ty - 1 + ((state.tick * 7 + i * 3) % 5) - 2, 2, 2);
-      }
-      for (let k = Math.ceil(flight * 1.8) + 2; k >= 0; k--) {
-        const missed = fired(k) ? this.misses.get(missKey('player', i, state.tick - k)) : undefined;
-        if (missed !== undefined) this.drawMissedBolt(g, 'ours', mx, my, cx, cy, k, style.speed, missed.pass, aimedDef.collisionRadius + 6, style.core, style.length + scale.boltBonus, true);
-      }
+      this.drawGunFire(g, w, i, mounts[i]!, sx, sy, heading, aimed, land?.x ?? aimed.x, land?.y ?? aimed.y);
+    });
+  }
+
+  /**
+   * The manual-aim reticle at the aim point (src/render/aim-reticle.ts): an arm per weapon group, lit when its guns can
+   * bear, slate when they cannot, coral when held but blocked, pale while firing; the centre coral on a hostile in reach.
+   * Not drawn under Auto or while docked.
+   */
+  private drawAimReticle(g: Phaser.GameObjects.Graphics): void {
+    const { game } = this.deps;
+    const state = game.state;
+    if (game.aim === null || state.dockedAt !== null) return;
+    const view = reticleView(game.content, state, game.aim);
+    const x = Math.round(view.x);
+    const y = Math.round(view.y);
+    for (const r of reticleRects(view.marks, view.on !== null)) g.fillStyle(r.colour, 1).fillRect(x + r.x, y + r.y, r.w, r.h);
+  }
+
+  /** The auto-aim's target: the selected hostile while FIRE is on, the guns live and the ship in flight; never under manual aim. */
+  private autoAimed(): EnemyState | null {
+    const { game } = this.deps;
+    const state = game.state;
+    return game.aim === null && state.combat.firing && state.dockedAt === null && gunsLive(state) ? hostileById(state, state.target) : null;
+  }
+
+  /**
+   * One player gun's fire this frame, from its muzzle toward (toX, toY): the point its shots land on `aimed`, or, with no
+   * hostile (manual aim into open space), the reticle, the shot running on past it to the gun's range with no spark.
+   */
+  private drawGunFire(g: Phaser.GameObjects.Graphics, w: FittedWeapon, i: number, mount: { readonly x: number; readonly y: number }, sx: number, sy: number, heading: number, aimed: EnemyState | null, toX: number, toY: number): void {
+    const state = this.deps.game.state;
+    const radius = aimed === null ? 0 : this.deps.game.content.enemies.get(aimed.def)!.collisionRadius;
+    const cx = Math.round(aimed?.x ?? toX);
+    const cy = Math.round(aimed?.y ?? toY);
+    const style = tracerStyle(w.module);
+    const muzzle = this.playerMuzzle(w.slot, mount, heading);
+    const mx = sx + Math.round(muzzle.x);
+    const my = sy + Math.round(muzzle.y);
+    // Into open space: on through the reticle to the gun's range.
+    const run = Math.hypot(toX - mx, toY - my) || 1;
+    const tx = Math.round(aimed === null ? mx + ((toX - mx) / run) * w.def.range : toX);
+    const ty = Math.round(aimed === null ? my + ((toY - my) / run) * w.def.range : toY);
+    const fired = (ticksAgo: number): boolean => firesOn(w.def, state.tick - ticksAgo, i * GUN_STAGGER);
+    // Your own fire, a little bigger and brighter than anything shot at you (M6-COMBAT-03, src/render/weapon-fx.ts `shotScale`).
+    const scale = shotScale('player', w.def.cadenceTicks >= 30 || style.kind === 'missile');
+    // Magitech R1: every gun but a missile pod conjures its pyramid on the muzzle while it fires (drawConjures).
+    if (style.kind !== 'missile') this.markConjure(w.slot, mount, fired(0));
+    if (style.kind === 'missile') {
+      // Its missiles are drawn in flight; the launch flashes at the pod.
       if (fired(0) || fired(1)) {
         drawFlash(g, 'ours', mx, my, scale.flash, true);
         this.light(mx, my, scale.light, 0.8);
       }
-      this.drawBlast(g, w, i, mx, my, heading, tx, ty);
-    });
+      return;
+    }
+    if (style.kind === 'lance') {
+      // A continuous beam while it fires (the late, fast gun): flickering width, teal edges.
+      const flicker = this.deps.reducedMotion() ? 0 : this.frameCount % 4 < 2 ? 1 : 0;
+      drawBeam(g, 'ours', mx, my, tx, ty, style.colour, style.core, 3 + flicker, 1, true);
+      this.light(mx, my, scale.light, 0.65);
+      this.light(tx, ty, 26, 0.6);
+      if (this.frameCount % 6 < 3) drawFlash(g, 'ours', mx, my, scale.flash, true);
+      return;
+    }
+    if (style.kind === 'rail' || style.beam) {
+      // A rail's streak or a pulse the whole way on each shot, fading over a few ticks.
+      const since = [0, 1, 2, 3].find((k) => fired(k));
+      if (since === undefined) return;
+      // A miss streaks past the hull (M6-COMBAT-04): the beam drawn to beside it and on, with no spark.
+      const missed = this.misses.get(missKey('player', i, state.tick - since));
+      if (missed !== undefined) {
+        const line = missLine(mx, my, cx, cy, missed.pass, radius + 6, this.deps.reducedMotion());
+        drawBeam(missed.pass === 'under' ? this.underShots : g, 'ours', mx, my, line.x1, line.y1, style.colour, style.core, style.kind === 'rail' ? (since === 0 ? 3 : 2) : style.width + 2, 1 - since * 0.22, since <= 1);
+        if (since <= 1) {
+          drawFlash(g, 'ours', mx, my, scale.flash, true);
+          this.light(mx, my, scale.light, 0.8);
+        }
+        return;
+      }
+      drawBeam(g, 'ours', mx, my, tx, ty, style.colour, style.core, style.kind === 'rail' ? (since === 0 ? 3 : 2) : style.width + 2, 1 - since * 0.22, since <= 1);
+      if (since <= 1) {
+        drawFlash(g, 'ours', mx, my, scale.flash, true);
+        this.light(mx, my, scale.light, 0.8);
+      }
+      if (since === 0 && aimed !== null) g.fillStyle(0xffffff, 1).fillRect(tx - 1, ty - 1, 3, 3);
+      if (style.kind === 'rail') this.drawBlast(g, w, i, mx, my, heading, tx, ty);
+      return;
+    }
+    // Bolts in flight: one per shot fired, muzzle to target; a miss flies on past it (M6-COMBAT-04).
+    const flight = flightTicks(Math.hypot(tx - mx, ty - my), style.speed);
+    for (const progress of boltsInFlight((k) => fired(k) && !this.misses.has(missKey('player', i, state.tick - k)), flight)) {
+      // A cannon round is a heavy slug (M6-COMBAT-05): a hot square head on the dash.
+      drawBolt(g, 'ours', mx, my, tx, ty, progress, style.core, style.length + scale.boltBonus, true, true);
+      // Arrived: a spark on the target (into open space, none).
+      if (progress >= 1 && aimed !== null) g.fillStyle(0xffffff, 1).fillRect(tx - 1 + ((state.tick * 3 + i * 5) % 5) - 2, ty - 1 + ((state.tick * 7 + i * 3) % 5) - 2, 2, 2);
+    }
+    for (let k = Math.ceil(flight * 1.8) + 2; k >= 0; k--) {
+      const missed = fired(k) ? this.misses.get(missKey('player', i, state.tick - k)) : undefined;
+      if (missed !== undefined) this.drawMissedBolt(g, 'ours', mx, my, cx, cy, k, style.speed, missed.pass, radius + 6, style.core, style.length + scale.boltBonus, true);
+    }
+    if (fired(0) || fired(1)) {
+      drawFlash(g, 'ours', mx, my, scale.flash, true);
+      this.light(mx, my, scale.light, 0.8);
+    }
+    this.drawBlast(g, w, i, mx, my, heading, tx, ty);
   }
 
   /** A player gun fired on the selected hostile this frame (`shot`: on the tick a round leaves): its conjure grows. */
@@ -1911,18 +1961,23 @@ export class FlightScene extends Phaser.Scene {
   private latestCannonShot(): { since: number; angle: number; heavy: boolean } | null {
     const { game } = this.deps;
     const state = game.state;
-    const aimed = state.combat.firing && state.dockedAt === null && gunsLive(state) ? hostileById(state, state.target) : null;
-    if (aimed === null) return null;
     const stats = shipStats(game.content, state);
-    const bearings = gunBearings(game.content, stats, state.ship, aimed.x, aimed.y, Math.hypot(aimed.x - state.ship.x, aimed.y - state.ship.y));
+    // Manual aim: the guns the domain has firing toward the reticle (src/domain/aim.ts); else the auto-aim's target.
+    const manual = game.aim !== null && state.dockedAt === null ? manualGuns(game.content, state, stats, game.aim, gunsLive(state)) : null;
+    const aimed = manual === null ? this.autoAimed() : null;
+    if (manual === null && aimed === null) return null;
+    const ax = aimed?.x ?? game.aim?.x ?? state.ship.x;
+    const ay = aimed?.y ?? game.aim?.y ?? state.ship.y;
+    const bearings = aimed === null ? null : gunBearings(game.content, stats, state.ship, aimed.x, aimed.y, Math.hypot(aimed.x - state.ship.x, aimed.y - state.ship.y));
     let best: { since: number; angle: number; heavy: boolean } | null = null;
     stats.weapons.forEach((w, i) => {
-      const b = bearings[i]!;
+      const b = bearings?.[i];
       const cannon = this.cannonOf(w);
-      if (!b.inRange || !b.inArc || cannon === null) return;
+      const fires = manual !== null ? manual[i]!.firing : b !== undefined && b.inRange && b.inArc;
+      if (!fires || cannon === null) return;
       const since = [0, 1].find((t) => firesOn(w.def, state.tick - t, i * GUN_STAGGER));
       if (since === undefined || (best !== null && best.since <= since && (best.heavy || !cannon.heavy))) return;
-      best = { since, angle: this.barrelAngle(w.slot, state.ship.heading, state.ship.x, state.ship.y, aimed.x, aimed.y), heavy: cannon.heavy };
+      best = { since, angle: this.barrelAngle(w.slot, state.ship.heading, state.ship.x, state.ship.y, ax, ay), heavy: cannon.heavy };
     });
     return best;
   }
@@ -1931,7 +1986,7 @@ export class FlightScene extends Phaser.Scene {
   private playerShotAge(): number | null {
     const { game } = this.deps;
     const state = game.state;
-    const aimed = state.combat.firing && state.dockedAt === null && gunsLive(state) ? hostileById(state, state.target) : null;
+    const aimed = this.autoAimed();
     if (aimed === null) return null;
     const stats = shipStats(game.content, state);
     const bearings = gunBearings(game.content, stats, state.ship, aimed.x, aimed.y, Math.hypot(aimed.x - state.ship.x, aimed.y - state.ship.y));
@@ -1948,7 +2003,7 @@ export class FlightScene extends Phaser.Scene {
   private gunsOnTarget(): boolean {
     const { game } = this.deps;
     const state = game.state;
-    const aimed = state.combat.firing && state.dockedAt === null && gunsLive(state) ? hostileById(state, state.target) : null;
+    const aimed = this.autoAimed();
     if (aimed === null) return false;
     const stats = shipStats(game.content, state);
     return gunBearings(game.content, stats, state.ship, aimed.x, aimed.y, Math.hypot(aimed.x - state.ship.x, aimed.y - state.ship.y)).some((b) => b.inRange && b.inArc);
@@ -2683,10 +2738,13 @@ export class FlightScene extends Phaser.Scene {
     // Every gun aims at the selected hostile inside its own arcs (M6-COMBAT-03, src/render/gun-pose.ts): turrets and side
     // mounts swivel, fixed mounts gimbal in their cone; outside its arcs a gun parks at its limit, dims and shows a tick
     // at the edge. Each shot kicks the gun back a pixel. Eased on real time; Reduce motion snaps and keeps it still.
-    const aimAt = state.dockedAt === null ? hostileById(state, state.target) : null;
+    // Under manual aim (M7-COMBAT-ACTIVE) every gun follows the reticle instead, inside its own arcs, and kicks when the
+    // domain has it firing.
     const armed = shipStats(game.content, state);
+    const manual = game.aim !== null && state.dockedAt === null ? manualGuns(game.content, state, armed, game.aim, gunsLive(state)) : null;
+    const aimAt = state.dockedAt === null ? (game.aim !== null ? { x: game.aim.x, y: game.aim.y } : hostileById(state, state.target)) : null;
     const reach = aimAt === null ? 0 : armed.weaponRange + 120;
-    const inReach = aimAt !== null && Math.hypot(aimAt.x - x, aimAt.y - y) <= reach;
+    const inReach = aimAt !== null && (manual !== null || Math.hypot(aimAt.x - x, aimAt.y - y) <= reach);
     const hot = aimAt !== null && state.combat.firing && gunsLive(state);
     const still = this.deps.reducedMotion();
     // Guns ride the part they are mounted on and the hull's knock-back (M6-SHIP-ANIM-01), and a shot's shove.
@@ -2714,7 +2772,8 @@ export class FlightScene extends Phaser.Scene {
         // Recoil: back along the barrel on the tick it fires (the combat rule's cadence and stagger).
         const wi = armed.weapons.findIndex((w) => w.slot === k.slot);
         const w = armed.weapons[wi];
-        if (hot && w !== undefined && pose.bears && aimAt !== null && Math.hypot(aimAt.x - x, aimAt.y - y) <= w.def.range) {
+        const kicks = manual !== null ? manual[wi]?.firing === true : hot && w !== undefined && pose.bears && aimAt !== null && Math.hypot(aimAt.x - x, aimAt.y - y) <= w.def.range;
+        if (kicks && w !== undefined) {
           const since = [0, 1].find((t) => firesOn(w.def, state.tick - t, wi * GUN_STAGGER)) ?? null;
           const kick = recoilPixels(since, w.def.cadenceTicks >= 30, still);
           px -= Math.round(Math.sin(rotation) * kick);
@@ -2998,6 +3057,8 @@ export class FlightScene extends Phaser.Scene {
     this.drawSpells(sx, sy, heading);
     // Missiles in flight, out of the muzzle that launched them.
     this.drawMissiles(g, heading);
+    // Manual aim's reticle (M7-COMBAT-ACTIVE), over the ships and the fire.
+    this.drawAimReticle(g);
     // Point defence kills and missile hits: a tracer from the gun and a small ring that grows and fades.
     this.pops = this.pops.filter((p) => {
       p.age += delta / 350;

@@ -46,6 +46,9 @@ import { audioManifest } from '../audio/manifest.ts';
 import { voiceFile } from '../audio/voices.ts';
 import { renderAll, WebAudioEngine } from '../platform/audio/web-audio-engine.ts';
 import { startShipFxReview } from '../render/ship-fx-review.ts';
+import { actionsHeld, groupsFor, parseAimMode, parseBindings, serializeBindings, type AimMode, type FireBindings } from '../application/bindings.ts';
+import { withManualAim } from '../application/aim-views.ts';
+import { hostileById } from '../domain/hostiles.ts';
 
 const MIRROR_KEY = 'beltborn.settings.mirror-controls';
 const SOUND_KEY = 'beltborn.settings.sound';
@@ -53,6 +56,31 @@ const MOTION_KEY = 'beltborn.settings.reduce-motion';
 const TEXT_KEY = 'beltborn.settings.text-size';
 const HINTS_KEY = 'beltborn.settings.hints';
 const SCREEN_FX_KEY = 'beltborn.settings.screen-effects';
+/** Aim mode and fire bindings (M7-COMBAT-ACTIVE, src/application/bindings.ts): device settings, never in the save. */
+const AIM_KEY = 'beltborn.settings.aim-mode';
+const BINDINGS_KEY = 'beltborn.settings.fire-bindings';
+
+/** A device setting from the browser's store, or null (private mode, storage off). */
+function readSetting(key: string): string | null {
+  try {
+    return localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+function writeSetting(key: string, value: string): void {
+  try {
+    localStorage.setItem(key, value);
+  } catch {
+    // session only
+  }
+}
+
+/** A mouse (or trackpad) to aim with: manual aim is offered only then, so phones keep Auto as it is. */
+function hasMouse(): boolean {
+  return window.matchMedia?.('(any-pointer: fine)').matches ?? false;
+}
 const TEXT_SIZES = [
   { id: 'normal', label: 'Normal', scale: 1 },
   { id: 'large', label: 'Large', scale: 1.15 },
@@ -285,6 +313,14 @@ async function boot(): Promise<void> {
     game.logMessages(newsDrafts([{ text, category, toast: true }]));
   };
   const input = new DomInput(el('surface'), el('btn-brake'), mirrored);
+  // Manual aim (M7-COMBAT-ACTIVE): Auto is the default on every device; Manual is one setting away on a device with a
+  // mouse. The mouse is then the reticle and the bindings fire the weapon groups (src/domain/aim.ts).
+  let aimMode: AimMode = parseAimMode(readSetting(AIM_KEY));
+  let fireBindings: FireBindings = parseBindings(readSetting(BINDINGS_KEY));
+  const manualAim = (): boolean => aimMode === 'manual' && hasMouse();
+  input.setManualMouse(manualAim());
+  /** Mouse buttons whose press selected a thing (a rock, a station, a gate): they do not fire until released. */
+  const selectingButtons = new Set<string>();
   // STRAFE (M6-COMBAT-04): toward the side the stick pushes across the nose, else the other side from last time.
   const strafe = (): void => {
     const r = game.dispatch({ type: 'Strafe', side: strafeSideFor(input.read().thrust, game.flight.state.ship.heading) });
@@ -301,7 +337,7 @@ async function boot(): Promise<void> {
   const doAction = (which: 'main' | 'second' | 'third' = 'main'): void => {
     // The flown game (M6-SIM-01: the battle sim's arena while a round runs); the commands go through dispatch either way.
     const flown = game.flight.state;
-    const target = selectTarget(content, flown);
+    const target = manualAim() ? withManualAim(selectTarget(content, flown)) : selectTarget(content, flown);
     const action = which === 'second' ? target?.secondary : which === 'third' ? target?.tertiary : target?.action;
     if (!target || !action || action.kind === 'none') return;
     const result =
@@ -438,6 +474,21 @@ async function boot(): Promise<void> {
       input.setMirrored(mirrored);
       hud.setMirrored(mirrored);
       saveMirrorSetting(mirrored);
+    },
+    controls: {
+      available: hasMouse,
+      aimMode: () => aimMode,
+      toggleAimMode: () => {
+        aimMode = aimMode === 'manual' ? 'auto' : 'manual';
+        writeSetting(AIM_KEY, aimMode);
+        input.setManualMouse(manualAim());
+        selectingButtons.clear();
+      },
+      bindings: () => fireBindings,
+      setBindings: (b) => {
+        fireBindings = b;
+        writeSetting(BINDINGS_KEY, serializeBindings(b));
+      },
     },
     screenEffects: () => screenEffects,
     toggleScreenEffects: () => {
@@ -591,6 +642,8 @@ async function boot(): Promise<void> {
     // QA: where a world point is on screen in CSS pixels, and CSS pixels per world unit, as last drawn (the camera leads
     // the ship and widens at speed since M6-FEEL-01, so the ship is no longer always in the middle).
     (window as unknown as { beltbornWorldToScreen: (x: number, y: number) => unknown }).beltbornWorldToScreen = (x, y) => scene.worldToScreen(x, y);
+    // QA: the manual aim the ticks get (M7-COMBAT-ACTIVE): the reticle's world point and the groups held, or null under Auto.
+    (window as unknown as { beltbornAim: () => unknown }).beltbornAim = () => game.flight.aim;
     // QA: your guns' drawn poses (M6-COMBAT-03): angle to the hull and whether each is parked at its arc's limit.
     (window as unknown as { beltbornGuns: () => unknown }).beltbornGuns = () => scene.gunPoses;
     // QA: the shots drawn as misses now (M6-COMBAT-04): shooter:gun@tick=pass, newest last.
@@ -648,10 +701,46 @@ async function boot(): Promise<void> {
     }
     return hudView;
   };
+  /**
+   * Manual aim, each tick before the input is read: the reticle where the mouse is in the world, and the groups whose
+   * bindings are held, through the application's aim commands (`Game.aim`). A press on a thing that is not a hostile
+   * (a rock, a station, a gate) selects it instead of firing, so the mouse still picks where to mine and dock. Under
+   * Auto, with a screen open, or with no mouse, nothing is held and the aim goes back to Auto.
+   */
+  const syncAim = (): void => {
+    const now = game.flight.aim;
+    if (!manualAim()) {
+      if (now !== null) game.aim({ type: 'SetAim', point: null });
+      return;
+    }
+    const flown = game.flight.state;
+    for (const press of input.takeMousePresses()) {
+      if (panels.isOpen) continue;
+      const world = scene.screenToWorld(press.x, press.y);
+      const picked = pickEntity(content, flown, world.x, world.y, 14);
+      if (picked !== null && hostileById(flown, picked) === null) {
+        selectingButtons.add(press.code);
+        if (picked !== flown.target) game.dispatch({ type: 'SelectTarget', target: picked });
+      }
+    }
+    const down = input.heldCodes();
+    for (const code of [...selectingButtons]) if (!down.has(code)) selectingButtons.delete(code);
+    for (const code of selectingButtons) down.delete(code);
+    const mouse = input.mouseClient;
+    const ship = flown.ship;
+    const point = mouse !== null ? scene.screenToWorld(mouse.x, mouse.y) : { x: ship.x + Math.sin(ship.heading) * 100, y: ship.y - Math.cos(ship.heading) * 100 };
+    game.aim({ type: 'SetAim', point });
+    const groups = panels.isOpen || isPaused() ? [] : groupsFor(actionsHeld(fireBindings, down));
+    const held = game.flight.aim?.held ?? [];
+    if (groups.length !== held.length || groups.some((g, i) => g !== held[i])) game.aim({ type: 'FireGroups', groups });
+  };
   const scene = new FlightScene({
     game: game.flight,
     registry,
-    readInput: () => (panels.isOpen ? NO_INPUT : input.read()),
+    readInput: () => {
+      syncAim();
+      return panels.isOpen ? NO_INPUT : input.read();
+    },
     isPaused,
     reviewSprite: () => (reviewIndex >= 0 ? hulls[reviewIndex]! : null),
     waypoint: () => waypoint(),
@@ -672,7 +761,7 @@ async function boot(): Promise<void> {
       const flown = game.flight.state;
       const sim = game.simRound;
       hud.setSim(sim === null ? null : `${clock(sim.tally.ticks / 30)} / ${clock(sim.opponent.capSeconds)}`);
-      if (!front?.blocking) audio.onFrame(flown, isPaused() || panels.kind === 'map');
+      if (!front?.blocking) audio.onFrame(flown, isPaused() || panels.kind === 'map', game.flight.aim);
       if (!panels.isOpen) {
         for (const tap of input.takeTaps()) {
           const world = scene.screenToWorld(tap.x, tap.y);
@@ -713,7 +802,7 @@ async function boot(): Promise<void> {
       }
       document.body.dataset['sector'] = game.state.sectorId;
       if (liveCounter % 6 === 0 && !panels.isOpen) drawSector(minimap, selectSectorMap(content, flown), { compact: true, waypoint: wp, selected: flown.target });
-      const targetView = selectTarget(content, flown);
+      const targetView = manualAim() ? withManualAim(selectTarget(content, flown)) : selectTarget(content, flown);
       const hudView = selectHud(content, flown);
       hud.setSpeed(speedGauge(content, flown));
       const bossView = selectBossBar(content, flown);

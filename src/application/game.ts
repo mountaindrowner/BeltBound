@@ -7,9 +7,18 @@ import { applyOffline, type OfflineResult } from '../domain/offline.ts';
 import { fail, type GameEvent, type GameState, type Result } from '../domain/state.ts';
 import { stepWorld } from '../domain/world-step.ts';
 import type { SimTier } from '../domain/hostile-log.ts';
+import { aimProblem, groupsProblem, type AimInput, type WeaponGroup } from '../domain/aim.ts';
 import { simCommand, simResult, startSimRound, stepSimRound, stopSimRound, type SimResult, type SimRound, type TrialFit } from '../domain/sim.ts';
 
 type CommandBody = Command extends infer C ? (C extends { id: string } ? Omit<C, 'id'> : never) : never;
+
+/**
+ * The pilot's manual aim (M7-COMBAT-ACTIVE, src/domain/aim.ts), as application commands: `SetAim` moves the reticle to a
+ * world point (null: back to Auto, the groups released), `FireGroups` sets the weapon groups held down (only under manual
+ * aim). Each is validated by the domain's own check; the aim then rides into every tick as data, like the stick, so it
+ * is never saved and never bumps the revision.
+ */
+export type AimCommand = { readonly type: 'SetAim'; readonly point: { readonly x: number; readonly y: number } | null } | { readonly type: 'FireGroups'; readonly groups: readonly WeaponGroup[] };
 type Listener = (events: readonly GameEvent[], state: GameState) => void;
 
 /** A round of the Workshop's battle sim changed (M6-SIM-01): it opened, it ended (with its card), or the arena closed. */
@@ -29,6 +38,8 @@ export interface FlightView {
   readonly content: Content;
   readonly state: GameState;
   readonly previous: ShipState;
+  /** The pilot's manual aim, or null under Auto (read-only: change it with `Game.aim`). */
+  readonly aim: AimInput | null;
   step(input: FlightInput): void;
   subscribe(listener: Listener): () => void;
 }
@@ -64,6 +75,8 @@ export class Game {
   /** The last card per opponent (`SimOpponent.key`), this session only. */
   private readonly simCards = new Map<string, SimResult>();
   private report: SimReport | null = null;
+  /** Manual aim (`aim`): the reticle and the groups held, passed into every tick; null under Auto. */
+  private manualAim: AimInput | null = null;
   /** The view the flight scene draws: the arena while a round runs, else the real game. */
   readonly flight: FlightView;
 
@@ -74,6 +87,7 @@ export class Game {
     this.sessionId = sessionId;
     const stateNow = (): GameState => this.sim?.state ?? this.current;
     const previousNow = (): ShipState => (this.sim === null ? this.previousShip : (this.simPreviousShip ?? this.sim.state.ship));
+    const aimNow = (): AimInput | null => this.manualAim;
     this.flight = {
       content,
       get state() {
@@ -81,6 +95,9 @@ export class Game {
       },
       get previous() {
         return previousNow();
+      },
+      get aim() {
+        return aimNow();
       },
       step: (input) => this.step(input),
       subscribe: (listener) => {
@@ -206,7 +223,42 @@ export class Game {
     return { ok: true, value: result.value.events };
   }
 
+  /** The pilot's manual aim, or null under Auto. */
+  get aimInput(): AimInput | null {
+    return this.manualAim;
+  }
+
+  /**
+   * Take an aim command (see `AimCommand`). Refused, with nothing changed, for a point that is not finite or is out of
+   * bounds, an unknown or repeated group, or groups held under Auto. It works the same in the battle sim's arena.
+   */
+  aim(command: AimCommand): Result<AimInput | null> {
+    if (command.type === 'SetAim') {
+      if (command.point === null) {
+        this.manualAim = null;
+        return { ok: true, value: null };
+      }
+      const next: AimInput = { x: command.point.x, y: command.point.y, held: this.manualAim?.held ?? [] };
+      const problem = aimProblem(next);
+      if (problem !== null) return this.refuse('bad-aim', problem);
+      this.manualAim = next;
+      return { ok: true, value: next };
+    }
+    if (command.type === 'FireGroups') {
+      if (this.manualAim === null) return this.refuse('auto-aim', 'weapon groups fire only under manual aim');
+      const problem = groupsProblem(command.groups);
+      if (problem !== null) return this.refuse('bad-aim', problem);
+      // In a fixed order, so the same keys held always give the same input.
+      const held = (['left', 'right', 'centre', 'missiles'] as const).filter((g) => command.groups.includes(g));
+      this.manualAim = { ...this.manualAim, held };
+      return { ok: true, value: this.manualAim };
+    }
+    return this.refuse('bad-aim', 'unknown aim command');
+  }
+
   step(input: FlightInput): void {
+    // The tick's aim is the application's (`aim`), never whatever the caller's input carried.
+    input = { thrust: input.thrust, brake: input.brake, aim: this.manualAim };
     if (this.sim !== null) {
       if (this.sim.outcome !== null) {
         // The round is over: the arena holds still a moment, then closes.
@@ -255,6 +307,8 @@ export class Game {
   /** Replace the whole state (new game / load). */
   reset(state: GameState): void {
     this.closeSim();
+    // A new game or a load starts with nothing held (the reticle stays if manual aim is on).
+    if (this.manualAim !== null) this.manualAim = { ...this.manualAim, held: [] };
     this.current = state;
     this.previousShip = state.ship;
   }
