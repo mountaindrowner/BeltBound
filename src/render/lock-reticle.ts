@@ -55,6 +55,17 @@ export function firingMarks(r: number): Segment[] {
   ];
 }
 
+/**
+ * Whether the lock notches and the pip over the top are drawn (M7-COMBAT-FEEL): under manual aim the reticle's arms run
+ * on the same axes, so while the reticle sits on or near the locked hostile (within the brackets plus its reach) the
+ * notches give way and only the corner brackets stay, which the arms never cross. Auto aim: always drawn.
+ */
+export function notchesShown(aim: { readonly x: number; readonly y: number } | null, tx: number, ty: number, r: number, reach: number): boolean {
+  if (aim === null || !Number.isFinite(aim.x) || !Number.isFinite(aim.y)) return true;
+  const near = Math.max(4, r) + 2 + reach;
+  return Math.abs(aim.x - tx) > near || Math.abs(aim.y - ty) > near;
+}
+
 /** How far in the brackets sit `ticksSinceShot` after your last shot on it (null: not firing). */
 export function snapFor(ticksSinceShot: number | null, reducedMotion: boolean): number {
   if (reducedMotion || ticksSinceShot === null) return 0;

@@ -6,7 +6,8 @@ import { MAGIC_VIOLET } from './magic-palette.ts';
  * The manual-aim reticle (M7-COMBAT-ACTIVE): the mouse's mark in the flight scene. Geometry only, whole pixels around
  * the aim point; flight-scene.ts fills the rectangles. Palette colours only (hud.css and the magic ramp).
  *
- * - A crosshair with a four-pixel gap and a centre pixel. Each arm is one weapon group, where it sits on the ship: the
+ * - A crosshair with a five-pixel gap and a centre pixel (eight-pixel arms since M7-COMBAT-FEEL: the six-pixel ones read
+ *   small at 1280x720). Each arm is one weapon group, where it sits on the ship: the
  *   left arm the left guns, the right arm the right guns, the top arm the nose (centre) guns, the bottom arm the
  *   missiles. So a glance says which guns can reach the mark.
  * - An arm is violet when a gun of its group can bear on the mark, slate when none can, coral when it is held but none
@@ -39,9 +40,12 @@ export const RETICLE_COLOURS = {
 /** Where each group's arm points: unit steps from the centre. */
 const ARMS: Readonly<Record<WeaponGroup, readonly [number, number]>> = { left: [-1, 0], right: [1, 0], centre: [0, -1], missiles: [0, 1] };
 /** The gap between the centre and an arm, and an arm's length. */
-const GAP = 4;
-const ARM = 6;
+const GAP = 5;
+const ARM = 8;
 const FIRING_EXTRA = 2;
+
+/** How far the reticle reaches from its centre (gap, arm and firing length), for keeping other marks off it. */
+export const RETICLE_REACH = GAP + 1 + ARM + FIRING_EXTRA;
 
 /** The colour of one group's arm, or null for a group the ship has no guns in. */
 export function armColour(mark: ReticleMark | undefined): number | null {

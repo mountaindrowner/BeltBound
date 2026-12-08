@@ -2431,6 +2431,120 @@
       ]
     },
     {
+      "id": "combat.dodge",
+      "group": "effects",
+      "ui": false,
+      "gain": 0.34,
+      "layers": [
+        {
+          "kind": "noise",
+          "color": "white",
+          "attack": 0.05,
+          "hold": 0.03,
+          "release": 0.2,
+          "gain": 0.8,
+          "filter": {
+            "type": "bandpass",
+            "from": 900,
+            "to": 4200,
+            "q": 2.5
+          }
+        },
+        {
+          "kind": "noise",
+          "color": "white",
+          "start": 0.09,
+          "attack": 0.01,
+          "hold": 0.02,
+          "release": 0.22,
+          "gain": 0.45,
+          "filter": {
+            "type": "bandpass",
+            "from": 3600,
+            "to": 700,
+            "q": 3
+          }
+        },
+        {
+          "kind": "tone",
+          "wave": "sine",
+          "from": 1760,
+          "to": 2640,
+          "attack": 0.004,
+          "hold": 0.03,
+          "release": 0.22,
+          "gain": 0.14
+        },
+        {
+          "kind": "tone",
+          "wave": "triangle",
+          "from": 2640,
+          "to": 1760,
+          "start": 0.07,
+          "attack": 0.004,
+          "hold": 0.02,
+          "release": 0.2,
+          "gain": 0.08
+        }
+      ]
+    },
+    {
+      "id": "combat.kill-boom",
+      "group": "effects",
+      "ui": false,
+      "gain": 0.6,
+      "layers": [
+        {
+          "kind": "tone",
+          "wave": "sine",
+          "from": 72,
+          "to": 28,
+          "attack": 0.004,
+          "hold": 0.12,
+          "release": 0.9,
+          "gain": 1
+        },
+        {
+          "kind": "noise",
+          "color": "brown",
+          "attack": 0.006,
+          "hold": 0.08,
+          "release": 1.2,
+          "gain": 0.8,
+          "filter": {
+            "type": "lowpass",
+            "from": 700,
+            "to": 60,
+            "q": 0.8
+          }
+        },
+        {
+          "kind": "tone",
+          "wave": "square",
+          "from": 56,
+          "to": 30,
+          "attack": 0.002,
+          "hold": 0.04,
+          "release": 0.35,
+          "gain": 0.3,
+          "filter": {
+            "type": "lowpass",
+            "from": 320,
+            "to": 90,
+            "q": 1
+          }
+        },
+        {
+          "kind": "clicks",
+          "count": 6,
+          "interval": 0.07,
+          "freq": 2400,
+          "start": 0.16,
+          "gain": 0.22
+        }
+      ]
+    },
+    {
       "id": "ship.strafe",
       "group": "effects",
       "ui": false,

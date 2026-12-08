@@ -15,6 +15,7 @@ import { enterSector, stationApron } from './world.ts';
 import { ENEMY_SYSTEMS, type CombatState, type EnemyState, type GameEvent, type GameState, type MissileState, type ShipSystemsState } from './state.ts';
 import { shipStats, type FittedWeapon, type ShipStats } from './stats.ts';
 import { aimedHostile, manualGuns, manualGunsOn, type AimInput } from './aim.ts';
+import { stepDodge, volleyDodged } from './dodge.ts';
 import { refreshBoardOnDock } from './contracts.ts';
 import { changeReputation, KILL_REPUTATION, nextRaidTick } from './reputation.ts';
 import { notePrices } from './trade.ts';
@@ -526,7 +527,7 @@ function hitPlayer(content: Content, state: GameState, side: PlayerSide, weapon:
  * takes the gun's `dps`; a miss is a ShotMissed event (drawn flying past, with a near-miss sound). The phase screen
  * makes every shot miss.
  */
-function enemyFireAtPlayer(content: Content, state: GameState, side: PlayerSide, enemy: EnemyState, weapon: WeaponDef, stats: ShipStats, events: GameEvent[], spores: Launch['spores'] = null): PlayerSide {
+function enemyFireAtPlayer(content: Content, state: GameState, side: PlayerSide, enemy: EnemyState, weapon: WeaponDef, stats: ShipStats, events: GameEvent[], spores: Launch['spores'] = null, dodged = false): PlayerSide {
   if (weapon.missile !== null) {
     if (!firesOn(weapon, state.tick, Number(enemy.id.slice(enemy.id.lastIndexOf('.') + 1)) * 5)) return side;
     const def = content.enemies.get(enemy.def);
@@ -538,9 +539,10 @@ function enemyFireAtPlayer(content: Content, state: GameState, side: PlayerSide,
   const seed = gunSeed(state.rng, enemy.id, '0');
   const shot = Math.floor(state.tick / every);
   const radius = content.hulls.get(state.hullId)?.collisionRadius ?? 14;
-  const chance = evading(state) ? 0 : shotChance(content.combat, weapon, enemy, { x: state.ship.x, y: state.ship.y, vx: state.ship.vx, vy: state.ship.vy, radius });
+  // A volley dodged cleanly through its telegraph (src/domain/dodge.ts) misses with every shot; a phase screen too.
+  const chance = dodged || evading(state) ? 0 : shotChance(content.combat, weapon, enemy, { x: state.ship.x, y: state.ship.y, vx: state.ship.vx, vy: state.ship.vy, radius });
   if (shotRoll(seed, shot) >= chance) {
-    if (evading(state)) events.push({ type: 'PhaseEvaded' });
+    if (!dodged && evading(state)) events.push({ type: 'PhaseEvaded' });
     events.push({ type: 'ShotMissed', shooter: enemy.id, target: 'player', gun: 0, tick: state.tick, pass: missPass(seed, shot) });
     return side;
   }
@@ -812,6 +814,8 @@ export function stepCombat(content: Content, state: GameState, events: GameEvent
     enemy = generatorTick(def, enemy, s.tick, events);
     // No recharge while disabled, while a knocked-out generator is down, or while its shield subsystem is out.
     if (!disabled && enemy.generatorDownUntilTick === 0) enemy = hostileRecharge(content, def, enemy, s.tick);
+    // Its charge telegraph (src/domain/dodge.ts): the lock, and on the volley's first tick whether you crossed its line.
+    if (mode === 'attack') enemy = stepDodge(content, s, def, enemy, rhythm, !disabled && enemy.hull > 0 && s.dockedAt === null && s.dialogue === null && !subsystemDown(enemy.subsystems, 'weapons', s.tick), events);
 
     // Enemy fire: only in the firing part of its rhythm, in range, with its guns working, and never at a docked ship.
     const range = Math.hypot(s.ship.x - enemy.x, s.ship.y - enemy.y);
@@ -833,7 +837,7 @@ export function stepCombat(content: Content, state: GameState, events: GameEvent
       }
     } else if (firing && range <= weaponNow.range && hostileBears(content.combat, def, enemy, s.ship.x, s.ship.y)) {
       const before = events.length;
-      ({ combat, systems } = enemyFireAtPlayer(content, s, { combat, systems }, enemy, weaponNow, stats, events));
+      ({ combat, systems } = enemyFireAtPlayer(content, s, { combat, systems }, enemy, weaponNow, stats, events, null, volleyDodged(def, enemy, rhythm, s.tick)));
       // Shooting at a ship with nothing selected makes it the target (M6-COMBAT-03): from its first shot, hit or miss.
       if (events.length > before) s = autoTarget(s, enemy.id, events);
     }
@@ -1046,6 +1050,8 @@ function stepWing(content: Content, sector: SectorDef, stats: ShipStats, state: 
     }
     enemy = anchored ? { ...enemy, mode, cycle, aim } : moveEnemy(sector, s, def, { ...enemy, mode, cycle, aim }, vx, vy, lockHeading);
     if (!disabled) enemy = hostileRecharge(content, def, enemy, s.tick);
+    // Going for you: its charge telegraph can be dodged (src/domain/dodge.ts).
+    if (aim === null && mode === 'attack') enemy = stepDodge(content, s, def, enemy, rhythm, !disabled && enemy.hull > 0 && s.dockedAt === null && s.dialogue === null && !subsystemDown(enemy.subsystems, 'weapons', s.tick), events);
 
     // Its fire: at the player, or at its freighter or structure (guns working, not already wrecked by a missile).
     const toAim = Math.hypot(tx - enemy.x, ty - enemy.y);
@@ -1053,7 +1059,7 @@ function stepWing(content: Content, sector: SectorDef, stats: ShipStats, state: 
       if (aim === null) {
         if (s.dockedAt === null) {
           const before = events.length;
-          s = { ...s, ...enemyFireAtPlayer(content, s, { combat: s.combat, systems: s.systems }, enemy, weapon, stats, events, def.wildlife?.spores ?? null) };
+          s = { ...s, ...enemyFireAtPlayer(content, s, { combat: s.combat, systems: s.systems }, enemy, weapon, stats, events, def.wildlife?.spores ?? null, volleyDodged(def, enemy, rhythm, s.tick)) };
           if (events.length > before) s = autoTarget(s, enemy.id, events);
         }
       } else s = hitAim(content, s, aim, weapon, events);

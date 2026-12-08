@@ -1081,3 +1081,14 @@ Owner: "I want the players to feel like active in it ... with PC, I think I'm tr
 - **Groups:** port mounts fire left, starboard right, fixed mounts are the centre, turrets by which side of the hull they sit (near the centre line: centre); missile racks are their own group. Centre guns fire with either side.
 - **Under Manual**, a click on a rock, station or gate selects it rather than firing; the target card's FIRE becomes "AIM" with "Point at it and click to fire". Guns that cannot turn to the mouse hold fire and show it on the reticle (coral arm). Missile racks need a hostile under the reticle.
 - Phones unchanged. A paper on what else combat needs: `docs/design/combat-active-2026-12.md` (owner questions there).
+
+## 2026-12-08 — combat: the clean dodge and hit and kill juice (M7-COMBAT-FEEL)
+
+The lead chose items 1 and 2 of `docs/design/combat-active-2026-12.md`, as the paper suggested, in one ticket; the owner may overrule. Lead's choices, going ahead unless the owner overrules:
+
+- **The rule:** the lock is the last 0.4 s (12 ticks) of a raider's 0.7 s charge. At the first shot you must cross its line at 35 u/s or more and 30 u/s more that way than at the lock, with a STRAFE fired from the lock until 0.1 s before the volley, or the stick at 80% thrust or more. Then the whole volley misses. Tuned so a STRAFE hull has about 0.3 s to press and a hull without STRAFE must start a sideways push early in the glow; holding a sideways push from before the glow does not count.
+- **Bosses are not dodged** (their own phases and rams are the fight), and **missiles are not dodged** (they home).
+- **No save change:** the lock note is kept in a non-boss hostile's `rammedTick`, which only a boss's ram phase uses. A save mid-charge replays the same events (tested).
+- **Juice is render and audio only:** hitstop skips drawing, never the sim. It follows Screen effects and Reduce motion.
+- **No PIP bark yet:** every PIP bark must have a voice clip and the renderer is not on this machine. The target card line "Locked on you: cross its line" teaches the lock instead; the drafted bark waits for the owner.
+- **Manual aim:** the HUD FIRE button reads AIM under Manual; the lock notches hide under the reticle; the reticle grew (gap 5, arms 8).

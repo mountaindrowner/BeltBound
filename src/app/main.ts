@@ -648,6 +648,16 @@ async function boot(): Promise<void> {
     (window as unknown as { beltbornGuns: () => unknown }).beltbornGuns = () => scene.gunPoses;
     // QA: the shots drawn as misses now (M6-COMBAT-04): shooter:gun@tick=pass, newest last.
     (window as unknown as { beltbornMisses: () => string[] }).beltbornMisses = () => scene.missesInFlight;
+    // QA (M7-COMBAT-FEEL): the hit and kill juice counters (hitstops, frozen frames, kills, kill marks, dodge cues, chunks).
+    (window as unknown as { beltbornJuice: () => unknown }).beltbornJuice = () => scene.juice;
+    // QA (M7-COMBAT-FEEL): the last combat events the flown game raised (dodges, shots at you, hits, kills), with their tick.
+    const combatLog: { tick: number; event: GameEvent }[] = [];
+    const logged: ReadonlySet<GameEvent['type']> = new Set(['VolleyDodged', 'ShotMissed', 'ShotLanded', 'ShipHit', 'HostileHit', 'EnemyDestroyed', 'Strafed', 'LimbBroken', 'SubsystemDown']);
+    game.flight.subscribe((events, state) => {
+      for (const e of events) if (logged.has(e.type)) combatLog.push({ tick: state.tick, event: e });
+      if (combatLog.length > 600) combatLog.splice(0, combatLog.length - 600);
+    });
+    (window as unknown as { beltbornCombatLog: () => unknown }).beltbornCombatLog = () => combatLog.slice();
     // QA: the flight camera's state (lead in view pixels, zoom, logical canvas size) and whether "Hull breached" is showing.
     (window as unknown as { beltbornCamera: () => unknown }).beltbornCamera = () => ({ ...scene.cameraState(), canvas: { width: phaser.canvas.width, height: phaser.canvas.height }, defeat: defeat.isOpen });
     // QA: frame timing ring (simulation, scene update, draw submission, frame interval in ms), oldest first; `since` is a frame count from an earlier read.
