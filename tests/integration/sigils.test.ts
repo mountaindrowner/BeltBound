@@ -376,7 +376,11 @@ describe('save schema 31: sigils', () => {
     expect(Object.keys(s.fit).some((x) => x.startsWith('sigil-'))).toBe(false);
     // Everything the fight had is as written.
     expect({ ...s.systems, sigils: undefined }).toEqual(raw.systems);
-    for (const k of ['tick', 'ship', 'combat', 'encounter', 'hullId', 'fit', 'modules', 'rng', 'credits', 'hostileLog'] as const) expect(s[k], k).toEqual(raw[k]);
+    // Hostiles gain the clean-dodge note (M7-COMBAT-FEEL) as none: an older save never held one.
+    const noted = (e: Record<string, unknown> | null): Record<string, unknown> | null => (e === null ? null : { ...e, lockTick: 0 });
+    const encounter = raw['encounter'] as { enemy: Record<string, unknown> | null; wing: Record<string, unknown>[] };
+    const want: Record<string, unknown> = { ...raw, encounter: { ...encounter, enemy: noted(encounter.enemy), wing: encounter.wing.map(noted) } };
+    for (const k of ['tick', 'ship', 'combat', 'encounter', 'hullId', 'fit', 'modules', 'rng', 'credits', 'hostileLog'] as const) expect(s[k], k).toEqual(want[k]);
     assertInvariants(content, s);
     // It plays on, and saves at the latest schema with a sigil fitted and a seed in flight.
     const t = run(s, 30);

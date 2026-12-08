@@ -17,7 +17,14 @@ Done: sound (synthesised prototype cues, music layers, mixer, measured levels); 
 
 - **Built, candidate (branch `m7-combat-active`, STATUS 2026-12-08):** manual aim on PC (mouse reticle, guns fire by group toward it only inside their arcs, rebindable in Settings > Controls). Auto stays the default. Owner: try Manual in Settings > Controls and say whether it should become the PC default.
 - **Paper for the owner:** `docs/design/combat-active-2026-12.md`, six more additions ranked by fun per effort, 3 questions. Suggested next ticket: dodge through the charge telegraph plus hit and kill juice, together.
-- Follow-ups from the play-test: the HUD's big FIRE button still reads FIRE under Manual (it toggles the auto fire, which Manual ignores; relabel or hide it under Manual); the reticle sits over the lock-on brackets on a selected hostile and is small at 1280x720 (try a 2 px arm or hide the lock ticks while aiming); the tutorial and QA scripts assume Auto (to check before Manual could become a default); the FOCUS ring paper proposed F, which is now the missiles.
+- Follow-ups from the play-test (done in M7-COMBAT-FEEL): the HUD's big FIRE button still reads FIRE under Manual (it toggles the auto fire, which Manual ignores; relabel or hide it under Manual); the reticle sits over the lock-on brackets on a selected hostile and is small at 1280x720 (try a 2 px arm or hide the lock ticks while aiming); the tutorial and QA scripts assume Auto (to check before Manual could become a default); the FOCUS ring paper proposed F, which is now the missiles.
+
+## M7-COMBAT-FEEL: dodge and juice (2026-12-08)
+
+- **Built, candidate (branch `m7-combat-feel`, STATUS 2026-12-08):** the clean dodge through the charge telegraph and the hit and kill juice (paper items 1 and 2). Owner: play a fight and say whether the dodge window is fair (it is a few numbers in `DODGE`, `src/domain/dodge.ts`).
+- PIP's first-lock bark is drafted, not wired: needs the owner's yes on the text and a Kokoro render (`narrative/passes/2026-12-08-dodge-words.md`), then a line in `src/application/combat-barks.ts`.
+- Listen to `combat.dodge` and `combat.kill-boom` in the game; measure the kill chunks' frame cost on a phone.
+- Next from the paper: item 3, part targeting that pays.
 
 ## M7 combat polish follow-ups (2026-12-08)
 

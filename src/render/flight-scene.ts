@@ -22,11 +22,13 @@ import { boltsInFlight, flightTicks, HOSTILE_BOLT_EVERY, HOSTILE_BOLT_SPEED, HOS
 import { drawBeam, drawBolt, drawBoltShadow, drawFlash, drawMissile } from './weapon-draw.ts';
 import { gunBearings, hardpointOffset, HOSTILE_GUN_BEAT, hostileBears, hostileHardpoint, miningEmitters, relativeBearing, slotHardpoint } from '../domain/arcs.ts';
 import { aimSteps, cutterHead, easeWithin, EDGE_TICK_RIM, edgeTickColour, GUN_PARKED_TINT, gunPose, quantizeAim, recoilPixels } from './gun-pose.ts';
-import { brackets, firingMarks, lockNotches, snapFor, type Segment } from './lock-reticle.ts';
+import { brackets, firingMarks, lockNotches, notchesShown, snapFor, type Segment } from './lock-reticle.ts';
 import { arcsContain, gunArcs } from '../domain/arc-set.ts';
 import { manualGuns } from '../domain/aim.ts';
 import { reticleView } from '../application/aim-views.ts';
-import { reticleRects } from './aim-reticle.ts';
+import { RETICLE_REACH, reticleRects } from './aim-reticle.ts';
+import { addChunks, bigHitOf, chunkAlpha, chunkSize, dodgeStreaks, DODGE_CUE_MS, hitstop, KILL_MARK_MS, KILL_SHAKE, killDebris, killKick, killMark, NO_HITSTOP, shotLineAlpha, stepChunks, type BigHit, type DriftChunk, type HitstopMemory } from './hit-juice.ts';
+import { lockedOn } from '../domain/dodge.ts';
 import type { ArcDef, EnemyDef, MountKind } from '../domain/content-types.ts';
 import { sectorOf } from '../domain/commands.ts';
 import { edgeDepth } from '../domain/edge.ts';
@@ -304,6 +306,19 @@ export class FlightScene extends Phaser.Scene {
   private bursts: { x: number; y: number; age: number }[] = [];
   private debris: Debris[] = [];
   private fireballs: { x: number; y: number; age: number }[] = [];
+  /**
+   * Hit and kill juice (M7-COMBAT-FEEL, src/render/hit-juice.ts), render memory only: the hitstop (frames to hold,
+   * armed after the frame that shows the hit), kill chunks drifting, your killing shot's marks, the kill's kick and
+   * the clean dodge's streaks. Counters for the QA probe.
+   */
+  private hitstopMemory: HitstopMemory = NO_HITSTOP;
+  private freezePending = 0;
+  private freezeLeft = 0;
+  private chunks: DriftChunk[] = [];
+  private killMarks: { x: number; y: number; at: number }[] = [];
+  private killKickAt: { at: number; angle: number } | null = null;
+  private dodgeCues: { at: number; side: 'left' | 'right' }[] = [];
+  private juiceSeen = { hitstops: 0, frozenFrames: 0, kills: 0, killMarks: 0, dodges: 0, chunksPeak: 0 };
   /** Camera shake: amplitude in pixels and time left in ms (feedback only, never gameplay). */
   private shakeAmp = 0;
   private shakeLeft = 0;
@@ -406,6 +421,12 @@ export class FlightScene extends Phaser.Scene {
     this.debris = [];
     this.fireballs = [];
     this.shakeLeft = 0;
+    this.freezePending = 0;
+    this.freezeLeft = 0;
+    this.chunks = [];
+    this.killMarks = [];
+    this.killKickAt = null;
+    this.dodgeCues = [];
     this.dockHoldLeft = 0;
     this.pendingHitFrom = null;
     this.dockSeen = false;
@@ -1498,7 +1519,19 @@ export class FlightScene extends Phaser.Scene {
 
   private onGameEvents(events: readonly GameEvent[]): void {
     let rocksChanged = false;
+    // Hostiles your guns, missiles or spells hit in this batch: a kill among them was your shot (M7-COMBAT-FEEL).
+    const yourHits = new Set<string>();
+    let big: BigHit | null = null;
     for (const e of events) {
+      if (e.type === 'HostileHit') {
+        yourHits.add(e.enemy);
+        big = this.bigHit(e) ?? big;
+      }
+      if (e.type === 'LimbBroken' || (e.type === 'SubsystemDown' && e.ship !== 'player')) big = 'part';
+      if (e.type === 'VolleyDodged') {
+        this.dodgeCues.push({ at: performance.now(), side: e.side });
+        this.juiceSeen.dodges++;
+      }
       if (e.type === 'DroneMined') rocksChanged = true;
       if (e.type === 'Salvaged' || e.type === 'WreckRecovered') this.syncLandmarks();
       // A trader in trouble: its hull where the call came from, heading away from the raiders (render only).
@@ -1536,8 +1569,9 @@ export class FlightScene extends Phaser.Scene {
       }
       if (e.type === 'EnemyDestroyed') {
         const dead = this.hostileSprites.get(e.enemy);
-        if (dead) this.explode(dead.sprite.x, dead.sprite.y);
-        this.shake(2.5, 280);
+        if (dead) this.killJuice(dead.sprite.x, dead.sprite.y, yourHits.has(e.enemy));
+        // M7-COMBAT-FEEL: a kill shakes harder than a hit (2.5 px before).
+        this.shake(KILL_SHAKE.amp, KILL_SHAKE.ms);
       }
       if (e.type === 'AllyLost') {
         const lost = this.allySprites.get(e.ship);
@@ -1597,6 +1631,47 @@ export class FlightScene extends Phaser.Scene {
     }
     if (rocksChanged) this.syncRocks();
     this.syncColony();
+    // A big hit holds the frame after the one that shows it (render only: the simulation keeps stepping).
+    const stop = hitstop(this.hitstopMemory, big, performance.now(), { reducedMotion: this.deps.reducedMotion(), screenEffects: this.deps.screenEffects?.() ?? true });
+    this.hitstopMemory = stop.memory;
+    if (stop.frames > 0) {
+      this.freezePending = Math.max(this.freezePending, stop.frames);
+      this.juiceSeen.hitstops++;
+    }
+  }
+
+  /** What kind of big hit (railgun, plasma, crit) your fire just landed on a hostile, if any (src/render/hit-juice.ts). */
+  private bigHit(e: Extract<GameEvent, { type: 'HostileHit' }>): BigHit | null {
+    const { game } = this.deps;
+    const enemy = hostileById(game.state, e.enemy);
+    const def = enemy === null ? undefined : game.content.enemies.get(enemy.def);
+    const full = def === undefined ? 0 : (def.hull + def.shield) * 1000;
+    const modules = shipStats(game.content, game.state).weapons.map((w) => w.module);
+    return bigHitOf(e.guns, modules, e.shield + e.hull, full);
+  }
+
+  /**
+   * A kill (M7-COMBAT-FEEL): the explosion as before, hull chunks that drift and fade, a kick away from the blast, and
+   * on your own killing shot a short bright mark. Fewer chunks under Reduce motion or with Screen effects off.
+   */
+  private killJuice(x: number, y: number, yours: boolean): void {
+    this.explode(x, y);
+    const still = this.deps.reducedMotion();
+    const few = still || !(this.deps.screenEffects?.() ?? true);
+    this.chunks = addChunks(this.chunks, killDebris(x, y, 0, 0, this.frameCount * 47 + Math.round(x), few));
+    this.juiceSeen.chunksPeak = Math.max(this.juiceSeen.chunksPeak, this.chunks.length);
+    this.juiceSeen.kills++;
+    const ship = this.deps.game.state.ship;
+    this.killKickAt = { at: performance.now(), angle: Math.atan2(y - ship.y, x - ship.x) };
+    if (yours) {
+      this.killMarks.push({ x: Math.round(x), y: Math.round(y), at: performance.now() });
+      this.juiceSeen.killMarks++;
+    }
+  }
+
+  /** QA (M7-COMBAT-FEEL): the juice counters and what is on screen now. */
+  get juice(): { hitstops: number; frozenFrames: number; kills: number; killMarks: number; dodges: number; chunksPeak: number; chunksNow: number; marksNow: number; dodgeCuesNow: number; frozen: boolean } {
+    return { ...this.juiceSeen, chunksNow: this.chunks.length, marksNow: this.killMarks.length, dodgeCuesNow: this.dodgeCues.length, frozen: this.freezeLeft > 0 };
   }
 
   /**
@@ -2040,9 +2115,12 @@ export class FlightScene extends Phaser.Scene {
     };
     // Coral for a hostile (theirs), steel for one that is not after you (a patrol, a resting creature).
     stroke(brackets(r, snapFor(age, still)), 1, hostile ? 0xef8269 : 0xa7bbc4);
-    // Our lock: violet notches (Magitech R3; teal before), pale on the tick a shot leaves.
-    stroke(lockNotches(r), 1, age === 0 && !still ? OUR_MARKS.notchFlash : OUR_MARKS.notch);
-    g.fillStyle(OUR_MARKS.notch, 1).fillRect(tx - 1, ty - r - 6, 3, 2);
+    // Our lock: violet notches (Magitech R3; teal before), pale on the tick a shot leaves. Under manual aim they give
+    // way while the reticle is on or near it (its arms run on the same axes; the corner brackets stay).
+    if (notchesShown(this.deps.game.aim, tx, ty, r, RETICLE_REACH)) {
+      stroke(lockNotches(r), 1, age === 0 && !still ? OUR_MARKS.notchFlash : OUR_MARKS.notch);
+      g.fillStyle(OUR_MARKS.notch, 1).fillRect(tx - 1, ty - r - 6, 3, 2);
+    }
     if (firing) {
       // Firing: a second, inner pair of notch strokes (solid; with Reduce motion this is the only firing mark).
       stroke(firingMarks(r), 1, OUR_MARKS.firing);
@@ -2182,7 +2260,17 @@ export class FlightScene extends Phaser.Scene {
       g.arc(ex, ey, def.collisionRadius + 6, -Math.PI / 2, -Math.PI / 2 + p * Math.PI * 2);
       g.strokePath();
     }
-    if (intent === 'charging' && this.frameCount % 8 < 4) g.lineStyle(1, 0xef8269, 1).strokeCircle(ex, ey, def.collisionRadius + 4);
+    // The charge telegraph (M7-COMBAT-FEEL): the ring blinks while it charges; once it has locked (the last 0.4 s, the
+    // clean-dodge window of src/domain/dodge.ts) the ring holds steady and bright and a dashed line runs down its aim
+    // at you: move across it now.
+    const locked = intent === 'charging' && enemy.aim === null && lockedOn(def, enemy, enemyRhythm(def, enemy));
+    if (locked) {
+      g.lineStyle(1, 0xffd6a8, 1).strokeCircle(ex, ey, def.collisionRadius + 4);
+      const reach = d - def.collisionRadius - 10;
+      const ux = (sx - ex) / d;
+      const uy = (sy - ey) / d;
+      for (let k = def.collisionRadius + 6; k < reach; k += 10) g.lineStyle(1, 0xef8269, 0.9).lineBetween(Math.round(ex + ux * k), Math.round(ey + uy * k), Math.round(ex + ux * Math.min(reach, k + 5)), Math.round(ey + uy * Math.min(reach, k + 5)));
+    } else if (intent === 'charging' && this.frameCount % 8 < 4) g.lineStyle(1, 0xef8269, 1).strokeCircle(ex, ey, def.collisionRadius + 4);
     if (intent === 'charging' && def.boss !== null) {
       if (phase?.ram) {
         // A ram's telegraph is its line: a dashed lane down its heading, as long as the run will go.
@@ -2716,6 +2804,38 @@ export class FlightScene extends Phaser.Scene {
     this.shields.frame(sink, bodies, this.deps.isPaused() ? 0 : delta, { still: this.deps.reducedMotion(), minimal: !(this.deps.screenEffects?.() ?? true), sun }, (x, y, r, k) => this.light(x, y, r, k), this.wardBackSink);
   }
 
+  /**
+   * Kill chunks drifting out of the wreck, your killing shot's mark (and the line back along it), and the clean dodge's
+   * streaks round your hull (M7-COMBAT-FEEL, src/render/hit-juice.ts). Whole pixels, palette colours.
+   */
+  private drawJuice(g: Phaser.GameObjects.Graphics, sx: number, sy: number, delta: number): void {
+    const still = this.deps.reducedMotion();
+    const now = performance.now();
+    this.chunks = stepChunks(this.chunks, this.deps.isPaused() ? 0 : delta);
+    for (const c of this.chunks) {
+      const a = chunkAlpha(c.age, c.life);
+      if (a <= 0) continue;
+      const size = chunkSize(c, still);
+      g.fillStyle(c.colour, a).fillRect(Math.round(c.x), Math.round(c.y), size.w, size.h);
+    }
+    this.killMarks = this.killMarks.filter((m) => now - m.at < KILL_MARK_MS);
+    for (const m of this.killMarks) {
+      const age = now - m.at;
+      const line = shotLineAlpha(age, still);
+      if (line > 0) g.lineStyle(1, 0xffe1a0, line).lineBetween(sx, sy, m.x, m.y);
+      for (const r of killMark(age, still)) g.fillStyle(r.colour, 1).fillRect(m.x + r.x, m.y + r.y, r.w, r.h);
+    }
+    this.dodgeCues = this.dodgeCues.filter((d) => now - d.at < DODGE_CUE_MS);
+    const ship = this.deps.game.state.ship;
+    const moving = Math.hypot(ship.vx, ship.vy) > 1 ? Math.atan2(ship.vy, ship.vx) : ship.heading - Math.PI / 2;
+    const radius = Math.ceil(Math.max(this.shipMeta.size[0], this.shipMeta.size[1]) / 2);
+    for (const d of this.dodgeCues) {
+      const cue = dodgeStreaks(now - d.at, moving, radius, still, this.deps.screenEffects?.() ?? true);
+      for (const l of cue.lines) g.lineStyle(1, MAGIC_VIOLET[4], l.alpha).lineBetween(sx + l.x0, sy + l.y0, sx + l.x1, sy + l.y1);
+      if (cue.ring !== null) g.lineStyle(1, MAGIC_VIOLET[5], 1).strokeCircle(sx, sy, cue.ring);
+    }
+  }
+
   /** A pirate breaks up: a flash, a ring, hull plates flying apart, embers and smoke. */
   private explode(x: number, y: number): void {
     this.bursts.push({ x, y, age: 0 });
@@ -2798,6 +2918,14 @@ export class FlightScene extends Phaser.Scene {
       alpha = frame.alpha;
     }
     const t1 = performance.now();
+    // Hitstop (M7-COMBAT-FEEL): a big hit holds the drawn frame for two or three frames. The simulation above has
+    // stepped as usual; only the drawing waits (the HUD and the sounds go on).
+    if (this.freezeLeft > 0 && !this.deps.isPaused()) {
+      this.freezeLeft--;
+      this.juiceSeen.frozenFrames++;
+      this.deps.onFrame();
+      return;
+    }
     this.frameCount++;
     this.syncShipSprite();
     this.syncKits();
@@ -2955,6 +3083,13 @@ export class FlightScene extends Phaser.Scene {
     // with Screen effects off.
     const kick = blast === null ? { x: 0, y: 0 } : cameraKick(blast.since, blast.angle, blast.heavy, this.deps.reducedMotion(), this.deps.screenEffects?.() ?? true);
     if (kick.x !== 0 || kick.y !== 0) cam.setScroll(cam.scrollX + kick.x, cam.scrollY + kick.y);
+    // A kill's kick (M7-COMBAT-FEEL): a few pixels away from the blast, easing back; off under Reduce motion and with Screen effects off.
+    if (this.killKickAt !== null) {
+      const since = performance.now() - this.killKickAt.at;
+      const k = killKick(since, this.killKickAt.angle, this.deps.reducedMotion(), this.deps.screenEffects?.() ?? true);
+      if (k.x !== 0 || k.y !== 0) cam.setScroll(cam.scrollX + k.x, cam.scrollY + k.y);
+      if (since > 200) this.killKickAt = null;
+    }
     // Hit flashes in palette colours (none with reduced motion).
     this.shipFlashLeft = Math.max(0, this.shipFlashLeft - delta);
     if (this.shipFlashLeft > 0 && !this.deps.reducedMotion()) this.ship.setTint(0xef8269);
@@ -2988,6 +3123,11 @@ export class FlightScene extends Phaser.Scene {
     this.drawOverlay(sx, sy, heading, delta);
     if (state.dockedAt === null) this.engineLight(sx, sy, heading, this.shipMeta, ship.throttle, 0);
     this.publishLights();
+    // Arm the hold for the frames after this one, which shows the hit.
+    if (this.freezePending > 0) {
+      this.freezeLeft = this.freezePending;
+      this.freezePending = 0;
+    }
     this.deps.onFrame();
     const i = this.timing.n++ % 900;
     this.timing.sim[i] = t1 - t0;
@@ -3252,6 +3392,7 @@ export class FlightScene extends Phaser.Scene {
       if (f.age < 0.6) g.fillStyle(0xffd6a8, 1 - f.age / 0.6).fillCircle(Math.round(f.x), Math.round(f.y), Math.max(2, Math.round(r * 0.55 * (1 - f.age))));
       return true;
     });
+    this.drawJuice(g, sx, sy, delta);
     if (this.dockRing) {
       this.dockRing.age += delta / 500;
       if (this.dockRing.age >= 1) this.dockRing = null;

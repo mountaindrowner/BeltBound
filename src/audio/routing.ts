@@ -221,6 +221,8 @@ export function cueForEvent(e: GameEvent): string | null {
     // fire still sounds as big as it looks (M6-COMBAT-03). Side thrusters cough.
     case 'ShotMissed': return e.target === 'player' ? 'combat.near-miss' : null;
     case 'Strafed': return 'ship.strafe';
+    // M7-COMBAT-FEEL: a clean dodge through a charge telegraph whooshes once over the near-miss whooshes of its volley.
+    case 'VolleyDodged': return 'combat.dodge';
     case 'ShotLanded': return null; // ShipHit and HostileHit carry the hit sounds
     // M7-SIGILS-01 spells, with the humstone shimmer since R6 (src/audio/shimmer.ts): each keeps the recorded sound it
     // borrowed (the glass chime, the phase screen, the ion shot, the explosion) as its own cue with a tuned layer on top.
@@ -269,6 +271,16 @@ export function cueForEventIn(content: Content, state: GameState, e: GameEvent):
   return cueForEvent(e);
 }
 
+/**
+ * Cues layered on an event's own cue (M7-COMBAT-FEEL): a kill plays the recorded explosion and, under it, a heavier
+ * synthesised boom (a sub drop, a long rumble and a rattle of debris), so a kill lands harder than a hit.
+ */
+export function extraCuesForEvent(e: GameEvent): readonly string[] {
+  return e.type === 'EnemyDestroyed' ? [KILL_BOOM_CUE] : [];
+}
+
+export const KILL_BOOM_CUE = 'combat.kill-boom';
+
 export function jumpCue(events: readonly GameEvent[]): string | null {
   if (!events.some((e) => e.type === 'SectorChanged')) return null;
   return events.some((e) => e.type === 'LaneJumped') ? null : 'ship.jump';
@@ -287,6 +299,9 @@ export const MIN_GAP_MS: Readonly<Record<string, number>> = {
   'combat.enemy-fire': 250,
   // A near miss whooshes past at most every 0.4 s, under the hit sounds (M6-COMBAT-04).
   'combat.near-miss': 400,
+  // M7-COMBAT-FEEL: two raiders dodged in one tick make one whoosh; two kills in one tick one heavy boom.
+  'combat.dodge': 300,
+  'combat.kill-boom': 250,
   // Once per engagement anyway (src/application/combat-clarity.ts); the gap only guards a double call.
   'combat.engaged': 2000,
   'industry.drone': 400,

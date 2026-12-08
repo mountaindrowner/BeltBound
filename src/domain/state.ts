@@ -230,6 +230,12 @@ export interface EnemyState {
   readonly generatorDownUntilTick: number;
   /** Tick its ram last connected (a ram phase hits at most once per run; 0 = never). */
   readonly rammedTick: number;
+  /**
+   * The clean-dodge note (M7-COMBAT-FEEL, src/domain/dodge.ts): `lock tick - code` written at its charge lock (code 0
+   * to 32, the ship's speed across its line), then the volley's first tick once a clean dodge is judged; 0 = none.
+   * Optional on disk (saves before it load with 0); never above the current tick.
+   */
+  readonly lockTick: number;
   /** Subsystem damage (masterplan §9): engines, guns and shield generator each down until a tick (0 = working). */
   readonly subsystems: SubsystemsState;
   /** Hull lost since its last subsystem was knocked out, milli-points; and which subsystem goes next. */
@@ -853,6 +859,11 @@ export type GameEvent =
   | { readonly type: 'ShotMissed'; readonly shooter: string; readonly target: string; readonly gun: number; readonly tick: number; readonly pass: 'left' | 'right' | 'over' | 'under' }
   /** A rolled shot that hit (M6-COMBAT-04): the counterpart of ShotMissed, for hit rates (the damage itself is ShipHit or HostileHit). */
   | { readonly type: 'ShotLanded'; readonly shooter: string; readonly target: string; readonly gun: number; readonly tick: number }
+  /**
+   * A clean dodge through a hostile's charge telegraph (M7-COMBAT-FEEL, src/domain/dodge.ts): the ship crossed the line
+   * it locked on, sliding to `side` of it, so every shot of this volley misses.
+   */
+  | { readonly type: 'VolleyDodged'; readonly enemy: string; readonly side: 'left' | 'right' }
   /** Side thrusters fired (M6-COMBAT-04): the ship kicked toward `side` of its nose; STRAFE is ready again from `readyTick`. */
   | { readonly type: 'Strafed'; readonly side: 'left' | 'right'; readonly readyTick: number }
   /** A spell cast from spell button `button` (M7-SIGILS-01): what it took from the shield (milli-points), and ready again from `readyTick`. */

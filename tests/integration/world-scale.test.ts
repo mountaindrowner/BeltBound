@@ -114,7 +114,8 @@ describe('save schema 22: the v21 world moved into the doubled sectors', () => {
     const dx = raw.ship.x;
     const dy = raw.ship.y;
     // The fight round it moved with it: the raiders and the freighters keep their offsets from the ship.
-    expect(s.encounter.wing).toEqual(raw.encounter.wing.map((e) => ({ ...e, x: e.x + dx, y: e.y + dy })));
+    // (Each gains the clean-dodge note as none, M7-COMBAT-FEEL: a v21 save never held one.)
+    expect(s.encounter.wing).toEqual(raw.encounter.wing.map((e) => ({ ...e, x: e.x + dx, y: e.y + dy, lockTick: 0 })));
     expect(s.scenarios.convoys).toEqual(raw.scenarios.convoys.map((c) => ({ ...c, ships: c.ships.map((sh) => ({ ...sh, x: sh.x + dx, y: sh.y + dy })) })));
     // The marked Jackal's post in the Glass Shoal is at its place in the doubled Shoal; its engagement radius is a range.
     expect(s.encounter.scripted).toEqual(raw.encounter.scripted.map((e) => ({ ...e, x: e.x * 2, y: e.y * 2 })));
@@ -160,7 +161,7 @@ describe('save schema 22: the v21 world moved into the doubled sectors', () => {
       mining: { active: true, accumulator: 300 },
       scanner: { ...fresh.scanner, deep: { target: rock.id, ticks: 10 }, knownRocks: [rock.id] },
       systems: { ...fresh.systems, missiles: [missile], nextMissile: 2, strafe: undefined, sigils: undefined }, // v26 added the side thrusters, v31 the sigils
-      encounter: { ...fresh.encounter, enemy: raider, nextEnemy: 2 },
+      encounter: { ...fresh.encounter, enemy: { ...raider, lockTick: undefined }, nextEnemy: 2 }, // M7-COMBAT-FEEL added lockTick
     } as unknown as Record<string, unknown>;
     const d = decodeSave(envelope(v21, 21), content);
     if (!d.ok) throw new Error(`${d.code}: ${d.detail}`);

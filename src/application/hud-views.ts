@@ -305,6 +305,12 @@ export function actionWord(kind: LiveAction['kind']): { readonly word: string; r
   return WORDS[kind];
 }
 
+/**
+ * Under manual aim (M7-COMBAT-ACTIVE) the mouse fires, so FIRE on the target card and on the big button reads AIM and
+ * does nothing (src/application/aim-views.ts `withManualAim`; M7-COMBAT-FEEL made the big button match the card).
+ */
+export const MANUAL_AIM_WORD = 'AIM';
+
 /** The target line when guns are in reach but none is inside its mount's arc (M6-COMBAT-01). */
 export const OUT_OF_ARC = 'Out of arc: turn to bring guns to bear';
 
@@ -316,7 +322,7 @@ export const GUNS_OFFLINE = 'Guns offline: weapons subsystem hit';
  * out it says OFFLINE (M6-COMBAT-03: "your guns are offline … I don't even know what that was").
  */
 const wordsFor = (action: LiveAction): { readonly word: string; readonly icon: HudIcon } =>
-  action.kind === 'cease' && action.reason === OUT_OF_ARC ? { word: 'NO ARC', icon: 'warn' } : action.kind === 'cease' && action.reason === GUNS_OFFLINE ? { word: 'OFFLINE', icon: 'warn' } : WORDS[action.kind];
+  action.kind === 'attack' && action.label === MANUAL_AIM_WORD ? { word: MANUAL_AIM_WORD, icon: 'attack' } : action.kind === 'cease' && action.reason === OUT_OF_ARC ? { word: 'NO ARC', icon: 'warn' } : action.kind === 'cease' && action.reason === GUNS_OFFLINE ? { word: 'OFFLINE', icon: 'warn' } : WORDS[action.kind];
 
 const slotOf = (slot: ActionSlot['slot'], action: ContextAction | undefined): ActionSlot | null =>
   action === undefined || action.kind === 'none' ? null : { slot, action, ...wordsFor(action), fresh: action.kind === 'deep-scan' && action.label.includes('NEW') };

@@ -1,0 +1,17 @@
+M7-COMBAT-FEEL play-test, 2026-12-08. Headless Chromium 1280x720 against the dev server (?e2e=1 probes only), scratch script (not committed).
+Scenario 1: Helix Wasp (STRAFE) with a Red Wake skirmisher in attack. Volley A and C: no input. Volley B: D held and Shift (STRAFE) pressed inside the lock.
+Scenario 2: manual aim, nearly dead skirmisher, right guns: kill juice. Scenario 3: railgun in the nose, left guns on a full skirmisher: hitstop.
+Browser emulation is not device verification; sound was not heard (headless).
+
+volley A (control, no input): lock still at tick 3072 cycle 12; raider at -105,-11 from you
+  ticks 3062..3160: VolleyDodged 0, Strafed 0, ShotMissed 2, ShotLanded 6, ShipHit 6 (shot events: 3087:ShotMissed 3096:ShotLanded 3105:ShotLanded 3114:ShotMissed 3123:ShotLanded 3132:ShotLanded 3141:ShotLanded 3150:ShotLanded); hull 190000->190000, shield 155600->134000
+volley B (dodge): D held and Shift pressed at tick 3190 cycle 10 (seen at tick 3193 cycle 13)
+  dodge still at tick 3201 cycle 21; juice {"hitstops":0,"frozenFrames":0,"kills":0,"killMarks":0,"dodges":1,"chunksPeak":0,"chunksNow":0,"marksNow":0,"dodgeCuesNow":1,"frozen":false}
+  ticks 3182..3280: VolleyDodged 1, Strafed 1, ShotMissed 8, ShotLanded 0, ShipHit 0 (shot events: 3204:ShotMissed 3213:ShotMissed 3222:ShotMissed 3231:ShotMissed 3240:ShotMissed 3249:ShotMissed 3258:ShotMissed 3267:ShotMissed); hull 190000->190000, shield 134000->134000
+volley C (no input): ticks 3302..3400: VolleyDodged 0, Strafed 0, ShotMissed 2, ShotLanded 7, ShipHit 7 (shot events: 3321:ShotLanded 3330:ShotLanded 3339:ShotLanded 3348:ShotMissed 3357:ShotLanded 3366:ShotLanded 3375:ShotLanded 3384:ShotLanded 3393:ShotMissed); hull 190000->190000, shield 134452->113772
+kill: hostile hull 2500 shield 0; reticle on it; HUD buttons reading FIRE/AIM: ["AIM"]
+kill: EnemyDestroyed [3061]; juice +0.12 s {"hitstops":0,"frozenFrames":0,"kills":1,"killMarks":1,"dodges":0,"chunksPeak":14,"chunksNow":14,"marksNow":0,"dodgeCuesNow":0,"frozen":false}
+  +1.0 s {"hitstops":0,"frozenFrames":0,"kills":1,"killMarks":1,"dodges":0,"chunksPeak":14,"chunksNow":14,"marksNow":0,"dodgeCuesNow":0,"frozen":false}
+  +4.0 s {"hitstops":0,"frozenFrames":0,"kills":1,"killMarks":1,"dodges":0,"chunksPeak":14,"chunksNow":0,"marksNow":0,"dodgeCuesNow":0,"frozen":false}
+rail: 4 s on the hostile: HostileHit 7, hostile hull 140000->undefined shield 40000->undefined; juice {"hitstops":3,"frozenFrames":9,"kills":1,"killMarks":1,"dodges":0,"chunksPeak":14,"chunksNow":14,"marksNow":0,"dodgeCuesNow":0,"frozen":false}
+page errors: none

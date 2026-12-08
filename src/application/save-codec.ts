@@ -3,7 +3,7 @@ import { MAX_CLAIM_SLOTS, type Content } from '../domain/content-types.ts';
 import { burnTicks, storageCapacity, storageUsed } from '../domain/colony.ts';
 import { routeBlocker } from '../domain/trade-dock.ts';
 import { SIM_HZ } from '../domain/clock.ts';
-import { cargoUsed, fail, MAX_CREDITS, NO_FAUNA, NO_INDUSTRY, ok, type AsteroidState, type GameState, type Result } from '../domain/state.ts';
+import { cargoUsed, fail, MAX_CREDITS, NO_FAUNA, NO_INDUSTRY, ok, type AsteroidState, type EnemyState, type GameState, type Result } from '../domain/state.ts';
 import { evaluateFit } from '../domain/stats.ts';
 import { listSpotFees, shipHull, slotTakes, sortedSpots } from '../domain/extra-spots.ts';
 import { withOpenedSpots } from '../domain/arcs.ts';
@@ -79,6 +79,8 @@ import { outcomeFlag } from '../domain/encounters.ts';
  * 31 = sigils (M7-SIGILS-01): `systems.sigils` holds each spell's cooldown by socket, the shield hold after a cast,
  *      Fold's and Ripple ward's windows and the spells still resolving (Arc chain, Sunseed). Sigil sockets are hull
  *      slots (`sigil-<n>`) that every older save has empty; its systems start with nothing cast.
+ *      Later in 31 (M7-COMBAT-FEEL), without a bump: hostiles may carry `lockTick` (the clean-dodge note); a save
+ *      written before it has none, and every hostile loads with 0 (`withLockTicks`).
  * Every shipped version keeps a migration and a fixture in tests/fixtures.
  */
 export const SAVE_SCHEMA_VERSION = 31;
@@ -498,10 +500,13 @@ const stateV30Schema = z.strictObject(stateV30Shape);
  */
 const castSchema = z.strictObject({ id: z.string().regex(/^cast\.\d+$/), kind: z.enum(['arc-chain', 'sunseed']), module: z.string().min(1).max(120), sector: z.string().min(1).max(120), x: finite, y: finite, vx: finite, vy: finite, heading: finite, target: z.string().min(1).max(120).nullable(), bornTick: q, collapseTick: q.nullable() });
 const sigilsSchema = z.strictObject({ ready: z.record(z.string().regex(/^sigil-\d+$/), q), holdUntilTick: q, foldUntilTick: q, wardUntilTick: q, casts: z.array(castSchema).max(8), nextCast: z.number().int().min(1).max(Number.MAX_SAFE_INTEGER) });
+/** A hostile in schema 31: `lockTick` (M7-COMBAT-FEEL, the clean-dodge note) is optional, absent in saves before it. */
+const enemyV31Schema = z.strictObject({ ...enemyV19Schema.shape, lockTick: q.optional() });
 const stateSchema = z.strictObject({
   ...stateV30Shape,
   schemaVersion: z.literal(31),
   systems: z.strictObject({ ...stateV30Shape.systems.shape, sigils: sigilsSchema }),
+  encounter: z.strictObject({ ...stateV30Shape.encounter.shape, enemy: enemyV31Schema.nullable(), wing: z.array(enemyV31Schema).max(MAX_WING) }),
 });
 
 /**
@@ -983,6 +988,16 @@ function migrateStep(from: number, s: unknown, savedAtUtcMs: number, content: Co
  * their listed stock, and flag rewards added to missions the save already
  * finished are set. Nothing the player owns is touched.
  */
+/** The state as parsed and migrated, where a hostile's `lockTick` may be absent (saves written before M7-COMBAT-FEEL). */
+type LockTicksOptional = Omit<GameState, 'encounter'> & { readonly encounter: Omit<GameState['encounter'], 'enemy' | 'wing'> & { readonly enemy: OptionalLock | null; readonly wing: readonly OptionalLock[] } };
+type OptionalLock = Omit<EnemyState, 'lockTick'> & { readonly lockTick?: number };
+
+/** Every hostile without a clean-dodge note gets none (0): the only default the optional `lockTick` needs. */
+function withLockTicks(state: LockTicksOptional): GameState {
+  const fill = (e: OptionalLock): EnemyState => ({ ...e, lockTick: e.lockTick ?? 0 });
+  return { ...state, encounter: { ...state.encounter, enemy: state.encounter.enemy === null ? null : fill(state.encounter.enemy), wing: state.encounter.wing.map(fill) } };
+}
+
 function withNewContent(content: Content, state: GameState): GameState {
   let markets = state.markets;
   let memory = state.marketMemory;
@@ -1063,7 +1078,7 @@ export function decodeSave(text: string, content: Content): Result<DecodedSave> 
     migrated = expanded.value;
   }
   for (let v = version; v < SAVE_SCHEMA_VERSION; v++) migrated = migrateStep(v, migrated, envelope.data.savedAtUtcMs, content);
-  const state = withNewContent(content, migrated as GameState);
+  const state = withNewContent(content, withLockTicks(migrated as LockTicksOptional));
 
   const sector = content.sectors.get(state.sectorId);
   const hull = content.hulls.get(state.hullId);
@@ -1413,7 +1428,7 @@ function checkHostilesAndScenarios(content: Content, state: GameState): string |
     if (e.generator > 0 && shell === null) return 'an arcwall generator meter on a ship without an arcwall';
     if (shell !== null && e.generator >= shell.strength * 1000) return 'an arcwall generator meter past its strength';
     if (e.mode === 'idle' && def.wildlife === null && !def.construct && !def.creature) return 'a ship at rest that is not a creature or a construct';
-    if (e.generatorDownUntilTick > state.tick + 60 * SIM_HZ || e.rammedTick > state.tick || e.provokedTick > state.tick) return 'enemy timers are inconsistent';
+    if (e.generatorDownUntilTick > state.tick + 60 * SIM_HZ || e.rammedTick > state.tick || e.lockTick > state.tick || e.provokedTick > state.tick) return 'enemy timers are inconsistent';
     if (Object.values(e.subsystems).some((until) => until > state.tick + 60 * SIM_HZ) || e.hullLoss > def.hull * 1000) return 'enemy subsystem damage is inconsistent';
   }
   const sys = state.systems;

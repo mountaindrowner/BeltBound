@@ -563,8 +563,8 @@ describe('save schema 17', () => {
     const ship = (raw as unknown as { ship: { x: number; y: number } }).ship;
     expect([s.ship.x, s.ship.y]).toEqual([ship.x * 2, ship.y * 2]);
     const doubled = (e: Record<string, unknown>): Record<string, unknown> => ({ ...e, x: (e['x'] as number) + ship.x, y: (e['y'] as number) + ship.y });
-    expect(s.encounter.enemy).toEqual({ ...doubled(raw.encounter.enemy), hull: flagship.hull * 1000, subsystems: { engines: 0, weapons: 0, shields: 0 }, hullLoss: 0, nextSubsystem: 0 });
-    expect(s.encounter.wing).toEqual(raw.encounter.wing.map((w) => ({ ...doubled(w), subsystems: { engines: 0, weapons: 0, shields: 0 }, hullLoss: 0, nextSubsystem: 0 })));
+    expect(s.encounter.enemy).toEqual({ ...doubled(raw.encounter.enemy), hull: flagship.hull * 1000, subsystems: { engines: 0, weapons: 0, shields: 0 }, hullLoss: 0, nextSubsystem: 0, lockTick: 0 });
+    expect(s.encounter.wing).toEqual(raw.encounter.wing.map((w) => ({ ...doubled(w), subsystems: { engines: 0, weapons: 0, shields: 0 }, hullLoss: 0, nextSubsystem: 0, lockTick: 0 })));
     expect(s.systems).toEqual(QUIET_SYSTEMS);
     expect(s.combat.firing).toBe(true);
     assertInvariants(content, s);

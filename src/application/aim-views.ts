@@ -3,6 +3,7 @@ import { gunsLive } from '../domain/combat.ts';
 import type { Content } from '../domain/content-types.ts';
 import type { GameState } from '../domain/state.ts';
 import { shipStats } from '../domain/stats.ts';
+import { MANUAL_AIM_WORD } from './hud-views.ts';
 import type { TargetView } from './selectors.ts';
 
 /**
@@ -46,5 +47,5 @@ export const MANUAL_FIRE_REASON = 'Point at it and click to fire';
 /** A target view as manual aim shows it: FIRE and CEASE FIRE become a note (the bindings fire); everything else as is. */
 export function withManualAim(view: TargetView | null): TargetView | null {
   if (view === null || (view.action.kind !== 'attack' && view.action.kind !== 'cease') || !view.action.enabled) return view;
-  return { ...view, action: { kind: 'attack', label: 'AIM', enabled: false, reason: MANUAL_FIRE_REASON } };
+  return { ...view, action: { kind: 'attack', label: MANUAL_AIM_WORD, enabled: false, reason: MANUAL_FIRE_REASON } };
 }

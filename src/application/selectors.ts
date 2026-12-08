@@ -5,7 +5,8 @@ import { colonyFlow, minerRatePerMinute, type ColonyFlow } from '../domain/colon
 import { droneBuyBlocker, droneCapacity, minimumLoad, nearestRock } from '../domain/drones.ts';
 import { isVisited } from './navigation.ts';
 import { boardingBlocker, boardingBlockerText, contest, LINK_TICKS, surrenderBlocker, surrenderBlockerText, surrenderTerms } from '../domain/boarding.ts';
-import { bossPhase, isBeaten } from '../domain/encounters.ts';
+import { bossPhase, enemyRhythm, isBeaten } from '../domain/encounters.ts';
+import { lockedOn } from '../domain/dodge.ts';
 import { hostileById, hostiles } from '../domain/hostiles.ts';
 import { allyDef, convoyOfAlly, defenceCentre, formConvoy, RUN_LOCK_FULL, runStartBlocker, scenarioFlag } from '../domain/scenarios.ts';
 import { bestHoldRun, brokerage, knownPrices, restrictedBlocker, tradeBuyQuote, tradeSellQuote } from '../domain/trade.ts';
@@ -230,6 +231,12 @@ export type ContextAction =
 export type TargetKind = 'rock' | 'reef' | 'station' | 'ship' | 'creature' | 'person' | 'ally' | 'gate' | 'wreck' | 'landmark' | 'site' | 'nodule' | 'console';
 
 /** What a target is doing, as status icons on its chip (each also said in words in the info panel). */
+/**
+ * A hostile's line in its last 0.4 s of charge, the clean-dodge window (M7-COMBAT-FEEL, src/domain/dodge.ts): it has
+ * locked, and the dashed line the scene draws is the line to cross.
+ */
+export const LOCKED_ON_YOU = 'Locked on you: cross its line';
+
 export type TargetStatus = 'resting' | 'roused' | 'fleeing' | 'disabled' | 'charging' | 'firing' | 'patrol' | 'ringing' | 'lit';
 
 export interface TargetView {
@@ -381,7 +388,9 @@ export function selectTarget(content: Content, state: GameState): TargetView | n
         ? `Regrouping ${Math.ceil((enemy.regroupUntilTick - state.tick) / SIM_HZ)}s`
         : now === 'charging' && phase !== null
           ? 'CHARGING'
-          : patrolling
+          : now === 'charging' && enemy.aim === null && lockedOn(def, enemy, enemyRhythm(def, enemy))
+            ? LOCKED_ON_YOU
+            : patrolling
             ? now === 'fleeing' ? 'Patrol: moving on' : hailOf(def, state)?.warning === true ? 'Patrol: closing to warn you' : 'Patrol: closing to check your transponder'
             : { closing: 'Closing in', charging: 'Charging guns', firing: `Shooting at ${victim(enemy.aim)}`, repositioning: 'Repositioning', fleeing: enemy.encounter !== null ? 'Returning to its post' : def.wildlife !== null ? 'Going home' : 'Fleeing', regrouping: 'Regrouping', resting: def.wildlife !== null ? 'At rest' : 'Holding still' }[now];
     // A boss with limbs or a calm route (the Glassmother) keeps both in view on its note line, and its chime cues the nodules.
