@@ -1,8 +1,8 @@
 hull.chantry.taproot: 9 parts (cryC, cryA, cryB, core, prongL, prongR, laser, engine, plate), pad 2 px
 rest pose vs atlas sprite: identical
 rest: rest
-accelerating: cryC dy+1; cryA dy+1; cryB dy+1; prongL dy+1; engine dy+1
-braking: cryC dy-1; prongL dy-1; prongR dy+1
+accelerating: cryC dy-1; cryA dy-1; cryB dy-1; prongL dy-1; engine dy-1
+braking: cryC dy+1; prongL dy+1; prongR dy-1
 turning left: cryA dx+1; prongL lean-2; prongR lean-1
 turning right: cryA dx-1; prongL lean+2; prongR lean+1
 hit: cryC dx-1; cryA dx-1; cryB dx-1; prongL dx-1; laser dx-1; plate dx-1

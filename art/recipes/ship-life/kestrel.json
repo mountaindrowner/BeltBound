@@ -14,7 +14,7 @@
   "parts": [
     {
       "id": "forkL",
-      "note": "The split tool fork (the recipe's fork part) with its outline, and the cutter laser a loadout mounts on it. Pushes out a pixel when braking (stretching from the core, not coming away), slides back under the core to dock, kicks on a shot.",
+      "note": "The split tool fork (the recipe's fork part) with its outline, and the cutter laser a loadout mounts on it. Settles a pixel back into the core when braking (stretching from the core, not coming away), slides back under the core to dock, kicks on a shot.",
       "rects": [[12, -8, 17, 8]],
       "mirror": "forkR",
       "mirrorLagMs": 50,
@@ -22,20 +22,20 @@
       "pivot": [15, 9],
       "max": 2,
       "gap": "stretch",
-      "brake": { "dy": -1 },
+      "brake": { "dy": 1 },
       "dock": { "dy": 2 },
       "recoil": { "dy": 1 },
       "hit": 1
     },
     {
       "id": "capL",
-      "note": "The vent cap on top of the pod (the brake ports sit here): rides the pod and lifts a pixel open when braking.",
+      "note": "The vent cap on top of the pod (the brake ports sit here): rides the pod and sits a pixel back when braking.",
       "rects": [[0, 17, 7, 19]],
       "mirror": "capR",
       "with": "podL",
       "z": 3,
       "max": 2,
-      "brake": { "dy": -1 }
+      "brake": { "dy": 1 }
     },
     {
       "id": "nozL",
@@ -58,7 +58,7 @@
     },
     {
       "id": "podL",
-      "note": "The outrigger pod (the recipe's arm part): the long part that reads most. Lags back two pixels under thrust and pushes a pixel forward when braking; leans with a turn (its stern swings out of the turn) and slides to the outside; bobs at idle out of step with the other pod; badly damaged, the port pod hangs crooked off its struts.",
+      "note": "The outrigger pod (the recipe's arm part): the long part that reads most. Pushes two pixels forward under thrust and a pixel back when braking (the owner's wording, 2026-12-09); leans with a turn (its stern swings out of the turn) and slides to the outside; bobs at idle out of step with the other pod; badly damaged, the port pod hangs crooked off its struts.",
       "rects": [[0, 17, 6, 41], { "at": [7, 17, 7, 41], "ramps": ["space-navy"] }],
       "mirror": "podR",
       "mirrorLagMs": 70,
@@ -66,8 +66,8 @@
       "z": 1,
       "pivot": [4, 28],
       "max": 3,
-      "surge": { "dy": 2 },
-      "brake": { "dy": -1 },
+      "surge": { "dy": -2 },
+      "brake": { "dy": 1 },
       "turn": { "dx": -1, "lean": 1 },
       "strafe": { "dx": -1 },
       "boost": { "dy": 1 },

@@ -115,14 +115,14 @@ describe('ship life part layers', () => {
     expect(lifeShifts(calm, meta.pivot)).toEqual([]);
   });
 
-  it('moves the Kestrel the way it is written: pods lag back under thrust, push forward on the brake, both sides alike', () => {
+  it("moves the Kestrel in the owner's words: pods push forward speeding up and back slowing down, both sides alike", () => {
     const life = registry.sprites['ship.kestrel.base']!.life!;
     const go = createLife(life);
     const cruising = fly(go, 400, (p) => ({ throttle: 1, vy: p.vy - 2.5 }));
-    expect(dyOf(go, life, 'podL')).toBeGreaterThan(0);
+    expect(dyOf(go, life, 'podL')).toBeLessThan(0);
     expect(dyOf(go, life, 'podR')).toBe(dyOf(go, life, 'podL'));
     fly(go, 300, (p) => ({ throttle: 0, braking: true, vy: Math.min(0, p.vy + 4) }), cruising);
-    expect(dyOf(go, life, 'podL')).toBeLessThan(0);
+    expect(dyOf(go, life, 'podL')).toBeGreaterThan(0);
     // A moved part moves its mounts (engine nozzles, ports, lamps) with it.
     expect(lifeShifts(go, registry.sprites['ship.kestrel.base']!.pivot).length).toBeGreaterThan(0);
   });

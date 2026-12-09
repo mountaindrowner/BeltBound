@@ -14,15 +14,15 @@
   "parts": [
     {
       "id": "cryC",
-      "note": "The upper geode crystal growing out of the bark: the crystals stream back a pixel under thrust and fan forward when braking, one after another.",
+      "note": "The upper geode crystal growing out of the bark: the crystals push forward a pixel under thrust and settle back when braking, one after another.",
       "rects": [[7, 30, 16, 36], [9, 37, 16, 37], [10, 38, 16, 39], [11, 40, 16, 40], [12, 41, 16, 41], [13, 42, 16, 42]],
       "ramps": ["magic-violet", "magic-prism"],
       "outline": true,
       "z": -1,
       "pivot": [16, 36],
       "max": 1,
-      "surge": { "dy": 1 },
-      "brake": { "dy": -1 },
+      "surge": { "dy": -1 },
+      "brake": { "dy": 1 },
       "hit": 1
     },
     {
@@ -35,8 +35,8 @@
       "z": -1,
       "pivot": [16, 43],
       "max": 1,
-      "surge": { "dy": 1 },
-      "brake": { "dy": -1 },
+      "surge": { "dy": -1 },
+      "brake": { "dy": 1 },
       "turn": { "dx": -1 },
       "hit": 1
     },
@@ -50,19 +50,19 @@
       "z": -1,
       "pivot": [16, 56],
       "max": 1,
-      "surge": { "dy": 1 },
-      "brake": { "dy": -1 },
+      "surge": { "dy": -1 },
+      "brake": { "dy": 1 },
       "hit": 1
     },
     {
       "id": "prongL",
-      "note": "The left root prong, hinged at its iron collar: it creaks back under thrust and forward when braking, its tip leans to the outside of a turn, and it nods at idle.",
+      "note": "The left root prong, hinged at its iron collar: it creaks forward under thrust and back when braking, its tip leans to the outside of a turn, and it nods at idle.",
       "rects": [[5, 0, 21, 26]],
       "z": 1,
       "pivot": [14, 27],
       "max": 2,
-      "surge": { "dy": 1 },
-      "brake": { "dy": -1 },
+      "surge": { "dy": -1 },
+      "brake": { "dy": 1 },
       "turn": { "lean": 2 },
       "hit": 1,
       "damage": { "lean": -1, "dy": 1 },
@@ -76,8 +76,8 @@
       "z": 1,
       "pivot": [31, 27],
       "max": 2,
-      "surge": { "dy": 1 },
-      "brake": { "dy": -1 },
+      "surge": { "dy": -1 },
+      "brake": { "dy": 1 },
       "turn": { "lean": 2 },
       "hit": 1,
       "idle": { "move": { "dy": 1 }, "periodMs": 3800, "phase": 0.5 }
@@ -96,26 +96,26 @@
     },
     {
       "id": "laser",
-      "note": "The cutting laser on its bracket: it recoils a pixel into the bracket on a shot and runs a pixel forward when braking.",
+      "note": "The cutting laser on its bracket: it recoils a pixel into the bracket on a shot and sits a pixel back when braking.",
       "rects": [[38, 27, 43, 49], [37, 27, 37, 41], [37, 46, 37, 49]],
       "lagMs": 60,
       "z": 1,
       "pivot": [40, 38],
       "max": 1,
-      "brake": { "dy": -1 },
+      "brake": { "dy": 1 },
       "recoil": { "dy": 1 },
       "hit": 1
     },
     {
       "id": "engine",
-      "note": "The ship's engine bolted into the roots: it shoves a pixel back under thrust (stretching from the trunk, not coming away) and kicks on a boost.",
+      "note": "The ship's engine bolted into the roots: it shoves a pixel forward under thrust (stretching from the trunk, not coming away) and kicks on a boost.",
       "rects": [[17, 68, 30, 77]],
       "lagMs": 30,
       "z": 1,
       "pivot": [24, 68],
       "max": 1,
       "gap": "stretch",
-      "surge": { "dy": 1 },
+      "surge": { "dy": -1 },
       "boost": { "dy": 1 }
     }
   ]

@@ -325,7 +325,7 @@ Moving parts cut from the compiled hull sprites (no new pixels except the Taproo
 
 | Asset | Size | State | Author's notes (not approval) | Owner decision |
 |---|---|---|---|---|
-| `life.ship.kestrel.*` (13 parts, also on the standard and bore loadouts) | 40×48, moves up to 3 px | candidate | pods, caps and nozzles lag back 2 px under thrust and push forward on the brake; pods swing in turns and breathe out of step; the nozzle flare reads as two splayed lobes at 4x | owner: pending |
+| `life.ship.kestrel.*` (13 parts, also on the standard and bore loadouts) | 40×48, moves up to 3 px | candidate | pods, caps and nozzles push 2 px forward under thrust and back on the brake; pods swing in turns and breathe out of step; the nozzle flare reads as two splayed lobes at 4x | owner: pending |
 | `life.hull.vela.needle.*` (10 parts) | 32×45, moves up to 2 px | candidate | stiff and quick: nacelles with fins and nozzles 1 px, nose spike 1 px; subtle at 1x by design | owner: pending |
-| `life.hull.pelagi.manta.*` (8 parts) | 60×68, moves up to 3 px | candidate | wings sweep 2 px under thrust, fold back on the brake; the tail bends 2 px into turns; reads best of the four | owner: pending |
+| `life.hull.pelagi.manta.*` (8 parts) | 60×68, moves up to 3 px | candidate | wings sweep 2 px forward under thrust, back on the brake; the tail bends 2 px into turns; reads best of the four | owner: pending |
 | `hull.chantry.taproot` and `life.hull.chantry.taproot.*` (9 parts) | 45×79, moves up to 2 px | candidate | the Chantry concept as a concept hull recipe (not flown); prongs lean into turns, crystals and engine settle; drawn on fours; no root trail yet | owner: pending |

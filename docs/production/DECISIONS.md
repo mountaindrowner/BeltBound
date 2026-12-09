@@ -1116,3 +1116,12 @@ Owner: "Yea we need a separation of automatic firing weapons and manually fired 
 - **Saves, no schema bump:** `fireModes` is optional in schema 31 and filled with `{}` on load (each gun on its default), like `lockTick`. Unknown slot keys are dropped on load (a module or hull change could leave them), a bad value is refused.
 - **Reticle:** its arms and the group buttons count Manual guns only; Auto guns show as one small square at the lower right, teal while firing. The lock brackets pulse with the auto fire.
 - **Words** (`FIRE_MODE_WORDS`, pass `narrative/passes/2026-12-08-fire-mode-words.md`): "All automatic" and "Per gun" name the scope of the choice; each gun is plain Auto or Manual.
+
+## 2026-12-09 — ship life: parts move as the ship flies (M7-SHIP-LIFE)
+
+Owner: "Like Kestrel, when it slows, it pushes back. If it speeds up, it pushes forward. Having each part of the ship kind of adjusting a little bit." Lead's and agent's choices, going ahead unless the owner overrules:
+
+- **Direction follows the owner's own words:** speeding up, the loose parts push forward; slowing down, they push back. The first build had it the other way (inertia, from the brief), and the lead flipped it to the owner's wording. It is data, not code: each part's `surge` and `brake` moves in `art/recipes/ship-life/<hull>.json`, so reversing it is one sign per part (then `npm run art:compile -- --update-hashes`). Turns, idle, recoil, hits and damage are unchanged by it.
+- **Parts are cut from the existing sprite, never redrawn:** the rest pose is the hull sprite pixel for pixel (tested), so a hull without a manifest, a ship at rest, off screen or under Reduce motion draws exactly as before.
+- **One lit image per ship:** a moved pose is composed into a small cached texture with its own light data, rather than many part sprites, so tint, alpha, depth and lighting work unchanged.
+- **The Taproot is a concept hull recipe** (`hull.chantry.taproot`, the Chantry concept), compiled for the showcase and not flown in the game.
