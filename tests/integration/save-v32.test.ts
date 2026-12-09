@@ -66,15 +66,15 @@ function expectEveryField(s: GameState): void {
 }
 
 describe('save schema 32: the fields added inside 31 are required', () => {
-  it('the schema is 32 and both every-field fixtures are the same game', () => {
-    expect(SAVE_SCHEMA_VERSION).toBe(32);
+  it('the schema is past 32 (33) and both every-field fixtures are the same game', () => {
+    expect(SAVE_SCHEMA_VERSION).toBe(33);
     expect((JSON.parse(fixture(V31_EVERY_FIELD)) as { schemaVersion: number }).schemaVersion).toBe(31);
     expect((JSON.parse(fixture(V32_EVERY_FIELD)) as { schemaVersion: number }).schemaVersion).toBe(32);
   });
 
   it('a v31 save with every field migrates to v32 keeping each value as written', () => {
     const s = load(fixture(V31_EVERY_FIELD));
-    expect(s.schemaVersion).toBe(32);
+    expect(s.schemaVersion).toBe(33);
     expect(s.ship.spin).toBe(4.2);
     expect(s.fireModes).toEqual({ 'weapon-3': 'auto' });
     expect(s.hangar.map((sh) => sh.fireModes)).toEqual([{ 'weapon-1': 'auto' }]);
@@ -90,7 +90,7 @@ describe('save schema 32: the fields added inside 31 are required', () => {
   it('a v31 save without the fields migrates to v32 with each default, and nothing else changes', () => {
     const want = load(fixture(V32_EVERY_FIELD));
     const s = load(edited(fixture(V31_EVERY_FIELD), withoutAll));
-    expect(s.schemaVersion).toBe(32);
+    expect(s.schemaVersion).toBe(33);
     expect(s.ship.spin).toBe(0);
     expect(s.fireModes).toEqual({});
     expect(s.hangar.map((sh) => sh.fireModes)).toEqual([{}]);
@@ -115,7 +115,7 @@ describe('save schema 32: the fields added inside 31 are required', () => {
     // The save written before any of them (docked at the Freeport, no hostile) migrates the same way and plays on.
     const old = load(fixture(V31_BEFORE_FIELDS));
     expect(fixture(V31_BEFORE_FIELDS)).not.toMatch(/lockTick|fireModes|"spin|racks|pilotFire/);
-    expect(old.schemaVersion).toBe(32);
+    expect(old.schemaVersion).toBe(33);
     expect(old.ship.spin).toBe(0);
     expect(old.fireModes).toEqual({});
     expect(old.systems.racks).toBe(RESTOCKED);
@@ -134,13 +134,13 @@ describe('save schema 32: the fields added inside 31 are required', () => {
     for (let v = 1; v <= 32; v++) expect(versions.has(v), `a fixture for v${v}`).toBe(true);
     for (const file of files) {
       const s = load(fixture(file));
-      expect(s.schemaVersion, file).toBe(32);
+      expect(s.schemaVersion, file).toBe(33);
       expectEveryField(s);
       assertInvariants(content, s);
       // Written again it is a v32 save with every field, and reads back the same.
       const text = encodeSave(s, 1, 0, content);
       const payload = JSON.parse((JSON.parse(text) as { payload: string }).payload) as Record<string, unknown>;
-      expect(payload['schemaVersion'], file).toBe(32);
+      expect(payload['schemaVersion'], file).toBe(33);
       expect(rec(payload['ship'])['spin'], file).toBe(s.ship.spin);
       expect(payload['fireModes'], file).toEqual(s.fireModes);
       expect(rec(payload['systems'])['racks'], file).toEqual(s.systems.racks);

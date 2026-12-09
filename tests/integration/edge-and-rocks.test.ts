@@ -213,7 +213,7 @@ describe('the wilds band past the beacon net (src/domain/edge.ts)', () => {
     expect(s.asteroids).toEqual(generateSectorRocks(content, SHALE));
     expect(s.sectorRocks).toEqual({ [DOCK]: { asteroids: generateSectorRocks(content, DOCK), leftTick: (raw['sectorRocks'] as GameState['sectorRocks'])[DOCK]!.leftTick } });
     // Everything else is the v20 save as written.
-    expect({ ...s, schemaVersion: 20, edgeRecall: undefined, pilot: undefined, ship, asteroids: raw['asteroids'], sectorRocks: raw['sectorRocks'], fauna: raw['fauna'], systems: { ...s.systems, strafe: undefined, sigils: undefined, racks: undefined, pilotFire: undefined }, openedSpots: undefined, spotFees: undefined, hostileLog: undefined, fireModes: undefined, hangar: s.hangar.map((sh) => ({ ...sh, openedSpots: undefined, spotFees: undefined, fireModes: undefined })), markets: withoutNewListings(s.markets) }).toEqual(raw);
+    expect({ ...s, schemaVersion: 20, edgeRecall: undefined, pilot: undefined, ship, asteroids: raw['asteroids'], sectorRocks: raw['sectorRocks'], fauna: raw['fauna'], systems: { ...s.systems, strafe: undefined, sigils: undefined, racks: undefined, pilotFire: undefined, volley: undefined }, openedSpots: undefined, spotFees: undefined, hostileLog: undefined, fireModes: undefined, hangar: s.hangar.map((sh) => ({ ...sh, openedSpots: undefined, spotFees: undefined, fireModes: undefined })), markets: withoutNewListings(s.markets) }).toEqual(raw);
     expect(s.asteroids.every((a) => a.loose === undefined)).toBe(true);
     // Its old wall (then at -2600, now -5200) is gone: it coasts on past it and PIP speaks up. Twice the distance to
     // the edge at the same speed: twice the ticks (60 before the sector doubled).

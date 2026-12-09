@@ -6,6 +6,7 @@ import type { GameState } from '../domain/state.ts';
 import { shipStats } from '../domain/stats.ts';
 import { MANUAL_AIM_WORD } from './hud-views.ts';
 import { STYLE_WORDS } from './combat-styles.ts';
+import { CHARGE, chargeHeatPerTick, chargeHeld, inBand, volleyGuns, volleySides } from '../domain/volley.ts';
 import type { TargetView } from './selectors.ts';
 
 /**
@@ -134,4 +135,43 @@ export function gunneryView(content: Content, state: GameState, aim: AimInput): 
 export function withLetGoFire(view: TargetView | null, holding: boolean): TargetView | null {
   if (view === null || (view.action.kind !== 'attack' && view.action.kind !== 'cease') || !view.action.enabled) return view;
   return { ...view, action: holding ? { kind: 'attack', label: STYLE_WORDS.heldLabel, enabled: true, reason: STYLE_WORDS.heldReason } : { kind: 'cease', label: STYLE_WORDS.holdLabel, enabled: true, reason: STYLE_WORDS.holdReason } };
+}
+
+/**
+ * E. Charge and release on the HUD (M7-COMBAT-STYLES, src/domain/volley.ts): the ring on FIRE and the bright band on
+ * the heat bar. Read from the domain's own charge rules, so the ring and the release cannot disagree.
+ */
+export interface ChargeView {
+  /** Ticks held, or null while not charging. */
+  readonly held: number | null;
+  /** The ring's fill, 0 to 1 (1 is the end of the bright band). */
+  readonly progress: number;
+  /** Where the bright band starts on the ring, 0 to 1 (it runs to the end). */
+  readonly bandFrom: number;
+  /** Held inside the band now: a release fires a full volley. */
+  readonly inBand: boolean;
+  /**
+   * The band on the heat bar, in percent of the bar: where heat will be when the band opens and when it closes, for a
+   * charge held now (or started now). Null when the guns cannot charge (no guns of yours, locked out).
+   */
+  readonly heatBand: { readonly from: number; readonly to: number } | null;
+}
+
+export function chargeView(content: Content, state: GameState): ChargeView {
+  const stats = shipStats(content, state);
+  const volley = state.systems.volley;
+  const held = chargeHeld(volley, state.tick);
+  const progress = held === null ? 0 : Math.min(1, held / CHARGE.bandTo);
+  const bandFrom = CHARGE.bandFrom / CHARGE.bandTo;
+  const sides = held === null ? volleySides(content, state, stats) : volley.charging;
+  const guns = volleyGuns(content, state, stats, sides);
+  const max = content.combat.heat.max * 1000;
+  let heatBand: ChargeView['heatBand'] = null;
+  if (guns.length > 0 && state.systems.overheatedTick === null) {
+    // Heat climbs by the charge each tick (the cooling pauses while a charge is held) until the band.
+    const net = chargeHeatPerTick(guns);
+    const at = (tick: number): number => Math.max(0, Math.min(100, ((state.systems.heat + Math.max(0, tick - (held ?? 0)) * net) * 100) / max));
+    heatBand = { from: at(CHARGE.bandFrom), to: at(CHARGE.bandTo) };
+  }
+  return { held, progress, bandFrom, inBand: held !== null && inBand(held), heatBand };
 }

@@ -1,6 +1,6 @@
 import { actionBar, alertIcon, chipHint, distanceText, heatIcon, KIND_ICON, STATUS_ICON, STATUS_WORDS, toastIcon, toastShort, vitalsView, withControlSide, type ActionSlot, type BossBarView, type HudIcon, type HudView, type ObjectiveChip, type SpeedGauge, type TargetView } from '../application/selectors.ts';
 import { fireLook, type CombatAlert } from '../application/combat-clarity.ts';
-import type { GunneryView } from '../application/aim-views.ts';
+import type { ChargeView, GunneryView } from '../application/aim-views.ts';
 import { PressButtons } from './press.ts';
 import { AimStick, type AimStickView } from '../platform/input/aim-stick.ts';
 import type { CombatStyle } from '../application/combat-styles.ts';
@@ -157,6 +157,8 @@ export class Hud {
   /** B. Aim stick: the finger on FIRE, tracked by its pointer id (src/platform/input/aim-stick.ts). */
   private readonly aimStick = new AimStick();
   private gunnery: GunneryView | null = null;
+  /** E. Charge and release: the charge shown on FIRE (a ring with its bright band) and on the heat bar; null: not flown. */
+  private charge: ChargeView | null = null;
   private readonly acts: Readonly<Record<ActionSlotId, HTMLButtonElement>> = { main: el('btn-action'), second: el('btn-action2'), third: el('btn-action3') };
   private readonly toast = el('toast');
   private readonly toastIconEl = el('toast-icon');
@@ -308,6 +310,51 @@ export class Hud {
     knob.hidden = !on;
     knob.style.setProperty('--sx', `${Math.round(v.dx)}px`);
     knob.style.setProperty('--sy', `${Math.round(v.dy)}px`);
+  }
+
+  /**
+   * E. Charge and release (M7-COMBAT-STYLES): the charge on FIRE (a ring that fills, with the bright band near its end)
+   * and the band on the heat bar (where the heat will be while a release fires a full volley). Null hides both. While
+   * shown, the heat bar stays up even when cool, so the band is always where the eye expects it.
+   */
+  setCharge(view: ChargeView | null): void {
+    this.charge = view;
+    const bar = this.heatbar.querySelector<HTMLElement>('.bar')!;
+    let band = bar.querySelector<HTMLElement>('.heat-band');
+    if (view?.heatBand && band === null) {
+      band = Object.assign(document.createElement('i'), { className: 'heat-band' });
+      bar.append(band);
+    }
+    if (band !== null) {
+      band.hidden = !view?.heatBand;
+      if (view?.heatBand) {
+        band.style.left = `${view.heatBand.from.toFixed(1)}%`;
+        band.style.width = `${Math.max(1, view.heatBand.to - view.heatBand.from).toFixed(1)}%`;
+      }
+    }
+    const state = view === null ? '' : view.inBand ? 'band' : view.held !== null ? 'charging' : 'ready';
+    if ((this.heatbar.dataset['charge'] ?? '') !== state) this.heatbar.dataset['charge'] = state;
+    if (view !== null) this.heatbar.hidden = false;
+    for (const b of Object.values(this.acts)) this.drawCharge(b);
+  }
+
+  /** The charge ring on FIRE: the fill to the time held, the bright band from where a full volley starts. */
+  private drawCharge(button: HTMLButtonElement): void {
+    const v = this.charge;
+    const on = v !== null && this.isFire(button);
+    const state = !on ? '' : v.inBand ? 'band' : v.held !== null ? 'charging' : 'ready';
+    if ((button.dataset['charge'] ?? '') !== state) button.dataset['charge'] = state;
+    let ring = button.querySelector<HTMLElement>('.charge-ring');
+    if (on && ring === null) {
+      ring = Object.assign(document.createElement('i'), { className: 'charge-ring' });
+      ring.setAttribute('aria-hidden', 'true');
+      button.append(ring);
+    }
+    if (ring === null) return;
+    ring.hidden = !on;
+    if (!on) return;
+    ring.style.setProperty('--charge', `${(v.progress * 100).toFixed(1)}%`);
+    ring.style.setProperty('--band', `${(v.bandFrom * 100).toFixed(1)}%`);
   }
 
   /** Who is firing under Hands-on (main guns, turrets), shown on FIRE; null under All automatic. */
@@ -482,7 +529,7 @@ export class Hud {
     this.chordTag.hidden = view.chord === null;
     this.chordTag.dataset['kind'] = view.chord?.kind ?? '';
     setText(this.chordTag, view.chord?.text ?? '');
-    this.heatbar.hidden = view.heat.percent <= 0 && view.heat.level === 'cool';
+    this.heatbar.hidden = this.charge === null && view.heat.percent <= 0 && view.heat.level === 'cool';
     this.heatbar.dataset['level'] = view.heat.level;
     this.heatFill.style.width = `${view.heat.percent}%`;
     setIcon(this.heatIcon, heatIcon(view.heat.level));

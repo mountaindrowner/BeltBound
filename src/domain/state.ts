@@ -316,7 +316,47 @@ export interface ShipSystemsState {
    * without it is migrated with no cue).
    */
   readonly pilotFire: PilotFireState;
+  /**
+   * The volley (M7-COMBAT-STYLES, src/domain/volley.ts; schema 33): a charge being held (Charge and release), each gun
+   * side's refill after a volley, and a volley released and waiting for the next combat step to fire. Shared with the
+   * planned Gun buttons and Broadside styles. A v32 save is migrated with nothing charging and every side ready.
+   */
+  readonly volley: VolleyState;
 }
+
+/** A side of the hull whose guns volley together (a weapon group without the missile racks). */
+export type VolleySide = 'left' | 'right' | 'centre';
+
+/** A volley released, fired by the next combat step (src/domain/combat.ts `stepVolley`). */
+export interface PendingVolley {
+  readonly sides: readonly VolleySide[];
+  /** Where it was aimed: a world point (the hostile on it, or on the line to it, takes the shots). */
+  readonly x: number;
+  readonly y: number;
+  /** How it was let go: a tap, before the band, or in it. */
+  readonly kind: VolleyKind;
+  /** What it is worth, in ticks of the guns' steady fire (a gun's shot is its dps over this many ticks). */
+  readonly worthTicks: number;
+  /** Its strength against a full volley, permille (for the event and the sound). */
+  readonly strengthPermille: number;
+}
+
+/** How a volley was let go: a tap, before the bright band, or in it. */
+export type VolleyKind = 'light' | 'early' | 'full';
+
+/** The volley state (src/domain/volley.ts). */
+export interface VolleyState {
+  /** The tick the pilot began charging, or null while not charging. */
+  readonly chargeTick: number | null;
+  /** The sides charging (in the fixed order left, right, centre); empty while not charging. */
+  readonly charging: readonly VolleySide[];
+  /** Per side, the tick its guns can volley again; a side not listed is ready. */
+  readonly ready: Readonly<Partial<Record<VolleySide, number>>>;
+  readonly pending: PendingVolley | null;
+}
+
+/** Nothing charging, every side ready, nothing released. */
+export const NO_VOLLEY: VolleyState = Object.freeze({ chargeTick: null, charging: Object.freeze([]) as readonly VolleySide[], ready: Object.freeze({}), pending: null });
 
 /** One missile rack's magazine and reload (M7-COMBAT-HANDSON). */
 export interface RackState {
@@ -629,7 +669,7 @@ export interface PilotState {
 }
 
 export interface GameState {
-  readonly schemaVersion: 32;
+  readonly schemaVersion: 33;
   readonly contentVersion: string;
   /** Bumped by every accepted command; used to order saves. */
   readonly revision: number;
@@ -876,6 +916,18 @@ export type GameEvent =
   | { readonly type: 'RamHit'; readonly enemy: string }
   /** Heat reached the top of the budget: guns and cutters lock out until it falls below the resume mark. */
   | { readonly type: 'Overheated' }
+  /** The pilot began charging a volley (M7-COMBAT-STYLES, Charge and release) on these sides. */
+  | { readonly type: 'ChargeStarted'; readonly sides: readonly VolleySide[] }
+  /**
+   * A charge ended without a volley: `overheld` (held past the bright band: the guns lock out), or `dropped` (the guns
+   * went down, the ship docked or a conversation began).
+   */
+  | { readonly type: 'ChargeLost'; readonly reason: 'overheld' | 'dropped' }
+  /**
+   * A volley fired (src/domain/volley.ts): `kind` light (a tap), early (let go before the band) or full (in the band);
+   * `guns` the fitting indexes that fired; `target` the hostile it was on, else null; (x, y) where it was aimed.
+   */
+  | { readonly type: 'VolleyFired'; readonly kind: VolleyKind; readonly strengthPermille: number; readonly guns: readonly number[]; readonly target: string | null; readonly x: number; readonly y: number }
   | { readonly type: 'HeatRecovered' }
   /** Sustained hull damage knocked a subsystem out until `untilTick` (`ship` 'player' or a hostile instance id). */
   | { readonly type: 'SubsystemDown'; readonly ship: string; readonly subsystem: SubsystemId; readonly untilTick: number }
@@ -1031,7 +1083,7 @@ export type GameEvent =
 export type ScenarioKind = 'convoy' | 'defence' | 'run';
 
 /** Fresh systems: cool, every subsystem working, nothing in flight. */
-export const QUIET_SYSTEMS: ShipSystemsState = Object.freeze({ heat: 0, overheatedTick: null, heatedTick: 0, subsystems: Object.freeze({ engines: 0, weapons: 0, shields: 0 }), hullLoss: 0, nextSubsystem: 0, adaptive: Object.freeze({ type: null, permille: 0 }), phase: Object.freeze({ untilTick: 0, readyTick: 0 }), strafe: Object.freeze({ readyTick: 0, side: null }), missiles: Object.freeze([]) as readonly MissileState[], nextMissile: 1, spores: Object.freeze({ untilTick: 0, sensorsUntilTick: 0, milliPerTick: 0 }), sigils: NO_SIGILS_STATE, racks: Object.freeze({}), pilotFire: NO_PILOT_FIRE });
+export const QUIET_SYSTEMS: ShipSystemsState = Object.freeze({ heat: 0, overheatedTick: null, heatedTick: 0, subsystems: Object.freeze({ engines: 0, weapons: 0, shields: 0 }), hullLoss: 0, nextSubsystem: 0, adaptive: Object.freeze({ type: null, permille: 0 }), phase: Object.freeze({ untilTick: 0, readyTick: 0 }), strafe: Object.freeze({ readyTick: 0, side: null }), missiles: Object.freeze([]) as readonly MissileState[], nextMissile: 1, spores: Object.freeze({ untilTick: 0, sensorsUntilTick: 0, milliPerTick: 0 }), sigils: NO_SIGILS_STATE, racks: Object.freeze({}), pilotFire: NO_PILOT_FIRE, volley: NO_VOLLEY });
 export type ScenarioOutcome = 'arrived' | 'lost' | 'held' | 'fell' | 'escaped' | 'caught';
 
 export function cargoUsed(cargo: Readonly<Record<string, number>>): number {

@@ -59,8 +59,8 @@ describe('save schema 28: opened extra spots', () => {
   it('a v27 save written by the 7ce47b6 build (a Jackal docked at Dock Nine, a Kestrel and a Needle in the hangar) loads with no spot opened', () => {
     const { raw, s } = loadFixture();
     expect(raw.schemaVersion).toBe(27);
-    expect(SAVE_SCHEMA_VERSION).toBe(32);
-    expect(s.schemaVersion).toBe(32);
+    expect(SAVE_SCHEMA_VERSION).toBe(33);
+    expect(s.schemaVersion).toBe(33);
     expect(s.openedSpots).toEqual([]);
     expect(s.hangar.map((h) => [h.hullId, h.openedSpots])).toEqual([['hull.union.kestrel', []], ['hull.vela.needle', []]]);
     // Everything else is as written.

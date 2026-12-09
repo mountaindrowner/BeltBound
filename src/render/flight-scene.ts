@@ -1644,6 +1644,7 @@ export class FlightScene extends Phaser.Scene {
         this.pops.push({ x: e.x, y: e.y, age: 0, colour: 0xffe1a0, from: by ? { x: by.x, y: by.y } : null });
       }
       if (e.type === 'MissileHit') this.pops.push({ x: e.x, y: e.y, age: 0, colour: 0xef8269, from: null });
+      if (e.type === 'VolleyFired' && e.guns.length > 0) this.volleyFx(e.guns, e.kind, e.target, e.x, e.y);
       if (e.type === 'Overheated' || e.type === 'SubsystemDown') this.shake(1, 140);
       if (e.type === 'OreExtracted') {
         rocksChanged = true;
@@ -2204,6 +2205,28 @@ export class FlightScene extends Phaser.Scene {
       g.fillStyle(colour, 1);
       for (const [x, y] of dots) g.fillRect(x, y, 1, 1);
     }
+  }
+
+  /**
+   * A volley let go (M7-COMBAT-STYLES, Charge and release): a tracer from each gun that fired to where it lands and a
+   * ring there, brighter and with a kick for a full one. Render only; the hits were judged in the combat step.
+   */
+  private volleyFx(guns: readonly number[], kind: 'light' | 'early' | 'full', target: string | null, x: number, y: number): void {
+    const game = this.deps.game;
+    const state = game.state;
+    const stats = shipStats(game.content, state);
+    const mounts = weaponMounts(this.shipMeta, stats.weapons.map((w) => w.slot));
+    const foe = target === null ? null : hostileById(state, target);
+    const at = foe ?? { x, y };
+    const heading = state.ship.heading;
+    for (const i of guns) {
+      const w = stats.weapons[i];
+      const mount = mounts[i];
+      if (w === undefined || mount === undefined) continue;
+      const muzzle = this.playerMuzzle(w.slot, mount, heading);
+      this.pops.push({ x: at.x, y: at.y, age: 0, colour: kind === 'full' ? 0xfff0b0 : 0xffc98a, from: { x: state.ship.x + muzzle.x, y: state.ship.y + muzzle.y } });
+    }
+    if (kind === 'full') this.shake(2, 160);
   }
 
   /** A player gun's muzzle as an offset from the ship's pivot: its kit's barrel tip, else its mount's anchor. */

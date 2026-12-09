@@ -179,6 +179,9 @@ export function noteNames(content: Content, state: GameState, names: ReadonlyMap
 const pts = (milli: number): number => Math.round(milli / 1000);
 const damage = (shield: number, hull: number): string => [shield > 0 ? `${pts(shield)} Arcshell` : null, hull > 0 ? `${pts(hull)} hull` : null].filter((x) => x !== null).join(', ') || 'no damage';
 
+/** A release's kind in the readout (Charge and release). */
+const VOLLEY_WORDS: Readonly<Record<'light' | 'early' | 'full', string>> = { light: 'Light shot', early: 'Early volley', full: 'Full volley' };
+
 /**
  * The readout after one batch of events (a tick or a command): hits dealt and taken, misses both ways, dodged volleys
  * and kills, newest last, at most `TESTER_LOG_LINES`. Pure; it reads events only and changes nothing.
@@ -203,6 +206,9 @@ export function pushTesterLog(log: readonly TesterLogEntry[], names: ReadonlyMap
     else if (e.type === 'VolleyDodged') add(`volley:${e.enemy}`, 0, 0, (m) => `Dodged ${name(e.enemy)}'s volley${times(m.count)}`);
     else if (e.type === 'ShipHit') add('taken', e.shield, e.hull, (m) => `You took ${damage(m.shield, m.hull)}`);
     else if (e.type === 'EnemyDestroyed') add(`kill:${e.enemy}`, 0, 0, () => `${name(e.enemy)} destroyed`);
+    // E. Charge and release (M7-COMBAT-STYLES): what each release was, so a tester can tell the band from an early let-go.
+    else if (e.type === 'VolleyFired') add(`let-go:${e.kind}`, 0, 0, (m) => `${VOLLEY_WORDS[e.kind]}${e.guns.length === 0 ? ': no gun could bear' : ''}${times(m.count)}`);
+    else if (e.type === 'ChargeLost' && e.reason === 'overheld') add('overheld', 0, 0, (m) => `Held too long: guns locked${times(m.count)}`);
   }
   return out.slice(-TESTER_LOG_LINES);
 }

@@ -46,7 +46,7 @@ export const SIM_BOSS_ENCOUNTER = 'encounter.sim-boss';
  * The commands a round takes: flying a fight (target, guns, strafe, phase screen, scans, boarding and surrender, a
  * lure). Everything else (trading, fitting, docking, jumping, talking, supplies) is refused while a round runs.
  */
-export const SIM_COMMANDS: ReadonlySet<Command['type']> = new Set(['SelectTarget', 'SetFiring', 'LaunchMissiles', 'Strafe', 'ActivatePhase', 'CastSpell', 'ScanPulse', 'StartDeepScan', 'StartBoarding', 'CancelBoarding', 'OfferSurrender', 'ReleaseLure']);
+export const SIM_COMMANDS: ReadonlySet<Command['type']> = new Set(['SelectTarget', 'SetFiring', 'LaunchMissiles', 'StartCharge', 'ReleaseCharge', 'Strafe', 'ActivatePhase', 'CastSpell', 'ScanPulse', 'StartDeepScan', 'StartBoarding', 'CancelBoarding', 'OfferSurrender', 'ReleaseLure']);
 
 /** A trial fit: slot id to module id, fitted to the sandbox's copy only (never bought). */
 export type TrialFit = Readonly<Record<string, string>>;

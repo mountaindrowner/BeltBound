@@ -14,12 +14,14 @@ import type { ClaimSiteDef, Content, LandmarkDef, SectorDef, StationDef } from '
 import { droneBuyBlocker } from './drones.ts';
 import { arrivalAt, enterSector, gateOpen, presentLandmarks, visibleContacts } from './world.ts';
 import { applyEffects, choiceBlocker, openingNode, stepMissions } from './missions.ts';
-import { cargoUsed, fail, isQuantity, NO_PILOT_FIRE, type ColonyState, type DroneTask, type FleetOrder, MAX_CREDITS, ok, type GameEvent, type GameState, type Result, type StoredShip, type TradeOrder } from './state.ts';
+import { cargoUsed, fail, isQuantity, NO_PILOT_FIRE, NO_VOLLEY, type VolleySide, type ColonyState, type DroneTask, type FleetOrder, MAX_CREDITS, ok, type GameEvent, type GameState, type Result, type StoredShip, type TradeOrder } from './state.ts';
 import { evaluateFit, shipStats, slotBlocker } from './stats.ts';
 import { openSpotQuote, shipHull, slotTakes, sortedSpots, spotRefund, spotShipById } from './extra-spots.ts';
 import { isFireMode, weaponSlotIds, withFireMode, type FireMode } from './fire-modes.ts';
 import { RESTOCKED } from './missile-racks.ts';
 import { launchMissileSalvo, MISSILE_REFUSALS, missileSalvo } from './combat.ts';
+import { CHARGE_REFUSALS, chargeHeld, chargeSides, releasedVolley, sidesProblem, withCharge, withoutCharge } from './volley.ts';
+import { aimProblem, handsOnHostile } from './aim.ts';
 import { addHeat, phaseBlocker, strafeBlocker } from './systems.ts';
 import { castSpell, spellBlocker } from './sigils.ts';
 import { driftSide, sideKick } from './flight.ts';
@@ -118,6 +120,16 @@ export type Command =
    * its cadence; its magazine refills when the ship docks.
    */
   | { readonly id: string; readonly type: 'LaunchMissiles' }
+  /**
+   * Charge and release (M7-COMBAT-STYLES, src/domain/volley.ts): begin charging a volley on these sides (a phone's FIRE
+   * names every side; a PC's mouse buttons name theirs), or add sides to the charge held. Heat climbs while it is held.
+   */
+  | { readonly id: string; readonly type: 'StartCharge'; readonly sides: readonly VolleySide[] }
+  /**
+   * Let the charge go toward a world point (null: the hands-on target, else ahead of the nose): a light shot, an early
+   * volley or a full one by how long it was held; held past the band, the guns lock out instead.
+   */
+  | { readonly id: string; readonly type: 'ReleaseCharge'; readonly point: { readonly x: number; readonly y: number } | null }
   /** Start an offered expedition's clock (docked where it launches, every required manifest line ticked). */
   | { readonly id: string; readonly type: 'LaunchExpedition'; readonly expedition: string }
   /** Hire an expedition's escort wing: its escrow leaves your credits now and is paid out on arrival. */
@@ -287,7 +299,7 @@ function execute(content: Content, state: GameState, command: Command): Exec {
         combat: { ...state.combat, firing: false },
         ship: { ...state.ship, vx: 0, vy: 0, throttle: 0, spin: 0 },
         // Docking restocks every missile rack, free (M7-COMBAT-HANDSON, src/domain/missile-racks.ts).
-        systems: { ...clear.systems, racks: RESTOCKED, pilotFire: NO_PILOT_FIRE },
+        systems: { ...clear.systems, racks: RESTOCKED, pilotFire: NO_PILOT_FIRE, volley: NO_VOLLEY },
       };
       // Docking shows the board and the market: both are remembered (masterplan 3.1: learn spreads).
       // Quest cargo due here is handed over (src/domain/rescue.ts: a rescued probe).
@@ -666,6 +678,34 @@ function execute(content: Content, state: GameState, command: Command): Exec {
       if (blocked !== null) return fail('spell-unavailable', blocked);
       const events: GameEvent[] = [];
       return done(castSpell(content, state, stats, command.button, command.direction, events), ...events);
+    }
+
+    case 'StartCharge': {
+      const problem = sidesProblem(command.sides);
+      if (problem !== null) return fail('invalid-sides', problem);
+      const { sides, blocker } = chargeSides(content, state, shipStats(content, state), command.sides);
+      if (blocker !== null) return fail(blocker, CHARGE_REFUSALS[blocker]);
+      const volley = withCharge(state.systems.volley, sides, state.tick);
+      if (volley.chargeTick === state.systems.volley.chargeTick && volley.charging.length === state.systems.volley.charging.length) return done(state);
+      const begun = state.systems.volley.chargeTick === null;
+      return done({ ...state, systems: { ...state.systems, volley } }, ...(begun ? [{ type: 'ChargeStarted', sides: volley.charging } as const] : []));
+    }
+
+    case 'ReleaseCharge': {
+      const volley = state.systems.volley;
+      const held = chargeHeld(volley, state.tick);
+      if (held === null) return fail('not-charging', 'Not charging');
+      if (command.point !== null && aimProblem({ x: command.point?.x, y: command.point?.y, held: [] }) !== null) return fail('invalid-point', 'aim at a point in the sector');
+      const foe = command.point === null ? handsOnHostile(content, state) : null;
+      const ship = state.ship;
+      const point = command.point ?? (foe !== null ? { x: foe.x, y: foe.y } : { x: ship.x + Math.sin(ship.heading) * 120, y: ship.y - Math.cos(ship.heading) * 120 });
+      const pending = releasedVolley(volley.charging, held, point.x, point.y);
+      const idle = withoutCharge(volley);
+      if (pending === null) {
+        // Held past the bright band: the guns lock out (the heat lockout), nothing fires.
+        return done({ ...state, systems: { ...state.systems, heat: content.combat.heat.max * 1000, heatedTick: state.tick, overheatedTick: state.tick, volley: idle } }, { type: 'ChargeLost', reason: 'overheld' }, { type: 'Overheated' });
+      }
+      return done({ ...state, systems: { ...state.systems, volley: { ...idle, pending } } });
     }
 
     case 'LaunchMissiles': {

@@ -370,12 +370,12 @@ describe('save schema 31: sigils', () => {
     const d = decodeSave(text, content);
     if (!d.ok) throw new Error(`${d.code}: ${d.detail}`);
     const s = d.value.state;
-    expect(SAVE_SCHEMA_VERSION).toBe(32);
-    expect(s.schemaVersion).toBe(32);
+    expect(SAVE_SCHEMA_VERSION).toBe(33);
+    expect(s.schemaVersion).toBe(33);
     expect(s.systems.sigils).toEqual({ ready: {}, holdUntilTick: 0, foldUntilTick: 0, wardUntilTick: 0, casts: [], nextCast: 1 });
     expect(Object.keys(s.fit).some((x) => x.startsWith('sigil-'))).toBe(false);
     // Everything the fight had is as written.
-    expect({ ...s.systems, sigils: undefined, racks: undefined, pilotFire: undefined }).toEqual(raw.systems);
+    expect({ ...s.systems, sigils: undefined, racks: undefined, pilotFire: undefined, volley: undefined }).toEqual(raw.systems);
     // Hostiles gain the clean-dodge note (M7-COMBAT-FEEL) as none: an older save never held one.
     const noted = (e: Record<string, unknown> | null): Record<string, unknown> | null => (e === null ? null : { ...e, lockTick: 0 });
     const encounter = raw['encounter'] as { enemy: Record<string, unknown> | null; wing: Record<string, unknown>[] };

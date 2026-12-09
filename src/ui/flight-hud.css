@@ -913,6 +913,50 @@ body.info-open #coach-layer {
   overflow: visible;
 }
 
+/*
+ * E. Charge and release (M7-COMBAT-STYLES): a ring round FIRE fills clockwise while it is held; the bright band at its
+ * end is where a release fires a full volley. Past the band the guns lock out. Shape as well as colour: the band is a
+ * paler stretch of the track, and in it the whole ring turns pale and thickens.
+ */
+.act.ctx .charge-ring {
+  position: absolute;
+  inset: -7px;
+  padding: 4px;
+  border-radius: 17px;
+  background:
+    conic-gradient(var(--red-3) 0 var(--charge, 0%), transparent var(--charge, 0%) 100%),
+    conic-gradient(rgb(255 255 255 / 10%) 0 var(--band, 70%), var(--ochre-4) var(--band, 70%) 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  pointer-events: none;
+}
+
+.act.ctx[data-charge='band'] .charge-ring {
+  inset: -9px;
+  padding: 6px;
+  border-radius: 19px;
+  background:
+    conic-gradient(var(--ochre-4) 0 var(--charge, 0%), transparent var(--charge, 0%) 100%),
+    conic-gradient(rgb(255 255 255 / 10%) 0 var(--band, 70%), var(--ochre-4) var(--band, 70%) 100%);
+}
+
+.act.ctx[data-charge] {
+  overflow: visible;
+}
+
+/* The same band on the heat bar: where the heat will be while a release fires a full volley. */
+#heatbar .heat-band {
+  top: -2px;
+  bottom: -2px;
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--ochre-4);
+}
+
+#heatbar[data-charge='band'] .heat-band {
+  background: rgb(255 225 160 / 45%);
+}
+
 .iconbtn.spell {
   border-color: var(--magic-3);
 }
@@ -1538,6 +1582,10 @@ body.info-open #coach-layer {
   min-width: calc(84px * var(--hk));
   min-height: calc(56px * var(--hk));
   border-radius: 10px;
+}
+
+/* A switch, not a call to act: it never pulses. */
+#stage[data-fire-style='letgo'] .act.ctx[data-look='glow'] {
   animation: none;
 }
 

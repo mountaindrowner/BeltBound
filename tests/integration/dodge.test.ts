@@ -235,6 +235,8 @@ describe('in the fight', () => {
       if (lockTick === undefined) delete payload.encounter.enemy['lockTick'];
       else payload.encounter.enemy['lockTick'] = lockTick;
       if (version !== undefined) payload.schemaVersion = version;
+      // Sealed as an older schema: the volley (schema 33) was not written yet.
+      if (version !== undefined && version < 33) delete (payload as unknown as { systems: Record<string, unknown> }).systems['volley'];
       const text = JSON.stringify(payload);
       return JSON.stringify({ ...envelope, schemaVersion: version ?? envelope.schemaVersion, payload: text, checksum: checksum(text) });
     };

@@ -292,6 +292,8 @@ describe('fire modes: saves (required from schema 32)', () => {
     const payload = JSON.parse(envelope.payload) as Record<string, unknown>;
     edit(payload);
     if (version !== undefined) payload['schemaVersion'] = version;
+    // Sealed as an older schema: the volley (schema 33) was not written yet.
+    if (version !== undefined && version < 33) delete (payload['systems'] as Record<string, unknown>)['volley'];
     const text = JSON.stringify(payload);
     return JSON.stringify({ ...envelope, schemaVersion: version ?? envelope.schemaVersion, payload: text, checksum: checksum(text) });
   };

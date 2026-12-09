@@ -11,7 +11,7 @@ import { bundledContent } from '../content/bundled.ts';
 import { NO_INPUT, strafeSideFor } from '../domain/flight.ts';
 import { createNewGame } from '../domain/new-game.ts';
 import { sectorOfSite } from '../domain/world.ts';
-import type { GameEvent } from '../domain/state.ts';
+import type { GameEvent, VolleySide } from '../domain/state.ts';
 import { DomInput } from '../platform/input/dom-input.ts';
 import { resolveTap } from '../platform/input/touch-controls.ts';
 import { IndexedDbSaveStore } from '../platform/save/indexeddb-store.ts';
@@ -47,7 +47,8 @@ import { voiceFile } from '../audio/voices.ts';
 import { renderAll, WebAudioEngine } from '../platform/audio/web-audio-engine.ts';
 import { startShipFxReview } from '../render/ship-fx-review.ts';
 import { actionsHeld, codeLabel, groupsFor, parseAimMode, parseBindings, serializeBindings, type AimMode, type FireBindings } from '../application/bindings.ts';
-import { autoGunCount, gunneryView, withHandsOnFire, withLetGoFire, withManualAim } from '../application/aim-views.ts';
+import { autoGunCount, chargeView, gunneryView, withHandsOnFire, withLetGoFire, withManualAim } from '../application/aim-views.ts';
+import { VOLLEY_SIDES } from '../domain/volley.ts';
 import { HANDS_ON_GROUPS, handsOnHostile, letGoFires, letGoHostile, steering, STICK_BURST_TICKS, stickAim, stickReach } from '../domain/aim.ts';
 import { parseCombatStyle, STYLE_WORDS, type CombatStyle } from '../application/combat-styles.ts';
 import type { TargetView } from '../application/selectors.ts';
@@ -364,6 +365,45 @@ async function boot(): Promise<void> {
   };
   /** B. Aim stick: a tap's burst runs until this tick (-1: none). */
   let burstUntilTick = -1;
+  /**
+   * E. Charge and release: the sides held now (FIRE is every side; on PC, a gun button its side and the centre), the
+   * sides already asked for, and whether a press may still start a charge (false after a refusal such as the lockout,
+   * until everything is let go, so a held button does not retry into a wall of toasts).
+   */
+  let chargeWanted: readonly VolleySide[] = [];
+  let chargeAsked: readonly VolleySide[] = [];
+  let chargeArmed = true;
+  /** E: start (or widen) the charge for the sides held; a side still refilling is asked again on the next tick. */
+  const chargeStep = (): void => {
+    if (chargeWanted.length === 0) {
+      chargeAsked = [];
+      chargeArmed = true;
+      return;
+    }
+    if (!chargeArmed) return;
+    const charging = game.flight.state.systems.volley.chargeTick !== null;
+    const added = chargeWanted.filter((s) => !chargeAsked.includes(s));
+    if (charging && added.length === 0) return;
+    const ask = charging ? added : chargeWanted;
+    const r = game.dispatch({ type: 'StartCharge', sides: ask });
+    chargeAsked = chargeWanted;
+    if (r.ok) return;
+    if (r.code === 'refilling') chargeAsked = chargeAsked.filter((s) => !ask.includes(s));
+    else if (!charging) {
+      chargeArmed = false;
+      hud.showToast(r.detail);
+    }
+  };
+  /** E: the sides held changed. Everything let go releases the charge toward `point` (null: the target). */
+  const holdCharge = (sides: readonly VolleySide[], point: { readonly x: number; readonly y: number } | null): void => {
+    const was = chargeWanted.length;
+    chargeWanted = sides;
+    if (sides.length === 0 && was > 0 && game.flight.state.systems.volley.chargeTick !== null) {
+      const r = game.dispatch({ type: 'ReleaseCharge', point });
+      if (!r.ok) hud.showToast(r.detail);
+    }
+    chargeStep();
+  };
   /** The missile binding was down last frame (MISSILE fires once per press). */
   let missileKeyDown = false;
   input.setManualMouse(manualAim());
@@ -392,7 +432,7 @@ async function boot(): Promise<void> {
     const view = selectTarget(content, flown);
     if (manualAim()) return withManualAim(view, autoGunCount(content, flown));
     if (handsOn() && style() === 'letgo' && !manualAim()) return withLetGoFire(view, letGoHold);
-    if (handsOn()) return withHandsOnFire(view, autoGunCount(content, flown), fireHeld, style() === 'stick' ? STYLE_WORDS.stickReason : null);
+    if (handsOn()) return withHandsOnFire(view, autoGunCount(content, flown), fireHeld, style() === 'stick' ? STYLE_WORDS.stickReason : style() === 'charge' ? STYLE_WORDS.chargeReason : null);
     return view;
   };
   const doAction = (which: 'main' | 'second' | 'third' = 'main'): void => {
@@ -454,6 +494,8 @@ async function boot(): Promise<void> {
       onMissile: () => launchMissiles(),
       onFireHold: (down) => {
         fireHeld = down;
+        // E. Charge and release: the press starts the charge and the lift lets it go, on the spot (a tap is a light shot).
+        if (handsOn() && !manualAim() && style() === 'charge') holdCharge(down ? VOLLEY_SIDES : [], null);
       },
       onMenu: () => {
         if (game.testerOpen) {
@@ -714,7 +756,7 @@ async function boot(): Promise<void> {
       if (t === null) return { open: false };
       const s = t.state;
       const foes = [...(s.encounter.enemy === null ? [] : [s.encounter.enemy]), ...s.encounter.wing].map((e) => ({ id: e.id, def: e.def, x: e.x, y: e.y, hull: e.hull, shield: e.shield }));
-      return { open: true, lost: t.lost, posts: t.posts, setup: t.setup, tick: s.tick, sector: s.sectorId, hullId: s.hullId, fit: Object.fromEntries(Object.entries(s.fit).map(([slot, i]) => [slot, s.modules[i]])), ship: s.ship, combat: s.combat, heat: s.systems.heat, foes, rocks: s.asteroids.length, log: testerLog.map((e) => e.text), target: s.target, fireModes: s.fireModes, guns: shipStats(content, s).weapons.map((w) => w.slot), shots: { ...testerShots }, racks: s.systems.racks, pilotFire: s.systems.pilotFire, missiles: s.systems.missiles.length };
+      return { open: true, lost: t.lost, posts: t.posts, setup: t.setup, tick: s.tick, sector: s.sectorId, hullId: s.hullId, fit: Object.fromEntries(Object.entries(s.fit).map(([slot, i]) => [slot, s.modules[i]])), ship: s.ship, combat: s.combat, heat: s.systems.heat, foes, rocks: s.asteroids.length, log: testerLog.map((e) => e.text), target: s.target, fireModes: s.fireModes, guns: shipStats(content, s).weapons.map((w) => w.slot), shots: { ...testerShots }, racks: s.systems.racks, pilotFire: s.systems.pilotFire, missiles: s.systems.missiles.length, volley: s.systems.volley };
     };
     // QA: sprite lighting quality for A/B frame timing (M6-ART-LIGHT-01); render only, no game state.
     (window as unknown as { beltbornLighting: (q: 'full' | 'star' | 'off') => void }).beltbornLighting = (q) => scene.setLightQuality(q);
@@ -743,7 +785,7 @@ async function boot(): Promise<void> {
     (window as unknown as { beltbornJuice: () => unknown }).beltbornJuice = () => scene.juice;
     // QA (M7-COMBAT-FEEL): the last combat events the flown game raised (dodges, shots at you, hits, kills), with their tick.
     const combatLog: { tick: number; event: GameEvent }[] = [];
-    const logged: ReadonlySet<GameEvent['type']> = new Set(['VolleyDodged', 'ShotMissed', 'ShotLanded', 'ShipHit', 'HostileHit', 'EnemyDestroyed', 'Strafed', 'LimbBroken', 'SubsystemDown']);
+    const logged: ReadonlySet<GameEvent['type']> = new Set(['VolleyDodged', 'ShotMissed', 'ShotLanded', 'ShipHit', 'HostileHit', 'EnemyDestroyed', 'Strafed', 'LimbBroken', 'SubsystemDown', 'VolleyFired', 'ChargeLost']);
     game.flight.subscribe((events, state) => {
       for (const e of events) if (logged.has(e.type)) combatLog.push({ tick: state.tick, event: e });
       if (combatLog.length > 600) combatLog.splice(0, combatLog.length - 600);
@@ -810,6 +852,12 @@ async function boot(): Promise<void> {
    */
   const syncAim = (): void => {
     const now = game.flight.aim;
+    // E: a charge held when the style changes (or Hands-on goes off) is let go, not left to lock the guns out.
+    if ((!handsOn() || style() !== 'charge') && (chargeWanted.length > 0 || game.flight.state.systems.volley.chargeTick !== null)) {
+      chargeWanted = [];
+      if (game.flight.state.systems.volley.chargeTick !== null) game.dispatch({ type: 'ReleaseCharge', point: null });
+      chargeStep();
+    }
     if (!handsOn()) {
       fireHeld = false;
       if (now !== null) game.aim({ type: 'SetAim', point: null });
@@ -842,6 +890,12 @@ async function boot(): Promise<void> {
         if (target !== null) point = { x: target.x, y: target.y };
         firing = !letGoHold && target !== null && letGoFires(noteSteer(flown.tick), lastSteerTick, flown.tick);
       }
+      if (style() === 'charge') {
+        // E. Charge and release (M7-COMBAT-STYLES): FIRE charges instead of firing (src/domain/volley.ts); the press and
+        // the lift are commands sent from the button itself, and a side still refilling is asked again here.
+        chargeStep();
+        firing = false;
+      }
       game.aim({ type: 'SetAim', point });
       const groups = firing && !panels.isOpen && !isPaused() ? [...HANDS_ON_GROUPS] : [];
       const held = game.flight.aim?.held ?? [];
@@ -872,6 +926,13 @@ async function boot(): Promise<void> {
       const live = !letGoHold && letGoHostile(content, flown) !== null && letGoFires(noteSteer(flown.tick), lastSteerTick, flown.tick);
       if (!live) fromKeys = fromKeys.filter((g) => g === 'missiles');
       else if (fromKeys.every((g) => g === 'missiles')) fromKeys = [...HANDS_ON_GROUPS, ...fromKeys];
+    }
+    if (style() === 'charge') {
+      // E on PC: a gun button held charges its side (and the centre guns); both buttons charge every side. Let go of
+      // them all and the volley flies toward the reticle. Only MISSILE's binding still fires as it is.
+      const sides = panels.isOpen || isPaused() ? [] : VOLLEY_SIDES.filter((s) => fromKeys.includes(s));
+      holdCharge(sides, point);
+      fromKeys = fromKeys.filter((g) => g === 'missiles');
     }
     const groups = panels.isOpen || isPaused() ? [] : fromKeys;
     const held = game.flight.aim?.held ?? [];
@@ -968,6 +1029,9 @@ async function boot(): Promise<void> {
       // Hands-on (M7-COMBAT-HANDSON): FIRE is held on a touch screen; the button shows who is firing.
       hud.setFireHold(handsOn() && !manualAim());
       hud.setFireStyle(handsOn() && !manualAim() ? style() : 'hold');
+      // E: the charge ring on FIRE and the band on the heat bar, out in flight with a fight on or a charge held.
+      const charge = handsOn() && style() === 'charge' && flown.dockedAt === null ? chargeView(content, flown) : null;
+      hud.setCharge(charge !== null && (charge.held !== null || handsOnHostile(content, flown) !== null) ? charge : null);
       const aimNow = game.flight.aim;
       hud.setGunnery(handsOn() && aimNow !== null && flown.dockedAt === null ? gunneryView(content, flown, aimNow) : null);
       hud.setMissileKey(codeLabel(fireBindings['fire-missiles'][0] ?? fireBindings['fire-missiles'][1]));

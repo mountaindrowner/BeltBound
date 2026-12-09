@@ -33,8 +33,8 @@ describe('save schema 27: modules on lost slots go to storage', () => {
     const d = decodeSave(text, content);
     if (!d.ok) throw new Error(`${d.code}: ${d.detail}`);
     const s = d.value.state;
-    expect(SAVE_SCHEMA_VERSION).toBe(32);
-    expect(s.schemaVersion).toBe(32);
+    expect(SAVE_SCHEMA_VERSION).toBe(33);
+    expect(s.schemaVersion).toBe(33);
     // Nothing owned is lost: the same modules, only fewer of them fitted.
     expect(s.modules).toEqual(raw.modules);
     // The flown Jackal keeps the two guns on the mounts the owner marked; the ion on its old third mount is stored.

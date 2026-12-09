@@ -51,8 +51,8 @@ describe('save schema 29: the fee paid for each opened spot', () => {
   it('a v28 save written by the 4bdb869 build (Jackal with extra-1, Kestrel with both spots, Needle with none) gets list fees in hull order', () => {
     const { raw, s } = loadFixture();
     expect(raw.schemaVersion).toBe(28);
-    expect(SAVE_SCHEMA_VERSION).toBe(32);
-    expect(s.schemaVersion).toBe(32);
+    expect(SAVE_SCHEMA_VERSION).toBe(33);
+    expect(s.schemaVersion).toBe(33);
     // The flown Jackal: its one spot at the Jackal's first list fee.
     expect(s.hullId).toBe(JACKAL);
     expect(s.openedSpots).toEqual(['extra-1']);

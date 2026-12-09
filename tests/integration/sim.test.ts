@@ -350,8 +350,8 @@ describe('save schema 30: PIP’s log of hostiles fought', () => {
     const d = decodeSave(text, content);
     if (!d.ok) throw new Error(`${d.code}: ${d.detail}`);
     const s = d.value.state;
-    expect(SAVE_SCHEMA_VERSION).toBe(32);
-    expect(s.schemaVersion).toBe(32);
+    expect(SAVE_SCHEMA_VERSION).toBe(33);
+    expect(s.schemaVersion).toBe(33);
     // The Maw fought into its second phase (missions first), then Kade's Breaker beaten (a conversation's choice). The
     // marked Jackal was stood down, never met; ordinary raiders were never recorded by kind and start from the next fight.
     expect(s.hostileLog).toEqual(['enemy.creature.comet-maw', BREAKER]);
@@ -364,7 +364,7 @@ describe('save schema 30: PIP’s log of hostiles fought', () => {
     expect(charted).toBe(s.flags['jackal.done'] === true ? true : undefined);
     expect(s.ship.spin).toBe(0); // v32: at rest (a v29 save never held a turn rate)
     expect(s.hangar.every((sh) => Object.keys(sh.fireModes).length === 0)).toBe(true); // v32: no mode chosen
-    expect({ ...s, schemaVersion: 29, hostileLog: undefined, fireModes: undefined, ship: { ...s.ship, spin: undefined }, hangar: s.hangar.map((sh) => ({ ...sh, fireModes: undefined })), systems: { ...s.systems, sigils: undefined, racks: undefined, pilotFire: undefined }, asteroids: [], markets, flags }).toEqual({ ...raw, hostileLog: undefined, asteroids: [] });
+    expect({ ...s, schemaVersion: 29, hostileLog: undefined, fireModes: undefined, ship: { ...s.ship, spin: undefined }, hangar: s.hangar.map((sh) => ({ ...sh, fireModes: undefined })), systems: { ...s.systems, sigils: undefined, racks: undefined, pilotFire: undefined, volley: undefined }, asteroids: [], markets, flags }).toEqual({ ...raw, hostileLog: undefined, asteroids: [] });
     assertInvariants(content, s);
     const back = decodeSave(encodeSave(s, 9, 2, content), content);
     expect(back.ok && back.value.state).toEqual(s);

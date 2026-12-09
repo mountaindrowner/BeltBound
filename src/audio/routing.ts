@@ -146,6 +146,11 @@ export function cueForEvent(e: GameEvent): string | null {
     // M4-13: heat, subsystems, missiles, the phase screen. Hits keep the hit sounds; the HUD carries the rest.
     // M5-AUDIO-01 gave these their own sounds (restored subsystems and the phase screen dropping are state edges: see systemCues).
     case 'Overheated': return 'combat.overheat';
+    // Charge and release (M7-COMBAT-STYLES): a full volley is the railgun's crack, a lighter one the autocannon's; the
+    // overhold's lockout sounds through its Overheated event, and a charge starting or dropped is silent.
+    case 'ChargeStarted': return null;
+    case 'ChargeLost': return null;
+    case 'VolleyFired': return e.guns.length === 0 ? null : e.kind === 'full' ? 'combat.railgun' : 'combat.autocannon';
     case 'HeatRecovered': return 'combat.cooldown';
     case 'SubsystemDown': return 'combat.subsystem-down';
     case 'MissileLaunched': return 'combat.missile-launch'; // M7-COMBAT-HANDSON: your racks launch on a press, so each launch sounds

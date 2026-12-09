@@ -299,6 +299,8 @@ describe('hands-on: saves (required from schema 32)', () => {
     const payload = JSON.parse(envelope.payload) as Record<string, unknown>;
     edit(payload);
     if (version !== undefined) payload['schemaVersion'] = version;
+    // Sealed as an older schema: the volley (schema 33) was not written yet.
+    if (version !== undefined && version < 33) delete (payload['systems'] as Record<string, unknown>)['volley'];
     const text = JSON.stringify(payload);
     return JSON.stringify({ ...envelope, schemaVersion: version ?? envelope.schemaVersion, payload: text, checksum: checksum(text) });
   };
@@ -316,7 +318,7 @@ describe('hands-on: saves (required from schema 32)', () => {
     const without = (p: Record<string, unknown>): void => { delete systemsOf(p)['racks']; delete systemsOf(p)['pilotFire']; };
     const old = decodeSave(reseal(s, without, 31), content);
     if (!old.ok) throw new Error(old.detail);
-    expect(old.value.state.schemaVersion).toBe(32);
+    expect(old.value.state.schemaVersion).toBe(33);
     expect(old.value.state.systems.racks).toEqual({});
     expect(old.value.state.systems.pilotFire).toEqual(NO_PILOT_FIRE);
     assertInvariants(content, old.value.state);

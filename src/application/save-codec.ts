@@ -24,6 +24,8 @@ import { defaultPilot, isPilotName } from '../domain/pilot.ts';
 import { falserockGroup, falserockPlan, MOON_ROCK } from '../domain/falserocks.ts';
 import { HOSTILE_LOG_MAX } from '../domain/hostile-log.ts';
 import { outcomeFlag } from '../domain/encounters.ts';
+import { CHARGE } from '../domain/volley.ts';
+import { AIM_LIMIT } from '../domain/aim.ts';
 
 /**
  * 1 = M1 first loop. 2 = adds `colony`. 3 = adds drones and `wallClockMs` (offline production).
@@ -92,11 +94,15 @@ import { outcomeFlag } from '../domain/encounters.ts';
  *      default), every rack full and loaded (`RESTOCKED`), the turrets waiting (`NO_PILOT_FIRE`). A v31 save that has
  *      them keeps them as written. Fire modes and racks on slots a ship no longer has as weapon slots are still dropped on
  *      every load (`withKeptSlots`), as content can change without a schema change.
+ * 33 = the volley (M7-COMBAT-STYLES, src/domain/volley.ts): `systems.volley` holds a charge being held under Charge and
+ *      release (the tick it began and the sides charging), each gun side's refill tick after a volley, and a volley let
+ *      go and not yet fired. Required in 33. The v32 to v33 migration is the only filler: nothing charging, every side
+ *      ready, nothing pending (`NO_VOLLEY`).
  * A new state field bumps the schema, with a migration and a fixture (.claude/rules/domain.md); no more fields inside a
  * version without a bump.
  * Every shipped version keeps a migration and a fixture in tests/fixtures.
  */
-export const SAVE_SCHEMA_VERSION = 32;
+export const SAVE_SCHEMA_VERSION = 33;
 
 /** On-disk wrapper (masterplan §05.3). The checksum catches corruption, not tampering. */
 export interface SnapshotEnvelope {
@@ -545,7 +551,7 @@ const stateV31Schema = z.strictObject(stateV31Shape);
  * ship's `spin`, `fireModes` on the flown ship and on each parked ship, `systems.racks` and `systems.pilotFire`.
  */
 const enemyV32Schema = z.strictObject({ ...enemyV19Schema.shape, lockTick: q });
-const stateSchema = z.strictObject({
+const stateV32Shape = {
   ...stateV31Shape,
   schemaVersion: z.literal(32),
   ship: z.strictObject({ ...stateV30Shape.ship.shape, spin: finite }),
@@ -553,6 +559,38 @@ const stateSchema = z.strictObject({
   hangar: z.array(z.strictObject({ ...stateV30Shape.hangar.element.shape, fireModes: fireModesSchema })).max(16),
   systems: z.strictObject({ ...stateV30Shape.systems.shape, sigils: sigilsSchema, racks: racksSchema, pilotFire: pilotFireSchema }),
   encounter: z.strictObject({ ...stateV30Shape.encounter.shape, enemy: enemyV32Schema.nullable(), wing: z.array(enemyV32Schema).max(MAX_WING) }),
+};
+const stateV32Schema = z.strictObject(stateV32Shape);
+/**
+ * Schema 33 (M7-COMBAT-STYLES): `systems.volley` (src/domain/volley.ts), required. Sides are listed in the fixed order
+ * left, right, centre, each once; a charge has a start tick exactly when it has sides; a pending volley names at least
+ * one side, a point inside the aim's bounds and a worth no longer than a full charge.
+ */
+const volleySideSchema = z.enum(['left', 'right', 'centre']);
+const SIDE_ORDER = ['left', 'right', 'centre'] as const;
+const sidesInOrder = (sides: readonly string[]): boolean => sides.every((side, i) => i === 0 || SIDE_ORDER.indexOf(side as (typeof SIDE_ORDER)[number]) > SIDE_ORDER.indexOf(sides[i - 1] as (typeof SIDE_ORDER)[number]));
+const aimCoord = finite.refine((n) => Math.abs(n) <= AIM_LIMIT, 'out of bounds');
+const volleySchema = z
+  .strictObject({
+    chargeTick: q.nullable(),
+    charging: z.array(volleySideSchema).max(3).refine(sidesInOrder, 'sides out of order or repeated'),
+    ready: z.strictObject({ left: q.optional(), right: q.optional(), centre: q.optional() }),
+    pending: z
+      .strictObject({
+        sides: z.array(volleySideSchema).min(1).max(3).refine(sidesInOrder, 'sides out of order or repeated'),
+        x: aimCoord,
+        y: aimCoord,
+        kind: z.enum(['light', 'early', 'full']),
+        worthTicks: z.number().int().min(0).max(CHARGE.bandTo * 2),
+        strengthPermille: z.number().int().min(0).max(1000),
+      })
+      .nullable(),
+  })
+  .refine((v) => (v.chargeTick === null) === (v.charging.length === 0), 'a charge needs both its tick and its sides');
+const stateSchema = z.strictObject({
+  ...stateV32Shape,
+  schemaVersion: z.literal(33),
+  systems: z.strictObject({ ...stateV32Shape.systems.shape, volley: volleySchema }),
 });
 
 /**
@@ -676,7 +714,7 @@ function migrateV13toV14(v13: z.infer<typeof stateV13Schema>, content: Content):
   // The lesson rules read today's state shape: the one colony is shown to them as a one-element list.
   const colonies = v13.colony === null ? [] : [{ ...v13.colony, id: 'colony.1', buildings: v13.colony.buildings.map((b) => ({ ...b, route: null, yard: null })) }];
   // (The chapter 5 lessons read expeditions and the industry state, which v13 saves never had.)
-  const lessons = lessonsAlreadyLearned(content, { ...(v13 as unknown as GameState), schemaVersion: 32, openedSpots: [], spotFees: {}, hostileLog: [], colonies, tutorial, expeditions: [], industry: NO_INDUSTRY, fauna: NO_FAUNA, vaults: [], messageLog: [], edgeRecall: null, pilot: defaultPilot(content.pilot) });
+  const lessons = lessonsAlreadyLearned(content, { ...(v13 as unknown as GameState), schemaVersion: 33, openedSpots: [], spotFees: {}, hostileLog: [], colonies, tutorial, expeditions: [], industry: NO_INDUSTRY, fauna: NO_FAUNA, vaults: [], messageLog: [], edgeRecall: null, pilot: defaultPilot(content.pilot) });
   return { ...v13, schemaVersion: 14, tutorial: { ...tutorial, lessons } };
 }
 
@@ -909,13 +947,13 @@ function migrateV30toV31(v30: z.infer<typeof stateV30Schema>): z.infer<typeof st
 type StateV31 = z.infer<typeof stateV31Schema>;
 
 /** Every hostile without a clean-dodge note gets none (0). */
-function withLockTicks(encounter: StateV31['encounter']): z.infer<typeof stateSchema>['encounter'] {
+function withLockTicks(encounter: StateV31['encounter']): z.infer<typeof stateV32Schema>['encounter'] {
   const fill = (e: z.infer<typeof enemyV31Schema>): z.infer<typeof enemyV32Schema> => ({ ...e, lockTick: e.lockTick ?? 0 });
   return { ...encounter, enemy: encounter.enemy === null ? null : fill(encounter.enemy), wing: encounter.wing.map(fill) };
 }
 
 /** A ship without a turn rate is at rest (0): `stepShip` reads an absent one the same way. */
-function withSpin(ship: StateV31['ship']): z.infer<typeof stateSchema>['ship'] {
+function withSpin(ship: StateV31['ship']): z.infer<typeof stateV32Schema>['ship'] {
   return { ...ship, spin: ship.spin ?? 0 };
 }
 
@@ -925,11 +963,11 @@ function withFireModes(modes: FireModes | undefined): FireModes {
 }
 
 /** Without racks every rack is full and loaded (`RESTOCKED`); without a cue the turrets wait (`NO_PILOT_FIRE`). */
-function withRacks(systems: StateV31['systems']): z.infer<typeof stateSchema>['systems'] {
+function withRacks(systems: StateV31['systems']): z.infer<typeof stateV32Schema>['systems'] {
   return { ...systems, racks: systems.racks ?? RESTOCKED, pilotFire: systems.pilotFire ?? NO_PILOT_FIRE };
 }
 
-function migrateV31toV32(v31: StateV31): z.infer<typeof stateSchema> {
+function migrateV31toV32(v31: StateV31): z.infer<typeof stateV32Schema> {
   // v32 (M7-SAVE-V32): the five fields added inside 31 without a bump become required. A v31 save written before any
   // of them gets its default here, the only place they are filled in; one that has them keeps them as written.
   return {
@@ -941,6 +979,12 @@ function migrateV31toV32(v31: StateV31): z.infer<typeof stateSchema> {
     systems: withRacks(v31.systems),
     encounter: withLockTicks(v31.encounter),
   };
+}
+
+function migrateV32toV33(v32: z.infer<typeof stateV32Schema>): z.infer<typeof stateSchema> {
+  // v33 (M7-COMBAT-STYLES): the volley. A v32 save was written before any charge or volley existed: nothing charging,
+  // every side ready, nothing let go. This is the only place it is filled in.
+  return { ...v32, schemaVersion: 33, systems: { ...v32.systems, volley: { chargeTick: null, charging: [], ready: {}, pending: null } } };
 }
 
 /**
@@ -1026,7 +1070,7 @@ function expandRocks(content: Content, saved: z.infer<typeof stateSchema>): Resu
   });
 }
 
-const SCHEMAS = { 1: stateV1Schema, 2: stateV2Schema, 3: stateV3Schema, 4: stateV4Schema, 5: stateV5Schema, 6: stateV6Schema, 7: stateV7Schema, 8: stateV8Schema, 9: stateV9Schema, 10: stateV10Schema, 11: stateV11Schema, 12: stateV12Schema, 13: stateV13Schema, 14: stateV14Schema, 15: stateV15Schema, 16: stateV16Schema, 17: stateV17Schema, 18: stateV18Schema, 19: stateV19Schema, 20: stateV20Schema, 21: stateV21Schema, 22: stateV22Schema, 23: stateV23Schema, 24: stateV24Schema, 25: stateV25Schema, 26: stateV26Schema, 27: stateV27Schema, 28: stateV28Schema, 29: stateV29Schema, 30: stateV30Schema, 31: stateV31Schema, 32: stateSchema } as const;
+const SCHEMAS = { 1: stateV1Schema, 2: stateV2Schema, 3: stateV3Schema, 4: stateV4Schema, 5: stateV5Schema, 6: stateV6Schema, 7: stateV7Schema, 8: stateV8Schema, 9: stateV9Schema, 10: stateV10Schema, 11: stateV11Schema, 12: stateV12Schema, 13: stateV13Schema, 14: stateV14Schema, 15: stateV15Schema, 16: stateV16Schema, 17: stateV17Schema, 18: stateV18Schema, 19: stateV19Schema, 20: stateV20Schema, 21: stateV21Schema, 22: stateV22Schema, 23: stateV23Schema, 24: stateV24Schema, 25: stateV25Schema, 26: stateV26Schema, 27: stateV27Schema, 28: stateV28Schema, 29: stateV29Schema, 30: stateV30Schema, 31: stateV31Schema, 32: stateV32Schema, 33: stateSchema } as const;
 
 /** One migration step from version `from` to `from + 1`. The input has been validated against its own version's schema. */
 function migrateStep(from: number, s: unknown, savedAtUtcMs: number, content: Content): unknown {
@@ -1062,6 +1106,7 @@ function migrateStep(from: number, s: unknown, savedAtUtcMs: number, content: Co
     case 29: return migrateV29toV30(s as z.infer<typeof stateV29Schema>, content);
     case 30: return migrateV30toV31(s as z.infer<typeof stateV30Schema>);
     case 31: return migrateV31toV32(s as StateV31);
+    case 32: return migrateV32toV33(s as z.infer<typeof stateV32Schema>);
     default: throw new Error(`no migration from save schema ${from}`);
   }
 }
@@ -1181,6 +1226,8 @@ export function decodeSave(text: string, content: Content): Result<DecodedSave> 
     if (!knocksLoose(a) || Math.hypot(a.x - a.loose.hx, a.y - a.loose.hy) > MAX_DRIFT + 1 || Math.hypot(a.loose.vx, a.loose.vy) > MAX_DRIFT_SPEED + 1) return fail('invalid', 'a loose rock is out of bounds');
   }
   if (state.edgeRecall !== null && state.edgeRecall > state.tick) return fail('invalid', 'the autopilot took the helm in the future');
+  // The volley (schema 33): a charge cannot have begun after the save's own tick.
+  if (state.systems.volley.chargeTick !== null && state.systems.volley.chargeTick > state.tick) return fail('invalid', 'a charge began in the future');
   if (!isPilotName(state.pilot.name)) return fail('invalid', 'the pilot name breaks the name rule');
   for (const [id, stored] of Object.entries(state.sectorRocks)) {
     if (!content.sectors.has(id)) return fail('unknown-content', `save references unknown sector ${id}`);
