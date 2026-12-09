@@ -193,9 +193,12 @@ describe('firing arcs (M6-COMBAT-01)', () => {
     expect(stepWorld(content, { ...abeam, target: null }, HOLD).state.ship.heading).toBe(abeam.ship.heading);
     const far = withTarget(pilot(content, 'hull.union.kestrel', { 'weapon-1': AC }), -400, 0);
     expect(stepWorld(content, far, HOLD).state.ship.heading).toBe(far.ship.heading);
-    // The pilot steers toward the target (a light touch past the dead zone, braking): one tick turns the nose at the
-    // hull's own turn rate...
-    expect(stepWorld(content, abeam, AIM_WEST).state.ship.heading).toBeCloseTo(-turnRate / 30);
+    // The pilot steers toward the target (a light touch past the dead zone, braking): the nose starts round at once,
+    // building toward the hull's top turn rate (M7-FLIGHT-TURN: the turn ramps up, no longer at full rate on the first tick)...
+    const first = stepWorld(content, abeam, AIM_WEST).state.ship;
+    expect(first.heading).toBeLessThan(0);
+    expect(first.heading).toBeGreaterThan(-turnRate / 30);
+    expect(first.spin).toBeLessThan(0);
     // ...and inside a second the nose is round and the gun opens up.
     const out = fire(abeam, 30, AIM_WEST);
     expect(out.state.ship.heading).toBeCloseTo(-Math.PI / 2, 1);

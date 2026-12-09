@@ -73,6 +73,7 @@ describe('content', () => {
       portraits: { note: '', speakers: [{ speaker: 'S', portrait: null, reason: 'a test voice' }] },
       combat: rawContent().combat,
       pilot: rawContent().pilot,
+      hullTurning: { note: 't', method: { pivotShare: 0.4 }, hulls: { 'hull.x.y': { lengthPx: 10, pivotAftPx: 4 } } },
     };
     expect(() => loadContent(bad)).toThrow(/no building provides machine "smelter"[\s\S]*unknown resource\.zzz[\s\S]*missing node "missing"[\s\S]*unreachable[\s\S]*can never end[\s\S]*unknown sector\.none[\s\S]*unknown module\.none[\s\S]*last step/);
   });

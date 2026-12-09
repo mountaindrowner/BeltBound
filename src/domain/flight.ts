@@ -26,7 +26,33 @@ export interface FlightProfile {
   readonly acceleration: number; // units / s^2
   readonly brakeDeceleration: number; // units / s^2
   readonly coastDeceleration: number; // units / s^2, assisted drift damping
-  readonly turnRate: number; // rad / s
+  /** Top turn rate, rad / s. */
+  readonly turnRate: number;
+  /**
+   * How fast the turn rate builds and dies away, rad / s^2 (M7-FLIGHT-TURN; owner 2026-12-09: "turning is too much on a
+   * dime"): the nose spins up to `turnRate` and eases out as it reaches the stick's heading, not at once.
+   */
+  readonly turnAcceleration: number;
+  /**
+   * The point the ship turns about, world units behind its centre (M7-FLIGHT-TURN; owner: "really it should be turning
+   * from the back"): the nose swings round it and the tail stays put. 0 turns about the centre.
+   */
+  readonly pivotAft: number;
+}
+
+/**
+ * Turn-rate ramp by hull length (M7-FLIGHT-TURN): the seconds the nose takes to spin up to the top turn rate from rest
+ * (and to ease out of it onto the stick's heading), `base + perPx` per pixel of hull length, within `min`..`max`. A
+ * Kestrel (48 px) takes about 0.16 s, a Mule (68 px) 0.20 s, a Titan (107 px) 0.30 s and a Dominion (178 px) 0.47 s.
+ * With the stick let go the spin dies away `letGo` times faster. Tuned with the clean dodge (src/domain/dodge.ts): a
+ * Kestrel ramp of 0.19 s made a full stick from the charge glow too late to dodge.
+ */
+export const TURN_RAMP = Object.freeze({ base: 0.04, perPx: 0.0024, min: 0.12, max: 0.5, letGo: 2 });
+
+/** The turn ramp's seconds for a hull `lengthPx` long (see `TURN_RAMP`). */
+export function turnRampSeconds(lengthPx: number): number {
+  const len = Number.isFinite(lengthPx) && lengthPx > 0 ? lengthPx : 0;
+  return Math.min(TURN_RAMP.max, Math.max(TURN_RAMP.min, TURN_RAMP.base + TURN_RAMP.perPx * len));
 }
 
 export interface ShipState {
@@ -38,6 +64,11 @@ export interface ShipState {
   readonly heading: number;
   /** Throttle actually applied this step, 0..1 (drives exhaust presentation). */
   readonly throttle: number;
+  /**
+   * Turn rate now, rad / s, clockwise positive (M7-FLIGHT-TURN): the nose's angular velocity, which builds and eases at
+   * the profile's `turnAcceleration`. Absent is 0 (states and saves from before it).
+   */
+  readonly spin?: number;
 }
 
 const TAU = Math.PI * 2;
@@ -68,19 +99,58 @@ export function sanitizeInput(input: FlightInput): FlightInput {
   return { thrust: { x, y }, brake: input.brake === true };
 }
 
-/** Advance one fixed step. Pure: returns a new state. */
+/**
+ * The fastest turn rate that can still ease out onto a heading `gap` radians away, when the rate can change by `step`
+ * rad/s per tick of `dt` seconds: k steps of spin-down cover dt * step * k(k+1)/2, so k = (sqrt(1 + 8 gap / (step dt)) - 1) / 2
+ * (the fixed-step form of v^2 = 2 a d, so the nose lands without overshooting). Never more than the gap in one tick.
+ */
+function easeOutRate(gap: number, step: number, dt: number): number {
+  if (!Number.isFinite(step)) return gap / dt;
+  return Math.min(gap / dt, (step * (Math.sqrt(1 + (8 * gap) / (step * dt)) - 1)) / 2);
+}
+
+/** The ship's turn pivot in world space: `aft` units behind `x, y` along a `heading`. */
+export function turnPivot(x: number, y: number, heading: number, aft: number): Vec2 {
+  return { x: x - Math.sin(heading) * aft, y: y + Math.cos(heading) * aft };
+}
+
+/**
+ * Advance one fixed step. Pure: returns a new state.
+ *
+ * Turning (M7-FLIGHT-TURN): the stick's heading sets a wanted turn rate, the fastest that can still ease out onto that
+ * heading at `turnAcceleration` (and no more than `turnRate`); the actual rate `spin` moves toward it by at most
+ * `turnAcceleration` a second. With the stick let go the spin eases to a stop. The ship turns about a point `pivotAft`
+ * behind its centre: the centre is shifted so that point stays put while the nose swings. Momentum is kept through a
+ * turn (thrust is only along the nose), so a hard turn at speed carries the ship wide.
+ */
 export function stepShip(ship: ShipState, rawInput: FlightInput, profile: FlightProfile): ShipState {
   const input = sanitizeInput(rawInput);
   const dt = STEP_SECONDS;
   const throttle = Math.hypot(input.thrust.x, input.thrust.y);
   let { vx, vy, heading } = ship;
   let applied = 0;
+  const cap = profile.turnRate;
+  const ease = profile.turnAcceleration;
+  let spin = ship.spin !== undefined && Number.isFinite(ship.spin) ? Math.max(-cap, Math.min(cap, ship.spin)) : 0;
+
+  let want = 0;
+  let desired = heading;
+  if (throttle > 0.05) {
+    desired = headingOf(input.thrust);
+    const diff = normalizeAngle(desired - heading);
+    if (diff !== 0) want = Math.sign(diff) * Math.min(cap, easeOutRate(Math.abs(diff), ease * dt, dt));
+  }
+  // Let go, the spin dies away `TURN_RAMP.letGo` times faster than it builds, so the nose settles near where it was left.
+  const most = ease * dt * (throttle > 0.05 ? 1 : TURN_RAMP.letGo);
+  spin += Math.max(-most, Math.min(most, want - spin));
+  const turned = heading + spin * dt;
+  // The tail stays put: the centre moves by the pivot's offset before the turn less its offset after.
+  const aft = profile.pivotAft;
+  const shiftX = aft === 0 ? 0 : Math.sin(turned) * aft - Math.sin(heading) * aft;
+  const shiftY = aft === 0 ? 0 : Math.cos(heading) * aft - Math.cos(turned) * aft;
+  if (spin !== 0) heading = normalizeAngle(turned);
 
   if (throttle > 0.05) {
-    const desired = headingOf(input.thrust);
-    const diff = normalizeAngle(desired - heading);
-    const maxTurn = profile.turnRate * dt;
-    heading = normalizeAngle(heading + Math.max(-maxTurn, Math.min(maxTurn, diff)));
     // Thrust along the nose; reduced while the nose is far off the request so
     // the ship visibly turns before it surges.
     const alignment = Math.max(0, Math.cos(normalizeAngle(desired - heading)));
@@ -109,7 +179,7 @@ export function stepShip(ship: ShipState, rawInput: FlightInput, profile: Flight
   }
 
   // `+ 0` turns -0 into 0 so state survives a JSON save round-trip exactly.
-  return { x: ship.x + vx * dt + 0, y: ship.y + vy * dt + 0, vx: vx + 0, vy: vy + 0, heading: heading + 0, throttle: applied + 0 };
+  return { x: ship.x + shiftX + vx * dt + 0, y: ship.y + shiftY + vy * dt + 0, vx: vx + 0, vy: vy + 0, heading: heading + 0, throttle: applied + 0, spin: spin + 0 };
 }
 
 /**

@@ -85,6 +85,9 @@ import { outcomeFlag } from '../domain/encounters.ts';
  *      Later in 31 (M7-COMBAT-FIREMODES), without a bump: `fireModes` on the flown ship and on each parked ship, the
  *      pilot's Auto or Manual choice per gun slot; a save written before it has none, and every gun loads on its
  *      mount's default (`withFireModes`).
+ *      Later in 31 (M7-FLIGHT-TURN), without a bump: the ship may carry `spin`, its turn rate in rad/s (the turn now
+ *      builds and eases); a save written before it has none and loads as written: `spin` is optional on `ShipState`
+ *      too (absent is 0, read so by `stepShip`), so unlike `lockTick` nothing needs filling in.
  * Every shipped version keeps a migration and a fixture in tests/fixtures.
  */
 export const SAVE_SCHEMA_VERSION = 31;
@@ -512,9 +515,12 @@ const enemyV31Schema = z.strictObject({ ...enemyV19Schema.shape, lockTick: q.opt
  * default). Entries that name no weapon slot of the ship are dropped on load (`withFireModes`).
  */
 const fireModesSchema = z.record(z.string().min(1).max(120), z.enum(['auto', 'manual'])).refine((m) => Object.keys(m).length <= 64, 'too many fire modes');
+/** The flown ship in schema 31: `spin` (M7-FLIGHT-TURN, the turn rate now) is optional, absent in saves before it. */
+const shipV31Schema = z.strictObject({ ...stateV30Shape.ship.shape, spin: finite.optional() });
 const stateSchema = z.strictObject({
   ...stateV30Shape,
   schemaVersion: z.literal(31),
+  ship: shipV31Schema,
   fireModes: fireModesSchema.optional(),
   hangar: z.array(z.strictObject({ ...stateV30Shape.hangar.element.shape, fireModes: fireModesSchema.optional() })).max(16),
   systems: z.strictObject({ ...stateV30Shape.systems.shape, sigils: sigilsSchema }),

@@ -235,7 +235,9 @@ describe('pirate rotation', () => {
     for (let i = 0; i < 60 * 30 && s.encounter.enemy; i++) {
       const e = s.encounter.enemy;
       const d = Math.hypot(e.x - s.ship.x, e.y - s.ship.y) || 1;
-      s = steps(content, s, d > 80 ? { thrust: { x: (e.x - s.ship.x) / d, y: (e.y - s.ship.y) / d }, brake: false } : HOLD, 1);
+      // Close in, then keep the nose on it with a light touch and the brake (turning is manual and builds up, M7-FLIGHT-TURN).
+      const to = { x: (e.x - s.ship.x) / d, y: (e.y - s.ship.y) / d };
+      s = steps(content, s, d > 80 ? { thrust: to, brake: false } : { thrust: { x: to.x * 0.2, y: to.y * 0.2 }, brake: true }, 1);
       if (s.encounter.enemy) expect(s.encounter.enemy.mode).not.toBe('flee');
     }
     expect(s.encounter.defeated).toBe(1);

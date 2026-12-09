@@ -279,6 +279,17 @@ export interface HullDef {
    * opened spot is an ordinary weapon slot (`withOpenedSpots`, src/domain/arcs.ts).
    */
   readonly extraMounts: readonly ExtraMountDef[];
+  /**
+   * How the hull turns (M7-FLIGHT-TURN; owner 2026-12-09: "really it should be turning from the back"): its length and
+   * the point it turns about, measured from the art by tools/art/hull-turning.ts into content/hull-turning.json.
+   */
+  readonly turning: HullTurningDef;
+}
+
+/** A hull's length nose to tail and its turn pivot, in pixels (world units) behind the ship's centre (src/domain/flight.ts). */
+export interface HullTurningDef {
+  readonly lengthPx: number;
+  readonly pivotAftPx: number;
 }
 
 /**

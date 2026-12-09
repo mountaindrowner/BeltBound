@@ -57,7 +57,7 @@ describe('flight model', () => {
 
   it('treats NaN/Infinity/oversized input safely', () => {
     const bad = stepShip(REST, { thrust: { x: Number.NaN, y: Number.POSITIVE_INFINITY }, brake: false }, KESTREL_M0_PROFILE);
-    expect(bad).toEqual({ ...REST });
+    expect(bad).toEqual({ ...REST, spin: 0 });
     const huge = stepShip(REST, { thrust: { x: 0, y: -500 }, brake: false }, KESTREL_M0_PROFILE);
     const unit = stepShip(REST, { thrust: { x: 0, y: -1 }, brake: false }, KESTREL_M0_PROFILE);
     expect(huge).toEqual(unit);

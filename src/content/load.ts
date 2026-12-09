@@ -7,6 +7,7 @@ import { loadRandomEncounters } from './random-encounters.ts';
 import { loadIllustrations } from './illustrations.ts';
 import { loadSigils, withSigilShops, withSockets } from './sigils.ts';
 import { enemyArcs, withHullArcs } from './hull-arcs.ts';
+import { withHullTurning } from './hull-turning.ts';
 import { arcsSpan, intersectArcs } from '../domain/arc-set.ts';
 import { pageCount } from '../application/text-layout.ts';
 import { insideNet } from '../domain/edge.ts';
@@ -648,6 +649,8 @@ export interface RawContent {
   readonly illustrations?: unknown;
   /** content/hull-arcs.json: the bearings each hull's hardpoints clear its own hull (M6-COMBAT-05; absent = mount caps only). */
   readonly hullArcs?: unknown;
+  /** content/hull-turning.json: each hull's length and turn pivot, measured from the art (M7-FLIGHT-TURN). */
+  readonly hullTurning: unknown;
   /** content/sigils.json: sigil sockets by hull class and the sigils (M7-SIGILS-01; absent = no sockets). */
   readonly sigils?: unknown;
 }
@@ -706,7 +709,7 @@ export function loadContent(raw: RawContent): Content {
   const sigils = sigilsLoaded.rules;
   const modules = index<ModuleDef>('module', [...expandEditions(authored as Parameters<typeof expandEditions>[0], combat), ...sigilsLoaded.modules], errors);
   errors.push(...checkCombatContent(combat, authored as unknown as (ModuleDef & { editions: readonly string[] })[]));
-  const hulls = index<HullDef>('hull', withHullArcs(z.strictObject({ hulls: z.array(hullSchema) }).parse(raw.hulls).hulls, raw.hullArcs, combat, errors), errors);
+  const hulls = index<HullDef>('hull', withHullArcs(withHullTurning(z.strictObject({ hulls: z.array(hullSchema) }).parse(raw.hulls).hulls, raw.hullTurning, errors), raw.hullArcs, combat, errors), errors);
   const sectors = index<SectorDef>('sector', withSigilShops(z.strictObject({ sectors: z.array(sectorSchema) }).parse(raw.sectors).sectors as SectorDef[], sigils, errors), errors);
   const dialogues = index<DialogueDef>('dialogue', raw.dialogues.map((d) => dialogueSchema.parse(d)), errors);
   const buildings = index<BuildingDef>('building', z.strictObject({ buildings: z.array(buildingSchema) }).parse(raw.buildings).buildings, errors);
