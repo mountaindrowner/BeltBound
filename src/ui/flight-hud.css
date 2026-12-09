@@ -760,9 +760,17 @@ body.info-open #coach-layer {
 
 #btn-brake {
   order: 1;
+}
+
+/*
+ * Every button in the cluster answers its own finger (M7-COMBAT-HANDSON, src/ui/press.ts): no page pinch or double-tap
+ * zoom may start on one while another finger holds the stick (the owner's iPhone could not press FIRE while steering).
+ */
+#action-cluster button {
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;
+  -webkit-touch-callout: none;
 }
 
 #btn-scan {
@@ -785,6 +793,93 @@ body.info-open #coach-layer {
 
 #btn-spell-2 {
   order: 9;
+}
+
+/* MISSILE (M7-COMBAT-HANDSON): beside FIRE; ochre like the racks' warheads, its count top left. */
+#btn-missile {
+  order: 9;
+  border-color: var(--ochre-3);
+}
+
+#btn-missile .count {
+  position: absolute;
+  left: 3px;
+  top: 1px;
+  font-size: 0.68em;
+  color: var(--ochre-4);
+}
+
+#btn-missile[data-blocked='empty'] .count {
+  color: var(--red-3);
+}
+
+#btn-missile[aria-disabled='true'] {
+  background: rgb(8 13 25 / 50%);
+  border-style: dashed;
+  border-color: var(--navy-3);
+}
+
+#btn-missile[aria-disabled='true'] .ico {
+  opacity: 0.45;
+}
+
+#btn-missile .wait {
+  position: absolute;
+  right: 3px;
+  bottom: 1px;
+  font-size: 0.68em;
+  color: var(--steel-3);
+}
+
+/* The ability buttons' key on a keyboard (V, Shift, F), top right, only where there is a mouse, as the spells' Q and R. */
+.iconbtn.ability .key {
+  position: absolute;
+  right: 3px;
+  top: 1px;
+  font-size: 0.6em;
+  color: var(--steel-3);
+  display: none;
+}
+
+@media (pointer: fine) {
+  .iconbtn.ability .key {
+    display: block;
+  }
+}
+
+/* Their cooldown ring, as the spells': hidden when ready. */
+.iconbtn.ability .ring {
+  position: absolute;
+  inset: -4px;
+  border-radius: 11px;
+  padding: 2px;
+  background: conic-gradient(var(--steel-3) calc(var(--p, 0) * 360deg), transparent 0);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+#btn-missile .ring {
+  background: conic-gradient(var(--ochre-4) calc(var(--p, 0) * 360deg), transparent 0);
+}
+
+/*
+ * Who is firing, on FIRE under Hands-on (M7-COMBAT-HANDSON): the turrets' square (the reticle's Auto square), grey
+ * while they wait for your shot, teal while they fire with you; the main guns' count shows while you hold.
+ */
+.act.ctx .turrets {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  width: 6px;
+  height: 6px;
+  background: var(--steel-3);
+  box-shadow: 0 0 0 1px var(--navy-0);
+}
+
+.act.ctx[data-turrets='firing'] .turrets {
+  background: var(--teal-4);
 }
 
 .iconbtn.spell {

@@ -148,7 +148,7 @@ export function cueForEvent(e: GameEvent): string | null {
     case 'Overheated': return 'combat.overheat';
     case 'HeatRecovered': return 'combat.cooldown';
     case 'SubsystemDown': return 'combat.subsystem-down';
-    case 'MissileLaunched': return e.from === 'player' ? null : 'combat.missile-launch'; // the player's rack has its cadence cue
+    case 'MissileLaunched': return 'combat.missile-launch'; // M7-COMBAT-HANDSON: your racks launch on a press, so each launch sounds
     case 'MissileIntercepted': return 'combat.point-defence';
     case 'MissileHit': return e.target === 'player' ? null : 'combat.missile-hit'; // a hit on you is a ShipHit
     // Hits on a hostile: its shield shimmering (it resists) or armour turning the shot; a clean hull hit stays drawn, not heard.
@@ -449,7 +449,7 @@ export function shotLevel(side: 'player' | 'hostile', cue: string): number {
 
 /** The level an event's cue plays at: a hostile's missile launch is theirs; everything else plays as mixed. */
 export function levelForEvent(e: GameEvent): number {
-  return e.type === 'MissileLaunched' && e.from !== 'player' ? shotLevel('hostile', 'combat.missile-launch') : 1;
+  return e.type === 'MissileLaunched' ? shotLevel(e.from === 'player' ? 'player' : 'hostile', 'combat.missile-launch') : 1;
 }
 
 /** The sting as a fight starts (once per engagement, src/application/combat-clarity.ts `stepEngagement`). */
@@ -483,7 +483,8 @@ export function playerFires(content: Content, state: GameState, aim: AimInput | 
   const firing = aim !== null
     ? pilotGuns(content, state, shipStats(content, state), aim, gunsLive(state)).filter((g) => g.firing).map((g) => g.weapon)
     : !state.combat.firing || !enemy || state.dockedAt !== null || !gunsLive(state) ? [] : playerGunsOn(content, state, shipStats(content, state), enemy);
-  return firing.map((w) => {
+  // A rack sounds with its launch (`MissileLaunched`), not on a cadence clock (M7-COMBAT-HANDSON).
+  return firing.filter((w) => w.def.missile === null).map((w) => {
     const cue = weaponCue(w.module);
     return { cue: cue.cue, perSecond: w.def.cadenceTicks > 1 ? Math.round((SIM_HZ * 100) / w.def.cadenceTicks) / 100 : cue.perSecond, slot: w.slot, level: shotLevel('player', cue.cue) };
   });

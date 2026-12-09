@@ -1,0 +1,20 @@
+Two fingers at once, base (4c03eca, before this change) and the fix. Headless Chromium 844x390 touch, CDP Input.dispatchTouchEvent (scratch script, not committed).
+Finger 1 holds and drags the move stick and stays down; finger 2 taps FIRE (150 ms), then holds it 1.5 s; then a control tap on FIRE with no other finger down.
+Helix Wasp, autocannons on nose, port and starboard; one Red Wake skirmisher at 200; Can't die. Base: All automatic (the phone default then; FIRE toggles). Fix: Hands-on (FIRE held).
+CDP note: touchEnd lists the fingers that lift (checked by logging pointer events: touchEnd with the stick's point lifted the stick and left FIRE down).
+
+base: aim switch not shown (touch)
+base: FIRE at 767,335 reads "FIRE"; firing false; shots 0
+base: stick held: speed 0 -> 13; then a second finger TAPS FIRE: firing false -> false, player shots 0 -> 0, FIRE now "FIRE"
+base: then a second finger HOLDS FIRE 1.5 s: firing false -> false (after lift false), player shots 0 -> 0, aim while held null, speed while held 151
+base: control, FIRE tapped with no other finger down: firing false -> true, player shots 0 -> 0
+base: page errors none
+
+fix: aim switch Hands-on
+fix: FIRE at 767,335 reads "FIRE"; firing false; shots 0
+fix: stick held: speed 0 -> 15; then a second finger TAPS FIRE: firing false -> false, player shots 0 -> 2, FIRE now "FIRE"
+fix: then a second finger HOLDS FIRE 1.5 s: firing false -> false (after lift false), player shots 2 -> 6, aim while held {"x":-3472.5530312147316,"y":564.2486704849277,"held":["left","right","centre"]}, speed while held 152
+fix: control, FIRE tapped with no other finger down: firing false -> false, player shots 6 -> 6
+fix: page errors none
+
+Reading: on the base, FIRE never registers from a second finger (firing stays false, no shots) while a lone tap does (firing false -> true): the owner's iPhone bug, reproduced in Chromium. With the fix, the second finger's tap (2 shots) and hold (4 more, every gun group held) both register while the stick keeps steering (speed 152). Under Hands-on `combat.firing` stays false by design (FIRE is held, not toggled). The fix's control tap fired nothing: a 150 ms hands-on tap is a 150 ms burst, and by then the hostile was out of reach and arc.

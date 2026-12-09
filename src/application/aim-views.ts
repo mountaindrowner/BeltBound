@@ -65,21 +65,36 @@ export const MANUAL_FIRE_REASON = 'Point at it and click to fire';
  */
 export const FIRE_MODE_WORDS = {
   aimAll: 'All automatic',
-  aimPerGun: 'Per gun',
+  // M7-COMBAT-HANDSON (candidate pass narrative/passes/2026-12-09-hands-on-words.md): the default, on every device.
+  aimPerGun: 'Hands-on',
   aimAllNote: 'Select a target and press FIRE. Your guns aim themselves.',
-  aimPerGunNote: 'Manual guns fire at the mouse on their button. Auto guns fire on their own.',
+  aimPerGunNote: 'Hold a gun button to fire at the mouse. Turrets join in once you fire.',
+  aimPerGunNoteTouch: 'Hold FIRE to shoot your target. Turrets join in once you fire.',
   label: 'Fires',
   auto: 'Auto',
   manual: 'Manual',
-  autoLine: 'Fires on its own at your target.',
-  manualLine: 'Fires at the mouse while you hold its button.',
-  when: 'Counts on PC with Aim set to Per gun.',
-  autoReason: 'Auto guns fire on their own. Click to fire the rest.',
+  autoLine: 'Joins in on your target once you fire.',
+  manualLine: 'Fires while you hold FIRE, or its button on PC.',
+  when: 'Counts with Aim set to Hands-on.',
+  autoReason: 'Click to fire. Turrets join in once you do.',
+  holdReason: 'Hold to fire',
+  holdReasonTurrets: 'Hold to fire. Turrets join in once you do.',
 } as const;
 
 /** How many fitted guns fire on their own under Aim per gun (src/domain/fire-modes.ts). */
 export function autoGunCount(content: Content, state: GameState): number {
   return shipStats(content, state).weapons.filter((w) => gunFireMode(state.fireModes, w) === 'auto').length;
+}
+
+/**
+ * A target view as hands-on FIRE shows it on a touch screen (M7-COMBAT-HANDSON): FIRE and CEASE FIRE become one FIRE
+ * that is held, never toggled (the app sends the held groups while the finger is down). `holding`: the finger is down,
+ * so it reads as firing. `autoGuns`: guns set to Auto (`autoGunCount`); with any, the reason says the turrets follow.
+ */
+export function withHandsOnFire(view: TargetView | null, autoGuns = 0, holding = false): TargetView | null {
+  if (view === null || (view.action.kind !== 'attack' && view.action.kind !== 'cease') || !view.action.enabled) return view;
+  const reason = autoGuns > 0 ? FIRE_MODE_WORDS.holdReasonTurrets : FIRE_MODE_WORDS.holdReason;
+  return { ...view, action: holding ? { kind: 'cease', label: 'FIRE', enabled: true, reason } : { kind: 'attack', label: 'FIRE', enabled: true, reason } };
 }
 
 /**
@@ -89,4 +104,23 @@ export function autoGunCount(content: Content, state: GameState): number {
 export function withManualAim(view: TargetView | null, autoGuns = 0): TargetView | null {
   if (view === null || (view.action.kind !== 'attack' && view.action.kind !== 'cease') || !view.action.enabled) return view;
   return { ...view, action: { kind: 'attack', label: MANUAL_AIM_WORD, enabled: false, reason: autoGuns > 0 ? FIRE_MODE_WORDS.autoReason : MANUAL_FIRE_REASON } };
+}
+
+/**
+ * Who is firing, for the FIRE button under Hands-on (M7-COMBAT-HANDSON): your main guns (the Manual ones) while you hold
+ * them, and the turrets (the Auto ones) once they have joined in. Read from the same `pilotGuns` as the combat step.
+ */
+export interface GunneryView {
+  /** Manual guns firing now, of those fitted (missile racks have their own button and are not counted). */
+  readonly main: number;
+  readonly mainTotal: number;
+  /** The turrets: none fitted, waiting for your shot, or firing with you. */
+  readonly turrets: 'none' | 'waiting' | 'firing';
+}
+
+export function gunneryView(content: Content, state: GameState, aim: AimInput): GunneryView {
+  const all = pilotGuns(content, state, shipStats(content, state), aim, gunsLive(state)).filter((g) => g.weapon.def.missile === null);
+  const main = all.filter((g) => g.mode === 'manual');
+  const autos = all.filter((g) => g.mode === 'auto');
+  return { main: main.filter((g) => g.firing).length, mainTotal: main.length, turrets: autos.length === 0 ? 'none' : autos.some((g) => g.firing) ? 'firing' : 'waiting' };
 }

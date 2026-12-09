@@ -129,7 +129,7 @@ describe('save schema 20: the message log', () => {
     expect(s.ship).toEqual({ ...ship, x: ship.x * 2, y: ship.y * 2 });
     expect(s.asteroids).toEqual(generateSectorRocks(content, s.sectorId));
     // Everything else is the v19 save as written.
-    expect({ ...s, schemaVersion: 19, messageLog: undefined, edgeRecall: undefined, pilot: undefined, ship, asteroids: raw['asteroids'], fauna: raw['fauna'], systems: { ...s.systems, strafe: undefined, sigils: undefined }, openedSpots: undefined, spotFees: undefined, hostileLog: undefined, fireModes: undefined, hangar: s.hangar.map((sh) => ({ ...sh, openedSpots: undefined, spotFees: undefined })), markets: withoutNewListings(s.markets) }).toEqual({ ...raw, messageLog: undefined });
+    expect({ ...s, schemaVersion: 19, messageLog: undefined, edgeRecall: undefined, pilot: undefined, ship, asteroids: raw['asteroids'], fauna: raw['fauna'], systems: { ...s.systems, strafe: undefined, sigils: undefined, racks: undefined, pilotFire: undefined }, openedSpots: undefined, spotFees: undefined, hostileLog: undefined, fireModes: undefined, hangar: s.hangar.map((sh) => ({ ...sh, openedSpots: undefined, spotFees: undefined })), markets: withoutNewListings(s.markets) }).toEqual({ ...raw, messageLog: undefined });
     expect(s.missions.pinned).toBe('mission.ch1.empty-rock');
     expect(s.comms.length).toBe(2);
     // It plays on, and news joins the log and is saved with it.

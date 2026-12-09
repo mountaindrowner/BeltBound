@@ -190,9 +190,11 @@ describe('the STRAFE button', () => {
     expect(strafeButton(content, s)).toBeNull();
     expect(strafeButton(content, underFire(flying(KESTREL)))).toBeNull();
     const fight = underFire(s);
-    expect(selectHud(content, fight).strafe).toEqual({ label: 'Strafe', enabled: true, reason: 'A sideways kick out of the line of fire, every 2.5 s' });
+    expect(selectHud(content, fight).strafe).toEqual({ label: 'Strafe', enabled: true, reason: 'A sideways kick out of the line of fire, every 2.5 s', charged: 1 });
     const kicked = must(content, fight, { type: 'Strafe', side: 'right' });
-    expect(strafeButton(content, kicked)).toEqual({ label: 'Strafe 3s', enabled: false, reason: 'Recharging 3s' });
+    expect(strafeButton(content, kicked)).toEqual({ label: 'Strafe 3s', enabled: false, reason: 'Recharging 3s', charged: 0 });
+    // The ring (M7-COMBAT-HANDSON) fills as it recharges.
+    expect(strafeButton(content, { ...kicked, tick: kicked.tick + 30 })?.charged).toBeCloseTo(30 / 75, 5);
     // A hostile far off and not on the attack: no button.
     expect(strafeButton(content, underFire(s, 2000))).toBeNull();
   });
@@ -221,7 +223,7 @@ describe('save schema 26: side thrusters', () => {
     expect(s.schemaVersion).toBe(31);
     expect(s.systems.strafe).toEqual({ readyTick: 0, side: null });
     // Everything the fight had is as written.
-    expect({ ...s.systems, strafe: undefined, sigils: undefined }).toEqual(raw.systems);
+    expect({ ...s.systems, strafe: undefined, sigils: undefined, racks: undefined, pilotFire: undefined }).toEqual(raw.systems);
     // Hostiles gain the clean-dodge note (M7-COMBAT-FEEL) as none: an older save never held one.
     const noted = (e: Record<string, unknown> | null): Record<string, unknown> | null => (e === null ? null : { ...e, lockTick: 0 });
     const encounter = raw['encounter'] as { enemy: Record<string, unknown> | null; wing: Record<string, unknown>[] };

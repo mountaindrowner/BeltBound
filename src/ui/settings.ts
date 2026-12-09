@@ -17,14 +17,16 @@ export interface DeviceSettings {
   /** The cockpit monitor's scanlines, curvature, flicker and glow (M6-UI-CRT-01); the bezel and colours stay. */
   readonly screenEffects: () => boolean;
   readonly toggleScreenEffects: () => void;
-  /** Aim and fire controls (M7-COMBAT-ACTIVE); shown only on a device with a mouse. */
+  /** Aim and fire controls (M7-COMBAT-ACTIVE); the Aim row on every device (M7-COMBAT-HANDSON), bindings with a mouse. */
   readonly controls?: ControlSettings;
 }
 
 /** The Controls section: the aim mode and the fire bindings, kept in the browser's settings store by the app. */
 export interface ControlSettings {
-  /** A mouse is there to aim with (phones and tablets do not see the section). */
+  /** The section shows at all. */
   readonly available: () => boolean;
+  /** A mouse is there to aim with: the fire bindings show (phones and tablets see only the Aim row). */
+  readonly mouse: () => boolean;
   readonly aimMode: () => AimMode;
   readonly toggleAimMode: () => void;
   readonly bindings: () => FireBindings;
@@ -88,6 +90,7 @@ function listenOnce(done: (code: string | null) => void): () => void {
 function controlsSection(c: ControlSettings, id: (inGame: string, title: string) => string, rerender: () => void): HTMLElement[] {
   if (!c.available()) return [];
   const manual = c.aimMode() === 'manual';
+  const mouse = c.mouse();
   const b = c.bindings();
   const slotButton = (action: FireAction, slot: 0 | 1): HTMLElement => {
     const code = b[action][slot];
@@ -125,7 +128,10 @@ function controlsSection(c: ControlSettings, id: (inGame: string, title: string)
       h('span', { class: 'set-name' }, ico('lock'), 'Aim'),
       h('button', { type: 'button', id: id('btn-aim-mode', 'title-aim-mode'), class: 'toggle', role: 'switch', 'aria-checked': String(manual), 'aria-pressed': String(manual), 'aria-label': `Aim: ${manual ? FIRE_MODE_WORDS.aimPerGun : FIRE_MODE_WORDS.aimAll}`, click: () => { c.toggleAimMode(); rerender(); } }, h('i', {}), h('span', {}, manual ? FIRE_MODE_WORDS.aimPerGun : FIRE_MODE_WORDS.aimAll)),
     ),
-    h('div', { class: 'set-row set-note' }, h('span', { class: 'sub' }, manual ? FIRE_MODE_WORDS.aimPerGunNote : FIRE_MODE_WORDS.aimAllNote)),
+    h('div', { class: 'set-row set-note' }, h('span', { class: 'sub' }, manual ? (mouse ? FIRE_MODE_WORDS.aimPerGunNote : FIRE_MODE_WORDS.aimPerGunNoteTouch) : FIRE_MODE_WORDS.aimAllNote)),
+  ];
+  if (!mouse) return rows;
+  rows.push(
     ...FIRE_ACTIONS.map((a) => h('div', { class: `set-row bind-row${manual ? '' : ' idle'}` }, h('span', { class: 'set-name' }, FIRE_ACTION_LABELS[a]), slotButton(a, 0), slotButton(a, 1))),
     h(
       'div',
@@ -133,7 +139,7 @@ function controlsSection(c: ControlSettings, id: (inGame: string, title: string)
       h('span', { class: refusal ? 'warn' : 'sub' }, refusal ?? 'Nose guns fire with either side. Click a control, then press a key or button. Backspace clears it.'),
       h('button', { type: 'button', id: id('btn-bind-reset', 'title-bind-reset'), class: 'bind', click: () => { c.setBindings(DEFAULT_BINDINGS); refusal = null; rerender(); } }, 'Reset'),
     ),
-  ];
+  );
   return rows;
 }
 

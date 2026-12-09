@@ -277,13 +277,14 @@ describe('missiles and point defence', () => {
       for (const e of out.events) {
         if (e.type !== 'MissileLaunched' || e.from !== 'player') continue;
         const m = s.systems.missiles.find((x) => x.id === e.missile)!;
-        const gun = launchingGun(stats.weapons, m.expiresTick);
+        // The event names the rack (M7-COMBAT-HANDSON: racks launch when loaded, not on a staggered beat).
+        const gun = e.gun!;
         expect(stats.weapons[gun]!.def.missile).not.toBeNull();
         expect(missileLaunchTick(m.expiresTick, stats.weapons[gun]!.def.missile!)).toBe(s.tick);
         seen.set(e.missile, gun);
       }
     }
-    // Both racks fired, each on its own staggered beat; the autocannon never launches.
+    // Both racks fired, each when loaded; the autocannon never launches.
     expect(new Set(seen.values())).toEqual(new Set([0, 2]));
     // Drawn from the muzzle: the Bastion's weapon-3 anchor and the pod's barrel, at launch; on its simulated point after the ease.
     const art = buildArt();

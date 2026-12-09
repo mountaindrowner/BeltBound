@@ -1,0 +1,54 @@
+41c41
+< | ch4 Jackal RAIL+PL+spot MSL sink+PD+armour | 1.5s (-0%; 50%/-) | 3.8s (-3%; 83%/75%) | 4.4s (-4%; 75%/67%) | 4.6s (-0%; 75%/-) | 8.0s (-15%; 73%/73%) | 26.0s (-43%, 1 OH; 80%/75%) |
+---
+> | ch4 Jackal RAIL+PL+spot MSL sink+PD+armour | 0.8s (-0%; 100%/-) | 3.4s (-2%; 80%/67%) | 3.5s (-4%; 80%/67%) | 4.4s (-0%; 75%/-) | 8.0s (-14%; 73%/71%) | 25.1s (-42%, 1 OH; 80%/76%) |
+45c45
+< | ch5 Jackal AC+AC+spot MSL sink+shield+armour | 1.4s (-0%; 33%/-) | 4.3s (-4%; 73%/71%) | 4.5s (-6%; 75%/75%) | 4.6s (-4%; 75%/-) | 8.3s (-14%; 77%/73%) | 27.5s (-43%; 75%/74%) |
+---
+> | ch5 Jackal AC+AC+spot MSL sink+shield+armour | 1.3s (-0%; 33%/-) | 3.5s (-3%; 67%/67%) | 3.8s (-5%; 69%/71%) | 4.5s (-4%; 75%/-) | 8.1s (-12%; 77%/71%) | 26.8s (-43%; 74%/74%) |
+51c51
+< | ch4 Shade RAIL+PL+MSL sink+PD+armour | 1.4s (-0%; 50%/-) | 3.8s (-4%; 83%/80%) | 3.1s (-5%; 83%/80%) | 4.5s (-0%; 75%/-) | 8.0s (-17%; 73%/73%) | 26.0s (-51%, 1 OH; 80%/73%) |
+---
+> | ch4 Shade RAIL+PL+MSL sink+PD+armour | 0.8s (-0%; 100%/-) | 3.4s (-3%; 80%/75%) | 3.1s (-2%; 83%/100%) | 4.4s (-0%; 75%/-) | 8.0s (-16%; 73%/71%) | 25.1s (-51%, 1 OH; 80%/74%) |
+55c55
+< | ch5 Shade AC+AC+MSL sink+shield+armour | 1.3s (-0%; 33%/-) | 4.3s (-5%; 73%/63%) | 4.4s (-6%; 73%/75%) | 4.5s (-5%; 75%/-) | 8.3s (-15%; 77%/73%) | 27.5s (-51%; 75%/72%) |
+---
+> | ch5 Shade AC+AC+MSL sink+shield+armour | 1.3s (-0%; 33%/-) | 3.5s (-4%; 67%/57%) | 3.8s (-5%; 69%/71%) | 4.5s (-5%; 75%/-) | 8.0s (-14%; 77%/71%) | 26.8s (-51%; 74%/72%) |
+67c67
+< | ch4 Shade RAIL+PL+MSL sink+PD+armour | 1.4s (-0%; 50%/-) [holds 1.4s (-0%; 50%/-)] | 3.8s (-3%; 83%/60%) [holds 3.8s (-4%; 83%/80%)] | 3.1s (-3%; 83%/60%) [holds 3.1s (-5%; 83%/80%)] | 4.6s (-0%; 75%/-) [holds 4.5s (-0%; 75%/-)] | 8.0s (-16%; 73%/67%) [holds 8.0s (-17%; 73%/73%)] | 26.0s (-49%, 1 OH; 80%/67%) [holds 26.0s (-51%, 1 OH; 80%/73%)] |
+---
+> | ch4 Shade RAIL+PL+MSL sink+PD+armour | 0.8s (-0%; 100%/-) [holds 0.8s (-0%; 100%/-)] | 3.4s (-2%; 80%/50%) [holds 3.4s (-3%; 80%/75%)] | 3.1s (-1%; 83%/50%) [holds 3.1s (-2%; 83%/100%)] | 4.4s (-0%; 75%/-) [holds 4.4s (-0%; 75%/-)] | 8.0s (-14%; 73%/64%) [holds 8.0s (-16%; 73%/71%)] | 24.0s (-48%, 1 OH; 79%/68%) [holds 25.1s (-51%, 1 OH; 80%/74%)] |
+71c71
+< | ch5 Shade AC+AC+MSL sink+shield+armour | 1.4s (-0%; 33%/-) [holds 1.3s (-0%; 33%/-)] | 4.3s (-5%; 73%/63%) [holds 4.3s (-5%; 73%/63%)] | 4.6s (-5%; 71%/63%) [holds 4.4s (-6%; 73%/75%)] | 4.5s (-5%; 75%/-) [holds 4.5s (-5%; 75%/-)] | 8.3s (-14%; 77%/67%) [holds 8.3s (-15%; 77%/73%)] | 26.8s (-49%; 74%/69%) [holds 27.5s (-51%; 75%/72%)] |
+---
+> | ch5 Shade AC+AC+MSL sink+shield+armour | 1.3s (-0%; 33%/-) [holds 1.3s (-0%; 33%/-)] | 3.5s (-4%; 67%/57%) [holds 3.5s (-4%; 67%/57%)] | 3.8s (-4%; 69%/57%) [holds 3.8s (-5%; 69%/71%)] | 5.1s (-5%; 65%/-) [holds 4.5s (-5%; 75%/-)] | 8.0s (-13%; 77%/64%) [holds 8.0s (-14%; 77%/71%)] | 26.3s (-38%; 74%/58%) [holds 26.8s (-51%; 74%/72%)] |
+93,94c93,94
+< | red-wake.crownbreaker | ch4 Jackal RAIL+PL+spot MSL sink+PD+armour | 2.4 | 0 | 3 | 5 | 86%/80% |
+< | red-wake.crownbreaker | ch4 Shade RAIL+PL+MSL sink+PD+armour | 2.9 | 0 | 3 | 4 | 87%/80% |
+---
+> | red-wake.crownbreaker | ch4 Jackal RAIL+PL+spot MSL sink+PD+armour | 2.5 | 0 | 3 | 5 | 86%/79% |
+> | red-wake.crownbreaker | ch4 Shade RAIL+PL+MSL sink+PD+armour | 3.1 | 0 | 3 | 4 | 86%/80% |
+102,103c102,103
+< | creature.comet-maw | ch4 Jackal RAIL+PL+spot MSL sink+PD+armour | 4.2 | 0 | 2 | 4 | 86%/80% |
+< | creature.comet-maw | ch4 Shade RAIL+PL+MSL sink+PD+armour | 6.2 | 0 | 2 | 2 | 87%/80% |
+---
+> | creature.comet-maw | ch4 Jackal RAIL+PL+spot MSL sink+PD+armour | 4.5 | 0 | 2 | 5 | 87%/80% |
+> | creature.comet-maw | ch4 Shade RAIL+PL+MSL sink+PD+armour | 6.9 | 0 | 2 | 2 | 87%/80% |
+108,109c108,109
+< | creature.comet-maw | ch5 Jackal AC+AC+spot MSL sink+shield+armour | 5.0 | 0 | 2 | 0 | 79%/77% |
+< | creature.comet-maw | ch5 Shade AC+AC+MSL sink+shield+armour | 6.9 | 0 | 2 | 0 | 79%/78% |
+---
+> | creature.comet-maw | ch5 Jackal AC+AC+spot MSL sink+shield+armour | 6.2 | 0 | 2 | 0 | 77%/78% |
+> | creature.comet-maw | ch5 Shade AC+AC+MSL sink+shield+armour | 10.9 | 0 | 2 | 0 | 79%/79% |
+117,118c117,118
+< | creature.glassmother | ch5 Jackal AC+AC+spot MSL sink+shield+armour | 4.1 | 0 | 2 | 0 | 80%/79% |
+< | creature.glassmother | ch5 Shade AC+AC+MSL sink+shield+armour | 5.6 | 0 | 2 | 0 | 79%/78% |
+---
+> | creature.glassmother | ch5 Jackal AC+AC+spot MSL sink+shield+armour | 4.0 | 0 | 2 | 0 | 80%/81% |
+> | creature.glassmother | ch5 Shade AC+AC+MSL sink+shield+armour | 6.6 | 0 | 2 | 0 | 79%/79% |
+123,124c123,124
+< | creature.glassmother | ch4 Jackal RAIL+PL+spot MSL sink+PD+armour | 4.7 | 1 | 2 | 8 | 87%/78% |
+< | creature.glassmother | ch4 Shade RAIL+PL+MSL sink+PD+armour | 5.2 | 1 | 2 | 6 | 88%/81% |
+---
+> | creature.glassmother | ch4 Jackal RAIL+PL+spot MSL sink+PD+armour | 3.8 | 1 | 2 | 6 | 89%/79% |
+> | creature.glassmother | ch4 Shade RAIL+PL+MSL sink+PD+armour | 5.5 | 1 | 2 | 6 | 89%/81% |

@@ -67,9 +67,11 @@ export interface HudView {
   /** What your guns are doing at the selected hostile (M6-COMBAT-03), or null with no hostile selected. */
   readonly fire: FireView | null;
   /** The phase screen button, when one is fitted. */
-  readonly phase: { readonly label: string; readonly enabled: boolean; readonly reason: string } | null;
-  /** The STRAFE button (M6-COMBAT-04): only on a hull with side thrusters, and only in a fight. */
-  readonly strafe: { readonly label: string; readonly enabled: boolean; readonly reason: string } | null;
+  readonly phase: { readonly label: string; readonly enabled: boolean; readonly reason: string; readonly charged: number } | null;
+  /** The STRAFE button (M6-COMBAT-04): only on a hull with side thrusters, and only in a fight; `charged` fills its ring. */
+  readonly strafe: { readonly label: string; readonly enabled: boolean; readonly reason: string; readonly charged: number } | null;
+  /** The MISSILE button (M7-COMBAT-HANDSON): only with a missile rack, in a fight. */
+  readonly missile: MissileButtonView | null;
   /** A launched expedition's haul, clock and escort in one line (M4-15b), or null. */
   readonly expedition: string | null;
   /** The spell buttons (M7-SIGILS-01): one per spell sigil socketed, shown in a fight (as STRAFE is). */
@@ -130,6 +132,8 @@ export function withControlSide(text: string, mirrored: boolean): string {
 export { bandAlert, bandShapes, creatureFrame, escortsHere, expeditionLine, lureAction, selectExpeditions, yardView, type BandShape, type ExpeditionView, type YardView } from './chapter5-views.ts';
 export { consoleTargetView, faunaLine, limbTurn, nacreMarks, noduleTargetView, partsNote, sporesAlert, vaultLine, type NacreMarks } from './chapter6-views.ts';
 export { OUT_OF_ARC } from './hud-views.ts';
+import { cooldownCharged, missileButton, type MissileButtonView } from './ability-views.ts';
+export { missileButton, type MissileButtonView } from './ability-views.ts';
 import { inFight, kitHidden, sigilEffects, sigilRows, spellButtons, type KitButton, type SpellButtonView } from './spell-views.ts';
 export { COMBAT_CONTROL_LIMIT, hasSpell, inFight, kitHidden, SPELL_KEYS, spellButtons, type KitButton, type SpellButtonView } from './spell-views.ts';
 import { GUNS_OFFLINE, OUT_OF_ARC } from './hud-views.ts';
@@ -164,6 +168,7 @@ export function selectHud(content: Content, state: GameState): HudView {
     expedition: expeditionLine(content, state),
     phase: stats.phase === null ? null : phaseButton(stats, state),
     strafe: strafeButton(content, state),
+    missile: missileButton(content, state, stats),
     ...spellsAndKit(content, state, stats),
     chord: chordTag(content, state),
   };
@@ -173,7 +178,7 @@ export function selectHud(content: Content, state: GameState): HudView {
 function spellsAndKit(content: Content, state: GameState, stats: ShipStats): Pick<HudView, 'spells' | 'kitHidden'> {
   const fight = inFight(state);
   const spells = fight ? spellButtons(content, state, stats) : [];
-  return { spells, kitHidden: kitHidden(fight, spells.length, { phase: stats.phase !== null, strafe: strafeButton(content, state) !== null, scan: true }) };
+  return { spells, kitHidden: kitHidden(fight, spells.length, { missile: missileButton(content, state, stats) !== null, phase: stats.phase !== null, strafe: strafeButton(content, state) !== null, scan: true }) };
 }
 
 /** How near a hostile on the attack has to be for the STRAFE button to show (world units). */
@@ -191,15 +196,17 @@ export function strafeButton(content: Content, state: GameState): HudView['straf
   const fighting = hostileById(state, state.target) !== null || hostiles(state).some((h) => h.mode === 'attack' && Math.hypot(h.x - state.ship.x, h.y - state.ship.y) <= STRAFE_SHOWN_WITHIN);
   if (!fighting) return null;
   const blocked = strafeBlocker(content, state);
-  if (blocked !== null && state.tick < state.systems.strafe.readyTick) return { label: `Strafe ${Math.ceil((state.systems.strafe.readyTick - state.tick) / SIM_HZ)}s`, enabled: false, reason: blocked };
-  return { label: 'Strafe', enabled: blocked === null, reason: blocked ?? `A sideways kick out of the line of fire, every ${def.cooldownSeconds} s` };
+  const charged = cooldownCharged(state, state.systems.strafe.readyTick, def.cooldownSeconds);
+  if (blocked !== null && state.tick < state.systems.strafe.readyTick) return { label: `Strafe ${Math.ceil((state.systems.strafe.readyTick - state.tick) / SIM_HZ)}s`, enabled: false, reason: blocked, charged };
+  return { label: 'Strafe', enabled: blocked === null, reason: blocked ?? `A sideways kick out of the line of fire, every ${def.cooldownSeconds} s`, charged };
 }
 
 function phaseButton(stats: ShipStats, state: GameState): NonNullable<HudView['phase']> {
   const blocked = phaseBlocker(stats, state);
-  if (phaseActive(state)) return { label: `PHASED ${Math.ceil((state.systems.phase.untilTick - state.tick) / SIM_HZ)}s`, enabled: false, reason: 'Incoming fire passes through' };
-  if (blocked !== null && state.tick < state.systems.phase.readyTick) return { label: `Phase ${Math.ceil((state.systems.phase.readyTick - state.tick) / SIM_HZ)}s`, enabled: false, reason: blocked };
-  return { label: 'Phase', enabled: blocked === null, reason: blocked ?? `${stats.phase!.seconds} s of evasion, +${stats.phase!.heat} heat` };
+  const charged = cooldownCharged(state, state.systems.phase.readyTick, stats.phase!.cooldownSeconds);
+  if (phaseActive(state)) return { label: `PHASED ${Math.ceil((state.systems.phase.untilTick - state.tick) / SIM_HZ)}s`, enabled: false, reason: 'Incoming fire passes through', charged: 0 };
+  if (blocked !== null && state.tick < state.systems.phase.readyTick) return { label: `Phase ${Math.ceil((state.systems.phase.readyTick - state.tick) / SIM_HZ)}s`, enabled: false, reason: blocked, charged };
+  return { label: 'Phase', enabled: blocked === null, reason: blocked ?? `${stats.phase!.seconds} s of evasion, +${stats.phase!.heat} heat`, charged };
 }
 
 /** A hostile's shields, armour and point defence at a glance (target card). */

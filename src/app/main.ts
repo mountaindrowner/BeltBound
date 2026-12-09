@@ -46,14 +46,17 @@ import { audioManifest } from '../audio/manifest.ts';
 import { voiceFile } from '../audio/voices.ts';
 import { renderAll, WebAudioEngine } from '../platform/audio/web-audio-engine.ts';
 import { startShipFxReview } from '../render/ship-fx-review.ts';
-import { actionsHeld, groupsFor, parseAimMode, parseBindings, serializeBindings, type AimMode, type FireBindings } from '../application/bindings.ts';
-import { autoGunCount, withManualAim } from '../application/aim-views.ts';
+import { actionsHeld, codeLabel, groupsFor, parseAimMode, parseBindings, serializeBindings, type AimMode, type FireBindings } from '../application/bindings.ts';
+import { autoGunCount, gunneryView, withHandsOnFire, withManualAim } from '../application/aim-views.ts';
+import { HANDS_ON_GROUPS, handsOnHostile } from '../domain/aim.ts';
+import type { TargetView } from '../application/selectors.ts';
 import { hostileById } from '../domain/hostiles.ts';
 import { COMBAT_TESTER } from './build-flags.ts';
 import { saveUnlessHeld } from '../application/save-service.ts';
 import { noteNames, pushTesterLog, setupDraft, draftSetup, type TesterDraft, type TesterLogEntry } from '../application/tester-views.ts';
 import { defaultSetup } from '../domain/tester.ts';
 import { shipStats } from '../domain/stats.ts';
+import { missileRacks } from '../domain/missile-racks.ts';
 import { TesterBar } from '../ui/tester.ts';
 
 const MIRROR_KEY = 'beltborn.settings.mirror-controls';
@@ -325,13 +328,22 @@ async function boot(): Promise<void> {
     game.logMessages(newsDrafts([{ text, category, toast: true }]));
   };
   const input = new DomInput(el('surface'), el('btn-brake'), mirrored);
-  // Manual aim (M7-COMBAT-ACTIVE): Auto is the default on every device; Manual is one setting away on a device with a
-  // mouse. The mouse is then the reticle and the bindings fire the weapon groups (src/domain/aim.ts).
+  // Hands-on (M7-COMBAT-HANDSON; was Manual aim, M7-COMBAT-ACTIVE): the default on every device. You fire your main
+  // guns yourself: with a mouse, the mouse is the reticle and the bindings fire the weapon groups (src/domain/aim.ts);
+  // on a touch screen, FIRE is held and the guns fire at your target while it is. The turrets join in once you fire.
+  // All automatic (`auto`) stays as an assist in Settings.
   let aimMode: AimMode = parseAimMode(readSetting(AIM_KEY));
   let fireBindings: FireBindings = parseBindings(readSetting(BINDINGS_KEY));
   /** The combat tester's own aim (its setup sheet starts it from the setting; never written back to the store). */
   let testerAim: AimMode | null = null;
-  const manualAim = (): boolean => (game.testerOpen && testerAim !== null ? testerAim : aimMode) === 'manual' && hasMouse();
+  /** Hands-on is on (any device). */
+  const handsOn = (): boolean => (game.testerOpen && testerAim !== null ? testerAim : aimMode) === 'manual';
+  /** Hands-on with a mouse: the mouse is the reticle. */
+  const manualAim = (): boolean => handsOn() && hasMouse();
+  /** Hands-on FIRE held down by a finger (src/ui/hud.ts, by pointer id: works while another finger steers). */
+  let fireHeld = false;
+  /** The missile binding was down last frame (MISSILE fires once per press). */
+  let missileKeyDown = false;
   input.setManualMouse(manualAim());
   /** Mouse buttons whose press selected a thing (a rock, a station, a gate): they do not fire until released. */
   const selectingButtons = new Set<string>();
@@ -348,10 +360,22 @@ async function boot(): Promise<void> {
     const r = game.dispatch({ type: 'CastSpell', button, direction });
     if (!r.ok) hud.showToast(r.detail);
   };
+  // MISSILE (M7-COMBAT-HANDSON): a salvo at the target; a refusal says why (reloading, empty, out of range).
+  const launchMissiles = (): void => {
+    const r = game.dispatch({ type: 'LaunchMissiles' });
+    if (!r.ok) hud.showToast(r.detail);
+  };
+  /** The target card as the aim mode shows it: AIM with a mouse, a held FIRE on a touch screen, else as is. */
+  const targetFor = (flown: typeof game.flight.state): TargetView | null => {
+    const view = selectTarget(content, flown);
+    if (manualAim()) return withManualAim(view, autoGunCount(content, flown));
+    if (handsOn()) return withHandsOnFire(view, autoGunCount(content, flown), fireHeld);
+    return view;
+  };
   const doAction = (which: 'main' | 'second' | 'third' = 'main'): void => {
     // The flown game (M6-SIM-01: the battle sim's arena while a round runs); the commands go through dispatch either way.
     const flown = game.flight.state;
-    const target = manualAim() ? withManualAim(selectTarget(content, flown), autoGunCount(content, flown)) : selectTarget(content, flown);
+    const target = targetFor(flown);
     const action = which === 'second' ? target?.secondary : which === 'third' ? target?.tertiary : target?.action;
     if (!target || !action || action.kind === 'none') return;
     const result =
@@ -399,6 +423,10 @@ async function boot(): Promise<void> {
       },
       onStrafe: () => strafe(),
       onSpell: (button) => castSpell(button),
+      onMissile: () => launchMissiles(),
+      onFireHold: (down) => {
+        fireHeld = down;
+      },
       onMenu: () => {
         if (game.testerOpen) {
           testerToSetup();
@@ -495,7 +523,8 @@ async function boot(): Promise<void> {
       saveMirrorSetting(mirrored);
     },
     controls: {
-      available: hasMouse,
+      available: () => true,
+      mouse: hasMouse,
       aimMode: () => aimMode,
       toggleAimMode: () => {
         aimMode = aimMode === 'manual' ? 'auto' : 'manual';
@@ -652,7 +681,7 @@ async function boot(): Promise<void> {
       if (t === null) return { open: false };
       const s = t.state;
       const foes = [...(s.encounter.enemy === null ? [] : [s.encounter.enemy]), ...s.encounter.wing].map((e) => ({ id: e.id, def: e.def, x: e.x, y: e.y, hull: e.hull, shield: e.shield }));
-      return { open: true, lost: t.lost, posts: t.posts, setup: t.setup, tick: s.tick, sector: s.sectorId, hullId: s.hullId, fit: Object.fromEntries(Object.entries(s.fit).map(([slot, i]) => [slot, s.modules[i]])), ship: s.ship, combat: s.combat, heat: s.systems.heat, foes, rocks: s.asteroids.length, log: testerLog.map((e) => e.text), target: s.target, fireModes: s.fireModes, guns: shipStats(content, s).weapons.map((w) => w.slot), shots: { ...testerShots } };
+      return { open: true, lost: t.lost, posts: t.posts, setup: t.setup, tick: s.tick, sector: s.sectorId, hullId: s.hullId, fit: Object.fromEntries(Object.entries(s.fit).map(([slot, i]) => [slot, s.modules[i]])), ship: s.ship, combat: s.combat, heat: s.systems.heat, foes, rocks: s.asteroids.length, log: testerLog.map((e) => e.text), target: s.target, fireModes: s.fireModes, guns: shipStats(content, s).weapons.map((w) => w.slot), shots: { ...testerShots }, racks: s.systems.racks, pilotFire: s.systems.pilotFire, missiles: s.systems.missiles.length };
     };
     // QA: sprite lighting quality for A/B frame timing (M6-ART-LIGHT-01); render only, no game state.
     (window as unknown as { beltbornLighting: (q: 'full' | 'star' | 'off') => void }).beltbornLighting = (q) => scene.setLightQuality(q);
@@ -748,11 +777,24 @@ async function boot(): Promise<void> {
    */
   const syncAim = (): void => {
     const now = game.flight.aim;
-    if (!manualAim()) {
+    if (!handsOn()) {
+      fireHeld = false;
       if (now !== null) game.aim({ type: 'SetAim', point: null });
       return;
     }
     const flown = game.flight.state;
+    if (!manualAim()) {
+      // Hands-on on a touch screen (M7-COMBAT-HANDSON): the aim sits on your target (else the hostile fighting you
+      // nearest, else ahead of the nose) and FIRE held is every gun group. Each gun still fires only in its own range
+      // and arcs: the domain's auto-aim within arcs, as before.
+      const foe = handsOnHostile(content, flown);
+      const ship = flown.ship;
+      game.aim({ type: 'SetAim', point: foe !== null ? { x: foe.x, y: foe.y } : { x: ship.x + Math.sin(ship.heading) * 120, y: ship.y - Math.cos(ship.heading) * 120 } });
+      const groups = fireHeld && !panels.isOpen && !isPaused() ? [...HANDS_ON_GROUPS] : [];
+      const held = game.flight.aim?.held ?? [];
+      if (groups.length !== held.length || groups.some((g, i) => g !== held[i])) game.aim({ type: 'FireGroups', groups });
+      return;
+    }
     for (const press of input.takeMousePresses()) {
       if (panels.isOpen) continue;
       const world = scene.screenToWorld(press.x, press.y);
@@ -769,7 +811,9 @@ async function boot(): Promise<void> {
     const ship = flown.ship;
     const point = mouse !== null ? scene.screenToWorld(mouse.x, mouse.y) : { x: ship.x + Math.sin(ship.heading) * 100, y: ship.y - Math.cos(ship.heading) * 100 };
     game.aim({ type: 'SetAim', point });
-    const groups = panels.isOpen || isPaused() ? [] : groupsFor(actionsHeld(fireBindings, down));
+    // A touch screen with a mouse too: a finger on FIRE holds every gun group as well.
+    const fromKeys = groupsFor([...actionsHeld(fireBindings, down), ...(fireHeld ? (['fire-all'] as const) : [])]);
+    const groups = panels.isOpen || isPaused() ? [] : fromKeys;
     const held = game.flight.aim?.held ?? [];
     if (groups.length !== held.length || groups.some((g, i) => g !== held[i])) game.aim({ type: 'FireGroups', groups });
   };
@@ -815,6 +859,14 @@ async function boot(): Promise<void> {
         }
         if (input.takeActionRequest()) doAction();
         if (input.takeStrafeRequest() && strafeButton(content, flown) !== null) strafe();
+        // The phase screen's key (V) and MISSILE's binding (F), on a press (M7-COMBAT-HANDSON); silent on a ship without one.
+        if (input.takePhaseRequest() && shipStats(content, flown).phase !== null) {
+          const r = game.dispatch({ type: 'ActivatePhase' });
+          if (!r.ok) hud.showToast(r.detail);
+        }
+        const missileDown = actionsHeld(fireBindings, input.heldCodes()).includes('fire-missiles');
+        if (missileDown && !missileKeyDown && missileRacks(shipStats(content, flown)).length > 0) launchMissiles();
+        missileKeyDown = missileDown;
         const spell = input.takeSpellRequest();
         // Q and R do nothing on a ship without that many spell sigils (no toast for a stray key).
         if (spell !== 0 && hasSpell(content, flown, spell)) castSpell(spell);
@@ -823,6 +875,7 @@ async function boot(): Promise<void> {
         input.takeActionRequest();
         input.takeStrafeRequest();
         input.takeSpellRequest();
+        input.takePhaseRequest();
       }
       // The menu system's sheets cover the screen (M5-UI-02): the flight HUD hides under any of them.
       hud.setFlightVisible(panels.kind === 'none');
@@ -846,8 +899,13 @@ async function boot(): Promise<void> {
       }
       document.body.dataset['sector'] = game.state.sectorId;
       if (liveCounter % 6 === 0 && !panels.isOpen) drawSector(minimap, selectSectorMap(content, flown), { compact: true, waypoint: wp, selected: flown.target });
-      const targetView = manualAim() ? withManualAim(selectTarget(content, flown), autoGunCount(content, flown)) : selectTarget(content, flown);
+      const targetView = targetFor(flown);
       const hudView = selectHud(content, flown);
+      // Hands-on (M7-COMBAT-HANDSON): FIRE is held on a touch screen; the button shows who is firing.
+      hud.setFireHold(handsOn() && !manualAim());
+      const aimNow = game.flight.aim;
+      hud.setGunnery(handsOn() && aimNow !== null && flown.dockedAt === null ? gunneryView(content, flown, aimNow) : null);
+      hud.setMissileKey(codeLabel(fireBindings['fire-missiles'][0] ?? fireBindings['fire-missiles'][1]));
       hud.setSpeed(speedGauge(content, flown));
       const bossView = selectBossBar(content, flown);
       // Where the target and a boss are on screen, so the target chip and the boss bar never sit on them (M4-12, M5-HUD-01).
@@ -1097,7 +1155,7 @@ async function boot(): Promise<void> {
               testerDraft = d;
             },
             // Starts from the Controls setting; a change here lasts for this session's tester only (never stored).
-            aim: () => (hasMouse() ? (testerAim ?? aimMode) : null),
+            aim: () => testerAim ?? aimMode,
             toggleAim: () => {
               testerAim = (testerAim ?? aimMode) === 'manual' ? 'auto' : 'manual';
             },

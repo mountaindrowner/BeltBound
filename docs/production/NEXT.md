@@ -53,6 +53,12 @@ Done: sound (synthesised prototype cues, music layers, mixer, measured levels); 
 - Hostiles still turn instantly to face their motion (their own model in `src/domain/combat.ts`). Giving them the same ramp and stern pivot is a separate ticket once the combat work settles.
 - Not checked: the touch stick, a phone, a capital turning beside a dock.
 
+## M7-COMBAT-HANDSON: you fire the guns (owner 2026-12-09)
+
+- **Built, candidate (branch `m7-combat-handson`, STATUS 2026-12-09):** Hands-on is the default on every device (FIRE held on phones), turrets follow your shot for 4 s, a MISSILE button (12 a rack, reload 1.5 s, one rebuilt every 2 s, refilled on docking), STRAFE and phase screen buttons with rings, and the two-finger fix. Owner: on the iPhone, hold the stick and FIRE together, and say whether the 4 s turret follow and the missile numbers feel right (the magazine is soft: a rack lasts about 72 s of nonstop fire).
+- The voiced raider lesson still says "Your guns fire on their own in range." A replacement ("Raider! Tap it, then hold [[FIRE]] to shoot.") waits for the owner's yes and a voice re-render (`narrative/passes/2026-12-09-hands-on-words.md`).
+- Not checked: a real phone (iOS Safari's own gestures), sound, the FIRE button's turret square at 1:1.
+
 ## M7 combat polish follow-ups (2026-12-08)
 
 - The Kestrel has no signature magic piece: the owner removed the stone between the prongs ("too big, jammed in between"). It needs a smaller replacement piece later that fits the gap without touching the forks (owner review).

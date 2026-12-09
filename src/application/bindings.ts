@@ -30,11 +30,14 @@ export const DEFAULT_BINDINGS: FireBindings = Object.freeze({
   'fire-missiles': ['KeyF', null],
 });
 
+/** The phase screen's key (M7-COMBAT-HANDSON: every piece of combat tech has a key on PC). */
+export const PHASE_KEY = 'KeyV';
+
 /**
  * Keys the flight already uses (steering, brake, strafe, the context action, spells, the menu): a fire binding may not
  * take one, or one press would do two things.
  */
-export const RESERVED_CODES: ReadonlySet<string> = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space', 'ShiftLeft', 'ShiftRight', 'KeyE', 'Enter', 'NumpadEnter', 'KeyQ', 'KeyR', 'Escape', 'Tab']);
+export const RESERVED_CODES: ReadonlySet<string> = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space', 'ShiftLeft', 'ShiftRight', 'KeyE', 'Enter', 'NumpadEnter', 'KeyQ', 'KeyR', PHASE_KEY, 'Escape', 'Tab']);
 
 const CODE = /^(Mouse[0-4]|Key[A-Z]|Digit[0-9]|Numpad[0-9]|F([1-9]|1[0-2])|Backquote|Minus|Equal|BracketLeft|BracketRight|Backslash|Semicolon|Quote|Comma|Period|Slash|CapsLock|ControlLeft|ControlRight|AltLeft|AltRight|Backspace|Insert|Delete|Home|End|PageUp|PageDown|NumpadAdd|NumpadSubtract|NumpadMultiply|NumpadDivide|NumpadDecimal)$/;
 
@@ -43,9 +46,14 @@ export function bindable(code: string): boolean {
   return CODE.test(code) && !RESERVED_CODES.has(code);
 }
 
-/** The aim mode from the stored text: `manual` or else Auto (the default everywhere). */
+/**
+ * The aim mode from the stored text. `manual` is Hands-on (M7-COMBAT-HANDSON): you fire your main guns (the mouse and
+ * its buttons on PC, a held FIRE on a phone) and the turrets join in. `auto` is the All automatic assist. Since
+ * 2026-12-09 Hands-on is the default on every device (owner: "the game is too much auto fire"): a stored `auto` was
+ * only ever written when the player picked it, so it is kept; nothing stored (or anything unreadable) is Hands-on.
+ */
 export function parseAimMode(raw: string | null | undefined): AimMode {
-  return raw === 'manual' ? 'manual' : 'auto';
+  return raw === 'auto' ? 'auto' : 'manual';
 }
 
 /**
@@ -123,7 +131,7 @@ export function groupsFor(actions: readonly FireAction[]): WeaponGroup[] {
     if (a === 'fire-left') held.add('left').add('centre');
     if (a === 'fire-right') held.add('right').add('centre');
     if (a === 'fire-all') held.add('left').add('right').add('centre');
-    if (a === 'fire-missiles') held.add('missiles');
+    // MISSILE is a press, not a hold (M7-COMBAT-HANDSON): its binding sends `LaunchMissiles` (src/app/main.ts).
   }
   return (['left', 'right', 'centre', 'missiles'] as const).filter((g) => held.has(g));
 }

@@ -3,10 +3,11 @@ import { MAX_CLAIM_SLOTS, type Content } from '../domain/content-types.ts';
 import { burnTicks, storageCapacity, storageUsed } from '../domain/colony.ts';
 import { routeBlocker } from '../domain/trade-dock.ts';
 import { SIM_HZ } from '../domain/clock.ts';
-import { cargoUsed, fail, MAX_CREDITS, NO_FAUNA, NO_INDUSTRY, ok, type AsteroidState, type EnemyState, type GameState, type Result } from '../domain/state.ts';
+import { cargoUsed, fail, MAX_CREDITS, NO_FAUNA, NO_INDUSTRY, NO_PILOT_FIRE, ok, type AsteroidState, type EnemyState, type GameState, type Result } from '../domain/state.ts';
 import { evaluateFit } from '../domain/stats.ts';
 import { listSpotFees, shipHull, slotTakes, sortedSpots } from '../domain/extra-spots.ts';
 import { keptFireModes, type FireModes } from '../domain/fire-modes.ts';
+import { keptRacks, RACK_STOCK, racksProblem } from '../domain/missile-racks.ts';
 import { withOpenedSpots } from '../domain/arcs.ts';
 import { MAX_ACCEPTED } from '../domain/contracts.ts';
 import { lessonsAlreadyLearned } from '../domain/tutorial.ts';
@@ -88,6 +89,10 @@ import { outcomeFlag } from '../domain/encounters.ts';
  *      Later in 31 (M7-FLIGHT-TURN), without a bump: the ship may carry `spin`, its turn rate in rad/s (the turn now
  *      builds and eases); a save written before it has none and loads as written: `spin` is optional on `ShipState`
  *      too (absent is 0, read so by `stepShip`), so unlike `lockTick` nothing needs filling in.
+ *      Later in 31 (M7-COMBAT-HANDSON), without a bump: `systems.racks` (each missile rack's missiles fired since the
+ *      last restock and its reload tick) and `systems.pilotFire` (the hostile the pilot last fired on, which the
+ *      turrets follow); a save written before them has neither, and loads with every rack full and loaded and the
+ *      turrets waiting (`withRacks`).
  * Every shipped version keeps a migration and a fixture in tests/fixtures.
  */
 export const SAVE_SCHEMA_VERSION = 31;
@@ -517,13 +522,21 @@ const enemyV31Schema = z.strictObject({ ...enemyV19Schema.shape, lockTick: q.opt
 const fireModesSchema = z.record(z.string().min(1).max(120), z.enum(['auto', 'manual'])).refine((m) => Object.keys(m).length <= 64, 'too many fire modes');
 /** The flown ship in schema 31: `spin` (M7-FLIGHT-TURN, the turn rate now) is optional, absent in saves before it. */
 const shipV31Schema = z.strictObject({ ...stateV30Shape.ship.shape, spin: finite.optional() });
+/**
+ * Missile racks and the turrets' cue (M7-COMBAT-HANDSON), later in 31 without a bump like `lockTick`: each rack's
+ * missiles fired since the last restock and its reload tick, and the hostile the pilot last fired on. Optional (a save
+ * written before them has none: every rack full and loaded, the turrets waiting). Racks on slots that are not weapon
+ * slots of the ship are dropped on load (`withRacks`); counts and ticks are checked after (`checkHostilesAndScenarios`).
+ */
+const racksSchema = z.record(z.string().min(1).max(120), z.strictObject({ spent: z.number().int().min(0).max(RACK_STOCK), readyTick: q, rearmTick: q })).refine((m) => Object.keys(m).length <= 64, 'too many racks');
+const pilotFireSchema = z.strictObject({ enemy: z.string().min(1).max(120).nullable(), tick: q });
 const stateSchema = z.strictObject({
   ...stateV30Shape,
   schemaVersion: z.literal(31),
   ship: shipV31Schema,
   fireModes: fireModesSchema.optional(),
   hangar: z.array(z.strictObject({ ...stateV30Shape.hangar.element.shape, fireModes: fireModesSchema.optional() })).max(16),
-  systems: z.strictObject({ ...stateV30Shape.systems.shape, sigils: sigilsSchema }),
+  systems: z.strictObject({ ...stateV30Shape.systems.shape, sigils: sigilsSchema, racks: racksSchema.optional(), pilotFire: pilotFireSchema.optional() }),
   encounter: z.strictObject({ ...stateV30Shape.encounter.shape, enemy: enemyV31Schema.nullable(), wing: z.array(enemyV31Schema).max(MAX_WING) }),
 });
 
@@ -1027,6 +1040,15 @@ function withFireModes(content: Content, state: FireModesOptional): GameState {
   return { ...state, fireModes: keptFireModes(content, state, state.fireModes), hangar };
 }
 
+/** The state as parsed and migrated, where the racks and the turrets' cue may be absent (saves written before M7-COMBAT-HANDSON). */
+type RacksOptional = Omit<GameState, 'systems'> & { readonly systems: Omit<GameState['systems'], 'racks' | 'pilotFire'> & { readonly racks?: GameState['systems']['racks'] | undefined; readonly pilotFire?: GameState['systems']['pilotFire'] | undefined } };
+
+/** Racks full and loaded and the turrets waiting when the save has none; a rack on a slot the ship lacks is dropped. */
+function withRacks(content: Content, state: RacksOptional): GameState {
+  const { racks, pilotFire, ...rest } = state.systems;
+  return { ...state, systems: { ...rest, racks: keptRacks(content, state, racks), pilotFire: pilotFire ?? NO_PILOT_FIRE } } as GameState;
+}
+
 /** Every hostile without a clean-dodge note gets none (0): the only default the optional `lockTick` needs. */
 function withLockTicks(state: LockTicksOptional): GameState {
   const fill = (e: OptionalLock): EnemyState => ({ ...e, lockTick: e.lockTick ?? 0 });
@@ -1113,7 +1135,7 @@ export function decodeSave(text: string, content: Content): Result<DecodedSave> 
     migrated = expanded.value;
   }
   for (let v = version; v < SAVE_SCHEMA_VERSION; v++) migrated = migrateStep(v, migrated, envelope.data.savedAtUtcMs, content);
-  const state = withFireModes(content, withNewContent(content, withLockTicks(migrated as LockTicksOptional)));
+  const state = withRacks(content, withFireModes(content, withNewContent(content, withLockTicks(migrated as LockTicksOptional))) as RacksOptional);
 
   const sector = content.sectors.get(state.sectorId);
   const hull = content.hulls.get(state.hullId);
@@ -1470,6 +1492,9 @@ function checkHostilesAndScenarios(content: Content, state: GameState): string |
   if (Object.values(sys.subsystems).some((until) => until > state.tick + 60 * SIM_HZ) || sys.overheatedTick !== null && sys.overheatedTick > state.tick || sys.heatedTick > state.tick) return 'ship systems are inconsistent';
   if (sys.phase.untilTick > state.tick + 60 * SIM_HZ || sys.phase.readyTick > state.tick + 600 * SIM_HZ) return 'the phase screen is inconsistent';
   if (sys.strafe.readyTick > state.tick + 60 * SIM_HZ) return 'the side thrusters are inconsistent';
+  const racks = racksProblem(content, state, sys.racks, state.tick);
+  if (racks !== null) return `the missile racks are inconsistent: ${racks}`;
+  if (sys.pilotFire.tick > state.tick) return 'the turrets were cued in the future';
   const sigils = sigilsProblem(content, state);
   if (sigils !== null) return sigils;
   if (state.dockedAt !== null && sys.missiles.length > 0) return 'missiles in flight while docked';

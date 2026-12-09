@@ -79,23 +79,27 @@ export function sigilRows(content: Content, stats: ShipStats): { label: string; 
   return rows;
 }
 
-/** The kit buttons beside the context button, in the order they give way when space runs short. */
-export type KitButton = 'phase' | 'strafe' | 'scan';
+/** The kit buttons beside the context button, in the order they give way when space runs short (the last first). */
+export type KitButton = 'missile' | 'strafe' | 'phase' | 'scan';
+export const KIT_BUTTONS: readonly KitButton[] = ['missile', 'strafe', 'phase', 'scan'];
 
 /**
- * Masterplan §4: "No more than 6 persistent combat touch controls." In a fight the stick, the context (FIRE) button and
- * BRAKE are always there, which leaves three for the kit. The spell buttons come first (the owner asked for two); the
- * phase screen, then STRAFE, then SCAN fill what is left, and the rest are left out until the fight is over (their
- * commands still work from a keyboard). Without spells nothing is left out, as before.
+ * Masterplan §4: "No more than 6 persistent combat touch controls." The owner then asked for a button for each piece of
+ * combat tech the ship has (2026-12-09: "if I have missiles, there's a missile button ... If I have the right, strafing
+ * or dodging or warping tech, that gives me a button to use it"), so the lead raised the cap to 7 (DECISIONS
+ * 2026-12-09, the owner may overrule): the stick, the context (FIRE) button and BRAKE are always there, which leaves
+ * four for the ship's tech. The spell buttons come first (Fold is the warp), then MISSILE, STRAFE, the phase screen and
+ * SCAN; the rest are left out until the fight is over (their keys still work on a keyboard). Out of a fight nothing is
+ * left out.
  */
-export const COMBAT_CONTROL_LIMIT = 6;
+export const COMBAT_CONTROL_LIMIT = 7;
 export const ALWAYS_IN_A_FIGHT = 3;
 
 export function kitHidden(fight: boolean, spells: number, present: Readonly<Record<KitButton, boolean>>): KitButton[] {
-  if (!fight || spells === 0) return [];
+  if (!fight) return [];
   let room = COMBAT_CONTROL_LIMIT - ALWAYS_IN_A_FIGHT - spells;
   const hidden: KitButton[] = [];
-  for (const k of ['phase', 'strafe', 'scan'] as const) {
+  for (const k of KIT_BUTTONS) {
     if (!present[k]) continue;
     if (room > 0) room--;
     else hidden.push(k);

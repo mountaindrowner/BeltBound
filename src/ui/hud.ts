@@ -1,5 +1,7 @@
 import { actionBar, alertIcon, chipHint, distanceText, heatIcon, KIND_ICON, STATUS_ICON, STATUS_WORDS, toastIcon, toastShort, vitalsView, withControlSide, type ActionSlot, type BossBarView, type HudIcon, type HudView, type ObjectiveChip, type SpeedGauge, type TargetView } from '../application/selectors.ts';
 import { fireLook, type CombatAlert } from '../application/combat-clarity.ts';
+import type { GunneryView } from '../application/aim-views.ts';
+import { PressButtons } from './press.ts';
 import type { StickView } from '../platform/input/touch-controls.ts';
 import type { Rect } from '../render/edge-markers.ts';
 import { el } from './dom.ts';
@@ -40,6 +42,10 @@ export interface HudCallbacks {
   readonly onStrafe: () => void;
   /** A spell button (M7-SIGILS-01), 1 or 2. A greyed one is still tapped through, so the refusal can say why. */
   readonly onSpell: (button: number) => void;
+  /** MISSILE (M7-COMBAT-HANDSON): a salvo at the target. A greyed one is still pressed through, so the refusal can say why. */
+  readonly onMissile: () => void;
+  /** Hands-on FIRE (M7-COMBAT-HANDSON): a finger came down on FIRE (true) or the last one lifted (false). */
+  readonly onFireHold: (down: boolean) => void;
   readonly onComms: () => void;
   readonly onNextHull: () => void;
   /** The objective chip: the journal, with the whole objective. */
@@ -139,6 +145,12 @@ export class Hud {
   private readonly phase = el<HTMLButtonElement>('btn-phase');
   private readonly strafe = el<HTMLButtonElement>('btn-strafe');
   private readonly spells = [el<HTMLButtonElement>('btn-spell-1'), el<HTMLButtonElement>('btn-spell-2')] as const;
+  private readonly missile = el<HTMLButtonElement>('btn-missile');
+  /** The combat buttons answer their own pointers (M7-COMBAT-HANDSON, src/ui/press.ts): a second finger works. */
+  private readonly press = new PressButtons();
+  /** FIRE is held, not toggled (Hands-on on a touch screen); set by the app each frame. */
+  private fireHold = false;
+  private gunnery: GunneryView | null = null;
   private readonly acts: Readonly<Record<ActionSlotId, HTMLButtonElement>> = { main: el('btn-action'), second: el('btn-action2'), third: el('btn-action3') };
   private readonly toast = el('toast');
   private readonly toastIconEl = el('toast-icon');
@@ -161,12 +173,16 @@ export class Hud {
   private bossAt = -MEASURE_EVERY;
 
   constructor(callbacks: HudCallbacks, reviewMode: boolean) {
-    for (const [slot, button] of Object.entries(this.acts) as [ActionSlotId, HTMLButtonElement][]) button.addEventListener('click', () => callbacks.onAction(slot));
+    // The context buttons: a tap (down and up on it, by its own pointer), or a hold while hands-on FIRE is on it.
+    for (const [slot, button] of Object.entries(this.acts) as [ActionSlotId, HTMLButtonElement][])
+      this.press.bind(button, `act-${slot}`, () => (this.isFire(button) ? 'hold' : 'tap'), { tap: () => callbacks.onAction(slot), holdStart: () => callbacks.onFireHold(true), holdEnd: () => callbacks.onFireHold(false) });
     el('btn-pause').addEventListener('click', () => callbacks.onMenu());
-    this.scan.addEventListener('click', () => callbacks.onScan());
-    this.phase.addEventListener('click', () => callbacks.onPhase());
-    this.strafe.addEventListener('click', () => callbacks.onStrafe());
-    this.spells.forEach((b, i) => b.addEventListener('click', () => callbacks.onSpell(i + 1)));
+    // Combat tech acts as the finger lands, whatever other fingers are doing.
+    this.press.bind(this.scan, 'scan', () => 'press', { press: () => callbacks.onScan() });
+    this.press.bind(this.phase, 'phase', () => 'press', { press: () => callbacks.onPhase() });
+    this.press.bind(this.strafe, 'strafe', () => 'press', { press: () => callbacks.onStrafe() });
+    this.press.bind(this.missile, 'missile', () => 'press', { press: () => callbacks.onMissile() });
+    this.spells.forEach((b, i) => this.press.bind(b, `spell-${i + 1}`, () => 'press', { press: () => callbacks.onSpell(i + 1) }));
     this.comms.addEventListener('click', () => callbacks.onComms());
     this.objective.addEventListener('click', () => callbacks.onObjective());
     this.simTag.addEventListener('click', () => callbacks.onEndSim());
@@ -213,7 +229,35 @@ export class Hud {
   }
 
   setFlightVisible(visible: boolean): void {
+    if (!visible && !this.hud.hidden) this.press.cancelAll();
     this.hud.hidden = !visible;
+  }
+
+  /** Hands-on on a touch screen (M7-COMBAT-HANDSON): FIRE is held while a finger is on it. */
+  setFireHold(on: boolean): void {
+    if (on === this.fireHold) return;
+    this.fireHold = on;
+    for (const slot of Object.keys(this.acts)) this.press.release(`act-${slot}`);
+  }
+
+  /** Who is firing under Hands-on (main guns, turrets), shown on FIRE; null under All automatic. */
+  setGunnery(view: GunneryView | null): void {
+    this.gunnery = view;
+  }
+
+  /** The key the MISSILE binding has on a keyboard (its hint on the button). */
+  setMissileKey(label: string): void {
+    setText(this.missile.querySelector<HTMLElement>('.key')!, label);
+  }
+
+  /** Drop every finger on the HUD's buttons (a panel opened, the window lost focus): a held FIRE lets go. */
+  cancelPresses(): void {
+    this.press.cancelAll();
+  }
+
+  /** A context button that is FIRE and held under Hands-on. */
+  private isFire(b: HTMLButtonElement): boolean {
+    return this.fireHold && !b.hidden && !b.disabled && (b.dataset['kind'] === 'attack' || b.dataset['kind'] === 'cease');
   }
 
   /**
@@ -470,6 +514,7 @@ export class Hud {
     this.scan.setAttribute('aria-label', view.scan.ready ? 'Active scan pulse' : `Scanner recharging: ${view.scan.label}`);
     this.phase.hidden = view.phase === null;
     if (view.phase) {
+      this.ring(this.phase, view.phase.charged);
       this.phase.dataset['label'] = view.phase.label;
       this.phase.disabled = !view.phase.enabled;
       this.phase.title = view.phase.reason;
@@ -478,13 +523,15 @@ export class Hud {
     // STRAFE (M6-COMBAT-04): only on a hull with side thrusters, only in a fight; greyed with its countdown.
     this.strafe.hidden = view.strafe === null;
     if (view.strafe) {
+      this.ring(this.strafe, view.strafe.charged);
       this.strafe.dataset['label'] = view.strafe.label;
       this.strafe.disabled = !view.strafe.enabled;
       this.strafe.title = view.strafe.reason;
       this.strafe.setAttribute('aria-label', view.strafe.enabled ? `Strafe: ${view.strafe.reason}` : `${view.strafe.label}: ${view.strafe.reason}`);
     }
     // The persistent-controls budget (M7-SIGILS-01): in a fight with spells, kit buttons past six controls give way.
-    for (const k of view.kitHidden) (k === 'phase' ? this.phase : k === 'strafe' ? this.strafe : this.scan).hidden = true;
+    this.renderMissile(view);
+    for (const k of view.kitHidden) (k === 'phase' ? this.phase : k === 'strafe' ? this.strafe : k === 'missile' ? this.missile : this.scan).hidden = true;
     this.renderSpells(view);
 
     // ---- Context button and the icon buttons beside it.
@@ -499,12 +546,25 @@ export class Hud {
       delete b.dataset['fire'];
       delete b.dataset['look'];
     }
+    // A held FIRE whose button became something else (the target died, a prize to board) lets go.
+    for (const [slot, b] of Object.entries(this.acts) as [ActionSlotId, HTMLButtonElement][]) if (b !== fireButton || b.hidden) this.press.release(`act-${slot}`);
     if (fireButton) {
+      // Hands-on (M7-COMBAT-HANDSON): who is firing, on the button: your main guns while you hold, the turrets after.
+      const g = this.gunnery;
+      fireButton.dataset['turrets'] = g?.turrets ?? '';
+      fireButton.dataset['main'] = g === null ? '' : g.main > 0 ? 'firing' : 'idle';
+      let turret = fireButton.querySelector<HTMLElement>('.turrets');
+      if (g !== null && g.turrets !== 'none' && turret === null) {
+        turret = Object.assign(document.createElement('i'), { className: 'turrets' });
+        turret.setAttribute('aria-hidden', 'true');
+        fireButton.append(turret);
+      }
+      if (turret) turret.hidden = g === null || g.turrets === 'none';
       fireButton.dataset['fire'] = view.fire?.mode ?? '';
       // M6-COMBAT-03b: big, red and glowing when FIRE is offered at a hostile; lit while firing; dimmed when blocked.
       fireButton.dataset['look'] = fireLook(bar.primary, target?.hostile === true, view.fire) ?? '';
       let badge = fireButton.querySelector<HTMLElement>('.guns');
-      const count = view.fire !== null && view.fire.mode === 'firing' && view.fire.total > 1 ? `${view.fire.bearing}/${view.fire.total}` : '';
+      const count = this.gunnery !== null ? (this.gunnery.main > 0 && this.gunnery.mainTotal > 1 ? `${this.gunnery.main}/${this.gunnery.mainTotal}` : '') : view.fire !== null && view.fire.mode === 'firing' && view.fire.total > 1 ? `${view.fire.bearing}/${view.fire.total}` : '';
       if (count !== '' && badge === null) {
         badge = Object.assign(document.createElement('b'), { className: 'guns' });
         badge.setAttribute('aria-hidden', 'true');
@@ -579,6 +639,33 @@ export class Hud {
       b.setAttribute('aria-disabled', String(!s.enabled));
       b.setAttribute('aria-label', `${s.name}: ${s.reason}`);
     });
+  }
+
+  /** A cooldown ring round an ability button (M7-COMBAT-HANDSON): hidden when ready, else filling as it recharges. */
+  private ring(b: HTMLElement, charged: number): void {
+    const ring = b.querySelector<HTMLElement>('.ring');
+    if (ring === null) return;
+    ring.hidden = charged >= 1;
+    ring.style.setProperty('--p', charged.toFixed(2));
+  }
+
+  /**
+   * MISSILE (M7-COMBAT-HANDSON): the missiles left in every rack (top left), its key on a keyboard, the seconds to the
+   * next reload and its ring. A rack that cannot launch is greyed (aria-disabled, so a press still reaches the command
+   * and its refusal shows as a toast); an empty magazine reds the count.
+   */
+  private renderMissile(view: HudView): void {
+    const m = view.missile;
+    this.missile.hidden = m === null;
+    if (m === null) return;
+    setText(this.missile.querySelector<HTMLElement>('.count')!, String(m.left));
+    setText(this.missile.querySelector<HTMLElement>('.wait')!, m.blockedBy === 'reloading' && m.wait > 0 ? String(m.wait) : '');
+    this.ring(this.missile, m.left === 0 ? 1 : m.charged);
+    this.missile.dataset['blocked'] = m.blockedBy ?? '';
+    this.missile.dataset['label'] = 'Missile';
+    this.missile.title = `Missile: ${m.reason}`;
+    this.missile.setAttribute('aria-disabled', String(!m.enabled));
+    this.missile.setAttribute('aria-label', `Missile: ${m.reason}`);
   }
 
   private renderAct(slot: ActionSlot, big: boolean, order: number): void {
