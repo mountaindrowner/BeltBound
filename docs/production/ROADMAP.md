@@ -55,6 +55,24 @@ Since the last Play build (v46) the game took on the Magitech direction: magic e
 7. **Deeper systems, one at a time, paper first.** Ship builder, shield bumps, the home rock paper, the economy retune, mini-games, crew.
 8. **Real people and real phones, then release.** Newcomer tests, long playthroughs, device performance, packaging, licences, owner sign-off. Phases G and H below.
 
+**Progress, 2026-12-09 (lead):**
+- **Step 1, playing the magic:** Play v47 to v56 are published, and the owner's feedback has driven the work since.
+- **Step 2, the retrofit:** R5 world and R6 sound are built (candidate). Still to do: the Morrow, the Pelagi and the Chantry peoples; the R5 sky sigils; a smaller Kestrel piece. R7 waits for a budget.
+- **Step 3, ship life:** the framework and 4 ships (Kestrel, Needle, Manta, Taproot) are built. The 28 other flown hulls (about 80 h) and the native trails remain.
+- **Inserted by the owner, active combat (built, candidate):**
+  - manual aim and weapon groups;
+  - dodge through the telegraph, and hit and kill juice;
+  - the combat tester;
+  - per-gun fire modes;
+  - hands-on firing (hold FIRE, turrets follow the pilot);
+  - missile racks and ability buttons;
+  - the iPhone multi-touch fix;
+  - turning from the stern;
+  - save schema 32.
+
+  Still open from `docs/design/combat-active-2026-12.md`: part-break rewards, heat timing, phone Assist, spells as big moments.
+- **Steps 4 to 8:** not started.
+
 The lettered phases below are the earlier plan (2026-11-30), kept for reference; their items fold into the steps above.
 
 ## Phases
