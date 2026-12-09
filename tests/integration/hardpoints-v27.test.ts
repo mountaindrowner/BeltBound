@@ -33,8 +33,8 @@ describe('save schema 27: modules on lost slots go to storage', () => {
     const d = decodeSave(text, content);
     if (!d.ok) throw new Error(`${d.code}: ${d.detail}`);
     const s = d.value.state;
-    expect(SAVE_SCHEMA_VERSION).toBe(31);
-    expect(s.schemaVersion).toBe(31);
+    expect(SAVE_SCHEMA_VERSION).toBe(32);
+    expect(s.schemaVersion).toBe(32);
     // Nothing owned is lost: the same modules, only fewer of them fitted.
     expect(s.modules).toEqual(raw.modules);
     // The flown Jackal keeps the two guns on the mounts the owner marked; the ion on its old third mount is stored.
@@ -56,7 +56,8 @@ describe('save schema 27: modules on lost slots go to storage', () => {
       expect(fitted.has(id), id).toBe(false);
     }
     // Everything else is as written.
-    for (const k of ['tick', 'ship', 'credits', 'hullId', 'rng', 'cargo'] as const) expect(s[k], k).toEqual(raw[k]);
+    // (v32 gives the ship a turn rate of 0, at rest: a v26 save never held one.)
+    for (const k of ['tick', 'ship', 'credits', 'hullId', 'rng', 'cargo'] as const) expect(s[k], k).toEqual(k === 'ship' ? { ...raw.ship, spin: 0 } : raw[k]);
     assertInvariants(content, s);
     // It saves at v27 and loads back the same.
     const back = decodeSave(encodeSave(s, 5, 1, content), content);

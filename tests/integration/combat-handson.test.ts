@@ -292,17 +292,19 @@ describe('hands-on: the HUD and the lesson', () => {
   });
 });
 
-describe('hands-on: saves (schema 31, no bump)', () => {
-  const reseal = (state: GameState, edit: (payload: Record<string, unknown>) => void): string => {
-    const envelope = JSON.parse(encodeSave(state, 1, 0, content)) as { payload: string };
+describe('hands-on: saves (required from schema 32)', () => {
+  // With `version`, the payload is sealed as a save of that schema (31: written before the bump to 32).
+  const reseal = (state: GameState, edit: (payload: Record<string, unknown>) => void, version?: number): string => {
+    const envelope = JSON.parse(encodeSave(state, 1, 0, content)) as { payload: string; schemaVersion: number };
     const payload = JSON.parse(envelope.payload) as Record<string, unknown>;
     edit(payload);
+    if (version !== undefined) payload['schemaVersion'] = version;
     const text = JSON.stringify(payload);
-    return JSON.stringify({ ...envelope, payload: text, checksum: checksum(text) });
+    return JSON.stringify({ ...envelope, schemaVersion: version ?? envelope.schemaVersion, payload: text, checksum: checksum(text) });
   };
   const systemsOf = (p: Record<string, unknown>): Record<string, unknown> => p['systems'] as Record<string, unknown>;
 
-  it('round-trips the racks and the turrets\' cue; a save written before them loads full, loaded and waiting', () => {
+  it('round-trips the racks and the turrets\' cue; a v31 save written before them migrates full, loaded and waiting', () => {
     const s0 = selected(withHostile(pilot(content, WASP, { 'weapon-3': AC, 'weapon-5': MSL }), 150, 0));
     const r = applyCommand(content, s0, cmd({ type: 'LaunchMissiles' }));
     if (!r.ok) throw new Error(r.detail);
@@ -311,11 +313,17 @@ describe('hands-on: saves (schema 31, no bump)', () => {
     if (!d.ok) throw new Error(d.detail);
     expect(d.value.state.systems.racks).toEqual(s.systems.racks);
     expect(d.value.state.systems.pilotFire).toEqual(s.systems.pilotFire);
-    const old = decodeSave(reseal(s, (p) => { delete systemsOf(p)['racks']; delete systemsOf(p)['pilotFire']; }), content);
+    const without = (p: Record<string, unknown>): void => { delete systemsOf(p)['racks']; delete systemsOf(p)['pilotFire']; };
+    const old = decodeSave(reseal(s, without, 31), content);
     if (!old.ok) throw new Error(old.detail);
+    expect(old.value.state.schemaVersion).toBe(32);
     expect(old.value.state.systems.racks).toEqual({});
     expect(old.value.state.systems.pilotFire).toEqual(NO_PILOT_FIRE);
     assertInvariants(content, old.value.state);
+    // From schema 32 both are required: a v32 save without them is refused.
+    expect(decodeSave(reseal(s, without), content)).toMatchObject({ ok: false, code: 'corrupt' });
+    expect(decodeSave(reseal(s, (p) => { delete systemsOf(p)['racks']; }), content).ok).toBe(false);
+    expect(decodeSave(reseal(s, (p) => { delete systemsOf(p)['pilotFire']; }), content).ok).toBe(false);
     // A rack on a slot the ship has not is dropped (as fire modes are).
     const stray = decodeSave(reseal(s, (p) => { systemsOf(p)['racks'] = { 'weapon-5': { spent: 2, readyTick: 0, rearmTick: 0 }, 'weapon-77': { spent: 1, readyTick: 0, rearmTick: 0 } }; }), content);
     if (!stray.ok) throw new Error(stray.detail);

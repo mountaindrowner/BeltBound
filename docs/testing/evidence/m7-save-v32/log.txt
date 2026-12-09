@@ -1,0 +1,14 @@
+every-field loaded: {"schema":32,"tick":3013,"spin":0.9441860465116276,"fireModes":{"weapon-3":"auto"},"parked":[{"weapon-1":"auto"}],"racks":{"weapon-5":{"spent":1,"readyTick":3045,"rearmTick":3060}},"pilotFire":{"enemy":"enemy.instance.1","tick":3000},"lockTicks":[2988,2990]}
+PASS every-field: loads at schema 32
+PASS every-field: the spin carried over (0.9441860465116276 at tick 3013, saved 4.2 at 3011)
+PASS every-field: the parked Needle's fire mode is kept
+PASS every-field: the Wasp's fire mode is kept
+every-field autosaved: revision 9, {"schema":32,"tick":3987,"spin":0,"fireModes":{"weapon-3":"auto"},"parked":[{"weapon-1":"auto"}],"racks":{},"pilotFire":{"enemy":null,"tick":0},"lockTicks":[null]}
+PASS every-field: the game saved at schema 32
+PASS every-field: the save writes spin, fireModes (flown and parked), racks and pilotFire
+PASS every-field: every hostile in the save has a lockTick
+PASS every-field: no page errors
+before-fields loaded: {"schema":32,"tick":2,"spin":0,"fireModes":{},"parked":[],"racks":{},"pilotFire":{"enemy":null,"tick":0},"lockTicks":[null]}
+PASS before-fields: loads at schema 32
+PASS before-fields: spin 0, no fire mode, racks full, turrets waiting
+PASS before-fields: no page errors

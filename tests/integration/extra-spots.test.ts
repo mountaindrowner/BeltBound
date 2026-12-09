@@ -59,13 +59,15 @@ describe('save schema 28: opened extra spots', () => {
   it('a v27 save written by the 7ce47b6 build (a Jackal docked at Dock Nine, a Kestrel and a Needle in the hangar) loads with no spot opened', () => {
     const { raw, s } = loadFixture();
     expect(raw.schemaVersion).toBe(27);
-    expect(SAVE_SCHEMA_VERSION).toBe(31);
-    expect(s.schemaVersion).toBe(31);
+    expect(SAVE_SCHEMA_VERSION).toBe(32);
+    expect(s.schemaVersion).toBe(32);
     expect(s.openedSpots).toEqual([]);
     expect(s.hangar.map((h) => [h.hullId, h.openedSpots])).toEqual([['hull.union.kestrel', []], ['hull.vela.needle', []]]);
     // Everything else is as written.
-    for (const k of ['tick', 'ship', 'credits', 'hullId', 'fit', 'fitVersion', 'modules', 'rng', 'cargo', 'dockedAt'] as const) expect(s[k], k).toEqual(raw[k]);
-    expect(s.hangar.map(({ openedSpots, spotFees, ...h }) => (void openedSpots, void spotFees, h))).toEqual(raw.hangar);
+    // (v32 gives the ship a turn rate of 0 and every ship no fire mode chosen: a v27 save never held either.)
+    for (const k of ['tick', 'ship', 'credits', 'hullId', 'fit', 'fitVersion', 'modules', 'rng', 'cargo', 'dockedAt'] as const) expect(s[k], k).toEqual(k === 'ship' ? { ...raw.ship, spin: 0 } : raw[k]);
+    expect(s.hangar.every((h) => Object.keys(h.fireModes).length === 0)).toBe(true);
+    expect(s.hangar.map(({ openedSpots, spotFees, fireModes, ...h }) => (void openedSpots, void spotFees, void fireModes, h))).toEqual(raw.hangar);
     expect([s.spotFees, ...s.hangar.map((h) => h.spotFees)]).toEqual([{}, {}, {}]);
     assertInvariants(content, s);
     const back = decodeSave(encodeSave(s, 8, 2, content), content);

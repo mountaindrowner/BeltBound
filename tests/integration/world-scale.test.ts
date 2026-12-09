@@ -108,9 +108,9 @@ describe('save schema 22: the v21 world moved into the doubled sectors', () => {
     if (!d.ok) throw new Error(`${d.code}: ${d.detail}`);
     const s = d.value.state;
     expect(s.schemaVersion).toBe(SAVE_SCHEMA_VERSION);
-    expect(SAVE_SCHEMA_VERSION).toBe(31);
-    // The ship: the same place in the doubled corridor, its speed and heading kept.
-    expect(s.ship).toEqual({ ...raw.ship, x: raw.ship.x * 2, y: raw.ship.y * 2 });
+    expect(SAVE_SCHEMA_VERSION).toBe(32);
+    // The ship: the same place in the doubled corridor, its speed and heading kept (and v32's turn rate, 0: at rest).
+    expect(s.ship).toEqual({ ...raw.ship, x: raw.ship.x * 2, y: raw.ship.y * 2, spin: 0 });
     const dx = raw.ship.x;
     const dy = raw.ship.y;
     // The fight round it moved with it: the raiders and the freighters keep their offsets from the ship.
@@ -131,7 +131,7 @@ describe('save schema 22: the v21 world moved into the doubled sectors', () => {
     // (v25 added the Falserocks' state to `fauna`; v26 the side thrusters to `systems`.)
     const moved = ['schemaVersion', 'ship', 'asteroids', 'sectorRocks', 'colonies', 'encounter', 'scenarios', 'pilot', 'fauna'] as const;
     const rest = (x: Record<string, unknown>): Record<string, unknown> => Object.fromEntries(Object.entries(x).filter(([k]) => !(moved as readonly string[]).includes(k)));
-    expect(rest({ ...s, systems: { ...s.systems, strafe: undefined, sigils: undefined, racks: undefined, pilotFire: undefined }, openedSpots: undefined, spotFees: undefined, hostileLog: undefined, fireModes: undefined, hangar: s.hangar.map((sh) => ({ ...sh, openedSpots: undefined, spotFees: undefined })), markets: withoutNewListings(s.markets) } as unknown as Record<string, unknown>)).toEqual(rest(raw as unknown as Record<string, unknown>));
+    expect(rest({ ...s, systems: { ...s.systems, strafe: undefined, sigils: undefined, racks: undefined, pilotFire: undefined }, openedSpots: undefined, spotFees: undefined, hostileLog: undefined, fireModes: undefined, hangar: s.hangar.map((sh) => ({ ...sh, openedSpots: undefined, spotFees: undefined, fireModes: undefined })), markets: withoutNewListings(s.markets) } as unknown as Record<string, unknown>)).toEqual(rest(raw as unknown as Record<string, unknown>));
     expect({ ...s.encounter, wing: [], scripted: [] }).toEqual({ ...raw.encounter, wing: [], scripted: [] });
     assertInvariants(content, s);
     // It plays on: the convoy runs, the drone works, and a save mid-way round-trips exactly.
@@ -156,7 +156,7 @@ describe('save schema 22: the v21 world moved into the doubled sectors', () => {
       spotFees: undefined, // v29 added the fees paid for them
       hostileLog: undefined, fireModes: undefined, // v30 added PIP's log of hostiles fought
       tick: 300,
-      ship: { ...fresh.ship, x: 100, y: 50 },
+      ship: { ...fresh.ship, x: 100, y: 50, spin: undefined }, // v32 made the turn rate required
       target: rock.id,
       mining: { active: true, accumulator: 300 },
       scanner: { ...fresh.scanner, deep: { target: rock.id, ticks: 10 }, knownRocks: [rock.id] },

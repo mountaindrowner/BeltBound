@@ -370,8 +370,8 @@ describe('save schema 31: sigils', () => {
     const d = decodeSave(text, content);
     if (!d.ok) throw new Error(`${d.code}: ${d.detail}`);
     const s = d.value.state;
-    expect(SAVE_SCHEMA_VERSION).toBe(31);
-    expect(s.schemaVersion).toBe(31);
+    expect(SAVE_SCHEMA_VERSION).toBe(32);
+    expect(s.schemaVersion).toBe(32);
     expect(s.systems.sigils).toEqual({ ready: {}, holdUntilTick: 0, foldUntilTick: 0, wardUntilTick: 0, casts: [], nextCast: 1 });
     expect(Object.keys(s.fit).some((x) => x.startsWith('sigil-'))).toBe(false);
     // Everything the fight had is as written.
@@ -379,7 +379,8 @@ describe('save schema 31: sigils', () => {
     // Hostiles gain the clean-dodge note (M7-COMBAT-FEEL) as none: an older save never held one.
     const noted = (e: Record<string, unknown> | null): Record<string, unknown> | null => (e === null ? null : { ...e, lockTick: 0 });
     const encounter = raw['encounter'] as { enemy: Record<string, unknown> | null; wing: Record<string, unknown>[] };
-    const want: Record<string, unknown> = { ...raw, encounter: { ...encounter, enemy: noted(encounter.enemy), wing: encounter.wing.map(noted) } };
+    // The ship gains v32's turn rate as 0, at rest: a v30 save never held one.
+    const want: Record<string, unknown> = { ...raw, ship: { ...(raw['ship'] as Record<string, unknown>), spin: 0 }, encounter: { ...encounter, enemy: noted(encounter.enemy), wing: encounter.wing.map(noted) } };
     for (const k of ['tick', 'ship', 'combat', 'encounter', 'hullId', 'fit', 'modules', 'rng', 'credits', 'hostileLog'] as const) expect(s[k], k).toEqual(want[k]);
     assertInvariants(content, s);
     // It plays on, and saves at the latest schema with a sigil fitted and a seed in flight.

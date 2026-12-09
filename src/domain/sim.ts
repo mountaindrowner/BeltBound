@@ -206,7 +206,7 @@ export function arenaGround(content: Content, base: GameState, spec: ArenaGround
     sectorId: SIM_SECTOR,
     rng: new SeededRandom(spec.seed).getState(),
     hangar: [],
-    ship: { x: SIM_START.x, y: SIM_START.y, vx: 0, vy: 0, heading: SIM_START.heading, throttle: 0 },
+    ship: { x: SIM_START.x, y: SIM_START.y, vx: 0, vy: 0, heading: SIM_START.heading, throttle: 0, spin: 0 },
     systems: QUIET_SYSTEMS,
     encounter: { enemy: null, wing: [], nextSpawnTick: null, defeated: 0, nextEnemy: 1, scripted: [] },
     scenarios: { convoys: [], defences: [], runs: [], arrivals: {} },

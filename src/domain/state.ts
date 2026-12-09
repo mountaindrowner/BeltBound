@@ -1,4 +1,4 @@
-import type { ShipState } from './flight.ts';
+import type { FlownShipState } from './flight.ts';
 import type { RandomState } from './random.ts';
 import type { DamageType, RandomEncounterKind, SpellDef, SubsystemId } from './content-types.ts';
 import type { MessageEntry } from './message-log.ts';
@@ -234,7 +234,7 @@ export interface EnemyState {
   /**
    * The clean-dodge note (M7-COMBAT-FEEL, src/domain/dodge.ts): `lock tick - code` written at its charge lock (code 0
    * to 32, the ship's speed across its line), then the volley's first tick once a clean dodge is judged; 0 = none.
-   * Optional on disk (saves before it load with 0); never above the current tick.
+   * Required on disk from schema 32 (a v31 save without it is migrated to 0); never above the current tick.
    */
   readonly lockTick: number;
   /** Subsystem damage (masterplan §9): engines, guns and shield generator each down until a tick (0 = working). */
@@ -306,12 +306,14 @@ export interface ShipSystemsState {
   readonly sigils: SigilsState;
   /**
    * Missile racks (M7-COMBAT-HANDSON, src/domain/missile-racks.ts), by weapon slot id: missiles fired since the last
-   * restock and the tick the rack is loaded again. A rack not listed is full and loaded. Optional on disk in schema 31.
+   * restock and the tick the rack is loaded again. A rack not listed is full and loaded. Saved from schema 32 (a v31 save
+   * without it is migrated with every rack full and loaded).
    */
   readonly racks: Readonly<Record<string, RackState>>;
   /**
    * The hostile the pilot last fired on with a main gun or a missile, and when (M7-COMBAT-HANDSON): under hands-on aim
-   * the Auto guns (turrets) follow it for `TURRET_FOLLOW_TICKS` (src/domain/aim.ts). Optional on disk in schema 31.
+   * the Auto guns (turrets) follow it for `TURRET_FOLLOW_TICKS` (src/domain/aim.ts). Saved from schema 32 (a v31 save
+   * without it is migrated with no cue).
    */
   readonly pilotFire: PilotFireState;
 }
@@ -563,8 +565,8 @@ export interface StoredShip {
   readonly openedSpots: readonly string[];
   /** What was paid to open each of those spots, by spot id (M6-HARDPOINTS-03, schema 29): the broker refunds half on sale. */
   readonly spotFees: Readonly<Record<string, number>>;
-  /** The pilot's fire mode choices for this ship's guns (M7-COMBAT-FIREMODES, src/domain/fire-modes.ts); absent: every default. */
-  readonly fireModes?: FireModes | undefined;
+  /** The pilot's fire mode choices for this ship's guns (M7-COMBAT-FIREMODES, src/domain/fire-modes.ts); {}: every default. Saved from schema 32. */
+  readonly fireModes: FireModes;
   /** Hull in milli-points; shields are always full after a stay in the hangar. */
   readonly hull: number;
   readonly station: string;
@@ -627,7 +629,7 @@ export interface PilotState {
 }
 
 export interface GameState {
-  readonly schemaVersion: 31;
+  readonly schemaVersion: 32;
   readonly contentVersion: string;
   /** Bumped by every accepted command; used to order saves. */
   readonly revision: number;
@@ -644,7 +646,7 @@ export interface GameState {
   readonly shipName: string;
   readonly hangar: readonly StoredShip[];
   readonly nextShip: number;
-  readonly ship: ShipState;
+  readonly ship: FlownShipState;
   readonly combat: CombatState;
   /** Heat, subsystems, adaptive plating, the phase screen and missiles in flight (schema 17). */
   readonly systems: ShipSystemsState;
@@ -671,7 +673,7 @@ export interface GameState {
   /**
    * The pilot's fire mode for each gun slot of the flown ship they have set (M7-COMBAT-FIREMODES, src/domain/fire-modes.ts):
    * Auto guns fire on their own at the target, Manual guns at the reticle on their button, under Aim per gun. A slot not
-   * listed takes its mount's default. Optional on disk in schema 31 (saves before it load with {}). Moves with the ship.
+   * listed takes its mount's default. Saved from schema 32 (a v31 save without it is migrated with {}). Moves with the ship.
    */
   readonly fireModes: FireModes;
   /** owned module instance id -> module definition id (fitted or in storage) */

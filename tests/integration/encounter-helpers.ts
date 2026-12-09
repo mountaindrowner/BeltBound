@@ -32,7 +32,7 @@ export const POST = { id: 'encounter.test-breaker', enemy: 'enemy.red-wake.break
 /** A pilot past onboarding, in the Shale Belt west of the post, with the encounter armed. `extraGuns` go in the Jackal's next weapon slots. */
 export function armedPilot(content: Content, hull: 'kestrel' | 'jackal', extraGuns: readonly string[] = []): GameState {
   let s = must(content, openWorld(createNewGame(content)), { type: 'SkipTutorial' });
-  s = { ...s, sectorId: POST.sector, asteroids: [], sectorRocks: {}, ship: { x: -2300, y: 300, vx: 0, vy: 0, heading: Math.PI / 2, throttle: 0 } };
+  s = { ...s, sectorId: POST.sector, asteroids: [], sectorRocks: {}, ship: { x: -2300, y: 300, vx: 0, vy: 0, heading: Math.PI / 2, throttle: 0, spin: 0 } };
   if (hull === 'jackal') {
     // A mid-chapter-3 ship: the Jackal 3.2 hands over, with the starter autocannon moved across (and, if asked, 3.2's ion cannon).
     const gun = Object.entries(s.modules).find(([, m]) => m === 'module.weapon.autocannon-mk1')![0];

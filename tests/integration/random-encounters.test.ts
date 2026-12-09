@@ -37,7 +37,7 @@ function pilotAt(sectorId: string, x: number, y: number, tick = 0, seed?: number
   let s = must(content, createNewGame(content), { type: 'SkipTutorial' });
   if (seed !== undefined) s = { ...s, rng: new SeededRandom(seed).getState() };
   if (sectorId !== s.sectorId) s = enterSector(content, s, sectorId, x, y, 0, []);
-  return { ...s, tick, ship: { x, y, vx: 0, vy: 0, heading: 0, throttle: 0 }, encounter: { ...s.encounter, nextSpawnTick: raidsOn(tick) } };
+  return { ...s, tick, ship: { x, y, vx: 0, vy: 0, heading: 0, throttle: 0, spin: 0 }, encounter: { ...s.encounter, nextSpawnTick: raidsOn(tick) } };
 }
 
 /** The first window (from `from`) that holds an encounter of one of `kinds` in this sector, and its tick. */

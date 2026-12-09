@@ -44,7 +44,7 @@ describe('captains and command points', () => {
 
   it('a medium hull costs two command points, so it cannot work in chapter one', () => {
     let s = fleetSave();
-    s = { ...s, hangar: [...s.hangar, { id: 'ship.instance.9', hullId: 'hull.ragline.jackal', name: 'Jackal', fit: {}, fitVersion: 1, openedSpots: [], spotFees: {}, hull: 250_000, station: dock.id, job: null }], flags: { ...s.flags, 'captain.ship.instance.9': true } };
+    s = { ...s, hangar: [...s.hangar, { id: 'ship.instance.9', hullId: 'hull.ragline.jackal', name: 'Jackal', fit: {}, fitVersion: 1, openedSpots: [], spotFees: {}, fireModes: {}, hull: 250_000, station: dock.id, job: null }], flags: { ...s.flags, 'captain.ship.instance.9': true } };
     expect(applyCommand(content, s, cmd({ type: 'AssignJob', ship: 'ship.instance.9', order: HAUL }))).toMatchObject({ ok: false, detail: 'Needs 2 command points; 1 free' });
   });
 });

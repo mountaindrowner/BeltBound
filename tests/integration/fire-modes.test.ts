@@ -285,13 +285,15 @@ describe('fire modes: the SetGunFireMode command', () => {
   });
 });
 
-describe('fire modes: saves (schema 31, no bump)', () => {
-  const reseal = (state: GameState, edit: (payload: Record<string, unknown>) => void): string => {
-    const envelope = JSON.parse(encodeSave(state, 1, 0, content)) as { payload: string };
+describe('fire modes: saves (required from schema 32)', () => {
+  // With `version`, the payload is sealed as a save of that schema (31: written before the bump to 32).
+  const reseal = (state: GameState, edit: (payload: Record<string, unknown>) => void, version?: number): string => {
+    const envelope = JSON.parse(encodeSave(state, 1, 0, content)) as { payload: string; schemaVersion: number };
     const payload = JSON.parse(envelope.payload) as Record<string, unknown>;
     edit(payload);
+    if (version !== undefined) payload['schemaVersion'] = version;
     const text = JSON.stringify(payload);
-    return JSON.stringify({ ...envelope, payload: text, checksum: checksum(text) });
+    return JSON.stringify({ ...envelope, schemaVersion: version ?? envelope.schemaVersion, payload: text, checksum: checksum(text) });
   };
 
   it('a save written before fire modes loads with every gun on its default', () => {
@@ -301,16 +303,25 @@ describe('fire modes: saves (schema 31, no bump)', () => {
       const d = decodeSave(text, content);
       if (!d.ok) throw new Error(`${d.code}: ${d.detail}`);
       expect(d.value.state.fireModes).toEqual({});
-      for (const sh of d.value.state.hangar) expect(sh.fireModes).toBeUndefined();
+      for (const sh of d.value.state.hangar) expect(sh.fireModes).toEqual({});
       const weapons = shipStats(content, d.value.state).weapons;
       for (const w of weapons) expect(gunFireMode(d.value.state.fireModes, w)).toBe(defaultFireMode(w.mount, w.def.missile !== null));
       assertInvariants(content, d.value.state);
     }
-    // A schema 31 save without the field (written by the build before this one) loads the same way.
+    // A schema 31 save without the field (written by the build before fire modes) migrates the same way.
     const s = pilot(content, WASP, { 'weapon-4': AC }, { 'weapon-4': 'manual' });
-    const old = decodeSave(reseal(s, (p) => delete p['fireModes']), content);
+    const old = decodeSave(reseal(s, (p) => delete p['fireModes'], 31), content);
     if (!old.ok) throw new Error(old.detail);
     expect(old.value.state.fireModes).toEqual({});
+    // From schema 32 the field is required, on the flown ship and on every parked ship.
+    expect(decodeSave(reseal(s, (p) => delete p['fireModes']), content)).toMatchObject({ ok: false, code: 'corrupt' });
+    const parked = { id: 'ship.9', hullId: BURRO, name: 'Burro', fit: {}, fitVersion: 1, openedSpots: [], spotFees: {}, fireModes: {}, hull: content.hulls.get(BURRO)!.base.hull * 1000, station: content.sectors.get('sector.anchor.dock-nine')!.stations[0]!.id, job: null };
+    const withParked: GameState = { ...s, hangar: [parked], nextShip: 10 };
+    const dropParked = (p: Record<string, unknown>): void => { delete (p['hangar'] as Record<string, unknown>[])[0]!['fireModes']; };
+    expect(decodeSave(reseal(withParked, dropParked), content).ok).toBe(false);
+    const oldParked = decodeSave(reseal(withParked, dropParked, 31), content);
+    if (!oldParked.ok) throw new Error(oldParked.detail);
+    expect(oldParked.value.state.hangar[0]!.fireModes).toEqual({});
   });
 
   it('round-trips the flown ship\'s and a parked ship\'s modes; drops a mode for a slot the ship has not; refuses a bad mode', () => {

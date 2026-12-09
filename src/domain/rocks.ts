@@ -89,7 +89,7 @@ function drift(a: AsteroidState, solid: readonly Circle[]): AsteroidState {
  * knocked: pushed clear, given the impulse, and the ship's own velocity loses its share. Returns the same array when
  * nothing moved, so a quiet sector costs nothing.
  */
-export function stepMeteoroids(asteroids: readonly AsteroidState[], solid: readonly Circle[], ship: ShipState | null, shipRadius: number, events: GameEvent[]): { asteroids: readonly AsteroidState[]; ship: ShipState | null } {
+export function stepMeteoroids<T extends ShipState>(asteroids: readonly AsteroidState[], solid: readonly Circle[], ship: T | null, shipRadius: number, events: GameEvent[]): { asteroids: readonly AsteroidState[]; ship: T | null } {
   let rocks: AsteroidState[] | null = null;
   const put = (i: number, a: AsteroidState): void => {
     rocks ??= asteroids.slice();
@@ -99,9 +99,9 @@ export function stepMeteoroids(asteroids: readonly AsteroidState[], solid: reado
     if (a.loose === undefined) continue;
     put(i, a.remaining > 0 ? drift(a, solid) : settled(a));
   }
-  let out: ShipState | null = ship;
+  let out: T | null = ship;
   if (ship !== null) {
-    let s: ShipState = ship;
+    let s: T = ship;
     const list: readonly AsteroidState[] = rocks ?? asteroids;
     for (const [i, a] of list.entries()) {
       if (!knocksLoose(a) || a.remaining <= 0) continue;

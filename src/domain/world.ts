@@ -88,7 +88,7 @@ export function enterSector(content: Content, state: GameState, to: string, x: n
     encounter: { ...state.encounter, enemy: null, wing: [] },
     boarding: null,
     scanner: { ...state.scanner, deep: null, knownRocks: [], organisms: [] },
-    ship: { x, y, vx: 0, vy: 0, heading: heading + 0, throttle: 0 },
+    ship: { x, y, vx: 0, vy: 0, heading: heading + 0, throttle: 0, spin: 0 },
     edgeRecall: null,
     flags: { ...state.flags, [`visited.${to}`]: true },
   };

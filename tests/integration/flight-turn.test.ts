@@ -249,21 +249,23 @@ describe('in the game', () => {
   });
 });
 
-describe('saves (schema 31, no bump)', () => {
-  const reseal = (state: GameState, edit: (payload: Record<string, unknown>) => void): string => {
-    const envelope = JSON.parse(encodeSave(state, 1, 0, content)) as { payload: string };
+describe('saves (spin required from schema 32)', () => {
+  // With `version`, the payload is sealed as a save of that schema (31: written before the bump to 32).
+  const reseal = (state: GameState, edit: (payload: Record<string, unknown>) => void, version?: number): string => {
+    const envelope = JSON.parse(encodeSave(state, 1, 0, content)) as { payload: string; schemaVersion: number };
     const payload = JSON.parse(envelope.payload) as Record<string, unknown>;
     edit(payload);
+    if (version !== undefined) payload['schemaVersion'] = version;
     const text = JSON.stringify(payload);
-    return JSON.stringify({ ...envelope, payload: text, checksum: checksum(text) });
+    return JSON.stringify({ ...envelope, schemaVersion: version ?? envelope.schemaVersion, payload: text, checksum: checksum(text) });
   };
 
-  it('a save written before the turn ramp loads with no spin and flies on, turning from rest', () => {
+  it('a save written before the turn ramp migrates to spin 0 and flies on, turning from rest', () => {
     const text = readFileSync('tests/fixtures/save-v31-freeport-sigils-bought.json', 'utf8').trim();
     expect(text).not.toContain('spin');
     const d = decodeSave(text, content);
     if (!d.ok) throw new Error(`${d.code}: ${d.detail}`);
-    expect(d.value.state.ship.spin).toBeUndefined();
+    expect(d.value.state.ship.spin).toBe(0);
     const s = must(content, d.value.state, { type: 'Undock' });
     const next = stepWorld(content, s, stick(Math.PI / 2)).state;
     const p = flightProfile(evaluateFit(content, s.hullId, Object.values(s.fit).map((i) => s.modules[i]!), Object.keys(s.fit), s.openedSpots ?? []));
@@ -271,7 +273,7 @@ describe('saves (schema 31, no bump)', () => {
     assertInvariants(content, next);
     // An older schema (v30) loads the same way.
     const v30 = decodeSave(readFileSync('tests/fixtures/save-v30-jackal-shale-missile-raider-in-flight.json', 'utf8').trim(), content);
-    expect(v30.ok && v30.value.state.ship.spin === undefined).toBe(true);
+    expect(v30.ok && v30.value.state.ship.spin === 0).toBe(true);
   });
 
   it('a spin round-trips; a spin that is not a finite number is refused', () => {
@@ -281,6 +283,13 @@ describe('saves (schema 31, no bump)', () => {
     const back = decodeSave(encodeSave(s, 1, 0, content), content);
     expect(back.ok && back.value.state.ship).toEqual(s.ship);
     for (const bad of ['fast', null, true, [1]]) expect(decodeSave(reseal(s, (p) => { (p['ship'] as Record<string, unknown>)['spin'] = bad; }), content).ok).toBe(false);
+    // Required from schema 32; a v31 save without it migrates to 0 (at rest), and one with it keeps it.
+    const dropSpin = (p: Record<string, unknown>): void => { delete (p['ship'] as Record<string, unknown>)['spin']; };
+    expect(decodeSave(reseal(s, dropSpin), content).ok).toBe(false);
+    const old = decodeSave(reseal(s, dropSpin, 31), content);
+    expect(old.ok && old.value.state.ship).toEqual({ ...s.ship, spin: 0 });
+    const kept = decodeSave(reseal(s, () => undefined, 31), content);
+    expect(kept.ok && kept.value.state.ship).toEqual(s.ship);
   });
 });
 

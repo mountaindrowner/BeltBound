@@ -27,7 +27,7 @@ import type { EnemyState, GameEvent, GameState } from './state.ts';
  *
  * Ordinary hostiles only: a boss's charge has its own telegraph (a danger ring or a ram lane) and its own answer.
  *
- * The note is the hostile's own `lockTick` (optional on disk: older saves load with 0). It holds `lock tick - code`
+ * The note is the hostile's own `lockTick` (saved from schema 32; a v31 save without it is migrated to 0). It holds `lock tick - code`
  * (code 0 to 32: the speed across in 5 u/s steps from -80 to +80), written on every lock tick while it attacks you, and then the volley's first tick once a clean
  * dodge is judged. Every value is at or before the current tick and above 0 (0 is never), so the save codec's timer
  * check holds and a reload mid-charge judges the same. An older value is at least 108 ticks back, outside the codes.

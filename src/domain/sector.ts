@@ -60,7 +60,7 @@ export interface CollisionWorld {
   readonly asteroids: readonly { readonly x: number; readonly y: number; readonly radius: number }[];
 }
 
-export function resolveCollisions(ship: ShipState, shipRadius: number, sector: CollisionWorld): ShipState {
+export function resolveCollisions<T extends ShipState>(ship: T, shipRadius: number, sector: CollisionWorld): T {
   let { x, y, vx, vy } = ship;
 
   for (const a of sector.asteroids) {

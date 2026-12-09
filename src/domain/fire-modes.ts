@@ -61,9 +61,12 @@ export function fireModesProblem(content: Content, ship: SpotShip, modes: unknow
   return null;
 }
 
+/** No mode chosen on any gun: every gun takes its mount's default (a new ship, or a v31 save from before fire modes). */
+export const NO_FIRE_MODES: FireModes = Object.freeze({});
+
 /** Only the entries that name a weapon slot of the ship (a hull that lost a slot in a content update drops its mode). */
 export function keptFireModes(content: Content, ship: SpotShip, modes: FireModes | undefined): FireModes {
-  if (modes === undefined) return {};
+  if (modes === undefined) return NO_FIRE_MODES;
   if (Object.keys(modes).length === 0) return modes;
   const slots = new Set(weaponSlotIds(content, ship));
   const kept = Object.entries(modes).filter(([slot, mode]) => slots.has(slot) && isFireMode(mode));

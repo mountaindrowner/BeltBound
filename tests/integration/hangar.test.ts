@@ -27,7 +27,7 @@ describe('buying ships', () => {
     let s = docked();
     s = must(content, s, { type: 'BuyHull', hull: NEEDLE });
     expect(s.credits).toBe(30_000 - 5500);
-    expect(s.hangar).toEqual([{ id: 'ship.instance.2', hullId: NEEDLE, name: 'Needle', fit: {}, fitVersion: 1, openedSpots: [], spotFees: {}, hull: 115_000, station: dock.id, job: null }]);
+    expect(s.hangar).toEqual([{ id: 'ship.instance.2', hullId: NEEDLE, name: 'Needle', fit: {}, fitVersion: 1, openedSpots: [], spotFees: {}, fireModes: {}, hull: 115_000, station: dock.id, job: null }]);
     s = must(content, s, { type: 'BuyHull', hull: NEEDLE });
     expect(s.hangar[1]!.name).toBe('Needle 2');
     expect(applyCommand(content, s, cmd({ type: 'BuyHull', hull: 'hull.none.none' }))).toMatchObject({ ok: false, code: 'not-sold-here' });
@@ -54,7 +54,7 @@ describe('switching ships', () => {
     s = must(content, s, { type: 'SwitchShip', ship: 'ship.instance.2' });
     expect(s).toMatchObject({ activeShipId: 'ship.instance.2', shipName: 'Needle', hullId: NEEDLE, fit: {} });
     expect(s.combat).toMatchObject({ hull: 115_000, shield: 85_000, firing: false });
-    expect(s.hangar).toEqual([{ id: 'ship.instance.1', hullId: 'hull.union.kestrel', name: 'Kestrel', fit: kestrelFit, fitVersion: 1, openedSpots: [], spotFees: {}, hull: 90_000, station: dock.id, job: null }]);
+    expect(s.hangar).toEqual([{ id: 'ship.instance.1', hullId: 'hull.union.kestrel', name: 'Kestrel', fit: kestrelFit, fitVersion: 1, openedSpots: [], spotFees: {}, fireModes: {}, hull: 90_000, station: dock.id, job: null }]);
     expect(shipStats(content, s)).toMatchObject({ cargoCapacity: 25, powerBudget: 40 + 5, hullMax: 115, shieldMax: 85, weapon: null, miningRateMilli: 0 });
     // Faster hull, faster flight.
     expect(flightProfile(shipStats(content, s)).maxSpeed).toBe(165);

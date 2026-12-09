@@ -66,9 +66,18 @@ export interface ShipState {
   readonly throttle: number;
   /**
    * Turn rate now, rad / s, clockwise positive (M7-FLIGHT-TURN): the nose's angular velocity, which builds and eases at
-   * the profile's `turnAcceleration`. Absent is 0 (states and saves from before it).
+   * the profile's `turnAcceleration`. Optional here because many ship-like states (hostiles, allies, rock pushes) are
+   * built without it, and absent is read as 0; the flown ship (`FlownShipState`) always carries it.
    */
   readonly spin?: number;
+}
+
+/**
+ * The player's flown ship (`GameState.ship`): `spin` always set, so every save from schema 32 writes it (a v31 save
+ * without it is migrated to 0, at rest).
+ */
+export interface FlownShipState extends ShipState {
+  readonly spin: number;
 }
 
 const TAU = Math.PI * 2;
@@ -123,7 +132,7 @@ export function turnPivot(x: number, y: number, heading: number, aft: number): V
  * behind its centre: the centre is shifted so that point stays put while the nose swings. Momentum is kept through a
  * turn (thrust is only along the nose), so a hard turn at speed carries the ship wide.
  */
-export function stepShip(ship: ShipState, rawInput: FlightInput, profile: FlightProfile): ShipState {
+export function stepShip(ship: ShipState, rawInput: FlightInput, profile: FlightProfile): FlownShipState {
   const input = sanitizeInput(rawInput);
   const dt = STEP_SECONDS;
   const throttle = Math.hypot(input.thrust.x, input.thrust.y);
@@ -187,7 +196,7 @@ export function stepShip(ship: ShipState, rawInput: FlightInput, profile: Flight
  * so fixed guns stay on target; the result is held to `cap` (the hull's top speed, which the flight step keeps anyway).
  * Pure: returns a new state.
  */
-export function sideKick(ship: ShipState, side: 'left' | 'right', kick: number, cap: number): ShipState {
+export function sideKick<T extends ShipState>(ship: T, side: 'left' | 'right', kick: number, cap: number): T {
   const s = side === 'right' ? 1 : -1;
   let vx = ship.vx + Math.cos(ship.heading) * kick * s;
   let vy = ship.vy + Math.sin(ship.heading) * kick * s;

@@ -27,7 +27,7 @@ const sectorOfStation = (c: Content, id: string): string => [...c.sectors.values
 function dockAt(c: Content, state: GameState, station: string): GameState {
   const st = stationDef(c, station);
   let s = state.dockedAt !== null ? must(c, state, { type: 'Undock' }) : state;
-  s = { ...s, sectorId: sectorOfStation(c, station), asteroids: [], target: null, ship: { x: st.x, y: st.y + st.dockRadius - 20, vx: 0, vy: 0, heading: 0, throttle: 0 } };
+  s = { ...s, sectorId: sectorOfStation(c, station), asteroids: [], target: null, ship: { x: st.x, y: st.y + st.dockRadius - 20, vx: 0, vy: 0, heading: 0, throttle: 0, spin: 0 } };
   return must(c, s, { type: 'Dock', station });
 }
 

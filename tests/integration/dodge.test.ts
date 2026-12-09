@@ -224,19 +224,24 @@ describe('in the fight', () => {
     expect(lead(b.state).lockTick).toBe(lead(a.state).lockTick);
   });
 
-  it('lockTick is optional on disk: a save without it loads with 0, and a bad one is refused', () => {
+  it('lockTick is required from schema 32: a v31 save without it migrates to 0, and a bad one is refused', () => {
     const s = until(underFire(flying()), W.lock + 1, []);
     expect(lead(s).lockTick).toBeGreaterThan(0);
     // Rewrite the payload as a save from before M7-COMBAT-FEEL (no lockTick on any hostile), or with a bad value.
-    const resealed = (lockTick: unknown): string => {
-      const envelope = JSON.parse(encodeSave(s, 1, 0, content)) as { payload: string; checksum: string };
-      const payload = JSON.parse(envelope.payload) as { encounter: { enemy: Record<string, unknown> } };
+    // With `version`, sealed as a save of that schema (31: written before the bump to 32).
+    const resealed = (lockTick: unknown, version?: number): string => {
+      const envelope = JSON.parse(encodeSave(s, 1, 0, content)) as { payload: string; checksum: string; schemaVersion: number };
+      const payload = JSON.parse(envelope.payload) as { schemaVersion: number; encounter: { enemy: Record<string, unknown> } };
       if (lockTick === undefined) delete payload.encounter.enemy['lockTick'];
       else payload.encounter.enemy['lockTick'] = lockTick;
+      if (version !== undefined) payload.schemaVersion = version;
       const text = JSON.stringify(payload);
-      return JSON.stringify({ ...envelope, payload: text, checksum: checksum(text) });
+      return JSON.stringify({ ...envelope, schemaVersion: version ?? envelope.schemaVersion, payload: text, checksum: checksum(text) });
     };
-    const old = decodeSave(resealed(undefined), content);
+    expect(decodeSave(resealed(undefined), content)).toMatchObject({ ok: false, code: 'corrupt' });
+    const kept = decodeSave(resealed(lead(s).lockTick, 31), content);
+    expect(kept.ok && lead(kept.value.state).lockTick).toBe(lead(s).lockTick);
+    const old = decodeSave(resealed(undefined, 31), content);
     if (!old.ok) throw new Error(old.detail);
     expect(lead(old.value.state).lockTick).toBe(0);
     expect({ ...lead(old.value.state), lockTick: lead(s).lockTick }).toEqual(lead(s));

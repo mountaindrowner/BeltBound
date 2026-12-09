@@ -759,7 +759,7 @@ function execute(content: Content, state: GameState, command: Command): Exec {
       if (price > state.credits) return fail('insufficient-credits', `needs ${price} Cr`);
       const id = `ship.instance.${state.nextShip}`;
       const sameKind = 1 + state.hangar.filter((sh) => sh.hullId === hull.id).length + (state.hullId === hull.id ? 1 : 0);
-      const stored = { id, hullId: hull.id, name: sameKind > 1 ? `${hull.name} ${sameKind}` : hull.name, fit: {}, fitVersion: 1, openedSpots: [], spotFees: {}, hull: hull.base.hull * 1000, station: station.id, job: null };
+      const stored = { id, hullId: hull.id, name: sameKind > 1 ? `${hull.name} ${sameKind}` : hull.name, fit: {}, fitVersion: 1, openedSpots: [], spotFees: {}, fireModes: {}, hull: hull.base.hull * 1000, station: station.id, job: null };
       return done({ ...state, credits: state.credits - price, hangar: [...state.hangar, stored], nextShip: state.nextShip + 1 }, { type: 'HullBought', ship: id, hull: hull.id, credits: price });
     }
 
@@ -773,7 +773,7 @@ function execute(content: Content, state: GameState, command: Command): Exec {
       if (inYard(state, target.id)) return fail('in-yard', `the ${target.name} is in the shipyard`);
       const targetStats = evaluateFit(content, target.hullId, Object.values(target.fit).map((i) => state.modules[i]!), Object.keys(target.fit), target.openedSpots);
       if (cargoUsed(state.cargo) > targetStats.cargoCapacity) return fail('cargo-over-capacity', `sell cargo first: the ${target.name} holds ${targetStats.cargoCapacity}`);
-      const parked: StoredShip = { id: state.activeShipId, hullId: state.hullId, name: state.shipName, fit: state.fit, fitVersion: state.fitVersion, openedSpots: state.openedSpots, spotFees: state.spotFees, ...(Object.keys(state.fireModes).length > 0 ? { fireModes: state.fireModes } : {}), hull: state.combat.hull, station: station.id, job: null };
+      const parked: StoredShip = { id: state.activeShipId, hullId: state.hullId, name: state.shipName, fit: state.fit, fitVersion: state.fitVersion, openedSpots: state.openedSpots, spotFees: state.spotFees, fireModes: state.fireModes, hull: state.combat.hull, station: station.id, job: null };
       const next: GameState = {
         ...state,
         activeShipId: target.id,
@@ -783,7 +783,7 @@ function execute(content: Content, state: GameState, command: Command): Exec {
         fitVersion: state.fitVersion + target.fitVersion + 1,
         openedSpots: target.openedSpots,
         spotFees: target.spotFees,
-        fireModes: target.fireModes ?? {},
+        fireModes: target.fireModes,
         hangar: state.hangar.map((sh) => (sh.id === target.id ? parked : sh)),
         combat: { hull: target.hull, shield: targetStats.shieldMax * 1000, lastHitTick: state.tick, firing: false },
         mining: { active: false, accumulator: 0 },

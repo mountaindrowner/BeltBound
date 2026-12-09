@@ -33,7 +33,7 @@ const COAST: FlightInput = { thrust: { x: 0, y: 0 }, brake: false };
 
 /** A fresh pilot with the onboarding skipped, put at rest at (x, y) in Dock Nine. */
 function at(x: number, y: number, s0: GameState = createNewGame(content)): GameState {
-  return { ...s0, tutorial: { ...s0.tutorial, skipped: true }, ship: { x, y, vx: 0, vy: 0, heading: -Math.PI / 2, throttle: 0 } };
+  return { ...s0, tutorial: { ...s0.tutorial, skipped: true }, ship: { x, y, vx: 0, vy: 0, heading: -Math.PI / 2, throttle: 0, spin: 0 } };
 }
 
 function run(s0: GameState, input: FlightInput, n: number, events: GameEvent[] = []): GameState {
@@ -207,12 +207,13 @@ describe('the wilds band past the beacon net (src/domain/edge.ts)', () => {
     expect(s.schemaVersion).toBe(SAVE_SCHEMA_VERSION);
     expect(s.edgeRecall).toBeNull();
     // v22 (M6-WORLD-SCALE) doubled the sector: the ship is at the same place in it, the rocks are the doubled field.
+    // (v32 gives it a turn rate of 0, at rest: a v20 save never held one.)
     const ship = raw['ship'] as GameState['ship'];
-    expect(s.ship).toEqual({ ...ship, x: ship.x * 2, y: ship.y * 2 });
+    expect(s.ship).toEqual({ ...ship, x: ship.x * 2, y: ship.y * 2, spin: 0 });
     expect(s.asteroids).toEqual(generateSectorRocks(content, SHALE));
     expect(s.sectorRocks).toEqual({ [DOCK]: { asteroids: generateSectorRocks(content, DOCK), leftTick: (raw['sectorRocks'] as GameState['sectorRocks'])[DOCK]!.leftTick } });
     // Everything else is the v20 save as written.
-    expect({ ...s, schemaVersion: 20, edgeRecall: undefined, pilot: undefined, ship, asteroids: raw['asteroids'], sectorRocks: raw['sectorRocks'], fauna: raw['fauna'], systems: { ...s.systems, strafe: undefined, sigils: undefined, racks: undefined, pilotFire: undefined }, openedSpots: undefined, spotFees: undefined, hostileLog: undefined, fireModes: undefined, hangar: s.hangar.map((sh) => ({ ...sh, openedSpots: undefined, spotFees: undefined })), markets: withoutNewListings(s.markets) }).toEqual(raw);
+    expect({ ...s, schemaVersion: 20, edgeRecall: undefined, pilot: undefined, ship, asteroids: raw['asteroids'], sectorRocks: raw['sectorRocks'], fauna: raw['fauna'], systems: { ...s.systems, strafe: undefined, sigils: undefined, racks: undefined, pilotFire: undefined }, openedSpots: undefined, spotFees: undefined, hostileLog: undefined, fireModes: undefined, hangar: s.hangar.map((sh) => ({ ...sh, openedSpots: undefined, spotFees: undefined, fireModes: undefined })), markets: withoutNewListings(s.markets) }).toEqual(raw);
     expect(s.asteroids.every((a) => a.loose === undefined)).toBe(true);
     // Its old wall (then at -2600, now -5200) is gone: it coasts on past it and PIP speaks up. Twice the distance to
     // the edge at the same speed: twice the ticks (60 before the sector doubled).
@@ -239,7 +240,7 @@ describe('meteoroids knock loose and drift home (src/domain/rocks.ts)', () => {
     const s0 = at(0, 600);
     const rock = lonelyMeteoroid(s0);
     // Start 80 units east of it, moving west at 100.
-    let s: GameState = { ...s0, ship: { x: rock.x + 80, y: rock.y, vx: -100, vy: 0, heading: -Math.PI / 2, throttle: 0 } };
+    let s: GameState = { ...s0, ship: { x: rock.x + 80, y: rock.y, vx: -100, vy: 0, heading: -Math.PI / 2, throttle: 0, spin: 0 } };
     const events: GameEvent[] = [];
     s = run(s, COAST, 30, events);
     const bump = events.find((e) => e.type === 'RockBumped');
@@ -273,7 +274,7 @@ describe('meteoroids knock loose and drift home (src/domain/rocks.ts)', () => {
     const s0 = at(0, 600);
     const big = s0.asteroids.find((a) => a.kind !== 'small' && s0.asteroids.every((b) => b.id === a.id || Math.hypot(b.x - a.x, b.y - a.y) > 160))!;
     const events: GameEvent[] = [];
-    const s = run({ ...s0, ship: { x: big.x + 80, y: big.y, vx: -100, vy: 0, heading: -Math.PI / 2, throttle: 0 } }, COAST, 30, events);
+    const s = run({ ...s0, ship: { x: big.x + 80, y: big.y, vx: -100, vy: 0, heading: -Math.PI / 2, throttle: 0, spin: 0 } }, COAST, 30, events);
     expect(events.some((e) => e.type === 'RockBumped')).toBe(false);
     expect(s.asteroids.find((a) => a.id === big.id)).toEqual(big);
     expect(Math.hypot(s.ship.x - big.x, s.ship.y - big.y)).toBeGreaterThanOrEqual(big.radius + content.hulls.get(s.hullId)!.collisionRadius - 0.001);
@@ -305,7 +306,7 @@ describe('meteoroids knock loose and drift home (src/domain/rocks.ts)', () => {
   it('is deterministic, survives a save mid-drift, settles when the sector is left, and refuses bad drift in a save', () => {
     const s0 = at(0, 600);
     const rock = lonelyMeteoroid(s0);
-    let s: GameState = { ...s0, ship: { x: rock.x + 60, y: rock.y + 3, vx: -120, vy: 0, heading: -Math.PI / 2, throttle: 0 } };
+    let s: GameState = { ...s0, ship: { x: rock.x + 60, y: rock.y + 3, vx: -120, vy: 0, heading: -Math.PI / 2, throttle: 0, spin: 0 } };
     s = run(s, COAST, 20);
     const loose = s.asteroids.find((a) => a.id === rock.id)!;
     expect(loose.loose).toBeDefined();
@@ -331,7 +332,7 @@ describe('meteoroids knock loose and drift home (src/domain/rocks.ts)', () => {
   it('the mining range follows a drifting meteoroid', () => {
     let s = at(0, 600);
     const rock = lonelyMeteoroid(s);
-    s = { ...s, ship: { x: rock.x + 40, y: rock.y, vx: 0, vy: 0, heading: -Math.PI / 2, throttle: 0 } };
+    s = { ...s, ship: { x: rock.x + 40, y: rock.y, vx: 0, vy: 0, heading: -Math.PI / 2, throttle: 0, spin: 0 } };
     s = must(content, s, { type: 'SelectTarget', target: rock.id });
     s = must(content, s, { type: 'StartMining' });
     // Knock it while cutting, then back off east: the reach is measured to where it is now, not where it lives.

@@ -3,11 +3,11 @@ import { MAX_CLAIM_SLOTS, type Content } from '../domain/content-types.ts';
 import { burnTicks, storageCapacity, storageUsed } from '../domain/colony.ts';
 import { routeBlocker } from '../domain/trade-dock.ts';
 import { SIM_HZ } from '../domain/clock.ts';
-import { cargoUsed, fail, MAX_CREDITS, NO_FAUNA, NO_INDUSTRY, NO_PILOT_FIRE, ok, type AsteroidState, type EnemyState, type GameState, type Result } from '../domain/state.ts';
+import { cargoUsed, fail, MAX_CREDITS, NO_FAUNA, NO_INDUSTRY, NO_PILOT_FIRE, ok, type AsteroidState, type GameState, type Result } from '../domain/state.ts';
 import { evaluateFit } from '../domain/stats.ts';
 import { listSpotFees, shipHull, slotTakes, sortedSpots } from '../domain/extra-spots.ts';
-import { keptFireModes, type FireModes } from '../domain/fire-modes.ts';
-import { keptRacks, RACK_STOCK, racksProblem } from '../domain/missile-racks.ts';
+import { keptFireModes, NO_FIRE_MODES, type FireModes } from '../domain/fire-modes.ts';
+import { keptRacks, RACK_STOCK, racksProblem, RESTOCKED } from '../domain/missile-racks.ts';
 import { withOpenedSpots } from '../domain/arcs.ts';
 import { MAX_ACCEPTED } from '../domain/contracts.ts';
 import { lessonsAlreadyLearned } from '../domain/tutorial.ts';
@@ -81,21 +81,22 @@ import { outcomeFlag } from '../domain/encounters.ts';
  * 31 = sigils (M7-SIGILS-01): `systems.sigils` holds each spell's cooldown by socket, the shield hold after a cast,
  *      Fold's and Ripple ward's windows and the spells still resolving (Arc chain, Sunseed). Sigil sockets are hull
  *      slots (`sigil-<n>`) that every older save has empty; its systems start with nothing cast.
- *      Later in 31 (M7-COMBAT-FEEL), without a bump: hostiles may carry `lockTick` (the clean-dodge note); a save
- *      written before it has none, and every hostile loads with 0 (`withLockTicks`).
- *      Later in 31 (M7-COMBAT-FIREMODES), without a bump: `fireModes` on the flown ship and on each parked ship, the
- *      pilot's Auto or Manual choice per gun slot; a save written before it has none, and every gun loads on its
- *      mount's default (`withFireModes`).
- *      Later in 31 (M7-FLIGHT-TURN), without a bump: the ship may carry `spin`, its turn rate in rad/s (the turn now
- *      builds and eases); a save written before it has none and loads as written: `spin` is optional on `ShipState`
- *      too (absent is 0, read so by `stepShip`), so unlike `lockTick` nothing needs filling in.
- *      Later in 31 (M7-COMBAT-HANDSON), without a bump: `systems.racks` (each missile rack's missiles fired since the
- *      last restock and its reload tick) and `systems.pilotFire` (the hostile the pilot last fired on, which the
- *      turrets follow); a save written before them has neither, and loads with every rack full and loaded and the
- *      turrets waiting (`withRacks`).
+ *      Five fields were later added inside 31 without a bump, each optional in the v31 schema: a hostile's `lockTick`
+ *      (M7-COMBAT-FEEL), `fireModes` on the flown ship and each parked ship (M7-COMBAT-FIREMODES), the ship's `spin`
+ *      (M7-FLIGHT-TURN), and `systems.racks` and `systems.pilotFire` (M7-COMBAT-HANDSON). Schema 32 retires that pattern.
+ * 32 = those five fields required (M7-SAVE-V32): a hostile's `lockTick` (the clean-dodge note), the flown ship's `spin`
+ *      (its turn rate, rad/s), `fireModes` on the flown ship and on each parked ship (the pilot's Auto or Manual choice
+ *      per gun slot), `systems.racks` (each missile rack's missiles fired since the last restock and its reload tick)
+ *      and `systems.pilotFire` (the hostile the pilot last fired on, which the turrets follow). The v31 to v32 migration
+ *      is the only place a missing one is filled in: lockTick 0, spin 0, fireModes {} (every gun on its mount's
+ *      default), every rack full and loaded (`RESTOCKED`), the turrets waiting (`NO_PILOT_FIRE`). A v31 save that has
+ *      them keeps them as written. Fire modes and racks on slots a ship no longer has as weapon slots are still dropped on
+ *      every load (`withKeptSlots`), as content can change without a schema change.
+ * A new state field bumps the schema, with a migration and a fixture (.claude/rules/domain.md); no more fields inside a
+ * version without a bump.
  * Every shipped version keeps a migration and a fixture in tests/fixtures.
  */
-export const SAVE_SCHEMA_VERSION = 31;
+export const SAVE_SCHEMA_VERSION = 32;
 
 /** On-disk wrapper (masterplan §05.3). The checksum catches corruption, not tampering. */
 export interface SnapshotEnvelope {
@@ -512,32 +513,46 @@ const stateV30Schema = z.strictObject(stateV30Shape);
  */
 const castSchema = z.strictObject({ id: z.string().regex(/^cast\.\d+$/), kind: z.enum(['arc-chain', 'sunseed']), module: z.string().min(1).max(120), sector: z.string().min(1).max(120), x: finite, y: finite, vx: finite, vy: finite, heading: finite, target: z.string().min(1).max(120).nullable(), bornTick: q, collapseTick: q.nullable() });
 const sigilsSchema = z.strictObject({ ready: z.record(z.string().regex(/^sigil-\d+$/), q), holdUntilTick: q, foldUntilTick: q, wardUntilTick: q, casts: z.array(castSchema).max(8), nextCast: z.number().int().min(1).max(Number.MAX_SAFE_INTEGER) });
-/** A hostile in schema 31: `lockTick` (M7-COMBAT-FEEL, the clean-dodge note) is optional, absent in saves before it. */
-const enemyV31Schema = z.strictObject({ ...enemyV19Schema.shape, lockTick: q.optional() });
 /**
- * Fire modes (M7-COMBAT-FIREMODES), later in 31 without a bump like `lockTick`: the pilot's choice per gun slot on the
- * flown ship and on each parked ship, optional (a save written before it has none: every gun takes its mount's
- * default). Entries that name no weapon slot of the ship are dropped on load (`withFireModes`).
+ * The rest of schema 31 as it was last written. Five fields were added inside 31 without a bump (the pattern retired by
+ * schema 32), so each is optional here: a hostile's `lockTick` (M7-COMBAT-FEEL), the flown ship's `spin`
+ * (M7-FLIGHT-TURN), `fireModes` on the flown ship and on each parked ship (M7-COMBAT-FIREMODES), and `systems.racks` and
+ * `systems.pilotFire` (M7-COMBAT-HANDSON). The v31 to v32 migration fills whichever are absent (`migrateV31toV32`).
  */
+const enemyV31Schema = z.strictObject({ ...enemyV19Schema.shape, lockTick: q.optional() });
+/** The pilot's fire mode per gun slot (src/domain/fire-modes.ts). Entries that name no weapon slot of the ship are dropped on load (`withKeptSlots`). */
 const fireModesSchema = z.record(z.string().min(1).max(120), z.enum(['auto', 'manual'])).refine((m) => Object.keys(m).length <= 64, 'too many fire modes');
-/** The flown ship in schema 31: `spin` (M7-FLIGHT-TURN, the turn rate now) is optional, absent in saves before it. */
-const shipV31Schema = z.strictObject({ ...stateV30Shape.ship.shape, spin: finite.optional() });
 /**
- * Missile racks and the turrets' cue (M7-COMBAT-HANDSON), later in 31 without a bump like `lockTick`: each rack's
- * missiles fired since the last restock and its reload tick, and the hostile the pilot last fired on. Optional (a save
- * written before them has none: every rack full and loaded, the turrets waiting). Racks on slots that are not weapon
- * slots of the ship are dropped on load (`withRacks`); counts and ticks are checked after (`checkHostilesAndScenarios`).
+ * Each missile rack's missiles fired since the last restock and its reload tick (src/domain/missile-racks.ts). Racks on
+ * slots that are not weapon slots of the ship are dropped on load (`withKeptSlots`); counts and ticks are checked after
+ * (`checkHostilesAndScenarios`).
  */
 const racksSchema = z.record(z.string().min(1).max(120), z.strictObject({ spent: z.number().int().min(0).max(RACK_STOCK), readyTick: q, rearmTick: q })).refine((m) => Object.keys(m).length <= 64, 'too many racks');
+/** The hostile the pilot last fired on, which the turrets follow (src/domain/aim.ts). */
 const pilotFireSchema = z.strictObject({ enemy: z.string().min(1).max(120).nullable(), tick: q });
-const stateSchema = z.strictObject({
+const stateV31Shape = {
   ...stateV30Shape,
   schemaVersion: z.literal(31),
-  ship: shipV31Schema,
+  ship: z.strictObject({ ...stateV30Shape.ship.shape, spin: finite.optional() }),
   fireModes: fireModesSchema.optional(),
   hangar: z.array(z.strictObject({ ...stateV30Shape.hangar.element.shape, fireModes: fireModesSchema.optional() })).max(16),
   systems: z.strictObject({ ...stateV30Shape.systems.shape, sigils: sigilsSchema, racks: racksSchema.optional(), pilotFire: pilotFireSchema.optional() }),
   encounter: z.strictObject({ ...stateV30Shape.encounter.shape, enemy: enemyV31Schema.nullable(), wing: z.array(enemyV31Schema).max(MAX_WING) }),
+};
+const stateV31Schema = z.strictObject(stateV31Shape);
+/**
+ * Schema 32 (M7-SAVE-V32): the same fields as the last v31 saves, every one required: a hostile's `lockTick`, the flown
+ * ship's `spin`, `fireModes` on the flown ship and on each parked ship, `systems.racks` and `systems.pilotFire`.
+ */
+const enemyV32Schema = z.strictObject({ ...enemyV19Schema.shape, lockTick: q });
+const stateSchema = z.strictObject({
+  ...stateV31Shape,
+  schemaVersion: z.literal(32),
+  ship: z.strictObject({ ...stateV30Shape.ship.shape, spin: finite }),
+  fireModes: fireModesSchema,
+  hangar: z.array(z.strictObject({ ...stateV30Shape.hangar.element.shape, fireModes: fireModesSchema })).max(16),
+  systems: z.strictObject({ ...stateV30Shape.systems.shape, sigils: sigilsSchema, racks: racksSchema, pilotFire: pilotFireSchema }),
+  encounter: z.strictObject({ ...stateV30Shape.encounter.shape, enemy: enemyV32Schema.nullable(), wing: z.array(enemyV32Schema).max(MAX_WING) }),
 });
 
 /**
@@ -661,7 +676,7 @@ function migrateV13toV14(v13: z.infer<typeof stateV13Schema>, content: Content):
   // The lesson rules read today's state shape: the one colony is shown to them as a one-element list.
   const colonies = v13.colony === null ? [] : [{ ...v13.colony, id: 'colony.1', buildings: v13.colony.buildings.map((b) => ({ ...b, route: null, yard: null })) }];
   // (The chapter 5 lessons read expeditions and the industry state, which v13 saves never had.)
-  const lessons = lessonsAlreadyLearned(content, { ...(v13 as unknown as GameState), schemaVersion: 31, openedSpots: [], spotFees: {}, hostileLog: [], colonies, tutorial, expeditions: [], industry: NO_INDUSTRY, fauna: NO_FAUNA, vaults: [], messageLog: [], edgeRecall: null, pilot: defaultPilot(content.pilot) });
+  const lessons = lessonsAlreadyLearned(content, { ...(v13 as unknown as GameState), schemaVersion: 32, openedSpots: [], spotFees: {}, hostileLog: [], colonies, tutorial, expeditions: [], industry: NO_INDUSTRY, fauna: NO_FAUNA, vaults: [], messageLog: [], edgeRecall: null, pilot: defaultPilot(content.pilot) });
   return { ...v13, schemaVersion: 14, tutorial: { ...tutorial, lessons } };
 }
 
@@ -886,9 +901,46 @@ function migrateV29toV30(v29: z.infer<typeof stateV29Schema>, content: Content):
   return { ...v29, schemaVersion: 30, hostileLog: metScripted(content, v29) };
 }
 
-function migrateV30toV31(v30: z.infer<typeof stateV30Schema>): z.infer<typeof stateSchema> {
+function migrateV30toV31(v30: z.infer<typeof stateV30Schema>): z.infer<typeof stateV31Schema> {
   // v31 (M7-SIGILS-01): every socket is empty, so nothing has been cast.
   return { ...v30, schemaVersion: 31, systems: { ...v30.systems, sigils: { ready: {}, holdUntilTick: 0, foldUntilTick: 0, wardUntilTick: 0, casts: [], nextCast: 1 } } };
+}
+
+type StateV31 = z.infer<typeof stateV31Schema>;
+
+/** Every hostile without a clean-dodge note gets none (0). */
+function withLockTicks(encounter: StateV31['encounter']): z.infer<typeof stateSchema>['encounter'] {
+  const fill = (e: z.infer<typeof enemyV31Schema>): z.infer<typeof enemyV32Schema> => ({ ...e, lockTick: e.lockTick ?? 0 });
+  return { ...encounter, enemy: encounter.enemy === null ? null : fill(encounter.enemy), wing: encounter.wing.map(fill) };
+}
+
+/** A ship without a turn rate is at rest (0): `stepShip` reads an absent one the same way. */
+function withSpin(ship: StateV31['ship']): z.infer<typeof stateSchema>['ship'] {
+  return { ...ship, spin: ship.spin ?? 0 };
+}
+
+/** A ship without fire modes has none chosen (`NO_FIRE_MODES`: every gun on its mount's default). */
+function withFireModes(modes: FireModes | undefined): FireModes {
+  return modes ?? NO_FIRE_MODES;
+}
+
+/** Without racks every rack is full and loaded (`RESTOCKED`); without a cue the turrets wait (`NO_PILOT_FIRE`). */
+function withRacks(systems: StateV31['systems']): z.infer<typeof stateSchema>['systems'] {
+  return { ...systems, racks: systems.racks ?? RESTOCKED, pilotFire: systems.pilotFire ?? NO_PILOT_FIRE };
+}
+
+function migrateV31toV32(v31: StateV31): z.infer<typeof stateSchema> {
+  // v32 (M7-SAVE-V32): the five fields added inside 31 without a bump become required. A v31 save written before any
+  // of them gets its default here, the only place they are filled in; one that has them keeps them as written.
+  return {
+    ...v31,
+    schemaVersion: 32,
+    ship: withSpin(v31.ship),
+    fireModes: withFireModes(v31.fireModes),
+    hangar: v31.hangar.map((sh) => ({ ...sh, fireModes: withFireModes(sh.fireModes) })),
+    systems: withRacks(v31.systems),
+    encounter: withLockTicks(v31.encounter),
+  };
 }
 
 /**
@@ -974,7 +1026,7 @@ function expandRocks(content: Content, saved: z.infer<typeof stateSchema>): Resu
   });
 }
 
-const SCHEMAS = { 1: stateV1Schema, 2: stateV2Schema, 3: stateV3Schema, 4: stateV4Schema, 5: stateV5Schema, 6: stateV6Schema, 7: stateV7Schema, 8: stateV8Schema, 9: stateV9Schema, 10: stateV10Schema, 11: stateV11Schema, 12: stateV12Schema, 13: stateV13Schema, 14: stateV14Schema, 15: stateV15Schema, 16: stateV16Schema, 17: stateV17Schema, 18: stateV18Schema, 19: stateV19Schema, 20: stateV20Schema, 21: stateV21Schema, 22: stateV22Schema, 23: stateV23Schema, 24: stateV24Schema, 25: stateV25Schema, 26: stateV26Schema, 27: stateV27Schema, 28: stateV28Schema, 29: stateV29Schema, 30: stateV30Schema, 31: stateSchema } as const;
+const SCHEMAS = { 1: stateV1Schema, 2: stateV2Schema, 3: stateV3Schema, 4: stateV4Schema, 5: stateV5Schema, 6: stateV6Schema, 7: stateV7Schema, 8: stateV8Schema, 9: stateV9Schema, 10: stateV10Schema, 11: stateV11Schema, 12: stateV12Schema, 13: stateV13Schema, 14: stateV14Schema, 15: stateV15Schema, 16: stateV16Schema, 17: stateV17Schema, 18: stateV18Schema, 19: stateV19Schema, 20: stateV20Schema, 21: stateV21Schema, 22: stateV22Schema, 23: stateV23Schema, 24: stateV24Schema, 25: stateV25Schema, 26: stateV26Schema, 27: stateV27Schema, 28: stateV28Schema, 29: stateV29Schema, 30: stateV30Schema, 31: stateV31Schema, 32: stateSchema } as const;
 
 /** One migration step from version `from` to `from + 1`. The input has been validated against its own version's schema. */
 function migrateStep(from: number, s: unknown, savedAtUtcMs: number, content: Content): unknown {
@@ -1009,6 +1061,7 @@ function migrateStep(from: number, s: unknown, savedAtUtcMs: number, content: Co
     case 28: return migrateV28toV29(s as z.infer<typeof stateV28Schema>, content);
     case 29: return migrateV29toV30(s as z.infer<typeof stateV29Schema>, content);
     case 30: return migrateV30toV31(s as z.infer<typeof stateV30Schema>);
+    case 31: return migrateV31toV32(s as StateV31);
     default: throw new Error(`no migration from save schema ${from}`);
   }
 }
@@ -1019,40 +1072,19 @@ function migrateStep(from: number, s: unknown, savedAtUtcMs: number, content: Co
  * their listed stock, and flag rewards added to missions the save already
  * finished are set. Nothing the player owns is touched.
  */
-/** The state as parsed and migrated, where a hostile's `lockTick` may be absent (saves written before M7-COMBAT-FEEL). */
-type LockTicksOptional = Omit<GameState, 'encounter'> & { readonly encounter: Omit<GameState['encounter'], 'enemy' | 'wing'> & { readonly enemy: OptionalLock | null; readonly wing: readonly OptionalLock[] } };
-type OptionalLock = Omit<EnemyState, 'lockTick'> & { readonly lockTick?: number };
-
-/** The state as parsed and migrated, where the fire modes may be absent (saves written before M7-COMBAT-FIREMODES). */
-type FireModesOptional = Omit<GameState, 'fireModes'> & { readonly fireModes?: FireModes | undefined };
-
 /**
- * The flown ship without fire modes gets none ({}: every gun on its mount's default); on every ship, a mode for a slot
- * the ship does not have as a weapon slot (a content update took it away) is dropped. A parked ship keeps no empty map.
+ * Fire modes and racks only for slots the ship still has as weapon slots (a content update can take a slot away), on
+ * every load after the migrations. It fills nothing: from schema 32 every ship carries both.
  */
-function withFireModes(content: Content, state: FireModesOptional): GameState {
+function withKeptSlots(content: Content, state: GameState): GameState {
+  const fireModes = keptFireModes(content, state, state.fireModes);
+  const racks = keptRacks(content, state, state.systems.racks);
   const hangar = state.hangar.map((sh) => {
-    if (sh.fireModes === undefined) return sh;
-    const { fireModes, ...rest } = sh;
-    const kept = keptFireModes(content, sh, fireModes);
-    return Object.keys(kept).length === 0 ? rest : kept === fireModes ? sh : { ...rest, fireModes: kept };
+    const kept = keptFireModes(content, sh, sh.fireModes);
+    return kept === sh.fireModes ? sh : { ...sh, fireModes: kept };
   });
-  return { ...state, fireModes: keptFireModes(content, state, state.fireModes), hangar };
-}
-
-/** The state as parsed and migrated, where the racks and the turrets' cue may be absent (saves written before M7-COMBAT-HANDSON). */
-type RacksOptional = Omit<GameState, 'systems'> & { readonly systems: Omit<GameState['systems'], 'racks' | 'pilotFire'> & { readonly racks?: GameState['systems']['racks'] | undefined; readonly pilotFire?: GameState['systems']['pilotFire'] | undefined } };
-
-/** Racks full and loaded and the turrets waiting when the save has none; a rack on a slot the ship lacks is dropped. */
-function withRacks(content: Content, state: RacksOptional): GameState {
-  const { racks, pilotFire, ...rest } = state.systems;
-  return { ...state, systems: { ...rest, racks: keptRacks(content, state, racks), pilotFire: pilotFire ?? NO_PILOT_FIRE } } as GameState;
-}
-
-/** Every hostile without a clean-dodge note gets none (0): the only default the optional `lockTick` needs. */
-function withLockTicks(state: LockTicksOptional): GameState {
-  const fill = (e: OptionalLock): EnemyState => ({ ...e, lockTick: e.lockTick ?? 0 });
-  return { ...state, encounter: { ...state.encounter, enemy: state.encounter.enemy === null ? null : fill(state.encounter.enemy), wing: state.encounter.wing.map(fill) } };
+  if (fireModes === state.fireModes && racks === state.systems.racks && hangar.every((sh, i) => sh === state.hangar[i])) return state;
+  return { ...state, fireModes, hangar, systems: { ...state.systems, racks } };
 }
 
 function withNewContent(content: Content, state: GameState): GameState {
@@ -1135,7 +1167,7 @@ export function decodeSave(text: string, content: Content): Result<DecodedSave> 
     migrated = expanded.value;
   }
   for (let v = version; v < SAVE_SCHEMA_VERSION; v++) migrated = migrateStep(v, migrated, envelope.data.savedAtUtcMs, content);
-  const state = withRacks(content, withFireModes(content, withNewContent(content, withLockTicks(migrated as LockTicksOptional))) as RacksOptional);
+  const state = withKeptSlots(content, withNewContent(content, migrated as GameState));
 
   const sector = content.sectors.get(state.sectorId);
   const hull = content.hulls.get(state.hullId);

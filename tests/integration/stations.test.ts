@@ -60,7 +60,7 @@ describe('stations drawn larger, with matching collision and docking', () => {
     const heavy = [...content.hulls.values()].find((h) => h.collisionRadius === widest)!;
     for (const { sector, st } of stations) {
       let s = must(content, createNewGame(content), { type: 'SkipTutorial' });
-      s = { ...s, sectorId: sector.id, hullId: heavy.id, fit: {}, ship: { x: st.x, y: st.y + st.collisionRadius + heavy.collisionRadius + 1, vx: 0, vy: 0, heading: 0, throttle: 0 } };
+      s = { ...s, sectorId: sector.id, hullId: heavy.id, fit: {}, ship: { x: st.x, y: st.y + st.collisionRadius + heavy.collisionRadius + 1, vx: 0, vy: 0, heading: 0, throttle: 0, spin: 0 } };
       expect(must(content, s, { type: 'Dock', station: st.id }).dockedAt, st.id).toBe(st.id);
     }
   });

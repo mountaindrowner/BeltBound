@@ -51,8 +51,8 @@ describe('save schema 29: the fee paid for each opened spot', () => {
   it('a v28 save written by the 4bdb869 build (Jackal with extra-1, Kestrel with both spots, Needle with none) gets list fees in hull order', () => {
     const { raw, s } = loadFixture();
     expect(raw.schemaVersion).toBe(28);
-    expect(SAVE_SCHEMA_VERSION).toBe(31);
-    expect(s.schemaVersion).toBe(31);
+    expect(SAVE_SCHEMA_VERSION).toBe(32);
+    expect(s.schemaVersion).toBe(32);
     // The flown Jackal: its one spot at the Jackal's first list fee.
     expect(s.hullId).toBe(JACKAL);
     expect(s.openedSpots).toEqual(['extra-1']);
@@ -64,8 +64,10 @@ describe('save schema 29: the fee paid for each opened spot', () => {
     expect(kestrel!.spotFees).toEqual({ 'extra-1': 500, 'extra-2': 750 });
     expect(needle!.spotFees).toEqual({});
     // Everything else is as written.
-    for (const k of ['tick', 'ship', 'credits', 'hullId', 'fit', 'fitVersion', 'openedSpots', 'modules', 'rng', 'cargo', 'dockedAt', 'reputation'] as const) expect(s[k], k).toEqual(raw[k]);
-    expect(s.hangar.map(({ spotFees, ...h }) => (void spotFees, h))).toEqual(raw.hangar);
+    // (v32 gives the ship a turn rate of 0 and every ship no fire mode chosen: a v28 save never held either.)
+    for (const k of ['tick', 'ship', 'credits', 'hullId', 'fit', 'fitVersion', 'openedSpots', 'modules', 'rng', 'cargo', 'dockedAt', 'reputation'] as const) expect(s[k], k).toEqual(k === 'ship' ? { ...raw.ship, spin: 0 } : raw[k]);
+    expect(s.hangar.every((h) => Object.keys(h.fireModes).length === 0)).toBe(true);
+    expect(s.hangar.map(({ spotFees, fireModes, ...h }) => (void spotFees, void fireModes, h))).toEqual(raw.hangar);
     assertInvariants(content, s);
     const back = decodeSave(encodeSave(s, 9, 2, content), content);
     expect(back.ok && back.value.state).toEqual(s);
