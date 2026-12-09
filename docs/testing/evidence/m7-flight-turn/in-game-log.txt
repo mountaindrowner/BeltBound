@@ -1,0 +1,24 @@
+start: {"x":0,"y":55,"vx":0,"vy":0,"heading":0,"throttle":0,"spin":0}
+rest-180 (keys KeyS+Space), crops centred 0 units ahead of the start's stern pivot:
+  0.27s heading 5° spin 1.80 speed 0 pivot moved 0.0
+  0.48s heading 57° spin 4.20 speed 0 pivot moved 0.0
+  0.64s heading 113° spin 4.20 speed 0 pivot moved 0.0
+  0.77s heading 162° spin 4.20 speed 0 pivot moved 0.0
+  0.96s heading 178° spin 1.94 speed 0 pivot moved 0.0
+  1.13s heading 180° spin 0.00 speed 0 pivot moved 0.0
+  1.30s heading 180° spin 0.00 speed 0 pivot moved 0.0
+  1.41s heading 180° spin 0.00 speed 0 pivot moved 0.0
+  1.52s heading 180° spin 0.00 speed 0 pivot moved 0.0
+at cruise: {"x":-129.13470641173058,"y":-159.7088077385584,"vx":-12.283131216126275,"vy":-108.37279393512564,"heading":-2.168404344971009e-19,"throttle":0,"spin":0}
+cruise-180 (keys KeyS), crops centred 60 units ahead of the start's stern pivot:
+  0.07s heading -0° spin 0.00 speed 108 pivot moved 3.6
+  0.30s heading 10° spin 2.71 speed 108 pivot moved 14.4
+  0.47s heading 57° spin 4.20 speed 108 pivot moved 36.0
+  0.63s heading 97° spin 4.20 speed 108 pivot moved 54.1
+  0.86s heading 138° spin 4.20 speed 100 pivot moved 71.4
+  0.98s heading 180° spin 1.03 speed 69 pivot moved 90.7
+  1.13s heading 180° spin 0.00 speed 49 pivot moved 98.1
+  1.31s heading 180° spin 0.00 speed 29 pivot moved 102.8
+  1.48s heading 180° spin 0.00 speed 6 pivot moved 104.9
+  1.60s heading 180° spin 0.00 speed 27 pivot moved 102.2
+page errors: none

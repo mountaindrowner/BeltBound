@@ -9,6 +9,7 @@ import { createNewGame } from '../../src/domain/new-game.ts';
 import { ROCK_FORMS } from '../../src/domain/rock-looks.ts';
 import { buildArt } from '../art/lib/build.ts';
 import { expectedHullArcs, HULL_ARCS_PATH } from '../art/hull-arcs.ts';
+import { expectedHullTurning, HULL_TURNING_PATH } from '../art/hull-turning.ts';
 import { ENCOUNTER_PROPS, TRAFFIC_SPRITES } from '../../src/render/station-traffic.ts';
 
 const errors: string[] = [];
@@ -22,6 +23,8 @@ try {
   for (const hull of content.hulls.values()) need(hull.sprite, hull.id);
   // Gun and mining-emitter arcs are cast from the compiled hulls (M6-COMBAT-05): the tracked file must match the art.
   if (readFileSync(HULL_ARCS_PATH, 'utf8') !== expectedHullArcs(errors, art)) errors.push('content/hull-arcs.json differs from the art: run node tools/art/hull-arcs.ts');
+  // Each hull's length and turn pivot are measured from the art too (M7-FLIGHT-TURN).
+  if (readFileSync(HULL_TURNING_PATH, 'utf8') !== expectedHullTurning(errors, art)) errors.push('content/hull-turning.json differs from the art: run node tools/art/hull-turning.ts');
   // Every look the rock rule can pick (src/domain/rock-looks.ts: three forms, plain and rich) for every size of every resource.
   for (const r of content.resources.values()) for (const size of ['small', 'medium', 'large']) for (const form of ROCK_FORMS) for (const rich of ['', '-rich']) need(`${r.asteroidSprite}.${size}${form === '' ? '' : `-${form}`}${rich}`, r.id);
   for (const sector of content.sectors.values()) {

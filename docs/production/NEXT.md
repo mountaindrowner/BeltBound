@@ -46,6 +46,13 @@ Done: sound (synthesised prototype cues, music layers, mixer, measured levels); 
 - Measure the pose compose cost on a phone in a busy fight (estimated well under 1 ms per new pose; poses are cached).
 - The Kestrel nozzle flare reads as two splayed lobes at 4x; try a 1 px widen of the nozzle mouth instead.
 
+## M7-FLIGHT-TURN: turning from the stern (owner 2026-12-09, "turning is too much on a dime")
+
+- **Built, candidate (branch `m7-flight-turn`, STATUS 2026-12-09):** ships turn about a point near the stern (40% of the hull's length behind the middle, measured from the art) and the turn rate builds and eases (ramp 0.12 s for small hulls to 0.47 s for a Dominion; same top rate). Owner: fly a Kestrel and a big hull and say whether it still feels on a dime; the knobs are `TURN_RAMP` in `src/domain/flight.ts` and `PIVOT_SHARE` in `tools/art/hull-turning.ts`.
+- If more weight is wanted on small ships, the dodge window (`DODGE`, `src/domain/dodge.ts`) needs retuning with it: a 0.19 s Kestrel ramp made a full stick from the glow too late.
+- Hostiles still turn instantly to face their motion (their own model in `src/domain/combat.ts`). Giving them the same ramp and stern pivot is a separate ticket once the combat work settles.
+- Not checked: the touch stick, a phone, a capital turning beside a dock.
+
 ## M7 combat polish follow-ups (2026-12-08)
 
 - The Kestrel has no signature magic piece: the owner removed the stone between the prongs ("too big, jammed in between"). It needs a smaller replacement piece later that fits the gap without touching the forks (owner review).

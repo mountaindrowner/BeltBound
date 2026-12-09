@@ -391,7 +391,6 @@ Owner instruction: "make sure that every section is massive, large, explorable. 
 | Target card | Tries its home beside the actions, the other side, then high on either side; moves when its target's screen circle (plus 10 px) is under it, holds its place while clear, and shrinks to name and telegraph when every place is covered | phone screenshots |
 | Fleet events and touch | Only docking, undocking and conversations drop the held touch; a fleet ship's trip only refreshes the Hangar | — |
 
-
 ## 2026-11-28 — PixelLab batch 3 (chapter 5)
 
 | Topic | Decision | Revisit when |
@@ -420,7 +419,6 @@ Owner instruction: "make sure that every section is massive, large, explorable. 
 | Balance notes for the owner | Haul by route (game minutes from 5.2's start): escort in a Kestrel 35.5 min (+22.7k beyond the reward), trips in a Mule 18.9 min (+31.9k), specimens 16.9 min (+44.1k, the most lucrative), fleet 9.3 min of active time (+23.4k). Chapter rewards 40,000 Cr plus 20–45k from the haul; a focused run is much faster than the masterplan's 4 hours | balance pass |
 | PixelLab batch 3 spend | 44 calls, 221 generations of the 600 cap (part 1: 101; part 2: 120 including two paid rerolls); 379 remain | — |
 | Test timeouts | Tests that compile the whole art set inside a test carry `{ timeout: 30_000 }`; assertions unchanged | — |
-
 
 ## 2026-11-28 — PixelLab batch 4 (chapter 6)
 
@@ -625,7 +623,6 @@ Owner instruction: "make sure that every section is massive, large, explorable. 
 | Defeat | Most of the game: disabled and robbed, shown cinematically; much later, enemies can kill and death reloads the latest save | design paper |
 | Base building | A design paper first for building upgrades and the visual home rock (conduits, power, flows), with a visual design language | owner review of the paper |
 | Phases | P1–P10 accepted as the order of the playtest work | owner |
-
 
 ## 2026-12-04 — combat clarity (M6-COMBAT-03; no schema change)
 
@@ -858,7 +855,6 @@ The owner answered the M6-HARDPOINTS-01 and -02 questions: (1) "with fists" mean
 | Where it shows | The Hangar detail of a parked ship with opened spots, in its facts beside Sell: "Includes half the yard fee for 1 extra spot (850 Cr)" (plural "fees … spots"); the word "half" follows `resalePermille`. Sell's price includes the refund | owner on a phone |
 | PIP's lesson | `lesson.extra-spots` unchanged: the resale note belongs at the broker, the detail is at 27 of its 30 words, and the lesson is voiced | — |
 | Ship builder | `docs/design/ship-builder.md` parked by the owner on 2026-12-05; nothing else in the paper changed | owner picks it up |
-
 
 ## 2026-12-05 — the key stats always on screen; the header's small print folds for PIP (M6-UI-MOBILE-03)
 
@@ -1125,3 +1121,15 @@ Owner: "Like Kestrel, when it slows, it pushes back. If it speeds up, it pushes 
 - **Parts are cut from the existing sprite, never redrawn:** the rest pose is the hull sprite pixel for pixel (tested), so a hull without a manifest, a ship at rest, off screen or under Reduce motion draws exactly as before.
 - **One lit image per ship:** a moved pose is composed into a small cached texture with its own light data, rather than many part sprites, so tint, alpha, depth and lighting work unchanged.
 - **The Taproot is a concept hull recipe** (`hull.chantry.taproot`, the Chantry concept), compiled for the showcase and not flown in the game.
+
+## 2026-12-09 — ships turn from the stern, and the turn builds and eases (M7-FLIGHT-TURN)
+
+Owner: "I also think turning is too much on a dime. Like the whole ship turns from the center axis, but really it should be turning from the back." Lead's and agent's choices, going ahead unless the owner overrules:
+
+- **The pivot is measured, not hand-set:** 40% of the hull's length behind the middle of its art (`PIVOT_SHARE`; the brief said 35-45%), from the compiled sprites by `tools/art/hull-turning.ts` into `content/hull-turning.json`, checked against the art by `validate:content`. Kestrel 16 px behind its centre (length 48), Jackal 21 (53), Mule 25 (68), Titan 42 (107), Dominion 70 (178). No existing size field matched the art (`collisionRadius` is a hitbox).
+- **Only the turn moves the centre:** each tick the centre shifts so the pivot stays put. Collisions, the camera, docking and the guns still use the centre.
+- **Same top turn rate for every hull (4.2 rad/s, as before); the ramp is by length:** 0.04 s plus 0.0024 s per pixel, held to 0.12 to 0.5 s, so small ships ramp fast and big ships slower. Let go, the spin dies twice as fast as it builds. A longer small-ship ramp (0.19 s for the Kestrel) was tried and dropped: it broke the clean dodge from the glow for hulls without STRAFE.
+- **Numbers (from rest and at cruise are the same; full stick):** time to 90° before → after: Gnat 0.40 → 0.47 s, Kestrel 0.40 → 0.50, Jackal 0.40 → 0.50, Mule 0.40 → 0.53, Titan 0.40 → 0.63, Dominion 0.40 → 0.77. To 180°: all 0.77 before; after 0.83, 0.87, 0.87, 0.90, 1.00 and 1.17 s.
+- **No extra forward carry:** the model already keeps momentum through a turn (thrust only along the nose), so a hard turn at speed swings out. A Kestrel's 180 at cruise carries its stern 105 units on (the old centre 98) and 41 to the side.
+- **Hostiles, allies, escorts and traffic keep their own motion:** none of them uses the flight step (they turn to face their velocity in `src/domain/combat.ts` and the renderer), so there was nothing to switch over, and combat.ts belongs to the parallel combat work. The player and the wilds-edge autopilot share the new step; the edge, docking and balance-agent runs still reach their targets.
+- **Saves, no schema bump:** `spin` is optional on the ship in schema 31 and absent means 0. It is optional on `ShipState` too (hostile code builds ship-like states without it), so unlike `lockTick` nothing is filled in on load and old saves load exactly as written.

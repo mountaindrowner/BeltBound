@@ -1,8 +1,8 @@
-import type { ArcDef, AuraSigilDef, CombatRulesDef, Content, HullClass, HullMountKind, ModuleDef, ModuleSize, SpellSigilDef, TypeTable, WeaponDef } from './content-types.ts';
+import type { ArcDef, AuraSigilDef, CombatRulesDef, Content, HullClass, HullMountKind, HullTurningDef, ModuleDef, ModuleSize, SpellSigilDef, TypeTable, WeaponDef } from './content-types.ts';
 import { DAMAGE_TYPES } from './content-types.ts';
 import { defencesFor, type Defences } from './damage.ts';
 import { SIM_HZ } from './clock.ts';
-import type { FlightProfile } from './flight.ts';
+import { turnRampSeconds, type FlightProfile } from './flight.ts';
 import type { GameState } from './state.ts';
 import { hullOf, slotTakes } from './extra-spots.ts';
 
@@ -75,6 +75,8 @@ export interface ShipStats {
   readonly boarding: number;
   readonly security: number;
   readonly hullClass: HullClass;
+  /** The hull's length and turn pivot (content/hull-turning.json, M7-FLIGHT-TURN): how it turns in `flightProfile`. */
+  readonly turning: HullTurningDef;
 }
 
 /** Crew security by hull size (masterplan: crew abstracted into ratings). */
@@ -210,6 +212,7 @@ export function evaluateFit(content: Content, hullId: string, fittedModuleIds: r
     security: SECURITY_BY_CLASS[hull.class],
     boarding: pod > 0 ? SECURITY_BY_CLASS[hull.class] + pod : 0,
     hullClass: hull.class,
+    turning: hull.turning,
   };
 }
 
@@ -251,14 +254,19 @@ export function slotBlocker(content: Content, hullId: string, slotId: string, mo
   return null;
 }
 
-/** Provisional Kestrel handling (see ADR 0001); modules scale speed and thrust together. */
-const BASE_PROFILE: FlightProfile = Object.freeze({ maxSpeed: 110, acceleration: 150, brakeDeceleration: 220, coastDeceleration: 28, turnRate: 4.2 });
+/** Provisional Kestrel handling (see ADR 0001); modules scale speed and thrust together. The turn ramp and pivot come from the hull (`flightProfile`). */
+const BASE_PROFILE: Omit<FlightProfile, 'turnAcceleration' | 'pivotAft'> = Object.freeze({ maxSpeed: 110, acceleration: 150, brakeDeceleration: 220, coastDeceleration: 28, turnRate: 4.2 });
 
-/** `enginesPermille`: a knocked-out engine subsystem (masterplan "engines disabled reduce thrust 75%") scales thrust and top speed. */
+/**
+ * `enginesPermille`: a knocked-out engine subsystem (masterplan "engines disabled reduce thrust 75%") scales thrust and top speed.
+ * Turning (M7-FLIGHT-TURN): every hull keeps the same top turn rate; a longer hull takes longer to spin up to it and to
+ * ease out of it (`turnRampSeconds`) and turns about its own stern pivot (content/hull-turning.json).
+ */
 export function flightProfile(stats: ShipStats, engines: { readonly speedPermille: number; readonly thrustPermille: number } | null = null): FlightProfile {
   // Faster hulls also accelerate harder, so every ship takes about the same time to reach top speed.
   const k = stats.maxSpeed / BASE_PROFILE.maxSpeed;
   const speed = engines === null ? 1 : engines.speedPermille / 1000;
   const thrust = engines === null ? 1 : engines.thrustPermille / 1000;
-  return { ...BASE_PROFILE, maxSpeed: BASE_PROFILE.maxSpeed * k * speed, acceleration: BASE_PROFILE.acceleration * k * thrust };
+  const turnAcceleration = BASE_PROFILE.turnRate / turnRampSeconds(stats.turning.lengthPx);
+  return { ...BASE_PROFILE, maxSpeed: BASE_PROFILE.maxSpeed * k * speed, acceleration: BASE_PROFILE.acceleration * k * thrust, turnAcceleration, pivotAft: stats.turning.pivotAftPx };
 }

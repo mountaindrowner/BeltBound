@@ -275,7 +275,7 @@ function execute(content: Content, state: GameState, command: Command): Exec {
         target: station.id,
         mining: { active: false, accumulator: 0 },
         combat: { ...state.combat, firing: false },
-        ship: { ...state.ship, vx: 0, vy: 0, throttle: 0 },
+        ship: { ...state.ship, vx: 0, vy: 0, throttle: 0, spin: 0 },
       };
       // Docking shows the board and the market: both are remembered (masterplan 3.1: learn spreads).
       // Quest cargo due here is handed over (src/domain/rescue.ts: a rescued probe).
@@ -432,7 +432,7 @@ function execute(content: Content, state: GameState, command: Command): Exec {
       const events: GameEvent[] = [];
       if (state.mining.active) events.push({ type: 'MiningStopped', reason: 'manual' });
       events.push({ type: 'DialogueOpened', dialogue: dialogue.id });
-      return done({ ...state, dialogue: { id: dialogue.id, node }, mining: { active: false, accumulator: 0 }, ship: { ...state.ship, vx: 0, vy: 0, throttle: 0 } }, ...events);
+      return done({ ...state, dialogue: { id: dialogue.id, node }, mining: { active: false, accumulator: 0 }, ship: { ...state.ship, vx: 0, vy: 0, throttle: 0, spin: 0 } }, ...events);
     }
 
     case 'ResolveChoice': {
