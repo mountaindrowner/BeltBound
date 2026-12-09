@@ -91,9 +91,10 @@ export function autoGunCount(content: Content, state: GameState): number {
  * that is held, never toggled (the app sends the held groups while the finger is down). `holding`: the finger is down,
  * so it reads as firing. `autoGuns`: guns set to Auto (`autoGunCount`); with any, the reason says the turrets follow.
  */
-export function withHandsOnFire(view: TargetView | null, autoGuns = 0, holding = false): TargetView | null {
+export function withHandsOnFire(view: TargetView | null, autoGuns = 0, holding = false, styleReason: string | null = null): TargetView | null {
   if (view === null || (view.action.kind !== 'attack' && view.action.kind !== 'cease') || !view.action.enabled) return view;
-  const reason = autoGuns > 0 ? FIRE_MODE_WORDS.holdReasonTurrets : FIRE_MODE_WORDS.holdReason;
+  // A combat style's own words on FIRE (M7-COMBAT-STYLES: the aim stick, the charge), else Hold to fire's.
+  const reason = styleReason ?? (autoGuns > 0 ? FIRE_MODE_WORDS.holdReasonTurrets : FIRE_MODE_WORDS.holdReason);
   return { ...view, action: holding ? { kind: 'cease', label: 'FIRE', enabled: true, reason } : { kind: 'attack', label: 'FIRE', enabled: true, reason } };
 }
 

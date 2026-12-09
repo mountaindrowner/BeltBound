@@ -263,3 +263,67 @@ export function manualGunsOn(guns: readonly ManualGun[], enemyId: string): Fitte
 export function manualShot(g: ManualGun, tick: number, stagger: number): boolean {
   return g.firing && firesOn(g.weapon.def, tick, g.index * stagger);
 }
+
+/**
+ * B. Aim stick (M7-COMBAT-STYLES, docs/design/combat-variants-2026-12.md): on a touch screen FIRE is a second stick. A
+ * drag points the guns from the ship; the aim point sits on the drag's line at the reach of the longest gun, unless a
+ * hostile (or a part, a limb being one) lies near that line within reach, when the aim snaps onto it. Pure: the app
+ * feeds the result to the same `SetAim` and `FireGroups` commands the PC mouse uses, so the combat rules do not change.
+ */
+
+/** How far off the drag's line (radians, past the hostile's own size seen from the ship) a hostile still takes the aim: about 11 degrees. */
+export const STICK_SNAP_RADIANS = 0.2;
+/** The aim point's distance with no gun to measure by (a ship with only missile racks or none). */
+export const STICK_REACH_DEFAULT = 200;
+/** A tap on the aim stick fires this long a burst at the target, counted from the lift (0.6 s). */
+export const STICK_BURST_TICKS = Math.round(0.6 * SIM_HZ);
+
+/** Where the aim stick points: the point, and the hostile it snapped onto (null: open space along the line). */
+export interface StickAim {
+  readonly x: number;
+  readonly y: number;
+  readonly snapped: string | null;
+}
+
+/** The reach the aim stick measures by: the longest gun's range (not a missile rack's), else the default. */
+export function stickReach(stats: Pick<ShipStats, 'weapons'>): number {
+  let reach = 0;
+  for (const w of stats.weapons) if (w.def.missile === null && w.def.range > reach) reach = w.def.range;
+  return reach > 0 ? reach : STICK_REACH_DEFAULT;
+}
+
+/**
+ * The aim for a drag of (dx, dy) on the aim stick (screen and world share their axes: x east, y south). The hostile
+ * snapped onto is the one within `reach` (plus its size) and inside the snap angle whose edge is closest to the line,
+ * the nearer first on a tie, then by id, so the same drag always gives the same aim. Null for a drag with no direction
+ * or a non-finite one.
+ */
+export function stickAim(content: Content, state: Pick<GameState, 'ship' | 'encounter'>, reach: number, dx: number, dy: number): StickAim | null {
+  if (!Number.isFinite(dx) || !Number.isFinite(dy) || !Number.isFinite(reach) || reach <= 0) return null;
+  const len = Math.hypot(dx, dy);
+  if (len === 0) return null;
+  const ux = dx / len;
+  const uy = dy / len;
+  let best: EnemyState | null = null;
+  let bestOff = Infinity;
+  let bestD = Infinity;
+  for (const e of hostiles(state as GameState)) {
+    if (e.hull <= 0) continue;
+    const r = (content.enemies.get(e.def)?.collisionRadius ?? 0) + RETICLE_SLACK;
+    const ex = e.x - state.ship.x;
+    const ey = e.y - state.ship.y;
+    const d = Math.hypot(ex, ey);
+    if (d === 0 || d > reach + r) continue;
+    const angle = Math.acos(Math.max(-1, Math.min(1, (ex * ux + ey * uy) / d)));
+    // Off the line by its edge, not its centre: a big hull takes a wider aim.
+    const off = Math.max(0, angle - Math.asin(Math.min(1, r / d)));
+    if (off > STICK_SNAP_RADIANS) continue;
+    if (off < bestOff || (off === bestOff && (d < bestD || (d === bestD && best !== null && e.id < best.id)))) {
+      best = e;
+      bestOff = off;
+      bestD = d;
+    }
+  }
+  if (best !== null) return { x: best.x, y: best.y, snapped: best.id };
+  return { x: state.ship.x + ux * reach, y: state.ship.y + uy * reach, snapped: null };
+}

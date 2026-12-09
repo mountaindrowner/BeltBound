@@ -26,7 +26,7 @@ import { brackets, firingMarks, lockNotches, notchesShown, snapFor, type Segment
 import { arcsContain, gunArcs } from '../domain/arc-set.ts';
 import { autoFireHostile, pilotGuns } from '../domain/aim.ts';
 import { reticleView } from '../application/aim-views.ts';
-import { RETICLE_REACH, reticleRects } from './aim-reticle.ts';
+import { aimLineDots, RETICLE_COLOURS, RETICLE_REACH, reticleRects } from './aim-reticle.ts';
 import { addChunks, bigHitOf, chunkAlpha, chunkSize, dodgeStreaks, DODGE_CUE_MS, hitstop, KILL_MARK_MS, KILL_SHAKE, killDebris, killKick, killMark, NO_HITSTOP, shotLineAlpha, stepChunks, type BigHit, type DriftChunk, type HitstopMemory } from './hit-juice.ts';
 import { lockedOn } from '../domain/dodge.ts';
 import type { ArcDef, EnemyDef, MountKind } from '../domain/content-types.ts';
@@ -145,6 +145,11 @@ export interface FlightSceneDeps {
   readonly zoomView: (zoom: number) => void;
   /** Experiment (M6-ART-EXP, `?normals=1`): light normal-mapped sprites from their PixelLab normal maps. Off by default. */
   readonly normalMaps?: boolean;
+  /**
+   * B. Aim stick (M7-COMBAT-STYLES): a finger is dragging the aim stick, so the aim line shows from the ship to the aim
+   * point. Absent or false: no line.
+   */
+  readonly aimLine?: () => boolean;
 }
 
 /** One piece of an explosion: drifts, spins and fades. Render-only. */
@@ -1868,6 +1873,15 @@ export class FlightScene extends Phaser.Scene {
     const view = reticleView(game.content, state, game.aim);
     const x = Math.round(view.x);
     const y = Math.round(view.y);
+    // B. Aim stick: a dotted line from the ship to the aim, violet while a gun can bear that way, grey where none can.
+    if (this.deps.aimLine?.() === true) {
+      const bears = view.marks.some((m) => m.group !== 'missiles' && m.bearing > 0);
+      const colour = bears ? RETICLE_COLOURS.bears : RETICLE_COLOURS.cannot;
+      for (const d of aimLineDots(state.ship.x, state.ship.y, view.x, view.y)) {
+        g.fillStyle(RETICLE_COLOURS.rim, 1).fillRect(d.x - 1, d.y - 1, 3, 3);
+        g.fillStyle(colour, 1).fillRect(d.x, d.y, 1, 1);
+      }
+    }
     for (const r of reticleRects(view.marks, view.on !== null, view.auto)) g.fillStyle(r.colour, 1).fillRect(x + r.x, y + r.y, r.w, r.h);
   }
 

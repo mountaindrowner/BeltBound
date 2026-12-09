@@ -2,6 +2,8 @@ import { actionBar, alertIcon, chipHint, distanceText, heatIcon, KIND_ICON, STAT
 import { fireLook, type CombatAlert } from '../application/combat-clarity.ts';
 import type { GunneryView } from '../application/aim-views.ts';
 import { PressButtons } from './press.ts';
+import { AimStick, type AimStickView } from '../platform/input/aim-stick.ts';
+import type { CombatStyle } from '../application/combat-styles.ts';
 import type { StickView } from '../platform/input/touch-controls.ts';
 import type { Rect } from '../render/edge-markers.ts';
 import { el } from './dom.ts';
@@ -150,6 +152,10 @@ export class Hud {
   private readonly press = new PressButtons();
   /** FIRE is held, not toggled (Hands-on on a touch screen); set by the app each frame. */
   private fireHold = false;
+  /** The combat style flown (M7-COMBAT-STYLES): under `stick` FIRE is also the aim stick; set by the app each frame. */
+  private fireStyle: CombatStyle = 'hold';
+  /** B. Aim stick: the finger on FIRE, tracked by its pointer id (src/platform/input/aim-stick.ts). */
+  private readonly aimStick = new AimStick();
   private gunnery: GunneryView | null = null;
   private readonly acts: Readonly<Record<ActionSlotId, HTMLButtonElement>> = { main: el('btn-action'), second: el('btn-action2'), third: el('btn-action3') };
   private readonly toast = el('toast');
@@ -176,6 +182,28 @@ export class Hud {
     // The context buttons: a tap (down and up on it, by its own pointer), or a hold while hands-on FIRE is on it.
     for (const [slot, button] of Object.entries(this.acts) as [ActionSlotId, HTMLButtonElement][])
       this.press.bind(button, `act-${slot}`, () => (this.isFire(button) ? 'hold' : 'tap'), { tap: () => callbacks.onAction(slot), holdStart: () => callbacks.onFireHold(true), holdEnd: () => callbacks.onFireHold(false) });
+    // B. Aim stick (M7-COMBAT-STYLES): the finger that lands on FIRE also drives the aim stick. The press router has
+    // already captured its pointer, so its moves come here wherever it slides; other fingers never reach it.
+    for (const button of Object.values(this.acts)) {
+      button.addEventListener('pointerdown', (e) => {
+        if (this.fireStyle === 'stick' && this.isFire(button)) this.aimStick.down(e.pointerId, e.clientX, e.clientY, e.timeStamp);
+        this.drawStick(button);
+      });
+      button.addEventListener('pointermove', (e) => {
+        this.aimStick.move(e.pointerId, e.clientX, e.clientY);
+        this.drawStick(button);
+      });
+      button.addEventListener('pointerup', (e) => {
+        this.aimStick.up(e.pointerId, e.timeStamp);
+        this.drawStick(button);
+      });
+      const cancel = (e: PointerEvent): void => {
+        this.aimStick.cancel(e.pointerId);
+        this.drawStick(button);
+      };
+      button.addEventListener('pointercancel', cancel);
+      button.addEventListener('lostpointercapture', cancel);
+    }
     el('btn-pause').addEventListener('click', () => callbacks.onMenu());
     // Combat tech acts as the finger lands, whatever other fingers are doing.
     this.press.bind(this.scan, 'scan', () => 'press', { press: () => callbacks.onScan() });
@@ -229,7 +257,7 @@ export class Hud {
   }
 
   setFlightVisible(visible: boolean): void {
-    if (!visible && !this.hud.hidden) this.press.cancelAll();
+    if (!visible && !this.hud.hidden) this.cancelPresses();
     this.hud.hidden = !visible;
   }
 
@@ -238,6 +266,48 @@ export class Hud {
     if (on === this.fireHold) return;
     this.fireHold = on;
     for (const slot of Object.keys(this.acts)) this.press.release(`act-${slot}`);
+    this.stopStick();
+  }
+
+  /** The combat style flown (M7-COMBAT-STYLES): what a finger on FIRE does. A change drops a drag in progress. */
+  setFireStyle(style: CombatStyle): void {
+    if (style === this.fireStyle) return;
+    this.fireStyle = style;
+    this.stopStick();
+    this.stage.dataset['fireStyle'] = style;
+  }
+
+  /** B. Aim stick: where the finger on FIRE is (idle when none, or under another style). */
+  get stick(): AimStickView {
+    return this.aimStick.view;
+  }
+
+  /** B. Aim stick: quick taps on FIRE since the last call (each fires a short burst). */
+  takeStickTaps(): number {
+    return this.aimStick.takeTaps();
+  }
+
+  private stopStick(): void {
+    this.aimStick.cancelAll();
+    for (const b of Object.values(this.acts)) this.drawStick(b);
+  }
+
+  /** The aim stick's knob on FIRE: offset by the drag while aiming, gone otherwise. */
+  private drawStick(button: HTMLButtonElement): void {
+    const v = this.aimStick.view;
+    const on = this.fireStyle === 'stick' && this.isFire(button) && v.phase !== 'idle';
+    const phase = on ? v.phase : '';
+    if ((button.dataset['stick'] ?? '') !== phase) button.dataset['stick'] = phase;
+    let knob = button.querySelector<HTMLElement>('.stick-knob');
+    if (on && knob === null) {
+      knob = Object.assign(document.createElement('i'), { className: 'stick-knob' });
+      knob.setAttribute('aria-hidden', 'true');
+      button.append(knob);
+    }
+    if (knob === null) return;
+    knob.hidden = !on;
+    knob.style.setProperty('--sx', `${Math.round(v.dx)}px`);
+    knob.style.setProperty('--sy', `${Math.round(v.dy)}px`);
   }
 
   /** Who is firing under Hands-on (main guns, turrets), shown on FIRE; null under All automatic. */
@@ -253,6 +323,7 @@ export class Hud {
   /** Drop every finger on the HUD's buttons (a panel opened, the window lost focus): a held FIRE lets go. */
   cancelPresses(): void {
     this.press.cancelAll();
+    this.stopStick();
   }
 
   /** A context button that is FIRE and held under Hands-on. */
@@ -547,7 +618,11 @@ export class Hud {
       delete b.dataset['look'];
     }
     // A held FIRE whose button became something else (the target died, a prize to board) lets go.
-    for (const [slot, b] of Object.entries(this.acts) as [ActionSlotId, HTMLButtonElement][]) if (b !== fireButton || b.hidden) this.press.release(`act-${slot}`);
+    for (const [slot, b] of Object.entries(this.acts) as [ActionSlotId, HTMLButtonElement][])
+      if (b !== fireButton || b.hidden) {
+        this.press.release(`act-${slot}`);
+        if (b.dataset['stick']) this.stopStick();
+      }
     if (fireButton) {
       // Hands-on (M7-COMBAT-HANDSON): who is firing, on the button: your main guns while you hold, the turrets after.
       const g = this.gunnery;

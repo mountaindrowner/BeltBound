@@ -93,3 +93,22 @@ export function reticleRects(marks: readonly ReticleMark[], onHostile: boolean, 
   }
   return [...rims, ...lit];
 }
+
+/** B. Aim stick's line (M7-COMBAT-STYLES): one dot every this many pixels, starting this far out from the ship. */
+export const AIM_LINE_STEP = 5;
+const AIM_LINE_START = 14;
+
+/**
+ * The aim line's dots from the ship at (sx, sy) toward the aim point, whole pixels, stopping short of the reticle's own
+ * reach so the line never runs into its arms. Empty when the point is too close.
+ */
+export function aimLineDots(sx: number, sy: number, tx: number, ty: number): { x: number; y: number }[] {
+  const dx = tx - sx;
+  const dy = ty - sy;
+  const len = Math.hypot(dx, dy);
+  const end = len - RETICLE_REACH - 2;
+  if (!Number.isFinite(len) || end <= AIM_LINE_START) return [];
+  const out: { x: number; y: number }[] = [];
+  for (let t = AIM_LINE_START; t <= end; t += AIM_LINE_STEP) out.push({ x: Math.round(sx + (dx * t) / len), y: Math.round(sy + (dy * t) / len) });
+  return out;
+}

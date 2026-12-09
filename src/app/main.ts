@@ -48,8 +48,8 @@ import { renderAll, WebAudioEngine } from '../platform/audio/web-audio-engine.ts
 import { startShipFxReview } from '../render/ship-fx-review.ts';
 import { actionsHeld, codeLabel, groupsFor, parseAimMode, parseBindings, serializeBindings, type AimMode, type FireBindings } from '../application/bindings.ts';
 import { autoGunCount, gunneryView, withHandsOnFire, withManualAim } from '../application/aim-views.ts';
-import { HANDS_ON_GROUPS, handsOnHostile } from '../domain/aim.ts';
-import { parseCombatStyle, type CombatStyle } from '../application/combat-styles.ts';
+import { HANDS_ON_GROUPS, handsOnHostile, STICK_BURST_TICKS, stickAim, stickReach } from '../domain/aim.ts';
+import { parseCombatStyle, STYLE_WORDS, type CombatStyle } from '../application/combat-styles.ts';
 import type { TargetView } from '../application/selectors.ts';
 import { hostileById } from '../domain/hostiles.ts';
 import { COMBAT_TESTER } from './build-flags.ts';
@@ -352,6 +352,8 @@ async function boot(): Promise<void> {
   const manualAim = (): boolean => handsOn() && hasMouse();
   /** Hands-on FIRE held down by a finger (src/ui/hud.ts, by pointer id: works while another finger steers). */
   let fireHeld = false;
+  /** B. Aim stick: a tap's burst runs until this tick (-1: none). */
+  let burstUntilTick = -1;
   /** The missile binding was down last frame (MISSILE fires once per press). */
   let missileKeyDown = false;
   input.setManualMouse(manualAim());
@@ -379,7 +381,7 @@ async function boot(): Promise<void> {
   const targetFor = (flown: typeof game.flight.state): TargetView | null => {
     const view = selectTarget(content, flown);
     if (manualAim()) return withManualAim(view, autoGunCount(content, flown));
-    if (handsOn()) return withHandsOnFire(view, autoGunCount(content, flown), fireHeld);
+    if (handsOn()) return withHandsOnFire(view, autoGunCount(content, flown), fireHeld, style() === 'stick' ? STYLE_WORDS.stickReason : null);
     return view;
   };
   const doAction = (which: 'main' | 'second' | 'third' = 'main'): void => {
@@ -804,8 +806,21 @@ async function boot(): Promise<void> {
       // and arcs: the domain's auto-aim within arcs, as before.
       const foe = handsOnHostile(content, flown);
       const ship = flown.ship;
-      game.aim({ type: 'SetAim', point: foe !== null ? { x: foe.x, y: foe.y } : { x: ship.x + Math.sin(ship.heading) * 120, y: ship.y - Math.cos(ship.heading) * 120 } });
-      const groups = fireHeld && !panels.isOpen && !isPaused() ? [...HANDS_ON_GROUPS] : [];
+      let point = foe !== null ? { x: foe.x, y: foe.y } : { x: ship.x + Math.sin(ship.heading) * 120, y: ship.y - Math.cos(ship.heading) * 120 };
+      let firing = fireHeld;
+      if (style() === 'stick') {
+        // B. Aim stick (M7-COMBAT-STYLES): a press fires at the target as in Hold to fire; a quick tap keeps a short
+        // burst going after the lift; a drag aims every gun that way (snapping onto a hostile near the line); sliding
+        // back to the middle holds fire until the finger lifts.
+        if (hud.takeStickTaps() > 0) burstUntilTick = flown.tick + STICK_BURST_TICKS;
+        if (burstUntilTick - flown.tick > STICK_BURST_TICKS) burstUntilTick = -1;
+        const stick = hud.stick;
+        const aimed = stick.phase === 'aiming' ? stickAim(content, flown, stickReach(shipStats(content, flown)), stick.dx, stick.dy) : null;
+        if (aimed !== null) point = { x: aimed.x, y: aimed.y };
+        firing = stick.phase === 'aiming' ? aimed !== null : stick.phase === 'cancelled' ? false : fireHeld || flown.tick < burstUntilTick;
+      } else burstUntilTick = -1;
+      game.aim({ type: 'SetAim', point });
+      const groups = firing && !panels.isOpen && !isPaused() ? [...HANDS_ON_GROUPS] : [];
       const held = game.flight.aim?.held ?? [];
       if (groups.length !== held.length || groups.some((g, i) => g !== held[i])) game.aim({ type: 'FireGroups', groups });
       return;
@@ -847,6 +862,7 @@ async function boot(): Promise<void> {
     hudBoxes,
     // Experiment (M6-ART-EXP): normal-mapped sprite lighting, only with ?normals=1; the default look is unchanged.
     normalMaps: new URLSearchParams(location.search).get('normals') === '1',
+    aimLine: () => handsOn() && !manualAim() && style() === 'stick' && hud.stick.phase === 'aiming',
     zoomView: (zoom) => {
       const height = zoomedHeight(fitNow.height, zoom);
       if (height !== viewHeight) {
@@ -921,6 +937,7 @@ async function boot(): Promise<void> {
       if (document.body.dataset['combatStyle'] !== styleNow) document.body.dataset['combatStyle'] = styleNow;
       // Hands-on (M7-COMBAT-HANDSON): FIRE is held on a touch screen; the button shows who is firing.
       hud.setFireHold(handsOn() && !manualAim());
+      hud.setFireStyle(handsOn() && !manualAim() ? style() : 'hold');
       const aimNow = game.flight.aim;
       hud.setGunnery(handsOn() && aimNow !== null && flown.dockedAt === null ? gunneryView(content, flown, aimNow) : null);
       hud.setMissileKey(codeLabel(fireBindings['fire-missiles'][0] ?? fireBindings['fire-missiles'][1]));

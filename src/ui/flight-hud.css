@@ -882,6 +882,37 @@ body.info-open #coach-layer {
   background: var(--teal-4);
 }
 
+/*
+ * B. Aim stick (M7-COMBAT-STYLES): a finger dragged off FIRE shows a knob that follows the drag (clamped to the
+ * stick's reach); back in the middle it cancels, and the knob greys. The aim line itself is drawn in the flight scene.
+ */
+.act.ctx .stick-knob {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 22px;
+  height: 22px;
+  margin: -11px 0 0 -11px;
+  border-radius: 50%;
+  border: 2px solid var(--navy-0);
+  background: var(--red-4);
+  transform: translate(var(--sx, 0), var(--sy, 0));
+  pointer-events: none;
+}
+
+.act.ctx[data-stick='pressing'] .stick-knob {
+  background: var(--red-3);
+}
+
+.act.ctx[data-stick='cancelled'] .stick-knob {
+  background: var(--steel-3);
+}
+
+.act.ctx[data-stick='aiming'],
+.act.ctx[data-stick='cancelled'] {
+  overflow: visible;
+}
+
 .iconbtn.spell {
   border-color: var(--magic-3);
 }
