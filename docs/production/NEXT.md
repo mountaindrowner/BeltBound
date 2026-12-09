@@ -53,6 +53,11 @@ Done: sound (synthesised prototype cues, music layers, mixer, measured levels); 
 - Hostiles still turn instantly to face their motion (their own model in `src/domain/combat.ts`). Giving them the same ramp and stern pivot is a separate ticket once the combat work settles.
 - Not checked: the touch stick, a phone, a capital turning beside a dock.
 
+## M7-COMBAT-VARIANTS: combat styles to try (owner 2026-12-09)
+
+- **Paper, not built:** `docs/design/combat-variants-2026-12.md` (22 games researched, six styles, phone sketches, costs). Owner: read the six styles and answer the three questions (suggested answers given; the lead goes with them unless overruled).
+- Suggested build order: the tester's "Combat style" picker with B Aim stick (input only), then F Let go to shoot, then E Charge and release (which builds the volley piece C and D reuse).
+
 ## M7-COMBAT-HANDSON: you fire the guns (owner 2026-12-09)
 
 - **Built, candidate (branch `m7-combat-handson`, STATUS 2026-12-09):** Hands-on is the default on every device (FIRE held on phones), turrets follow your shot for 4 s, a MISSILE button (12 a rack, reload 1.5 s, one rebuilt every 2 s, refilled on docking), STRAFE and phase screen buttons with rings, and the two-finger fix. Owner: on the iPhone, hold the stick and FIRE together, and say whether the 4 s turret follow and the missile numbers feel right (the magazine is soft: a rack lasts about 72 s of nonstop fire).
