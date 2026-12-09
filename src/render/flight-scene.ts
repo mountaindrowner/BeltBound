@@ -18,7 +18,7 @@ import { aimPoint, defenceCentre, RUN_LOCK_FULL } from '../domain/scenarios.ts';
 import type { MissPass } from '../domain/accuracy.ts';
 import type { EnemyState } from '../domain/state.ts';
 import { kitPlacements, seatedKit, tracerStyle, weaponMounts, type KitPart, type SeatedKit } from './weapon-mounts.ts';
-import { boltsInFlight, flightTicks, HOSTILE_BOLT_EVERY, HOSTILE_BOLT_SPEED, HOSTILE_CORE, hostileGunAnchor, launchingGun, MAGIC_SHOT_LOOKS, missileDrawPoint, missileLaunchTick, missKey, missLift, missLine, muzzleOffset, shotScale, type ShotSide, type SideLook } from './weapon-fx.ts';
+import { boltsInFlight, flightTicks, HOSTILE_BOLT_EVERY, HOSTILE_BOLT_SPEED, HOSTILE_CORE, hostileGunAnchor, MAGIC_SHOT_LOOKS, missileDrawPoint, missileLaunchTick, missKey, missLift, missLine, muzzleOffset, shotScale, type ShotSide, type SideLook } from './weapon-fx.ts';
 import { drawBeam, drawBolt, drawBoltShadow, drawFlash, drawMissile } from './weapon-draw.ts';
 import { gunBearings, hardpointOffset, HOSTILE_GUN_BEAT, hostileBears, hostileHardpoint, miningEmitters, relativeBearing, slotHardpoint } from '../domain/arcs.ts';
 import { aimSteps, cutterHead, easeWithin, EDGE_TICK_RIM, edgeTickColour, GUN_PARKED_TINT, gunPose, quantizeAim, recoilPixels } from './gun-pose.ts';
@@ -337,6 +337,8 @@ export class FlightScene extends Phaser.Scene {
   private dockRing: { x: number; y: number; age: number } | null = null;
   /** Seconds since the last active pulse, or null; pings show for four seconds. */
   private pulseAge: number | null = null;
+  /** Your missiles in flight, by id: the fitting index of the rack that launched each (from `MissileLaunched`). */
+  private readonly missileGuns = new Map<string, number>();
   private laneTransit = false;
   /** Frame timing for the performance check (masterplan §14.1): ms per frame for simulation, scene update, Phaser's draw submission and the whole frame interval. Ring of the last 900 frames. */
   readonly timing = { sim: new Float32Array(900), update: new Float32Array(900), render: new Float32Array(900), interval: new Float32Array(900), n: 0 };
@@ -1609,6 +1611,8 @@ export class FlightScene extends Phaser.Scene {
         this.playerFx?.setDocked(1);
       }
       if (e.type === 'ScanPulsed') this.pulseAge = 0;
+      // Which rack launched each of your missiles (M7-COMBAT-HANDSON: racks launch on a press, not on a beat).
+      if (e.type === 'MissileLaunched' && e.from === 'player' && e.gun !== undefined) this.missileGuns.set(e.missile, e.gun);
       if (e.type === 'HostileHit') this.hostileShieldHit(e.enemy, e.shield, e.hull, e.deflected);
       if (e.type === 'MissileIntercepted') {
         const st = this.deps.game.state;
@@ -2216,11 +2220,12 @@ export class FlightScene extends Phaser.Scene {
     const state = game.state;
     const stats = state.systems.missiles.some((m) => m.from === 'player') ? shipStats(game.content, state) : null;
     const mounts = stats ? weaponMounts(this.shipMeta, stats.weapons.map((w) => w.slot)) : [];
+    if (this.missileGuns.size > 0) for (const id of [...this.missileGuns.keys()]) if (!state.systems.missiles.some((m) => m.id === id)) this.missileGuns.delete(id);
     for (const m of state.systems.missiles) {
       let muzzle: { x: number; y: number } | null = null;
       let age = Infinity;
       if (m.from === 'player' && stats) {
-        const i = launchingGun(stats.weapons, m.expiresTick);
+        const i = this.missileGuns.get(m.id) ?? -1;
         const w = i < 0 ? undefined : stats.weapons[i];
         if (w?.def.missile) {
           age = state.tick - missileLaunchTick(m.expiresTick, w.def.missile);

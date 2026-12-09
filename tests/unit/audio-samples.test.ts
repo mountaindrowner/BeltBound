@@ -81,7 +81,8 @@ describe('sample decisions', () => {
 describe('combat-depth sounds (M4-13 events)', () => {
   it('missiles, point defence, resistance, deflection, heat, subsystems and the phase screen have their own cues', () => {
     expect(cueForEvent({ type: 'MissileLaunched', missile: 'm', from: 'enemy.instance.1', target: 'player' })).toBe('combat.missile-launch');
-    expect(cueForEvent({ type: 'MissileLaunched', missile: 'm', from: 'player', target: 'enemy.instance.1' })).toBeNull();
+    // Your racks launch on a press (M7-COMBAT-HANDSON): each launch sounds, louder than theirs.
+    expect(cueForEvent({ type: 'MissileLaunched', missile: 'm', from: 'player', target: 'enemy.instance.1' })).toBe('combat.missile-launch');
     expect(cueForEvent({ type: 'MissileIntercepted', missile: 'm', by: 'player', x: 0, y: 0 })).toBe('combat.point-defence');
     expect(cueForEvent({ type: 'MissileHit', missile: 'm', target: 'enemy.instance.1', shield: 0, hull: 10, x: 0, y: 0 })).toBe('combat.missile-hit');
     expect(cueForEvent({ type: 'MissileHit', missile: 'm', target: 'player', shield: 0, hull: 10, x: 0, y: 0 })).toBeNull();

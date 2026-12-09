@@ -5,7 +5,8 @@ import { simFields } from './hostile-log.ts';
 import { generateSectorRocks, createNewGame } from './new-game.ts';
 import { FOUND_PREFIX, windowOf } from './random-encounters.ts';
 import { arenaGround, DUEL_DISTANCE, pinned, postBoss, postDuel, SIM_BOSS_RADIUS, SIM_COMMANDS, SIM_START, SIM_SECTOR, towEvent, WING_SPACING } from './sim.ts';
-import { fail, ok, type EnemyState, type GameEvent, type GameState, type Result } from './state.ts';
+import { fail, NO_PILOT_FIRE, ok, type EnemyState, type GameEvent, type GameState, type Result } from './state.ts';
+import { RESTOCKED } from './missile-racks.ts';
 import { evaluateFit, shipStats, slotBlocker } from './stats.ts';
 import { fireModesProblem, type FireModes } from './fire-modes.ts';
 import { stepWorld, type WorldRules } from './world-step.ts';
@@ -241,6 +242,8 @@ export function respawnTester(content: Content, t: TesterRound): TesterRound {
     target: null,
     boarding: null,
     combat: { ...s0.combat, firing: false },
+    // New foes, full racks (M7-COMBAT-HANDSON): the arena has no dock to restock at.
+    systems: { ...s0.systems, racks: RESTOCKED, pilotFire: NO_PILOT_FIRE },
     encounter: { ...s0.encounter, enemy: null, wing: [], scripted: s0.encounter.scripted.filter((e) => !e.id.startsWith('encounter.tester-boss-')) },
   };
   return { ...t, posts: post, state: holdFinds(content, postFoes(content, cleared, t.setup, post)) };

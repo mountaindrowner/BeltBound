@@ -14,10 +14,12 @@ import type { ClaimSiteDef, Content, LandmarkDef, SectorDef, StationDef } from '
 import { droneBuyBlocker } from './drones.ts';
 import { arrivalAt, enterSector, gateOpen, presentLandmarks, visibleContacts } from './world.ts';
 import { applyEffects, choiceBlocker, openingNode, stepMissions } from './missions.ts';
-import { cargoUsed, fail, isQuantity, type ColonyState, type DroneTask, type FleetOrder, MAX_CREDITS, ok, type GameEvent, type GameState, type Result, type StoredShip, type TradeOrder } from './state.ts';
+import { cargoUsed, fail, isQuantity, NO_PILOT_FIRE, type ColonyState, type DroneTask, type FleetOrder, MAX_CREDITS, ok, type GameEvent, type GameState, type Result, type StoredShip, type TradeOrder } from './state.ts';
 import { evaluateFit, shipStats, slotBlocker } from './stats.ts';
 import { openSpotQuote, shipHull, slotTakes, sortedSpots, spotRefund, spotShipById } from './extra-spots.ts';
 import { isFireMode, weaponSlotIds, withFireMode, type FireMode } from './fire-modes.ts';
+import { RESTOCKED } from './missile-racks.ts';
+import { launchMissileSalvo, MISSILE_REFUSALS, missileSalvo } from './combat.ts';
 import { addHeat, phaseBlocker, strafeBlocker } from './systems.ts';
 import { castSpell, spellBlocker } from './sigils.ts';
 import { driftSide, sideKick } from './flight.ts';
@@ -110,6 +112,12 @@ export type Command =
    * shield. `direction`: where Fold goes (radians, 0 = north; the stick), null = along the nose; other spells ignore it.
    */
   | { readonly id: string; readonly type: 'CastSpell'; readonly button: number; readonly direction: number | null }
+  /**
+   * The MISSILE button (M7-COMBAT-HANDSON, src/domain/missile-racks.ts): one missile from every loaded rack with
+   * missiles left that reaches and bears on the selected hostile (else the hands-on pick). Each rack then reloads for
+   * its cadence; its magazine refills when the ship docks.
+   */
+  | { readonly id: string; readonly type: 'LaunchMissiles' }
   /** Start an offered expedition's clock (docked where it launches, every required manifest line ticked). */
   | { readonly id: string; readonly type: 'LaunchExpedition'; readonly expedition: string }
   /** Hire an expedition's escort wing: its escrow leaves your credits now and is paid out on arrival. */
@@ -237,7 +245,9 @@ function execute(content: Content, state: GameState, command: Command): Exec {
       const combat = state.combat.firing ? { ...state.combat, firing: false } : state.combat;
       if (state.combat.firing) events.push({ type: 'FiringChanged', firing: false });
       if (state.scanner.deep) events.push({ type: 'DeepScanBroken', target: state.scanner.deep.target, reason: 'target' });
-      return done({ ...state, target: command.target, mining, combat, scanner: { ...state.scanner, deep: null } }, ...events);
+      // A new target: the turrets wait for your next shot (M7-COMBAT-HANDSON).
+      const systems = state.systems.pilotFire.enemy === null ? state.systems : { ...state.systems, pilotFire: NO_PILOT_FIRE };
+      return done({ ...state, target: command.target, mining, combat, systems, scanner: { ...state.scanner, deep: null } }, ...events);
     }
 
     case 'StartMining': {
@@ -276,6 +286,8 @@ function execute(content: Content, state: GameState, command: Command): Exec {
         mining: { active: false, accumulator: 0 },
         combat: { ...state.combat, firing: false },
         ship: { ...state.ship, vx: 0, vy: 0, throttle: 0 },
+        // Docking restocks every missile rack, free (M7-COMBAT-HANDSON, src/domain/missile-racks.ts).
+        systems: { ...clear.systems, racks: RESTOCKED, pilotFire: NO_PILOT_FIRE },
       };
       // Docking shows the board and the market: both are remembered (masterplan 3.1: learn spreads).
       // Quest cargo due here is handed over (src/domain/rescue.ts: a rescued probe).
@@ -654,6 +666,13 @@ function execute(content: Content, state: GameState, command: Command): Exec {
       if (blocked !== null) return fail('spell-unavailable', blocked);
       const events: GameEvent[] = [];
       return done(castSpell(content, state, stats, command.button, command.direction, events), ...events);
+    }
+
+    case 'LaunchMissiles': {
+      const salvo = missileSalvo(content, state);
+      if (salvo.blocker !== null) return fail(salvo.blocker, MISSILE_REFUSALS[salvo.blocker]);
+      const events: GameEvent[] = [];
+      return done(launchMissileSalvo(content, state, salvo, events), ...events);
     }
 
     case 'SetFiring': {

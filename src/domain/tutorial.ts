@@ -160,7 +160,8 @@ export function lessonCondition(content: Content, state: GameState, condition: L
     case 'hostile-near':
       return enemy !== null && flying;
     case 'fired':
-      return state.combat.firing || happened((e) => e.type === 'FiringChanged' && e.firing) || state.flags['did.first-pirate'] === true || state.encounter.defeated > 0;
+      // Hands-on (M7-COMBAT-HANDSON): a held FIRE or a MISSILE puts your own shots out without switching FIRE on.
+      return state.combat.firing || happened((e) => (e.type === 'FiringChanged' && e.firing) || ((e.type === 'ShotLanded' || e.type === 'ShotMissed') && e.shooter === 'player') || (e.type === 'MissileLaunched' && e.from === 'player') || (e.type === 'HostileHit' && e.guns !== undefined)) || state.flags['did.first-pirate'] === true || state.encounter.defeated > 0;
     case 'boss-engaged':
       return enemy !== null && flying && content.enemies.get(enemy.def)?.boss != null;
     case 'enemy-beaten': {

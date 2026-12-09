@@ -1,4 +1,5 @@
 import type { FlightInput } from '../../domain/flight.ts';
+import { PHASE_KEY } from '../../application/bindings.ts';
 import { KeyboardControls, mergeInputs, TouchControls, type StickView, type Tap } from './touch-controls.ts';
 
 /** `MouseEvent.buttons` bits and the codes the fire bindings name them by (src/application/bindings.ts). */
@@ -15,6 +16,8 @@ export class DomInput {
   private strafeRequested = false;
   /** Spell buttons 1 and 2 (M7-SIGILS-01): Q and R. */
   private spellRequested = 0;
+  /** The phase screen's key (M7-COMBAT-HANDSON): V. */
+  private phaseRequested = false;
   /**
    * Manual aim (M7-COMBAT-ACTIVE): the mouse is a reticle and its buttons fire, instead of steering the stick and
    * tapping to select. Touch is untouched either way.
@@ -113,6 +116,7 @@ export class DomInput {
       // The spell buttons (M7-SIGILS-01): Q casts button 1, R button 2.
       if (e.code === 'KeyQ') this.spellRequested = 1;
       if (e.code === 'KeyR') this.spellRequested = 2;
+      if (e.code === PHASE_KEY) this.phaseRequested = true;
       this.keys.keyDown(e.code);
     });
     window.addEventListener('keyup', (e) => this.keys.keyUp(e.code));
@@ -188,6 +192,7 @@ export class DomInput {
     this.actionRequested = false;
     this.strafeRequested = false;
     this.spellRequested = 0;
+    this.phaseRequested = false;
   }
 
   get stick(): StickView {
@@ -222,6 +227,13 @@ export class DomInput {
   takeSpellRequest(): number {
     const v = this.spellRequested;
     this.spellRequested = 0;
+    return v;
+  }
+
+  /** Desktop shortcut (V) for the phase screen. */
+  takePhaseRequest(): boolean {
+    const v = this.phaseRequested;
+    this.phaseRequested = false;
     return v;
   }
 

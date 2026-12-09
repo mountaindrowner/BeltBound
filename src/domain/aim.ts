@@ -6,7 +6,8 @@ import { gunFireMode, type FireMode } from './fire-modes.ts';
 import { hostiles } from './hostiles.ts';
 import { aimedAt, coreGuarded } from './parts.ts';
 import { engages } from './patrols.ts';
-import type { EnemyState, GameState } from './state.ts';
+import { SIM_HZ } from './clock.ts';
+import type { EnemyState, GameState, ShipSystemsState } from './state.ts';
 import type { FittedWeapon, ShipStats } from './stats.ts';
 
 /**
@@ -135,11 +136,61 @@ export function aimedHostile(content: Content, state: Pick<GameState, 'ship' | '
  */
 export function autoMayFire(content: Content, state: GameState, enemy: EnemyState): boolean {
   if (state.dockedAt !== null || state.dialogue !== null || enemy.hull <= 0 || state.tick < enemy.disabledUntilTick || !aimedAt(state, enemy)) return false;
+  // Hands-on (M7-COMBAT-HANDSON): the Auto guns wait for the pilot's own first shot at it.
+  if (!turretsFollow(state, enemy.id)) return false;
   const def = content.enemies.get(enemy.def);
   if (def === undefined) return false;
   if (state.encounter.enemy?.id === enemy.id && coreGuarded(def, state, enemy)) return false;
   return engages(def, enemy, state);
 }
+
+/**
+ * Hands-on (M7-COMBAT-HANDSON; owner, 2026-12-09: "auto fire should probably be as soon as I select and start firing
+ * with manual fire"): the Auto guns (turrets) never open fire by themselves. They join in once the pilot has fired on a
+ * hostile with a main gun or a missile (`ShipSystemsState.pilotFire`), and keep at it until it dies, is deselected, or
+ * this long passes with no shot of the pilot's at it. A hostile already shooting at you does not wake them on its own.
+ * The lead's number: 4 s (DECISIONS 2026-12-09, the owner may overrule).
+ */
+export const TURRET_FOLLOW_TICKS = 4 * SIM_HZ;
+
+/** Are the Auto guns following the pilot's fire on this hostile now? */
+export function turretsFollow(state: Pick<GameState, 'systems' | 'tick'>, enemyId: string): boolean {
+  const p = state.systems.pilotFire;
+  return p.enemy === enemyId && state.tick - p.tick <= TURRET_FOLLOW_TICKS;
+}
+
+/** The pilot fired on `enemyId` this tick with a main gun or a missile. */
+export function notePilotFire(systems: ShipSystemsState, enemyId: string, tick: number): ShipSystemsState {
+  const p = systems.pilotFire;
+  return p.enemy === enemyId && p.tick === tick ? systems : { ...systems, pilotFire: { enemy: enemyId, tick } };
+}
+
+/** How near an unselected hostile on the attack must be for hands-on FIRE and MISSILE to pick it (world units). */
+export const HANDS_ON_PICK_WITHIN = 700;
+
+/**
+ * What hands-on FIRE and MISSILE shoot at (M7-COMBAT-HANDSON): the selected hostile, else the auto-target pick, the
+ * nearest hostile that is fighting you within `HANDS_ON_PICK_WITHIN`. Null when there is none (FIRE then shoots ahead).
+ */
+export function handsOnHostile(content: Content, state: GameState): EnemyState | null {
+  const selected = hostiles(state).find((e) => e.id === state.target) ?? null;
+  if (selected !== null) return selected;
+  let best: EnemyState | null = null;
+  let bestD = Infinity;
+  for (const e of hostiles(state)) {
+    const def = content.enemies.get(e.def);
+    if (def === undefined || e.hull <= 0 || (e.mode !== 'attack' && e.mode !== 'approach') || !engages(def, e, state)) continue;
+    const d = Math.hypot(e.x - state.ship.x, e.y - state.ship.y);
+    if (d <= HANDS_ON_PICK_WITHIN && d < bestD) {
+      best = e;
+      bestD = d;
+    }
+  }
+  return best;
+}
+
+/** The weapon groups hands-on FIRE holds on a phone: every gun group; the missiles have their own button. */
+export const HANDS_ON_GROUPS: readonly WeaponGroup[] = ['left', 'right', 'centre'];
 
 /** The hostile the Auto guns fire on under Aim per gun (`autoMayFire`), or null. */
 export function autoFireHostile(content: Content, state: GameState): EnemyState | null {

@@ -39,15 +39,17 @@ describe('fire bindings', () => {
     expect(groupsFor(actionsHeld(b, new Set(['Mouse2'])))).toEqual(['right', 'centre']);
     expect(groupsFor(actionsHeld(b, new Set(['Mouse0', 'Mouse2'])))).toEqual(['left', 'right', 'centre']);
     expect(groupsFor(actionsHeld(b, new Set(['KeyX'])))).toEqual(['left', 'right', 'centre']);
-    expect(groupsFor(actionsHeld(b, new Set(['KeyF'])))).toEqual(['missiles']);
+    // MISSILE is a press with its own command (M7-COMBAT-HANDSON), not a held group.
+    expect(groupsFor(actionsHeld(b, new Set(['KeyF'])))).toEqual([]);
     expect(groupsFor(actionsHeld(b, new Set(['KeyW', 'Space'])))).toEqual([]);
   });
 
-  it('reads the aim mode, Auto unless Manual was chosen', () => {
+  it('reads the aim mode: Hands-on unless All automatic was chosen', () => {
     expect(parseAimMode('manual')).toBe('manual');
     expect(parseAimMode('auto')).toBe('auto');
-    expect(parseAimMode(null)).toBe('auto');
-    expect(parseAimMode('MANUAL')).toBe('auto');
+    // Hands-on is the default since M7-COMBAT-HANDSON; an explicit All automatic pick is kept.
+    expect(parseAimMode(null)).toBe('manual');
+    expect(parseAimMode('MANUAL')).toBe('manual');
   });
 
   it('names controls plainly in the list', () => {

@@ -304,7 +304,36 @@ export interface ShipSystemsState {
   readonly spores: SporesState;
   /** Sigils (schema 31, M7-SIGILS-01): spell cooldowns, the shield hold, Fold's and Ripple ward's windows, spells in flight. */
   readonly sigils: SigilsState;
+  /**
+   * Missile racks (M7-COMBAT-HANDSON, src/domain/missile-racks.ts), by weapon slot id: missiles fired since the last
+   * restock and the tick the rack is loaded again. A rack not listed is full and loaded. Optional on disk in schema 31.
+   */
+  readonly racks: Readonly<Record<string, RackState>>;
+  /**
+   * The hostile the pilot last fired on with a main gun or a missile, and when (M7-COMBAT-HANDSON): under hands-on aim
+   * the Auto guns (turrets) follow it for `TURRET_FOLLOW_TICKS` (src/domain/aim.ts). Optional on disk in schema 31.
+   */
+  readonly pilotFire: PilotFireState;
 }
+
+/** One missile rack's magazine and reload (M7-COMBAT-HANDSON). */
+export interface RackState {
+  /** Missiles gone from the magazine as of the last launch (0 to `RACK_STOCK`). */
+  readonly spent: number;
+  /** The tick the rack can launch again. */
+  readonly readyTick: number;
+  /** The tick the rack's next missile is rebuilt in flight (while `spent` is above 0); one more every `REARM_TICKS` after. */
+  readonly rearmTick: number;
+}
+
+/** The pilot's last shot at a hostile with a main gun or a missile (`enemy` null: none yet, or the target changed). */
+export interface PilotFireState {
+  readonly enemy: string | null;
+  readonly tick: number;
+}
+
+/** Nothing fired yet. */
+export const NO_PILOT_FIRE: PilotFireState = Object.freeze({ enemy: null, tick: 0 });
 
 /**
  * The ship's sigils in flight (schema 31, M7-SIGILS-01; src/domain/sigils.ts). `ready`: each spell's socket (a hull
@@ -1000,7 +1029,7 @@ export type GameEvent =
 export type ScenarioKind = 'convoy' | 'defence' | 'run';
 
 /** Fresh systems: cool, every subsystem working, nothing in flight. */
-export const QUIET_SYSTEMS: ShipSystemsState = Object.freeze({ heat: 0, overheatedTick: null, heatedTick: 0, subsystems: Object.freeze({ engines: 0, weapons: 0, shields: 0 }), hullLoss: 0, nextSubsystem: 0, adaptive: Object.freeze({ type: null, permille: 0 }), phase: Object.freeze({ untilTick: 0, readyTick: 0 }), strafe: Object.freeze({ readyTick: 0, side: null }), missiles: Object.freeze([]) as readonly MissileState[], nextMissile: 1, spores: Object.freeze({ untilTick: 0, sensorsUntilTick: 0, milliPerTick: 0 }), sigils: NO_SIGILS_STATE });
+export const QUIET_SYSTEMS: ShipSystemsState = Object.freeze({ heat: 0, overheatedTick: null, heatedTick: 0, subsystems: Object.freeze({ engines: 0, weapons: 0, shields: 0 }), hullLoss: 0, nextSubsystem: 0, adaptive: Object.freeze({ type: null, permille: 0 }), phase: Object.freeze({ untilTick: 0, readyTick: 0 }), strafe: Object.freeze({ readyTick: 0, side: null }), missiles: Object.freeze([]) as readonly MissileState[], nextMissile: 1, spores: Object.freeze({ untilTick: 0, sensorsUntilTick: 0, milliPerTick: 0 }), sigils: NO_SIGILS_STATE, racks: Object.freeze({}), pilotFire: NO_PILOT_FIRE });
 export type ScenarioOutcome = 'arrived' | 'lost' | 'held' | 'fell' | 'escaped' | 'caught';
 
 export function cargoUsed(cargo: Readonly<Record<string, number>>): number {

@@ -1,0 +1,21 @@
+device: 844x390, touch, mouse (any-pointer: fine) false
+setup slots: tester-slot-weapon-1, tester-slot-weapon-2, tester-slot-weapon-3, tester-slot-weapon-4, tester-slot-weapon-5, tester-slot-utility-1, tester-slot-utility-2, tester-slot-utility-3, tester-slot-sigil-1, tester-slot-sigil-2
+Fold sigil fitted in tester-slot-sigil-1
+aim switch: "Hands-on" (checked true), blocker none
+fight: fit {"sigil-1":"module.sigil.fold","weapon-2":"module.weapon.autocannon-mk1","weapon-3":"module.weapon.autocannon-mk1","weapon-4":"module.weapon.autocannon-mk1","weapon-5":"module.weapon.missile-rack-mk1"}, guns ["weapon-2","weapon-3","weapon-4","weapon-5"]
+1. nothing held 3 s: shots by slot {}, target enemy.instance.1, readout ["You took 14 Arcshell","Red Wake skirmisher missed you"]
+   FIRE button: kind attack, turrets waiting, aria FIRE: Hold to fire. Turrets join in once you do.
+2. stick held and dragged (finger 1), then FIRE held (finger 2): stick shown true, speed 0 -> 57 (stick alone) -> 155 (both), heading 1.57 -> 0.96, aim {"x":-3560.236570187698,"y":521.71886556061,"held":["left","right","centre"]}
+   distance to the hostile 104 -> 281
+   while both held, 2 s: shots by slot {"weapon-2":2,"weapon-4":2}, turret cue {"enemy":"enemy.instance.1","tick":198}, FIRE kind cease, turrets waiting, main firing
+3. FIRE lifted, stick still down: aim {"x":-3399.813735741788,"y":526.5396496490864,"held":["left","right","centre"]}
+   hostile at 172: FIRE held 1 s and lifted (turret shots 2 -> 3, cue tick 419, lift tick 420)
+   turret shot count by time since lift (count@distance, * = FIRE shows the turrets firing): 0.5s:4@107* 1.0s:5@106* 1.7s:7@105* 2.2s:8@105* 2.7s:9@105* 3.2s:10@105* 3.7s:11@105* 4.2s:11@105 4.7s:11@105 5.1s:11@105 5.6s:11@105 6.1s:11@105 6.6s:11@105 7.1s:11@105 7.6s:11@105 8.1s:11@105
+   the turret's last shot 3.7 s after the lift; FIRE turrets now waiting
+4. MISSILE tapped (finger 3) while steering: count 12 -> 11 -> 12 after the reload; button {"count":"11","wait":"2","disabled":false,"ring":"--p: 0.29;","aria":"Missile: Reloading","title":"Missile: Reloading"}; racks {} -> {"weapon-5":{"spent":1,"readyTick":724,"rearmTick":739}}
+   (hostile gone: Respawn enemies; the stick finger lifted for it and put down again)
+5. buttons shown (hostile 106 away, 1 left): btn-brake: Brake (hold) | btn-scan: Active scan pulse | btn-strafe: Strafe: A sideways kick out of the line of fire, every 2.5 s | btn-spell-1: Fold: Costs 7 Arcshell | btn-missile: Missile: 12 missiles left | btn-action: FIRE: Hold to fire. Turrets join in once you do.
+   STRAFE tapped (finger 4) while steering: readout ["You took 14 Arcshell","Red Wake skirmisher missed you"], speed 0 -> 107, disabled after true, ring --p: 0.20;, toast none
+6. PC: key hints btn-strafe=Shift, btn-spell-1=Q, btn-missile=F; F pressed: missiles 12 -> 11, racks {"weapon-5":{"spent":1,"readyTick":74,"rearmTick":89}}, turret cue {"enemy":"enemy.instance.1","tick":29}
+expected: turret silent before the pilot fires yes; stick registered yes; FIRE registered with the stick held yes; turret joined yes; turret kept on after the lift and stopped within 4.5 s yes
+page errors: none

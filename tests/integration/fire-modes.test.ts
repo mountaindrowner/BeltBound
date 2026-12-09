@@ -82,6 +82,8 @@ const shotsByGun = (events: readonly GameEvent[]): Record<number, number> => {
   return out;
 };
 const selected = (s: GameState): GameState => ({ ...s, target: s.encounter.enemy!.id });
+/** The pilot has just fired on the lead hostile (M7-COMBAT-HANDSON): the Auto guns follow it for 4 s. */
+const cued = (s: GameState): GameState => ({ ...s, systems: { ...s.systems, pilotFire: { enemy: s.encounter.enemy!.id, tick: s.tick } } });
 
 describe('fire modes: defaults by mount kind (src/domain/fire-modes.ts)', () => {
   it('a turret fires on its own; the nose and side mounts and every missile rack are the pilot\'s', () => {
@@ -111,10 +113,13 @@ describe('fire modes: defaults by mount kind (src/domain/fire-modes.ts)', () => 
 });
 
 describe('fire modes: Aim per gun (stepCombat)', () => {
-  it('Auto guns fire on their own at the selected hostile with no button held, and heat the crystal', () => {
-    const s = selected(withHostile(pilot(content, BURRO, { 'weapon-1': AC, 'weapon-2': AC }), 0, -150));
+  it('Auto guns, once the pilot has fired on it, fire at the selected hostile with no button held, and heat the crystal', () => {
+    const uncued = selected(withHostile(pilot(content, BURRO, { 'weapon-1': AC, 'weapon-2': AC }), 0, -150));
+    // Hands-on (M7-COMBAT-HANDSON): before the pilot's own shot the turrets are silent.
+    expect(shotsByGun(run(uncued, 2 * SECOND, (x) => aimAt(x.ship.x - 300, x.ship.y + 300, [])).events)).toEqual({});
+    const s = cued(uncued);
     const e = s.encounter.enemy!;
-    // The reticle well off to the side, nothing held: both turrets (Auto) fire on the target anyway.
+    // The reticle well off to the side, nothing held: both turrets (Auto) follow the pilot's fire on the target.
     const out = run(s, 3 * SECOND, (x) => aimAt(x.ship.x - 300, x.ship.y + 300, []));
     const shots = shotsByGun(out.events);
     expect(shots[0]).toBeGreaterThan(0);
@@ -127,22 +132,24 @@ describe('fire modes: Aim per gun (stepCombat)', () => {
     expect(manual.state.systems.heat).toBe(0);
   });
 
-  it('Auto guns hold with nothing selected, on a knocked-out prize, and while docked; they pick up a hostile that auto-targeting selects', () => {
+  it('Auto guns hold with nothing selected, on a knocked-out prize, while docked, and on a hostile that attacks before the pilot fires', () => {
     const base = withHostile(pilot(content, BURRO, { 'weapon-1': AC, 'weapon-2': AC }), 0, -150);
     // Inside its 0.7 s charge it has not fired yet, so nothing is selected.
     const none = run(base, 15, (x) => aimAt(x.ship.x, x.ship.y - 150, []));
     expect(none.state.target).toBeNull();
     expect(shotsByGun(none.events)).toEqual({});
-    const prize = selected(withHostile(base, 0, -150, { disabledUntilTick: base.tick + 10_000 }));
+    const prize = cued(selected(withHostile(base, 0, -150, { disabledUntilTick: base.tick + 10_000 })));
     expect(shotsByGun(run(prize, 2 * SECOND, (x) => aimAt(x.ship.x, x.ship.y - 150, [])).events)).toEqual({});
     expect(autoFireHostile(content, prize)).toBeNull();
-    expect(autoFireHostile(content, selected(base))?.id).toBe(base.encounter.enemy!.id);
-    // The existing auto-target rule: a hostile that shoots at a ship with nothing selected becomes its target.
-    expect(autoFireHostile(content, { ...selected(base), dockedAt: 'station.x' })).toBeNull();
+    expect(autoFireHostile(content, selected(base))).toBeNull();
+    expect(autoFireHostile(content, cued(selected(base)))?.id).toBe(base.encounter.enemy!.id);
+    expect(autoFireHostile(content, { ...cued(selected(base)), dockedAt: 'station.x' })).toBeNull();
+    // The existing auto-target rule: a hostile that shoots at a ship with nothing selected becomes its target. Under
+    // hands-on that alone does not wake the turrets (M7-COMBAT-HANDSON): the pilot fires first.
     const live = withHostile(base, 0, -150, { mode: 'attack', cycle: 21 });
     const fought = run(live, 4 * SECOND, (x) => aimAt(x.ship.x - 300, x.ship.y + 300, []));
     expect(fought.state.target).toBe(live.encounter.enemy!.id);
-    expect(Object.keys(shotsByGun(fought.events)).length).toBeGreaterThan(0);
+    expect(shotsByGun(fought.events)).toEqual({});
   });
 
   it('Manual guns do not fire without their button, even with the hostile selected and FIRE on', () => {
@@ -157,25 +164,29 @@ describe('fire modes: Aim per gun (stepCombat)', () => {
     expect(Object.keys(shotsByGun(right.events))).toEqual(['1']);
   });
 
-  it('mixed: the Wasp\'s turret fires by itself while the side guns wait for their click, and fire on it', () => {
+  it('mixed: the Wasp\'s side guns wait for their click; the turret joins once the pilot fires', () => {
     const s = selected(withHostile(pilot(content, WASP, { 'weapon-2': AC, 'weapon-3': AC, 'weapon-4': AC }), 150, 0));
     const e = s.encounter.enemy!;
     const guns = shipStats(content, s).weapons.map((w) => w.slot);
     const turret = guns.indexOf('weapon-4');
     const right = guns.indexOf('weapon-3');
     const left = guns.indexOf('weapon-2');
-    const idle = shotsByGun(run(s, 3 * SECOND, () => aimAt(e.x, e.y, [])).events);
+    // Nothing held, nothing fired yet: all quiet (the turret waits for the pilot, M7-COMBAT-HANDSON).
+    expect(shotsByGun(run(s, 3 * SECOND, () => aimAt(e.x, e.y, [])).events)).toEqual({});
+    // After the pilot's shot, with nothing held, the turret alone keeps at it.
+    const idle = shotsByGun(run(cued(s), 3 * SECOND, () => aimAt(e.x, e.y, [])).events);
     expect(Object.keys(idle).map(Number)).toEqual([turret]);
     const clicked = shotsByGun(run(s, 3 * SECOND, () => aimAt(e.x, e.y, ['right'])).events);
     expect(Object.keys(clicked).map(Number).sort()).toEqual([right, turret].sort());
     expect(clicked[left]).toBeUndefined();
     // Flipped: the turret on Manual is silent without its group; the right gun on Auto fires by itself.
-    const flipped = { ...s, fireModes: { 'weapon-4': 'manual', 'weapon-3': 'auto' } as FireModes };
+    const flipped = { ...cued(s), fireModes: { 'weapon-4': 'manual', 'weapon-3': 'auto' } as FireModes };
     expect(Object.keys(shotsByGun(run(flipped, 3 * SECOND, () => aimAt(e.x, e.y, [])).events)).map(Number)).toEqual([right]);
     // The renderer and the audio read the same guns.
-    const view = pilotGuns(content, s, shipStats(content, s), { x: e.x, y: e.y, held: [] }, gunsLive(s));
+    const view = pilotGuns(content, cued(s), shipStats(content, s), { x: e.x, y: e.y, held: [] }, gunsLive(s));
     expect(view.filter((g) => g.firing).map((g) => g.weapon.slot)).toEqual(['weapon-4']);
-    expect(playerFires(content, s, { x: e.x, y: e.y, held: [] }).map((f) => f.slot)).toEqual(['weapon-4']);
+    expect(playerFires(content, cued(s), { x: e.x, y: e.y, held: [] }).map((f) => f.slot)).toEqual(['weapon-4']);
+    expect(playerFires(content, s, { x: e.x, y: e.y, held: [] })).toEqual([]);
   });
 
   it('All automatic (no aim) overrides every mode: the guns fire as the auto-aim always did, and only with FIRE on', () => {
@@ -201,7 +212,7 @@ describe('fire modes: Aim per gun (stepCombat)', () => {
 
 describe('fire modes: the reticle and the target card', () => {
   it('the arms count Manual guns only; the Auto guns get one square, teal while they fire', () => {
-    const s = selected(withHostile(pilot(content, WASP, { 'weapon-2': AC, 'weapon-3': AC, 'weapon-4': AC }), 150, 0));
+    const s = cued(selected(withHostile(pilot(content, WASP, { 'weapon-2': AC, 'weapon-3': AC, 'weapon-4': AC }), 150, 0)));
     const e = s.encounter.enemy!;
     const aim: AimInput = { x: e.x, y: e.y, held: [] };
     const view = reticleView(content, s, aim);

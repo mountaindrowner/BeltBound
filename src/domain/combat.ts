@@ -12,9 +12,11 @@ import { shieldCover, turretShots } from './defence.ts';
 import { groupKey, hostileById, hostiles, launchWing, obstaclesOf, withdrawGroup, withdrawWing } from './hostiles.ts';
 import { aimPoint, chooseAim, hitAim, scenarioActiveHere } from './scenarios.ts';
 import { enterSector, stationApron } from './world.ts';
-import { ENEMY_SYSTEMS, type CombatState, type EnemyState, type GameEvent, type GameState, type MissileState, type ShipSystemsState } from './state.ts';
+import { ENEMY_SYSTEMS, NO_PILOT_FIRE, type CombatState, type EnemyState, type GameEvent, type GameState, type MissileState, type ShipSystemsState } from './state.ts';
 import { shipStats, type FittedWeapon, type ShipStats } from './stats.ts';
-import { aimedHostile, autoMayFire, manualGuns, type AimInput } from './aim.ts';
+import { aimedHostile, autoMayFire, handsOnHostile, manualGuns, notePilotFire, type AimInput } from './aim.ts';
+import { missileRacks, rackLeft, rackReady, RESTOCKED, spendRack } from './missile-racks.ts';
+import { arcsContain } from './arc-set.ts';
 import { stepDodge, volleyDodged } from './dodge.ts';
 import { refreshBoardOnDock } from './contracts.ts';
 import { changeReputation, KILL_REPUTATION, nextRaidTick } from './reputation.ts';
@@ -355,6 +357,8 @@ interface Launch {
   readonly origin?: { readonly x: number; readonly y: number };
   /** The player's rack that fired it, by fitting index (M6-SIM-01: the battle sim's damage per gun); absent for hostiles. */
   readonly gun?: number;
+  /** The player's rack's weapon slot (M7-COMBAT-HANDSON): the launch spends a missile from its magazine and reloads it. */
+  readonly slot?: string;
 }
 
 /**
@@ -363,12 +367,13 @@ interface Launch {
  * auto-aim's hostile (src/domain/aim.ts `autoMayFire`). `autoHeat`: what those Auto guns add to the crystal this tick
  * (the Manual guns' heat is counted once for the whole tick, at a hostile or into open space).
  */
-function perGunOn(content: Content, now: GameState, stats: ShipStats, aim: AimInput, enemy: EnemyState, aimedId: string | null): { guns: FittedWeapon[]; autoHeat: number } {
+function perGunOn(content: Content, now: GameState, stats: ShipStats, aim: AimInput, enemy: EnemyState, aimedId: string | null): { guns: FittedWeapon[]; autoHeat: number; pilot: boolean } {
   const auto = autoMayFire(content, now, enemy) ? enemy : null;
-  if (aimedId !== enemy.id && auto === null) return { guns: [], autoHeat: 0 };
+  if (aimedId !== enemy.id && auto === null) return { guns: [], autoHeat: 0, pilot: false };
   const all = manualGuns(content, now, stats, aim, gunsLive(now), aimedId === enemy.id ? enemy : null, auto);
   const on = all.filter((g) => g.firing && g.target?.id === enemy.id);
-  return { guns: on.map((g) => g.weapon), autoHeat: on.filter((g) => g.mode === 'auto').reduce((n, g) => n + heatPerTick(g.weapon.def.heatPerSecond), 0) };
+  // `pilot`: a Manual gun of the pilot's is on it this tick (M7-COMBAT-HANDSON: the turrets follow that).
+  return { guns: on.map((g) => g.weapon), autoHeat: on.filter((g) => g.mode === 'auto').reduce((n, g) => n + heatPerTick(g.weapon.def.heatPerSecond), 0), pilot: on.some((g) => g.mode === 'manual') };
 }
 
 /**
@@ -399,14 +404,17 @@ function playerVolley(content: Content, def: EnemyDef, enemy: EnemyState, stats:
   const target = { x: enemy.x, y: enemy.y, vx: moving.vx, vy: moving.vy, radius: def.collisionRadius };
   for (const g of guns) {
     const index = stats.weapons.indexOf(g);
+    if (g.def.missile !== null) {
+      // A rack launches whenever it is loaded and has missiles left (M7-COMBAT-HANDSON, src/domain/missile-racks.ts):
+      // its reload is its cadence. From its rack's hardpoint on the hull, turned with the ship (M6-FIX-02), as the
+      // renderer draws it. Missiles home: no roll.
+      if (!rackReady(state.systems.racks, g.slot, tick)) continue;
+      launches.push({ weapon: g.def, base: Math.floor((shotDamage(g.def) * output) / 1000), origin: playerLaunchPoint(content, state, g.slot), gun: index, slot: g.slot });
+      continue;
+    }
     if (!firesOn(g.def, tick, index * GUN_STAGGER)) continue;
     const raw = g.def.cadenceTicks > 1 ? shotDamage(g.def) : tickDamage(g.def);
     const nominal = Math.floor((raw * output) / 1000);
-    if (g.def.missile !== null) {
-      // From its rack's hardpoint on the hull, turned with the ship (M6-FIX-02), as the renderer draws it. Missiles home: no roll.
-      launches.push({ weapon: g.def, base: nominal, origin: playerLaunchPoint(content, state, g.slot), gun: index });
-      continue;
-    }
     // M6-COMBAT-04: a shot hits or misses as it is fired; a beam lands its chance as a share of each tick.
     const chance = shotChance(rules, g.def, state.ship, target);
     let base: number;
@@ -461,8 +469,10 @@ export function hostileLaunchPoint(content: Content, def: EnemyDef, enemy: Pick<
 function launch(state: GameState, systems: ShipSystemsState, from: string, target: string, cx: number, cy: number, tx: number, ty: number, shots: readonly Launch[], events: GameEvent[]): ShipSystemsState {
   if (shots.length === 0) return systems;
   let next = systems.nextMissile;
+  let racks = systems.racks;
   const added: MissileState[] = [];
   for (const shot of shots) {
+    if (shot.slot !== undefined) racks = spendRack(racks, shot.slot, shot.weapon, state.tick);
     const m = shot.weapon.missile!;
     const id = `missile.${next++}`;
     const x = shot.origin?.x ?? cx;
@@ -471,7 +481,87 @@ function launch(state: GameState, systems: ShipSystemsState, from: string, targe
     events.push({ type: 'MissileLaunched', missile: id, from, target, ...(shot.gun === undefined ? {} : { gun: shot.gun }) });
   }
   // A bounded sky: the oldest missiles give way past 32.
-  return { ...systems, missiles: [...systems.missiles, ...added].slice(-32), nextMissile: next };
+  return { ...systems, missiles: [...systems.missiles, ...added].slice(-32), nextMissile: next, racks };
+}
+
+/**
+ * The MISSILE button (M7-COMBAT-HANDSON): why a salvo cannot go now, if it cannot. `empty`: every rack has fired its
+ * magazine (the next missile is being rebuilt; docking refills them all); `reloading`: racks have missiles but none has reloaded; `out-of-range` and `no-arc`: a
+ * loaded rack cannot reach or bear on the hostile.
+ */
+export type MissileBlocker = 'docked' | 'dialogue' | 'no-rack' | 'overheated' | 'guns-down' | 'empty' | 'no-target' | 'reloading' | 'out-of-range' | 'no-arc';
+
+/** The refusal each blocker gives (a toast when the button or F is pressed anyway). */
+export const MISSILE_REFUSALS: Readonly<Record<MissileBlocker, string>> = {
+  docked: 'Undock first',
+  dialogue: 'Finish the conversation first',
+  'no-rack': 'No missile rack fitted',
+  overheated: 'Guns locked: the crystal is cooling',
+  'guns-down': 'Guns offline',
+  empty: 'Racks empty. Rearming',
+  'no-target': 'Select a hostile first',
+  reloading: 'Reloading',
+  'out-of-range': 'Out of range: close in',
+  'no-arc': 'No rack can bear: turn toward it',
+};
+
+/** What a press of MISSILE would do now: the hostile it goes for, the racks that would launch, or why none can. */
+export interface MissileSalvo {
+  readonly target: EnemyState | null;
+  readonly racks: readonly FittedWeapon[];
+  readonly blocker: MissileBlocker | null;
+}
+
+/**
+ * The salvo a press of MISSILE launches (M7-COMBAT-HANDSON): one missile from every rack that is loaded, has missiles
+ * left, reaches the hostile and bears on it, at the selected hostile (else the hands-on pick, src/domain/aim.ts
+ * `handsOnHostile`). The `LaunchMissiles` command and the HUD's button both read it.
+ */
+export function missileSalvo(content: Content, state: GameState, stats: ShipStats = shipStats(content, state)): MissileSalvo {
+  const none = (blocker: MissileBlocker, target: EnemyState | null = null): MissileSalvo => ({ target, racks: [], blocker });
+  if (state.dockedAt !== null) return none('docked');
+  if (state.dialogue !== null) return none('dialogue');
+  const racks = missileRacks(stats);
+  if (racks.length === 0) return none('no-rack');
+  if (state.systems.overheatedTick !== null) return none('overheated');
+  if (!gunsLive(state)) return none('guns-down');
+  if (racks.every((r) => rackLeft(state.systems.racks, r.slot, state.tick) === 0)) return none('empty');
+  const target = handsOnHostile(content, state);
+  if (target === null) return none('no-target');
+  const loaded = racks.filter((r) => rackReady(state.systems.racks, r.slot, state.tick));
+  if (loaded.length === 0) return none('reloading', target);
+  const d = Math.hypot(target.x - state.ship.x, target.y - state.ship.y);
+  const reach = loaded.filter((r) => d <= r.def.range);
+  if (reach.length === 0) return none('out-of-range', target);
+  const bearing = relativeBearing(state.ship.heading, state.ship.x, state.ship.y, target.x, target.y);
+  const bear = reach.filter((r) => arcsContain(r.arcs, bearing));
+  if (bear.length === 0) return none('no-arc', target);
+  return { target, racks: bear, blocker: null };
+}
+
+/**
+ * Launch the salvo (`missileSalvo`, which must have no blocker): each rack puts one missile into the air from its
+ * hardpoint, spends one from its magazine and starts its reload; the racks' heat for one reload goes on the crystal; the
+ * turrets follow the shot (`notePilotFire`); a patrol that was not fighting you takes it as an attack. Pure.
+ */
+export function launchMissileSalvo(content: Content, state: GameState, salvo: MissileSalvo, events: GameEvent[]): GameState {
+  const target = salvo.target;
+  if (target === null || salvo.blocker !== null || salvo.racks.length === 0) return state;
+  const stats = shipStats(content, state);
+  const output = heatOutputPermille(content.combat, state.systems);
+  const shots: Launch[] = salvo.racks.map((r) => ({ weapon: r.def, base: Math.floor((shotDamage(r.def) * output) / 1000), origin: playerLaunchPoint(content, state, r.slot), gun: stats.weapons.findIndex((w) => w.slot === r.slot), slot: r.slot }));
+  const heat = salvo.racks.reduce((n, r) => n + heatPerTick(r.def.heatPerSecond) * Math.max(1, r.def.cadenceTicks), 0);
+  let s: GameState = state;
+  const def = content.enemies.get(target.def);
+  if (def !== undefined && def.patrol !== null && !engages(def, target, s)) {
+    events.push({ type: 'PatrolProvoked', enemy: target.id, faction: def.faction });
+    s = changeReputation(s, def.faction, def.patrol.provokedReputation, events);
+  }
+  const provokedEnemy: EnemyState = { ...target, provokedTick: s.tick };
+  const encounter = s.encounter.enemy?.id === target.id ? { ...s.encounter, enemy: provokedEnemy } : { ...s.encounter, wing: s.encounter.wing.map((e) => (e.id === target.id ? provokedEnemy : e)) };
+  const systems = launch(s, addHeat(s.systems, heat, s.tick), 'player', target.id, s.ship.x, s.ship.y, target.x, target.y, shots, events);
+  s = { ...s, encounter, systems: notePilotFire(systems, target.id, s.tick) };
+  return autoTarget(s, target.id, events);
 }
 
 /** Colony turrets on one hostile this tick (they hold their fire on a shield wall: it would only be wasted). */
@@ -705,6 +795,9 @@ export function stepCombat(content: Content, state: GameState, events: GameEvent
   // Manual aim (src/domain/aim.ts): the hostile under the reticle as the tick starts (where the pilot saw it), and the
   // heat of every gun firing this tick, at a hostile or into open space. Null aim: Auto, exactly as before.
   const aimedId = aim === null ? null : (aimedHostile(content, s, aim)?.id ?? null);
+  // Hands-on (M7-COMBAT-HANDSON): a gun group held on a hostile is the pilot opening fire on it, so the turrets follow
+  // (src/domain/aim.ts `turretsFollow`), even on a ship whose only guns are turrets.
+  if (aim !== null && aimedId !== null && aim.held.some((g) => g !== 'missiles') && s.dockedAt === null && s.dialogue === null && gunsLive(s)) s = autoTarget({ ...s, systems: notePilotFire(s.systems, aimedId, s.tick) }, aimedId, events);
   // Only the Manual guns here (M7-COMBAT-FIREMODES): an Auto gun heats as the auto-aim's guns do, when it fires on its hostile.
   const manualHeat = aim === null ? 0 : manualGuns(content, s, stats, aim, gunsLive(s)).filter((g) => g.firing && g.mode === 'manual').reduce((n, g) => n + heatPerTick(g.weapon.def.heatPerSecond), 0);
   // A cast holds the shield's recharge for a moment (its sigil's hold). The Quor chord field (src/domain/chord.ts): in a
@@ -881,6 +974,8 @@ export function stepCombat(content: Content, state: GameState, events: GameEvent
         struck ||= volley.struck;
         // The Auto guns heat the crystal after their volley, as the auto-aim's guns do.
         systems = launch(s, picked.autoHeat > 0 ? addHeat(systems, picked.autoHeat, s.tick) : systems, 'player', enemy.id, s.ship.x, s.ship.y, enemy.x, enemy.y, volley.launches, events);
+        // Your own shot at it: the turrets follow it from the next tick (M7-COMBAT-HANDSON).
+        if (picked.pilot) systems = notePilotFire(systems, enemy.id, s.tick);
         s = autoTarget(s, enemy.id, events);
       }
     } else if (combat.firing && s.target === enemy.id && stats.weapons.length > 0 && s.dockedAt === null && playerGunsOn(content, s, stats, enemy).length > 0 && !coreGuarded(def, { ...s, encounter }, enemy)) {
@@ -1101,6 +1196,7 @@ function stepWing(content: Content, sector: SectorDef, stats: ShipStats, state: 
         const volley = playerVolley(content, def, enemy, stats, now, events, { vx, vy }, guns);
         enemy = volley.enemy;
         s = { ...s, systems: launch(s, picked.autoHeat > 0 ? addHeat(s.systems, picked.autoHeat, s.tick) : s.systems, 'player', enemy.id, s.ship.x, s.ship.y, enemy.x, enemy.y, volley.launches, events) };
+        if (picked.pilot) s = { ...s, systems: notePilotFire(s.systems, enemy.id, s.tick) };
         s = autoTarget(s, enemy.id, events);
       }
     } else if (s.combat.firing && aimedAt(s, enemy) && stats.weapons.length > 0 && s.dockedAt === null && playerGunsOn(content, s, stats, enemy).length > 0) {
@@ -1184,7 +1280,7 @@ function disableShip(content: Content, sector: SectorDef, state: GameState, even
     ship: { ...state.ship, x: station.x, y: stationApron(station), vx: 0, vy: 0, throttle: 0 },
     combat: { hull: Math.floor(stats.hullMax * 1000 * 0.3), shield: stats.shieldMax * 1000, lastHitTick: state.tick, firing: false },
     // Towed home: cooled, systems repaired, nothing left in flight.
-    systems: { ...state.systems, heat: 0, overheatedTick: null, subsystems: { engines: 0, weapons: 0, shields: 0 }, hullLoss: 0, adaptive: { type: null, permille: 0 }, missiles: [], spores: NO_SPORES },
+    systems: { ...state.systems, heat: 0, overheatedTick: null, subsystems: { engines: 0, weapons: 0, shields: 0 }, hullLoss: 0, adaptive: { type: null, permille: 0 }, missiles: [], spores: NO_SPORES, racks: RESTOCKED, pilotFire: NO_PILOT_FIRE },
     encounter: { ...state.encounter, enemy: null, wing: [], nextSpawnTick: nextRaidTick(content, state, sector) },
     boarding: null,
     scanner: { ...state.scanner, deep: null },

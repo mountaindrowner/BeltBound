@@ -375,7 +375,7 @@ describe('save schema 31: sigils', () => {
     expect(s.systems.sigils).toEqual({ ready: {}, holdUntilTick: 0, foldUntilTick: 0, wardUntilTick: 0, casts: [], nextCast: 1 });
     expect(Object.keys(s.fit).some((x) => x.startsWith('sigil-'))).toBe(false);
     // Everything the fight had is as written.
-    expect({ ...s.systems, sigils: undefined }).toEqual(raw.systems);
+    expect({ ...s.systems, sigils: undefined, racks: undefined, pilotFire: undefined }).toEqual(raw.systems);
     // Hostiles gain the clean-dodge note (M7-COMBAT-FEEL) as none: an older save never held one.
     const noted = (e: Record<string, unknown> | null): Record<string, unknown> | null => (e === null ? null : { ...e, lockTick: 0 });
     const encounter = raw['encounter'] as { enemy: Record<string, unknown> | null; wing: Record<string, unknown>[] };
@@ -424,9 +424,9 @@ describe('the flight HUD, the Workshop and the ship page', () => {
     ]);
     const stats = shipStats(content, s);
     expect(hud.spells[0]!.reason).toBe(`Costs ${Math.ceil((stats.shieldMax * 200) / 1000)} Arcshell`);
-    // Two spells: three kit buttons would make seven, so what does not fit gives way.
-    const shown = (['phase', 'strafe', 'scan'] as const).filter((k) => (k === 'phase' ? hud.phase !== null : k === 'strafe' ? hud.strafe !== null : true) && !hud.kitHidden.includes(k));
-    expect(3 + hud.spells.length + shown.length).toBeLessThanOrEqual(6);
+    // Two spells: what does not fit under the cap of seven (M7-COMBAT-HANDSON) gives way.
+    const shown = (['missile', 'phase', 'strafe', 'scan'] as const).filter((k) => (k === 'missile' ? hud.missile !== null : k === 'phase' ? hud.phase !== null : k === 'strafe' ? hud.strafe !== null : true) && !hud.kitHidden.includes(k));
+    expect(3 + hud.spells.length + shown.length).toBeLessThanOrEqual(7);
     const low = selectHud(content, { ...s, target: 'enemy.instance.1', combat: { ...s.combat, shield: 1000 } });
     expect(low.spells[0]).toMatchObject({ enabled: false, blockedBy: 'shield' });
     expect(low.spells[0]!.reason).toMatch(/^Arcshell too low: needs \d+$/);
