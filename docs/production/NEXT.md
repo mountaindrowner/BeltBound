@@ -53,10 +53,13 @@ Done: sound (synthesised prototype cues, music layers, mixer, measured levels); 
 - Hostiles still turn instantly to face their motion (their own model in `src/domain/combat.ts`). Giving them the same ramp and stern pivot is a separate ticket once the combat work settles.
 - Not checked: the touch stick, a phone, a capital turning beside a dock.
 
-## M7-COMBAT-VARIANTS: combat styles to try (owner 2026-12-09)
+## M7-COMBAT-STYLES: combat styles to try (owner 2026-12-09)
 
-- **Paper, not built:** `docs/design/combat-variants-2026-12.md` (22 games researched, six styles, phone sketches, costs). Owner: read the six styles and answer the three questions (suggested answers given; the lead goes with them unless overruled).
-- Suggested build order: the tester's "Combat style" picker with B Aim stick (input only), then F Let go to shoot, then E Charge and release (which builds the volley piece C and D reuse).
+- **Built, candidate (branch `m7-combat-styles`, STATUS 2026-12-09):** A Hold to fire (default), B Aim stick, F Let go to shoot and E Charge and release, picked in the combat tester's setup or Settings > Controls (Hands-on). Save schema 33 for E's volley. Owner: try each in the tester on a phone and on PC and say which to keep, which to drop, and whether one should be the default. The lead took the paper's three suggested answers (`docs/design/combat-variants-2026-12.md`); overrule any.
+- **Next: C, Gun buttons** (a volley button per side with a refill ring) and **D, Broadside** (steer to fill a side, then VOLLEY). Both reuse `src/domain/volley.ts` (sides, refill, `volleyRound`, `stepVolley`), so neither needs a new save field for the volley itself; D's side fill would. Run each through `node tools/balance/styles.ts` against the 10% rule.
+- F is slow against kiting and missile ships and bosses (18% to 57% of A's speed): if the owner likes F, look at a short "fire while drifting" grace after a push, or keep it as the hard style.
+- E's heat-bar band is narrow on light fits; a wider band or a bigger ring on FIRE may read better on a phone.
+- Not done: Settings > Controls' picker in a browser screenshot; the words with the owner (`narrative/passes/2026-12-09-combat-style-words.md`); the tutorial and lessons are still written for A only.
 
 ## M7-COMBAT-HANDSON: you fire the guns (owner 2026-12-09)
 

@@ -1159,3 +1159,32 @@ The domain rule (`.claude/rules/domain.md`) says a new state field bumps the sav
 - **The v31 to v32 migration is the only filler:** lockTick 0, spin 0 (at rest), fireModes {} (every gun on its mount's default), every rack full and loaded (`RESTOCKED`), the turrets waiting (`NO_PILOT_FIRE`). A v31 save that has a field keeps it as written. The fill-on-load paths are gone from the reader. Dropping fire modes and racks for slots a ship no longer has stays on every load (`withKeptSlots`): that answers content changes, which happen without a schema change, like `withNewContent`.
 - **Types:** `lockTick`, `fireModes` (flown and parked: a parked ship now always carries its map, `{}` when nothing is chosen, instead of omitting an empty one), `racks` and `pilotFire` are required in the state types. `spin` stays optional on the shared `ShipState`, which hostiles, allies and rock pushes also use (making it required there would touch combat.ts and many constructors for no gain); the flown ship is typed `FlownShipState`, where `spin` is required, so `GameState.ship` always has it.
 - **The in-31 optional pattern is retired.** Future fields bump the schema per the rule, each with a migration, a fixture written by the build before the bump, and a migration test.
+
+## 2026-12-09 — combat: four styles to try, A, B, F and E (M7-COMBAT-STYLES)
+
+Owner, 2026-12-09: "give me some different variants of what active combat would look like ... and then let's try different variants in this one". The paper (`docs/design/combat-variants-2026-12.md`) asked three questions; **the lead took the suggested answers, and the owner may overrule any of them**:
+
+1. A style changes how you fire, with small rewards allowed, but **no style kills more than 10% faster than A** in the balance harness.
+2. **Phone defaults stay one-thumb friendly:** A stays the default; B (two thumbs) is an option.
+3. **PC keeps the mouse reticle and the split left and right gun buttons in every style.**
+
+Choices made while building (candidate; the owner may overrule):
+
+- **Where the choice lives:** a device setting in Settings > Controls (like Aim, never in the save), and the combat tester's own pick, which replaces its Aim row (a tester fight always flies Hands-on, so a style always applies there). A change applies at once, mid-fight. Styles apply only under Hands-on; under All automatic the guns fire as before.
+- **B, Aim stick:** a tap on FIRE fires a short burst at the target; a drag aims the guns where you point; back to the middle cancels. Input only on `SetAim`/`FireGroups`.
+- **F, Let go to shoot:** the guns fire whenever the stick is let go; FIRE becomes a small HOLD switch so the player can still stop the guns (not a hidden FIRE). **A nudge under 0.35 of the stick is not steering** (`STEER_PUSH`, `src/domain/aim.ts`): without it, the small corrections a pilot keeps making stopped the guns, and F killed three times slower than A on the harness.
+- **E, Charge and release:** hold to charge, let go in the band (0.9 to 1.3 s) for a full volley worth the time held at 110% of steady fire, earlier for 90%, a tap (0.2 s or less) for a light shot; past the band the guns lock out (the heat lockout). While held, the charging guns heat at 1.5 times their firing rate and **the ship keeps cooling** (pausing the cooling locked heavy fits out constantly). Each side refills for 0.2 s after a volley, so mashing taps never beats steady fire. On PC each gun button charges its own side and the centre.
+- **The volley piece is shared:** `src/domain/volley.ts` holds the sides, the refill, a volley's worth and the charge; `stepVolley` lets a volley go on the next tick, judging each gun's hit with the same arc and accuracy rules as steady fire. C (Gun buttons) and D (Broadside) will reuse it.
+- **Save schema 33, the v32 pattern:** `systems.volley` is required in a v33 save; the v32 to v33 migration is the only filler (`NO_VOLLEY`: nothing charging, every side ready, nothing let go). The v32 fixture (`save-v32-wasp-missiles-out-turning-under-lock.json`) is the migration's input; the v33 fixture (`tools/qa/fixture-volley.ts`) has the volley off its defaults.
+
+**Balance (`node tools/balance/styles.ts`, mean of 24 seeds; speed is A's time over the style's, over 110% would break rule 1):**
+
+| Fight | Loadout | A | B | F | E band | E tap | E early |
+|---|---|---|---|---|---|---|---|
+| Fastest against A, any fight | | 100% | 100% | 100% | 109% | 109% | 105% |
+| red-wake.skirmisher duel | ch1 Kestrel AC | 11.0 s | 11.0 s | 11.0 s | 12.0 s (91%) | 14.0 s (78%) | 16.5 s (67%) |
+| red-wake.missile-raider duel | ch3 Jackal AC+ION | 10.3 s | 10.3 s | 58.8 s (18%) | 11.1 s (93%) | 13.0 s (79%) | 15.7 s (66%) |
+| red-wake.breaker boss | ch3 Jackal AC+ION | 250.7 s | 250.7 s | 601.7 s (42%) | 275.0 s (91%) | 313.6 s (80%) | 338.9 s (74%) |
+| red-wake.breaker boss | ch3 Jackal AC+PL | 151.1 s | 151.1 s | 262.9 s (57%) | 172.5 s (88%) | 173.6 s (87%) | 187.3 s (81%) |
+
+Every fight is won in every style. The full table (20 fights) is in the paper. F's weakness against kiting and missile ships and bosses is accepted for now as the style's trade (dodging means not shooting); E in the band locks out more often on hot fits.

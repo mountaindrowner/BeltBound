@@ -1,6 +1,6 @@
 # Combat styles to try: research and six variants
 
-Status: **paper for owner review, nothing built** (2026-12-09, ticket M7-COMBAT-VARIANTS). No game code changed. Every name below is a working name. Any word the player will see (style names, notes, lessons) still goes through the narrative pass.
+Status: **A, B, F and E built as candidates** (2026-12-09, ticket M7-COMBAT-STYLES, branch `m7-combat-styles`): pick one in the combat tester's setup or in Settings > Controls; A stays the default. The lead took the three questions' suggested answers below; the owner may overrule. C and D are still paper. Balance check below. First written as paper for owner review (2026-12-09, ticket M7-COMBAT-VARIANTS). Every name is a working name; the built words went through a narrative pass (`narrative/passes/2026-12-09-combat-style-words.md`).
 
 ## What the owner asked
 
@@ -246,7 +246,47 @@ Chosen by how different they feel and how cheap they are. The picker itself is s
 
 Then D (Broadside), which is the most ours (arcs, stern turning, strafe) but costs the most, and C (Gun buttons).
 
+## Balance check (2026-12-09)
+
+Run with `node tools/balance/styles.ts` (the duel and boss pilots of `tools/balance/ttk.ts`, each style flown by a scripted pilot). Three chapter fits against the ordinary hostiles, and the Breaker boss on two fits. Owner rule (suggested answer 1, taken): no style may kill more than 10% faster than A.
+
+- **Result: no style is over 110% anywhere.** The highest are E released in the band and E tapped at 109% (the Needle against the gnat and the corvette), E early at 105%. Every fight is won in every style.
+- **B** fires exactly as A in the harness (a tap or drag is the same gun command); 100% everywhere.
+- **F** ties A against hostiles that close in, and is much slower against kiting and missile ships and bosses (43% and 18% against the missile raider, 42% and 57% on the boss), because a pilot who dodges stops shooting. That is the style's trade, and its weak spot.
+- **E** in the band is 88% to 101% on most fights, slower on the Needle's hot fit (65% to 79%) where the charge's heat locks it out. Light taps (E tap) and early releases are slower still, as meant.
+- Tuning that got here: while held, the charge heats the guns at 1.5 times their own firing heat and cooling keeps running; a full volley is worth the time held at 110% of steady fire, an early one at 90%; a tap is a light shot worth 0.2 s; a side refills for 6 ticks after a volley; holding past the band (39 ticks) locks the guns. A push on the stick under 0.35 does not count as steering for F.
+
+| Fight | Loadout | A | B | F | E band | E tap | E early |
+|---|---|---|---|---|---|---|---|
+| scavenger.gnat duel | ch1 Kestrel AC | 3.1 s (100%) | 3.1 s (100%) | 3.1 s (99%) | 3.1 s (99%) | 3.2 s (98%) | 4.1 s (76%) |
+| red-wake.skirmisher duel | ch1 Kestrel AC | 11.0 s (100%) | 11.0 s (100%) | 11.0 s (100%) | 12.0 s (91%) | 14.0 s (78%) | 16.5 s (67%) |
+| red-wake.runner duel | ch1 Kestrel AC | 12.1 s (100%) | 12.1 s (100%) | 12.1 s (100%) | 13.1 s (92%) | 29.1 s (42%) | 44.3 s (27%) |
+| red-wake.missile-raider duel | ch1 Kestrel AC | 13.1 s (100%) | 13.1 s (100%) | 30.8 s (43%) | 14.1 s (93%) | 17.4 s (75%) | 20.7 s (63%) |
+| helix.patrol-corvette duel | ch1 Kestrel AC | 26.7 s (100%) | 26.7 s (100%) | 47.3 s (57%) | 26.6 s (101%) | 25.5 s (105%) | 25.5 s (105%) |
+| helix.shield-frigate duel | ch1 Kestrel AC | 30.8 s (100%) | 30.8 s (100%) | 30.8 s (100%) | 30.8 s (100%) | 30.8 s (100%) | 30.8 s (100%) |
+| scavenger.gnat duel | ch2 Needle AC+PL | 1.7 s (100%) | 1.7 s (100%) | 2.2 s (79%) | 1.6 s (109%) | 2.2 s (79%) | 2.1 s (83%) |
+| red-wake.skirmisher duel | ch2 Needle AC+PL | 5.9 s (100%) | 5.9 s (100%) | 8.9 s (67%) | 7.5 s (79%), 6 lockouts | 7.3 s (81%) | 8.4 s (71%) |
+| red-wake.runner duel | ch2 Needle AC+PL | 5.8 s (100%) | 5.8 s (100%) | 10.0 s (58%) | 8.5 s (69%), 10 lockouts | 7.8 s (74%) | 9.2 s (63%), 1 lockouts |
+| red-wake.missile-raider duel | ch2 Needle AC+PL | 6.8 s (100%) | 6.8 s (100%) | 10.2 s (67%) | 10.4 s (65%), 17 lockouts | 8.6 s (79%) | 13.2 s (51%), 18 lockouts |
+| helix.patrol-corvette duel | ch2 Needle AC+PL | 19.8 s (100%), 36 lockouts | 19.8 s (100%), 36 lockouts | 28.7 s (69%) | 29.2 s (68%), 89 lockouts | 18.3 s (109%) | 27.7 s (72%), 72 lockouts |
+| helix.shield-frigate duel | ch2 Needle AC+PL | 31.8 s (100%), 70 lockouts | 31.8 s (100%), 70 lockouts | 31.7 s (100%) | 31.8 s (100%), 95 lockouts | 31.8 s (100%) | 31.8 s (100%), 72 lockouts |
+| scavenger.gnat duel | ch3 Jackal AC+ION | 2.4 s (100%) | 2.4 s (100%) | 2.6 s (91%) | 3.1 s (76%) | 3.2 s (73%) | 2.9 s (80%) |
+| red-wake.skirmisher duel | ch3 Jackal AC+ION | 8.7 s (100%) | 8.7 s (100%) | 8.7 s (100%) | 9.3 s (94%) | 10.6 s (82%) | 12.7 s (69%) |
+| red-wake.runner duel | ch3 Jackal AC+ION | 8.4 s (100%) | 8.4 s (100%) | 8.8 s (95%) | 10.3 s (81%) | 11.4 s (73%) | 13.1 s (64%) |
+| red-wake.missile-raider duel | ch3 Jackal AC+ION | 10.3 s (100%) | 10.3 s (100%) | 58.8 s (18%) | 11.1 s (93%) | 13.0 s (79%) | 15.7 s (66%) |
+| helix.patrol-corvette duel | ch3 Jackal AC+ION | 18.5 s (100%) | 18.5 s (100%) | 25.0 s (74%) | 21.1 s (88%) | 24.2 s (77%) | 32.0 s (58%) |
+| helix.shield-frigate duel | ch3 Jackal AC+ION | 37.5 s (100%) | 37.5 s (100%) | 58.6 s (64%) | 42.2 s (89%) | 49.6 s (76%) | 65.9 s (57%) |
+| red-wake.breaker boss | ch3 Jackal AC+ION | 250.7 s (100%) | 250.7 s (100%) | 601.7 s (42%) | 275.0 s (91%), 135 lockouts | 313.6 s (80%) | 338.9 s (74%) |
+| red-wake.breaker boss | ch3 Jackal AC+PL | 151.1 s (100%) | 151.1 s (100%) | 262.9 s (57%) | 172.5 s (88%), 146 lockouts | 173.6 s (87%) | 187.3 s (81%) |
+
+| Most, against A | | 100% | 100% | 100% | 109% | 109% | 105% |
+| Not won | | none | none | none | none | none | none |
+
+Mean of 24 seeds; lockouts summed over them. Speed in brackets: A's time over the style's (over 110% would break the owner's 10% rule). Let-go beat 6 ticks; band 27-39 ticks.
+
 ## Questions for the owner
+
+Answered by the lead with the suggested answers (2026-12-09, M7-COMBAT-STYLES); the owner may overrule any of them.
 
 1. **May a style change how hard you hit, or only how you fire?** Suggested answer: small rewards are allowed (a full charge or a broadside hits harder), but no style may kill more than 10% faster than style A in the balance harness. Fights stay fair whichever style you pick.
 2. **On phones, must the default style work with one thumb?** Suggested answer: yes. The masterplan asks for one-thumb play. Two-thumb styles (B, C) stay as options.

@@ -2,6 +2,30 @@
 
 **Phase:** M4 well under way: chapters 1–5 of the campaign and six systems (Anchor, Cinder, the Drift, Kepler, Pale, Nacre) are built, with chapter 6's mechanics (fauna, the Glassmother, the Silent Vault) ready for its missions, with several claims, chapter 4's set pieces and combat depth (damage types, shields, armour, heat, subsystems, missiles, a 42-module catalogue) (M4-01, M4-02, M4-06…M4-09, M4-13); chapters 1–3 are played by touch in the e2e (M4-05, M4-10). M5 presentation done (title and story intro, PixelLab portraits for every speaker and the title key art, PixelLab music and sound effects with the synthesis as fallback, PIP's coached tutorial, living planets). M3 complete in engineering; quality passes under way (sound, game feel and a balance harness done; balance tuning awaits an owner decision). Every M3 engineering item on the masterplan list is built (two systems, salvage, boarding and capture, contracts, faction standing, active scanning, fleet orders, the language prototype). The M3 gate (masterplan: capture and recover, multiple career paths, saves at boundaries, two systems tested) needs human play, which has not happened. **All M2 engineering tickets are done**; the M2 gate (a 1–2 hour slice played by real people on real devices) is **not passed** because **no human has played any build**. The M0/M1 gates that need people and devices also remain open.
 
+## 2026-12-09 — M7-COMBAT-STYLES: four combat styles to try (A, B, F, E), save schema 33
+
+Owner: "give me some different variants of what active combat would look like ... and then let's try different variants in this one". Branch `m7-combat-styles` (from `claude/optimistic-newton-c2ems9`), building the paper `docs/design/combat-variants-2026-12.md`. The lead took the paper's three suggested answers (no style kills more than 10% faster than A; phone defaults one-thumb; PC keeps the mouse reticle and split buttons in every style); the owner may overrule. No new dependency, nothing paid.
+
+- **Picker:** "Combat style" in the combat tester's setup (in place of the Aim row; the tester always flies Hands-on) and in Settings > Controls (a device setting, never in the save). A, Hold to fire, stays the default. A change applies at once. `src/application/combat-styles.ts`.
+- **B, Aim stick:** on a touch screen FIRE is a second stick: a tap fires a short burst at the target, a drag aims the guns where you point (with the move stick held at the same time), sliding back to the middle cancels. PC as A. Input only, on the existing `SetAim`/`FireGroups`.
+- **F, Let go to shoot:** the guns fire on their own while you are not steering; a push on the stick (0.35 or more, `STEER_PUSH` in `src/domain/aim.ts`) holds them. FIRE becomes a small HOLD switch. On PC, any steering key held holds the guns. Input only.
+- **E, Charge and release:** hold FIRE (on PC, a gun button for its side) to charge; let go in the bright band (0.9 to 1.3 s) for a full volley, earlier for a weaker one, a tap for a light shot; held past the band, the guns lock out. Charging heats the guns. A band on the heat bar and a charge ring on FIRE show it; each volley draws a tracer from every gun that fired, and a full one is brighter, shakes the screen a little and reuses the railgun sound. Rules in the new pure `src/domain/volley.ts` (the piece C and D will reuse) and `stepVolley`/`stepCharge` in `src/domain/combat.ts`; commands `StartCharge`, `ReleaseCharge`.
+- **Save schema 33:** `systems.volley` (the charge, each side's refill, a volley waiting for its tick) is required; the v32 to v33 migration is the only filler (`NO_VOLLEY`). Fixture `tests/fixtures/save-v33-wasp-volley-let-go-right-side-refilling.json` from `tools/qa/fixture-volley.ts`; `tests/integration/save-v33.test.ts` (fixture plays on, v32 migrates, round trip, broken volley refused, every fixture v1 to v33 loads, deterministic).
+- **Balance:** `node tools/balance/styles.ts` (24 seeds, 3 chapter fits against 6 hostiles, the Breaker boss on 2 fits). Highest against A: B 100%, F 100%, E band 109%, E tap 109%, E early 105%; every fight won in every style. F is far slower against kiting and missile ships and bosses (18% to 57% of A). Table in the paper and DECISIONS.
+- **Words:** candidate narrative pass `narrative/passes/2026-12-09-combat-style-words.md`.
+
+### Verified
+- `npm run check`: validate:repo, typecheck, lint, content, 134 files, 1707/1707 tests. `npm run build` passes (the usual chunk-size warning).
+- New tests: `combat-style-letgo`, `combat-style-charge` (12), `save-v33` (6), `combat-style-stick`, `tests/unit/combat-styles.test.ts`.
+- Headless Chromium play-test, `tools/qa/m7-combat-styles-capture.ts`: phone 844x390 with two-finger touch through CDP, PC 1280x720 with the mouse. 11 of 11 checks, no page errors. Log and 7 screenshots in `docs/testing/evidence/m7-combat-styles/`.
+
+### Not verified
+- No real phone or human play; feel, fairness and the words are untested with the owner.
+- Settings > Controls' picker was not screenshotted or clicked in a browser. A has no new screenshots (it is unchanged).
+- The heat-bar band is narrow on light fits (7% of the bar on the tester ship in the play-test); E's ring and band at 1:1 on a phone not checked; the volley sounds are reused gun cues, not listened to.
+- `npm run qa:capture` not run (lead's instruction).
+- `npx stylelint` was tried once during the work and downloaded the package into the npx cache (not added to the project).
+
 ## 2026-12-09 — M7-COMBAT-VARIANTS: research and six combat styles to try (paper, nothing built)
 
 Owner: "give me some different variants of what active combat would look like. Look into how other similar games do active combat ... pressing buttons or ... the button being held ... touch or PC, and then let's try different variants". Branch `m7-combat-variants-research`. Docs only: no game code, no dependency, nothing paid, no save change.
