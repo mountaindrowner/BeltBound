@@ -5,6 +5,7 @@ import type { Content } from '../domain/content-types.ts';
 import type { GameState } from '../domain/state.ts';
 import { shipStats } from '../domain/stats.ts';
 import { MANUAL_AIM_WORD } from './hud-views.ts';
+import { STYLE_WORDS } from './combat-styles.ts';
 import type { TargetView } from './selectors.ts';
 
 /**
@@ -124,4 +125,13 @@ export function gunneryView(content: Content, state: GameState, aim: AimInput): 
   const main = all.filter((g) => g.mode === 'manual');
   const autos = all.filter((g) => g.mode === 'auto');
   return { main: main.filter((g) => g.firing).length, mainTotal: main.length, turrets: autos.length === 0 ? 'none' : autos.some((g) => g.firing) ? 'firing' : 'waiting' };
+}
+
+/**
+ * F. Let go to shoot (M7-COMBAT-STYLES): FIRE on a touch screen is a small switch. While the guns may fire it reads
+ * HOLD (lit, as firing does), and a tap holds them; while they hold it reads FIRE, and a tap lets them fire again.
+ */
+export function withLetGoFire(view: TargetView | null, holding: boolean): TargetView | null {
+  if (view === null || (view.action.kind !== 'attack' && view.action.kind !== 'cease') || !view.action.enabled) return view;
+  return { ...view, action: holding ? { kind: 'attack', label: STYLE_WORDS.heldLabel, enabled: true, reason: STYLE_WORDS.heldReason } : { kind: 'cease', label: STYLE_WORDS.holdLabel, enabled: true, reason: STYLE_WORDS.holdReason } };
 }

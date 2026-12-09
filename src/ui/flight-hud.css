@@ -1528,6 +1528,24 @@ body.info-open #coach-layer {
   opacity: 0.6;
 }
 
+/*
+ * F. Let go to shoot (M7-COMBAT-STYLES): the guns fire when the stick is let go, so FIRE shrinks to a small switch
+ * (HOLD while they may fire, FIRE while held). It keeps its colours but not the big size, and never glows.
+ */
+#stage[data-fire-style='letgo'] .act.ctx[data-look='glow'],
+#stage[data-fire-style='letgo'] .act.ctx[data-look='lit'],
+#stage[data-fire-style='letgo'] .act.ctx[data-look='blocked'] {
+  min-width: calc(84px * var(--hk));
+  min-height: calc(56px * var(--hk));
+  border-radius: 10px;
+  animation: none;
+}
+
+#stage[data-fire-style='letgo'] .act.ctx[data-look='glow'] .word,
+#stage[data-fire-style='letgo'] .act.ctx[data-look='lit'] .word {
+  font-size: 1em;
+}
+
 @media (prefers-reduced-motion: no-preference) {
   body:not(.reduce-motion):not(.screen-fx-off) .act.ctx[data-look='glow'] {
     animation: fire-glow 1s steps(3, jump-none) infinite alternate;

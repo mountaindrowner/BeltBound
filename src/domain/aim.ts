@@ -327,3 +327,41 @@ export function stickAim(content: Content, state: Pick<GameState, 'ship' | 'enco
   if (best !== null) return { x: best.x, y: best.y, snapped: best.id };
   return { x: state.ship.x + ux * reach, y: state.ship.y + uy * reach, snapped: null };
 }
+
+/**
+ * F. Let go to shoot (M7-COMBAT-STYLES, docs/design/combat-variants-2026-12.md; after Archero): the guns fire on their
+ * own at the target, but only while the pilot is not steering. Push the stick (or hold a steering key) and the guns hold;
+ * let go and, after a short beat, they fire. Pure: the app keeps the tick of the last steer and feeds the result to
+ * the same `SetAim` and `FireGroups` commands, so nothing is saved and the combat rules do not change.
+ */
+
+/** The beat after letting go before the guns open up (0.2 s): a brush of the stick between dodges does not fire. */
+export const LET_GO_BEAT_TICKS = Math.round(0.2 * SIM_HZ);
+
+/** Is the pilot steering? Any thrust past the stick's dead zone, or a steering key held. Brake is not steering. */
+export function steering(thrust: { readonly x: number; readonly y: number }): boolean {
+  return Number.isFinite(thrust.x) && Number.isFinite(thrust.y) && Math.hypot(thrust.x, thrust.y) > 0;
+}
+
+/**
+ * May the guns fire under Let go to shoot this tick? Not steering, and the beat has passed since the last tick the
+ * pilot steered (`lastSteerTick`, null when they have not steered yet). A last steer in the future (a fight restarted
+ * with a new clock) counts as none.
+ */
+export function letGoFires(steeringNow: boolean, lastSteerTick: number | null, tick: number): boolean {
+  if (steeringNow) return false;
+  if (lastSteerTick === null || lastSteerTick > tick) return true;
+  return tick - lastSteerTick >= LET_GO_BEAT_TICKS;
+}
+
+/**
+ * What Let go to shoot fires at: the hands-on pick (`handsOnHostile`), only while it is fighting you, alive and not
+ * knocked out. Opening fire on a patrol that is not after you stays a choice (Hold to fire), and a disabled prize is not
+ * shot to pieces.
+ */
+export function letGoHostile(content: Content, state: GameState): EnemyState | null {
+  const e = handsOnHostile(content, state);
+  if (e === null || e.hull <= 0 || state.tick < e.disabledUntilTick || state.dockedAt !== null || state.dialogue !== null) return null;
+  const def = content.enemies.get(e.def);
+  return def !== undefined && engages(def, e, state) ? e : null;
+}

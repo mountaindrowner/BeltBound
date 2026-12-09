@@ -47,8 +47,8 @@ import { voiceFile } from '../audio/voices.ts';
 import { renderAll, WebAudioEngine } from '../platform/audio/web-audio-engine.ts';
 import { startShipFxReview } from '../render/ship-fx-review.ts';
 import { actionsHeld, codeLabel, groupsFor, parseAimMode, parseBindings, serializeBindings, type AimMode, type FireBindings } from '../application/bindings.ts';
-import { autoGunCount, gunneryView, withHandsOnFire, withManualAim } from '../application/aim-views.ts';
-import { HANDS_ON_GROUPS, handsOnHostile, STICK_BURST_TICKS, stickAim, stickReach } from '../domain/aim.ts';
+import { autoGunCount, gunneryView, withHandsOnFire, withLetGoFire, withManualAim } from '../application/aim-views.ts';
+import { HANDS_ON_GROUPS, handsOnHostile, letGoFires, letGoHostile, steering, STICK_BURST_TICKS, stickAim, stickReach } from '../domain/aim.ts';
 import { parseCombatStyle, STYLE_WORDS, type CombatStyle } from '../application/combat-styles.ts';
 import type { TargetView } from '../application/selectors.ts';
 import { hostileById } from '../domain/hostiles.ts';
@@ -352,6 +352,16 @@ async function boot(): Promise<void> {
   const manualAim = (): boolean => handsOn() && hasMouse();
   /** Hands-on FIRE held down by a finger (src/ui/hud.ts, by pointer id: works while another finger steers). */
   let fireHeld = false;
+  /** F. Let go to shoot: the guns held on purpose (FIRE's switch), and the tick the pilot last steered (null: not yet). */
+  let letGoHold = false;
+  let lastSteerTick: number | null = null;
+  /** F: is the pilot steering now (the stick past its dead zone, or a steering key)? Notes the tick when they are. */
+  const noteSteer = (tick: number): boolean => {
+    const now = steering(input.read().thrust);
+    if (lastSteerTick !== null && lastSteerTick > tick) lastSteerTick = null;
+    if (now) lastSteerTick = tick;
+    return now;
+  };
   /** B. Aim stick: a tap's burst runs until this tick (-1: none). */
   let burstUntilTick = -1;
   /** The missile binding was down last frame (MISSILE fires once per press). */
@@ -381,6 +391,7 @@ async function boot(): Promise<void> {
   const targetFor = (flown: typeof game.flight.state): TargetView | null => {
     const view = selectTarget(content, flown);
     if (manualAim()) return withManualAim(view, autoGunCount(content, flown));
+    if (handsOn() && style() === 'letgo' && !manualAim()) return withLetGoFire(view, letGoHold);
     if (handsOn()) return withHandsOnFire(view, autoGunCount(content, flown), fireHeld, style() === 'stick' ? STYLE_WORDS.stickReason : null);
     return view;
   };
@@ -390,6 +401,11 @@ async function boot(): Promise<void> {
     const target = targetFor(flown);
     const action = which === 'second' ? target?.secondary : which === 'third' ? target?.tertiary : target?.action;
     if (!target || !action || action.kind === 'none') return;
+    // F. Let go to shoot: FIRE is a switch that holds the guns (or lets them fire again), not a command.
+    if (handsOn() && style() === 'letgo' && which === 'main' && (action.kind === 'attack' || action.kind === 'cease')) {
+      letGoHold = !letGoHold;
+      return;
+    }
     const result =
       action.kind === 'mine' ? game.dispatch({ type: 'StartMining' })
       : action.kind === 'stop' ? game.dispatch({ type: 'StopMining' })
@@ -819,6 +835,13 @@ async function boot(): Promise<void> {
         if (aimed !== null) point = { x: aimed.x, y: aimed.y };
         firing = stick.phase === 'aiming' ? aimed !== null : stick.phase === 'cancelled' ? false : fireHeld || flown.tick < burstUntilTick;
       } else burstUntilTick = -1;
+      if (style() === 'letgo') {
+        // F. Let go to shoot (M7-COMBAT-STYLES): the guns fire at the target while the stick is let go, a beat after
+        // the last push; steering holds them. FIRE is a small switch that holds them on purpose.
+        const target = letGoHostile(content, flown);
+        if (target !== null) point = { x: target.x, y: target.y };
+        firing = !letGoHold && target !== null && letGoFires(noteSteer(flown.tick), lastSteerTick, flown.tick);
+      }
       game.aim({ type: 'SetAim', point });
       const groups = firing && !panels.isOpen && !isPaused() ? [...HANDS_ON_GROUPS] : [];
       const held = game.flight.aim?.held ?? [];
@@ -842,7 +865,14 @@ async function boot(): Promise<void> {
     const point = mouse !== null ? scene.screenToWorld(mouse.x, mouse.y) : { x: ship.x + Math.sin(ship.heading) * 100, y: ship.y - Math.cos(ship.heading) * 100 };
     game.aim({ type: 'SetAim', point });
     // A touch screen with a mouse too: a finger on FIRE holds every gun group as well.
-    const fromKeys = groupsFor([...actionsHeld(fireBindings, down), ...(fireHeld ? (['fire-all'] as const) : [])]);
+    let fromKeys = groupsFor([...actionsHeld(fireBindings, down), ...(fireHeld ? (['fire-all'] as const) : [])]);
+    if (style() === 'letgo') {
+      // F on PC: with no steering key held (a beat after the last), every gun fires toward the reticle while a hostile
+      // is fighting you; a gun button held picks which side fires instead.
+      const live = !letGoHold && letGoHostile(content, flown) !== null && letGoFires(noteSteer(flown.tick), lastSteerTick, flown.tick);
+      if (!live) fromKeys = fromKeys.filter((g) => g === 'missiles');
+      else if (fromKeys.every((g) => g === 'missiles')) fromKeys = [...HANDS_ON_GROUPS, ...fromKeys];
+    }
     const groups = panels.isOpen || isPaused() ? [] : fromKeys;
     const held = game.flight.aim?.held ?? [];
     if (groups.length !== held.length || groups.some((g, i) => g !== held[i])) game.aim({ type: 'FireGroups', groups });

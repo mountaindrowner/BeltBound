@@ -181,7 +181,7 @@ export class Hud {
   constructor(callbacks: HudCallbacks, reviewMode: boolean) {
     // The context buttons: a tap (down and up on it, by its own pointer), or a hold while hands-on FIRE is on it.
     for (const [slot, button] of Object.entries(this.acts) as [ActionSlotId, HTMLButtonElement][])
-      this.press.bind(button, `act-${slot}`, () => (this.isFire(button) ? 'hold' : 'tap'), { tap: () => callbacks.onAction(slot), holdStart: () => callbacks.onFireHold(true), holdEnd: () => callbacks.onFireHold(false) });
+      this.press.bind(button, `act-${slot}`, () => (this.isFire(button) && this.fireStyle !== 'letgo' ? 'hold' : 'tap'), { tap: () => callbacks.onAction(slot), holdStart: () => callbacks.onFireHold(true), holdEnd: () => callbacks.onFireHold(false) });
     // B. Aim stick (M7-COMBAT-STYLES): the finger that lands on FIRE also drives the aim stick. The press router has
     // already captured its pointer, so its moves come here wherever it slides; other fingers never reach it.
     for (const button of Object.values(this.acts)) {
