@@ -338,9 +338,17 @@ export function stickAim(content: Content, state: Pick<GameState, 'ship' | 'enco
 /** The beat after letting go before the guns open up (0.2 s): a brush of the stick between dodges does not fire. */
 export const LET_GO_BEAT_TICKS = Math.round(0.2 * SIM_HZ);
 
-/** Is the pilot steering? Any thrust past the stick's dead zone, or a steering key held. Brake is not steering. */
+/**
+ * How far the stick must be pushed to count as steering under Let go to shoot (share of full). A nudge under it turns
+ * the nose (with the brake on, the ship turns in place) and keeps the guns firing, so you can line up a shot; a real
+ * push flies and holds them. Tuned on the balance harness (tools/balance/styles.ts): counting every touch held the
+ * guns whenever the nose followed a circling raider, and F took three times as long as Hold to fire.
+ */
+export const STEER_PUSH = 0.35;
+
+/** Is the pilot steering? The stick pushed past `STEER_PUSH`, or a steering key held (full push). Brake is not steering. */
 export function steering(thrust: { readonly x: number; readonly y: number }): boolean {
-  return Number.isFinite(thrust.x) && Number.isFinite(thrust.y) && Math.hypot(thrust.x, thrust.y) > 0;
+  return Number.isFinite(thrust.x) && Number.isFinite(thrust.y) && Math.hypot(thrust.x, thrust.y) >= STEER_PUSH;
 }
 
 /**

@@ -3,7 +3,7 @@ import { withLetGoFire } from '../../src/application/aim-views.ts';
 import { STYLE_WORDS } from '../../src/application/combat-styles.ts';
 import type { TargetView } from '../../src/application/selectors.ts';
 import { bundledContent } from '../../src/content/bundled.ts';
-import { HANDS_ON_GROUPS, LET_GO_BEAT_TICKS, letGoFires, letGoHostile, steering } from '../../src/domain/aim.ts';
+import { HANDS_ON_GROUPS, LET_GO_BEAT_TICKS, letGoFires, letGoHostile, STEER_PUSH, steering } from '../../src/domain/aim.ts';
 import type { Content } from '../../src/domain/content-types.ts';
 import type { FlightInput } from '../../src/domain/flight.ts';
 import { ENEMY_EXTRAS } from '../../src/domain/hostiles.ts';
@@ -42,10 +42,14 @@ function foe(s: GameState, def: string, dx: number, dy: number, over: Partial<En
 }
 
 describe('the let-go rule (src/domain/aim.ts)', () => {
-  it('steering is any thrust past the dead zone; brake alone is not', () => {
+  it('steering is a push past a third of the stick; a nudge (turning the nose) and the brake are not', () => {
+    expect(STEER_PUSH).toBe(0.35);
     expect(steering({ x: 0, y: 0 })).toBe(false);
-    expect(steering({ x: 0.2, y: 0 })).toBe(true);
+    expect(steering({ x: 0.2, y: 0 })).toBe(false);
+    expect(steering({ x: 0.3, y: -0.2 })).toBe(true);
+    expect(steering({ x: 1, y: 0 })).toBe(true);
     expect(steering({ x: NaN, y: 0 })).toBe(false);
+    expect(steering({ x: Infinity, y: 0 })).toBe(false);
   });
 
   it('fires only off the stick, a beat after the last push', () => {
@@ -79,8 +83,8 @@ describe('a fight flown under Let go to shoot (the app loop, in the domain)', ()
     const events: GameEvent[] = [];
     const firedAt: number[] = [];
     for (let t = 0; t < ticks; t++) {
-      // A light push toward the hostile (north): the nose stays on it, so the gun bears again on release.
-      const thrust = push(t) ? { x: 0, y: -0.3 } : { x: 0, y: 0 };
+      // A push toward the hostile (north): the nose stays on it, so the gun bears again on release.
+      const thrust = push(t) ? { x: 0, y: -0.5 } : { x: 0, y: 0 };
       const now = steering(thrust);
       if (now) last = s.tick;
       const target = letGoHostile(content, s);
@@ -98,14 +102,14 @@ describe('a fight flown under Let go to shoot (the app loop, in the domain)', ()
 
   it('firing stops while steering and resumes after the beat on release', () => {
     const s = { ...foe(pilot(content), SKIRMISHER, 0, -120), target: 'enemy.instance.61' };
-    // Off the stick for 2 s, on it for 2 s, off again for 2 s.
-    const pushing = (t: number): boolean => t >= 60 && t < 120;
+    // Off the stick for 2 s, pushed for 1 s (a dodge), off again for 3 s.
+    const pushing = (t: number): boolean => t >= 60 && t < 90;
     const out = fly(s, 180, pushing);
     expect(out.firedAt.some((t) => t < 60)).toBe(true);
-    expect(out.firedAt.filter((t) => t >= 60 && t < 120)).toEqual([]);
-    const after = out.firedAt.filter((t) => t >= 120);
+    expect(out.firedAt.filter((t) => t >= 60 && t < 90)).toEqual([]);
+    const after = out.firedAt.filter((t) => t >= 90);
     expect(after.length).toBeGreaterThan(0);
-    expect(after[0]!).toBeGreaterThanOrEqual(120 + LET_GO_BEAT_TICKS - 1);
+    expect(after[0]!).toBeGreaterThanOrEqual(90 + LET_GO_BEAT_TICKS - 1);
   });
 
   it('is deterministic', () => {

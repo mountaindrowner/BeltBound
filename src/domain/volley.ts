@@ -77,8 +77,8 @@ export function volleySides(content: Content, state: Pick<GameState, 'hullId' | 
  * - let go before the band (`bandFrom`, 0.9 s) for an **early** volley, worth the time held at `earlyPermille`;
  * - let go inside the bright band (0.9 s to `bandTo`, 1.3 s) for a **full** volley, worth the time held at `fullPermille`;
  * - held past the band, the guns lock out (the heat lockout, src/domain/systems.ts) and nothing fires;
- * - while charging, the cooling pauses and heat climbs at the charging guns' own heat rate times `heatPermille` (heat
- *   is the charge meter, paper "E. Charge and release");
+ * - while charging, heat climbs at the charging guns' own heat rate times `heatPermille` (the ship cooling as it does
+ *   in use), so a heavy fit's bar fills toward the lockout as you hold (paper "E. Charge and release": heat is the meter);
  * - every volley refills its sides for `refillTicks` (0.2 s), so mashing taps never beats steady fire.
  */
 export const CHARGE = {
@@ -86,10 +86,10 @@ export const CHARGE = {
   bandFrom: Math.round(0.9 * SIM_HZ),
   bandTo: Math.round(1.3 * SIM_HZ),
   lightWorth: Math.round(0.2 * SIM_HZ),
-  earlyPermille: 850,
-  fullPermille: 1050,
+  earlyPermille: 900,
+  fullPermille: 1100,
   refillTicks: Math.round(0.2 * SIM_HZ),
-  heatPermille: 1000,
+  heatPermille: 1500,
 } as const;
 
 /** How long the charge has been held (ticks), or null while not charging. */

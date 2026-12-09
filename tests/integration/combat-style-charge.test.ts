@@ -112,18 +112,22 @@ describe('the volley piece (src/domain/volley.ts)', () => {
 });
 
 describe('a charge flown (StartCharge, ReleaseCharge, the combat step)', () => {
-  it('heat climbs while charging, on any hull: the cooling pauses', () => {
+  it('heat climbs while charging, at the guns\' own rate times the charge\'s, less the cooling in use', () => {
     const s = must(content, withFoe(wasp()), { type: 'StartCharge', sides: ['left', 'right', 'centre'] });
     expect(s.systems.volley).toMatchObject({ chargeTick: s.tick, charging: ['left', 'right', 'centre'] });
     const out = fly(s, 20);
-    const guns = volleyGuns(content, s, shipStats(content, s), ['left', 'right', 'centre']);
-    expect(out.state.systems.heat).toBe(20 * chargeHeatPerTick(guns));
+    const stats = shipStats(content, s);
+    const guns = volleyGuns(content, s, stats, ['left', 'right', 'centre']);
+    expect(chargeHeatPerTick(guns)).toBe(Math.floor((guns.reduce((n, g) => n + heatPerTick(g.def.heatPerSecond), 0) * CHARGE.heatPermille) / 1000));
+    const net = chargeHeatPerTick(guns) - heatPerTick(stats.heat.coolingActive);
+    expect(net).toBeGreaterThan(0);
+    expect(out.state.systems.heat).toBe(20 * net);
     // The view puts the band on the heat bar where the charge will be.
     const view = chargeView(content, out.state);
     expect(view.held).toBe(20);
     expect(view.inBand).toBe(false);
     expect(view.heatBand!.from).toBeLessThan(view.heatBand!.to);
-    expect(view.heatBand!.from).toBeCloseTo((CHARGE.bandFrom * chargeHeatPerTick(guns) * 100) / (content.combat.heat.max * 1000), 5);
+    expect(view.heatBand!.from).toBeCloseTo((CHARGE.bandFrom * net * 100) / (content.combat.heat.max * 1000), 5);
   });
 
   it('let go in the band: a full volley from every gun that can bear, worth more than an early one, more than a tap', () => {
@@ -198,11 +202,10 @@ describe('a charge flown (StartCharge, ReleaseCharge, the combat step)', () => {
     expect(out.state.systems.volley.chargeTick).toBeNull();
   });
 
-  it('turrets on Auto still follow a volley, and the heat cost per full volley matches the charge', () => {
+  it('turrets on Auto still follow a volley', () => {
     const s = withFoe(wasp());
     const out = volley(s, CHARGE.bandFrom);
     expect(out.state.systems.pilotFire.enemy).toBe('enemy.instance.61');
-    expect(heatPerTick(8)).toBeGreaterThan(0);
   });
 
   it('is deterministic: the same commands give the same state', () => {

@@ -4,6 +4,7 @@ import { gunFireMode } from '../domain/fire-modes.ts';
 import type { Content } from '../domain/content-types.ts';
 import type { GameState } from '../domain/state.ts';
 import { shipStats } from '../domain/stats.ts';
+import { heatPerTick } from '../domain/systems.ts';
 import { MANUAL_AIM_WORD } from './hud-views.ts';
 import { STYLE_WORDS } from './combat-styles.ts';
 import { CHARGE, chargeHeatPerTick, chargeHeld, inBand, volleyGuns, volleySides } from '../domain/volley.ts';
@@ -168,8 +169,8 @@ export function chargeView(content: Content, state: GameState): ChargeView {
   const max = content.combat.heat.max * 1000;
   let heatBand: ChargeView['heatBand'] = null;
   if (guns.length > 0 && state.systems.overheatedTick === null) {
-    // Heat climbs by the charge each tick (the cooling pauses while a charge is held) until the band.
-    const net = chargeHeatPerTick(guns);
+    // Heat climbs by the charge each tick, less the cooling in use, until the band.
+    const net = chargeHeatPerTick(guns) - heatPerTick(stats.heat.coolingActive);
     const at = (tick: number): number => Math.max(0, Math.min(100, ((state.systems.heat + Math.max(0, tick - (held ?? 0)) * net) * 100) / max));
     heatBand = { from: at(CHARGE.bandFrom), to: at(CHARGE.bandTo) };
   }

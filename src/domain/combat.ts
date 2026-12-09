@@ -796,8 +796,9 @@ function stepVolley(content: Content, state: GameState, stats: ShipStats, events
     events.push({ type: 'PatrolProvoked', enemy: aimed.id, faction: def.faction });
     s = changeReputation(s, def.faction, def.patrol.provokedReputation, events);
   }
-  // Its motion across the line: circling at its ring it crosses at most of its speed; closing or leaving, hardly.
-  const speed = isDisabled(aimed, tick) || aimed.mode !== 'attack' ? 0 : (hostileSpeed(content, def, aimed, tick) * 4) / 5;
+  // Its motion across the line, taken at its full speed (the volley fires before it moves this tick): a dodging
+  // hostile is as hard to hit with one big round as with steady fire.
+  const speed = isDisabled(aimed, tick) || aimed.mode !== 'attack' ? 0 : hostileSpeed(content, def, aimed, tick);
   const ux = distance === 0 ? 0 : (ship.x - aimed.x) / distance;
   const uy = distance === 0 ? 0 : (ship.y - aimed.y) / distance;
   const target = { x: aimed.x, y: aimed.y, vx: -uy * speed, vy: ux * speed, radius: def.collisionRadius };
@@ -830,8 +831,8 @@ function stepVolley(content: Content, state: GameState, stats: ShipStats, events
 }
 
 /**
- * A charge held (M7-COMBAT-STYLES, Charge and release): the cooling pauses and heat climbs at the charging guns' rate
- * (`chargeHeatPerTick`); held past the bright band
+ * A charge held (M7-COMBAT-STYLES, Charge and release): heat climbs at the charging guns' rate (`chargeHeatPerTick`),
+ * the ship cooling as it does in use; held past the bright band
  * the guns lock out (the heat lockout: heat to the top, `Overheated`) and the charge is lost; the guns going down, a
  * dock or a conversation drops it. Runs before the end-of-tick heat step.
  */
@@ -848,10 +849,9 @@ function stepCharge(content: Content, state: GameState, stats: ShipStats, events
     events.push({ type: 'ChargeLost', reason: 'overheld' }, { type: 'Overheated' });
     return { ...state, systems: { ...state.systems, heat: content.combat.heat.max * 1000, heatedTick: state.tick, overheatedTick: state.tick, volley: idle } };
   }
-  // Heat is the charge meter: the cooling pauses while the charge is held (this offsets the end-of-tick cooling), so
-  // the bar climbs at the charging guns' own rate on any hull.
+  // Heat climbs as the guns' own fire heats them (times `CHARGE.heatPermille`), and the ship cools as it does in use.
   const heat = chargeHeatPerTick(volleyGuns(content, state, stats, volley.charging));
-  return heat > 0 ? { ...state, systems: addHeat(state.systems, heat + heatPerTick(stats.heat.coolingActive), state.tick) } : state;
+  return heat > 0 ? { ...state, systems: addHeat(state.systems, heat, state.tick) } : state;
 }
 
 /**
