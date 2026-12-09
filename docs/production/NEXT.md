@@ -38,6 +38,14 @@ Done: sound (synthesised prototype cues, music layers, mixer, measured levels); 
 - Decide whether the Workshop switch should hide on phones (it does nothing there; suggested: keep it, so a save set up on a phone plays right on PC).
 - Not checked: a phone, sound, the reticle's auto square at 1:1, the words with the owner (`narrative/passes/2026-12-08-fire-mode-words.md`).
 
+## M7-SHIP-LIFE: ship life for every hull (owner 2026-12-09)
+
+- **Built, candidate (branch `m7-ship-life`, STATUS 2026-12-09):** the framework and four ships (Kestrel, Needle, Manta, the Taproot concept). Owner: look at `docs/testing/evidence/m7-ship-life/*-tour.gif` and say whether the moves are the right size and direction. As built, parts lag back when the ship speeds up and push forward when it slows (inertia); the opposite is one sign per part in each manifest.
+- **The other 28 flown hulls**: one manifest each in `art/recipes/ship-life/` (parts as rects in pixel priority order, mirror, riders, moves per motion; README in `docs/design/ship-life/` has each hull's parts), then `npm run art:compile -- --update-hashes` and the sheet. Rough estimate from the design plan: small hulls about 2 h, medium 2.5 h, heavy 3 h, capital 4.5 h; about 80 h in all plus owner review rounds. Suggested order: Burro and Pipit (starters), then one hull per maker, enemies first among the rest (Gnat, Jackal, Wasp).
+- **Native trails** (follow-up, not built): the Taproot's root trail and the Manta's tendrils as a small chain module drawn behind the hull, still under Reduce motion. About a day with tests.
+- Measure the pose compose cost on a phone in a busy fight (estimated well under 1 ms per new pose; poses are cached).
+- The Kestrel nozzle flare reads as two splayed lobes at 4x; try a 1 px widen of the nozzle mouth instead.
+
 ## M7 combat polish follow-ups (2026-12-08)
 
 - The Kestrel has no signature magic piece: the owner removed the stone between the prongs ("too big, jammed in between"). It needs a smaller replacement piece later that fits the gap without touching the forks (owner review).

@@ -1,0 +1,11 @@
+hull.vela.needle: 10 parts (pylonL, pylonR, core, spike, nacL, nacR, finL, finR, nozL, nozR), pad 2 px
+rest pose vs atlas sprite: identical
+rest: rest
+accelerating: pylonL dy+1; pylonR dy+1; nacL dy+1; nacR dy+1; finL dy+1; finR dy+1; nozL dy+1; nozR dy+1
+braking: pylonL dx-1 dy-1; pylonR dx+1 dy-1; spike dy-1; nacL dx-1 dy-1; nacR dx+1 dy-1; finL dx-2 dy-1; finR dx+2 dy-1; nozL dx-1 dy-1; nozR dx+1 dy-1
+turning left: pylonL dx+1 lean-1; pylonR dx+1 lean-1; nacL dx+1 lean-1; nacR dx+1 lean-1; finL dx+1 lean-1; finR dx+1 lean-1; nozL dx+1 lean-1; nozR dx+1 lean-1
+turning right: pylonL dx-1 lean+1; pylonR dx-1 lean+1; nacL dx-1 lean+1; nacR dx-1 lean+1; finL dx-1 lean+1; finR dx-1 lean+1; nozL dx-1 lean+1; nozR dx-1 lean+1
+hit: pylonL dx-1; pylonR dx-1; spike dx-1; nacL dx-1; nacR dx-1; finL dx-1; finR dx-1; nozL dx-1; nozR dx-1
+idle breath: pylonL dy+1; nacL dy+1; finL dy+1; nozL dy+1
+damaged: pylonL dy+1 lean-1; nacL dy+1 lean-1; finL dy+1 lean-1; nozL dy+1 lean-1
+reduce motion: rest pose held on every frame

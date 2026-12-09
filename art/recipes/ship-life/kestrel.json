@@ -1,0 +1,95 @@
+{
+  "note": "Kestrel (Union Works) ship life, M7-SHIP-LIFE. The hull cut into its own parts (from the v2 showcase, docs/design/ship-life): two outrigger pods with their nozzle bells and vent caps, the strut pairs, the tool forks and the ochre shoulder plates; the rest is the core. Moves are whole pixels at full strength; y runs toward the stern. Candidate art until the owner approves it.",
+  "approval": "candidate",
+  "hull": "hull.union.kestrel",
+  "feel": {
+    "note": "Union Works: clunky and heavy. A soft spring that swings a pixel too far and clunks back, drawn on twos; the starboard side answers a few frames after the port side.",
+    "hz": 2.6,
+    "damping": 0.32,
+    "hold": 2,
+    "stick": 0.1,
+    "turnFull": 2.2,
+    "accelFull": 160
+  },
+  "parts": [
+    {
+      "id": "forkL",
+      "note": "The split tool fork (the recipe's fork part) with its outline, and the cutter laser a loadout mounts on it. Pushes out a pixel when braking (stretching from the core, not coming away), slides back under the core to dock, kicks on a shot.",
+      "rects": [[12, -8, 17, 8]],
+      "mirror": "forkR",
+      "mirrorLagMs": 50,
+      "z": -1,
+      "pivot": [15, 9],
+      "max": 2,
+      "gap": "stretch",
+      "brake": { "dy": -1 },
+      "dock": { "dy": 2 },
+      "recoil": { "dy": 1 },
+      "hit": 1
+    },
+    {
+      "id": "capL",
+      "note": "The vent cap on top of the pod (the brake ports sit here): rides the pod and lifts a pixel open when braking.",
+      "rects": [[0, 17, 7, 19]],
+      "mirror": "capR",
+      "with": "podL",
+      "z": 3,
+      "max": 2,
+      "brake": { "dy": -1 }
+    },
+    {
+      "id": "nozL",
+      "note": "The nozzle bell at the foot of the pod: rides the pod and flares a pixel open each side under thrust and boost.",
+      "rects": [[0, 38, 7, 44]],
+      "mirror": "nozR",
+      "with": "podL",
+      "z": 2,
+      "surge": { "flare": 1 }
+    },
+    {
+      "id": "strutL",
+      "note": "The two strut pairs that carry the pod: they ride it and stretch along its move, so the pod stays joined to the core.",
+      "rects": [[7, 22, 8, 23], [7, 31, 8, 32]],
+      "ramps": ["steel"],
+      "mirror": "strutR",
+      "with": "podL",
+      "z": 1,
+      "gap": "stretch"
+    },
+    {
+      "id": "podL",
+      "note": "The outrigger pod (the recipe's arm part): the long part that reads most. Lags back two pixels under thrust and pushes a pixel forward when braking; leans with a turn (its stern swings out of the turn) and slides to the outside; bobs at idle out of step with the other pod; badly damaged, the port pod hangs crooked off its struts.",
+      "rects": [[0, 17, 6, 41], { "at": [7, 17, 7, 41], "ramps": ["space-navy"] }],
+      "mirror": "podR",
+      "mirrorLagMs": 70,
+      "mirrorPhase": 0.5,
+      "z": 1,
+      "pivot": [4, 28],
+      "max": 3,
+      "surge": { "dy": 2 },
+      "brake": { "dy": -1 },
+      "turn": { "dx": -1, "lean": 1 },
+      "strafe": { "dx": -1 },
+      "boost": { "dy": 1 },
+      "dock": { "dx": 1, "dy": -1 },
+      "damage": { "dy": 1, "lean": -1 },
+      "hit": 2,
+      "idle": { "move": { "dy": 1 }, "periodMs": 2800, "phase": 0 }
+    },
+    {
+      "id": "plateL",
+      "note": "The ochre plate bolted on each shoulder: it settles a pixel a beat after a boost or a shot and rattles on a hit.",
+      "rects": [[8, 10, 14, 18]],
+      "ramps": ["industrial-ochre", "space-navy"],
+      "mirror": "plateR",
+      "mirrorLagMs": 40,
+      "lagMs": 60,
+      "z": 2,
+      "pivot": [11, 14],
+      "max": 1,
+      "boost": { "dy": 1 },
+      "recoil": { "dy": 1 },
+      "hit": 1
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+ship.kestrel.base: 13 parts (forkL, forkR, core, strutL, strutR, podL, podR, nozL, nozR, plateL, plateR, capL, capR), pad 3 px
+rest pose vs atlas sprite: identical
+rest: rest
+accelerating: strutL dy+2; strutR dy+2; podL dy+2; podR dy+2; nozL dy+2 flare+1; nozR dy+2 flare+1; capL dy+2; capR dy+2
+braking: forkL dy-1; forkR dy-1; strutL dy-1; strutR dy-1; podL dy-1; podR dy-1; nozL dy-1; nozR dy-1; capL dy-2; capR dy-2
+turning left: strutL dx+1 lean-1; strutR dx+1 lean-1; podL dx+1 lean-1; podR dx+1 lean-1; nozL dx+1 lean-1; nozR dx+1 lean-1; capL dx+1 lean-1; capR dx+1 lean-1
+turning right: strutL dx-1 lean+1; strutR dx-1 lean+1; podL dx-1 lean+1; podR dx-1 lean+1; nozL dx-1 lean+1; nozR dx-1 lean+1; capL dx-1 lean+1; capR dx-1 lean+1
+hit: forkL dx-1; forkR dx-1; strutL dx-2; strutR dx-2; podL dx-2; podR dx-2; nozL dx-2; nozR dx-2; plateL dx-1; capL dx-2; capR dx-2
+idle breath: strutR dy+1; podR dy+1; nozR dy+1; capR dy+1
+damaged: strutL dy+1 lean-1; podL dy+1 lean-1; nozL dy+1 lean-1; capL dy+1 lean-1
+reduce motion: rest pose held on every frame

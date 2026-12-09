@@ -1,0 +1,78 @@
+{
+  "note": "Manta (Pelagi Tide Works) ship life, M7-SHIP-LIFE. The hull cut into its own parts (from the v2 showcase, docs/design/ship-life): the two mantle wings, the barbels on the head, the twin siphons and the tail; the rest is the body. The wings never come away from the body: they sweep, each column of pixels a little further than the one nearer the body. Moves are whole pixels at full strength; y runs toward the stern. Candidate art until the owner approves it.",
+  "approval": "candidate",
+  "hull": "hull.pelagi.manta",
+  "feel": {
+    "note": "Pelagi Tide Works: soft and boneless. A loose spring with long lags, so the tips and the tail answer well after the body; drawn on twos.",
+    "hz": 1.7,
+    "damping": 0.42,
+    "hold": 2,
+    "stick": 0.05,
+    "turnFull": 2.0,
+    "accelFull": 150
+  },
+  "parts": [
+    {
+      "id": "barbL",
+      "note": "The sensor barbels curling off the head: they trail a pixel under thrust and reach a pixel forward when braking, and swing to the outside of a turn.",
+      "rects": [[19, 4, 24, 10], [25, 4, 26, 6]],
+      "mirror": "barbR",
+      "mirrorLagMs": 40,
+      "lagMs": 60,
+      "z": 1,
+      "pivot": [24, 10],
+      "max": 1,
+      "surge": { "dy": 1 },
+      "brake": { "dy": -1 },
+      "turn": { "dx": -1 }
+    },
+    {
+      "id": "sipL",
+      "note": "The twin siphons at the stern: they pump a pixel back on a boost and pulse at idle like a squid's.",
+      "rects": [[22, 46, 27, 51]],
+      "mirror": "sipR",
+      "mirrorPhase": 0.25,
+      "z": 1,
+      "pivot": [25, 46],
+      "max": 1,
+      "gap": "stretch",
+      "surge": { "dy": 1 },
+      "boost": { "dy": 1 },
+      "idle": { "move": { "dy": 1 }, "periodMs": 1900, "phase": 0 }
+    },
+    {
+      "id": "tail",
+      "note": "The tail (the recipe's tail part), the whole whip: it stretches a pixel back under thrust, bends to the outside of a turn late (the tip the most), and sways slowly at idle.",
+      "rects": [[27, 51, 32, 63]],
+      "lagMs": 110,
+      "z": -1,
+      "pivot": [30, 51],
+      "max": 3,
+      "gap": "stretch",
+      "surge": { "dy": 1 },
+      "brake": { "dy": -1 },
+      "turn": { "lean": 2 },
+      "strafe": { "lean": 1 },
+      "hit": 1,
+      "idle": { "move": { "lean": 1 }, "periodMs": 3400, "phase": 0.3 }
+    },
+    {
+      "id": "wingL",
+      "note": "The mantle wing (the recipe's wingtip part, the whole wing so it can ripple): the tip sweeps back two pixels under thrust and cups two forward when braking; in a turn the outer wing drags back and the inner one folds forward; it breathes a pixel at idle; a hit does not move it (it would tear from the body); badly damaged, the port tip hangs back.",
+      "rects": [[0, 11, 21, 45]],
+      "mirror": "wingR",
+      "mirrorLagMs": 60,
+      "mirrorPhase": 0.15,
+      "lagMs": 40,
+      "z": 1,
+      "pivot": [22, 28],
+      "max": 2,
+      "surge": { "sweep": 2 },
+      "brake": { "sweep": -2 },
+      "turn": { "sweep": 1 },
+      "boost": { "sweep": 1 },
+      "damage": { "sweep": 1 },
+      "idle": { "move": { "sweep": 1 }, "periodMs": 3200, "phase": 0 }
+    }
+  ]
+}

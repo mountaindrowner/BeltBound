@@ -1,6 +1,8 @@
 # Ship life: the ship itself moves
 
-Status: design proposal and showcase, version 2, candidate art. Nothing here is in the game yet.
+Status: design proposal and showcase, version 2, candidate art. Built into the game for the Kestrel, Needle, Manta and
+Taproot by M7-SHIP-LIFE (2026-12-09): the manifests are `art/recipes/ship-life/`, the runtime `src/render/ship-life.ts`
+(see docs/production/STATUS.md). The page here stays the hand-timed reference.
 
 Owner, 2026-12-07: "one of the best things that you've done, which is adding moving animations around the ships and
 animating the ships whenever they move … Let's consider that for every ship. Different interactions create different

@@ -169,7 +169,8 @@ describe('fleet design languages', () => {
   it('covers every engineering tradition', () => {
     const makers = new Set(hulls.map((h) => h.manufacturer));
     expect(hulls.length).toBeGreaterThanOrEqual(31);
-    expect(makers.size).toBe(16);
+    // 17 with the Chantry concept hull (the Taproot, M7-SHIP-LIFE showcase).
+    expect(makers.size).toBe(17);
     const species = new Set(hulls.map((h) => h.species));
     for (const s of ['human', 'klykk', 'glubbi', 'varkuun', 'ool', 'nimbri', 'thrum', 'quor', 'tessel', 'morrow', 'pelagi', 'eidu', 'ancient']) {
       expect(species.has(s), s).toBe(true);

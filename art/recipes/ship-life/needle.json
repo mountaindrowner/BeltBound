@@ -1,0 +1,74 @@
+{
+  "note": "Needle (Vela Dynamics) ship life, M7-SHIP-LIFE. The hull cut into its own parts (from the v2 showcase, docs/design/ship-life): the sensor spike, two nacelles with their fin tips and nozzles, and the swept pylons that carry them; the rest is the core. Moves are whole pixels at full strength; y runs toward the stern. Candidate art until the owner approves it.",
+  "approval": "candidate",
+  "hull": "hull.vela.needle",
+  "feel": {
+    "note": "Vela Dynamics: precise and snappy. A stiff spring that clicks to its pixel with one quick overshoot and is still; drawn on ones, the two sides a frame apart.",
+    "hz": 6.5,
+    "damping": 0.45,
+    "hold": 1,
+    "stick": 0,
+    "turnFull": 2.4,
+    "accelFull": 180
+  },
+  "parts": [
+    {
+      "id": "spike",
+      "note": "The sensor spike in the prow: it runs a pixel out of the prow when braking (stretching, not coming away) and jolts on a hit.",
+      "rects": [[13, 0, 18, 6]],
+      "z": 1,
+      "pivot": [16, 7],
+      "max": 1,
+      "gap": "stretch",
+      "brake": { "dy": -1 },
+      "hit": 1
+    },
+    {
+      "id": "finL",
+      "note": "The fin tip at the head of the nacelle (the retro brake ports sit here): rides the nacelle and clicks a pixel open outward to brake.",
+      "rects": [[0, 14, 5, 18]],
+      "mirror": "finR",
+      "with": "nacL",
+      "z": 2,
+      "brake": { "dx": -1 }
+    },
+    {
+      "id": "nozL",
+      "note": "The ion nozzle at the foot of the nacelle: rides the nacelle and opens a pixel each side on a boost.",
+      "rects": [[0, 41, 5, 44]],
+      "mirror": "nozR",
+      "with": "nacL",
+      "z": 2,
+      "boost": { "flare": 1 }
+    },
+    {
+      "id": "pylonL",
+      "note": "The thin swept pylons between fuselage and nacelle: they ride the nacelle and stretch along its move, so they never part from it.",
+      "rects": [[6, 24, 9, 28], [6, 34, 10, 37]],
+      "mirror": "pylonR",
+      "with": "nacL",
+      "z": 0,
+      "gap": "stretch"
+    },
+    {
+      "id": "nacL",
+      "note": "The nacelle (the recipe's nacelle part): clicks a pixel back under thrust and swings a pixel out as an air brake; gimbals with a turn (its stern swings out of the turn) and slides to the outside; ticks a pixel at idle out of step with the other; badly damaged, the port nacelle sags crooked.",
+      "rects": [[0, 19, 5, 44]],
+      "mirror": "nacR",
+      "mirrorLagMs": 30,
+      "mirrorPhase": 0.5,
+      "z": 1,
+      "pivot": [3, 30],
+      "max": 2,
+      "surge": { "dy": 1 },
+      "brake": { "dx": -1, "dy": -1 },
+      "turn": { "dx": -1, "lean": 1 },
+      "strafe": { "dx": -1 },
+      "boost": { "dy": 1 },
+      "dock": { "dx": 1, "dy": -1 },
+      "damage": { "dy": 1, "lean": -1 },
+      "hit": 1,
+      "idle": { "move": { "dy": 1 }, "periodMs": 2200, "phase": 0 }
+    }
+  ]
+}

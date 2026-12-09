@@ -105,6 +105,70 @@ export interface RegistryAnim {
   readonly recoil: number;
 }
 
+/**
+ * One response of a ship life part, in whole pixels at full strength (M7-SHIP-LIFE): [dx, dy, lean, sweep, flare].
+ * dx, dy move the part (ship space: x right, y toward the stern); lean shifts its rows sideways by up to that many
+ * pixels, the farthest row from its pivot the most (a tilt drawn as a pixel shear); sweep shifts its columns
+ * fore and aft the same way (a wing tip sweeping back); flare spreads its two halves apart about the pivot (a bell
+ * opening). Presentation only.
+ */
+export type LifeMove = readonly [number, number, number, number, number];
+
+/** A part layer of a living sprite (M7-SHIP-LIFE): its `life` atlas frame, where it sits and how it answers the ship's motion. */
+export interface RegistryLifePart {
+  readonly id: string;
+  /** Frame in the `life` atlas (and its light data at the same place in `life-light`). */
+  readonly frame: string;
+  /** The frame's box in the sprite's own pixels. */
+  readonly x: number;
+  readonly y: number;
+  readonly w: number;
+  readonly h: number;
+  /** Draw order: lower first; the core is 0. */
+  readonly z: number;
+  /** The hinge it leans, sweeps and flares about (pixel edges, sprite pixels) and its farthest pixel from there [x, y]. */
+  readonly pivot: readonly [number, number];
+  readonly reach: readonly [number, number];
+  /** The most it may be moved, any way, in whole pixels (1 to 3). */
+  readonly max: number;
+  /** How late it hears the motion, real ms. */
+  readonly lagMs: number;
+  /** 'stretch': the part is drawn along its move too, so it stretches from where it sat instead of coming away. */
+  readonly gap: 'none' | 'stretch';
+  /** Held moves at full strength (null: none): forward thrust, braking or slowing, a right turn, a rightward slide, docking, badly damaged. */
+  readonly surge: LifeMove | null;
+  readonly brake: LifeMove | null;
+  readonly turn: LifeMove | null;
+  readonly strafe: LifeMove | null;
+  readonly dock: LifeMove | null;
+  readonly damage: LifeMove | null;
+  /** Kicks (spring impulses) at full strength: a boost, a shot, and pixels knocked along a hull hit. */
+  readonly boost: LifeMove | null;
+  readonly recoil: LifeMove | null;
+  readonly hit: number;
+  /** The idle breath: a move held for the top part of a slow wave. */
+  readonly idle: { readonly move: LifeMove; readonly periodMs: number; readonly phase: number } | null;
+}
+
+/** How a living sprite's parts move (M7-SHIP-LIFE): the maker's feel, the padding its moves need, and its parts in draw order. */
+export interface RegistryLife {
+  readonly feel: {
+    /** The parts' spring: natural frequency (Hz) and damping ratio (under 1 overshoots). */
+    readonly hz: number;
+    readonly damping: number;
+    /** Steps of 1/60 s between redraws of a part's pixel (1 on ones, 2 on twos, 4 on fours). */
+    readonly hold: number;
+    /** How far past the next pixel a part must be pulled before it gives (0: at half a pixel). */
+    readonly stick: number;
+    /** Turn rate (rad/s) and acceleration (units/s²) that count as full strength. */
+    readonly turnFull: number;
+    readonly accelFull: number;
+  };
+  /** Pixels round the sprite a composed frame needs for the largest move. */
+  readonly pad: number;
+  readonly parts: readonly RegistryLifePart[];
+}
+
 export interface RegistrySprite {
   readonly size: readonly [number, number];
   /** Pixel-edge pivot inside the frame. */
@@ -119,6 +183,8 @@ export interface RegistrySprite {
   readonly damage?: RegistryDamage;
   /** Hulls and ship composites: part animation (M6-SHIP-ANIM-01). */
   readonly anim?: RegistryAnim;
+  /** Hulls and ship composites with a part manifest (art/recipes/ship-life): the hull drawn as moving part layers (M7-SHIP-LIFE). */
+  readonly life?: RegistryLife;
   /** Hulls and ship composites: the hull's signature magic piece (Magitech R2b, src/render/ship-magic.ts), drawn at render time. */
   readonly magic?: RegistryMagic;
   readonly manufacturer?: string;
@@ -200,6 +266,8 @@ export interface AssetRegistry {
   };
   /** Ship pose frames (M6-SHIP-ANIM-01), a second atlas so the sprite atlas stays as it was; `light` is its sprite-light data, laid out like it. */
   readonly poses?: { readonly image: string; readonly data: string; readonly size: readonly [number, number]; readonly hash: string; readonly light: string };
+  /** Ship life part layers (M7-SHIP-LIFE, tools/art/lib/ship-life.ts): one frame per part of each living sprite, and their light data laid out alike. */
+  readonly life?: { readonly image: string; readonly data: string; readonly size: readonly [number, number]; readonly hash: string; readonly light: string };
   readonly sprites: Readonly<Record<string, RegistrySprite>>;
   readonly backgrounds: Readonly<Record<string, RegistryBackground>>;
   /** Dialogue portraits by id: `portrait.<species>.<name>.<expression>`. */

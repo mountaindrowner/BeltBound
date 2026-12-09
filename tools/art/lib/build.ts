@@ -22,6 +22,7 @@ import { animFileSchema } from './anim-schema.ts';
 import { kitPartRecipes } from './kit-parts.ts';
 import { buildShipAnim } from './ship-anim.ts';
 import { signatureMagic } from './magitech.ts';
+import { buildShipLife, readLifeManifests, type LifeBuild } from './ship-life.ts';
 
 export const REPO_ROOT = resolve(import.meta.dirname, '../../..');
 export const ART_ROOT = join(REPO_ROOT, 'art');
@@ -225,8 +226,12 @@ export interface ArtBuild {
   readonly files: ReadonlyMap<string, Uint8Array>;
   /** Stable content hashes of every output, keyed by id. */
   readonly hashes: Readonly<Record<string, string>>;
+  /** Ship life part layers (M7-SHIP-LIFE): registry blocks, part frames and manifests (empty before the sprites compile). */
+  readonly life: LifeBuild;
   readonly errors: readonly string[];
 }
+
+const NO_LIFE: LifeBuild = { life: new Map(), frames: new Map(), manifests: new Map(), errors: [] };
 
 function readJson(path: string): unknown {
   return JSON.parse(readFileSync(path, 'utf8'));
@@ -285,7 +290,7 @@ export function buildArt(): ArtBuild {
   const images = new Map<string, Raster>();
   const json = new Map<string, unknown>();
   const hashes: Record<string, string> = {};
-  if (errors.length > 0) return { palette, recipes, sprites, loadoutIds: [], images, json, files: new Map(), hashes, errors };
+  if (errors.length > 0) return { palette, recipes, sprites, loadoutIds: [], images, json, files: new Map(), hashes, life: NO_LIFE, errors };
 
   const add = (s: CompiledSprite, state: 'candidate' | 'approved'): void => {
     if (sprites.has(s.id)) errors.push(`duplicate sprite id ${s.id}`);
@@ -333,6 +338,17 @@ export function buildArt(): ArtBuild {
   const lightAtlas = packAtlas(lightRasters);
   if (lightAtlas.raster.width !== atlas.raster.width || lightAtlas.raster.height !== atlas.raster.height || lightAtlas.frames.some((f, i) => f.x !== atlas.frames[i]!.x || f.y !== atlas.frames[i]!.y)) errors.push('sprite light atlas does not match the sprite atlas layout');
   images.set('sprites-light.png', lightAtlas.raster);
+  // Ship life (M7-SHIP-LIFE): each living sprite cut into part layers, the light data cut alike.
+  const lightById = new Map(lightRasters.map((l) => [l.id, l.raster]));
+  const lifeManifests = readLifeManifests(join(ART_ROOT, 'recipes/ship-life'), errors);
+  const lifeHulls = new Set(lifeManifests.map((m) => m.hull));
+  const hullShapes = new Map([...recipes.values()].filter((r) => r.kind === 'hull').map((r) => [r.id, { size: r.size, pivot: r.pivot }] as const));
+  const lifeSources = [...sprites.values()]
+    .map((s) => ({ s, hull: recipes.get(s.id)?.kind === 'hull' ? s.id : loadouts.find((l) => l.id === s.id)?.hull }))
+    .filter((x): x is { s: (typeof x)['s']; hull: string } => x.hull !== undefined && lifeHulls.has(x.hull))
+    .map(({ s, hull }) => ({ id: s.id, hull, raster: s.raster, light: lightById.get(s.id)!, pivot: s.pivot }));
+  const life = buildShipLife(lifeManifests, lifeSources, hullShapes, slots);
+  errors.push(...life.errors);
   // Experiment (M6-ART-EXP): the same light data with normal-mapped sprites' tilt from their map; only behind ?normals=1.
   const normals = readNormalMaps(errors, sprites);
   if (normals.size > 0) {
@@ -381,6 +397,7 @@ export function buildArt(): ArtBuild {
       ...(damage ? { damage } : {}),
       ...(lightKind(id) === 'station' ? { lamps: spriteLamps(s.raster, s.pivot, s.anchors, slots) } : {}),
       ...(anim ? { anim: anim.anim } : {}),
+      ...(life.life.has(id) ? { life: life.life.get(id)! } : {}),
       ...(hullMeta?.magitech?.signature ? { magic: signatureMagic(hullMeta.magitech, hullMeta.pivot, palette, hullMeta.size[0])! } : {}),
       ...(hullMeta ? { hull: hullMeta.id, exhaustFx: hullMeta.exhaustFx ?? 'fx.exhaust.small', ...(hullMeta.manufacturer ? { manufacturer: hullMeta.manufacturer } : {}), ...(hullMeta.species ? { species: hullMeta.species } : {}), description: hullMeta.description } : {}),
       ...(pixellabSprites.has(id) ? { source: 'pixellab' as const } : {}),
@@ -409,6 +426,21 @@ export function buildArt(): ArtBuild {
   if (poseLight.raster.width !== poseAtlas.raster.width || poseLight.raster.height !== poseAtlas.raster.height || poseLight.frames.some((f, i) => f.id !== poseAtlas.frames[i]!.id || f.x !== poseAtlas.frames[i]!.x || f.y !== poseAtlas.frames[i]!.y)) errors.push('pose light atlas does not match the pose atlas layout');
   images.set('poses-light.png', poseLight.raster);
   hashes['atlas.poses-light'] = poseLight.raster.hash();
+  // Ship life part layers (M7-SHIP-LIFE): their own atlas and light data laid out alike, so the sprite atlas is untouched.
+  for (const [frame, f] of life.frames) hashes[frame] = f.colour.hash();
+  const lifeAtlas = packAtlas([...life.frames].map(([frame, f]) => ({ id: frame, raster: f.colour })));
+  const lifeLight = packAtlas([...life.frames].map(([frame, f]) => ({ id: frame, raster: f.light })));
+  if (lifeLight.raster.width !== lifeAtlas.raster.width || lifeLight.raster.height !== lifeAtlas.raster.height || lifeLight.frames.some((f, i) => f.id !== lifeAtlas.frames[i]!.id || f.x !== lifeAtlas.frames[i]!.x || f.y !== lifeAtlas.frames[i]!.y)) errors.push('ship life light atlas does not match the ship life atlas layout');
+  images.set('life.png', lifeAtlas.raster);
+  images.set('life-light.png', lifeLight.raster);
+  json.set('life.json', {
+    frames: Object.fromEntries(
+      lifeAtlas.frames.map((f) => [f.id, { frame: { x: f.x, y: f.y, w: f.w, h: f.h }, rotated: false, trimmed: false, spriteSourceSize: { x: 0, y: 0, w: f.w, h: f.h }, sourceSize: { w: f.w, h: f.h } }]),
+    ),
+    meta: { image: 'life.png', format: 'RGBA8888', size: { w: lifeAtlas.raster.width, h: lifeAtlas.raster.height }, scale: '1' },
+  });
+  hashes['atlas.life'] = lifeAtlas.raster.hash();
+  hashes['atlas.life-light'] = lifeLight.raster.hash();
 
   const registryBackgrounds: AssetRegistry['backgrounds'] = Object.fromEntries(
     backgrounds.map((bg) => {
@@ -467,6 +499,7 @@ export function buildArt(): ArtBuild {
     palette: `${palette.data.id}@${palette.data.version}`,
     atlas: { image: 'sprites.png', data: 'sprites.json', size: [atlas.raster.width, atlas.raster.height], hash: hashes['atlas.sprites'], light: 'sprites-light.png', ramps: 'sprites-ramps.png', ...(normals.size > 0 ? { lightNormal: 'sprites-light-normal.png' } : {}) },
     poses: { image: 'poses.png', data: 'poses.json', size: [poseAtlas.raster.width, poseAtlas.raster.height], hash: hashes['atlas.poses'], light: 'poses-light.png' },
+    life: { image: 'life.png', data: 'life.json', size: [lifeAtlas.raster.width, lifeAtlas.raster.height], hash: hashes['atlas.life'], light: 'life-light.png' },
     sprites: registrySprites,
     backgrounds: registryBackgrounds,
     portraits: bespoke.portraits,
@@ -477,7 +510,7 @@ export function buildArt(): ArtBuild {
   };
   json.set('registry.json', registry);
 
-  return { palette, recipes, sprites, loadoutIds: loadouts.map((l) => l.id), images, json, files, hashes, errors };
+  return { palette, recipes, sprites, loadoutIds: loadouts.map((l) => l.id), images, json, files, hashes, life, errors };
 }
 
 /** Cleaned PixelLab candidates (owner-approved batches only; never generated here). Raw results stay in art/pixellab/raw. */

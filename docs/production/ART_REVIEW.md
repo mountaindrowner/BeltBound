@@ -318,3 +318,14 @@ The owner: "the crystal between the prongs of the kestrel is too big, its jammed
 | Asset | Size | State | Author's notes (not approval) | Owner decision |
 |---|---|---|---|---|
 | `hull.union.kestrel` R2b signature (floating shard stone in a cradle between the tool forks, 4×6) | 4×6 | removed | the gap between the prongs is empty again; the ship has no signature piece until a smaller one is made | owner: removed for now, 2026-12-08 |
+
+## Ship life part layers (M7-SHIP-LIFE, 2026-12-09)
+
+Moving parts cut from the compiled hull sprites (no new pixels except the Taproot hull itself), driven by the ship's motion in flight. Evidence: `docs/testing/evidence/m7-ship-life/` (strips at 1x and 4x, tour GIFs, in-game stills).
+
+| Asset | Size | State | Author's notes (not approval) | Owner decision |
+|---|---|---|---|---|
+| `life.ship.kestrel.*` (13 parts, also on the standard and bore loadouts) | 40×48, moves up to 3 px | candidate | pods, caps and nozzles lag back 2 px under thrust and push forward on the brake; pods swing in turns and breathe out of step; the nozzle flare reads as two splayed lobes at 4x | owner: pending |
+| `life.hull.vela.needle.*` (10 parts) | 32×45, moves up to 2 px | candidate | stiff and quick: nacelles with fins and nozzles 1 px, nose spike 1 px; subtle at 1x by design | owner: pending |
+| `life.hull.pelagi.manta.*` (8 parts) | 60×68, moves up to 3 px | candidate | wings sweep 2 px under thrust, fold back on the brake; the tail bends 2 px into turns; reads best of the four | owner: pending |
+| `hull.chantry.taproot` and `life.hull.chantry.taproot.*` (9 parts) | 45×79, moves up to 2 px | candidate | the Chantry concept as a concept hull recipe (not flown); prongs lean into turns, crystals and engine settle; drawn on fours; no root trail yet | owner: pending |

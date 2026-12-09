@@ -21,6 +21,7 @@ import {
   type PlumeCells,
 } from './ship-fx.ts';
 import { choosePose, lampOn, recoilOffset, REST_ANIM, shiftAt, stepAnim, type AnimMemory } from './ship-anim.ts';
+import { atRest, composeLife, createLife, lifeOwners, lifePaint, lifeShifts, poseKey, restLife, stepLife, type LifeLayer, type LifePaint, type LifeState } from './ship-life.ts';
 import { MAGIC_FIRE, PRISM, type MagicKind } from './magic-palette.ts';
 import { plotLine } from './magic-shapes.ts';
 import { ShipMagicPieces } from './ship-magic-layer.ts';
@@ -76,6 +77,8 @@ export interface ShipFrame {
   /** Part animation (M6-SHIP-ANIM-01): docking target (1 folded for the dock, 0 open for flight) and a hull hit this frame (world angle toward its source). */
   readonly dock?: number;
   readonly hitFrom?: number | null;
+  /** Ship life (M7-SHIP-LIFE): the heading before quantising, for a smooth turn rate (else `heading`). */
+  readonly rawHeading?: number;
 }
 
 /** What a ship sprite should show: atlas key and frame (undefined for a whole-texture look) and its origin. */
@@ -92,6 +95,21 @@ export function applyLook(sprite: Phaser.GameObjects.Image, look: ShipLook): voi
 }
 
 const SPARK = [0xffffff, 0xffe1a0, 0xef8269];
+
+/** A living sprite's part layers (M7-SHIP-LIFE), read once from the `life` atlas, and its damage paint per look. */
+interface LifeSheet {
+  readonly layers: readonly LifeLayer[];
+  readonly owner: Int16Array;
+  readonly size: readonly [number, number];
+  readonly pad: number;
+  readonly paints: Map<string, LifePaint>;
+}
+/** Part layers by sprite id: pixel reads are made once per game, not per scene (null: the sprite cannot be cut here). */
+const LIFE_SHEETS = new Map<string, LifeSheet | null>();
+/** Composed pose textures kept per layer before the least recently used are dropped. */
+const LIFE_CACHE = 160;
+/** A ship this far outside the camera's view holds its rest pose (nothing is composed for it). */
+const LIFE_MARGIN = 48;
 /** Steel 3 (art/style/palette.json): the first, palest tone of a smoke wisp. */
 const SMOKE_PALE = 0xa7bbc4;
 
@@ -106,11 +124,29 @@ export class ShipFxLayer {
   private readonly facets: WakeFacet[] = Array.from({ length: WAKE.cap }, emptyFacet);
   private readonly segments = new Float64Array(MAX_SEGMENTS * 4);
   private wakeLive = 0;
+  /** Composed ship life poses (M7-SHIP-LIFE): texture key to its light key and the frame it was last shown. */
+  private readonly lifeTextures = new Map<string, { light: string; used: number }>();
+  private lifeFrame = 0;
+  /**
+   * Set by the scene when sprite lighting is on: give a composed pose texture its light data (and take it back when
+   * the texture is dropped). Without it composed poses draw unlit, like the damage looks.
+   */
+  litTexture: ((key: string, light: string) => void) | null = null;
+  unlitTexture: ((key: string) => void) | null = null;
 
   constructor(scene: Phaser.Scene) {
     this.scene = scene;
     this.wake = scene.add.graphics();
     this.graphics = scene.add.graphics();
+    // Composed ship life poses live in the game's texture manager: let them go with the scene.
+    scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      for (const [key, v] of this.lifeTextures) {
+        this.unlitTexture?.(key);
+        if (scene.textures.exists(key)) scene.textures.remove(key);
+        if (scene.textures.exists(v.light)) scene.textures.remove(v.light);
+      }
+      this.lifeTextures.clear();
+    });
   }
 
   get wakeCount(): number {
@@ -268,6 +304,113 @@ export class ShipFxLayer {
     return texture ? key : null;
   }
 
+  /**
+   * A living sprite's part layers (M7-SHIP-LIFE), read from the `life` atlas and its light data once per game; null
+   * when the atlas is not loaded or a frame is missing (the ship then draws as its plain sprite).
+   */
+  lifeSheet(spriteId: string, meta: RegistrySprite): LifeSheet | null {
+    const hit = LIFE_SHEETS.get(spriteId);
+    if (hit !== undefined) return hit;
+    let sheet: LifeSheet | null = null;
+    const life = meta.life;
+    const tex = this.scene.textures;
+    if (life && tex.exists('life') && tex.exists('life-light')) {
+      const colour = this.readTexture('life');
+      const light = this.readTexture('life-light');
+      const layers: LifeLayer[] = [];
+      for (const part of life.parts) {
+        const f = tex.getFrame('life', part.frame);
+        if (!colour || !light || !f || f.cutWidth !== part.w || f.cutHeight !== part.h) {
+          layers.length = 0;
+          break;
+        }
+        const c = new Uint8Array(part.w * part.h * 4);
+        const l = new Uint8Array(part.w * part.h * 4);
+        for (let y = 0; y < part.h; y++) {
+          const from = ((f.cutY + y) * colour.w + f.cutX) * 4;
+          c.set(colour.data.subarray(from, from + part.w * 4), y * part.w * 4);
+          l.set(light.data.subarray(from, from + part.w * 4), y * part.w * 4);
+        }
+        layers.push({ part, colour: c, light: l });
+      }
+      if (layers.length === life.parts.length) sheet = { layers, owner: lifeOwners(layers, meta.size), size: meta.size, pad: life.pad, paints: new Map() };
+    }
+    LIFE_SHEETS.set(spriteId, sheet);
+    return sheet;
+  }
+
+  /** A whole loaded texture's pixels (one canvas read; the `life` atlases are small and read once per game). */
+  private readTexture(key: string): { data: Uint8ClampedArray; w: number } | null {
+    const src = this.scene.textures.get(key).getSourceImage() as CanvasImageSource & { width: number; height: number };
+    this.scratch ??= document.createElement('canvas');
+    const canvas = this.scratch;
+    canvas.width = src.width;
+    canvas.height = src.height;
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+    if (!ctx) return null;
+    ctx.clearRect(0, 0, src.width, src.height);
+    ctx.drawImage(src, 0, 0);
+    return { data: ctx.getImageData(0, 0, src.width, src.height).data, w: src.width };
+  }
+
+  /**
+   * The texture of a living sprite in this pose and damage look (`variant`, or null), composed on first use and kept
+   * (the least recently shown are dropped past LIFE_CACHE). Its light data goes to the scene through `litTexture`.
+   */
+  lifeTexture(spriteId: string, meta: RegistrySprite, sheet: LifeSheet, state: LifeState, variant: string | null): string {
+    const key = `life.${spriteId}.${variant ?? 'n'}.${poseKey(state)}`;
+    const cached = this.lifeTextures.get(key);
+    if (cached) {
+      cached.used = this.lifeFrame;
+      return key;
+    }
+    const lightKey = `${key}.light`;
+    const tex = this.scene.textures;
+    if (!tex.exists(key) || !tex.exists(lightKey)) {
+      const w = sheet.size[0] + sheet.pad * 2;
+      const h = sheet.size[1] + sheet.pad * 2;
+      const colour = new Uint8Array(w * h * 4);
+      const light = new Uint8Array(w * h * 4);
+      let paint: LifePaint | null = null;
+      if (variant && meta.damage) {
+        paint = sheet.paints.get(variant) ?? lifePaint(meta.damage, variant);
+        sheet.paints.set(variant, paint);
+      }
+      composeLife(sheet.layers, sheet.size, sheet.pad, state.shown, colour, light, paint, sheet.owner);
+      if (tex.exists(key)) tex.remove(key);
+      if (tex.exists(lightKey)) tex.remove(lightKey);
+      tex.addUint8Array(key, colour, w, h)?.setFilter(Phaser.Textures.FilterMode.NEAREST);
+      tex.addUint8Array(lightKey, light, w, h)?.setFilter(Phaser.Textures.FilterMode.NEAREST);
+    }
+    this.litTexture?.(key, lightKey);
+    this.lifeTextures.set(key, { light: lightKey, used: this.lifeFrame });
+    if (this.lifeTextures.size > LIFE_CACHE) this.dropLifeTextures();
+    return key;
+  }
+
+  /** Drop the composed poses not shown for a while (never one shown this frame or the last). */
+  private dropLifeTextures(): void {
+    const old = [...this.lifeTextures].filter(([, v]) => this.lifeFrame - v.used > 2).sort((a, b) => a[1].used - b[1].used);
+    for (const [key, v] of old.slice(0, Math.max(0, this.lifeTextures.size - LIFE_CACHE / 2))) {
+      this.unlitTexture?.(key);
+      this.scene.textures.remove(key);
+      this.scene.textures.remove(v.light);
+      this.lifeTextures.delete(key);
+    }
+  }
+
+  /** Mark a composed pose shown this frame; false when it is no longer kept. */
+  touchLife(key: string): boolean {
+    const hit = this.lifeTextures.get(key);
+    if (hit) hit.used = this.lifeFrame;
+    return hit !== undefined;
+  }
+
+  /** How many composed ship life poses are kept now. */
+  get lifeTextureCount(): number {
+    return this.lifeTextures.size;
+  }
+
   /** Step and draw every particle (call once per frame after the ships). */
   drawParticles(dtMs: number): void {
     const g = this.graphics;
@@ -290,6 +433,7 @@ export class ShipFxLayer {
   clear(): void {
     this.graphics.clear();
     this.wake.clear();
+    this.lifeFrame++;
   }
 
   reset(): void {
@@ -333,10 +477,24 @@ export class ShipFx {
   private readonly pieces: ShipMagicPieces | null;
   /** Whole-pixel knock-back of a hull hit this frame (M6-SHIP-ANIM-01); the scene moves the hull and its guns by it. */
   offset: { x: number; y: number } = { x: 0, y: 0 };
+  /** Ship life (M7-SHIP-LIFE): the hull drawn as its own moving parts, when its sprite has a part manifest. */
+  private readonly scene: Phaser.Scene;
+  private readonly lifeSheet: LifeSheet | null;
+  private readonly life: LifeState | null;
+  private lifePose: RegistryPose | undefined = undefined;
+  private lifeVersion = -1;
+  private shotAt: number | null = null;
+  private boostedLast = false;
+  private lifeKey: string | null = null;
+  private lifeKeyVersion = -1;
+  private lifeKeyVariant: string | null = null;
 
   constructor(scene: Phaser.Scene, layer: ShipFxLayer, spriteId: string, meta: RegistrySprite, below: Phaser.GameObjects.GameObject, magic: ShipMagic | null = null) {
     this.spriteId = spriteId;
     this.meta = meta;
+    this.scene = scene;
+    this.lifeSheet = meta.life ? layer.lifeSheet(spriteId, meta) : null;
+    this.life = this.lifeSheet && meta.life ? createLife(meta.life) : null;
     // Magic fire (Magitech R1): the same shape, flicker, boost and brake, burning the magic ramp instead of the hull's own.
     const fire = magic?.fire ?? null;
     this.engine = fire === null ? meta.engine! : { ...meta.engine!, colours: MAGIC_FIRE[fire] };
@@ -383,19 +541,34 @@ export class ShipFx {
     // Part animation first (M6-SHIP-ANIM-01): the pose and the knock-back move everything drawn below.
     const pre = damageStage(frame.hullShare);
     this.motion = stepAnim(this.motion, { throttle: frame.visible ? frame.throttle : 0, braking: frame.braking, dock: frame.dock ?? 0, hitFrom: frame.hitFrom ?? null, stage: pre, dead: frame.dead, dtMs: frame.dtMs, seed: e.seed, reducedMotion: frame.reducedMotion });
-    this.poseName = this.anim ? choosePose(this.anim, this.motion, frame.nowMs, frame.reducedMotion, frame.dead) : 'rest';
+    // A living hull (M7-SHIP-LIFE) moves its own parts instead of showing the pre-rendered pose frames.
+    this.poseName = this.anim && !this.life ? choosePose(this.anim, this.motion, frame.nowMs, frame.reducedMotion, frame.dead) : 'rest';
+    if (this.life) this.stepLife(frame, pre);
     this.offset = this.anim ? recoilOffset(this.motion, this.anim.recoil) : { x: 0, y: 0 };
     const s: ShipFrame = { ...frame, x: frame.x + this.offset.x, y: frame.y + this.offset.y };
     const step = stepDrive(this.drive, { throttle: s.throttle, share: s.share, braking: s.braking && !s.dead, dtMs: s.dtMs, surge: s.surge && !s.dead, reducedMotion: s.reducedMotion });
     this.drive = step.fx;
+    this.boostedLast = step.boostStarted;
     const stage = damageStage(s.hullShare);
     this.lastStage = stage;
     const out = lightsOut(stage, s.dead, e.seed, s.nowMs, s.reducedMotion);
     const variant = this.meta.damage ? hullVariant(stage, out) : null;
     const pose = this.pose;
-    const key = variant ? this.layer.hullTexture(this.spriteId, this.meta, variant, pose) : null;
-    const origin: readonly [number, number] = pose ? [pose.pivot[0] / pose.size[0], pose.pivot[1] / pose.size[1]] : [this.meta.pivot[0] / this.meta.size[0], this.meta.pivot[1] / this.meta.size[1]];
-    this.texture = key ? { key, frame: undefined, origin } : pose ? { key: 'poses', frame: pose.frame, origin } : { key: 'sprites', frame: this.spriteId, origin };
+    if (this.life && this.lifeSheet && this.lifePose) {
+      // Moving parts: the composed pose (its damage look painted on the parts), padded round the sprite; looked up
+      // again only when the pose or the look changes.
+      if (this.lifeKey === null || this.lifeKeyVersion !== this.life.version || this.lifeKeyVariant !== variant || !this.layer.touchLife(this.lifeKey)) {
+        this.lifeKey = this.layer.lifeTexture(this.spriteId, this.meta, this.lifeSheet, this.life, variant);
+        this.lifeKeyVersion = this.life.version;
+        this.lifeKeyVariant = variant;
+      }
+      const key = this.lifeKey;
+      this.texture = { key, frame: undefined, origin: [this.lifePose.pivot[0] / this.lifePose.size[0], this.lifePose.pivot[1] / this.lifePose.size[1]] };
+    } else {
+      const key = variant ? this.layer.hullTexture(this.spriteId, this.meta, variant, pose) : null;
+      const origin: readonly [number, number] = pose ? [pose.pivot[0] / pose.size[0], pose.pivot[1] / pose.size[1]] : [this.meta.pivot[0] / this.meta.size[0], this.meta.pivot[1] / this.meta.size[1]];
+      this.texture = key ? { key, frame: undefined, origin } : pose ? { key: 'poses', frame: pose.frame, origin } : { key: 'sprites', frame: this.spriteId, origin };
+    }
 
     // Plumes: length from throttle, boost and flicker; hidden while dead or braking hard (the retro jets take over).
     const boost = boostShape(this.drive.boostAge);
@@ -459,7 +632,54 @@ export class ShipFx {
 
   /** The pose shown this frame (undefined at rest). */
   get pose(): RegistryPose | undefined {
+    if (this.life) return this.lifePose;
     return this.poseName === 'rest' ? undefined : this.anim?.poses[this.poseName];
+  }
+
+  /** One of this ship's guns fired (world angle of its barrel): its parts take the recoil on the next frame (M7-SHIP-LIFE). */
+  fired(angle: number): void {
+    this.shotAt = angle;
+  }
+
+  /** Whether this ship draws as moving part layers (M7-SHIP-LIFE). */
+  get living(): boolean {
+    return this.life !== null;
+  }
+
+  /**
+   * Ship life (M7-SHIP-LIFE): step the parts from this frame's motion. Off screen (or hidden) the ship holds its rest
+   * pose and nothing is composed; at rest the plain atlas sprite is shown.
+   */
+  private stepLife(frame: ShipFrame, stage: 0 | 1 | 2): void {
+    const life = this.life!;
+    const view = this.scene.cameras.main.worldView;
+    const seen = frame.visible && frame.x > view.x - LIFE_MARGIN && frame.x < view.right + LIFE_MARGIN && frame.y > view.y - LIFE_MARGIN && frame.y < view.bottom + LIFE_MARGIN;
+    if (!seen) restLife(life);
+    else {
+      stepLife(life, {
+        throttle: frame.throttle,
+        braking: frame.braking,
+        vx: frame.vx,
+        vy: frame.vy,
+        heading: frame.rawHeading ?? frame.heading,
+        dock: frame.dock ?? 0,
+        stage,
+        dead: frame.dead,
+        hitFrom: frame.hitFrom ?? null,
+        shotAt: this.shotAt,
+        boost: this.boostedLast,
+        dtMs: frame.dtMs,
+        seed: this.engine.seed,
+        reducedMotion: frame.reducedMotion,
+      });
+    }
+    this.shotAt = null;
+    if (life.version === this.lifeVersion) return;
+    this.lifeVersion = life.version;
+    const sheet = this.lifeSheet!;
+    this.lifePose = atRest(life)
+      ? undefined
+      : { frame: 'life', size: [sheet.size[0] + sheet.pad * 2, sheet.size[1] + sheet.pad * 2], pivot: [this.meta.pivot[0] + sheet.pad, this.meta.pivot[1] + sheet.pad], shifts: lifeShifts(life, this.meta.pivot) };
   }
 
   get poseId(): string {

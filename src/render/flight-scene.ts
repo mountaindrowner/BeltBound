@@ -74,6 +74,8 @@ const SKY_BUDGET = 6_000;
 
 /** Atlases whose images take the sprite-light shader (each has light data laid out like it). */
 const LIT_ATLASES = new Set(['sprites', 'poses']);
+/** Whether an image draws lit: an atlas sprite, or a ship life pose composed from one (M7-SHIP-LIFE). */
+const litKey = (key: string): boolean => LIT_ATLASES.has(key) || (key.startsWith('life.') && !key.endsWith('.light'));
 
 
 /** Hit feedback on your own ship (M6-FEEL-01): a shield impact and hull sparks are shown at most this often (ms). */
@@ -237,6 +239,8 @@ export class FlightScene extends Phaser.Scene {
    * sprite and fit from the atlas pixels. null: the pixels could not be read (the old box fit is used).
    */
   private readonly wardFits = new Map<string, WardFit | null>();
+  /** The tick of the last cannon round the player's moving parts took as recoil (M7-SHIP-LIFE). */
+  private lifeShotTick = -1;
   /**
    * Conjured shapes (Magitech R1, src/render/magic-shapes.ts): per player gun slot and per hostile, how far the
    * tetrahedron on its muzzle has grown (0..1), whether it fired this frame and on a shot's beat, and where it was last
@@ -385,6 +389,9 @@ export class FlightScene extends Phaser.Scene {
     // Ship pose frames (M6-SHIP-ANIM-01).
     if (registry.poses && !this.textures.exists('poses')) this.load.atlas('poses', registry.poses.image, registry.poses.data);
     if (registry.poses && !this.textures.exists('poses-light')) this.load.image('poses-light', registry.poses.light);
+    // Ship life part layers (M7-SHIP-LIFE): composed into each moving ship's pose texture (src/render/ship-life.ts).
+    if (registry.life && !this.textures.exists('life')) this.load.atlas('life', registry.life.image, registry.life.data);
+    if (registry.life && !this.textures.exists('life-light')) this.load.image('life-light', registry.life.light);
     // Every sector's background, so jumping never waits on the network.
     for (const bg of Object.values(registry.backgrounds)) for (const layer of bg.layers) if (!this.textures.exists(layer.id)) this.load.image(layer.id, layer.file);
   }
@@ -481,7 +488,7 @@ export class FlightScene extends Phaser.Scene {
     pipe.lights = [];
     this.lightPipe = pipe;
     const onAdded = (obj: Phaser.GameObjects.GameObject): void => {
-      if (this.lightQuality !== 'off' && obj instanceof Phaser.GameObjects.Image && LIT_ATLASES.has(obj.texture.key)) obj.setPipeline(SPRITE_LIGHT_PIPELINE);
+      if (this.lightQuality !== 'off' && obj instanceof Phaser.GameObjects.Image && litKey(obj.texture.key)) obj.setPipeline(SPRITE_LIGHT_PIPELINE);
     };
     this.events.on(Phaser.Scenes.Events.ADDED_TO_SCENE, onAdded);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
@@ -500,7 +507,7 @@ export class FlightScene extends Phaser.Scene {
     if (!pipe) return;
     pipe.sun = quality === 'off' ? [0, 0] : sunVector(this.background().light);
     for (const obj of this.children.list) {
-      if (!(obj instanceof Phaser.GameObjects.Image) || !LIT_ATLASES.has(obj.texture.key)) continue;
+      if (!(obj instanceof Phaser.GameObjects.Image) || !litKey(obj.texture.key)) continue;
       if (quality === 'off') obj.resetPipeline();
       else obj.setPipeline(SPRITE_LIGHT_PIPELINE);
     }
@@ -600,6 +607,18 @@ export class FlightScene extends Phaser.Scene {
     this.underShots = this.add.graphics();
     this.ship = this.add.image(0, 0, 'sprites', 'ship.kestrel.base');
     this.fx = new ShipFxLayer(this);
+    // Ship life poses (M7-SHIP-LIFE) are composed at run time, each with its own light data laid out like it.
+    this.fx.litTexture = (key, lightKey) => {
+      const pipe = this.lightPipe;
+      if (!pipe || !this.textures.exists(key) || !this.textures.exists(lightKey)) return;
+      const src = this.textures.get(key).source[0]!;
+      const light = this.textures.get(lightKey).source[0]!.glTexture;
+      if (src.glTexture && light) pipe.sources.set(src.glTexture, { light, size: [src.width, src.height] });
+    };
+    this.fx.unlitTexture = (key) => {
+      const gl = this.lightPipe && this.textures.exists(key) ? this.textures.get(key).source[0]!.glTexture : null;
+      if (gl) this.lightPipe!.sources.delete(gl);
+    };
     // Engine wakes (Magitech R1) drift under the hulls: just below the ship, so every hull added later draws over them.
     this.children.moveBelow(this.fx.wake as Phaser.GameObjects.GameObject, this.ship as Phaser.GameObjects.GameObject);
     // Ward ripples' far side (Magitech R1b) passes behind every hull: just under the ship, above its wake.
@@ -2715,6 +2734,16 @@ export class FlightScene extends Phaser.Scene {
     return out;
   }
 
+  /**
+   * A hull as extents: its pixels, and for a ship with moving parts (M7-SHIP-LIFE) those pixels again as far as its
+   * parts may move each way, so no pose pushes a part out of its bubble.
+   */
+  private hullParts(spriteId: string, hull: AlphaMask, pivot: readonly [number, number]): ExtentPart[] {
+    const pad = this.deps.registry.sprites[spriteId]?.life?.pad ?? 0;
+    const at = (x: number, y: number): ExtentPart => ({ mask: hull, pivot, x, y, angles: [0] });
+    return pad === 0 ? [at(0, 0)] : [at(0, 0), at(-pad, 0), at(pad, 0), at(0, -pad), at(0, pad)];
+  }
+
   /** A hull's signature magic piece over all its frames and looks, as extents (none if the hull has none). */
   private magicParts(spriteId: string): ExtentPart[] {
     const magic = this.deps.registry.sprites[spriteId]?.magic;
@@ -2728,7 +2757,7 @@ export class FlightScene extends Phaser.Scene {
       const { game } = this.deps;
       const hull = this.spriteMask(this.shipSpriteId);
       if (hull === null) return null;
-      const parts: ExtentPart[] = [{ mask: hull, pivot: this.shipMeta.pivot, x: 0, y: 0, angles: [0] }, ...this.magicParts(this.shipSpriteId)];
+      const parts: ExtentPart[] = [...this.hullParts(this.shipSpriteId, hull, this.shipMeta.pivot), ...this.magicParts(this.shipSpriteId)];
       const armed = shipStats(game.content, game.state);
       for (const k of this.kits) {
         const arcs = k.mount === null || !k.aims ? null : (armed.weapons.find((w) => w.slot === k.slot)?.arcs ?? game.content.combat.mounts[k.mount].arcs);
@@ -2747,7 +2776,7 @@ export class FlightScene extends Phaser.Scene {
       const meta = registry.sprites[def.sprite];
       const hull = this.spriteMask(def.sprite);
       if (!meta || hull === null) return null;
-      const parts: ExtentPart[] = [{ mask: hull, pivot: meta.pivot, x: 0, y: 0, angles: [0] }, ...this.magicParts(def.sprite)];
+      const parts: ExtentPart[] = [...this.hullParts(def.sprite, hull, meta.pivot), ...this.magicParts(def.sprite)];
       // Its kits as hostileSprites draws them: a turret's gun alone (no ring), an edge mount's base and barrel.
       const flown = [...game.content.hulls.values()].find((h) => h.sprite === def.sprite);
       for (const k of def.kits) {
@@ -2770,7 +2799,7 @@ export class FlightScene extends Phaser.Scene {
     return this.wardFitFor(`hull|${spriteId}`, () => {
       const meta = this.deps.registry.sprites[spriteId];
       const hull = this.spriteMask(spriteId);
-      return !meta || hull === null ? null : [{ mask: hull, pivot: meta.pivot, x: 0, y: 0, angles: [0] }, ...this.magicParts(spriteId)];
+      return !meta || hull === null ? null : [...this.hullParts(spriteId, hull, meta.pivot), ...this.magicParts(spriteId)];
     });
   }
 
@@ -3004,6 +3033,7 @@ export class FlightScene extends Phaser.Scene {
         x: sx,
         y: sy,
         heading,
+        rawHeading: lerpAngle(prev.heading, ship.heading, alpha),
         vx: ship.vx,
         vy: ship.vy,
         throttle: docked ? 0 : ship.throttle,
@@ -3025,6 +3055,11 @@ export class FlightScene extends Phaser.Scene {
     // A cannon round shoves the hull a pixel back from its barrel on the tick it fires (M6-COMBAT-05,
     // src/render/muzzle-blast.ts); its guns ride the shove. None under Reduce motion.
     const blast = this.latestCannonShot();
+    // Its moving parts take the round's recoil once per shot (M7-SHIP-LIFE).
+    if (blast !== null && blast.since === 0 && this.lifeShotTick !== state.tick) {
+      this.lifeShotTick = state.tick;
+      this.playerFx?.fired(blast.angle);
+    }
     const shove = blast === null ? { x: 0, y: 0 } : hullShove(blast.since, blast.angle, this.deps.reducedMotion());
     if (shove.x !== 0 || shove.y !== 0) this.ship.setPosition(this.ship.x + shove.x, this.ship.y + shove.y);
     // Every gun aims at the selected hostile inside its own arcs (M6-COMBAT-03, src/render/gun-pose.ts): turrets and side

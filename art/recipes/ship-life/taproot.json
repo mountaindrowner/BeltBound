@@ -1,0 +1,122 @@
+{
+  "note": "Taproot (Chantry concept, not flown in the game) ship life, M7-SHIP-LIFE. The concept hull cut into its own parts (from the v2 showcase, docs/design/ship-life): two root prongs, three geode crystals, the bolted iron plate, the cutting laser and the bolted engine; the rest is the trunk. Its roots, sigil glow and bead wake are follow-ups (NEXT). Moves are whole pixels at full strength; y runs toward the stern. Candidate art until the owner approves it.",
+  "approval": "candidate",
+  "hull": "hull.chantry.taproot",
+  "feel": {
+    "note": "The Chantry: slow and creaking. A heavy, well-damped spring; a part sticks until it is well past the next pixel, then gives one pixel at a time, drawn on fours; the right prong answers long after the left.",
+    "hz": 1.8,
+    "damping": 0.55,
+    "hold": 4,
+    "stick": 0.3,
+    "turnFull": 1.8,
+    "accelFull": 120
+  },
+  "parts": [
+    {
+      "id": "cryC",
+      "note": "The upper geode crystal growing out of the bark: the crystals stream back a pixel under thrust and fan forward when braking, one after another.",
+      "rects": [[7, 30, 16, 36], [9, 37, 16, 37], [10, 38, 16, 39], [11, 40, 16, 40], [12, 41, 16, 41], [13, 42, 16, 42]],
+      "ramps": ["magic-violet", "magic-prism"],
+      "outline": true,
+      "z": -1,
+      "pivot": [16, 36],
+      "max": 1,
+      "surge": { "dy": 1 },
+      "brake": { "dy": -1 },
+      "hit": 1
+    },
+    {
+      "id": "cryA",
+      "note": "The big middle geode crystal: as the others, a beat later; it swings to the outside of a turn.",
+      "rects": [[1, 37, 16, 49]],
+      "ramps": ["magic-violet", "magic-prism"],
+      "outline": true,
+      "lagMs": 70,
+      "z": -1,
+      "pivot": [16, 43],
+      "max": 1,
+      "surge": { "dy": 1 },
+      "brake": { "dy": -1 },
+      "turn": { "dx": -1 },
+      "hit": 1
+    },
+    {
+      "id": "cryB",
+      "note": "The lower geode crystal: as the others, last.",
+      "rects": [[2, 53, 16, 60]],
+      "ramps": ["magic-violet", "magic-prism"],
+      "outline": true,
+      "lagMs": 140,
+      "z": -1,
+      "pivot": [16, 56],
+      "max": 1,
+      "surge": { "dy": 1 },
+      "brake": { "dy": -1 },
+      "hit": 1
+    },
+    {
+      "id": "prongL",
+      "note": "The left root prong, hinged at its iron collar: it creaks back under thrust and forward when braking, its tip leans to the outside of a turn, and it nods at idle.",
+      "rects": [[5, 0, 21, 26]],
+      "z": 1,
+      "pivot": [14, 27],
+      "max": 2,
+      "surge": { "dy": 1 },
+      "brake": { "dy": -1 },
+      "turn": { "lean": 2 },
+      "hit": 1,
+      "damage": { "lean": -1, "dy": 1 },
+      "idle": { "move": { "dy": 1 }, "periodMs": 3800, "phase": 0 }
+    },
+    {
+      "id": "prongR",
+      "note": "The right root prong: the same, long after the left.",
+      "rects": [[26, 6, 40, 26]],
+      "lagMs": 260,
+      "z": 1,
+      "pivot": [31, 27],
+      "max": 2,
+      "surge": { "dy": 1 },
+      "brake": { "dy": -1 },
+      "turn": { "lean": 2 },
+      "hit": 1,
+      "idle": { "move": { "dy": 1 }, "periodMs": 3800, "phase": 0.5 }
+    },
+    {
+      "id": "plate",
+      "note": "The iron plate bolted over a wound in the bark: it rattles in its rivets on a hit, a boost or a shot.",
+      "rects": [[29, 38, 34, 54]],
+      "lagMs": 120,
+      "z": 2,
+      "pivot": [32, 46],
+      "max": 1,
+      "boost": { "dy": 1 },
+      "recoil": { "dx": 1 },
+      "hit": 1
+    },
+    {
+      "id": "laser",
+      "note": "The cutting laser on its bracket: it recoils a pixel into the bracket on a shot and runs a pixel forward when braking.",
+      "rects": [[38, 27, 43, 49], [37, 27, 37, 41], [37, 46, 37, 49]],
+      "lagMs": 60,
+      "z": 1,
+      "pivot": [40, 38],
+      "max": 1,
+      "brake": { "dy": -1 },
+      "recoil": { "dy": 1 },
+      "hit": 1
+    },
+    {
+      "id": "engine",
+      "note": "The ship's engine bolted into the roots: it shoves a pixel back under thrust (stretching from the trunk, not coming away) and kicks on a boost.",
+      "rects": [[17, 68, 30, 77]],
+      "lagMs": 30,
+      "z": 1,
+      "pivot": [24, 68],
+      "max": 1,
+      "gap": "stretch",
+      "surge": { "dy": 1 },
+      "boost": { "dy": 1 }
+    }
+  ]
+}

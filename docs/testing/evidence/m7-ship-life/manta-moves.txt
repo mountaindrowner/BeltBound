@@ -1,0 +1,11 @@
+hull.pelagi.manta: 8 parts (tail, core, barbL, barbR, sipL, sipR, wingL, wingR), pad 3 px
+rest pose vs atlas sprite: identical
+rest: rest
+accelerating: tail dy+1; barbL dy+1; barbR dy+1; sipL dy+1; sipR dy+1; wingL sweep+2; wingR sweep+2
+braking: barbL dy-1; wingL sweep-2; wingR sweep-1
+turning left: tail lean-2; barbL dx+1; barbR dx+1; wingL sweep-1; wingR sweep+1
+turning right: tail lean+2; barbL dx-1; barbR dx-1; wingL sweep+1; wingR sweep-1
+hit: tail dx-1
+idle breath: sipL dy+1
+damaged: wingL sweep+1
+reduce motion: rest pose held on every frame
