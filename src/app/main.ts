@@ -49,6 +49,7 @@ import { startShipFxReview } from '../render/ship-fx-review.ts';
 import { actionsHeld, codeLabel, groupsFor, parseAimMode, parseBindings, serializeBindings, type AimMode, type FireBindings } from '../application/bindings.ts';
 import { autoGunCount, gunneryView, withHandsOnFire, withManualAim } from '../application/aim-views.ts';
 import { HANDS_ON_GROUPS, handsOnHostile } from '../domain/aim.ts';
+import { parseCombatStyle, type CombatStyle } from '../application/combat-styles.ts';
 import type { TargetView } from '../application/selectors.ts';
 import { hostileById } from '../domain/hostiles.ts';
 import { COMBAT_TESTER } from './build-flags.ts';
@@ -68,6 +69,8 @@ const SCREEN_FX_KEY = 'beltborn.settings.screen-effects';
 /** Aim mode and fire bindings (M7-COMBAT-ACTIVE, src/application/bindings.ts): device settings, never in the save. */
 const AIM_KEY = 'beltborn.settings.aim-mode';
 const BINDINGS_KEY = 'beltborn.settings.fire-bindings';
+/** The combat style (M7-COMBAT-STYLES, src/application/combat-styles.ts): a device setting, never in the save. */
+const STYLE_KEY = 'beltborn.settings.combat-style';
 
 /** A device setting from the browser's store, or null (private mode, storage off). */
 function readSetting(key: string): string | null {
@@ -334,10 +337,17 @@ async function boot(): Promise<void> {
   // All automatic (`auto`) stays as an assist in Settings.
   let aimMode: AimMode = parseAimMode(readSetting(AIM_KEY));
   let fireBindings: FireBindings = parseBindings(readSetting(BINDINGS_KEY));
-  /** The combat tester's own aim (its setup sheet starts it from the setting; never written back to the store). */
-  let testerAim: AimMode | null = null;
-  /** Hands-on is on (any device). */
-  const handsOn = (): boolean => (game.testerOpen && testerAim !== null ? testerAim : aimMode) === 'manual';
+  /** The combat style (M7-COMBAT-STYLES): what FIRE, a drag and letting go of the stick do under Hands-on. */
+  let combatStyle: CombatStyle = parseCombatStyle(readSetting(STYLE_KEY));
+  /**
+   * The combat tester's own style (its setup sheet starts it from the setting; never written back to the store). It
+   * replaced the tester's Aim row: a tester fight always flies Hands-on, in this style.
+   */
+  let testerStyle: CombatStyle | null = null;
+  /** The style flown now: the tester's pick in a tester fight, else the setting. Read every frame, so a change is live. */
+  const style = (): CombatStyle => (game.testerOpen && testerStyle !== null ? testerStyle : combatStyle);
+  /** Hands-on is on (any device; always in the combat tester). */
+  const handsOn = (): boolean => game.testerOpen || aimMode === 'manual';
   /** Hands-on with a mouse: the mouse is the reticle. */
   const manualAim = (): boolean => handsOn() && hasMouse();
   /** Hands-on FIRE held down by a finger (src/ui/hud.ts, by pointer id: works while another finger steers). */
@@ -531,6 +541,11 @@ async function boot(): Promise<void> {
         writeSetting(AIM_KEY, aimMode);
         input.setManualMouse(manualAim());
         selectingButtons.clear();
+      },
+      style: () => combatStyle,
+      setStyle: (next) => {
+        combatStyle = next;
+        writeSetting(STYLE_KEY, next);
       },
       bindings: () => fireBindings,
       setBindings: (b) => {
@@ -901,6 +916,9 @@ async function boot(): Promise<void> {
       if (liveCounter % 6 === 0 && !panels.isOpen) drawSector(minimap, selectSectorMap(content, flown), { compact: true, waypoint: wp, selected: flown.target });
       const targetView = targetFor(flown);
       const hudView = selectHud(content, flown);
+      // The combat style flown (M7-COMBAT-STYLES), for the HUD's look and the QA scripts.
+      const styleNow = handsOn() ? style() : 'auto';
+      if (document.body.dataset['combatStyle'] !== styleNow) document.body.dataset['combatStyle'] = styleNow;
       // Hands-on (M7-COMBAT-HANDSON): FIRE is held on a touch screen; the button shows who is firing.
       hud.setFireHold(handsOn() && !manualAim());
       const aimNow = game.flight.aim;
@@ -1035,11 +1053,11 @@ async function boot(): Promise<void> {
   let testerLog: readonly TesterLogEntry[] = [];
   let testerShots: Record<number, number> = {};
   let testerNames: ReadonlyMap<string, string> = new Map();
-  // `keepAim`: Back to setup keeps the tester's Aim pick for the next start (M7-COMBAT-FIREMODES found it reset to the
-  // Controls setting); leaving for the title forgets it.
-  const leaveTester = (keepAim = false): void => {
+  // `keepStyle`: Back to setup keeps the tester's style pick for the next start (M7-COMBAT-FIREMODES found the old Aim
+  // pick reset to the Controls setting); leaving for the title forgets it.
+  const leaveTester = (keepStyle = false): void => {
     game.closeTester();
-    if (!keepAim) testerAim = null;
+    if (!keepStyle) testerStyle = null;
     input.setManualMouse(manualAim());
     input.cancelAll();
     phaser.loop.sleep();
@@ -1155,12 +1173,13 @@ async function boot(): Promise<void> {
               testerDraft = d;
             },
             // Starts from the Controls setting; a change here lasts for this session's tester only (never stored).
-            aim: () => testerAim ?? aimMode,
-            toggleAim: () => {
-              testerAim = (testerAim ?? aimMode) === 'manual' ? 'auto' : 'manual';
+            style: () => testerStyle ?? combatStyle,
+            setStyle: (s) => {
+              testerStyle = s;
             },
+            mouse: hasMouse,
             start: () => {
-              if (testerAim === null) testerAim = aimMode;
+              if (testerStyle === null) testerStyle = combatStyle;
               const r = game.openTester(draftSetup(testerDraft));
               return r.ok ? null : r.detail;
             },

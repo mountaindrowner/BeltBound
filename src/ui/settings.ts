@@ -3,6 +3,7 @@ import { FIRE_MODE_WORDS } from '../application/aim-views.ts';
 import { codeLabel, DEFAULT_BINDINGS, FIRE_ACTIONS, rebind, unbind, type AimMode, type FireAction, type FireBindings } from '../application/bindings.ts';
 import type { SoundSettings } from './panels.ts';
 import { ico, type IconName } from './sheet.ts';
+import { COMBAT_STYLES, STYLE_WORDS, styleLine, styleOption, type CombatStyle } from '../application/combat-styles.ts';
 
 /** The device settings the ship menu and the title screen share (sound, text size, mirror, motion, screen effects). */
 export interface DeviceSettings {
@@ -29,6 +30,9 @@ export interface ControlSettings {
   readonly mouse: () => boolean;
   readonly aimMode: () => AimMode;
   readonly toggleAimMode: () => void;
+  /** The combat style (M7-COMBAT-STYLES, src/application/combat-styles.ts): a device setting, applied with Hands-on. */
+  readonly style: () => CombatStyle;
+  readonly setStyle: (style: CombatStyle) => void;
   readonly bindings: () => FireBindings;
   readonly setBindings: (b: FireBindings) => void;
 }
@@ -129,6 +133,8 @@ function controlsSection(c: ControlSettings, id: (inGame: string, title: string)
       h('button', { type: 'button', id: id('btn-aim-mode', 'title-aim-mode'), class: 'toggle', role: 'switch', 'aria-checked': String(manual), 'aria-pressed': String(manual), 'aria-label': `Aim: ${manual ? FIRE_MODE_WORDS.aimPerGun : FIRE_MODE_WORDS.aimAll}`, click: () => { c.toggleAimMode(); rerender(); } }, h('i', {}), h('span', {}, manual ? FIRE_MODE_WORDS.aimPerGun : FIRE_MODE_WORDS.aimAll)),
     ),
     h('div', { class: 'set-row set-note' }, h('span', { class: 'sub' }, manual ? (mouse ? FIRE_MODE_WORDS.aimPerGunNote : FIRE_MODE_WORDS.aimPerGunNoteTouch) : FIRE_MODE_WORDS.aimAllNote)),
+    styleRow(c, id, manual, rerender),
+    h('div', { class: 'set-row set-note' }, h('span', { class: 'sub', id: id('combat-style-line', 'title-combat-style-line') }, manual ? styleLine(c.style(), mouse) : STYLE_WORDS.needsHandsOn)),
   ];
   if (!mouse) return rows;
   rows.push(
@@ -141,6 +147,19 @@ function controlsSection(c: ControlSettings, id: (inGame: string, title: string)
     ),
   );
   return rows;
+}
+
+/** The combat style picker (M7-COMBAT-STYLES): one select, the style's line under it. */
+function styleRow(c: ControlSettings, id: (inGame: string, title: string) => string, manual: boolean, rerender: () => void): HTMLElement {
+  const selectId = id('combat-style', 'title-combat-style');
+  const s = h('select', { id: selectId, 'aria-label': STYLE_WORDS.row, class: manual ? 'style-pick' : 'style-pick idle' }) as HTMLSelectElement;
+  for (const style of COMBAT_STYLES) s.append(h('option', { value: style }, styleOption(style)));
+  s.value = c.style();
+  s.addEventListener('change', () => {
+    c.setStyle(s.value as CombatStyle);
+    rerender();
+  });
+  return h('div', { class: 'set-row' }, h('label', { class: 'set-name', for: selectId }, ico('attack'), STYLE_WORDS.row), s);
 }
 
 const TEXT_SIZES = ['Normal', 'Large', 'Largest'] as const;

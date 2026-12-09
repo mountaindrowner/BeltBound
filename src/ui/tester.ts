@@ -1,7 +1,7 @@
 import { TESTER_WORDS as W, testerSetupView, withFireModeDraft, withHull, withModule, type TesterDraft, type TesterLogEntry } from '../application/tester-views.ts';
 import { FIRE_MODE_WORDS as FW } from '../application/aim-views.ts';
 import type { FireMode } from '../domain/fire-modes.ts';
-import type { AimMode } from '../application/bindings.ts';
+import { COMBAT_STYLES, STYLE_WORDS as SW, styleLine, styleOption, type CombatStyle } from '../application/combat-styles.ts';
 import type { Content } from '../domain/content-types.ts';
 import { standardFit, type TesterCheats } from '../domain/tester.ts';
 import { h } from './dom.ts';
@@ -19,9 +19,14 @@ export interface TesterSheetHost {
   readonly content: Content;
   readonly draft: () => TesterDraft;
   readonly setDraft: (draft: TesterDraft) => void;
-  /** The aim mode for the tester (starts from the Controls setting; changing it here is not saved), or null with no mouse. */
-  readonly aim: () => AimMode | null;
-  readonly toggleAim: () => void;
+  /**
+   * The combat style for the tester (M7-COMBAT-STYLES; replaces the Aim row): starts from the Controls setting, and a
+   * change here lasts for this session's tester only (never stored). The tester always flies Hands-on.
+   */
+  readonly style: () => CombatStyle;
+  readonly setStyle: (style: CombatStyle) => void;
+  /** A mouse is there: the style's line for PC. */
+  readonly mouse: () => boolean;
   /** Start the fight; the reason when it is refused. */
   readonly start: () => string | null;
   readonly close: () => void;
@@ -85,9 +90,20 @@ export function testerSheet(host: TesterSheetHost): HTMLElement {
     const addKind = btn(W.addKind, 'attack', () => set({ ...draft, groups: [...draft.groups, { def: draft.groups.at(-1)?.def ?? v.foes[0]!.id, count: 1 }] }), { id: 'tester-add', disabled: v.foeCount >= v.foeMax });
     const distance = h('div', { class: 'set-row wide' }, h('span', { class: 'set-name' }, W.distance), segmented(W.distance, v.distances.map((d) => ({ key: d.id, text: d.label, attrs: { id: `tester-distance-${d.id}` } })), String(draft.distance), (key) => set({ ...draft, distance: Number(key) })));
     const cheat = (key: keyof TesterCheats): void => set({ ...draft, cheats: { ...draft.cheats, [key]: !draft.cheats[key] } });
-    const aim = host.aim();
+    const style = host.style();
+    const styleRow = h(
+      'div',
+      { class: 'set-row wide tester-style' },
+      h('span', { class: 'set-name' }, ico('attack'), SW.row),
+      select('tester-style', SW.row, COMBAT_STYLES.map((id) => ({ id, label: styleOption(id) })), style, null, (id) => {
+        if (id === null) return;
+        host.setStyle(id as CombatStyle);
+        host.cue('ui.select');
+        draw();
+      }),
+    );
+    const styleNote = h('div', { class: 'set-row wide set-note' }, h('span', { class: 'sub', id: 'tester-style-line' }, styleLine(style, host.mouse())));
     const options = [
-      aim === null ? null : toggle('tester-aim', W.aim, 'attack', aim === 'manual', () => { host.toggleAim(); host.cue('ui.select'); draw(); }, [FW.aimPerGun, FW.aimAll]),
       toggle('tester-keep-hull', W.keepHull, 'hull', draft.cheats.keepHull, () => cheat('keepHull')),
       toggle('tester-arcshell', W.endlessArcshell, 'shield', draft.cheats.endlessArcshell, () => cheat('endlessArcshell')),
       toggle('tester-no-heat', W.noHeat, 'heat', draft.cheats.noHeat, () => cheat('noHeat')),
@@ -107,6 +123,8 @@ export function testerSheet(host: TesterSheetHost): HTMLElement {
       h('div', { class: 'set-row wide tester-add-row' }, addKind),
       distance,
       head(W.options),
+      styleRow,
+      styleNote,
       h('div', { class: 'set-grid' }, ...options),
       blocker === null ? null : h('p', { class: 'note warn', id: 'tester-blocker', role: 'status' }, blocker),
       h('div', { class: 'tester-go' }, start),

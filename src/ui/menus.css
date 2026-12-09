@@ -1326,6 +1326,25 @@
   opacity: 0.6;
 }
 
+/* The combat style picker (M7-COMBAT-STYLES): a select with the style's line in the note under it. */
+.set-row select.style-pick {
+  flex: 0 1 60%;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 40px;
+  padding: 0 6px;
+  font: inherit;
+  font-size: 0.9em;
+  color: var(--steel-4);
+  background: var(--panel-bg);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+
+.set-row select.style-pick.idle {
+  opacity: 0.6;
+}
+
 .bind {
   min-width: 6.5em;
   min-height: 36px;

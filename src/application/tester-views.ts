@@ -25,7 +25,6 @@ export const TESTER_WORDS = {
   remove: 'Remove',
   distance: 'Start distance',
   options: 'Options',
-  aim: 'Aim',
   keepHull: "Can't die",
   endlessArcshell: 'Endless Arcshell',
   noHeat: 'No heat',

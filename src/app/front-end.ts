@@ -284,8 +284,9 @@ export class FrontEnd {
             content: host.content,
             draft: tester.draft,
             setDraft: tester.setDraft,
-            aim: tester.aim,
-            toggleAim: tester.toggleAim,
+            style: tester.style,
+            setStyle: tester.setStyle,
+            mouse: tester.mouse,
             cue: (name) => host.audio.cue(name),
             close,
             start: () => {
