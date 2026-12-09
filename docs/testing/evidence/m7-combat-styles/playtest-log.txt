@@ -1,0 +1,28 @@
+B phone: body style stick, stage fire style stick, FIRE reason FIRE: Tap for a burst. Drag to aim.
+B1 tap on FIRE: shots in 0.6 s before 0, in the 0.9 s after the tap 3; readout ["You hit Red Wake skirmisher: 10 Arcshell","You took 4 Arcshell","Red Wake skirmisher missed you"]
+B2 stick held (finger 1) and FIRE dragged (finger 2): FIRE data-stick aiming, aim {"x":-3536.2080025408723,"y":498.8354866851413,"held":["left","right","centre"]}, ship at -3471,582 speed 79 -> 182, shots in 1 s 1
+B3 FIRE slid back to the middle: data-stick cancelled, held [], shots in 0.8 s 0
+B PC: style line "stick", shots idle 0.6 s 0, left button held 1 s 4, aim {"x":-3501.424072265625,"y":494.5877380371094,"held":["left","centre"]}
+F1 off the stick 1.5 s: shots 6; FIRE switch {"kind":"cease","text":"FIRING2/3","aria":"HOLD: Guns fire when you let go of the stick. Tap to hold them.","hidden":true,"foes":0}
+   (the hostile was down: Respawn enemies)
+F2 stick pushed: speed 144 -> 52, shots in 1.5 s 0, held []
+F3 let go: shots in 1.5 s 5; readout ["You missed Red Wake skirmisher (x2)","You hit Red Wake skirmisher: 36 hull","You took 4 Arcshell"]
+F4 HOLD tapped: FIRE now "FIRE", shots in 1.2 s 0; tapped again
+F PC: no key 1.5 s shots 5; KeyW held 0.8 s shots 0 (speed 86, hostile 132 away); released and braking 2.5 s shots 9, aim {"x":-3465.0221252441406,"y":527.5883178710938,"held":["left","right","centre"]}
+E phone: FIRE aria FIRE: Hold to charge. Let go in the bright band., heat bar shown 1, band left: 16.1%; width: 7.2%;
+E1 FIRE held ~1.1 s with the stick held, let go: while held {"charge":"band","ring":"--charge: 76.9%; --band: 69.2%;","heat":"band","volley":{"chargeTick":64,"charging":["left","right","centre"],"ready":{},"pending":null}}; readout ["You missed Red Wake skirmisher (x2)","You took 4 Arcshell","Red Wake skirmisher missed you"]; shots idle before 0
+E2 FIRE held 1.9 s: readout ["You took 4 Arcshell","Held too long: guns locked","You took 11 Arcshell"], heat 74600, heat bar locked, toast Guns locked
+E3 a tap after the lockout: readout ["Light shot","You missed Red Wake skirmisher","You hit Red Wake skirmisher: 4 Arcshell"]
+E PC: left button held ~1.1 s: charging ["left","centre"], let go: readout ["You took 7 Arcshell","Full volley","You hit Red Wake skirmisher: 40 Arcshell, 7 hull","You took 7 Arcshell"]
+expected: B tap fires a burst: yes
+expected: B drag aims and fires with the move stick held: yes
+expected: B back to the middle cancels: yes
+expected: B PC: the left button fires toward the reticle: yes
+expected: F fires off the stick, holds while steering, fires again on release: yes
+expected: F HOLD switch holds the guns: yes
+expected: F PC: fires with no steering key held, holds while one is: yes
+expected: E full volley from the band: yes
+expected: E overhold locks the guns out: yes
+expected: E tap fires a light shot: yes
+expected: E PC: the left button charges its side and the centre: yes
+page errors: none

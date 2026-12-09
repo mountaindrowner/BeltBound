@@ -39,7 +39,7 @@ export interface CombatStyleWords {
 export const COMBAT_STYLE_WORDS: Readonly<Record<CombatStyle, CombatStyleWords>> = {
   hold: { letter: 'A', label: 'Hold to fire', touch: 'Hold FIRE and your guns shoot your target.', mouse: 'Hold a gun button to fire at the mouse.' },
   stick: { letter: 'B', label: 'Aim stick', touch: 'Tap FIRE for a quick burst. Drag it to aim your guns.', mouse: 'The mouse aims, as in Hold to fire.' },
-  letgo: { letter: 'F', label: 'Let go to shoot', touch: 'Let go of the stick and your guns fire. Steer to dodge.', mouse: 'Your guns fire while no steering key is held.' },
+  letgo: { letter: 'F', label: 'Let go to shoot', touch: 'Ease off the stick and your guns fire. Push it to dodge.', mouse: 'Your guns fire while no steering key is held.' },
   charge: { letter: 'E', label: 'Charge and release', touch: 'Hold FIRE to charge. Let go in the bright band for a full volley.', mouse: 'Hold a gun button to charge. Let go in the bright band.' },
 };
 

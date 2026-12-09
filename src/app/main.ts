@@ -432,7 +432,8 @@ async function boot(): Promise<void> {
     const view = selectTarget(content, flown);
     if (manualAim()) return withManualAim(view, autoGunCount(content, flown));
     if (handsOn() && style() === 'letgo' && !manualAim()) return withLetGoFire(view, letGoHold);
-    if (handsOn()) return withHandsOnFire(view, autoGunCount(content, flown), fireHeld, style() === 'stick' ? STYLE_WORDS.stickReason : style() === 'charge' ? STYLE_WORDS.chargeReason : null);
+    // E: a finger on FIRE charges, it does not fire; the button keeps its FIRE look and the ring shows the charge.
+    if (handsOn()) return withHandsOnFire(view, autoGunCount(content, flown), fireHeld && style() !== 'charge', style() === 'stick' ? STYLE_WORDS.stickReason : style() === 'charge' ? STYLE_WORDS.chargeReason : null);
     return view;
   };
   const doAction = (which: 'main' | 'second' | 'third' = 'main'): void => {

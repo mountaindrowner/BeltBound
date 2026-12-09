@@ -945,6 +945,12 @@ body.info-open #coach-layer {
   overflow: visible;
 }
 
+/* While a charge is held the ring is the only thing that moves on FIRE. */
+#stage .act.ctx[data-charge='charging'],
+#stage .act.ctx[data-charge='band'] {
+  animation: none;
+}
+
 /* The same band on the heat bar: where the heat will be while a release fires a full volley. */
 #heatbar .heat-band {
   top: -2px;
