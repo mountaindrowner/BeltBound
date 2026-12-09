@@ -2,6 +2,12 @@
 
 **Phase:** M4 well under way: chapters 1–5 of the campaign and six systems (Anchor, Cinder, the Drift, Kepler, Pale, Nacre) are built, with chapter 6's mechanics (fauna, the Glassmother, the Silent Vault) ready for its missions, with several claims, chapter 4's set pieces and combat depth (damage types, shields, armour, heat, subsystems, missiles, a 42-module catalogue) (M4-01, M4-02, M4-06…M4-09, M4-13); chapters 1–3 are played by touch in the e2e (M4-05, M4-10). M5 presentation done (title and story intro, PixelLab portraits for every speaker and the title key art, PixelLab music and sound effects with the synthesis as fallback, PIP's coached tutorial, living planets). M3 complete in engineering; quality passes under way (sound, game feel and a balance harness done; balance tuning awaits an owner decision). Every M3 engineering item on the masterplan list is built (two systems, salvage, boarding and capture, contracts, faction standing, active scanning, fleet orders, the language prototype). The M3 gate (masterplan: capture and recover, multiple career paths, saves at boundaries, two systems tested) needs human play, which has not happened. **All M2 engineering tickets are done**; the M2 gate (a 1–2 hour slice played by real people on real devices) is **not passed** because **no human has played any build**. The M0/M1 gates that need people and devices also remain open.
 
+## 2026-12-09 — Play build v57 (combat styles A, B, F, E)
+- Merged `m7-combat-styles` (0e4df0c) cleanly. `npm run check` 1707/1707, `npm run build` and `validate:repo` pass. Save schema is 33.
+- Published Play v57 (artifact 99SGKqtmknEJKorZkW9kMq).
+- Lead note: during the ticket an agent ran `npx stylelint`, which fetched that package into the npx cache; nothing was added to the project. Flagged to the owner (security rule: no unverified packages).
+- Not verified: nobody has played the styles; not on a device; no browser smoke test of the published page.
+
 ## 2026-12-09 — M7-COMBAT-STYLES: four combat styles to try (A, B, F, E), save schema 33
 
 Owner: "give me some different variants of what active combat would look like ... and then let's try different variants in this one". Branch `m7-combat-styles` (from `claude/optimistic-newton-c2ems9`), building the paper `docs/design/combat-variants-2026-12.md`. The lead took the paper's three suggested answers (no style kills more than 10% faster than A; phone defaults one-thumb; PC keeps the mouse reticle and split buttons in every style); the owner may overrule. No new dependency, nothing paid.
