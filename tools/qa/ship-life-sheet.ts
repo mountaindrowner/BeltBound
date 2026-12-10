@@ -66,6 +66,13 @@ const ALL_SHIPS: readonly [string, string][] = [
   ['nomad', 'hull.vela.nomad'],
   ['reliquary', 'hull.meridian.reliquary'],
   ['titan', 'hull.union.titan'],
+  // M7-SHIP-LIFE-05: the six capital hulls, the one hostiles fly first (the Crownbreaker's Leviathan), then by price.
+  ['leviathan', 'hull.helix.leviathan'],
+  ['forge-ark', 'hull.union.forge-ark'],
+  ['mothership', 'hull.tessel.mothership'],
+  ['worldbreaker', 'hull.union.worldbreaker'],
+  ['dominion', 'hull.helix.dominion'],
+  ['meridian-one', 'hull.meridian.meridian-one'],
 ];
 const SHIPS = ALL_SHIPS.filter(([short]) => PICK === null || PICK.has(short));
 if (SHIPS.length === 0) throw new Error(`no ship matches ${process.argv[4]}`);

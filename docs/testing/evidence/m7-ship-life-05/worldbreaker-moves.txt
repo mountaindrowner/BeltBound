@@ -1,0 +1,53 @@
+hull.union.worldbreaker: 15 parts (rock, strutAL, strutAR, strutBL, strutBR, core, hingeL, hingeR, clawL, clawR, blockAL, blockAR, blockBL, blockBR, bells), pad 2 px, 8 vents, mode shift 1500 ms, settle 0 px
+rest pose vs atlas sprite: identical
+continuous / rest: rest
+continuous / accelerating: bells flare+1
+continuous / braking: rock dy+1; bells flare+1 CRACKS 14
+  HOLES: 11 (50,25 48,26 49,26 65,26)
+continuous / turn left: strutAL dx+1; blockAL dx+1
+continuous / turn right: strutAL dx-1; blockAL dx-1
+continuous / vectoring: strutAL dx-1; blockAL dx-1; bells flare+1
+continuous / strafe right: rest; puffs 3 px
+continuous / heat 70: no part answers on this ship
+continuous / heat shimmer: no part answers on this ship
+continuous / hold full: strutAL dy+1; strutAR dy+1; strutBL dy+1; strutBR dy+1; blockAL dy+1; blockAR dy+1; blockBL dy+1; blockBR dy+1
+continuous / arcshell refill: no part answers on this ship
+continuous / target lock: no part answers on this ship
+continuous / boarding: no part answers on this ship
+continuous / damaged: no part answers on this ship
+modes / cruise: rock dy+1; bells flare+1 [mode cruise] CRACKS 14
+  HOLES: 11 (50,25 48,26 49,26 65,26)
+modes / combat settle: no part answers on this ship
+modes / combat: no part answers on this ship
+modes / mining: hingeL dx+1; hingeR dx-1; clawL dx+1; clawR dx-1 [mode mining]
+modes / mining pulse: hingeL dx-1; hingeR dx+1; clawL dx-1; clawR dx+1 [mode mining] CRACKS 7
+  HOLES: 10 (52,24 49,25 81,25 47,26)
+modes / scan: no part answers on this ship
+modes / dock: rock dy-1; hingeL dx-1; hingeR dx+1; clawL dx-1; clawR dx+1 [mode dock] CRACKS 39
+  HOLES: 5 (79,24 86,27 44,28 88,29)
+modes / warp: strutAL dx+1; strutAR dx-1; strutBL dx+1; strutBR dx-1; hingeL dx+1; hingeR dx-1; clawL dx+1; clawR dx-1; blockAL dx+1; blockAR dx-1; blockBL dx+1; blockBR dx-1 [mode warp]
+modes / warp unfolding: strutAR dx-1; strutBL dx+1; strutBR dx-1; blockAR dx-1; blockBL dx+1; blockBR dx-1
+modes / park: no part answers on this ship
+reflexes / recoil: no part answers on this ship
+reflexes / missile: no part answers on this ship
+reflexes / hit: no part answers on this ship
+reflexes / near miss: no part answers on this ship
+reflexes / rock shudder: no part answers on this ship
+reflexes / cast: no part answers on this ship
+reflexes / dodge right: rest; puffs 3 px
+reflexes / boost: no part answers on this ship
+reflexes / shell breaks: no part answers on this ship
+puffs / strafe puffs: rest; puffs 6 px
+puffs / turn start: rest; puffs 6 px
+puffs / retro: rock dy+1; bells flare+1; puffs 2 px CRACKS 14
+  HOLES: 11 (50,25 48,26 49,26 65,26)
+puffs / venting: rest; puffs 8 px
+puffs / ready click: rest; puffs 6 px
+reduce motion combat: rest
+reduce motion mining: hingeL dx-1; hingeR dx+1; clawL dx-1; clawR dx+1
+reduce motion scan: rest
+reduce motion dock: rock dy-1; hingeL dx-1; hingeR dx+1; clawL dx-1; clawR dx+1
+reduce motion modes: no swing past the mark; 3 of 4 modes equal the full-motion settled frame (the rest differ by a pulse)
+reduce motion reflexes: at most 1 px
+reduce motion puffs: kept (18 pixels at most)
+cracks (hull pixels opened with hull on both sides): moments 88, tour 229 frames, at most 39 px

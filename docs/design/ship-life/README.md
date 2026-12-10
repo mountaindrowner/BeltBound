@@ -331,10 +331,103 @@ turn, hit, damage stage, cruise and combat (attacking), so on the Breaker and th
 jerk, gun recoil, the Arcshell refill (the Bastion arc), heat (the Bastion's middle tier) and cargo do nothing in game
 yet; on the player's hulls they all work. There is no target-lock cue for a hull to answer when it is targeted.
 
+## 4e. The six capital hulls (M7-SHIP-LIFE-05, built, candidate)
+
+Written in the v2 vocabulary (manifests in `art/recipes/ship-life/`), the §4d pattern at capital size: enormous mass,
+many crews at work, staged and slow, big structures doing real jobs. Every main mount sits on the core; every gun and
+tool rides the part its anchor sits on. Built in the order hostiles fly them (only the Red Wake's Crownbreaker flies a
+capital, a Leviathan), then by price: Leviathan 220 000, Forge Ark 245 000, Mothership 280 000, Worldbreaker 325 000,
+Dominion 360 000, Meridian One (story). Evidence: `docs/testing/evidence/m7-ship-life-05/`.
+
+The owner wants the capitals redrawn bigger later. Each entry below therefore names its parts by what they are on the
+hull (not by pixel boxes) and gives every move as a direction, a size in pixels and an order, so the same life can be
+cut again from a redrawn recipe: re-cut the named parts, keep the moves, lags and cycles, and scale a move only if a
+part grows past about twice its size.
+
+- **Leviathan** (Helix Forge battlecruiser; the Crownbreaker). Parts: the ram prow and the neck it runs out on (the
+  neck stretches); the second and third stepped armour flat a side (the batteries ride them), cut as whole columns so
+  their tops are the open stepped edge; the stern stabiliser fins hung off the third flat (they stretch); the bank of
+  six nozzles. Core: the armoured spine, the first deck either side (its turrets), the ward stone, the stern block.
+  Feel: Helix at capital size, a firm, fully damped spring on threes with a sticky pixel, 0.9 s mode shifts, no
+  overshoot. Moves: the ram edges 1 forward on a burn and knocks on a hit; docking and through a jump it draws 1 back
+  into the spine; the flats set 1 back on a hard brake and the outer flat 1 back at cruise; through a jump the outer
+  flat slides 1 in over the inner; the fins trail 1 out of a turn and open 1 as heat climbs (they are the radiators);
+  the nozzles kick back 1 on a boost (no flare: the six mouths share outlines, so a flare would notch them).
+  **Signature (combat): it closes up behind the ram. The ram runs 2 out of the spine, then the inner flats fold 1 back
+  (0.2 s later) and the outer flats 2 back (0.4 s later), so the broad gun platform becomes a dart.** Why: the
+  Crownbreaker "rams what will not move"; a ram ship leads with the ram and tucks its gun decks behind it, and the
+  player reads the charge before it comes.
+- **Forge Ark** (Union Yards mobile foundry). Parts: the two raking tool arms with their hinge rows (the hinges
+  stretch), the drill mast between them (it stretches), the twin side towers with their three tie struts and their
+  radiator fins (struts and fins ride the tower and stretch), the stern bank of nozzles. Core: the forge body, the
+  smelter, the fab bay, the reactor ward. Feel: hydraulic and slow, a soft, well-damped spring on threes with a
+  sticky pixel, 1.25 s mode shifts; the port arm leads and the starboard answers half a stroke later. Moves: the arms
+  fold 1 in at cruise and for a jump, swing 1 wide docking (so the cradle can take the forge between them), edge 1
+  forward on a burn and 1 back on a brake, trail 1 out of a turn, knock on a hit; the towers set 1 down under a full
+  hold, trail 1 out of a turn and draw 1 in for a jump or a dock; the fins open 1 as heat climbs; the nozzles flare on
+  a burn and kick back on a boost. **Signature (mining): it eats rock. The drill mast drives 2 out into the rock first,
+  then the two arms swing 1 in over the forge mouth and rake 1 back into it on a 1.6 s stroke, port then starboard, half
+  a stroke apart.** Why: a foundry's whole job is to take rock in; two arms raking in turn keep the mouth fed without
+  stopping.
+- **Mothership** (Tessel Assembly carrier). Parts: the outer launch-door strip of each hangar deck in three bays fore,
+  middle and aft; the twin eye modules beside the bridge stack (they stretch); the row of six nozzles. Core: the
+  hangar decks with their chevron launch rails, the tie struts, the spine of module stacks, the bridge stack, the
+  reactor module. Feel: Tessel at carrier size, a firm, fully damped spring on twos, 1 s mode shifts; every module lands
+  on its grid square. Moves: the eye modules lift 1 out and 1 wide to scan, 1 in for a jump; every door slides back on
+  a missile launch; the nozzles kick back on a boost. **Signature (combat): the launch cycle. The doors slide 1 back
+  along their decks and home again bay by bay, fore to aft 0.2 s apart, on a 1.8 s cycle, starboard 0.15 s behind
+  port, over and over.** Why: a carrier's strength is its deck crews putting out wave after wave; you should see the
+  decks working. No fighters are simulated; the motion is the crews. The doors only slide inward over their own deck,
+  never outward, so the deck never shows a slit (an earlier cut that ran the whole deck out tore at its panels).
+- **Worldbreaker** (Union Yards meteoroid carrier, "the one with the meteor in the mandibles"). Owner direction
+  (2026-12-10): it captures valuable meteoroids and delivers them. Parts: the meteoroid in the cradle (its ore seams
+  and crystal), drawn beneath the hull; the two mandibles with their hinge plates (the hinges stretch); the two cargo
+  blocks a side with their tie struts (they stretch); the stern nozzles. Core: the cradle crown between the mandibles,
+  the crusher and its chute, the conveyor spine, the reactor. Feel: hydraulic, slow and enormous, a soft, fully
+  damped spring on threes with a sticky pixel, 1.5 s mode shifts; the mandibles move first and the rock answers 0.4 s
+  later, like a heavy load shifting in its cradle. Moves: the cargo blocks set 1 down under a full hold, fore then aft
+  0.25 s apart, trail 1 out of a turn and draw 1 in for a jump; the nozzles flare and kick back. **Signature: capture,
+  carry, hand over. Working a rock field (mining) the mandibles stand 1 open, then bite shut and clamp 1 in on a 2.4 s
+  cycle. Carried, the rock has mass: it settles 1 forward against the cradle crown on a hard brake, 1 back onto the
+  chute on a burn, 1 out of a turn, all a beat late. Docked, the mandibles open 1 and the rock is eased 1 forward,
+  handed over to the station's cradle. Through a jump the mandibles clamp 1.** Why: the ship exists to take a valuable
+  rock and bring it home; the player should see it gripped, feel its weight, and see it handed over. Any seam that
+  opens round the rock (under the crown, over the chute, beside a mandible) is the rock shifting in its cradle: the move
+  itself, not a tear (the sheet's crack count lists up to 39 such pixels at the hand-over).
+- **Dominion** (Helix Forge dreadnought). Parts: the twin outboard battle hulls (turret wells, hex stone, stern
+  nozzles) and the two telescoping braces that tie each to the citadel (they stretch); the citadel's nozzle pair. Core:
+  the great prow, the citadel, its launch wells. Feel: Helix at its heaviest, firm and fully damped on threes with a
+  sticky pixel, 1 s mode shifts, each hull clicking a whole pixel at a time. Moves: the hulls draw 1 in at cruise,
+  docking and for a jump, and trail 1 out of a turn, late (no hit knock: the hulls meet the prow at a joint that a
+  knock would open). **Signature (combat): the battle line opens. The twin hulls run out from the citadel on their
+  braces, a pixel at a time, to 2 off, port first and starboard 0.2 s later.** Why: a dreadnought's broadsides need
+  clear water; running the hulls out clears their batteries past the citadel's, and the paying-out braces show it is
+  done by machinery, not drift.
+- **Meridian One** (Meridian Legacy flagship, the final chapter). Already a field of separate floating pieces. Parts:
+  the outer ring of ten slabs, the four inner arcs round the heart, the bow spire with its crystal (it stretches on its
+  stalk). Core, holding the field still: the heart, its four small crystals, the six outer anchor pylons, the stern
+  stack. Feel: the slowest, softest spring in the game (1 Hz), drawn on twos with a little stick, 1.6 s mode shifts;
+  the ring turns one slab after another 0.04 s apart. Moves: through a jump and docking the ring closes 1 in on the
+  heart and (for a jump) the arcs stand 1 out; at battle stations the ring stands 1 out to spread the field; the side
+  slabs trail 1 out of a turn; every piece knocks on a hit; scanning, the spire reaches 2 out; on a burn it leads 1.
+  **Signature (the Arcshell refilling): it winds the shell back. The outer ring turns clockwise slab by slab, 2 pixels
+  each, from the upper starboard slab round, while the four inner arcs turn 1 the other way; as the shell fills it
+  turns back.** Why: Meridian hulls are pieces held by a field, and the Arcshell is that field; refilling it, you see
+  it wound like a spring. The gaps between pieces are part of the hull, so opening and closing them is the move.
+
+Cues these hulls would use that the scene does not give yet (left unwired, listed in NEXT): the Crownbreaker is the
+only hostile capital. Its ram and flats answer the combat mode and speed, which hostiles already get; its fins' heat
+opening needs the hostile heat cue, which work on main is adding (not merged into this branch; check the Crownbreaker
+in game after the merge). The Worldbreaker has no capture or release
+cue (no capture-and-deliver feature yet; a gameplay paper is being written): a one-shot capture in open space (open 1,
+bite, clamp 1) and a release away from a dock (open 1, rock pushed 1 clear) would be played by the same mandibles and
+rock; today mining and docking carry them. The Mothership's doors answer the player's missile launch; no carrier
+launches fighters.
+
 ## 5. Audit: what each hull has today
 
 Rows marked "life" are cut into moving parts (manifests in `art/recipes/ship-life/`; the Kestrel, Needle, Manta and
-Taproot in §4, the rest in §4b, §4c and §4d); the rest still have only what follows. Today every hull gets its family's generic nozzle travel, lamp blink and 1 px recoil from
+Taproot in §4, the rest in §4b, §4c, §4d and §4e); the rest still have only what follows. Today every hull gets its family's generic nozzle travel, lamp blink and 1 px recoil from
 `art/recipes/ship-anim.json`, the plume, brake ports and scorch from `ship-fx.ts`, and an R2b signature piece from
 `ship-magic.ts`. Only four hulls have bespoke pose parts, and those are whole pre-baked pose frames.
 
@@ -365,12 +458,12 @@ Taproot in §4, the rest in §4b, §4c and §4d); the rest still have only what 
 | Nomad | Vela | H | life (§4d): masts, cutters, pods and rails, bells | seam |
 | Chimera | Ragline | H | life (§4d): harpoons and booms, ram, reel, rock, trophy, aux engine | stone |
 | Reliquary | Meridian | H | life (§4d): floating slabs, inner slabs, shard, aft monolith | ring |
-| Leviathan | Helix | C | none | seam |
-| Forge Ark | Union | C | none | stone |
-| Mothership | Tessel | C | none | ring |
-| Dominion | Helix | C | none | seam |
-| Worldbreaker | Union | C | none | stone |
-| Meridian One | Meridian | C | none | ring |
+| Leviathan | Helix | C | life (§4e): ram and neck, four armour flats, fins, bells | seam |
+| Forge Ark | Union | C | life (§4e): tool arms and hinges, drill mast, towers, struts, fins, bells | stone |
+| Mothership | Tessel | C | life (§4e): six launch doors, eye modules, nozzles | ring |
+| Dominion | Helix | C | life (§4e): twin battle hulls, telescoping braces, citadel bells | seam |
+| Worldbreaker | Union | C | life (§4e): meteoroid, mandibles and hinges, four cargo blocks, struts, bells | stone |
+| Meridian One | Meridian | C | life (§4e): ring of ten slabs, four inner arcs, spire | ring |
 
 Ten more recipes are species concepts with no game hull yet: bell, bloom, cuttle, jellyjar, murmur, palisade, rookery,
 sporelight, thread and vow. The Chantry ship in the showcase is the Taproot concept art from
@@ -442,6 +535,10 @@ written in the v2 vocabulary with a signature move each) are built, all candidat
 `tools/qa/ship-life-sheet.ts` now counts cracks (hull pixels that open with hull on both sides), and short stretching
 riders at joints (a boom, a brace, a clamp jaw, a chute lip) keep a moving part attached. Still to come: the remaining mediums (Mole, Sifter, Shade, Tern, in hand separately) and the
 six capitals.
+
+Progress (M7-SHIP-LIFE-05, 2026-12-10): the six capitals are built (§4e), all candidate, so every flown hull and the
+Taproot concept move: 32 of 32 sprites (31 flown hulls plus the Taproot concept). The capitals' parts and moves are
+written so they carry over to the bigger redraw the owner wants later.
 
 ## 7. Player-facing words
 

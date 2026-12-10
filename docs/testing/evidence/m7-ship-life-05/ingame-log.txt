@@ -1,0 +1,14 @@
+crownbreaker (enemy.red-wake.crownbreaker flies hull.helix.leviathan), 12 crops:
+  0: tick 98, enemy.instance.1 (hull.helix.leviathan) 157 px off, hull 4000000, shield 300000
+  1: tick 115, enemy.instance.1 (hull.helix.leviathan) 162 px off, hull 4000000, shield 300000
+  2: tick 127, enemy.instance.1 (hull.helix.leviathan) 165 px off, hull 4000000, shield 300000
+  3: tick 139, enemy.instance.1 (hull.helix.leviathan) 167 px off, hull 4000000, shield 300000
+  4: tick 151, enemy.instance.1 (hull.helix.leviathan) 167 px off, hull 4000000, shield 300000
+  5: tick 162, enemy.instance.1 (hull.helix.leviathan) 167 px off, hull 4000000, shield 300000
+  6: tick 171, enemy.instance.1 (hull.helix.leviathan) 166 px off, hull 4000000, shield 300000
+  7: tick 178, enemy.instance.1 (hull.helix.leviathan) 165 px off, hull 4000000, shield 300000
+  8: tick 188, enemy.instance.1 (hull.helix.leviathan) 164 px off, hull 4000000, shield 300000
+  9: tick 197, enemy.instance.1 (hull.helix.leviathan) 163 px off, hull 4000000, shield 300000
+  10: tick 209, enemy.instance.1 (hull.helix.leviathan) 162 px off, hull 4000000, shield 300000
+  11: tick 217, enemy.instance.1 (hull.helix.leviathan) 162 px off, hull 4000000, shield 300000
+console errors: none

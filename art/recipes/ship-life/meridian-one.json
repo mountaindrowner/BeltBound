@@ -1,0 +1,228 @@
+{
+  "note": "Meridian One (Meridian Legacy flagship, the final chapter's ship) ship life, M7-SHIP-LIFE-05 (v2 vocabulary, docs/design/ship-life/motion-vocabulary.md). The flagship is already a field of separate floating pieces; the life names fifteen of them: the outer ring of ten slabs, the four inner arcs round the heart and the bow spire. The heart, its four small crystals, the six outer anchor pylons and the stern stack are the core and do not move: they hold the field. Signature: the Arcshell winds back. While the Arcshell refills (the ward cue) the outer ring turns clockwise slab by slab, two pixels each, starting at the upper starboard slab and running round, while the four inner arcs turn a pixel the other way; as the shell fills the ring turns back. Jumping and docking the ring closes in on the heart; at battle stations it stands a pixel out. The gaps between pieces are part of the hull, and opening or closing them is the move. Moves are whole pixels at full strength; y runs toward the stern. Candidate art until the owner approves it.",
+  "approval": "candidate",
+  "hull": "hull.meridian.meridian-one",
+  "feel": {
+    "note": "Meridian Legacy at its grandest: the slowest, softest spring in the game, drawn on twos with only a little stick, so the pieces drift to their places late and never snap; the ring turns one slab after another, four hundredths of a second apart. Mode shifts take more than a second and a half.",
+    "hz": 1,
+    "damping": 0.8,
+    "hold": 2,
+    "stick": 0.15,
+    "turnFull": 1.2,
+    "accelFull": 80,
+    "modeMs": 1600,
+    "settle": 0
+  },
+  "parts": [
+    {
+      "id": "arcFore",
+      "note": "The fore inner arc above the heart. Signature, Arcshell refill: it turns a pixel against the outer ring (anticlockwise), a tenth of a second after the arc before it, winding the field the other way; through a jump it stands a pixel out from the heart, docking and at battle stations it holds. It knocks on a hit.",
+      "rects": [[44, 53, 77, 62]],
+      "lagMs": 100,
+      "z": 1,
+      "pivot": [61, 58],
+      "max": 1,
+      "ward": { "dx": -1 },
+      "hit": 1,
+      "modes": { "warp": { "dy": -1 } }
+    },
+    {
+      "id": "arcPort",
+      "note": "The port inner arc. Signature, Arcshell refill: it turns a pixel against the outer ring (anticlockwise), a tenth of a second after the arc before it, winding the field the other way; through a jump it stands a pixel out from the heart, docking and at battle stations it holds. It knocks on a hit.",
+      "rects": [[30, 67, 39, 100]],
+      "lagMs": 200,
+      "z": 1,
+      "pivot": [35, 84],
+      "max": 1,
+      "ward": { "dy": 1 },
+      "hit": 1,
+      "modes": { "warp": { "dx": -1 } }
+    },
+    {
+      "id": "arcAft",
+      "note": "The aft inner arc below the heart. Signature, Arcshell refill: it turns a pixel against the outer ring (anticlockwise), a tenth of a second after the arc before it, winding the field the other way; through a jump it stands a pixel out from the heart, docking and at battle stations it holds. It knocks on a hit.",
+      "rects": [[44, 105, 77, 114]],
+      "lagMs": 300,
+      "z": 1,
+      "pivot": [61, 110],
+      "max": 1,
+      "ward": { "dx": 1 },
+      "hit": 1,
+      "modes": { "warp": { "dy": 1 } }
+    },
+    {
+      "id": "arcStarboard",
+      "note": "The starboard inner arc. Signature, Arcshell refill: it turns a pixel against the outer ring (anticlockwise), a tenth of a second after the arc before it, winding the field the other way; through a jump it stands a pixel out from the heart, docking and at battle stations it holds. It knocks on a hit.",
+      "rects": [[82, 67, 91, 100]],
+      "lagMs": 400,
+      "z": 1,
+      "pivot": [87, 84],
+      "max": 1,
+      "ward": { "dy": -1 },
+      "hit": 1,
+      "modes": { "warp": { "dx": 1 } }
+    },
+    {
+      "id": "slabNE",
+      "note": "The upper starboard slab of the outer ring of ten. Signature, Arcshell refill: it turns two pixels clockwise along the ring 0.00 s after the upper starboard slab, so the turn runs round the ring slab by slab; it turns back as the field fills. Through a jump and docking it closes a pixel in on the heart; at battle stations it stands a pixel out to spread the field. It knocks on a hit. A puff from its outer face.",
+      "rects": [[70, 35, 87, 48]],
+      "lagMs": 0,
+      "z": 1,
+      "pivot": [79, 42],
+      "max": 2,
+      "ward": { "dx": 2, "dy": 1 },
+      "hit": 1,
+      "modes": { "warp": { "dy": 1 }, "dock": { "dy": 1 }, "combat": { "dy": -1 } },
+      "vents": [{ "at": [73, 36], "dir": "fore", "size": 1 }]
+    },
+    {
+      "id": "slabEN",
+      "note": "The fore starboard slab of the outer ring of ten. Signature, Arcshell refill: it turns two pixels clockwise along the ring 0.04 s after the upper starboard slab, so the turn runs round the ring slab by slab; it turns back as the field fills. Through a jump and docking it closes a pixel in on the heart; at battle stations it stands a pixel out to spread the field. It trails a pixel out of a turn. It knocks on a hit. A puff from its outer face.",
+      "rects": [[87, 45, 106, 68]],
+      "lagMs": 40,
+      "z": 1,
+      "pivot": [97, 57],
+      "max": 2,
+      "turn": { "dx": -1 },
+      "ward": { "dx": 1, "dy": 2 },
+      "hit": 1,
+      "modes": {
+        "warp": { "dx": -1, "dy": 1 },
+        "dock": { "dx": -1, "dy": 1 },
+        "combat": { "dx": 1, "dy": -1 }
+      },
+      "vents": [{ "at": [104, 60], "dir": "right", "size": 1 }]
+    },
+    {
+      "id": "slabE",
+      "note": "The starboard beam slab of the outer ring of ten. Signature, Arcshell refill: it turns two pixels clockwise along the ring 0.08 s after the upper starboard slab, so the turn runs round the ring slab by slab; it turns back as the field fills. Through a jump and docking it closes a pixel in on the heart; at battle stations it stands a pixel out to spread the field. It trails a pixel out of a turn. It knocks on a hit. A puff from its outer face.",
+      "rects": [[101, 71, 110, 96]],
+      "lagMs": 80,
+      "z": 1,
+      "pivot": [106, 84],
+      "max": 2,
+      "turn": { "dx": -1 },
+      "ward": { "dy": 2 },
+      "hit": 1,
+      "modes": { "warp": { "dx": -1 }, "dock": { "dx": -1 }, "combat": { "dx": 1 } },
+      "vents": [{ "at": [110, 84], "dir": "right", "size": 1 }]
+    },
+    {
+      "id": "slabES",
+      "note": "The aft starboard slab of the outer ring of ten. Signature, Arcshell refill: it turns two pixels clockwise along the ring 0.12 s after the upper starboard slab, so the turn runs round the ring slab by slab; it turns back as the field fills. Through a jump and docking it closes a pixel in on the heart; at battle stations it stands a pixel out to spread the field. It trails a pixel out of a turn. It knocks on a hit. A puff from its outer face.",
+      "rects": [[87, 99, 106, 122]],
+      "lagMs": 120,
+      "z": 1,
+      "pivot": [97, 111],
+      "max": 2,
+      "turn": { "dx": -1 },
+      "ward": { "dx": -1, "dy": 2 },
+      "hit": 1,
+      "modes": {
+        "warp": { "dx": -1, "dy": -1 },
+        "dock": { "dx": -1, "dy": -1 },
+        "combat": { "dx": 1, "dy": 1 }
+      },
+      "vents": [{ "at": [105, 105], "dir": "right", "size": 1 }]
+    },
+    {
+      "id": "slabSE",
+      "note": "The lower starboard slab of the outer ring of ten. Signature, Arcshell refill: it turns two pixels clockwise along the ring 0.16 s after the upper starboard slab, so the turn runs round the ring slab by slab; it turns back as the field fills. Through a jump and docking it closes a pixel in on the heart; at battle stations it stands a pixel out to spread the field. It knocks on a hit.",
+      "rects": [[70, 119, 87, 132]],
+      "lagMs": 160,
+      "z": 1,
+      "pivot": [79, 126],
+      "max": 2,
+      "ward": { "dx": -2, "dy": 1 },
+      "hit": 1,
+      "modes": { "warp": { "dy": -1 }, "dock": { "dy": -1 }, "combat": { "dy": 1 } }
+    },
+    {
+      "id": "slabSW",
+      "note": "The lower port slab of the outer ring of ten. Signature, Arcshell refill: it turns two pixels clockwise along the ring 0.20 s after the upper starboard slab, so the turn runs round the ring slab by slab; it turns back as the field fills. Through a jump and docking it closes a pixel in on the heart; at battle stations it stands a pixel out to spread the field. It knocks on a hit.",
+      "rects": [[34, 119, 51, 132]],
+      "lagMs": 200,
+      "z": 1,
+      "pivot": [43, 126],
+      "max": 2,
+      "ward": { "dx": -2, "dy": -1 },
+      "hit": 1,
+      "modes": { "warp": { "dy": -1 }, "dock": { "dy": -1 }, "combat": { "dy": 1 } }
+    },
+    {
+      "id": "slabWS",
+      "note": "The aft port slab of the outer ring of ten. Signature, Arcshell refill: it turns two pixels clockwise along the ring 0.24 s after the upper starboard slab, so the turn runs round the ring slab by slab; it turns back as the field fills. Through a jump and docking it closes a pixel in on the heart; at battle stations it stands a pixel out to spread the field. It trails a pixel out of a turn. It knocks on a hit. A puff from its outer face.",
+      "rects": [[15, 99, 34, 122]],
+      "lagMs": 240,
+      "z": 1,
+      "pivot": [25, 111],
+      "max": 2,
+      "turn": { "dx": -1 },
+      "ward": { "dx": -1, "dy": -2 },
+      "hit": 1,
+      "modes": {
+        "warp": { "dx": 1, "dy": -1 },
+        "dock": { "dx": 1, "dy": -1 },
+        "combat": { "dx": -1, "dy": 1 }
+      },
+      "vents": [{ "at": [16, 105], "dir": "left", "size": 1 }]
+    },
+    {
+      "id": "slabW",
+      "note": "The port beam slab of the outer ring of ten. Signature, Arcshell refill: it turns two pixels clockwise along the ring 0.28 s after the upper starboard slab, so the turn runs round the ring slab by slab; it turns back as the field fills. Through a jump and docking it closes a pixel in on the heart; at battle stations it stands a pixel out to spread the field. It trails a pixel out of a turn. It knocks on a hit. A puff from its outer face.",
+      "rects": [[11, 71, 20, 96]],
+      "lagMs": 280,
+      "z": 1,
+      "pivot": [16, 84],
+      "max": 2,
+      "turn": { "dx": -1 },
+      "ward": { "dy": -2 },
+      "hit": 1,
+      "modes": { "warp": { "dx": 1 }, "dock": { "dx": 1 }, "combat": { "dx": -1 } },
+      "vents": [{ "at": [11, 84], "dir": "left", "size": 1 }]
+    },
+    {
+      "id": "slabWN",
+      "note": "The fore port slab of the outer ring of ten. Signature, Arcshell refill: it turns two pixels clockwise along the ring 0.32 s after the upper starboard slab, so the turn runs round the ring slab by slab; it turns back as the field fills. Through a jump and docking it closes a pixel in on the heart; at battle stations it stands a pixel out to spread the field. It trails a pixel out of a turn. It knocks on a hit. A puff from its outer face.",
+      "rects": [[15, 45, 34, 68]],
+      "lagMs": 320,
+      "z": 1,
+      "pivot": [25, 57],
+      "max": 2,
+      "turn": { "dx": -1 },
+      "ward": { "dx": 1, "dy": -2 },
+      "hit": 1,
+      "modes": {
+        "warp": { "dx": 1, "dy": 1 },
+        "dock": { "dx": 1, "dy": 1 },
+        "combat": { "dx": -1, "dy": -1 }
+      },
+      "vents": [{ "at": [17, 60], "dir": "left", "size": 1 }]
+    },
+    {
+      "id": "slabNW",
+      "note": "The upper port slab of the outer ring of ten. Signature, Arcshell refill: it turns two pixels clockwise along the ring 0.36 s after the upper starboard slab, so the turn runs round the ring slab by slab; it turns back as the field fills. Through a jump and docking it closes a pixel in on the heart; at battle stations it stands a pixel out to spread the field. It knocks on a hit. A puff from its outer face.",
+      "rects": [[34, 35, 51, 48]],
+      "lagMs": 360,
+      "z": 1,
+      "pivot": [43, 42],
+      "max": 2,
+      "ward": { "dx": 2, "dy": -1 },
+      "hit": 1,
+      "modes": { "warp": { "dy": 1 }, "dock": { "dy": 1 }, "combat": { "dy": -1 } },
+      "vents": [{ "at": [48, 36], "dir": "fore", "size": 1 }]
+    },
+    {
+      "id": "spire",
+      "note": "The bow spire with its crystal: scanning it reaches two pixels out on its stalk to look ahead; on a burn it leads a pixel. It stretches from where it stands, so the stalk stays whole. It knocks on a hit.",
+      "rects": [[51, 3, 70, 38]],
+      "z": 1,
+      "pivot": [61, 39],
+      "max": 2,
+      "surge": { "dy": -1 },
+      "hit": 1,
+      "modes": { "scan": { "dy": -2 } },
+      "gap": "stretch"
+    }
+  ]
+}

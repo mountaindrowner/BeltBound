@@ -1,0 +1,48 @@
+hull.union.forge-ark: 13 parts (strutL, strutR, core, hingeL, hingeR, finsL, finsR, towerL, towerR, bells, armL, armR, mast), pad 2 px, 7 vents, mode shift 1250 ms, settle 0 px
+rest pose vs atlas sprite: identical
+continuous / rest: rest
+continuous / accelerating: bells flare+1
+continuous / braking: hingeL dy-1; hingeR dy-1; bells flare+1; armL dy-1; armR dy-1
+continuous / turn left: no part answers on this ship
+continuous / turn right: no part answers on this ship
+continuous / vectoring: bells flare+1
+continuous / strafe right: rest; puffs 2 px
+continuous / heat 70: no part answers on this ship
+continuous / heat shimmer: finsL dx-1; finsR dx+1
+continuous / hold full: strutL dy+1; strutR dy+1; finsL dy+1; finsR dy+1; towerL dy+1; towerR dy+1
+continuous / arcshell refill: no part answers on this ship
+continuous / target lock: no part answers on this ship
+continuous / boarding: no part answers on this ship
+continuous / damaged: no part answers on this ship
+modes / cruise: hingeL dx+1 dy-1; hingeR dx-1 dy-1; bells flare+1; armL dx+1 dy-1; armR dx-1 dy-1 [mode cruise]
+modes / combat settle: no part answers on this ship
+modes / combat: no part answers on this ship
+modes / mining: hingeL dx+1; hingeR dx-1 dy+1; armL dx+1; armR dx-1 dy+1; mast dy-2 [mode mining]
+modes / mining pulse: hingeL dx+1; hingeR dx-1; armL dx+1; armR dx-1; mast dy-2 [mode mining]
+modes / scan: no part answers on this ship
+modes / dock: strutL dx+1; strutR dx-1; hingeL dx-1; hingeR dx+1; finsL dx+1; finsR dx-1; towerL dx+1; towerR dx-1; armL dx-1; armR dx+1 [mode dock]
+modes / warp: strutL dx+1; strutR dx-1; hingeL dx+1; hingeR dx-1; finsL dx+1; finsR dx-1; towerL dx+1; towerR dx-1; armL dx+1; armR dx-1 [mode warp]
+modes / warp unfolding: strutL dx+1; strutR dx-1; hingeL dx+1; hingeR dx-1; finsL dx+1; finsR dx-1; towerL dx+1; towerR dx-1; armL dx+1; armR dx-1
+modes / park: no part answers on this ship
+reflexes / recoil: no part answers on this ship
+reflexes / missile: no part answers on this ship
+reflexes / hit: no part answers on this ship
+reflexes / near miss: no part answers on this ship
+reflexes / rock shudder: no part answers on this ship
+reflexes / cast: no part answers on this ship
+reflexes / dodge right: rest; puffs 2 px
+reflexes / boost: no part answers on this ship
+reflexes / shell breaks: no part answers on this ship
+puffs / strafe puffs: rest; puffs 4 px
+puffs / turn start: rest; puffs 4 px
+puffs / retro: hingeL dy-1; bells flare+1; armL dy-1; puffs 4 px
+puffs / venting: rest; puffs 7 px
+puffs / ready click: rest; puffs 4 px
+reduce motion combat: rest
+reduce motion mining: hingeL dx+1; hingeR dx-1; armL dx+1; armR dx-1; mast dy-2
+reduce motion scan: rest
+reduce motion dock: strutL dx+1; strutR dx-1; hingeL dx-1; hingeR dx+1; finsL dx+1; finsR dx-1; towerL dx+1; towerR dx-1; armL dx-1; armR dx+1
+reduce motion modes: no swing past the mark; 3 of 4 modes equal the full-motion settled frame (the rest differ by a pulse)
+reduce motion reflexes: at most 1 px
+reduce motion puffs: kept (12 pixels at most)
+cracks (hull pixels opened with hull on both sides): moments 0, tour none

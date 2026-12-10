@@ -313,8 +313,10 @@ describe('ship life v2: modes, channels, reflexes and puffs', () => {
       const life = lifeOf(id);
       for (const mode of Object.keys(WISH) as LifeModeName[]) {
         for (const reduced of [false, true]) {
-          // Long enough for the slowest maker (Taproot: 900 ms plus its lag), short of the idle breath.
-          const { s, frames } = intoMode(life, mode, 1300, reduced);
+          // Long enough for the slowest maker (Taproot: 900 ms plus its lag), short of the idle breath. M7-SHIP-LIFE-05: a
+          // capital's own shift and its latest part's lag are longer still, so it gets that long plus the same margin.
+          const lagMs = Math.max(...life.parts.map((p) => p.lagMs));
+          const { s, frames } = intoMode(life, mode, Math.max(1300, LIFE.modeDwellMs + life.feel.modeMs + lagMs + 300), reduced);
           expect(lifeMode(s), `${id} ${mode}`).toBe(mode);
           life.parts.forEach((p, n) => {
             if (p.id === 'core') return;
@@ -712,5 +714,106 @@ describe('ship life on the heavy hulls (M7-SHIP-LIFE-04)', () => {
     const dy = (f: Int8Array, id: string): number => f[partIndex(titan, id) * 5 + 1]!;
     expect(line.some((f) => dy(f, 'hopper1L') === 1 && dy(f, 'hopper3L') === 0)).toBe(true);
     expect(line.some((f) => dy(f, 'hopper1L') === 0 && dy(f, 'hopper3L') === 1)).toBe(true);
+  });
+});
+
+/**
+ * M7-SHIP-LIFE-05: the six capital hulls (the one hostiles fly first, then by price), each with a mode it moves in (the
+ * Meridian One's signature is on the Arcshell cue, tested below; its mode here is the jump, where its ring closes).
+ */
+const CAPITAL: readonly (readonly [string, LifeModeName])[] = [
+  ['hull.helix.leviathan', 'combat'], ['hull.union.forge-ark', 'mining'], ['hull.tessel.mothership', 'combat'],
+  ['hull.union.worldbreaker', 'mining'], ['hull.helix.dominion', 'combat'], ['hull.meridian.meridian-one', 'warp'],
+];
+
+describe('ship life on the capital hulls (M7-SHIP-LIFE-05)', () => {
+  const first = (frames: Int8Array[], life: RegistryLife, id: string, k: number, v: number): number => frames.findIndex((f) => f[partIndex(life, id) * 5 + k] === v);
+
+  it("compiles all six as candidates, with vents, and moves parts in each one's mode", () => {
+    for (const [id, mode] of CAPITAL) {
+      const meta = registry.sprites[id]!;
+      expect(meta.approval, id).toBe('candidate');
+      const life = meta.life!;
+      expect(life.parts.length, id).toBeGreaterThanOrEqual(4);
+      expect(life.vents.length, id).toBeGreaterThan(0);
+      const { frames } = intoMode(life, mode, 2400, false);
+      expect(frames.some((f) => f.some((v) => v !== 0)), `${id} ${mode}`).toBe(true);
+    }
+  });
+
+  it('stages the warship moves: the Leviathan ram runs out before its flats fold back, inner then outer; the Dominion hulls click out a pixel at a time, port first', () => {
+    const lev = lifeOf('hull.helix.leviathan');
+    const dart = intoMode(lev, 'combat', 2400, false).frames;
+    expect(first(dart, lev, 'ram', 1, -1)).toBeGreaterThanOrEqual(0);
+    expect(first(dart, lev, 'ram', 1, -1)).toBeLessThan(first(dart, lev, 'flatQL', 1, 1));
+    expect(first(dart, lev, 'flatQL', 1, 1)).toBeLessThan(first(dart, lev, 'flatUL', 1, 2));
+    expect(dart.at(-1)![partIndex(lev, 'ram') * 5 + 1]).toBe(-2);
+
+    const dom = lifeOf('hull.helix.dominion');
+    const line = intoMode(dom, 'combat', 2400, false).frames;
+    expect(first(line, dom, 'hullL', 0, -1)).toBeGreaterThanOrEqual(0);
+    expect(first(line, dom, 'hullL', 0, -1)).toBeLessThan(first(line, dom, 'hullL', 0, -2));
+    expect(first(line, dom, 'hullL', 0, -1)).toBeLessThan(first(line, dom, 'hullR', 0, 1));
+    expect(line.at(-1)![partIndex(dom, 'hullR') * 5]).toBe(2);
+  });
+
+  it('works its tools in turn: the Forge Ark arms rake port then starboard under the drill mast, the Mothership doors open fore to aft', () => {
+    const ark = lifeOf('hull.union.forge-ark');
+    const rake = intoMode(ark, 'mining', 5000, false).frames.slice(-160);
+    const dy = (f: Int8Array, id: string): number => f[partIndex(ark, id) * 5 + 1]!;
+    expect(rake.every((f) => dy(f, 'mast') === -2)).toBe(true);
+    expect(rake.some((f) => dy(f, 'armL') === 1 && dy(f, 'armR') === 0)).toBe(true);
+    expect(rake.some((f) => dy(f, 'armL') === 0 && dy(f, 'armR') === 1)).toBe(true);
+
+    const carrier = lifeOf('hull.tessel.mothership');
+    const doors = intoMode(carrier, 'combat', 3000, false).frames;
+    const open = (id: string): number => first(doors, carrier, id, 0, 1);
+    expect(open('bay1L')).toBeGreaterThanOrEqual(0);
+    expect(open('bay1L')).toBeLessThan(open('bay2L'));
+    expect(open('bay2L')).toBeLessThan(open('bay3L'));
+    // The doors only ever slide inward, over their own deck.
+    expect(doors.every((f) => f[partIndex(carrier, 'bay1L') * 5]! >= 0 && f[partIndex(carrier, 'bay3L') * 5]! >= 0)).toBe(true);
+  });
+
+  it('carries its meteoroid: the Worldbreaker mandibles open and clamp, the rock settles back on a burn and forward on a brake, and is handed over at the dock', () => {
+    const wb = lifeOf('hull.union.worldbreaker');
+    const dx = (f: Int8Array, id: string): number => f[partIndex(wb, id) * 5]!;
+    const rockDy = (f: Int8Array): number => f[partIndex(wb, 'rock') * 5 + 1]!;
+    const bite = intoMode(wb, 'mining', 6000, false).frames.slice(-200);
+    expect(bite.some((f) => dx(f, 'clawL') === -1 && dx(f, 'clawR') === 1)).toBe(true);
+    expect(bite.some((f) => dx(f, 'clawL') === 1 && dx(f, 'clawR') === -1)).toBe(true);
+
+    const dock = intoMode(wb, 'dock', 3000, false).frames;
+    const opened = dock.findIndex((f) => dx(f, 'clawL') === -1);
+    const handed = dock.findIndex((f) => rockDy(f) === -1);
+    expect(opened).toBeGreaterThanOrEqual(0);
+    expect(opened).toBeLessThan(handed);
+
+    const s = createLife(wb);
+    let speed = 0;
+    const seen: number[] = [];
+    fly(s, 1500, () => ((speed = Math.min(150, speed + 3)), { throttle: 1, vy: -speed }));
+    seen.push(rockDy(s.shown));
+    fly(s, 1200, () => ((speed = Math.max(0, speed - 4)), { throttle: 0, braking: true, vy: -speed }));
+    seen.push(rockDy(s.shown));
+    expect(seen).toEqual([1, -1]);
+  });
+
+  it('winds the Meridian One Arcshell: the outer ring turns clockwise slab by slab while the inner arcs turn the other way', () => {
+    const m1 = lifeOf('hull.meridian.meridian-one');
+    const s = createLife(m1);
+    const frames: Int8Array[] = [];
+    fly(s, 1500, () => (frames.push(s.shown.slice()), { wardCharging: true }));
+    const moved = (id: string): number => frames.findIndex((f) => f[partIndex(m1, id) * 5] !== 0 || f[partIndex(m1, id) * 5 + 1] !== 0);
+    const ring = ['slabNE', 'slabE', 'slabSE', 'slabWS', 'slabWN', 'slabNW'].map(moved);
+    expect(ring[0]).toBeGreaterThanOrEqual(0);
+    for (let i = 1; i < ring.length; i++) expect(ring[i - 1]!, String(i)).toBeLessThan(ring[i]!);
+    const end = frames.at(-1)!;
+    const at = (id: string): number[] => [end[partIndex(m1, id) * 5]!, end[partIndex(m1, id) * 5 + 1]!];
+    // Clockwise on screen: the top slab runs right, the bottom slab left; the fore arc runs left, the aft arc right.
+    expect(at('slabNE')[0]).toBeGreaterThan(0);
+    expect(at('slabSW')[0]).toBeLessThan(0);
+    expect(at('arcFore')).toEqual([-1, 0]);
+    expect(at('arcAft')).toEqual([1, 0]);
   });
 });
