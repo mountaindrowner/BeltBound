@@ -1,0 +1,16 @@
+OLD 89C8B7C: drawn 114x173
+RESIZE 59982C0: drawn 174x269
+NOW: drawn 176x269
+EMPTY: jaw 0 pin 0 field 0
+OPEN S: jaw 3 pin 0 field 0
+OPEN M: jaw 5 pin 0 field 0
+OPEN L: jaw 7 pin 0 field 0
+HOLD S: jaw -12 pin 2 field 3 rock 0,0
+HOLD M: jaw -12 pin 2 field 3 rock 0,0
+HOLD L: jaw -10 pin 2 field 3 rock 0,0
+BRAKE: jaw -10 pin 2 field 3 rock 0,-2
+TURN: jaw -10 pin 2 field 3 rock -1,0
+HAND: jaw 2 pin 0 field 2 rock 0,-3
+AWAY: jaw 0 pin 0 field 0 rock 0,-6 drifting 30 px ahead
+stasis field: HOLD L over 8 steps of 120 ms, then STILL (Reduce motion)
+field frames: 60 at 33 ms in <frames-dir>/stasis-field

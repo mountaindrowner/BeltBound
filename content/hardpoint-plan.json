@@ -4054,44 +4054,44 @@
       "extent": {
         "top": -135,
         "bottom": 134,
-        "halfWidth": 87
+        "halfWidth": 88
       },
       "guns": [
         {
           "id": "weapon-1",
           "what": "gun",
-          "at": [-68, -45],
+          "at": [-69, -45],
           "mount": "port",
           "marked": [-65, -45],
           "placed": "pair",
           "moved": 0,
-          "solidity": 0.75,
+          "solidity": 0.875,
           "seat": {
             "on": "port"
           },
           "seated": {
             "from": [-65, -45],
-            "moved": 3,
-            "shift": 1.6,
+            "moved": 4,
+            "shift": 2.6,
             "align": "held"
           }
         },
         {
           "id": "weapon-2",
           "what": "gun",
-          "at": [68, -45],
+          "at": [69, -45],
           "mount": "starboard",
           "marked": [65, -45],
           "placed": "pair",
           "moved": 0,
-          "solidity": 0.75,
+          "solidity": 0.875,
           "seat": {
             "on": "starboard"
           },
           "seated": {
             "from": [65, -45],
-            "moved": 3,
-            "shift": 1.6,
+            "moved": 4,
+            "shift": 2.6,
             "align": "held"
           }
         }
@@ -4100,38 +4100,38 @@
         {
           "id": "mining-1",
           "what": "mining",
-          "at": [-22, -130],
+          "at": [-22, -132],
           "marked": [-22, -132],
           "placed": "pair",
-          "moved": 2,
-          "solidity": 0.625
+          "moved": 0,
+          "solidity": 0.734
         },
         {
           "id": "mining-2",
           "what": "mining",
-          "at": [22, -130],
+          "at": [22, -132],
           "marked": [22, -132],
           "placed": "pair",
-          "moved": 2,
-          "solidity": 0.625
+          "moved": 0,
+          "solidity": 0.734
         },
         {
           "id": "mining-3",
           "what": "mining",
-          "at": [-39, -110],
+          "at": [-44, -110],
           "marked": [-44, -110],
           "placed": "pair",
-          "moved": 5,
-          "solidity": 0.641
+          "moved": 0,
+          "solidity": 1
         },
         {
           "id": "mining-4",
           "what": "mining",
-          "at": [39, -110],
+          "at": [44, -110],
           "marked": [44, -110],
           "placed": "pair",
-          "moved": 5,
-          "solidity": 0.641
+          "moved": 0,
+          "solidity": 1
         }
       ],
       "extras": [
@@ -4176,7 +4176,10 @@
           }
         }
       ],
-      "remarks": []
+      "remarks": [
+        "weapon-1 (port) seated on a port face (held) 2.6 px from its hardpoint -65,-45; hinge at -69,-45",
+        "weapon-2 (starboard) seated on a starboard face (held) 2.6 px from its hardpoint 65,-45; hinge at 69,-45"
+      ]
     },
     {
       "hull": "hull.vela.lantern",

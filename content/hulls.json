@@ -3188,28 +3188,28 @@
         {
           "id": "mining-1",
           "type": "mining",
-          "at": [-22, -130]
+          "at": [-22, -132]
         },
         {
           "id": "mining-2",
           "type": "mining",
-          "at": [22, -130]
+          "at": [22, -132]
         },
         {
           "id": "mining-3",
           "type": "mining",
-          "at": [-39, -110]
+          "at": [-44, -110]
         },
         {
           "id": "mining-4",
           "type": "mining",
-          "at": [39, -110]
+          "at": [44, -110]
         },
         {
           "id": "weapon-1",
           "type": "weapon",
           "mount": "port",
-          "at": [-68, -45],
+          "at": [-69, -45],
           "seat": {
             "on": "port"
           }
@@ -3218,7 +3218,7 @@
           "id": "weapon-2",
           "type": "weapon",
           "mount": "starboard",
-          "at": [68, -45],
+          "at": [69, -45],
           "seat": {
             "on": "starboard"
           }
@@ -3227,7 +3227,7 @@
           "id": "main-1",
           "type": "weapon",
           "mount": "main",
-          "at": [0, -35],
+          "at": [0, 10],
           "seat": {
             "on": "top",
             "hand": "centre"
@@ -3237,7 +3237,7 @@
           "id": "main-2",
           "type": "weapon",
           "mount": "main",
-          "at": [0, 51],
+          "at": [0, 53],
           "seat": {
             "on": "top",
             "hand": "centre"

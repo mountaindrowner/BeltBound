@@ -23,6 +23,25 @@ Ticket 3 of rock capture (paper `docs/design/worldbreaker-rock-capture-2026-12.m
 - Nobody has played it; not on a device; no sound heard (headless). `npm run qa:capture` not run (per brief).
 - Not seen in a running game: the alive, too big, cargo full, credit cap and not traded refusals; sealed cores; a held rock chipped or cracked in a fight.
 - Not done: chips and cracks drawn on the held rock (optional); collision grown forward with a rock held; PIP's lesson wired; G rebindable.
+## 2026-12-10 — M7-WORLDBREAKER-LOOK: the old Worldbreaker design back at 269 px, with a stasis field
+
+Owner, 2026-12-10: "The World Breaker actually had better grips with the other one, like the large mandibles that were really just like status fields holders. Like those were great. The design for that was great too. The new change looks too, I don't know, edgy maybe." Branch `m7-worldbreaker-look` (from `claude/optimistic-newton-c2ems9`, 7a37692). Nothing in `src/domain`, no save schema change. Evidence: `docs/testing/evidence/m7-worldbreaker-look/README.md`. Choices in DECISIONS 2026-12-10 "the Worldbreaker's old design back".
+
+- **Redrawn, candidate:** `hull.union.worldbreaker` is a faithful scale-up of the 89c8b7c design (173 px) to drawn length 269, on a 176x276 canvas. It is redrawn, not stretched, with the same silhouette and calm detail. The arms are two open, slim, segmented arcs on carriages, with emitter nodes on their inner faces (a tip lens, the grip-line lock pin and a lower node). No rock is baked in. The bridge canopy carries the violet glass, the humstone ward sits on the stern, and the engines, lights and seams are placed again.
+- **Stasis field (new, render only):** `src/render/stasis-field.ts` draws beams from the six emitters to a broken-then-whole shell round a held rock, in four magitech violets and a pale cyan glint. Whole pixels only, with a shimmer that travels; under Reduce motion it is one still frame. It is drawn under the hull in `src/render/flight-scene.ts`.
+- **The cradle rig follows the design (`src/render/cradle-rig.ts`):** the ring at rest is wider than any rock. To take a rock the arms spread a little (`openJaw`: 3, 5 or 7 px). Holding, they come in round it, but never onto it (`holdJaw`: 12 px for a meteoroid or rock, 10 for a boulder, keeping a field gap of at least 4 px). Then the pins run in and the field builds up (`pose.field` 1 to 3). The rock still settles on braking, lags in turns, is pushed out at a dock (the field fades) and drifts off on release. The grip point moved from 100 to 81 px ahead of the pivot (the middle of the ring). `CRADLE_RIG.bite` is gone.
+- **What follows the hull:** the hardpoint plan, main mounts, arcs and hashes are regenerated, and only the Worldbreaker's entries changed. Every slot id, count and kind is as before. Collision stays 58, and grip reach stays 30. The ship life is re-cut (`art/recipes/ship-life/worldbreaker.json`) with the same parts, moves and signature moves.
+- **Fix on the way:** after a sector restart, the flight scene no longer keeps a destroyed held-rock or drift-rock sprite (`resetSectorObjects`).
+- **Tools:** `tools/qa/m7-worldbreaker-look-sheet.ts` (new: old, first resize and now; the jaws strip; the field). `tools/qa/m7-ship-scale-capital-sheet.ts` now uses the new rig API (it still writes only where it is told).
+
+### Verified
+- `npm run art:compile -- --update-hashes`. `npm run check`: validate:repo, typecheck, lint, validate:content and art:compile pass. Tests: 1815/1816; one 5 s timeout under load (`tests/unit/ship-life.test.ts`, rest pose identical), which passed 33/33 when re-run alone. `npm run validate:repo`; `npm run build` (the usual chunk-size warning).
+- Ship-life sheet: the rest pose is identical to the atlas sprite. Cracks: 0 in moments and tour. No holes, and nothing comes away. `tests/unit/cradle-rig.test.ts` has 13 tests, measured against the hull's real pixels.
+- The pictures were looked at: old against new at 4x, the jaws strip at 3x and the field steps.
+- `npm run art:review` run; the review sheets were restored (unrelated churn).
+
+### Not verified
+- Nobody has played it; it has not been seen on a device. `npm run qa:capture` was not run (per brief). The held rock and the field have not been seen in a running game, because nothing can grab a rock until rock-capture ticket 3. The field is drawn only from the offline sheet, through the same functions.
 
 ## 2026-12-10 — Play build v64 (all 26 resized hulls; the big ships detailed; Worldbreaker jaws)
 

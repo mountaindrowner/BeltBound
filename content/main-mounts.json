@@ -731,7 +731,7 @@
       "mounts": [
         {
           "id": "main-1",
-          "at": [0, -35],
+          "at": [0, 10],
           "seat": {
             "on": "top",
             "hand": "centre"
@@ -742,7 +742,7 @@
         },
         {
           "id": "main-2",
-          "at": [0, 51],
+          "at": [0, 53],
           "seat": {
             "on": "top",
             "hand": "centre"
@@ -753,8 +753,8 @@
         }
       ],
       "remarks": [
-        "main-1 (fore) at 0,-35, 22 px from its target row -13: clean, in the middle section",
-        "main-2 (aft) at 0,51, 0 px from its target row 51: clean, in the middle section"
+        "main-1 (fore) at 0,10, 12 px from its target row -2: clean, in the middle section",
+        "main-2 (aft) at 0,53, 9 px from its target row 62: clean, in the middle section"
       ]
     },
     "hull.vela.lantern": {
