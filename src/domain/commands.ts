@@ -38,6 +38,7 @@ import { handOverRescues } from './rescue.ts';
 import { checkPilotName } from './pilot.ts';
 import { isSanctum, sanctumRefitBlocker } from './sanctum.ts';
 import { STRIKE_REFUSALS, strikeBell, strikeBlocker } from './chord-bells.ts';
+import { crushBlocker, grabBlocker, grabRock, releaseBlocker, releaseRock, sellRock, sellRockBlocker, stopCrush } from './cradle.ts';
 
 export type Command =
   | { readonly id: string; readonly type: 'SelectTarget'; readonly target: string | null }
@@ -153,7 +154,16 @@ export type Command =
    * src/domain/fire-modes.ts): `auto` on its own at the target, `manual` at the reticle on its button. Docked or in
    * flight: it is a control choice like the Aim setting (no power, stats, price or fit version changes).
    */
-  | { readonly id: string; readonly type: 'SetGunFireMode'; readonly slot: string; readonly mode: FireMode };
+  | { readonly id: string; readonly type: 'SetGunFireMode'; readonly slot: string; readonly mode: FireMode }
+  /**
+   * Rock capture (M7-WORLDBREAKER-02, src/domain/cradle.ts), on a hull with a grip: close the jaws on a whole rock in
+   * reach, let the held rock go (lost, in open space), start or stop the jaw cutters grinding it into the hold, and sell
+   * it whole at the station docked at (a market command: it carries the quote version it was made against).
+   */
+  | { readonly id: string; readonly type: 'GrabRock'; readonly rock: string }
+  | { readonly id: string; readonly type: 'ReleaseRock' }
+  | { readonly id: string; readonly type: 'CrushRock'; readonly on: boolean }
+  | { readonly id: string; readonly type: 'SellRock'; readonly quoteVersion: number };
 
 export interface Outcome {
   readonly state: GameState;
@@ -263,6 +273,8 @@ function execute(content: Content, state: GameState, command: Command): Exec {
     }
 
     case 'StartMining': {
+      // The jaws hold a rock (M7-WORLDBREAKER-02): the tools only crush it (CrushRock).
+      if (state.systems.cradle !== null) return fail('jaws-busy', 'cradle.jaws-busy');
       const blocker = miningBlocker(content, state);
       if (blocker !== null) return fail(blocker, miningBlockerText(blocker));
       if (state.mining.active) return done(state);
@@ -299,7 +311,8 @@ function execute(content: Content, state: GameState, command: Command): Exec {
         combat: { ...state.combat, firing: false },
         ship: { ...state.ship, vx: 0, vy: 0, throttle: 0, spin: 0 },
         // Docking restocks every missile rack, free (M7-COMBAT-HANDSON, src/domain/missile-racks.ts).
-        systems: { ...clear.systems, racks: RESTOCKED, pilotFire: NO_PILOT_FIRE, volley: NO_VOLLEY },
+        // A held rock comes into the dock with the ship; its cutters stop (M7-WORLDBREAKER-02).
+        systems: { ...stopCrush(clear.systems, 'docked', events), racks: RESTOCKED, pilotFire: NO_PILOT_FIRE, volley: NO_VOLLEY },
       };
       // Docking shows the board and the market: both are remembered (masterplan 3.1: learn spreads).
       // Quest cargo due here is handed over (src/domain/rescue.ts: a rescued probe).
@@ -811,6 +824,8 @@ function execute(content: Content, state: GameState, command: Command): Exec {
       if (target.station !== station.id) return fail('elsewhere', 'that ship is parked at another station');
       if (target.job !== null) return fail('on-a-job', `the ${target.name} is out on a job: recall it first`);
       if (inYard(state, target.id)) return fail('in-yard', `the ${target.name} is in the shipyard`);
+      // The rock is in this ship's jaws (M7-WORLDBREAKER-02): sell it or let it go first.
+      if (state.systems.cradle !== null) return fail('rock-held', 'cradle.rock-held');
       const targetStats = evaluateFit(content, target.hullId, Object.values(target.fit).map((i) => state.modules[i]!), Object.keys(target.fit), target.openedSpots);
       if (cargoUsed(state.cargo) > targetStats.cargoCapacity) return fail('cargo-over-capacity', `sell cargo first: the ${target.name} holds ${targetStats.cargoCapacity}`);
       const parked: StoredShip = { id: state.activeShipId, hullId: state.hullId, name: state.shipName, fit: state.fit, fitVersion: state.fitVersion, openedSpots: state.openedSpots, spotFees: state.spotFees, fireModes: state.fireModes, hull: state.combat.hull, station: station.id, job: null };
@@ -1130,6 +1145,44 @@ function execute(content: Content, state: GameState, command: Command): Exec {
       const fireModes = withFireMode(state.fireModes, command.slot, command.mode);
       if (fireModes === state.fireModes) return done(state);
       return done({ ...state, fireModes }, { type: 'FireModeSet', slot: command.slot, mode: command.mode });
+    }
+
+    case 'GrabRock': {
+      if (typeof command.rock !== 'string') return fail('no-rock', 'cradle.no-rock');
+      const blocker = grabBlocker(content, state, command.rock);
+      if (blocker !== null) return fail(blocker, `cradle.${blocker}`);
+      const events: GameEvent[] = [];
+      return done(setFlag(grabRock(content, state, command.rock, events), 'did.grab-rock'), ...events);
+    }
+
+    case 'ReleaseRock': {
+      const blocker = releaseBlocker(state);
+      if (blocker !== null) return fail(blocker, `cradle.${blocker}`);
+      const events: GameEvent[] = [];
+      return done(releaseRock(state, events), ...events);
+    }
+
+    case 'CrushRock': {
+      if (typeof command.on !== 'boolean') return fail('bad-command', 'cradle.bad-command');
+      const held = state.systems.cradle;
+      if (!command.on) {
+        if (held === null || !held.crushing) return done(state);
+        const events: GameEvent[] = [];
+        return done({ ...state, systems: stopCrush(state.systems, 'manual', events) }, ...events);
+      }
+      const blocker = crushBlocker(state, shipStats(content, state));
+      if (blocker !== null) return fail(blocker, `cradle.${blocker}`);
+      if (held!.crushing) return done(state);
+      return done({ ...state, systems: { ...state.systems, cradle: { ...held!, crushing: true, accumulator: 0 } } }, { type: 'CrushStarted', rock: held!.rock });
+    }
+
+    case 'SellRock': {
+      const market = state.dockedAt === null ? undefined : state.markets[state.dockedAt];
+      if (market !== undefined && command.quoteVersion !== market.version) return fail('stale-quote', 'prices changed; review the new quote');
+      const blocker = sellRockBlocker(content, state, shipStats(content, state).cargoCapacity);
+      if (blocker !== null) return fail(blocker, `cradle.${blocker}`);
+      const events: GameEvent[] = [];
+      return done(setFlag(sellRock(content, state, events), 'did.sell'), ...events);
     }
 
     case 'SkipTutorial': {

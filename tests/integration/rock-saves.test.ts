@@ -44,12 +44,12 @@ describe('save schema 24: rock fields saved as changes', () => {
     expect(rocksOf(raw).filter((a) => a.remaining === 0).length).toBeGreaterThan(20);
     expect(rocksOf(raw).filter((a) => a.loose !== undefined)).toHaveLength(1);
     const s = load(text);
-    expect(SAVE_SCHEMA_VERSION).toBe(34);
-    expect(s.schemaVersion).toBe(34);
+    expect(SAVE_SCHEMA_VERSION).toBe(35);
+    expect(s.schemaVersion).toBe(35);
     // Nothing moves: the whole state, every rock list included, is the v23 save as written.
     // (v25 added the Falserocks to `fauna`, checked in falserocks.test.ts; v26 the side thrusters, in strafe.test.ts; v28 the opened extra spots, in extra-spots.test.ts.)
     expect(s.ship.spin).toBe(0); // v32: at rest (a v23 save never held a turn rate)
-    expect({ ...s, schemaVersion: 23, ship: { ...s.ship, spin: undefined }, fauna: (raw as Record<string, unknown>)['fauna'], systems: { ...s.systems, strafe: undefined, sigils: undefined, racks: undefined, pilotFire: undefined, volley: undefined }, openedSpots: undefined, spotFees: undefined, hostileLog: undefined, fireModes: undefined, hangar: s.hangar.map((sh) => ({ ...sh, openedSpots: undefined, spotFees: undefined, fireModes: undefined })), markets: withoutNewListings(s.markets) }).toEqual(raw);
+    expect({ ...s, schemaVersion: 23, ship: { ...s.ship, spin: undefined }, fauna: (raw as Record<string, unknown>)['fauna'], systems: { ...s.systems, strafe: undefined, sigils: undefined, racks: undefined, pilotFire: undefined, volley: undefined, cradle: undefined }, openedSpots: undefined, spotFees: undefined, hostileLog: undefined, fireModes: undefined, hangar: s.hangar.map((sh) => ({ ...sh, openedSpots: undefined, spotFees: undefined, fireModes: undefined })), markets: withoutNewListings(s.markets) }).toEqual(raw);
     assertInvariants(content, s);
     // Written again it is a fraction of the size, and loads back to the same state.
     const again = encodeSave(s, 9, 1, content);

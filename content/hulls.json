@@ -3294,7 +3294,21 @@
             "hand": "centre"
           }
         }
-      ]
+      ],
+      "grip": {
+        "largest": "large",
+        "reach": 30,
+        "grabSpeed": 15,
+        "aheadDegrees": 40,
+        "heatPerSecond": 8,
+        "damagePerUnit": 2,
+        "breakPermille": 500,
+        "carry": {
+          "small": { "speedPermille": 900, "turnPermille": 850 },
+          "medium": { "speedPermille": 750, "turnPermille": 650 },
+          "large": { "speedPermille": 550, "turnPermille": 450 }
+        }
+      }
     },
     {
       "id": "hull.meridian.meridian-one",

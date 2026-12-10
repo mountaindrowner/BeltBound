@@ -4,6 +4,7 @@ import { chordTouch, nodeRecharge } from './chord.ts';
 import { applyBlow, applyDamage, applyHit, firesOn, recharge, shotDamage, tickDamage } from './damage.ts';
 import { beamDamage, gunSeed, hitDamage, missPass, shotChance, shotRoll } from './accuracy.ts';
 import { addHeat, adapt, enemyDefences, evading, heatOutputPermille, heatPerTick, playerDefences, stepHeat, subsystemDown, takeHullLoss } from './systems.ts';
+import { chipHeld, dropOnTow } from './cradle.ts';
 import { stepSpells, wardAfterHit, wardScaled, type SpellStrike } from './sigils.ts';
 import { advancePhase, bossPhase, enemyRhythm, enemySpeed, enemyWeapon, encounterHere, isRegrouping, LEASH_MARGIN, nextPhaseDue, resolveEncounter, scriptedEnemy, scriptedSafe, withdrawn } from './encounters.ts';
 import { resolveCollisions } from './sector.ts';
@@ -595,13 +596,16 @@ interface PlayerSide {
 /**
  * Hostile fire (`base` milli-points) landing on the player's ship: missed entirely while the phase screen runs; a
  * colony shield field over the ship takes its share; then the fit's shields, armour, resistances and adaptive
- * plating. Hull lost counts toward the next subsystem outage.
+ * plating. Hull lost counts toward the next subsystem outage. A rock held in the jaws takes a hit arriving `from` the
+ * cone ahead of the nose whole, before anything else (M7-WORLDBREAKER-02, src/domain/cradle.ts `chipHeld`).
  */
-function hitPlayer(content: Content, state: GameState, side: PlayerSide, weapon: Pick<WeaponDef, 'type' | 'hullPermille' | 'shieldPermille'>, base: number, stats: ShipStats, events: GameEvent[]): PlayerSide {
+function hitPlayer(content: Content, state: GameState, side: PlayerSide, weapon: Pick<WeaponDef, 'type' | 'hullPermille' | 'shieldPermille'>, base: number, stats: ShipStats, events: GameEvent[], from: { readonly x: number; readonly y: number } | null = null): PlayerSide {
   if (evading(state)) {
     if (state.tick % 10 === 0) events.push({ type: 'PhaseEvaded' });
     return side;
   }
+  const shielded = chipHeld(content, state, side.systems, from, base, events);
+  if (shielded !== null) return { ...side, systems: shielded };
   const rules = content.combat;
   const cover = shieldCover(content, state, state.ship.x, state.ship.y);
   let scaled = Math.floor((base * (1000 - (cover?.reductionPermille ?? 0))) / 1000);
@@ -652,7 +656,7 @@ function enemyFireAtPlayer(content: Content, state: GameState, side: PlayerSide,
     return side;
   }
   events.push({ type: 'ShotLanded', shooter: enemy.id, target: 'player', gun: 0, tick: state.tick });
-  return hitPlayer(content, state, side, weapon, hitDamage(shotDamage({ dps: weapon.dps, cadenceTicks: every }), weapon.accuracyPermille), stats, events);
+  return hitPlayer(content, state, side, weapon, hitDamage(shotDamage({ dps: weapon.dps, cadenceTicks: every }), weapon.accuracyPermille), stats, events, { x: enemy.x, y: enemy.y });
 }
 
 /** A hostile's speed now: its phase speed, crawling while its engines are knocked out. */
@@ -743,7 +747,7 @@ function stepMissiles(content: Content, state: GameState, stats: ShipStats, even
     }
     if (enemy === null) {
       const before = side.combat;
-      side = hitPlayer(content, s, side, m, m.damage, stats, events);
+      side = hitPlayer(content, s, side, m, m.damage, stats, events, { x: m.x, y: m.y });
       // A spore burst sticks: it burns on and fouls the scanner (a phase screen lets it pass through).
       if (m.spores !== null && !evading(s)) side = { ...side, systems: sporeHit(side.systems, s.tick, m.spores, events) };
       events.push({ type: 'MissileHit', missile: m.id, target: 'player', shield: before.shield - side.combat.shield, hull: before.hull - side.combat.hull, x: tx, y: ty });
@@ -1040,10 +1044,17 @@ export function stepCombat(content: Content, state: GameState, events: GameEvent
         enemy = { ...enemy, rammedTick: s.tick };
         if (evading(s)) events.push({ type: 'PhaseEvaded' });
         else {
-          const cover = shieldCover(content, s, s.ship.x, s.ship.y);
-          const blow = applyBlow(Math.floor((Math.floor((ram.damage * agitation) / 1000) * (1000 - (cover?.reductionPermille ?? 0))) / 1000), combat, playerDefences(content, stats, systems));
-          combat = { ...combat, shield: blow.shield, hull: blow.hull, lastHitTick: s.tick };
-          events.push({ type: 'ShipHit', shield: blow.toShield, hull: blow.toHull }, { type: 'RamHit', enemy: enemy.id });
+          // A rock held in the jaws takes a ram from ahead whole (M7-WORLDBREAKER-02, src/domain/cradle.ts).
+          const shielded = chipHeld(content, s, systems, { x: enemy.x, y: enemy.y }, Math.floor((ram.damage * agitation) / 1000), events);
+          if (shielded !== null) {
+            systems = shielded;
+            events.push({ type: 'RamHit', enemy: enemy.id });
+          } else {
+            const cover = shieldCover(content, s, s.ship.x, s.ship.y);
+            const blow = applyBlow(Math.floor((Math.floor((ram.damage * agitation) / 1000) * (1000 - (cover?.reductionPermille ?? 0))) / 1000), combat, playerDefences(content, stats, systems));
+            combat = { ...combat, shield: blow.shield, hull: blow.hull, lastHitTick: s.tick };
+            events.push({ type: 'ShipHit', shield: blow.toShield, hull: blow.toHull }, { type: 'RamHit', enemy: enemy.id });
+          }
         }
         s = autoTarget(s, enemy.id, events);
       }
@@ -1369,6 +1380,8 @@ function disableShip(content: Content, sector: SectorDef, state: GameState, even
   events.push({ type: 'ShipDisabled', station: station.id, fee, lost });
   if (state.systems.spores.untilTick > state.tick || state.systems.spores.sensorsUntilTick > state.tick) events.push({ type: 'SporesCleared', reason: 'towed' });
   if (state.mining.active) events.push({ type: 'MiningStopped', reason: 'docked' });
+  // A rock in the jaws is lost: the tow takes the ship, not what it held (M7-WORLDBREAKER-02).
+  const released = dropOnTow(state.systems, events);
   events.push({ type: 'Docked', station: station.id });
   const towed: GameState = {
     ...state,
@@ -1380,7 +1393,7 @@ function disableShip(content: Content, sector: SectorDef, state: GameState, even
     ship: { ...state.ship, x: station.x, y: stationApron(station), vx: 0, vy: 0, throttle: 0 },
     combat: { hull: Math.floor(stats.hullMax * 1000 * 0.3), shield: stats.shieldMax * 1000, lastHitTick: state.tick, firing: false },
     // Towed home: cooled, systems repaired, nothing left in flight.
-    systems: { ...state.systems, heat: 0, overheatedTick: null, subsystems: { engines: 0, weapons: 0, shields: 0 }, hullLoss: 0, adaptive: { type: null, permille: 0 }, missiles: [], spores: NO_SPORES, racks: RESTOCKED, pilotFire: NO_PILOT_FIRE, volley: NO_VOLLEY },
+    systems: { ...released, heat: 0, overheatedTick: null, subsystems: { engines: 0, weapons: 0, shields: 0 }, hullLoss: 0, adaptive: { type: null, permille: 0 }, missiles: [], spores: NO_SPORES, racks: RESTOCKED, pilotFire: NO_PILOT_FIRE, volley: NO_VOLLEY },
     encounter: { ...state.encounter, enemy: null, wing: [], nextSpawnTick: nextRaidTick(content, state, sector) },
     boarding: null,
     scanner: { ...state.scanner, deep: null },

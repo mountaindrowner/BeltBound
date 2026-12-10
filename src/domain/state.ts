@@ -322,6 +322,36 @@ export interface ShipSystemsState {
    * planned Gun buttons and Broadside styles. A v32 save is migrated with nothing charging and every side ready.
    */
   readonly volley: VolleyState;
+  /**
+   * The rock held in the jaws (M7-WORLDBREAKER-02, src/domain/cradle.ts; schema 35), or null: the jaws are empty. Only a
+   * hull with a grip ever holds one. A copy of the rock's facts, not a link to it: the rock left its field as mined out
+   * when it was grabbed, and this record travels with the ship between sectors. A v34 save is migrated with null.
+   */
+  readonly cradle: HeldRockState | null;
+}
+
+/** A rock held in the jaws (M7-WORLDBREAKER-02, src/domain/cradle.ts). Units are whole ore units of `resource`. */
+export interface HeldRockState {
+  /** The rock's id in the field it came from, and that field's sector. */
+  readonly rock: string;
+  readonly sector: string;
+  /** Its size class as caught (its look steps down as it is crushed: `heldKind`). */
+  readonly kind: 'small' | 'medium' | 'large';
+  readonly resource: string;
+  readonly radius: number;
+  /** The rock's first yield in its field (what its rich look is judged by). */
+  readonly initialYield: number;
+  /** Units when grabbed (a whole rock: its first yield), units in it now, and units knocked off it by hits. */
+  readonly captured: number;
+  readonly units: number;
+  readonly chipped: number;
+  /** A sealed core found by a deep scan before the grab and taken with it, or null. Comes out as goods when sold whole. */
+  readonly core: { readonly resource: string; readonly units: number } | null;
+  /** The jaw cutters are grinding it into the hold, and the ore accumulator (as mining's). */
+  readonly crushing: boolean;
+  readonly accumulator: number;
+  /** The tick the jaws closed on it (for the clamp cue). */
+  readonly grabbedTick: number;
 }
 
 /** A side of the hull whose guns volley together (a weapon group without the missile racks). */
@@ -669,7 +699,7 @@ export interface PilotState {
 }
 
 export interface GameState {
-  readonly schemaVersion: 34;
+  readonly schemaVersion: 35;
   readonly contentVersion: string;
   /** Bumped by every accepted command; used to order saves. */
   readonly revision: number;
@@ -780,6 +810,21 @@ export type GameEvent =
   /** A gun slot's fire mode was set (M7-COMBAT-FIREMODES): Auto fires on its own at the target, Manual on its button. */
   | { readonly type: 'FireModeSet'; readonly slot: string; readonly mode: FireMode }
   | { readonly type: 'OreExtracted'; readonly resource: string; readonly units: number; readonly asteroid: string }
+  /** The jaws closed on a whole rock (M7-WORLDBREAKER-02): it left its field; `core` a sealed core went with it. */
+  | { readonly type: 'RockGrabbed'; readonly rock: string; readonly resource: string; readonly kind: 'small' | 'medium' | 'large'; readonly units: number; readonly core: boolean }
+  /** A hit from ahead knocked `units` off the held rock; `left` remain in it. */
+  | { readonly type: 'RockChipped'; readonly rock: string; readonly units: number; readonly left: number }
+  /** The held rock split under fire and is lost, with the `units` still in it (and its core, if it had one). */
+  | { readonly type: 'RockCracked'; readonly rock: string; readonly resource: string; readonly units: number }
+  /** The jaws let the held rock go: by the pilot in open space (lost, first version) or when the ship was towed. */
+  | { readonly type: 'RockReleased'; readonly rock: string; readonly resource: string; readonly units: number; readonly reason: 'let-go' | 'towed' }
+  /** The jaw cutters started or stopped grinding the held rock into the hold. */
+  | { readonly type: 'CrushStarted'; readonly rock: string }
+  | { readonly type: 'CrushStopped'; readonly rock: string; readonly reason: 'manual' | 'cargo-full' | 'docked' | 'no-tool' }
+  /** The held rock was ground away to nothing; `coreLost` a sealed core went with it. */
+  | { readonly type: 'RockCrushed'; readonly rock: string; readonly resource: string; readonly coreLost: boolean }
+  /** The held rock sold whole at a station (a `Sold` event carries the ore); `core` the goods its sealed core gave. */
+  | { readonly type: 'RockDelivered'; readonly station: string; readonly rock: string; readonly resource: string; readonly units: number; readonly credits: number; readonly core: { readonly resource: string; readonly units: number } | null }
   | { readonly type: 'MiningStarted'; readonly asteroid: string }
   | { readonly type: 'MiningStopped'; readonly reason: 'manual' | 'cargo-full' | 'out-of-range' | 'depleted' | 'docked' | 'no-tool' | 'woke' }
   | { readonly type: 'Docked'; readonly station: string }
@@ -1083,7 +1128,7 @@ export type GameEvent =
 export type ScenarioKind = 'convoy' | 'defence' | 'run';
 
 /** Fresh systems: cool, every subsystem working, nothing in flight. */
-export const QUIET_SYSTEMS: ShipSystemsState = Object.freeze({ heat: 0, overheatedTick: null, heatedTick: 0, subsystems: Object.freeze({ engines: 0, weapons: 0, shields: 0 }), hullLoss: 0, nextSubsystem: 0, adaptive: Object.freeze({ type: null, permille: 0 }), phase: Object.freeze({ untilTick: 0, readyTick: 0 }), strafe: Object.freeze({ readyTick: 0, side: null }), missiles: Object.freeze([]) as readonly MissileState[], nextMissile: 1, spores: Object.freeze({ untilTick: 0, sensorsUntilTick: 0, milliPerTick: 0 }), sigils: NO_SIGILS_STATE, racks: Object.freeze({}), pilotFire: NO_PILOT_FIRE, volley: NO_VOLLEY });
+export const QUIET_SYSTEMS: ShipSystemsState = Object.freeze({ heat: 0, overheatedTick: null, heatedTick: 0, subsystems: Object.freeze({ engines: 0, weapons: 0, shields: 0 }), hullLoss: 0, nextSubsystem: 0, adaptive: Object.freeze({ type: null, permille: 0 }), phase: Object.freeze({ untilTick: 0, readyTick: 0 }), strafe: Object.freeze({ readyTick: 0, side: null }), missiles: Object.freeze([]) as readonly MissileState[], nextMissile: 1, spores: Object.freeze({ untilTick: 0, sensorsUntilTick: 0, milliPerTick: 0 }), sigils: NO_SIGILS_STATE, racks: Object.freeze({}), pilotFire: NO_PILOT_FIRE, volley: NO_VOLLEY, cradle: null });
 export type ScenarioOutcome = 'arrived' | 'lost' | 'held' | 'fell' | 'escaped' | 'caught';
 
 export function cargoUsed(cargo: Readonly<Record<string, number>>): number {

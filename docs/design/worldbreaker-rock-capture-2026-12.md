@@ -5,7 +5,14 @@ qualifiable meteoroids etc". That is the Worldbreaker (`hull.union.worldbreaker`
 picture holds a big rock in a ring of mandibles. The ship rule applies: "dynamic, practical, logical things ... not
 JPEGs that just are dragged"; every part has a job.
 
-Ticket M7-WORLDBREAKER-01. Paper only: nothing here is built. All numbers are drafts for a balance run.
+Ticket M7-WORLDBREAKER-01 (paper). **Status, 2026-12-10: the first version's ticket 1, the game rules, is built**
+(M7-WORLDBREAKER-02, branch `m7-worldbreaker-rules`: `src/domain/cradle.ts`, save schema 35); the owner said yes to
+rocks up to a boulder. Tickets 2 (art and ship life) and 3 (UI, tester rock field) are not built, so nobody can grab a
+rock in the game yet. As built: the grip numbers are in `content/hulls.json` (`grip`), sealed cores in
+`content/systems.json` (`core`). Where the build chose between the paper's options: letting go loses the rock; a
+sealed core goes with the grab only if a deep scan found it first, is taken for good at the grab and is lost if the
+rock is crushed, cracks or is let go; a dormant Falserock is refused (`alive`) until the Lurker ticket. All numbers are
+still drafts for a balance run.
 
 ## How I read "qualifiable"
 

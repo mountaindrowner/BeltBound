@@ -116,6 +116,14 @@ export function assertInvariants(content: Content, state: GameState): void {
   for (const m of Object.values(state.markets)) for (const [r, n] of Object.entries(m.stock)) if (!Number.isSafeInteger(n) || n < 0) problems.push(`stock ${r}=${n}`);
   for (const v of Object.values(state.ship)) if (!Number.isFinite(v)) problems.push('ship not finite');
   if (state.mining.active && state.dockedAt !== null) problems.push('mining while docked');
+  // M7-WORLDBREAKER-02: a rock in the jaws only on a hull with jaws, never mined at once, never more than was caught.
+  const held = state.systems.cradle;
+  if (held !== null) {
+    if (content.hulls.get(state.hullId)?.grip == null) problems.push('a rock held by a hull without jaws');
+    if (state.mining.active) problems.push('mining with a rock in the jaws');
+    if (!Number.isSafeInteger(held.units) || held.units < 1 || held.chipped < 0 || held.units + held.chipped > held.captured) problems.push(`held rock units ${held.units}+${held.chipped} of ${held.captured}`);
+    if (held.crushing && state.dockedAt !== null) problems.push('crushing while docked');
+  }
   if (new Set(state.colonies.map((c) => c.site)).size !== state.colonies.length) problems.push('a rock claimed twice');
   if (state.colonies.length > state.claimSlots) problems.push('more claims than the licence');
   for (const c of state.colonies) {
