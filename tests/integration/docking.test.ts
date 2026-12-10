@@ -371,9 +371,11 @@ describe('content: berths and the rebuilt field', () => {
         for (const id of kitBerths(kit)) expect(ids.has(id), `${st.id}: ${id}`).toBe(true);
         for (const b of st.berths) {
           // Every berth has a part that answers it: a door for a hangar, clamps otherwise (or, at the Foundry, a Klykk
-          // claw for either, M7-STATION-02), and a chase or slits to guide.
+          // claw for either, M7-STATION-02; at the Freeport a mooring line from its spar, at the Ninth the ward gate's
+          // aperture, M7-STATION-03), and a chase or slits to guide.
           const claw = (kit.claws ?? []).some((c) => c.berth === b.id);
-          if (b.kind === 'hangar') expect(kit.doors.some((d) => d.berth === b.id) || claw, b.id).toBe(true);
+          const held = [...(kit.lines ?? []), ...(kit.apertures ?? [])].some((p) => p.berth === b.id);
+          if (b.kind === 'hangar') expect(kit.doors.some((d) => d.berth === b.id) || claw || held, b.id).toBe(true);
           else expect(kit.clamps.some((c) => c.berth === b.id) || claw, b.id).toBe(true);
           expect(kit.chases.some((c) => c.berth === b.id) || (kit.slits ?? []).some((c) => c.berth === b.id), b.id).toBe(true);
         }

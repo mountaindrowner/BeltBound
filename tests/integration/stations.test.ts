@@ -7,6 +7,7 @@ import { stationApron } from '../../src/domain/world.ts';
 import { buildArt } from '../../tools/art/lib/build.ts';
 import { DEPTH_SPAN, LANE_SPEED, MAX_LANES, pathLength, TRAFFIC_SPRITES, trafficAt, trafficPlan } from '../../src/render/station-traffic.ts';
 import { STATION_KITS } from '../../src/render/station-life.ts';
+import { SANCTUM_PORTS } from '../../src/render/ports/ninth.ts';
 import { must, rawContent } from './helpers.ts';
 
 /**
@@ -26,23 +27,30 @@ describe('stations drawn larger, with matching collision and docking', () => {
     for (const { st } of stations) {
       expect(st.dockRadius - st.collisionRadius, st.id).toBeGreaterThanOrEqual(widest);
       // A sigil sanctum (M7-SANCTUM-01) is its body at 1x inside a bubble drawn in code: the collision radius is the
-      // bubble (src/render/sanctum-fx.ts SANCTUM.bubble), not the sprite.
+      // bubble (src/render/sanctum-fx.ts SANCTUM.bubble), not the sprite; the Ninth as a port (M7-STATION-03) is its
+      // fixture's sprite and a bubble twice the size (src/render/ports/ninth.ts NINTH_GEOM).
       if (st.kind === 'sanctum') {
         expect(st.scale, st.id).toBe(1);
-        expect(st.collisionRadius, st.id).toBe(88);
+        expect(st.collisionRadius, st.id).toBe(SANCTUM_PORTS[st.sprite]?.geom.bubble ?? 88);
+        if (st.berths.length > 0) expect(st.dockRadius - hullReach(st), st.id).toBeGreaterThanOrEqual(widest);
         continue;
       }
       const meta = art.sprites.get(st.sprite)!;
       // A port (M7-STATION-PILOT, berths per class) is drawn at its true size, 1x: every circle of its hull lies on its
-      // sprite, and its dock reaches past the hull as far as any other's.
+      // sprite (or on a part its kit always shows past the body, M7-STATION-03: the Freeport's yoke and bollards), and
+      // its dock reaches past the hull as far as any other's.
       if (st.berths.length > 0) {
         expect(st.scale, st.id).toBe(1);
-        const [px, py] = meta.pivot;
+        const boxes = [{ meta, at: [0, 0] }, ...(STATION_KITS[st.sprite]?.shows ?? []).filter((p) => p.when === undefined && p.unless === undefined && p.forPlayer !== true).map((p) => ({ meta: art.sprites.get(p.sprite)!, at: p.at }))];
+        const x0 = Math.min(...boxes.map((b) => b.at[0]! - b.meta.pivot[0]));
+        const x1 = Math.max(...boxes.map((b) => b.at[0]! - b.meta.pivot[0] + b.meta.raster.width));
+        const y0 = Math.min(...boxes.map((b) => b.at[1]! - b.meta.pivot[1]));
+        const y1 = Math.max(...boxes.map((b) => b.at[1]! - b.meta.pivot[1] + b.meta.raster.height));
         for (const c of st.hull) {
-          expect(c.x - c.r, st.id).toBeGreaterThanOrEqual(-px - 2);
-          expect(c.x + c.r, st.id).toBeLessThanOrEqual(meta.raster.width - px + 2);
-          expect(c.y - c.r, st.id).toBeGreaterThanOrEqual(-py - 2);
-          expect(c.y + c.r, st.id).toBeLessThanOrEqual(meta.raster.height - py + 2);
+          expect(c.x - c.r, st.id).toBeGreaterThanOrEqual(x0 - 2);
+          expect(c.x + c.r, st.id).toBeLessThanOrEqual(x1 + 2);
+          expect(c.y - c.r, st.id).toBeGreaterThanOrEqual(y0 - 2);
+          expect(c.y + c.r, st.id).toBeLessThanOrEqual(y1 + 2);
         }
         expect(st.dockRadius - hullReach(st), st.id).toBeGreaterThanOrEqual(widest);
         continue;

@@ -25,6 +25,14 @@ import {
   slitLevels,
   tallyMarks,
   tugTargets,
+  apertureWanted,
+  bubblePoints,
+  dishHeading,
+  inWardHex,
+  jibPose,
+  jibTip,
+  linePose,
+  seamSparks,
   type ClawPart,
   type Offset,
   type PlayerAtStation,
@@ -119,6 +127,11 @@ export class StationRig {
   private curtains: number[] = [];
   private readonly under: Phaser.GameObjects.Graphics;
   private over: Phaser.GameObjects.Graphics | null = null;
+  /** M7-STATION-03: the jibs' loads, the dishes and where they face, the apertures' holes, the gates they listen to. */
+  private readonly loads: Phaser.GameObjects.Image[] = [];
+  private readonly dishes: { readonly img: Phaser.GameObjects.Image; heading: number }[] = [];
+  private apertures: number[] = [];
+  private aims: readonly Offset[] = [];
 
   private readonly scene: Phaser.Scene;
   private readonly sprites: Readonly<Record<string, RegistrySprite>>;
@@ -150,7 +163,15 @@ export class StationRig {
     for (const b of k.booms ?? []) this.booms.push(this.image(b.sprite, x + b.from[0], y + b.from[1]));
     for (const h of k.hoses ?? []) this.hoses.push({ dir: h.rest, length: h.stowed });
     this.curtains = (k.curtains ?? []).map(() => 0);
+    for (const j of k.jibs ?? []) this.loads.push(this.image(j.load, x + j.base[0], y + j.base[1]));
+    for (const d of k.dishes ?? []) this.dishes.push({ img: this.image(d.sprite, x + d.at[0], y + d.at[1]), heading: 0 });
+    this.apertures = (k.apertures ?? []).map(() => 0);
     this.lights = scene.add.graphics();
+  }
+
+  /** Where the dishes listen (M7-STATION-03): the sector's gates, station-local. Set by the scene once. */
+  aimDishes(aims: readonly Offset[]): void {
+    this.aims = aims;
   }
 
   /** The hangar roof, over everything made before it (call once the ships exist). */
@@ -255,6 +276,83 @@ export class StationRig {
     }
     k.radars.forEach((r, i) => this.radars[i]!.setRotation(radarHeading(r, cues.t, cues.still)));
     this.updateMore(cues, dtSeconds);
+    this.updateParts03(cues, dtSeconds);
+  }
+
+  /** The M7-STATION-03 parts: mooring lines, the salvage jib, dishes, tank bubbles and the ward gate's aperture. */
+  private updateParts03(cues: StationCues, dtSeconds: number): void {
+    const k = this.kit;
+    const g = this.under;
+    for (const line of k.lines ?? []) {
+      const pose = linePose(line, this.berthAt(line.berth), cues);
+      if (pose === null) continue;
+      // A rope from the spar's tip toward the nose: run out so far, its middle bowed by the ripple.
+      const ax = line.at[0];
+      const ay = line.at[1];
+      const bx = ax + (pose.to[0] - ax) * pose.run;
+      const by = ay + (pose.to[1] - ay) * pose.run;
+      const len = Math.max(1, Math.round(Math.hypot(bx - ax, by - ay)));
+      const nx = -(by - ay) / len;
+      const ny = (bx - ax) / len;
+      for (let s = 0; s <= len; s++) {
+        const bow = Math.sin((s / len) * Math.PI) * pose.bow;
+        const px = Math.round(this.x + ax + ((bx - ax) * s) / len + nx * bow);
+        const py = Math.round(this.y + ay + ((by - ay) * s) / len + ny * bow);
+        g.fillStyle(s % 3 === 0 ? HOSE_DARK : HOSE, 1).fillRect(px, py, 1, 1);
+      }
+    }
+    (k.jibs ?? []).forEach((j, i) => {
+      const pose = jibPose(j, cues.t, cues.still);
+      const [tx, ty] = jibTip(j, pose.angle);
+      this.rod(g, this.x + j.base[0], this.y + j.base[1], this.x + tx, this.y + ty, RUST_LIT, RUST, STEEL_DARK, true);
+      this.loads[i]!.setPosition(this.x + tx, this.y + ty);
+      for (const [sx, sy] of seamSparks(j, cues.t, pose.welding)) g.fillStyle(SPARK, 1).fillRect(this.x + sx, this.y + sy, 1, 1);
+    });
+    (k.dishes ?? []).forEach((d, i) => {
+      const dish = this.dishes[i]!;
+      const want = dishHeading(d, this.aims, cues.t, cues.still);
+      // Turn the short way round, eased; snapped when still.
+      const diff = Math.atan2(Math.sin(want - dish.heading), Math.cos(want - dish.heading));
+      dish.heading = cues.still ? want : dish.heading + diff * Math.min(1, dtSeconds * 1.5);
+      dish.img.setRotation(Math.round(dish.heading / (Math.PI / 16)) * (Math.PI / 16));
+    });
+    for (const b of k.bubbles ?? []) for (const [bx, by] of bubblePoints(b, cues.t, cues.still)) g.fillStyle(0xc8f0ff, 1).fillRect(this.x + bx, this.y + by, 1, 1);
+    (k.apertures ?? []).forEach((ap, i) => {
+      const want = apertureWanted(ap, cues);
+      const open = (this.apertures[i] = easePart(this.apertures[i]!, want.open, 60, dtSeconds, cues.still));
+      const R = ap.max;
+      const cx = this.x + ap.at[0];
+      const cy = this.y + ap.at[1];
+      const half = (r: number, y: number): number => (Math.abs(y) > r ? -1 : Math.floor(Math.min((r * Math.sqrt(3)) / 2, Math.sqrt(3) * (r - Math.abs(y)))));
+      // The ward, row by row: the hexagon less the hole, a shimmer that runs down it.
+      for (let y = -R; y <= R; y++) {
+        const w = half(R, y);
+        const h = open >= 1 ? half(open, y) : -1;
+        const shade = WARD[(cues.still ? 0 : Math.floor(cues.t * 5 + y / 6)) % 4 === 0 ? 2 : 1];
+        g.fillStyle(shade, 0.45);
+        if (h < 0) g.fillRect(cx - w, cy + y, w * 2 + 1, 1);
+        else {
+          g.fillRect(cx - w, cy + y, w - h, 1);
+          g.fillRect(cx + h + 1, cy + y, w - h, 1);
+          g.fillStyle(WARD[3], 1).fillRect(cx - h - 1, cy + y, 1, 1).fillRect(cx + h + 1, cy + y, 1, 1);
+        }
+      }
+      if (want.ripple !== null) {
+        // A ring where the hull crosses the ward, running out from the hole to the frame.
+        const r = Math.round(open + (R - open) * want.ripple);
+        for (let y = -r; y <= r; y++) {
+          const w = half(r, y);
+          if (w >= 0 && inWardHex(w, y, r)) g.fillStyle(WARD[3], 1).fillRect(cx - w, cy + y, 1, 1).fillRect(cx + w, cy + y, 1, 1);
+        }
+      }
+      if (ap.readout !== undefined && want.width !== null) {
+        const label = String(want.width);
+        [...label].forEach((ch, n) => {
+          const glyph = DIGITS[ch] ?? '';
+          for (let j = 0; j < glyph.length; j++) if (glyph[j] === '1') g.fillStyle(WARD[3], 1).fillRect(this.x + ap.readout![0] + n * 4 + (j % 3), this.y + ap.readout![1] + Math.floor(j / 3), 1, 1);
+        });
+      }
+    });
   }
 
   /** Claws: eased toward what they want; a claw holding a handed rock keeps it, then draws it into the crusher. */
@@ -461,7 +559,7 @@ export class StationRig {
     if (this.crane) for (const img of [this.crane.bridge, this.crane.trolley, this.crane.box]) img.destroy();
     for (const r of this.radars) r.destroy();
     this.roof?.destroy();
-    for (const img of [...this.shows, ...this.booms]) img.destroy();
+    for (const img of [...this.shows, ...this.booms, ...this.loads, ...this.dishes.map((d) => d.img)]) img.destroy();
     this.under.destroy();
     this.over?.destroy();
   }

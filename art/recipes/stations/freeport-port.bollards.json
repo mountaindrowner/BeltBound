@@ -1,0 +1,99 @@
+{
+  "id": "station.compact.freeport-port.bollards",
+  "assetVersion": 1,
+  "kind": "station",
+  "approval": "candidate",
+  "description": "The Freeport's stern bollards (M7-STATION-03): a steel apron past the carrier's stern with four rust-red bollards and a hazard edge, where a capital lies nose-on. Shown past the body at the stern; pivot at the stern's centre. Drawn by tools/art/freeport-port.ts (M7-STATION-03); moves in src/render/station-life.ts.",
+  "forward": "north",
+  "manufacturer": "freeport-compact",
+  "size": [
+    51,
+    32
+  ],
+  "pivot": [
+    25,
+    1
+  ],
+  "mirror": false,
+  "outline": {
+    "ramp": "space-navy",
+    "tone": 0
+  },
+  "legend": {
+    "A": {
+      "ramp": "steel",
+      "tone": 3,
+      "shade": "flat"
+    },
+    "B": {
+      "ramp": "steel",
+      "tone": 1,
+      "shade": "flat"
+    },
+    "C": {
+      "ramp": "steel",
+      "tone": 2,
+      "shade": "flat"
+    },
+    "D": {
+      "ramp": "ragline-rust",
+      "tone": 4,
+      "shade": "flat"
+    },
+    "E": {
+      "ramp": "ragline-rust",
+      "tone": 3,
+      "shade": "flat"
+    },
+    "F": {
+      "ramp": "ragline-rust",
+      "tone": 2,
+      "shade": "flat"
+    },
+    "G": {
+      "ramp": "ragline-rust",
+      "tone": 1,
+      "shade": "flat"
+    },
+    "H": {
+      "ramp": "industrial-ochre",
+      "tone": 3,
+      "shade": "flat"
+    }
+  },
+  "rows": [
+    "...................................................",
+    ".AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB.",
+    ".ACCCCCCBCCCCCCBCCCCCCBCCCCCCBCCCCCCBCCCCCCBCCCCCB.",
+    ".ACCCCCCBCCCCCCBCCCCCCBCCCCCCBCCCCCCBCCCCCCBCCCCCB.",
+    ".ACCCCCCBCCCCCCBCCCCCCBCCCCCCBCCCCCCBCCCCCCBCCCCCB.",
+    ".ACCCCCCBCCCCCCBCCCCCCBCCCCCCBCCCCCCBCCCCCCBCCCCCB.",
+    ".ACCCCCCBCCCCCCBCCCCCCBCCCCCCBCCCCCCBCCCCCCBCCCCCB.",
+    ".ACCCCCCBCCCCCCBCCCCCCBCCCCCCBCCCCCCBCCCCCCBCCCCCB.",
+    ".ABBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB.",
+    ".ABBBBBBBCCCCCCBCCCCCCBCCCCCCBCCCCCCBBBBBBBBCCCCCB.",
+    ".ABBBBBBBCCCCCCBCCCCCCBCCCCCCBCCCCCCBBBBBBBBCCCCCB.",
+    ".ABBBBBBBCCCCCCBCCCCCCBCCCCCCBCCCCCCBBBBBBBBCCCCCB.",
+    ".ABBBBBBBCCCCCCBCCCCCCBCCCCCCBCCCCCCBBBBBBBBCCCCCB.",
+    ".ABBBBBBBCCCCCCBCCCCCCBCCCCCCBCCCCCCBBBBBBBBCCCCCB.",
+    ".ABBBBBBBCCCCCCBCCCCCCBCCCCCCBCCCCCCBBBBBBBBCCCCCB.",
+    ".ABBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB.",
+    ".ACCCCCCBCCCCCCBCCCCCCBCCCCCCBCCCCCCBBBBBBBBCCCCCB.",
+    ".ACCCCCCBCCCCCCBCCCCCCBCCCCCCBCCCCCCBBBBBBBBCCCCCB.",
+    ".ACCCCCCBCCCCCCBCCCCCCBCCCCCCBCCCCCCBBBBBBBBCCCCCB.",
+    ".ACCCCCCBCCCCCCBCCCCCCBCCCCCCBCCCCCCBBBBBBBBCCCCCB.",
+    ".ACCCCCCBCCCCCCBCCCCCCBCCCCCCBCCCCCCBBBBBBBBCCCCCB.",
+    ".ACCDEFCBCCCCCDEFCCCCCBCCCCCCBCCCCDEFBBBBBBBDEFCCB.",
+    ".ABDDEFFBBBBBDDEFFBBBBBBBBBBBBBBBDDEFFBBBBBDDEFFBB.",
+    ".ADDEEFFGCCCDDEEFFGCCCBCCCCCCBCCDDEEFFGCCCDDEEFFGB.",
+    ".AEEEFFGGCCCEEEFFGGCCCBCCCCCCBCCEEEFFGGCCCEEEFFGGB.",
+    ".AFFFFFGGCCCFFFFFGGCCCBCCCCCCBCCFFFFFGGCCCFFFFFGGB.",
+    ".ACFFGGGBCCCCFFGGGCCCCBCCCCCCBCCCFFGGGCCCCCFFGGGCB.",
+    ".ACCGGGCBCCCCCGGGCCCCCBCCCCCCBCCCCGGGCCCCCCBGGGCCB.",
+    ".ACCCCCCBCCCCCCBCCCCCCBCCCCCCBCCCCCCBCCCCCCBCCCCCB.",
+    ".ABBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB.",
+    "...HHH...HHH...HHH...HHH...HHH...HHH...HHH...HHH...",
+    "..................................................."
+  ],
+  "anchors": []
+}
