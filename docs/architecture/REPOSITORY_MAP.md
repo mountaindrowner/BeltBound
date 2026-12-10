@@ -91,6 +91,7 @@ node_modules/                     [G,L]
 - `content/portraits.json` [T] speaker → portrait and expressions
 - `src/app/front-end.ts`, `src/render/{cinematic,intro-scenes,intro-script,intro-magic,wordmark,cover-fit,sky-body}.ts`, `src/ui/{title,coach,portraits}.ts`, `src/ui/{front-end,coach}.css`, `src/application/{coach,save-summary}.ts` [T]
 - `docs/design/` [T] design notes for owner decisions (planet interactions; future mini-games and cargo hold)
+- `docs/design/ship-scale/` [T] every ship, station and home building at the same scale, with the size findings and a proposal (2026-12-10)
 - `docs/adr/0002-living-sky-bodies.md` [T]
 - `docs/adr/0003-magitech-direction.md` [T] Magitech direction: the whole Reach in science-fantasy dress with the same mechanics (owner, 2026-12-06); phases in `docs/design/magitech/RETROFIT_PLAN.md`
 - `docs/testing/evidence/m5-art/` [R] screenshots of portraits, coach card, replay and intro beats

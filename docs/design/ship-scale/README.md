@@ -1,0 +1,44 @@
+# Ship scale: how big every ship is, next to each other (2026-12-10, lead)
+
+Owner, 2026-12-10: "I'd also like to see the proportions of each ship ... compared to each other ... whether some of them are too small ... what's our smallest ship compared to our large ship, and in that lane, and how they should be increasing. What's a human in scale."
+
+The pictures are drawn from the game's own sprite atlas (`public/assets/sprites.png`) at true game pixels, cropped to the drawn ship, scaled by whole numbers only. The camera never zooms (`src/render/flight-camera.ts`), so a ship's length in pixels is its size on screen; the phone view is 480 to 640 x 270 game pixels (`src/render/pixel-math.ts`).
+
+- `lineup-by-class.png`: every flown hull by class, cheapest first, all at 2x.
+- `lineup-smallest-to-largest.png`: ships, stations, a large rock and two home-rock buildings, smallest to largest, at 2x.
+- `on-screen-3x.png`: Dock Nine, Kestrel, Mule, Titan and Dominion on the real 480 x 270 screen.
+- `person-8x.png`: a person at 1 pixel = 1 metre, beside the Kestrel and the Gnat.
+
+They are a one-off review render (a scratch script, not a project tool); regenerate from the atlas if the hulls change.
+
+## What the numbers say (drawn length in game pixels)
+
+| Class | Range | Ships, cheapest first |
+|---|---|---|
+| Small | 26 to 48 | Gnat 26, Kestrel 48, Pipit 34, Burro 40, Needle 45 |
+| Medium | 51 to 68 | Mole 51, Sifter 59, Lantern 53, Jackal 53, Mule 68, Wasp 55, Shade 57, Tern 58, Osprey 59, Manta 60 |
+| Heavy | 72 to 107 | Dredger 81, Atlas 97, Specter 72, Hammerhead 94, Hearth 88, Bastion 84, Nomad 96, Chimera 90, Reliquary 86, Titan 107 |
+| Capital | 145 to 178 | Leviathan 145, Forge Ark 165, Mothership 153, Worldbreaker 173, Dominion 178, Meridian One 162 |
+| World | | Refinery 12, shipyard 16, large rock 52, Dock Nine 96, Freeport 102, Helix gate 110 |
+
+- **Smallest to largest:** the Gnat is 26 long and the Dominion 178, about 7 times as long and some 40 times the area.
+- **The starter is the biggest small ship.** The Kestrel (48) is longer than most mediums' widths and only 3 to 5 pixels shorter than the Mole, Lantern and Jackal. Upgrading from the Kestrel to a medium barely grows the ship on screen.
+- **Mediums are bunched.** Eight of ten mediums sit between 51 and 60. Only the Mule (68) reads as a step up.
+- **The tiers overlap at the edges.** The Specter (heavy, 72) is about the size of the Mule (medium, 68); the Dredger (81) is the next step.
+- **Stations are smaller than big ships.** Dock Nine (96) is shorter than the Titan (107) and about half a capital. Every capital and the biggest heavies would dwarf the station they dock at.
+- **Home-rock buildings are tiny.** A shipyard is 16 x 22 and a refinery 12 x 18: smaller than the Gnat, though the shipyard is meant to build ships.
+- **A person.** The game has never fixed a scale. At 1 pixel = 1 metre (proposed), a person is 2 pixels tall, the Gnat is a 26 m skiff, the Kestrel 48 m and the Dominion 178 m. At half a metre per pixel the capitals would be under 90 m, too small for warships.
+- **On the phone,** the Kestrel fills about a sixth of the screen's height and the Dominion two thirds.
+
+## Proposal (owner decides)
+
+1. **Fix the scale at 1 pixel = 1 metre** for ships, stations and buildings, so sizes can be reasoned about.
+2. **Make each class a clear step up from the last** by growing the bunched mediums and the small heavies, not by shrinking the starters (they must stay readable on a phone):
+   - Small: 26 to 48 (as now).
+   - Medium: 60 to 76. Grow Mole, Lantern, Jackal, Wasp, Shade, Tern, Sifter and Osprey by 4 to 12 pixels each.
+   - Heavy: 88 to 124. Grow Specter, Dredger, Bastion and Reliquary.
+   - Capital: 150 to 200 (as now; much more would fill the phone's 270-pixel height).
+3. **Grow by redrawing, not by stretching.** A bigger ship gets more detail at the same pixel size (masterplan §07); doubling pixels would break the art style. Each grown hull also needs its hardpoints, main mount, collision size and ship-life parts redone.
+4. **Stations and home buildings:** separate question. Either draw stations bigger than any ship that docks there (around 200 or more, as multi-part sprites), or accept that stations and buildings are shown smaller than life.
+
+Rough cost: 3 to 6 hours a hull to enlarge and re-cut its moving parts, about 40 to 70 hours for the 12 hulls named in step 2. Stations are a separate estimate. Nothing is resized yet.
