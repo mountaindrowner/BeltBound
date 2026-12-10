@@ -3362,6 +3362,9 @@ export class FlightScene extends Phaser.Scene {
       scanning: !docked && ((this.pulseAge !== null && this.pulseAge < LIFE_SCAN_S) || state.scanner.deep !== null),
       combat: !docked && (fired || (state.combat.firing && hostileById(state, state.target) !== null) || engaged),
       warp: this.laneTransit,
+      // M7-SHIP-LIFE-03: a hostile selected as the target (the lock the reticle draws), and a boarding link running.
+      locked: !docked && hostileById(state, state.target) !== null,
+      boarding: !docked && state.boarding !== null,
       fold: !paused && ev.fold,
       cast: !paused && ev.cast,
       launch: !paused && ev.launch,

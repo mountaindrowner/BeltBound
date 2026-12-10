@@ -1,0 +1,79 @@
+{
+  "note": "Mole (Union Works prospector) ship life, M7-SHIP-LIFE-03, written with the v2 vocabulary (docs/design/ship-life/motion-vocabulary.md). The hull cut into its own parts: the two cutters hung from the ends of the hazard-banded gantry (with their stalks), the two ochre cargo cages down the flanks and the two thruster pods on the aft crossbar; the gantry, struts, cockpit, hopper and crossbar are the core (the main gun sits on the spine, on the core). Its own move: mining, the two cutters take turns, one biting while the other lifts to clear its chips, so the gantry carries an even load. Moves are whole pixels at full strength; y runs toward the stern. Candidate art until the owner approves it.",
+  "approval": "candidate",
+  "hull": "hull.union.mole",
+  "feel": {
+    "note": "Union Works prospector: heavy like the Burro, a soft spring drawn on twos with a sticky pixel that swings a pixel past and clunks back; the starboard cutter is timed half a chatter behind the port one so the pair alternate.",
+    "hz": 2.2,
+    "damping": 0.32,
+    "hold": 2,
+    "stick": 0.1,
+    "turnFull": 2.2,
+    "accelFull": 150
+  },
+  "parts": [
+    {
+      "id": "cutterL",
+      "note": "The cutter hung from the port end of the gantry, with its stalk (the mining tool rides it): reaches a pixel forward speeding up and sits back slowing down, swings to the outside of a turn and away from a slide, a beat after the hull; it stretches from the gantry, never comes away. Mining (its own move): both cutters reach two pixels down onto the rock and take turns, one biting a pixel deeper while the other lifts to clear its chips, every 0.36 s; the gantry takes an even load and one cutter is always on the rock. Drawn up a pixel to dock, for a jump and parked. A side RCS port on its outer face (nose puffs).",
+      "rects": [[4, 0, 9, 7], [6, 8, 8, 8]],
+      "mirror": "cutterR",
+      "mirrorLagMs": 180,
+      "lagMs": 60,
+      "z": 1,
+      "pivot": [7, 9],
+      "max": 2,
+      "gap": "stretch",
+      "surge": { "dy": -1 },
+      "brake": { "dy": 1 },
+      "turn": { "dx": -1 },
+      "strafe": { "dx": -1 },
+      "hit": 1,
+      "modes": {
+        "mining": { "dy": -1, "pulse": { "move": { "dy": -1 }, "periodMs": 360 } },
+        "dock": { "dy": 1 },
+        "warp": { "dy": 1 },
+        "park": { "dy": 1 }
+      },
+      "vents": [{ "at": [4, 3], "dir": "left", "size": 2 }]
+    },
+    {
+      "id": "cageL",
+      "note": "The ochre cargo cage down the port flank: a pixel forward speeding up and back slowing down, a beat after the cutters; it sags a pixel back as the hold fills (the ore in it is heavy) and settles a pixel on its clamps when parked; it rattles on a hit.",
+      "rects": [[13, 20, 17, 39]],
+      "mirror": "cageR",
+      "mirrorLagMs": 50,
+      "lagMs": 100,
+      "z": 1,
+      "pivot": [15, 30],
+      "max": 1,
+      "gap": "stretch",
+      "surge": { "dy": -1 },
+      "brake": { "dy": 1 },
+      "cargo": { "dy": 1 },
+      "hit": 1,
+      "modes": { "park": { "dy": 1 } }
+    },
+    {
+      "id": "thrL",
+      "note": "The thruster pod on the port end of the aft crossbar, fuel tank and bell: tucks a pixel up under thrust, drops a pixel back braking, kicks on a boost and gimbals a pixel into a turn under thrust; braces a pixel out to mine (the ship holds still against the cutters); badly damaged, the port pod hangs crooked off the crossbar. A side RCS port on its outer face (tail puffs) and a retro port on its nose.",
+      "rects": [[4, 37, 10, 50], [11, 37, 11, 39], [11, 44, 11, 50]],
+      "mirror": "thrR",
+      "mirrorLagMs": 40,
+      "z": 0,
+      "pivot": [8, 44],
+      "max": 1,
+      "gap": "stretch",
+      "surge": { "dy": -1 },
+      "brake": { "dy": 1 },
+      "boost": { "dy": 1 },
+      "vector": { "dx": 1 },
+      "damage": { "dy": 1, "lean": -1 },
+      "hit": 1,
+      "modes": { "mining": { "dx": -1 } },
+      "vents": [
+        { "at": [4, 40], "dir": "left", "size": 2 },
+        { "at": [5, 37], "dir": "fore", "size": 2 }
+      ]
+    }
+  ]
+}

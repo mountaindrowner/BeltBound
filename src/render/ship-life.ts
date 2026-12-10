@@ -9,7 +9,7 @@
  * (art/recipes/ship-life/<hull>.json); each part has a hinge and a response profile. Here what the scene already knows
  * about the ship becomes four kinds of move:
  * - continuous responses (surge, brake, turn, thrust vectoring, strafe roll, heat, cargo, the Arcshell refilling, low
- *   hull): smoothed signals that each part follows on a damped spring stepped at a fixed 60 Hz from the render clock;
+ *   hull, and from M7-SHIP-LIFE-03 a target lock and a boarding link): smoothed signals that each part follows on a damped spring stepped at a fixed 60 Hz from the render clock;
  * - mode shifts (warp, dock, mining, scan, combat, cruise, park): one held pose at a time, entered on an eased curve
  *   with a settle past the mark, parts arriving in turn by their lag, computed from the render clock alone;
  * - one-shot reflexes (recoil, missile launch, hit, near miss, rock shudder, spell cast, dodge snap, boost and strafe
@@ -95,8 +95,8 @@ export const PUFF = {
 } as const;
 
 /** Signal channels kept in the history ring. */
-const SIG = { surge: 0, brake: 1, turn: 2, strafe: 3, damage: 4, idle: 5, boost: 6, recoil: 7, hitX: 8, hitY: 9, wobble: 10, heat: 11, cargo: 12, ward: 13, cast: 14, launch: 15, dodge: 16, bumpX: 17, bumpY: 18, slam: 19, strafeKick: 20 } as const;
-const NSIG = 21;
+const SIG = { surge: 0, brake: 1, turn: 2, strafe: 3, damage: 4, idle: 5, boost: 6, recoil: 7, hitX: 8, hitY: 9, wobble: 10, heat: 11, cargo: 12, ward: 13, cast: 14, launch: 15, dodge: 16, bumpX: 17, bumpY: 18, slam: 19, strafeKick: 20, lock: 21, board: 22 } as const;
+const NSIG = 23;
 /** Components of a part's pose: dx, dy, lean, sweep, flare. */
 const NC = 5;
 /** Modes, by index in LIFE_MODES. */
@@ -133,6 +133,12 @@ export interface LifeCues {
   readonly cast?: boolean;
   readonly launch?: boolean;
   readonly dodge?: number;
+  /**
+   * M7-SHIP-LIFE-03: a hostile is locked as the target (the selected target is a hostile), and a boarding link is
+   * running from this ship. Held information, like the Arcshell refilling: shown under Reduce motion too.
+   */
+  readonly locked?: boolean;
+  readonly boarding?: boolean;
   /** This frame: a rock bump (world angle toward the rock, atan2 as `hitFrom`, and 0..1 how hard) and a near miss (world angle of the side it passed). */
   readonly bumpFrom?: number | null;
   readonly bumpPower?: number;
@@ -207,6 +213,8 @@ export interface LifeState {
   heat: number;
   cargo: number;
   ward: number;
+  lock: number;
+  board: number;
   accLong: number;
   accLat: number;
   rate: number;
@@ -309,6 +317,8 @@ export function createLife(life: RegistryLife): LifeState {
     heat: 0,
     cargo: 0,
     ward: 0,
+    lock: 0,
+    board: 0,
     accLong: 0,
     accLat: 0,
     rate: 0,
@@ -367,7 +377,7 @@ export function restLife(s: LifeState): void {
   s.tiny.fill(0);
   s.tinyLeft.fill(0);
   s.puffAge.fill(-1);
-  s.surge = s.brake = s.turn = s.strafe = s.heat = s.cargo = s.ward = s.accLong = s.accLat = s.rate = s.idle = 0;
+  s.surge = s.brake = s.turn = s.strafe = s.heat = s.cargo = s.ward = s.lock = s.board = s.accLong = s.accLat = s.rate = s.idle = 0;
   s.boostKick = s.shot = s.hitX = s.hitY = s.launchKick = s.dodgeKick = s.bumpX = s.bumpY = s.slamKick = 0;
   s.strafeAge = s.castAge = s.bumpStep = -1;
   s.mode = s.wish = -1;
@@ -481,7 +491,12 @@ export function stepLife(s: LifeState, input: LifeInput): boolean {
   s.cargo = reduced ? cargo : ease(s.cargo, cargo, dt, LIFE.cargoMs);
   const ward = !dead && input.wardCharging ? 1 : 0;
   s.ward = reduced ? ward : ease(s.ward, ward, dt, LIFE.wardMs);
-  const busy = thrust > 0.08 || slowing > 0.08 || Math.abs(turnNow) > 0.08 || Math.abs(slide) > 0.15 || input.dock > 0.05 || input.mining === true || input.scanning === true || input.combat === true;
+  // M7-SHIP-LIFE-03: a lock and a boarding link follow at the Arcshell vanes' pace.
+  const lock = !dead && input.locked ? 1 : 0;
+  s.lock = reduced ? lock : ease(s.lock, lock, dt, LIFE.wardMs);
+  const board = !dead && input.boarding ? 1 : 0;
+  s.board = reduced ? board : ease(s.board, board, dt, LIFE.wardMs);
+  const busy = thrust > 0.08 || slowing > 0.08 || Math.abs(turnNow) > 0.08 || Math.abs(slide) > 0.15 || input.dock > 0.05 || input.mining === true || input.scanning === true || input.combat === true || input.locked === true || input.boarding === true;
   s.quietMs = busy || dead ? 0 : s.quietMs + dt;
   s.idle = reduced ? 0 : ease(s.idle, s.quietMs > LIFE.idleAfterMs ? 1 : 0, dt, s.quietMs > LIFE.idleAfterMs ? LIFE.idleRiseMs : LIFE.signalMs);
   const share = input.speedShare ?? 0;
@@ -607,6 +622,8 @@ export function stepLife(s: LifeState, input: LifeInput): boolean {
     hist[row + SIG.heat] = s.heat;
     hist[row + SIG.cargo] = s.cargo;
     hist[row + SIG.ward] = s.ward;
+    hist[row + SIG.lock] = s.lock;
+    hist[row + SIG.board] = s.board;
     // The STRAFE kick: held, then eased off; the slide adds to it.
     let kickEnv = 0;
     if (s.strafeAge >= 0) {
@@ -703,6 +720,8 @@ function stepParts(s: LifeState, reduced: boolean): void {
     addMove(target, p.heat, h[row + SIG.heat]!);
     addMove(target, p.cargo, h[row + SIG.cargo]!);
     addMove(target, p.ward, h[row + SIG.ward]!);
+    addMove(target, p.lock, h[row + SIG.lock]!);
+    addMove(target, p.board, h[row + SIG.board]!);
     if (!reduced) addMove(target, p.cast, h[row + SIG.cast]!);
     if (p.idle) {
       const level = h[row + SIG.idle]!;
@@ -1068,7 +1087,7 @@ export function lifeMountShift(s: LifeState, owner: Int16Array, size: readonly [
 
 /** The most each part can move (its max, plus a flare's split), over every channel, reflex and mode, for the ward extents. */
 export function lifeReach(p: RegistryLifePart): { readonly x: number; readonly y: number } {
-  const moves: (LifeMove | null | undefined)[] = [p.surge, p.brake, p.turn, p.strafe, p.damage, p.vector, p.heat, p.cargo, p.ward, p.boost, p.recoil, p.launch, p.cast, p.dodge, p.idle?.move ?? null];
+  const moves: (LifeMove | null | undefined)[] = [p.surge, p.brake, p.turn, p.strafe, p.damage, p.vector, p.heat, p.cargo, p.ward, p.lock, p.board, p.boost, p.recoil, p.launch, p.cast, p.dodge, p.idle?.move ?? null];
   for (const pose of p.modes) if (pose) moves.push(pose.move, pose.pulse?.move ?? null);
   let x = 0;
   let y = 0;

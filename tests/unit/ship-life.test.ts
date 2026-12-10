@@ -582,3 +582,100 @@ describe('ship life v2: modes, channels, reflexes and puffs', () => {
     expect(go.shown[nac * 5 + 1]).toBeLessThan(0);
   });
 });
+
+/** M7-SHIP-LIFE-03: the four medium hulls, made with the v2 vocabulary from the start. */
+const MEDIUM = ['hull.union.mole', 'hull.ragline.sifter', 'hull.ragline.shade', 'hull.helix.tern'];
+/** A part's shown pose component k (0 dx, 1 dy, 2 lean, 3 sweep, 4 flare). */
+const poseOf = (s: LifeState, life: RegistryLife, id: string, k: number): number => s.shown[partIndex(life, id) * 5 + k]!;
+
+describe('ship life v2 finished on the next eight, and the four medium hulls (M7-SHIP-LIFE-03)', () => {
+  it('compiles the four medium hulls as candidates, and every one of the twelve has side jets and a retro port on its parts', () => {
+    const ids = living.map(([id]) => id);
+    for (const id of MEDIUM) {
+      expect(ids, id).toContain(id);
+      expect(registry.sprites[id]!.life!.parts.length, id).toBeGreaterThanOrEqual(4);
+      expect(registry.sprites[id]!.approval, id).toBe('candidate');
+    }
+    for (const id of [...SECOND_BATCH, ...MEDIUM]) {
+      const vents = lifeOf(id).vents;
+      expect(vents.some((v) => v.dir === 'left' || v.dir === 'right'), `${id} side jet`).toBe(true);
+      expect(vents.some((v) => v.dir === 'fore'), `${id} retro port`).toBe(true);
+      expect(vents.every((v) => v.part !== 'core'), `${id} vents ride parts`).toBe(true);
+    }
+  });
+
+  it('holds a target lock and a boarding link on the parts that answer them, Reduce motion too, and lets go after', () => {
+    const cases: [string, string, number, number, Partial<LifeInput>][] = [
+      ['hull.ragline.gnat', 'plate', 1, -1, { locked: true }],
+      ['hull.ragline.gnat', 'plate', 0, -1, { locked: true }],
+      ['hull.helix.tern', 'gunL', 0, 1, { locked: true }],
+      ['hull.helix.tern', 'gunR', 0, -1, { locked: true }],
+      ['hull.ragline.jackal', 'claw', 1, -2, { boarding: true }],
+      ['hull.ragline.jackal', 'jawL', 0, 1, { boarding: true }],
+    ];
+    for (const [id, part, k, want, cue] of cases) {
+      const life = lifeOf(id);
+      for (const reducedMotion of [false, true]) {
+        const s = createLife(life);
+        const held = fly(s, 1200, () => ({}), { ...still, ...cue, reducedMotion });
+        expect(poseOf(s, life, part, k), `${id} ${part}${reducedMotion ? ' (reduced)' : ''}`).toBe(want);
+        fly(s, 1500, () => ({ locked: false, boarding: false }), held);
+        // Let go (the Gnat's plate may be breathing again once the ship is quiet, so only: no longer held).
+        expect(poseOf(s, life, part, k), `${id} ${part} lets go`).not.toBe(want);
+      }
+      // Nothing else on a hull with no lock or boarding move answers them.
+      const none = createLife(lifeOf('hull.union.mole'));
+      fly(none, 1200, () => ({}), { ...still, ...cue });
+      expect(atRest(none)).toBe(true);
+    }
+  });
+
+  it("makes each hull's own move: the Mole's cutters alternate, the Wasp's flats open two detents, the Lantern's dish leads the turn", () => {
+    const mole = lifeOf('hull.union.mole');
+    const { frames } = intoMode(mole, 'mining', 2400, false);
+    const L = partIndex(mole, 'cutterL');
+    const R = partIndex(mole, 'cutterR');
+    expect(frames.some((f) => f[L * 5 + 1] !== f[R * 5 + 1]), 'cutters out of step').toBe(true);
+    expect(frames.some((f) => f[L * 5 + 1] === -2 || f[R * 5 + 1] === -2), 'a cutter bites').toBe(true);
+
+    const wasp = lifeOf('hull.helix.wasp');
+    const hot = createLife(wasp);
+    fly(hot, 1500, () => ({}), { ...still, heat: 1 });
+    expect(poseOf(hot, wasp, 'flatL', 0)).toBe(-2);
+    expect(poseOf(hot, wasp, 'flatR', 0)).toBe(2);
+
+    const lantern = lifeOf('hull.vela.lantern');
+    const right = createLife(lantern);
+    fly(right, 400, (p) => ({ heading: p.heading + 0.04 }));
+    const left = createLife(lantern);
+    fly(left, 400, (p) => ({ heading: p.heading - 0.04 }));
+    expect(poseOf(right, lantern, 'dish', 0)).toBeGreaterThan(0);
+    expect(poseOf(left, lantern, 'dish', 0)).toBe(-poseOf(right, lantern, 'dish', 0));
+  });
+
+  it("the Shade folds only its original nacelle at cruise; the Mule's dock wave runs fore to aft; the Burro forks at the dock; the Sifter's crane hauls", () => {
+    const shade = lifeOf('hull.ragline.shade');
+    const go = createLife(shade);
+    fly(go, 2100, (p) => ({ throttle: 1, vy: p.vy - 2, speedShare: 0.9 }));
+    expect(lifeMode(go)).toBe('cruise');
+    expect(poseOf(go, shade, 'nacelle', 0)).toBe(1);
+    // The welded pylon cannot fold (and has no thrust move): it stays put.
+    for (let k = 0; k < 5; k++) expect(poseOf(go, shade, 'pylon', k), `pylon k${k}`).toBe(0);
+
+    const mule = lifeOf('hull.union.mule');
+    const docking = intoMode(mule, 'dock', 1300, false);
+    const firstDown = (id: string): number => docking.frames.findIndex((f) => f[partIndex(mule, id) * 5 + 1] === 1);
+    expect(firstDown('rack1L')).toBeGreaterThanOrEqual(0);
+    expect(firstDown('rack1L')).toBeLessThan(firstDown('rack5L'));
+
+    const burro = lifeOf('hull.union.burro');
+    const forks = intoMode(burro, 'dock', 2400, false).frames.map((f) => f[partIndex(burro, 'prongL') * 5 + 1]);
+    expect(forks).toContain(-1);
+    expect(forks.slice(80)).toContain(0);
+
+    const sifter = lifeOf('hull.ragline.sifter');
+    const hauls = intoMode(sifter, 'mining', 2400, false).frames.map((f) => String([f[partIndex(sifter, 'clamp') * 5], f[partIndex(sifter, 'clamp') * 5 + 1]]));
+    expect(hauls).toContain('1,-1');
+    expect(hauls).toContain('0,0');
+  });
+});

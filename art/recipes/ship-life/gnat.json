@@ -1,5 +1,5 @@
 {
-  "note": "Gnat (Ragline scavengers) ship life, M7-SHIP-LIFE-02. The swarm skiff cut into its own parts: the welded autocannon boom on the starboard side, the scrap plate bolted over the port side and the one thruster; the stolen cockpit pod and its bare rails are the core (the main gun sits on the pod, on the core). Asymmetric, so nothing is mirrored. Moves are whole pixels at full strength; y runs toward the stern. Candidate art until the owner approves it.",
+  "note": "Gnat (Ragline scavengers) ship life, M7-SHIP-LIFE-02. The swarm skiff cut into its own parts: the welded autocannon boom on the starboard side, the scrap plate bolted over the port side and the one thruster; the stolen cockpit pod and its bare rails are the core (the main gun sits on the pod, on the core). Asymmetric, so nothing is mirrored. Moves are whole pixels at full strength; y runs toward the stern. M7-SHIP-LIFE-03 finishes v2: welded side and retro jets on the plate, the boom and the thruster, and its own move: on a target lock the scrap plate swings a pixel forward and out on its bolts, flared over the pod's flank like a raised shield before the run (the hackle). Candidate art until the owner approves it.",
   "approval": "candidate",
   "hull": "hull.ragline.gnat",
   "feel": {
@@ -14,7 +14,7 @@
   "parts": [
     {
       "id": "boom",
-      "note": "The autocannon boom welded to the starboard rail (two gun mounts ride it): flicks a pixel forward speeding up and back slowing down, its muzzle end swings out of a turn (a lean about its root), kicks back on every shot and twitches at idle. v2: in a fight it jitters a pixel between shots; scanning it swings slowly side to side.",
+      "note": "The autocannon boom welded to the starboard rail (two gun mounts ride it): flicks a pixel forward speeding up and back slowing down, its muzzle end swings out of a turn (a lean about its root), kicks back on every shot and twitches at idle. v2: in a fight it jitters a pixel between shots; scanning it swings slowly side to side. M7-SHIP-LIFE-03: a side jet welded to its root and a retro jet by the muzzle.",
       "rects": [[17, 0, 21, 17]],
       "z": 1,
       "pivot": [19, 18],
@@ -27,11 +27,15 @@
       "recoil": { "dy": 1 },
       "hit": 2,
       "idle": { "move": { "lean": 1 }, "periodMs": 1100, "phase": 0 },
-      "modes": { "combat": { "pulse": { "move": { "dx": 1 }, "periodMs": 380 } }, "scan": { "lean": -1, "pulse": { "move": { "lean": 2 }, "periodMs": 1800 } } }
+      "modes": { "combat": { "pulse": { "move": { "dx": 1 }, "periodMs": 380 } }, "scan": { "lean": -1, "pulse": { "move": { "lean": 2 }, "periodMs": 1800 } } },
+      "vents": [
+        { "at": [21, 11], "dir": "right", "size": 2 },
+        { "at": [20, 2], "dir": "fore", "size": 1 }
+      ]
     },
     {
       "id": "plate",
-      "note": "The scrap plate bolted over the port side, with its chipped stone and the port gun: a beat late on every move, it rattles on a hit and on a stop; badly damaged it hangs off its bolts. v2: lifts a pixel like a hackle in a fight.",
+      "note": "The scrap plate bolted over the port side, with its chipped stone and the port gun: a beat late on every move, it rattles on a hit and on a stop; badly damaged it hangs off its bolts. v2: lifts a pixel like a hackle in a fight. M7-SHIP-LIFE-03, its own move (the hackle): a hostile locked as the target, the plate swings a pixel forward and a pixel out on its bolts, flared over the pod's flank: the only armour the skiff has, raised before the run (it stays square, so nothing gapes). A side jet on its outer face, a retro jet on its fore corner.",
       "rects": [[3, 8, 7, 19], [8, 9, 12, 11], [8, 18, 10, 19]],
       "lagMs": 50,
       "z": 1,
@@ -45,11 +49,16 @@
       "damage": { "dy": 1, "lean": -1 },
       "hit": 1,
       "idle": { "move": { "dy": 1 }, "periodMs": 1500, "phase": 0.4 },
-      "modes": { "combat": { "dy": -1 } }
+      "modes": { "combat": { "dy": -1 } },
+      "lock": { "dx": -1, "dy": -1 },
+      "vents": [
+        { "at": [3, 10], "dir": "left", "size": 2 },
+        { "at": [6, 8], "dir": "fore", "size": 1 }
+      ]
     },
     {
       "id": "thr",
-      "note": "The one standard thruster: tucks a pixel up under the pod under thrust, drops back braking, kicks on a boost and gimbals a pixel into a turn.",
+      "note": "The one standard thruster: tucks a pixel up under the pod under thrust, drops back braking, kicks on a boost and gimbals a pixel into a turn. M7-SHIP-LIFE-03: a side jet each side of its bell (the tail puffs of a turn).",
       "rects": [[8, 21, 15, 25]],
       "z": -1,
       "pivot": [12, 23],
@@ -59,7 +68,11 @@
       "brake": { "dy": 1 },
       "turn": { "dx": 1 },
       "boost": { "dy": 1 },
-      "hit": 1
+      "hit": 1,
+      "vents": [
+        { "at": [8, 22], "dir": "left", "size": 1 },
+        { "at": [15, 22], "dir": "right", "size": 1 }
+      ]
     }
   ]
 }

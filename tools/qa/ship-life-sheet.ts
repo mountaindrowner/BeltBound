@@ -6,12 +6,13 @@
  * game runs (src/render/ship-life.ts: stepLife, composeLife, forEachPuff). Writes to
  * docs/testing/evidence/m7-ship-life-v2/ (or `out-dir`):
  * - `<ship>-strip-1x.png` and `<ship>-strip-4x.png`: every motion of the vocabulary (docs/design/ship-life/
- *   motion-vocabulary.md) on four labelled rows: continuous responses, modes, reflexes and thruster puffs;
+ *   motion-vocabulary.md) on four labelled rows: continuous responses (with M7-SHIP-LIFE-03's target lock and
+ *   boarding link), modes, reflexes and thruster puffs;
  * - `<ship>-moves.txt`: each moment's pixel moves per part, and checks: the rest frame is the atlas sprite exactly,
  *   every frame is palette-only with hard alpha, under Reduce motion the modes reach the same pose without passing it,
  *   reflexes stay within a pixel and the puffs still fire;
  * - with `frames-dir`: a numbered PNG per frame of the tour (rest, cruise, combat, mining, scan, dock, warp; 30 fps,
- *   3x, labelled, with puffs) for tools/qa/ship-life-gif.py;
+ *   3x, labelled, with puffs; the fight locked on, then a boarding link) for tools/qa/ship-life-gif.py;
  * - with more than one ship: `contact-sheet-1x.png`, every ship's moments at game size, one row per ship.
  * `-` skips the tour frames; the ship list (short names) picks ships, all of them by default (M7-SHIP-LIFE-02).
  * The pixels are the sprite's own colours (the game also lights them by the sector's star); puffs use the player's
@@ -47,6 +48,11 @@ const ALL_SHIPS: readonly [string, string][] = [
   ['mule', 'hull.union.mule'],
   ['wasp', 'hull.helix.wasp'],
   ['osprey', 'hull.tessel.osprey'],
+  // M7-SHIP-LIFE-03: the four medium hulls, written with the v2 vocabulary from the start.
+  ['mole', 'hull.union.mole'],
+  ['sifter', 'hull.ragline.sifter'],
+  ['shade', 'hull.ragline.shade'],
+  ['tern', 'hull.helix.tern'],
 ];
 const SHIPS = ALL_SHIPS.filter(([short]) => PICK === null || PICK.has(short));
 if (SHIPS.length === 0) throw new Error(`no ship matches ${process.argv[4]}`);
@@ -219,6 +225,9 @@ const ROWS: readonly { readonly title: string; readonly moments: readonly Moment
       { name: 'heat shimmer', run: (f) => ((f.cues = { heat: 0.95 }), f.fly(900, {}), keep(f, 200, {}, 'peak')) },
       { name: 'hold full', run: (f) => ((f.cues = { cargo: 1 }), f.fly(1500, {}), snap(f)) },
       { name: 'arcshell refill', run: (f) => ((f.cues = { wardCharging: true }), f.fly(900, {}), snap(f)) },
+      // M7-SHIP-LIFE-03: a hostile locked as the target, and a boarding link running.
+      { name: 'target lock', run: (f) => ((f.cues = { locked: true }), f.fly(900, {}), snap(f)) },
+      { name: 'boarding', run: (f) => ((f.cues = { boarding: true }), f.fly(900, {}), keep(f, 600, {}, 'peak')) },
       { name: 'damaged', stage: 2, run: (f) => (f.fly(1500, { stage: 2 }), snap(f)) },
     ],
   },
@@ -321,6 +330,52 @@ const movesOf = (meta: RegistrySprite, shown: Int8Array): string => {
   return moved.length === 0 ? 'rest' : moved.join('; ');
 };
 
+/**
+ * Tearing at 1x (M7-SHIP-LIFE-03): the pose (no puffs) against the rest pose. A piece that comes away (more
+ * 8-connected pieces of opaque pixels than at rest), or a hole (a pixel opaque at rest, transparent now, with opaque
+ * pixels on three or four sides). Returns a line to log, or null when whole.
+ */
+function tears(pose: Raster, rest: Raster): string | null {
+  const pieces = (r: Raster): number => {
+    const seen = new Uint8Array(r.width * r.height);
+    let n = 0;
+    for (let i = 0; i < seen.length; i++) {
+      if (seen[i] || r.data[i * 4 + 3] === 0) continue;
+      n++;
+      const stack = [i];
+      seen[i] = 1;
+      while (stack.length > 0) {
+        const j = stack.pop()!;
+        const x = j % r.width;
+        const y = Math.floor(j / r.width);
+        for (let dy = -1; dy <= 1; dy++)
+          for (let dx = -1; dx <= 1; dx++) {
+            const nx = x + dx;
+            const ny = y + dy;
+            if (nx < 0 || ny < 0 || nx >= r.width || ny >= r.height) continue;
+            const k = ny * r.width + nx;
+            if (!seen[k] && r.data[k * 4 + 3] !== 0) {
+              seen[k] = 1;
+              stack.push(k);
+            }
+          }
+      }
+    }
+    return n;
+  };
+  const a = (r: Raster, x: number, y: number): boolean => x >= 0 && y >= 0 && x < r.width && y < r.height && r.data[(y * r.width + x) * 4 + 3] !== 0;
+  const holes: string[] = [];
+  for (let y = 0; y < pose.height; y++)
+    for (let x = 0; x < pose.width; x++) {
+      if (a(pose, x, y) || !a(rest, x, y)) continue;
+      if ([a(pose, x - 1, y), a(pose, x + 1, y), a(pose, x, y - 1), a(pose, x, y + 1)].filter(Boolean).length >= 3) holes.push(`${x},${y}`);
+    }
+  const now = pieces(pose);
+  const was = pieces(rest);
+  const out = [now > was ? `COMES AWAY: ${now} pieces (rest ${was})` : '', holes.length > 0 ? `HOLES: ${holes.length} (${holes.slice(0, 4).join(' ')})` : ''].filter(Boolean);
+  return out.length === 0 ? null : out.join('; ');
+}
+
 /** Reduce motion checks: each mode reaches its settled pose without passing it, reflexes stay within a pixel, puffs fire. */
 function reduceChecks(meta: RegistrySprite): string[] {
   const out: string[] = [];
@@ -408,6 +463,9 @@ for (const [short, id] of SHIPS) {
       lines.push(`${row.title} / ${m.name}: ${movesOf(meta, s.shown)}${s.puffs.length ? `; puffs ${s.puffs.length / 3} px` : ''}${lifeMode(f.life) ? ` [mode ${lifeMode(f.life)}]` : ''}`);
       for (const c of r.colours()) if (!allowed.has(c)) lines.push(`  NOT PALETTE: ${c}`);
       if (r.hasPartialAlpha()) lines.push('  PARTIAL ALPHA');
+      // M7-SHIP-LIFE-03, the 1x check for tearing: no piece comes away from the hull, no hole opens in it.
+      const torn = tears(compose(meta, layers, { shown: s.shown, puffs: [] }, null), restPose);
+      if (torn) lines.push(`  ${torn}`);
     }
     rows.push({ title: row.title, frames });
   }
@@ -459,7 +517,7 @@ for (const [short, id] of SHIPS) {
     f.fly(2200, { throttle: 1, accel: 80 }, grab);
     f.fly(600, { throttle: 0.8 }, grab);
     at('combat');
-    f.cues = { combat: true };
+    f.cues = { combat: true, locked: true };
     f.fly(500, { braking: true, accel: -150 }, grab);
     for (let k = 0; k < 3; k++) f.fly(300, { shot: true, throttle: 0.4 }, grab);
     at('combat: strafe');
@@ -469,6 +527,10 @@ for (const [short, id] of SHIPS) {
     at('combat: turn');
     f.fly(500, { turn: -2.6, throttle: 0.6 }, grab);
     f.fly(400, {}, grab);
+    // M7-SHIP-LIFE-03: a boarding link from this ship (the Jackal's claw), still locked on.
+    at('combat: boarding');
+    f.cues = { combat: true, locked: true, boarding: true };
+    f.fly(1400, {}, grab);
     at('mining');
     f.cues = { mining: true };
     f.fly(2400, {}, grab);

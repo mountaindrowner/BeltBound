@@ -1,5 +1,5 @@
 {
-  "note": "Jackal (Ragline, Red Wake rigging) ship life, M7-SHIP-LIFE-02. The boarding raider cut into its own parts: the port boarding claw (its two jaws, its housing and the strut down to the shoulder joint), the bent mast, the oversized stolen starboard engine pod with its struts, the small port engine and the patched tail plate; the bow, cockpit, drive column and shoulder joint are the core (the main gun sits on the drive column, on the core). Asymmetric, so nothing is mirrored. Moves are whole pixels at full strength; y runs toward the stern. Candidate art until the owner approves it.",
+  "note": "Jackal (Ragline, Red Wake rigging) ship life, M7-SHIP-LIFE-02. The boarding raider cut into its own parts: the port boarding claw (its two jaws, its housing and the strut down to the shoulder joint), the bent mast, the oversized stolen starboard engine pod with its struts, the small port engine and the patched tail plate; the bow, cockpit, drive column and shoulder joint are the core (the main gun sits on the drive column, on the core). Asymmetric, so nothing is mirrored. Moves are whole pixels at full strength; y runs toward the stern. M7-SHIP-LIFE-03 finishes v2: patched-on jets on the stolen pod (side and retro), the little port engine and the claw housing, and its own move: while a boarding link runs the claw lunges two pixels out and its jaws clamp shut and hold the victim's hull (mining, by contrast, the jaws chew). Candidate art until the owner approves it.",
   "approval": "candidate",
   "hull": "hull.ragline.jackal",
   "feel": {
@@ -14,23 +14,25 @@
   "parts": [
     {
       "id": "jawL",
-      "note": "The outer jaw of the claw: rides the claw, opens a pixel when braking (ready to grab) and works open and shut at idle. v2: mining, it snaps open and shut.",
+      "note": "The outer jaw of the claw: rides the claw, opens a pixel when braking (ready to grab) and works open and shut at idle. v2: mining, it snaps open and shut. M7-SHIP-LIFE-03: boarding, it clamps shut a pixel and holds.",
       "rects": [[0, 0, 5, 5]],
       "with": "claw",
       "z": 2,
       "brake": { "dx": -1 },
       "idle": { "move": { "dx": -1 }, "periodMs": 2300, "phase": 0 },
-      "modes": { "mining": { "dx": -1, "pulse": { "move": { "dx": 1 }, "periodMs": 420 } } }
+      "modes": { "mining": { "dx": -1, "pulse": { "move": { "dx": 1 }, "periodMs": 420 } } },
+      "board": { "dx": 1 }
     },
     {
       "id": "jawR",
-      "note": "The inner jaw: the mirror of the outer one's moves, so the claw opens and snaps shut. v2: mining, it snaps open and shut.",
+      "note": "The inner jaw: the mirror of the outer one's moves, so the claw opens and snaps shut. v2: mining, it snaps open and shut. M7-SHIP-LIFE-03: boarding, it clamps shut a pixel and holds.",
       "rects": [[11, 0, 16, 5]],
       "with": "claw",
       "z": 2,
       "brake": { "dx": 1 },
       "idle": { "move": { "dx": 1 }, "periodMs": 2300, "phase": 0 },
-      "modes": { "mining": { "dx": 1, "pulse": { "move": { "dx": -1 }, "periodMs": 420 } } }
+      "modes": { "mining": { "dx": 1, "pulse": { "move": { "dx": -1 }, "periodMs": 420 } } },
+      "board": { "dx": -1 }
     },
     {
       "id": "arm",
@@ -42,7 +44,7 @@
     },
     {
       "id": "claw",
-      "note": "The port boarding claw and its housing with the cracked stone (the claw's tools ride it), the long outrigger: reaches a pixel forward speeding up and sits back slowing down, swings about its shoulder to the outside of a turn, last of all, and rocks two pixels on a hit; folds back a pixel to dock. v2: mining, the claw reaches two pixels out.",
+      "note": "The port boarding claw and its housing with the cracked stone (the claw's tools ride it), the long outrigger: reaches a pixel forward speeding up and sits back slowing down, swings about its shoulder to the outside of a turn, last of all, and rocks two pixels on a hit; folds back a pixel to dock. v2: mining, the claw reaches two pixels out. M7-SHIP-LIFE-03, its own move: a boarding link running, the claw lunges two pixels out (on the loose Red Wake spring it overshoots and shakes) and holds while the team crosses. A side jet on the housing.",
       "rects": [[0, 0, 16, 9], [0, 10, 15, 13]],
       "lagMs": 140,
       "z": 2,
@@ -55,7 +57,9 @@
       "strafe": { "lean": 1 },
       "dock": { "dx": 1, "dy": 1 },
       "hit": 2,
-      "modes": { "mining": { "dy": -2 } }
+      "modes": { "mining": { "dy": -2 } },
+      "board": { "dy": -2 },
+      "vents": [{ "at": [4, 10], "dir": "left", "size": 2 }]
     },
     {
       "id": "mast",
@@ -74,7 +78,7 @@
     },
     {
       "id": "pod",
-      "note": "The oversized stolen engine pod on the starboard side with its struts (its two gun mounts and the cracked pod stone ride it): first to answer, a pixel forward speeding up and back slowing down, out to the side in a turn, kicks on a boost and idles rough. v2: judders a pixel out as the guns run hot (and shimmers near the lockout).",
+      "note": "The oversized stolen engine pod on the starboard side with its struts (its two gun mounts and the cracked pod stone ride it): first to answer, a pixel forward speeding up and back slowing down, out to the side in a turn, kicks on a boost and idles rough. v2: judders a pixel out as the guns run hot (and shimmers near the lockout). M7-SHIP-LIFE-03: the pod kept its makers' side jets fore and aft and a retro jet in its nose.",
       "rects": [[36, 15, 49, 53], [35, 21, 35, 28], [35, 35, 35, 39]],
       "lagMs": 20,
       "z": 1,
@@ -88,11 +92,16 @@
       "boost": { "dy": 1 },
       "hit": 2,
       "idle": { "move": { "dy": 1 }, "periodMs": 2300, "phase": 0.5 },
-      "heat": { "dx": 1 }
+      "heat": { "dx": 1 },
+      "vents": [
+        { "at": [47, 22], "dir": "right", "size": 2 },
+        { "at": [47, 45], "dir": "right", "size": 2 },
+        { "at": [40, 15], "dir": "fore", "size": 2 }
+      ]
     },
     {
       "id": "port",
-      "note": "The small port engine on its stub strut: a beat late on everything, kicks on a boost and sputters at idle out of step with the big pod; badly damaged it hangs crooked and jerks.",
+      "note": "The small port engine on its stub strut: a beat late on everything, kicks on a boost and sputters at idle out of step with the big pod; badly damaged it hangs crooked and jerks. M7-SHIP-LIFE-03: a small side jet and a retro jet, weaker than the pod's.",
       "rects": [[8, 32, 14, 49], [15, 37, 16, 39]],
       "lagMs": 100,
       "z": 1,
@@ -106,7 +115,11 @@
       "boost": { "dy": 1 },
       "damage": { "dy": 1, "lean": -1 },
       "hit": 1,
-      "idle": { "move": { "dy": 1 }, "periodMs": 1700, "phase": 0 }
+      "idle": { "move": { "dy": 1 }, "periodMs": 1700, "phase": 0 },
+      "vents": [
+        { "at": [8, 36], "dir": "left", "size": 1 },
+        { "at": [10, 32], "dir": "fore", "size": 1 }
+      ]
     },
     {
       "id": "patch",

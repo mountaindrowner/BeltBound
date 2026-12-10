@@ -1246,3 +1246,17 @@ Lead's brief: a short roster paper before any ship ticket (NEXT, "Later (owner 2
 - **Hand drawing, no PixelLab:** five of the seven reuse their candidate recipes from M0-06b; the Ox and Claw would be drawn by hand like every hull so far.
 - **Picture:** `tools/art/roster-sketches.ts` draws the line-up (`docs/design/roster-early-mid/`) from the existing recipes and two flat sketches; a design tool, never run by npm scripts, touching no game file.
 
+## 2026-12-10 — ship life v2 finished on the second eight, four medium hulls (M7-SHIP-LIFE-03)
+
+Lead's brief: finish v2 on Burro, Gnat, Pipit, Jackal, Lantern, Mule, Wasp and Osprey (vents, the rest of their mode ideas, one signature move each with its reason) and write the Mole, Sifter, Shade and Tern with the v2 vocabulary; nothing in `src/domain`, no save change. The owner's test applies to every move: "dynamic, practical, logical things", not "JPEGs that just are dragged". Agent's choices, going ahead unless the owner overrules:
+
+- **Two new cues, read only:** a target lock (the selected target is a hostile, `hostileById(state, state.target)`) and boarding (`state.boarding !== null`), both from state the flight scene already had. They are held information, shown under Reduce motion, and count as busy (no idle breath or parking while locked or boarding). Two optional per-part moves `lock` and `board` in the manifest format; no other format change.
+- **Drone launch is not wired:** drones are deployed at claim sites, so the ship has no launch moment. The Osprey's pods keep dropping on a missile launch.
+- **One signature move per hull** (reasons in `docs/design/ship-life/README.md` §4c): Burro forklift at the dock; Gnat plate hackle on a lock; Pipit centre mouth breathing for warp; Jackal claw lunge and jaw clamp while boarding; Lantern dish leading into a turn; Mule dock wave; Wasp flats in two heat detents; Osprey scan ripple; Mole alternating cutters mining; Sifter crane haul mining; Shade one-sided cruise tuck; Tern guns converging on a lock.
+- **The Lantern's dish now swings into a turn,** not out of it (one sign in its manifest): a gimballed survey dish looks where the ship is going.
+- **The Mule's dock wave runs fore to aft,** not aft first as the §4b idea said: the racks' existing lag order is fore to aft, and it reads as the clamps closing from the pad side. One lag per rack to reverse it.
+- **The Gnat's hackle stays square** (forward and out, no tilt): a tilted plate opened a 2 px hole at 1x.
+- **The Wasp's blades and outer blades move 2 px** (1 px more) on a burn, a stop and a turn, and its flats open 2 px at full heat; its moves were hard to see at 1x.
+- **Parts that slide toward the hull move clean with a stretching joint** (the Shade nacelle with its strut, the Sifter clamp with its neck), so they do not read as the hull widening; the Shade's welded pylon has no turn move (it is rigid).
+- **The Sifter's sieve shake was dropped:** the hopper carries the main gun mount, which stays on the still core.
+- **A 1x tear check** in `tools/qa/ship-life-sheet.ts` counts pieces that come away and holes opened per moment; it is a report, not a gate (the Osprey's seams open by design). Remaining 1 px notches are listed in the evidence README for the owner, not fixed here.

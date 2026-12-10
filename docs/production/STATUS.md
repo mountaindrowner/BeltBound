@@ -15,6 +15,28 @@ Owner, 2026-12-10: "we need some more early to mid-tier ships. More variations, 
 
 ### Not verified
 - No balance run with the proposed ships; all numbers and hours are drafts. The Ox and Claw sketches are flat shapes, not art. `npm run qa:capture` not run (no game change).
+## 2026-12-10 — M7-SHIP-LIFE-03: v2 finished on the second eight, four medium hulls, one signature move each
+
+Owner, 2026-12-10: ships must feel like "dynamic, practical, logical things ... I don't want them to feel like JPEGs that just are dragged", and unique ships get unique motion. Branch `m7-ship-life-03` (from `claude/optimistic-newton-c2ems9`, 0f11f8a). Render and art pipeline only, nothing in `src/domain`, no save change; all art candidate (ART_REVIEW "Ship life v2 finished on the second eight, four medium hulls").
+
+- **The second eight finished** (Burro, Gnat, Pipit, Jackal, Lantern, Mule, Wasp, Osprey): side jets and a retro port on the pixels of their own parts (6 vents each), the rest of their §4b mode ideas, and one signature move each with its reason (`docs/design/ship-life/README.md` §4c): Burro forklift at the dock, Gnat plate hackle on a target lock, Pipit centre mouth breathing for warp, Jackal claw lunge and jaw clamp while boarding, Lantern dish leading into the turn, Mule dock wave down the spine, Wasp flats in two heat detents (its blades 1 px bigger, they were hard to see at 1x), Osprey scan ripple.
+- **Four medium hulls live** (`art/recipes/ship-life/{mole,sifter,shade,tern}.json`, v2 from the start): Mole alternating cutters mining; Sifter crane clamp hauling ore while its torch cuts; Shade folding only its original Vela nacelle at cruise (the welded pylon cannot); Tern gun heads converging on a target lock. 16 of 32 sprites live.
+- **Two new cues** (`src/render/flight-scene.ts`, read only): a target lock (the selected target is a hostile) and a boarding link running; two optional per-part moves `lock` and `board` (`tools/art/lib/ship-life.ts`, `src/render/ship-life.ts`). Held information (shown under Reduce motion), and busy (no idle breath or parking). Drone launch is not wired: drones are deployed at claim sites, not launched from the ship.
+- **1x tear check:** `tools/qa/ship-life-sheet.ts` now reports, per moment, pieces that come away from the hull and holes opened in it. It found the Shade nacelle's fin and tail and the Sifter engine's flange left behind on the core (fixed). The sheet also has `target lock` and `boarding` moments and a boarding segment in the tour.
+- **QA:** `tools/qa/m7-ship-life-03-capture.ts` (production build: Gnat and Tern with a target lock, the Jackal boarding, the Shade at cruise).
+
+### Verified
+- `npm run check`: 136 files, 1748/1748 tests. `npm run build` passes (the usual chunk-size warning). `npm run validate:repo` ok. `npm run art:compile -- --update-hashes` (new life frames for the four mediums and the Gnat). `npm run art:review` run; `art/review/portrait-candidates.png` restored (it changes on every run).
+- `tests/unit/ship-life.test.ts` (26 tests, 4 new): the mediums compile as candidates; all twelve have a side jet and a retro port on a part; lock and boarding moves hold (Reduce motion too) and let go, and a hull without them stays at rest; the Mole's cutters alternate and bite 2 px; the Wasp's flats reach 2 px at full heat; the Lantern's dish leads both turns; the Shade's nacelle folds at cruise while the pylon stays; the Mule's first rack docks before its last; the Burro's prongs fork; the Sifter's clamp hauls. The existing mode, reach, mount and determinism tests cover the four new hulls.
+- Sheets (`docs/testing/evidence/m7-ship-life-03/`): every move of the twelve labelled at 1x and 4x, moves logs (rest pose identical to the atlas, palette only, hard alpha, Reduce motion checks, tear check), a tour GIF per hull, a 1x contact sheet. Viewed at 1x and zoomed.
+- In-game (production build, headless Chromium, 1280x720): Gnat plate held forward and out on a lock, Tern guns converged, Jackal claw and jaws on a running boarding link, Shade in mode `cruise` with only the nacelle moved; no console errors (`ingame-*.png`, `ingame-log.txt`). One run failed to reach the preview server (connection refused) and passed on a rerun.
+
+### Not verified
+- No phone, no human play; whether the moves read at 1x is the owner's call. The Tern's moves are 1 px. Puffs are 1–4 px.
+- Single-pixel notches remain in some leaning moves (listed in the evidence README; most predate this ticket). The Osprey comes apart by a seam on a stop and when parked, by design.
+- Mining, scan, dock and warp signatures (Burro, Pipit, Mule, Osprey, Mole, Sifter) are verified offline and by unit test, not in the running game; the in-game hulls flew with no fit, so no guns were drawn.
+- Hostile ships do not get the lock or boarding cues. Plumes, lamps and the signature pieces still shift with their part but do not lean with it (left for a follow-up).
+- `npm run qa:capture` not run (lead's instruction).
 
 ## 2026-12-10 — M7-SHIP-LIFE-V2: why a ship shifts (modes, reflexes, thruster puffs)
 

@@ -1,5 +1,5 @@
 {
-  "note": "Lantern (Vela Dynamics) ship life, M7-SHIP-LIFE-02. The survey ship cut into its own parts: the forward sensor dish with its feed horn (its two tool mounts ride it), the two folded swept fins, the sampling arm to starboard and the two thruster mouths; the neck, the teardrop hull and its tail are the core (the main gun sits on the hull, on the core). Moves are whole pixels at full strength; y runs toward the stern. Candidate art until the owner approves it. Supersedes the recipe's old dish pose frames while ship life is on.",
+  "note": "Lantern (Vela Dynamics) ship life, M7-SHIP-LIFE-02. The survey ship cut into its own parts: the forward sensor dish with its feed horn (its two tool mounts ride it), the two folded swept fins, the sampling arm to starboard and the two thruster mouths; the neck, the teardrop hull and its tail are the core (the main gun sits on the hull, on the core). Moves are whole pixels at full strength; y runs toward the stern. M7-SHIP-LIFE-03 finishes v2: trim jets on the dish rim tips (nose puffs) and on the fins (side and retro); its own move: the dish is gimballed to hold its beam on the path ahead, so in a turn it swings into the turn first and the hull follows it (it used to swing out like loose mass). Candidate art until the owner approves it. Supersedes the recipe's old dish pose frames while ship life is on.",
   "approval": "candidate",
   "hull": "hull.vela.lantern",
   "feel": {
@@ -14,7 +14,7 @@
   "parts": [
     {
       "id": "dish",
-      "note": "The sensor dish and feed horn on their neck: under thrust its middle leads a pixel while the rims hold (it billows forward); slowing, its middle sinks back a pixel and the rims stay (it cups); it swings to the outside of a turn, floats up a pixel at idle, lowers onto its neck to dock and is knocked askew by a hit. It stretches from the neck, never comes away. v2: scanning, the dish sweeps side to side.",
+      "note": "The sensor dish and feed horn on their neck: under thrust its middle leads a pixel while the rims hold (it billows forward); slowing, its middle sinks back a pixel and the rims stay (it cups); in a turn it swings a pixel into the turn first (M7-SHIP-LIFE-03, its own move: the gimballed dish holds its beam on the path ahead and leads the hull round), floats up a pixel at idle, lowers onto its neck to dock and is knocked askew by a hit. It stretches from the neck, never comes away. v2: scanning, the dish sweeps side to side. M7-SHIP-LIFE-03: trim jets on the rim tips (nose puffs).",
       "rects": [[9, 0, 30, 11]],
       "lagMs": 90,
       "z": 1,
@@ -23,17 +23,21 @@
       "gap": "stretch",
       "surge": { "dy": -1, "sweep": 1 },
       "brake": { "dy": 1, "sweep": -1 },
-      "turn": { "dx": -1 },
+      "turn": { "dx": 1 },
       "strafe": { "dx": -1 },
       "dock": { "dy": 1 },
       "damage": { "dx": 1, "sweep": 1 },
       "hit": 1,
       "idle": { "move": { "dy": -1 }, "periodMs": 4200, "phase": 0 },
-      "modes": { "scan": { "dx": -1, "pulse": { "move": { "dx": 2 }, "periodMs": 2000 } } }
+      "modes": { "scan": { "dx": -1, "pulse": { "move": { "dx": 2 }, "periodMs": 2000 } } },
+      "vents": [
+        { "at": [10, 6], "dir": "left", "size": 1 },
+        { "at": [29, 6], "dir": "right", "size": 1 }
+      ]
     },
     {
       "id": "finL",
-      "note": "The folded swept fin (a utility mount rides it): each column further from the hull moves further, so the tip leads a pixel forward under thrust and trails two back when braking; in a turn the outer fin drags back and the inner one eases forward; both breathe a pixel together at idle, like a slow wingbeat; badly damaged, the port fin droops. v2: scanning, the fins fan open a pixel.",
+      "note": "The folded swept fin (a utility mount rides it): each column further from the hull moves further, so the tip leads a pixel forward under thrust and trails two back when braking; in a turn the outer fin drags back and the inner one eases forward; both breathe a pixel together at idle, like a slow wingbeat; badly damaged, the port fin droops. v2: scanning, the fins fan open a pixel. M7-SHIP-LIFE-03: a side jet at the fin tip and a retro jet at its leading edge.",
       "rects": [[4, 31, 13, 42], [14, 37, 15, 42]],
       "mirror": "finR",
       "mirrorLagMs": 40,
@@ -48,7 +52,11 @@
       "dock": { "sweep": -1 },
       "damage": { "sweep": 1 },
       "idle": { "move": { "sweep": 1 }, "periodMs": 4400, "phase": 0.25 },
-      "modes": { "scan": { "sweep": 1 } }
+      "modes": { "scan": { "sweep": 1 } },
+      "vents": [
+        { "at": [4, 38], "dir": "left", "size": 2 },
+        { "at": [11, 31], "dir": "fore", "size": 1 }
+      ]
     },
     {
       "id": "arm",

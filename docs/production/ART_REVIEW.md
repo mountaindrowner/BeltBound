@@ -360,3 +360,15 @@ The same part layers (no new pixels), moved for more reasons: modes (warp, dock,
 | `life.hull.chantry.taproot.*` v2 manifest | moves up to 2 px | candidate | cast: the prongs open wide; Arcshell refill: the crystals rise; mining: the laser slides forward and chatters; no settle bounce (heavy); modes are 1 px prong leans, subtle at 1x | owner: pending |
 | The eight M7-SHIP-LIFE-02 manifests, first modes | moves up to 3 px | candidate | one to three mode or channel moves each from the README section 4b ideas (vocabulary section 5b); no vents yet, so no puffs | owner: pending |
 | Thruster puffs (runtime, `src/render/ship-fx-layer.ts`) | 1–4 px, 100–200 ms | candidate | drawn in the engine (or magic fire) ramp's three tones; very small at 1x by design | owner: pending |
+
+## Ship life v2 finished on the second eight, four medium hulls (M7-SHIP-LIFE-03, 2026-12-10)
+
+The same kind of part layers (no new pixels): vents on all twelve, one signature move each with its reason (`docs/design/ship-life/README.md` §4c), and the Mole, Sifter, Shade and Tern cut into parts for the first time. Evidence: `docs/testing/evidence/m7-ship-life-03/` (labelled strips at 1x and 4x, a tour GIF per hull, a 1x contact sheet, in-game bursts of a target lock, a boarding link and a cruise).
+
+| Asset | Size | State | Author's notes (not approval) | Owner decision |
+|---|---|---|---|---|
+| The eight M7-SHIP-LIFE-02 manifests, v2 finished | moves up to 3 px | candidate | side jets and a retro port on parts of each; signatures: Burro forklift at the dock, Gnat plate hackle on a lock, Pipit centre mouth breathing for warp, Jackal claw clamp while boarding, Lantern dish into the turn (was out), Mule dock wave, Wasp flats in two heat detents (blades 1 px bigger), Osprey scan ripple | owner: pending |
+| `life.hull.union.mole.*` (7 parts) | moves up to 2 px | candidate | heavy digger: the twin cutters bite 2 px in turn mining, the ore cages sag, the thruster pods brace out to mine | owner: pending |
+| `life.hull.ragline.sifter.*` (6 parts) | moves up to 2 px | candidate | crane barge: the torch chatters mining while the crane clamp reaches out and hauls back every 1.6 s; the big port engine judders with heat | owner: pending |
+| `life.hull.ragline.shade.*` (6 parts) | moves up to 2 px | candidate | stolen Vela dart: only the original nacelle folds in at cruise, the welded pylon stays rigid, the oversized engine shoves last | owner: pending |
+| `life.hull.helix.tern.*` (9 parts) | moves up to 1 px | candidate | gun platform on threes: the gun heads converge a pixel on a target lock, the flanks step out of turns and for a fight; 1 px moves, subtle at 1x | owner: pending |

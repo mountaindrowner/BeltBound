@@ -1,0 +1,82 @@
+{
+  "note": "Tern (Helix Forge escort corvette) ship life, M7-SHIP-LIFE-03, written with the v2 vocabulary (docs/design/ship-life/motion-vocabulary.md). The hull cut into its own parts: the twin forward gun sponsons with their gun heads (the edge guns ride them), the broad flank armour and the two stern thrusters; the spine, the cockpit and the squared stern are the core (the main gun sits on the spine, on the core). Its own move: a hostile locked as the target, the two gun heads traverse a pixel in toward each other so their fire converges ahead, the way an escort sets its guns on one threat. Moves are whole pixels at full strength; y runs toward the stern. Candidate art until the owner approves it.",
+  "approval": "candidate",
+  "hull": "hull.helix.tern",
+  "feel": {
+    "note": "Helix Forge, a production corvette: rigid and stepped on a clock like the Wasp, a touch heavier. A stiff, fully damped spring on threes with a sticky pixel: each part clicks to its place with no overshoot, nose to tail: gun heads, sponsons, flank armour, thrusters.",
+    "hz": 7,
+    "damping": 0.9,
+    "hold": 3,
+    "stick": 0.2,
+    "turnFull": 2.4,
+    "accelFull": 180
+  },
+  "parts": [
+    {
+      "id": "gunL",
+      "note": "The gun head on the port sponson, its twin barrels (the forward gun rides it): rides the sponson; kicks back a pixel on each shot. Target lock (its own move): it traverses a pixel in toward the spine, the starboard head the mirror, so the pair converge their fire on the locked threat ahead. Its outline column goes with it (it sits clear of the hull, so it slides, not stretches).",
+      "rects": [[7, 0, 12, 6]],
+      "mirror": "gunR",
+      "with": "sponL",
+      "z": 2,
+      "recoil": { "dy": 1 },
+      "lock": { "dx": 1 }
+    },
+    {
+      "id": "sponL",
+      "note": "The port gun sponson (a flank gun rides it): clicks a pixel forward under thrust and back braking, a step after the nose; rigid on the frame, it never folds; badly damaged, the port sponson hangs a pixel back. A side jet on its outer face (nose puffs).",
+      "rects": [[6, 7, 13, 26]],
+      "mirror": "sponR",
+      "mirrorLagMs": 50,
+      "lagMs": 50,
+      "z": 1,
+      "pivot": [10, 27],
+      "max": 1,
+      "gap": "stretch",
+      "surge": { "dy": -1 },
+      "brake": { "dy": 1 },
+      "damage": { "dy": 1 },
+      "hit": 1,
+      "vents": [{ "at": [6, 10], "dir": "left", "size": 2 }]
+    },
+    {
+      "id": "flankL",
+      "note": "The broad flank armour (two mounts ride it), last on the clock: steps a pixel out as an air brake slowing down and out of a turn; in a fight it steps a pixel out to cover the sponson guns (a wider shield for the escort); while the Arcshell refills it lifts a pixel off its emitters and slams shut if the shell breaks. A side jet on its outer face (tail puffs) and a retro jet on its leading edge.",
+      "rects": [[1, 27, 15, 45]],
+      "mirror": "flankR",
+      "mirrorLagMs": 50,
+      "lagMs": 150,
+      "z": 1,
+      "pivot": [15, 36],
+      "max": 1,
+      "gap": "stretch",
+      "brake": { "dx": -1 },
+      "turn": { "dx": -1 },
+      "strafe": { "dx": -1 },
+      "ward": { "dx": -1 },
+      "hit": 1,
+      "modes": { "combat": { "dx": -1 } },
+      "vents": [
+        { "at": [1, 33], "dir": "left", "size": 2 },
+        { "at": [3, 28], "dir": "fore", "size": 2 }
+      ]
+    },
+    {
+      "id": "thrL",
+      "note": "The port stern thruster: tucks a pixel up under thrust, drops back braking, kicks on a boost and gimbals a pixel into a turn under thrust.",
+      "rects": [[10, 52, 17, 57]],
+      "mirror": "thrR",
+      "mirrorLagMs": 50,
+      "lagMs": 200,
+      "z": -1,
+      "pivot": [14, 52],
+      "max": 1,
+      "gap": "stretch",
+      "surge": { "dy": -1 },
+      "brake": { "dy": 1 },
+      "boost": { "dy": 1 },
+      "vector": { "dx": 1 },
+      "hit": 1
+    }
+  ]
+}
