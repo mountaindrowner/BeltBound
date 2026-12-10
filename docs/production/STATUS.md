@@ -2,6 +2,28 @@
 
 **Phase:** M4 well under way: chapters 1–5 of the campaign and six systems (Anchor, Cinder, the Drift, Kepler, Pale, Nacre) are built, with chapter 6's mechanics (fauna, the Glassmother, the Silent Vault) ready for its missions, with several claims, chapter 4's set pieces and combat depth (damage types, shields, armour, heat, subsystems, missiles, a 42-module catalogue) (M4-01, M4-02, M4-06…M4-09, M4-13); chapters 1–3 are played by touch in the e2e (M4-05, M4-10). M5 presentation done (title and story intro, PixelLab portraits for every speaker and the title key art, PixelLab music and sound effects with the synthesis as fallback, PIP's coached tutorial, living planets). M3 complete in engineering; quality passes under way (sound, game feel and a balance harness done; balance tuning awaits an owner decision). Every M3 engineering item on the masterplan list is built (two systems, salvage, boarding and capture, contracts, faction standing, active scanning, fleet orders, the language prototype). The M3 gate (masterplan: capture and recover, multiple career paths, saves at boundaries, two systems tested) needs human play, which has not happened. **All M2 engineering tickets are done**; the M2 gate (a 1–2 hour slice played by real people on real devices) is **not passed** because **no human has played any build**. The M0/M1 gates that need people and devices also remain open.
 
+## 2026-12-10 — M7-SHIP-LIFE-02: ship life for eight more hulls, guns ride their part
+
+Owner, 2026-12-07/09: hand-crafted motion on every ship, the ship's own parts, no add-ons; parts push forward when the ship speeds up and back when it slows. Branch `m7-ship-life-02` (from `claude/optimistic-newton-c2ems9`, a1883f2). Render and art pipeline only; all art candidate (ART_REVIEW "Ship life, the second eight").
+
+- **Eight hulls live** (`art/recipes/ship-life/{burro,gnat,pipit,jackal,lantern,mule,wasp,osprey}.json`, current motion set; personalities and 2–3 mode ideas each for the v2 modes in `docs/design/ship-life/README.md` §4b): Burro's cargo tiers settle one after another; Gnat's boom snaps and wobbles; Pipit's nacelles tuck and spread; Jackal's claw swings 3 px and its jaws open on the brake; Lantern's dish cups and billows and its fins sweep; Mule's ten racks settle in a front-to-back wave; Wasp is stiff and quick with little overshoot; Osprey's Tessel modules ripple outward and open hairline seams. Moves 1–2 px, 3 px only on the Jackal's claw. 12 of 32 sprites now live.
+- **Guns ride their part:** `lifeMountShift` (`src/render/ship-life.ts`) seats a gun on the part that owns its anchor pixel (nearest within 3 px for an edge mount) and moves it exactly as that pixel moves; `ShipFx.mountShift` uses it for the player and hostiles. Every main mount on all 12 living sprites sits on the still core.
+- **Ward fit:** kits are added to the hull mask at their seat and at ±the hull's largest part move (`src/render/flight-scene.ts`), so a moving gun stays inside the ward. Fits on the Kestrel, Needle and Manta grow slightly.
+- **Kestrel flare:** the gap fill left the last pixel of a flare open, so the bell read as two lobes; it now fills the whole gap (up to 4 px). One solid bell 2 px wider; flare and stretch frames of all living hulls change, rest poses do not.
+- **Tools:** `tools/qa/ship-life-sheet.ts` takes a ship list and `-` to skip tour frames and writes a contact sheet of the ships it ran; `tools/qa/m7-ship-life-capture.ts` takes a hull id (the starting fit moved onto it).
+
+### Verified
+- `npm run check`: 136 files, 1734/1734 tests (no timeouts). `npm run build` passes (the usual chunk-size warning). `npm run art:review` and `npm run art:compile -- --update-hashes` run.
+- `tests/unit/ship-life.test.ts` (12 tests): the eight compile; under thrust every surge part moves forward or holds and on the brake some part moves back; every kit anchor lies on a part; every main mount sits on the core; at six poses each gun's shift equals its owning pixel's shift and that pixel lands where the gun is drawn; in flight the Jackal's weapon-1, the Lantern's utility-1/2 and the Osprey's weapon-1 move while the main guns hold; a flared row grows by exactly 2 and is solid.
+- Sheet run on all 12 sprites: rest pose identical to the atlas sprite, Reduce motion holds the rest pose, palette colours and hard alpha only. Strips (1x, 4x), moves logs and tour GIFs for the eight, the Kestrel strips after the flare fix, and `contact-sheet-1x.png` of all 12 in `docs/testing/evidence/m7-ship-life-02/`; viewed at 1x and 4x.
+- In-game (production build, headless Chromium, 1280x720): the Jackal with the starting autocannon on its main mount and the mining laser on the claw, idle, accelerating, braking, turning; the turret stays on the core, the claw, pod and jaws move. No console errors. `jackal-ingame-*.png` and `jackal-ingame-log.txt`.
+
+### Not verified
+- No phone, no human play; whether the moves have the right size and feel is the owner's call. The Wasp's moves are hard to see at 1x on dark gunmetal.
+- Plumes, lamps and magic pieces still follow part boxes, not owned pixels (a lean is not followed). The ShipFx wiring is covered by the in-game stills, not a unit test.
+- Mode-specific moves (combat, mining, cruise, docking, scanning, warp) are ideas in the README only; the parallel ship life v2 work wires modes. Its branch may also touch the gap fill lines in `composeLife`.
+- `npm run qa:capture` not run (lead's instruction).
+
 ## 2026-12-10 — Play build v58 (main guns on top, all round)
 - Merged `m7-main-guns` (aacd6ef) cleanly. `npm run check` 1728/1728, `npm run build` and `validate:repo` pass. Save schema is 34.
 - Published Play v58 (artifact 99SGKqtmknEJKorZkW9kMq).

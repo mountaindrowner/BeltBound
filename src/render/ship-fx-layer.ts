@@ -21,7 +21,7 @@ import {
   type PlumeCells,
 } from './ship-fx.ts';
 import { choosePose, lampOn, recoilOffset, REST_ANIM, shiftAt, stepAnim, type AnimMemory } from './ship-anim.ts';
-import { atRest, composeLife, createLife, forEachPuff, lifeMode, lifeOwners, lifePaint, lifePixelShift, lifeShifts, ownerNear, poseKey, puffCount, restLife, startMode, stepLife, VENT_DIR, type LifeCues, type LifeLayer, type LifePaint, type LifeState } from './ship-life.ts';
+import { atRest, composeLife, createLife, forEachPuff, lifeMode, lifeOwners, lifePaint, lifePixelShift, lifeShifts, mountPixel, poseKey, puffCount, restLife, startMode, stepLife, VENT_DIR, type LifeCues, type LifeLayer, type LifePaint, type LifeState } from './ship-life.ts';
 import type { LifeModeName } from './asset-registry.ts';
 import { MAGIC_FIRE, PRISM, type MagicKind } from './magic-palette.ts';
 import { plotLine } from './magic-shapes.ts';
@@ -493,8 +493,8 @@ export class ShipFx {
   private lifeKeyVariant: string | null = null;
   /** Puff tones (M7-SHIP-LIFE-V2): the engine ramp's light, mid and dark (the magic fire's ramp on a magic ship). */
   private readonly puffTones: readonly number[];
-  /** Which part owns the pixel under each mount asked about (guns, nozzles, ports), found once. */
-  private readonly mountOwners = new Map<number, number>();
+  /** The pixel each mount asked about (guns, nozzles, ports) is seated on (mountPixel), found once. */
+  private readonly mountPixels = new Map<number, number>();
 
   constructor(scene: Phaser.Scene, layer: ShipFxLayer, spriteId: string, meta: RegistrySprite, below: Phaser.GameObjects.GameObject, magic: ShipMagic | null = null) {
     this.spriteId = spriteId;
@@ -698,26 +698,32 @@ export class ShipFx {
     return this.poseName;
   }
 
-  /** A ship-local mount point moved with its part in this pose (for guns drawn as their own sprites). */
+  /**
+   * A ship-local mount point moved with its part in this pose (for guns drawn as their own sprites). A living hull
+   * (M7-SHIP-LIFE) moves it with the part that owns the pixel the gun is seated on, lean and sweep included.
+   */
   mountShift(x: number, y: number): { dx: number; dy: number } {
     return this.shiftOf(x, y);
   }
 
   /**
-   * How a pivot-relative point moves in this pose. A living hull (M7-SHIP-LIFE-V2) moves it exactly as the pixel of
-   * the part under it (lean, sweep and flare included), so a gun stays seated on its moving part; else the pose's rects.
+   * How a pivot-relative point moves in this pose. A living hull moves it exactly as the pixel it is seated on
+   * (mountPixel, M7-SHIP-LIFE-02: the pixel under it, else the nearest within 3; lean, sweep and flare included), so a
+   * gun, a plume or a puff stays on its moving part; a point on no part does not move. Else the pose's rects. The
+   * seat pixel is looked up once per point.
    */
   private shiftOf(x: number, y: number): { dx: number; dy: number } {
-    if (!this.life || !this.lifeSheet || !this.lifePose) return shiftAt(this.pose, x, y);
-    const px = Math.floor(this.meta.pivot[0] + x);
-    const py = Math.floor(this.meta.pivot[1] + y);
-    const key = py * 4096 + px;
-    let n = this.mountOwners.get(key);
-    if (n === undefined) {
-      n = ownerNear(this.lifeSheet.owner, this.lifeSheet.size, px, py);
-      this.mountOwners.set(key, n);
+    if (!this.life || !this.lifeSheet) return shiftAt(this.pose, x, y);
+    if (!this.lifePose) return { dx: 0, dy: 0 };
+    const key = Math.floor(this.meta.pivot[1] + y) * 4096 + Math.floor(this.meta.pivot[0] + x);
+    let at = this.mountPixels.get(key);
+    if (at === undefined) {
+      at = mountPixel(this.lifeSheet.owner, this.lifeSheet.size, this.meta.pivot, x, y);
+      this.mountPixels.set(key, at);
     }
-    return n < 0 ? shiftAt(this.pose, x, y) : lifePixelShift(this.life, n, px, py);
+    if (at < 0) return { dx: 0, dy: 0 };
+    const w = this.lifeSheet.size[0];
+    return lifePixelShift(this.life, this.lifeSheet.owner[at]!, at % w, Math.floor(at / w));
   }
 
   /** The puffs (M7-SHIP-LIFE-V2): each cell a palette pixel of the engine's own ramp (its magic fire's, on a magic ship). */

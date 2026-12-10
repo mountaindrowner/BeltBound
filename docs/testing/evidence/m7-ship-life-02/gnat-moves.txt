@@ -1,0 +1,11 @@
+hull.ragline.gnat: 4 parts (thr, core, boom, plate), pad 2 px
+rest pose vs atlas sprite: identical
+rest: rest
+accelerating: thr dy-1; boom dy-1; plate dy-1
+braking: thr dy+1; boom dy+1; plate dy+1
+turning left: thr dx-1; boom lean-1; plate dx+1
+turning right: thr dx+1; boom lean+1; plate dx-1
+hit: thr dx-1; boom dx-2
+idle breath: boom lean+1; plate dy+1
+damaged: plate dy+1 lean-1
+reduce motion: rest pose held on every frame

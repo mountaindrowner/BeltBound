@@ -1,0 +1,11 @@
+hull.vela.pipit: 8 parts (nozL, nozR, nacL, nacR, nozC, fairL, fairR, core), pad 2 px
+rest pose vs atlas sprite: identical
+rest: rest
+accelerating: nozL dy-1; nozR dy-1; nacL dy-1; nacR dy-1; fairL dy-1; fairR dy-1
+braking: nozL dy+1; nozR dy+1; nacL dy+1; nacR dy+1; fairL dy+1; fairR dy+1
+turning left: nozL dx+1 lean-1; nozR dx+1 lean-1; nacL dx+1 lean-1; nacR dx+1 lean-1; fairL dx+1 lean-1; fairR dx+1 lean-1
+turning right: nozL dx-1 lean+1; nozR dx-1 lean+1; nacL dx-1 lean+1; nacR dx-1 lean+1; fairL dx-1 lean+1; fairR dx-1 lean+1
+hit: nozL dx-1; nozR dx-1; nacL dx-1; nacR dx-1; fairL dx-1; fairR dx-1
+idle breath: nozL dy+1; nacL dy+1; fairL dy+1
+damaged: nozL dy+1 lean-1; nacL dy+1 lean-1; fairL dy+1 lean-1
+reduce motion: rest pose held on every frame

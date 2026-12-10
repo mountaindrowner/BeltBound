@@ -1,5 +1,5 @@
 /**
- * node tools/qa/m7-ship-life-capture.ts [out-dir]   (requires a prior `npm run build`)
+ * node tools/qa/m7-ship-life-capture.ts [out-dir] [hull-id]   (requires a prior `npm run build`)
  *
  * Ship life evidence in the running game (M7-SHIP-LIFE), focused (not `npm run qa:capture`): a prepared save loaded
  * into the production build in headless Chromium at a PC window (1280x720, one device pixel per CSS pixel), the
@@ -7,7 +7,9 @@
  * Space after a run (braking), D after a run north (turning right). Per moment a full still and a 1x and 3x crop of
  * the ship to docs/testing/evidence/m7-ship-life/ (or `out-dir`), and a log with console errors. Read-only: the save is
  * built through the game's own pure functions and put in its IndexedDB; the page is only watched through ?e2e=1.
- * QA_PORT picks the preview port (4193). Browser emulation is not device verification (masterplan §16.1).
+ * With a hull id (M7-SHIP-LIFE-02) the pilot flies that hull instead, with the starting fit moved over as it is
+ * (the autocannon on `extra-2` and the mining laser on `mining-1`), so the hull must have both slots, `extra-2` being
+ * its main mount (the Jackal does). QA_PORT picks the preview port (4193). Browser emulation is not device verification (masterplan §16.1).
  */
 import { spawn } from 'node:child_process';
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
@@ -23,6 +25,7 @@ import { enterSector } from '../../src/domain/world.ts';
 
 const ROOT = resolve(import.meta.dirname, '../..');
 const OUT = resolve(process.argv[2] ?? join(ROOT, 'docs/testing/evidence/m7-ship-life'));
+const HULL = process.argv[3];
 const PORT = Number(process.env['QA_PORT'] ?? 4193);
 if (!Number.isInteger(PORT) || PORT < 1024 || PORT > 65535) throw new Error(`QA_PORT must be a port number, got ${process.env['QA_PORT']}`);
 const BASE = `http://127.0.0.1:${PORT}/`;
@@ -31,11 +34,18 @@ mkdirSync(OUT, { recursive: true });
 
 const content = bundledContent();
 
-/** A pilot past onboarding in open Shale space, heading north, in the starting Kestrel; no spawns. */
+/** A pilot past onboarding in open Shale space, heading north, in the starting Kestrel (or HULL); no spawns. */
 function pilot(): GameState {
   const r = applyCommand(content, createNewGame(content), { type: 'SkipTutorial', id: 'qa.m7-ship-life.0' });
   if (!r.ok) throw new Error(`SkipTutorial failed: ${r.code}`);
-  const s: GameState = { ...r.value.state, flags: { ...r.value.state.flags, 'deed.first-claim': true, 'unlock.cinder': true } };
+  let s: GameState = { ...r.value.state, flags: { ...r.value.state.flags, 'deed.first-claim': true, 'unlock.cinder': true } };
+  if (HULL !== undefined) {
+    const hull = content.hulls.get(HULL);
+    if (!hull) throw new Error(`unknown hull ${HULL}`);
+    for (const slot of Object.keys(s.fit)) if (!hull.slots.some((h) => h.id === slot)) throw new Error(`${HULL} has no ${slot} slot`);
+    if (hull.slots.find((h) => h.id === 'extra-2')?.mount !== 'main') throw new Error(`${HULL}: extra-2 is not its main mount`);
+    s = { ...s, hullId: HULL };
+  }
   return { ...enterSector(content, s, 'sector.anchor.shale-belt', -1500, 1350, 0, []), asteroids: [], target: null };
 }
 

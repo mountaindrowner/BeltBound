@@ -1,0 +1,11 @@
+hull.union.burro: 11 parts (prongL, prongR, cargoAL, cargoAR, cargoBL, cargoBR, cargoCL, cargoCR, thrL, thrR, core), pad 2 px
+rest pose vs atlas sprite: identical
+rest: rest
+accelerating: prongL dy-1; prongR dy-1; cargoAL dy-1; cargoAR dy-1; cargoBL dy-1; cargoBR dy-1; cargoCL dy-1; cargoCR dy-1; thrL dy-1; thrR dy-1
+braking: prongL dy+1; prongR dy+1; cargoAL dy+1; cargoAR dy+1; cargoBL dy+1; cargoCR dy-1; thrL dy+1; thrR dy+1
+turning left: cargoAL dx+1; cargoAR dx+1; cargoBL dx+1; cargoBR dx+1; cargoCL dx+1; cargoCR dx+1; thrL dx-1; thrR dx-1
+turning right: cargoAL dx-1; cargoAR dx-1; cargoBL dx-1; cargoBR dx-1; cargoCL dx-1; cargoCR dx-1; thrL dx+1; thrR dx+1
+hit: prongL dx-1; prongR dx-1; cargoAL dx-1; cargoAR dx-1; cargoBL dx-1; cargoBR dx-1; thrL dx-1; thrR dx-1
+idle breath: cargoAR dy+1; cargoBR dy+1; cargoCR dy+1
+damaged: cargoCL dy+1 lean-1
+reduce motion: rest pose held on every frame

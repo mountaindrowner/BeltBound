@@ -1,0 +1,11 @@
+hull.vela.lantern: 7 parts (nozL, nozR, core, dish, finL, finR, arm), pad 2 px
+rest pose vs atlas sprite: identical
+rest: rest
+accelerating: dish dy-1 sweep+1; finL sweep-1; finR sweep-1; arm dy-1
+braking: dish dy+1 sweep-1; finL sweep+1
+turning left: dish dx+1; finL sweep-1; finR sweep+1
+turning right: dish dx-1; finL sweep+1; finR sweep-1
+hit: dish dx-1
+idle breath: arm lean+1
+damaged: dish dx+1 sweep+1; finL sweep+1
+reduce motion: rest pose held on every frame

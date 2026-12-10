@@ -1,0 +1,11 @@
+hull.union.mule: 15 parts (rack3L, rack3R, rack4L, rack4R, rack1L, rack1R, rack2L, rack2R, rack5L, rack5R, thrL, thrR, core, cutter, aerial), pad 2 px
+rest pose vs atlas sprite: identical
+rest: rest
+accelerating: rack3L dy-1; rack3R dy-1; rack4L dy-1; rack1L dy-1; rack1R dy-1; rack2L dy-1; rack2R dy-1; thrL dy-1; thrR dy-1; cutter dy-1
+braking: rack3R dy-1; rack4R dy-1; rack1L dy+1; rack2L dy+1; rack5L dy-1; rack5R dy-1; thrL dy+1; thrR dy+1; cutter dy+1
+turning left: rack3L dx+1; rack3R dx+1; rack4L dx+1; rack1L dx+1; rack1R dx+1; rack2L dx+1; rack2R dx+1; rack5L dx+1; thrL dx-1; thrR dx-1; aerial dx+1
+turning right: rack3L dx-1; rack3R dx-1; rack4L dx-1; rack1L dx-1; rack1R dx-1; rack2L dx-1; rack2R dx-1; rack5L dx-1; thrL dx+1; thrR dx+1; aerial dx-1
+hit: rack3L dx-1; rack3R dx-1; rack4L dx-1; rack1L dx-1; rack1R dx-1; rack2L dx-1; rack2R dx-1; thrL dx-1; thrR dx-1; cutter dx-1; aerial dx-1
+idle breath: rack4R dy+1
+damaged: rack4L dy+1 lean-1
+reduce motion: rest pose held on every frame

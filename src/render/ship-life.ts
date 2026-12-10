@@ -936,16 +936,17 @@ export function composeLife(layers: readonly LifeLayer[], size: readonly [number
         const ty = y + pad + oy;
         put(layer, ly * p.w + lx, tx, ty);
         if (!moved) continue;
-        // Fill what a shear or flare pulled open between this pixel and its left or upper neighbour.
+        // Fill what a shear or flare pulled open between this pixel and its left or upper neighbour: `gap` pixels
+        // (M7-SHIP-LIFE-02: all of them; the first cut left the last one open, so a flared bell read as two lobes).
         if (opaque(lx - 1, ly)) {
           const [lox, loy] = pixelShift(p, shown, n, x - 1, y);
           const gap = ox - lox;
-          if (loy === oy && gap >= 2 && gap <= 4) for (let k = 1; k < gap; k++) put(layer, k <= gap / 2 ? ly * p.w + lx - 1 : ly * p.w + lx, x - 1 + pad + lox + k, ty);
+          if (loy === oy && gap >= 1 && gap <= 4) for (let k = 1; k <= gap; k++) put(layer, k <= gap / 2 ? ly * p.w + lx - 1 : ly * p.w + lx, x - 1 + pad + lox + k, ty);
         }
         if (opaque(lx, ly - 1)) {
           const [uox, uoy] = pixelShift(p, shown, n, x, y - 1);
           const gap = oy - uoy;
-          if (uox === ox && gap >= 2 && gap <= 4) for (let k = 1; k < gap; k++) put(layer, (ly - 1) * p.w + lx, tx, y - 1 + pad + uoy + k);
+          if (uox === ox && gap >= 1 && gap <= 4) for (let k = 1; k <= gap; k++) put(layer, (ly - 1) * p.w + lx, tx, y - 1 + pad + uoy + k);
         }
       }
     }
@@ -999,26 +1000,6 @@ export function lifeOwners(layers: readonly LifeLayer[], size: readonly [number,
 }
 
 /**
- * The part that owns the sprite pixel nearest (x, y) within `radius` (an anchor can sit just off the hull, like an
- * exhaust under its nozzle), or -1. Ties go up (toward the hull's nose), then left.
- */
-export function ownerNear(owner: Int16Array, size: readonly [number, number], x: number, y: number, radius = 3): number {
-  for (let r = 0; r <= radius; r++) {
-    for (let dy = -r; dy <= r; dy++) {
-      for (let dx = -r; dx <= r; dx++) {
-        if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue;
-        const px = x + dx;
-        const py = y + dy;
-        if (px < 0 || py < 0 || px >= size[0] || py >= size[1]) continue;
-        const n = owner[py * size[0] + px]!;
-        if (n >= 0) return n;
-      }
-    }
-  }
-  return -1;
-}
-
-/**
  * Where a mount (a gun, a plume, a vent) at sprite pixel (x, y), owned by part `n`, lands in this pose: the same
  * whole-pixel shift as the part's own pixel there, so a gun stays seated on the part it is mounted on.
  */
@@ -1042,6 +1023,47 @@ export function lifeShifts(s: LifeState, pivot: readonly [number, number]): Regi
     out.push([p.x - pivot[0], p.y - pivot[1], p.w - 1, p.h - 1, dx, dy]);
   }
   return out;
+}
+
+/** How far from a hull pixel a mount may sit and still be seated on it (an edge mount sits flush outside a face). */
+export const MOUNT_REACH = 3;
+
+/**
+ * The sprite pixel a mount is seated on (M7-SHIP-LIFE-02), as an index into `owner` (lifeOwners), or -1 when no
+ * opaque pixel is within MOUNT_REACH. `x`, `y` are the mount's pivot-relative anchor (pixel edges): the pixel just
+ * below-right of it (as shiftAt reads an anchor) when that pixel is opaque, else the nearest opaque pixel, so a
+ * gun seated flush against a hull face rides the part that face belongs to. Allocates nothing.
+ */
+export function mountPixel(owner: Int16Array, size: readonly [number, number], pivot: readonly [number, number], x: number, y: number): number {
+  const ax = Math.floor(pivot[0] + x);
+  const ay = Math.floor(pivot[1] + y);
+  let best = -1;
+  let bestD = Infinity;
+  for (let j = ay - MOUNT_REACH; j <= ay + MOUNT_REACH; j++) {
+    if (j < 0 || j >= size[1]) continue;
+    for (let i = ax - MOUNT_REACH; i <= ax + MOUNT_REACH; i++) {
+      if (i < 0 || i >= size[0] || owner[j * size[0] + i]! < 0) continue;
+      const d = (i - ax) * (i - ax) + (j - ay) * (j - ay);
+      if (d < bestD) {
+        bestD = d;
+        best = j * size[0] + i;
+      }
+    }
+  }
+  return bestD <= MOUNT_REACH * MOUNT_REACH ? best : -1;
+}
+
+/**
+ * How far a mounted gun (or tool) moves in this pose: exactly as far as the pixel of the part it is seated on
+ * (mountPixel), lean, sweep and flare included, so a gun on a moving pod or wing stays seated on it. A gun on the
+ * core, or off the hull, does not move. Unlike lifeShifts (a part's box), this reads which part owns the pixel.
+ */
+export function lifeMountShift(s: LifeState, owner: Int16Array, size: readonly [number, number], pivot: readonly [number, number], x: number, y: number): { dx: number; dy: number } {
+  const at = mountPixel(owner, size, pivot, x, y);
+  if (at < 0) return { dx: 0, dy: 0 };
+  const n = owner[at]!;
+  const [dx, dy] = pixelShift(s.parts[n]!, s.shown, n, at % size[0], Math.floor(at / size[0]));
+  return { dx, dy };
 }
 
 /** The most each part can move (its max, plus a flare's split), over every channel, reflex and mode, for the ward extents. */

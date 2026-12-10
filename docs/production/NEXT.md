@@ -41,10 +41,11 @@ Done: sound (synthesised prototype cues, music layers, mixer, measured levels); 
 ## M7-SHIP-LIFE: ship life for every hull (owner 2026-12-09)
 
 - **Built, candidate (branch `m7-ship-life`, STATUS 2026-12-09):** the framework and four ships (Kestrel, Needle, Manta, the Taproot concept). Owner: look at `docs/testing/evidence/m7-ship-life/*-tour.gif` and say whether the moves are the right size and direction. As built (the owner's words), parts push forward when the ship speeds up and back when it slows; the opposite is one sign per part in each manifest.
-- **The other 28 flown hulls**: one manifest each in `art/recipes/ship-life/` (parts as rects in pixel priority order, mirror, riders, moves per motion; README in `docs/design/ship-life/` has each hull's parts), then `npm run art:compile -- --update-hashes` and the sheet. Rough estimate from the design plan: small hulls about 2 h, medium 2.5 h, heavy 3 h, capital 4.5 h; about 80 h in all plus owner review rounds. Suggested order: Burro and Pipit (starters), then one hull per maker, enemies first among the rest (Gnat, Jackal, Wasp).
+- **Second eight built, candidate (branch `m7-ship-life-02`, STATUS 2026-12-10):** Burro, Gnat, Pipit, Jackal, Lantern, Mule, Wasp, Osprey; guns now ride the part their anchor sits on. 12 of 32 sprites live (11 flown hulls plus the Taproot concept). Owner: look at `docs/testing/evidence/m7-ship-life-02/contact-sheet-1x.png` and the `*-tour.gif` files.
+- **The other 20 flown hulls**: 4 medium (Mole, Sifter, Shade, Tern), 10 heavy (Dredger, Atlas, Hammerhead, Hearth, Titan, Specter, Bastion, Nomad, Chimera, Reliquary), 6 capital (Leviathan, Forge Ark, Mothership, Dominion, Worldbreaker, Meridian One). One manifest each in `art/recipes/ship-life/` (README in `docs/design/ship-life/` has the parts and each hull's mode ideas for the v2 modes), then `npm run art:compile -- --update-hashes` and `node tools/qa/ship-life-sheet.ts`. Estimate: medium 2.5 h, heavy 3 h, capital 4.5 h; about 67 h in all plus owner review rounds. Suggested order: the four mediums, then the heavies enemies fly first.
 - **Native trails** (follow-up, not built): the Taproot's root trail and the Manta's tendrils as a small chain module drawn behind the hull, still under Reduce motion. About a day with tests.
 - Measure the pose compose cost on a phone in a busy fight (estimated well under 1 ms per new pose; poses are cached).
-- The Kestrel nozzle flare reads as two splayed lobes at 4x; try a 1 px widen of the nozzle mouth instead.
+- The Wasp's moves are hard to see at 1x on its dark gunmetal; if the owner agrees, give its outer vanes and blades 1 px more.
 
 ## M7-FLIGHT-TURN: turning from the stern (owner 2026-12-09, "turning is too much on a dime")
 

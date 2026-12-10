@@ -1204,3 +1204,13 @@ The lead's rules (candidate; the owner may overrule):
 - **Loadouts and saves:** the new game's Kestrel starts with its autocannon on the main (its promoted turret spot, extra-2); the tester's Standard guns arm the mains first. Schema 34 with no new field: promoted spots leave `openedSpots` and their fees are refunded (the recorded fee, else the listed price); a player's guns are never moved.
 - **Balance not tuned for main-first speed:** moving a gun onto the main makes short duels faster (median 2%, up to 58% on Jackal, Shade and Needle duels; the Breaker 10.2%). Any gun or hostile number that took that back would also slow the same gun on an edge mount and every existing fit, which are unchanged. Asked of the owner with the suggested answer "keep it". Numbers: `docs/testing/evidence/m7-main-guns/balance.md`.
 - **Art edits for the rings (candidate):** the Mole's floating stone signature removed; the Needle, Pipit and Dominion signature seams shortened so no ring sits on a flat inlay.
+
+## 2026-12-10 — ship life, the second eight; guns ride their part (M7-SHIP-LIFE-02)
+
+Lead's brief: guns stay seated when the part under them moves, and the main mount sits on a part that barely moves. Agent's choices, going ahead unless the owner overrules:
+
+- **A gun rides the part that owns its anchor pixel**, not the part whose box holds it (`lifeMountShift` in `src/render/ship-life.ts`, used by `ShipFx.mountShift` for the player and hostiles). It follows that pixel's whole move, lean, sweep and flare included. An edge mount flush against a face takes the nearest owned pixel within 3 px. Plumes, lamps and magic pieces still use the part boxes, to keep the change small.
+- **Every main mount sits on the core** on all 12 living sprites, so main guns never move (tested). Side guns on moving parts move with them (the Jackal's starboard gun with its pod, the Osprey's weapon-1 with its wing tip, the Lantern's utility-1 and utility-2 with its dish and fin).
+- **Kits count in the ward fit at their furthest move:** each kit is added at its seat and 1 to 3 px (the hull's largest part move) to each side. Ward fits on the Kestrel, Needle and Manta grow a little as a result.
+- **Gap fill fix:** a moved part now fills its whole gap (up to 4 px), not all but the last pixel. This removes the Kestrel's two-lobed nozzle flare (now one bell 2 px wider) and touches every living hull's flare and stretch frames; rest poses are unchanged.
+- **The Osprey opens its seams:** its modules are Tessel blocks, so they move with `gap: none` and show a 1 px seam when they shift, instead of stretching.
