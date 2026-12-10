@@ -1,0 +1,47 @@
+hull.ragline.chimera: 10 parts (core, armL, armR, ram, rock, aux, headL, headR, reel, trophy), pad 3 px, 6 vents, mode shift 760 ms, settle 0.6 px
+rest pose vs atlas sprite: identical
+continuous / rest: rest
+continuous / accelerating: armR dy-1; rock dy-1; aux dy-1 flare+1; headR dy-1
+continuous / braking: armL dy-1; armR dy+2; rock dy-1; aux dy+1; headL dy-1; headR dy+2
+continuous / turn left: armR lean-1; rock dx+1; headR lean-1
+continuous / turn right: armR lean+1; rock dx-1; headR lean+1
+continuous / vectoring: armR dy-1 lean+1; rock dx-1 dy-1; aux dx+1 dy-1 flare+1; headR dy-1 lean+1
+continuous / strafe right: rock dx-2
+continuous / heat 70: no part answers on this ship
+continuous / heat shimmer: no part answers on this ship
+continuous / hold full: rock dy+1
+continuous / arcshell refill: no part answers on this ship
+continuous / damaged: armL lean+1; headL lean+1; trophy dy+1
+modes / cruise: armL dy-1 lean-1; armR dy-1 lean+1; rock dy-1; aux dy-1 flare+1; headL dy-1 lean-1; headR dy-1 lean+1 [mode cruise]
+modes / combat settle: armR dy-2 lean+1; ram dy-1; headR dy-2 lean+1 [mode combat]
+modes / combat: armL dy-3 lean-1; armR dy-1 lean+1; ram dy-1; headL dy-3 lean-1; headR dy-1 lean+1; reel dx-1 [mode combat]
+modes / combat pulse: armL dy-2 lean-1; armR dy-1 lean+1; ram dy-1; headL dy-2 lean-1; headR dy-1 lean+1 [mode combat]
+modes / mining: armL dy-1 lean-1; armR dy-1 lean+1; headL dy-1 lean-1; headR dy-1 lean+1; reel dx-1 [mode mining]
+modes / scan: armL lean+1; armR lean-1; headL lean+1; headR lean-1 [mode scan]
+modes / scan pulse: armL lean+1; armR lean+1; headL lean+1; headR lean+1 [mode scan]
+modes / dock: armL lean-1; armR lean+1; headL lean-1; headR lean+1 [mode dock]
+modes / warp: armL lean-1; armR lean+1; headL lean-1; headR lean+1 [mode warp]
+modes / warp unfolding: armL lean-1; headL lean-1
+modes / park: rock dy+1 [mode park]
+reflexes / recoil: no part answers on this ship
+reflexes / missile: no part answers on this ship
+reflexes / hit: armR dx-1; aux dx-1; headR dx-1; trophy dx-1
+reflexes / near miss: armR dx-1; headR dx-1
+reflexes / rock shudder: armR dy+1; ram dy+1; aux dy+1; headR dy+1; trophy dy+1
+reflexes / cast: no part answers on this ship
+reflexes / dodge right: rest; puffs 2 px
+reflexes / boost: aux dy+1; trophy dy+1
+reflexes / shell breaks: armR dx-1; ram dx-1; aux dx-1; headR dx-1; trophy dx-1
+puffs / strafe puffs: rest; puffs 4 px
+puffs / turn start: rest; puffs 4 px
+puffs / retro: armL dy-1; armR dy-1 lean+1; rock dy-1; aux dy-1 flare+1; headL dy-1; headR dy-1 lean+1; puffs 3 px
+puffs / venting: rest; puffs 6 px
+puffs / ready click: rest; puffs 4 px
+reduce motion combat: armL dy-2 lean-1; armR dy-1 lean+1; ram dy-1; headL dy-2 lean-1; headR dy-1 lean+1
+reduce motion mining: armL dy-1 lean-1; armR dy-1 lean+1; headL dy-1 lean-1; headR dy-1 lean+1; reel dx-1
+reduce motion scan: armL lean+1; armR lean-1; headL lean+1; headR lean-1
+reduce motion dock: armL lean-1; armR lean+1; headL lean-1; headR lean+1
+reduce motion modes: no swing past the mark; 3 of 4 modes equal the full-motion settled frame (the rest differ by a pulse)
+reduce motion reflexes: at most 1 px
+reduce motion puffs: kept (12 pixels at most)
+cracks (hull pixels opened with hull on both sides): moments 0, tour 12 frames, at most 1 px

@@ -1,0 +1,104 @@
+{
+  "note": "Bastion (Helix Forge defence frigate) ship life, M7-SHIP-LIFE-04 (v2 vocabulary, docs/design/ship-life/motion-vocabulary.md). The frigate cut into its own parts from its hull recipe: the shield projector arc on the prow, the outer edge of each of the three stepped armour tiers (with the gun batteries on them) and the four engine bells; the spine, the projector's lens block, the ward stone and both main mounts are the core. Signature: the shield wall locks. In a fight the three armour tiers step out one after another from the bow to the stern (the first a pixel, the two big stern tiers two), on the Helix clock, and the projector's horns rise; the Helix shield frigates in Kepler do this when they attack. Moves are whole pixels at full strength; y runs toward the stern. Candidate art until the owner approves it.",
+  "approval": "candidate",
+  "hull": "hull.helix.bastion",
+  "feel": {
+    "note": "Helix Forge: rigid and stepped on a clock. A stiff, fully damped spring drawn on threes with a sticky pixel, so every part clicks to its place with no overshoot; on this heavy frigate the tiers answer a fifth of a second apart, bow to stern. Mode shifts take six tenths of a second and never swing past.",
+    "hz": 7,
+    "damping": 1.0,
+    "hold": 3,
+    "stick": 0.25,
+    "turnFull": 1.6,
+    "accelFull": 110,
+    "modeMs": 600,
+    "settle": 0
+  },
+  "parts": [
+    {
+      "id": "arc",
+      "note": "The shield projector arc over the prow, with its struts. Its horns rise a pixel (the outer arc sweeps forward, its middle held by the lens block) while the Arcshell refills and in a fight: the projector opening to throw the shield; they sweep back for a jump, to dock and at cruise. A retro puff from the arc's crown.",
+      "rects": [[15, 3, 48, 6], [15, 7, 26, 12], [37, 7, 48, 12], [15, 13, 18, 13], [45, 13, 48, 13]],
+      "z": 1,
+      "pivot": [32, 13],
+      "max": 1,
+      "ward": { "sweep": -1 },
+      "modes": {
+        "warp": { "sweep": 1 },
+        "dock": { "sweep": 1 },
+        "combat": { "sweep": -1 },
+        "cruise": { "sweep": 1 }
+      },
+      "vents": [{ "at": [24, 5], "dir": "fore", "size": 1 }]
+    },
+    {
+      "id": "tier1L",
+      "note": "The outer edge of the first armour tier with its forward battery (a gun rides it). Signature: steps out a pixel first when the shield wall locks for a fight; takes a hit. Side and retro puffs from its face and its battery mouth.",
+      "rects": [[16, 16, 23, 31]],
+      "mirror": "tier1R",
+      "z": 1,
+      "pivot": [20, 24],
+      "max": 2,
+      "gap": "stretch",
+      "hit": 2,
+      "modes": { "combat": { "dx": -1 } },
+      "vents": [
+        { "at": [16, 27], "dir": "left", "size": 2 },
+        { "at": [19, 16], "dir": "fore", "size": 1 }
+      ]
+    },
+    {
+      "id": "tier2L",
+      "note": "The outer edge of the second armour tier with its battery and an Arcshell stone: steps out two pixels a fifth of a second after the first tier when the wall locks; also opens a pixel as heat climbs (the radiators behind the armour), clicking at the lockout.",
+      "rects": [[8, 32, 16, 53]],
+      "mirror": "tier2R",
+      "lagMs": 200,
+      "z": 1,
+      "pivot": [12, 42],
+      "max": 2,
+      "gap": "stretch",
+      "heat": { "dx": -1 },
+      "hit": 2,
+      "modes": { "combat": { "dx": -2 } }
+    },
+    {
+      "id": "tier3L",
+      "note": "The outer edge of the stern armour tier: steps out two pixels, last, when the wall locks, two fifths of a second after the first. A side puff from its face.",
+      "rects": [[2, 54, 7, 80]],
+      "mirror": "tier3R",
+      "lagMs": 400,
+      "z": 1,
+      "pivot": [5, 67],
+      "max": 2,
+      "gap": "stretch",
+      "hit": 2,
+      "modes": { "combat": { "dx": -2 } },
+      "vents": [{ "at": [2, 72], "dir": "left", "size": 2 }]
+    },
+    {
+      "id": "bellL1",
+      "note": "The outer port engine bell, hung on its collar: gimbals a pixel toward a turn under thrust (its mouth swings from the collar) and its mouth opens a pixel on a burn; the bells answer one after another, outside in. Badly damaged, it hangs crooked off its collar.",
+      "rects": [[9, 82, 16, 86]],
+      "mirror": "bellR1",
+      "z": 1,
+      "pivot": [13, 81],
+      "max": 1,
+      "flareRows": 2,
+      "surge": { "flare": 1 },
+      "vector": { "lean": 1 },
+      "damage": { "lean": 1 }
+    },
+    {
+      "id": "bellL2",
+      "note": "The inner port engine bell: as the outer one, a step later.",
+      "rects": [[18, 82, 25, 86]],
+      "mirror": "bellR2",
+      "lagMs": 50,
+      "z": 1,
+      "pivot": [22, 81],
+      "max": 1,
+      "flareRows": 2,
+      "surge": { "flare": 1 },
+      "vector": { "lean": 1 }
+    }
+  ]
+}

@@ -1,0 +1,82 @@
+{
+  "note": "Reliquary (Meridian Legacy relic ship) ship life, M7-SHIP-LIFE-04 (v2 vocabulary, docs/design/ship-life/motion-vocabulary.md). The relic cut into its own parts from its hull recipe: the two free-floating outer slabs (a side gun on each), the two inner slabs that stand on the ring, the loose shard off the port quarter, and the aft monolith with its light seam; the fore monolith (its prow gun and tool), the interlocked ring arcs, the violet heart, the aft legs and both main mounts are the core. Signature: it listens with its whole body. Scanning, the floating slabs part a pixel outward and keep breathing a second pixel apart and back, the inner slabs lean open from their roots, the shard drifts out, and the aft monolith opens along its light seam; a jump or a dock draws the slabs in close. Moves are whole pixels at full strength; y runs toward the stern. Candidate art until the owner approves it.",
+  "approval": "candidate",
+  "hull": "hull.meridian.reliquary",
+  "feel": {
+    "note": "Meridian Legacy: separate floating slabs breathing a pixel apart. A slow, soft, well-damped spring drawn on twos, so the free pieces drift to their place late and never snap; the outer slabs and the shard lag the ship the most. Mode shifts take well over a second and never swing past.",
+    "hz": 1.2,
+    "damping": 0.75,
+    "hold": 2,
+    "stick": 0.15,
+    "turnFull": 1.5,
+    "accelFull": 90,
+    "modeMs": 1400,
+    "settle": 0
+  },
+  "parts": [
+    {
+      "id": "slabOutL",
+      "note": "The free-floating port outer slab (a side gun rides it): held to the ship by nothing but the relic's field, it drifts a pixel out of a turn or a slide and knocks on a hit. Signature, scanning: it parts a pixel outward and breathes a second pixel apart and back; jumping or docking it draws in close.",
+      "rects": [[7, 19, 12, 40]],
+      "mirror": "slabOutR",
+      "mirrorLagMs": 200,
+      "lagMs": 300,
+      "z": 1,
+      "pivot": [10, 30],
+      "max": 2,
+      "turn": { "dx": -1 },
+      "strafe": { "dx": -1 },
+      "hit": 1,
+      "modes": {
+        "warp": { "dx": 1 },
+        "dock": { "dx": 1 },
+        "scan": { "dx": -1, "pulse": { "move": { "dx": -1 }, "periodMs": 2000 } }
+      },
+      "vents": [{ "at": [7, 30], "dir": "left", "size": 1 }]
+    },
+    {
+      "id": "slabInL",
+      "note": "The port inner slab, standing on the ring: scanning, it leans open a pixel from its root.",
+      "rects": [[15, 22, 21, 37]],
+      "mirror": "slabInR",
+      "mirrorLagMs": 200,
+      "lagMs": 150,
+      "z": 1,
+      "pivot": [18, 38],
+      "max": 1,
+      "modes": {
+        "scan": { "lean": 1 }
+      }
+    },
+    {
+      "id": "shard",
+      "note": "The loose shard off the port quarter: it drifts a pixel out of a turn or a slide, last of all, and knocks on a hit. Scanning it drifts a pixel out with the slabs.",
+      "rects": [[5, 44, 9, 51]],
+      "lagMs": 400,
+      "z": 1,
+      "pivot": [7, 47],
+      "max": 1,
+      "turn": { "dx": -1 },
+      "strafe": { "dx": -1 },
+      "hit": 1,
+      "modes": {
+        "scan": { "dx": -1 }
+      }
+    },
+    {
+      "id": "monolith",
+      "note": "The aft monolith with the light seam that is its drive: it kicks back a pixel on a boost. Signature, scanning: it opens a pixel each way along its light seam. A side puff from its flank.",
+      "rects": [[24, 70, 49, 86]],
+      "lagMs": 250,
+      "z": 1,
+      "pivot": [37, 70],
+      "max": 1,
+      "gap": "stretch",
+      "boost": { "dy": 1 },
+      "modes": {
+        "scan": { "flare": 1 }
+      },
+      "vents": [{ "at": [30, 78], "dir": "left", "size": 1 }]
+    }
+  ]
+}

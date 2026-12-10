@@ -1,0 +1,46 @@
+hull.meridian.reliquary: 7 parts (core, slabOutL, slabOutR, slabInL, slabInR, shard, monolith), pad 2 px, 3 vents, mode shift 1400 ms, settle 0 px
+rest pose vs atlas sprite: identical
+continuous / rest: rest
+continuous / accelerating: no part answers on this ship
+continuous / braking: no part answers on this ship
+continuous / turn left: no part answers on this ship
+continuous / turn right: no part answers on this ship
+continuous / vectoring: no part answers on this ship
+continuous / strafe right: rest; puffs 2 px
+continuous / heat 70: no part answers on this ship
+continuous / heat shimmer: no part answers on this ship
+continuous / hold full: no part answers on this ship
+continuous / arcshell refill: no part answers on this ship
+continuous / damaged: no part answers on this ship
+modes / cruise: no part answers on this ship
+modes / combat settle: no part answers on this ship
+modes / combat: no part answers on this ship
+modes / mining: no part answers on this ship
+modes / scan: slabOutL dx-2; slabOutR dx+2; slabInL lean+1; slabInR lean-1; shard dx-1; monolith flare+1 [mode scan] CRACKS 8
+modes / scan pulse: slabOutL dx-1; slabOutR dx+2; slabInL lean+1; slabInR lean-1; shard dx-1; monolith flare+1 [mode scan] CRACKS 4
+modes / dock: slabOutL dx+1; slabOutR dx-1 [mode dock]
+modes / warp: slabOutL dx+1; slabOutR dx-1 [mode warp]
+modes / warp unfolding: slabOutR dx-1
+modes / park: no part answers on this ship
+reflexes / recoil: no part answers on this ship
+reflexes / missile: no part answers on this ship
+reflexes / hit: no part answers on this ship
+reflexes / near miss: no part answers on this ship
+reflexes / rock shudder: no part answers on this ship
+reflexes / cast: no part answers on this ship
+reflexes / dodge right: rest; puffs 2 px
+reflexes / boost: no part answers on this ship
+reflexes / shell breaks: no part answers on this ship
+puffs / strafe puffs: rest; puffs 2 px
+puffs / turn start: rest; puffs 1 px
+puffs / retro: no part answers on this ship
+puffs / venting: rest; puffs 3 px
+puffs / ready click: rest; puffs 3 px
+reduce motion combat: rest
+reduce motion mining: rest
+reduce motion scan: slabOutL dx-1; slabOutR dx+1; slabInL lean+1; slabInR lean-1; shard dx-1; monolith flare+1
+reduce motion dock: slabOutL dx+1; slabOutR dx-1
+reduce motion modes: no swing past the mark; 3 of 4 modes equal the full-motion settled frame (the rest differ by a pulse)
+reduce motion reflexes: at most 1 px
+reduce motion puffs: kept (6 pixels at most)
+cracks (hull pixels opened with hull on both sides): moments 12, tour 48 frames, at most 8 px

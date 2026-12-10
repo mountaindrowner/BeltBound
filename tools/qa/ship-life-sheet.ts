@@ -9,7 +9,9 @@
  *   motion-vocabulary.md) on four labelled rows: continuous responses, modes, reflexes and thruster puffs;
  * - `<ship>-moves.txt`: each moment's pixel moves per part, and checks: the rest frame is the atlas sprite exactly,
  *   every frame is palette-only with hard alpha, under Reduce motion the modes reach the same pose without passing it,
- *   reflexes stay within a pixel and the puffs still fire;
+ *   reflexes stay within a pixel and the puffs still fire; and cracks (M7-SHIP-LIFE-04): hull pixels that were inside
+ *   the hull at rest and open in a moment or a tour frame with hull on both sides (a tear between parts; a gap that
+ *   opens between two separate floating pieces also counts, so read the strip before calling one a fault);
  * - with `frames-dir`: a numbered PNG per frame of the tour (rest, cruise, combat, mining, scan, dock, warp; 30 fps,
  *   3x, labelled, with puffs) for tools/qa/ship-life-gif.py;
  * - with more than one ship: `contact-sheet-1x.png`, every ship's moments at game size, one row per ship.
@@ -47,6 +49,17 @@ const ALL_SHIPS: readonly [string, string][] = [
   ['mule', 'hull.union.mule'],
   ['wasp', 'hull.helix.wasp'],
   ['osprey', 'hull.tessel.osprey'],
+  // M7-SHIP-LIFE-04: the ten heavy hulls, the two that hostiles fly first (the Breaker, the Helix shield frigate).
+  ['chimera', 'hull.ragline.chimera'],
+  ['bastion', 'hull.helix.bastion'],
+  ['dredger', 'hull.union.dredger'],
+  ['atlas', 'hull.klykk.atlas'],
+  ['specter', 'hull.helix.specter'],
+  ['hammerhead', 'hull.union.hammerhead'],
+  ['hearth', 'hull.glubbi.hearth'],
+  ['nomad', 'hull.vela.nomad'],
+  ['reliquary', 'hull.meridian.reliquary'],
+  ['titan', 'hull.union.titan'],
 ];
 const SHIPS = ALL_SHIPS.filter(([short]) => PICK === null || PICK.has(short));
 if (SHIPS.length === 0) throw new Error(`no ship matches ${process.argv[4]}`);
@@ -161,6 +174,36 @@ function snap(f: Flight): Snap {
 }
 
 const weight = (s: Snap): number => s.shown.reduce((n, v) => n + Math.abs(v), 0);
+
+/**
+ * Cracks (M7-SHIP-LIFE-04): pixels inside the hull at rest (all four neighbours drawn) that a pose leaves open with hull
+ * on both sides of them within 3 px along a row or a column: a part torn from its neighbour, not an outer edge pulled
+ * in or sheared. Both rasters are the composed pose without puffs, the same size.
+ */
+function cracksOf(rest: Raster, pose: Raster): number {
+  const w = rest.width;
+  const h = rest.height;
+  const on = (r: Raster, x: number, y: number): boolean => x >= 0 && y >= 0 && x < w && y < h && r.data[(y * w + x) * 4 + 3]! > 0;
+  const reach = 3;
+  let n = 0;
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      if (!on(rest, x, y) || on(pose, x, y)) continue;
+      if (!on(rest, x - 1, y) || !on(rest, x + 1, y) || !on(rest, x, y - 1) || !on(rest, x, y + 1)) continue;
+      const both = (dx: number, dy: number): boolean => {
+        let a = false;
+        let b = false;
+        for (let k = 1; k <= reach; k++) {
+          a ||= on(pose, x - dx * k, y - dy * k);
+          b ||= on(pose, x + dx * k, y + dy * k);
+        }
+        return a && b;
+      };
+      if (both(1, 0) || both(0, 1)) n++;
+    }
+  }
+  return n;
+}
 
 /** Fly a span and keep its biggest pose (`peak`), its most puff pixels (`puff`), or its last frame. */
 function keep(f: Flight, ms: number, beat: Beat, pick: 'peak' | 'puff' | 'end'): Snap {
@@ -393,6 +436,7 @@ for (const [short, id] of SHIPS) {
   for (let y = 0; y < meta.size[1]; y++) for (let x = 0; x < meta.size[0]; x++) for (let c = 0; c < 4; c++) if (restPose.data[((y + o) * restPose.width + x + o) * 4 + c] !== sprite[(y * meta.size[0] + x) * 4 + c]) diff++;
   lines.push(`rest pose vs atlas sprite: ${diff === 0 ? 'identical' : `${diff} channel values differ`}`);
   const rows: { title: string; frames: { name: string; r: Raster }[] }[] = [];
+  let momentCracks = 0;
   for (const row of ROWS) {
     const frames: { name: string; r: Raster }[] = [];
     for (const m of row.moments) {
@@ -405,14 +449,15 @@ for (const [short, id] of SHIPS) {
       }
       const r = compose(meta, layers, s, m.stage === 2 ? 's2' : null);
       frames.push({ name: m.name, r });
-      lines.push(`${row.title} / ${m.name}: ${movesOf(meta, s.shown)}${s.puffs.length ? `; puffs ${s.puffs.length / 3} px` : ''}${lifeMode(f.life) ? ` [mode ${lifeMode(f.life)}]` : ''}`);
+      const cracks = cracksOf(restPose, compose(meta, layers, { shown: s.shown, puffs: [] }, null));
+      momentCracks += cracks;
+      lines.push(`${row.title} / ${m.name}: ${movesOf(meta, s.shown)}${s.puffs.length ? `; puffs ${s.puffs.length / 3} px` : ''}${lifeMode(f.life) ? ` [mode ${lifeMode(f.life)}]` : ''}${cracks ? ` CRACKS ${cracks}` : ''}`);
       for (const c of r.colours()) if (!allowed.has(c)) lines.push(`  NOT PALETTE: ${c}`);
       if (r.hasPartialAlpha()) lines.push('  PARTIAL ALPHA');
     }
     rows.push({ title: row.title, frames });
   }
   lines.push(...reduceChecks(meta));
-  writeFileSync(join(OUT, `${short}-moves.txt`), lines.join('\n') + '\n');
   contact.push({ short, frames: rows.flatMap((row) => row.frames.map((f) => f.r)) });
 
   for (const scale of [1, 4]) {
@@ -436,20 +481,27 @@ for (const [short, id] of SHIPS) {
     });
     writeFileSync(join(OUT, `${short}-strip-${scale}x.png`), strip.toPng());
   }
-  console.log(lines.join('\n'));
 
-  if (FRAMES) {
+  {
     // The tour: rest, up to cruise, a fight (shots, a strafe, a dodge, a turn), braking into mining, a scan, docking, a Fold.
-    const dir = join(FRAMES, short);
-    mkdirSync(dir, { recursive: true });
+    // Always flown for the crack check (M7-SHIP-LIFE-04: every frame, springs and settles included); frames written with `frames-dir`.
+    const dir = FRAMES ? join(FRAMES, short) : null;
+    if (dir) mkdirSync(dir, { recursive: true });
     const f = new Flight(meta);
     let n = 0;
     let tick = 0;
     let caption = 'rest';
+    let tourCracks = 0;
+    let crackFrames = 0;
     const grab = (): void => {
       // 30 fps: every other 60 Hz step.
       if (tick++ % 2 !== 0) return;
-      const frame = onBackdrop(compose(meta, layers, snap(f), null), 3);
+      const s = snap(f);
+      const cracks = cracksOf(restPose, compose(meta, layers, { shown: s.shown, puffs: [] }, null));
+      tourCracks = Math.max(tourCracks, cracks);
+      if (cracks) crackFrames++;
+      if (!dir) return;
+      const frame = onBackdrop(compose(meta, layers, s, null), 3);
       drawText(frame, `${caption}${lifeMode(f.life) ? ` / ${lifeMode(f.life)}` : ''}`.toUpperCase(), 3, 3, LABEL);
       writeFileSync(join(dir, `f${String(n++).padStart(4, '0')}.png`), frame.toPng());
     };
@@ -484,7 +536,10 @@ for (const [short, id] of SHIPS) {
     f.fly(1600, { events: { fold: true } }, grab);
     at('rest');
     f.fly(800, {}, grab);
+    lines.push(`cracks (hull pixels opened with hull on both sides): moments ${momentCracks}, tour ${crackFrames === 0 ? 'none' : `${crackFrames} frames, at most ${tourCracks} px`}`);
   }
+  writeFileSync(join(OUT, `${short}-moves.txt`), lines.join('\n') + '\n');
+  console.log(lines.join('\n'));
 }
 
 if (contact.length > 1) {
