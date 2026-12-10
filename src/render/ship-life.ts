@@ -899,8 +899,10 @@ export type LifePaint = Int32Array;
 /**
  * Compose a pose into `colour` and `light` (RGBA, (w + 2 pad) x (h + 2 pad), the sprite at (pad, pad)): every layer
  * in draw order at its whole-pixel shift; a lean, sweep or flare that pulls two pixels of a part apart is filled with
- * their own colours (the part stretches, it never tears); a 'stretch' part is also drawn along its move. Then the
- * damage paint, moved with the part each pixel belongs to (`owner`: sprite pixel to layer index, -1 for none).
+ * their own colours (the part stretches, it never tears); a 'stretch' part is also drawn along its move. A leaning
+ * part stretches across its joint, and single-pixel holes between parts are closed (fillJoints, fillPinholes,
+ * M7-SHIP-LIFE-POLISH). Then the damage paint, moved with the part each
+ * pixel belongs to (`owner`: sprite pixel to layer index, -1 for none; made and kept per layer list when not given).
  */
 export function composeLife(layers: readonly LifeLayer[], size: readonly [number, number], pad: number, shown: Int8Array | readonly number[], colour: Uint8Array, light: Uint8Array, paint: LifePaint | null = null, owner: Int16Array | null = null): void {
   const W = size[0] + pad * 2;
@@ -970,6 +972,9 @@ export function composeLife(layers: readonly LifeLayer[], size: readonly [number
       }
     }
   }
+  const rest = owner ?? restOwners(layers, size);
+  fillJoints(layers, size, pad, shown, colour, light, rest);
+  fillPinholes(layers, size, pad, shown, colour, light, rest);
   if (!paint || !owner) return;
   for (let k = 0; k < paint.length; k += 3) {
     const x = paint[k]!;
@@ -1008,6 +1013,137 @@ export function lifePaint(damage: RegistryDamage, variant: string): LifePaint {
   return Int32Array.from(out);
 }
 
+/** lifeOwners per layer list, for composeLife callers that pass no `owner` (made once per list). */
+const REST_OWNERS = new WeakMap<readonly LifeLayer[], Int16Array>();
+function restOwners(layers: readonly LifeLayer[], size: readonly [number, number]): Int16Array {
+  let out = REST_OWNERS.get(layers);
+  if (!out) {
+    out = lifeOwners(layers, size);
+    REST_OWNERS.set(layers, out);
+  }
+  return out;
+}
+
+/** The most open pixels a leaning part's joint is stretched across (fillJoints). */
+const JOINT_GAP = 2;
+
+/**
+ * M7-SHIP-LIFE-POLISH: a part that leans (or sweeps) pulls its edge away from the part it is joined to; the row shear
+ * opens a crack along the joint (the Wasp's mandibles, the Gnat's boom, a damaged engine hanging crooked). Where a
+ * pixel of a leaning part touched another part at rest on the side the shear works along (left and right for a lean,
+ * up and down for a sweep), and the pose leaves 1 to JOINT_GAP open pixels between it and drawn hull that way, the
+ * part stretches across them in its own colour, as a shear inside a part already does. Plain slides (dx, dy) are not
+ * touched, so designed seams (the Osprey's Tessel seams, the Reliquary's floating slabs) still open.
+ */
+function fillJoints(layers: readonly LifeLayer[], size: readonly [number, number], pad: number, shown: Int8Array | readonly number[], colour: Uint8Array, light: Uint8Array, rest: Int16Array): void {
+  const W = size[0] + pad * 2;
+  const H = size[1] + pad * 2;
+  const drawn = (tx: number, ty: number): boolean => tx >= 0 && ty >= 0 && tx < W && ty < H && colour[(ty * W + tx) * 4 + 3] !== 0;
+  const joined = (n: number, x: number, y: number): boolean => x >= 0 && y >= 0 && x < size[0] && y < size[1] && rest[y * size[0] + x]! >= 0 && rest[y * size[0] + x] !== n;
+  for (let n = 0; n < layers.length; n++) {
+    const b = n * NC;
+    const lean = shown[b + 2] !== 0;
+    const sweep = shown[b + 3] !== 0;
+    if (!lean && !sweep) continue;
+    const layer = layers[n]!;
+    const p = layer.part;
+    for (let ly = 0; ly < p.h; ly++) {
+      for (let lx = 0; lx < p.w; lx++) {
+        const s = ly * p.w + lx;
+        if (layer.colour[s * 4 + 3] === 0) continue;
+        const x = p.x + lx;
+        const y = p.y + ly;
+        if (rest[y * size[0] + x] !== n) continue;
+        const [ox, oy] = pixelShift(p, shown, n, x, y);
+        const tx = x + pad + ox;
+        const ty = y + pad + oy;
+        for (let k = 0; k < 4; k++) {
+          if (k < 2 ? !lean : !sweep) continue;
+          const dx = k === 0 ? -1 : k === 1 ? 1 : 0;
+          const dy = k === 2 ? -1 : k === 3 ? 1 : 0;
+          if (!joined(n, x + dx, y + dy)) continue;
+          let open = 0;
+          while (open <= JOINT_GAP && !drawn(tx + dx * (open + 1), ty + dy * (open + 1))) open++;
+          if (open === 0 || open > JOINT_GAP) continue;
+          for (let j = 1; j <= open; j++) {
+            const o = ((ty + dy * j) * W + tx + dx * j) * 4;
+            colour[o] = layer.colour[s * 4]!;
+            colour[o + 1] = layer.colour[s * 4 + 1]!;
+            colour[o + 2] = layer.colour[s * 4 + 2]!;
+            colour[o + 3] = 255;
+            light[o] = layer.light[s * 4]!;
+            light[o + 1] = layer.light[s * 4 + 1]!;
+            light[o + 2] = layer.light[s * 4 + 2]!;
+            light[o + 3] = 255;
+          }
+        }
+      }
+    }
+  }
+}
+
+/** Pinholes found by fillPinholes before any is filled: pose pixel index and rest owner pixel, in pairs. */
+const pinholes: number[] = [];
+
+/**
+ * M7-SHIP-LIFE-POLISH: close the single-pixel holes a pose leaves where parts lean or slide past each other. A hull
+ * pixel (opaque at rest, `rest` = lifeOwners) that the pose left open is filled with its own rest colour and light when
+ * all four of its neighbours are drawn, or three are (and were hull at rest, so a notch the art already has, moved along
+ * with its parts, stays) and the open neighbour is not a seam pixel (hull at rest with hull drawn on two opposite
+ * sides of it now): a pinhole, or a notch a shear bit into the outline. An opening that runs on between
+ * pieces of hull (a seam, a slab parting, the Osprey's Tessel seams) is left as it is, so designed gaps stay. Nothing
+ * moves at rest, so the rest pose is unchanged.
+ */
+function fillPinholes(layers: readonly LifeLayer[], size: readonly [number, number], pad: number, shown: Int8Array | readonly number[], colour: Uint8Array, light: Uint8Array, rest: Int16Array): void {
+  let any = false;
+  for (let i = 0; i < shown.length && !any; i++) any = shown[i] !== 0;
+  if (!any) return;
+  const W = size[0] + pad * 2;
+  const H = size[1] + pad * 2;
+  const drawn = (tx: number, ty: number): boolean => tx >= 0 && ty >= 0 && tx < W && ty < H && colour[(ty * W + tx) * 4 + 3] !== 0;
+  const wasHull = (x: number, y: number): boolean => x >= 0 && y >= 0 && x < size[0] && y < size[1] && rest[y * size[0] + x]! >= 0;
+  // An open pixel with hull drawn on two opposite sides is inside a seam: the opening runs on through it.
+  const bracketed = (tx: number, ty: number): boolean => (drawn(tx - 1, ty) && drawn(tx + 1, ty)) || (drawn(tx, ty - 1) && drawn(tx, ty + 1));
+  pinholes.length = 0;
+  for (let y = 0; y < size[1]; y++) {
+    for (let x = 0; x < size[0]; x++) {
+      if (rest[y * size[0] + x]! < 0) continue;
+      const tx = x + pad;
+      const ty = y + pad;
+      if (drawn(tx, ty)) continue;
+      let on = 0;
+      let was = 0;
+      let runsOn = false;
+      for (let k = 0; k < 4; k++) {
+        const dx = k === 0 ? -1 : k === 1 ? 1 : 0;
+        const dy = k === 2 ? -1 : k === 3 ? 1 : 0;
+        if (wasHull(x + dx, y + dy)) was++;
+        if (drawn(tx + dx, ty + dy)) on++;
+        else if (wasHull(x + dx, y + dy) && bracketed(tx + dx, ty + dy)) runsOn = true;
+      }
+      // Shut in on all four sides it is a pinhole whatever it was; with one side open, a pixel beside a notch the hull
+      // already had at rest (two open sides) is left: the notch has moved along, not opened.
+      if (on === 4 || (on === 3 && was >= 3 && !runsOn)) pinholes.push(ty * W + tx, y * size[0] + x);
+    }
+  }
+  for (let k = 0; k < pinholes.length; k += 2) {
+    const o = pinholes[k]! * 4;
+    const at = pinholes[k + 1]!;
+    const n = rest[at]!;
+    const p = layers[n]!.part;
+    const s = (((at / size[0]) | 0) - p.y) * p.w + (at % size[0]) - p.x;
+    const layer = layers[n]!;
+    colour[o] = layer.colour[s * 4]!;
+    colour[o + 1] = layer.colour[s * 4 + 1]!;
+    colour[o + 2] = layer.colour[s * 4 + 2]!;
+    colour[o + 3] = 255;
+    light[o] = layer.light[s * 4]!;
+    light[o + 1] = layer.light[s * 4 + 1]!;
+    light[o + 2] = layer.light[s * 4 + 2]!;
+    light[o + 3] = 255;
+  }
+}
+
 /** Which layer owns each sprite pixel (-1: none), for the damage paint. */
 export function lifeOwners(layers: readonly LifeLayer[], size: readonly [number, number]): Int16Array {
   const out = new Int16Array(size[0] * size[1]).fill(-1);
@@ -1026,6 +1162,19 @@ export function lifePixelShift(s: LifeState, n: number, x: number, y: number): {
   if (n < 0) return { dx: 0, dy: 0 };
   const [dx, dy] = pixelShift(s.parts[n]!, s.shown, n, x, y);
   return { dx, dy };
+}
+
+/**
+ * M7-SHIP-LIFE-POLISH: how far part `n`'s lean tilts what leaves it (a plume, a retro jet), in radians, turned the way
+ * rotateAnchor and Phaser turn (clockwise in screen space). A lean shears the part's rows by `lean` pixels over its
+ * reach, so the part's line slants by atan(lean / reach); a nozzle at its end (often a rider past the reach, carried
+ * over whole) points along that line. 0 for no part, no lean, or a pose at rest.
+ */
+export function lifeTilt(s: LifeState, n: number): number {
+  if (n < 0) return 0;
+  const lean = s.shown[n * NC + 2]!;
+  if (lean === 0) return 0;
+  return -Math.atan(lean / s.parts[n]!.reach[1]);
 }
 
 /**

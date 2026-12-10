@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import type { RegistryAnim, RegistryEngine, RegistryPose, RegistrySprite } from './asset-registry.ts';
-import { quantizeHeading, rotateAnchor } from './pixel-math.ts';
+import { HEADING_STEPS, quantizeHeading, rotateAnchor } from './pixel-math.ts';
 import {
   boostShape,
   damageStage,
@@ -21,7 +21,7 @@ import {
   type PlumeCells,
 } from './ship-fx.ts';
 import { choosePose, lampOn, recoilOffset, REST_ANIM, shiftAt, stepAnim, type AnimMemory } from './ship-anim.ts';
-import { atRest, composeLife, createLife, forEachPuff, lifeMode, lifeOwners, lifePaint, lifePixelShift, lifeShifts, mountPixel, poseKey, puffCount, restLife, startMode, stepLife, VENT_DIR, type LifeCues, type LifeLayer, type LifePaint, type LifeState } from './ship-life.ts';
+import { atRest, composeLife, createLife, forEachPuff, lifeMode, lifeOwners, lifePaint, lifePixelShift, lifeShifts, lifeTilt, mountPixel, poseKey, puffCount, restLife, startMode, stepLife, VENT_DIR, type LifeCues, type LifeLayer, type LifePaint, type LifeState } from './ship-life.ts';
 import type { LifeModeName } from './asset-registry.ts';
 import { MAGIC_FIRE, PRISM, type MagicKind } from './magic-palette.ts';
 import { plotLine } from './magic-shapes.ts';
@@ -113,6 +113,11 @@ const LIFE_SHEETS = new Map<string, LifeSheet | null>();
 const LIFE_CACHE = 160;
 /** A ship this far outside the camera's view holds its rest pose (nothing is composed for it). */
 const LIFE_MARGIN = 48;
+/**
+ * M7-SHIP-LIFE-POLISH: a plume or retro jet on a leaning part turns with the lean in half heading steps (5.6 degrees, as
+ * a fixed gun gimbals, src/render/gun-pose.ts): a 1 px lean over a 10 px reach is one step.
+ */
+const LEAN_STEPS = HEADING_STEPS * 2;
 /** Steel 3 (art/style/palette.json): the first, palest tone of a smoke wisp. */
 const SMOKE_PALE = 0xa7bbc4;
 
@@ -590,6 +595,8 @@ export class ShipFx {
       this.plumeLens[i] = len;
       const moved = this.shiftOf(n.x, n.y);
       const off = rotateAnchor(n.x + moved.dx, n.y + moved.dy, s.heading);
+      // M7-SHIP-LIFE-POLISH: a nozzle on a leaning part (a nacelle swinging into a turn) points its plume along the lean.
+      const tilt = this.tiltOf(n.x, n.y);
       if (len > 0) img.setFrame(`${Math.min(len, maxPlume(e))}.${own.frame}.${boost.hot ? 1 : 0}`);
       else if (e.idleGlow > 0 && !s.dead && s.visible && stage < 2) img.setFrame('i');
       else {
@@ -601,11 +608,12 @@ export class ShipFx {
         img.setVisible(false);
         return;
       }
-      img.setVisible(true).setPosition(Math.round(s.x + off.x), Math.round(s.y + off.y)).setRotation(s.heading).setAlpha(s.alpha);
+      img.setVisible(true).setPosition(Math.round(s.x + off.x), Math.round(s.y + off.y)).setRotation(tilt === 0 ? s.heading : quantizeHeading(s.heading + tilt, LEAN_STEPS)).setAlpha(s.alpha);
     });
 
     // The signature piece (Magitech R2b) rides the hull: its pivot, heading, pose and knock-back; gone with the ship.
-    this.pieces?.update(s.x, s.y, s.heading, pose, s.alpha, s.visible && !s.dead, s.nowMs, s.reducedMotion);
+    // M7-SHIP-LIFE-POLISH: on a living hull it rides the pixel under its middle, lean included (else its part's box).
+    this.pieces?.update(s.x, s.y, s.heading, pose, s.alpha, s.visible && !s.dead, s.nowMs, s.reducedMotion, this.pieces && this.life ? this.seatShift(this.pieces.anchorX, this.pieces.anchorY) : null);
 
     // The wake (Magitech R1): facets shed behind the plumes while thrusting, from each nozzle in turn.
     if (this.wakeKind !== null && s.visible && !s.dead) this.shedWake(s, throttle, this.wakeKind);
@@ -714,16 +722,37 @@ export class ShipFx {
    */
   private shiftOf(x: number, y: number): { dx: number; dy: number } {
     if (!this.life || !this.lifeSheet) return shiftAt(this.pose, x, y);
-    if (!this.lifePose) return { dx: 0, dy: 0 };
+    return this.seatShift(x, y) ?? { dx: 0, dy: 0 };
+  }
+
+  /** The sprite pixel a pivot-relative point is seated on (mountPixel, -1 for none), looked up once per point. */
+  private seatOf(x: number, y: number): number {
+    const sheet = this.lifeSheet!;
     const key = Math.floor(this.meta.pivot[1] + y) * 4096 + Math.floor(this.meta.pivot[0] + x);
     let at = this.mountPixels.get(key);
     if (at === undefined) {
-      at = mountPixel(this.lifeSheet.owner, this.lifeSheet.size, this.meta.pivot, x, y);
+      at = mountPixel(sheet.owner, sheet.size, this.meta.pivot, x, y);
       this.mountPixels.set(key, at);
     }
-    if (at < 0) return { dx: 0, dy: 0 };
+    return at;
+  }
+
+  /** A living hull's move of the pixel a point is seated on (null when it sits on no pixel). */
+  private seatShift(x: number, y: number): { dx: number; dy: number } | null {
+    if (!this.life || !this.lifeSheet) return null;
+    const at = this.seatOf(x, y);
+    if (at < 0) return null;
+    if (!this.lifePose) return { dx: 0, dy: 0 };
     const w = this.lifeSheet.size[0];
     return lifePixelShift(this.life, this.lifeSheet.owner[at]!, at % w, Math.floor(at / w));
+  }
+
+  /** M7-SHIP-LIFE-POLISH: the tilt a point's part lean gives a line leaving it (lifeTilt), 0 off a living hull or at rest. */
+  private tiltOf(x: number, y: number): number {
+    if (!this.life || !this.lifeSheet || !this.lifePose) return 0;
+    const at = this.seatOf(x, y);
+    if (at < 0) return 0;
+    return lifeTilt(this.life, this.lifeSheet.owner[at]!);
   }
 
   /** The puffs (M7-SHIP-LIFE-V2): each cell a palette pixel of the engine's own ramp (its magic fire's, on a magic ship). */
@@ -893,7 +922,9 @@ export class ShipFx {
         const len = this.drive.braking ? Math.max(2, Math.round((2 + e.width) * (this.drive.brakeAge < 150 ? 1.4 : 1) * (0.8 + 0.2 * ((hash3(Math.floor(s.nowMs / 60), e.seed, i) % 3) / 2)))) : 0;
         if (len > 0) {
           const rot = s.heading + Math.atan2(-p.dx, p.dy);
-          img.setFrame(`${Math.min(len, maxPlume(e))}.${Math.floor(s.nowMs / e.flickerMs) % 3}.${this.drive.brakeAge < 150 ? 1 : 0}`).setVisible(true).setPosition(at.x, at.y).setRotation(quantizeHeading(rot)).setAlpha(s.alpha);
+          // M7-SHIP-LIFE-POLISH: a port on a leaning part blows along the lean.
+          const tilt = this.tiltOf(p.x, p.y);
+          img.setFrame(`${Math.min(len, maxPlume(e))}.${Math.floor(s.nowMs / e.flickerMs) % 3}.${this.drive.brakeAge < 150 ? 1 : 0}`).setVisible(true).setPosition(at.x, at.y).setRotation(tilt === 0 ? quantizeHeading(rot) : quantizeHeading(rot + tilt, LEAN_STEPS)).setAlpha(s.alpha);
         } else img.setVisible(false);
       }
       // The panel: a hull-coloured flap hinged at the port that swings out (up to 2 px; 3 for wing flaps, 1 for

@@ -61,6 +61,12 @@ export class ShipMagicPieces {
   /** The pivot-relative point the pose shift is read at (the piece's middle). */
   private readonly ax: number;
   private readonly ay: number;
+  get anchorX(): number {
+    return this.ax;
+  }
+  get anchorY(): number {
+    return this.ay;
+  }
   private readonly seed: number;
   private readonly scene: Phaser.Scene;
   private readonly hull: Phaser.GameObjects.GameObject;
@@ -95,17 +101,19 @@ export class ShipMagicPieces {
 
   /**
    * Place the piece for this frame: the hull's drawn position (with its knock-back) and quantised heading, the pose
-   * (a piece on a moving part rides it), alpha, and whether it shows. Reduce motion holds the still pose.
+   * (a piece on a moving part rides it), alpha, and whether it shows. Reduce motion holds the still pose. `moved`
+   * (M7-SHIP-LIFE-POLISH, a living hull): how the hull pixel under the piece's middle moves, lean included, used in
+   * place of the part boxes in `pose`.
    */
-  update(x: number, y: number, heading: number, pose: RegistryPose | undefined, alpha: number, shown: boolean, nowMs: number, still: boolean): void {
+  update(x: number, y: number, heading: number, pose: RegistryPose | undefined, alpha: number, shown: boolean, nowMs: number, still: boolean, moved: { readonly dx: number; readonly dy: number } | null = null): void {
     if (!shown) {
       this.far?.setVisible(false);
       this.near?.setVisible(false);
       return;
     }
-    let dx = 0;
-    let dy = 0;
-    if (pose) {
+    let dx = moved?.dx ?? 0;
+    let dy = moved?.dy ?? 0;
+    if (pose && moved === null) {
       for (let i = 0; i < pose.shifts.length; i++) {
         const r = pose.shifts[i]!;
         if (this.ax >= r[0] && this.ax <= r[0] + r[2] && this.ay >= r[1] && this.ay <= r[1] + r[3]) {
