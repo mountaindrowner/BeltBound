@@ -1,0 +1,37 @@
+phone 1 approach at 360,680: line ""; actions dock(off) "DOCK" title="Fly closer"
+phone 2 prompt at 470,340: line "Cleared for Slot S5"; actions dock "DOCK" title="Cleared for Slot S5"
+phone 3 while docking: line "Docking at Slot S5"; actions skip-dock "SKIP" title="Docking at Slot S5"; toasts: last "" shown as "" (now hidden); berth berth.helix-gate.slot-s5
+phone 3 autopilot into 70,246 (station-local): phases dock:lineup > dock:enter > dock:lock > docked; 94 ticks (3.13 s of game), 3.50 s wall
+phone 4 docked at station.kepler.helix-gate
+phone 5-6 undock: phases undock:release > undock:out > undock:turn > free; 67 ticks; ship at 162,246 (station-local) heading 1.57
+phone 7a docking dock:lineup: line "Docking at Slot S5"; actions skip-dock "SKIP" title="Docking at Slot S5"
+phone 7b after SKIP: docked (docked station.kepler.helix-gate) at 70,246
+phone 8a undocking undock:out: line "Leaving Slot S5"; actions skip-dock "SKIP" title="Leaving Slot S5"
+phone 8b after SKIP: free at 162,246 (station-local) heading 1.57
+phone 9-heavy-bay prompt at 380,-319 (station-local): line "Cleared for Bay N3"; actions dock "DOCK" title="Cleared for Bay N3"
+phone 9-heavy-bay: phases dock:lineup > dock:enter > dock:lock > docked; 117 ticks (3.90 s of game); docked at station.kepler.helix-gate, ship at 102,-248 (station-local); lock frame taken
+phone 10-capital-slip prompt at 122,-454 (station-local): line "Cleared for Slip B"; actions dock "DOCK" title="Cleared for Slip B"
+phone 10-capital-slip: phases dock:lineup > dock:enter > dock:lock > docked; 96 ticks (3.20 s of game); docked at station.kepler.helix-gate, ship at 156,-428 (station-local); lock frame taken
+phone 11 hand dock (short burns west from 60 east of Slot S3's mouth): dock/hand into berth.helix-gate.slot-s3; phases free > dock:enter > dock:lock > docked; 91 ticks; ship at 70,190 (station-local), docked at station.kepler.helix-gate
+pc 1 approach at 360,680: line ""; actions dock(off) "DOCK" title="Fly closer"
+pc 2 prompt at 470,340: line "Cleared for Slot S5"; actions dock "DOCK" title="Cleared for Slot S5"
+pc 3 while docking: line "Docking at Slot S5"; actions skip-dock "SKIP" title="Docking at Slot S5"; toasts: last "" shown as "" (now hidden); berth berth.helix-gate.slot-s5
+pc 3 autopilot into 70,246 (station-local): phases dock:lineup > dock:enter > dock:lock > docked; 100 ticks (3.33 s of game), 4.03 s wall
+pc 4 docked at station.kepler.helix-gate
+pc 5-6 undock: phases undock:release > undock:out > undock:turn > free; 64 ticks; ship at 162,246 (station-local) heading 1.57
+pc 7a docking dock:lineup: line "Docking at Slot S5"; actions skip-dock "SKIP" title="Docking at Slot S5"
+pc 7b after SKIP: docked (docked station.kepler.helix-gate) at 70,246
+pc 8a undocking undock:out: line "Leaving Slot S5"; actions skip-dock "SKIP" title="Leaving Slot S5"
+pc 8b after SKIP: free at 161,246 (station-local) heading 1.57
+pc 9-heavy-bay prompt at 380,-319 (station-local): line "Cleared for Bay N3"; actions dock "DOCK" title="Cleared for Bay N3"
+pc 9-heavy-bay: phases dock:lineup > dock:enter > dock:lock > docked; 111 ticks (3.70 s of game); docked at station.kepler.helix-gate, ship at 102,-248 (station-local); lock frame taken
+pc 10-capital-slip prompt at 122,-454 (station-local): line "Cleared for Slip B"; actions dock "DOCK" title="Cleared for Slip B"
+pc 10-capital-slip: phases dock:lineup > dock:enter > dock:lock > docked; 90 ticks (3.00 s of game); docked at station.kepler.helix-gate, ship at 156,-428 (station-local); lock frame taken
+pc 11 hand dock (short burns west from 60 east of Slot S3's mouth): dock/hand into berth.helix-gate.slot-s3; phases free > dock:enter > dock:lock > docked; 97 ticks; ship at 70,190 (station-local), docked at station.kepler.helix-gate
+scale sheet: Leviathan (C, 136x212) at Slip A (-156,-428) turned -1 quarter(s) (moored, for sale)
+scale sheet: Kestrel (S, 40x48) at Slot S3 (70,190) turned -1 quarter(s)
+scale sheet: Mule (M, 72x88) at Slot S2 (-70,134) turned 1 quarter(s)
+scale sheet: Titan (H, 112x148) at Bay N1 (102,-148) turned -1 quarter(s)
+scale sheet: Dominion (C, 192x288) at Slip B (156,-428) turned 1 quarter(s)
+sheets: old 112x112 (x2 = 224x224), port 602x610
+console errors: none

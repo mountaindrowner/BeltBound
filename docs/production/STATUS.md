@@ -2,6 +2,32 @@
 
 **Phase:** M4 well under way: chapters 1–5 of the campaign and six systems (Anchor, Cinder, the Drift, Kepler, Pale, Nacre) are built, with chapter 6's mechanics (fauna, the Glassmother, the Silent Vault) ready for its missions, with several claims, chapter 4's set pieces and combat depth (damage types, shields, armour, heat, subsystems, missiles, a 42-module catalogue) (M4-01, M4-02, M4-06…M4-09, M4-13); chapters 1–3 are played by touch in the e2e (M4-05, M4-10). M5 presentation done (title and story intro, PixelLab portraits for every speaker and the title key art, PixelLab music and sound effects with the synthesis as fallback, PIP's coached tutorial, living planets). M3 complete in engineering; quality passes under way (sound, game feel and a balance harness done; balance tuning awaits an owner decision). Every M3 engineering item on the masterplan list is built (two systems, salvage, boarding and capture, contracts, faction standing, active scanning, fleet orders, the language prototype). The M3 gate (masterplan: capture and recover, multiple career paths, saves at boundaries, two systems tested) needs human play, which has not happened. **All M2 engineering tickets are done**; the M2 gate (a 1–2 hour slice played by real people on real devices) is **not passed** because **no human has played any build**. The M0/M1 gates that need people and devices also remain open.
 
+## 2026-12-10 — M7-STATION-04: Helix Gate as a port (station batch 4)
+
+Batch 4 of the station looks paper (`docs/design/stations/station-looks-2026-12.md` §4.6) on the Dock Nine system (`docs/design/stations/README.md`). Branch `m7-station-04` (from the session branch at 60e09e1). No save schema change (35): no state field was added. Evidence: `docs/testing/evidence/m7-station-04/README.md`. Choices: DECISIONS 2026-12-10 "Helix Gate as a port".
+
+- **Helix Gate redrawn as a Helix port, candidate.** `station.helix.gate-port` is 602x610 at scale 1, the paper's black cross with two white panels:
+  - a stepped gunmetal pyramid (four chamfered octagonal tiers) with the violet seam ring, its gauge, amber listing boards and turrets on the diagonals;
+  - an armoured spine north and south; six slot doorways on the south pier; four heavy bays on the north pier;
+  - a T-head with two gantry rails for the capital slips; trusses out to two big white mirror arrays.
+
+  It is drawn by the tracked generator `tools/art/helix-gate-port.ts` through the shared port painter. The east half is drawn and mirrored, so it is exactly symmetric (tested). The old `station.helix.gate` is kept but no longer placed.
+- **Size:** the station recipe ceiling is now **640** (stations only; everything else stays at 288). The atlas packer falls back to a skyline packer on the same 2048 page when shelves do not fit; atlases that fit keep their layout.
+- **Berths:** twelve, as content: Slot S1 to S6 (`hangar`, S and M), Bay N1 to N4 (`bay`, H), Slip A and Slip B (`clamp`, C).
+- **Moving parts, render only:** slot doors that slide into their pockets and a boarding collar to your nose; two clamps a bay and three a slip; one amber status strip per berth up the pier or along the gantry; the seam ring's measured pulse; red beacons; glints on the mirror arrays; welding arcs on the Leviathan for sale in Slip A (a new `weld` lamp option, dark while you use that slip and under Reduce motion). Work craft: a hauler, a miner and a Helix Wasp on their runs. Everything is still under Reduce motion.
+- **Rocks:** the station stays at (300, 0) with its old field (`fieldLayout` r 52). Its dock reach is 530, so three rocks are lifted: `asteroid.154` and `asteroid.066` (the paper's) and `asteroid.160` (the paper's "66 off"). Every other rock keeps its id and place. Rook stays at (-520, 380), more than 600 from the hull.
+- **Verified:**
+  - `npm run art:compile -- --update-hashes`; `art:review` ran, and the portrait sheet was restored.
+  - `npm run check`: 147 files, 1936/1936 tests (chapter 4, the Kepler missions, the stations and docking tests included; those five files were also run alone, 137/137). `validate:repo` ok (10557 files). `build` ok.
+  - `tests/integration/helix-gate-port.test.ts` (14 tests): every class docks from points round the station and leaves from each of the twelve berths without its drawn hull touching the station, SKIP ends the same, hand docks and their negatives, rocks, Rook, the kit, the traffic, the loader's refusals. `tests/unit/helix-gate-life.test.ts` (2): the welding arcs. A skyline packer test in `tests/unit/art-pipeline.test.ts`.
+  - In the browser (headless Chromium, phone and PC, the production build), with no console errors: "Cleared for Slot S5", the autopilot (3.1 to 3.3 s), the slot door and collar, UNDOCK (out backwards, then round), SKIP both ways, a Titan into Bay N3, a Dominion into Slip B beside the Leviathan, and a Kestrel docked by hand into Slot S3.
+- **Not verified:**
+  - Nobody has played it, and there has been no device run. No sound has been heard (no new cues).
+  - `qa:capture` was not run (the ticket's own capture tool was).
+  - The berth board's hails are drafts the owner has not read; they are not in the game.
+  - The paper's turning mirror arrays and turrets that track flagged ships are not built (glints only; turrets still).
+  - Motion was seen only in captured frames.
+
 ## 2026-12-10 — Play build v67 (Crown Watch, Crossing Customs and the Foundry Exchange as ports)
 
 Session branch 4ac1e34 (batch 1 merge 5e9f1da, batch 2 merge 4ac1e34) published as Play v67 (artifact 99SGKqtmknEJKorZkW9kMq, version 67). Lead verification on the session branch: `npm run art:compile -- --update-hashes` (no hash drift), `npm run check` 145 files 1919/1919, validate:repo 10492 files ok, build ok. After batch 1 alone: 143 files 1896/1896. Evidence images from both batches were looked at by the lead (old-vs-new sheets, the lane lock, Crown Watch Bay Two, the Foundry tugs).

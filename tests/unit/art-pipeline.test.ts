@@ -161,6 +161,27 @@ describe('atlas packer', () => {
     expect(atlas.raster.get(f.x + 1, f.y + 1)).toEqual([4, 5, 6, 255]);
     expect(atlas.raster.alpha(f.x + 1, f.y)).toBe(0);
   });
+
+  it('falls back to a skyline when shelves do not fit the page, the same way every time (M7-STATION-04)', () => {
+    // On a 64 page, shelves fit one 10x10 beside a 40x60; the skyline stacks five in the column beside it.
+    const box = (w: number, h: number): Raster => {
+      const r = new Raster(w, h);
+      r.set(0, 0, [9, 9, 9, 255]);
+      return r;
+    };
+    const set = [{ id: 'tall', raster: box(40, 60) }, ...[1, 2, 3, 4, 5].map((i) => ({ id: `s${i}`, raster: box(10, 10) }))];
+    const a = packAtlas(set, 2, 64);
+    expect([a.raster.width, a.raster.height]).toEqual([64, 64]);
+    for (const f of a.frames) {
+      expect(f.x + f.w).toBeLessThanOrEqual(64);
+      expect(f.y + f.h).toBeLessThanOrEqual(64);
+      for (const g of a.frames) if (f !== g) expect(f.x + f.w + 2 <= g.x || g.x + g.w + 2 <= f.x || f.y + f.h + 2 <= g.y || g.y + g.h + 2 <= f.y, `${f.id} vs ${g.id}`).toBe(true);
+      expect(a.raster.get(f.x, f.y)).toEqual([9, 9, 9, 255]);
+    }
+    expect(packAtlas(set, 2, 64).frames).toEqual(a.frames);
+    // One more does not fit either way.
+    expect(() => packAtlas([...set, { id: 's6', raster: box(10, 10) }], 2, 64)).toThrow(/does not fit/);
+  });
 });
 
 describe('fleet design languages', () => {
