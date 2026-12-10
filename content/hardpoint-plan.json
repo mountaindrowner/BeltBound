@@ -33,72 +33,72 @@
     {
       "hull": "hull.glubbi.hearth",
       "name": "Hearth",
-      "cellPx": 7,
+      "cellPx": 10,
       "shift": 3,
       "axis": 0,
-      "mirrorScore": 0.9964,
+      "mirrorScore": 1,
       "symmetric": true,
       "extent": {
-        "top": -44,
-        "bottom": 44,
-        "halfWidth": 34
+        "top": -61,
+        "bottom": 62,
+        "halfWidth": 48
       },
       "guns": [
         {
           "id": "weapon-1",
           "what": "gun",
-          "at": [-33, -41],
+          "at": [-45, -56],
           "mount": "port",
-          "marked": [-29, -30],
+          "marked": [-41, -42],
           "placed": "pair",
-          "moved": 2.2,
+          "moved": 2.8,
           "solidity": 0.641,
           "seat": {
             "on": "port",
             "plate": "short"
           },
           "seated": {
-            "from": [-28, -32],
-            "moved": 10.3,
-            "shift": 9.2,
+            "from": [-39, -44],
+            "moved": 13.4,
+            "shift": 12.3,
             "align": "tip"
           }
         },
         {
           "id": "weapon-2",
           "what": "gun",
-          "at": [33, -41],
+          "at": [45, -56],
           "mount": "starboard",
-          "marked": [34, -30],
+          "marked": [48, -42],
           "placed": "pair",
-          "moved": 6.3,
+          "moved": 9.2,
           "solidity": 0.641,
           "seat": {
             "on": "starboard",
             "plate": "short"
           },
           "seated": {
-            "from": [28, -32],
-            "moved": 10.3,
-            "shift": 9.2,
+            "from": [39, -44],
+            "moved": 13.4,
+            "shift": 12.3,
             "align": "tip"
           }
         },
         {
           "id": "weapon-3",
           "what": "gun",
-          "at": [-18, -9],
+          "at": [-25, -13],
           "mount": "turret",
-          "marked": [-15, -9],
+          "marked": [-21, -13],
           "placed": "pair",
-          "moved": 3,
+          "moved": 4,
           "solidity": 1,
           "seat": {
             "on": "top",
             "hand": "centre"
           },
           "seated": {
-            "from": [-18, -9],
+            "from": [-25, -13],
             "moved": 0,
             "shift": 0,
             "align": "deck"
@@ -107,29 +107,9 @@
         {
           "id": "weapon-4",
           "what": "gun",
-          "at": [18, -9],
+          "at": [25, -13],
           "mount": "turret",
-          "marked": [20, -9],
-          "placed": "pair",
-          "moved": 2,
-          "solidity": 1,
-          "seat": {
-            "on": "top",
-            "hand": "centre"
-          },
-          "seated": {
-            "from": [18, -9],
-            "moved": 0,
-            "shift": 0,
-            "align": "deck"
-          }
-        },
-        {
-          "id": "weapon-5",
-          "what": "gun",
-          "at": [-7, 19],
-          "mount": "turret",
-          "marked": [-1, 19],
+          "marked": [28, -13],
           "placed": "pair",
           "moved": 3,
           "solidity": 1,
@@ -138,8 +118,28 @@
             "hand": "centre"
           },
           "seated": {
-            "from": [-4, 19],
-            "moved": 3,
+            "from": [25, -13],
+            "moved": 0,
+            "shift": 0,
+            "align": "deck"
+          }
+        },
+        {
+          "id": "weapon-5",
+          "what": "gun",
+          "at": [-7, 27],
+          "mount": "turret",
+          "marked": [-1, 27],
+          "placed": "pair",
+          "moved": 4,
+          "solidity": 1,
+          "seat": {
+            "on": "top",
+            "hand": "centre"
+          },
+          "seated": {
+            "from": [-5, 27],
+            "moved": 2,
             "shift": 0,
             "align": "deck"
           }
@@ -147,19 +147,19 @@
         {
           "id": "weapon-6",
           "what": "gun",
-          "at": [7, 19],
+          "at": [7, 27],
           "mount": "turret",
-          "marked": [6, 19],
+          "marked": [8, 27],
           "placed": "pair",
-          "moved": 2,
+          "moved": 3,
           "solidity": 1,
           "seat": {
             "on": "top",
             "hand": "centre"
           },
           "seated": {
-            "from": [4, 19],
-            "moved": 3,
+            "from": [5, 27],
+            "moved": 2,
             "shift": 0,
             "align": "deck"
           }
@@ -169,19 +169,19 @@
         {
           "id": "mining-1",
           "what": "mining",
-          "at": [-25, -43],
-          "marked": [-22, -44],
+          "at": [-35, -59],
+          "marked": [-31, -61],
           "placed": "pair",
-          "moved": 3.2,
+          "moved": 4.5,
           "solidity": 0.625
         },
         {
           "id": "mining-2",
           "what": "mining",
-          "at": [25, -43],
-          "marked": [27, -44],
+          "at": [35, -59],
+          "marked": [38, -61],
           "placed": "pair",
-          "moved": 2.2,
+          "moved": 3.6,
           "solidity": 0.625
         }
       ],
@@ -189,68 +189,67 @@
         {
           "id": "extra-1",
           "what": "extra",
-          "at": [-33, 18],
+          "at": [-47, 26],
           "mount": "port",
-          "marked": [-29, 19],
+          "marked": [-41, 27],
           "placed": "pair",
-          "moved": 2,
-          "solidity": 0.625,
+          "moved": 4,
+          "solidity": 0.609,
           "seat": {
             "on": "port"
           },
           "seated": {
-            "from": [-31, 19],
+            "from": [-45, 27],
             "moved": 2.2,
             "shift": 0.7,
-            "align": "tip"
+            "align": "centre"
           }
         },
         {
           "id": "extra-2",
           "what": "extra",
-          "at": [33, 18],
+          "at": [47, 26],
           "mount": "starboard",
-          "marked": [34, 19],
+          "marked": [48, 27],
           "placed": "pair",
           "moved": 3,
-          "solidity": 0.625,
+          "solidity": 0.609,
           "seat": {
             "on": "starboard"
           },
           "seated": {
-            "from": [31, 19],
+            "from": [45, 27],
             "moved": 2.2,
             "shift": 0.7,
-            "align": "tip"
+            "align": "centre"
           }
         }
       ],
       "remarks": [
-        "weapon-5 and weapon-6 (turrets) moved 3 px to -7,19 / 7,19: rings inside the hull and apart",
-        "weapon-1 (port) seated on a port face (tip) 9.2 px from its hardpoint -28,-32; hinge at -33,-41",
-        "weapon-2 (starboard) seated on a starboard face (tip) 9.2 px from its hardpoint 28,-32; hinge at 33,-41"
+        "weapon-1 (port) seated on a port face (tip) 12.3 px from its hardpoint -39,-44; hinge at -45,-56",
+        "weapon-2 (starboard) seated on a starboard face (tip) 12.3 px from its hardpoint 39,-44; hinge at 45,-56"
       ]
     },
     {
       "hull": "hull.helix.bastion",
       "name": "Bastion",
-      "cellPx": 7,
+      "cellPx": 10,
       "shift": 0,
       "axis": 0,
       "mirrorScore": 1,
       "symmetric": true,
       "extent": {
-        "top": -41,
-        "bottom": 43,
-        "halfWidth": 30
+        "top": -59,
+        "bottom": 59,
+        "halfWidth": 42
       },
       "guns": [
         {
           "id": "weapon-1",
           "what": "gun",
-          "at": [0, -26],
+          "at": [0, -37],
           "mount": "turret",
-          "marked": [0, -26],
+          "marked": [0, -37],
           "placed": "centre",
           "moved": 0,
           "solidity": 1,
@@ -259,7 +258,7 @@
             "hand": "centre"
           },
           "seated": {
-            "from": [0, -26],
+            "from": [0, -37],
             "moved": 0,
             "shift": 0,
             "align": "axis"
@@ -268,76 +267,78 @@
         {
           "id": "weapon-2",
           "what": "gun",
-          "at": [-17, -19],
+          "at": [-22, -27],
           "mount": "port",
-          "marked": [-14, -26],
+          "marked": [-20, -37],
           "placed": "pair",
-          "moved": 1.4,
-          "solidity": 0.516,
+          "moved": 4.2,
+          "solidity": 0.484,
           "seat": {
             "on": "port"
           },
           "seated": {
-            "from": [-13, -25],
-            "moved": 7.2,
-            "shift": 7,
+            "from": [-17, -34],
+            "moved": 8.6,
+            "shift": 8.3,
             "align": "tip"
           }
         },
         {
           "id": "weapon-3",
           "what": "gun",
-          "at": [17, -19],
+          "at": [22, -27],
           "mount": "starboard",
-          "marked": [14, -26],
+          "marked": [20, -37],
           "placed": "pair",
-          "moved": 1.4,
-          "solidity": 0.516,
+          "moved": 4.2,
+          "solidity": 0.484,
           "seat": {
             "on": "starboard"
           },
           "seated": {
-            "from": [13, -25],
-            "moved": 7.2,
-            "shift": 7,
+            "from": [17, -34],
+            "moved": 8.6,
+            "shift": 8.3,
             "align": "tip"
           }
         },
         {
           "id": "weapon-4",
           "what": "gun",
-          "at": [-23, -9],
+          "at": [-31, -15],
           "mount": "port",
-          "marked": [-21, -12],
+          "marked": [-29, -17],
           "placed": "pair",
-          "moved": 2.2,
-          "solidity": 0.5,
+          "moved": 3,
+          "solidity": 0.469,
           "seat": {
-            "on": "port"
+            "on": "port",
+            "plate": "short"
           },
           "seated": {
-            "from": [-20, -10],
-            "moved": 3.2,
-            "shift": 2.1,
+            "from": [-29, -14],
+            "moved": 2.2,
+            "shift": 0.7,
             "align": "tip"
           }
         },
         {
           "id": "weapon-5",
           "what": "gun",
-          "at": [23, -9],
+          "at": [31, -15],
           "mount": "starboard",
-          "marked": [21, -12],
+          "marked": [29, -17],
           "placed": "pair",
-          "moved": 2.2,
-          "solidity": 0.5,
+          "moved": 3,
+          "solidity": 0.469,
           "seat": {
-            "on": "starboard"
+            "on": "starboard",
+            "plate": "short"
           },
           "seated": {
-            "from": [20, -10],
-            "moved": 3.2,
-            "shift": 2.1,
+            "from": [29, -14],
+            "moved": 2.2,
+            "shift": 0.7,
             "align": "tip"
           }
         }
@@ -347,9 +348,9 @@
         {
           "id": "extra-1",
           "what": "extra",
-          "at": [-7, 16],
+          "at": [-10, 22],
           "mount": "turret",
-          "marked": [-7, 16],
+          "marked": [-10, 22],
           "placed": "pair",
           "moved": 0,
           "solidity": 1,
@@ -358,7 +359,7 @@
             "hand": "centre"
           },
           "seated": {
-            "from": [-7, 16],
+            "from": [-10, 22],
             "moved": 0,
             "shift": 0,
             "align": "deck"
@@ -367,9 +368,9 @@
         {
           "id": "extra-2",
           "what": "extra",
-          "at": [7, 16],
+          "at": [10, 22],
           "mount": "turret",
-          "marked": [7, 16],
+          "marked": [10, 22],
           "placed": "pair",
           "moved": 0,
           "solidity": 1,
@@ -378,7 +379,7 @@
             "hand": "centre"
           },
           "seated": {
-            "from": [7, 16],
+            "from": [10, 22],
             "moved": 0,
             "shift": 0,
             "align": "deck"
@@ -386,10 +387,8 @@
         }
       ],
       "remarks": [
-        "weapon-2 (port) seated on a port face (tip) 7 px from its hardpoint -13,-25; hinge at -17,-19",
-        "weapon-3 (starboard) seated on a starboard face (tip) 7 px from its hardpoint 13,-25; hinge at 17,-19",
-        "weapon-4 (port) seated on a port face (tip) 2.1 px from its hardpoint -20,-10; hinge at -23,-9",
-        "weapon-5 (starboard) seated on a starboard face (tip) 2.1 px from its hardpoint 20,-10; hinge at 23,-9"
+        "weapon-2 (port) seated on a port face (tip) 8.3 px from its hardpoint -17,-34; hinge at -22,-27",
+        "weapon-3 (starboard) seated on a starboard face (tip) 8.3 px from its hardpoint 17,-34; hinge at 22,-27"
       ]
     },
     {
@@ -1419,23 +1418,23 @@
     {
       "hull": "hull.klykk.atlas",
       "name": "Atlas",
-      "cellPx": 8,
+      "cellPx": 11,
       "shift": 4,
       "axis": 0,
       "mirrorScore": 1,
       "symmetric": true,
       "extent": {
-        "top": -49,
-        "bottom": 48,
-        "halfWidth": 37
+        "top": -67,
+        "bottom": 67,
+        "halfWidth": 53
       },
       "guns": [
         {
           "id": "weapon-1",
           "what": "gun",
-          "at": [-16, -8],
+          "at": [-21, -10],
           "mount": "port",
-          "marked": [-14, -6],
+          "marked": [-19, -8],
           "placed": "pair",
           "moved": 0,
           "solidity": 0.625,
@@ -1443,7 +1442,7 @@
             "on": "port"
           },
           "seated": {
-            "from": [-14, -6],
+            "from": [-19, -8],
             "moved": 2.8,
             "shift": 1.6,
             "align": "tip"
@@ -1452,17 +1451,17 @@
         {
           "id": "weapon-2",
           "what": "gun",
-          "at": [16, -8],
+          "at": [21, -10],
           "mount": "starboard",
-          "marked": [18, -6],
+          "marked": [25, -8],
           "placed": "pair",
-          "moved": 4,
+          "moved": 6,
           "solidity": 0.625,
           "seat": {
             "on": "starboard"
           },
           "seated": {
-            "from": [14, -6],
+            "from": [19, -8],
             "moved": 2.8,
             "shift": 1.6,
             "align": "tip"
@@ -1473,19 +1472,19 @@
         {
           "id": "mining-1",
           "what": "mining",
-          "at": [-8, -46],
-          "marked": [-6, -46],
+          "at": [-11, -64],
+          "marked": [-8, -64],
           "placed": "pair",
-          "moved": 2,
+          "moved": 3,
           "solidity": 0.875
         },
         {
           "id": "mining-2",
           "what": "mining",
-          "at": [8, -46],
-          "marked": [10, -46],
+          "at": [11, -64],
+          "marked": [14, -64],
           "placed": "pair",
-          "moved": 2,
+          "moved": 3,
           "solidity": 0.875
         }
       ],
@@ -1493,18 +1492,18 @@
         {
           "id": "extra-1",
           "what": "extra",
-          "at": [-24, 26],
+          "at": [-33, 36],
           "mount": "turret",
-          "marked": [-22, 26],
+          "marked": [-30, 36],
           "placed": "pair",
-          "moved": 2,
+          "moved": 3,
           "solidity": 1,
           "seat": {
             "on": "top",
             "hand": "centre"
           },
           "seated": {
-            "from": [-24, 26],
+            "from": [-33, 36],
             "moved": 0,
             "shift": 0,
             "align": "deck"
@@ -1513,18 +1512,18 @@
         {
           "id": "extra-2",
           "what": "extra",
-          "at": [24, 26],
+          "at": [33, 36],
           "mount": "turret",
-          "marked": [26, 26],
+          "marked": [36, 36],
           "placed": "pair",
-          "moved": 2,
+          "moved": 3,
           "solidity": 1,
           "seat": {
             "on": "top",
             "hand": "centre"
           },
           "seated": {
-            "from": [24, 26],
+            "from": [33, 36],
             "moved": 0,
             "shift": 0,
             "align": "deck"
@@ -1737,23 +1736,23 @@
     {
       "hull": "hull.meridian.reliquary",
       "name": "Reliquary",
-      "cellPx": 7,
+      "cellPx": 10,
       "shift": -3,
       "axis": 0,
-      "mirrorScore": 0.9281,
+      "mirrorScore": 0.9639,
       "symmetric": true,
       "extent": {
-        "top": -43,
-        "bottom": 43,
-        "halfWidth": 32
+        "top": -61,
+        "bottom": 60,
+        "halfWidth": 44
       },
       "guns": [
         {
           "id": "weapon-1",
           "what": "gun",
-          "at": [0, -27],
+          "at": [0, -37],
           "mount": "turret",
-          "marked": [-1, -26],
+          "marked": [-1, -37],
           "placed": "centre",
           "moved": 1,
           "solidity": 1,
@@ -1762,8 +1761,8 @@
             "hand": "centre"
           },
           "seated": {
-            "from": [0, -26],
-            "moved": 1,
+            "from": [0, -37],
+            "moved": 0,
             "shift": 0,
             "align": "axis"
           }
@@ -1771,39 +1770,39 @@
         {
           "id": "weapon-2",
           "what": "gun",
-          "at": [-31, -17],
+          "at": [-43, -19],
           "mount": "port",
-          "marked": [-29, -12],
+          "marked": [-41, -17],
           "placed": "pair",
           "moved": 1,
-          "solidity": 0.688,
+          "solidity": 0.75,
           "seat": {
             "on": "port"
           },
           "seated": {
-            "from": [-28, -12],
-            "moved": 5.8,
-            "shift": 4.7,
-            "align": "tip"
+            "from": [-40, -17],
+            "moved": 3.6,
+            "shift": 2.1,
+            "align": "centre"
           }
         },
         {
           "id": "weapon-3",
           "what": "gun",
-          "at": [31, -17],
+          "at": [43, -19],
           "mount": "starboard",
-          "marked": [27, -12],
+          "marked": [38, -17],
           "placed": "pair",
-          "moved": 1,
-          "solidity": 0.703,
+          "moved": 2,
+          "solidity": 0.75,
           "seat": {
             "on": "starboard"
           },
           "seated": {
-            "from": [28, -12],
-            "moved": 5.8,
-            "shift": 4.7,
-            "align": "tip"
+            "from": [40, -17],
+            "moved": 3.6,
+            "shift": 2.1,
+            "align": "centre"
           }
         }
       ],
@@ -1811,74 +1810,60 @@
         {
           "id": "mining-1",
           "what": "mining",
-          "at": [0, -40],
-          "marked": [-1, -40],
+          "at": [0, -56],
+          "marked": [-1, -56],
           "placed": "centre",
           "moved": 1,
-          "solidity": 0.563
+          "solidity": 0.688
         }
       ],
       "extras": [
         {
           "id": "extra-1",
           "what": "extra",
-          "at": [-5, 25],
+          "at": [-4, 35],
           "mount": "port",
-          "marked": [-8, 30],
+          "marked": [-11, 42],
           "placed": "pair",
-          "moved": 4,
-          "solidity": 0.938,
+          "moved": 6,
+          "solidity": 0.813,
           "seat": {
             "on": "fore"
           },
           "seated": {
-            "from": [-4, 30],
-            "moved": 5.1,
-            "shift": 3.5,
+            "from": [-5, 42],
+            "moved": 7.1,
+            "shift": 5.7,
             "align": "tip"
           }
         },
         {
           "id": "extra-2",
           "what": "extra",
-          "at": [5, 25],
+          "at": [4, 35],
           "mount": "starboard",
-          "marked": [-1, 30],
+          "marked": [-1, 42],
           "placed": "pair",
-          "moved": 5,
-          "solidity": 0.938,
+          "moved": 6,
+          "solidity": 0.813,
           "seat": {
             "on": "fore",
             "hand": "right"
           },
           "seated": {
-            "from": [4, 30],
-            "moved": 5.1,
-            "shift": 3.5,
+            "from": [5, 42],
+            "moved": 7.1,
+            "shift": 5.7,
             "align": "tip"
           }
         }
       ],
       "remarks": [
-        "extra-1 and extra-2 (turrets): no room on the hull for two rings apart, side by side or on the mirror line; they become a mirrored pair of side guns on outer walls (ids and count kept)",
-        "weapon-2 (port) seated on a port face (tip) 4.7 px from its hardpoint -28,-12; hinge at -31,-17",
-        "weapon-3 (starboard) seated on a starboard face (tip) 4.7 px from its hardpoint 28,-12; hinge at 31,-17",
-        "extra-1 (port) seated on a forward face (tip) 3.5 px from its hardpoint -4,30; hinge at -5,25",
-        "extra-2 (starboard) seated on a forward face (tip) 3.5 px from its hardpoint 4,30; hinge at 5,25"
-      ],
-      "converted": [
-        {
-          "id": "extra-1",
-          "from": "turret",
-          "to": "port",
-          "why": "extra-1 and extra-2 (turrets): no room on the hull for two rings apart, side by side or on the mirror line; they become a mirrored pair of side guns on outer walls (ids and count kept)"
-        },
-        {
-          "id": "extra-2",
-          "from": "turret",
-          "to": "starboard",
-          "why": "extra-1 and extra-2 (turrets): no room on the hull for two rings apart, side by side or on the mirror line; they become a mirrored pair of side guns on outer walls (ids and count kept)"
-        }
+        "extra marked at -11,42 and extra marked at -1,42 were a square or so off mirroring: paired",
+        "weapon-2 (port) seated on a port face (centre) 2.1 px from its hardpoint -40,-17; hinge at -43,-19",
+        "weapon-3 (starboard) seated on a starboard face (centre) 2.1 px from its hardpoint 40,-17; hinge at 43,-19",
+        "extra-1 (port) seated on a forward face (tip) 5.7 px from its hardpoint -5,42; hinge at -4,35",
+        "extra-2 (starboard) seated on a forward face (tip) 5.7 px from its hardpoint 5,42; hinge at 4,35"
       ]
     },
     {
@@ -2005,23 +1990,23 @@
     {
       "hull": "hull.ragline.chimera",
       "name": "Chimera",
-      "cellPx": 7,
+      "cellPx": 10,
       "shift": 0,
-      "axis": 0.5,
-      "mirrorScore": 0.8653,
+      "axis": 2.5,
+      "mirrorScore": 0.8672,
       "symmetric": false,
       "extent": {
-        "top": -46,
-        "bottom": 44,
-        "halfWidth": 31
+        "top": -62,
+        "bottom": 64,
+        "halfWidth": 41
       },
       "guns": [
         {
           "id": "weapon-1",
           "what": "gun",
-          "at": [-8, -7],
+          "at": [-13, -10],
           "mount": "turret",
-          "marked": [-9, -7],
+          "marked": [-13, -10],
           "placed": "as-placed",
           "moved": 0,
           "solidity": 1,
@@ -2030,8 +2015,8 @@
             "hand": "centre"
           },
           "seated": {
-            "from": [-9, -7],
-            "moved": 1,
+            "from": [-13, -10],
+            "moved": 0,
             "shift": 0,
             "align": "deck"
           }
@@ -2039,9 +2024,9 @@
         {
           "id": "weapon-2",
           "what": "gun",
-          "at": [11, -7],
+          "at": [17, -10],
           "mount": "turret",
-          "marked": [12, -7],
+          "marked": [17, -10],
           "placed": "as-placed",
           "moved": 0,
           "solidity": 1,
@@ -2050,8 +2035,8 @@
             "hand": "centre"
           },
           "seated": {
-            "from": [12, -7],
-            "moved": 1,
+            "from": [17, -10],
+            "moved": 0,
             "shift": 0,
             "align": "deck"
           }
@@ -2061,29 +2046,29 @@
         {
           "id": "mining-1",
           "what": "mining",
-          "at": [-17, -42],
-          "marked": [-16, -42],
+          "at": [-23, -59],
+          "marked": [-22, -59],
           "placed": "as-placed",
           "moved": 1,
-          "solidity": 0.703
+          "solidity": 0.594
         },
         {
           "id": "mining-2",
           "what": "mining",
-          "at": [19, -35],
-          "marked": [19, -35],
+          "at": [28, -49],
+          "marked": [27, -49],
           "placed": "as-placed",
-          "moved": 0,
-          "solidity": 0.766
+          "moved": 1,
+          "solidity": 0.594
         }
       ],
       "extras": [
         {
           "id": "extra-1",
           "what": "extra",
-          "at": [5, 14],
+          "at": [7, 20],
           "mount": "turret",
-          "marked": [5, 14],
+          "marked": [7, 20],
           "placed": "as-placed",
           "moved": 0,
           "solidity": 1,
@@ -2092,7 +2077,7 @@
             "hand": "centre"
           },
           "seated": {
-            "from": [5, 14],
+            "from": [7, 20],
             "moved": 0,
             "shift": 0,
             "align": "deck"
@@ -2101,9 +2086,9 @@
         {
           "id": "extra-2",
           "what": "extra",
-          "at": [-4, 23],
+          "at": [-3, 29],
           "mount": "turret",
-          "marked": [-2, 21],
+          "marked": [-3, 29],
           "placed": "as-placed",
           "moved": 0,
           "solidity": 1,
@@ -2112,16 +2097,14 @@
             "hand": "centre"
           },
           "seated": {
-            "from": [-2, 21],
-            "moved": 2.8,
+            "from": [-3, 29],
+            "moved": 0,
             "shift": 0,
             "align": "deck"
           }
         }
       ],
-      "remarks": [
-        "extra-2 (turret) moved 2.8 px to -4,23: ring inside the hull and clear of the others"
-      ]
+      "remarks": []
     },
     {
       "hull": "hull.ragline.gnat",
@@ -2932,23 +2915,23 @@
     {
       "hull": "hull.union.dredger",
       "name": "Dredger",
-      "cellPx": 6,
+      "cellPx": 9,
       "shift": 0,
       "axis": 0,
       "mirrorScore": 1,
       "symmetric": true,
       "extent": {
-        "top": -41,
-        "bottom": 40,
-        "halfWidth": 29
+        "top": -58,
+        "bottom": 57,
+        "halfWidth": 41
       },
       "guns": [
         {
           "id": "weapon-1",
           "what": "gun",
-          "at": [-30, -3],
+          "at": [-42, -4],
           "mount": "port",
-          "marked": [-29, -3],
+          "marked": [-41, -4],
           "placed": "pair",
           "moved": 1,
           "solidity": 0.625,
@@ -2956,7 +2939,7 @@
             "on": "port"
           },
           "seated": {
-            "from": [-28, -3],
+            "from": [-40, -4],
             "moved": 2,
             "shift": 0.7,
             "align": "held"
@@ -2965,17 +2948,17 @@
         {
           "id": "weapon-2",
           "what": "gun",
-          "at": [30, -3],
+          "at": [42, -4],
           "mount": "starboard",
-          "marked": [31, -3],
+          "marked": [44, -4],
           "placed": "pair",
-          "moved": 3,
+          "moved": 4,
           "solidity": 0.625,
           "seat": {
             "on": "starboard"
           },
           "seated": {
-            "from": [28, -3],
+            "from": [40, -4],
             "moved": 2,
             "shift": 0.7,
             "align": "held"
@@ -2984,38 +2967,38 @@
         {
           "id": "weapon-3",
           "what": "gun",
-          "at": [-30, 15],
+          "at": [-42, 23],
           "mount": "port",
-          "marked": [-29, 15],
+          "marked": [-41, 21],
           "placed": "pair",
           "moved": 1,
-          "solidity": 0.609,
+          "solidity": 0.625,
           "seat": {
             "on": "port"
           },
           "seated": {
-            "from": [-28, 15],
-            "moved": 2,
-            "shift": 0.7,
+            "from": [-40, 21],
+            "moved": 2.8,
+            "shift": 2.6,
             "align": "end"
           }
         },
         {
           "id": "weapon-4",
           "what": "gun",
-          "at": [30, 15],
+          "at": [42, 23],
           "mount": "starboard",
-          "marked": [31, 15],
+          "marked": [44, 21],
           "placed": "pair",
-          "moved": 3,
-          "solidity": 0.609,
+          "moved": 4,
+          "solidity": 0.625,
           "seat": {
             "on": "starboard"
           },
           "seated": {
-            "from": [28, 15],
-            "moved": 2,
-            "shift": 0.7,
+            "from": [40, 21],
+            "moved": 2.8,
+            "shift": 2.6,
             "align": "end"
           }
         }
@@ -3024,39 +3007,39 @@
         {
           "id": "mining-1",
           "what": "mining",
-          "at": [-23, -32],
-          "marked": [-23, -33],
+          "at": [-32, -47],
+          "marked": [-33, -47],
           "placed": "pair",
           "moved": 1,
-          "solidity": 0.625
+          "solidity": 0.594
         },
         {
           "id": "mining-2",
           "what": "mining",
-          "at": [23, -32],
-          "marked": [25, -33],
+          "at": [32, -47],
+          "marked": [35, -47],
           "placed": "pair",
-          "moved": 2.2,
-          "solidity": 0.625
+          "moved": 3,
+          "solidity": 0.594
         }
       ],
       "extras": [
         {
           "id": "extra-1",
           "what": "extra",
-          "at": [-7, -9],
+          "at": [-9, -13],
           "mount": "turret",
-          "marked": [-5, -9],
+          "marked": [-7, -13],
           "placed": "pair",
-          "moved": 1,
+          "moved": 2,
           "solidity": 1,
           "seat": {
             "on": "top",
             "hand": "centre"
           },
           "seated": {
-            "from": [-6, -9],
-            "moved": 1,
+            "from": [-9, -13],
+            "moved": 0,
             "shift": 0,
             "align": "deck"
           }
@@ -3064,9 +3047,9 @@
         {
           "id": "extra-2",
           "what": "extra",
-          "at": [7, -9],
+          "at": [9, -13],
           "mount": "turret",
-          "marked": [7, -9],
+          "marked": [10, -13],
           "placed": "pair",
           "moved": 1,
           "solidity": 1,
@@ -3075,8 +3058,8 @@
             "hand": "centre"
           },
           "seated": {
-            "from": [6, -9],
-            "moved": 1,
+            "from": [9, -13],
+            "moved": 0,
             "shift": 0,
             "align": "deck"
           }
@@ -3084,19 +3067,19 @@
         {
           "id": "extra-3",
           "what": "extra",
-          "at": [-7, 15],
+          "at": [-9, 21],
           "mount": "turret",
-          "marked": [-5, 15],
+          "marked": [-7, 21],
           "placed": "pair",
-          "moved": 1,
+          "moved": 2,
           "solidity": 1,
           "seat": {
             "on": "top",
             "hand": "centre"
           },
           "seated": {
-            "from": [-6, 15],
-            "moved": 1,
+            "from": [-9, 21],
+            "moved": 0,
             "shift": 0,
             "align": "deck"
           }
@@ -3104,9 +3087,9 @@
         {
           "id": "extra-4",
           "what": "extra",
-          "at": [7, 15],
+          "at": [9, 21],
           "mount": "turret",
-          "marked": [7, 15],
+          "marked": [10, 21],
           "placed": "pair",
           "moved": 1,
           "solidity": 1,
@@ -3115,14 +3098,17 @@
             "hand": "centre"
           },
           "seated": {
-            "from": [6, 15],
-            "moved": 1,
+            "from": [9, 21],
+            "moved": 0,
             "shift": 0,
             "align": "deck"
           }
         }
       ],
-      "remarks": []
+      "remarks": [
+        "weapon-3 (port) seated on a port face (end) 2.6 px from its hardpoint -40,21; hinge at -42,23",
+        "weapon-4 (starboard) seated on a starboard face (end) 2.6 px from its hardpoint 40,21; hinge at 42,23"
+      ]
     },
     {
       "hull": "hull.union.forge-ark",
@@ -3339,55 +3325,53 @@
     {
       "hull": "hull.union.hammerhead",
       "name": "Hammerhead",
-      "cellPx": 7,
+      "cellPx": 10,
       "shift": 3,
       "axis": 0,
       "mirrorScore": 1,
       "symmetric": true,
       "extent": {
-        "top": -48,
-        "bottom": 46,
-        "halfWidth": 36
+        "top": -65,
+        "bottom": 65,
+        "halfWidth": 47
       },
       "guns": [
         {
           "id": "weapon-1",
           "what": "gun",
-          "at": [-37, -33],
+          "at": [-48, -43],
           "mount": "port",
-          "marked": [-29, -30],
+          "marked": [-40, -41],
           "placed": "pair",
-          "moved": 3,
-          "solidity": 0.813,
+          "moved": 4,
+          "solidity": 0.828,
           "seat": {
-            "on": "port",
-            "plate": "short"
+            "on": "port"
           },
           "seated": {
-            "from": [-32, -30],
-            "moved": 5.8,
-            "shift": 4.3,
-            "align": "tip"
+            "from": [-44, -41],
+            "moved": 4.5,
+            "shift": 2.9,
+            "align": "end"
           }
         },
         {
           "id": "weapon-2",
           "what": "gun",
-          "at": [37, -33],
+          "at": [48, -43],
           "mount": "starboard",
-          "marked": [34, -30],
+          "marked": [47, -41],
           "placed": "pair",
-          "moved": 2,
-          "solidity": 0.813,
+          "moved": 3,
+          "solidity": 0.828,
           "seat": {
-            "on": "starboard",
-            "plate": "short"
+            "on": "starboard"
           },
           "seated": {
-            "from": [32, -30],
-            "moved": 5.8,
-            "shift": 4.3,
-            "align": "tip"
+            "from": [44, -41],
+            "moved": 4.5,
+            "shift": 2.9,
+            "align": "end"
           }
         }
       ],
@@ -3395,94 +3379,94 @@
         {
           "id": "mining-1",
           "what": "mining",
-          "at": [-25, -44],
-          "marked": [-22, -44],
+          "at": [-34, -61],
+          "marked": [-30, -61],
           "placed": "pair",
-          "moved": 3,
-          "solidity": 0.719
+          "moved": 4,
+          "solidity": 0.688
         },
         {
           "id": "mining-2",
           "what": "mining",
-          "at": [-11, -44],
-          "marked": [-8, -44],
+          "at": [-15, -61],
+          "marked": [-11, -61],
           "placed": "pair",
-          "moved": 3,
-          "solidity": 0.719
+          "moved": 4,
+          "solidity": 0.594
         },
         {
           "id": "mining-3",
           "what": "mining",
-          "at": [11, -44],
-          "marked": [13, -44],
+          "at": [15, -61],
+          "marked": [18, -61],
           "placed": "pair",
-          "moved": 2,
-          "solidity": 0.719
+          "moved": 3,
+          "solidity": 0.594
         },
         {
           "id": "mining-4",
           "what": "mining",
-          "at": [25, -44],
-          "marked": [27, -44],
+          "at": [34, -61],
+          "marked": [37, -61],
           "placed": "pair",
-          "moved": 2,
-          "solidity": 0.719
+          "moved": 3,
+          "solidity": 0.688
         }
       ],
       "extras": [
         {
           "id": "extra-1",
           "what": "extra",
-          "at": [-22, 5],
+          "at": [-29, 7],
           "mount": "port",
-          "marked": [-15, 5],
+          "marked": [-21, 7],
           "placed": "pair",
-          "moved": 3,
+          "moved": 4,
           "solidity": 0.875,
           "seat": {
             "on": "port"
           },
           "seated": {
-            "from": [-18, 5],
+            "from": [-25, 7],
             "moved": 4,
             "shift": 2.6,
-            "align": "held"
+            "align": "centre"
           }
         },
         {
           "id": "extra-2",
           "what": "extra",
-          "at": [22, 5],
+          "at": [29, 7],
           "mount": "starboard",
-          "marked": [20, 5],
+          "marked": [28, 7],
           "placed": "pair",
-          "moved": 2,
+          "moved": 3,
           "solidity": 0.875,
           "seat": {
             "on": "starboard"
           },
           "seated": {
-            "from": [18, 5],
+            "from": [25, 7],
             "moved": 4,
             "shift": 2.6,
-            "align": "held"
+            "align": "centre"
           }
         },
         {
           "id": "extra-3",
           "what": "extra",
-          "at": [-30, 34],
+          "at": [-43, 48],
           "mount": "port",
-          "marked": [-15, 33],
+          "marked": [-21, 46],
           "placed": "pair",
-          "moved": 3,
+          "moved": 4,
           "solidity": 1,
           "seat": {
             "on": "port"
           },
           "seated": {
-            "from": [-18, 33],
-            "moved": 12,
+            "from": [-25, 46],
+            "moved": 18.1,
             "shift": 0,
             "align": "owner"
           }
@@ -3490,28 +3474,28 @@
         {
           "id": "extra-4",
           "what": "extra",
-          "at": [30, 34],
+          "at": [43, 48],
           "mount": "starboard",
-          "marked": [20, 33],
+          "marked": [28, 46],
           "placed": "pair",
-          "moved": 2,
+          "moved": 3,
           "solidity": 1,
           "seat": {
             "on": "starboard"
           },
           "seated": {
-            "from": [18, 33],
-            "moved": 12,
+            "from": [25, 46],
+            "moved": 18.1,
             "shift": 0,
             "align": "owner"
           }
         }
       ],
       "remarks": [
-        "weapon-1 (port) seated on a port face (tip) 4.3 px from its hardpoint -32,-30; hinge at -37,-33",
-        "weapon-2 (starboard) seated on a starboard face (tip) 4.3 px from its hardpoint 32,-30; hinge at 37,-33",
-        "extra-1 (port) seated on a port face (held) 2.6 px from its hardpoint -18,5; hinge at -22,5",
-        "extra-2 (starboard) seated on a starboard face (held) 2.6 px from its hardpoint 18,5; hinge at 22,5"
+        "weapon-1 (port) seated on a port face (end) 2.9 px from its hardpoint -44,-41; hinge at -48,-43",
+        "weapon-2 (starboard) seated on a starboard face (end) 2.9 px from its hardpoint 44,-41; hinge at 48,-43",
+        "extra-1 (port) seated on a port face (centre) 2.6 px from its hardpoint -25,7; hinge at -29,7",
+        "extra-2 (starboard) seated on a starboard face (centre) 2.6 px from its hardpoint 25,7; hinge at 29,7"
       ]
     },
     {
@@ -3885,61 +3869,61 @@
     {
       "hull": "hull.union.titan",
       "name": "Titan",
-      "cellPx": 8,
+      "cellPx": 11,
       "shift": 0,
       "axis": 0,
-      "mirrorScore": 0.9989,
+      "mirrorScore": 1,
       "symmetric": true,
       "extent": {
-        "top": -54,
-        "bottom": 53,
-        "halfWidth": 39
+        "top": -73,
+        "bottom": 73,
+        "halfWidth": 53
       },
       "guns": [
         {
           "id": "weapon-1",
           "what": "gun",
-          "at": [-40, -41],
+          "at": [-54, -54],
           "mount": "port",
-          "marked": [-36, -34],
+          "marked": [-49, -46],
           "placed": "pair",
-          "moved": 2.2,
-          "solidity": 0.609,
+          "moved": 2.8,
+          "solidity": 0.672,
           "seat": {
             "on": "port"
           },
           "seated": {
-            "from": [-34, -35],
-            "moved": 8.5,
-            "shift": 7.1,
+            "from": [-47, -48],
+            "moved": 9.2,
+            "shift": 7.8,
             "align": "end"
           }
         },
         {
           "id": "weapon-2",
           "what": "gun",
-          "at": [40, -41],
+          "at": [54, -54],
           "mount": "starboard",
-          "marked": [36, -34],
+          "marked": [49, -46],
           "placed": "pair",
-          "moved": 2.2,
-          "solidity": 0.609,
+          "moved": 2.8,
+          "solidity": 0.672,
           "seat": {
             "on": "starboard"
           },
           "seated": {
-            "from": [34, -35],
-            "moved": 8.5,
-            "shift": 7.1,
+            "from": [47, -48],
+            "moved": 9.2,
+            "shift": 7.8,
             "align": "end"
           }
         },
         {
           "id": "weapon-3",
           "what": "gun",
-          "at": [-7, -11],
+          "at": [-7, -35],
           "mount": "turret",
-          "marked": [-4, -26],
+          "marked": [-5, -35],
           "placed": "pair",
           "moved": 0,
           "solidity": 1,
@@ -3948,8 +3932,8 @@
             "hand": "centre"
           },
           "seated": {
-            "from": [-4, -26],
-            "moved": 15.3,
+            "from": [-5, -35],
+            "moved": 2,
             "shift": 0,
             "align": "deck"
           }
@@ -3957,9 +3941,9 @@
         {
           "id": "weapon-4",
           "what": "gun",
-          "at": [7, -11],
+          "at": [7, -35],
           "mount": "turret",
-          "marked": [4, -26],
+          "marked": [5, -35],
           "placed": "pair",
           "moved": 0,
           "solidity": 1,
@@ -3968,8 +3952,8 @@
             "hand": "centre"
           },
           "seated": {
-            "from": [4, -26],
-            "moved": 15.3,
+            "from": [5, -35],
+            "moved": 2,
             "shift": 0,
             "align": "deck"
           }
@@ -3977,9 +3961,9 @@
         {
           "id": "weapon-5",
           "what": "gun",
-          "at": [-7, 38],
+          "at": [-7, 52],
           "mount": "turret",
-          "marked": [-4, 38],
+          "marked": [-5, 52],
           "placed": "pair",
           "moved": 0,
           "solidity": 1,
@@ -3988,8 +3972,8 @@
             "hand": "centre"
           },
           "seated": {
-            "from": [-4, 38],
-            "moved": 3,
+            "from": [-5, 52],
+            "moved": 2,
             "shift": 0,
             "align": "deck"
           }
@@ -3997,9 +3981,9 @@
         {
           "id": "weapon-6",
           "what": "gun",
-          "at": [7, 38],
+          "at": [7, 52],
           "mount": "turret",
-          "marked": [4, 38],
+          "marked": [5, 52],
           "placed": "pair",
           "moved": 0,
           "solidity": 1,
@@ -4008,8 +3992,8 @@
             "hand": "centre"
           },
           "seated": {
-            "from": [4, 38],
-            "moved": 3,
+            "from": [5, 52],
+            "moved": 2,
             "shift": 0,
             "align": "deck"
           }
@@ -4019,46 +4003,44 @@
         {
           "id": "mining-1",
           "what": "mining",
-          "at": [-28, -50],
-          "marked": [-28, -50],
+          "at": [-38, -68],
+          "marked": [-38, -68],
           "placed": "pair",
           "moved": 0,
-          "solidity": 0.875
+          "solidity": 0.953
         },
         {
           "id": "mining-2",
           "what": "mining",
-          "at": [28, -50],
-          "marked": [28, -50],
+          "at": [38, -68],
+          "marked": [38, -68],
           "placed": "pair",
           "moved": 0,
-          "solidity": 0.875
+          "solidity": 0.953
         },
         {
           "id": "mining-3",
           "what": "mining",
-          "at": [-4, -49],
-          "marked": [-4, -50],
+          "at": [-3, -67],
+          "marked": [-5, -68],
           "placed": "pair",
-          "moved": 1,
-          "solidity": 0.813
+          "moved": 2.2,
+          "solidity": 0.656
         },
         {
           "id": "mining-4",
           "what": "mining",
-          "at": [4, -49],
-          "marked": [4, -50],
+          "at": [3, -67],
+          "marked": [5, -68],
           "placed": "pair",
-          "moved": 1,
-          "solidity": 0.766
+          "moved": 2.2,
+          "solidity": 0.656
         }
       ],
       "extras": [],
       "remarks": [
-        "weapon-3 and weapon-4 (turrets) moved 15.3 px to -7,-11 / 7,-11: rings inside the hull and apart",
-        "weapon-5 and weapon-6 (turrets) moved 3 px to -7,38 / 7,38: rings inside the hull and apart",
-        "weapon-1 (port) seated on a port face (end) 7.1 px from its hardpoint -34,-35; hinge at -40,-41",
-        "weapon-2 (starboard) seated on a starboard face (end) 7.1 px from its hardpoint 34,-35; hinge at 40,-41"
+        "weapon-1 (port) seated on a port face (end) 7.8 px from its hardpoint -47,-48; hinge at -54,-54",
+        "weapon-2 (starboard) seated on a starboard face (end) 7.8 px from its hardpoint 47,-48; hinge at 54,-54"
       ]
     },
     {
@@ -4468,23 +4450,23 @@
     {
       "hull": "hull.vela.nomad",
       "name": "Nomad",
-      "cellPx": 8,
+      "cellPx": 11,
       "shift": 3,
       "axis": 0,
       "mirrorScore": 1,
       "symmetric": true,
       "extent": {
-        "top": -50,
-        "bottom": 46,
-        "halfWidth": 26
+        "top": -67,
+        "bottom": 66,
+        "halfWidth": 36
       },
       "guns": [
         {
           "id": "weapon-1",
           "what": "gun",
-          "at": [0, -22],
+          "at": [0, -30],
           "mount": "turret",
-          "marked": [1, -22],
+          "marked": [1, -30],
           "placed": "centre",
           "moved": 1,
           "solidity": 1,
@@ -4493,7 +4475,7 @@
             "hand": "centre"
           },
           "seated": {
-            "from": [0, -22],
+            "from": [0, -30],
             "moved": 0,
             "shift": 0,
             "align": "axis"
@@ -4502,49 +4484,47 @@
         {
           "id": "weapon-2",
           "what": "gun",
-          "at": [-27, -14],
+          "at": [-37, -16],
           "mount": "port",
-          "marked": [-23, -14],
+          "marked": [-32, -19],
           "placed": "pair",
           "moved": 1,
-          "solidity": 0.641,
+          "solidity": 0.656,
           "seat": {
-            "on": "port",
-            "plate": "short"
+            "on": "port"
           },
           "seated": {
-            "from": [-24, -14],
-            "moved": 3,
-            "shift": 1.6,
+            "from": [-33, -19],
+            "moved": 5,
+            "shift": 4.3,
             "align": "tip"
           }
         },
         {
           "id": "weapon-3",
           "what": "gun",
-          "at": [27, -14],
+          "at": [37, -16],
           "mount": "starboard",
-          "marked": [25, -14],
+          "marked": [35, -19],
           "placed": "pair",
-          "moved": 1,
-          "solidity": 0.641,
+          "moved": 2,
+          "solidity": 0.656,
           "seat": {
-            "on": "starboard",
-            "plate": "short"
+            "on": "starboard"
           },
           "seated": {
-            "from": [24, -14],
-            "moved": 3,
-            "shift": 1.6,
+            "from": [33, -19],
+            "moved": 5,
+            "shift": 4.3,
             "align": "tip"
           }
         },
         {
           "id": "weapon-4",
           "what": "gun",
-          "at": [0, 2],
+          "at": [0, 3],
           "mount": "turret",
-          "marked": [1, 2],
+          "marked": [1, 3],
           "placed": "centre",
           "moved": 1,
           "solidity": 1,
@@ -4553,7 +4533,7 @@
             "hand": "centre"
           },
           "seated": {
-            "from": [0, 2],
+            "from": [0, 3],
             "moved": 0,
             "shift": 0,
             "align": "axis"
@@ -4564,24 +4544,27 @@
         {
           "id": "mining-1",
           "what": "mining",
-          "at": [-15, -30],
-          "marked": [-15, -30],
+          "at": [-21, -42],
+          "marked": [-21, -42],
           "placed": "pair",
           "moved": 0,
-          "solidity": 0.609
+          "solidity": 0.656
         },
         {
           "id": "mining-2",
           "what": "mining",
-          "at": [15, -30],
-          "marked": [17, -30],
+          "at": [21, -42],
+          "marked": [24, -42],
           "placed": "pair",
-          "moved": 2,
-          "solidity": 0.609
+          "moved": 3,
+          "solidity": 0.656
         }
       ],
       "extras": [],
-      "remarks": []
+      "remarks": [
+        "weapon-2 (port) seated on a port face (tip) 4.3 px from its hardpoint -33,-19; hinge at -37,-16",
+        "weapon-3 (starboard) seated on a starboard face (tip) 4.3 px from its hardpoint 33,-19; hinge at 37,-16"
+      ]
     },
     {
       "hull": "hull.vela.pipit",

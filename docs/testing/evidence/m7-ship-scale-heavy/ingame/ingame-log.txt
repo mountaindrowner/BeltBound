@@ -1,0 +1,4 @@
+breaker: player flies hull.union.kestrel; foe enemy.red-wake.breaker hull 3000000 shield 220000, 125 px off; target enemy.instance.1; game canvas 640x270 at start, 640x270 at the still; crop around the foe at CSS 615,132
+arcshell: player flies hull.union.kestrel; foe enemy.helix.shield-frigate hull 520000 shield 360000, 130 px off; target enemy.instance.1; game canvas 640x270 at start, 640x270 at the still; crop around the foe at CSS 617,41
+titan: player flies hull.union.titan; foe enemy.scavenger.gnat hull 45000 shield 0, 83 px off; target enemy.instance.1; game canvas 640x270 at start, 640x270 at the still; crop around the player at CSS 370,92
+console errors: none

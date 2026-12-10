@@ -82,3 +82,7 @@ The hour figures first written here (and in earlier papers: 130 h for ship life,
 ## The pilot (M7-SHIP-SCALE-PILOT, 2026-12-10, candidate)
 
 Mole 62, Specter 104 and Leviathan 210 are redrawn at their new lengths (same pixel size, more structure; nothing stretched), with their gun spots, main mounts, arcs, turning, collision sizes and ship-life parts redone, and a big-ship view that widens the camera a few whole steps when the player flies a capital or locks one nearby (`BIG_SHIP_VIEW` in `src/render/flight-camera.ts`). Evidence and what it changed: `docs/testing/evidence/m7-ship-scale-pilot/README.md`. The other 23 wait for the owner's look at these three.
+
+## The heavy hulls (M7-SHIP-SCALE-HEAVY, 2026-12-10, candidate)
+
+The other nine heavy hulls are redrawn at their new lengths: Dredger 115, Bastion 118, Reliquary 121, Hearth 123, Chimera 126, Hammerhead 130, Nomad 133, Atlas 134 and Titan 146. Each also gets a detailing pass (the owner: "not too blocky and plain"), and the Specter gets the same pass at 104. Each hull keeps the same slot ids, counts and kinds. Ship life is re-cut, and collision grows with the length. Evidence and what changed: `docs/testing/evidence/m7-ship-scale-heavy/README.md`.

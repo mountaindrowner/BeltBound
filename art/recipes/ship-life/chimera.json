@@ -17,11 +17,11 @@
     {
       "id": "headL",
       "note": "The port harpoon launcher, the long boom's head (the port mining tool rides it). It answers last of all. Pushes a pixel forward speeding up and back slowing down, swings to the outside of a turn (the boom bends from its root), shakes on a hit; badly damaged it hangs crooked off its boom. Signature, in a fight: the harpoon runs out two pixels on its boom, turns in toward the target and cocks a pixel further and back, a beat after the starboard one. Mining: it reaches in and holds the rock. Scanning: it sweeps across like a sight. Warp, docking and cruise: the boom folds in. Vents: a side puff on its outer face, a retro puff from the spear tip.",
-      "rects": [[9, 0, 20, 12]],
+      "rects": [[13, 1, 28, 17]],
       "gap": "stretch",
       "lagMs": 400,
       "z": 2,
-      "pivot": [15, 30],
+      "pivot": [21, 38],
       "max": 3,
       "surge": { "dy": -1 },
       "brake": { "dy": 1 },
@@ -39,14 +39,14 @@
         "cruise": { "lean": -1 }
       },
       "vents": [
-        { "at": [9, 8], "dir": "left", "size": 2 },
-        { "at": [14, 0], "dir": "fore", "size": 1 }
+        { "at": [14, 14], "dir": "left", "size": 2 },
+        { "at": [20, 2], "dir": "fore", "size": 1 }
       ]
     },
     {
       "id": "armL",
       "note": "The long port boom: rides its harpoon head and stretches from its root, so the head runs out on it and never comes away.",
-      "rects": [[12, 13, 17, 25], [12, 26, 16, 29]],
+      "rects": [[18, 18, 24, 35], [18, 36, 23, 41]],
       "with": "headL",
       "z": 1,
       "gap": "stretch"
@@ -54,10 +54,10 @@
     {
       "id": "headR",
       "note": "The starboard harpoon launcher on the short boom (the starboard mining tool rides it). It answers first, and the short boom swings a pixel out of a turn where the long one swings two. As the port one, mirrored in aim: in a fight it runs out a pixel, turns in and cocks a beat before the port one; scanning it sweeps the other way. Vent: a side puff on its outer face.",
-      "rects": [[48, 7, 59, 19]],
+      "rects": [[68, 11, 83, 26]],
       "gap": "stretch",
       "z": 2,
-      "pivot": [54, 32],
+      "pivot": [75, 46],
       "max": 2,
       "surge": { "dy": -1 },
       "brake": { "dy": 1 },
@@ -72,12 +72,12 @@
         "combat": { "dy": -1, "lean": 1, "pulse": { "move": { "dy": -1 }, "periodMs": 1200 } },
         "cruise": { "lean": 1 }
       },
-      "vents": [{ "at": [59, 14], "dir": "right", "size": 2 }]
+      "vents": [{ "at": [82, 23], "dir": "right", "size": 2 }]
     },
     {
       "id": "armR",
       "note": "The short starboard boom: rides its head and stretches from its root.",
-      "rects": [[51, 20, 56, 26], [52, 27, 56, 31]],
+      "rects": [[72, 27, 78, 36], [73, 37, 78, 43]],
       "with": "headR",
       "z": 1,
       "gap": "stretch"
@@ -85,22 +85,22 @@
     {
       "id": "ram",
       "note": "The reinforced ram spike on the prow (the bow tool rides it): welded on, so it does not answer thrust or turns. In a fight it runs out a pixel for the charge; a rock it scrapes rings it. A retro puff from its tip.",
-      "rects": [[29, 0, 41, 16]],
+      "rects": [[40, 3, 57, 22]],
       "z": 1,
-      "pivot": [34, 17],
+      "pivot": [48, 23],
       "max": 1,
       "gap": "stretch",
       "bump": 1,
       "modes": { "combat": { "dy": -1 } },
-      "vents": [{ "at": [33, 3], "dir": "fore", "size": 2 }]
+      "vents": [{ "at": [47, 5], "dir": "fore", "size": 2 }]
     },
     {
       "id": "reel",
       "note": "The cable reel on the port shoulder. It works with the long harpoon: in a fight it pays its cable out a pixel and takes it in, in step with the port harpoon cocking; mining it holds the cable out to the rock; a missile launch jerks it out; it rattles on a hit.",
-      "rects": [[3, 30, 12, 41]],
+      "rects": [[5, 43, 18, 58]],
       "lagMs": 400,
       "z": 2,
-      "pivot": [8, 36],
+      "pivot": [12, 51],
       "max": 1,
       "gap": "stretch",
       "launch": { "dx": -1 },
@@ -113,10 +113,10 @@
     {
       "id": "rock",
       "note": "The hauled rock chained to the port side: dead weight on its chains. It swings out of a turn late, pushes forward speeding up and back slowing down, sags a pixel with a full hold and settles at rest; it knocks on a hit and on a rock.",
-      "rects": [[12, 46, 20, 60], [13, 61, 15, 62]],
+      "rects": [[17, 65, 31, 89], [22, 90, 26, 92]],
       "lagMs": 220,
       "z": 1,
-      "pivot": [16, 53],
+      "pivot": [24, 76],
       "max": 2,
       "gap": "stretch",
       "surge": { "dy": -1 },
@@ -131,26 +131,26 @@
     {
       "id": "trophy",
       "note": "The trophy hide bolted on the starboard flank as armour: it rattles a beat late on a hit, a boost or a rock, and badly damaged it hangs off its top bolts. A side puff on its outer edge.",
-      "rects": [[45, 43, 57, 60]],
+      "rects": [[64, 62, 81, 86], [82, 66, 83, 85], [69, 87, 79, 88]],
       "ramps": ["organic-green"],
       "lagMs": 120,
       "z": 2,
-      "pivot": [52, 43],
+      "pivot": [73, 62],
       "max": 1,
       "gap": "stretch",
       "boost": { "dy": 1 },
       "damage": { "dy": 1 },
       "hit": 1,
       "bump": 1,
-      "vents": [{ "at": [57, 51], "dir": "right", "size": 2 }]
+      "vents": [{ "at": [80, 72], "dir": "right", "size": 2 }]
     },
     {
       "id": "aux",
       "note": "The offset auxiliary engine under the port quarter: pushes a pixel forward on a burn and its mouth opens, sits back braking, gimbals a pixel toward a turn under thrust and kicks on a boost. A side puff on its outer face.",
-      "rects": [[13, 81, 20, 86]],
+      "rects": [[19, 116, 29, 122]],
       "lagMs": 100,
       "z": 1,
-      "pivot": [17, 81],
+      "pivot": [24, 115],
       "max": 1,
       "gap": "stretch",
       "flareRows": 2,
@@ -159,7 +159,7 @@
       "vector": { "dx": 1 },
       "boost": { "dy": 1 },
       "hit": 1,
-      "vents": [{ "at": [13, 83], "dir": "left", "size": 2 }]
+      "vents": [{ "at": [20, 117], "dir": "left", "size": 2 }]
     }
   ]
 }

@@ -17,12 +17,12 @@
     {
       "id": "slabOutL",
       "note": "The free-floating port outer slab (a side gun rides it): held to the ship by nothing but the relic's field, it drifts a pixel out of a turn or a slide and knocks on a hit. Signature, scanning: it parts a pixel outward and breathes a second pixel apart and back; jumping or docking it draws in close.",
-      "rects": [[7, 19, 12, 40]],
+      "rects": [[8, 26, 16, 61]],
       "mirror": "slabOutR",
       "mirrorLagMs": 200,
       "lagMs": 300,
       "z": 1,
-      "pivot": [10, 30],
+      "pivot": [12, 43],
       "max": 2,
       "turn": { "dx": -1 },
       "strafe": { "dx": -1 },
@@ -32,17 +32,17 @@
         "dock": { "dx": 1 },
         "scan": { "dx": -1, "pulse": { "move": { "dx": -1 }, "periodMs": 2000 } }
       },
-      "vents": [{ "at": [7, 30], "dir": "left", "size": 1 }]
+      "vents": [{ "at": [9, 43], "dir": "left", "size": 1 }]
     },
     {
       "id": "slabInL",
       "note": "The port inner slab, standing on the ring: scanning, it leans open a pixel from its root.",
-      "rects": [[15, 22, 21, 37]],
+      "rects": [[20, 31, 28, 54]],
       "mirror": "slabInR",
       "mirrorLagMs": 200,
       "lagMs": 150,
       "z": 1,
-      "pivot": [18, 38],
+      "pivot": [25, 55],
       "max": 1,
       "modes": {
         "scan": { "lean": 1 }
@@ -51,10 +51,10 @@
     {
       "id": "shard",
       "note": "The loose shard off the port quarter: it drifts a pixel out of a turn or a slide, last of all, and knocks on a hit. Scanning it drifts a pixel out with the slabs.",
-      "rects": [[5, 44, 9, 51]],
+      "rects": [[6, 63, 12, 74]],
       "lagMs": 400,
       "z": 1,
-      "pivot": [7, 47],
+      "pivot": [9, 68],
       "max": 1,
       "turn": { "dx": -1 },
       "strafe": { "dx": -1 },
@@ -66,17 +66,17 @@
     {
       "id": "monolith",
       "note": "The aft monolith with the light seam that is its drive: it kicks back a pixel on a boost. Signature, scanning: it opens a pixel each way along its light seam. A side puff from its flank.",
-      "rects": [[24, 70, 49, 86]],
+      "rects": [[40, 99, 59, 121]],
       "lagMs": 250,
       "z": 1,
-      "pivot": [37, 70],
+      "pivot": [50, 99],
       "max": 1,
       "gap": "stretch",
       "boost": { "dy": 1 },
       "modes": {
         "scan": { "flare": 1 }
       },
-      "vents": [{ "at": [30, 78], "dir": "left", "size": 1 }]
+      "vents": [{ "at": [45, 106], "dir": "left", "size": 1 }]
     }
   ]
 }

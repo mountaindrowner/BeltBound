@@ -17,9 +17,9 @@
     {
       "id": "arc",
       "note": "The shield projector arc over the prow, with its struts. Its horns rise a pixel (the outer arc sweeps forward, its middle held by the lens block) while the Arcshell refills and in a fight: the projector opening to throw the shield; they sweep back for a jump, to dock and at cruise. A retro puff from the arc's crown.",
-      "rects": [[15, 3, 48, 6], [15, 7, 26, 12], [37, 7, 48, 12], [15, 13, 18, 13], [45, 13, 48, 13]],
+      "rects": [[20, 3, 67, 9], [20, 10, 38, 18], [49, 10, 67, 18]],
       "z": 1,
-      "pivot": [32, 13],
+      "pivot": [44, 18],
       "max": 1,
       "ward": { "sweep": -1 },
       "modes": {
@@ -28,32 +28,32 @@
         "combat": { "sweep": -1 },
         "cruise": { "sweep": 1 }
       },
-      "vents": [{ "at": [24, 5], "dir": "fore", "size": 1 }]
+      "vents": [{ "at": [32, 6], "dir": "fore", "size": 1 }]
     },
     {
       "id": "tier1L",
       "note": "The outer edge of the first armour tier with its forward battery (a gun rides it). Signature: steps out a pixel first when the shield wall locks for a fight; takes a hit. Side and retro puffs from its face and its battery mouth.",
-      "rects": [[16, 16, 23, 31]],
+      "rects": [[22, 22, 33, 53]],
       "mirror": "tier1R",
       "z": 1,
-      "pivot": [20, 24],
+      "pivot": [28, 37],
       "max": 2,
       "gap": "stretch",
       "hit": 2,
       "modes": { "combat": { "dx": -1 } },
       "vents": [
-        { "at": [16, 27], "dir": "left", "size": 2 },
-        { "at": [19, 16], "dir": "fore", "size": 1 }
+        { "at": [23, 40], "dir": "left", "size": 2 },
+        { "at": [26, 27], "dir": "fore", "size": 1 }
       ]
     },
     {
       "id": "tier2L",
       "note": "The outer edge of the second armour tier with its battery and an Arcshell stone: steps out two pixels a fifth of a second after the first tier when the wall locks; also opens a pixel as heat climbs (the radiators behind the armour), clicking at the lockout.",
-      "rects": [[8, 32, 16, 53]],
+      "rects": [[11, 46, 24, 76]],
       "mirror": "tier2R",
       "lagMs": 200,
       "z": 1,
-      "pivot": [12, 42],
+      "pivot": [17, 61],
       "max": 2,
       "gap": "stretch",
       "heat": { "dx": -1 },
@@ -63,24 +63,24 @@
     {
       "id": "tier3L",
       "note": "The outer edge of the stern armour tier: steps out two pixels, last, when the wall locks, two fifths of a second after the first. A side puff from its face.",
-      "rects": [[2, 54, 7, 80]],
+      "rects": [[2, 76, 10, 112]],
       "mirror": "tier3R",
       "lagMs": 400,
       "z": 1,
-      "pivot": [5, 67],
+      "pivot": [6, 94],
       "max": 2,
       "gap": "stretch",
       "hit": 2,
       "modes": { "combat": { "dx": -2 } },
-      "vents": [{ "at": [2, 72], "dir": "left", "size": 2 }]
+      "vents": [{ "at": [3, 101], "dir": "left", "size": 2 }]
     },
     {
       "id": "bellL1",
       "note": "The outer port engine bell, hung on its collar: gimbals a pixel toward a turn under thrust (its mouth swings from the collar) and its mouth opens a pixel on a burn; the bells answer one after another, outside in. Badly damaged, it hangs crooked off its collar.",
-      "rects": [[9, 82, 16, 86]],
+      "rects": [[12, 113, 21, 120]],
       "mirror": "bellR1",
       "z": 1,
-      "pivot": [13, 81],
+      "pivot": [17, 112],
       "max": 1,
       "flareRows": 2,
       "surge": { "flare": 1 },
@@ -90,11 +90,11 @@
     {
       "id": "bellL2",
       "note": "The inner port engine bell: as the outer one, a step later.",
-      "rects": [[18, 82, 25, 86]],
+      "rects": [[24, 113, 33, 120]],
       "mirror": "bellR2",
       "lagMs": 50,
       "z": 1,
-      "pivot": [22, 81],
+      "pivot": [29, 112],
       "max": 1,
       "flareRows": 2,
       "surge": { "flare": 1 },

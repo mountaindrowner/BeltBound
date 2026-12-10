@@ -1932,7 +1932,7 @@
           "x": 1120,
           "y": -600,
           "heading": 4.3,
-          "collisionRadius": 34,
+          "collisionRadius": 48,
           "talkRadius": 130,
           "dialogue": "dialogue.kade.armada",
           "species": ["species.human"],

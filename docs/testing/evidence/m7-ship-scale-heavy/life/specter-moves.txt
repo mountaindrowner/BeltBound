@@ -1,0 +1,47 @@
+hull.helix.specter: 6 parts (core, plate3L, plate3R, plate2L, plate2R, drive), pad 2 px, 4 vents, mode shift 700 ms, settle 0 px
+rest pose vs atlas sprite: identical
+continuous / rest: rest
+continuous / accelerating: drive flare+1
+continuous / braking: no part answers on this ship
+continuous / turn left: no part answers on this ship
+continuous / turn right: no part answers on this ship
+continuous / vectoring: drive flare+1
+continuous / strafe right: rest; puffs 2 px
+continuous / heat 70: no part answers on this ship
+continuous / heat shimmer: no part answers on this ship
+continuous / hold full: no part answers on this ship
+continuous / arcshell refill: no part answers on this ship
+continuous / target lock: no part answers on this ship
+continuous / boarding: no part answers on this ship
+continuous / damaged: no part answers on this ship
+modes / cruise: plate3L dx+2; plate3R dx-2; plate2L dx+2; plate2R dx-2; drive flare+1 [mode cruise]
+modes / combat settle: no part answers on this ship
+modes / combat: no part answers on this ship
+modes / mining: no part answers on this ship
+modes / scan: plate3L dx+2; plate3R dx-2; plate2L dx+2; plate2R dx-2 [mode scan]
+modes / dock: plate3L dx+2; plate3R dx-2; plate2L dx+2; plate2R dx-2 [mode dock]
+modes / warp: plate3L dx+2; plate3R dx-2; plate2L dx+2; plate2R dx-2 [mode warp]
+modes / warp unfolding: plate2L dx+1; plate2R dx-1
+modes / park: plate3L dx+2; plate3R dx-2; plate2L dx+2; plate2R dx-2 [mode park]
+reflexes / recoil: no part answers on this ship
+reflexes / missile: no part answers on this ship
+reflexes / hit: no part answers on this ship
+reflexes / near miss: no part answers on this ship
+reflexes / rock shudder: no part answers on this ship
+reflexes / cast: no part answers on this ship
+reflexes / dodge right: rest; puffs 2 px
+reflexes / boost: no part answers on this ship
+reflexes / shell breaks: no part answers on this ship
+puffs / strafe puffs: rest; puffs 2 px
+puffs / turn start: rest; puffs 2 px
+puffs / retro: plate3L dx+1; plate3R dx-1; drive flare+1
+puffs / venting: rest; puffs 4 px
+puffs / ready click: rest; puffs 4 px
+reduce motion combat: rest
+reduce motion mining: rest
+reduce motion scan: plate3L dx+2; plate3R dx-2; plate2L dx+2; plate2R dx-2
+reduce motion dock: plate3L dx+2; plate3R dx-2; plate2L dx+2; plate2R dx-2
+reduce motion modes: no swing past the mark; 4 of 4 modes equal the full-motion settled frame (the rest differ by a pulse)
+reduce motion reflexes: at most 1 px
+reduce motion puffs: kept (6 pixels at most)
+cracks (hull pixels opened with hull on both sides): moments 0, tour none

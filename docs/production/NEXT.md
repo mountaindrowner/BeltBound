@@ -10,6 +10,7 @@ Done: sound (synthesised prototype cues, music layers, mixer, measured levels); 
 
 - **Built (branch `m7-ship-scale-pilot`, STATUS 2026-12-10):** Mole 62, Specter 104, Leviathan 210 redrawn bigger with guns, mounts, collision, docks and ship life redone, and a big-ship view that widens the camera for capitals. Evidence `docs/testing/evidence/m7-ship-scale-pilot/`. Owner: look at the three (ART_REVIEW) and the view in the game.
 - Next on a yes: the other 23 at the sizes in `docs/design/ship-scale/README.md`, in batches (mediums, heavies, capitals), each the same way: redraw, add the hull to `RESIZED_MARKS`, regenerate plans, re-cut ship life, check docks. The Worldbreaker's redraw goes with its rock-capture art ticket.
+- **Heavies built (branch `m7-ship-scale-heavy`, STATUS 2026-12-10, candidate):** the other nine heavy hulls are redrawn at 115 to 146 px with a detailing pass, and the Specter gets the same pass at 104. Guns, mounts, collision and ship life are redone. Evidence: `docs/testing/evidence/m7-ship-scale-heavy/`. Owner: look at the heavies at 1x and 4x and in the game. Still open: stations are now shorter than a heavy (the station-scale question in `docs/design/ship-scale/README.md`).
 
 ## Worldbreaker rock capture (owner 2026-12-10, paper M7-WORLDBREAKER-01)
 

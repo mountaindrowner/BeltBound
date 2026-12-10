@@ -17,12 +17,12 @@
     {
       "id": "scoopL",
       "note": "The port intake scoop (its mining tool and side gun ride it), on its pipe neck: leans out of a turn from the neck's root and knocks on a hit or a rock. Mining: it reaches a pixel forward into the stream, the starboard one a little after.",
-      "rects": [[3, 4, 21, 17]],
+      "rects": [[5, 4, 31, 28]],
       "mirror": "scoopR",
       "mirrorLagMs": 300,
       "lagMs": 150,
       "z": 2,
-      "pivot": [12, 33],
+      "pivot": [17, 47],
       "max": 1,
       "gap": "stretch",
       "turn": { "lean": 1 },
@@ -31,12 +31,12 @@
       "modes": {
         "mining": { "dy": -1 }
       },
-      "vents": [{ "at": [3, 5], "dir": "left", "size": 1 }]
+      "vents": [{ "at": [6, 6], "dir": "left", "size": 1 }]
     },
     {
       "id": "neckL",
       "note": "The port scoop's pipe neck: rides the scoop and stretches with it, so the scoop never comes off its pipe.",
-      "rects": [[8, 18, 22, 32]],
+      "rects": [[18, 29, 30, 43]],
       "mirror": "neckR",
       "with": "scoopL",
       "z": 1,
@@ -45,12 +45,12 @@
     {
       "id": "vesselL",
       "note": "The port coolant vessel beside the furnace (a gun rides it). Signature: mining, it swells a pixel each way and relaxes on the furnace's slow beat, the starboard one a quarter beat later; running hot it holds swollen; on a full hold it bulges. A side puff from its wall.",
-      "rects": [[5, 34, 24, 47]],
+      "rects": [[13, 44, 35, 68]],
       "mirror": "vesselR",
       "mirrorLagMs": 400,
       "lagMs": 200,
       "z": 1,
-      "pivot": [15, 41],
+      "pivot": [24, 56],
       "max": 2,
       "gap": "stretch",
       "heat": { "flare": 1 },
@@ -59,29 +59,29 @@
       "modes": {
         "mining": { "pulse": { "move": { "flare": 1 }, "periodMs": 1600 } }
       },
-      "vents": [{ "at": [5, 42], "dir": "left", "size": 2 }]
+      "vents": [{ "at": [14, 57], "dir": "left", "size": 2 }]
     },
     {
       "id": "finL",
       "note": "The port swept radiator fin (a utility mount rides it): running hot it opens a pixel outward to shed heat, and it knocks on a hit. A side puff from its edge.",
-      "rects": [[2, 51, 15, 78]],
+      "rects": [[3, 73, 20, 107]],
       "mirror": "finR",
       "lagMs": 300,
       "z": 1,
-      "pivot": [15, 64],
+      "pivot": [20, 90],
       "max": 1,
       "gap": "stretch",
       "heat": { "dx": -1 },
       "hit": 1,
-      "vents": [{ "at": [2, 56], "dir": "left", "size": 1 }]
+      "vents": [{ "at": [4, 78], "dir": "left", "size": 1 }]
     },
     {
       "id": "bells",
       "note": "The stern bells: their mouths open a pixel on a burn and they kick back a pixel on a boost.",
-      "rects": [[11, 86, 60, 91]],
+      "rects": [[17, 115, 82, 125]],
       "lagMs": 80,
       "z": 1,
-      "pivot": [36, 86],
+      "pivot": [50, 115],
       "max": 1,
       "gap": "stretch",
       "flareRows": 2,

@@ -17,9 +17,9 @@
     {
       "id": "foreStack",
       "note": "The fore container stack in its clamp (both mining tools ride it), at the end of the jointed neck. Pushes a notch forward speeding up and back slowing down and knocks on a hit. Signature, docked: it ratchets two notches forward to the station's cranes, first of the three. Mining: it pushes the tools a notch onto the rock and ratchets on a notch at a time as the rock gives. Cruise and warp: drawn in on its neck. Side and retro puffs from its frame.",
-      "rects": [[24, 1, 51, 17]],
+      "rects": [[34, 1, 73, 24]],
       "z": 2,
-      "pivot": [38, 18],
+      "pivot": [54, 25],
       "max": 2,
       "surge": { "dy": -1 },
       "brake": { "dy": 1 },
@@ -32,15 +32,15 @@
         "cruise": { "dy": 1 }
       },
       "vents": [
-        { "at": [24, 7], "dir": "left", "size": 2 },
-        { "at": [51, 7], "dir": "right", "size": 2 },
-        { "at": [28, 1], "dir": "fore", "size": 2 }
+        { "at": [35, 9], "dir": "left", "size": 2 },
+        { "at": [72, 9], "dir": "right", "size": 2 },
+        { "at": [40, 2], "dir": "fore", "size": 2 }
       ]
     },
     {
       "id": "neck",
       "note": "The fore arm's segmented neck: it rides its stack and telescopes from the core, so the stack never comes off it.",
-      "rects": [[29, 18, 46, 33]],
+      "rects": [[40, 25, 67, 46]],
       "with": "foreStack",
       "z": 1,
       "gap": "stretch"
@@ -48,7 +48,7 @@
     {
       "id": "armL",
       "note": "The port aft arm, the steel strut from the core down to its stack: rides the stack and stretches along its move.",
-      "rects": [[17, 56, 28, 65]],
+      "rects": [[24, 76, 37, 90]],
       "ramps": ["steel"],
       "mirror": "armR",
       "with": "stackL",
@@ -58,7 +58,7 @@
     {
       "id": "jawL",
       "note": "The inner jaw of the port stack's clamp where the arm bites: rides the stack and stretches, so the clamp never lets go of it as the stack ratchets out.",
-      "rects": [[20, 60, 25, 67]],
+      "rects": [[19, 84, 27, 93]],
       "mirror": "jawR",
       "with": "stackL",
       "z": 1,
@@ -67,12 +67,12 @@
     {
       "id": "stackL",
       "note": "The port aft container stack with the engine at its foot (a side gun rides it): the most mass on the ship, so it answers late, a notch at a time. Pushes a notch forward speeding up and back slowing down, swings out of a turn, sags a notch with a full hold, knocks on a hit and a rock; badly damaged it hangs off its arm. Signature, docked: it ratchets two notches out to the cranes after the fore stack, the starboard one last. Cruise and combat: drawn a notch in behind the core; warp: two. Parked: settles a notch. Side puffs fore and aft on its outer face.",
-      "rects": [[1, 60, 25, 97]],
+      "rects": [[1, 84, 34, 134]],
       "mirror": "stackR",
       "mirrorLagMs": 200,
       "lagMs": 200,
       "z": 1,
-      "pivot": [13, 60],
+      "pivot": [18, 84],
       "max": 2,
       "surge": { "dy": -1 },
       "brake": { "dy": 1 },
@@ -89,8 +89,8 @@
         "park": { "dy": 1 }
       },
       "vents": [
-        { "at": [1, 72], "dir": "left", "size": 2 },
-        { "at": [1, 84], "dir": "left", "size": 2 }
+        { "at": [2, 100], "dir": "left", "size": 2 },
+        { "at": [2, 113], "dir": "left", "size": 2 }
       ]
     }
   ]
