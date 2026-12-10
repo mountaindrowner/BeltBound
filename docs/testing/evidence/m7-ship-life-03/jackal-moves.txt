@@ -1,0 +1,55 @@
+hull.ragline.jackal: 9 parts (core, arm, mast, pod, port, patch, jawL, jawR, claw), pad 3 px, 6 vents, mode shift 503 ms, settle 0.6 px
+rest pose vs atlas sprite: identical
+continuous / rest: rest
+continuous / accelerating: arm dy-1; pod dy-1; port dy-1; jawL dy-1; jawR dy-1; claw dy-1
+continuous / braking: arm dy+1; pod dy+1; port dy+1; jawL dx-1 dy+1; jawR dx+1 dy+1; claw dy+1
+continuous / turn left: arm lean-2; mast lean-2; pod dx+1; port dx+1; jawL lean-2; jawR lean-2; claw lean-2
+  HOLES: 2 (12,16 14,21)
+continuous / turn right: arm lean+2; mast lean+2; pod dx-1; port dx-1; jawL lean+2; jawR lean+2; claw lean+2
+  HOLES: 3 (42,14 18,16 18,21)
+continuous / vectoring: arm dy-1 lean+2; mast lean+2; pod dx-1 dy-1; port dx-1 dy-1; jawL dy-1 lean+2; jawR dy-1 lean+2; claw dy-1 lean+2
+  HOLES: 1 (42,14)
+continuous / strafe right: arm lean+2; mast lean+2; pod dx-1; port dx-2; jawL lean+2; jawR lean+2; claw lean+2
+  HOLES: 3 (42,14 18,16 18,21)
+continuous / heat 70: pod dx+1
+continuous / heat shimmer: pod dx+1
+continuous / hold full: no part answers on this ship
+continuous / arcshell refill: no part answers on this ship
+continuous / target lock: no part answers on this ship
+continuous / boarding: arm dy-2; jawL dx+1 dy-2; jawR dx-1 dy-2; claw dy-2
+continuous / damaged: port dy+1 lean-1
+  HOLES: 1 (21,50)
+modes / cruise: arm dy-1; pod dy-1; port dy-1; jawL dy-1; jawR dy-1; claw dy-1 [mode cruise]
+modes / combat settle: no part answers on this ship
+modes / combat: no part answers on this ship
+modes / mining: arm dy-2; jawL dx-1 dy-2; jawR dx+1 dy-2; claw dy-2 [mode mining]
+modes / mining pulse: arm dy-2; jawL dy-2; jawR dy-2; claw dy-2 [mode mining]
+modes / scan: mast lean-1 [mode scan]
+modes / scan pulse: mast lean+1 [mode scan]
+modes / dock: arm dx+1 dy+1; jawL dx+1 dy+1; jawR dx+1 dy+1; claw dx+1 dy+1 [mode dock]
+modes / warp: no part answers on this ship
+modes / warp unfolding: no part answers on this ship
+modes / park: port dy+1; jawL dx-1; jawR dx+1 [mode park]
+modes / park pulse: jawL dx-1; jawR dx+1 [mode park]
+reflexes / recoil: patch dy+1
+reflexes / missile: no part answers on this ship
+reflexes / hit: arm dx-2; mast dx-1; port dx-1; patch dx-1; jawL dx-2; jawR dx-2; claw dx-2
+reflexes / near miss: arm dx-1; mast dx-1; port dx-1; jawL dx-1; jawR dx-1; claw dx-1
+reflexes / rock shudder: arm dy+2; mast dy+1; pod dy-1; port dy+2; patch dy+1; jawL dy+2; jawR dy+2; claw dy+2
+  HOLES: 2 (12,12 18,12)
+reflexes / cast: no part answers on this ship
+reflexes / dodge right: rest; puffs 2 px
+reflexes / boost: pod dy+1; port dy+1; patch dy+1
+reflexes / shell breaks: arm dx-3; mast dx-2; pod dx+2; port dx-1; jawL dx-3; jawR dx-3; claw dx-3
+puffs / strafe puffs: pod dx-2; puffs 3 px
+puffs / turn start: rest; puffs 4 px
+puffs / retro: arm dy-1; pod dy-1; port dy-1; jawL dy-1; jawR dy-1; claw dy-1; puffs 3 px
+puffs / venting: rest; puffs 6 px
+puffs / ready click: rest; puffs 4 px
+reduce motion combat: rest
+reduce motion mining: arm dy-2; jawL dx-1 dy-2; jawR dx+1 dy-2; claw dy-2
+reduce motion scan: mast lean-1
+reduce motion dock: arm dx+1 dy+1; jawL dx+1 dy+1; jawR dx+1 dy+1; claw dx+1 dy+1
+reduce motion modes: no swing past the mark; 4 of 4 modes equal the full-motion settled frame (the rest differ by a pulse)
+reduce motion reflexes: at most 1 px
+reduce motion puffs: kept (9 pixels at most)

@@ -1,0 +1,50 @@
+hull.union.burro: 11 parts (prongL, prongR, cargoAL, cargoAR, cargoBL, cargoBR, cargoCL, cargoCR, thrL, thrR, core), pad 2 px, 6 vents, mode shift 653 ms, settle 0.6 px
+rest pose vs atlas sprite: identical
+continuous / rest: rest
+continuous / accelerating: prongL dy-1; prongR dy-1; cargoAL dy-1; cargoAR dy-1; cargoBL dy-1; cargoBR dy-1; cargoCL dy-1; cargoCR dy-1; thrL dy-1; thrR dy-1
+continuous / braking: prongL dy+1; prongR dy+1; cargoAL dy+1; cargoAR dy+1; cargoBL dy+1; cargoCR dy-1; thrL dy+1; thrR dy+1
+continuous / turn left: cargoAL dx+1; cargoAR dx+1; cargoBL dx+1; cargoBR dx+1; cargoCL dx+1; cargoCR dx+1; thrL dx-1; thrR dx-1
+continuous / turn right: cargoAL dx-1; cargoAR dx-1; cargoBL dx-1; cargoBR dx-1; cargoCL dx-1; cargoCR dx-1; thrL dx+1; thrR dx+1
+continuous / vectoring: prongL dy-1; prongR dy-1; cargoAL dx-1 dy-1; cargoAR dx-1 dy-1; cargoBL dx-1 dy-1; cargoBR dx-1 dy-1; cargoCL dx-1 dy-1; cargoCR dx-1 dy-1; thrL dx+1 dy-1; thrR dx+1 dy-1
+continuous / strafe right: cargoAL dx-1; cargoAR dx-1; cargoBL dx-1; cargoBR dx-1; cargoCL dx-2; cargoCR dx-2
+continuous / heat 70: no part answers on this ship
+continuous / heat shimmer: no part answers on this ship
+continuous / hold full: cargoAL dy+1; cargoAR dy+1; cargoBL dy+1; cargoBR dy+1; cargoCL dy+1; cargoCR dy+1
+continuous / arcshell refill: no part answers on this ship
+continuous / target lock: no part answers on this ship
+continuous / boarding: no part answers on this ship
+continuous / damaged: cargoCL dy+1 lean-1
+  HOLES: 2 (10,33 22,37)
+modes / cruise: prongL dy-1; prongR dy-1; cargoAL dy-1; cargoAR dy-1; cargoBL dy-1; cargoBR dy-1; cargoCL dy-1; cargoCR dy-1; thrL dy-1; thrR dy-1 [mode cruise]
+modes / combat settle: no part answers on this ship
+modes / combat: no part answers on this ship
+modes / mining: prongL dx-1; prongR dx+1 [mode mining]
+modes / mining pulse: prongL dx-1 dy-1; prongR dx+1 [mode mining]
+modes / scan: no part answers on this ship
+modes / dock: prongL dy-1; prongR dy-1; thrL dx+1; thrR dx-1 [mode dock]
+modes / dock pulse: thrL dx+1; thrR dx-1 [mode dock]
+modes / warp: prongL dy+1; prongR dy+1; thrL dx+1; thrR dx-1 [mode warp]
+modes / warp unfolding: no part answers on this ship
+modes / park: cargoAL dy+1; cargoAR dy+1; cargoBL dy+1; cargoBR dy+1; cargoCL dy+2; cargoCR dy+1 [mode park]
+modes / park pulse: cargoAL dy+1; cargoAR dy+1; cargoBL dy+1; cargoBR dy+1; cargoCL dy+1; cargoCR dy+1 [mode park]
+reflexes / recoil: cargoAL dy+1; cargoAR dy+1
+reflexes / missile: no part answers on this ship
+reflexes / hit: prongL dx-1; prongR dx-1; cargoAL dx-1; cargoAR dx-1; cargoBL dx-1; cargoBR dx-1; thrL dx-1; thrR dx-1
+reflexes / near miss: no part answers on this ship
+reflexes / rock shudder: prongL dy+1; prongR dy+1; cargoAL dy+1; cargoAR dy+1; cargoBL dy+1; thrL dy+1; thrR dy+1
+reflexes / cast: no part answers on this ship
+reflexes / dodge right: rest; puffs 2 px
+reflexes / boost: thrL dy+1; thrR dy+1
+reflexes / shell breaks: prongL dx-1; prongR dx-1; cargoAL dx-1; cargoAR dx-1; cargoBL dx-1; thrL dx-1; thrR dx-1
+puffs / strafe puffs: rest; puffs 4 px
+puffs / turn start: rest; puffs 4 px
+puffs / retro: prongL dy-1; prongR dy-1; cargoAL dy-1; cargoAR dy-1; cargoBL dy-1; cargoBR dy-1; cargoCL dy-1; cargoCR dy-1; thrL dy-1; thrR dy-1; puffs 4 px
+puffs / venting: rest; puffs 6 px
+puffs / ready click: rest; puffs 4 px
+reduce motion combat: rest
+reduce motion mining: prongL dx-1; prongR dx+1
+reduce motion scan: rest
+reduce motion dock: prongL dy-1; prongR dy-1; thrL dx+1; thrR dx-1
+reduce motion modes: no swing past the mark; 4 of 4 modes equal the full-motion settled frame (the rest differ by a pulse)
+reduce motion reflexes: at most 1 px
+reduce motion puffs: kept (12 pixels at most)

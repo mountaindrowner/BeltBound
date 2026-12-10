@@ -1,0 +1,45 @@
+lock-gnat:
+  0: tick 41, hull.ragline.gnat, speed 0.0, target enemy.instance.70, boarding no, life mode -, puffs 0, pose PPPPPPPPPPPPPPPOOPPP
+  1: tick 51, hull.ragline.gnat, speed 0.0, target enemy.instance.70, boarding no, life mode -, puffs 0, pose PPPPPPPPPPPPPPPOOPPP
+  2: tick 56, hull.ragline.gnat, speed 0.0, target enemy.instance.70, boarding no, life mode -, puffs 0, pose PPPPPPPPPPPPPPPOOPPP
+  3: tick 61, hull.ragline.gnat, speed 0.0, target enemy.instance.70, boarding no, life mode -, puffs 0, pose PPPPPPPPPPPPPPPOOPPP
+  4: tick 67, hull.ragline.gnat, speed 0.0, target enemy.instance.70, boarding no, life mode -, puffs 0, pose PPPPPPPPPPPPPPPOOPPP
+  5: tick 72, hull.ragline.gnat, speed 0.0, target enemy.instance.70, boarding no, life mode -, puffs 0, pose PPPPPPPPPPPPPPPOOPPP
+  6: tick 78, hull.ragline.gnat, speed 0.0, target enemy.instance.70, boarding no, life mode -, puffs 0, pose PPPPPPPPPPPPPPPOOPPP
+  7: tick 85, hull.ragline.gnat, speed 0.0, target enemy.instance.70, boarding no, life mode -, puffs 0, pose PPPPPPPPPPPPPPPOOPPP
+  8: tick 92, hull.ragline.gnat, speed 0.0, target enemy.instance.70, boarding no, life mode -, puffs 0, pose PPPPPPPPPPPPPPPOOPPP
+  9: tick 97, hull.ragline.gnat, speed 0.0, target enemy.instance.70, boarding no, life mode -, puffs 0, pose PPPPPPPPPPPPPPPOOPPP
+lock-tern:
+  0: tick 38, hull.helix.tern, speed 0.0, target enemy.instance.70, boarding no, life mode -, puffs 0, pose PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPQPPPPOPPPP
+  1: tick 46, hull.helix.tern, speed 0.0, target enemy.instance.70, boarding no, life mode -, puffs 0, pose PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPQPPPPOPPPP
+  2: tick 50, hull.helix.tern, speed 0.0, target enemy.instance.70, boarding no, life mode -, puffs 0, pose PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPQPPPPOPPPP
+  3: tick 55, hull.helix.tern, speed 0.0, target enemy.instance.70, boarding no, life mode -, puffs 0, pose PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPQPPPPOPPPP
+  4: tick 60, hull.helix.tern, speed 0.0, target enemy.instance.70, boarding no, life mode -, puffs 0, pose PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPQPPPPOPPPP
+  5: tick 64, hull.helix.tern, speed 0.0, target enemy.instance.70, boarding no, life mode -, puffs 0, pose PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPQPPPPOPPPP
+  6: tick 71, hull.helix.tern, speed 0.0, target enemy.instance.70, boarding no, life mode -, puffs 0, pose PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPQPPPPOPPPP
+  7: tick 76, hull.helix.tern, speed 0.0, target enemy.instance.70, boarding no, life mode -, puffs 0, pose PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPQPPPPOPPPP
+  8: tick 83, hull.helix.tern, speed 0.0, target enemy.instance.70, boarding no, life mode -, puffs 0, pose PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPQPPPPOPPPP
+  9: tick 91, hull.helix.tern, speed 0.0, target enemy.instance.70, boarding no, life mode -, puffs 0, pose PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPQPPPPOPPPP
+board-jackal:
+  0: tick 42, hull.ragline.jackal, speed 0.0, target enemy.instance.70, boarding yes, life mode -, puffs 0, pose PPPPPPNPPPPPPPPPPPPPPPPPPPPPPPQNPPPONPPPPNPPP
+  1: tick 52, hull.ragline.jackal, speed 0.0, target enemy.instance.70, boarding yes, life mode -, puffs 0, pose PPPPPPNPPPPPPPPPPPPPPPPPPPPPPPQNPPPONPPPPNPPP
+  2: tick 57, hull.ragline.jackal, speed 0.0, target enemy.instance.70, boarding yes, life mode -, puffs 0, pose PPPPPPNPPPPPPPPPPPPPPPPPPPPPPPQNPPPONPPPPNPPP
+  3: tick 65, hull.ragline.jackal, speed 0.0, target enemy.instance.70, boarding yes, life mode -, puffs 0, pose PPPPPPNPPPPPPPPPPPPPPPPPPPPPPPQNPPPONPPPPNPPP
+  4: tick 71, hull.ragline.jackal, speed 0.0, target enemy.instance.70, boarding yes, life mode -, puffs 0, pose PPPPPPNPPPPPPPPPPPPPPPPPPPPPPPQNPPPONPPPPNPPP
+  5: tick 76, hull.ragline.jackal, speed 0.0, target enemy.instance.70, boarding yes, life mode -, puffs 0, pose PPPPPPNPPPPPPPPPPPPPPPPPPPPPPPQNPPPONPPPPNPPP
+  6: tick 81, hull.ragline.jackal, speed 0.0, target enemy.instance.70, boarding yes, life mode -, puffs 0, pose PPPPPPNPPPPPPPPPPPPPPPPPPPPPPPQNPPPONPPPPNPPP
+  7: tick 87, hull.ragline.jackal, speed 0.0, target enemy.instance.70, boarding yes, life mode -, puffs 0, pose PPPPPPNPPPPPPPPPPPPPPPPPPPPPPPQNPPPONPPPPNPPP
+  8: tick 93, hull.ragline.jackal, speed 0.0, target enemy.instance.70, boarding yes, life mode -, puffs 0, pose PPPPPPNPPPPPPPPPPPPPPPPPPPPPPPQNPPPONPPPPNPPP
+  9: tick 100, hull.ragline.jackal, speed 0.0, target enemy.instance.70, boarding yes, life mode -, puffs 0, pose PPPPPPNPPPPPPPPPPPPPPPPPPPPPPPQNPPPONPPPPNPPP
+cruise-shade:
+  0: tick 80, hull.ragline.shade, speed 174.0, target -, boarding no, life mode cruise, puffs 0, pose QPPPPPOPPPPPPPPPPPPPQPPPPPPPPP
+  1: tick 86, hull.ragline.shade, speed 174.0, target -, boarding no, life mode cruise, puffs 0, pose QPPPPPOPPPPPPPPPPPPPQPPPPPPPPP
+  2: tick 91, hull.ragline.shade, speed 174.0, target -, boarding no, life mode cruise, puffs 0, pose QPPPPPOPPPPPPPPPPPPPQPPPPPPPPP
+  3: tick 96, hull.ragline.shade, speed 174.0, target -, boarding no, life mode cruise, puffs 0, pose QPPPPPOPPPPPPPPPPPPPQPPPPPPPPP
+  4: tick 100, hull.ragline.shade, speed 174.0, target -, boarding no, life mode cruise, puffs 0, pose QPPPPPOPPPPPPPPPPPPPQPPPPPPPPP
+  5: tick 104, hull.ragline.shade, speed 174.0, target -, boarding no, life mode cruise, puffs 0, pose QPPPPPOPPPPPPPPPPPPPQPPPPPPPPP
+  6: tick 111, hull.ragline.shade, speed 174.0, target -, boarding no, life mode cruise, puffs 0, pose QPPPPPOPPPPPPPPPPPPPQPPPPPPPPP
+  7: tick 116, hull.ragline.shade, speed 174.0, target -, boarding no, life mode cruise, puffs 0, pose QPPPPPOPPPPPPPPPPPPPQPPPPPPPPP
+  8: tick 121, hull.ragline.shade, speed 174.0, target -, boarding no, life mode cruise, puffs 0, pose QPPPPPOPPPPPPPPPPPPPQPPPPPPPPP
+  9: tick 125, hull.ragline.shade, speed 174.0, target -, boarding no, life mode cruise, puffs 0, pose QPPPPPOPPPPPPPPPPPPPQPPPPPPPPP
+console errors: none

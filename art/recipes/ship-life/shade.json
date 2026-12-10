@@ -1,0 +1,97 @@
+{
+  "note": "Shade (Red Wake blockade runner) ship life, M7-SHIP-LIFE-03, written with the v2 vocabulary (docs/design/ship-life/motion-vocabulary.md). A stolen Vela dart cut into its own parts: the long gunmetal nose (its two fixed guns ride it), the one original Vela nacelle to port, the welded gun pylon that replaced the starboard one (its gun rides it) and the salvaged engine block far too big for the frame; the fuselage, wings and struts are the core (the main gun sits on the fuselage, on the core). Asymmetric, so nothing is mirrored. Its own move: at cruise only the original nacelle folds in on its Vela cruise hinge, tight against the fuselage; the welded pylon cannot fold, so the runner tucks one side only. Moves are whole pixels at full strength; y runs toward the stern. Candidate art until the owner approves it.",
+  "approval": "candidate",
+  "hull": "hull.ragline.shade",
+  "feel": {
+    "note": "Red Wake rebuild of a Vela dart: the loose Red Wake spring (little damping, on twos) everywhere but the original nacelle, which still clicks with no lag; the welded pylon a beat late and the oversized engine heaviest and last.",
+    "hz": 3.6,
+    "damping": 0.24,
+    "hold": 2,
+    "stick": 0.05,
+    "turnFull": 2.4,
+    "accelFull": 170
+  },
+  "parts": [
+    {
+      "id": "nose",
+      "note": "The dart's long gunmetal nose (its two fixed guns ride it): sits a pixel back into the cockpit braking and jolts on a hit, stretching, never coming away; the guns it carries kick it back a pixel. Scanning, it telescopes a pixel out (the dart's sensor is still in it); a pixel in for a jump.",
+      "rects": [[18, 0, 23, 11]],
+      "z": 1,
+      "pivot": [21, 12],
+      "max": 1,
+      "gap": "stretch",
+      "brake": { "dy": 1 },
+      "recoil": { "dy": 1 },
+      "hit": 1,
+      "modes": { "scan": { "dy": -1 }, "warp": { "dy": 1 } }
+    },
+    {
+      "id": "strut",
+      "note": "The nacelle's strut and the wing root against it: they ride the nacelle and stretch along its move, so it never comes away from the fuselage.",
+      "rects": [[9, 23, 9, 48], [10, 33, 14, 34]],
+      "with": "nacelle",
+      "z": 0,
+      "gap": "stretch"
+    },
+    {
+      "id": "nacelle",
+      "note": "The one original Vela nacelle, to port (two extra mounts ride it): it still clicks like a Vela part, first to answer: a pixel forward speeding up and back slowing down, swung out of a turn and away from a slide, snapped toward a dodge. Cruise (its own move): it folds a pixel in and back on its Vela cruise hinge, tight against the fuselage, the only side of the runner that can. Folded in for a jump and to dock; spread a pixel for a fight. It slides clean, its strut and wing root stretching after it. Side vents fore and aft on its outer face and a retro port in its nose.",
+      "rects": [[3, 18, 8, 49], [2, 45, 2, 45], [6, 50, 7, 50]],
+      "z": 1,
+      "pivot": [6, 33],
+      "max": 2,
+      "surge": { "dy": -1 },
+      "brake": { "dy": 1 },
+      "turn": { "dx": -1 },
+      "strafe": { "dx": -1 },
+      "dodge": { "dx": 1 },
+      "damage": { "dy": 1, "lean": -1 },
+      "hit": 1,
+      "modes": {
+        "cruise": { "dx": 1, "dy": 1 },
+        "warp": { "dx": 1, "dy": 1 },
+        "dock": { "dx": 1 },
+        "combat": { "dx": -1 }
+      },
+      "vents": [
+        { "at": [4, 24], "dir": "left", "size": 2 },
+        { "at": [4, 45], "dir": "left", "size": 2 },
+        { "at": [6, 18], "dir": "fore", "size": 1 }
+      ]
+    },
+    {
+      "id": "pylon",
+      "note": "The gun pylon welded on where the starboard nacelle was (its gun rides it): rigid on its welds, so it never folds or swings; a beat late, it kicks a pixel back on each shot and shakes on a hit, and in a fight it braces a pixel back against the recoil. A side jet on its outer face (nose puffs).",
+      "rects": [[32, 6, 37, 39]],
+      "lagMs": 80,
+      "z": 1,
+      "pivot": [34, 33],
+      "max": 1,
+      "recoil": { "dy": 1 },
+      "hit": 1,
+      "modes": { "combat": { "dy": 1 } },
+      "vents": [{ "at": [36, 12], "dir": "right", "size": 2 }]
+    },
+    {
+      "id": "engine",
+      "note": "The salvaged engine block, far too big for the frame (two extra mounts ride it): heaviest and last, it shoves a pixel up into the fuselage under thrust and drops a pixel back braking, kicks two pixels on a boost, slews a pixel out of a turn and away from a slide behind the hull and judders a pixel back as the heat climbs (and shimmers near the lockout). A side jet on each flank (tail puffs).",
+      "rects": [[10, 40, 30, 56]],
+      "lagMs": 120,
+      "z": 0,
+      "pivot": [20, 48],
+      "max": 2,
+      "gap": "stretch",
+      "surge": { "dy": -1 },
+      "brake": { "dy": 1 },
+      "boost": { "dy": 2 },
+      "turn": { "dx": -1 },
+      "strafe": { "dx": -1 },
+      "heat": { "dy": 1 },
+      "hit": 2,
+      "vents": [
+        { "at": [10, 47], "dir": "left", "size": 2 },
+        { "at": [30, 47], "dir": "right", "size": 2 }
+      ]
+    }
+  ]
+}

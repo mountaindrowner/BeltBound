@@ -1,5 +1,5 @@
 {
-  "note": "Burro (Union Works) ship life, M7-SHIP-LIFE-02. The cargo skiff cut into its own parts: the twelve cargo cages in three tiers a side (fore, middle, aft), the two tool-fork prongs and the two thrusters; the spine, cockpit and bumper bar are the core (the main gun sits on the keel stone, on the core). A slow hauler: the load answers late and settles tier by tier. Moves are whole pixels at full strength; y runs toward the stern. Candidate art until the owner approves it.",
+  "note": "Burro (Union Works) ship life, M7-SHIP-LIFE-02. The cargo skiff cut into its own parts: the twelve cargo cages in three tiers a side (fore, middle, aft), the two tool-fork prongs and the two thrusters; the spine, cockpit and bumper bar are the core (the main gun sits on the keel stone, on the core). A slow hauler: the load answers late and settles tier by tier. Moves are whole pixels at full strength; y runs toward the stern. M7-SHIP-LIFE-03 finishes v2: RCS quads on the corners of the fore cage frames and on the outer faces of the thrusters (side, nose and retro puffs), the cage tiers settle back on their clamps when parked, and its own move: at a dock the fork prongs reach out and work a pallet in and out (the forklift). Candidate art until the owner approves it.",
   "approval": "candidate",
   "hull": "hull.union.burro",
   "feel": {
@@ -14,7 +14,7 @@
   "parts": [
     {
       "id": "prongL",
-      "note": "The tool-fork prong on the prow (its mining tool rides it): reaches a pixel forward under thrust and sits a pixel back into the cockpit when braking or docked, stretching from it, never coming away. v2: mining, the prongs splay a pixel open and chatter.",
+      "note": "The tool-fork prong on the prow (its mining tool rides it): reaches a pixel forward under thrust and sits a pixel back into the cockpit when braking or docked, stretching from it, never coming away. v2: mining, the prongs splay a pixel open and chatter. M7-SHIP-LIFE-03, its own move (the forklift): at a dock the prongs reach a pixel out to the dock's pallet and every 1.6 s draw it in a pixel and reach again, the way a cargo skiff loads; tucked a pixel back for a jump.",
       "rects": [[16, 3, 18, 6]],
       "mirror": "prongR",
       "mirrorLagMs": 30,
@@ -24,13 +24,16 @@
       "gap": "stretch",
       "surge": { "dy": -1 },
       "brake": { "dy": 1 },
-      "dock": { "dy": 1 },
       "hit": 1,
-      "modes": { "mining": { "dx": -1, "pulse": { "move": { "dy": -1 }, "periodMs": 340 } } }
+      "modes": {
+        "mining": { "dx": -1, "pulse": { "move": { "dy": -1 }, "periodMs": 340 } },
+        "dock": { "dy": -1, "pulse": { "move": { "dy": 1 }, "periodMs": 1600 } },
+        "warp": { "dy": 1 }
+      }
     },
     {
       "id": "cargoAL",
-      "note": "The fore tier of cages (the cheek gun sits on it): pushes a pixel forward speeding up and settles a pixel back slowing down, swings to the outside of a turn, kicks back on a shot and shifts a pixel now and then at idle. v2: sags a pixel as the hold fills.",
+      "note": "The fore tier of cages (the cheek gun sits on it): pushes a pixel forward speeding up and settles a pixel back slowing down, swings to the outside of a turn, kicks back on a shot and shifts a pixel now and then at idle. v2: sags a pixel as the hold fills. M7-SHIP-LIFE-03: settles a pixel back on its clamps when parked; the RCS quad on the cage frame's outer fore corner puffs sideways (nose) and forward (retro).",
       "rects": [[4, 13, 12, 20], [13, 14, 16, 20]],
       "mirror": "cargoAR",
       "mirrorLagMs": 50,
@@ -47,11 +50,16 @@
       "recoil": { "dy": 1 },
       "hit": 1,
       "idle": { "move": { "dy": 1 }, "periodMs": 3600, "phase": 0 },
-      "cargo": { "dy": 1 }
+      "cargo": { "dy": 1 },
+      "modes": { "park": { "dy": 1 } },
+      "vents": [
+        { "at": [4, 15], "dir": "left", "size": 2 },
+        { "at": [5, 13], "dir": "fore", "size": 2 }
+      ]
     },
     {
       "id": "cargoBL",
-      "note": "The middle tier (the crystal racks): the same moves a beat later than the fore tier. v2: sags a pixel as the hold fills, a beat after the fore tier.",
+      "note": "The middle tier (the crystal racks): the same moves a beat later than the fore tier. v2: sags a pixel as the hold fills, a beat after the fore tier. M7-SHIP-LIFE-03: settles a pixel back on its clamps when parked.",
       "rects": [[4, 21, 16, 26]],
       "mirror": "cargoBR",
       "mirrorLagMs": 50,
@@ -67,11 +75,12 @@
       "strafe": { "dx": -1 },
       "hit": 1,
       "idle": { "move": { "dy": 1 }, "periodMs": 3600, "phase": 0.15 },
-      "cargo": { "dy": 1 }
+      "cargo": { "dy": 1 },
+      "modes": { "park": { "dy": 1 } }
     },
     {
       "id": "cargoCL",
-      "note": "The aft tier, last to answer: on a stop it slides back under the bumper bar, a pixel too far, and settles; badly damaged, the port aft tier hangs crooked in its clamps. v2: sags a pixel as the hold fills, last.",
+      "note": "The aft tier, last to answer: on a stop it slides back under the bumper bar, a pixel too far, and settles; badly damaged, the port aft tier hangs crooked in its clamps. v2: sags a pixel as the hold fills, last. M7-SHIP-LIFE-03: settles a pixel back on its clamps when parked.",
       "rects": [[4, 27, 16, 31]],
       "mirror": "cargoCR",
       "mirrorLagMs": 50,
@@ -88,11 +97,12 @@
       "damage": { "dy": 1, "lean": -1 },
       "hit": 1,
       "idle": { "move": { "dy": 1 }, "periodMs": 3600, "phase": 0.3 },
-      "cargo": { "dy": 1 }
+      "cargo": { "dy": 1 },
+      "modes": { "park": { "dy": 1 } }
     },
     {
       "id": "thrL",
-      "note": "The thruster under the bumper bar: shoves a pixel up under the bar under thrust, drops back a pixel braking and kicks on a boost; it gimbals a pixel into a turn. v2: folds a pixel in under the bar to dock and for a jump.",
+      "note": "The thruster under the bumper bar: shoves a pixel up under the bar under thrust, drops back a pixel braking and kicks on a boost; it gimbals a pixel into a turn. v2: folds a pixel in under the bar to dock and for a jump. M7-SHIP-LIFE-03: a side RCS port on its outer face (the tail puffs of a turn and a slide).",
       "rects": [[9, 34, 12, 34], [7, 35, 14, 41]],
       "mirror": "thrR",
       "mirrorLagMs": 30,
@@ -105,7 +115,8 @@
       "turn": { "dx": 1 },
       "boost": { "dy": 1 },
       "hit": 1,
-      "modes": { "dock": { "dx": 1 }, "warp": { "dx": 1 } }
+      "modes": { "dock": { "dx": 1 }, "warp": { "dx": 1 } },
+      "vents": [{ "at": [7, 37], "dir": "left", "size": 2 }]
     }
   ]
 }

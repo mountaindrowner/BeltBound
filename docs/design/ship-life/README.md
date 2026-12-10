@@ -125,7 +125,7 @@ the bolted engine, and the trunk. Its four roots are its own and stay; its viole
 Cut from each compiled sprite into its own parts (manifests in `art/recipes/ship-life/`); every gun and tool mount rides
 the part whose pixels it is seated on, and every main gun sits on the core. Evidence:
 `docs/testing/evidence/m7-ship-life-02/`. One line per hull on its character, then mode moves its parts would suit, for
-the motion v2 pass (not built):
+the motion v2 pass (built in M7-SHIP-LIFE-V2 and M7-SHIP-LIFE-03, with changes: see §4c):
 
 - **Burro** (Union Works, S): a slow hauler with heavy, settling cargo. Its twelve cages ride in three tiers a side that
   answer fore to aft a beat apart, push forward on a burn, slide back under the bumper bar on a stop (the aft tier a
@@ -169,9 +169,94 @@ Damaged, Reduce motion and Auto demo. Left is the game's 1x size on this screen,
 sprite pixels from a canvas, so open it through a local web server (for example `python3 -m http.server` in this
 folder), not as a `file://` URL.
 
+## 4c. v2 finished on the second eight, and four medium hulls (M7-SHIP-LIFE-03, built, candidate)
+
+The owner's test for every move (2026-12-10): ships are "dynamic, practical, logical things", never "JPEGs that just
+are dragged". Every part that moves has a job, and each hull has **one signature move no other ship makes**, written
+here with its reason. Evidence: `docs/testing/evidence/m7-ship-life-03/` (labelled strips at 1x and 4x, a tour GIF per
+hull, a 1x contact sheet, the moves logs and in-game bursts). Every one of the twelve now has side jets (side RCS:
+slides, turns, ready) and a retro port (braking) on the pixels of its own parts, never on the core.
+
+Two cues were added, both facts the flight scene already had (`src/render/flight-scene.ts`, read only): **target
+lock** (the selected target is a hostile: the lock the reticle draws) and **boarding** (a boarding link is running).
+Both are held information, so they show under Reduce motion too, and a ship with either counts as busy (no idle
+breath, no parking). **Drone launch** is not wired: drones in this game are deployed at claim sites, not launched from
+the ship, so the ship has no launch moment to answer; the Osprey's pods still drop on a missile launch.
+
+The second eight, finished:
+
+- **Burro.** Vents: side and retro jets on the fore cargo cage, a side jet on the thruster. Cargo tiers sit a pixel
+  lower when parked; the thrusters fold in under the bar to dock and for warp; the prongs draw back for warp.
+  *Signature, the forklift:* docking, the fork prongs lift a pixel and work slowly up and down as the cargo is
+  forked off and on. A Union hauler loads its own cages at the pad, and only the Burro has forks.
+- **Gnat.** Vents: side and retro jets on the scrap plate and the boom, a jet each side of the one thruster.
+  *Signature, the hackle:* a hostile locked as the target, the scrap plate swings a pixel forward and out on its
+  bolts, flared over the pod's flank. It is the skiff's only armour, raised before the run; it stays square so nothing
+  gapes (a tilted plate left a 2 px hole at 1x).
+- **Pipit.** Vents: two side jets down each nacelle and a retro port in its nose. In cruise the nacelles settle a
+  pixel in and hold; in a fight they spread a pixel; docking they fold in and the fairings flatten.
+  *Signature, the breathing mouth:* spooling up for warp, only the centre thruster mouth opens and closes a pixel in a
+  slow breath, the courier's one big motor priming. The other mouths stay shut.
+- **Jackal.** Vents: side jets down the stolen starboard pod and a retro jet on it; a side and retro jet on the little
+  port engine; a side jet at the claw. The claw still reaches and its jaws chatter mining; the pod judders with heat.
+  *Signature, the clamp:* while a boarding link runs, the claw lunges two pixels forward and its jaws close a pixel
+  each onto the hull it holds. Only the Jackal carries a boarding claw; it is the ship's whole reason to exist.
+- **Lantern.** Vents: tiny jets either side of the dish, side and retro jets on the fins.
+  *Signature, the gimballed dish:* the dish leads into a turn (it swung out of turns before). A survey dish on a
+  gimbal swings to look where the ship is going, so the Lantern looks round a corner before it takes it. The arm still
+  reaches mining and the dish sweeps and the fins fan scanning.
+- **Mule.** Vents: a retro jet on the first rack, a side jet on the second, a side jet on each thruster pair. The
+  thrusters tuck up to dock and for warp; the cutter draws back for warp.
+  *Signature, the dock wave:* docking, the ten racks settle a pixel down onto their clamps one tier after another,
+  fore to aft, so the wave runs down the spine as each tier locks. Only the Mule has racks in five tiers. (The §4b idea
+  said aft first; fore to aft is what the existing lag order gives and reads as the clamps closing from the pad side.)
+- **Wasp.** Moves made 1 px bigger where they were hard to see at 1x: the blades and outer blades step 2 px on a burn,
+  a stop and a turn, the outer blades lock 2 px out in a fight; a side jet on each blade and outer blade, a retro jet on
+  each mandible.
+  *Signature, the detents:* as heat climbs, the stepped flats click open in two Helix detents, a pixel at a time, to
+  2 px at full heat: radiators that open by the clock, not by feel. Only the Wasp has stepped flats.
+- **Osprey.** Vents: a side jet on each wing bay and tip, a retro jet on the upper module.
+  *Signature, the scan ripple:* scanning, the side modules, then the wing bays, then the tips slide a pixel outward
+  in turn, opening the grid's seams so the trace light shows through. A Tessel grid is built to come apart this way.
+  Drone launch is not wired (see above).
+
+The four medium hulls (manifests `art/recipes/ship-life/{mole,sifter,shade,tern}.json`, v2 from the start):
+
+- **Mole** (Union Works, M): a rock-eating digger, heavy and late. Parts: the two cutter heads (hung from the gantry
+  ends, mirrored), the two side cages of ore, the two thruster blocks. The cutters push forward on a burn and back on a stop
+  and swing out of turns; the cages sag with cargo and settle when parked; the thruster pods brace a pixel out to mine (the ship
+  holds still against the cutters); the cutters draw back to dock, for warp and parked. Vents: a side jet on each cutter and thruster, a retro jet on each thruster.
+  *Signature, the alternating cutters:* mining, the two cutter heads bite two pixels forward in turn, left then right,
+  like a pair of jaws chewing through rock. Only the Mole has twin cutters; it eats rock face first.
+- **Sifter** (Ragline, M): a crane barge, scrappy. Parts: the cutting torch at the nose, the crane clamp on its neck
+  (starboard), the big port engine and the small starboard one. The torch extends and chatters mining; the clamp swings
+  late and wide, braces in a fight and stows to dock and for warp; the port engine judders with heat and hangs crooked
+  when damaged. Vents on the torch, the clamp and both engines.
+  *Signature, the haul:* mining, the crane clamp reaches out and up, then hauls back in a slow 1.6 s cycle, lifting
+  cut ore to the hopper. Only the Sifter has a crane; the torch cuts and the crane carries. (A sieve shake on the
+  hopper was dropped: the hopper carries the main gun mount, which must stay on the still core.)
+- **Shade** (Ragline, Red Wake, M): a stolen Vela dart rebuilt. Parts: the gunmetal nose, the one original Vela
+  nacelle (port) with its strut, the welded gun pylon (starboard) and the oversized salvaged engine. Loose Red Wake
+  spring everywhere except the Vela nacelle; the pylon is welded rigid (recoil and combat brace only); the engine is
+  heaviest and last. Vents on the nacelle, the pylon and both engine flanks.
+  *Signature, the one-sided tuck:* at cruise, only the original nacelle folds in on its Vela cruise hinge; the welded
+  pylon cannot fold, so the runner tucks one side only. It shows exactly what was stolen and what was bodged.
+- **Tern** (Helix Forge, M): a gun platform, stiff and on threes. Parts: the two gun heads (on the sponsons), the
+  two sponsons, the two flank blocks, the two thrusters. Sponsons step forward and back on a burn and a stop; flanks
+  step out of turns, out on a ward and a pixel out in a fight. Vents on the sponsons and flanks.
+  *Signature, the convergence:* a hostile locked as the target, the two gun heads step a pixel in toward each other,
+  converging their fire on one point. Only the Tern's guns ride their own heads.
+
+1x check (`tools/qa/ship-life-sheet.ts` now counts, per moment, pieces that come away from the hull and holes opened
+inside it): the four new hulls have no piece that comes away; the Shade nacelle's fin and tail and the Sifter port
+engine's flange were added to their parts after the check found them left behind. A few single-pixel notches remain
+where a part leans or slides (listed in the evidence README); the Osprey's seams opening on a stop and in its parked
+breath are the Tessel design.
+
 ## 5. Audit: what each hull has today
 
-Today every hull gets its family's generic nozzle travel, lamp blink and 1 px recoil from
+Rows marked "life" are cut into moving parts (manifests in `art/recipes/ship-life/`; the Kestrel, Needle, Manta and
+Taproot in §4, the rest in §4b and §4c); the rest still have only what follows. Today every hull gets its family's generic nozzle travel, lamp blink and 1 px recoil from
 `art/recipes/ship-anim.json`, the plume, brake ports and scorch from `ship-fx.ts`, and an R2b signature piece from
 `ship-magic.ts`. Only four hulls have bespoke pose parts, and those are whole pre-baked pose frames.
 
@@ -179,18 +264,18 @@ Today every hull gets its family's generic nozzle travel, lamp blink and 1 px re
 |---|---|---|---|---|
 | Kestrel | Union | S | arm (thrust, brake, dock, hit, loose), fork (dock, hit) | stone |
 | Needle | Vela | S | nacelle (thrust, brake, dock, hit, loose) | seam |
-| Pipit | Vela | S | none | seam |
-| Burro | Union | S | none | stone |
-| Gnat | Ragline | S | none | stone |
-| Jackal | Ragline | M | none | stone |
-| Mole | Union | M | none | stone |
-| Lantern | Vela | M | dish (dock, hit, loose, idle) | seam |
-| Mule | Union | M | none | stone |
-| Sifter | Ragline | M | none | stone |
-| Osprey | Tessel | M | none | ring |
-| Shade | Ragline | M | none | stone |
-| Wasp | Helix | M | none | seam |
-| Tern | Helix | M | none | seam |
+| Pipit | Vela | S | life: nacelles, fairings, mouths (v2, M7-SHIP-LIFE-03) | seam |
+| Burro | Union | S | life: prongs, cargo tiers, thrusters (v2, M7-SHIP-LIFE-03) | stone |
+| Gnat | Ragline | S | life: boom, plate, thruster (v2, M7-SHIP-LIFE-03) | stone |
+| Jackal | Ragline | M | life: claw, jaws, arm, mast, pod, port engine, patch (v2, M7-SHIP-LIFE-03) | stone |
+| Mole | Union | M | life: cutters, cages, thrusters (v2, M7-SHIP-LIFE-03) | stone |
+| Lantern | Vela | M | life: dish, fins, arm, nozzles (v2, M7-SHIP-LIFE-03) | seam |
+| Mule | Union | M | life: ten racks, cutter, aerial, thrusters (v2, M7-SHIP-LIFE-03) | stone |
+| Sifter | Ragline | M | life: torch, crane clamp and neck, two engines (v2, M7-SHIP-LIFE-03) | stone |
+| Osprey | Tessel | M | life: fourteen grid modules (v2, M7-SHIP-LIFE-03) | ring |
+| Shade | Ragline | M | life: nose, nacelle and strut, pylon, engine (v2, M7-SHIP-LIFE-03) | stone |
+| Wasp | Helix | M | life: spike, mandibles, blades, flats, outer blades, nozzles (v2, M7-SHIP-LIFE-03) | seam |
+| Tern | Helix | M | life: gun heads, sponsons, flanks, thrusters (v2, M7-SHIP-LIFE-03) | seam |
 | Manta | Pelagi | M | wingtip (stretch, thrust, brake, hit, idle), tail (thrust, dock, hit, loose, idle) | spots |
 | Dredger | Union | H | none | stone |
 | Atlas | Klykk | H | none | stone |
@@ -265,6 +350,10 @@ ribbons or particles to tune per hull, but each hull's parts need cutting by han
 | 6 capital hulls at about 4.5 h | 27 h |
 | Owner review rounds and fixes | about 2 days (16 h) |
 | **Total** | **about 130 h** |
+
+Progress (M7-SHIP-LIFE-03, 2026-12-10): 16 hulls live on v2 (the four showcase ships, the second eight finished,
+and the four medium hulls Mole, Sifter, Shade and Tern), each with vents and one signature move (§4c). The ten heavy
+hulls are a separate ticket; the six capitals remain.
 
 Suggested order: the starter ships first (Kestrel, Burro, Needle, Pipit), then one hull per maker to set its
 character, then the rest maker by maker. The 10 species concepts and enemy ships can reuse the same parts when they

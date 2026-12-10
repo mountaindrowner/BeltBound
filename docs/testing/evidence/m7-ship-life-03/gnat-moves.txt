@@ -1,0 +1,52 @@
+hull.ragline.gnat: 4 parts (thr, core, boom, plate), pad 2 px, 6 vents, mode shift 318 ms, settle 0.6 px
+rest pose vs atlas sprite: identical
+continuous / rest: rest
+continuous / accelerating: thr dy-1; boom dy-1; plate dy-1
+continuous / braking: thr dy+1; boom dy+1; plate dy+1
+continuous / turn left: thr dx-1; boom lean-1; plate dx+1
+  HOLES: 1 (23,14)
+continuous / turn right: thr dx+1; boom lean+1; plate dx-1
+continuous / vectoring: thr dx+1 dy-1; boom dy-1 lean+1; plate dx-1 dy-1
+continuous / strafe right: boom dx-2; puffs 2 px
+continuous / heat 70: no part answers on this ship
+continuous / heat shimmer: no part answers on this ship
+continuous / hold full: no part answers on this ship
+continuous / arcshell refill: no part answers on this ship
+continuous / target lock: plate dx-1 dy-1
+continuous / boarding: no part answers on this ship
+continuous / damaged: plate dy+1 lean-1
+  HOLES: 2 (16,24 16,25)
+modes / cruise: thr dy-1; boom dy-1; plate dy-1 [mode cruise]
+modes / combat settle: boom dx+1; plate dy-1 [mode combat]
+modes / combat: plate dy-1 [mode combat]
+modes / combat pulse: boom dx+1; plate dy-1 [mode combat]
+modes / mining: no part answers on this ship
+modes / scan: boom lean-1 [mode scan]
+  HOLES: 1 (23,14)
+modes / scan pulse: boom lean+1 [mode scan]
+modes / dock: no part answers on this ship
+modes / warp: no part answers on this ship
+modes / warp unfolding: no part answers on this ship
+modes / park: boom lean+1 [mode park]
+modes / park pulse: boom lean+1; plate dy+1 [mode park]
+reflexes / recoil: boom dy+1
+reflexes / missile: no part answers on this ship
+reflexes / hit: thr dx-1; boom dx-2
+reflexes / near miss: thr dx-1; boom dx-1
+reflexes / rock shudder: thr dy-1; boom dy-2; plate dy+1
+reflexes / cast: no part answers on this ship
+reflexes / dodge right: rest; puffs 2 px
+reflexes / boost: thr dy+1
+reflexes / shell breaks: thr dx+1; boom dx+2; plate dx-1
+puffs / strafe puffs: boom dx-2; puffs 3 px
+puffs / turn start: thr dx+1; boom lean+1; puffs 3 px
+puffs / retro: thr dy-1; boom dy-1; plate dy-1; puffs 2 px
+puffs / venting: rest; puffs 6 px
+puffs / ready click: rest; puffs 4 px
+reduce motion combat: plate dy-1
+reduce motion mining: rest
+reduce motion scan: boom lean-1
+reduce motion dock: rest
+reduce motion modes: no swing past the mark; 4 of 4 modes equal the full-motion settled frame (the rest differ by a pulse)
+reduce motion reflexes: at most 1 px
+reduce motion puffs: kept (9 pixels at most)

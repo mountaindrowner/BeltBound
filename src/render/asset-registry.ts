@@ -149,6 +149,12 @@ export interface RegistryLifePart {
   readonly heat: LifeMove | null;
   readonly cargo: LifeMove | null;
   readonly ward: LifeMove | null;
+  /**
+   * M7-SHIP-LIFE-03 held moves, only on parts that make them (absent otherwise): a hostile locked as the target, and a
+   * boarding link running from this ship. Both facts the scene already has (`state.target`, `state.boarding`).
+   */
+  readonly lock?: LifeMove | null;
+  readonly board?: LifeMove | null;
   /** Kicks (spring impulses) at full strength: a boost, a shot, and pixels knocked along a hull hit. */
   readonly boost: LifeMove | null;
   readonly recoil: LifeMove | null;

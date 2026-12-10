@@ -1,5 +1,5 @@
 {
-  "note": "Pipit (Vela Dynamics) ship life, M7-SHIP-LIFE-02. The courier cut into its own parts: the two big engine nacelles with their thrusters and the swept fairings that join them to the spine, and the centre thruster; the spine and its cargo pod are the core (the main gun sits on the spine, on the core). Moves are whole pixels at full strength; y runs toward the stern. Candidate art until the owner approves it.",
+  "note": "Pipit (Vela Dynamics) ship life, M7-SHIP-LIFE-02. The courier cut into its own parts: the two big engine nacelles with their thrusters and the swept fairings that join them to the spine, and the centre thruster; the spine and its cargo pod are the core (the main gun sits on the spine, on the core). Moves are whole pixels at full strength; y runs toward the stern. M7-SHIP-LIFE-03 finishes v2: side ports fore and aft on each nacelle and a retro port in each nacelle nose; the nacelles spread for a fight (their guns open their arcs) and fold in to dock with the fairings flattening back along the spine; its own move: the centre motor breathes while the lane jump spools. Candidate art until the owner approves it.",
   "approval": "candidate",
   "hull": "hull.vela.pipit",
   "feel": {
@@ -14,12 +14,13 @@
   "parts": [
     {
       "id": "fairL",
-      "note": "The swept fairing between spine and nacelle: rides the nacelle and stretches along its move, so the nacelle never comes away.",
+      "note": "The swept fairing between spine and nacelle: rides the nacelle and stretches along its move, so the nacelle never comes away. M7-SHIP-LIFE-03: docking, it flattens a pixel back along the spine as the nacelle folds in.",
       "rects": [[7, 20, 10, 25]],
       "mirror": "fairR",
       "with": "nacL",
       "z": 0,
-      "gap": "stretch"
+      "gap": "stretch",
+      "modes": { "dock": { "dy": 1 } }
     },
     {
       "id": "nozL",
@@ -33,7 +34,7 @@
     },
     {
       "id": "nacL",
-      "note": "The engine nacelle (its gun mounts ride it): clicks a pixel forward speeding up and a pixel back slowing down, gimbals with a turn (its stern swings out) and slides to the outside, ticks a pixel at idle out of step with the other, tucks in to dock; badly damaged, the port nacelle sags crooked. v2: in cruise the nacelles settle a pixel in and hold.",
+      "note": "The engine nacelle (its gun mounts ride it): clicks a pixel forward speeding up and a pixel back slowing down, gimbals with a turn (its stern swings out) and slides to the outside, ticks a pixel at idle out of step with the other, tucks in to dock; badly damaged, the port nacelle sags crooked. v2: in cruise the nacelles settle a pixel in and hold. M7-SHIP-LIFE-03: in a fight the nacelles spread a pixel (the guns they carry open their arcs); they fold in to dock (now the dock mode); side ports fore and aft on the outer face, a retro port in the nose.",
       "rects": [[1, 11, 8, 19], [1, 20, 6, 31], [7, 26, 8, 31]],
       "mirror": "nacR",
       "mirrorLagMs": 30,
@@ -47,15 +48,23 @@
       "turn": { "dx": -1, "lean": 1 },
       "strafe": { "dx": -1 },
       "boost": { "dy": 1 },
-      "dock": { "dx": 1 },
       "damage": { "dy": 1, "lean": -1 },
       "hit": 1,
       "idle": { "move": { "dy": 1 }, "periodMs": 2000, "phase": 0 },
-      "modes": { "cruise": { "dx": 1 } }
+      "modes": {
+        "cruise": { "dx": 1 },
+        "combat": { "dx": -1 },
+        "dock": { "dx": 1 }
+      },
+      "vents": [
+        { "at": [1, 15], "dir": "left", "size": 2 },
+        { "at": [1, 29], "dir": "left", "size": 2 },
+        { "at": [4, 11], "dir": "fore", "size": 1 }
+      ]
     },
     {
       "id": "nozC",
-      "note": "The centre thruster mouth under the spine: opens a pixel each side on a boost. v2: the centre mouth breathes while the lane jump spools.",
+      "note": "The centre thruster mouth under the spine: opens a pixel each side on a boost. v2: the centre mouth breathes while the lane jump spools. M7-SHIP-LIFE-03, its own move: the courier's jump drive pre-fires its centre motor in pulses to spool the lane, so the mouth opens and closes a pixel every 0.6 s while the jump spools and through the transit; no other hull breathes in warp.",
       "rects": [[10, 32, 17, 34]],
       "z": -1,
       "pivot": [14, 31],

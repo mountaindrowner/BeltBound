@@ -1,0 +1,46 @@
+hull.helix.tern: 9 parts (thrL, thrR, core, sponL, sponR, flankL, flankR, gunL, gunR), pad 1 px, 6 vents, mode shift 340 ms, settle 0.3 px
+rest pose vs atlas sprite: identical
+continuous / rest: rest
+continuous / accelerating: thrL dy-1; thrR dy-1; sponL dy-1; sponR dy-1; gunL dy-1; gunR dy-1
+continuous / braking: sponL dy+1; sponR dy+1; flankL dx-1; gunL dy+1; gunR dy+1
+continuous / turn left: flankL dx+1; flankR dx+1
+continuous / turn right: flankL dx-1; flankR dx-1
+continuous / vectoring: thrL dx+1 dy-1; thrR dy-1; sponL dy-1; sponR dy-1; flankL dx-1; flankR dx-1; gunL dy-1; gunR dy-1
+continuous / strafe right: flankL dx-1; flankR dx-1
+continuous / heat 70: no part answers on this ship
+continuous / heat shimmer: no part answers on this ship
+continuous / hold full: no part answers on this ship
+continuous / arcshell refill: flankL dx-1; flankR dx+1
+continuous / target lock: gunL dx+1; gunR dx-1
+continuous / boarding: no part answers on this ship
+continuous / damaged: sponL dy+1; gunL dy+1
+modes / cruise: thrL dy-1; thrR dy-1; sponL dy-1; sponR dy-1; gunL dy-1; gunR dy-1 [mode cruise]
+modes / combat settle: flankL dx-1; flankR dx+1 [mode combat]
+modes / combat: flankL dx-1; flankR dx+1 [mode combat]
+modes / mining: no part answers on this ship
+modes / scan: no part answers on this ship
+modes / dock: no part answers on this ship
+modes / warp: no part answers on this ship
+modes / warp unfolding: no part answers on this ship
+modes / park: no part answers on this ship
+reflexes / recoil: no part answers on this ship
+reflexes / missile: no part answers on this ship
+reflexes / hit: no part answers on this ship
+reflexes / near miss: no part answers on this ship
+reflexes / rock shudder: sponL dy+1; gunL dy+1
+reflexes / cast: no part answers on this ship
+reflexes / dodge right: rest; puffs 2 px
+reflexes / boost: no part answers on this ship
+reflexes / shell breaks: sponL dx-1; flankL dx-1; flankR dx+1; gunL dx-1
+puffs / strafe puffs: rest; puffs 4 px
+puffs / turn start: rest; puffs 4 px
+puffs / retro: thrL dy-1; thrR dy-1; sponL dy-1; sponR dy-1; gunL dy-1; gunR dy-1; puffs 4 px
+puffs / venting: rest; puffs 6 px
+puffs / ready click: rest; puffs 4 px
+reduce motion combat: flankL dx-1; flankR dx+1
+reduce motion mining: rest
+reduce motion scan: rest
+reduce motion dock: rest
+reduce motion modes: no swing past the mark; 4 of 4 modes equal the full-motion settled frame (the rest differ by a pulse)
+reduce motion reflexes: at most 1 px
+reduce motion puffs: kept (12 pixels at most)

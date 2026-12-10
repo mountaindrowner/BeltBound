@@ -1,5 +1,5 @@
 {
-  "note": "Mule (Union Works) ship life, M7-SHIP-LIFE-02. The freighter cut into its own parts: its cargo racks in five tiers a side down the spine, the small cutter by the cockpit, the aerial and the two thruster pairs; the cockpit, spine, hazard-banded crossbeam and engine block are the core (the main gun sits on the spine at the crossbeam, on the core). Moves are whole pixels at full strength; y runs toward the stern. Candidate art until the owner approves it.",
+  "note": "Mule (Union Works) ship life, M7-SHIP-LIFE-02. The freighter cut into its own parts: its cargo racks in five tiers a side down the spine, the small cutter by the cockpit, the aerial and the two thruster pairs; the cockpit, spine, hazard-banded crossbeam and engine block are the core (the main gun sits on the spine at the crossbeam, on the core). Moves are whole pixels at full strength; y runs toward the stern. M7-SHIP-LIFE-03 finishes v2: RCS quads on the rack frames (side, retro) and the thruster pairs; its own move: docking, the station clamps take the racks one tier after another down the spine, each settling a pixel back as it is seized, and the thruster pairs tuck up. Candidate art until the owner approves it.",
   "approval": "candidate",
   "hull": "hull.union.mule",
   "feel": {
@@ -14,7 +14,7 @@
   "parts": [
     {
       "id": "cutter",
-      "note": "The small cutter on its stalk by the cockpit (the mining tool rides it): reaches a pixel forward under thrust, sits back a pixel braking and two to dock, and kicks on a hit. v2: mining, the cutter telescopes out and chatters.",
+      "note": "The small cutter on its stalk by the cockpit (the mining tool rides it): reaches a pixel forward under thrust, sits back a pixel braking and two to dock, and kicks on a hit. v2: mining, the cutter telescopes out and chatters. M7-SHIP-LIFE-03: retracts a pixel for a jump.",
       "rects": [[15, 1, 19, 9]],
       "lagMs": 40,
       "z": 1,
@@ -25,7 +25,7 @@
       "brake": { "dy": 1 },
       "dock": { "dy": 2 },
       "hit": 1,
-      "modes": { "mining": { "dy": -2, "pulse": { "move": { "dy": 1 }, "periodMs": 320 } } }
+      "modes": { "mining": { "dy": -2, "pulse": { "move": { "dy": 1 }, "periodMs": 320 } }, "warp": { "dy": 1 } }
     },
     {
       "id": "aerial",
@@ -42,7 +42,7 @@
     },
     {
       "id": "rack1L",
-      "note": "The fore rack tier: first of the cargo to answer, a pixel forward speeding up and back slowing down (a pixel too far, then settling), out to the side in a turn, and a shudder on a shot. v2: sags a pixel as the hold fills (the tiers one after another down the spine).",
+      "note": "The fore rack tier: first of the cargo to answer, a pixel forward speeding up and back slowing down (a pixel too far, then settling), out to the side in a turn, and a shudder on a shot. v2: sags a pixel as the hold fills (the tiers one after another down the spine). M7-SHIP-LIFE-03, docking (its own move): seized by the station clamps in its turn down the spine, it settles a pixel back. A retro quad on its fore corner.",
       "rects": [[9, 16, 23, 22]],
       "mirror": "rack1R",
       "mirrorLagMs": 60,
@@ -59,11 +59,13 @@
       "recoil": { "dy": 1 },
       "hit": 1,
       "idle": { "move": { "dy": 1 }, "periodMs": 4000, "phase": 0 },
-      "cargo": { "dy": 1 }
+      "cargo": { "dy": 1 },
+      "modes": { "dock": { "dy": 1 } },
+      "vents": [{ "at": [10, 16], "dir": "fore", "size": 2 }]
     },
     {
       "id": "rack2L",
-      "note": "The second tier, the widest (two cheek mounts ride its outer cages): the same moves a beat later. v2: sags a pixel as the hold fills.",
+      "note": "The second tier, the widest (two cheek mounts ride its outer cages): the same moves a beat later. v2: sags a pixel as the hold fills. M7-SHIP-LIFE-03, docking (its own move): seized by the station clamps in its turn down the spine, it settles a pixel back. A side quad on its outer face (nose puffs).",
       "rects": [[2, 23, 23, 29]],
       "mirror": "rack2R",
       "mirrorLagMs": 60,
@@ -79,11 +81,13 @@
       "strafe": { "dx": -1 },
       "hit": 1,
       "idle": { "move": { "dy": 1 }, "periodMs": 4000, "phase": 0.12 },
-      "cargo": { "dy": 1 }
+      "cargo": { "dy": 1 },
+      "modes": { "dock": { "dy": 1 } },
+      "vents": [{ "at": [2, 24], "dir": "left", "size": 2 }]
     },
     {
       "id": "rack3L",
-      "note": "The third tier, against the crossbeam: a beat after the second; it slides back under the beam when braking. v2: sags a pixel as the hold fills.",
+      "note": "The third tier, against the crossbeam: a beat after the second; it slides back under the beam when braking. v2: sags a pixel as the hold fills. M7-SHIP-LIFE-03, docking (its own move): seized by the station clamps in its turn down the spine, it settles a pixel back.",
       "rects": [[2, 30, 23, 36]],
       "mirror": "rack3R",
       "mirrorLagMs": 60,
@@ -99,11 +103,12 @@
       "strafe": { "dx": -1 },
       "hit": 1,
       "idle": { "move": { "dy": 1 }, "periodMs": 4000, "phase": 0.24 },
-      "cargo": { "dy": 1 }
+      "cargo": { "dy": 1 },
+      "modes": { "dock": { "dy": 1 } }
     },
     {
       "id": "rack4L",
-      "note": "The fourth tier, behind the crossbeam (its crystal rack too): slides up under the beam under thrust; badly damaged, the port tier hangs crooked in its rails. v2: sags a pixel as the hold fills.",
+      "note": "The fourth tier, behind the crossbeam (its crystal rack too): slides up under the beam under thrust; badly damaged, the port tier hangs crooked in its rails. v2: sags a pixel as the hold fills. M7-SHIP-LIFE-03, docking (its own move): seized by the station clamps in its turn down the spine, it settles a pixel back.",
       "rects": [[2, 42, 23, 48], [2, 49, 8, 49]],
       "mirror": "rack4R",
       "mirrorLagMs": 60,
@@ -120,11 +125,12 @@
       "damage": { "dy": 1, "lean": -1 },
       "hit": 1,
       "idle": { "move": { "dy": 1 }, "periodMs": 4000, "phase": 0.36 },
-      "cargo": { "dy": 1 }
+      "cargo": { "dy": 1 },
+      "modes": { "dock": { "dy": 1 } }
     },
     {
       "id": "rack5L",
-      "note": "The aft tier, last of the wave: it swings a pixel too far and settles. v2: sags a pixel as the hold fills, last.",
+      "note": "The aft tier, last of the wave: it swings a pixel too far and settles. v2: sags a pixel as the hold fills, last. M7-SHIP-LIFE-03, docking (its own move): seized by the station clamps in its turn down the spine, it settles a pixel back.",
       "rects": [[9, 49, 23, 55]],
       "mirror": "rack5R",
       "mirrorLagMs": 60,
@@ -140,11 +146,12 @@
       "strafe": { "dx": -1 },
       "hit": 1,
       "idle": { "move": { "dy": 1 }, "periodMs": 4000, "phase": 0.48 },
-      "cargo": { "dy": 1 }
+      "cargo": { "dy": 1 },
+      "modes": { "dock": { "dy": 1 } }
     },
     {
       "id": "thrL",
-      "note": "The port thruster pair under the engine block: tucks a pixel up under thrust, drops back a pixel braking, kicks on a boost and gimbals a pixel into a turn.",
+      "note": "The port thruster pair under the engine block: tucks a pixel up under thrust, drops back a pixel braking, kicks on a boost and gimbals a pixel into a turn. M7-SHIP-LIFE-03: tucks up under the block to dock and for a jump; a side port on its outer face (tail puffs).",
       "rects": [[12, 62, 24, 67]],
       "mirror": "thrR",
       "mirrorLagMs": 40,
@@ -156,7 +163,9 @@
       "brake": { "dy": 1 },
       "turn": { "dx": 1 },
       "boost": { "dy": 1 },
-      "hit": 1
+      "hit": 1,
+      "modes": { "dock": { "dy": -1 }, "warp": { "dy": -1 } },
+      "vents": [{ "at": [12, 63], "dir": "left", "size": 2 }]
     }
   ]
 }

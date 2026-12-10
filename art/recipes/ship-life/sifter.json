@@ -1,0 +1,102 @@
+{
+  "note": "Sifter (Ragline salvager) ship life, M7-SHIP-LIFE-03, written with the v2 vocabulary (docs/design/ship-life/motion-vocabulary.md). The hull cut into its own parts: the cutter torch on the nose (the mining tool rides it), the salvage clamp at the head of the starboard crane (its gun and second tool ride it) and the two engines that never matched, the big port one and the small starboard one; the patched hull, the crane lattice and the sorting hopper are the core (the main gun sits over the hopper, on the core). Asymmetric, so nothing is mirrored. Its own move: mining, the crane hauls, its clamp swinging out over the cut and back in to the hopper with the pieces, slow and heavy. Moves are whole pixels at full strength; y runs toward the stern. Candidate art until the owner approves it.",
+  "approval": "candidate",
+  "hull": "hull.ragline.sifter",
+  "feel": {
+    "note": "Ragline salvage build: loose. A soft spring with little damping drawn on twos, so the welded parts overshoot and shake before they settle; the clamp at the end of its long crane answers last, the two engines never together.",
+    "hz": 3,
+    "damping": 0.28,
+    "hold": 2,
+    "stick": 0.06,
+    "turnFull": 2.2,
+    "accelFull": 150
+  },
+  "parts": [
+    {
+      "id": "torch",
+      "note": "The cutter torch on the nose (the mining tool rides it): reaches a pixel forward speeding up and sits back slowing down, stretching from its collar. Mining: it pushes a pixel onto the cut and jabs a pixel further every 0.3 s as it burns through; drawn back a pixel to dock and for a jump. A side jet on its housing (nose puffs).",
+      "rects": [[14, 0, 20, 9]],
+      "z": 1,
+      "pivot": [17, 10],
+      "max": 2,
+      "gap": "stretch",
+      "surge": { "dy": -1 },
+      "brake": { "dy": 1 },
+      "hit": 1,
+      "modes": {
+        "mining": { "dy": -1, "pulse": { "move": { "dy": -1 }, "periodMs": 300 } },
+        "dock": { "dy": 1 },
+        "warp": { "dy": 1 }
+      },
+      "vents": [{ "at": [14, 5], "dir": "left", "size": 2 }]
+    },
+    {
+      "id": "neck",
+      "note": "The top of the crane lattice under the clamp: it rides the clamp and stretches along its move, so the clamp never comes off its crane.",
+      "rects": [[39, 8, 46, 9]],
+      "with": "clamp",
+      "z": 0,
+      "gap": "stretch"
+    },
+    {
+      "id": "clamp",
+      "note": "The salvage clamp at the head of the starboard crane (its gun and second tool ride it), at the end of a long jib so last to answer: a pixel forward speeding up, back slowing down, swung out of a turn and away from a slide, knocked two pixels by a hit. Mining (its own move, the haul): it swings a pixel out over the cut and every 1.6 s hauls a pixel back in toward the hopper with the pieces. In a fight it swings a pixel clear of the hull so its gun has its arc; folded in to dock and for a jump; parked, it hangs a pixel. It slides clean, the top of the lattice (its neck) stretching after it. A side jet on its outer face and a retro jet on its top.",
+      "rects": [[40, 0, 47, 7]],
+      "lagMs": 140,
+      "z": 1,
+      "pivot": [43, 8],
+      "max": 2,
+      "surge": { "dy": -1 },
+      "brake": { "dy": 1 },
+      "turn": { "dx": -1 },
+      "strafe": { "dx": -1 },
+      "hit": 2,
+      "modes": {
+        "mining": { "dx": 1, "dy": -1, "pulse": { "move": { "dx": -1, "dy": 1 }, "periodMs": 1600 } },
+        "combat": { "dx": 1 },
+        "dock": { "dx": -1, "dy": 1 },
+        "warp": { "dx": -1, "dy": 1 },
+        "park": { "dy": 1 }
+      },
+      "vents": [
+        { "at": [47, 3], "dir": "right", "size": 2 },
+        { "at": [42, 0], "dir": "fore", "size": 2 }
+      ]
+    },
+    {
+      "id": "portEng",
+      "note": "The big port engine and its rust housing, the one that does the work: a beat late on everything, a pixel forward under thrust and back braking, kicks a pixel on a boost and gimbals into a turn under thrust; runs hot first, juddering a pixel out as the heat climbs (and shimmering near the lockout); badly damaged it hangs crooked. A side jet on its outer face (tail puffs), a retro jet on the housing.",
+      "rects": [[3, 39, 10, 45], [3, 46, 13, 58], [14, 55, 14, 55]],
+      "lagMs": 100,
+      "z": 0,
+      "pivot": [8, 46],
+      "max": 2,
+      "gap": "stretch",
+      "surge": { "dy": -1 },
+      "brake": { "dy": 1 },
+      "boost": { "dy": 1 },
+      "vector": { "dx": 1 },
+      "heat": { "dx": -1 },
+      "damage": { "dy": 1, "lean": -1 },
+      "hit": 1,
+      "vents": [
+        { "at": [3, 44], "dir": "left", "size": 2 },
+        { "at": [5, 39], "dir": "fore", "size": 2 }
+      ]
+    },
+    {
+      "id": "stbdEng",
+      "note": "The small starboard engine that never matched the port one: first to answer and quick, a pixel forward under thrust and back braking, a kick on a boost. A side jet on its outer face.",
+      "rects": [[27, 50, 33, 56]],
+      "z": 0,
+      "pivot": [30, 50],
+      "max": 1,
+      "gap": "stretch",
+      "surge": { "dy": -1 },
+      "brake": { "dy": 1 },
+      "boost": { "dy": 1 },
+      "hit": 1,
+      "vents": [{ "at": [33, 52], "dir": "right", "size": 1 }]
+    }
+  ]
+}

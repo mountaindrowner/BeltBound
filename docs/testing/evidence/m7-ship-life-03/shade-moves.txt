@@ -1,0 +1,51 @@
+hull.ragline.shade: 6 parts (strut, engine, core, nose, nacelle, pylon), pad 2 px, 6 vents, mode shift 474 ms, settle 0.6 px
+rest pose vs atlas sprite: identical
+continuous / rest: rest
+continuous / accelerating: strut dy-1; engine dy-1; nacelle dy-1
+continuous / braking: strut dy+1; engine dy+1; nose dy+1; nacelle dy+1
+continuous / turn left: strut dx+1; engine dx+1; nacelle dx+1
+continuous / turn right: strut dx-1; engine dx-1; nacelle dx-1
+  HOLES: 1 (14,55)
+continuous / vectoring: strut dx-1 dy-1; engine dx-1 dy-1; nacelle dx-1 dy-1
+  HOLES: 1 (14,54)
+continuous / strafe right: strut dx-2; nacelle dx-2; puffs 6 px
+continuous / heat 70: engine dy+1
+continuous / heat shimmer: engine dy+1
+continuous / hold full: no part answers on this ship
+continuous / arcshell refill: no part answers on this ship
+continuous / target lock: no part answers on this ship
+continuous / boarding: no part answers on this ship
+continuous / damaged: strut dy+1 lean-1; nacelle dy+1 lean-1
+  HOLES: 1 (15,49)
+modes / cruise: strut dx+1; engine dy-1; nacelle dx+1 [mode cruise]
+modes / combat settle: strut dx-2; nacelle dx-2; pylon dy+1 [mode combat]
+modes / combat: strut dx-1; nacelle dx-1; pylon dy+1 [mode combat]
+modes / mining: no part answers on this ship
+modes / scan: nose dy-1 [mode scan]
+modes / dock: strut dx+1; nacelle dx+1 [mode dock]
+modes / warp: strut dx+1 dy+1; nose dy+1; nacelle dx+1 dy+1 [mode warp]
+modes / warp unfolding: no part answers on this ship
+modes / park: no part answers on this ship
+reflexes / recoil: nose dy+1; pylon dy+1
+reflexes / missile: no part answers on this ship
+reflexes / hit: strut dx-1; nose dx-1; nacelle dx-1; pylon dx-1
+  HOLES: 1 (42,45)
+reflexes / near miss: strut dx-1; nose dx-1; nacelle dx-1
+reflexes / rock shudder: strut dy-1; engine dy+2; nose dy-1; nacelle dy-1; pylon dy+1
+reflexes / cast: no part answers on this ship
+reflexes / dodge right: strut dx+1; nacelle dx+1; puffs 3 px
+reflexes / boost: engine dy+2
+reflexes / shell breaks: strut dx+1; engine dx-2; nose dx+1; nacelle dx+1; pylon dx-1
+  HOLES: 1 (42,45)
+puffs / strafe puffs: strut dx-2; nacelle dx-2; puffs 6 px
+puffs / turn start: rest; puffs 4 px
+puffs / retro: strut dx+1 dy+1; engine dy-1; nacelle dx+1 dy+1; puffs 1 px
+puffs / venting: rest; puffs 6 px
+puffs / ready click: rest; puffs 5 px
+reduce motion combat: strut dx-1; nacelle dx-1; pylon dy+1
+reduce motion mining: rest
+reduce motion scan: nose dy-1
+reduce motion dock: strut dx+1; nacelle dx+1
+reduce motion modes: no swing past the mark; 4 of 4 modes equal the full-motion settled frame (the rest differ by a pulse)
+reduce motion reflexes: at most 1 px
+reduce motion puffs: kept (18 pixels at most)

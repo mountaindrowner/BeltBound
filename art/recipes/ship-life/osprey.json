@@ -1,5 +1,5 @@
 {
-  "note": "Osprey (Tessel Assembly) ship life, M7-SHIP-LIFE-02. The drone tender cut along its own module grid: the prow ward module (the prow tool rides it), the upper and side modules, the slatted wing bays, the wingtip modules (the edge guns ride them), the two small drone pods and the three stern modules; the centre column is the core (the main gun sits on it). Modules slide against each other and may open a one-pixel seam between them, as interlocking cubes would; nothing stretches. Moves are whole pixels at full strength; y runs toward the stern. Candidate art until the owner approves it.",
+  "note": "Osprey (Tessel Assembly) ship life, M7-SHIP-LIFE-02. The drone tender cut along its own module grid: the prow ward module (the prow tool rides it), the upper and side modules, the slatted wing bays, the wingtip modules (the edge guns ride them), the two small drone pods and the three stern modules; the centre column is the core (the main gun sits on it). Modules slide against each other and may open a one-pixel seam between them, as interlocking cubes would; nothing stretches. Moves are whole pixels at full strength; y runs toward the stern. M7-SHIP-LIFE-03 finishes v2: jets in the wingtip and wing-bay modules (side) and the upper modules (retro); its own move: scanning, the side, wing-bay and wingtip modules slide out one after another from the spine, opening hairline seams down the grid so the Tessel sensor lattice can listen between the blocks. The drone pods still drop on a missile launch; a drone launch is not a cue the game has. Candidate art until the owner approves it.",
   "approval": "candidate",
   "hull": "hull.tessel.osprey",
   "feel": {
@@ -28,7 +28,7 @@
     },
     {
       "id": "upL",
-      "note": "The upper side module: the prow's moves a step later; it steps out of a turn. v2: closes up toward the spine for a jump.",
+      "note": "The upper side module: the prow's moves a step later; it steps out of a turn. v2: closes up toward the spine for a jump. M7-SHIP-LIFE-03: a retro jet on its fore face.",
       "rects": [[18, 9, 22, 17]],
       "mirror": "upR",
       "mirrorLagMs": 30,
@@ -41,7 +41,8 @@
       "turn": { "dx": -1 },
       "hit": 1,
       "idle": { "move": { "dx": -1 }, "periodMs": 3600, "phase": 0.08 },
-      "modes": { "warp": { "dx": 1 } }
+      "modes": { "warp": { "dx": 1 } },
+      "vents": [{ "at": [19, 9], "dir": "fore", "size": 2 }]
     },
     {
       "id": "sideL",
@@ -80,7 +81,7 @@
     },
     {
       "id": "wingL",
-      "note": "The slatted wing bay: a pixel forward under thrust; slowing down it slides back and out a pixel, opening its seam like an air brake; out of a turn and in to dock; it breathes a pixel out at idle. v2: closes up for a jump.",
+      "note": "The slatted wing bay: a pixel forward under thrust; slowing down it slides back and out a pixel, opening its seam like an air brake; out of a turn and in to dock; it breathes a pixel out at idle. v2: closes up for a jump. M7-SHIP-LIFE-03, scanning (its own move): slides a pixel out after the module inside it, so the seams open outward down the grid.",
       "rects": [[5, 37, 5, 44], [6, 27, 14, 45]],
       "mirror": "wingR",
       "mirrorLagMs": 30,
@@ -95,11 +96,12 @@
       "dock": { "dx": 1 },
       "hit": 1,
       "idle": { "move": { "dx": -1 }, "periodMs": 3600, "phase": 0.24 },
-      "modes": { "warp": { "dx": 1 } }
+      "modes": { "warp": { "dx": 1 }, "scan": { "dx": -1 } },
+      "vents": [{ "at": [5, 40], "dir": "left", "size": 2 }]
     },
     {
       "id": "tipL",
-      "note": "The wingtip module (the edge gun rides it), the end of the ripple: the wing's moves a step later, two pixels out in a hard turn; badly damaged, the port tip hangs a pixel low. v2: closes up for a jump.",
+      "note": "The wingtip module (the edge gun rides it), the end of the ripple: the wing's moves a step later, two pixels out in a hard turn; badly damaged, the port tip hangs a pixel low. v2: closes up for a jump. M7-SHIP-LIFE-03, scanning (its own move): slides a pixel out after the module inside it, so the seams open outward down the grid.",
       "rects": [[0, 27, 5, 36]],
       "mirror": "tipR",
       "mirrorLagMs": 30,
@@ -115,7 +117,8 @@
       "damage": { "dy": 1 },
       "hit": 1,
       "idle": { "move": { "dx": -1 }, "periodMs": 3600, "phase": 0.32 },
-      "modes": { "warp": { "dx": 1 } }
+      "modes": { "warp": { "dx": 1 }, "scan": { "dx": -1 } },
+      "vents": [{ "at": [0, 29], "dir": "left", "size": 2 }]
     },
     {
       "id": "sternL",
