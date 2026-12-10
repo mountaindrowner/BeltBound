@@ -3,7 +3,8 @@ import Phaser from 'phaser';
 import { Game } from '../application/game.ts';
 import { SaveService } from '../application/save-service.ts';
 import { courseWaypoint, selectSectorMap, type Course } from '../application/navigation.ts';
-import { hasSpell, objectiveChip, pickEntity, selectBossBar, selectHud, selectTarget, speedGauge, strafeButton, targetInfo } from '../application/selectors.ts';
+import { actionBar, hasSpell, objectiveChip, pickEntity, selectBossBar, selectHud, selectTarget, speedGauge, strafeButton, targetInfo } from '../application/selectors.ts';
+import { cradleHud, cradleRefusal, cradleRefusalShort, cradleToast, CRADLE_WORDS, LET_GO_HOLD_MS } from '../application/cradle-hud.ts';
 import { EventNews, newsDrafts } from '../application/event-news.ts';
 import type { MessageCategory } from '../domain/message-log.ts';
 import { drawSector } from '../ui/map-draw.ts';
@@ -46,7 +47,7 @@ import { audioManifest } from '../audio/manifest.ts';
 import { voiceFile } from '../audio/voices.ts';
 import { renderAll, WebAudioEngine } from '../platform/audio/web-audio-engine.ts';
 import { startShipFxReview } from '../render/ship-fx-review.ts';
-import { actionsHeld, codeLabel, groupsFor, parseAimMode, parseBindings, serializeBindings, type AimMode, type FireBindings } from '../application/bindings.ts';
+import { actionsHeld, codeLabel, GRIP_KEY, groupsFor, parseAimMode, parseBindings, serializeBindings, type AimMode, type FireBindings } from '../application/bindings.ts';
 import { autoGunCount, chargeView, gunneryView, withHandsOnFire, withLetGoFire, withManualAim } from '../application/aim-views.ts';
 import { VOLLEY_SIDES } from '../domain/volley.ts';
 import { HANDS_ON_GROUPS, handsOnHostile, letGoFires, letGoHostile, steering, STICK_BURST_TICKS, stickAim, stickReach } from '../domain/aim.ts';
@@ -331,6 +332,8 @@ async function boot(): Promise<void> {
     hud.showToast(text);
     game.logMessages(newsDrafts([{ text, category, toast: true }]));
   };
+  /** A refused command's toast: rock capture's ids worded (src/application/cradle-hud.ts), anything else as it came. */
+  const refused = (detail: string): void => hud.showToast(cradleRefusal(detail), undefined, cradleRefusalShort(detail));
   const input = new DomInput(el('surface'), el('btn-brake'), mirrored);
   // Hands-on (M7-COMBAT-HANDSON; was Manual aim, M7-COMBAT-ACTIVE): the default on every device. You fire your main
   // guns yourself: with a mouse, the mouse is the reticle and the bindings fire the weapon groups (src/domain/aim.ts);
@@ -440,13 +443,21 @@ async function boot(): Promise<void> {
     // The flown game (M6-SIM-01: the battle sim's arena while a round runs); the commands go through dispatch either way.
     const flown = game.flight.state;
     const target = targetFor(flown);
-    const action = which === 'second' ? target?.secondary : which === 'third' ? target?.tertiary : target?.action;
-    if (!target || !action || action.kind === 'none') return;
+    // The same bar the HUD draws: CRUSH / STOP (M7-WORLDBREAKER-03) can sit in a slot of its own while a rock is held.
+    const bar = actionBar(target, cradleHud(content, flown)?.crush ?? null);
+    const action = [bar.primary, ...bar.extras].find((x) => x?.slot === which)?.action;
+    if (!action) return;
     // F. Let go to shoot: FIRE is a switch that holds the guns (or lets them fire again), not a command.
     if (handsOn() && style() === 'letgo' && which === 'main' && (action.kind === 'attack' || action.kind === 'cease')) {
       letGoHold = !letGoHold;
       return;
     }
+    if (action.kind === 'crush' || action.kind === 'uncrush') {
+      const r = game.dispatch({ type: 'CrushRock', on: action.kind === 'crush' });
+      if (!r.ok) refused(r.detail);
+      return;
+    }
+    if (!target) return;
     const result =
       action.kind === 'mine' ? game.dispatch({ type: 'StartMining' })
       : action.kind === 'stop' ? game.dispatch({ type: 'StopMining' })
@@ -472,7 +483,43 @@ async function boot(): Promise<void> {
       panels.openColony();
       return;
     }
-    if (!result.ok) hud.showToast(result.detail);
+    if (!result.ok) refused(result.detail);
+  };
+  /**
+   * GRAB / LET GO (M7-WORLDBREAKER-03): the button (a finger on it) or G. GRAB acts the moment it is pressed; LET GO only
+   * after it is held `LET_GO_HOLD_MS` (it loses the rock), and a press lifted early says to hold it. A press counts for
+   * the button it began on: the GRAB that closes the jaws never runs on into a LET GO.
+   */
+  let gripButtonDown = false;
+  /** The button went down since the last frame (a quick tap can go down and up between two frames). */
+  let gripButtonTapped = false;
+  let gripWasDown = false;
+  let gripPress: { readonly kind: 'grab' | 'let-go'; readonly at: number; done: boolean } | null = null;
+  const stepGrip = (flown: typeof game.flight.state, keyDown: boolean, keyTapped: boolean): void => {
+    const view = cradleHud(content, flown)?.grip ?? null;
+    const began = (gripButtonTapped || keyTapped) && view !== null;
+    gripButtonTapped = false;
+    const down = (gripButtonDown || keyDown) && view !== null;
+    const now = performance.now();
+    if (view !== null && (began || (down && !gripWasDown))) {
+      gripPress = { kind: view.kind, at: now, done: false };
+      if (view.kind === 'grab') {
+        gripPress.done = true;
+        const rock = flown.target;
+        const r = rock === null ? null : game.dispatch({ type: 'GrabRock', rock });
+        if (r !== null && !r.ok) refused(r.detail);
+      }
+    }
+    if (down && gripPress !== null && gripPress.kind === 'let-go' && !gripPress.done && view.kind === 'let-go' && now - gripPress.at >= LET_GO_HOLD_MS) {
+      gripPress.done = true;
+      const r = game.dispatch({ type: 'ReleaseRock' });
+      if (!r.ok) refused(r.detail);
+    }
+    if (!down && gripPress !== null && gripPress.kind === 'let-go' && !gripPress.done) hud.showToast(CRADLE_WORDS.holdHint, 2000, CRADLE_WORDS.holdHintShort, 'tow');
+    if (!down) gripPress = null;
+    gripWasDown = down;
+    const arming = down && gripPress !== null && gripPress.kind === 'let-go' && !gripPress.done && view?.kind === 'let-go';
+    hud.setGripArming(arming ? (now - gripPress!.at) / LET_GO_HOLD_MS : null);
   };
   const hud = new Hud(
     {
@@ -493,6 +540,10 @@ async function boot(): Promise<void> {
       onStrafe: () => strafe(),
       onSpell: (button) => castSpell(button),
       onMissile: () => launchMissiles(),
+      onGripHold: (down) => {
+        gripButtonDown = down;
+        if (down) gripButtonTapped = true;
+      },
       onFireHold: (down) => {
         fireHeld = down;
         // E. Charge and release: the press starts the charge and the lift lets it go, on the spot (a tap is a light shot).
@@ -660,7 +711,7 @@ async function boot(): Promise<void> {
       // The monitor's opening clatter (M6-UI-CRT-01): the theme names a UI cue (content/monitors.json).
       monitorCue: (cue) => audio.cue(cue),
     },
-    (text) => hud.showToast(text),
+    (text) => refused(text),
     {
       course: () => course,
       setCourse: (c) => {
@@ -757,7 +808,7 @@ async function boot(): Promise<void> {
       if (t === null) return { open: false };
       const s = t.state;
       const foes = [...(s.encounter.enemy === null ? [] : [s.encounter.enemy]), ...s.encounter.wing].map((e) => ({ id: e.id, def: e.def, x: e.x, y: e.y, hull: e.hull, shield: e.shield }));
-      return { open: true, lost: t.lost, posts: t.posts, setup: t.setup, tick: s.tick, sector: s.sectorId, hullId: s.hullId, fit: Object.fromEntries(Object.entries(s.fit).map(([slot, i]) => [slot, s.modules[i]])), ship: s.ship, combat: s.combat, heat: s.systems.heat, foes, rocks: s.asteroids.length, log: testerLog.map((e) => e.text), target: s.target, fireModes: s.fireModes, guns: shipStats(content, s).weapons.map((w) => w.slot), shots: { ...testerShots }, racks: s.systems.racks, pilotFire: s.systems.pilotFire, missiles: s.systems.missiles.length, volley: s.systems.volley };
+      return { open: true, lost: t.lost, posts: t.posts, setup: t.setup, tick: s.tick, sector: s.sectorId, hullId: s.hullId, fit: Object.fromEntries(Object.entries(s.fit).map(([slot, i]) => [slot, s.modules[i]])), ship: s.ship, combat: s.combat, heat: s.systems.heat, foes, rocks: s.asteroids.length, log: testerLog.map((e) => e.text), target: s.target, fireModes: s.fireModes, guns: shipStats(content, s).weapons.map((w) => w.slot), shots: { ...testerShots }, racks: s.systems.racks, pilotFire: s.systems.pilotFire, missiles: s.systems.missiles.length, volley: s.systems.volley, cargo: s.cargo, cradle: s.systems.cradle, asteroids: s.asteroids.map((a) => ({ id: a.id, kind: a.kind, x: a.x, y: a.y, radius: a.radius, remaining: a.remaining, initialYield: a.initialYield, resource: a.resource })) };
     };
     // QA: sprite lighting quality for A/B frame timing (M6-ART-LIGHT-01); render only, no game state.
     (window as unknown as { beltbornLighting: (q: 'full' | 'star' | 'off') => void }).beltbornLighting = (q) => scene.setLightQuality(q);
@@ -995,10 +1046,17 @@ async function boot(): Promise<void> {
         const missileDown = actionsHeld(fireBindings, input.heldCodes()).includes('fire-missiles');
         if (missileDown && !missileKeyDown && missileRacks(shipStats(content, flown)).length > 0) launchMissiles();
         missileKeyDown = missileDown;
+        // GRAB / LET GO (M7-WORLDBREAKER-03): the button or G, every frame (LET GO is timed while held).
+        stepGrip(flown, input.heldCodes().has(GRIP_KEY), input.takeGripRequest());
         const spell = input.takeSpellRequest();
         // Q and R do nothing on a ship without that many spell sigils (no toast for a stray key).
         if (spell !== 0 && hasSpell(content, flown, spell)) castSpell(spell);
       } else {
+        // A panel is up: no press reaches the jaws (one begun before it opened ends here).
+        input.takeGripRequest();
+        gripButtonTapped = false;
+        gripButtonDown = false;
+        stepGrip(flown, false, false);
         input.takeTaps();
         input.takeActionRequest();
         input.takeStrafeRequest();
@@ -1200,8 +1258,17 @@ async function boot(): Promise<void> {
       front?.showTitle();
     },
   });
+  /** The rock held when its first chip was told (M7-WORLDBREAKER-03): later chips off it make no toast. */
+  let testerChipped: string | null = null;
   game.flight.subscribe((events, state) => {
     if (!game.testerOpen) return;
+    // Rock capture's toasts in a tester fight (the real game's come through its news, src/application/event-news.ts).
+    for (const e of events) {
+      const first = e.type === 'RockChipped' && testerChipped !== e.rock;
+      if (e.type === 'RockChipped') testerChipped = e.rock;
+      const t = cradleToast(content, e, first);
+      if (t !== null) hud.showToast(t.text, t.ms, t.short, t.icon);
+    }
     testerNames = noteNames(content, state, testerNames);
     testerLog = pushTesterLog(testerLog, testerNames, state.tick, events);
     // QA: shots each of your guns put out at hostiles (by fitting index), for the e2e probe (M7-COMBAT-FIREMODES).

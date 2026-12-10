@@ -1,4 +1,5 @@
 import { resourceIcon } from '../application/menu-views.ts';
+import { CRADLE_WORDS, rockSaleView } from '../application/cradle-hud.ts';
 import { selectSectorMap } from '../application/navigation.ts';
 import { selectCargo } from '../application/menu-views.ts';
 import { selectContracts, selectExpeditions, selectHangar, selectSanctum, selectTrade, selectWorkshop, type ContractView, type LockedSpotView, type ModuleOffer, type SlotView, type StatCell, type TradeRow } from '../application/selectors.ts';
@@ -67,6 +68,17 @@ function marketPage(host: PanelHost): { body: HTMLElement; chips?: HTMLElement[]
     listHead(`YOUR HOLD ${cargo.used}/${cargo.capacity}`),
     btn(view.sellEverythingUnits === 0 ? 'Nothing to sell' : `Sell all ore: ${view.sellEverythingUnits} for ${fmt(view.sellEverythingTotal)} Cr`, 'credits', () => host.run(game.dispatch({ type: 'SellAll', quoteVersion: view.quoteVersion })), { id: 'btn-sell-all', class: 'primary wide', disabled: view.sellEverythingUnits === 0 }),
   ];
+  // A rock in the jaws (M7-WORLDBREAKER-03): sold whole at this market's own Sell quote, its core's goods to the hold.
+  const rock = rockSaleView(game.content, game.state);
+  if (rock !== null) {
+    hold.unshift(
+      listHead(CRADLE_WORDS.jawsHead),
+      h('p', { class: 'note', id: 'rock-sale-line' }, rock.line),
+      ...(rock.core !== null ? [note(rock.core, 'good', 'rock-sale-core')] : []),
+      btn(rock.label, 'credits', () => host.run(game.dispatch({ type: 'SellRock', quoteVersion: rock.quoteVersion })), { id: 'btn-sell-rock', class: 'primary wide', disabled: !rock.enabled, title: rock.blocked ?? '', 'data-rock-sale': String(rock.quoteVersion) }),
+      ...(rock.blocked !== null ? [note(rock.blocked, 'warn', 'rock-sale-blocked')] : []),
+    );
+  }
   if (cargo.items.length === 0) hold.push(note('The hold is empty.'));
   for (const i of cargo.items) {
     const r = rowOf(i.resource);

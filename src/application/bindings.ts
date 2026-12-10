@@ -36,11 +36,14 @@ export const DEFAULT_BINDINGS: FireBindings = Object.freeze({
 /** The phase screen's key (M7-COMBAT-HANDSON: every piece of combat tech has a key on PC). */
 export const PHASE_KEY = 'KeyV';
 
+/** GRAB / LET GO on a hull with jaws (M7-WORLDBREAKER-03): G, held for LET GO. Fixed for now, like V. */
+export const GRIP_KEY = 'KeyG';
+
 /**
- * Keys the flight already uses (steering, brake, strafe, the context action, spells, the menu): a fire binding may not
+ * Keys the flight already uses (steering, brake, strafe, the context action, spells, the phase screen, the jaws, the menu): a fire binding may not
  * take one, or one press would do two things.
  */
-export const RESERVED_CODES: ReadonlySet<string> = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space', 'ShiftLeft', 'ShiftRight', 'KeyE', 'Enter', 'NumpadEnter', 'KeyQ', 'KeyR', PHASE_KEY, 'Escape', 'Tab']);
+export const RESERVED_CODES: ReadonlySet<string> = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space', 'ShiftLeft', 'ShiftRight', 'KeyE', 'Enter', 'NumpadEnter', 'KeyQ', 'KeyR', PHASE_KEY, GRIP_KEY, 'Escape', 'Tab']);
 
 const CODE = /^(Mouse[0-4]|Key[A-Z]|Digit[0-9]|Numpad[0-9]|F([1-9]|1[0-2])|Backquote|Minus|Equal|BracketLeft|BracketRight|Backslash|Semicolon|Quote|Comma|Period|Slash|CapsLock|ControlLeft|ControlRight|AltLeft|AltRight|Backspace|Insert|Delete|Home|End|PageUp|PageDown|NumpadAdd|NumpadSubtract|NumpadMultiply|NumpadDivide|NumpadDecimal)$/;
 

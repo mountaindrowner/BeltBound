@@ -801,6 +801,49 @@ body.info-open #coach-layer {
   border-color: var(--ochre-3);
 }
 
+/*
+ * GRAB / LET GO (M7-WORLDBREAKER-03): beside the context button on a hull with jaws; ochre like a capture hook, with
+ * its word under the icon (it is the one button no other ship has). Greyed with aria-disabled when the jaws cannot close,
+ * so a press still says why. LET GO's ring fills while it is held.
+ */
+#btn-grip {
+  order: 9;
+  width: auto;
+  min-width: calc(52px * var(--hk));
+  padding: 0 6px;
+  border-color: var(--ochre-3);
+}
+
+#btn-grip .word {
+  font-size: 0.62em;
+  letter-spacing: 0.06em;
+  color: var(--ochre-4);
+  white-space: nowrap;
+}
+
+#btn-grip[aria-disabled='true'] {
+  background: rgb(8 13 25 / 50%);
+  border-style: dashed;
+  border-color: var(--navy-3);
+}
+
+#btn-grip[aria-disabled='true'] .ico,
+#btn-grip[aria-disabled='true'] .word {
+  opacity: 0.5;
+}
+
+#btn-grip[data-kind='let-go'] {
+  border-color: var(--red-3);
+}
+
+#btn-grip[data-kind='let-go'] .word {
+  color: var(--red-4);
+}
+
+#btn-grip .ring {
+  background: conic-gradient(var(--red-3) calc(var(--p, 0) * 360deg), transparent 0);
+}
+
 #btn-missile .count {
   position: absolute;
   left: 3px;
@@ -1187,10 +1230,21 @@ body.info-open #coach-layer {
   gap: 4px;
 }
 
+/* Whether the rock fits the jaws (M7-WORLDBREAKER-03): one short line, only on a hull with jaws. */
+#target-cradle {
+  grid-column: 1;
+  max-width: calc(260px * var(--hk));
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--ochre-4);
+  font-size: 0.92em;
+}
+
 /* The hint line is in the info panel (M5-HUD-02): on the chip it is screen-reader text only (.sr-only). */
 #btn-info {
   grid-column: 2;
-  grid-row: 1 / span 3;
+  grid-row: 1 / span 4;
   align-self: center;
   border-color: var(--ochre-3);
   pointer-events: auto;

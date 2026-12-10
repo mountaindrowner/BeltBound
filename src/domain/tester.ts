@@ -40,6 +40,31 @@ export const STANDARD_GUN = 'module.weapon.autocannon-mk1';
 const FITTED_SLOTS: ReadonlySet<HullSlotDef['type']> = new Set(['weapon', 'utility', 'sigil']);
 const REFUSED = 'The tester is for fighting only';
 
+/**
+ * The rock field (M7-WORLDBREAKER-03, docs/design/worldbreaker-rock-capture-2026-12.md): the tester is also how the
+ * owner tries rock capture, since the campaign does not hand out the Worldbreaker yet. Its whole rocks are laid out
+ * ahead of the ship's nose (east), offsets in world units from the start: three meteoroids (the first already in a
+ * Worldbreaker's reach), three rocks either side of a clear lane and one boulder at its end, all on a phone's screen.
+ * They are real rocks of the arena sector, moved, so their looks, yields and sealed cores are the sector's own. There is
+ * no station in the arena, so no dock to sell at.
+ */
+export const TESTER_FIELD: readonly { readonly kind: 'small' | 'medium' | 'large'; readonly dx: number; readonly dy: number }[] = [
+  { kind: 'small', dx: 90, dy: 0 },
+  { kind: 'small', dx: 140, dy: -120 },
+  { kind: 'small', dx: 150, dy: 120 },
+  { kind: 'medium', dx: 220, dy: -105 },
+  { kind: 'medium', dx: 240, dy: 115 },
+  { kind: 'medium', dx: 330, dy: -130 },
+  { kind: 'large', dx: 330, dy: 0 },
+];
+/** With the rock field, each empty mining slot gets this tool while the hull's power lasts (the jaw cutters crush with it). */
+export const TESTER_MINING_TOOL = 'module.mining.laser-mk1';
+/** Cover rocks closer than this to a field rock are left out. */
+const FIELD_CLEARANCE = 80;
+
+/** The commands a tester round takes: the battle sim's, and the rock capture commands for trying the Worldbreaker. */
+export const TESTER_COMMANDS: ReadonlySet<Command['type']> = new Set([...SIM_COMMANDS, 'GrabRock', 'ReleaseRock', 'CrushRock']);
+
 export interface TesterCheats {
   /** The hull never drops below 1 point. */
   readonly keepHull: boolean;
@@ -60,6 +85,11 @@ export interface TesterSetup {
   readonly enemies: readonly string[];
   readonly distance: number;
   readonly cheats: TesterCheats;
+  /**
+   * The rock field (`TESTER_FIELD`), with mining tools in the empty mining slots; with it the round may field no
+   * enemies at all, and the hold fills from crushing (the arena's other rewards stay pinned). Absent = off.
+   */
+  readonly rockField?: boolean | undefined;
 }
 
 /** A tester round: the throwaway state and what the tester keeps beside it. */
@@ -150,7 +180,8 @@ export function testerBlocker(content: Content, setup: TesterSetup): string | nu
   const stats = evaluateFit(content, setup.hull, Object.values(setup.fit), Object.keys(setup.fit));
   if (stats.powerUsed > stats.powerBudget) return `Power deficit: needs ${stats.powerUsed}/${stats.powerBudget}`;
   if (setup.fireModes !== undefined && fireModesProblem(content, { hullId: setup.hull }, setup.fireModes) !== null) return 'Bad fire modes';
-  if (!Array.isArray(setup.enemies) || setup.enemies.length < 1) return 'Pick at least one enemy';
+  if (setup.rockField !== undefined && typeof setup.rockField !== 'boolean') return 'Bad options';
+  if (!Array.isArray(setup.enemies) || setup.enemies.length < (setup.rockField === true ? 0 : 1)) return 'Pick at least one enemy';
   if (setup.enemies.length > TESTER_MAX_FOES) return `${TESTER_MAX_FOES} enemies at most`;
   const fieldable = new Set(testerFoes(content).map((d) => d.id));
   for (const id of setup.enemies) if (!fieldable.has(id)) return 'Unknown enemy';
@@ -167,6 +198,7 @@ export const testerBossEncounter = (post: number): string => `encounter.tester-b
 
 /** Post the setup's hostiles `distance` ahead of the ship (east), as the battle sim does; the lead is targeted. */
 function postFoes(content: Content, state: GameState, setup: TesterSetup, post: number): GameState {
+  if (setup.enemies.length === 0) return state;
   let s = state;
   const first = content.enemies.get(setup.enemies[0]!)!;
   if (first.boss !== null) return postBoss(content, s, first.id, testerBossEncounter(post), s.ship.x + setup.distance, s.ship.y, SIM_BOSS_RADIUS);
@@ -188,6 +220,56 @@ function coverRocks(content: Content, setup: TesterSetup): GameState['asteroids'
     .filter((r) => near(r) <= TESTER_ROCK_RADIUS && posts.every((p) => Math.hypot(r.x - p.x, r.y - p.y) > ROCK_CLEARANCE + 40))
     .sort((a, b) => near(a) - near(b) || byId(a, b))
     .slice(0, TESTER_ROCK_COUNT);
+}
+
+/**
+ * The rock field's rocks (`TESTER_FIELD`): for each place, the nearest whole rock of that size in the arena sector to
+ * the start that is not one of `taken`, moved there. Deterministic: the sector's own layout, nearest first, ties by id.
+ */
+export function fieldRocks(content: Content, taken: ReadonlySet<string>): GameState['asteroids'] {
+  const near = (r: { x: number; y: number }): number => Math.hypot(r.x - SIM_START.x, r.y - SIM_START.y);
+  const pool = generateSectorRocks(content, SIM_SECTOR)
+    .filter((r) => !taken.has(r.id) && r.remaining === r.initialYield)
+    .sort((a, b) => near(a) - near(b) || byId(a, b));
+  const used = new Set<string>();
+  const out: GameState['asteroids'][number][] = [];
+  for (const place of TESTER_FIELD) {
+    const rock = pool.find((r) => r.kind === place.kind && !used.has(r.id));
+    if (rock === undefined) continue;
+    used.add(rock.id);
+    out.push({ ...rock, x: SIM_START.x + place.dx, y: SIM_START.y + place.dy });
+  }
+  return out;
+}
+
+/** The round's rocks: the cover rocks, and with the rock field its rocks too (cover rocks too near one left out). */
+function roundRocks(content: Content, setup: TesterSetup): GameState['asteroids'] {
+  const cover = coverRocks(content, setup);
+  if (setup.rockField !== true) return cover;
+  const field = fieldRocks(content, new Set(cover.map((r) => r.id)));
+  return [...cover.filter((c) => field.every((f) => Math.hypot(c.x - f.x, c.y - f.y) > FIELD_CLEARANCE)), ...field];
+}
+
+/** The rock field's fit: each empty mining slot gets `TESTER_MINING_TOOL` while the hull's power lasts. */
+export function withMiningTools(content: Content, hullId: string, fit: Readonly<Record<string, string>>): Readonly<Record<string, string>> {
+  const out: Record<string, string> = { ...fit };
+  for (const slot of content.hulls.get(hullId)?.slots ?? []) {
+    if (slot.type !== 'mining' || out[slot.id] !== undefined) continue;
+    if (slotBlocker(content, hullId, slot.id, TESTER_MINING_TOOL, out) !== null) continue;
+    const next = { ...out, [slot.id]: TESTER_MINING_TOOL };
+    const stats = evaluateFit(content, hullId, Object.values(next), Object.keys(next));
+    if (stats.powerUsed <= stats.powerBudget) out[slot.id] = TESTER_MINING_TOOL;
+  }
+  return out;
+}
+
+/**
+ * The arena keeps no rewards (`pinned`: no bounty or spoils), except that with the rock field the hold keeps what the
+ * jaw cutters crush into it, so the pilot sees the ore arrive.
+ */
+function keep(setup: TesterSetup, before: GameState, after: GameState): GameState {
+  const p = pinned(before, after);
+  return setup.rockField === true && p.cargo !== after.cargo ? { ...p, cargo: after.cargo } : p;
 }
 
 /** Random encounters (raids, salvage finds) held off for this tick's window and the next. */
@@ -221,15 +303,16 @@ export function startTester(content: Content, setup: TesterSetup, round: number)
   const hull = content.hulls.get(setup.hull)!;
   const modules: Record<string, string> = {};
   const fit: Record<string, string> = {};
-  for (const slot of Object.keys(setup.fit).sort()) {
+  const fitted = setup.rockField === true ? withMiningTools(content, setup.hull, setup.fit) : setup.fit;
+  for (const slot of Object.keys(fitted).sort()) {
     const instance = `module-instance.test.${slot}`;
-    modules[instance] = setup.fit[slot]!;
+    modules[instance] = fitted[slot]!;
     fit[slot] = instance;
   }
   const reputation: Record<string, number> = {};
   for (const id of setup.enemies) reputation[content.enemies.get(id)!.faction] = -100;
   const base: GameState = { ...fresh, hullId: hull.id, shipName: hull.name, openedSpots: [], spotFees: {}, fireModes: { ...(setup.fireModes ?? {}) } };
-  let s = arenaGround(content, base, { seed: hashText(`tester|${setup.hull}|${round}`), modules, fit, flags: {}, reputation, asteroids: coverRocks(content, setup) });
+  let s = arenaGround(content, base, { seed: hashText(`tester|${setup.hull}|${round}`), modules, fit, flags: {}, reputation, asteroids: roundRocks(content, setup) });
   s = holdFinds(content, postFoes(content, s, setup, 1));
   return ok({ setup, round, state: cheated(content, setup.cheats, s), posts: 1, lost: false });
 }
@@ -274,15 +357,15 @@ export function stepTester(content: Content, t: TesterRound, input: FlightInput)
     const wreck: GameState = { ...t.state, tick: t.state.tick + 1, combat: { ...t.state.combat, hull: 0, shield: 0, firing: false } };
     return { round: { ...t, state: wreck, lost: true }, events: events.slice(0, cut) };
   }
-  const s = cheated(content, t.setup.cheats, holdFinds(content, pinned(t.state, out.state)));
+  const s = cheated(content, t.setup.cheats, holdFinds(content, keep(t.setup, t.state, out.state)));
   return { round: { ...t, state: s }, events };
 }
 
-/** A player command in the round: only the fight's commands (the battle sim's list); the rest is refused. */
+/** A player command in the round: only the fight's commands and rock capture (`TESTER_COMMANDS`); the rest is refused. */
 export function testerCommand(content: Content, t: TesterRound, command: Command): Result<{ round: TesterRound; events: readonly GameEvent[] }> {
   if (t.lost) return fail('tester-lost', 'Your ship is down: reset the fight');
-  if (!SIM_COMMANDS.has(command.type)) return fail('tester-open', REFUSED);
+  if (!TESTER_COMMANDS.has(command.type)) return fail('tester-open', REFUSED);
   const r = applyCommand(content, t.state, command);
   if (!r.ok) return r;
-  return ok({ round: { ...t, state: cheated(content, t.setup.cheats, pinned(t.state, r.value.state)) }, events: r.value.events });
+  return ok({ round: { ...t, state: cheated(content, t.setup.cheats, keep(t.setup, t.state, r.value.state)) }, events: r.value.events });
 }

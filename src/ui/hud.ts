@@ -48,6 +48,8 @@ export interface HudCallbacks {
   readonly onMissile: () => void;
   /** Hands-on FIRE (M7-COMBAT-HANDSON): a finger came down on FIRE (true) or the last one lifted (false). */
   readonly onFireHold: (down: boolean) => void;
+  /** GRAB / LET GO (M7-WORLDBREAKER-03): a finger came down on it (true) or the last one lifted (false). */
+  readonly onGripHold: (down: boolean) => void;
   readonly onComms: () => void;
   readonly onNextHull: () => void;
   /** The objective chip: the journal, with the whole objective. */
@@ -148,6 +150,10 @@ export class Hud {
   private readonly strafe = el<HTMLButtonElement>('btn-strafe');
   private readonly spells = [el<HTMLButtonElement>('btn-spell-1'), el<HTMLButtonElement>('btn-spell-2')] as const;
   private readonly missile = el<HTMLButtonElement>('btn-missile');
+  /** GRAB / LET GO (M7-WORLDBREAKER-03), only on a hull with jaws, with a rock selected or held. */
+  private readonly grip = el<HTMLButtonElement>('btn-grip');
+  /** The target chip's jaws line (M7-WORLDBREAKER-03). */
+  private readonly cardCradle = el('target-cradle');
   /** The combat buttons answer their own pointers (M7-COMBAT-HANDSON, src/ui/press.ts): a second finger works. */
   private readonly press = new PressButtons();
   /** FIRE is held, not toggled (Hands-on on a touch screen); set by the app each frame. */
@@ -212,6 +218,8 @@ export class Hud {
     this.press.bind(this.phase, 'phase', () => 'press', { press: () => callbacks.onPhase() });
     this.press.bind(this.strafe, 'strafe', () => 'press', { press: () => callbacks.onStrafe() });
     this.press.bind(this.missile, 'missile', () => 'press', { press: () => callbacks.onMissile() });
+    // GRAB acts as the finger lands; LET GO must be held (the app times it), so the press is a hold either way.
+    this.press.bind(this.grip, 'grip', () => 'hold', { holdStart: () => callbacks.onGripHold(true), holdEnd: () => callbacks.onGripHold(false) });
     this.spells.forEach((b, i) => this.press.bind(b, `spell-${i + 1}`, () => 'press', { press: () => callbacks.onSpell(i + 1) }));
     this.comms.addEventListener('click', () => callbacks.onComms());
     this.objective.addEventListener('click', () => callbacks.onObjective());
@@ -360,6 +368,18 @@ export class Hud {
   /** Who is firing under Hands-on (main guns, turrets), shown on FIRE; null under All automatic. */
   setGunnery(view: GunneryView | null): void {
     this.gunnery = view;
+  }
+
+  /**
+   * LET GO is being held (M7-WORLDBREAKER-03): its ring fills with the hold, 0..1 (null: not held, the ring empty). The
+   * same ring the ability cooldowns use, so it reads the same under Reduce motion (it fills, it does not move).
+   */
+  setGripArming(progress: number | null): void {
+    const p = progress === null ? '0.00' : Math.max(0, Math.min(1, progress)).toFixed(2);
+    const ring = this.grip.querySelector<HTMLElement>('.ring')!;
+    if (ring.style.getPropertyValue('--p') !== p) ring.style.setProperty('--p', p);
+    const arming = String(progress !== null);
+    if (this.grip.dataset['arming'] !== arming) this.grip.dataset['arming'] = arming;
   }
 
   /** The key the MISSILE binding has on a keyboard (its hint on the button). */
@@ -623,7 +643,7 @@ export class Hud {
     }
 
     // ---- Scan pulse, phase screen.
-    const bar = actionBar(target);
+    const bar = actionBar(target, view.cradle?.crush ?? null);
     const targetScan = [bar.primary, ...bar.extras].some((s) => s?.action.kind === 'deep-scan');
     this.scan.hidden = targetScan;
     this.scan.disabled = !view.scan.ready;
@@ -649,6 +669,7 @@ export class Hud {
     }
     // The persistent-controls budget (M7-SIGILS-01): in a fight with spells, kit buttons past six controls give way.
     this.renderMissile(view);
+    this.renderGrip(view);
     for (const k of view.kitHidden) (k === 'phase' ? this.phase : k === 'strafe' ? this.strafe : k === 'missile' ? this.missile : this.scan).hidden = true;
     this.renderSpells(view);
 
@@ -730,6 +751,10 @@ export class Hud {
       setText(this.cardRange, hint ?? '');
       this.card.dataset['hint'] = hint ?? '';
       this.card.setAttribute('aria-label', `${target.name}: ${target.detail}${target.status.length > 0 ? `. ${target.status.map((s) => STATUS_WORDS[s]).join(', ')}` : ''}${hint ? `. ${hint}` : ''}`);
+      // Whether this rock fits the jaws (M7-WORLDBREAKER-03): one short line, only on a hull with jaws.
+      if ((this.cardCradle.textContent ?? '') !== (target.cradle ?? '')) this.chipSize = null;
+      this.cardCradle.hidden = target.cradle === undefined;
+      setText(this.cardCradle, target.cradle ?? '');
       // The facts the info panel and the QA script read (kept current while the panel is closed).
       setText(this.targetDetail, target.detail);
       setText(this.targetDefence, target.defence ?? '');
@@ -788,6 +813,33 @@ export class Hud {
     this.missile.title = `Missile: ${m.reason}`;
     this.missile.setAttribute('aria-disabled', String(!m.enabled));
     this.missile.setAttribute('aria-label', `Missile: ${m.reason}`);
+  }
+
+  /**
+   * GRAB / LET GO (M7-WORLDBREAKER-03): its icon and word, G on a keyboard. GRAB that cannot close is greyed with
+   * aria-disabled (not disabled), so a press still reaches the command and the toast says why; its reason is the
+   * tooltip and accessible name. LET GO's ring fills while it is held (`setGripArming`).
+   */
+  private renderGrip(view: HudView): void {
+    const g = view.cradle?.grip ?? null;
+    const was = this.grip.hidden;
+    this.grip.hidden = g === null;
+    if (was !== this.grip.hidden) this.boxesAt = -MEASURE_EVERY;
+    if (g === null) {
+      this.press.release('grip');
+      return;
+    }
+    if (this.grip.dataset['kind'] !== g.kind) {
+      // The button changed under the finger (GRAB closed the jaws): that press ends; LET GO needs a new one.
+      this.press.release('grip');
+      this.grip.dataset['kind'] = g.kind;
+    }
+    setText(this.grip.querySelector<HTMLElement>('.word')!, g.label);
+    this.grip.dataset['label'] = g.label;
+    this.grip.dataset['blocked'] = g.blocker ?? '';
+    this.grip.title = `${g.label} (G): ${g.reason}`;
+    this.grip.setAttribute('aria-disabled', String(!g.enabled));
+    this.grip.setAttribute('aria-label', `${g.label}: ${g.reason}`);
   }
 
   private renderAct(slot: ActionSlot, big: boolean, order: number): void {

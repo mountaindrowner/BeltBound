@@ -55,10 +55,20 @@ export interface TesterDraft {
   readonly groups: readonly FoeGroup[];
   readonly distance: number;
   readonly cheats: TesterCheats;
+  /** The rock field (M7-WORLDBREAKER-03, src/domain/tester.ts `TESTER_FIELD`); absent = off. */
+  readonly rockField?: boolean | undefined;
 }
 
 export function draftSetup(draft: TesterDraft): TesterSetup {
-  return { hull: draft.hull, fit: draft.fit, ...(draft.fireModes === undefined ? {} : { fireModes: draft.fireModes }), enemies: draft.groups.flatMap((g) => Array.from({ length: Math.max(0, g.count) }, () => g.def)), distance: draft.distance, cheats: draft.cheats };
+  return { hull: draft.hull, fit: draft.fit, ...(draft.fireModes === undefined ? {} : { fireModes: draft.fireModes }), enemies: draft.groups.flatMap((g) => Array.from({ length: Math.max(0, g.count) }, () => g.def)), distance: draft.distance, cheats: draft.cheats, ...(draft.rockField === true ? { rockField: true } : {}) };
+}
+
+/**
+ * The fewest of one enemy kind the setup screen allows on a row: one, except that with the rock field a lone row may
+ * go to none (a calm field to try the jaws in).
+ */
+export function foeRowMin(draft: TesterDraft): number {
+  return draft.rockField === true && draft.groups.length === 1 ? 0 : 1;
 }
 
 export function setupDraft(setup: TesterSetup): TesterDraft {
@@ -68,7 +78,7 @@ export function setupDraft(setup: TesterSetup): TesterDraft {
     if (last && last.def === id) groups[groups.length - 1] = { def: id, count: last.count + 1 };
     else groups.push({ def: id, count: 1 });
   }
-  return { hull: setup.hull, fit: setup.fit, ...(setup.fireModes === undefined ? {} : { fireModes: setup.fireModes }), groups, distance: setup.distance, cheats: setup.cheats };
+  return { hull: setup.hull, fit: setup.fit, ...(setup.fireModes === undefined ? {} : { fireModes: setup.fireModes }), groups, distance: setup.distance, cheats: setup.cheats, ...(setup.rockField === true ? { rockField: true } : {}) };
 }
 
 /** The draft with another ship: that hull's Standard guns, the rest emptied (the old fit may not fit it), every gun on its default mode. */

@@ -246,17 +246,19 @@ export function cueForEvent(e: GameEvent): string | null {
     case 'BellStruck': return 'creature.glass-chime';
     case 'StandingNode': return null; // the seam's discovery cue plays
     case 'SeamShown': return 'explore.discovery';
-    // M7-WORLDBREAKER-02, rock capture: silent until its art and UI tickets choose the clamp, chip, crack and hand-over
-    // sounds (the sale itself sounds through its `Sold` event; crushed ore through `OreExtracted`).
-    case 'RockGrabbed':
-    case 'RockChipped':
-    case 'RockCracked':
-    case 'RockReleased':
-    case 'CrushStarted':
+    // Rock capture (M7-WORLDBREAKER-03, synthesised prototype cues): the jaws close and lock, the cutters bite, the
+    // pins pull and the rams hiss open, the cradle ram's slow push at the dock (its sale's coins layered on, below), a
+    // dry crack when a hit chips the held rock and a deep one when it splits. Crushed ore sounds through `OreExtracted`;
+    // a crush stopping and the rock ground away are told by the HUD (the cutters falling silent is the sound).
+    case 'RockGrabbed': return 'mining.jaws-clamp';
+    case 'RockChipped': return 'mining.rock-chip';
+    case 'RockCracked': return 'mining.rock-crack';
+    case 'RockReleased': return 'mining.jaws-release';
+    case 'CrushStarted': return 'mining.rock-crush';
     case 'CrushStopped':
     case 'RockCrushed':
-    case 'RockDelivered':
       return null;
+    case 'RockDelivered': return 'mining.rock-handover';
     default: {
       const unhandled: never = e;
       return unhandled;
@@ -293,8 +295,12 @@ export function cueForEventIn(content: Content, state: GameState, e: GameEvent):
  * synthesised boom (a sub drop, a long rumble and a rattle of debris), so a kill lands harder than a hit.
  */
 export function extraCuesForEvent(e: GameEvent): readonly string[] {
+  if (e.type === 'RockDelivered') return [ROCK_SALE_CUE];
   return e.type === 'EnemyDestroyed' ? [KILL_BOOM_CUE] : [];
 }
+
+/** A rock sold whole (M7-WORLDBREAKER-03): the register's coins after the hand-over's push (the cue starts late). */
+export const ROCK_SALE_CUE = 'mining.rock-sale';
 
 export const KILL_BOOM_CUE = 'combat.kill-boom';
 
@@ -342,6 +348,8 @@ export const MIN_GAP_MS: Readonly<Record<string, number>> = {
   'spell.ripple': 300,
   'combat.arcshell-down': 1500,
   'combat.arcshell-up': 1500,
+  // M7-WORLDBREAKER-03: a hit on the held rock every tick a gun connects: one crack now and then, not a rattle.
+  'mining.rock-chip': 250,
 };
 
 /** The Arcshell's power-down (Magitech R6; owner: "a power-down sound when the shield is gone") and its return. */

@@ -7,8 +7,9 @@ JPEGs that just are dragged"; every part has a job.
 
 Ticket M7-WORLDBREAKER-01 (paper). **Status, 2026-12-10: the first version's ticket 1, the game rules, is built**
 (M7-WORLDBREAKER-02, branch `m7-worldbreaker-rules`: `src/domain/cradle.ts`, save schema 35); the owner said yes to
-rocks up to a boulder. Tickets 2 (art and ship life) and 3 (UI, tester rock field) are not built, so nobody can grab a
-rock in the game yet. As built: the grip numbers are in `content/hulls.json` (`grip`), sealed cores in
+rocks up to a boulder. Ticket 2 (art and ship life) is built (M7-SHIP-SCALE-CAPITAL) and ticket 3 (controls, words,
+sounds, the tester's rock field) is built (M7-WORLDBREAKER-03, branch `m7-worldbreaker-controls`): a rock can be grabbed
+in the combat tester; the campaign does not hand out the Worldbreaker yet. As built: the grip numbers are in `content/hulls.json` (`grip`), sealed cores in
 `content/systems.json` (`core`). Where the build chose between the paper's options: letting go loses the rock; a
 sealed core goes with the grab only if a deep scan found it first, is taken for good at the grab and is lost if the
 rock is crushed, cracks or is let go; a dormant Falserock is refused (`alive`) until the Lurker ticket. All numbers are

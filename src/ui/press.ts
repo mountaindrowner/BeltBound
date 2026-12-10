@@ -41,6 +41,12 @@ export class PressButtons {
     el.addEventListener('pointercancel', cancel);
     el.addEventListener('lostpointercapture', cancel);
     el.addEventListener('contextmenu', (e) => e.preventDefault());
+    // A touch makes the browser's own click after it, at the same spot, on whatever is there by then: a screen this
+    // press opened (DOCK opens the station, its Undock right under the finger; M7-WORLDBREAKER-03 found it on a phone).
+    // The press is the button's alone, so that click is not made.
+    el.addEventListener('touchend', (e) => {
+      if (e.cancelable) e.preventDefault();
+    });
     el.addEventListener('click', (e) => {
       // A pointer's click was already handled on down or up; only the keyboard's (detail 0) acts here.
       if (e.detail !== 0) return;

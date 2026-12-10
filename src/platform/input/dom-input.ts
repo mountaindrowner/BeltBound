@@ -1,5 +1,5 @@
 import type { FlightInput } from '../../domain/flight.ts';
-import { PHASE_KEY } from '../../application/bindings.ts';
+import { GRIP_KEY, PHASE_KEY } from '../../application/bindings.ts';
 import { KeyboardControls, mergeInputs, TouchControls, type StickView, type Tap } from './touch-controls.ts';
 
 /** `MouseEvent.buttons` bits and the codes the fire bindings name them by (src/application/bindings.ts). */
@@ -18,6 +18,7 @@ export class DomInput {
   private spellRequested = 0;
   /** The phase screen's key (M7-COMBAT-HANDSON): V. */
   private phaseRequested = false;
+  private gripRequested = false;
   /**
    * Manual aim (M7-COMBAT-ACTIVE): the mouse is a reticle and its buttons fire, instead of steering the stick and
    * tapping to select. Touch is untouched either way.
@@ -117,6 +118,7 @@ export class DomInput {
       if (e.code === 'KeyQ') this.spellRequested = 1;
       if (e.code === 'KeyR') this.spellRequested = 2;
       if (e.code === PHASE_KEY) this.phaseRequested = true;
+      if (e.code === GRIP_KEY) this.gripRequested = true;
       this.keys.keyDown(e.code);
     });
     window.addEventListener('keyup', (e) => this.keys.keyUp(e.code));
@@ -193,6 +195,7 @@ export class DomInput {
     this.strafeRequested = false;
     this.spellRequested = 0;
     this.phaseRequested = false;
+    this.gripRequested = false;
   }
 
   get stick(): StickView {
@@ -234,6 +237,16 @@ export class DomInput {
   takePhaseRequest(): boolean {
     const v = this.phaseRequested;
     this.phaseRequested = false;
+    return v;
+  }
+
+  /**
+   * G went down since the last frame (GRAB / LET GO, M7-WORLDBREAKER-03): a quick press can go down and up between two
+   * frames, so it is latched like V; whether G is still held is `heldCodes()`.
+   */
+  takeGripRequest(): boolean {
+    const v = this.gripRequested;
+    this.gripRequested = false;
     return v;
   }
 
