@@ -1,0 +1,47 @@
+hull.meridian.meridian-one: 16 parts (core, arcFore, arcPort, arcAft, arcStarboard, slabNE, slabEN, slabE, slabES, slabSE, slabSW, slabWS, slabW, slabWN, slabNW, spire), pad 2 px, 8 vents, mode shift 1600 ms, settle 0 px
+rest pose vs atlas sprite: identical
+continuous / rest: rest
+continuous / accelerating: spire dy-1
+continuous / braking: spire dy-1
+continuous / turn left: slabEN dx+1; slabE dx+1
+continuous / turn right: slabEN dx-1; slabE dx-1
+continuous / vectoring: slabEN dx-1; slabE dx-1; spire dy-1
+continuous / strafe right: rest; puffs 3 px
+continuous / heat 70: no part answers on this ship
+continuous / heat shimmer: no part answers on this ship
+continuous / hold full: no part answers on this ship
+continuous / arcshell refill: arcFore dx-1; arcPort dy+1; arcAft dx+1; arcStarboard dy-1; slabNE dx+2 dy+1; slabEN dx+1 dy+2; slabE dy+2; slabES dx-1 dy+2; slabSE dx-2 dy+1; slabSW dx-2 dy-1; slabWS dx-1 dy-2; slabW dy-1; slabWN dx+1 dy-1; slabNW dx+1 dy-1
+continuous / target lock: no part answers on this ship
+continuous / boarding: no part answers on this ship
+continuous / damaged: no part answers on this ship
+modes / cruise: spire dy-1 [mode cruise]
+modes / combat settle: slabNE dy-1; slabEN dx+1 dy-1; slabE dx+1; slabES dx+1 dy+1; slabSE dy+1; slabSW dy+1; slabWS dx-1 dy+1; slabW dx-1; slabWN dx-1 dy-1; slabNW dy-1 [mode combat]
+modes / combat: slabNE dy-1; slabEN dx+1 dy-1; slabE dx+1; slabES dx+1 dy+1; slabSE dy+1; slabSW dy+1; slabWS dx-1 dy+1; slabW dx-1; slabWN dx-1 dy-1; slabNW dy-1 [mode combat]
+modes / mining: no part answers on this ship
+modes / scan: spire dy-2 [mode scan]
+modes / dock: slabNE dy+1; slabEN dx-1 dy+1; slabE dx-1; slabES dx-1 dy-1; slabSE dy-1; slabSW dy-1; slabWS dx+1 dy-1; slabW dx+1; slabWN dx+1 dy+1; slabNW dy+1 [mode dock]
+modes / warp: arcFore dy-1; arcPort dx-1; arcAft dy+1; arcStarboard dx+1; slabNE dy+1; slabEN dx-1 dy+1; slabE dx-1; slabES dx-1 dy-1; slabSE dy-1; slabSW dy-1; slabWS dx+1 dy-1; slabW dx+1; slabWN dx+1 dy+1; slabNW dy+1 [mode warp]
+modes / warp unfolding: no part answers on this ship
+modes / park: no part answers on this ship
+reflexes / recoil: no part answers on this ship
+reflexes / missile: no part answers on this ship
+reflexes / hit: no part answers on this ship
+reflexes / near miss: no part answers on this ship
+reflexes / rock shudder: slabE dy+1
+reflexes / cast: no part answers on this ship
+reflexes / dodge right: rest; puffs 3 px
+reflexes / boost: no part answers on this ship
+reflexes / shell breaks: arcFore dx-1; arcPort dy+1; arcAft dx+1; arcStarboard dy-1; slabNE dx+1 dy+1; slabEN dx+1 dy+2; slabE dy+2; slabES dx-1 dy+2; slabSE dx-2 dy+1; slabSW dx-2 dy-1; slabWS dx-1 dy-2; slabW dy-2; slabWN dx+1 dy-1; slabNW dx+1 dy-1
+puffs / strafe puffs: rest; puffs 3 px
+puffs / turn start: rest; puffs 3 px
+puffs / retro: spire dy-1; puffs 2 px
+puffs / venting: rest; puffs 8 px
+puffs / ready click: rest; puffs 6 px
+reduce motion combat: slabNE dy-1; slabEN dx+1 dy-1; slabE dx+1; slabES dx+1 dy+1; slabSE dy+1; slabSW dy+1; slabWS dx-1 dy+1; slabW dx-1; slabWN dx-1 dy-1; slabNW dy-1
+reduce motion mining: rest
+reduce motion scan: spire dy-2
+reduce motion dock: slabNE dy+1; slabEN dx-1 dy+1; slabE dx-1; slabES dx-1 dy-1; slabSE dy-1; slabSW dy-1; slabWS dx+1 dy-1; slabW dx+1; slabWN dx+1 dy+1; slabNW dy+1
+reduce motion modes: no swing past the mark; 4 of 4 modes equal the full-motion settled frame (the rest differ by a pulse)
+reduce motion reflexes: at most 1 px
+reduce motion puffs: kept (9 pixels at most)
+cracks (hull pixels opened with hull on both sides): moments 0, tour none

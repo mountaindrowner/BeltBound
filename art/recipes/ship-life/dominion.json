@@ -1,0 +1,54 @@
+{
+  "note": "Dominion (Helix Forge dreadnought) ship life, M7-SHIP-LIFE-05 (v2 vocabulary, docs/design/ship-life/motion-vocabulary.md). The dreadnought cut into its own parts from its hull recipe: the twin outboard battle hulls (each with its turret wells, hex stone and stern nozzles), the two telescoping braces that tie each to the citadel, and the citadel's nozzle pair; the great prow, the citadel between the hulls, its hex-stone launch wells and both main mounts are the core. Signature: the battle line opens. Going to battle stations the twin hulls run out from the citadel on their braces, a pixel at a time on the Helix clock, port then starboard, until each stands two pixels off, so their broadside batteries clear the citadel's; docking and through a jump they draw a pixel in. Moves are whole pixels at full strength; y runs toward the stern. Candidate art until the owner approves it.",
+  "approval": "candidate",
+  "hull": "hull.helix.dominion",
+  "feel": {
+    "note": "Helix Forge at its heaviest: rigid and stepped on a clock. A firm, fully damped spring drawn on threes with a sticky pixel, so each hull clicks out a whole pixel at a time with no overshoot; the starboard hull answers the port a fifth of a second later. Mode shifts take a full second.",
+    "hz": 3.5,
+    "damping": 1.0,
+    "hold": 3,
+    "stick": 0.3,
+    "turnFull": 1.0,
+    "accelFull": 70,
+    "modeMs": 1000,
+    "settle": 0
+  },
+  "parts": [
+    {
+      "id": "braceL",
+      "note": "The two telescoping braces between the port battle hull and the citadel: they ride the hull and stretch, so a hull run out shows the braces paying out behind it, never a gap.",
+      "rects": [[36, 99, 40, 106], [36, 131, 40, 138]],
+      "mirror": "braceR",
+      "with": "hullL",
+      "z": 0,
+      "gap": "stretch"
+    },
+    {
+      "id": "hullL",
+      "note": "The port battle hull with its turret wells, hex stone and stern nozzles. Signature, combat: it runs two pixels out from the citadel, a pixel at a time; the starboard hull follows a fifth of a second behind. At cruise, docking and through a jump it draws a pixel in; it trails a pixel out of a turn, late. Side puffs from its face and a fore puff from its shoulder.",
+      "rects": [[2, 84, 36, 179], [37, 84, 37, 84]],
+      "mirror": "hullR",
+      "mirrorLagMs": 200,
+      "lagMs": 100,
+      "z": 1,
+      "pivot": [19, 131],
+      "max": 2,
+      "turn": { "dx": -1 },
+      "modes": { "combat": { "dx": -2 }, "cruise": { "dx": 1 }, "dock": { "dx": 1 }, "warp": { "dx": 1 } },
+      "vents": [{ "at": [4, 120], "dir": "left", "size": 2 }, { "at": [6, 84], "dir": "fore", "size": 2 }]
+    },
+    {
+      "id": "bells",
+      "note": "The citadel's nozzle pair: their mouths open a pixel on a burn, they kick back a pixel on a boost and stretch from the citadel.",
+      "rects": [[47, 173, 72, 179]],
+      "lagMs": 60,
+      "z": 1,
+      "pivot": [60, 173],
+      "max": 1,
+      "gap": "stretch",
+      "flareRows": 2,
+      "surge": { "flare": 1 },
+      "boost": { "dy": 1 }
+    }
+  ]
+}

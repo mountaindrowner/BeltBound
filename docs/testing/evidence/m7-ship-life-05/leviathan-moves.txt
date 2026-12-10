@@ -1,0 +1,47 @@
+hull.helix.leviathan: 10 parts (core, neck, finL, finR, flatQL, flatQR, bells, ram, flatUL, flatUR), pad 2 px, 7 vents, mode shift 900 ms, settle 0 px
+rest pose vs atlas sprite: identical
+continuous / rest: rest
+continuous / accelerating: neck dy-1; ram dy-1
+continuous / braking: no part answers on this ship
+continuous / turn left: no part answers on this ship
+continuous / turn right: no part answers on this ship
+continuous / vectoring: neck dy-1; ram dy-1
+continuous / strafe right: rest; puffs 3 px
+continuous / heat 70: no part answers on this ship
+continuous / heat shimmer: finL dx-1; finR dx+1
+continuous / hold full: no part answers on this ship
+continuous / arcshell refill: no part answers on this ship
+continuous / target lock: no part answers on this ship
+continuous / boarding: no part answers on this ship
+continuous / damaged: no part answers on this ship
+modes / cruise: neck dy-1; finL dy+1; finR dy+1; ram dy-1; flatUL dy+1; flatUR dy+1 [mode cruise]
+modes / combat settle: neck dy-2; finL dy+2; finR dy+2; flatQL dy+1; flatQR dy+1; ram dy-2; flatUL dy+2; flatUR dy+2 [mode combat]
+modes / combat: neck dy-2; finL dy+2; finR dy+2; flatQL dy+1; flatQR dy+1; ram dy-2; flatUL dy+2; flatUR dy+2 [mode combat]
+modes / mining: no part answers on this ship
+modes / scan: no part answers on this ship
+modes / dock: neck dy+1; ram dy+1 [mode dock]
+modes / warp: neck dy+1; finL dx+1; finR dx-1; ram dy+1; flatUL dx+1; flatUR dx-1 [mode warp]
+modes / warp unfolding: finL dx+1; finR dx-1; flatUL dx+1; flatUR dx-1
+modes / park: no part answers on this ship
+reflexes / recoil: no part answers on this ship
+reflexes / missile: no part answers on this ship
+reflexes / hit: no part answers on this ship
+reflexes / near miss: no part answers on this ship
+reflexes / rock shudder: no part answers on this ship
+reflexes / cast: no part answers on this ship
+reflexes / dodge right: rest; puffs 3 px
+reflexes / boost: no part answers on this ship
+reflexes / shell breaks: no part answers on this ship
+puffs / strafe puffs: rest; puffs 5 px
+puffs / turn start: rest; puffs 5 px
+puffs / retro: neck dy-1; ram dy-1; puffs 2 px
+puffs / venting: rest; puffs 7 px
+puffs / ready click: rest; puffs 6 px
+reduce motion combat: neck dy-2; finL dy+2; finR dy+2; flatQL dy+1; flatQR dy+1; ram dy-2; flatUL dy+2; flatUR dy+2
+reduce motion mining: rest
+reduce motion scan: rest
+reduce motion dock: neck dy+1; ram dy+1
+reduce motion modes: no swing past the mark; 4 of 4 modes equal the full-motion settled frame (the rest differ by a pulse)
+reduce motion reflexes: at most 1 px
+reduce motion puffs: kept (15 pixels at most)
+cracks (hull pixels opened with hull on both sides): moments 0, tour none

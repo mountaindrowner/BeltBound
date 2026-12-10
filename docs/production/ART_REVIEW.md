@@ -372,3 +372,16 @@ The same kind of part layers (no new pixels): vents on all twelve, one signature
 | `life.hull.ragline.sifter.*` (6 parts) | moves up to 2 px | candidate | crane barge: the torch chatters mining while the crane clamp reaches out and hauls back every 1.6 s; the big port engine judders with heat | owner: pending |
 | `life.hull.ragline.shade.*` (6 parts) | moves up to 2 px | candidate | stolen Vela dart: only the original nacelle folds in at cruise, the welded pylon stays rigid, the oversized engine shoves last | owner: pending |
 | `life.hull.helix.tern.*` (9 parts) | moves up to 1 px | candidate | gun platform on threes: the gun heads converge a pixel on a target lock, the flanks step out of turns and for a fight; 1 px moves, subtle at 1x | owner: pending |
+
+## Ship life, the six capital hulls (M7-SHIP-LIFE-05, 2026-12-10)
+
+The same kind of part layers (no new pixels): the six capitals cut into parts, with modes, vents and one signature move each with its reason (`docs/design/ship-life/README.md` §4e, written to carry over to the bigger redraw the owner wants later). Evidence: `docs/testing/evidence/m7-ship-life-05/` (labelled strips at 1x and 4x, a tour GIF per hull, a 1x contact sheet, an in-game burst of the Crownbreaker).
+
+| Asset | Size | State | Author's notes (not approval) | Owner decision |
+|---|---|---|---|---|
+| `life.hull.helix.leviathan.*` (10 parts) | moves up to 2 px | candidate | the Crownbreaker: for a fight the ram runs 2 px out and the armour flats fold back behind it, inner then outer; 1 to 2 px moves on a 150 px hull, subtle at 1x | owner: pending |
+| `life.hull.union.forge-ark.*` (13 parts) | moves up to 2 px | candidate | mining: the drill mast drives 2 px out and the tool arms rake into the forge mouth in turn on a 1.6 s stroke | owner: pending |
+| `life.hull.tessel.mothership.*` (10 parts) | moves up to 1 px | candidate | combat: the launch doors slide back bay by bay, fore to aft, on a 1.8 s cycle; one 1 px edge notch on the aft door | owner: pending |
+| `life.hull.union.worldbreaker.*` (15 parts) | moves up to 1 px | candidate | owner direction: capture, carry, hand over; mandibles open and clamp, the meteoroid settles with the ship's speed changes and is handed over at the dock; the seams round the rock are the move | owner: pending |
+| `life.hull.helix.dominion.*` (6 parts) | moves up to 2 px | candidate | combat: the twin battle hulls run out 2 px on telescoping braces, port first | owner: pending |
+| `life.hull.meridian.meridian-one.*` (16 parts) | moves up to 2 px | candidate | the Arcshell refilling: the ring of ten slabs turns clockwise slab by slab while the inner arcs turn back | owner: pending |
