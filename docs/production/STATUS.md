@@ -4,7 +4,7 @@
 
 ## 2026-12-10 — Play build v67 (Crown Watch, Crossing Customs and the Foundry Exchange as ports)
 
-Session branch 4ac1e34 (merges 5e9f1da and 4ac1e34) published as Play v67 (artifact 99SGKqtmknEJKorZkW9kMq, version 67). Lead verification on the session branch: `npm run art:compile -- --update-hashes` (no hash drift), `npm run check` 145 files 1919/1919, validate:repo 10492 files ok, build ok. After batch 1 alone: 143 files 1896/1896. Evidence images from both batches were looked at by the lead (old-vs-new sheets, the lane lock, Crown Watch Bay Two, the Foundry tugs).
+Session branch 4ac1e34 (batch 1 merge 5e9f1da, batch 2 merge 4ac1e34) published as Play v67 (artifact 99SGKqtmknEJKorZkW9kMq, version 67). Lead verification on the session branch: `npm run art:compile -- --update-hashes` (no hash drift), `npm run check` 145 files 1919/1919, validate:repo 10492 files ok, build ok. After batch 1 alone: 143 files 1896/1896. Evidence images from both batches were looked at by the lead (old-vs-new sheets, the lane lock, Crown Watch Bay Two, the Foundry tugs).
 
 Not verified: no human play, no device, no sound; motion seen only in captured frames. Known: on the PC capture the target card covers Crown Watch's name plate during docking; the Crossing Customs old-vs-new sheet's two headers overlap (sheet only). The Foundry's two translator hails show in the game as candidate words; batch 1's Banda and Varga hails are drafts, not in the game.
 
