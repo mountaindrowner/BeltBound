@@ -272,26 +272,27 @@ describe('Fold', () => {
     const fold = content.modules.get(FOLD)!.effects.sigil!;
     if (fold.kind !== 'spell' || fold.spell.kind !== 'fold') throw new Error('fold');
     const d = foldDistance(content, s, fold.spell);
-    expect(d).toBe(80);
+    // The Jackal, collision radius 25 since its redraw (M7-SHIP-SCALE-MEDIUM): two lengths of 50.
+    expect(d).toBe(100);
     const out = cast(s, 1, 0);
     const t = out.state;
     expect(t.ship.x).toBeCloseTo(s.ship.x, 6);
-    expect(t.ship.y).toBeCloseTo(s.ship.y - 80, 6);
+    expect(t.ship.y).toBeCloseTo(s.ship.y - 100, 6);
     expect(t.ship.heading).toBe(s.ship.heading);
     expect(out.events.map((e) => e.type).slice(0, 2)).toEqual(['SpellCast', 'Folded']);
     expect(evading(t)).toBe(true);
     expect(evading({ ...t, tick: t.tick + 17 })).toBe(true);
     expect(evading({ ...t, tick: t.tick + 18 })).toBe(false);
     // Forward with the stick at rest.
-    expect(cast(s, 1, null).state.ship.x).toBeCloseTo(s.ship.x + 80, 6);
+    expect(cast(s, 1, null).state.ship.x).toBeCloseTo(s.ship.x + 100, 6);
   });
 
   it('lands short of a rock rather than in it, and refuses when nothing fits', () => {
     const s = flying({ 'sigil-1': FOLD });
-    const rock = { id: 'asteroid.900', kind: 'large' as const, x: s.ship.x + 80, y: s.ship.y, radius: 27, resource: 'resource.ferrite-ore', initialYield: 50, remaining: 50 };
+    const rock = { id: 'asteroid.900', kind: 'large' as const, x: s.ship.x + 100, y: s.ship.y, radius: 27, resource: 'resource.ferrite-ore', initialYield: 50, remaining: 50 };
     const t = cast({ ...s, asteroids: [rock] }, 1, null).state;
-    expect(t.ship.x - s.ship.x).toBeLessThan(80);
-    expect(Math.hypot(t.ship.x - rock.x, t.ship.y - rock.y)).toBeGreaterThanOrEqual(27 + 20);
+    expect(t.ship.x - s.ship.x).toBeLessThan(100);
+    expect(Math.hypot(t.ship.x - rock.x, t.ship.y - rock.y)).toBeGreaterThanOrEqual(27 + 25);
     const wall = [0, 1, 2, 3, 4, 5, 6].map((i) => ({ ...rock, id: `asteroid.90${i}`, x: s.ship.x + 24 + i * 10, radius: 9 }));
     expect(spellBlocker(content, { ...s, asteroids: wall }, shipStats(content, s), 1)).toBe('No room to fold');
   });

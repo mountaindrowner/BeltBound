@@ -179,11 +179,11 @@
     },
     "hull.helix.tern": {
       "spine": 0,
-      "middle": [-12, 12],
+      "middle": [-14, 15],
       "mounts": [
         {
           "id": "main-1",
-          "at": [0, -2],
+          "at": [0, -1],
           "seat": {
             "on": "top",
             "hand": "centre"
@@ -194,13 +194,12 @@
         }
       ],
       "remarks": [
-        "main-1 at 0,-2, 4 px from its target row 2: clean, in the middle section",
-        "main-1: its ring covers 6 px of the ward stone (no cleaner place in reach)"
+        "main-1 at 0,-1, 4 px from its target row 3: clean, in the middle section"
       ]
     },
     "hull.helix.wasp": {
       "spine": 0,
-      "middle": [-12, 10],
+      "middle": [-15, 12],
       "mounts": [
         {
           "id": "main-1",
@@ -215,7 +214,7 @@
         }
       ],
       "remarks": [
-        "main-1 at 0,-5, 10 px from its target row 5: clean, in the middle section"
+        "main-1 at 0,-5, 11 px from its target row 6: clean, in the middle section"
       ]
     },
     "hull.klykk.atlas": {
@@ -320,11 +319,11 @@
     },
     "hull.pelagi.manta": {
       "spine": 0,
-      "middle": [-8, 16],
+      "middle": [-10, 20],
       "mounts": [
         {
           "id": "main-1",
-          "at": [0, 14],
+          "at": [0, -1],
           "seat": {
             "on": "top",
             "hand": "centre"
@@ -335,7 +334,8 @@
         }
       ],
       "remarks": [
-        "main-1 at 0,14, 15 px from its target row -1: clean, in the middle section"
+        "main-1 at 0,-1, 1 px from its target row -2: clean, in the middle section",
+        "main-1: its ring covers 30 px of the ward stone (no cleaner place in reach)"
       ]
     },
     "hull.ragline.chimera": {
@@ -394,8 +394,8 @@
       ]
     },
     "hull.ragline.jackal": {
-      "spine": 4,
-      "middle": [-11, 10],
+      "spine": 5,
+      "middle": [-13, 13],
       "mounts": [
         {
           "id": "extra-2",
@@ -417,12 +417,12 @@
       ]
     },
     "hull.ragline.shade": {
-      "spine": 0,
-      "middle": [-12, 11],
+      "spine": 2,
+      "middle": [-14, 14],
       "mounts": [
         {
           "id": "main-1",
-          "at": [0, 4],
+          "at": [2, 5],
           "seat": {
             "on": "top",
             "hand": "centre"
@@ -433,16 +433,16 @@
         }
       ],
       "remarks": [
-        "main-1 at 0,4, 0 px from its target row 4: clean, in the middle section"
+        "main-1 at 2,5, 2 px from its target row 7: clean, in the middle section"
       ]
     },
     "hull.ragline.sifter": {
-      "spine": 1,
-      "middle": [-12, 11],
+      "spine": 2,
+      "middle": [-14, 14],
       "mounts": [
         {
           "id": "extra-1",
-          "at": [1, 3],
+          "at": [1, 4],
           "seat": {
             "on": "top",
             "hand": "centre"
@@ -456,7 +456,7 @@
         }
       ],
       "remarks": [
-        "main-1: the owner's extra spot extra-1, a turret on the spine at 1,3, becomes the main mount in place (in the middle section)"
+        "main-1: the owner's extra spot extra-1, a turret on the spine at 1,4, becomes the main mount in place (in the middle section)"
       ]
     },
     "hull.tessel.mothership": {
@@ -491,11 +491,11 @@
     },
     "hull.tessel.osprey": {
       "spine": 0,
-      "middle": [-12, 11],
+      "middle": [-14, 14],
       "mounts": [
         {
           "id": "extra-1",
-          "at": [0, 3],
+          "at": [0, 4],
           "seat": {
             "on": "top",
             "hand": "centre"
@@ -509,7 +509,7 @@
         }
       ],
       "remarks": [
-        "main-1: the owner's extra spot extra-1, a turret on the spine at 0,3, becomes the main mount in place (in the middle section)"
+        "main-1: the owner's extra spot extra-1, a turret on the spine at 0,4, becomes the main mount in place (in the middle section)"
       ]
     },
     "hull.union.burro": {
@@ -676,11 +676,11 @@
     },
     "hull.union.mule": {
       "spine": 0,
-      "middle": [-16, 12],
+      "middle": [-19, 15],
       "mounts": [
         {
           "id": "main-1",
-          "at": [0, 1],
+          "at": [0, 3],
           "seat": {
             "on": "top",
             "hand": "centre"
@@ -691,8 +691,7 @@
         }
       ],
       "remarks": [
-        "main-1 at 0,1, 0 px from its target row 1: clean, in the middle section",
-        "main-1: its ring covers 24 px of the ward stone (no cleaner place in reach)"
+        "main-1 at 0,3, 2 px from its target row 1: clean, in the middle section"
       ]
     },
     "hull.union.titan": {
@@ -763,11 +762,11 @@
     },
     "hull.vela.lantern": {
       "spine": 0,
-      "middle": [-12, 9],
+      "middle": [-14, 12],
       "mounts": [
         {
           "id": "extra-1",
-          "at": [0, 4],
+          "at": [0, 3],
           "seat": {
             "on": "top",
             "hand": "centre"
@@ -781,7 +780,7 @@
         }
       ],
       "remarks": [
-        "main-1: the owner's extra spot extra-1, a turret on the spine at 0,4, becomes the main mount in place (in the middle section)"
+        "main-1: the owner's extra spot extra-1, a turret on the spine at 0,3, becomes the main mount in place (in the middle section)"
       ]
     },
     "hull.vela.needle": {

@@ -82,3 +82,7 @@ The hour figures first written here (and in earlier papers: 130 h for ship life,
 ## The pilot (M7-SHIP-SCALE-PILOT, 2026-12-10, candidate)
 
 Mole 62, Specter 104 and Leviathan 210 are redrawn at their new lengths (same pixel size, more structure; nothing stretched), with their gun spots, main mounts, arcs, turning, collision sizes and ship-life parts redone, and a big-ship view that widens the camera a few whole steps when the player flies a capital or locks one nearby (`BIG_SHIP_VIEW` in `src/render/flight-camera.ts`). Evidence and what it changed: `docs/testing/evidence/m7-ship-scale-pilot/README.md`. The other 23 wait for the owner's look at these three.
+
+## The medium batch (M7-SHIP-SCALE-MEDIUM, 2026-12-10, candidate)
+
+Lantern 65, Jackal 65, Wasp 67, Shade 70, Tern 71, Sifter 72, Osprey 72, Manta 74 and Mule 84 are redrawn the pilot's way, with all that follows the hull redone. Evidence: `docs/testing/evidence/m7-ship-scale-medium/README.md`.

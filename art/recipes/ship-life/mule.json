@@ -1,5 +1,5 @@
 {
-  "note": "Mule (Union Works) ship life, M7-SHIP-LIFE-02. The freighter cut into its own parts: its cargo racks in five tiers a side down the spine, the small cutter by the cockpit, the aerial and the two thruster pairs; the cockpit, spine, hazard-banded crossbeam and engine block are the core (the main gun sits on the spine at the crossbeam, on the core). Moves are whole pixels at full strength; y runs toward the stern. M7-SHIP-LIFE-03 finishes v2: RCS quads on the rack frames (side, retro) and the thruster pairs; its own move: docking, the station clamps take the racks one tier after another down the spine, each settling a pixel back as it is seized, and the thruster pairs tuck up. Candidate art until the owner approves it.",
+  "note": "Mule (Union Works) ship life, M7-SHIP-LIFE-02. The freighter cut into its own parts: its cargo racks in five tiers a side down the spine, the small cutter by the cockpit, the aerial and the two thruster pairs; the cockpit, spine, hazard-banded crossbeam and engine block are the core (the main gun sits on the spine at the crossbeam, on the core). Moves are whole pixels at full strength; y runs toward the stern. M7-SHIP-LIFE-03 finishes v2: RCS quads on the rack frames (side, retro) and the thruster pairs; its own move: docking, the station clamps take the racks one tier after another down the spine, each settling a pixel back as it is seized, and the thruster pairs tuck up. Re-cut for the redrawn hull (M7-SHIP-SCALE-MEDIUM, 2026-12-10): the same parts, moves, lags and cycles, cut from the new art. Candidate art until the owner approves it.",
   "approval": "candidate",
   "hull": "hull.union.mule",
   "feel": {
@@ -15,10 +15,10 @@
     {
       "id": "cutter",
       "note": "The small cutter on its stalk by the cockpit (the mining tool rides it): reaches a pixel forward under thrust, sits back a pixel braking and two to dock, and kicks on a hit. v2: mining, the cutter telescopes out and chatters. M7-SHIP-LIFE-03: retracts a pixel for a jump.",
-      "rects": [[15, 1, 19, 9]],
+      "rects": [[20, 1, 25, 13], [26, 6, 26, 12]],
       "lagMs": 40,
       "z": 1,
-      "pivot": [18, 10],
+      "pivot": [23, 14],
       "max": 2,
       "gap": "stretch",
       "surge": { "dy": -1 },
@@ -30,10 +30,10 @@
     {
       "id": "aerial",
       "note": "The aerial on the cockpit roof: flicks a pixel to the outside of a turn and twitches at idle.",
-      "rects": [[32, 0, 34, 2]],
+      "rects": [[41, 0, 43, 4]],
       "lagMs": 100,
       "z": 1,
-      "pivot": [33, 3],
+      "pivot": [42, 5],
       "max": 1,
       "gap": "stretch",
       "turn": { "dx": -1 },
@@ -43,13 +43,13 @@
     {
       "id": "rack1L",
       "note": "The fore rack tier: first of the cargo to answer, a pixel forward speeding up and back slowing down (a pixel too far, then settling), out to the side in a turn, and a shudder on a shot. v2: sags a pixel as the hold fills (the tiers one after another down the spine). M7-SHIP-LIFE-03, docking (its own move): seized by the station clamps in its turn down the spine, it settles a pixel back. A retro quad on its fore corner.",
-      "rects": [[9, 16, 23, 22]],
+      "rects": [[13, 21, 30, 29]],
       "mirror": "rack1R",
       "mirrorLagMs": 60,
       "mirrorPhase": 0.15,
       "lagMs": 40,
       "z": -1,
-      "pivot": [16, 19],
+      "pivot": [21, 25],
       "max": 2,
       "gap": "stretch",
       "surge": { "dy": -1 },
@@ -61,18 +61,20 @@
       "idle": { "move": { "dy": 1 }, "periodMs": 4000, "phase": 0 },
       "cargo": { "dy": 1 },
       "modes": { "dock": { "dy": 1 } },
-      "vents": [{ "at": [10, 16], "dir": "fore", "size": 2 }]
+      "vents": [
+        { "at": [14, 21], "dir": "fore", "size": 2 }
+      ]
     },
     {
       "id": "rack2L",
       "note": "The second tier, the widest (two cheek mounts ride its outer cages): the same moves a beat later. v2: sags a pixel as the hold fills. M7-SHIP-LIFE-03, docking (its own move): seized by the station clamps in its turn down the spine, it settles a pixel back. A side quad on its outer face (nose puffs).",
-      "rects": [[2, 23, 23, 29]],
+      "rects": [[4, 30, 30, 38]],
       "mirror": "rack2R",
       "mirrorLagMs": 60,
       "mirrorPhase": 0.15,
       "lagMs": 90,
       "z": -1,
-      "pivot": [12, 26],
+      "pivot": [17, 34],
       "max": 1,
       "gap": "stretch",
       "surge": { "dy": -1 },
@@ -83,18 +85,20 @@
       "idle": { "move": { "dy": 1 }, "periodMs": 4000, "phase": 0.12 },
       "cargo": { "dy": 1 },
       "modes": { "dock": { "dy": 1 } },
-      "vents": [{ "at": [2, 24], "dir": "left", "size": 2 }]
+      "vents": [
+        { "at": [4, 31], "dir": "left", "size": 2 }
+      ]
     },
     {
       "id": "rack3L",
       "note": "The third tier, against the crossbeam: a beat after the second; it slides back under the beam when braking. v2: sags a pixel as the hold fills. M7-SHIP-LIFE-03, docking (its own move): seized by the station clamps in its turn down the spine, it settles a pixel back.",
-      "rects": [[2, 30, 23, 36]],
+      "rects": [[4, 39, 30, 47]],
       "mirror": "rack3R",
       "mirrorLagMs": 60,
       "mirrorPhase": 0.15,
       "lagMs": 140,
       "z": -2,
-      "pivot": [12, 33],
+      "pivot": [17, 43],
       "max": 1,
       "gap": "stretch",
       "surge": { "dy": -1 },
@@ -109,13 +113,13 @@
     {
       "id": "rack4L",
       "note": "The fourth tier, behind the crossbeam (its crystal rack too): slides up under the beam under thrust; badly damaged, the port tier hangs crooked in its rails. v2: sags a pixel as the hold fills. M7-SHIP-LIFE-03, docking (its own move): seized by the station clamps in its turn down the spine, it settles a pixel back.",
-      "rects": [[2, 42, 23, 48], [2, 49, 8, 49]],
+      "rects": [[4, 53, 30, 61]],
       "mirror": "rack4R",
       "mirrorLagMs": 60,
       "mirrorPhase": 0.15,
       "lagMs": 190,
       "z": -2,
-      "pivot": [24, 42],
+      "pivot": [31, 53],
       "max": 1,
       "gap": "stretch",
       "surge": { "dy": -1 },
@@ -131,13 +135,13 @@
     {
       "id": "rack5L",
       "note": "The aft tier, last of the wave: it swings a pixel too far and settles. v2: sags a pixel as the hold fills, last. M7-SHIP-LIFE-03, docking (its own move): seized by the station clamps in its turn down the spine, it settles a pixel back.",
-      "rects": [[9, 49, 23, 55]],
+      "rects": [[13, 62, 30, 71]],
       "mirror": "rack5R",
       "mirrorLagMs": 60,
       "mirrorPhase": 0.15,
       "lagMs": 240,
       "z": -1,
-      "pivot": [16, 52],
+      "pivot": [22, 66],
       "max": 2,
       "gap": "stretch",
       "surge": { "dy": -1 },
@@ -152,11 +156,11 @@
     {
       "id": "thrL",
       "note": "The port thruster pair under the engine block: tucks a pixel up under thrust, drops back a pixel braking, kicks on a boost and gimbals a pixel into a turn. M7-SHIP-LIFE-03: tucks up under the block to dock and for a jump; a side port on its outer face (tail puffs).",
-      "rects": [[12, 62, 24, 67]],
+      "rects": [[18, 78, 32, 83]],
       "mirror": "thrR",
       "mirrorLagMs": 40,
       "z": -1,
-      "pivot": [19, 62],
+      "pivot": [25, 78],
       "max": 1,
       "gap": "stretch",
       "surge": { "dy": -1 },
@@ -165,7 +169,9 @@
       "boost": { "dy": 1 },
       "hit": 1,
       "modes": { "dock": { "dy": -1 }, "warp": { "dy": -1 } },
-      "vents": [{ "at": [12, 63], "dir": "left", "size": 2 }]
+      "vents": [
+        { "at": [18, 79], "dir": "left", "size": 2 }
+      ]
     }
   ]
 }

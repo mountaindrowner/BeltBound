@@ -25,12 +25,12 @@
       "pivotAftPx": 40
     },
     "hull.helix.tern": {
-      "lengthPx": 58,
-      "pivotAftPx": 23
+      "lengthPx": 71,
+      "pivotAftPx": 29
     },
     "hull.helix.wasp": {
-      "lengthPx": 55,
-      "pivotAftPx": 21
+      "lengthPx": 67,
+      "pivotAftPx": 25
     },
     "hull.klykk.atlas": {
       "lengthPx": 97,
@@ -45,8 +45,8 @@
       "pivotAftPx": 34
     },
     "hull.pelagi.manta": {
-      "lengthPx": 60,
-      "pivotAftPx": 28
+      "lengthPx": 74,
+      "pivotAftPx": 35
     },
     "hull.ragline.chimera": {
       "lengthPx": 90,
@@ -57,24 +57,24 @@
       "pivotAftPx": 10
     },
     "hull.ragline.jackal": {
-      "lengthPx": 53,
-      "pivotAftPx": 21
+      "lengthPx": 65,
+      "pivotAftPx": 26
     },
     "hull.ragline.shade": {
-      "lengthPx": 57,
-      "pivotAftPx": 22
+      "lengthPx": 70,
+      "pivotAftPx": 28
     },
     "hull.ragline.sifter": {
-      "lengthPx": 59,
-      "pivotAftPx": 23
+      "lengthPx": 72,
+      "pivotAftPx": 29
     },
     "hull.tessel.mothership": {
       "lengthPx": 153,
       "pivotAftPx": 61
     },
     "hull.tessel.osprey": {
-      "lengthPx": 59,
-      "pivotAftPx": 23
+      "lengthPx": 72,
+      "pivotAftPx": 29
     },
     "hull.union.burro": {
       "lengthPx": 40,
@@ -101,8 +101,8 @@
       "pivotAftPx": 22
     },
     "hull.union.mule": {
-      "lengthPx": 68,
-      "pivotAftPx": 25
+      "lengthPx": 84,
+      "pivotAftPx": 32
     },
     "hull.union.titan": {
       "lengthPx": 107,
@@ -113,8 +113,8 @@
       "pivotAftPx": 70
     },
     "hull.vela.lantern": {
-      "lengthPx": 53,
-      "pivotAftPx": 20
+      "lengthPx": 65,
+      "pivotAftPx": 25
     },
     "hull.vela.needle": {
       "lengthPx": 45,

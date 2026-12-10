@@ -8,7 +8,7 @@
       "hull": 140,
       "shield": 40,
       "speed": 85,
-      "collisionRadius": 18,
+      "collisionRadius": 22,
       "weapon": {
         "dps": 9,
         "range": 150,
@@ -90,7 +90,7 @@
       "hull": 120,
       "shield": 70,
       "speed": 115,
-      "collisionRadius": 15,
+      "collisionRadius": 18,
       "weapon": {
         "dps": 11,
         "range": 170,
@@ -139,7 +139,7 @@
       "hull": 170,
       "shield": 50,
       "speed": 95,
-      "collisionRadius": 18,
+      "collisionRadius": 22,
       "weapon": {
         "dps": 12,
         "range": 220,
@@ -515,7 +515,7 @@
       "hull": 260,
       "shield": 160,
       "speed": 105,
-      "collisionRadius": 20,
+      "collisionRadius": 24,
       "weapon": {
         "dps": 12,
         "range": 190,

@@ -396,3 +396,20 @@ Owner, 2026-12-10: the resize starts with a pilot of three. Each hull redrawn at
 | `hull.helix.specter` | 76x108 (drawn 104, was 72) | candidate | same three stepped layers and long nose; brass-recessed steps, a stern fold, boxed gun flats, notched nacelles; plates now slide 2 px for running silent | owner: pending |
 | `hull.helix.leviathan` | 136x212 (drawn 210, was 145) | candidate | same ram, spine, three flats, stern, fins and six nozzles; grooved ram, studded decks, a straight side-battery face, eight turret domes, hex-stone hatch, grilled stern; signature ram 3 out, flats 2 and 3 back | owner: pending |
 | `life.hull.union.mole.*`, `life.hull.helix.specter.*`, `life.hull.helix.leviathan.*` | re-cut | candidate | same parts and moves on the new pixels; rest pose equals the sprite, 0 cracks, no holes | owner: pending |
+
+## Ship scale, the medium batch: nine hulls redrawn bigger (M7-SHIP-SCALE-MEDIUM, 2026-12-10)
+
+Owner, 2026-12-10: "Yes keep going." The pilot's method (redraw at the same pixel size, never stretched; gun spots, mounts, arcs, turning, collision and ship life redone). Evidence: `docs/testing/evidence/m7-ship-scale-medium/` (old and new at 1x and 4x, every hull at true scale, ship-life strips and tours, in-game stills).
+
+| Asset | Size | State | Author's notes (not approval) | Owner decision |
+|---|---|---|---|---|
+| `hull.vela.lantern` | 48x68 (drawn 65, was 53) | candidate | same dish, feed horn, fins and sampling arm; wider dish, big window, panelled spine, flared wing root (keeps its gun kinds) | owner: pending |
+| `hull.ragline.jackal` | 62x68 (drawn 65, was 53) | candidate | same claw boom, patched hull, stolen Vela pod and little port engine; hooked jaws, hydraulic line, hazard strip, grilled pod, bigger bell | owner: pending |
+| `hull.helix.wasp` | 54x68 (drawn 67, was 55) | candidate | same spike, prongs and stepped blades; stepped collar, gold-framed windows, longer spine; prongs a pixel further out | owner: pending |
+| `hull.ragline.shade` | 52x72 (drawn 70, was 57) | candidate | same needle nose, chevron spine, nacelle, pylon and rust engine box; more chevrons, boxed pylon, two bells | owner: pending |
+| `hull.helix.tern` | 54x72 (drawn 71, was 58) | candidate | same twin towers, dome bridge, flanks and thrusters; windows and twin barrels on the towers, ribbed flanks, brass stern deck | owner: pending |
+| `hull.ragline.sifter` | 58x74 (drawn 72, was 59) | candidate | same torch, crane clamp, ore window and odd engines; lattice boom, boxed clamp, bigger window and port bell | owner: pending |
+| `hull.tessel.osprey` | 68x74 (drawn 72, was 59) | candidate | same separate modules on the Tessel grid; bigger stone prow, lit core, slotted columns, twin-nozzle bays | owner: pending |
+| `hull.pelagi.manta` | 74x84 (drawn 74, was 60) | candidate | same swept frilled wing, mantle, mouth, barbels, siphons and tail; more veins, spots and chromatophores, riveted mantle edge | owner: pending |
+| `hull.union.mule` | 72x88 (drawn 84, was 68) | candidate | same bridge, cutter, aerial, spine, racks, crossbar and stern; bigger crates, grilled stern, larger window | owner: pending |
+| `life.hull.*.{lantern,jackal,wasp,shade,tern,sifter,osprey,manta,mule}.*` | re-cut | candidate | same parts and moves; rest pose equals the sprite; Lantern, Mule, Sifter, Shade 0 cracks; Jackal, Manta, Osprey keep HEAD's kinds of joint crack | owner: pending |

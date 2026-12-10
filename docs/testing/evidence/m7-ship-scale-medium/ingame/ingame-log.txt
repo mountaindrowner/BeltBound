@@ -1,0 +1,3 @@
+mule: player flies hull.union.mule; foe enemy.scavenger.gnat hull 45000 shield 0, 92 px off; target enemy.instance.1; game canvas 640x270 at start, 640x270 at the still; crop around the player at CSS 458,188
+skirmisher: player flies hull.union.kestrel; foe enemy.red-wake.skirmisher hull 140000 shield 40000, 74 px off; target enemy.instance.1; game canvas 640x270 at start, 640x270 at the still; crop around the foe at CSS 409,54
+console errors: none

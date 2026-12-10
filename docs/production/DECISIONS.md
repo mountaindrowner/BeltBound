@@ -1336,3 +1336,13 @@ Ticket 1 of the Worldbreaker's first version (`docs/design/worldbreaker-rock-cap
 ## 2026-12-10 — owner: resize the other 23; the largest ships get more detailing
 
 Owner, 2026-12-10, after the pilot (Play v63): "Yes keep going. The largest ships also need a bit more detailing so they're not too blocky and plain." Lead's plan: three batches side by side, each with the pilot's method (redraw, never stretch; same mount ids; ship life re-cut): mediums (9), heavies (9, plus a detail pass on the Specter), capitals (5, plus a detail pass on the Leviathan; the Worldbreaker's rock drawn as its own piece with moving jaws, which is rock-capture ticket 2). Heavies and capitals get a detailing pass: break up large flat areas with structure that has a job (panel seams, hatches, vents, windows, lights, pipes, armour layering, worn edges), within the pixel-art style gate, never noise. Sealed cores stay scan-first (lead's suggestion, owner did not object).
+
+## 2026-12-10 — ship scale, the medium batch (M7-SHIP-SCALE-MEDIUM)
+
+Under the owner's "Yes keep going" (2026-12-10). The pilot's method on the nine other mediums; agent's choices, going ahead unless the owner overrules:
+
+- **Lengths** from `docs/design/ship-scale/README.md`: Lantern 65, Jackal 65, Wasp 67, Shade 70, Tern 71, Sifter 72, Osprey 72, Manta 74, Mule 84. Redrawn, never stretched; each keeps its outline, parts and colour plan.
+- **Collision radius grows with the length** (about 23%), and so do the hostiles and scenario ships that fly these hulls: Red Wake skirmisher 22, runner 18, missile raider 22; Helix patrol corvette 24; the Tallyman and the Long Count 32.
+- **Mount kinds are kept by shaping the art, not by changing the planner:** the Lantern's first redraw turned its side guns into turrets; a narrower body between the guns, a flared wing root and a higher feed-horn collar bring back port/starboard guns and the extra promoted to the main mount. The planner and the owner's marks are unchanged.
+- **The Mule's canvas is 72x88** (a pixel of room each side) so the Union standard frame stays on the 4-px grid.
+- **Cracks:** where HEAD already had joint cracks (the Jackal's jaws and claw, the Manta's barbels and wing sweep, the Osprey's Tessel seams, which open by design) the re-cut keeps the same kinds rather than adding stretch joints; the Lantern and Shade now have none.

@@ -2,6 +2,24 @@
 
 **Phase:** M4 well under way: chapters 1–5 of the campaign and six systems (Anchor, Cinder, the Drift, Kepler, Pale, Nacre) are built, with chapter 6's mechanics (fauna, the Glassmother, the Silent Vault) ready for its missions, with several claims, chapter 4's set pieces and combat depth (damage types, shields, armour, heat, subsystems, missiles, a 42-module catalogue) (M4-01, M4-02, M4-06…M4-09, M4-13); chapters 1–3 are played by touch in the e2e (M4-05, M4-10). M5 presentation done (title and story intro, PixelLab portraits for every speaker and the title key art, PixelLab music and sound effects with the synthesis as fallback, PIP's coached tutorial, living planets). M3 complete in engineering; quality passes under way (sound, game feel and a balance harness done; balance tuning awaits an owner decision). Every M3 engineering item on the masterplan list is built (two systems, salvage, boarding and capture, contracts, faction standing, active scanning, fleet orders, the language prototype). The M3 gate (masterplan: capture and recover, multiple career paths, saves at boundaries, two systems tested) needs human play, which has not happened. **All M2 engineering tickets are done**; the M2 gate (a 1–2 hour slice played by real people on real devices) is **not passed** because **no human has played any build**. The M0/M1 gates that need people and devices also remain open.
 
+## 2026-12-10 — M7-SHIP-SCALE-MEDIUM: the nine other medium hulls redrawn bigger
+
+Owner, 2026-12-10: "Yes keep going." Branch `m7-ship-scale-medium` (from `claude/optimistic-newton-c2ems9`, 89c8b7c), the pilot's method. Nothing in `src/domain`, no save schema change. Evidence: `docs/testing/evidence/m7-ship-scale-medium/README.md`.
+
+- **Redrawn, candidate** (drawn length, nose up): Lantern 53 → 65, Jackal 53 → 65, Wasp 55 → 67, Shade 57 → 70, Tern 58 → 71, Sifter 59 → 72, Osprey 59 → 72, Manta 60 → 74, Mule 68 → 84 (`art/recipes/hulls/*.json`); same outline, parts and colours, the new pixels spent on structure; nothing stretched. The Mule's canvas is 72x88 to stay on the Union 4-px grid.
+- **What follows the hull:** the nine in `RESIZED_MARKS` (`tools/art/hardpoint-plan.ts`); hardpoint plan, main mounts, arcs and turning regenerated, only these nine entries changed; every slot id, count and mount kind as before (the Lantern needed three small shape choices to keep its side guns and its main mount). Collision radii up about 23% (Lantern 20, Jackal 25, Wasp 22, Shade 22, Tern 24, Sifter 24, Osprey 29, Manta 27, Mule 32), and the hostiles and scenario ships on these hulls with them (`content/enemies.json`, `content/scenarios.json`). No dock radius needed to change.
+- **Ship life re-cut** on the new pixels (`art/recipes/ship-life/*.json`): same parts, moves and signatures.
+- **Tools:** `tools/qa/m7-ship-scale-medium-capture.ts` (new: combat tester, the player in the Mule, the starter against the Red Wake skirmisher).
+
+### Verified
+- `npm run art:compile -- --update-hashes`; `npm run check` (validate:repo, typecheck, lint, validate:content, art:compile pass; tests: two 5 s timeouts, `tests/integration/chapter2.test.ts` "claim Dory ore" and `tests/integration/hangar.test.ts` "every hull can be bought", both files pass when re-run alone, 36/36; every other test passed); `npm run validate:repo`; `npm run build` (the usual chunk-size warning). Updated tests: sigils (the Jackal's fold), hardpoints-escort-arcs (Jackal and Sifter gun spots), combat-style-stick (one target moved off the aim line).
+- `node tools/qa/ship-life-sheet.ts` on the nine: rest pose identical to the atlas sprite on all nine. Lantern, Mule, Sifter and Shade 0 cracks; Tern and Wasp as at HEAD (tour flickers only).
+- In game (production build, headless Chromium, 1280x720, combat tester): the Mule and the skirmisher fight at 640x270; no console errors.
+- `npm run art:review` run; `art/review/portrait-candidates.png` restored (unrelated churn).
+
+### Not verified
+- Nobody has played it; not on a device. `npm run qa:capture` not run (per brief). Cracks are not 0 on the Jackal (28 moments, at most 8 px), Manta (28, at most 6 px) and Osprey (402, at most 51 px, its designed Tessel seams); HEAD had the same kinds (19, 34 and 324). Only the Mule and the Jackal seen in the running game.
+
 ## 2026-12-10 — merged M7-WORLDBREAKER-02 ticket 1 (rock capture rules, save schema 35)
 - Merged `m7-worldbreaker-rules` (d605296) on top of the resize pilot; STATUS and DECISIONS conflicts kept both sides; `content/hulls.json` merged cleanly (the Worldbreaker's grip beside the pilot's new collision sizes). `npm run check` 1803/1803 on an idle machine, `validate:repo`, `art:compile` and `npm run build` pass. Pushed. Save schema is 35.
 - No Play build: nothing in it can be seen or played until tickets 2 (art and ship life) and 3 (controls, words and tester).
