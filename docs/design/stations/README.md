@@ -30,6 +30,8 @@ A `lane` berth has an `exit` point (station-local); no other kind may. The loade
 
 The Foundry Exchange (M7-STATION-02) uses the same three kinds: nine hex pods (`hangar`, S and M, Pod 2-1 to 2-9), three cradles (`bay`, H) and the Third Arm (`clamp`, C), plus the Hopper.
 
+The Freeport (M7-STATION-03) has twelve mooring spars (`hangar`, S and M, Spar 1 to Spar 13, no Spar 4: that bracket holds the crane), the Port and Starboard Holds (`bay`, H) and two capital berths (`clamp`, C): the Yoke at the bow and the Stern Bollards. That is sixteen, the limit; the paper's fourteen spars did not fit. The Ninth has three: the Inner Landing through the ward gate (`hangar`, S and M), Outer Face West (`bay`, H) and Outer Face East (`clamp`, C).
+
 - **A rock berth** (`takesRock: true`, default false): only a ship holding a rock in its cradle is given it, and that ship is given nothing else. Every other ship never gets it. The class check ignores rock berths, so the port still needs an ordinary C berth (the Third Arm).
 - **A berth hail** (`hail: {text, short}`, at most 120 and 34 characters): shown once per visit to the sector when docking starts there (`src/application/event-news.ts`). The short form is what the toast shows.
 - A station may list up to 16 berths.
@@ -84,6 +86,16 @@ Optional kit parts (the Foundry Exchange's, M7-STATION-02; `src/render/ports/fou
 - **Furnace pour:** the crucible brightens and throws sparks every 14 s and after each rock.
 - **Tally board:** marks in threes, one per pour.
 - **Counted lamps:** a lamp may blink in counts (threes at the Foundry) and is steady while its berth is in use. Rams may be brass or steel.
+
+Optional kit parts (the Freeport's and the Ninth's, M7-STATION-03; `src/render/ports/freeport.ts` and `src/render/ports/ninth.ts`):
+
+- **Mooring lines:** a rope from a spar's tip to the ship's berth, slack with a bow while the ship comes and drawn taut in the lock.
+- **Jib crane:** a boom that swings between two angles and carries a load (the Freeport's crane swings a ring section to the scaffold, where a welder throws sparks at the seam).
+- **Dishes:** a small sprite turned toward a point the scene gives it (the Freeport's dish tracks the sector's gates), in steps of a sixteenth of a turn.
+- **Bubbles:** a box drawn with slow rising bubble pairs (the Freeport's tank).
+- **Ward aperture:** a hexagonal ward across a berth that opens a hole just wider than the incoming ship (its width plus a margin, up to the gate's size) late in the line-up, ripples as the ship passes, and closes behind it. A readout may show the width. Traffic coming in opens it fully. The Ninth's gate is one.
+- **Lamps only in use or on offer:** a lamp may be dark until its berth is in use (`onlyInUse`); it also lights when the scene offers that berth to the player (`offered`, the berth `berthFor` would give, while the ship is inside the dock reach). The Freeport's spar tips work this way: the harbour office lights the spar it will give you.
+- **A sanctum as a port:** a sanctum station whose sprite is in `SANCTUM_PORTS` (`src/render/ports/ninth.ts`) draws its body, bubble, ring and orbiters at the port's size (`SanctumGeom` in `src/render/sanctum-fx.ts`; the default is the old sanctum) and places its fixture (gate frame, beams) at `fixtureAt`. Its kit runs like any port's. The sanctum's behaviour (sigils, the PIP lines, the Codex) is unchanged. The inner landing's mouth lies outside the solid bubble and its berth inside it: only the line-up is checked against the hull, so the ship passes through the gate in the enter phase.
 
 ## 5. Camera and depth
 

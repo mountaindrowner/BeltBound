@@ -905,7 +905,7 @@ export function linePose(line: LinePart, berth: { readonly x: number; readonly y
   const hull = hullAt(line.berth, berth, cues);
   if (hull === null) return null;
   const half = hull.size[1] / 2;
-  const to: Offset = [Math.round(hull.x + Math.sin(hull.heading) * half), Math.round(hull.y - Math.cos(hull.heading) * half)];
+  const to: Offset = [Math.round(hull.x + Math.sin(hull.heading) * half) + 0, Math.round(hull.y - Math.cos(hull.heading) * half) + 0];
   if (!hull.player) return { to, run: 1, bow: cues.still ? 0 : 1 };
   const p = cues.player!;
   if (p.kind === 'docked' || p.phase === 'done') return p.kind === 'undock' ? null : { to, run: 1, bow: cues.still ? 0 : 1 };

@@ -41,7 +41,7 @@ const SPARS: readonly SparGeom[] = [
   { n: 5, bearing: 344, tip: 258, ramp: 'ragline-rust' },
   { n: 6, bearing: 356, tip: 230, ramp: 'steel' },
   { n: 7, bearing: 8, tip: 262, ramp: 'pelagi-coral' },
-  { n: 8, bearing: 20, tip: 236, ramp: 'klykk-brass' },
+  { n: 8, bearing: 18, tip: 232, ramp: 'klykk-brass' },
   { n: 9, bearing: 156, tip: 240, ramp: 'industrial-ochre' },
   { n: 10, bearing: 168, tip: 262, ramp: 'vela-alloy' },
   { n: 11, bearing: 180, tip: 228, ramp: 'ragline-rust' },

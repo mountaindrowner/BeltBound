@@ -2,6 +2,33 @@
 
 **Phase:** M4 well under way: chapters 1–5 of the campaign and six systems (Anchor, Cinder, the Drift, Kepler, Pale, Nacre) are built, with chapter 6's mechanics (fauna, the Glassmother, the Silent Vault) ready for its missions, with several claims, chapter 4's set pieces and combat depth (damage types, shields, armour, heat, subsystems, missiles, a 42-module catalogue) (M4-01, M4-02, M4-06…M4-09, M4-13); chapters 1–3 are played by touch in the e2e (M4-05, M4-10). M5 presentation done (title and story intro, PixelLab portraits for every speaker and the title key art, PixelLab music and sound effects with the synthesis as fallback, PIP's coached tutorial, living planets). M3 complete in engineering; quality passes under way (sound, game feel and a balance harness done; balance tuning awaits an owner decision). Every M3 engineering item on the masterplan list is built (two systems, salvage, boarding and capture, contracts, faction standing, active scanning, fleet orders, the language prototype). The M3 gate (masterplan: capture and recover, multiple career paths, saves at boundaries, two systems tested) needs human play, which has not happened. **All M2 engineering tickets are done**; the M2 gate (a 1–2 hour slice played by real people on real devices) is **not passed** because **no human has played any build**. The M0/M1 gates that need people and devices also remain open.
 
+## 2026-12-10 — M7-STATION-03: the Freeport and the Ninth as ports
+
+Third batch on the Dock Nine system (`docs/design/stations/README.md`), from the paper (`docs/design/stations/station-looks-2026-12.md` §4.3, §4.4). Branch `m7-station-03` (from 60e09e1). No save schema change (still 35), no state added, docking never saved. Evidence: `docs/testing/evidence/m7-station-03/README.md`. Choices: DECISIONS 2026-12-10 "station batch 3: the Freeport and the Ninth as ports".
+
+- **The Freeport redrawn as a Free Compact port, candidate.** `station.compact.freeport-port` is 522x539 at scale 1; with the Yoke and the Stern Bollards (separate, always shown) the port is about 640 px long. It has:
+  - a patchwork ring whose sections borrow other peoples' building looks (Helix, Vela, ochre, rust, steel, coral, Klykk, plain plate), with a scaffold gap;
+  - twelve numbered mooring spars pointing every way (S, M);
+  - the old ore carrier through the middle, with the Port and Starboard Holds (H), a market hold with awnings and lamp strings, humstone cells, a pod and a tank;
+  - the Yoke at the bow and the Stern Bollards (C);
+  - a jib crane on Spar 4's bracket.
+
+  Drawn by `tools/art/freeport-port.ts` through the shared painter. The old `station.compact.freeport` is kept but no longer placed. The sigil shop, the broker and every contact stay where they were; one rock under the new hull (`asteroid.139`) is lifted.
+- **The Ninth is a port and still a sanctum.** Moved to (-700, -2000). Its tower is regrown 1.5 times (`station.sanctum.ninth-body`) in a 176 bubble, with the fixture `station.sanctum.ninth-port`: a ward gate over the Inner Landing (S, M), two beams with Outer Face West (H) and Outer Face East (C). Drawn by `tools/art/ninth-port.ts` from the sanctum's own shapes. Held-Chord, the hail, the four sigils, the PIP lines and the Codex are unchanged (`tests/integration/sanctum.test.ts` updated for the place and size only). No saved world position changes: station places are content, undock re-places from the berth, and the rock layout ignores sanctums.
+- **Moving parts, render only (optional kit parts in `src/render/station-life.ts`, drawn by `src/render/station-rig.ts`):**
+  - Mooring lines from spar tips, slack as the ship comes, taut in the lock.
+  - The harbour office lights the spar it will give you (`offered`); spar lamps are dark otherwise unless a ship is moored there.
+  - The jib crane swings a ring section to the scaffold, where a welder throws sparks.
+  - A dish turns toward the sector's gates; tank bubbles rise.
+  - The Ninth's hex ward opens a hole just wider than the ship (its width plus 6, up to the gate), ripples as it passes and closes behind it, with a width readout. Traffic coming in opens it fully.
+  - The sanctum's bubble, ring and orbiters drawn at the port's size (`SanctumGeom` in `src/render/sanctum-fx.ts`; other sanctums unchanged).
+
+  All of these are still under Reduce motion. Work craft and moored hulls come from each kit; traffic goes round both hulls.
+- **Words:** sixteen and three berth names in content (candidate). The Freeport harbour-office hail is a draft, not wired (`narrative/passes/2026-12-10-station-batch-3-words.md`).
+- **Tests:** `tests/integration/freeport-port.test.ts` (12), `tests/integration/ninth-port.test.ts` (10), `tests/unit/station-parts-03.test.ts` (7); every class S, M, H and C docks and undocks at both ports without touching the hull; rocks, contacts and lanes checked. The R5 test lists both new ports.
+- **Verified:** `npm run art:compile -- --update-hashes`; `npm run check` (148 files, 1948/1948); `validate:repo`; `build`; `node tools/qa/m7-station-03-capture.ts` (not `qa:capture`), phone and PC, no console errors, every image looked at; `npm run art:review` (portrait sheet restored).
+- **Not verified:** no human play, no device, no sound; motion judged only from captured frames. The atlas is near full (1908 of 2048 rows); batch 4 will likely need a second atlas page.
+
 ## 2026-12-10 — Play build v67 (Crown Watch, Crossing Customs and the Foundry Exchange as ports)
 
 Session branch 4ac1e34 (batch 1 merge 5e9f1da, batch 2 merge 4ac1e34) published as Play v67 (artifact 99SGKqtmknEJKorZkW9kMq, version 67). Lead verification on the session branch: `npm run art:compile -- --update-hashes` (no hash drift), `npm run check` 145 files 1919/1919, validate:repo 10492 files ok, build ok. After batch 1 alone: 143 files 1896/1896. Evidence images from both batches were looked at by the lead (old-vs-new sheets, the lane lock, Crown Watch Bay Two, the Foundry tugs).

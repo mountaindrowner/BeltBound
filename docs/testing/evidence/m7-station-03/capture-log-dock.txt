@@ -1,0 +1,20 @@
+ninth phone 1 approach at -760,-1330: line ""; actions dock(off) "DOCK" title="Fly closer"
+ninth phone 2 prompt at -470,-1960: line "Cleared for Inner Landing"; actions dock "DOCK" title="Cleared for Inner Landing"
+ninth phone 3 berth berth.ninth.inner-landing; SKIP while docking: line "Docking at Inner Landing"; actions skip-dock "SKIP" title="Docking at Inner Landing"; toasts: last "" shown as "" (now hidden)
+ninth phone 3 autopilot: phases dock:lineup > dock:enter > dock:lock > docked; 153 ticks (5.10 s of game), 5.36 s wall
+ninth phone 4 docked at station.drift.ninth
+ninth phone 5-6 undock: phases undock:release > undock:out > undock:turn > free; 92 ticks; ship at -700,-1636 heading 3.14
+ninth pc 1 approach at -760,-1330: line ""; actions dock(off) "DOCK" title="Fly closer"
+ninth pc 2 prompt at -470,-1960: line "Cleared for Inner Landing"; actions dock "DOCK" title="Cleared for Inner Landing"
+ninth pc 3 berth berth.ninth.inner-landing; SKIP while docking: line "Docking at Inner Landing"; actions skip-dock "SKIP" title="Docking at Inner Landing"; toasts: last "" shown as "" (now hidden)
+ninth pc 3 autopilot: phases dock:lineup > dock:enter > dock:lock > docked; 149 ticks (4.97 s of game), 5.06 s wall
+ninth pc 4 docked at station.drift.ninth
+ninth pc 5-6 undock: phases undock:release > undock:out > undock:turn > free; 82 ticks; ship at -700,-1637 heading 3.14
+sheets: old Freeport 104x104 (x2 = 208x208), port body 522x539 plus yoke and bollards
+scale sheet freeport: Kestrel (S, 40x48) at Spar 11 (-274,0) turned 1 quarter(s)
+scale sheet freeport: Titan (H, 112x148) at Port Hold (-108,-232) turned 1 quarter(s)
+scale sheet freeport: Dominion (C, 192x288) at The Yoke (0,-462) turned 2 quarter(s)
+scale sheet ninth: Kestrel (S, 40x48) at Inner Landing (0,162) turned 0 quarter(s)
+scale sheet ninth: Titan (H, 112x148) at Outer Face West (-110,320) turned 0 quarter(s)
+scale sheet ninth: Dominion (C, 192x288) at Outer Face East (146,390) turned 0 quarter(s)
+console errors: none

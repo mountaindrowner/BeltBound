@@ -502,3 +502,20 @@ Paper: `docs/design/stations/station-looks-2026-12.md` §4.2. Drawn by the track
 | claws, chase lights, lamps, sparks, tally marks, belt chunks (drawn in code) | 1 to 3 px strokes | candidate | three-fingered claws on every pod, the Third Arm and the Hopper; amber lamps that blink in threes; red lamps on the capital berths; palette ramps only | owner: pending |
 
 `station.klykk.foundry-exchange` (96 px) is unchanged; it is now used only in the old-against-new sheet. The body is 510x453, under the paper's "576": the claws, the booms and the Third Arm's reach go past it, and the berths did not need more. The station recipe limit stays at 544.
+
+## The Freeport and the Ninth as ports (M7-STATION-03, 2026-12-10)
+
+Paper: `docs/design/stations/station-looks-2026-12.md` §4.3 and §4.4. Drawn by the tracked generators `tools/art/freeport-port.ts` and `tools/art/ninth-port.ts` from the berth geometry in `src/render/ports/freeport.ts` and `src/render/ports/ninth.ts`, with the shared brush (`tools/art/lib/port-paint.ts`, which gained a `Z` glyph). Evidence: `docs/testing/evidence/m7-station-03/` (old against new at 1x and 2x, scale sheets, every class at both ports, the ports in the running game). No PixelLab, no paid calls.
+
+| Asset | Size | State | What it is | Review |
+| --- | --- | --- | --- | --- |
+| `station.compact.freeport-port` | 522x539, scale 1 | candidate | Free Compact port on an old ore carrier: a patchwork ring whose sections each borrow a maker's look (Helix white, Vela, ochre, rust, steel, coral, Klykk brass, plain plate), a scaffold gap, twelve numbered mooring spars pointing every way, the carrier with the Port and Starboard Holds, a market hold with awnings and lamp strings, humstone cells, a pod, a tank, the crane's foot and stack, PORT/STBD/FREEPORT stencils | owner: pending |
+| `station.compact.freeport-port.yoke` | 55x48 | candidate | the bow yoke where a capital is clamped (always shown; reaches past the body) | owner: pending |
+| `station.compact.freeport-port.bollards` | 51x32 | candidate | the stern bollards for a second capital (always shown) | owner: pending |
+| `station.compact.freeport-port.section` | 27x17 | candidate | a ring section on the jib crane's hook, swung to the scaffold | owner: pending |
+| `station.compact.freeport-port.dish` | 19x12 | candidate | a dish that turns toward the sector's gates | owner: pending |
+| `station.sanctum.ninth-body` | 95x161 | candidate | the Ninth's tower regrown at 1.5 times from the sanctum shape, NINTH carved on the plinth | owner: pending |
+| `station.sanctum.ninth-port` | 419x140 | candidate | the Ninth's fixture under the bubble: the ward gate's hex frame with emitter stones, the landing rails, two beams with struts and hazard ends, stencils (APERTURE, M, PERIOD 61 S, PITCH 432 HZ) | owner: pending |
+| mooring lines, jib boom, sparks, tank bubbles, ward aperture, readout, lamps (drawn in code) | 1 to 3 px | candidate | ropes from spar tips that go taut in the lock; spar lamps lit when offered or in use; a hex ward that opens to the ship's width; the bubble, ring and orbiters at the Ninth's size | owner: pending |
+
+`station.compact.freeport` (104 px) and `station.sanctum.ninth` are unchanged; the old Freeport is used only in the old-against-new sheet, and the old Ninth shape is the source the new tower is grown from. The Freeport's body is held under the 544 px recipe ceiling; the Yoke and bollards make the port about 640 px long, as the paper asks. The Freeport reuses Dock Nine's clamp head.
