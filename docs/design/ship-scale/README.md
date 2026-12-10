@@ -42,3 +42,14 @@ They are a one-off review render (a scratch script, not a project tool); regener
 4. **Stations and home buildings:** separate question. Either draw stations bigger than any ship that docks there (around 200 or more, as multi-part sprites), or accept that stations and buildings are shown smaller than life.
 
 Rough cost: 3 to 6 hours a hull to enlarge and re-cut its moving parts, about 40 to 70 hours for the 12 hulls named in step 2. Stations are a separate estimate. Nothing is resized yet.
+
+## Growth factors (owner asked, 2026-12-10)
+
+Lengths, so the screen area grows by the square (1.5 times longer is about 2.25 times the area).
+
+- **Class to class, typical ship (median):** Small 40, Medium 57.5, Heavy 89, Capital 163.5. Small to Medium x1.44, Medium to Heavy x1.55, Heavy to Capital x1.84. Uneven: it speeds up at the top.
+- **At the class borders:** biggest Small to smallest Medium (Kestrel 48 to Mole 51) x1.06; biggest Medium to smallest Heavy (Mule 68 to Specter 72) x1.06; biggest Heavy to smallest Capital (Titan 107 to Leviathan 145) x1.36. Only the capitals are a clear step.
+- **Ship to ship,** all 31 by length: x1.07 a step on average.
+- **Inside a class,** smallest to biggest: Small x1.85, Medium x1.33, Heavy x1.49, Capital x1.23.
+
+**A cheaper rule than the proposal above:** a steady x1.65 per class for the typical ship (about 37, 61, 101, 166; the capitals already fit), and the smallest ship of a class at least 15% longer than the biggest of the class below. Today that is broken only by six ships, each by a few pixels: Mole 51, Lantern 53, Jackal 53 and Wasp 55 (to 56 or more), Specter 72 and Dredger 81 (to 83 or more). About 20 to 30 hours, against 40 to 70 for the larger regrow.
