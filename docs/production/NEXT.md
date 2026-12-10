@@ -10,7 +10,8 @@ Done: sound (synthesised prototype cues, music layers, mixer, measured levels); 
 
 - The owner wants more early-to-mid-tier ships: more variations and more options before the late game. Each unique ship gets its own hand-made motion, like the Jackal's ("that's our secret sauce").
 - The rule for all of it (DECISIONS 2026-12-10): ships move as "dynamic, practical, logical things", never "JPEGs that just are dragged". Every move has a job in the world; a hull is done only when it moves.
-- Before a ticket: a short roster paper (which tiers are thin, roughly 4 to 8 new hulls, a role and one signature move each), then an owner-approved art batch for the hulls. Not started.
+- **Roster paper written (M7-ROSTER-01, branch `m7-roster-01`, candidate):** `docs/design/roster-early-mid-2026-12.md`. Seven ships from the masterplan's planned families, one per maker: Ox (Union tug), Murmur (Morrow scout), Bell (Quor precision miner), Claw (Varkuun brawler), Bloom (Glubbi hot-work ship), Vow (Klykk escort), Rookery (Nimbri missile ship), each with a signature move and its reason; about 155 working hours for all seven. Owner: three questions in its section 4 (first batch, where they are sold, one small rule per ship).
+- Next on a yes: the first batch, Murmur, Bell and Vow (already drawn; about 67 hours with review), hand-drawn with no PixelLab. Alongside or first: ship life for the seven early and mid ships that do not move yet (Mole, Sifter, Dredger, Shade, Tern, Atlas, Specter; about 20 hours).
 
 ## M7-ART-01 wiring follow-ups (2026-12-07)
 

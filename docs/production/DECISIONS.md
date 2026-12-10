@@ -1236,3 +1236,13 @@ Owner, 2026-12-10: "I wanted them to feel like dynamic ships. Like dynamic, prac
 - **Unique ships get unique motion.** A hull the player can tell apart by name gets at least one move only it makes (like the Jackal's), drawn by hand in its manifest, not only the shared modes.
 - **A ship is not finished until it moves.** A new hull counts as done only with its ship-life manifest (modes, vents, its own move) and evidence in a capture, the same as its art.
 - **More early and mid-tier ships** are wanted (more variety and choice before the late game). Recorded for later in NEXT and ROADMAP step 3; no ticket yet, and new hull art needs an owner-approved art batch.
+
+## 2026-12-10 — early and mid-tier roster paper (M7-ROSTER-01)
+
+Lead's brief: a short roster paper before any ship ticket (NEXT, "Later (owner 2026-12-10)"). Paper only; nothing in content, art or code changed. Agent's choices, proposals until the owner answers the paper's questions (`docs/design/roster-early-mid-2026-12.md` §4):
+
+- **No new scope:** the seven proposals are families the masterplan already plans (v1.1 §6): Pebble (proposed name Ox, since "Pebble" is already the pebble mite), Murmur, Bell, Claw, Bloom, Vow and Rookery. Makers picked where the masterplan leaves them open: Ox to Union Works, Claw to the Varkuun yards.
+- **Chapters:** Murmur and Bell move from the masterplan's chapter 2 to chapter 3, sold at Freeport, the first neutral market (the Morrow and Quor first appear in the Drift).
+- **Hand drawing, no PixelLab:** five of the seven reuse their candidate recipes from M0-06b; the Ox and Claw would be drawn by hand like every hull so far.
+- **Picture:** `tools/art/roster-sketches.ts` draws the line-up (`docs/design/roster-early-mid/`) from the existing recipes and two flat sketches; a design tool, never run by npm scripts, touching no game file.
+
