@@ -53,3 +53,24 @@ Lengths, so the screen area grows by the square (1.5 times longer is about 2.25 
 - **Inside a class,** smallest to biggest: Small x1.85, Medium x1.33, Heavy x1.49, Capital x1.23.
 
 **A cheaper rule than the proposal above:** a steady x1.65 per class for the typical ship (about 37, 61, 101, 166; the capitals already fit), and the smallest ship of a class at least 15% longer than the biggest of the class below. Today that is broken only by six ships, each by a few pixels: Mole 51, Lantern 53, Jackal 53 and Wasp 55 (to 56 or more), Specter 72 and Dredger 81 (to 83 or more). About 20 to 30 hours, against 40 to 70 for the larger regrow.
+
+## The bigger step (owner, 2026-12-10: "Let's increase that factor a bit. I think ships aren't really bigger")
+
+Lead's pick: **about x1.75 per class** for the typical ship (it was x1.44 to x1.84, uneven), and a clear jump at every class border (x1.24 to x1.29, was x1.06). Small ships stay as they are; each other class keeps its order and spreads over a new range:
+
+| Class | Now | New | Typical |
+|---|---|---|---|
+| Small | 26 to 48 | 26 to 48 | 40 |
+| Medium | 51 to 68 | 62 to 84 | 70 (x1.76) |
+| Heavy | 72 to 107 | 104 to 146 | 124 (x1.77) |
+| Capital | 145 to 178 | 185 to 240 | 215 (x1.73) |
+
+Per ship (now to new): Mole 51→62, Lantern 53→65, Jackal 53→65, Wasp 55→67, Shade 57→70, Tern 58→71, Sifter 59→72, Osprey 59→72, Manta 60→74, Mule 68→84; Specter 72→104, Dredger 81→115, Bastion 84→118, Reliquary 86→121, Hearth 88→123, Chimera 90→126, Hammerhead 94→130, Nomad 96→133, Atlas 97→134, Titan 107→146; Leviathan 145→185, Mothership 153→198, Meridian One 162→213, Forge Ark 165→218, Worldbreaker 173→232, Dominion 178→240.
+
+Mock-ups (ships stretched only to show size, not the real art): `target-lineup-by-class.png`, `target-on-screen-3x.png`.
+
+What it brings with it:
+- **All 26 medium, heavy and capital hulls are redrawn bigger** with more detail (never stretched), and their gun spots, main mounts, collision sizes and ship-life parts redone. Rough cost: medium 4 h, heavy 6 h, capital 8 h to draw, plus 1 to 2 h each to re-cut the moving parts: about 190 h. The motion designs (each ship's moves and reasons) carry over.
+- **Capitals fill most of the 270-pixel screen height.** Flying or fighting one needs the view to widen for big ships (the camera can already widen in whole steps, `src/render/flight-camera.ts`; it is switched off today).
+- **Stations would be smaller than a heavy** (Dock Nine 96 against a 104 to 146 heavy) unless they grow too; that stays a separate question.
+- Suggested order: a pilot of three (one medium, one heavy, one capital) redrawn and seen in the game before the rest.
