@@ -2,6 +2,20 @@
 
 **Phase:** M4 well under way: chapters 1–5 of the campaign and six systems (Anchor, Cinder, the Drift, Kepler, Pale, Nacre) are built, with chapter 6's mechanics (fauna, the Glassmother, the Silent Vault) ready for its missions, with several claims, chapter 4's set pieces and combat depth (damage types, shields, armour, heat, subsystems, missiles, a 42-module catalogue) (M4-01, M4-02, M4-06…M4-09, M4-13); chapters 1–3 are played by touch in the e2e (M4-05, M4-10). M5 presentation done (title and story intro, PixelLab portraits for every speaker and the title key art, PixelLab music and sound effects with the synthesis as fallback, PIP's coached tutorial, living planets). M3 complete in engineering; quality passes under way (sound, game feel and a balance harness done; balance tuning awaits an owner decision). Every M3 engineering item on the masterplan list is built (two systems, salvage, boarding and capture, contracts, faction standing, active scanning, fleet orders, the language prototype). The M3 gate (masterplan: capture and recover, multiple career paths, saves at boundaries, two systems tested) needs human play, which has not happened. **All M2 engineering tickets are done**; the M2 gate (a 1–2 hour slice played by real people on real devices) is **not passed** because **no human has played any build**. The M0/M1 gates that need people and devices also remain open.
 
+## 2026-12-10 — M7-WORLDBREAKER-01: catching and delivering whole rocks (paper)
+
+Owner, 2026-12-10: "the one with the meteor in the mandibles should have special features to capture and deliver qualifiable meteoroids etc". Branch `m7-worldbreaker-02` (from `claude/optimistic-newton-c2ems9`, c1bcd4c; a first attempt was lost to a restart). Paper only: no code, content, art or save change.
+
+- **The paper:** `docs/design/worldbreaker-rock-capture-2026-12.md`. The Worldbreaker clamps a whole, uncut rock (up to a boulder, the size its picture holds) and carries it: sell it whole at a station (same market quote and price drop as its ore), crush it into the hold on the move with its four jaw cutters, or later fill a whole-rock contract or park it at the home rock as a drone-mined node. Costs: one at a time, slower and wider turns by weight, a steady clamp heat draw, the tools busy, the rock takes hits from ahead and cracks. No new money: a rock is worth only its units. Motion: jaws open to the rock's width, clamp to its outline and lock, the rock settles forward when braking and lags in turns, the cutters grind it down, and the dock hand-over is one slow push across the apron.
+- **Effort:** first version 3 build tickets (domain with save schema 35, art and ship life with the rock taken out of the hull picture, UI and tester); the full idea 4 more. No hour figures (DECISIONS 2026-12-10).
+- **Owner questions:** three in its section 6 (what "qualifiable" means, meteoroids only or up to a boulder, the Worldbreaker as a chapter 7 capital choice).
+
+### Verified
+- Every fact read from `content/hulls.json`, `content/sectors.json`, `content/resources.json`, `content/contracts.json`, `art/recipes/hulls/worldbreaker.json` and the domain code (`rocks.ts`, `rock-looks.ts`, `new-game.ts`, `contracts.ts`, `drones.ts`, `colony.ts`, `commands.ts` `RecoverWreck`, `save-codec.ts` schema 34) and the masterplan (v1.0 §5, §6, §8, §11, 7.2, 8.3).
+
+### Not verified
+- No balance run; all numbers are drafts. `npm run validate:repo` ok. `npm run check`, `npm run build` and `npm run qa:capture` not run (docs only, no game change; no `node_modules` in this checkout).
+
 ## 2026-12-10 — M7-SHIP-LIFE-POLISH: hostile cues, leaning attachments, one-pixel holes
 
 Branch `m7-ship-life-polish` (from `claude/optimistic-newton-c2ems9`, a8fd9f6). Render only: nothing in `src/domain`, no save schema change, no manifest or art change (art hashes unchanged). Evidence and before/after tables: `docs/testing/evidence/m7-ship-life-polish/README.md`.

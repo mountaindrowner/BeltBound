@@ -6,6 +6,11 @@ Bounded tasks in priority order. The phase order above these tickets is in `docs
 
 Done: sound (synthesised prototype cues, music layers, mixer, measured levels); game feel (shake, flashes, explosions, HUD pulses, Reduce motion). Done: balance harness and findings (`docs/balance/FINDINGS.md`); accessibility (text size, ore legend) and a frame-time baseline in the busiest scenes (`docs/testing/evidence/performance.md`). Next once the owner decides the retune: apply it and rerun `npm run balance`; then device performance runs (needs phones).
 
+## Worldbreaker rock capture (owner 2026-12-10, paper M7-WORLDBREAKER-01)
+
+- **Paper written (branch `m7-worldbreaker-02`, nothing built):** `docs/design/worldbreaker-rock-capture-2026-12.md`. The Worldbreaker clamps whole rocks and carries them to sell whole, crush on the move, fill a contract or park at the home rock. Owner: three questions in its section 6.
+- Next on a yes: the first version, 3 tickets: (1) domain: cradle content, `GrabRock`, `ReleaseRock`, `CrushRock`, sell whole, weight, heat, cracking, save schema 35 with migration and fixture; (2) art and ship life: the rock taken out of the hull picture and the jaws made moving parts, best done with the capital's bigger redraw; (3) UI and tester: GRAB / LET GO, CRUSH, the card line, a tester rock field, browser evidence. Then home berths, whole-rock contracts, carrying further, and the campaign hand-over.
+
 ## Later (owner 2026-12-10): more early and mid-tier ships, each moving its own way
 
 - The owner wants more early-to-mid-tier ships: more variations and more options before the late game. Each unique ship gets its own hand-made motion, like the Jackal's ("that's our secret sauce").
