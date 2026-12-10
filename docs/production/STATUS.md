@@ -2,6 +2,11 @@
 
 **Phase:** M4 well under way: chapters 1–5 of the campaign and six systems (Anchor, Cinder, the Drift, Kepler, Pale, Nacre) are built, with chapter 6's mechanics (fauna, the Glassmother, the Silent Vault) ready for its missions, with several claims, chapter 4's set pieces and combat depth (damage types, shields, armour, heat, subsystems, missiles, a 42-module catalogue) (M4-01, M4-02, M4-06…M4-09, M4-13); chapters 1–3 are played by touch in the e2e (M4-05, M4-10). M5 presentation done (title and story intro, PixelLab portraits for every speaker and the title key art, PixelLab music and sound effects with the synthesis as fallback, PIP's coached tutorial, living planets). M3 complete in engineering; quality passes under way (sound, game feel and a balance harness done; balance tuning awaits an owner decision). Every M3 engineering item on the masterplan list is built (two systems, salvage, boarding and capture, contracts, faction standing, active scanning, fleet orders, the language prototype). The M3 gate (masterplan: capture and recover, multiple career paths, saves at boundaries, two systems tested) needs human play, which has not happened. **All M2 engineering tickets are done**; the M2 gate (a 1–2 hour slice played by real people on real devices) is **not passed** because **no human has played any build**. The M0/M1 gates that need people and devices also remain open.
 
+## 2026-12-10 — Play build v60 (ship life 03: 16 hulls move, one signature move each)
+- Merged `m7-roster-01` (b09bd25, paper only) and `m7-ship-life-03` (edc061d); STATUS and DECISIONS conflicts kept both sides. `npm run check` 1748/1748, `validate:repo`, `art:compile` and `npm run build` pass. Pushed.
+- Published Play v60 (artifact 99SGKqtmknEJKorZkW9kMq). 16 hulls move (15 flown plus the Taproot concept); the heavy batch (M7-SHIP-LIFE-04) is still in progress.
+- Not verified: nobody has played it; not on a device; no browser smoke test of the published page.
+
 ## 2026-12-10 — M7-ROSTER-01: early and mid-tier roster paper
 
 Owner, 2026-12-10: "we need some more early to mid-tier ships. More variations, more options. But we want the unique ships to have unique animations just like you have on the Jackal." Branch `m7-roster-01` (from `claude/optimistic-newton-c2ems9`, 0f11f8a). Paper only: no content, art recipe, code or save change.
