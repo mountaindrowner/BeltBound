@@ -1,0 +1,11 @@
+hull.helix.wasp: 12 parts (spike, nozL, nozR, core, mandL, mandR, bladeL, bladeR, flatL, flatR, outerL, outerR), pad 2 px
+rest pose vs atlas sprite: identical
+rest: rest
+accelerating: spike dy-1; mandL lean-1; mandR lean+1; bladeL dy-1; bladeR dy-1; flatL dy-1; flatR dy-1; outerL dy-1; outerR dy-1
+braking: spike dy+1; mandL lean+1; mandR lean-1; bladeL lean+1; bladeR lean-1; flatL dx-1; flatR dy-1
+turning left: nozL dx-1; nozR dx-1; bladeL dx+1; bladeR dx+1; flatL dx+1
+turning right: nozL dx+1; nozR dx+1; bladeL dx-1; bladeR dx-1; flatL dx-1
+hit: rest
+idle breath: mandR lean-1
+damaged: outerL dy+1 lean-1
+reduce motion: rest pose held on every frame

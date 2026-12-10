@@ -1,0 +1,120 @@
+{
+  "note": "Jackal (Ragline, Red Wake rigging) ship life, M7-SHIP-LIFE-02. The boarding raider cut into its own parts: the port boarding claw (its two jaws, its housing and the strut down to the shoulder joint), the bent mast, the oversized stolen starboard engine pod with its struts, the small port engine and the patched tail plate; the bow, cockpit, drive column and shoulder joint are the core (the main gun sits on the drive column, on the core). Asymmetric, so nothing is mirrored. Moves are whole pixels at full strength; y runs toward the stern. Candidate art until the owner approves it.",
+  "approval": "candidate",
+  "hull": "hull.ragline.jackal",
+  "feel": {
+    "note": "Red Wake salvage build: loose and rattly. A soft spring with very little damping, drawn on twos, so bolted-on parts overshoot and shake before they settle; every part keeps its own lag, the big stolen pod first and the claw last, so the two sides never agree.",
+    "hz": 3.2,
+    "damping": 0.2,
+    "hold": 2,
+    "stick": 0.05,
+    "turnFull": 2.2,
+    "accelFull": 150
+  },
+  "parts": [
+    {
+      "id": "jawL",
+      "note": "The outer jaw of the claw: rides the claw, opens a pixel when braking (ready to grab) and works open and shut at idle.",
+      "rects": [[0, 0, 5, 5]],
+      "with": "claw",
+      "z": 2,
+      "brake": { "dx": -1 },
+      "idle": { "move": { "dx": -1 }, "periodMs": 2300, "phase": 0 }
+    },
+    {
+      "id": "jawR",
+      "note": "The inner jaw: the mirror of the outer one's moves, so the claw opens and snaps shut.",
+      "rects": [[11, 0, 16, 5]],
+      "with": "claw",
+      "z": 2,
+      "brake": { "dx": 1 },
+      "idle": { "move": { "dx": 1 }, "periodMs": 2300, "phase": 0 }
+    },
+    {
+      "id": "arm",
+      "note": "The strut from the claw housing down to the shoulder joint: rides the claw and stretches along its move, so the claw stays on its arm.",
+      "rects": [[7, 14, 15, 19]],
+      "with": "claw",
+      "z": 1,
+      "gap": "stretch"
+    },
+    {
+      "id": "claw",
+      "note": "The port boarding claw and its housing with the cracked stone (the claw's tools ride it), the long outrigger: reaches a pixel forward speeding up and sits back slowing down, swings about its shoulder to the outside of a turn, last of all, and rocks two pixels on a hit; folds back a pixel to dock.",
+      "rects": [[0, 0, 16, 9], [0, 10, 15, 13]],
+      "lagMs": 140,
+      "z": 2,
+      "pivot": [16, 21],
+      "max": 3,
+      "gap": "stretch",
+      "surge": { "dy": -1 },
+      "brake": { "dy": 1 },
+      "turn": { "lean": 2 },
+      "strafe": { "lean": 1 },
+      "dock": { "dx": 1, "dy": 1 },
+      "hit": 2
+    },
+    {
+      "id": "mast",
+      "note": "The bent mast behind the cockpit: whips to the outside of a turn, sways at idle and shakes on a hit, long after the hull.",
+      "rects": [[32, 0, 36, 8], [34, 9, 36, 9]],
+      "lagMs": 120,
+      "z": 1,
+      "pivot": [35, 10],
+      "max": 2,
+      "gap": "stretch",
+      "turn": { "lean": 2 },
+      "strafe": { "lean": 1 },
+      "hit": 1,
+      "idle": { "move": { "lean": 1 }, "periodMs": 3100, "phase": 0.2 }
+    },
+    {
+      "id": "pod",
+      "note": "The oversized stolen engine pod on the starboard side with its struts (its two gun mounts and the cracked pod stone ride it): first to answer, a pixel forward speeding up and back slowing down, out to the side in a turn, kicks on a boost and idles rough.",
+      "rects": [[36, 15, 49, 53], [35, 21, 35, 28], [35, 35, 35, 39]],
+      "lagMs": 20,
+      "z": 1,
+      "pivot": [42, 34],
+      "max": 2,
+      "gap": "stretch",
+      "surge": { "dy": -1 },
+      "brake": { "dy": 1 },
+      "turn": { "dx": -1 },
+      "strafe": { "dx": -1 },
+      "boost": { "dy": 1 },
+      "hit": 2,
+      "idle": { "move": { "dy": 1 }, "periodMs": 2300, "phase": 0.5 }
+    },
+    {
+      "id": "port",
+      "note": "The small port engine on its stub strut: a beat late on everything, kicks on a boost and sputters at idle out of step with the big pod; badly damaged it hangs crooked and jerks.",
+      "rects": [[8, 32, 14, 49], [15, 37, 16, 39]],
+      "lagMs": 100,
+      "z": 1,
+      "pivot": [12, 36],
+      "max": 2,
+      "gap": "stretch",
+      "surge": { "dy": -1 },
+      "brake": { "dy": 1 },
+      "turn": { "dx": -1 },
+      "strafe": { "dx": -1 },
+      "boost": { "dy": 1 },
+      "damage": { "dy": 1, "lean": -1 },
+      "hit": 1,
+      "idle": { "move": { "dy": 1 }, "periodMs": 1700, "phase": 0 }
+    },
+    {
+      "id": "patch",
+      "note": "The patched tail plate under the drive column: rattles a pixel on a boost, a shot and a hit, a frame after the hull.",
+      "rects": [[17, 40, 31, 44]],
+      "lagMs": 60,
+      "z": 1,
+      "pivot": [24, 40],
+      "max": 1,
+      "gap": "stretch",
+      "boost": { "dy": 1 },
+      "recoil": { "dy": 1 },
+      "hit": 1
+    }
+  ]
+}

@@ -1,0 +1,65 @@
+{
+  "note": "Pipit (Vela Dynamics) ship life, M7-SHIP-LIFE-02. The courier cut into its own parts: the two big engine nacelles with their thrusters and the swept fairings that join them to the spine, and the centre thruster; the spine and its cargo pod are the core (the main gun sits on the spine, on the core). Moves are whole pixels at full strength; y runs toward the stern. Candidate art until the owner approves it.",
+  "approval": "candidate",
+  "hull": "hull.vela.pipit",
+  "feel": {
+    "note": "Vela Dynamics, a starter courier: quick and tidy like the Needle, a touch softer so a new pilot sees every move. A stiff spring drawn on ones with a single small overshoot; the starboard nacelle a frame after the port.",
+    "hz": 5.2,
+    "damping": 0.5,
+    "hold": 1,
+    "stick": 0,
+    "turnFull": 2.4,
+    "accelFull": 170
+  },
+  "parts": [
+    {
+      "id": "fairL",
+      "note": "The swept fairing between spine and nacelle: rides the nacelle and stretches along its move, so the nacelle never comes away.",
+      "rects": [[7, 20, 10, 25]],
+      "mirror": "fairR",
+      "with": "nacL",
+      "z": 0,
+      "gap": "stretch"
+    },
+    {
+      "id": "nozL",
+      "note": "The thruster mouth under the nacelle (its bell rides the nacelle itself): rides it and opens a pixel each side on a boost.",
+      "rects": [[1, 32, 8, 34]],
+      "mirror": "nozR",
+      "with": "nacL",
+      "z": -1,
+      "pivot": [5, 31],
+      "boost": { "flare": 1 }
+    },
+    {
+      "id": "nacL",
+      "note": "The engine nacelle (its gun mounts ride it): clicks a pixel forward speeding up and a pixel back slowing down, gimbals with a turn (its stern swings out) and slides to the outside, ticks a pixel at idle out of step with the other, tucks in to dock; badly damaged, the port nacelle sags crooked.",
+      "rects": [[1, 11, 8, 19], [1, 20, 6, 31], [7, 26, 8, 31]],
+      "mirror": "nacR",
+      "mirrorLagMs": 30,
+      "mirrorPhase": 0.5,
+      "z": -1,
+      "pivot": [5, 20],
+      "max": 2,
+      "gap": "stretch",
+      "surge": { "dy": -1 },
+      "brake": { "dy": 1 },
+      "turn": { "dx": -1, "lean": 1 },
+      "strafe": { "dx": -1 },
+      "boost": { "dy": 1 },
+      "dock": { "dx": 1 },
+      "damage": { "dy": 1, "lean": -1 },
+      "hit": 1,
+      "idle": { "move": { "dy": 1 }, "periodMs": 2000, "phase": 0 }
+    },
+    {
+      "id": "nozC",
+      "note": "The centre thruster mouth under the spine: opens a pixel each side on a boost.",
+      "rects": [[10, 32, 17, 34]],
+      "z": -1,
+      "pivot": [14, 31],
+      "max": 1,
+      "boost": { "flare": 1 }
+    }
+  ]
+}

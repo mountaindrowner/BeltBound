@@ -1,0 +1,5 @@
+idle: tick 139, heading 0.00 rad, speed 0.0
+accelerating: tick 52, heading 0.00 rad, speed 31.6
+braking: tick 93, heading 0.00 rad, speed 80.3
+turning: tick 82, heading 0.70 rad, speed 139.0
+console errors: none

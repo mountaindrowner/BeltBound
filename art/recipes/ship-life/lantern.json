@@ -1,0 +1,78 @@
+{
+  "note": "Lantern (Vela Dynamics) ship life, M7-SHIP-LIFE-02. The survey ship cut into its own parts: the forward sensor dish with its feed horn (its two tool mounts ride it), the two folded swept fins, the sampling arm to starboard and the two thruster mouths; the neck, the teardrop hull and its tail are the core (the main gun sits on the hull, on the core). Moves are whole pixels at full strength; y runs toward the stern. Candidate art until the owner approves it. Supersedes the recipe's old dish pose frames while ship life is on.",
+  "approval": "candidate",
+  "hull": "hull.vela.lantern",
+  "feel": {
+    "note": "Vela Dynamics survey ship: graceful. A slow, well-damped spring drawn on ones with no overshoot; long lags carry each move out from the hull to the fins, the dish and last the arm, so a stop flows through the ship like cloth settling.",
+    "hz": 2.2,
+    "damping": 0.85,
+    "hold": 1,
+    "stick": 0,
+    "turnFull": 2.2,
+    "accelFull": 150
+  },
+  "parts": [
+    {
+      "id": "dish",
+      "note": "The sensor dish and feed horn on their neck: under thrust its middle leads a pixel while the rims hold (it billows forward); slowing, its middle sinks back a pixel and the rims stay (it cups); it swings to the outside of a turn, floats up a pixel at idle, lowers onto its neck to dock and is knocked askew by a hit. It stretches from the neck, never comes away.",
+      "rects": [[9, 0, 30, 11]],
+      "lagMs": 90,
+      "z": 1,
+      "pivot": [20, 12],
+      "max": 2,
+      "gap": "stretch",
+      "surge": { "dy": -1, "sweep": 1 },
+      "brake": { "dy": 1, "sweep": -1 },
+      "turn": { "dx": -1 },
+      "strafe": { "dx": -1 },
+      "dock": { "dy": 1 },
+      "damage": { "dx": 1, "sweep": 1 },
+      "hit": 1,
+      "idle": { "move": { "dy": -1 }, "periodMs": 4200, "phase": 0 }
+    },
+    {
+      "id": "finL",
+      "note": "The folded swept fin (a utility mount rides it): each column further from the hull moves further, so the tip leads a pixel forward under thrust and trails two back when braking; in a turn the outer fin drags back and the inner one eases forward; both breathe a pixel together at idle, like a slow wingbeat; badly damaged, the port fin droops.",
+      "rects": [[4, 31, 13, 42], [14, 37, 15, 42]],
+      "mirror": "finR",
+      "mirrorLagMs": 40,
+      "mirrorPhase": 0.08,
+      "lagMs": 150,
+      "z": 1,
+      "pivot": [16, 37],
+      "max": 2,
+      "surge": { "sweep": -1 },
+      "brake": { "sweep": 2 },
+      "turn": { "sweep": 1 },
+      "dock": { "sweep": -1 },
+      "damage": { "sweep": 1 },
+      "idle": { "move": { "sweep": 1 }, "periodMs": 4400, "phase": 0.25 }
+    },
+    {
+      "id": "arm",
+      "note": "The sampling arm to starboard with its cutter tip: last to answer, a pixel forward under thrust and back slowing down, folds in to dock and sways gently at idle.",
+      "rects": [[25, 14, 29, 20]],
+      "lagMs": 200,
+      "z": 1,
+      "pivot": [25, 21],
+      "max": 1,
+      "gap": "stretch",
+      "surge": { "dy": -1 },
+      "brake": { "dy": 1 },
+      "dock": { "dx": -1, "dy": 1 },
+      "hit": 1,
+      "idle": { "move": { "lean": 1 }, "periodMs": 3100, "phase": 0.6 }
+    },
+    {
+      "id": "nozL",
+      "note": "The thruster mouth: opens a pixel each side on a boost.",
+      "rects": [[12, 50, 19, 52]],
+      "mirror": "nozR",
+      "mirrorLagMs": 20,
+      "z": -1,
+      "pivot": [16, 50],
+      "max": 1,
+      "boost": { "flare": 1 }
+    }
+  ]
+}

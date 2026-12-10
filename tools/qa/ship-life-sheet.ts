@@ -1,5 +1,5 @@
 /**
- * node tools/qa/ship-life-sheet.ts [out-dir] [frames-dir]   (requires a prior `npm run art:compile`)
+ * node tools/qa/ship-life-sheet.ts [out-dir] [frames-dir | -] [ship,ship,...]   (requires a prior `npm run art:compile`)
  *
  * Ship life evidence (M7-SHIP-LIFE), offline from the compiled atlas: public/assets/registry.json and life.png are
  * read as the game reads them, and each ship is flown through a fixed script by the same pure rules the game runs
@@ -8,7 +8,9 @@
  *   hit, the idle breath, and badly damaged (stage-2 scorch, the hanging part), side by side on the game backdrop;
  * - `<ship>-moves.txt`: each moment's pixel moves per part, and checks: the rest frame is the atlas sprite exactly,
  *   every frame is palette-only with hard alpha, Reduce motion holds the rest pose;
- * - with `frames-dir`: a numbered PNG per frame of the whole tour (30 fps, 3x) for tools/qa/ship-life-gif.py.
+ * - with `frames-dir`: a numbered PNG per frame of the whole tour (30 fps, 3x) for tools/qa/ship-life-gif.py;
+ * - with more than one ship: `contact-sheet-1x.png`, every ship's moments at game size, one row per ship.
+ * `-` skips the tour frames; the ship list (short names) picks ships, all of them by default (M7-SHIP-LIFE-02).
  * The pixels are the sprite's own colours (the game also lights them by the sector's star). Read-only.
  */
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -22,15 +24,27 @@ import { Raster } from '../art/lib/raster.ts';
 const ROOT = resolve(import.meta.dirname, '../..');
 const ASSETS = join(ROOT, 'public/assets');
 const OUT = resolve(process.argv[2] ?? join(ROOT, 'docs/testing/evidence/m7-ship-life'));
-const FRAMES = process.argv[3] ? resolve(process.argv[3]) : null;
+const FRAMES = process.argv[3] && process.argv[3] !== '-' ? resolve(process.argv[3]) : null;
+const PICK = process.argv[4] ? new Set(process.argv[4].split(',')) : null;
 mkdirSync(OUT, { recursive: true });
 
-const SHIPS: readonly [string, string][] = [
+const ALL_SHIPS: readonly [string, string][] = [
   ['kestrel', 'ship.kestrel.base'],
   ['needle', 'hull.vela.needle'],
   ['manta', 'hull.pelagi.manta'],
   ['taproot', 'hull.chantry.taproot'],
+  // M7-SHIP-LIFE-02: the next eight flown hulls, small and medium first.
+  ['burro', 'hull.union.burro'],
+  ['gnat', 'hull.ragline.gnat'],
+  ['pipit', 'hull.vela.pipit'],
+  ['jackal', 'hull.ragline.jackal'],
+  ['lantern', 'hull.vela.lantern'],
+  ['mule', 'hull.union.mule'],
+  ['wasp', 'hull.helix.wasp'],
+  ['osprey', 'hull.tessel.osprey'],
 ];
+const SHIPS = ALL_SHIPS.filter(([short]) => PICK === null || PICK.has(short));
+if (SHIPS.length === 0) throw new Error(`no ship matches ${process.argv[4]}`);
 
 const registry = JSON.parse(readFileSync(join(ASSETS, 'registry.json'), 'utf8')) as AssetRegistry;
 const lifeAtlas = Raster.fromPng(readFileSync(join(ASSETS, registry.life!.image)));
@@ -159,6 +173,8 @@ function onBackdrop(r: Raster, scale: number): Raster {
 }
 
 const NC = 5;
+/** Each ship's 1x moments, for the contact sheet. */
+const contact: { short: string; frames: Raster[] }[] = [];
 for (const [short, id] of SHIPS) {
   const meta = registry.sprites[id];
   if (!meta?.life) throw new Error(`${id} has no ship life in the registry`);
@@ -193,6 +209,7 @@ for (const [short, id] of SHIPS) {
   still.fly(600, { turn: 2.4, hit: true, reduced: true, stage: 2 }, () => (moved += still.life.shown.some((v) => v !== 0) ? 1 : 0));
   lines.push(`reduce motion: ${moved === 0 ? 'rest pose held on every frame' : `${moved} frames moved`}`);
   writeFileSync(join(OUT, `${short}-moves.txt`), lines.join('\n') + '\n');
+  contact.push({ short, frames: frames.map((f) => f.r) });
 
   for (const scale of [1, 4]) {
     const gap = scale === 1 ? 4 : 12;
@@ -234,4 +251,22 @@ for (const [short, id] of SHIPS) {
     f.fly(700, { hit: true }, grab);
     f.fly(1800, {}, grab);
   }
+}
+
+if (contact.length > 1) {
+  // The contact sheet: one row per ship at game size, its name on the left, the moments in MOMENTS order.
+  const gap = 4;
+  const label = 4 * Math.max(...contact.map((c) => c.short.length)) + gap;
+  const cell = Math.max(...contact.flatMap((c) => c.frames.map((f) => f.width)));
+  const rows = contact.map((c) => Math.max(...c.frames.map((f) => f.height)));
+  const sheet = new Raster(gap + label + MOMENTS.length * (cell + gap), gap + rows.reduce((n, h) => n + h + gap, 0));
+  sheet.fill(PANEL);
+  let y = gap;
+  contact.forEach((c, i) => {
+    drawText(sheet, c.short.toUpperCase(), gap, y + Math.floor(rows[i]! / 2) - 2, LABEL);
+    c.frames.forEach((f, k) => sheet.blit(onBackdrop(f, 1), gap + label + k * (cell + gap) + Math.floor((cell - f.width) / 2), y + Math.floor((rows[i]! - f.height) / 2)));
+    y += rows[i]! + gap;
+  });
+  writeFileSync(join(OUT, 'contact-sheet-1x.png'), sheet.toPng());
+  console.log(`contact sheet: ${contact.length} ships -> ${join(OUT, 'contact-sheet-1x.png')}`);
 }

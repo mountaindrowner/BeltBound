@@ -21,7 +21,7 @@ import {
   type PlumeCells,
 } from './ship-fx.ts';
 import { choosePose, lampOn, recoilOffset, REST_ANIM, shiftAt, stepAnim, type AnimMemory } from './ship-anim.ts';
-import { atRest, composeLife, createLife, lifeOwners, lifePaint, lifeShifts, poseKey, restLife, stepLife, type LifeLayer, type LifePaint, type LifeState } from './ship-life.ts';
+import { atRest, composeLife, createLife, lifeMountShift, lifeOwners, lifePaint, lifeShifts, poseKey, restLife, stepLife, type LifeLayer, type LifePaint, type LifeState } from './ship-life.ts';
 import { MAGIC_FIRE, PRISM, type MagicKind } from './magic-palette.ts';
 import { plotLine } from './magic-shapes.ts';
 import { ShipMagicPieces } from './ship-magic-layer.ts';
@@ -686,8 +686,12 @@ export class ShipFx {
     return this.poseName;
   }
 
-  /** A ship-local mount point moved with its part in this pose (for guns drawn as their own sprites). */
+  /**
+   * A ship-local mount point moved with its part in this pose (for guns drawn as their own sprites). A living hull
+   * (M7-SHIP-LIFE) moves it with the part that owns the pixel the gun is seated on, lean and sweep included.
+   */
   mountShift(x: number, y: number): { dx: number; dy: number } {
+    if (this.life && this.lifeSheet) return this.lifePose ? lifeMountShift(this.life, this.lifeSheet.owner, this.lifeSheet.size, this.meta.pivot, x, y) : { dx: 0, dy: 0 };
     return shiftAt(this.pose, x, y);
   }
 

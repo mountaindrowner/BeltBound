@@ -1,8 +1,9 @@
 # Ship life: the ship itself moves
 
 Status: design proposal and showcase, version 2, candidate art. Built into the game for the Kestrel, Needle, Manta and
-Taproot by M7-SHIP-LIFE (2026-12-09): the manifests are `art/recipes/ship-life/`, the runtime `src/render/ship-life.ts`
-(see docs/production/STATUS.md). The page here stays the hand-timed reference.
+Taproot by M7-SHIP-LIFE (2026-12-09), and for the Burro, Gnat, Pipit, Jackal, Lantern, Mule, Wasp and Osprey by
+M7-SHIP-LIFE-02 (2026-12-10, section 4b): the manifests are `art/recipes/ship-life/`, the runtime
+`src/render/ship-life.ts` (see docs/production/STATUS.md). The page here stays the hand-timed reference.
 
 Owner, 2026-12-07: "one of the best things that you've done, which is adding moving animations around the ships and
 animating the ships whenever they move … Let's consider that for every ship. Different interactions create different
@@ -117,6 +118,50 @@ the bolted engine, and the trunk. Its four roots are its own and stay; its viole
 - Hit: trunk jolt, plate rattles in its rivets, prongs shiver. Mine: laser slides forward and chatters, prongs grip.
 - Dock: prongs fold in, crystals lie flat, roots curl up. Idle: prongs nod, the carved sigils pulse.
 - Damaged: the left prong hangs crooked and wobbles; one root goes limp; the sigil glow stutters.
+
+## 4b. The second eight (M7-SHIP-LIFE-02, built, candidate)
+
+Cut from each compiled sprite into its own parts (manifests in `art/recipes/ship-life/`); every gun and tool mount rides
+the part whose pixels it is seated on, and every main gun sits on the core. Evidence:
+`docs/testing/evidence/m7-ship-life-02/`. One line per hull on its character, then mode moves its parts would suit, for
+the motion v2 pass (not built):
+
+- **Burro** (Union Works, S): a slow hauler with heavy, settling cargo. Its twelve cages ride in three tiers a side that
+  answer fore to aft a beat apart, push forward on a burn, slide back under the bumper bar on a stop (the aft tier a
+  pixel too far, then settling) and shift a pixel now and then at idle; the fork prongs reach and the thrusters tuck.
+  Mode ideas: cargo tiers sag a pixel when the hold is full; the fork prongs splay open and chatter when mining; the
+  thrusters fold in under the bar when docking.
+- **Gnat** (Ragline scavengers, S): twitchy and light. The welded cannon boom flicks and kicks on every shot, the
+  bolted scrap plate rattles a beat late and hangs off its bolts when damaged, the one thruster tucks; everything snaps,
+  overshoots and jitters back. Mode ideas: in combat the boom jitters a pixel between shots; the plate lifts a pixel
+  like a hackle on a target lock; when scanning the boom swings slowly side to side.
+- **Pipit** (Vela Dynamics, S): the starter courier, quick and tidy. Its two nacelles click a pixel forward and back,
+  gimbal in turns and tick out of step at idle, the swept fairings stretch with them and the three thruster mouths open
+  a pixel on a boost. Mode ideas: in cruise the nacelles settle a pixel in and hold; when docking they fold in and the
+  fairings flatten; the centre thruster mouth breathes in warp spool-up.
+- **Jackal** (Ragline, Red Wake, M): asymmetric and scrappy. The port boarding claw is the long outrigger: it swings
+  about its shoulder late in turns, its jaws open on a stop and work open and shut at idle; the stolen starboard pod
+  answers first, the little port engine a beat late and sputtering, the mast whips and the patched tail plate rattles;
+  the two sides never agree. Mode ideas: the claw reaches out and its jaws snap when boarding or mining; the pod judders
+  a pixel when its heat vents; the mast swings to point while scanning.
+- **Lantern** (Vela Dynamics, M): graceful. No overshoot, long lags: the dish billows forward on a burn and cups on a
+  stop, the swept fins lead and trail by their tips and breathe together like a slow wingbeat, the sampling arm answers
+  last and sways. Mode ideas: when scanning the dish sweeps side to side and the fins fan open; the arm reaches forward
+  two pixels when sampling or mining; the dish stows onto its neck and the fins fold in when docking.
+- **Mule** (Union Works, M): the heaviest hauler yet. Five tiers of racks a side answer one after another down the
+  spine, so a burn or a stop runs through the cargo like a wave and the end tiers swing too far before settling; the
+  cutter reaches, the aerial twitches, the thruster pairs tuck. Mode ideas: each rack sags a pixel as the hold fills,
+  tier by tier; the cutter telescopes and chatters when mining; on docking the racks settle in sequence, aft first.
+- **Wasp** (Helix Forge, M): rigid, stepped on a clock. Fully damped, on threes, each part clicks with no overshoot,
+  nose to tail: the spike extends and recoils with its gun, the mandibles close on a burn and splay on a stop and tick
+  in turn at idle, the fore blades and stepped flats click out as air brakes, the outer blades step out of turns and the
+  thruster mouths gimbal. Mode ideas: in combat the mandibles open and the outer blades lock a pixel out; the flats
+  click open in steps as heat vents; the spike retracts fully and the blades fold for warp.
+- **Osprey** (Tessel Assembly, M): modules on a grid. Every move ripples from the centre column out to the wingtips
+  and stern, module by module; slowing, the wing bays and tips slide out a pixel and open their seams like air brakes,
+  and at idle the modules breathe apart a pixel in a slow outward wave; the drone pods drop like bay doors. Mode ideas:
+  the drone pods open and drop a pixel when launching drones; the side modules slide apart to show the trace light when
+  scanning; the whole grid closes up a pixel toward the spine for warp.
 
 Controls: ship picker, Left, Thrust, Right, Brake, Fire, Hit, Mine (Scan on the Needle), and toggles for Dock,
 Damaged, Reduce motion and Auto demo. Left is the game's 1x size on this screen, right is enlarged. The page reads

@@ -1,0 +1,11 @@
+hull.tessel.osprey: 15 parts (sideL, sideR, wingL, wingR, sternL, sternR, sternC, core, prow, upL, upR, podL, podR, tipL, tipR), pad 2 px
+rest pose vs atlas sprite: identical
+rest: rest
+accelerating: sideL dy-1; sideR dy-1; wingL dy-1; wingR dy-1; sternL dy-1; sternR dy-1; sternC dy-1; prow dy-1; upL dy-1; upR dy-1; podL dy-1; podR dy-1; tipL dy-1; tipR dy-1
+braking: sideL dy+1; sideR dy+1; wingL dx-1 dy+1; wingR dx+1; sternL dy+1; sternR dy+1; sternC dy+1; prow dy+1; upL dy+1; upR dy+1; podL dy+1; podR dy+1; tipL dx-1
+turning left: sideL dx+1; sideR dx+1; wingL dx+1; wingR dx+1; sternL dx-1; sternR dx-1; upL dx+1; upR dx+1; tipL dx+1; tipR dx+1
+turning right: sideL dx-1; sideR dx-1; wingL dx-1; wingR dx-1; sternL dx+1; sternR dx+1; upL dx-1; upR dx-1; tipL dx-1; tipR dx-1
+hit: sideL dx-1; sternL dx-1; sternR dx-1; upR dx-1
+idle breath: sideR dx+1; wingR dx+1; upR dx+1; podR dy+1; tipR dx+1
+damaged: tipL dy+1
+reduce motion: rest pose held on every frame

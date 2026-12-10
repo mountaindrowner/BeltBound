@@ -2763,15 +2763,20 @@ export class FlightScene extends Phaser.Scene {
     return fit;
   }
 
-  /** A kit's drawn parts as extents: its base fixed to the hull, its gun at every angle its arcs allow (`arcs`; null: fixed). */
-  private kitParts(seated: SeatedKit, ax: number, ay: number, baseDrawn: boolean, arcs: readonly ArcDef[] | null): ExtentPart[] | null {
+  /**
+   * A kit's drawn parts as extents: its base fixed to the hull, its gun at every angle its arcs allow (`arcs`; null:
+   * fixed). On a hull with moving parts (M7-SHIP-LIFE-02) a kit rides the part it is seated on, so it is also taken as
+   * far as that hull's parts may move each way (`reach`, the life pad), like the hull itself.
+   */
+  private kitParts(seated: SeatedKit, ax: number, ay: number, baseDrawn: boolean, arcs: readonly ArcDef[] | null, reach = 0): ExtentPart[] | null {
     const out: ExtentPart[] = [];
+    const shifts: readonly (readonly [number, number])[] = reach === 0 ? [[0, 0]] : [[0, 0], [-reach, 0], [reach, 0], [0, -reach], [0, reach]];
     for (const [part, turns] of [[baseDrawn ? seated.base : null, false], [seated.gun, true]] as const) {
       if (part === null) continue;
       const mask = this.spriteMask(part.sprite);
       if (mask === null) return null;
       const angles = turns && arcs !== null ? sweepAngles((a) => arcsContain(arcs, a), gunPose(arcs, null).aim) : [0];
-      out.push({ mask, pivot: part.pivot, x: ax, y: ay, angles });
+      for (const [sx, sy] of shifts) out.push({ mask, pivot: part.pivot, x: ax + sx, y: ay + sy, angles });
     }
     return out;
   }
@@ -2803,7 +2808,7 @@ export class FlightScene extends Phaser.Scene {
       const armed = shipStats(game.content, game.state);
       for (const k of this.kits) {
         const arcs = k.mount === null || !k.aims ? null : (armed.weapons.find((w) => w.slot === k.slot)?.arcs ?? game.content.combat.mounts[k.mount].arcs);
-        const more = this.kitParts(k.seated, k.ax, k.ay, true, arcs);
+        const more = this.kitParts(k.seated, k.ax, k.ay, true, arcs, this.shipMeta.life?.pad ?? 0);
         if (more === null) return null;
         parts.push(...more);
       }
@@ -2828,7 +2833,7 @@ export class FlightScene extends Phaser.Scene {
         const seated = seatedKit(registry.sprites, k.kit, slot?.seat, null);
         const baseDrawn = seated.base !== null && !(slot?.seat?.on === 'top' && seated.gun !== null);
         const gun = seated.gun !== null && /^weapon-\d+$/.test(a.id);
-        const more = this.kitParts(seated, a.x, a.y, baseDrawn, gun ? this.hostileGunArcs(def, a.x, a.y) : null);
+        const more = this.kitParts(seated, a.x, a.y, baseDrawn, gun ? this.hostileGunArcs(def, a.x, a.y) : null, meta.life?.pad ?? 0);
         if (more === null) return null;
         parts.push(...more);
       }

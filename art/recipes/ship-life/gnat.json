@@ -1,0 +1,63 @@
+{
+  "note": "Gnat (Ragline scavengers) ship life, M7-SHIP-LIFE-02. The swarm skiff cut into its own parts: the welded autocannon boom on the starboard side, the scrap plate bolted over the port side and the one thruster; the stolen cockpit pod and its bare rails are the core (the main gun sits on the pod, on the core). Asymmetric, so nothing is mirrored. Moves are whole pixels at full strength; y runs toward the stern. Candidate art until the owner approves it.",
+  "approval": "candidate",
+  "hull": "hull.ragline.gnat",
+  "feel": {
+    "note": "Scavenger swarm skiff: twitchy and light. A stiff spring with very little damping, drawn on ones, so every part snaps to its pixel, overshoots and jitters back; the bolted plate answers a beat after the welded boom.",
+    "hz": 8,
+    "damping": 0.22,
+    "hold": 1,
+    "stick": 0,
+    "turnFull": 2.6,
+    "accelFull": 200
+  },
+  "parts": [
+    {
+      "id": "boom",
+      "note": "The autocannon boom welded to the starboard rail (two gun mounts ride it): flicks a pixel forward speeding up and back slowing down, its muzzle end swings out of a turn (a lean about its root), kicks back on every shot and twitches at idle.",
+      "rects": [[17, 0, 21, 17]],
+      "z": 1,
+      "pivot": [19, 18],
+      "max": 2,
+      "gap": "stretch",
+      "surge": { "dy": -1 },
+      "brake": { "dy": 1 },
+      "turn": { "lean": 1 },
+      "strafe": { "dx": -1 },
+      "recoil": { "dy": 1 },
+      "hit": 2,
+      "idle": { "move": { "lean": 1 }, "periodMs": 1100, "phase": 0 }
+    },
+    {
+      "id": "plate",
+      "note": "The scrap plate bolted over the port side, with its chipped stone and the port gun: a beat late on every move, it rattles on a hit and on a stop; badly damaged it hangs off its bolts.",
+      "rects": [[3, 8, 7, 19], [8, 9, 12, 11], [8, 18, 10, 19]],
+      "lagMs": 50,
+      "z": 1,
+      "pivot": [8, 14],
+      "max": 1,
+      "gap": "stretch",
+      "surge": { "dy": -1 },
+      "brake": { "dy": 1 },
+      "turn": { "dx": -1 },
+      "strafe": { "dx": -1 },
+      "damage": { "dy": 1, "lean": -1 },
+      "hit": 1,
+      "idle": { "move": { "dy": 1 }, "periodMs": 1500, "phase": 0.4 }
+    },
+    {
+      "id": "thr",
+      "note": "The one standard thruster: tucks a pixel up under the pod under thrust, drops back braking, kicks on a boost and gimbals a pixel into a turn.",
+      "rects": [[8, 21, 15, 25]],
+      "z": -1,
+      "pivot": [12, 23],
+      "max": 1,
+      "gap": "stretch",
+      "surge": { "dy": -1 },
+      "brake": { "dy": 1 },
+      "turn": { "dx": 1 },
+      "boost": { "dy": 1 },
+      "hit": 1
+    }
+  ]
+}

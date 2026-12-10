@@ -1,0 +1,11 @@
+hull.ragline.jackal: 9 parts (core, arm, mast, pod, port, patch, jawL, jawR, claw), pad 3 px
+rest pose vs atlas sprite: identical
+rest: rest
+accelerating: arm dy-1; pod dy-1; port dy-1; jawL dy-1; jawR dy-1; claw dy-1
+braking: arm dy+1; pod dy+1; port dy+1; jawL dx-1 dy+1; jawR dx+1 dy+1; claw dy+1
+turning left: arm lean-2; mast lean-2; pod dx+1; port dx+1; jawL lean-2; jawR lean-2; claw lean-2
+turning right: arm lean+2; mast lean+2; pod dx-1; port dx-1; jawL lean+2; jawR lean+2; claw lean+2
+hit: arm dx-2; mast dx-1; port dx-1; patch dx-1; jawL dx-2; jawR dx-2; claw dx-2
+idle breath: port dy+1; jawL dx-1; jawR dx+1
+damaged: port dy+1 lean-1
+reduce motion: rest pose held on every frame
