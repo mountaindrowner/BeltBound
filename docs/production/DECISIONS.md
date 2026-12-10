@@ -1296,3 +1296,12 @@ Under the owner's rule (every moving part has a job; unique ships get unique mot
 - **No flare on the Leviathan and Mothership nozzle banks:** their six mouths share outlines, so a flare notches them; they kick back on a boost instead.
 - **The shared "reaches every mode" test** waits each hull's own mode shift plus its latest part's lag (with the old margin), instead of a flat 1.3 s that only fitted lighter makers. It checks the same poses; it is not looser for any hull already in it.
 - **Render and art data only:** nothing in `src/domain`, no save schema change, no runtime change.
+
+## 2026-12-10 — owner: yes to boulders, the Worldbreaker in chapter 7, and the resize pilot
+
+Owner, 2026-12-10, "Yes all 3", to:
+1. **The Worldbreaker grabs any whole rock up to a boulder,** not only meteoroids: small ones are quick and light, boulders pay most and slow the ship most (`docs/design/worldbreaker-rock-capture-2026-12.md`).
+2. **The Worldbreaker becomes a fourth choice for chapter 7's capital project,** beside the Forge Ark, Leviathan and Mothership, so rock capture is played in the story, not only after it. Recorded for when chapter 7 is built (it is not built without the owner).
+3. **The resize starts with a pilot of three:** Mole (51 to 62), Specter (72 to 104) and Leviathan (145 to 210), redrawn bigger with more detail at the sizes in `docs/design/ship-scale/README.md` (capitals 210 to 280), and shown in the game before the other 23.
+
+Lead: the Worldbreaker's first version (3 tickets) goes ahead after these answers, starting with the game rules (ticket 1); its art ticket waits for the Worldbreaker's bigger redraw.
