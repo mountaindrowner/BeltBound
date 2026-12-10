@@ -2,6 +2,11 @@
 
 **Phase:** M4 well under way: chapters 1–5 of the campaign and six systems (Anchor, Cinder, the Drift, Kepler, Pale, Nacre) are built, with chapter 6's mechanics (fauna, the Glassmother, the Silent Vault) ready for its missions, with several claims, chapter 4's set pieces and combat depth (damage types, shields, armour, heat, subsystems, missiles, a 42-module catalogue) (M4-01, M4-02, M4-06…M4-09, M4-13); chapters 1–3 are played by touch in the e2e (M4-05, M4-10). M5 presentation done (title and story intro, PixelLab portraits for every speaker and the title key art, PixelLab music and sound effects with the synthesis as fallback, PIP's coached tutorial, living planets). M3 complete in engineering; quality passes under way (sound, game feel and a balance harness done; balance tuning awaits an owner decision). Every M3 engineering item on the masterplan list is built (two systems, salvage, boarding and capture, contracts, faction standing, active scanning, fleet orders, the language prototype). The M3 gate (masterplan: capture and recover, multiple career paths, saves at boundaries, two systems tested) needs human play, which has not happened. **All M2 engineering tickets are done**; the M2 gate (a 1–2 hour slice played by real people on real devices) is **not passed** because **no human has played any build**. The M0/M1 gates that need people and devices also remain open.
 
+## 2026-12-10 — Play build v58 (main guns on top, all round)
+- Merged `m7-main-guns` (aacd6ef) cleanly. `npm run check` 1728/1728, `npm run build` and `validate:repo` pass. Save schema is 34.
+- Published Play v58 (artifact 99SGKqtmknEJKorZkW9kMq).
+- Not verified: nobody has played it; not on a device; no browser smoke test of the published page.
+
 ## 2026-12-10 — M7-MAIN-GUNS: a main gun on top of every ship, save schema 34
 
 Owner, 2026-12-09: "main guns should always be mounted on top so that they can shoot from every direction, and auto guns can go on the sides or other portions on top. But every ship should have like a middle section that is for main gun or main guns. Let's keep the different variants of combat and just change this so I can have a more consistent firing experience." Branch `m7-main-guns` (from `claude/optimistic-newton-c2ems9`, 2758ae2). All placement and art changes are candidate (ART_REVIEW).
