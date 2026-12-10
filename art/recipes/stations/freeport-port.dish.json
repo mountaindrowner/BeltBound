@@ -1,0 +1,59 @@
+{
+  "id": "station.compact.freeport-port.dish",
+  "assetVersion": 1,
+  "kind": "station",
+  "approval": "candidate",
+  "description": "The Freeport mast's dish (M7-STATION-03): a shallow steel bowl and its feed with a red tip, facing north; it turns to each gate in turn. Pivot at the mast. Drawn by tools/art/freeport-port.ts (M7-STATION-03); moves in src/render/station-life.ts.",
+  "forward": "north",
+  "manufacturer": "freeport-compact",
+  "size": [
+    19,
+    12
+  ],
+  "pivot": [
+    9,
+    9
+  ],
+  "mirror": false,
+  "outline": {
+    "ramp": "space-navy",
+    "tone": 0
+  },
+  "legend": {
+    "A": {
+      "ramp": "hazard-red",
+      "tone": 3,
+      "shade": "flat"
+    },
+    "B": {
+      "ramp": "steel",
+      "tone": 2,
+      "shade": "flat"
+    },
+    "C": {
+      "ramp": "steel",
+      "tone": 4,
+      "shade": "flat"
+    },
+    "D": {
+      "ramp": "steel",
+      "tone": 1,
+      "shade": "flat"
+    }
+  },
+  "rows": [
+    "...................",
+    "...................",
+    ".........A.........",
+    ".........B.........",
+    ".......CBBBB.......",
+    ".....CCCBBBBBB.....",
+    "....CCCCBBBBBBB....",
+    "...CCCCCBBBBBBBD...",
+    "..CCCCCCBBBBBBBDD..",
+    "..CCCC.......BBDD..",
+    "..C.............D..",
+    "..................."
+  ],
+  "anchors": []
+}

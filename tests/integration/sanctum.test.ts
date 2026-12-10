@@ -14,6 +14,7 @@ import { isSanctum, portsOf, sanctumRefitBlocker, stationCharted, stepSanctums }
 import type { GameEvent, GameState } from '../../src/domain/state.ts';
 import { enterSector } from '../../src/domain/world.ts';
 import { SCANNER_RANGE, stepWorld } from '../../src/domain/world-step.ts';
+import { stationCircles } from '../../src/domain/docking.ts';
 import { assertInvariants, cmd, must, openWorld, rawContent } from './helpers.ts';
 
 /**
@@ -46,7 +47,9 @@ function docked(): GameState {
 describe('the Ninth in content', () => {
   it('is a sanctum in the Glass Shoal at the concept position, kept by Held-Chord, selling exactly the four sigils', () => {
     expect(SHOAL.id).toBe('sector.drift.glass-shoal');
-    expect(ninth).toMatchObject({ kind: 'sanctum', x: -700, y: -2200, collisionRadius: 88, sprite: 'station.sanctum.ninth', hangar: [], repairPricePerHull: 0 });
+    // Built as a port (M7-STATION-03): moved 200 north into a clearer patch, its bubble twice the size, its content
+    // sprite the ward gate (the turning body is drawn with it: src/render/ports/ninth.ts).
+    expect(ninth).toMatchObject({ kind: 'sanctum', x: -700, y: -2000, collisionRadius: 176, sprite: 'station.sanctum.ninth-port', hangar: [], repairPricePerHull: 0 });
     expect(ninth.sanctum).toMatchObject({ keeper: 'Held-Chord', species: 'species.quor' });
     expect(ninth.moduleShop).toEqual(SIGILS);
     expect(Object.keys(ninth.market)).toEqual([]);
@@ -72,8 +75,17 @@ describe('the Ninth in content', () => {
 
   it('keeps the Glass Shoal rock fields where they were and the Ninth clear of rocks', () => {
     const rocks = generateSectorRocks(content, SHOAL.id);
-    const nearest = Math.min(...rocks.map((r) => Math.hypot(r.x - ninth.x, r.y - ninth.y)));
-    expect(nearest).toBeGreaterThan(ninth.dockRadius + 40);
+    // As a port (M7-STATION-03) its dock reach is wider than the patch: every rock clears its hull, and every berth
+    // and mouth by the widest ship it takes (two rocks lie inside the reach, well off every approach).
+    const widest = { S: 17, M: 32, H: 58, C: 113 } as const;
+    for (const r of rocks) {
+      for (const c of stationCircles(ninth)) expect(Math.hypot(r.x - c.x, r.y - c.y), r.id).toBeGreaterThan(c.radius + r.radius + 40);
+      for (const b of ninth.berths) {
+        const w = Math.max(...b.classes.map((k) => widest[k]));
+        for (const [x, y] of [[b.x, b.y], [b.mouthX, b.mouthY]] as const) expect(Math.hypot(r.x - ninth.x - x, r.y - ninth.y - y), `${r.id} ${b.id}`).toBeGreaterThan(w + r.radius + 30);
+      }
+    }
+    expect(rocks.filter((r) => Math.hypot(r.x - ninth.x, r.y - ninth.y) < ninth.dockRadius).map((r) => r.id).sort()).toEqual(['asteroid.279', 'asteroid.604']);
     // The layout ignores sanctums: the same rocks as content without the Ninth (saves store rocks as changes to it).
     const raw = rawContent();
     const file = raw.sectors as { sectors: { stations: { id: string }[] }[] };

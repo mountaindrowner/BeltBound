@@ -1,6 +1,8 @@
 import { FOUNDRY_KIT } from './ports/foundry-exchange.ts';
 import { CROSSING_CUSTOMS_KIT } from './ports/crossing-customs.ts';
 import { CROWN_WATCH_KIT } from './ports/crown-watch.ts';
+import { FREEPORT_KIT } from './ports/freeport.ts';
+import { NINTH_KIT } from './ports/ninth.ts';
 import { HELIX_GATE_KIT } from './ports/helix-gate.ts';
 
 /**
@@ -123,6 +125,8 @@ export interface LampPart {
   readonly unless?: string;
   /** Only while the player's ship is docking, moored or leaving here (a window lights for you). */
   readonly forPlayer?: boolean;
+  /** Dark unless its berth is in use or offered to the player (M7-STATION-03: the Freeport's free-spar lamps). */
+  readonly onlyInUse?: boolean;
   /**
    * A welding arc on the hull in this berth (M7-STATION-04, Helix Gate's capital slip): it works only while the player's
    * ship is not using the berth (the moored hull is hidden then), and is dark under Reduce motion (no sparks).
@@ -260,6 +264,66 @@ export interface StationKit {
   /** Its own work craft (else Dock Nine's), and the hull moored at a berth (else a dredger at its heavy bay; null: none). */
   readonly work?: readonly WorkRun[];
   readonly moored?: { readonly berth: string; readonly sprite: string } | null;
+  /** M7-STATION-03 (the Freeport and the Ninth): more parts (see the note on them below `stationCues`). */
+  readonly lines?: readonly LinePart[];
+  readonly jibs?: readonly JibPart[];
+  readonly dishes?: readonly DishPart[];
+  readonly bubbles?: readonly BubblePart[];
+  readonly apertures?: readonly AperturePart[];
+}
+
+/** A mooring line from a spar's tip to the nose of the hull tied up at its berth (M7-STATION-03, the Freeport). */
+export interface LinePart {
+  readonly berth: string;
+  /** The spar's tip, where the line is made fast. */
+  readonly at: Offset;
+}
+
+/** A salvage crane's jib (M7-STATION-03): it swings a load on its tip from one bearing to another and back. */
+export interface JibPart {
+  /** The jib's foot, and its length to the hook. */
+  readonly base: Offset;
+  readonly length: number;
+  /** Screen bearings (radians, 0 = east, clockwise) of the pick-up and of the gap the load is set into. */
+  readonly from: number;
+  readonly to: number;
+  /** Seconds for one round: carry, hold while the seam is welded, swing back empty, pick up again. */
+  readonly seconds: number;
+  /** The load it carries (a sprite with its pivot at the hook), and the seam it is welded along when set in. */
+  readonly load: string;
+  readonly seam: readonly Offset[];
+}
+
+/** A dish that turns to each of the sector's gates in turn, listening down its lane (M7-STATION-03, the Freeport's mast). */
+export interface DishPart {
+  readonly sprite: string;
+  readonly at: Offset;
+  /** Seconds it holds on each gate. */
+  readonly seconds: number;
+}
+
+/** Bubbles rising in a tank's glass (M7-STATION-03, the Freeport's Glubbi tank): inside the box, bottom to top. */
+export interface BubblePart {
+  readonly x0: number;
+  readonly y0: number;
+  readonly x1: number;
+  readonly y1: number;
+  /** Seconds a bubble takes to rise. */
+  readonly seconds: number;
+}
+
+/**
+ * A ward gate's aperture (M7-STATION-03, the Ninth): a hexagonal hole in a ward, opened to the hull's measured width
+ * plus a margin as a ship comes through it, closed behind it. `readout` is where its width is shown, in whole metres.
+ */
+export interface AperturePart {
+  readonly berth: string;
+  /** The gate's centre and the ward's vertex radius (a hexagon with a vertex at the top and the bottom). */
+  readonly at: Offset;
+  readonly max: number;
+  /** Metres added to the hull's width. */
+  readonly margin: number;
+  readonly readout?: Offset;
 }
 
 /** Dock Nine's geometry (station.union.dock-nine-port), shared by its art generator (tools/art/dock-nine-port.ts). */
@@ -325,7 +389,7 @@ export const DOCK_NINE_KIT: StationKit = {
   ],
 };
 
-export const STATION_KITS: Readonly<Record<string, StationKit>> = Object.freeze({ [DOCK_NINE_KIT.sprite]: DOCK_NINE_KIT, [CROWN_WATCH_KIT.sprite]: CROWN_WATCH_KIT, [CROSSING_CUSTOMS_KIT.sprite]: CROSSING_CUSTOMS_KIT, [FOUNDRY_KIT.sprite]: FOUNDRY_KIT, [HELIX_GATE_KIT.sprite]: HELIX_GATE_KIT });
+export const STATION_KITS: Readonly<Record<string, StationKit>> = Object.freeze({ [DOCK_NINE_KIT.sprite]: DOCK_NINE_KIT, [CROWN_WATCH_KIT.sprite]: CROWN_WATCH_KIT, [CROSSING_CUSTOMS_KIT.sprite]: CROSSING_CUSTOMS_KIT, [FOUNDRY_KIT.sprite]: FOUNDRY_KIT, [FREEPORT_KIT.sprite]: FREEPORT_KIT, [NINTH_KIT.sprite]: NINTH_KIT, [HELIX_GATE_KIT.sprite]: HELIX_GATE_KIT });
 
 /** Every sprite a kit draws (the content check and the atlas test list them). */
 export function kitSprites(kit: StationKit): string[] {
@@ -341,6 +405,8 @@ export function kitSprites(kit: StationKit): string[] {
       ...(kit.booms ?? []).map((b) => b.sprite),
       ...(kit.tugs ? [kit.tugs.sprite] : []),
       ...(kit.furnace ? [kit.furnace.sprite] : []),
+      ...(kit.jibs ?? []).map((j) => j.load),
+      ...(kit.dishes ?? []).map((d) => d.sprite),
     ]),
   ];
 }
@@ -348,7 +414,7 @@ export function kitSprites(kit: StationKit): string[] {
 /** Every berth a kit's parts name (a test checks each exists in content). */
 export function kitBerths(kit: StationKit): string[] {
   const lamps = kit.lamps.flatMap((l) => [...(l.berth !== undefined ? [{ berth: l.berth }] : []), ...(l.weld !== undefined ? [{ berth: l.weld }] : [])]);
-  return [...new Set([...kit.doors, ...kit.clamps, ...kit.chases, ...(kit.slits ?? []), ...(kit.scans ?? []), ...(kit.curtains ?? []), ...(kit.booms ?? []), ...(kit.hoses ?? []), ...(kit.claws ?? []), ...lamps].map((p) => p.berth))];
+  return [...new Set([...kit.doors, ...kit.clamps, ...kit.chases, ...(kit.slits ?? []), ...(kit.scans ?? []), ...(kit.curtains ?? []), ...(kit.booms ?? []), ...(kit.hoses ?? []), ...(kit.claws ?? []), ...(kit.lines ?? []), ...(kit.apertures ?? []), ...lamps].map((p) => p.berth))];
 }
 
 /**
@@ -386,6 +452,11 @@ export interface StationCues {
   /** M7-STATION-01: the player's ship here (station-local), and whether a state mark holds. */
   readonly player: CuePlayer | null;
   readonly holds: (mark: string) => boolean;
+  /**
+   * M7-STATION-03: the berth this station would give the player now, in its dock reach and not yet docking (the
+   * Freeport lights the free spar nearest you). Read by the scene from the domain's own choice (`berthFor`).
+   */
+  readonly offered?: string | null;
 }
 
 /** The player's ship at this station as the parts need it (M7-STATION-01): station-local. */
@@ -458,6 +529,7 @@ export function lampLit(lamp: LampPart, t: number, still: boolean, cues?: Pick<S
   if (cues !== undefined && (!shown(lamp, cues) || (lamp.forPlayer === true && cues.player === null))) return false;
   // A welding arc (M7-STATION-04): no sparks under Reduce motion, none on the player's own hull.
   if (lamp.weld !== undefined && (still || cues?.player?.berth === lamp.weld)) return false;
+  if (lamp.onlyInUse === true) return false;
   if (still) return true;
   const u = (((t / lamp.seconds + lamp.phase) % 1) + 1) % 1;
   if (lamp.pattern !== undefined && lamp.pattern.length > 0) return lamp.pattern[Math.min(lamp.pattern.length - 1, Math.floor(u * lamp.pattern.length))] === '1';
@@ -468,7 +540,7 @@ export function lampLit(lamp: LampPart, t: number, still: boolean, cues?: Pick<S
 
 /** Whether a lamp burns now: steady while its berth is in use, else as `lampLit`. */
 export function lampOn(lamp: LampPart, cues: StationCues): boolean {
-  if (lamp.berth !== undefined && (cues.cleared.has(lamp.berth) || cues.moored.has(lamp.berth) || cues.approaching.has(lamp.berth))) return true;
+  if (lamp.berth !== undefined && (cues.cleared.has(lamp.berth) || cues.moored.has(lamp.berth) || cues.approaching.has(lamp.berth) || cues.offered === lamp.berth)) return true;
   return lampLit(lamp, cues.t, cues.still, cues);
 }
 
@@ -806,4 +878,135 @@ export function stationCues(
     }
   }
   return { t, approaching, moored: mooredSet, cleared, clampNeed, clawNeed, rock, hullSize, still, player: cuePlayer, holds };
+}
+
+/*
+ * Parts M7-STATION-03 adds (the Freeport and the Ninth; each optional on a kit, each tested in
+ * tests/unit/station-parts-03.test.ts):
+ * - **Lines:** a mooring line from a spar's tip snaps across to the nose of a ship tying up, ripples as it pulls tight
+ *   and hangs straight while it is moored; it slackens on release. Reduce motion: a straight line.
+ * - **Jibs:** a salvage crane swings a cut hull section into the scaffold gap, holds it while the seam is welded (sparks),
+ *   and swings it out a little to check the fit. Reduce motion: parked in the gap, holding the section, no sparks.
+ * - **Dishes:** a dish turns to each gate in turn (it reads the lanes' news). Reduce motion: still, facing north.
+ * - **Bubbles:** bubbles rise in a tank's glass (a Glubbi lives in it). Reduce motion: none.
+ * - **Apertures:** a hexagonal hole opens in a ward to the hull's measured width plus a margin as a ship comes through
+ *   and closes behind it, the width read out in metres, a ripple where the hull crosses the ward. Reduce motion: open
+ *   while the ship passes, the number shown, one flash ring.
+ * - **Offered berth:** a lamp may stay dark until its berth is in use or offered to the player (`onlyInUse`).
+ */
+
+/** Whether a berth's hull is the player's in a phase this part answers, and where it is (station-local). */
+function hullAt(berth: string, at: { readonly x: number; readonly y: number } | undefined, cues: StationCues): { x: number; y: number; heading: number; size: readonly [number, number]; player: boolean } | null {
+  const p = cues.player;
+  if (p !== null && p.berth === berth) return { x: p.x, y: p.y, heading: p.heading, size: p.size, player: true };
+  const h = cues.hullSize.get(berth);
+  if (at !== undefined && h !== undefined && cues.moored.has(berth)) return { x: at.x, y: at.y, heading: h.heading, size: h.size, player: false };
+  return null;
+}
+
+/**
+ * A mooring line now (M7-STATION-03): from its spar's tip toward the nose of the hull tied up at its berth (`berth` is
+ * that berth's point, station-local), how far it has run out (0..1) and how far its middle bows (whole units, a ripple
+ * that dies away as it pulls tight). Null while nothing is tied up there.
+ */
+export function linePose(line: LinePart, berth: { readonly x: number; readonly y: number } | undefined, cues: StationCues): { to: Offset; run: number; bow: number } | null {
+  const hull = hullAt(line.berth, berth, cues);
+  if (hull === null) return null;
+  const half = hull.size[1] / 2;
+  const to: Offset = [Math.round(hull.x + Math.sin(hull.heading) * half) + 0, Math.round(hull.y - Math.cos(hull.heading) * half) + 0];
+  if (!hull.player) return { to, run: 1, bow: cues.still ? 0 : 1 };
+  const p = cues.player!;
+  if (p.kind === 'docked' || p.phase === 'done') return p.kind === 'undock' ? null : { to, run: 1, bow: cues.still ? 0 : 1 };
+  if (p.kind === 'dock') {
+    if (p.phase !== 'lock') return null;
+    if (cues.still) return { to, run: 1, bow: 0 };
+    // Snapped across in the first third of the lock, then it pulls tight: a ripple that dies away.
+    const run = Math.min(1, p.u / 0.35);
+    const k = Math.max(0, (p.u - 0.35) / 0.65);
+    return { to, run, bow: run < 1 ? 0 : Math.round(3 * (1 - k) * Math.sin(cues.t * 18)) };
+  }
+  // Leaving: it slackens and sags as the clamps let go, and is cast off as the ship backs out.
+  if (p.phase === 'release') return { to, run: 1, bow: cues.still ? 0 : 2 + Math.round(p.u * 2) };
+  return null;
+}
+
+/**
+ * A salvage crane's jib at time t (M7-STATION-03): its bearing, and whether the seam is being welded (sparks). It swings
+ * the section in, holds it while the seam is welded, swings it out a little to check the fit and waits. Still: in the
+ * gap, no sparks.
+ */
+export function jibPose(jib: JibPart, t: number, still: boolean): { angle: number; welding: boolean } {
+  const span = Math.atan2(Math.sin(jib.to - jib.from), Math.cos(jib.to - jib.from));
+  if (still) return { angle: jib.to, welding: false };
+  const u = (((t / jib.seconds) % 1) + 1) % 1;
+  const ease = (v: number): number => v * v * (3 - 2 * v);
+  if (u < 0.25) return { angle: jib.from + span * ease(u / 0.25), welding: false };
+  if (u < 0.65) return { angle: jib.to, welding: u > 0.3 && u < 0.6 };
+  if (u < 0.85) return { angle: jib.to - span * 0.6 * ease((u - 0.65) / 0.2), welding: false };
+  return { angle: jib.from + span * 0.4 * ease((u - 0.85) / 0.15), welding: false };
+}
+
+/** The jib's hook (station-local, whole units) at a bearing. */
+export function jibTip(jib: JibPart, angle: number): Offset {
+  return [Math.round(jib.base[0] + Math.cos(angle) * jib.length), Math.round(jib.base[1] + Math.sin(angle) * jib.length)];
+}
+
+/** Welding sparks along the seam at time t: a few whole-unit points, none when not welding. */
+export function seamSparks(jib: JibPart, t: number, welding: boolean): Offset[] {
+  if (!welding || jib.seam.length === 0) return [];
+  const step = Math.floor(t * 12);
+  const out: Offset[] = [];
+  for (let i = 0; i < 3; i++) {
+    const s = jib.seam[(step * 5 + i * 7) % jib.seam.length]!;
+    out.push([s[0] + ((step + i) % 3) - 1, s[1] + ((step * 2 + i) % 3) - 1]);
+  }
+  return out;
+}
+
+/** The heading a dish wants (radians, 0 = north): toward each of `aims` (station-local) in turn. Still or none: north. */
+export function dishHeading(dish: DishPart, aims: readonly Offset[], t: number, still: boolean): number {
+  if (still || aims.length === 0) return 0;
+  const [x, y] = aims[Math.floor(t / dish.seconds) % aims.length]!;
+  return Math.atan2(x - dish.at[0], -(y - dish.at[1]));
+}
+
+/** Bubbles in a tank at time t (station-local whole units): five, each rising bottom to top, a little wobble. Still: none. */
+export function bubblePoints(tank: BubblePart, t: number, still: boolean): Offset[] {
+  if (still) return [];
+  const w = tank.x1 - tank.x0 + 1;
+  const out: Offset[] = [];
+  for (let i = 0; i < 5; i++) {
+    const age = t / tank.seconds + i / 5;
+    const u = age - Math.floor(age);
+    const lane = (Math.floor(age) * 3 + i * 5) % w;
+    const x = tank.x0 + lane + (Math.floor(u * 6) % 2);
+    out.push([Math.min(tank.x1, x), Math.round(tank.y1 - (tank.y1 - tank.y0) * u)]);
+  }
+  return out;
+}
+
+/** Whether (x, y) from a hexagon's centre is inside it (vertex radius r, vertices at the top and the bottom). */
+export function inWardHex(x: number, y: number, r: number): boolean {
+  const ax = Math.abs(x);
+  return ax <= (r * Math.sqrt(3)) / 2 && ax / Math.sqrt(3) + Math.abs(y) <= r;
+}
+
+/**
+ * A ward gate's aperture now (M7-STATION-03): the hole's vertex radius it wants (0 shut), the width it reads out in
+ * metres (null: nothing to show yet), and the ripple where a hull crosses the ward (0..1 out from the hole to the frame;
+ * null none). The player's hull: open from late in the line-up through the enter, shut once it locks; open on release
+ * and the way out, shut as it turns away. Traffic at the berth: open as wide as it goes. Still: the same, the ripple a
+ * single flash at the frame.
+ */
+export function apertureWanted(ap: AperturePart, cues: StationCues): { open: number; width: number | null; ripple: number | null } {
+  const p = cues.player;
+  const hole = (metres: number): number => Math.min(ap.max, metres / 2 / Math.cos(Math.PI / 6));
+  if (p !== null && p.berth === ap.berth) {
+    const width = Math.round(p.size[0]) + ap.margin;
+    const crossing = (p.kind === 'dock' && p.phase === 'enter' && p.u < 0.6) || (p.kind === 'undock' && p.phase === 'out' && p.u < 0.6);
+    const open = (p.kind === 'dock' && ((p.phase === 'lineup' && p.u > 0.55) || p.phase === 'enter')) || (p.kind === 'undock' && (p.phase === 'release' || p.phase === 'out'));
+    return { open: open ? hole(width) : 0, width, ripple: crossing ? (cues.still ? 1 : p.u / 0.6) : null };
+  }
+  if ((cues.approaching.get(ap.berth) ?? 0) > 0.35) return { open: ap.max, width: Math.floor(ap.max * Math.sqrt(3)), ripple: null };
+  return { open: 0, width: null, ripple: null };
 }

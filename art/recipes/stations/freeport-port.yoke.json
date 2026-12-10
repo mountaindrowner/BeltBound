@@ -1,0 +1,115 @@
+{
+  "id": "station.compact.freeport-port.yoke",
+  "assetVersion": 1,
+  "kind": "station",
+  "approval": "candidate",
+  "description": "The Freeport's towing yoke (M7-STATION-03): the old carrier's bow yoke, two steel arms and an ochre cross-bar with bitts, where a capital lies nose-on. Shown past the body at the bow; pivot at the bow's centre. Drawn by tools/art/freeport-port.ts (M7-STATION-03); moves in src/render/station-life.ts.",
+  "forward": "north",
+  "manufacturer": "freeport-compact",
+  "size": [
+    55,
+    48
+  ],
+  "pivot": [
+    27,
+    45
+  ],
+  "mirror": false,
+  "outline": {
+    "ramp": "space-navy",
+    "tone": 0
+  },
+  "legend": {
+    "A": {
+      "ramp": "industrial-ochre",
+      "tone": 3,
+      "shade": "flat"
+    },
+    "B": {
+      "ramp": "industrial-ochre",
+      "tone": 2,
+      "shade": "flat"
+    },
+    "C": {
+      "ramp": "industrial-ochre",
+      "tone": 1,
+      "shade": "flat"
+    },
+    "D": {
+      "ramp": "steel",
+      "tone": 4,
+      "shade": "flat"
+    },
+    "E": {
+      "ramp": "steel",
+      "tone": 3,
+      "shade": "flat"
+    },
+    "F": {
+      "ramp": "steel",
+      "tone": 2,
+      "shade": "flat"
+    },
+    "G": {
+      "ramp": "steel",
+      "tone": 1,
+      "shade": "flat"
+    },
+    "H": {
+      "ramp": "steel",
+      "tone": 0,
+      "shade": "flat"
+    }
+  },
+  "rows": [
+    ".......................................................",
+    ".AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.",
+    ".ABBBBBBBCBBBBBBDEFBBBBBBCBBBBBBBCBBDEFBBCBBBBBBBCBBBC.",
+    ".ABBBBBBBCBBBBBDDEFGBBBBBCBBBBBBBCBDDEFGBCBBBBBBBCBBBC.",
+    ".ABBBBBBBCBBBBBEEFFGBBBBBCBBBBBBBCBEEFFGBCBBBBBBBCBBBC.",
+    ".ABBBBBBBCBBBBBFFFGGBBBBBCBBBBBBBCBFFFGGBCBBBBBBBCBBBC.",
+    ".ABBBBBBBCBBBBBBGGGBBBBBBCBBBBBBBCBBGGGBBCBBBBBBBCBBBC.",
+    ".ACCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC.",
+    ".EEEFFGG......................................EEEFFFG..",
+    ".EEEFFGG......................................EEEFFFG..",
+    ".FFFGGHH......................................FFFGGGH..",
+    ".EEEFFGG......................................EEEFFFG..",
+    ".EEEFFFG......................................EEEFFFG..",
+    ".EEEFFFG......................................EEEFFFG..",
+    ".EEEFFFG......................................EEEFFFG..",
+    ".EEEFFFG......................................EEEFFFG..",
+    ".FFFGGGH......................................FFFGGHH..",
+    ".EEEFFFG......................................EEEFFGG..",
+    ".EEEFFFG......................................EEEFFGG..",
+    ".EEEFFFG......................................EEEFFGG..",
+    ".EEEFFFG......................................EEEFFGG..",
+    ".EEEFFFG......................................EEEFFGG..",
+    ".FFFGGGH......................................FFFGGHH..",
+    ".EEEFFFG......................................EEEFFGG..",
+    ".EEEFFFG......................................EEEFFGG..",
+    ".EEEFFFG......................................EEEFFGG..",
+    "..EEEFFGG....................................EEEEFFG...",
+    "..EEEFFGG....................................EEEFFFG...",
+    "..FFFGGHH....................................FFFGGGH...",
+    "..EEEFFGG....................................EEEFFFG...",
+    "..EEEFFGG....................................EEEFFFG...",
+    "..EEEFFGG....................................EEEFFFG...",
+    "..EEEFFGG....................................EEEFFFG...",
+    "..EEEFFFG....................................EEEFFFG...",
+    "..FFFGGGH....................................FFFGGGH...",
+    "..EEEFFFG....................................EEEFFFG...",
+    "..EEEFFFG....................................EEEFFFG...",
+    "..EEEFFFG....................................EEEFFGG...",
+    "..EEEFFFG....................................EEEFFGG...",
+    "..EEEFFFG....................................EEEFFGG...",
+    "..FFFGGGH....................................FFFGGHH...",
+    "..EEEFFFG....................................EEEFFGG...",
+    "..EEEFFFG....................................EEEFFGG...",
+    "..EEEFFFG....................................EEEFFGG...",
+    "..EEEFFFG....................................EEEFFGG...",
+    "..EEEFFFG....................................EEEFFGG...",
+    "..FFFGGGH....................................FFFGGHH...",
+    "......................................................."
+  ],
+  "anchors": []
+}

@@ -33,7 +33,7 @@ import { aimLineDots, RETICLE_COLOURS, RETICLE_REACH, reticleRects } from './aim
 import { addChunks, bigHitOf, chunkAlpha, chunkSize, dodgeStreaks, DODGE_CUE_MS, hitstop, KILL_MARK_MS, KILL_SHAKE, killDebris, killKick, killMark, NO_HITSTOP, shotLineAlpha, stepChunks, type BigHit, type DriftChunk, type HitstopMemory } from './hit-juice.ts';
 import { lockedOn } from '../domain/dodge.ts';
 import type { ArcDef, EnemyDef, MountKind, StationDef } from '../domain/content-types.ts';
-import { dockingPhase } from '../domain/docking.ts';
+import { berthFor, dockingPhase } from '../domain/docking.ts';
 import { sectorOf } from '../domain/commands.ts';
 import { edgeDepth } from '../domain/edge.ts';
 import { rockLook } from '../domain/rock-looks.ts';
@@ -66,10 +66,11 @@ import { glintTint, gravelLayout, riderSpots, sleeperDrift, stirShake, unfurlFra
 import { ENCOUNTER_PROPS, LANE_SPEED, trafficAt, trafficPlan, type TrafficPlan, type TrafficSprite } from './station-traffic.ts';
 import { STATION_KITS, markHolds, stationCues, type PlayerAtStation } from './station-life.ts';
 import { StationRig } from './station-rig.ts';
+import { SANCTUM_PORTS } from './ports/ninth.ts';
 import { activeFind } from '../domain/random-encounters.ts';
 import { ShieldFx, type ShieldBody } from './shield-fx.ts';
 import { graphicsSink, SanctumView, drawStatic, type SanctumSink } from './sanctum-fx.ts';
-import { isSanctum, portsOf, stationCharted } from '../domain/sanctum.ts';
+import { isSanctum, stationCharted } from '../domain/sanctum.ts';
 import { SPELL_FX, SpellFx, type SeedView } from './spell-fx.ts';
 import { sheetPart, shipExtents, sweepAngles, wardEllipse, wardHex, type AlphaMask, type ExtentPart, type WardEllipse, type WardHex } from './ship-extents.ts';
 import { magicLook, magicSheet } from './ship-magic.ts';
@@ -652,9 +653,9 @@ export class FlightScene extends Phaser.Scene {
     const sector = sectorOf(game.content, game.state);
 
     // Traffic under everything else that moves: shuttles on the gate lanes, drones, ships at their berths. A sanctum
-    // has no traffic (no lanes, no berths). A lane ship far off is far below the play plane (M7-STATION-PILOT): those
-    // are drawn by a twin made before the stations, so they pass under them.
-    this.traffic = trafficPlan({ ...sector, stations: portsOf(sector) });
+    // has no traffic unless it is built as a port (M7-STATION-03, the Ninth). A lane ship far off is far below the play
+    // plane (M7-STATION-PILOT): those are drawn by a twin made before the stations, so they pass under them.
+    this.traffic = trafficPlan({ ...sector, stations: sector.stations.filter((s) => !isSanctum(s) || STATION_KITS[s.sprite] !== undefined) });
     const placed = trafficAt(this.traffic, 0, true);
     this.trafficFar = placed.slice(0, this.traffic.lanes.length).map((t) => (this.deps.registry.sprites[t.sprite] ? this.placeSprite(t.sprite, t.x, t.y, t.heading).setVisible(false) : null));
     // Stations are drawn at a whole multiple of their sprite (M6-WORLD-02: larger); their collision radius matches. A
@@ -666,6 +667,8 @@ export class FlightScene extends Phaser.Scene {
       if (kit && s.scale === 1) {
         const rig = new StationRig(this, this.deps.registry.sprites, s.x, s.y, kit);
         rig.berths = s.berths;
+        // A dish listens down each gate's lane in turn (M7-STATION-03, the Freeport's mast).
+        rig.aimDishes(sector.gates.map((g) => [g.x - s.x, g.y - s.y] as const));
         this.stationRigs.push({ rig, station: s });
       }
     }
@@ -792,15 +795,19 @@ export class FlightScene extends Phaser.Scene {
    * graphics layers redrawn only when their step changes (src/render/sanctum-fx.ts).
    */
   private placeSanctum(id: string, sprite: string, x: number, y: number): void {
-    const meta = this.deps.registry.sprites[sprite];
-    if (!meta) throw new Error(`asset registry has no ${sprite}`);
-    const half = 100;
+    // A sanctum built as a port (M7-STATION-03): its content sprite is the gate fixture, drawn over the front layers; the
+    // turning body and the ring's size come from its port table.
+    const port = SANCTUM_PORTS[sprite];
+    const bodyId = port?.body ?? sprite;
+    const meta = this.deps.registry.sprites[bodyId];
+    if (!meta) throw new Error(`asset registry has no ${bodyId}`);
+    const half = port ? port.geom.bubble + 12 : 100;
     const backKey = `sanctum.${id}.back`;
     const frontKey = `sanctum.${id}.front`;
     if (!this.textures.exists(backKey) || !this.textures.exists(frontKey)) {
       const back = this.make.graphics({}, false);
       const front = this.make.graphics({}, false);
-      drawStatic(graphicsSink(back, half, half), graphicsSink(front, half, half));
+      drawStatic(graphicsSink(back, half, half), graphicsSink(front, half, half), port?.geom);
       back.generateTexture(backKey, half * 2, half * 2);
       front.generateTexture(frontKey, half * 2, half * 2);
       back.destroy();
@@ -809,10 +816,11 @@ export class FlightScene extends Phaser.Scene {
     const noop: SanctumSink = { px: () => undefined, clear: () => undefined };
     this.add.image(x, y, backKey);
     const liveBack = this.add.graphics();
-    const body = this.add.image(x, y, 'sprites', sprite).setOrigin(meta.pivot[0] / meta.size[0], meta.pivot[1] / meta.size[1]);
+    const body = this.add.image(x, y, 'sprites', bodyId).setOrigin(meta.pivot[0] / meta.size[0], meta.pivot[1] / meta.size[1]);
     this.add.image(x, y, frontKey);
     const liveFront = this.add.graphics();
-    this.sanctums.push(new SanctumView(body, noop, noop, graphicsSink(liveBack, x, y), graphicsSink(liveFront, x, y)));
+    if (port) this.placeSprite(sprite, x + port.fixtureAt[0], y + port.fixtureAt[1], 0);
+    this.sanctums.push(new SanctumView(body, noop, noop, graphicsSink(liveBack, x, y), graphicsSink(liveFront, x, y), port?.geom));
   }
 
   private placeSprite(id: string, x: number, y: number, heading: number): Phaser.GameObjects.Image {
@@ -1523,7 +1531,10 @@ export class FlightScene extends Phaser.Scene {
         ? { berth, kind: state.docking?.kind ?? 'docked', phase: pose?.phase ?? null, u: pose?.u ?? 1, heading: state.docking ? state.docking.berth.heading : state.ship.heading, size, x: pose?.x ?? state.ship.x, y: pose?.y ?? state.ship.y, ...rock }
         : null;
       const moored = traffic.filter((t) => t.berth !== undefined && t.berth !== berth).map((t) => ({ berth: t.berth!, heading: t.heading, size: this.deps.registry.sprites[t.sprite]?.size ?? ([16, 16] as const) }));
-      const cues = stationCues(rig.kit, { x: station.x, y: station.y, berths: station.berths }, tick / SIM_HZ, this.deps.reducedMotion(), player, traffic.filter((t) => t.depth === 0), moored, (mark) => markHolds(state, mark));
+      const base = stationCues(rig.kit, { x: station.x, y: station.y, berths: station.berths }, tick / SIM_HZ, this.deps.reducedMotion(), player, traffic.filter((t) => t.depth === 0), moored, (mark) => markHolds(state, mark));
+      // The berth the station would give you now, in its reach and not yet docking (M7-STATION-03: the free spar's lamp).
+      const offering = !mine && rig.kit.lamps.some((l) => l.onlyInUse === true) && Math.hypot(state.ship.x - station.x, state.ship.y - station.y) <= station.dockRadius;
+      const cues = offering ? { ...base, offered: berthFor(this.deps.game.content, state, station)?.id ?? null } : base;
       rig.update(cues, dt, player === null ? null : { ...player, heading: this.ship.rotation }, station.berths.find((b) => b.id === berth)?.kind ?? null);
     }
   }

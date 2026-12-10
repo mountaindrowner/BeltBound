@@ -1,0 +1,10 @@
+freeport phone 11 hand dock (short burns along the berth's line from 60 out of Spar 11's mouth): dock/hand into berth.freeport.spar-11; phases free > dock:enter > dock:lock > docked; 99 ticks; ship at -274,-80
+freeport pc 11 hand dock (short burns along the berth's line from 60 out of Spar 11's mouth): dock/hand into berth.freeport.spar-11; phases free > dock:enter > dock:lock > docked; 99 ticks; ship at -274,-80
+sheets: old Freeport 104x104 (x2 = 208x208), port body 522x539 plus yoke and bollards
+scale sheet freeport: Kestrel (S, 40x48) at Spar 11 (-274,0) turned 1 quarter(s)
+scale sheet freeport: Titan (H, 112x148) at Port Hold (-108,-232) turned 1 quarter(s)
+scale sheet freeport: Dominion (C, 192x288) at The Yoke (0,-462) turned 2 quarter(s)
+scale sheet ninth: Kestrel (S, 40x48) at Inner Landing (0,162) turned 0 quarter(s)
+scale sheet ninth: Titan (H, 112x148) at Outer Face West (-110,320) turned 0 quarter(s)
+scale sheet ninth: Dominion (C, 192x288) at Outer Face East (146,390) turned 0 quarter(s)
+console errors: none

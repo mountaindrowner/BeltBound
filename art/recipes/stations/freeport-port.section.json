@@ -1,0 +1,79 @@
+{
+  "id": "station.compact.freeport-port.section",
+  "assetVersion": 1,
+  "kind": "station",
+  "approval": "candidate",
+  "description": "A cut hull section on the salvage crane's hook (M7-STATION-03): Helix gunmetal with ragged cut edges, swung into the scaffold gap. Pivot at the hook. Drawn by tools/art/freeport-port.ts (M7-STATION-03); moves in src/render/station-life.ts.",
+  "forward": "north",
+  "manufacturer": "freeport-compact",
+  "size": [
+    27,
+    17
+  ],
+  "pivot": [
+    13,
+    2
+  ],
+  "mirror": false,
+  "outline": {
+    "ramp": "space-navy",
+    "tone": 0
+  },
+  "legend": {
+    "A": {
+      "ramp": "steel",
+      "tone": 3,
+      "shade": "flat"
+    },
+    "B": {
+      "ramp": "steel",
+      "tone": 2,
+      "shade": "flat"
+    },
+    "C": {
+      "ramp": "steel",
+      "tone": 1,
+      "shade": "flat"
+    },
+    "D": {
+      "ramp": "helix-gunmetal",
+      "tone": 3,
+      "shade": "flat"
+    },
+    "E": {
+      "ramp": "helix-gunmetal",
+      "tone": 2,
+      "shade": "flat"
+    },
+    "F": {
+      "ramp": "helix-gunmetal",
+      "tone": 1,
+      "shade": "flat"
+    },
+    "G": {
+      "ramp": "helix-gunmetal",
+      "tone": 0,
+      "shade": "flat"
+    }
+  },
+  "rows": [
+    "...........................",
+    ".............A.............",
+    "............ABC............",
+    ".............C.............",
+    ".............B.............",
+    "...DDDDDDEDDDDDDDEDDDDDDE..",
+    "..DEDDDDDDEDDDDDEDDDDDDE...",
+    "..DDEDDDDDDEDDDEDDDDDDEDD..",
+    "..DDDEDDDDDDEDEDDDDDDEDDD..",
+    "...DDDEDDDDDDEDDDDDDEDDDD..",
+    "..EEEEEFEEEEEEEEEEEFEEEE...",
+    "...EEEEEFEEEEEEEEEFEEEEEE..",
+    "...EEEEEEFEEEEEEEFEEEEEE...",
+    "..EFEEEEEEFEEEEEFEEEEEEFE..",
+    "..FFGFFFFFFGFFFGFFFFFFGF...",
+    "..FFFGFFFFFFGFGFFFFFFGFFF..",
+    "..........................."
+  ],
+  "anchors": []
+}

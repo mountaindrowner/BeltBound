@@ -39,6 +39,19 @@ export const SANCTUM = {
   lampMs: 1400,
 } as const;
 
+/**
+ * A sanctum's size (M7-STATION-03): the bubble's and the ring's radii, how far out the orbiters ride (a share of their
+ * own radii) and whether the old dock collar is drawn. The Ninth as a port is twice the first sanctum and has a ward
+ * gate (its fixture sprite) where the collar was; left out, the first sanctum's.
+ */
+export interface SanctumGeom {
+  readonly bubble: number;
+  readonly ring: number;
+  readonly orbit: number;
+  readonly collar: boolean;
+}
+export const SANCTUM_GEOM: SanctumGeom = { bubble: SANCTUM.bubble, ring: SANCTUM.ring, orbit: 1, collar: true };
+
 /** Seams: great circles of the bubble, [tilt, phase] (the Ninth's, from the concept sheet). */
 export const SEAMS: readonly (readonly [number, number])[] = [[0.95, 0.4], [1.25, 2.3]];
 
@@ -97,12 +110,12 @@ export function ringPoint(t: number, r: number, out: Float64Array): Float64Array
 }
 
 /** Orbiter `i` at orbit phase `phase` into `out` [x, y, z]. */
-export function orbiterPoint(i: number, phase: number, out: Float64Array): Float64Array {
+export function orbiterPoint(i: number, phase: number, out: Float64Array, scale = 1): Float64Array {
   const o = ORBITERS[i]!;
   const a = o.phase + phase * o.speed;
-  out[0] = o.r * Math.cos(a);
-  out[1] = o.r * Math.sin(a) * Math.cos(o.tilt);
-  out[2] = o.r * Math.sin(a) * Math.sin(o.tilt);
+  out[0] = o.r * scale * Math.cos(a);
+  out[1] = o.r * scale * Math.sin(a) * Math.cos(o.tilt);
+  out[2] = o.r * scale * Math.sin(a) * Math.sin(o.tilt);
   return out;
 }
 
@@ -116,9 +129,9 @@ const p3 = new Float64Array(3);
 const p2 = new Float64Array(2);
 
 /** The ring, rim, glint and collar: drawn once (they do not move). `back` is under the body, `front` over it. */
-export function drawStatic(back: SanctumSink, front: SanctumSink): void {
-  const R = SANCTUM.ring;
-  const B = SANCTUM.bubble;
+export function drawStatic(back: SanctumSink, front: SanctumSink, geom: SanctumGeom = SANCTUM_GEOM): void {
+  const R = geom.ring;
+  const B = geom.bubble;
   // The gimbal ring: two bands; far half darker, behind; the near band's edge facing the light a tone lighter.
   const steps = 900;
   for (let band = 0; band < 2; band++) {
@@ -164,7 +177,7 @@ export function drawStatic(back: SanctumSink, front: SanctumSink): void {
   }
   // The bubble's rim: lit at the upper left, plain at the sides, darker and broken at the lower right.
   const ul = Math.atan2(-1, -1);
-  const rimSteps = 1400;
+  const rimSteps = Math.round(1400 * Math.max(1, B / SANCTUM.bubble));
   let lx = Number.NaN;
   let ly = Number.NaN;
   for (let i = 0; i < rimSteps; i++) {
@@ -187,7 +200,7 @@ export function drawStatic(back: SanctumSink, front: SanctumSink): void {
   front.px(PRISM[1], gx, gy);
   front.px(MAGIC_VIOLET[5], gx + 1, gy + 1);
   // The dock collar: a steel arch through the bottom of the bubble, its mouth dark.
-  for (let s = -5; s <= 5; s++) {
+  if (geom.collar) for (let s = -5; s <= 5; s++) {
     for (let r = -4; r <= 4; r++) {
       const x = s;
       const y = B + r;
@@ -200,18 +213,19 @@ export function drawStatic(back: SanctumSink, front: SanctumSink): void {
 }
 
 /** The collar's lamps: two ochre lamps and the teal guide light; `lit` false is the dark half of the blink. */
-export function drawLamps(front: SanctumSink, lit: boolean): void {
-  const B = SANCTUM.bubble;
+export function drawLamps(front: SanctumSink, lit: boolean, geom: SanctumGeom = SANCTUM_GEOM): void {
+  if (!geom.collar) return;
+  const B = geom.bubble;
   front.px(lit ? OCHRE[4] : OCHRE[1], -4, B + 5);
   front.px(lit ? OCHRE[4] : OCHRE[1], 4, B + 5);
   front.px(lit ? TEAL[4] : TEAL[3], 0, B + 2);
 }
 
 /** The seams and orbiters at orbit phase `phase`: near parts into `front`, far parts (darker, broken) into `back`. */
-export function drawLive(back: SanctumSink, front: SanctumSink, phase: number): void {
-  const B = SANCTUM.bubble;
+export function drawLive(back: SanctumSink, front: SanctumSink, phase: number, geom: SanctumGeom = SANCTUM_GEOM): void {
+  const B = geom.bubble;
   const beta = phase * SANCTUM.seamDrift;
-  const steps = 700;
+  const steps = Math.round(700 * Math.max(1, B / SANCTUM.bubble));
   for (let k = 0; k < SEAMS.length; k++) {
     const [tilt, phi] = SEAMS[k]!;
     const ph = phi + beta * (k === 0 ? 1 : -0.7);
@@ -241,8 +255,8 @@ export function drawLive(back: SanctumSink, front: SanctumSink, phase: number): 
   }
   for (let i = 0; i < ORBITERS.length; i++) {
     const o = ORBITERS[i]!;
-    orbiterPoint(i, phase, p3);
-    projectPoint(p3[0]!, p3[1]!, p3[2]!, o.r, p2);
+    orbiterPoint(i, phase, p3, geom.orbit);
+    projectPoint(p3[0]!, p3[1]!, p3[2]!, o.r * geom.orbit, p2);
     const near = p3[2]! > 0;
     const sink = near ? front : back;
     const x = Math.round(p2[0]!);
@@ -283,12 +297,14 @@ export class SanctumView {
   private readonly liveFront: SanctumSink;
   private lastKey = -1;
   private lastAngle = Number.NaN;
+  private readonly geom: SanctumGeom;
 
-  constructor(body: { setRotation(r: number): unknown }, staticBack: SanctumSink, staticFront: SanctumSink, liveBack: SanctumSink, liveFront: SanctumSink) {
+  constructor(body: { setRotation(r: number): unknown }, staticBack: SanctumSink, staticFront: SanctumSink, liveBack: SanctumSink, liveFront: SanctumSink, geom: SanctumGeom = SANCTUM_GEOM) {
     this.body = body;
     this.liveBack = liveBack;
     this.liveFront = liveFront;
-    drawStatic(staticBack, staticFront);
+    this.geom = geom;
+    drawStatic(staticBack, staticFront, geom);
   }
 
   frame(nowMs: number, still: boolean): void {
@@ -302,7 +318,7 @@ export class SanctumView {
     this.lastKey = key;
     this.liveBack.clear();
     this.liveFront.clear();
-    drawLive(this.liveBack, this.liveFront, orbitPhase(nowMs, still));
-    drawLamps(this.liveFront, still || Math.floor(nowMs / (SANCTUM.lampMs / 2)) % 2 === 0);
+    drawLive(this.liveBack, this.liveFront, orbitPhase(nowMs, still), this.geom);
+    drawLamps(this.liveFront, still || Math.floor(nowMs / (SANCTUM.lampMs / 2)) % 2 === 0, this.geom);
   }
 }

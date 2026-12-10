@@ -1,0 +1,68 @@
+freeport phone 1 approach at -60,606: line ""; actions dock(off) "DOCK" title="Fly closer"
+freeport phone 2 prompt at 380,140: line "Cleared for Spar 8"; actions dock "DOCK" title="Cleared for Spar 8"
+freeport phone 3 berth berth.freeport.spar-8; SKIP while docking: line "Docking at Spar 8"; actions skip-dock "SKIP" title="Docking at Spar 8"; toasts: last "" shown as "" (now hidden)
+freeport phone 3 autopilot: phases dock:lineup > dock:enter > dock:lock > docked; 88 ticks (2.93 s of game), 3.13 s wall
+freeport phone 4 docked at station.drift.freeport
+freeport phone 5-6 undock: phases undock:release > undock:out > undock:turn > free; 70 ticks; ship at 363,39 heading 1.88
+freeport phone 7a docking dock:lineup: line "Docking at Spar 9"; actions skip-dock "SKIP" title="Docking at Spar 9"
+freeport phone 7b after SKIP: docked (docked station.drift.freeport)
+freeport phone 8a undocking undock:out: line "Leaving Spar 9"; actions skip-dock "SKIP" title="Leaving Spar 9"
+freeport phone 8b after SKIP: free at -355,79
+freeport phone 9-heavy prompt at -284,-364: line "Cleared for Port Hold"; actions dock "DOCK" title="Cleared for Port Hold"
+freeport phone 9-heavy: berth docked; phases dock:lineup > dock:enter > dock:lock > docked; 114 ticks (3.80 s of game); lock frame taken
+freeport phone 10-capital prompt at -193,-494: line "Cleared for The Yoke"; actions dock "DOCK" title="Cleared for The Yoke"
+freeport phone 10-capital: berth docked; phases dock:lineup > dock:enter > dock:lock > docked; 125 ticks (4.17 s of game); lock frame taken
+freeport phone 11 hand dock (short burns along the berth's line from 60 out of Spar 11's mouth): NOT CAUGHT; phases free; 270 ticks; ship at -393,-278
+freeport pc 1 approach at -60,606: line ""; actions dock(off) "DOCK" title="Fly closer"
+freeport pc 2 prompt at 380,140: line "Cleared for Spar 8"; actions dock "DOCK" title="Cleared for Spar 8"
+freeport pc 3 berth berth.freeport.spar-8; SKIP while docking: line "Docking at Spar 8"; actions skip-dock "SKIP" title="Docking at Spar 8"; toasts: last "" shown as "" (now hidden)
+freeport pc 3 autopilot: phases dock:lineup > dock:enter > dock:lock > docked; 90 ticks (3.00 s of game), 3.03 s wall
+freeport pc 4 docked at station.drift.freeport
+freeport pc 5-6 undock: phases undock:release > undock:out > undock:turn > free; 62 ticks; ship at 362,38 heading 1.88
+freeport pc 7a docking dock:lineup: line "Docking at Spar 9"; actions skip-dock "SKIP" title="Docking at Spar 9"
+freeport pc 7b after SKIP: docked (docked station.drift.freeport)
+freeport pc 8a undocking undock:out: line "Leaving Spar 9"; actions skip-dock "SKIP" title="Leaving Spar 9"
+freeport pc 8b after SKIP: free at -355,79
+freeport pc 9-heavy prompt at -284,-364: line "Cleared for Port Hold"; actions dock "DOCK" title="Cleared for Port Hold"
+freeport pc 9-heavy: berth docked; phases dock:lineup > dock:enter > dock:lock > docked; 111 ticks (3.70 s of game); lock frame taken
+freeport pc 10-capital prompt at -193,-494: line "Cleared for The Yoke"; actions dock "DOCK" title="Cleared for The Yoke"
+freeport pc 10-capital: berth docked; phases dock:lineup > dock:enter > dock:lock > docked; 111 ticks (3.70 s of game); lock frame taken
+freeport pc 11 hand dock (short burns along the berth's line from 60 out of Spar 11's mouth): NOT CAUGHT; phases free; 268 ticks; ship at -394,-287
+ninth phone 1 approach at -760,-1330: line ""; actions dock(off) "DOCK" title="Fly closer"
+ninth phone 2 prompt at -740,-1580: line "Cleared for Inner Landing"; actions dock "DOCK" title="Cleared for Inner Landing"
+ninth phone 3 berth berth.ninth.inner-landing; SKIP while docking: line "Docking at Inner Landing"; actions skip-dock "SKIP" title="Docking at Inner Landing"; toasts: last "Dredger Clearwater charted" shown as "Dredger Clearwater charted" (now hidden)
+ninth phone 3 autopilot: phases dock:lineup > dock:enter > dock:lock > docked; 113 ticks (3.77 s of game), 4.08 s wall
+ninth phone 4 docked at station.drift.ninth
+ninth phone 5-6 undock: phases undock:release > undock:out > undock:turn > free; 83 ticks; ship at -700,-1636 heading 3.14
+ninth phone 7a docking dock:lineup: line "Docking at Inner Landing"; actions skip-dock "SKIP" title="Docking at Inner Landing"
+ninth phone 7b after SKIP: docked (docked station.drift.ninth)
+ninth phone 8a undocking undock:out: line "Leaving Inner Landing"; actions skip-dock "SKIP" title="Leaving Inner Landing"
+ninth phone 8b after SKIP: free at -700,-1636
+ninth phone 9-heavy prompt at -812,-1582: line "Cleared for Outer Face West"; actions dock "DOCK" title="Cleared for Outer Face West"
+ninth phone 9-heavy: berth docked; phases dock:lineup > dock:enter > dock:lock > docked; 127 ticks (4.23 s of game); lock frame taken
+ninth phone 10-capital prompt at -355,-1655: line "Cleared for Outer Face East"; actions dock "DOCK" title="Cleared for Outer Face East"
+ninth phone 10-capital: berth docked; phases dock:lineup > dock:enter > dock:lock > docked; 110 ticks (3.67 s of game); lock frame MISSED
+ninth phone 11 hand dock (short burns along the berth's line from 60 out of Inner Landing's mouth): dock/hand into berth.ninth.inner-landing; phases free > dock:enter > dock:lock > docked; 103 ticks; ship at -700,-1838
+ninth pc 1 approach at -760,-1330: line ""; actions dock(off) "DOCK" title="Fly closer"
+ninth pc 2 prompt at -740,-1580: line "Cleared for Inner Landing"; actions dock "DOCK" title="Cleared for Inner Landing"
+ninth pc 3 berth berth.ninth.inner-landing; SKIP while docking: line "Docking at Inner Landing"; actions skip-dock "SKIP" title="Docking at Inner Landing"; toasts: last "Dredger Clearwater charted" shown as "Dredger Clearwater charted" (now hidden)
+ninth pc 3 autopilot: phases dock:lineup > dock:enter > dock:lock > docked; 110 ticks (3.67 s of game), 3.86 s wall
+ninth pc 4 docked at station.drift.ninth
+ninth pc 5-6 undock: phases undock:release > undock:out > undock:turn > free; 82 ticks; ship at -700,-1636 heading 3.14
+ninth pc 7a docking dock:lineup: line "Docking at Inner Landing"; actions skip-dock "SKIP" title="Docking at Inner Landing"
+ninth pc 7b after SKIP: docked (docked station.drift.ninth)
+ninth pc 8a undocking undock:out: line "Leaving Inner Landing"; actions skip-dock "SKIP" title="Leaving Inner Landing"
+ninth pc 8b after SKIP: free at -700,-1637
+ninth pc 9-heavy prompt at -812,-1582: line "Cleared for Outer Face West"; actions dock "DOCK" title="Cleared for Outer Face West"
+ninth pc 9-heavy: berth docked; phases dock:lineup > dock:enter > dock:lock > docked; 112 ticks (3.73 s of game); lock frame taken
+ninth pc 10-capital prompt at -355,-1655: line "Cleared for Outer Face East"; actions dock "DOCK" title="Cleared for Outer Face East"
+ninth pc 10-capital: berth docked; phases dock:lineup > dock:enter > dock:lock > docked; 111 ticks (3.70 s of game); lock frame taken
+ninth pc 11 hand dock (short burns along the berth's line from 60 out of Inner Landing's mouth): dock/hand into berth.ninth.inner-landing; phases free > dock:enter > dock:lock > docked; 104 ticks; ship at -700,-1838
+sheets: old Freeport 104x104 (x2 = 208x208), port body 522x539 plus yoke and bollards
+scale sheet freeport: Kestrel (S, 40x48) at Spar 11 (-274,0) turned 1 quarter(s)
+scale sheet freeport: Titan (H, 112x148) at Port Hold (-108,-232) turned 1 quarter(s)
+scale sheet freeport: Dominion (C, 192x288) at The Yoke (0,-462) turned 2 quarter(s)
+scale sheet ninth: Kestrel (S, 40x48) at Inner Landing (0,162) turned 0 quarter(s)
+scale sheet ninth: Titan (H, 112x148) at Outer Face West (-110,320) turned 0 quarter(s)
+scale sheet ninth: Dominion (C, 192x288) at Outer Face East (146,390) turned 0 quarter(s)
+console errors: none
