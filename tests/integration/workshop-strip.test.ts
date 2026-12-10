@@ -18,7 +18,7 @@ const BASIC = ['hull ', 'arcshell ', 'cargo ', 'speed ', 'damage ', 'power '];
 function docked(credits: number, hullMilli: number | null = null): GameState {
   let s = must(content, createNewGame(content), { type: 'SkipTutorial' });
   s = { ...s, credits, ship: { ...s.ship, x: dock.x, y: dock.y + dock.dockRadius - 20, vx: 0, vy: 0 } };
-  s = must(content, s, { type: 'Dock', station: dock.id });
+  s = must(content, must(content, s, { type: 'Dock', station: dock.id }), { type: 'SkipDocking' });
   return hullMilli === null ? s : { ...s, combat: { ...s.combat, hull: hullMilli } };
 }
 

@@ -212,7 +212,7 @@ describe('an opened spot is an ordinary weapon slot', () => {
     // Only the spot's gun fitted, so any damage is the spot's.
     t = must(content, t, { type: 'Uninstall', slot: 'weapon-1', expectedFitVersion: t.fitVersion });
     t = must(content, t, { type: 'Uninstall', slot: 'weapon-2', expectedFitVersion: t.fitVersion });
-    t = must(content, t, { type: 'Undock' });
+    t = must(content, must(content, t, { type: 'Undock' }), { type: 'SkipDocking' });
     t = enterSector(content, t, 'sector.anchor.shale-belt', -1500, 1350, 0, []);
     t = { ...t, asteroids: [], encounter: { ...t.encounter, nextSpawnTick: null } };
     const d = content.enemies.get('enemy.red-wake.skirmisher')!;

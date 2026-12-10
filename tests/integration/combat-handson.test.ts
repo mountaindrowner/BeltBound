@@ -209,7 +209,7 @@ describe('hands-on: MISSILE (src/domain/missile-racks.ts, LaunchMissiles)', () =
     expect(r.value.state.systems.racks['weapon-5']).toEqual({ spent: RACK_STOCK, readyTick: later.tick + 45, rearmTick: later.tick + REARM_TICKS });
     const dock = content.sectors.get('sector.anchor.dock-nine')!.stations[0]!;
     const here = enterSector(content, s, 'sector.anchor.dock-nine', dock.x, dock.y, 0, []);
-    const docked = must(content, { ...here, encounter: { ...here.encounter, enemy: null, wing: [] }, target: null }, { type: 'Dock', station: dock.id });
+    const docked = must(content, must(content, { ...here, encounter: { ...here.encounter, enemy: null, wing: [] }, target: null }, { type: 'Dock', station: dock.id }), { type: 'SkipDocking' });
     expect(docked.systems.racks).toEqual({});
     expect(rackLeft(docked.systems.racks, 'weapon-5', docked.tick)).toBe(RACK_STOCK);
   });

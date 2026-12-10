@@ -92,7 +92,7 @@ function freeport(): GameState {
   const st = sector.stations.find((x) => x.id === FREEPORT)!;
   s = enterSector(content, s, sector.id, st.x, st.y + st.dockRadius - 20, 0, []);
   s = { ...s, hullId: JACKAL, fitVersion: s.fitVersion + 1, credits: 20_000, ship: { ...s.ship, vx: 0, vy: 0 } };
-  s = must(s, { type: 'Dock', station: FREEPORT });
+  s = must(must(s, { type: 'Dock', station: FREEPORT }), { type: 'SkipDocking' });
   return learned(s);
 }
 

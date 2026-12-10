@@ -71,11 +71,11 @@ function through(s: GameState, gateId: string): GameState {
 
 function dock(s: GameState): GameState {
   const st = content.sectors.get(s.sectorId)!.stations[0]!;
-  return must(content, flyTo(content, at(s, st.x, st.y + st.collisionRadius + 120), st.x, st.y, st.dockRadius - 40), { type: 'Dock', station: st.id });
+  return must(content, must(content, flyTo(content, at(s, st.x, st.y + st.collisionRadius + 120), st.x, st.y, st.dockRadius - 40), { type: 'Dock', station: st.id }), { type: 'SkipDocking' });
 }
 
 function leave(s: GameState): GameState {
-  return s.dockedAt === null ? s : must(content, s, { type: 'Undock' });
+  return s.dockedAt === null ? s : must(content, must(content, s, { type: 'Undock' }), { type: 'SkipDocking' });
 }
 
 function say(s: GameState, choice: string): GameState {
@@ -84,7 +84,7 @@ function say(s: GameState, choice: string): GameState {
 
 /** Talk to a contact (flying the last stretch), then answer with the given choices in order. */
 function talk(s: GameState, contact: { id: string; x: number; y: number; talkRadius: number }, answers: readonly string[]): GameState {
-  let t = s.dockedAt !== null ? must(content, s, { type: 'Undock' }) : s;
+  let t = s.dockedAt !== null ? must(content, must(content, s, { type: 'Undock' }), { type: 'SkipDocking' }) : s;
   // A long haul across the sector is skipped; the last stretch is flown.
   if (Math.hypot(t.ship.x - contact.x, t.ship.y - contact.y) > 600) t = at(t, contact.x - 250, contact.y + 60);
   t = flyTo(content, t, contact.x, contact.y, contact.talkRadius - 30);
@@ -127,7 +127,7 @@ function chapterTwoDone(): GameState {
 function toFreeport(state: GameState): GameState {
   let s = dock(state);
   s = buy(s, FUEL_CELL, 4);
-  s = must(content, s, { type: 'Undock' });
+  s = must(content, must(content, s, { type: 'Undock' }), { type: 'SkipDocking' });
   s = through(s, 'gate.dock-nine.shale');
   s = through(s, 'gate.shale.cinder-lane');
   s = through(s, 'gate.foundry.slag');
@@ -145,14 +145,14 @@ function tradeRun(state: GameState, events: GameEvent[], goods = CARBON): GameSt
   if (!r.ok) throw new Error(r.detail);
   s = r.value.state;
   events.push(...r.value.events);
-  s = must(content, s, { type: 'Undock' });
+  s = must(content, must(content, s, { type: 'Undock' }), { type: 'SkipDocking' });
   s = through(s, 'gate.freeport.cinder-lane');
   s = through(s, 'gate.slag.foundry');
   s = dock(s);
   const sold = applyCommand(content, s, cmd({ type: 'Sell', resource: goods, units: s.cargo[goods]!, quoteVersion: s.markets[foundry.id]!.version }));
   if (!sold.ok) throw new Error(sold.detail);
   events.push(...sold.value.events);
-  s = must(content, sold.value.state, { type: 'Undock' });
+  s = must(content, must(content, sold.value.state, { type: 'Undock' }), { type: 'SkipDocking' });
   s = through(s, 'gate.foundry.slag');
   return through(s, 'gate.slag.drift-lane');
 }
@@ -360,7 +360,7 @@ function beatJackal(state: GameState, withPod: boolean): GameState {
     s = must(content, s, { type: 'BuyModule', module: 'module.utility.boarding-pod' });
     s = fit(s, 'utility-2', 'module.utility.boarding-pod');
   }
-  s = must(content, s, { type: 'Undock' });
+  s = must(content, must(content, s, { type: 'Undock' }), { type: 'SkipDocking' });
   s = through(s, 'gate.freeport.shoal');
   // Markers in the Shoal: the Jackal's post and the vacant Dazzle.
   const post = s.encounter.scripted[0]!;

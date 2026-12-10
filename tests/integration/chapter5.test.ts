@@ -77,7 +77,7 @@ function at(s: GameState, x: number, y: number): GameState {
   return steps(content, { ...s, ship: { ...s.ship, x, y, vx: 0, vy: 0, throttle: 0 } }, HOLD, 1);
 }
 function leave(s: GameState): GameState {
-  return s.dockedAt === null ? s : must(content, s, { type: 'Undock' });
+  return s.dockedAt === null ? s : must(content, must(content, s, { type: 'Undock' }), { type: 'SkipDocking' });
 }
 function through(s: GameState, gateId: string): GameState {
   const g = sector(s.sectorId).gates.find((x) => x.id === gateId)!;
@@ -91,7 +91,7 @@ function go(s: GameState, to: string): GameState {
 }
 function dock(s: GameState): GameState {
   const st = sector(s.sectorId).stations[0]!;
-  return must(content, flyTo(content, at(leave(s), st.x, st.y + st.collisionRadius + 120), st.x, st.y, st.dockRadius - 40), { type: 'Dock', station: st.id });
+  return must(content, must(content, flyTo(content, at(leave(s), st.x, st.y + st.collisionRadius + 120), st.x, st.y, st.dockRadius - 40), { type: 'Dock', station: st.id }), { type: 'SkipDocking' });
 }
 function say(s: GameState, choice: string): GameState {
   return must(content, s, { type: 'ResolveChoice', dialogue: s.dialogue!.id, node: s.dialogue!.node, choice });
@@ -184,7 +184,7 @@ function flyGates(s0: GameState, to: string, events: GameEvent[] = []): GameStat
 function flyDock(s0: GameState, events: GameEvent[] = []): GameState {
   const st = sector(s0.sectorId).stations[0]!;
   const s = cruise(leave(s0), st.x, st.y + st.dockRadius - 60, 30, events);
-  return must(content, s, { type: 'Dock', station: st.id });
+  return must(content, must(content, s, { type: 'Dock', station: st.id }), { type: 'SkipDocking' });
 }
 /** Mine (really: fly to the rock, select, cut) until the hold has `units` of `resource` or is full. */
 function mineHold(s0: GameState, resource: string, units: number, near: { x: number; y: number }, events: GameEvent[] = []): GameState {

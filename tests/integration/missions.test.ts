@@ -53,12 +53,12 @@ function say(s: GameState, choice: string): GameState {
 function beforeBrrkAnswers(): GameState {
   let s = mineUntil(createNewGame(content), FERRITE, 12);
   s = flyTo(content, s, dock.x, dock.y, dock.dockRadius - 30);
-  s = must(content, s, { type: 'Dock', station: dock.id });
+  s = must(content, must(content, s, { type: 'Dock', station: dock.id }), { type: 'SkipDocking' });
   s = must(content, s, { type: 'SellAll', quoteVersion: s.markets[dock.id]!.version });
   s = must(content, s, { type: 'BuyModule', module: 'module.utility.cargo-rack' });
   const rack = Object.keys(s.modules).find((i) => s.modules[i] === 'module.utility.cargo-rack')!;
   s = must(content, s, { type: 'Install', slot: 'utility-1', instance: rack, expectedFitVersion: s.fitVersion });
-  s = must(content, s, { type: 'Undock' });
+  s = must(content, must(content, s, { type: 'Undock' }), { type: 'SkipDocking' });
   s = flyTo(content, s, brrk.x, brrk.y, brrk.talkRadius - 15);
   s = pastTranslator(content, must(content, s, { type: 'Talk', contact: brrk.id }));
   s = say(s, 'help-free');
@@ -98,7 +98,7 @@ describe('missions: the journal', () => {
   it('counts sales only from the stage start, latches yes/no objectives, and shows progress', () => {
     let s = mineUntil(createNewGame(content), FERRITE, 6);
     s = flyTo(content, s, dock.x, dock.y, dock.dockRadius - 30);
-    s = must(content, s, { type: 'Dock', station: dock.id });
+    s = must(content, must(content, s, { type: 'Dock', station: dock.id }), { type: 'SkipDocking' });
     s = must(content, s, { type: 'SellAll', quoteVersion: s.markets[dock.id]!.version });
     const def = content.missions.get(OPENING)!;
     const sell = def.stages[0]!.objectives.find((o) => o.id === 'sell-ore')!;
@@ -123,7 +123,7 @@ describe('missions: what the player sees', () => {
   it('the HUD follows the pinned mission after onboarding, with progress; the journal lists objectives, rewards and what is done', () => {
     let s = must(content, mineUntil(createNewGame(content), FERRITE, 4), { type: 'SkipTutorial' });
     s = flyTo(content, s, dock.x, dock.y, dock.dockRadius - 30);
-    s = must(content, s, { type: 'Dock', station: dock.id });
+    s = must(content, must(content, s, { type: 'Dock', station: dock.id }), { type: 'SkipDocking' });
     s = must(content, s, { type: 'SellAll', quoteVersion: s.markets[dock.id]!.version });
     const sold = s.missions.active[OPENING]!.counts['sell-ore']!;
     expect(selectHud(content, s).objective).toBe(`Broken Contract: Mine ore and sell 10 units at Dock Nine (${sold}/10)`);

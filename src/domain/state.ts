@@ -3,6 +3,7 @@ import type { RandomState } from './random.ts';
 import type { DamageType, RandomEncounterKind, SpellDef, SubsystemId } from './content-types.ts';
 import type { MessageEntry } from './message-log.ts';
 import type { FireMode, FireModes } from './fire-modes.ts';
+import type { DockSequence } from './docking.ts';
 
 export type Result<T> = { readonly ok: true; readonly value: T } | { readonly ok: false; readonly code: string; readonly detail: string };
 export const ok = <T>(value: T): Result<T> => ({ ok: true, value });
@@ -792,6 +793,12 @@ export interface GameState {
   readonly messageLog: readonly MessageEntry[];
   /** The tick the autopilot took the helm at the wilds limit (M6-WORLD-01, src/domain/edge.ts), or null: the pilot flies. */
   readonly edgeRecall: number | null;
+  /**
+   * A docking or undocking sequence under way (M7-STATION-PILOT, src/domain/docking.ts), or null. The autopilot has the
+   * helm while it runs. Never written to a save: saving puts the ship at the sequence's end first (`settleDocking`), so
+   * a loaded game always has null here and the save format is unchanged.
+   */
+  readonly docking: DockSequence | null;
   /** The player's pilot: a face and a name (M6-PILOT-01, schema 23). Set only by the SetPilot command (src/domain/pilot.ts). */
   readonly pilot: PilotState;
   /**
@@ -829,6 +836,14 @@ export type GameEvent =
   | { readonly type: 'MiningStopped'; readonly reason: 'manual' | 'cargo-full' | 'out-of-range' | 'depleted' | 'docked' | 'no-tool' | 'woke' }
   | { readonly type: 'Docked'; readonly station: string }
   | { readonly type: 'Undocked'; readonly station: string }
+  /** A docking sequence began (M7-STATION-PILOT): the autopilot flies to `berth` (null: the station's apron), or the pilot flew into its mouth by hand. */
+  | { readonly type: 'DockingStarted'; readonly station: string; readonly berth: string | null; readonly mode: 'auto' | 'hand' }
+  /** A part of a docking or undocking sequence began: `enter` the mouth, `lock` the clamps, `out` leaving, `turn` swinging round. */
+  | { readonly type: 'DockingPhase'; readonly station: string; readonly berth: string | null; readonly phase: 'enter' | 'lock' | 'out' | 'turn' }
+  /** The pilot skipped the sequence: the ship is at its end at once. */
+  | { readonly type: 'DockingSkipped'; readonly station: string; readonly kind: 'dock' | 'undock' }
+  /** An undocking sequence finished: the pilot has the helm, just outside `berth`. */
+  | { readonly type: 'BerthCleared'; readonly station: string; readonly berth: string | null }
   /** `credits` is what reached you after the station's brokerage `fee`. */
   | { readonly type: 'Sold'; readonly station: string; readonly resource: string; readonly units: number; readonly credits: number; readonly fee: number }
   /** `credits` is what you paid, the station's brokerage `fee` included. */

@@ -234,6 +234,7 @@ export function arenaGround(content: Content, base: GameState, spec: ArenaGround
     vaults: [],
     messageLog: [],
     edgeRecall: null,
+    docking: null,
     processedCommands: [],
   };
   const stats = shipStats(content, s);

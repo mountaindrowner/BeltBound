@@ -284,7 +284,7 @@ describe('Nacre fauna: wildlife at nests', () => {
     expect(out.events.some((e) => e.type === 'SporesCleared' && e.reason === 'burned-out')).toBe(true);
     expect(sensorsFouled(out.state)).toBe(false);
     // Docked: washed off at once.
-    const docked = must(content, { ...s, sectorId: 'sector.anchor.dock-nine', encounter: { ...s.encounter, wing: [] }, asteroids: [], ship: { ...s.ship, x: 0, y: -40 } }, { type: 'Dock', station: STATION });
+    const docked = must(content, must(content, { ...s, sectorId: 'sector.anchor.dock-nine', encounter: { ...s.encounter, wing: [] }, asteroids: [], ship: { ...s.ship, x: 0, y: -40 } }, { type: 'Dock', station: STATION }), { type: 'SkipDocking' });
     const washed = run(content, docked, 1);
     expect(washed.events).toContainEqual({ type: 'SporesCleared', reason: 'docked' });
     expect(washed.state.systems.spores).toEqual({ untilTick: 0, sensorsUntilTick: 0, milliPerTick: 0 });
@@ -399,11 +399,11 @@ describe('the stranded probe', () => {
     expect([...content.sectors.values()].some((x) => x.stations.some((st) => st.market[R('farwatch-probe')] !== undefined))).toBe(false);
     // Docking hands it over just the same, once.
     const t = { ...s, sectorId: 'sector.anchor.dock-nine', asteroids: [], ship: { ...s.ship, x: 0, y: -40 } };
-    const docked = applyCommand(content, t, cmd({ type: 'Dock', station: STATION }));
+    const docked = applyCommand(content, must(content, t, { type: 'Dock', station: STATION }), cmd({ type: 'SkipDocking' }));
     if (!docked.ok) throw new Error(docked.detail);
     expect(docked.value.events.filter((e) => e.type === 'Rescued')).toHaveLength(1);
     expect(docked.value.state.cargo[R('farwatch-probe')]).toBeUndefined();
-    const again = must(content, must(content, docked.value.state, { type: 'Undock' }), { type: 'Dock', station: STATION });
+    const again = must(content, must(content, must(content, must(content, docked.value.state, { type: 'Undock' }), { type: 'SkipDocking' }), { type: 'Dock', station: STATION }), { type: 'SkipDocking' });
     expect(again.flags[`rescued.${PROBE}`]).toBe(true);
   });
 });

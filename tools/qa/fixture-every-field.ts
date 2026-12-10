@@ -57,7 +57,7 @@ s = {
 const stats = shipStats(content, s);
 s = { ...s, combat: { hull: stats.hullMax * 1000, shield: stats.shieldMax * 1000, lastHitTick: 0, firing: false } };
 s = must(s, { type: 'SetGunFireMode', slot: 'weapon-3', mode: 'auto' });
-s = must(s, { type: 'Undock' });
+s = must(must(s, { type: 'Undock' }), { type: 'SkipDocking' });
 // Out in the Shale Belt a while into the game (a lock note sits up to 32 ticks under its lock tick), nose north.
 s = enterSector(content, s, SHALE, -1500, 1350, 0, []);
 s = { ...s, tick: s.tick + 3000, asteroids: [], encounter: { ...s.encounter, nextSpawnTick: null } };

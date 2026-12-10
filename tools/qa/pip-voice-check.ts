@@ -48,7 +48,7 @@ function marketStep(): GameState {
   const dockStep = content.tutorialSteps.findIndex((x) => x.id === 'dock');
   const dock = content.sectors.get(s.sectorId)!.stations[0]!;
   s = { ...s, tutorial: { ...s.tutorial, step: dockStep }, cargo: { 'resource.ferrite-ore': 10 }, ship: { ...s.ship, x: dock.x, y: dock.y + dock.dockRadius - 20, vx: 0, vy: 0 } };
-  s = must(s, { type: 'Dock', station: dock.id });
+  s = must(must(s, { type: 'Dock', station: dock.id }), { type: 'SkipDocking' });
   if (content.tutorialSteps[s.tutorial.step]?.id !== 'sell') throw new Error(`expected the sell step after docking, got ${content.tutorialSteps[s.tutorial.step]?.id}`);
   return s;
 }

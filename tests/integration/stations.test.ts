@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { bundledContent } from '../../src/content/bundled.ts';
 import { loadContent } from '../../src/content/load.ts';
 import { generateSectorRocks, createNewGame } from '../../src/domain/new-game.ts';
+import { hullReach, stationCircles } from '../../src/domain/docking.ts';
 import { stationApron } from '../../src/domain/world.ts';
 import { buildArt } from '../../tools/art/lib/build.ts';
 import { LANE_SPEED, MAX_LANES, TRAFFIC_SPRITES, trafficAt, trafficPlan } from '../../src/render/station-traffic.ts';
@@ -30,9 +31,23 @@ describe('stations drawn larger, with matching collision and docking', () => {
         expect(st.collisionRadius, st.id).toBe(88);
         continue;
       }
+      const meta = art.sprites.get(st.sprite)!;
+      // A port (M7-STATION-PILOT, berths per class) is drawn at its true size, 1x: every circle of its hull lies on its
+      // sprite, and its dock reaches past the hull as far as any other's.
+      if (st.berths.length > 0) {
+        expect(st.scale, st.id).toBe(1);
+        const [px, py] = meta.pivot;
+        for (const c of st.hull) {
+          expect(c.x - c.r, st.id).toBeGreaterThanOrEqual(-px - 2);
+          expect(c.x + c.r, st.id).toBeLessThanOrEqual(meta.raster.width - px + 2);
+          expect(c.y - c.r, st.id).toBeGreaterThanOrEqual(-py - 2);
+          expect(c.y + c.r, st.id).toBeLessThanOrEqual(meta.raster.height - py + 2);
+        }
+        expect(st.dockRadius - hullReach(st), st.id).toBeGreaterThanOrEqual(widest);
+        continue;
+      }
       expect(st.scale, st.id).toBe(2);
       // The sprite's footprint at 1x times the scale (the 1x radius sits inside the 1x sprite's half-width).
-      const meta = art.sprites.get(st.sprite)!;
       expect(st.collisionRadius / st.scale, st.id).toBeLessThanOrEqual(meta.raster.width / 2);
       // Every hull fits between the hull and the edge of the dock reach.
       expect(st.dockRadius - st.collisionRadius, st.id).toBeGreaterThanOrEqual(widest);
@@ -49,7 +64,9 @@ describe('stations drawn larger, with matching collision and docking', () => {
 
   it('every rock field stays where it was, and no rock touches a larger station', () => {
     for (const { sector, st } of stations) {
-      for (const a of generateSectorRocks(content, sector.id)) expect(Math.hypot(a.x - st.x, a.y - st.y), `${a.id} by ${st.id}`).toBeGreaterThan(st.collisionRadius + a.radius);
+      for (const a of generateSectorRocks(content, sector.id)) {
+        for (const c of stationCircles(st)) expect(Math.hypot(a.x - c.x, a.y - c.y), `${a.id} by ${st.id}`).toBeGreaterThan(c.radius + a.radius);
+      }
     }
     // Dock Nine's first rocks are the ones every save and mission knows (the generator keeps the 1x footprint).
     const rocks = generateSectorRocks(content, 'sector.anchor.dock-nine');
@@ -61,7 +78,7 @@ describe('stations drawn larger, with matching collision and docking', () => {
     for (const { sector, st } of stations) {
       let s = must(content, createNewGame(content), { type: 'SkipTutorial' });
       s = { ...s, sectorId: sector.id, hullId: heavy.id, fit: {}, ship: { x: st.x, y: st.y + st.collisionRadius + heavy.collisionRadius + 1, vx: 0, vy: 0, heading: 0, throttle: 0, spin: 0 } };
-      expect(must(content, s, { type: 'Dock', station: st.id }).dockedAt, st.id).toBe(st.id);
+      expect(must(content, must(content, s, { type: 'Dock', station: st.id }), { type: 'SkipDocking' }).dockedAt, st.id).toBe(st.id);
     }
   });
 
@@ -69,7 +86,7 @@ describe('stations drawn larger, with matching collision and docking', () => {
     const kestrel = content.hulls.get('hull.union.kestrel')!;
     for (const { st } of stations) {
       const y = stationApron(st);
-      expect(y - st.y, st.id).toBeGreaterThanOrEqual(st.collisionRadius + kestrel.collisionRadius);
+      expect(y - st.y, st.id).toBeGreaterThanOrEqual(hullReach(st) + kestrel.collisionRadius);
       expect(y - st.y, st.id).toBeLessThan(st.dockRadius);
     }
   });

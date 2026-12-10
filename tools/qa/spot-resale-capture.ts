@@ -46,7 +46,7 @@ function upgradedJackalParked(): { state: GameState; jackal: string; bare: numbe
   let s = must(createNewGame(content), { type: 'SkipTutorial' });
   const dock = content.sectors.get(s.sectorId)!.stations[0]!;
   s = { ...s, credits: 30_000, ship: { ...s.ship, x: dock.x, y: dock.y + dock.dockRadius - 20, vx: 0, vy: 0 } };
-  s = must(s, { type: 'Dock', station: dock.id });
+  s = must(must(s, { type: 'Dock', station: dock.id }), { type: 'SkipDocking' });
   s = must(s, { type: 'BuyHull', hull: JACKAL });
   const jackal = s.hangar.find((h) => h.hullId === JACKAL)!.id;
   const fee = openSpotQuote(content, s, jackal, 'extra-1').price!;

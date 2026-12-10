@@ -40,7 +40,7 @@ function nearNinth(distance: number, flags: Record<string, true> = {}): GameStat
 }
 
 function docked(): GameState {
-  return must(content, nearNinth(ninth.collisionRadius + 40), { type: 'Dock', station: NINTH });
+  return must(content, must(content, nearNinth(ninth.collisionRadius + 40), { type: 'Dock', station: NINTH }), { type: 'SkipDocking' });
 }
 
 describe('the Ninth in content', () => {
@@ -126,7 +126,7 @@ describe('the Ninth in play', () => {
     expect(repair.ok ? null : repair.code).toBe('sanctum');
     // The sigil comes out again; undocking works as anywhere.
     s = must(content, s, { type: 'Uninstall', slot: 'sigil-1', expectedFitVersion: s.fitVersion });
-    s = must(content, s, { type: 'Undock' });
+    s = must(content, must(content, s, { type: 'Undock' }), { type: 'SkipDocking' });
     expect(s.dockedAt).toBeNull();
   });
 
@@ -217,6 +217,6 @@ describe('old saves', () => {
     expect(s.markets[NINTH]).toBeDefined();
     assertInvariants(content, s);
     // It plays on: undock from the Freeport.
-    expect(must(content, s, { type: 'Undock' }).dockedAt).toBeNull();
+    expect(must(content, must(content, s, { type: 'Undock' }), { type: 'SkipDocking' }).dockedAt).toBeNull();
   });
 });

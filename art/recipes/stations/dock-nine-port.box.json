@@ -1,0 +1,54 @@
+{
+  "id": "station.union.dock-nine-port.box",
+  "assetVersion": 1,
+  "kind": "station",
+  "approval": "candidate",
+  "description": "A container the yard crane carries (M7-STATION-PILOT). Pivot at its centre. Drawn by tools/art/dock-nine-port.ts (M7-STATION-PILOT); moves in src/render/station-life.ts.",
+  "forward": "north",
+  "manufacturer": "union",
+  "size": [
+    8,
+    12
+  ],
+  "pivot": [
+    4,
+    6
+  ],
+  "mirror": false,
+  "outline": {
+    "ramp": "space-navy",
+    "tone": 0
+  },
+  "legend": {
+    "A": {
+      "ramp": "hazard-red",
+      "tone": 3,
+      "shade": "flat"
+    },
+    "B": {
+      "ramp": "hazard-red",
+      "tone": 1,
+      "shade": "flat"
+    },
+    "C": {
+      "ramp": "hazard-red",
+      "tone": 2,
+      "shade": "flat"
+    }
+  },
+  "rows": [
+    "........",
+    ".AAAAAB.",
+    ".ACCCCB.",
+    ".ABBBBB.",
+    ".ACCCCB.",
+    ".ABBBBB.",
+    ".ACCCCB.",
+    ".ABBBBB.",
+    ".ACCCCB.",
+    ".ACCCCB.",
+    ".ABBBBB.",
+    "........"
+  ],
+  "anchors": []
+}

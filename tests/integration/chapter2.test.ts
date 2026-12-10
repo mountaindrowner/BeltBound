@@ -99,7 +99,7 @@ function jump(state: GameState, gate: string): GameState {
 }
 
 function dockAt(state: GameState, station: { id: string; x: number; y: number; dockRadius: number }): GameState {
-  return must(content, travel(state, [[station.x, station.y]], station.dockRadius - 30), { type: 'Dock', station: station.id });
+  return must(content, must(content, travel(state, [[station.x, station.y]], station.dockRadius - 30), { type: 'Dock', station: station.id }), { type: 'SkipDocking' });
 }
 
 function buy(state: GameState, resource: string, units: number): GameState {
@@ -143,7 +143,7 @@ function chapterOne(): GameState {
   s = must(content, s, { type: 'SellAll', quoteVersion: s.markets[dock.id]!.version });
   s = must(content, s, { type: 'BuyModule', module: 'module.utility.cargo-rack' });
   s = must(content, s, { type: 'Install', slot: 'utility-1', instance: instanceOf(s, 'module.utility.cargo-rack'), expectedFitVersion: s.fitVersion });
-  s = must(content, s, { type: 'Undock' });
+  s = must(content, must(content, s, { type: 'Undock' }), { type: 'SkipDocking' });
   s = flyTo(content, s, brrk.x, brrk.y, brrk.talkRadius - 15);
   s = pastTranslator(content, must(content, s, { type: 'Talk', contact: brrk.id }));
   s = say(say(say(s, 'help-free'), 'next'), 'lead-mining');
@@ -280,7 +280,7 @@ function toDory(): GameState {
   expect(s.resolvedChoices['dialogue.brrk.ember-run/favour']).toBe('uncle');
   expect(s.missions.pinned).toBe(EMBER);
   s = buy(s, FUEL, 2);
-  s = must(content, s, { type: 'Undock' });
+  s = must(content, must(content, s, { type: 'Undock' }), { type: 'SkipDocking' });
   s = jump(s, 'gate.dock-nine.shale');
   s = travel(s, [[-3600, -2600], [2000, -2900], [4900, 700]]);
   s = jump(s, 'gate.shale.cinder-lane');
@@ -288,7 +288,7 @@ function toDory(): GameState {
   expect(visibleContacts(foundry, s).map((c) => c.id)).toEqual([tikk.id]);
   s = dockAt(s, exchange);
   s = buy(s, COOLANT, 10);
-  s = must(content, s, { type: 'Undock' });
+  s = must(content, must(content, s, { type: 'Undock' }), { type: 'SkipDocking' });
   s = travel(s, [[tikk.x, tikk.y]], tikk.talkRadius - 20);
   s = must(content, s, { type: 'Talk', contact: tikk.id });
   expect(s.dialogue!.node).toBe('meet');

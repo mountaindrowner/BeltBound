@@ -185,7 +185,7 @@ describe('refining', () => {
     let s = steps(content, working(), HOLD, 5 * SECOND);
     const dock = sector.stations[0]!;
     s = flyTo(content, s, dock.x, dock.y, dock.dockRadius - 20);
-    s = must(content, s, { type: 'Dock', station: dock.id });
+    s = must(content, must(content, s, { type: 'Dock', station: dock.id }), { type: 'SkipDocking' });
     const before = s.colonies[0]!.storage[PLATES] ?? 0;
     s = steps(content, s, HOLD, 24 * SECOND);
     expect((s.colonies[0]!.storage[PLATES] ?? 0) - before).toBe(6);
@@ -220,7 +220,7 @@ describe('hauling', () => {
     // The point of the colony: plates sell for more than the ore that made them.
     const dock = sector.stations[0]!;
     s = flyTo(content, s, dock.x, dock.y, dock.dockRadius - 20);
-    s = must(content, s, { type: 'Dock', station: dock.id });
+    s = must(content, must(content, s, { type: 'Dock', station: dock.id }), { type: 'SkipDocking' });
     const credits = s.credits;
     s = must(content, s, { type: 'SellAll', quoteVersion: s.markets[dock.id]!.version });
     const platesIncome = s.credits - credits;

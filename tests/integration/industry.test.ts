@@ -166,12 +166,12 @@ describe('from raw ore to a flyable hull in the hangar', () => {
     assertInvariants(c, s);
     // Keep it: fly to Dock Nine, take the Mole out and fly it.
     s = flyTo(c, s, 0, -40, 40);
-    s = must(c, s, { type: 'Dock', station: STATION });
+    s = must(c, must(c, s, { type: 'Dock', station: STATION }), { type: 'SkipDocking' });
     const sold = applyCommand(c, s, cmd({ type: 'SellShip', ship: mole.id }));
     expect(sold.ok && sold.value.state.credits > s.credits).toBe(true);
     s = must(c, s, { type: 'SwitchShip', ship: mole.id });
     expect(s.hullId).toBe('hull.union.mole');
-    s = must(c, s, { type: 'Undock' });
+    s = must(c, must(c, s, { type: 'Undock' }), { type: 'SkipDocking' });
     const flown = steps(c, s, { thrust: { x: 1, y: 0 }, brake: false }, 60);
     expect(flown.ship.x).toBeGreaterThan(s.ship.x + 40);
     expect(shipStats(c, flown).hullMax).toBe(c.hulls.get('hull.union.mole')!.base.hull);
@@ -290,7 +290,7 @@ describe('the shipyard queue', () => {
     expect(restoreQuote(content, sound.state, s.colonies[0]!, yard, sound.ship)!.blocker).toMatch(/is sound/);
     s = must(content, s, { type: 'QueueRestore', building: yard, ship: mule.id });
     expect(inYard(s, mule.id)).toBe(true);
-    const docked = must(content, { ...s, ship: { ...s.ship, x: 0, y: -40, vx: 0, vy: 0 } }, { type: 'Dock', station: STATION });
+    const docked = must(content, must(content, { ...s, ship: { ...s.ship, x: 0, y: -40, vx: 0, vy: 0 } }, { type: 'Dock', station: STATION }), { type: 'SkipDocking' });
     expect(inYard(docked, mule.id)).toBe(true);
     expect(applyCommand(content, docked, cmd({ type: 'SwitchShip', ship: mule.id }))).toMatchObject({ ok: false, code: 'in-yard' });
     expect(applyCommand(content, docked, cmd({ type: 'SellShip', ship: mule.id }))).toMatchObject({ ok: false, code: 'in-yard' });

@@ -19,6 +19,8 @@ const set = (state: GameState, id: string, name: unknown, portrait: unknown) => 
 
 const forge = (s: GameState, mutate: (raw: Record<string, unknown>) => void, schemaVersion = SAVE_SCHEMA_VERSION): string => {
   const raw = JSON.parse(JSON.stringify(s)) as Record<string, unknown>;
+  // A save never holds a docking sequence (M7-STATION-PILOT): the state's `docking` is not in the save format.
+  delete raw['docking'];
   mutate(raw);
   const payload = JSON.stringify(raw);
   return JSON.stringify({ schemaVersion, contentVersion: s.contentVersion, revision: 2, savedAtUtcMs: 0, checksum: checksum(payload), payload });
@@ -155,7 +157,7 @@ describe('save schema 23: the pilot', () => {
     expect(s.pilot).toEqual({ name: 'Kit Marrow', portrait: 'portrait.pilot.01' });
     // Everything else is the v22 save as written.
     expect(s.ship.spin).toBe(0); // v32: at rest (a v22 save never held a turn rate)
-    expect({ ...s, schemaVersion: 22, pilot: undefined, ship: { ...s.ship, spin: undefined }, fauna: (raw as Record<string, unknown>)['fauna'], systems: { ...s.systems, strafe: undefined, sigils: undefined, racks: undefined, pilotFire: undefined, volley: undefined, cradle: undefined }, openedSpots: undefined, spotFees: undefined, hostileLog: undefined, fireModes: undefined, hangar: s.hangar.map((sh) => ({ ...sh, openedSpots: undefined, spotFees: undefined, fireModes: undefined })), markets: withoutNewListings(s.markets) }).toEqual({ ...raw, pilot: undefined });
+    expect({ ...s, docking: undefined, schemaVersion: 22, pilot: undefined, ship: { ...s.ship, spin: undefined }, fauna: (raw as Record<string, unknown>)['fauna'], systems: { ...s.systems, strafe: undefined, sigils: undefined, racks: undefined, pilotFire: undefined, volley: undefined, cradle: undefined }, openedSpots: undefined, spotFees: undefined, hostileLog: undefined, fireModes: undefined, hangar: s.hangar.map((sh) => ({ ...sh, openedSpots: undefined, spotFees: undefined, fireModes: undefined })), markets: withoutNewListings(s.markets) }).toEqual({ ...raw, pilot: undefined });
     assertInvariants(content, s);
     // It plays on: mining continues, the pilot can be renamed, and it saves at the latest schema.
     let t = s;

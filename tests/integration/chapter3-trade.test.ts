@@ -26,9 +26,9 @@ const sectorOfStation = (c: Content, id: string): string => [...c.sectors.values
 /** Put the ship beside a station (in its sector) and dock. */
 function dockAt(c: Content, state: GameState, station: string): GameState {
   const st = stationDef(c, station);
-  let s = state.dockedAt !== null ? must(c, state, { type: 'Undock' }) : state;
+  let s = state.dockedAt !== null ? must(c, must(c, state, { type: 'Undock' }), { type: 'SkipDocking' }) : state;
   s = { ...s, sectorId: sectorOfStation(c, station), asteroids: [], target: null, ship: { x: st.x, y: st.y + st.dockRadius - 20, vx: 0, vy: 0, heading: 0, throttle: 0, spin: 0 } };
-  return must(c, s, { type: 'Dock', station });
+  return must(c, must(c, s, { type: 'Dock', station }), { type: 'SkipDocking' });
 }
 
 function pilot(c: Content = content): GameState {
@@ -50,7 +50,7 @@ describe('market memory (masterplan 3.1: learn spreads and cargo limits)', () =>
     s = dockAt(content, s, DOCK);
     expect(s.marketMemory[DOCK]).toEqual({ tick: s.tick, stock: s.markets[DOCK]!.stock });
     s = must(content, s, { type: 'Buy', resource: PLATES, units: 20, quoteVersion: s.markets[DOCK]!.version });
-    s = must(content, s, { type: 'Undock' });
+    s = must(content, must(content, s, { type: 'Undock' }), { type: 'SkipDocking' });
     // The prices you leave with are the ones remembered.
     expect(s.marketMemory[DOCK]!.stock[PLATES]).toBe(s.markets[DOCK]!.stock[PLATES]);
     s = steps(content, s, IDLE, 30 * 60 * 4);

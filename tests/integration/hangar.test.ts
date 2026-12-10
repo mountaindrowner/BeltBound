@@ -4,6 +4,7 @@ import { selectHangar, selectWorkshop } from '../../src/application/selectors.ts
 import { bundledContent } from '../../src/content/bundled.ts';
 import { applyCommand, MAX_SHIPS } from '../../src/domain/commands.ts';
 import { createNewGame } from '../../src/domain/new-game.ts';
+import { stationApron } from '../../src/domain/world.ts';
 import type { GameState } from '../../src/domain/state.ts';
 import { flightProfile, shipStats } from '../../src/domain/stats.ts';
 import { buildArt } from '../../tools/art/lib/build.ts';
@@ -17,7 +18,7 @@ const HOLD = { thrust: { x: 0, y: 0 }, brake: true } as const;
 
 function docked(credits = 30_000): GameState {
   const s = flyTo(content, openWorld(createNewGame(content)), dock.x, dock.y, dock.dockRadius - 20);
-  return must(content, { ...s, credits }, { type: 'Dock', station: dock.id });
+  return must(content, must(content, { ...s, credits }, { type: 'Dock', station: dock.id }), { type: 'SkipDocking' });
 }
 
 const inst = (s: GameState, def: string): string => Object.keys(s.modules).find((i) => s.modules[i] === def && !Object.values(s.fit).includes(i))!;
@@ -34,7 +35,7 @@ describe('buying ships', () => {
     // A second Kestrel is for sale too, and is named as such.
     expect(must(content, s, { type: 'BuyHull', hull: 'hull.union.kestrel' }).hangar.at(-1)!.name).toBe('Kestrel 2');
     expect(applyCommand(content, { ...s, credits: 100 }, cmd({ type: 'BuyHull', hull: JACKAL }))).toMatchObject({ ok: false, code: 'insufficient-credits' });
-    const undocked = must(content, s, { type: 'Undock' });
+    const undocked = must(content, must(content, s, { type: 'Undock' }), { type: 'SkipDocking' });
     expect(applyCommand(content, undocked, cmd({ type: 'BuyHull', hull: NEEDLE }))).toMatchObject({ ok: false, code: 'not-docked' });
   });
 
@@ -90,13 +91,13 @@ describe('switching ships', () => {
     expect(s.fitVersion).not.toBe(version);
     expect(applyCommand(content, s, cmd({ type: 'Uninstall', slot: 'mining-1', expectedFitVersion: version })).ok).toBe(false);
     expect(applyCommand(content, s, cmd({ type: 'SwitchShip', ship: 'ship.instance.9' }))).toMatchObject({ ok: false, code: 'unknown-ship' });
-    expect(applyCommand(content, must(content, s, { type: 'Undock' }), cmd({ type: 'SwitchShip', ship: 'ship.instance.1' }))).toMatchObject({ ok: false, code: 'not-docked' });
+    expect(applyCommand(content, must(content, must(content, s, { type: 'Undock' }), { type: 'SkipDocking' }), cmd({ type: 'SwitchShip', ship: 'ship.instance.1' }))).toMatchObject({ ok: false, code: 'not-docked' });
   });
 
   it('flies, collides and fights with the new hull', () => {
     let s = must(content, docked(), { type: 'BuyHull', hull: JACKAL });
     s = must(content, s, { type: 'SwitchShip', ship: 'ship.instance.2' });
-    s = must(content, s, { type: 'Undock' });
+    s = must(content, must(content, s, { type: 'Undock' }), { type: 'SkipDocking' });
     s = steps(content, s, { thrust: { x: 1, y: 0 }, brake: false }, 120);
     expect(Math.hypot(s.ship.vx, s.ship.vy)).toBeGreaterThan(115);
     expect(Math.hypot(s.ship.vx, s.ship.vy)).toBeLessThanOrEqual(139 + 1e-9);
@@ -205,11 +206,12 @@ describe('standardized catalogue', () => {
       if (hull.acquisition.kind !== 'shop') continue;
       let s = must(content, docked(500_000), { type: 'BuyHull', hull: hull.id });
       s = must(content, s, { type: 'SwitchShip', ship: s.hangar.at(-1)!.id });
-      s = must(content, s, { type: 'Undock' });
+      s = must(content, must(content, s, { type: 'Undock' }), { type: 'SkipDocking' });
       s = steps(content, s, { thrust: { x: 0, y: 1 }, brake: false }, 60);
       expect(Math.hypot(s.ship.vx, s.ship.vy), hull.id).toBeLessThanOrEqual(hull.base.speed + 1e-9);
-      s = flyTo(content, s, dock.x, dock.y, dock.dockRadius - 25);
-      s = must(content, s, { type: 'Dock', station: dock.id });
+      // Back to the apron below the port (flying at its centre would run into its arms and piers).
+      s = flyTo(content, s, dock.x, stationApron(dock), 20);
+      s = must(content, must(content, s, { type: 'Dock', station: dock.id }), { type: 'SkipDocking' });
       assertInvariants(content, s);
     }
   });

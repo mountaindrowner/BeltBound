@@ -173,7 +173,7 @@ describe('cargo drone', () => {
     s = { ...s, colonies: [{ ...s.colonies[0]!, storage: { [PLATES]: 30 } }], cargo: { [FERRITE]: 5 } };
     s = must(content, s, { type: 'AssignDrone', drone: 'drone.instance.1', task: { kind: 'sell', resource: PLATES, station: dock.id } });
     s = flyTo(content, s, dock.x, dock.y, dock.dockRadius - 20);
-    s = must(content, s, { type: 'Dock', station: dock.id });
+    s = must(content, must(content, s, { type: 'Dock', station: dock.id }), { type: 'SkipDocking' });
     const version = s.markets[dock.id]!.version;
     s = steps(content, s, HOLD, 40 * SECOND);
     expect(s.markets[dock.id]!.version).toBeGreaterThan(version);

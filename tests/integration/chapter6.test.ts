@@ -86,7 +86,7 @@ function at(s: GameState, x: number, y: number): GameState {
   return steps(content, calm({ ...s, ship: { ...s.ship, x, y, vx: 0, vy: 0, throttle: 0 } }), HOLD, 1);
 }
 function leave(s: GameState): GameState {
-  return s.dockedAt === null ? s : must(content, s, { type: 'Undock' });
+  return s.dockedAt === null ? s : must(content, must(content, s, { type: 'Undock' }), { type: 'SkipDocking' });
 }
 function through(s: GameState, gateId: string): GameState {
   const g = sector(s.sectorId).gates.find((x) => x.id === gateId)!;
@@ -99,7 +99,7 @@ function go(s: GameState, to: string): GameState {
 }
 function dock(s: GameState): GameState {
   const st = sector(s.sectorId).stations[0]!;
-  return must(content, flyTo(content, at(leave(s), st.x, st.y + st.collisionRadius + 120), st.x, st.y, st.dockRadius - 40), { type: 'Dock', station: st.id });
+  return must(content, must(content, flyTo(content, at(leave(s), st.x, st.y + st.collisionRadius + 120), st.x, st.y, st.dockRadius - 40), { type: 'Dock', station: st.id }), { type: 'SkipDocking' });
 }
 function say(s: GameState, choice: string): GameState {
   return must(content, s, { type: 'ResolveChoice', dialogue: s.dialogue!.id, node: s.dialogue!.node, choice });
@@ -259,8 +259,9 @@ function surveyed(base = briefed(), events: GameEvent[] = [], sled = true): Game
   }
   const st = lab;
   s = flyTo(content, at(s, st.x, st.y + st.collisionRadius + 120), st.x, st.y, st.dockRadius - 40);
-  const docked = act(s, { type: 'Dock', station: st.id });
-  events.push(...docked.events);
+  const started = act(s, { type: 'Dock', station: st.id });
+  const docked = act(started.state, { type: 'SkipDocking' });
+  events.push(...started.events, ...docked.events);
   return docked.state;
 }
 

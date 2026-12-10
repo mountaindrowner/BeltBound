@@ -53,7 +53,7 @@ describe('the Cinder system', () => {
   it('the Foundry Exchange is a Klykk Mutual station that sells fuel and offers work in Cinder', () => {
     let s = must(content, atLane(2), { type: 'Jump', gate: lane.id });
     const st = content.sectors.get(FOUNDRY)!.stations[0]!;
-    s = must(content, { ...s, ship: { ...s.ship, x: st.x, y: st.y + 60, vx: 0, vy: 0 } }, { type: 'Dock', station: st.id });
+    s = must(content, must(content, { ...s, ship: { ...s.ship, x: st.x, y: st.y + 60, vx: 0, vy: 0 } }, { type: 'Dock', station: st.id }), { type: 'SkipDocking' });
     expect(st.faction).toBe('faction.klykk-mutual');
     const board = s.contracts.boards[st.id]!.offers;
     expect(board.length).toBe(4);

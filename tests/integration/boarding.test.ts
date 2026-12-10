@@ -23,7 +23,7 @@ const HOLD: FlightInput = { thrust: { x: 0, y: 0 }, brake: true };
 function raiderReady(opts: { pod?: boolean; charges?: number } = {}): GameState {
   let s = must(content, openWorld(createNewGame(content)), { type: 'SkipTutorial' });
   s = { ...flyTo(content, s, dock.x, dock.y, dock.dockRadius - 20), credits: 20_000 };
-  s = must(content, s, { type: 'Dock', station: dock.id });
+  s = must(content, must(content, s, { type: 'Dock', station: dock.id }), { type: 'SkipDocking' });
   s = must(content, s, { type: 'Uninstall', slot: 'extra-2', expectedFitVersion: s.fitVersion });
   s = must(content, s, { type: 'BuyModule', module: ION });
   const ion = Object.entries(s.modules).find(([, d]) => d === ION)![0];
@@ -34,7 +34,7 @@ function raiderReady(opts: { pod?: boolean; charges?: number } = {}): GameState 
     s = must(content, s, { type: 'Install', slot: 'utility-1', instance: pod, expectedFitVersion: s.fitVersion });
   }
   if (opts.charges) s = { ...s, cargo: { ...s.cargo, [CHARGE_RESOURCE]: opts.charges } };
-  s = must(content, s, { type: 'Undock' });
+  s = must(content, must(content, s, { type: 'Undock' }), { type: 'SkipDocking' });
   s = flyTo(content, s, 520, 260, 20);
   s = { ...s, encounter: { ...s.encounter, nextSpawnTick: s.tick + 1 } };
   const events: GameEvent[] = [];
@@ -243,7 +243,7 @@ describe('boarding in the HUD', () => {
     const s = raiderReady({ pod: false });
     expect(selectTarget(content, must(content, s, { type: 'SelectTarget', target: enemyOf(s).id }))!.secondary).toBeUndefined();
     let d = must(content, openWorld(createNewGame(content)), { type: 'SkipTutorial' });
-    d = must(content, flyTo(content, d, dock.x, dock.y, dock.dockRadius - 20), { type: 'Dock', station: dock.id });
+    d = must(content, must(content, flyTo(content, d, dock.x, dock.y, dock.dockRadius - 20), { type: 'Dock', station: dock.id }), { type: 'SkipDocking' });
     const gnat = selectHangar(content, d)!.forSale.find((f) => f.hull === 'hull.ragline.gnat')!;
     expect(gnat.blocked).toBe('Capture only: board a disabled scavenger swarm skiff');
     expect(selectHangar(content, d)!.owned[0]!.brokerOffer).toBeNull();
@@ -254,7 +254,7 @@ describe('ship broker', () => {
   it('buys a parked ship for a share of its price scaled by condition; its modules go to the locker', () => {
     let s = must(content, openWorld(createNewGame(content)), { type: 'SkipTutorial' });
     s = { ...flyTo(content, s, dock.x, dock.y, dock.dockRadius - 20), credits: 20_000 };
-    s = must(content, s, { type: 'Dock', station: dock.id });
+    s = must(content, must(content, s, { type: 'Dock', station: dock.id }), { type: 'SkipDocking' });
     s = must(content, s, { type: 'BuyHull', hull: 'hull.vela.pipit' });
     const ship = s.hangar[0]!;
     const pipit = content.hulls.get('hull.vela.pipit')!;
@@ -269,14 +269,14 @@ describe('ship broker', () => {
     // The flown ship cannot be sold, nor one elsewhere, nor while undocked.
     expect(applyCommand(content, s, cmd({ type: 'SellShip', ship: s.activeShipId }))).toMatchObject({ ok: false, code: 'unknown-ship' });
     expect(applyCommand(content, { ...s, hangar: [{ ...ship, station: 'station.elsewhere' }] }, cmd({ type: 'SellShip', ship: ship.id }))).toMatchObject({ ok: false, code: 'elsewhere' });
-    expect(applyCommand(content, must(content, s, { type: 'Undock' }), cmd({ type: 'SellShip', ship: ship.id }))).toMatchObject({ ok: false, code: 'not-docked' });
+    expect(applyCommand(content, must(content, must(content, s, { type: 'Undock' }), { type: 'SkipDocking' }), cmd({ type: 'SellShip', ship: ship.id }))).toMatchObject({ ok: false, code: 'not-docked' });
     assertInvariants(content, sold);
   });
 
   it('a fitted ship sold keeps its modules in the locker', () => {
     let s = must(content, openWorld(createNewGame(content)), { type: 'SkipTutorial' });
     s = { ...flyTo(content, s, dock.x, dock.y, dock.dockRadius - 20), credits: 20_000 };
-    s = must(content, s, { type: 'Dock', station: dock.id });
+    s = must(content, must(content, s, { type: 'Dock', station: dock.id }), { type: 'SkipDocking' });
     s = must(content, s, { type: 'BuyHull', hull: 'hull.vela.pipit' });
     const pipitId = s.hangar[0]!.id;
     s = must(content, s, { type: 'SwitchShip', ship: pipitId });

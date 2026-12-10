@@ -291,7 +291,7 @@ describe('scripted encounters and the Breaker (masterplan §9 boss roster; 3.3 "
     expect(checkpoint).toBeGreaterThan(0);
     // Repair, fly back and try again from the checkpoint.
     s = must(content, { ...s, credits: 20_000 }, { type: 'Repair' });
-    s = must(content, s, { type: 'Undock' });
+    s = must(content, must(content, s, { type: 'Undock' }), { type: 'SkipDocking' });
     s = { ...s, sectorId: SHALE, asteroids: [], ship: { x: -2300, y: 300, vx: 0, vy: 0, heading: 0, throttle: 0, spin: 0 }, combat: { ...s.combat, shield: 110_000 } };
     const retry = fightBoss(content, s, 30 * 600);
     expect(retry.events).toContainEqual(expect.objectContaining({ type: 'EncounterEngaged', phase: checkpoint }));

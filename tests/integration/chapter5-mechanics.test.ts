@@ -112,7 +112,7 @@ function inShale(c: Content, x = -3000, y = 2700): GameState {
 function dockedWithHaul(c: Content, cargo: Record<string, number> = { 'resource.fuel-cell': 2 }): GameState {
   let s = must(c, openWorld(createNewGame(c)), { type: 'SkipTutorial' });
   s = { ...s, ship: { ...s.ship, x: 0, y: -40, vx: 0, vy: 0 }, cargo, credits: 10_000, flags: { ...s.flags, 'test.haul': true } };
-  s = must(c, s, { type: 'Dock', station: STATION });
+  s = must(c, must(c, s, { type: 'Dock', station: STATION }), { type: 'SkipDocking' });
   expect(expeditionOf(s, EXP)?.status).toBe('offered');
   return s;
 }
@@ -248,7 +248,7 @@ describe('expeditions: the manifest and the launch', () => {
     let s = must(calm, dockedWithHaul(calm), { type: 'LaunchExpedition', expedition: EXP });
     s = run(calm, s, 10 * SECOND).state;
     expect(expeditionOf(s, EXP)!.elapsed).toBe(0);
-    s = must(calm, s, { type: 'Undock' });
+    s = must(calm, must(calm, s, { type: 'Undock' }), { type: 'SkipDocking' });
     s = run(calm, s, 10 * SECOND).state;
     expect(expeditionOf(s, EXP)!.elapsed).toBe(0);
     s = enterSector(calm, s, SHALE, -1500, 1350, 0, []);
@@ -263,7 +263,7 @@ describe('expeditions: the manifest and the launch', () => {
 
   it('vent an overheat with coolant aboard while out on it, and only then', () => {
     let s = must(calm, dockedWithHaul(calm, { 'resource.fuel-cell': 1, 'resource.coolant': 2 }), { type: 'LaunchExpedition', expedition: EXP });
-    s = must(calm, s, { type: 'Undock' });
+    s = must(calm, must(calm, s, { type: 'Undock' }), { type: 'SkipDocking' });
     s = enterSector(calm, s, SHALE, -1500, 1350, 0, []);
     const hot = { ...s, systems: { ...s.systems, heat: 99_990, heatedTick: s.tick + 1 }, mining: s.mining };
     // Mining heat pushes it over; the coolant vent catches it on the same tick.
@@ -280,11 +280,11 @@ describe('the great haul: books, checkpoints and completion', () => {
   /** Launched, in the Shale Belt. */
   const outThere = (): GameState => {
     let s = must(calm, dockedWithHaul(calm, { 'resource.fuel-cell': 1 }), { type: 'LaunchExpedition', expedition: EXP });
-    s = must(calm, s, { type: 'Undock' });
+    s = must(calm, must(calm, s, { type: 'Undock' }), { type: 'SkipDocking' });
     return { ...s, cargo: {} };
   };
   /** Back at Dock Nine with goods aboard, docked. */
-  const deliverHere = (s: GameState, cargo: Record<string, number>): GameState => must(calm, { ...enterSector(calm, s, DOCK, 0, -40, 0, []), cargo }, { type: 'Dock', station: STATION });
+  const deliverHere = (s: GameState, cargo: Record<string, number>): GameState => must(calm, must(calm, { ...enterSector(calm, s, DOCK, 0, -40, 0, []), cargo }, { type: 'Dock', station: STATION }), { type: 'SkipDocking' });
 
   it('count goods sold at its stations after launch, by units and reference value, fire each checkpoint once and never go back', () => {
     let s = deliverHere(outThere(), { [ICE]: 25, [ORE]: 20 });
@@ -355,7 +355,7 @@ describe('contract escorts with escrow', () => {
     expect(applyCommand(calm, h, cmd({ type: 'HireEscort', expedition: EXP, offer: 'escort.test.glass' }))).toMatchObject({ ok: false, detail: 'An escort contract is already running' });
     expect(applyCommand(calm, { ...s, credits: 999 }, cmd({ type: 'HireEscort', expedition: EXP, offer: 'escort.test.wing' }))).toMatchObject({ ok: false, detail: 'Needs 1,000 Cr for the escrow' });
     expect(applyCommand(calm, s, cmd({ type: 'HireEscort', expedition: EXP, offer: 'escort.none' }))).toMatchObject({ ok: false, detail: 'No such escort contract' });
-    expect(applyCommand(calm, must(calm, s, { type: 'Undock' }), cmd({ type: 'HireEscort', expedition: EXP, offer: 'escort.test.wing' }))).toMatchObject({ ok: false });
+    expect(applyCommand(calm, must(calm, must(calm, s, { type: 'Undock' }), { type: 'SkipDocking' }), cmd({ type: 'HireEscort', expedition: EXP, offer: 'escort.test.wing' }))).toMatchObject({ ok: false });
     const dismissed = must(calm, h, { type: 'DismissEscort', expedition: EXP });
     expect(dismissed.credits).toBe(s.credits);
     expect(expeditionOf(dismissed, EXP)!.escort).toBeNull();
@@ -364,7 +364,7 @@ describe('contract escorts with escrow', () => {
 
   it('fly in formation, take a share of hostile fire meant for you, and pay out the escrow on arrival after a delivery', () => {
     let s = must(calm, docked(), { type: 'HireEscort', expedition: EXP, offer: 'escort.test.wing' });
-    s = must(calm, s, { type: 'Undock' });
+    s = must(calm, must(calm, s, { type: 'Undock' }), { type: 'SkipDocking' });
     s = enterSector(calm, s, SHALE, -1500, 1350, 0, []);
     s = run(calm, s, 2).state;
     const ships = expeditionOf(s, EXP)!.escort!.ships;
@@ -380,7 +380,7 @@ describe('contract escorts with escrow', () => {
     expect(hostile === null || hostile.hull + hostile.shield < raider.hull * 1000 + raider.shield * 1000).toBe(true);
     // Arrival: dock at a haul station and sell haul goods from the hold.
     let back: GameState = { ...enterSector(calm, { ...s, encounter: { ...s.encounter, enemy: null } }, DOCK, 0, -40, 0, []), cargo: { [ICE]: 10 } };
-    back = must(calm, back, { type: 'Dock', station: STATION });
+    back = must(calm, must(calm, back, { type: 'Dock', station: STATION }), { type: 'SkipDocking' });
     const before = back.credits;
     const sold = applyCommand(calm, back, cmd({ type: 'Sell', resource: ICE, units: 10, quoteVersion: back.markets[STATION]!.version }));
     if (!sold.ok) throw new Error(sold.detail);
@@ -395,7 +395,7 @@ describe('contract escorts with escrow', () => {
     // The glass wing (1 hull each) flies through the test band: both go down, both shares come back.
     let s = must(content, must(content, dockedWithHaul(content, { 'resource.fuel-cell': 1 }), { type: 'LaunchExpedition', expedition: EXP }), { type: 'HireEscort', expedition: EXP, offer: 'escort.test.glass' });
     const paid = s.credits;
-    s = must(content, s, { type: 'Undock' });
+    s = must(content, must(content, s, { type: 'Undock' }), { type: 'SkipDocking' });
     const at = 6 * SECOND + Math.round((5350 / 200) * SECOND);
     s = { ...enterSector(content, s, SHALE, 0, -600, Math.PI / 2, []), tick: at - 5 };
     const out = run(content, s, 2 * SECOND);
@@ -421,7 +421,7 @@ describe('contract escorts with escrow', () => {
 
   it('survive a save with the escort flying, and refuse a save whose escrow does not add up', () => {
     let s = must(calm, must(calm, dockedWithHaul(calm, { 'resource.fuel-cell': 1 }), { type: 'LaunchExpedition', expedition: EXP }), { type: 'HireEscort', expedition: EXP, offer: 'escort.test.wing' });
-    s = run(calm, must(calm, s, { type: 'Undock' }), 10).state;
+    s = run(calm, must(calm, must(calm, s, { type: 'Undock' }), { type: 'SkipDocking' }), 10).state;
     expect(roundTrip(calm, s)).toEqual(s);
     const e = expeditionOf(s, EXP)!;
     const bad = { ...s, expeditions: [{ ...e, escort: { ...e.escort!, escrow: 5000 } }] };
@@ -540,7 +540,7 @@ describe('content validation of the new hooks', () => {
     const play = (): GameState => {
       let s = must(content, dockedWithHaul(content, { 'resource.fuel-cell': 1 }), { type: 'LaunchExpedition', expedition: EXP }, );
       s = must(content, s, { type: 'HireEscort', expedition: EXP, offer: 'escort.test.wing' });
-      s = must(content, s, { type: 'Undock' });
+      s = must(content, must(content, s, { type: 'Undock' }), { type: 'SkipDocking' });
       s = enterSector(content, s, SHALE, -1500, 0, Math.PI / 2, []);
       return run(content, s, 90 * SECOND, () => ({ thrust: { x: 1, y: 0.2 }, brake: false })).state;
     };

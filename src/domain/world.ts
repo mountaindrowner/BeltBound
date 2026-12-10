@@ -1,4 +1,5 @@
 import { SIM_HZ } from './clock.ts';
+import { hullReach } from './docking.ts';
 import type { ContactDef, Content, GateDef, LandmarkDef, SectorDef, StationDef } from './content-types.ts';
 import { withdrawn } from './encounters.ts';
 import { generateSectorRocks } from './new-game.ts';
@@ -19,10 +20,11 @@ export const SECTOR_REFRESH_TICKS = 15 * 60 * SIM_HZ;
 
 /**
  * The point on a station's apron, below it: halfway between its hull and the edge of its dock reach. A tow leaves
- * the ship here and colony drones wait here (M6-WORLD-02: stations drawn larger, so not a share of the dock radius).
+ * the ship here and colony drones wait here (M6-WORLD-02: stations drawn larger, so not a share of the dock radius;
+ * M7-STATION-PILOT: the hull is its farthest part, so a port's piers and booms are behind it).
  */
-export function stationApron(station: Pick<StationDef, 'y' | 'collisionRadius' | 'dockRadius'>): number {
-  return station.y + Math.round((station.collisionRadius + station.dockRadius) / 2);
+export function stationApron(station: Pick<StationDef, 'y' | 'collisionRadius' | 'dockRadius' | 'hull'>): number {
+  return station.y + Math.round((hullReach(station) + station.dockRadius) / 2);
 }
 
 export function sectorDef(content: Content, id: string): SectorDef {
@@ -90,6 +92,7 @@ export function enterSector(content: Content, state: GameState, to: string, x: n
     scanner: { ...state.scanner, deep: null, knownRocks: [], organisms: [] },
     ship: { x, y, vx: 0, vy: 0, heading: heading + 0, throttle: 0, spin: 0 },
     edgeRecall: null,
+    docking: null,
     flags: { ...state.flags, [`visited.${to}`]: true },
   };
 }

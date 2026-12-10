@@ -81,7 +81,7 @@ function near(id: string, dy: number, vy = 0, dx = 0): GameState {
 }
 
 function dockedAt(id: string): GameState {
-  return must(near(id, stationOf(id).dockRadius - 20), { type: 'Dock', station: id });
+  return must(must(near(id, stationOf(id).dockRadius - 20), { type: 'Dock', station: id }), { type: 'SkipDocking' });
 }
 
 type Focus = 'ninth' | 'ship';

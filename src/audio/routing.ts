@@ -26,6 +26,14 @@ export function cueForEvent(e: GameEvent): string | null {
     case 'MiningStopped': return e.reason === 'cargo-full' ? 'mining.full' : null;
     case 'Docked': return 'ship.dock';
     case 'Undocked': return 'ship.undock';
+    // The docking sequence (M7-STATION-PILOT, synthesised prototype cues): traffic control's two-note clear on the
+    // autopilot taking the helm, the berth door's motor as the ship goes in, the clamps closing before the dock's own
+    // lock thunk (`Docked`); leaving, the engines spool (`Undocked`) and the clamps let go as the ship starts to move. A
+    // skip, a hand dock's start (the door follows at once), the swing round and the berth left behind are quiet.
+    case 'DockingStarted': return e.mode === 'auto' ? 'dock.cleared' : null;
+    case 'DockingPhase': return e.phase === 'enter' ? 'dock.door' : e.phase === 'lock' ? 'dock.clamp' : e.phase === 'out' ? 'dock.release' : null;
+    case 'DockingSkipped': return null;
+    case 'BerthCleared': return null;
     case 'Sold': return 'ui.confirm';
     case 'Bought': return 'ui.confirm';
     case 'ModuleBought': return 'ui.confirm';

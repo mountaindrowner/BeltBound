@@ -83,7 +83,7 @@ const allLessonsBut = (s: GameState, except: string | null): GameState => ({ ...
 
 function docked(s0: GameState): GameState {
   const s = { ...s0, ship: { ...s0.ship, x: dock.x, y: dock.y + dock.dockRadius - 20, vx: 0, vy: 0 } };
-  return must(s, { type: 'Dock', station: dock.id });
+  return must(must(s, { type: 'Dock', station: dock.id }), { type: 'SkipDocking' });
 }
 
 /** The onboarding at step `id` (the steps before it done by flags where the step checks them), docked at Dock Nine. */
@@ -96,7 +96,7 @@ function onboarding(id: string, cargo: Record<string, number>): GameState {
 function talkStep(far: boolean): GameState {
   let s = createNewGame(content);
   s = docked({ ...s, tutorial: { ...s.tutorial, step: stepIndex('talk') } });
-  s = must(s, { type: 'Undock' });
+  s = must(must(s, { type: 'Undock' }), { type: 'SkipDocking' });
   return far ? { ...s, ship: { ...s.ship, x: dock.x + 420, y: dock.y - 160, vx: 0, vy: 0 } } : s;
 }
 
@@ -115,7 +115,7 @@ function jackal(except: string | null): GameState {
 
 /** The Jackal (as above) just undocked, for the hub's Ship page. */
 function jackalFlying(): GameState {
-  return must(jackal(null), { type: 'Undock' });
+  return must(must(jackal(null), { type: 'Undock' }), { type: 'SkipDocking' });
 }
 
 function colony(): GameState {

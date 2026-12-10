@@ -13,7 +13,7 @@ import { flyTo, must, openWorld } from './helpers.ts';
 const content = bundledContent();
 const dock = content.sectors.get('sector.anchor.dock-nine')!.stations[0]!;
 const give = (s: GameState, cargo: Record<string, number>): GameState => applyEffects(content, s, Object.entries(cargo).map(([resource, units]) => ({ type: 'giveCargo' as const, resource, units })), []);
-const docked = (s0: GameState): GameState => must(content, flyTo(content, s0, dock.x, dock.y, dock.dockRadius - 20), { type: 'Dock', station: dock.id });
+const docked = (s0: GameState): GameState => must(content, must(content, flyTo(content, s0, dock.x, dock.y, dock.dockRadius - 20), { type: 'Dock', station: dock.id }), { type: 'SkipDocking' });
 
 describe('Cargo (the hold as a grid)', () => {
   it('lists every good aboard, protected ones first, valued at the reference price in flight', () => {
@@ -110,7 +110,7 @@ describe('Fleet page', () => {
     let view = selectFleetShips(content, s);
     expect(view.ships.map((x) => x.id)).toEqual(['ship.instance.2']);
     expect(view.ships[0]!.hireBlocked).toBeNull();
-    s = must(content, s, { type: 'Undock' });
+    s = must(content, must(content, s, { type: 'Undock' }), { type: 'SkipDocking' });
     view = selectFleetShips(content, s);
     expect(view.ships[0]!.hireBlocked).toBe(`Dock at ${dock.name} to hire a captain`);
     expect(view.ships[0]!.fleet.captain).toBe(false);
