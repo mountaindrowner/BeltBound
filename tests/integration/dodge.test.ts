@@ -237,6 +237,7 @@ describe('in the fight', () => {
       if (version !== undefined) payload.schemaVersion = version;
       // Sealed as an older schema: the volley (schema 33) was not written yet.
       if (version !== undefined && version < 33) delete (payload as unknown as { systems: Record<string, unknown> }).systems['volley'];
+      if (version !== undefined && version < 35) delete (payload as unknown as { systems: Record<string, unknown> }).systems['cradle'];
       const text = JSON.stringify(payload);
       return JSON.stringify({ ...envelope, schemaVersion: version ?? envelope.schemaVersion, payload: text, checksum: checksum(text) });
     };

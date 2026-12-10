@@ -219,11 +219,11 @@ describe('save schema 26: side thrusters', () => {
     const d = decodeSave(text, content);
     if (!d.ok) throw new Error(`${d.code}: ${d.detail}`);
     const s = d.value.state;
-    expect(SAVE_SCHEMA_VERSION).toBe(34);
-    expect(s.schemaVersion).toBe(34);
+    expect(SAVE_SCHEMA_VERSION).toBe(35);
+    expect(s.schemaVersion).toBe(35);
     expect(s.systems.strafe).toEqual({ readyTick: 0, side: null });
     // Everything the fight had is as written.
-    expect({ ...s.systems, strafe: undefined, sigils: undefined, racks: undefined, pilotFire: undefined, volley: undefined }).toEqual(raw.systems);
+    expect({ ...s.systems, strafe: undefined, sigils: undefined, racks: undefined, pilotFire: undefined, volley: undefined, cradle: undefined }).toEqual(raw.systems);
     // Hostiles gain the clean-dodge note (M7-COMBAT-FEEL) as none: an older save never held one.
     const noted = (e: Record<string, unknown> | null): Record<string, unknown> | null => (e === null ? null : { ...e, lockTick: 0 });
     const encounter = raw['encounter'] as { enemy: Record<string, unknown> | null; wing: Record<string, unknown>[] };

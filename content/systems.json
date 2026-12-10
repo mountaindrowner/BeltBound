@@ -31,7 +31,12 @@
         "Dock Nine",
         "Shale Belt",
         "Hollow-17"
-      ]
+      ],
+      "core": {
+        "resource": "resource.quartz-crystal",
+        "min": 6,
+        "max": 10
+      }
     },
     {
       "id": "system.cinder",
@@ -64,7 +69,12 @@
         "Ember Ring",
         "Slag Fields",
         "Foundry Exchange"
-      ]
+      ],
+      "core": {
+        "resource": "resource.quartz-crystal",
+        "min": 6,
+        "max": 10
+      }
     },
     {
       "id": "system.drift",
@@ -97,7 +107,12 @@
         "Freeport",
         "Broken Armada",
         "Glass Shoal"
-      ]
+      ],
+      "core": {
+        "resource": "resource.quartz-crystal",
+        "min": 10,
+        "max": 16
+      }
     },
     {
       "id": "system.kepler",
@@ -130,7 +145,12 @@
         "Helix Gate",
         "Narrow Crossing",
         "Ore Crown"
-      ]
+      ],
+      "core": {
+        "resource": "resource.quartz-crystal",
+        "min": 10,
+        "max": 16
+      }
     },
     {
       "id": "system.pale",
@@ -163,7 +183,12 @@
         "Comet Approach",
         "Tail Field",
         "Deep Core"
-      ]
+      ],
+      "core": {
+        "resource": "resource.comet-specimen",
+        "min": 2,
+        "max": 4
+      }
     },
     {
       "id": "system.nacre",
@@ -196,7 +221,12 @@
         "Farwatch Lab",
         "Nursery",
         "Silent Vault"
-      ]
+      ],
+      "core": {
+        "resource": "resource.relic-fragment",
+        "min": 3,
+        "max": 6
+      }
     },
     {
       "id": "system.red-meridian",

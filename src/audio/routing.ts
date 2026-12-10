@@ -246,6 +246,17 @@ export function cueForEvent(e: GameEvent): string | null {
     case 'BellStruck': return 'creature.glass-chime';
     case 'StandingNode': return null; // the seam's discovery cue plays
     case 'SeamShown': return 'explore.discovery';
+    // M7-WORLDBREAKER-02, rock capture: silent until its art and UI tickets choose the clamp, chip, crack and hand-over
+    // sounds (the sale itself sounds through its `Sold` event; crushed ore through `OreExtracted`).
+    case 'RockGrabbed':
+    case 'RockChipped':
+    case 'RockCracked':
+    case 'RockReleased':
+    case 'CrushStarted':
+    case 'CrushStopped':
+    case 'RockCrushed':
+    case 'RockDelivered':
+      return null;
     default: {
       const unhandled: never = e;
       return unhandled;

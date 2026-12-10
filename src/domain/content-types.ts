@@ -284,6 +284,48 @@ export interface HullDef {
    * the point it turns about, measured from the art by tools/art/hull-turning.ts into content/hull-turning.json.
    */
   readonly turning: HullTurningDef;
+  /**
+   * Rock jaws (M7-WORLDBREAKER-02, src/domain/cradle.ts; docs/design/worldbreaker-rock-capture-2026-12.md): a hull with a
+   * grip can take a whole, never-cut rock up to `largest` in its jaws and carry it. Null = none (every hull but the
+   * Worldbreaker today; a smaller grip, a tug's or a sifter's, would set a smaller `largest`).
+   */
+  readonly grip: GripDef | null;
+}
+
+/** A rock size class by its state name: small (a meteoroid), medium (a rock), large (a boulder). */
+export type RockKind = 'small' | 'medium' | 'large';
+
+/** How a held rock of one size weighs on the flight: top speed and acceleration, and the top turn rate (permille). */
+export interface GripCarryDef {
+  readonly speedPermille: number;
+  readonly turnPermille: number;
+}
+
+/** A hull's rock jaws (see `HullDef.grip`). Draft numbers for a balance run. */
+export interface GripDef {
+  /** The largest rock the jaws close on. */
+  readonly largest: RockKind;
+  /** How far the rock's surface may be from the jaws (the hull's collision edge), world units. */
+  readonly reach: number;
+  /** The ship must be moving at most this fast to grab (units/s). */
+  readonly grabSpeed: number;
+  /** Half-angle of the cone ahead of the nose, degrees: where a rock must lie to be grabbed, and the hits a held rock takes. */
+  readonly aheadDegrees: number;
+  /** The clamps' steady heat draw while a rock is held, heat points a second. */
+  readonly heatPerSecond: number;
+  /** Damage points of a hit from ahead that knock one unit off the held rock (at least one a hit). */
+  readonly damagePerUnit: number;
+  /** A held rock splits and is lost once this share of its captured units has been knocked off (permille). */
+  readonly breakPermille: number;
+  /** What a held rock of each size does to the flight. */
+  readonly carry: Readonly<Record<RockKind, GripCarryDef>>;
+}
+
+/** A sealed core: the goods a cored rock of this system holds (M7-WORLDBREAKER-02, src/domain/cradle.ts). */
+export interface RockCoreDef {
+  readonly resource: string;
+  readonly min: number;
+  readonly max: number;
 }
 
 /** A hull's length nose to tail and its turn pivot, in pixels (world units) behind the ship's centre (src/domain/flight.ts). */
@@ -1145,6 +1187,8 @@ export interface SystemDef {
   readonly sectors: readonly { readonly sector: string; readonly orbit: number; readonly angle: number }[];
   /** Names of the zones the masterplan gives the system, shown before it is built. */
   readonly zones: readonly string[];
+  /** What a sealed core in this system's rocks holds (M7-WORLDBREAKER-02), or null: no cores here. */
+  readonly core: RockCoreDef | null;
 }
 
 export interface SectorDef {

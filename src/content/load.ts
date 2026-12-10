@@ -130,6 +130,21 @@ const combatSchema = z.strictObject({
   editions: z.strictObject({ efficient: editionRuleSchema, heavy: editionRuleSchema, precision: editionRuleSchema }),
   mounts: z.strictObject({ fixed: mountRuleSchema, port: mountRuleSchema, starboard: mountRuleSchema, turret: mountRuleSchema, main: mountRuleSchema, broadside: mountRuleSchema, omni: mountRuleSchema }),
 });
+/** What a held rock of one size does to the flight (M7-WORLDBREAKER-02): permille of top speed and of the turn rate. */
+const gripCarry = z.strictObject({ speedPermille: z.number().int().min(100).max(1000), turnPermille: z.number().int().min(100).max(1000) });
+/** A hull's rock jaws (M7-WORLDBREAKER-02, `HullDef.grip`): heavier rocks never weigh less on the flight than lighter ones. */
+const gripSchema = z
+  .strictObject({
+    largest: z.enum(['small', 'medium', 'large']),
+    reach: z.number().int().min(1).max(200),
+    grabSpeed: z.number().int().min(1).max(100),
+    aheadDegrees: z.number().int().min(10).max(90),
+    heatPerSecond: z.number().int().min(0).max(50),
+    damagePerUnit: z.number().int().min(1).max(100),
+    breakPermille: z.number().int().min(100).max(1000),
+    carry: z.strictObject({ small: gripCarry, medium: gripCarry, large: gripCarry }),
+  })
+  .refine((g) => g.carry.small.speedPermille >= g.carry.medium.speedPermille && g.carry.medium.speedPermille >= g.carry.large.speedPermille && g.carry.small.turnPermille >= g.carry.medium.turnPermille && g.carry.medium.turnPermille >= g.carry.large.turnPermille, 'grip: a heavier rock must not weigh less on the flight');
 /** How a gun kit docks on the hull (M6-HARDPOINTS-04, `HullSlotDef.seat`). */
 const kitSeat = z.strictObject({ on: z.enum(['port', 'starboard', 'fore', 'top']), hand: z.enum(['right', 'centre']).optional(), plate: z.enum(['short', 'tip']).optional() });
 const hullSchema = z.strictObject({
@@ -150,6 +165,8 @@ const hullSchema = z.strictObject({
   extraMounts: z.array(z.strictObject({ id: z.string().regex(/^extra-\d+$/), mount: z.enum(['fixed', 'port', 'starboard', 'turret']), at: z.tuple([z.number().int().min(-200).max(200), z.number().int().min(-200).max(200)]), size: z.enum(['S', 'M', 'L']), seat: kitSeat.optional() })).max(12).default([]),
   /** Side thrusters (M6-COMBAT-04): STRAFE's kick across the nose (units a second) and its wait. Absent = none. */
   strafe: z.strictObject({ kick: z.number().int().min(20).max(300), cooldownSeconds: z.number().min(0.5).max(20) }).nullable().default(null),
+  /** Rock jaws (M7-WORLDBREAKER-02, src/domain/cradle.ts). Absent = none. */
+  grip: gripSchema.nullable().default(null),
 });
 const weighted = z.array(z.strictObject({ resource: id('resource'), weight: z.number().int().min(1) })).min(1);
 const sectorSchema = z.strictObject({
@@ -784,6 +801,12 @@ export function loadContent(raw: RawContent): Content {
           description: z.string().min(1),
           sectors: z.array(z.strictObject({ sector: id('sector'), orbit: z.number().min(0.1).max(1), angle: z.number() })),
           zones: z.array(z.string().min(1)).min(1),
+          /** Sealed cores (M7-WORLDBREAKER-02, src/domain/cradle.ts): the goods a cored rock here holds. Absent = none. */
+          core: z
+            .strictObject({ resource: id('resource'), min: z.number().int().min(1).max(100), max: z.number().int().min(1).max(100) })
+            .refine((c) => c.min <= c.max, 'core: min above max')
+            .nullable()
+            .default(null),
         }),
       ),
       links: z.array(z.tuple([id('system'), id('system')])),
@@ -791,6 +814,7 @@ export function loadContent(raw: RawContent): Content {
     .parse(raw.systems);
   const systems = index<SystemDef>('system', systemsRaw.systems, errors);
   for (const [a, b] of systemsRaw.links) if (!systems.has(a) || !systems.has(b)) errors.push(`system link ${a}-${b} names an unknown system`);
+  for (const sys of systems.values()) if (sys.core !== null && !resources.has(sys.core.resource)) errors.push(`${sys.id}: its core holds unknown ${sys.core.resource}`);
   for (const t of contractTemplates.values()) {
     if (t.kind === 'deliver') for (const r of t.resources) if (!resources.has(r)) errors.push(`${t.id}: unknown ${r}`);
     if (t.kind === 'deliver' && t.units[1] > 200) errors.push(`${t.id}: more units than any hold carries`);

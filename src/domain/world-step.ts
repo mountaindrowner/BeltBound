@@ -36,6 +36,7 @@ import { stepRandomEncounters } from './random-encounters.ts';
 import { noteFought } from './hostile-log.ts';
 import { stepSanctums } from './sanctum.ts';
 import { stepChord } from './chord.ts';
+import { carryProfile, gripOf, stepCradle } from './cradle.ts';
 
 /** One unit of ore is extracted each time the accumulator reaches this. */
 const UNIT_THRESHOLD = 1000 * SIM_HZ;
@@ -76,7 +77,8 @@ export function stepWorld(content: Content, state: GameState, input: FlightInput
     const engines = down || slow < 1000 ? { speedPermille: Math.floor(((down ? rules.enginesSpeedPermille : 1000) * slow) / 1000), thrustPermille: Math.floor(((down ? rules.enginesThrustPermille : 1000) * slow) / 1000) } : null;
     // At the wilds limit the autopilot has the helm (src/domain/edge.ts): the pilot's stick waits until it hands back.
     const helm = next.edgeRecall !== null ? recallInput(sector, next.ship) : input;
-    const profile = flightProfile(stats, engines);
+    // A rock held in the jaws weighs on the flight (M7-WORLDBREAKER-02, src/domain/cradle.ts): slower, wider turns.
+    const profile = carryProfile(flightProfile(stats, engines), gripOf(content, next), next.systems.cradle);
     // Turning is fully manual (owner, M6-COMBAT-01b): the pilot steers to bring guns to bear; guns out of arc hold.
     const moved = stepShip(next.ship, helm, profile);
     // Meteoroids are not walls: they are knocked loose below (src/domain/rocks.ts). Every larger rock is.
@@ -137,6 +139,8 @@ export function stepWorld(content: Content, state: GameState, input: FlightInput
         }
       }
     }
+    // The jaw cutters grind a held rock into the hold (M7-WORLDBREAKER-02).
+    next = stepCradle(content, next, stats, events);
   }
 
   // Docked, a knocked meteoroid still drifts home.

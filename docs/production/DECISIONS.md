@@ -1305,3 +1305,19 @@ Owner, 2026-12-10, "Yes all 3", to:
 3. **The resize starts with a pilot of three:** Mole (51 to 62), Specter (72 to 104) and Leviathan (145 to 210), redrawn bigger with more detail at the sizes in `docs/design/ship-scale/README.md` (capitals 210 to 280), and shown in the game before the other 23.
 
 Lead: the Worldbreaker's first version (3 tickets) goes ahead after these answers, starting with the game rules (ticket 1); its art ticket waits for the Worldbreaker's bigger redraw.
+
+## 2026-12-10 — rock capture, the game rules (M7-WORLDBREAKER-02)
+
+Ticket 1 of the Worldbreaker's first version (`docs/design/worldbreaker-rock-capture-2026-12.md`; owner yes to rocks up to a boulder). Agent's choices, going ahead unless the owner overrules (all numbers drafts for a balance run):
+
+- **Who grips:** a `grip` setting on a hull in content; only the Worldbreaker has one (largest: a boulder). A tug or sifter can later get a smaller `largest` with no code change.
+- **Grab:** a whole (never cut) rock up to the jaws' size, its surface within 30 units of the hull's edge, inside 40° either side of the nose, the ship at 15 units a second or slower, jaws empty. The rock leaves its field exactly as a mined-out rock does (remaining 0, back in orbit if it drifted), so it regrows on the same 15-minute rule and is never copied. A dormant Falserock is refused (code `alive`), a fair stand-in until the Lurker ticket decides what waking in the jaws does.
+- **Weight by the rock's size now:** meteoroid speed and thrust 90%, turn rate 85%; rock 75% / 65%; boulder 55% / 45%. The turn rate drops more than the speed, so turns are wider, not only slower. A rock steps down a size as it is crushed or chipped (boulder to rock below 62.5% of its caught units, to meteoroid below 37.5%), and weighs as that size.
+- **Heat:** the clamps draw 8 a second while a rock is held and count as the systems in use (the slower cooling); crushing adds the cutters' mining heat.
+- **Tools busy, one at a time:** StartMining is refused while holding; the cutters only crush the held rock, at the tools' normal mining rate (unit for unit what mining the same rock gives).
+- **Hits from ahead** (a hostile's shot, missile or ram from inside the 40° cone) land on the rock whole and spare the ship: one unit lost per 2 points of damage, at least one a hit. Once half the units it was caught with are knocked off, it splits and is lost. Hits from elsewhere reach the ship as before.
+- **Let go (first version):** lost, in open space only. Towed home disabled: lost too. No ship change with a rock held.
+- **Sell whole:** at a station that trades the ore, exactly the Sell quote for its units (brokerage included, the price dropping as the stock fills), with the market's quote version like any market command. It emits `Sold` (so missions and expeditions count it as ore sold) and `RockDelivered`.
+- **Sealed cores:** rocks and boulders, about one in 50 (one in 15 rich ones) by a hash of the sector seed and rock id; goods from the system (`content/systems.json` `core`: 6 to 10 humstone in Anchor and Cinder, 10 to 16 in the Drift and Kepler, 2 to 4 comet specimens in Pale, 3 to 6 relic fragments in Nacre). A core goes with the grab only if a deep scan found it first; it is then taken for good (flag `core.<sector>.<rock>`), comes out into the hold when the rock is sold whole (refused if the hold has no room), and is lost if the rock is crushed, cracks or is let go. An unscanned core stays in the rock for the next time the field regrows.
+- **State:** `systems.cradle` (the ship's systems, beside heat and missiles, so a hit can chip it where the hit is applied), save schema 35, migration v34 to v35 with empty jaws, fixture `save-v34-worldbreaker-ore-crown-beside-whole-boulder.json`.
+- **No words:** refusals carry placeholder ids (`cradle.<code>`); the new events are silent in the sound routing. Both listed in NEXT for the words and art tickets.
