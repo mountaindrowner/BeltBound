@@ -235,7 +235,9 @@ export function deriveDamage(id: string, raster: Raster, pivot: readonly [number
     }
   };
   // Stage 1 favours the damaged side too, so the hurt starts where stage 2 will be worst.
-  const stageOne = Math.max(5, Math.min(30, Math.round(area / 60)));
+  // M7-SHIP-SCALE-CAPITAL: past 30 burns (about 13,500 px of hull) the count grows with the area again, so the redrawn
+  // capitals keep the same share of scorch; every hull smaller than that is unchanged.
+  const stageOne = Math.max(5, Math.min(30, Math.round(area / 60)), Math.round(area / 450));
   burn(1, onSide.length > 0 ? onSide : interior, Math.ceil(stageOne * 0.6));
   burn(1, interior, Math.floor(stageOne * 0.4));
   // Stage 2 darkens every stage 1 mark once more, then burns on top: always stronger than stage 1.

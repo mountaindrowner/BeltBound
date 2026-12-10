@@ -41,12 +41,13 @@ type Raw = RawContent & { expeditions: { bands: Record<string, unknown>[]; exped
 
 /**
  * Sized for the Shale Belt as doubled in M6-WORLD-SCALE (5200 half wide; 2600 before): by the shipped bands' rule its
- * lane moved out to 1200 (600 before) and its cycle doubled to 120 s (60 before); width, speed and warning are kept.
+ * lane moved out to 1200 (600 before) and its cycle doubled to 120 s (60 before); width, speed and warning are kept. Its
+ * lane widened 240 to 270 when the Dominion grew to a 113 radius (M7-SHIP-SCALE-CAPITAL; the rule needs 2 x 113 + 40).
  */
 const testBand = {
   id: 'band.test.shale', name: 'Test band', kind: 'ice', system: 'system.anchor', sector: SHALE,
   heading: Math.PI / 2, width: 300, speed: 200, periodSeconds: 120, offsetSeconds: 0, warnSeconds: 6,
-  damagePerSecond: 30, slowPermille: 500, lanes: [{ at: 1200, width: 240 }], description: 'A test band sweeping east.',
+  damagePerSecond: 30, slowPermille: 500, lanes: [{ at: 1200, width: 270 }], description: 'A test band sweeping east.',
 };
 
 const testExpedition = {
@@ -186,7 +187,7 @@ describe('moving hazard bands', () => {
     expect(bad({ periodSeconds: 20 })).toThrow(/do not fit its 20 s period/);
     expect(bad({ sector: 'sector.anchor.nowhere' })).toThrow(/unknown sector\.anchor\.nowhere/);
     expect(bad({ sector: 'sector.cinder.slag-fields' })).toThrow(/is not in system\.anchor/);
-    expect(bad({ lanes: [{ at: 5000, width: 240 }] })).toThrow(/lane lies outside/);
+    expect(bad({ lanes: [{ at: 5000, width: 270 }] })).toThrow(/lane lies outside/);
   });
 
   it('in the bundled content are Pale\'s and live now Pale is built; an entry for a system with no sectors yet is dormant (checked, not loaded)', () => {

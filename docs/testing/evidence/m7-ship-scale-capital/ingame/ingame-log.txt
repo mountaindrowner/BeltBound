@@ -1,0 +1,4 @@
+crownbreaker: player flies hull.union.kestrel; foe enemy.red-wake.crownbreaker hull 4000000 shield 300000, 156 px off; target enemy.instance.1; game canvas 659x278 at start, 801x338 at the still; crop around the foe at CSS 543,40
+dominion: player flies hull.helix.dominion; foe none; target none; game canvas 687x290 at start, 981x414 at the still; crop around the player at CSS 300,20
+worldbreaker: player flies hull.union.worldbreaker; foe enemy.scavenger.gnat hull 45000 shield 0, 86 px off; target enemy.instance.1; game canvas 687x290 at start, 981x414 at the still; crop around the player at CSS 300,20
+console errors: none

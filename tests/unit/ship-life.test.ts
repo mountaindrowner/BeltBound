@@ -776,28 +776,20 @@ describe('ship life on the capital hulls (M7-SHIP-LIFE-05)', () => {
     expect(doors.every((f) => f[partIndex(carrier, 'bay1L') * 5]! >= 0 && f[partIndex(carrier, 'bay3L') * 5]! >= 0)).toBe(true);
   });
 
-  it('carries its meteoroid: the Worldbreaker mandibles open and clamp, the rock settles back on a burn and forward on a brake, and is handed over at the dock', () => {
+  it('works its jaws: the Worldbreaker mandibles open and clamp, the lock pins ride them, and the rock is no part of the hull (M7-SHIP-SCALE-CAPITAL)', () => {
     const wb = lifeOf('hull.union.worldbreaker');
     const dx = (f: Int8Array, id: string): number => f[partIndex(wb, id) * 5]!;
-    const rockDy = (f: Int8Array): number => f[partIndex(wb, 'rock') * 5 + 1]!;
+    // The held rock is its own sprite now, placed by src/render/cradle-rig.ts (tests/unit/cradle-rig.test.ts).
+    expect(wb.parts.some((p) => p.id === 'rock')).toBe(false);
     const bite = intoMode(wb, 'mining', 6000, false).frames.slice(-200);
     expect(bite.some((f) => dx(f, 'clawL') === -1 && dx(f, 'clawR') === 1)).toBe(true);
     expect(bite.some((f) => dx(f, 'clawL') === 1 && dx(f, 'clawR') === -1)).toBe(true);
+    expect(bite.every((f) => dx(f, 'pinL') === dx(f, 'clawL') && dx(f, 'pinR') === dx(f, 'clawR'))).toBe(true);
 
     const dock = intoMode(wb, 'dock', 3000, false).frames;
-    const opened = dock.findIndex((f) => dx(f, 'clawL') === -1);
-    const handed = dock.findIndex((f) => rockDy(f) === -1);
-    expect(opened).toBeGreaterThanOrEqual(0);
-    expect(opened).toBeLessThan(handed);
-
-    const s = createLife(wb);
-    let speed = 0;
-    const seen: number[] = [];
-    fly(s, 1500, () => ((speed = Math.min(150, speed + 3)), { throttle: 1, vy: -speed }));
-    seen.push(rockDy(s.shown));
-    fly(s, 1200, () => ((speed = Math.max(0, speed - 4)), { throttle: 0, braking: true, vy: -speed }));
-    seen.push(rockDy(s.shown));
-    expect(seen).toEqual([1, -1]);
+    const end = dock.at(-1)!;
+    expect([dx(end, 'clawL'), dx(end, 'clawR')]).toEqual([-1, 1]);
+    expect([dx(end, 'pinL'), dx(end, 'pinR')]).toEqual([-1, 1]);
   });
 
   it('winds the Meridian One Arcshell: the outer ring turns clockwise slab by slab while the inner arcs turn the other way', () => {

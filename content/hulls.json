@@ -2645,7 +2645,7 @@
       "class": "C",
       "sprite": "hull.union.forge-ark",
       "price": 245000,
-      "collisionRadius": 56,
+      "collisionRadius": 58,
       "description": "Union Works mobile factory: refinery towers, smelters and a fabrication bay on a flying deck.",
       "acquisition": {
         "kind": "shop"
@@ -2661,23 +2661,23 @@
         {
           "id": "mining-1",
           "type": "mining",
-          "at": [-24, -78]
+          "at": [-37, -119]
         },
         {
           "id": "mining-2",
           "type": "mining",
-          "at": [24, -78]
+          "at": [0, -119]
         },
         {
           "id": "mining-3",
           "type": "mining",
-          "at": [0, -74]
+          "at": [37, -119]
         },
         {
           "id": "weapon-1",
           "type": "weapon",
           "mount": "port",
-          "at": [-38, -30],
+          "at": [-59, -45],
           "seat": {
             "on": "fore"
           }
@@ -2686,7 +2686,7 @@
           "id": "weapon-2",
           "type": "weapon",
           "mount": "starboard",
-          "at": [38, -30],
+          "at": [59, -45],
           "seat": {
             "on": "fore",
             "hand": "right"
@@ -2696,28 +2696,26 @@
           "id": "weapon-3",
           "type": "weapon",
           "mount": "port",
-          "at": [-45, 53],
+          "at": [-56, 83],
           "seat": {
-            "on": "fore",
-            "plate": "short"
+            "on": "fore"
           }
         },
         {
           "id": "weapon-4",
           "type": "weapon",
           "mount": "starboard",
-          "at": [45, 53],
+          "at": [56, 83],
           "seat": {
             "on": "fore",
-            "hand": "right",
-            "plate": "short"
+            "hand": "right"
           }
         },
         {
           "id": "main-1",
           "type": "weapon",
           "mount": "main",
-          "at": [0, -12],
+          "at": [0, -19],
           "seat": {
             "on": "top",
             "hand": "centre"
@@ -2727,7 +2725,7 @@
           "id": "main-2",
           "type": "weapon",
           "mount": "main",
-          "at": [0, 31],
+          "at": [0, 41],
           "seat": {
             "on": "top",
             "hand": "centre"
@@ -2762,7 +2760,7 @@
         {
           "id": "extra-1",
           "mount": "port",
-          "at": [-50, -6],
+          "at": [-76, -9],
           "size": "L",
           "seat": {
             "on": "port"
@@ -2771,7 +2769,7 @@
         {
           "id": "extra-2",
           "mount": "starboard",
-          "at": [50, -6],
+          "at": [76, -9],
           "size": "L",
           "seat": {
             "on": "starboard"
@@ -2780,7 +2778,7 @@
         {
           "id": "extra-3",
           "mount": "turret",
-          "at": [-12, 54],
+          "at": [-19, 82],
           "size": "L",
           "seat": {
             "on": "top",
@@ -2790,7 +2788,7 @@
         {
           "id": "extra-4",
           "mount": "turret",
-          "at": [12, 54],
+          "at": [19, 82],
           "size": "L",
           "seat": {
             "on": "top",
@@ -2807,7 +2805,7 @@
       "class": "C",
       "sprite": "hull.tessel.mothership",
       "price": 280000,
-      "collisionRadius": 52,
+      "collisionRadius": 58,
       "description": "Tessel Assembly carrier: a strict grid of modules with rows of open launch bays.",
       "acquisition": {
         "kind": "shop"
@@ -2823,18 +2821,18 @@
         {
           "id": "mining-1",
           "type": "mining",
-          "at": [-8, -72]
+          "at": [-13, -107]
         },
         {
           "id": "mining-2",
           "type": "mining",
-          "at": [9, -72]
+          "at": [14, -107]
         },
         {
           "id": "weapon-1",
           "type": "weapon",
           "mount": "turret",
-          "at": [0, -72],
+          "at": [0, -107],
           "seat": {
             "on": "top"
           }
@@ -2843,7 +2841,7 @@
           "id": "weapon-2",
           "type": "weapon",
           "mount": "turret",
-          "at": [0, -60],
+          "at": [0, -89],
           "seat": {
             "on": "top"
           }
@@ -2852,7 +2850,7 @@
           "id": "weapon-3",
           "type": "weapon",
           "mount": "turret",
-          "at": [-13, -36],
+          "at": [-17, -53],
           "seat": {
             "on": "top"
           }
@@ -2861,7 +2859,7 @@
           "id": "weapon-4",
           "type": "weapon",
           "mount": "turret",
-          "at": [14, -36],
+          "at": [18, -53],
           "seat": {
             "on": "top",
             "hand": "right"
@@ -2871,7 +2869,7 @@
           "id": "main-1",
           "type": "weapon",
           "mount": "main",
-          "at": [0, -13],
+          "at": [0, -21],
           "seat": {
             "on": "top"
           }
@@ -2880,7 +2878,7 @@
           "id": "main-2",
           "type": "weapon",
           "mount": "main",
-          "at": [0, 19],
+          "at": [0, 28],
           "seat": {
             "on": "top"
           }
@@ -2918,7 +2916,7 @@
         {
           "id": "extra-1",
           "mount": "turret",
-          "at": [-36, 12],
+          "at": [-53, 18],
           "size": "L",
           "seat": {
             "on": "top"
@@ -2927,7 +2925,7 @@
         {
           "id": "extra-2",
           "mount": "turret",
-          "at": [37, 12],
+          "at": [54, 18],
           "size": "L",
           "seat": {
             "on": "top",
@@ -2937,7 +2935,7 @@
         {
           "id": "extra-3",
           "mount": "turret",
-          "at": [-13, 26],
+          "at": [-17, 36],
           "size": "L",
           "seat": {
             "on": "top"
@@ -2946,7 +2944,7 @@
         {
           "id": "extra-4",
           "mount": "turret",
-          "at": [14, 26],
+          "at": [18, 36],
           "size": "L",
           "seat": {
             "on": "top",
@@ -2963,7 +2961,7 @@
       "class": "C",
       "sprite": "hull.helix.dominion",
       "price": 360000,
-      "collisionRadius": 72,
+      "collisionRadius": 113,
       "description": "Helix Forge dreadnought: twin armoured hulls around a central citadel, ten gun mounts.",
       "acquisition": {
         "kind": "shop"
@@ -2980,7 +2978,7 @@
           "id": "weapon-1",
           "type": "weapon",
           "mount": "turret",
-          "at": [-21, -43],
+          "at": [-33, -68],
           "seat": {
             "on": "top",
             "hand": "centre"
@@ -2990,7 +2988,7 @@
           "id": "weapon-2",
           "type": "weapon",
           "mount": "turret",
-          "at": [21, -43],
+          "at": [33, -68],
           "seat": {
             "on": "top",
             "hand": "centre"
@@ -3000,7 +2998,7 @@
           "id": "weapon-3",
           "type": "weapon",
           "mount": "turret",
-          "at": [-35, -1],
+          "at": [-55, -2],
           "seat": {
             "on": "top",
             "hand": "centre"
@@ -3010,7 +3008,7 @@
           "id": "weapon-4",
           "type": "weapon",
           "mount": "turret",
-          "at": [35, -1],
+          "at": [55, -2],
           "seat": {
             "on": "top",
             "hand": "centre"
@@ -3020,7 +3018,7 @@
           "id": "weapon-5",
           "type": "weapon",
           "mount": "turret",
-          "at": [-35, 13],
+          "at": [-55, 20],
           "seat": {
             "on": "top",
             "hand": "centre"
@@ -3030,7 +3028,7 @@
           "id": "weapon-6",
           "type": "weapon",
           "mount": "turret",
-          "at": [35, 13],
+          "at": [55, 20],
           "seat": {
             "on": "top",
             "hand": "centre"
@@ -3040,7 +3038,7 @@
           "id": "weapon-7",
           "type": "weapon",
           "mount": "turret",
-          "at": [-7, 27],
+          "at": [-11, 42],
           "seat": {
             "on": "top",
             "hand": "centre"
@@ -3050,7 +3048,7 @@
           "id": "weapon-8",
           "type": "weapon",
           "mount": "turret",
-          "at": [7, 27],
+          "at": [11, 42],
           "seat": {
             "on": "top",
             "hand": "centre"
@@ -3060,7 +3058,7 @@
           "id": "weapon-9",
           "type": "weapon",
           "mount": "turret",
-          "at": [-35, 41],
+          "at": [-55, 64],
           "seat": {
             "on": "top",
             "hand": "centre"
@@ -3070,7 +3068,7 @@
           "id": "weapon-10",
           "type": "weapon",
           "mount": "turret",
-          "at": [35, 41],
+          "at": [55, 64],
           "seat": {
             "on": "top",
             "hand": "centre"
@@ -3080,7 +3078,7 @@
           "id": "main-1",
           "type": "weapon",
           "mount": "main",
-          "at": [0, -15],
+          "at": [0, -30],
           "seat": {
             "on": "top",
             "hand": "centre"
@@ -3090,7 +3088,7 @@
           "id": "main-2",
           "type": "weapon",
           "mount": "main",
-          "at": [0, 38],
+          "at": [0, 55],
           "seat": {
             "on": "top",
             "hand": "centre"
@@ -3125,7 +3123,7 @@
         {
           "id": "extra-1",
           "mount": "turret",
-          "at": [-49, 41],
+          "at": [-78, 64],
           "size": "L",
           "seat": {
             "on": "top",
@@ -3135,7 +3133,7 @@
         {
           "id": "extra-2",
           "mount": "turret",
-          "at": [49, 41],
+          "at": [78, 64],
           "size": "L",
           "seat": {
             "on": "top",
@@ -3145,7 +3143,7 @@
         {
           "id": "extra-3",
           "mount": "turret",
-          "at": [-35, 69],
+          "at": [-55, 109],
           "size": "L",
           "seat": {
             "on": "top",
@@ -3155,7 +3153,7 @@
         {
           "id": "extra-4",
           "mount": "turret",
-          "at": [35, 69],
+          "at": [55, 109],
           "size": "L",
           "seat": {
             "on": "top",
@@ -3189,28 +3187,28 @@
         {
           "id": "mining-1",
           "type": "mining",
-          "at": [-14, -84]
+          "at": [-22, -130]
         },
         {
           "id": "mining-2",
           "type": "mining",
-          "at": [14, -84]
+          "at": [22, -130]
         },
         {
           "id": "mining-3",
           "type": "mining",
-          "at": [-28, -71]
+          "at": [-39, -110]
         },
         {
           "id": "mining-4",
           "type": "mining",
-          "at": [28, -71]
+          "at": [39, -110]
         },
         {
           "id": "weapon-1",
           "type": "weapon",
           "mount": "port",
-          "at": [-46, -30],
+          "at": [-68, -45],
           "seat": {
             "on": "port"
           }
@@ -3219,7 +3217,7 @@
           "id": "weapon-2",
           "type": "weapon",
           "mount": "starboard",
-          "at": [46, -30],
+          "at": [68, -45],
           "seat": {
             "on": "starboard"
           }
@@ -3228,7 +3226,7 @@
           "id": "main-1",
           "type": "weapon",
           "mount": "main",
-          "at": [0, -14],
+          "at": [0, -35],
           "seat": {
             "on": "top",
             "hand": "centre"
@@ -3238,7 +3236,7 @@
           "id": "main-2",
           "type": "weapon",
           "mount": "main",
-          "at": [0, 28],
+          "at": [0, 51],
           "seat": {
             "on": "top",
             "hand": "centre"
@@ -3277,7 +3275,7 @@
         {
           "id": "extra-1",
           "mount": "turret",
-          "at": [-28, 41],
+          "at": [-44, 64],
           "size": "L",
           "seat": {
             "on": "top",
@@ -3287,7 +3285,7 @@
         {
           "id": "extra-2",
           "mount": "turret",
-          "at": [28, 41],
+          "at": [44, 64],
           "size": "L",
           "seat": {
             "on": "top",
@@ -3304,9 +3302,18 @@
         "damagePerUnit": 2,
         "breakPermille": 500,
         "carry": {
-          "small": { "speedPermille": 900, "turnPermille": 850 },
-          "medium": { "speedPermille": 750, "turnPermille": 650 },
-          "large": { "speedPermille": 550, "turnPermille": 450 }
+          "small": {
+            "speedPermille": 900,
+            "turnPermille": 850
+          },
+          "medium": {
+            "speedPermille": 750,
+            "turnPermille": 650
+          },
+          "large": {
+            "speedPermille": 550,
+            "turnPermille": 450
+          }
         }
       }
     },
@@ -3318,7 +3325,7 @@
       "class": "C",
       "sprite": "hull.meridian.meridian-one",
       "price": 0,
-      "collisionRadius": 48,
+      "collisionRadius": 58,
       "description": "The Meridian builders' own flagship, older than the Reach. Not built for anyone alive.",
       "acquisition": {
         "kind": "story",
@@ -3335,18 +3342,18 @@
         {
           "id": "mining-1",
           "type": "mining",
-          "at": [-5, -66]
+          "at": [-10, -100]
         },
         {
           "id": "mining-2",
           "type": "mining",
-          "at": [5, -66]
+          "at": [10, -100]
         },
         {
           "id": "weapon-1",
           "type": "weapon",
           "mount": "port",
-          "at": [-11, -57],
+          "at": [-16, -92],
           "seat": {
             "on": "port"
           }
@@ -3355,7 +3362,7 @@
           "id": "weapon-2",
           "type": "weapon",
           "mount": "starboard",
-          "at": [11, -57],
+          "at": [16, -92],
           "seat": {
             "on": "starboard"
           }
@@ -3364,9 +3371,9 @@
           "id": "weapon-3",
           "type": "weapon",
           "mount": "port",
-          "at": [-47, -20],
+          "at": [-68, -15],
           "seat": {
-            "on": "port",
+            "on": "fore",
             "plate": "short"
           }
         },
@@ -3374,9 +3381,10 @@
           "id": "weapon-4",
           "type": "weapon",
           "mount": "starboard",
-          "at": [47, -20],
+          "at": [68, -15],
           "seat": {
-            "on": "starboard",
+            "on": "fore",
+            "hand": "right",
             "plate": "short"
           }
         },
@@ -3384,27 +3392,25 @@
           "id": "weapon-5",
           "type": "weapon",
           "mount": "port",
-          "at": [-47, 19],
+          "at": [-77, 14],
           "seat": {
-            "on": "port",
-            "plate": "short"
+            "on": "port"
           }
         },
         {
           "id": "weapon-6",
           "type": "weapon",
           "mount": "starboard",
-          "at": [47, 19],
+          "at": [77, 14],
           "seat": {
-            "on": "starboard",
-            "plate": "short"
+            "on": "starboard"
           }
         },
         {
           "id": "weapon-7",
           "type": "weapon",
           "mount": "port",
-          "at": [-10, 56],
+          "at": [-14, 85],
           "seat": {
             "on": "port"
           }
@@ -3413,7 +3419,7 @@
           "id": "weapon-8",
           "type": "weapon",
           "mount": "starboard",
-          "at": [10, 56],
+          "at": [14, 85],
           "seat": {
             "on": "starboard"
           }
@@ -3422,7 +3428,7 @@
           "id": "main-1",
           "type": "weapon",
           "mount": "main",
-          "at": [0, -2],
+          "at": [0, -7],
           "seat": {
             "on": "top",
             "hand": "centre"
@@ -3432,7 +3438,7 @@
           "id": "main-2",
           "type": "weapon",
           "mount": "main",
-          "at": [0, 51],
+          "at": [0, 86],
           "seat": {
             "on": "top",
             "hand": "centre"

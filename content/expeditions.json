@@ -15,7 +15,7 @@
       "warnSeconds": 8,
       "damagePerSecond": 6,
       "slowPermille": 300,
-      "lanes": [{ "at": -840, "width": 240 }, { "at": 1040, "width": 220 }],
+      "lanes": [{ "at": -840, "width": 270 }, { "at": 1040, "width": 270 }],
       "description": "Gravel shed by the comet's head, sweeping east across the approach. The gaps in it are the old survey lanes."
     },
     {
@@ -32,7 +32,7 @@
       "warnSeconds": 9,
       "damagePerSecond": 8,
       "slowPermille": 350,
-      "lanes": [{ "at": -300, "width": 230 }, { "at": 1400, "width": 240 }],
+      "lanes": [{ "at": -300, "width": 270 }, { "at": 1400, "width": 270 }],
       "description": "A wall of tail ice falling south through the field. It burns arcshells and drags at thrust; fly the gaps or wait it out."
     },
     {
@@ -66,7 +66,7 @@
       "warnSeconds": 10,
       "damagePerSecond": 10,
       "slowPermille": 400,
-      "lanes": [{ "at": 0, "width": 260 }],
+      "lanes": [{ "at": 0, "width": 270 }],
       "description": "Shards thrown off the core as it turns, sweeping north-east. One clear channel runs through the middle of it."
     }
   ],

@@ -20,7 +20,7 @@
           "y": -80,
           "collisionRadius": 92,
           "sprite": "station.union.dock-nine",
-          "dockRadius": 172,
+          "dockRadius": 207,
           "scale": 2,
           "market": {
             "resource.ferrite-ore": {
@@ -803,7 +803,7 @@
           "y": -120,
           "collisionRadius": 88,
           "sprite": "station.klykk.foundry-exchange",
-          "dockRadius": 168,
+          "dockRadius": 203,
           "scale": 2,
           "market": {
             "resource.ferrite-ore": {
@@ -1566,7 +1566,7 @@
           "y": -80,
           "collisionRadius": 84,
           "sprite": "station.compact.freeport",
-          "dockRadius": 200,
+          "dockRadius": 230,
           "scale": 2,
           "market": {
             "resource.carbon-ore": {
@@ -2040,7 +2040,7 @@
           "rotation": 2.3,
           "x": 2100,
           "y": -700,
-          "collisionRadius": 70,
+          "collisionRadius": 110,
           "description": "The convoy flagship, a Combine dreadnought broken in two places and still aimed at the gate it guarded. Its keel is a good place to hide and a bad place to be found.",
           "salvage": {
             "credits": 900,
@@ -2057,7 +2057,7 @@
           "rotation": 0.7,
           "x": -2500,
           "y": -2200,
-          "collisionRadius": 54,
+          "collisionRadius": 82,
           "description": "A Combine factory ark with a half-built hull still on its slip. Whoever ordered that hull never came to collect it; the carbon stock for its armour is still in the bins.",
           "salvage": {
             "credits": 500,
@@ -2074,7 +2074,7 @@
           "rotation": 4.2,
           "x": 4600,
           "y": 2300,
-          "collisionRadius": 50,
+          "collisionRadius": 74,
           "description": "A Tessel-built carrier. Its robot bays stand open and empty: the crew walked off in good order, says the log, and took their spare parts with them.",
           "salvage": {
             "credits": 400,
@@ -2240,7 +2240,7 @@
           "y": -2200,
           "collisionRadius": 88,
           "sprite": "station.sanctum.ninth",
-          "dockRadius": 168,
+          "dockRadius": 203,
           "scale": 1,
           "brokerPercent": 0,
           "market": {},
@@ -2465,7 +2465,7 @@
           "y": 240,
           "collisionRadius": 60,
           "sprite": "station.helix.checkpoint",
-          "dockRadius": 140,
+          "dockRadius": 175,
           "scale": 2,
           "market": {
             "resource.fuel-cell": {
@@ -2843,7 +2843,7 @@
           "y": 0,
           "collisionRadius": 104,
           "sprite": "station.helix.gate",
-          "dockRadius": 192,
+          "dockRadius": 219,
           "scale": 2,
           "market": {
             "resource.comet-specimen": {
@@ -3204,7 +3204,7 @@
           "y": 2000,
           "collisionRadius": 80,
           "sprite": "station.union.dock-nine",
-          "dockRadius": 160,
+          "dockRadius": 195,
           "scale": 2,
           "market": {
             "resource.nickel-ore": {
@@ -3637,7 +3637,7 @@
           "y": 300,
           "collisionRadius": 100,
           "sprite": "station.choir.procession-watch",
-          "dockRadius": 185,
+          "dockRadius": 215,
           "scale": 2,
           "market": {
             "resource.volatile-ice": {
@@ -4664,7 +4664,7 @@
           "y": -200,
           "collisionRadius": 112,
           "sprite": "station.farwatch.lab",
-          "dockRadius": 196,
+          "dockRadius": 227,
           "scale": 2,
           "market": {
             "resource.lure-ore": {

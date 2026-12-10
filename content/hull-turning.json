@@ -13,8 +13,8 @@
       "pivotAftPx": 35
     },
     "hull.helix.dominion": {
-      "lengthPx": 178,
-      "pivotAftPx": 70
+      "lengthPx": 280,
+      "pivotAftPx": 111
     },
     "hull.helix.leviathan": {
       "lengthPx": 210,
@@ -37,8 +37,8 @@
       "pivotAftPx": 38
     },
     "hull.meridian.meridian-one": {
-      "lengthPx": 162,
-      "pivotAftPx": 65
+      "lengthPx": 246,
+      "pivotAftPx": 99
     },
     "hull.meridian.reliquary": {
       "lengthPx": 86,
@@ -69,8 +69,8 @@
       "pivotAftPx": 23
     },
     "hull.tessel.mothership": {
-      "lengthPx": 153,
-      "pivotAftPx": 61
+      "lengthPx": 227,
+      "pivotAftPx": 90
     },
     "hull.tessel.osprey": {
       "lengthPx": 59,
@@ -85,8 +85,8 @@
       "pivotAftPx": 32
     },
     "hull.union.forge-ark": {
-      "lengthPx": 165,
-      "pivotAftPx": 65
+      "lengthPx": 252,
+      "pivotAftPx": 98
     },
     "hull.union.hammerhead": {
       "lengthPx": 94,
@@ -109,8 +109,8 @@
       "pivotAftPx": 42
     },
     "hull.union.worldbreaker": {
-      "lengthPx": 173,
-      "pivotAftPx": 70
+      "lengthPx": 269,
+      "pivotAftPx": 107
     },
     "hull.vela.lantern": {
       "lengthPx": 53,

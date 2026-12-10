@@ -108,6 +108,11 @@ describe('the flight camera leads the ship at speed (M6-FEEL-01)', () => {
     expect(h).toBeGreaterThan(270);
     expect((h - 270) % CAMERA_TUNING.zoomStepPx).toBe(0);
     expect(VIEW_TUNING.zoomMin).toBeLessThanOrEqual(CAMERA_TUNING.zoomMin);
+    // M7-SHIP-SCALE-CAPITAL: the longest capital (the Dominion, 280 px) fits with a margin: at most 70% of the widened
+    // view's height, and every hull up to 257 px (the Forge Ark and shorter) at its full fill share.
+    const dominion = zoomedHeight(270, bigShipZoom(280, 270), VIEW_TUNING);
+    expect(280 / dominion).toBeLessThanOrEqual(0.7);
+    for (const length of [210, 227, 246, 252]) expect(length / zoomedHeight(270, bigShipZoom(length, 270), VIEW_TUNING), String(length)).toBeLessThanOrEqual(BIG_SHIP_VIEW.fillShare + 0.01);
   });
 
   it('pushes once when thrust starts after a rest, and not again while it holds', () => {

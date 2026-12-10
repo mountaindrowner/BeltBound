@@ -72,8 +72,11 @@ export const CAMERA_TUNING: CameraTuning = {
  * long is the locked target within `nearPx`, the view widens by the same whole canvas steps as the speed widening
  * (`zoomStepPx`) until that ship fills at most `fillShare` of the view's height, never wider than `zoomMin`. It eases in
  * and out at `rate` per second (at once under Reduce motion). Render only. `enabled: false` turns it off.
+ * M7-SHIP-SCALE-CAPITAL: the floor went from 0.75 to 0.65 so the longest capitals keep their margin: at 0.75 the 280 px
+ * Dominion filled 78% of the view's height (40 px above and below, under the HUD); at 0.65 it fills 67% and the 269 px
+ * Worldbreaker 65%; every hull up to 257 px (the Forge Ark and shorter) gets its full `fillShare` (270 px rest height).
  */
-export const BIG_SHIP_VIEW = { enabled: true, minLengthPx: 180, fillShare: 0.62, zoomMin: 0.75, nearPx: 600, rate: 2.5 } as const;
+export const BIG_SHIP_VIEW = { enabled: true, minLengthPx: 180, fillShare: 0.62, zoomMin: 0.65, nearPx: 600, rate: 2.5 } as const;
 
 /** The zoom the big-ship view asks for a ship `lengthPx` long on a view `restHeight` tall (1 when it asks none). */
 export function bigShipZoom(lengthPx: number, restHeight: number, view: { readonly enabled: boolean; readonly minLengthPx: number; readonly fillShare: number; readonly zoomMin: number } = BIG_SHIP_VIEW): number {

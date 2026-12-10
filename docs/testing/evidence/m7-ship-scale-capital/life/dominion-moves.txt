@@ -1,0 +1,47 @@
+hull.helix.dominion: 6 parts (braceL, braceR, core, hullL, hullR, bells), pad 2 px, 4 vents, mode shift 1000 ms, settle 0 px
+rest pose vs atlas sprite: identical
+continuous / rest: rest
+continuous / accelerating: bells flare+1
+continuous / braking: no part answers on this ship
+continuous / turn left: braceL dx+1; hullL dx+1
+continuous / turn right: braceL dx-1; hullL dx-1
+continuous / vectoring: braceL dx-1; hullL dx-1; bells flare+1
+continuous / strafe right: rest; puffs 1 px
+continuous / heat 70: no part answers on this ship
+continuous / heat shimmer: no part answers on this ship
+continuous / hold full: no part answers on this ship
+continuous / arcshell refill: no part answers on this ship
+continuous / target lock: no part answers on this ship
+continuous / boarding: no part answers on this ship
+continuous / damaged: no part answers on this ship
+modes / cruise: braceL dx+1; braceR dx-1; hullL dx+1; hullR dx-1; bells flare+1 [mode cruise]
+modes / combat settle: braceL dx-2; braceR dx+2; hullL dx-2; hullR dx+2 [mode combat]
+modes / combat: braceL dx-2; braceR dx+2; hullL dx-2; hullR dx+2 [mode combat]
+modes / mining: no part answers on this ship
+modes / scan: no part answers on this ship
+modes / dock: braceL dx+1; braceR dx-1; hullL dx+1; hullR dx-1 [mode dock]
+modes / warp: braceL dx+1; braceR dx-1; hullL dx+1; hullR dx-1 [mode warp]
+modes / warp unfolding: braceR dx-1; hullR dx-1
+modes / park: no part answers on this ship
+reflexes / recoil: no part answers on this ship
+reflexes / missile: no part answers on this ship
+reflexes / hit: no part answers on this ship
+reflexes / near miss: no part answers on this ship
+reflexes / rock shudder: no part answers on this ship
+reflexes / cast: no part answers on this ship
+reflexes / dodge right: rest; puffs 1 px
+reflexes / boost: no part answers on this ship
+reflexes / shell breaks: no part answers on this ship
+puffs / strafe puffs: rest; puffs 2 px
+puffs / turn start: rest; puffs 2 px
+puffs / retro: bells flare+1; puffs 4 px
+puffs / venting: rest; puffs 4 px
+puffs / ready click: rest; puffs 2 px
+reduce motion combat: braceL dx-2; braceR dx+2; hullL dx-2; hullR dx+2
+reduce motion mining: rest
+reduce motion scan: rest
+reduce motion dock: braceL dx+1; braceR dx-1; hullL dx+1; hullR dx-1
+reduce motion modes: no swing past the mark; 4 of 4 modes equal the full-motion settled frame (the rest differ by a pulse)
+reduce motion reflexes: at most 1 px
+reduce motion puffs: kept (6 pixels at most)
+cracks (hull pixels opened with hull on both sides): moments 0, tour none

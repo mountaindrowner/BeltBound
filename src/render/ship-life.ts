@@ -179,6 +179,12 @@ export interface LifeState {
   readonly x: Float32Array;
   readonly v: Float32Array;
   readonly shown: Int8Array;
+  /**
+   * Rigged moves (M7-SHIP-SCALE-CAPITAL): whole-pixel dx, dy per part set from outside (setLifeRig: the Worldbreaker's
+   * jaws and lock pins, src/render/cradle-rig.ts), added after the spring's pixel and not held to the part's `max`.
+   * Not sprung and not touched by restLife; all zero leaves the pose to the springs alone.
+   */
+  readonly rig: Int8Array;
   /** Steps until each part may redraw its pixel (drawn on ones, twos or fours). */
   readonly holdLeft: Int8Array;
   readonly lagSteps: Int16Array;
@@ -290,6 +296,7 @@ export function createLife(life: RegistryLife): LifeState {
     x: new Float32Array(n * NC),
     v: new Float32Array(n * NC),
     shown: new Int8Array(n * NC),
+    rig: new Int8Array(n * 2),
     holdLeft: new Int8Array(n),
     lagSteps,
     modePose,
@@ -859,18 +866,45 @@ export function lifeMode(s: LifeState): (typeof LIFE_MODES)[number] | null {
 /** Whether every part sits at rest (the plain sprite can be shown). */
 export function atRest(s: LifeState): boolean {
   for (let i = 0; i < s.shown.length; i++) if (s.shown[i] !== 0) return false;
+  for (let i = 0; i < s.rig.length; i++) if (s.rig[i] !== 0) return false;
   return true;
 }
 
-/** A short text key for the pose shown (for the texture cache). */
+/** A short text key for the pose shown (for the texture cache); a rigged pose adds its moves. */
 export function poseKey(s: LifeState): string {
   let out = '';
   for (let i = 0; i < s.shown.length; i++) out += String.fromCharCode(80 + s.shown[i]!);
+  let rigged = false;
+  for (let i = 0; i < s.rig.length; i++) if (s.rig[i] !== 0) rigged = true;
+  if (rigged) {
+    out += '|';
+    for (let i = 0; i < s.rig.length; i++) out += String.fromCharCode(200 + s.rig[i]!);
+  }
   return out;
 }
 
-/** Where one pixel of a part lands in this pose (sprite pixels), as an offset. */
-export function pixelShift(p: RegistryLifePart, shown: Int8Array | readonly number[], i: number, sx: number, sy: number): [number, number] {
+/** The most a rigged move may carry a part (sprite pixels), either way. */
+export const RIG_REACH = 40;
+
+/**
+ * Set part `id`'s rigged move (M7-SHIP-SCALE-CAPITAL; render-only, from src/render/cradle-rig.ts): whole pixels,
+ * clamped to RIG_REACH. A pose change bumps the version so the scene composes it. False when the hull has no such part.
+ */
+export function setLifeRig(s: LifeState, id: string, dx: number, dy: number): boolean {
+  const i = s.parts.findIndex((p) => p.id === id);
+  if (i < 0) return false;
+  const x = clamp(Math.round(dx), -RIG_REACH, RIG_REACH);
+  const y = clamp(Math.round(dy), -RIG_REACH, RIG_REACH);
+  if (s.rig[i * 2] !== x || s.rig[i * 2 + 1] !== y) {
+    s.rig[i * 2] = x;
+    s.rig[i * 2 + 1] = y;
+    s.version++;
+  }
+  return true;
+}
+
+/** Where one pixel of a part lands in this pose (sprite pixels), as an offset; `rig` adds the part's rigged move. */
+export function pixelShift(p: RegistryLifePart, shown: Int8Array | readonly number[], i: number, sx: number, sy: number, rig: Int8Array | readonly number[] | null = null): [number, number] {
   const b = i * NC;
   const dx = shown[b]!;
   const dy = shown[b + 1]!;
@@ -883,7 +917,9 @@ export function pixelShift(p: RegistryLifePart, shown: Int8Array | readonly numb
   if (sweep !== 0) oy += Math.round(sweep * clamp(Math.abs(sx + 0.5 - p.pivot[0]) / p.reach[0], 0, 1));
   // A flare splits the part about its hinge; with `flareRows` only its mouth (the last rows) opens.
   if (flare !== 0 && (!p.flareRows || sy >= p.y + p.h - p.flareRows)) ox += sx + 0.5 < p.pivot[0] ? -flare : flare;
-  return [clamp(ox, -p.max, p.max) + 0, clamp(oy, -p.max, p.max) + 0];
+  const rx = rig === null ? 0 : rig[i * 2]!;
+  const ry = rig === null ? 0 : rig[i * 2 + 1]!;
+  return [clamp(ox, -p.max, p.max) + rx + 0, clamp(oy, -p.max, p.max) + ry + 0];
 }
 
 /** A part layer's pixels: RGBA colour and light data, frame-sized (p.w x p.h). */
@@ -904,7 +940,7 @@ export type LifePaint = Int32Array;
  * M7-SHIP-LIFE-POLISH). Then the damage paint, moved with the part each
  * pixel belongs to (`owner`: sprite pixel to layer index, -1 for none; made and kept per layer list when not given).
  */
-export function composeLife(layers: readonly LifeLayer[], size: readonly [number, number], pad: number, shown: Int8Array | readonly number[], colour: Uint8Array, light: Uint8Array, paint: LifePaint | null = null, owner: Int16Array | null = null): void {
+export function composeLife(layers: readonly LifeLayer[], size: readonly [number, number], pad: number, shown: Int8Array | readonly number[], colour: Uint8Array, light: Uint8Array, paint: LifePaint | null = null, owner: Int16Array | null = null, rig: Int8Array | readonly number[] | null = null): void {
   const W = size[0] + pad * 2;
   const H = size[1] + pad * 2;
   colour.fill(0);
@@ -926,7 +962,7 @@ export function composeLife(layers: readonly LifeLayer[], size: readonly [number
     const layer = layers[n]!;
     const p = layer.part;
     const b = n * NC;
-    const moved = shown[b] !== 0 || shown[b + 1] !== 0 || shown[b + 2] !== 0 || shown[b + 3] !== 0 || shown[b + 4] !== 0;
+    const moved = shown[b] !== 0 || shown[b + 1] !== 0 || shown[b + 2] !== 0 || shown[b + 3] !== 0 || shown[b + 4] !== 0 || (rig !== null && (rig[n * 2] !== 0 || rig[n * 2 + 1] !== 0));
     const opaque = (lx: number, ly: number): boolean => lx >= 0 && ly >= 0 && lx < p.w && ly < p.h && layer.colour[(ly * p.w + lx) * 4 + 3] !== 0;
     // A stretching part is drawn along its move first, so it reaches from where it sat.
     if (moved && p.gap === 'stretch') {
@@ -939,7 +975,7 @@ export function composeLife(layers: readonly LifeLayer[], size: readonly [number
         for (let ly = 0; ly < p.h; ly++) {
           for (let lx = 0; lx < p.w; lx++) {
             if (!opaque(lx, ly)) continue;
-            const [sx, sy] = pixelShift(p, shown, n, p.x + lx, p.y + ly);
+            const [sx, sy] = pixelShift(p, shown, n, p.x + lx, p.y + ly, rig);
             put(layer, ly * p.w + lx, p.x + lx + pad + sx - dx + ox, p.y + ly + pad + sy - dy + oy);
           }
         }
@@ -952,7 +988,7 @@ export function composeLife(layers: readonly LifeLayer[], size: readonly [number
         const y = p.y + ly;
         let ox = 0;
         let oy = 0;
-        if (moved) [ox, oy] = pixelShift(p, shown, n, x, y);
+        if (moved) [ox, oy] = pixelShift(p, shown, n, x, y, rig);
         const tx = x + pad + ox;
         const ty = y + pad + oy;
         put(layer, ly * p.w + lx, tx, ty);
@@ -960,12 +996,12 @@ export function composeLife(layers: readonly LifeLayer[], size: readonly [number
         // Fill what a shear or flare pulled open between this pixel and its left or upper neighbour: `gap` pixels
         // (M7-SHIP-LIFE-02: all of them; the first cut left the last one open, so a flared bell read as two lobes).
         if (opaque(lx - 1, ly)) {
-          const [lox, loy] = pixelShift(p, shown, n, x - 1, y);
+          const [lox, loy] = pixelShift(p, shown, n, x - 1, y, rig);
           const gap = ox - lox;
           if (loy === oy && gap >= 1 && gap <= 4) for (let k = 1; k <= gap; k++) put(layer, k <= gap / 2 ? ly * p.w + lx - 1 : ly * p.w + lx, x - 1 + pad + lox + k, ty);
         }
         if (opaque(lx, ly - 1)) {
-          const [uox, uoy] = pixelShift(p, shown, n, x, y - 1);
+          const [uox, uoy] = pixelShift(p, shown, n, x, y - 1, rig);
           const gap = oy - uoy;
           if (uox === ox && gap >= 1 && gap <= 4) for (let k = 1; k <= gap; k++) put(layer, (ly - 1) * p.w + lx, tx, y - 1 + pad + uoy + k);
         }
@@ -973,8 +1009,8 @@ export function composeLife(layers: readonly LifeLayer[], size: readonly [number
     }
   }
   const rest = owner ?? restOwners(layers, size);
-  fillJoints(layers, size, pad, shown, colour, light, rest);
-  fillPinholes(layers, size, pad, shown, colour, light, rest);
+  fillJoints(layers, size, pad, shown, colour, light, rest, rig);
+  fillPinholes(layers, size, pad, shown, colour, light, rest, rig);
   if (!paint || !owner) return;
   for (let k = 0; k < paint.length; k += 3) {
     const x = paint[k]!;
@@ -982,7 +1018,7 @@ export function composeLife(layers: readonly LifeLayer[], size: readonly [number
     if (x < 0 || y < 0 || x >= size[0] || y >= size[1]) continue;
     const n = owner[y * size[0] + x]!;
     if (n < 0) continue;
-    const [ox, oy] = pixelShift(layers[n]!.part, shown, n, x, y);
+    const [ox, oy] = pixelShift(layers[n]!.part, shown, n, x, y, rig);
     const tx = x + pad + ox;
     const ty = y + pad + oy;
     if (tx < 0 || ty < 0 || tx >= W || ty >= H) continue;
@@ -1035,7 +1071,7 @@ const JOINT_GAP = 2;
  * part stretches across them in its own colour, as a shear inside a part already does. Plain slides (dx, dy) are not
  * touched, so designed seams (the Osprey's Tessel seams, the Reliquary's floating slabs) still open.
  */
-function fillJoints(layers: readonly LifeLayer[], size: readonly [number, number], pad: number, shown: Int8Array | readonly number[], colour: Uint8Array, light: Uint8Array, rest: Int16Array): void {
+function fillJoints(layers: readonly LifeLayer[], size: readonly [number, number], pad: number, shown: Int8Array | readonly number[], colour: Uint8Array, light: Uint8Array, rest: Int16Array, rig: Int8Array | readonly number[] | null): void {
   const W = size[0] + pad * 2;
   const H = size[1] + pad * 2;
   const drawn = (tx: number, ty: number): boolean => tx >= 0 && ty >= 0 && tx < W && ty < H && colour[(ty * W + tx) * 4 + 3] !== 0;
@@ -1054,7 +1090,7 @@ function fillJoints(layers: readonly LifeLayer[], size: readonly [number, number
         const x = p.x + lx;
         const y = p.y + ly;
         if (rest[y * size[0] + x] !== n) continue;
-        const [ox, oy] = pixelShift(p, shown, n, x, y);
+        const [ox, oy] = pixelShift(p, shown, n, x, y, rig);
         const tx = x + pad + ox;
         const ty = y + pad + oy;
         for (let k = 0; k < 4; k++) {
@@ -1094,9 +1130,10 @@ const pinholes: number[] = [];
  * pieces of hull (a seam, a slab parting, the Osprey's Tessel seams) is left as it is, so designed gaps stay. Nothing
  * moves at rest, so the rest pose is unchanged.
  */
-function fillPinholes(layers: readonly LifeLayer[], size: readonly [number, number], pad: number, shown: Int8Array | readonly number[], colour: Uint8Array, light: Uint8Array, rest: Int16Array): void {
+function fillPinholes(layers: readonly LifeLayer[], size: readonly [number, number], pad: number, shown: Int8Array | readonly number[], colour: Uint8Array, light: Uint8Array, rest: Int16Array, rig: Int8Array | readonly number[] | null): void {
   let any = false;
   for (let i = 0; i < shown.length && !any; i++) any = shown[i] !== 0;
+  for (let i = 0; rig !== null && i < rig.length && !any; i++) any = rig[i] !== 0;
   if (!any) return;
   const W = size[0] + pad * 2;
   const H = size[1] + pad * 2;
@@ -1160,7 +1197,7 @@ export function lifeOwners(layers: readonly LifeLayer[], size: readonly [number,
  */
 export function lifePixelShift(s: LifeState, n: number, x: number, y: number): { dx: number; dy: number } {
   if (n < 0) return { dx: 0, dy: 0 };
-  const [dx, dy] = pixelShift(s.parts[n]!, s.shown, n, x, y);
+  const [dx, dy] = pixelShift(s.parts[n]!, s.shown, n, x, y, s.rig);
   return { dx, dy };
 }
 
@@ -1185,8 +1222,8 @@ export function lifeShifts(s: LifeState, pivot: readonly [number, number]): Regi
   const out: [number, number, number, number, number, number][] = [];
   for (let n = s.parts.length - 1; n >= 0; n--) {
     const p = s.parts[n]!;
-    const dx = s.shown[n * NC]!;
-    const dy = s.shown[n * NC + 1]!;
+    const dx = s.shown[n * NC]! + s.rig[n * 2]!;
+    const dy = s.shown[n * NC + 1]! + s.rig[n * 2 + 1]!;
     if (p.id === 'core' || (dx === 0 && dy === 0)) continue;
     out.push([p.x - pivot[0], p.y - pivot[1], p.w - 1, p.h - 1, dx, dy]);
   }
@@ -1230,7 +1267,7 @@ export function lifeMountShift(s: LifeState, owner: Int16Array, size: readonly [
   const at = mountPixel(owner, size, pivot, x, y);
   if (at < 0) return { dx: 0, dy: 0 };
   const n = owner[at]!;
-  const [dx, dy] = pixelShift(s.parts[n]!, s.shown, n, at % size[0], Math.floor(at / size[0]));
+  const [dx, dy] = pixelShift(s.parts[n]!, s.shown, n, at % size[0], Math.floor(at / size[0]), s.rig);
   return { dx, dy };
 }
 

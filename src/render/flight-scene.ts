@@ -16,7 +16,7 @@ import { bossPhase, enemyRhythm, enemyWeapon } from '../domain/encounters.ts';
 import { hostileById, hostiles } from '../domain/hostiles.ts';
 import { aimPoint, defenceCentre, RUN_LOCK_FULL } from '../domain/scenarios.ts';
 import type { MissPass } from '../domain/accuracy.ts';
-import { cargoUsed, type EnemyState } from '../domain/state.ts';
+import { cargoUsed, type AsteroidState, type EnemyState } from '../domain/state.ts';
 import { kitPlacements, seatedKit, tracerStyle, weaponMounts, type KitPart, type SeatedKit } from './weapon-mounts.ts';
 import { boltsInFlight, flightTicks, HOSTILE_BOLT_EVERY, HOSTILE_BOLT_SPEED, HOSTILE_CORE, hostileGunAnchor, MAGIC_SHOT_LOOKS, missileDrawPoint, missileLaunchTick, missKey, missLift, missLine, muzzleOffset, shotScale, type ShotSide, type SideLook } from './weapon-fx.ts';
 import { drawBeam, drawBolt, drawBoltShadow, drawFlash, drawMissile } from './weapon-draw.ts';
@@ -26,6 +26,8 @@ import { brackets, firingMarks, lockNotches, notchesShown, snapFor, type Segment
 import { arcsContain, gunArcs } from '../domain/arc-set.ts';
 import { autoFireHostile, pilotGuns } from '../domain/aim.ts';
 import { reticleView } from '../application/aim-views.ts';
+import { selectCradle } from '../application/cradle-views.ts';
+import { cradleRigMoves, createCradleRig, CRADLE_RIG, stepCradleRig } from './cradle-rig.ts';
 import { aimLineDots, RETICLE_COLOURS, RETICLE_REACH, reticleRects } from './aim-reticle.ts';
 import { addChunks, bigHitOf, chunkAlpha, chunkSize, dodgeStreaks, DODGE_CUE_MS, hitstop, KILL_MARK_MS, KILL_SHAKE, killDebris, killKick, killMark, NO_HITSTOP, shotLineAlpha, stepChunks, type BigHit, type DriftChunk, type HitstopMemory } from './hit-juice.ts';
 import { lockedOn } from '../domain/dodge.ts';
@@ -33,6 +35,7 @@ import type { ArcDef, EnemyDef, MountKind } from '../domain/content-types.ts';
 import { sectorOf } from '../domain/commands.ts';
 import { edgeDepth } from '../domain/edge.ts';
 import { rockLook } from '../domain/rock-looks.ts';
+import { heldKind } from '../domain/cradle.ts';
 import { pulseSignals } from '../domain/scanner.ts';
 import { NO_INPUT, type FlightInput } from '../domain/flight.ts';
 import type { GameEvent } from '../domain/state.ts';
@@ -245,6 +248,15 @@ export class FlightScene extends Phaser.Scene {
   private trafficFx: (DrivenFx | null)[] = [];
   /** The pilot's last input as fed to the simulation (the brake drives the brake ports). */
   private lastInput: FlightInput = NO_INPUT;
+  /**
+   * The Worldbreaker's cradle (M7-SHIP-SCALE-CAPITAL, src/render/cradle-rig.ts): its jaws and lock pins (moved parts
+   * of its ship life), the held rock drawn as its own sprite under the hull, a rock leaving the jaws this frame, and
+   * one let go or handed over drifting off. Render-only, from selectCradle and the rock events.
+   */
+  private readonly cradleRig = createCradleRig();
+  private cradleLet = false;
+  private heldRock: Phaser.GameObjects.Image | null = null;
+  private driftRock: { x: number; y: number; vx: number; vy: number; ms: number } | null = null;
   /** Real time for engine flicker; it stops while paused. */
   private fxClock = 0;
   /**
@@ -1714,6 +1726,7 @@ export class FlightScene extends Phaser.Scene {
         this.playerFx?.setDocked(1);
       }
       if (e.type === 'ScanPulsed') this.pulseAge = 0;
+      if (e.type === 'RockReleased' || e.type === 'RockDelivered') this.cradleLet = true;
       // Which rack launched each of your missiles (M7-COMBAT-HANDSON: racks launch on a press, not on a beat).
       if (e.type === 'MissileLaunched' && e.from === 'player' && e.gun !== undefined) this.missileGuns.set(e.missile, e.gun);
       // A hostile's missile leaving: its parts take the launch on its next frame (M7-SHIP-LIFE-POLISH).
@@ -3173,6 +3186,8 @@ export class FlightScene extends Phaser.Scene {
       const speed = Math.hypot(ship.vx, ship.vy);
       const hitFrom = this.pendingHitFrom;
       this.pendingHitFrom = null;
+      const braking = !docked && !paused && this.lastInput.brake && speed > SHIP_FX.brakeMinSpeed;
+      this.stepCradle(this.playerFx, docked, braking, paused, delta);
       this.playerFx.update({
         dock: docked ? 1 : this.dockTarget(speed),
         hitFrom: paused ? null : hitFrom,
@@ -3184,7 +3199,7 @@ export class FlightScene extends Phaser.Scene {
         vy: ship.vy,
         throttle: docked ? 0 : ship.throttle,
         share,
-        braking: !docked && !paused && this.lastInput.brake && speed > SHIP_FX.brakeMinSpeed,
+        braking,
         surge: false,
         hullShare: state.combat.hull / (this.topSpeed.hullMax * 1000),
         dead: state.combat.hull <= 0,
@@ -3198,7 +3213,8 @@ export class FlightScene extends Phaser.Scene {
       applyLook(this.ship, this.playerFx.texture);
       const knock = this.playerFx.offset;
       if (knock.x !== 0 || knock.y !== 0) this.ship.setPosition(sx + knock.x, sy + knock.y);
-    }
+      this.drawHeldRock(sx + knock.x, sy + knock.y, heading, shown, paused, delta);
+    } else this.drawHeldRock(sx, sy, heading, false, paused, delta);
     // A cannon round shoves the hull a pixel back from its barrel on the tick it fires (M6-COMBAT-05,
     // src/render/muzzle-blast.ts); its guns ride the shove. None under Reduce motion.
     const blast = this.latestCannonShot();
@@ -3398,6 +3414,78 @@ export class FlightScene extends Phaser.Scene {
   }
 
   /** What the player's moving parts read this frame (M7-SHIP-LIFE-V2): the state and sim view, and the events gathered since the last frame. */
+  /**
+   * The Worldbreaker's cradle rig (M7-SHIP-SCALE-CAPITAL; rock capture ticket 2): from the read model, open the jaws
+   * toward a rock that fits, close and lock them on a held one, hand it over at a dock, by moving the hull's jaw and
+   * pin parts (render-only). A hull without jaws keeps them shut and shows no rock.
+   */
+  private stepCradle(fx: ShipFx, docked: boolean, braking: boolean, paused: boolean, delta: number): void {
+    const { game } = this.deps;
+    const state = game.state;
+    const view = selectCradle(game.content, state);
+    if (!view.grip) {
+      this.cradleLet = false;
+      return;
+    }
+    // The turn rate over the last tick (rad/s at the 30 Hz step).
+    const d = state.ship.heading - game.previous.heading;
+    const turnRate = paused ? 0 : Math.atan2(Math.sin(d), Math.cos(d)) * 30;
+    const pose = stepCradleRig(this.cradleRig, {
+      held: view.held,
+      jaws: view.jaws,
+      docked,
+      braking: braking ? 1 : 0,
+      turnRate,
+      let: this.cradleLet,
+      dtMs: paused ? 0 : delta,
+      reducedMotion: this.deps.reducedMotion(),
+    });
+    this.cradleLet = false;
+    for (const m of cradleRigMoves(pose)) fx.rig(m.part, m.dx, 0);
+    // A rock leaving the jaws drifts on ahead from where it sat, then is gone (the domain keeps nothing of it).
+    if (pose.let && this.heldRock?.visible) {
+      const ship = state.ship;
+      const v = CRADLE_RIG.driftPxPerS;
+      this.driftRock = { x: this.heldRock.x, y: this.heldRock.y, vx: ship.vx + Math.sin(ship.heading) * v, vy: ship.vy - Math.cos(ship.heading) * v, ms: CRADLE_RIG.driftMs };
+    }
+    this.cradlePose = pose.rock;
+  }
+
+  /** The held rock's offset in the jaws this frame (null: none held). */
+  private cradlePose: { readonly x: number; readonly y: number } | null = null;
+
+  /** Draw the held rock as its own sprite (its resource look, its size now) under the hull, or one drifting off. */
+  private drawHeldRock(hx: number, hy: number, heading: number, shown: boolean, paused: boolean, delta: number): void {
+    const { game, registry } = this.deps;
+    const held = game.state.systems.cradle;
+    const at = this.cradlePose;
+    if (held !== null && at !== null && shown) {
+      this.driftRock = null;
+      const rock: AsteroidState = { id: held.rock, kind: heldKind(held), x: 0, y: 0, radius: held.radius, resource: held.resource, initialYield: held.initialYield, remaining: held.units };
+      let frame = rockLook(game.content, held.sector, rock).sprite;
+      if (!registry.sprites[frame]) frame = `${game.content.resources.get(held.resource)!.asteroidSprite}.${rock.kind}`;
+      this.heldRock ??= this.add.image(0, 0, 'sprites', frame);
+      const off = rotateAnchor(CRADLE_RIG.rockAt[0] + at.x, CRADLE_RIG.rockAt[1] + at.y, heading);
+      this.heldRock.setFrame(frame).setPosition(Math.round(hx + off.x), Math.round(hy + off.y)).setRotation(heading).setVisible(true);
+      this.children.moveBelow(this.heldRock, this.ship);
+      return;
+    }
+    const drift = this.driftRock;
+    if (drift !== null && this.heldRock !== null) {
+      if (!paused) {
+        drift.x += (drift.vx * delta) / 1000;
+        drift.y += (drift.vy * delta) / 1000;
+        drift.ms -= delta;
+      }
+      if (drift.ms > 0) {
+        this.heldRock.setPosition(Math.round(drift.x), Math.round(drift.y)).setVisible(true);
+        return;
+      }
+      this.driftRock = null;
+    }
+    this.heldRock?.setVisible(false);
+  }
+
   private playerLifeCues(paused: boolean, docked: boolean, delta: number): LifeCues {
     const { game } = this.deps;
     const state = game.state;
