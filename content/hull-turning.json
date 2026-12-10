@@ -17,12 +17,12 @@
       "pivotAftPx": 70
     },
     "hull.helix.leviathan": {
-      "lengthPx": 145,
-      "pivotAftPx": 58
+      "lengthPx": 210,
+      "pivotAftPx": 84
     },
     "hull.helix.specter": {
-      "lengthPx": 72,
-      "pivotAftPx": 27
+      "lengthPx": 104,
+      "pivotAftPx": 40
     },
     "hull.helix.tern": {
       "lengthPx": 58,
@@ -97,8 +97,8 @@
       "pivotAftPx": 16
     },
     "hull.union.mole": {
-      "lengthPx": 51,
-      "pivotAftPx": 18
+      "lengthPx": 62,
+      "pivotAftPx": 22
     },
     "hull.union.mule": {
       "lengthPx": 68,

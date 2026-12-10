@@ -1,5 +1,5 @@
 {
-  "note": "Leviathan (Helix Forge battlecruiser; the Red Wake fly one as the Crownbreaker) ship life, M7-SHIP-LIFE-05 (v2 vocabulary, docs/design/ship-life/motion-vocabulary.md). The battlecruiser cut into its own parts from its hull recipe: the ram prow, the second and third stepped armour flats a side (the batteries on them ride them), the stern stabiliser fins that hang off the third flat, and the bank of six nozzles; the armoured spine, the first deck either side of it (its turrets), the ward stone, the stern block and both main mounts are the core. Signature: it closes up behind the ram. Going to battle stations the ram prow runs two pixels out of the spine on its neck, then the armour flats fold back behind it deck by deck on the Helix clock, the inner flat a pixel and the outer flat two, so the broad gun platform becomes a dart; docking, the ram draws back into the spine so it never spears a station. Moves are whole pixels at full strength; y runs toward the stern. Candidate art until the owner approves it.",
+  "note": "Leviathan (Helix Forge battlecruiser; the Red Wake fly one as the Crownbreaker) ship life, M7-SHIP-LIFE-05 (v2 vocabulary, docs/design/ship-life/motion-vocabulary.md). The battlecruiser cut into its own parts from its hull recipe: the ram prow, the second and third stepped armour flats a side (the batteries on them ride them), the stern stabiliser fins that hang off the third flat, and the bank of six nozzles; the armoured spine, the first deck either side of it (its turrets), the ward stone, the stern block and both main mounts are the core. Signature: it closes up behind the ram. Going to battle stations the ram prow runs three pixels out of the spine on its neck, then the armour flats fold back behind it deck by deck on the Helix clock, the inner flat two pixels and the outer flat three, so the broad gun platform becomes a dart; docking, the ram draws back into the spine so it never spears a station. Moves are whole pixels at full strength; y runs toward the stern. Re-cut for the redrawn hull (M7-SHIP-SCALE-PILOT, 2026-12-10): the same parts, moves, lags and cycles, cut from the new art. At capital size the signature reads in two and three pixels: the ram runs three out, the inner flats fold two back and the outer flats three. Candidate art until the owner approves it.",
   "approval": "candidate",
   "hull": "hull.helix.leviathan",
   "feel": {
@@ -17,85 +17,77 @@
     {
       "id": "neck",
       "note": "The ram's neck where it leaves the spine: it rides the ram and stretches, so a ram run out shows the telescoping neck behind it, never a gap.",
-      "rects": [[39, 15, 57, 17]],
+      "rects": [[56, 18, 79, 21]],
       "with": "ram",
       "z": 1,
       "gap": "stretch"
     },
     {
       "id": "ram",
-      "note": "The ram prow. Signature, combat: it runs two pixels out of the spine, first of the three moves. It edges a pixel forward on a burn and knocks on a hit; docking and through a jump it draws a pixel back into the spine. Retro and turn puffs from its flanks and its point.",
-      "rects": [[38, 1, 58, 14]],
+      "note": "The ram prow. Signature, combat: it runs three pixels out of the spine, first of the three moves. It edges a pixel forward on a burn and knocks on a hit; docking and through a jump it draws a pixel back into the spine. Retro and turn puffs from its flanks and its point.",
+      "rects": [[55, 0, 80, 17]],
       "z": 2,
-      "pivot": [48, 18],
-      "max": 2,
+      "pivot": [68, 22],
+      "max": 3,
       "surge": { "dy": -1 },
       "hit": 1,
       "bump": 1,
-      "modes": { "combat": { "dy": -2 }, "dock": { "dy": 1 }, "warp": { "dy": 1 } },
+      "modes": { "combat": { "dy": -3 }, "dock": { "dy": 1 }, "warp": { "dy": 1 } },
       "vents": [
-        {
-          "at": [47, 4],
-          "dir": "fore",
-          "size": 2
-        },
-        {
-          "at": [43, 11],
-          "dir": "left",
-          "size": 2
-        },
-        {
-          "at": [53, 11],
-          "dir": "right",
-          "size": 2
-        }
+        { "at": [67, 0], "dir": "fore", "size": 2 },
+        { "at": [60, 15], "dir": "left", "size": 2 },
+        { "at": [75, 15], "dir": "right", "size": 2 }
       ]
     },
     {
       "id": "flatUL",
-      "note": "The outer (third) port armour flat with its battery and the hex-stone hatch. Signature, combat: it folds back two pixels last, two fifths of a second after the ram, closing the dart. It sets back a pixel on a hard brake and at cruise; through a jump it slides a pixel in over the inner flat. Side puffs from its face.",
-      "rects": [[9, 0, 21, 121]],
+      "note": "The outer (third) port armour flat with its battery and the hex-stone hatch. Signature, combat: it folds back three pixels last, two fifths of a second after the ram, closing the dart. It sets back a pixel on a hard brake and at cruise; through a jump it slides a pixel in over the inner flat. Side puffs from its face.",
+      "rects": [[15, 0, 29, 176]],
       "mirror": "flatUR",
       "lagMs": 400,
       "z": 2,
-      "pivot": [16, 97],
-      "max": 2,
+      "pivot": [22, 138],
+      "max": 3,
       "brake": { "dy": 1 },
-      "modes": { "combat": { "dy": 2 }, "cruise": { "dy": 1 }, "warp": { "dx": 1 } },
-      "vents": [{ "at": [12, 100], "dir": "left", "size": 2 }]
+      "modes": { "combat": { "dy": 3 }, "cruise": { "dy": 1 }, "warp": { "dx": 1 } },
+      "vents": [
+        { "at": [16, 142], "dir": "left", "size": 2 }
+      ]
     },
     {
       "id": "finL",
       "note": "The port stern stabiliser fin, hung off the outer flat: it rides the flat, trails a pixel out of a turn and opens a pixel as heat climbs (the fin is the battlecruiser's radiator), clicking at the lockout. A side puff from its foot.",
-      "rects": [[3, 122, 14, 139]],
+      "rects": [[4, 177, 18, 202]],
       "mirror": "finR",
       "with": "flatUL",
       "z": 1,
       "turn": { "dx": -1 },
       "heat": { "dx": -1 },
       "hit": 1,
-      "vents": [{ "at": [5, 133], "dir": "left", "size": 1 }],
+      "vents": [
+        { "at": [5, 197], "dir": "left", "size": 1 }
+      ],
       "gap": "stretch"
     },
     {
       "id": "flatQL",
-      "note": "The inner (second) port armour flat with its turret and battery. Signature, combat: it folds back a pixel a fifth of a second after the ram runs out. It sets back a pixel on a hard brake.",
-      "rects": [[22, 0, 31, 121]],
+      "note": "The inner (second) port armour flat with its turret and battery. Signature, combat: it folds back two pixels a fifth of a second after the ram runs out. It sets back a pixel on a hard brake.",
+      "rects": [[30, 0, 44, 176]],
       "mirror": "flatQR",
       "lagMs": 200,
       "z": 1,
-      "pivot": [26, 85],
-      "max": 2,
+      "pivot": [37, 121],
+      "max": 3,
       "brake": { "dy": 1 },
-      "modes": { "combat": { "dy": 1 } }
+      "modes": { "combat": { "dy": 2 } }
     },
     {
       "id": "bells",
       "note": "The bank of six nozzles under the stern block: they kick back a pixel on a boost and stretch from the block. (No flare: the six mouths share their outlines, so a flare would open a notch between them.)",
-      "rects": [[16, 140, 79, 146]],
+      "rects": [[21, 203, 114, 209]],
       "lagMs": 60,
       "z": 1,
-      "pivot": [48, 140],
+      "pivot": [68, 203],
       "max": 1,
       "gap": "stretch",
       "boost": { "dy": 1 }

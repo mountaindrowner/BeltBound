@@ -1305,3 +1305,15 @@ Owner, 2026-12-10, "Yes all 3", to:
 3. **The resize starts with a pilot of three:** Mole (51 to 62), Specter (72 to 104) and Leviathan (145 to 210), redrawn bigger with more detail at the sizes in `docs/design/ship-scale/README.md` (capitals 210 to 280), and shown in the game before the other 23.
 
 Lead: the Worldbreaker's first version (3 tickets) goes ahead after these answers, starting with the game rules (ticket 1); its art ticket waits for the Worldbreaker's bigger redraw.
+
+## 2026-12-10 — ship scale pilot: how the three hulls were grown (M7-SHIP-SCALE-PILOT)
+
+Under the owner's yes to a pilot of three (Mole 62, Specter 104, Leviathan 210). Agent's choices, going ahead unless the owner overrules:
+
+- **Redraw, not stretch:** each recipe redrawn at the new length in the same palette, ramps and maker grammar; the old silhouette and parts kept so the ship reads as itself, the extra pixels spent on structure (crowns, bands, studs, hatches, domes, grills).
+- **The owner's gun marks are scaled, not edited:** `tools/art/hardpoint-plan.ts` scales each pilot hull's marks by new/old length (`RESIZED_MARKS`) before planning; the marks file stays as the owner made it. Every slot keeps its id, count and mount kind, so saves load unchanged (no save schema change).
+- **Collision radius grows with the length:** Mole 21 → 26, Specter 24 → 35, Leviathan 54 → 78; the Crownbreaker (its own radius) 50 → 72 in the same proportion.
+- **Docks grow to fit:** a dock must reach past the widest hull plus the station hull, so Dock Nine 166 → 172 and the Foundry Exchange and the Ninth sanctum 164 → 168.
+- **Size ceiling 288 px** for recipes (was 192), for capitals up to 280; the hangar's class size bands in tests follow the owner's scale (M 48–88, H 72–152, C 112–288).
+- **Ship life:** the same moves; two scale up a pixel where one pixel was lost on the bigger hull (Specter plates 2 px; Leviathan ram 3, inner flats 2, outer flats 3).
+- **Big-ship view (camera, render only):** `BIG_SHIP_VIEW` in `src/render/flight-camera.ts`, on: flying a hull of 180 px or more, or with one locked within 600 px, the canvas widens in whole steps so the ship fills about 62% of the rest height (zoom floor 0.75), eased, instant under Reduce motion. The speed effects stay off. One switch (`enabled`) turns it off.

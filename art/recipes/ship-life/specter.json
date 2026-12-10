@@ -1,5 +1,5 @@
 {
-  "note": "Specter (Helix Forge stealth frigate) ship life, M7-SHIP-LIFE-04 (v2 vocabulary, docs/design/ship-life/motion-vocabulary.md). The frigate cut into its own parts from its hull recipe: the outer flanks of its two lower plate layers (with the recessed guns and the side nacelles on them) and the centre drive; the nose layer, the armoured spine, the slit canopy, the ward stone and both main mounts are the core. Signature: it runs silent. Cruising, parked, listening on a scan, docking and through a jump, the outer plates of both lower layers slide in a pixel over the step faces on the Helix clock, stern layer first, hiding the recessed guns and drawing in its outline; when it has to fight they slide back out and the guns are bare (the plain pose). Moves are whole pixels at full strength; y runs toward the stern. Candidate art until the owner approves it.",
+  "note": "Specter (Helix Forge stealth frigate) ship life, M7-SHIP-LIFE-04 (v2 vocabulary, docs/design/ship-life/motion-vocabulary.md). The frigate cut into its own parts from its hull recipe: the outer flanks of its two lower plate layers (with the recessed guns and the side nacelles on them) and the centre drive; the nose layer, the armoured spine, the slit canopy, the ward stone and both main mounts are the core. Signature: it runs silent. Cruising, parked, listening on a scan, docking and through a jump, the outer plates of both lower layers slide in over the step faces on the Helix clock, stern layer first, hiding the recessed guns and drawing in its outline; when it has to fight they slide back out and the guns are bare (the plain pose). Moves are whole pixels at full strength; y runs toward the stern. Re-cut for the redrawn hull (M7-SHIP-SCALE-PILOT, 2026-12-10): the same parts, moves, lags and cycles, cut from the new art. At the new size the plates slide two pixels in (was one), so the change of outline still reads. Candidate art until the owner approves it.",
   "approval": "candidate",
   "hull": "hull.helix.specter",
   "feel": {
@@ -16,45 +16,37 @@
   "parts": [
     {
       "id": "plate3L",
-      "note": "The outer flank of the stern plate layer, with its recessed gun and the port nacelle. Signature: running silent it slides a pixel in over the step face, first of the two; out again for a fight. A side puff from its face.",
-      "rects": [[2, 45, 12, 66]],
+      "note": "The outer flank of the stern plate layer, with its recessed gun and the port nacelle. Signature: running silent it slides two pixels in over the step face, first of the two; out again for a fight. A side puff from its face.",
+      "rects": [[3, 64, 18, 96]],
       "mirror": "plate3R",
       "z": 1,
-      "pivot": [7, 55],
-      "max": 1,
-      "modes": {
-        "warp": { "dx": 1 },
-        "dock": { "dx": 1 },
-        "scan": { "dx": 1 },
-        "cruise": { "dx": 1 },
-        "park": { "dx": 1 }
-      },
-      "vents": [{ "at": [2, 58], "dir": "left", "size": 1 }]
+      "pivot": [10, 80],
+      "max": 2,
+      "modes": { "warp": { "dx": 2 }, "dock": { "dx": 2 }, "scan": { "dx": 2 }, "cruise": { "dx": 2 }, "park": { "dx": 2 } },
+      "vents": [
+        { "at": [3, 82], "dir": "left", "size": 1 }
+      ]
     },
     {
       "id": "plate2L",
       "note": "The outer flank of the middle plate layer, with its recessed gun: as the stern one, a step later. A side puff from its edge.",
-      "rects": [[3, 31, 14, 44]],
+      "rects": [[4, 41, 17, 43], [4, 44, 21, 63]],
       "mirror": "plate2R",
       "lagMs": 160,
       "z": 1,
-      "pivot": [9, 38],
-      "max": 1,
-      "modes": {
-        "warp": { "dx": 1 },
-        "dock": { "dx": 1 },
-        "scan": { "dx": 1 },
-        "cruise": { "dx": 1 },
-        "park": { "dx": 1 }
-      },
-      "vents": [{ "at": [7, 39], "dir": "left", "size": 1 }]
+      "pivot": [13, 54],
+      "max": 2,
+      "modes": { "warp": { "dx": 2 }, "dock": { "dx": 2 }, "scan": { "dx": 2 }, "cruise": { "dx": 2 }, "park": { "dx": 2 } },
+      "vents": [
+        { "at": [10, 56], "dir": "left", "size": 1 }
+      ]
     },
     {
       "id": "drive",
       "note": "The centre drive under the spine: its mouth opens a pixel on a burn and it kicks back a pixel on a boost.",
-      "rects": [[17, 67, 34, 71]],
+      "rects": [[26, 95, 49, 103]],
       "z": 1,
-      "pivot": [26, 67],
+      "pivot": [38, 95],
       "max": 1,
       "gap": "stretch",
       "flareRows": 2,

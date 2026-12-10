@@ -2,6 +2,25 @@
 
 **Phase:** M4 well under way: chapters 1–5 of the campaign and six systems (Anchor, Cinder, the Drift, Kepler, Pale, Nacre) are built, with chapter 6's mechanics (fauna, the Glassmother, the Silent Vault) ready for its missions, with several claims, chapter 4's set pieces and combat depth (damage types, shields, armour, heat, subsystems, missiles, a 42-module catalogue) (M4-01, M4-02, M4-06…M4-09, M4-13); chapters 1–3 are played by touch in the e2e (M4-05, M4-10). M5 presentation done (title and story intro, PixelLab portraits for every speaker and the title key art, PixelLab music and sound effects with the synthesis as fallback, PIP's coached tutorial, living planets). M3 complete in engineering; quality passes under way (sound, game feel and a balance harness done; balance tuning awaits an owner decision). Every M3 engineering item on the masterplan list is built (two systems, salvage, boarding and capture, contracts, faction standing, active scanning, fleet orders, the language prototype). The M3 gate (masterplan: capture and recover, multiple career paths, saves at boundaries, two systems tested) needs human play, which has not happened. **All M2 engineering tickets are done**; the M2 gate (a 1–2 hour slice played by real people on real devices) is **not passed** because **no human has played any build**. The M0/M1 gates that need people and devices also remain open.
 
+## 2026-12-10 — M7-SHIP-SCALE-PILOT: Mole, Specter and Leviathan redrawn bigger
+
+Owner, 2026-12-10: ships "aren't really bigger" class to class; capitals "should be a bit bigger"; yes to a pilot of three. Branch `m7-ship-scale-pilot` (from `claude/optimistic-newton-c2ems9`, 63c7ac7). Nothing in `src/domain`, no save schema change. Evidence: `docs/testing/evidence/m7-ship-scale-pilot/README.md`.
+
+- **Redrawn, candidate:** Mole 51 → 62 px (M), Specter 72 → 104 (H), Leviathan 145 → 210 (C), each a new recipe at the same pixel size with more structure in its maker's palette and grammar (`art/recipes/hulls/{mole,specter,leviathan}.json`); nothing stretched.
+- **What follows the hull:** gun spots from the owner's marks scaled to the new length (`RESIZED_MARKS` in `tools/art/hardpoint-plan.ts`), then main mounts, arcs and turning regenerated (`content/hardpoint-plan.json`, `hulls.json`, `main-mounts.json`, `hull-arcs.json`, `hull-turning.json`); same slot ids, counts and mount kinds. Collision 21/24/54 → 26/35/78, the Crownbreaker 50 → 72. Engines, lights, utility seats, ward stone, gems, signature seam re-placed. Three dock radii up (Dock Nine 172, Foundry Exchange 168, the Ninth 168). Recipe size ceiling 192 → 288.
+- **Ship life re-cut** on the new pixels (`art/recipes/ship-life/{mole,specter,leviathan}.json`): same moves; Specter plates slide 2 px, Leviathan signature ram 3, flats 2 and 3.
+- **Big-ship view:** `BIG_SHIP_VIEW` in `src/render/flight-camera.ts` (render only, on): flying a capital-length hull (180 px or more), or with one locked within 600 px, the view widens in whole steps (270 → 338 rest height for the Leviathan); eased, instant under Reduce motion. Speed effects stay off.
+- **Tools:** `tools/qa/m7-ship-scale-pilot-capture.ts` (new: combat tester, player in the Mole and in the Leviathan, the starter against the Crownbreaker).
+
+### Verified
+- `npm run art:compile -- --update-hashes`; `npm run check` (validate:repo, typecheck, lint, validate:content, art:compile pass; tests 1764/1766, the two failures were 5 s timeouts under machine load in `tests/integration/chapter2.test.ts` and the ship-life "every mode pose" test, both pass when rerun: 54/54); `npm run validate:repo`; `npm run build` (the usual chunk-size warning). New test: the big-ship view in `tests/unit/flight-feel.test.ts`. Updated tests: ship-life (Leviathan ram 3), hangar size bands, world-scale dock radius, art-pipeline size ceiling.
+- `node tools/qa/ship-life-sheet.ts` on the three: rest pose identical to the atlas sprite, 0 cracks, no part comes away, no holes.
+- In game (production build, headless Chromium, 1280x720, combat tester): Mole at 640x270; Leviathan and the Crownbreaker fight widen to 801x338; no console errors.
+- `npm run art:review` run; `art/review/portrait-candidates.png` restored (unrelated churn); the fleet, M0 and catalogue sheets show the new hulls.
+
+### Not verified
+- Nobody has played it; not on a device. `npm run qa:capture` not run (per brief). The other 23 medium, heavy and capital hulls are unchanged, so for now the Mole and Specter sit at the top of their classes. Docking with the Leviathan at a station only checked by the content rule and the stations test, not seen in the game.
+
 ## 2026-12-10 — Play build v62 (all 32 sprites move: the capitals; hostile cues, leaning attachments, fewer holes)
 - Merged `m7-ship-life-polish` (3765a41), the Worldbreaker papers (`m7-worldbreaker-02`, 63f2251; ideas from `m7-worldbreaker-01` added by hand, that branch not merged) and `m7-ship-life-05` (25ef0d5). Doc conflicts kept both sides; art hashes regenerated; NEXT's ship life list tidied (the capitals are done).
 - `npm run check` 1765/1765, `validate:repo`, `art:compile` and `npm run build` pass. Pushed.

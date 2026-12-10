@@ -19,7 +19,7 @@ import type { AssetRegistry } from '../render/asset-registry.ts';
 import { FlightScene } from '../render/flight-scene.ts';
 import { toViewRects, type Rect } from '../render/edge-markers.ts';
 import { fitView } from '../render/pixel-math.ts';
-import { zoomedHeight } from '../render/flight-camera.ts';
+import { VIEW_TUNING, zoomedHeight } from '../render/flight-camera.ts';
 import { DefeatCard } from '../ui/defeat-card.ts';
 import { el } from '../ui/dom.ts';
 import { Hud } from '../ui/hud.ts';
@@ -960,7 +960,8 @@ async function boot(): Promise<void> {
     normalMaps: new URLSearchParams(location.search).get('normals') === '1',
     aimLine: () => handsOn() && !manualAim() && style() === 'stick' && hud.stick.phase === 'aiming',
     zoomView: (zoom) => {
-      const height = zoomedHeight(fitNow.height, zoom);
+      // Speed widening (off) and the big-ship view (M7-SHIP-SCALE-PILOT) share the canvas steps.
+      const height = zoomedHeight(fitNow.height, zoom, VIEW_TUNING);
       if (height !== viewHeight) {
         viewHeight = height;
         applyFit();

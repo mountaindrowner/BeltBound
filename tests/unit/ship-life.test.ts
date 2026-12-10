@@ -747,7 +747,8 @@ describe('ship life on the capital hulls (M7-SHIP-LIFE-05)', () => {
     expect(first(dart, lev, 'ram', 1, -1)).toBeGreaterThanOrEqual(0);
     expect(first(dart, lev, 'ram', 1, -1)).toBeLessThan(first(dart, lev, 'flatQL', 1, 1));
     expect(first(dart, lev, 'flatQL', 1, 1)).toBeLessThan(first(dart, lev, 'flatUL', 1, 2));
-    expect(dart.at(-1)![partIndex(lev, 'ram') * 5 + 1]).toBe(-2);
+    // Redrawn at 210 px (M7-SHIP-SCALE-PILOT): the ram runs three pixels out (was two at 145 px).
+    expect(dart.at(-1)![partIndex(lev, 'ram') * 5 + 1]).toBe(-3);
 
     const dom = lifeOf('hull.helix.dominion');
     const line = intoMode(dom, 'combat', 2400, false).frames;

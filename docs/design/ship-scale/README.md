@@ -78,3 +78,7 @@ What it brings with it:
 ## How long it really takes (lead, corrected 2026-12-10)
 
 The hour figures first written here (and in earlier papers: 130 h for ship life, 67 h, 155 h for new ships) were estimates of a person drawing by hand, carried over from the first plans. They are not how long the work takes here. Measured on this project: ship life batch 03 (12 hulls) took the agent about 40 minutes and batch 04 (10 hulls) about 48 minutes, checks and evidence included. Redrawing a hull bigger is harder than animating it (new art, then new gun spots and moving parts), so expect a pilot of 3 hulls in about an hour and the other 23 in a few batches of under an hour each, run side by side. What takes real time is the owner's look at each batch and any redo it asks for.
+
+## The pilot (M7-SHIP-SCALE-PILOT, 2026-12-10, candidate)
+
+Mole 62, Specter 104 and Leviathan 210 are redrawn at their new lengths (same pixel size, more structure; nothing stretched), with their gun spots, main mounts, arcs, turning, collision sizes and ship-life parts redone, and a big-ship view that widens the camera a few whole steps when the player flies a capital or locks one nearby (`BIG_SHIP_VIEW` in `src/render/flight-camera.ts`). Evidence and what it changed: `docs/testing/evidence/m7-ship-scale-pilot/README.md`. The other 23 wait for the owner's look at these three.

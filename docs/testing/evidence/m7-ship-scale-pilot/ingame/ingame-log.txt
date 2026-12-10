@@ -1,0 +1,4 @@
+mole: player flies hull.union.mole; foe enemy.scavenger.gnat hull 45000 shield 0, 70 px off; target enemy.instance.1; game canvas 640x270 at start, 640x270 at the still; crop around the player at CSS 364,118
+leviathan: player flies hull.helix.leviathan; foe enemy.scavenger.gnat hull 45000 shield 0, 87 px off; target enemy.instance.1; game canvas 668x282 at start, 801x338 at the still; crop around the player at CSS 369,91
+crownbreaker: player flies hull.union.kestrel; foe enemy.red-wake.crownbreaker hull 4000000 shield 300000, 172 px off; target enemy.instance.1; game canvas 659x278 at start, 801x338 at the still; crop around the foe at CSS 642,74
+console errors: none

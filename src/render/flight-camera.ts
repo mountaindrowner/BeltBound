@@ -66,6 +66,24 @@ export const CAMERA_TUNING: CameraTuning = {
   pushRestMs: 350,
 };
 
+/**
+ * The big-ship view (M7-SHIP-SCALE-PILOT; owner, 2026-12-10: capitals 210 to 280 px long on a view 270 px tall). Not a
+ * speed effect, and on while those stay off: while the player flies a ship at least `minLengthPx` long, or a hostile that
+ * long is the locked target within `nearPx`, the view widens by the same whole canvas steps as the speed widening
+ * (`zoomStepPx`) until that ship fills at most `fillShare` of the view's height, never wider than `zoomMin`. It eases in
+ * and out at `rate` per second (at once under Reduce motion). Render only. `enabled: false` turns it off.
+ */
+export const BIG_SHIP_VIEW = { enabled: true, minLengthPx: 180, fillShare: 0.62, zoomMin: 0.75, nearPx: 600, rate: 2.5 } as const;
+
+/** The zoom the big-ship view asks for a ship `lengthPx` long on a view `restHeight` tall (1 when it asks none). */
+export function bigShipZoom(lengthPx: number, restHeight: number, view: { readonly enabled: boolean; readonly minLengthPx: number; readonly fillShare: number; readonly zoomMin: number } = BIG_SHIP_VIEW): number {
+  if (!view.enabled || !Number.isFinite(lengthPx) || lengthPx < view.minLengthPx || !(restHeight > 0)) return 1;
+  return Math.max(view.zoomMin, Math.min(1, (view.fillShare * restHeight) / lengthPx));
+}
+
+/** What the canvas resize allows: the speed widening's steps, as wide as either the speed or the big-ship view asks. */
+export const VIEW_TUNING: CameraTuning = { ...CAMERA_TUNING, zoomMin: Math.min(CAMERA_TUNING.zoomMin, BIG_SHIP_VIEW.enabled ? BIG_SHIP_VIEW.zoomMin : 1) };
+
 export interface CameraRig {
   /** The eased lead (view pixels from the ship to the view's centre). */
   readonly leadX: number;

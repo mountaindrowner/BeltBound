@@ -405,7 +405,7 @@
       "class": "M",
       "sprite": "hull.union.mole",
       "price": 6800,
-      "collisionRadius": 21,
+      "collisionRadius": 26,
       "description": "Union Works prospector with two cutting tools. The usual next step up from a Kestrel.",
       "base": {
         "cargo": 90,
@@ -418,18 +418,18 @@
         {
           "id": "mining-1",
           "type": "mining",
-          "at": [-18, -26]
+          "at": [-22, -32]
         },
         {
           "id": "mining-2",
           "type": "mining",
-          "at": [18, -26]
+          "at": [22, -32]
         },
         {
           "id": "weapon-1",
           "type": "weapon",
           "mount": "fixed",
-          "at": [-4, -20],
+          "at": [-4, -23],
           "seat": {
             "on": "fore"
           }
@@ -438,7 +438,7 @@
           "id": "weapon-2",
           "type": "weapon",
           "mount": "fixed",
-          "at": [4, -20],
+          "at": [4, -23],
           "seat": {
             "on": "fore",
             "hand": "right"
@@ -471,7 +471,7 @@
         {
           "id": "extra-1",
           "mount": "turret",
-          "at": [-7, 13],
+          "at": [-7, 15],
           "size": "M",
           "seat": {
             "on": "top",
@@ -481,7 +481,7 @@
         {
           "id": "extra-2",
           "mount": "turret",
-          "at": [7, 13],
+          "at": [7, 15],
           "size": "M",
           "seat": {
             "on": "top",
@@ -1830,7 +1830,7 @@
       "class": "H",
       "sprite": "hull.helix.specter",
       "price": 45000,
-      "collisionRadius": 24,
+      "collisionRadius": 35,
       "description": "Helix Forge stealth frigate: faceted low-signature plating and recessed weapons.",
       "base": {
         "cargo": 110,
@@ -1844,7 +1844,7 @@
           "id": "weapon-1",
           "type": "weapon",
           "mount": "turret",
-          "at": [-10, -5],
+          "at": [-18, -7],
           "seat": {
             "on": "top",
             "hand": "centre"
@@ -1854,7 +1854,7 @@
           "id": "weapon-2",
           "type": "weapon",
           "mount": "turret",
-          "at": [10, -5],
+          "at": [18, -7],
           "seat": {
             "on": "top",
             "hand": "centre"
@@ -1864,7 +1864,7 @@
           "id": "weapon-3",
           "type": "weapon",
           "mount": "turret",
-          "at": [-16, 7],
+          "at": [-26, 10],
           "seat": {
             "on": "top",
             "hand": "centre"
@@ -1874,7 +1874,7 @@
           "id": "weapon-4",
           "type": "weapon",
           "mount": "turret",
-          "at": [16, 7],
+          "at": [26, 10],
           "seat": {
             "on": "top",
             "hand": "centre"
@@ -1884,7 +1884,7 @@
           "id": "main-1",
           "type": "weapon",
           "mount": "main",
-          "at": [0, -13],
+          "at": [0, -4],
           "seat": {
             "on": "top",
             "hand": "centre"
@@ -1894,7 +1894,7 @@
           "id": "extra-1",
           "type": "weapon",
           "mount": "main",
-          "at": [0, 13],
+          "at": [0, 19],
           "seat": {
             "on": "top",
             "hand": "centre"
@@ -2472,7 +2472,7 @@
       "class": "C",
       "sprite": "hull.helix.leviathan",
       "price": 220000,
-      "collisionRadius": 54,
+      "collisionRadius": 78,
       "description": "Helix Forge battlecruiser: eight gun mounts on stepped decks along an armoured spine.",
       "acquisition": {
         "kind": "shop"
@@ -2489,7 +2489,7 @@
           "id": "weapon-1",
           "type": "weapon",
           "mount": "turret",
-          "at": [-10, -36],
+          "at": [-16, -52],
           "seat": {
             "on": "top",
             "hand": "centre"
@@ -2499,7 +2499,7 @@
           "id": "weapon-2",
           "type": "weapon",
           "mount": "turret",
-          "at": [10, -36],
+          "at": [16, -52],
           "seat": {
             "on": "top",
             "hand": "centre"
@@ -2509,7 +2509,7 @@
           "id": "weapon-3",
           "type": "weapon",
           "mount": "port",
-          "at": [-28, -8],
+          "at": [-35, -23],
           "seat": {
             "on": "port"
           }
@@ -2518,7 +2518,7 @@
           "id": "weapon-4",
           "type": "weapon",
           "mount": "starboard",
-          "at": [28, -8],
+          "at": [35, -23],
           "seat": {
             "on": "starboard"
           }
@@ -2527,7 +2527,7 @@
           "id": "weapon-5",
           "type": "weapon",
           "mount": "turret",
-          "at": [-22, 8],
+          "at": [-32, 12],
           "seat": {
             "on": "top",
             "hand": "centre"
@@ -2537,7 +2537,7 @@
           "id": "weapon-6",
           "type": "weapon",
           "mount": "turret",
-          "at": [22, 8],
+          "at": [32, 12],
           "seat": {
             "on": "top",
             "hand": "centre"
@@ -2547,7 +2547,7 @@
           "id": "weapon-7",
           "type": "weapon",
           "mount": "turret",
-          "at": [-31, 30],
+          "at": [-47, 43],
           "seat": {
             "on": "top",
             "hand": "centre"
@@ -2557,7 +2557,7 @@
           "id": "weapon-8",
           "type": "weapon",
           "mount": "turret",
-          "at": [31, 30],
+          "at": [47, 43],
           "seat": {
             "on": "top",
             "hand": "centre"
@@ -2567,7 +2567,7 @@
           "id": "extra-2",
           "type": "weapon",
           "mount": "main",
-          "at": [0, 8],
+          "at": [0, 12],
           "seat": {
             "on": "top",
             "hand": "centre"
@@ -2577,7 +2577,7 @@
           "id": "main-1",
           "type": "weapon",
           "mount": "main",
-          "at": [0, 28],
+          "at": [0, 42],
           "seat": {
             "on": "top",
             "hand": "centre"
@@ -2608,7 +2608,7 @@
         {
           "id": "extra-1",
           "mount": "turret",
-          "at": [0, -14],
+          "at": [0, -20],
           "size": "L",
           "seat": {
             "on": "top",
@@ -2618,7 +2618,7 @@
         {
           "id": "extra-3",
           "mount": "turret",
-          "at": [-11, 41],
+          "at": [-16, 59],
           "size": "L",
           "seat": {
             "on": "top",
@@ -2628,7 +2628,7 @@
         {
           "id": "extra-4",
           "mount": "turret",
-          "at": [11, 41],
+          "at": [16, 59],
           "size": "L",
           "seat": {
             "on": "top",

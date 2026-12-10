@@ -162,8 +162,11 @@ describe('standardized catalogue', () => {
   });
 
   // Compiles the whole art set (seconds, more on a loaded machine): its own timeout, the assertions unchanged.
-  it('size class matches the sprite length (S 24–48, M 48–72, H 72–112, C 112–192)', { timeout: 30_000 }, () => {
-    const bounds = { S: [24, 48], M: [48, 72], H: [72, 112], C: [112, 192] } as const;
+  // The owner's ship scale (2026-12-10, docs/design/ship-scale/README.md): medium 62–84, heavy 104–146 and capital 210–280
+  // drawn px, reached hull by hull (M7-SHIP-SCALE-PILOT: Mole, Specter, Leviathan). Until every hull is redrawn a class
+  // spans its old and its new range; the canvas is a few px longer than the drawn ship.
+  it('size class matches the sprite length (S 24–48, M 48–88, H 72–152, C 112–288)', { timeout: 30_000 }, () => {
+    const bounds = { S: [24, 48], M: [48, 88], H: [72, 152], C: [112, 288] } as const;
     const recipes = new Map(buildArt().recipes);
     for (const hull of content.hulls.values()) {
       const length = recipes.get(hull.sprite)?.size[1] ?? recipes.get(content.hulls.get(hull.id)!.id)!.size[1];

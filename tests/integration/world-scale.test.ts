@@ -61,7 +61,7 @@ describe('the doubled world (content)', () => {
     const dock = content.sectors.get(DOCK)!;
     // Stations kept their size through the doubling; M6-WORLD-02 then drew them twice as large on purpose (owner,
     // 2026-11-30: "stations larger"), the hull with them and the dock reach past the hull unchanged (74).
-    expect(dock.stations[0]).toMatchObject({ x: 0, y: -80, collisionRadius: 92, dockRadius: 166, scale: 2 });
+    expect(dock.stations[0]).toMatchObject({ x: 0, y: -80, collisionRadius: 92, dockRadius: 172, scale: 2 });
     expect(dock.miningRange).toBe(70);
     expect(dock.threat).toMatchObject({ safeRadius: 230, spawnDistance: 300, firstDelaySeconds: 240, intervalSeconds: 480 });
     // The vault moved whole (its centre doubled), so its pylons still ring the Nave 820 out with doorways a hull fits.

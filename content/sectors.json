@@ -20,7 +20,7 @@
           "y": -80,
           "collisionRadius": 92,
           "sprite": "station.union.dock-nine",
-          "dockRadius": 166,
+          "dockRadius": 172,
           "scale": 2,
           "market": {
             "resource.ferrite-ore": {
@@ -803,7 +803,7 @@
           "y": -120,
           "collisionRadius": 88,
           "sprite": "station.klykk.foundry-exchange",
-          "dockRadius": 164,
+          "dockRadius": 168,
           "scale": 2,
           "market": {
             "resource.ferrite-ore": {
@@ -2240,7 +2240,7 @@
           "y": -2200,
           "collisionRadius": 88,
           "sprite": "station.sanctum.ninth",
-          "dockRadius": 164,
+          "dockRadius": 168,
           "scale": 1,
           "brokerPercent": 0,
           "market": {},

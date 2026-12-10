@@ -16,7 +16,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { buildArt, REPO_ROOT } from './lib/build.ts';
-import { maskOf, planHull, solidity, unionMask, type HullPlan, type OwnerHullMarks, type PlannedPoint } from './lib/hardpoint-plan.ts';
+import { maskOf, noteShift, planHull, solidity, unionMask, type HullPlan, type OwnerHullMarks, type PlannedPoint } from './lib/hardpoint-plan.ts';
 import { FORE_BASE, INWARD_PENALTY, LONG_FACE, RACK_FORE, RACK_SIDE, RING_GAP, SEAT_RADIUS, FAR_RADIUS, SEAT_SNAP, SIDE_BASE, TIP_BONUS, TURRET_FAR, TURRET_RADIUS, WALL_RADIUS, WIDE_RADIUS, seatHull, type OwnerSeat, type RingShape, type RingShapes, type SeatedPlan } from './lib/hardpoint-seat.ts';
 import { TURRET_RING } from './lib/kit-parts.ts';
 import type { CompiledSprite } from './lib/composite.ts';
@@ -104,6 +104,31 @@ export const OWNER_SEATS: Readonly<Record<string, Readonly<Record<string, OwnerS
   },
 };
 
+/**
+ * Hulls redrawn bigger after the owner marked them (M7-SHIP-SCALE-PILOT; owner, 2026-12-10, docs/design/ship-scale/
+ * README.md): the growth in drawn length, old to new. The owner's taps were made on the old art; each is carried to the
+ * same place on the new art by scaling its intended point (the tap plus the note's shift) about the hull pivot, and the
+ * grid square with it, so the marks file stays exactly as the owner sent it and the redraw keeps the owner's layout.
+ */
+export const RESIZED_MARKS: Readonly<Record<string, { readonly from: number; readonly to: number }>> = {
+  'hull.union.mole': { from: 51, to: 62 },
+  'hull.helix.specter': { from: 72, to: 104 },
+  'hull.helix.leviathan': { from: 145, to: 210 },
+};
+
+/** A hull's marks carried onto its redrawn art (unchanged for a hull that was not redrawn). */
+export function resizeMarks(m: OwnerHullMarks): OwnerHullMarks {
+  const r = RESIZED_MARKS[m.hull];
+  if (!r) return m;
+  const k = r.to / r.from;
+  const shift = noteShift(m.note);
+  return {
+    ...m,
+    cellPx: Math.round(m.cellPx * k),
+    cells: m.cells.map((c) => ({ ...c, at: [Math.round((c.at[0] + shift) * k) - shift, Math.round(c.at[1] * k)] as const })),
+  };
+}
+
 /** The turret ring's opaque pixels (outline included), odd and even width, from the compiled kit sprites. */
 export function ringShapes(sprites: ReadonlyMap<string, Pick<CompiledSprite, 'raster' | 'pivot'>>): RingShapes {
   const shape = (id: string): RingShape => {
@@ -120,7 +145,7 @@ export function ringShapes(sprites: ReadonlyMap<string, Pick<CompiledSprite, 'ra
 export function computePlan(marks: readonly OwnerHullMarks[], hulls: readonly HullJson[], sprites: ReadonlyMap<string, Sprite>, errors: string[]): PlanFile {
   const out: SeatedPlan[] = [];
   const rings = ringShapes(sprites);
-  for (const m of [...marks].sort((a, b) => a.hull.localeCompare(b.hull))) {
+  for (const m of [...marks].map(resizeMarks).sort((a, b) => a.hull.localeCompare(b.hull))) {
     const hull = hulls.find((h) => h.id === m.hull);
     if (!hull) {
       errors.push(`${m.hull}: marked but not in content/hulls.json`);

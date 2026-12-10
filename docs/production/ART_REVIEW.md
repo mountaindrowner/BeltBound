@@ -385,3 +385,14 @@ The same kind of part layers (no new pixels): the six capitals cut into parts, w
 | `life.hull.union.worldbreaker.*` (15 parts) | moves up to 1 px | candidate | owner direction: capture, carry, hand over; mandibles open and clamp, the meteoroid settles with the ship's speed changes and is handed over at the dock; the seams round the rock are the move | owner: pending |
 | `life.hull.helix.dominion.*` (6 parts) | moves up to 2 px | candidate | combat: the twin battle hulls run out 2 px on telescoping braces, port first | owner: pending |
 | `life.hull.meridian.meridian-one.*` (16 parts) | moves up to 2 px | candidate | the Arcshell refilling: the ring of ten slabs turns clockwise slab by slab while the inner arcs turn back | owner: pending |
+
+## Ship scale pilot: Mole, Specter and Leviathan redrawn bigger (M7-SHIP-SCALE-PILOT, 2026-12-10)
+
+Owner, 2026-12-10: the resize starts with a pilot of three. Each hull redrawn at its new length with more structure at the same pixel size (never stretched), gun spots, mounts, arcs, turning, collision and ship life redone. Evidence: `docs/testing/evidence/m7-ship-scale-pilot/` (old and new side by side at 1x and 4x, all 31 hulls at true scale, ship-life strips and tours, in-game stills).
+
+| Asset | Size | State | Author's notes (not approval) | Owner decision |
+|---|---|---|---|---|
+| `hull.union.mole` | 60x64 (drawn 62, was 51) | candidate | same gantry, cages, cutters and pods; new red three-tooth cutter crowns, hazard band, doubled struts, crates, hopper, wider bells; the main gun's ring sits over most of the ward stone when a main gun is fitted | owner: pending |
+| `hull.helix.specter` | 76x108 (drawn 104, was 72) | candidate | same three stepped layers and long nose; brass-recessed steps, a stern fold, boxed gun flats, notched nacelles; plates now slide 2 px for running silent | owner: pending |
+| `hull.helix.leviathan` | 136x212 (drawn 210, was 145) | candidate | same ram, spine, three flats, stern, fins and six nozzles; grooved ram, studded decks, a straight side-battery face, eight turret domes, hex-stone hatch, grilled stern; signature ram 3 out, flats 2 and 3 back | owner: pending |
+| `life.hull.union.mole.*`, `life.hull.helix.specter.*`, `life.hull.helix.leviathan.*` | re-cut | candidate | same parts and moves on the new pixels; rest pose equals the sprite, 0 cracks, no holes | owner: pending |

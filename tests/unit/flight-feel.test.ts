@@ -3,7 +3,7 @@ import { speedGauge, SPEED_FAST_AT } from '../../src/application/selectors.ts';
 import { bundledContent } from '../../src/content/bundled.ts';
 import { createNewGame } from '../../src/domain/new-game.ts';
 import { shipStats } from '../../src/domain/stats.ts';
-import { CAMERA_TUNING, leadTarget, pushOffset, REST_RIG, stepCamera, zoomedHeight, zoomTarget, type CameraInput, type CameraRig } from '../../src/render/flight-camera.ts';
+import { BIG_SHIP_VIEW, bigShipZoom, CAMERA_TUNING, leadTarget, pushOffset, REST_RIG, stepCamera, VIEW_TUNING, zoomedHeight, zoomTarget, type CameraInput, type CameraRig } from '../../src/render/flight-camera.ts';
 import { cellHash, dustSpecks, DUST_TUNING } from '../../src/render/motion-dust.ts';
 import { depthBlur } from '../../src/render/depth-blur.ts';
 
@@ -90,6 +90,24 @@ describe('the flight camera leads the ship at speed (M6-FEEL-01)', () => {
     expect(zoomedHeight(270, 0.1)).toBe(widest);
     expect(zoomedHeight(270, Number.NaN)).toBe(270);
     for (let z = 1; z >= CAMERA_TUNING.zoomMin; z -= 0.01) expect(Number.isInteger(zoomedHeight(270, z))).toBe(true);
+  });
+
+  it('widens a step or two for a capital-length ship and not for smaller hulls (M7-SHIP-SCALE-PILOT)', () => {
+    expect(bigShipZoom(62, 270)).toBe(1);
+    expect(bigShipZoom(104, 270)).toBe(1);
+    expect(bigShipZoom(BIG_SHIP_VIEW.minLengthPx - 1, 270)).toBe(1);
+    const levi = bigShipZoom(210, 270);
+    expect(levi).toBeLessThan(1);
+    expect(levi).toBeGreaterThanOrEqual(BIG_SHIP_VIEW.zoomMin);
+    expect(bigShipZoom(10_000, 270)).toBe(BIG_SHIP_VIEW.zoomMin);
+    expect(bigShipZoom(Number.NaN, 270)).toBe(1);
+    expect(bigShipZoom(210, 0)).toBe(1);
+    expect(bigShipZoom(210, 270, { ...BIG_SHIP_VIEW, enabled: false })).toBe(1);
+    // The whole-step canvas: a Leviathan view is wider than rest, by whole steps, and never past the speed widening's own floor.
+    const h = zoomedHeight(270, levi, VIEW_TUNING);
+    expect(h).toBeGreaterThan(270);
+    expect((h - 270) % CAMERA_TUNING.zoomStepPx).toBe(0);
+    expect(VIEW_TUNING.zoomMin).toBeLessThanOrEqual(CAMERA_TUNING.zoomMin);
   });
 
   it('pushes once when thrust starts after a rest, and not again while it holds', () => {

@@ -213,7 +213,8 @@ describe('fleet design languages', () => {
     const hashes = hulls.map((h) => build.hashes[h.id]);
     expect(new Set(hashes).size).toBe(hulls.length);
     for (const h of hulls) {
-      expect(Math.max(...h.size), h.id).toBeLessThanOrEqual(192);
+      // Capitals reach 280 drawn px on the owner's ship scale (2026-12-10, docs/design/ship-scale/README.md).
+      expect(Math.max(...h.size), h.id).toBeLessThanOrEqual(288);
       expect(Math.min(...h.size), h.id).toBeGreaterThanOrEqual(24);
     }
   });

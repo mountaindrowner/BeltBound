@@ -228,6 +228,7 @@ The four medium hulls (manifests `art/recipes/ship-life/{mole,sifter,shade,tern}
   holds still against the cutters); the cutters draw back to dock, for warp and parked. Vents: a side jet on each cutter and thruster, a retro jet on each thruster.
   *Signature, the alternating cutters:* mining, the two cutter heads bite two pixels forward in turn, left then right,
   like a pair of jaws chewing through rock. Only the Mole has twin cutters; it eats rock face first.
+  *Redrawn at 62 px (M7-SHIP-SCALE-PILOT, 2026-12-10):* the same parts, moves and signature, re-cut on the new pixels.
 - **Sifter** (Ragline, M): a crane barge, scrappy. Parts: the cutting torch at the nose, the crane clamp on its neck
   (starboard), the big port engine and the small starboard one. The torch extends and chatters mining; the clamp swings
   late and wide, braces in a fight and stows to dock and for warp; the port engine judders with heat and hangs crooked
@@ -295,6 +296,8 @@ Helix arcshell frigate), then by price. Evidence: `docs/testing/evidence/m7-ship
   a jump the outer plates slide a pixel in over the step faces, hiding the guns and drawing in the outline; in a fight
   they slide back out and the guns are bare.** Why: a stealth ship's job is a small signature until it chooses to
   fight; the change of outline is the tell.
+  *Redrawn at 104 px (M7-SHIP-SCALE-PILOT, 2026-12-10):* the plates slide 2 px instead of 1 (one pixel was lost on a
+  hull 44% longer); same parts, lag and timing.
 - **Hammerhead** (Union heavy driller). Parts: the hammer head (four cutters, the crusher, the side gun drums), the
   braces that carry it, two radiator wings, the six-bell stern drive. Feel: a slow, well-damped spring on twos. Modes:
   the head draws back a pixel onto its braces for cruise, warp and parking; the radiator wings open a pixel as heat
@@ -357,6 +360,8 @@ part grows past about twice its size.
   (0.2 s later) and the outer flats 2 back (0.4 s later), so the broad gun platform becomes a dart.** Why: the
   Crownbreaker "rams what will not move"; a ram ship leads with the ram and tucks its gun decks behind it, and the
   player reads the charge before it comes.
+  *Redrawn at 210 px (M7-SHIP-SCALE-PILOT, 2026-12-10):* the signature runs a pixel further: the ram 3 out, the inner
+  flats 2 back and the outer flats 3 back, same order and lags; every other move unchanged.
 - **Forge Ark** (Union Yards mobile foundry). Parts: the two raking tool arms with their hinge rows (the hinges
   stretch), the drill mast between them (it stretches), the twin side towers with their three tie struts and their
   radiator fins (struts and fins ride the tower and stretch), the stern bank of nozzles. Core: the forge body, the

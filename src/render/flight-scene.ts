@@ -43,7 +43,7 @@ import type { AssetRegistry, RegistryBackground, RegistrySprite } from './asset-
 import { edgeMarkerPoint, type Rect } from './edge-markers.ts';
 import { lerp, lerpAngle, LOGICAL_HEIGHT, quantizeHeading, rotateAnchor } from './pixel-math.ts';
 import { advanceSkyClock, driftOffset, SkyBody, SkyScheduler, type SkyClock, type SkyDrift } from './sky-body.ts';
-import { pushOffset, REST_RIG, SPEED_EFFECTS_ENABLED, stepCamera, type CameraRig } from './flight-camera.ts';
+import { BIG_SHIP_VIEW, bigShipZoom, ease, pushOffset, REST_RIG, SPEED_EFFECTS_ENABLED, stepCamera, type CameraRig } from './flight-camera.ts';
 import { applyLook, flierShipMagic, ShipFx, ShipFxLayer, shipMagic } from './ship-fx-layer.ts';
 import type { LifeCues } from './ship-life.ts';
 import { hostileMagic, MAGIC_VIOLET, OUR_MARKS, PRISM, type MagicKind } from './magic-palette.ts';
@@ -384,6 +384,8 @@ export class FlightScene extends Phaser.Scene {
   private renderStart = 0;
   /** The flight camera's lead, widening and thrust push (src/render/flight-camera.ts); render memory only. */
   private rig: CameraRig = REST_RIG;
+  /** The big-ship view's eased zoom (1 = rest; M7-SHIP-SCALE-PILOT). */
+  private bigZoom = 1;
   /** Top speed by fit (shipStats is not free): recomputed when the state's revision changes. */
   private topSpeed = { revision: -1, value: 1, hullMax: 1, shieldMax: 0, cargo: 0 };
   /** Near-field dust and speed streaks, drawn behind the play layer. */
@@ -3154,7 +3156,11 @@ export class FlightScene extends Phaser.Scene {
         reducedMotion: !SPEED_EFFECTS_ENABLED || this.deps.reducedMotion(),
         still: state.dockedAt !== null || this.laneTransit,
       });
-      this.deps.zoomView(this.rig.zoom);
+      // The big-ship view (M7-SHIP-SCALE-PILOT): a capital flown or locked nearby widens the view by whole steps.
+      const bigTarget = bigShipZoom(this.bigShipLength(), LOGICAL_HEIGHT);
+      this.bigZoom = this.deps.reducedMotion() ? bigTarget : ease(this.bigZoom, bigTarget, BIG_SHIP_VIEW.rate, Math.min(100, delta) / 1000);
+      if (Math.abs(this.bigZoom - bigTarget) < 0.002) this.bigZoom = bigTarget;
+      this.deps.zoomView(Math.min(this.rig.zoom, this.bigZoom));
     }
     // Engines (M6-SHIP-FX-01): plumes by the hull's engine profile, a short flare in the plume when thrust starts
     // from rest or the stick goes to full (the engines' own rule; the camera is not involved), brake ports while
@@ -3438,6 +3444,26 @@ export class FlightScene extends Phaser.Scene {
       bumpPower: ev.bumpPower,
       flinchFrom: paused ? null : ev.flinchFrom,
     };
+  }
+
+  /**
+   * The longest ship the big-ship view should fit (M7-SHIP-SCALE-PILOT): the player's own hull, and a hostile locked as
+   * the target within `BIG_SHIP_VIEW.nearPx` (its hull's measured length when it flies a player hull's sprite, else its
+   * sprite's height). Read-only.
+   */
+  private bigShipLength(): number {
+    const { game, registry } = this.deps;
+    const state = game.state;
+    let length = game.content.hulls.get(state.hullId)?.turning.lengthPx ?? 0;
+    const foe = state.dockedAt === null ? hostileById(state, state.target) : null;
+    if (foe !== null && Math.hypot(foe.x - state.ship.x, foe.y - state.ship.y) <= BIG_SHIP_VIEW.nearPx) {
+      const sprite = game.content.enemies.get(foe.def)?.sprite;
+      if (sprite !== undefined) {
+        const hull = [...game.content.hulls.values()].find((h) => h.sprite === sprite);
+        length = Math.max(length, hull?.turning.lengthPx ?? registry.sprites[sprite]?.size[1] ?? 0);
+      }
+    }
+    return length;
   }
 
   /** Speed as a share of the fitted top speed (the speed gauge's number, src/application/hud-views.ts). */

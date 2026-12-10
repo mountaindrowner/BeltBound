@@ -109,11 +109,11 @@
     },
     "hull.helix.leviathan": {
       "spine": 0,
-      "middle": [-29, 29],
+      "middle": [-42, 42],
       "mounts": [
         {
           "id": "extra-2",
-          "at": [0, 8],
+          "at": [0, 12],
           "seat": {
             "on": "top",
             "hand": "centre"
@@ -127,7 +127,7 @@
         },
         {
           "id": "main-1",
-          "at": [0, 28],
+          "at": [0, 42],
           "seat": {
             "on": "top",
             "hand": "centre"
@@ -138,17 +138,17 @@
         }
       ],
       "remarks": [
-        "main-1 (fore): the owner's extra spot extra-2, a turret on the spine at 0,8, becomes the main mount in place (in the middle section)",
-        "main-2 (aft) at 0,28, 6 px from its target row 34: clean, in the middle section"
+        "main-1 (fore): the owner's extra spot extra-2, a turret on the spine at 0,12, becomes the main mount in place (in the middle section)",
+        "main-2 (aft) at 0,42, 9 px from its target row 51: clean, in the middle section"
       ]
     },
     "hull.helix.specter": {
       "spine": 0,
-      "middle": [-16, 12],
+      "middle": [-23, 19],
       "mounts": [
         {
           "id": "main-1",
-          "at": [0, -13],
+          "at": [0, -4],
           "seat": {
             "on": "top",
             "hand": "centre"
@@ -159,13 +159,13 @@
         },
         {
           "id": "extra-1",
-          "at": [0, 13],
+          "at": [0, 19],
           "seat": {
             "on": "top",
             "hand": "centre"
           },
           "place": "aft",
-          "level": "wide",
+          "level": "clean",
           "promotes": {
             "kind": "extra",
             "id": "extra-1"
@@ -173,9 +173,8 @@
         }
       ],
       "remarks": [
-        "main-1 (fore) at 0,-13, 9 px from its target row -4: clean, in the middle section",
-        "main-1 (fore): its ring covers 42 px of the ward stone (no cleaner place in reach)",
-        "main-2 (aft): the owner's extra spot extra-1, a turret on the spine at 0,13, becomes the main mount in place (in the wider section)"
+        "main-1 (fore) at 0,-4, 0 px from its target row -4: clean, in the middle section",
+        "main-2 (aft): the owner's extra spot extra-1, a turret on the spine at 0,19, becomes the main mount in place (in the middle section)"
       ]
     },
     "hull.helix.tern": {
@@ -656,7 +655,7 @@
     },
     "hull.union.mole": {
       "spine": 0,
-      "middle": [-13, 8],
+      "middle": [-15, 9],
       "mounts": [
         {
           "id": "main-1",
@@ -672,7 +671,7 @@
       ],
       "remarks": [
         "main-1 at 0,0, 0 px from its target row 0: clean, in the middle section",
-        "main-1: its ring covers 42 px of the ward stone (no cleaner place in reach)"
+        "main-1: its ring covers 54 px of the ward stone (no cleaner place in reach)"
       ]
     },
     "hull.union.mule": {

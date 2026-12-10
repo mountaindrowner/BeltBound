@@ -6,6 +6,11 @@ Bounded tasks in priority order. The phase order above these tickets is in `docs
 
 Done: sound (synthesised prototype cues, music layers, mixer, measured levels); game feel (shake, flashes, explosions, HUD pulses, Reduce motion). Done: balance harness and findings (`docs/balance/FINDINGS.md`); accessibility (text size, ore legend) and a frame-time baseline in the busiest scenes (`docs/testing/evidence/performance.md`). Next once the owner decides the retune: apply it and rerun `npm run balance`; then device performance runs (needs phones).
 
+## Ship scale (owner 2026-12-10): the pilot of three is built, candidate
+
+- **Built (branch `m7-ship-scale-pilot`, STATUS 2026-12-10):** Mole 62, Specter 104, Leviathan 210 redrawn bigger with guns, mounts, collision, docks and ship life redone, and a big-ship view that widens the camera for capitals. Evidence `docs/testing/evidence/m7-ship-scale-pilot/`. Owner: look at the three (ART_REVIEW) and the view in the game.
+- Next on a yes: the other 23 at the sizes in `docs/design/ship-scale/README.md`, in batches (mediums, heavies, capitals), each the same way: redraw, add the hull to `RESIZED_MARKS`, regenerate plans, re-cut ship life, check docks. The Worldbreaker's redraw goes with its rock-capture art ticket.
+
 ## Worldbreaker rock capture (owner 2026-12-10, paper M7-WORLDBREAKER-01)
 
 - **Paper written (branch `m7-worldbreaker-02`, nothing built):** `docs/design/worldbreaker-rock-capture-2026-12.md`. The Worldbreaker clamps whole rocks and carries them to sell whole, crush on the move, fill a contract or park at the home rock. Owner: three questions in its section 6.

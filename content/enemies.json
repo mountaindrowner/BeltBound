@@ -324,7 +324,7 @@
       "hull": 4000,
       "shield": 300,
       "speed": 58,
-      "collisionRadius": 50,
+      "collisionRadius": 72,
       "weapon": {
         "dps": 6,
         "range": 230,
