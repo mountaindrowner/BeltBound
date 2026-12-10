@@ -14,6 +14,12 @@ Done: sound (synthesised prototype cues, music layers, mixer, measured levels); 
 - **Capitals built, candidate (M7-SHIP-SCALE-CAPITAL, branch `m7-ship-scale-capital`, STATUS 2026-12-10):** Mothership 227, Meridian One 246, Forge Ark 252, Worldbreaker 269, Dominion 280 redrawn with a detailing pass, the Leviathan detailed by recolour; docks, Pale's band lanes and three wrecks grown to fit; big-ship view floor 0.65. Evidence `docs/testing/evidence/m7-ship-scale-capital/`. Owner: look at the five and the Leviathan (ART_REVIEW). Mediums and heavies are their own batches.
 - **Heavies built (branch `m7-ship-scale-heavy`, STATUS 2026-12-10, candidate):** the other nine heavy hulls are redrawn at 115 to 146 px with a detailing pass, and the Specter gets the same pass at 104. Guns, mounts, collision and ship life are redone. Evidence: `docs/testing/evidence/m7-ship-scale-heavy/`. Owner: look at the heavies at 1x and 4x and in the game. Still open: stations are now shorter than a heavy (the station-scale question in `docs/design/ship-scale/README.md`).
 
+## Stations (owner 2026-12-10: "much larger and nuanced and detailed ... complete with docking sequences")
+
+- **Paper done (M7-STATION-PAPER, branch `m7-station-paper`, nothing built):** `docs/design/stations/station-looks-2026-12.md` with sketches in `docs/design/stations/sketches/`. All nine stations' looks, sizes (352 to 640, drawn at 1x), berths by class, moving parts with their reasons, docking flavour, draft signs and hails, and what must move in each sector. The docking system and the Dock Nine pilot are the docking ticket's (`docs/design/stations/README.md`).
+- **Next, after the Dock Nine pilot:** batch 1 Crown Watch and Crossing Customs; 2 Foundry Exchange; 3 Freeport and the Ninth; 4 Helix Gate; 5 Procession Watch and Farwatch Lab. When the pilot redraws Dock Nine, Crown Watch must keep a copy of today's sprite until batch 1 (it shares `station.union.dock-nine`).
+- **Owner:** two questions in the paper (§7): hubs bigger than one phone screen; repaint the docked backdrops (paid) or keep them and animate in code.
+
 ## Worldbreaker rock capture (owner 2026-12-10, paper M7-WORLDBREAKER-01)
 
 - **Paper:** `docs/design/worldbreaker-rock-capture-2026-12.md`. Owner 2026-12-10: yes to rocks up to a boulder; yes to the Worldbreaker as a fourth choice in chapter 7's capital project (recorded for when chapter 7 is built; not built without the owner).
