@@ -80,6 +80,8 @@ export interface HudView {
   readonly kitHidden: readonly KitButton[];
   /** The Quor chord field's tag beside the Arcshell bar (M7-ALIEN-01): RECHARGE x3, RECHARGE ON HOLD or the next node. */
   readonly chord: ChordTagView | null;
+  /** Rock capture (M7-WORLDBREAKER-03): GRAB / LET GO and CRUSH on a hull with jaws, in flight; null otherwise. */
+  readonly cradle: CradleHudView | null;
 }
 
 const SUBSYSTEM_WORDS = OUTAGE_WORDS;
@@ -139,6 +141,8 @@ export { COMBAT_CONTROL_LIMIT, hasSpell, inFight, kitHidden, SPELL_KEYS, spellBu
 import { GUNS_OFFLINE, OUT_OF_ARC } from './hud-views.ts';
 import { bellReadout, CHORD_WORDS, chordTag, strikeAction, type ChordTagView } from './chord-views.ts';
 import { seamId } from '../domain/chord-bells.ts';
+import { cradleCardLine, cradleHud, type CradleHudView } from './cradle-hud.ts';
+import { selectCradle } from './cradle-views.ts';
 export { actionBar, actionWord, alertIcon, chipHint, distanceText, heatIcon, holdOf, HOLD_COUNT_AT, HUD_ICONS, KIND_ICON, kindLabel, objectiveChip, objectiveIcon, SPEED_FAST_AT, speedGauge, STATUS_ICON, STATUS_WORDS, targetInfo, TOAST_MAX, toastIcon, toastShort, vitalsView, wayTo, type ActionBarView, type ActionSlot, type HudIcon, type InfoLine, type ObjectiveChip, type SpeedGauge, type TargetInfoView, type VitalsView } from './hud-views.ts';
 
 export function selectHud(content: Content, state: GameState): HudView {
@@ -171,6 +175,7 @@ export function selectHud(content: Content, state: GameState): HudView {
     missile: missileButton(content, state, stats),
     ...spellsAndKit(content, state, stats),
     chord: chordTag(content, state),
+    cradle: content.hulls.get(state.hullId)?.grip == null ? null : cradleHud(content, state),
   };
 }
 
@@ -227,7 +232,7 @@ export function defenceLine(content: Content, def: EnemyDef): string {
 export type ContextAction =
   | { readonly kind: 'none' }
   | {
-      readonly kind: 'mine' | 'stop' | 'dock' | 'talk' | 'claim' | 'manage' | 'attack' | 'cease' | 'jump' | 'salvage' | 'board' | 'abort-board' | 'deep-scan' | 'surrender' | 'recover' | 'lure' | 'power' | 'strike';
+      readonly kind: 'mine' | 'stop' | 'dock' | 'talk' | 'claim' | 'manage' | 'attack' | 'cease' | 'jump' | 'salvage' | 'board' | 'abort-board' | 'deep-scan' | 'surrender' | 'recover' | 'lure' | 'power' | 'strike' | 'crush' | 'uncrush';
       readonly label: string;
       readonly enabled: boolean;
       readonly reason: string;
@@ -286,6 +291,8 @@ export interface TargetView {
   readonly reading?: SpeciesReading;
   /** A rock's look read out (M6-WORLD-01): its size class, whether it is rich, how hard it cuts. */
   readonly look?: readonly string[];
+  /** Flying a hull with jaws (M7-WORLDBREAKER-03): whether this rock fits them, its units and a found core, or why not. */
+  readonly cradle?: string;
   /** A Quor bell's scanner readout (M7-ALIEN-01, src/application/chord-views.ts): its beat, its pitch, the standing node. */
   readonly chord?: readonly string[];
   /** A vault console's glyph word and its vault (M6-ART-WORLD: drawn in the vault's relic glyphs beside the word). */
@@ -345,7 +352,11 @@ export function selectTarget(content: Content, state: GameState): TargetView | n
     const what = organism ? `${resource.name} (${organism.name.toLowerCase()})` : resource.name;
     const detail = known ? `${what} · ${asteroid.remaining} left` : `${what} · yield unknown`;
     let action: ContextAction;
-    if (state.mining.active) action = { kind: 'stop', label: 'STOP', enabled: true, reason: 'Mining' };
+    // A hull with jaws (M7-WORLDBREAKER-03): while a rock is held the mining button crushes it (CRUSH / STOP).
+    const jaws = content.hulls.get(state.hullId)?.grip == null ? null : selectCradle(content, state);
+    const crush = jaws === null ? null : (cradleHud(content, state, jaws)?.crush ?? null);
+    if (crush !== null) action = crush;
+    else if (state.mining.active) action = { kind: 'stop', label: 'STOP', enabled: true, reason: 'Mining' };
     else {
       const blocker = miningBlocker(content, state);
       action = { kind: 'mine', label: 'MINE', enabled: blocker === null, reason: blocker === null ? 'In range' : miningBlockerText(blocker) };
@@ -364,7 +375,8 @@ export function selectTarget(content: Content, state: GameState): TargetView | n
       ...(look.rich ? ['Bright lode: rich, half again the usual yield for its size here'] : []),
       `${hardnessWords(resource.hardnessPermille).charAt(0).toUpperCase()}${hardnessWords(resource.hardnessPermille).slice(1)}`,
     ];
-    return { id: asteroid.id, kind: reef ? 'reef' : 'rock', name, detail, sprite: look.sprite, look: lookLines, status: [], distance, x: asteroid.x, y: asteroid.y, radius: asteroid.radius, action, ...deepScanAction(content, state, known), ...(organism ? { reading: organism } : {}) };
+    const cradle = jaws === null ? null : cradleCardLine(content, state, jaws, known);
+    return { id: asteroid.id, kind: reef ? 'reef' : 'rock', name, detail, sprite: look.sprite, look: lookLines, status: [], distance, x: asteroid.x, y: asteroid.y, radius: asteroid.radius, action, ...deepScanAction(content, state, known), ...(organism ? { reading: organism } : {}), ...(cradle !== null ? { cradle } : {}) };
   }
 
   const station = sector.stations.find((s) => s.id === state.target);

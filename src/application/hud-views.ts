@@ -299,6 +299,9 @@ const WORDS: Readonly<Record<LiveAction['kind'], { readonly word: string; readon
   lure: { word: 'LURE', icon: 'lure' },
   power: { word: 'POWER', icon: 'power' },
   strike: { word: 'STRIKE', icon: 'attack' },
+  // Rock capture (M7-WORLDBREAKER-03): the mining button while a rock is held in the jaws.
+  crush: { word: 'CRUSH', icon: 'mine' },
+  uncrush: { word: 'STOP', icon: 'mine' },
 };
 
 export function actionWord(kind: LiveAction['kind']): { readonly word: string; readonly icon: HudIcon } {
@@ -331,14 +334,17 @@ const slotOf = (slot: ActionSlot['slot'], action: ContextAction | undefined): Ac
  * The context button and the icon buttons beside it. The target's main action is the big button, except that a calm
  * creature with something new to read offers SCAN first and keeps FIRE one tap away (the owner's mockup).
  */
-export function actionBar(target: TargetView | null): ActionBarView {
-  if (target === null) return { primary: null, extras: [] };
+export function actionBar(target: TargetView | null, crush: ContextAction | null = null): ActionBarView {
+  // Rock capture (M7-WORLDBREAKER-03): with nothing selected the mining button is CRUSH / STOP while a rock is held.
+  if (target === null) return { primary: slotOf('main', crush ?? undefined), extras: [] };
   const main = slotOf('main', target.action);
   const second = slotOf('second', target.secondary);
   const third = slotOf('third', target.tertiary);
   const scanFirst = main !== null && main.action.kind === 'attack' && target.hostile !== true && second !== null && second.action.kind === 'deep-scan' && second.fresh;
   const order = scanFirst ? [second, main, third] : [main, second, third];
-  const shown = order.filter((s): s is ActionSlot => s !== null);
+  // With something else selected (a hostile, a station) CRUSH / STOP keeps a free slot, so the cutters can always be stopped.
+  const crushing = crush !== null && main?.action.kind !== 'crush' && main?.action.kind !== 'uncrush' ? (second === null ? slotOf('second', crush) : third === null ? slotOf('third', crush) : null) : null;
+  const shown = [...order, crushing].filter((s): s is ActionSlot => s !== null);
   return { primary: shown[0] ?? null, extras: shown.slice(1) };
 }
 
@@ -441,6 +447,8 @@ export function targetInfo(target: TargetView): TargetInfoView {
   if (target.reading) lines.push({ icon: 'scan', text: target.reading.text });
   // A rock's look, read out (M6-WORLD-01): size class, a rich lode, how hard it cuts.
   for (const l of target.look ?? []) lines.push({ icon: 'mine', text: l });
+  // Whether it fits the jaws (M7-WORLDBREAKER-03), on a hull with them.
+  if (target.cradle !== undefined) lines.push({ icon: 'tow', text: target.cradle });
   // A Quor bell's scanner readout (M7-ALIEN-01): measured, and honest about what it cannot read.
   for (const l of target.chord ?? []) lines.push({ icon: 'scan', text: l });
   const codex = reading === undefined ? null : target.kind === 'creature' ? { tab: 'creatures' as const, id: reading.species } : target.kind === 'person' && reading.sentient ? { tab: 'peoples' as const, id: reading.species } : null;

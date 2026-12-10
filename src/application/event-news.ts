@@ -8,6 +8,7 @@ import { hailOf, passing } from '../domain/patrols.ts';
 import type { GameEvent, GameState } from '../domain/state.ts';
 import { sectorOfSite } from '../domain/world.ts';
 import { chapter6Toast, creatureEndToast } from './chapter6-views.ts';
+import { cradleToast } from './cradle-hud.ts';
 import { defeatView, type DefeatView } from './defeat-view.ts';
 import type { HudIcon } from './hud-views.ts';
 import { factionName, selectTarget, withControlSide } from './selectors.ts';
@@ -61,6 +62,8 @@ export const EVENT_CATEGORY: Readonly<Partial<Record<GameEvent['type'], MessageC
   PhraseLearned: 'discovery', FluencyReached: 'discovery', Claimed: 'discovery', ClaimSlotsRaised: 'discovery', OrganismScanned: 'discovery',
   NoduleScanned: 'discovery', GlyphRevealed: 'discovery', VaultConsolePowered: 'discovery', VaultSurge: 'discovery', VaultOpened: 'discovery',
   BellStruck: 'discovery', SeamShown: 'discovery',
+  // Rock capture (M7-WORLDBREAKER-03): the sale is trade; the jaws' other news is the ship's.
+  RockDelivered: 'trade', RockGrabbed: 'system', RockChipped: 'combat', RockCracked: 'combat', RockReleased: 'system', CrushStarted: 'system', CrushStopped: 'system', RockCrushed: 'system',
   // Comms: calls, hails, radio chatter and standing with the factions.
   TransmissionQueued: 'comms', PatrolHailed: 'comms', SanctumHailed: 'comms', ChatterHeard: 'comms', ReputationBandChanged: 'comms',
   // System: the ship, the hold, hazards, the fleet and the claims at work, the tutorial.
@@ -124,6 +127,8 @@ export class EventNews {
   private readonly wing = new Set<string>();
   /** What each spawned enemy was, so a creature's or a construct's end is not told as a pirate's. */
   private readonly spawned = new Map<string, string>();
+  /** The held rock whose first chip was told (M7-WORLDBREAKER-03): later chips off the same rock make no toast. */
+  private chipped: string | null = null;
   /** The state after the last batch read: what the world was like just before the next one (what beat you, M6-FEEL-01). */
   private before: GameState | null = null;
 
@@ -161,7 +166,13 @@ export class EventNews {
     }
     for (const e of events) {
       if (e.type === 'MiningStopped' && REASONS[e.reason]) say(e, REASONS[e.reason]!, 2200, SHORT_REASONS[e.reason], e.reason === 'cargo-full' ? 'cargo' : 'mine');
-      if (e.type === 'Sold') say(e, `Sold ${e.units} for ${fmt(e.credits)} Cr${e.fee > 0 ? ` (brokerage ${fmt(e.fee)})` : ''}`, 2200, `Sold ${e.units}`, 'cargo');
+      // A rock sold whole says so itself (RockDelivered, below), once.
+      if (e.type === 'Sold' && !events.some((x) => x.type === 'RockDelivered')) say(e, `Sold ${e.units} for ${fmt(e.credits)} Cr${e.fee > 0 ? ` (brokerage ${fmt(e.fee)})` : ''}`, 2200, `Sold ${e.units}`, 'cargo');
+      // Rock capture (M7-WORLDBREAKER-03, src/application/cradle-hud.ts).
+      const first = e.type === 'RockChipped' && this.chipped !== e.rock;
+      if (e.type === 'RockChipped') this.chipped = e.rock;
+      const jaws = cradleToast(content, e, first);
+      if (jaws !== null) say(e, jaws.text, jaws.ms, jaws.short, jaws.icon);
       if (e.type === 'ModuleInstalled') say(e, `${content.modules.get(e.module)!.name} fitted`);
       // M6-HARDPOINTS-02 (narrative/passes/2026-12-05-extra-spots.md): the ship it was opened on, and the fee.
       if (e.type === 'ExtraSpotOpened') say(e, `Extra spot open on your ${e.ship === state.activeShipId ? state.shipName : (state.hangar.find((sh) => sh.id === e.ship)?.name ?? 'ship')} (${fmt(e.credits)} Cr)`, 2600, 'Extra spot open', 'workshop');

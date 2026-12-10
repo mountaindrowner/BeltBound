@@ -1,5 +1,6 @@
-import { TESTER_WORDS as W, testerSetupView, withFireModeDraft, withHull, withModule, type TesterDraft, type TesterLogEntry } from '../application/tester-views.ts';
+import { foeRowMin, TESTER_WORDS as W, testerSetupView, withFireModeDraft, withHull, withModule, type TesterDraft, type TesterLogEntry } from '../application/tester-views.ts';
 import { FIRE_MODE_WORDS as FW } from '../application/aim-views.ts';
+import { CRADLE_WORDS as CW } from '../application/cradle-hud.ts';
 import type { FireMode } from '../domain/fire-modes.ts';
 import { COMBAT_STYLES, STYLE_WORDS as SW, styleLine, styleOption, type CombatStyle } from '../application/combat-styles.ts';
 import type { Content } from '../domain/content-types.ts';
@@ -80,7 +81,7 @@ export function testerSheet(host: TesterSheetHost): HTMLElement {
         h(
           'div',
           { class: 'seg tester-count', role: 'group', 'aria-label': 'How many' },
-          h('button', { type: 'button', id: `tester-less-${i}`, 'aria-label': 'One fewer', disabled: g.count <= 1, click: () => set({ ...draft, groups: draft.groups.map((x, j) => (j === i ? { ...x, count: x.count - 1 } : x)) }) }, '−'),
+          h('button', { type: 'button', id: `tester-less-${i}`, 'aria-label': 'One fewer', disabled: g.count <= foeRowMin(draft), click: () => set({ ...draft, groups: draft.groups.map((x, j) => (j === i ? { ...x, count: x.count - 1 } : x)) }) }, '−'),
           h('b', { id: `tester-count-${i}` }, String(g.count)),
           h('button', { type: 'button', id: `tester-more-${i}`, 'aria-label': 'One more', disabled: v.foeCount >= v.foeMax, click: () => set({ ...draft, groups: draft.groups.map((x, j) => (j === i ? { ...x, count: x.count + 1 } : x)) }) }, '+'),
         ),
@@ -107,7 +108,10 @@ export function testerSheet(host: TesterSheetHost): HTMLElement {
       toggle('tester-keep-hull', W.keepHull, 'hull', draft.cheats.keepHull, () => cheat('keepHull')),
       toggle('tester-arcshell', W.endlessArcshell, 'shield', draft.cheats.endlessArcshell, () => cheat('endlessArcshell')),
       toggle('tester-no-heat', W.noHeat, 'heat', draft.cheats.noHeat, () => cheat('noHeat')),
+      // Rock capture (M7-WORLDBREAKER-03): a field of whole rocks ahead, to try a ship with jaws in.
+      toggle('tester-rock-field', CW.rockField, 'mine', draft.rockField === true, () => set({ ...draft, rockField: draft.rockField !== true, groups: draft.rockField === true ? draft.groups.map((g) => ({ ...g, count: Math.max(1, g.count) })) : draft.groups })),
     ];
+    const fieldNote = draft.rockField === true ? h('div', { class: 'set-row wide set-note' }, h('span', { class: 'sub', id: 'tester-rock-field-line' }, CW.rockFieldLine)) : null;
     const blocker = refusal ?? v.blocker;
     const start = btn(W.start, 'attack', () => {
       refusal = host.start();
@@ -118,7 +122,7 @@ export function testerSheet(host: TesterSheetHost): HTMLElement {
       ship,
       head(W.loadout, h('span', { class: 'tester-head-tools' }, power, btn(W.standard, 'attack', () => set({ ...draft, fit: standardFit(content, draft.hull) }), { id: 'tester-standard' }))),
       h('div', { class: 'set-grid' }, ...slots),
-      head(`${W.enemies} (${v.foeCount}/${v.foeMax})`),
+      head(v.foeCount === 0 ? `${W.enemies}: ${CW.noEnemies}` : `${W.enemies} (${v.foeCount}/${v.foeMax})`),
       ...foes,
       h('div', { class: 'set-row wide tester-add-row' }, addKind),
       distance,
@@ -126,6 +130,7 @@ export function testerSheet(host: TesterSheetHost): HTMLElement {
       styleRow,
       styleNote,
       h('div', { class: 'set-grid' }, ...options),
+      fieldNote,
       blocker === null ? null : h('p', { class: 'note warn', id: 'tester-blocker', role: 'status' }, blocker),
       h('div', { class: 'tester-go' }, start),
       h('p', { class: 'note' }, W.safe),
