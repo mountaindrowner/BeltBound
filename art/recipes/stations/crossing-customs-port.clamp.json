@@ -1,0 +1,72 @@
+{
+  "id": "station.helix.crossing-customs-port.clamp",
+  "assetVersion": 1,
+  "kind": "station",
+  "approval": "candidate",
+  "description": "Crossing Customs' clamp head (M7-STATION-01): a Helix jaw with brass teeth and a white slit, facing north; its ram is drawn live from the mount. Pivot at the ram's end. Drawn by tools/art/crossing-customs-port.ts (M7-STATION-01); moves in src/render/ports/crossing-customs.ts.",
+  "forward": "north",
+  "manufacturer": "helix-forge",
+  "size": [
+    12,
+    10
+  ],
+  "pivot": [
+    6,
+    9
+  ],
+  "mirror": false,
+  "outline": {
+    "ramp": "space-navy",
+    "tone": 0
+  },
+  "legend": {
+    "A": {
+      "ramp": "klykk-brass",
+      "tone": 3,
+      "shade": "flat"
+    },
+    "B": {
+      "ramp": "klykk-brass",
+      "tone": 1,
+      "shade": "flat"
+    },
+    "C": {
+      "ramp": "klykk-brass",
+      "tone": 2,
+      "shade": "flat"
+    },
+    "D": {
+      "ramp": "helix-gunmetal",
+      "tone": 3,
+      "shade": "flat"
+    },
+    "E": {
+      "ramp": "helix-gunmetal",
+      "tone": 2,
+      "shade": "flat"
+    },
+    "F": {
+      "ramp": "helix-gunmetal",
+      "tone": 1,
+      "shade": "flat"
+    },
+    "G": {
+      "ramp": "vela-alloy",
+      "tone": 4,
+      "shade": "flat"
+    }
+  },
+  "rows": [
+    "............",
+    ".AAB....AAB.",
+    ".ACB....ACB.",
+    ".ACB....ACB.",
+    ".ABBDDDDABB.",
+    ".DEEEEEEEEF.",
+    ".DEEGGGGEEF.",
+    ".DEEEEEEEEF.",
+    ".DFFFFFFFFF.",
+    "............"
+  ],
+  "anchors": []
+}

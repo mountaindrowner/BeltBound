@@ -6,6 +6,7 @@ import { hullReach, stationCircles } from '../../src/domain/docking.ts';
 import { stationApron } from '../../src/domain/world.ts';
 import { buildArt } from '../../tools/art/lib/build.ts';
 import { DEPTH_SPAN, LANE_SPEED, MAX_LANES, pathLength, TRAFFIC_SPRITES, trafficAt, trafficPlan } from '../../src/render/station-traffic.ts';
+import { STATION_KITS } from '../../src/render/station-life.ts';
 import { must, rawContent } from './helpers.ts';
 
 /**
@@ -124,7 +125,7 @@ describe('traffic round the stations (render only)', () => {
         expect(sector.gates.some((g) => Math.hypot(g.x - l.bx, g.y - l.by) <= 61)).toBe(true);
       }
       // A port's lanes start inside a hangar bay, under the roof, and never cross the port's hull on the way out.
-      if (st.berths.length > 0) {
+      if (st.berths.some((b) => b.kind === 'hangar')) {
         for (const l of plan.lanes) {
           expect(st.berths.some((b) => b.kind === 'hangar' && st.x + b.x === l.ax && st.y + b.y === l.ay), st.id).toBe(true);
           expect(l.fadeAtStation).toBe(false);
@@ -134,6 +135,30 @@ describe('traffic round the stations (render only)', () => {
           expect(st.x + bay.x === l.ax && st.y + bay.y === l.ay).toBe(true);
           expect(l.bay).toMatchObject({ x: st.x + bay.mouthX, y: st.y + bay.mouthY });
           for (let i = 2; i + 1 < l.pts.length; i++) {
+            const [ax, ay] = l.pts[i]!;
+            const [bx, by] = l.pts[i + 1]!;
+            for (let k = 0; k <= 40; k++) {
+              const x = ax + ((bx - ax) * k) / 40;
+              const y = ay + ((by - ay) * k) / 40;
+              for (const c of stationCircles(st)) expect(Math.hypot(x - c.x, y - c.y), `${st.id} lane leg ${i}`).toBeGreaterThan(c.radius);
+            }
+          }
+        }
+      }
+      // A lane port (M7-STATION-01): outbound ships fly the lane from the queue, mouth, berth, exit, and on clear of the hull;
+      // inbound ships end at the queue (they fade there, waiting). Neither crosses the hull.
+      const lane = st.berths.find((b) => b.kind === 'lane');
+      if (lane !== undefined && !st.berths.some((b) => b.kind === 'hangar')) {
+        for (const l of plan.lanes) {
+          expect(l.fadeAtStation).toBe(true);
+          const [qx, qy] = l.pts[0]!;
+          expect(Math.hypot(qx - st.x - lane.mouthX, qy - st.y - lane.mouthY)).toBeCloseTo(90, 6);
+          if (l.inbound) expect(l.bay).toBeUndefined();
+          else {
+            expect(l.pts.slice(1, 4)).toEqual([[st.x + lane.mouthX, st.y + lane.mouthY], [st.x + lane.x, st.y + lane.y], [st.x + lane.exit!.x, st.y + lane.exit!.y]]);
+            expect(l.bay).toMatchObject({ id: lane.id, x: st.x + lane.mouthX, y: st.y + lane.mouthY });
+          }
+          for (let i = 0; i + 1 < l.pts.length - 1; i++) {
             const [ax, ay] = l.pts[i]!;
             const [bx, by] = l.pts[i + 1]!;
             for (let k = 0; k <= 40; k++) {
@@ -163,11 +188,16 @@ describe('traffic round the stations (render only)', () => {
       // A port's work craft fly over it (drones) or round its apron (a tug), and its one moored hull is in its heavy bay,
       // held still by the clamps (M7-STATION-PILOT).
       if (st.berths.length > 0) {
+        // Its own work and moored hull when its kit names them (M7-STATION-01), else Dock Nine's.
+        const kit = st.scale === 1 ? STATION_KITS[st.sprite] : undefined;
+        const own = kit !== undefined && (kit.work !== undefined || kit.moored !== undefined);
         expect(plan.drones).toEqual([]);
-        expect(plan.berths.map((b) => b.berth)).toEqual([st.berths.find((b) => b.kind === 'bay')!.id]);
-        const held = trafficAt(plan, 0, false).find((x) => x.berth !== undefined)!;
+        const moored = own ? (kit.moored ? [kit.moored.berth] : []) : [st.berths.find((b) => b.kind === 'bay')!.id];
+        expect(plan.berths.map((b) => b.berth)).toEqual(moored);
+        if (own && kit.moored) expect(plan.berths[0]!.sprite).toBe(kit.moored.sprite);
+        const held = trafficAt(plan, 0, false).find((x) => x.berth !== undefined);
         expect(trafficAt(plan, 37, false).find((x) => x.berth !== undefined)).toEqual(held);
-        expect(plan.runs.length).toBe(3);
+        expect(plan.runs.length).toBe(own ? (kit.work ?? []).length : 3);
         continue;
       }
       for (let t = 0; t < 300; t += 7) {

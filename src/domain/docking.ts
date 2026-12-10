@@ -20,7 +20,8 @@ import type { GameEvent, GameState } from './state.ts';
  *   `HAND.alignRad` of its heading, moving at `HAND.minSpeed` to `HAND.maxSpeed` and inward, within 75 degrees of the
  *   way from the mouth to the berth) starts the same enter and lock.
  * - **Undock:** release, out to the mouth the way it came in (a hangar or apron backs out on retros, then swings round),
- *   and the helm is the pilot's again. About 2 seconds.
+ *   and the helm is the pilot's again. About 2 seconds. A `lane` berth (M7-STATION-01) is left forward instead, nose
+ *   first, out of the lane's far end to its `exit`.
  * - **Skip:** `SkipDocking` (and a save) puts the ship at the sequence's end at once; the end state is the same.
  * - The pilot's stick is ignored while a sequence runs (the autopilot has the helm, as at the wilds limit); every
  *   other command but a few harmless ones is refused with `docking` (`ALLOWED_WHILE_DOCKING`).
@@ -70,6 +71,9 @@ export interface DockBerth {
   readonly heading: number;
   readonly mouthX: number;
   readonly mouthY: number;
+  /** Where an undock takes the ship: the mouth, or a lane berth's exit (M7-STATION-01). */
+  readonly outX: number;
+  readonly outY: number;
 }
 
 /** A point of the line-up path and the tick it is passed (ticks from the sequence's start). */
@@ -139,7 +143,8 @@ export function hullReach(st: Pick<StationDef, 'collisionRadius' | 'hull'>): num
 
 /** A content berth in world coordinates. */
 export function worldBerth(st: Pick<StationDef, 'x' | 'y'>, b: BerthDef): DockBerth {
-  return { id: b.id, kind: b.kind, x: st.x + b.x, y: st.y + b.y, heading: b.heading, mouthX: st.x + b.mouthX, mouthY: st.y + b.mouthY };
+  const out = b.exit ?? { x: b.mouthX, y: b.mouthY };
+  return { id: b.id, kind: b.kind, x: st.x + b.x, y: st.y + b.y, heading: b.heading, mouthX: st.x + b.mouthX, mouthY: st.y + b.mouthY, outX: st.x + out.x, outY: st.y + out.y };
 }
 
 /**
@@ -171,7 +176,9 @@ export function apronBerth(st: Pick<StationDef, 'x' | 'y' | 'collisionRadius' | 
   const uy = d > 1e-6 ? (y - st.y) / d : 1;
   const r = hullReach(st) + shipRadius + DOCKING.apronGap;
   const heading = headingOf({ x: -ux, y: -uy });
-  return { id: null, kind: 'apron', x: st.x + ux * r, y: st.y + uy * r, heading, mouthX: st.x + ux * (r + DOCKING.apronMouth), mouthY: st.y + uy * (r + DOCKING.apronMouth) };
+  const mouthX = st.x + ux * (r + DOCKING.apronMouth);
+  const mouthY = st.y + uy * (r + DOCKING.apronMouth);
+  return { id: null, kind: 'apron', x: st.x + ux * r, y: st.y + uy * r, heading, mouthX, mouthY, outX: mouthX, outY: mouthY };
 }
 
 /** The berth a sequence would use for this ship at this station now. */
@@ -244,6 +251,12 @@ function hermite(a: PathKnot, b: PathKnot, t: number): { x: number; y: number; v
 
 /** The enter's length, mouth to berth. */
 const enterLength = (b: DockBerth): number => Math.hypot(b.x - b.mouthX, b.y - b.mouthY);
+/** The way out's length, berth to the mouth (or a lane's exit), and its unit direction. */
+const outLength = (b: DockBerth): number => Math.hypot(b.outX - b.x, b.outY - b.y);
+const outDir = (b: DockBerth): { x: number; y: number } => {
+  const len = outLength(b);
+  return len > 0 ? { x: (b.outX - b.x) / len, y: (b.outY - b.y) / len } : { x: 0, y: 0 };
+};
 
 /**
  * Start a docking sequence. `auto`: from the ship's pose along the line-up, the enter and the lock. `hand`: the ship is
@@ -291,7 +304,7 @@ export function dockSequence(st: StationDef, berth: DockBerth, ship: FlownShipSt
 
 /** Start an undocking sequence out of `berth` (the ship is placed in it first). */
 export function undockSequence(stationId: string, berth: DockBerth, tick: number): DockSequence {
-  const len = enterLength(berth);
+  const len = outLength(berth);
   const out = ticksFor(len, DOCKING.enterSpeed, DOCKING.enterMinTicks, DOCKING.enterMaxTicks);
   const swings = berth.kind === 'hangar' || berth.kind === 'apron';
   const lineupEnd = DOCKING.releaseTicks;
@@ -332,15 +345,13 @@ export function dockPose(seq: DockSequence, k: number): DockPose {
   if (t < seq.enterEnd) {
     const u = (t - seq.lineupEnd) / Math.max(1, seq.enterEnd - seq.lineupEnd);
     const e = smooth(u);
-    return { x: lerp(b.x, b.mouthX, e), y: lerp(b.y, b.mouthY, e), heading: b.heading, phase: 'out', u };
+    return { x: lerp(b.x, b.outX, e), y: lerp(b.y, b.outY, e), heading: b.heading, phase: 'out', u };
   }
   const span = seq.lockEnd - seq.enterEnd;
   const u = span > 0 ? (t - seq.enterEnd) / span : 1;
-  const len = enterLength(b);
-  const ox = len > 0 ? (b.mouthX - b.x) / len : 0;
-  const oy = len > 0 ? (b.mouthY - b.y) / len : 0;
+  const o = outDir(b);
   const drift = span > 0 ? DOCKING.turnDrift * u : 0;
-  return { x: b.mouthX + ox * drift, y: b.mouthY + oy * drift, heading: lerpAngle(b.heading, seq.outHeading, smooth(u)), phase: t >= seq.lockEnd ? 'done' : 'turn', u };
+  return { x: b.outX + o.x * drift, y: b.outY + o.y * drift, heading: lerpAngle(b.heading, seq.outHeading, smooth(u)), phase: t >= seq.lockEnd ? 'done' : 'turn', u };
 }
 
 /** The flown ship on tick `k` of a sequence: the pose, a velocity read from the tick before, a throttle for the engines. */
@@ -360,11 +371,8 @@ export function sequenceShip(seq: DockSequence, k: number, previous: FlownShipSt
 export function finalShip(seq: DockSequence, previous: FlownShipState): FlownShipState {
   const end = dockPose(seq, seq.lockEnd);
   if (seq.kind === 'dock') return { ...previous, x: end.x + 0, y: end.y + 0, vx: 0, vy: 0, heading: normalizeAngle(end.heading) + 0, throttle: 0, spin: 0 };
-  const b = seq.berth;
-  const len = enterLength(b);
-  const ox = len > 0 ? (b.mouthX - b.x) / len : 0;
-  const oy = len > 0 ? (b.mouthY - b.y) / len : 0;
-  return { ...previous, x: end.x + 0, y: end.y + 0, vx: ox * DOCKING.turnDrift + 0, vy: oy * DOCKING.turnDrift + 0, heading: normalizeAngle(end.heading) + 0, throttle: 0, spin: 0 };
+  const o = outDir(seq.berth);
+  return { ...previous, x: end.x + 0, y: end.y + 0, vx: o.x * DOCKING.turnDrift + 0, vy: o.y * DOCKING.turnDrift + 0, heading: normalizeAngle(end.heading) + 0, throttle: 0, spin: 0 };
 }
 
 /** Whether the ship flying by hand is in a berth's capture zone now (the first such berth, content order), or null. */
@@ -423,8 +431,19 @@ export function berthProblems(st: StationDef, widestByClass: Readonly<Partial<Re
     if (Math.hypot(b.mouthX - b.x, b.mouthY - b.y) < 10) out.push(`${b.id}: its mouth is on the berth`);
     if (!Number.isFinite(b.heading) || Math.abs(b.heading) > Math.PI + 1e-9 || Math.abs(b.heading) > TAU) out.push(`${b.id}: bad heading`);
     const widest = Math.max(0, ...b.classes.map((c) => widestByClass[c] ?? 0));
-    for (const c of stationCircles({ x: 0, y: 0, collisionRadius: st.collisionRadius, hull: st.hull })) {
+    const circles = stationCircles({ x: 0, y: 0, collisionRadius: st.collisionRadius, hull: st.hull });
+    for (const c of circles) {
       if (Math.hypot(b.mouthX - c.x, b.mouthY - c.y) < c.radius + widest) out.push(`${b.id}: its mouth is not clear of the hull for a ship of radius ${widest}`);
+    }
+    // A lane berth (M7-STATION-01) is left forward: its exit lies past the berth on the far side from the mouth, in
+    // reach and clear of the hull. No other kind has one.
+    if ((b.kind === 'lane') !== (b.exit !== null)) out.push(`${b.id}: ${b.kind === 'lane' ? 'a lane berth needs an exit' : 'only a lane berth has an exit'}`);
+    if (b.exit !== null) {
+      const ex = b.exit;
+      if (Math.hypot(ex.x, ex.y) > st.dockRadius) out.push(`${b.id}: its exit is outside the dock reach of ${st.id}`);
+      if (Math.hypot(ex.x - b.x, ex.y - b.y) < 10) out.push(`${b.id}: its exit is on the berth`);
+      if ((ex.x - b.x) * (b.x - b.mouthX) + (ex.y - b.y) * (b.y - b.mouthY) <= 0) out.push(`${b.id}: its exit is not past the berth from the mouth`);
+      for (const c of circles) if (Math.hypot(ex.x - c.x, ex.y - c.y) < c.radius + widest) out.push(`${b.id}: its exit is not clear of the hull for a ship of radius ${widest}`);
     }
   }
   for (const c of Object.keys(widestByClass) as HullClass[]) if (!st.berths.some((b) => b.classes.includes(c))) out.push(`${st.id}: no berth takes class ${c} ships`);

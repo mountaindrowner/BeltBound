@@ -1,0 +1,80 @@
+{
+  "id": "station.helix.crossing-customs-port.carriage",
+  "assetVersion": 1,
+  "kind": "station",
+  "approval": "candidate",
+  "description": "Crossing Customs' boom carriage (M7-STATION-01): the scanner that runs along the inspection boom's rail over a capital's length, its emitter facing south. Pivot at its centre on the rail. Drawn by tools/art/crossing-customs-port.ts (M7-STATION-01); moves in src/render/ports/crossing-customs.ts.",
+  "forward": "north",
+  "manufacturer": "helix-forge",
+  "size": [
+    28,
+    18
+  ],
+  "pivot": [
+    14,
+    8
+  ],
+  "mirror": false,
+  "outline": {
+    "ramp": "space-navy",
+    "tone": 0
+  },
+  "legend": {
+    "A": {
+      "ramp": "helix-gunmetal",
+      "tone": 3,
+      "shade": "flat"
+    },
+    "B": {
+      "ramp": "helix-gunmetal",
+      "tone": 1,
+      "shade": "flat"
+    },
+    "C": {
+      "ramp": "helix-gunmetal",
+      "tone": 2,
+      "shade": "flat"
+    },
+    "D": {
+      "ramp": "klykk-brass",
+      "tone": 3,
+      "shade": "flat"
+    },
+    "E": {
+      "ramp": "klykk-brass",
+      "tone": 4,
+      "shade": "flat"
+    },
+    "F": {
+      "ramp": "hazard-red",
+      "tone": 3,
+      "shade": "flat"
+    },
+    "G": {
+      "ramp": "vela-alloy",
+      "tone": 4,
+      "shade": "flat"
+    }
+  },
+  "rows": [
+    "............................",
+    "............................",
+    "..AAAAAAAAAAAAAAAAAAAAAAAAB.",
+    "..ACCCCCCCCCCCCCCCCCCCCCCCB.",
+    "..ACDDEDDDEDDDEDDDEDDDEDDCB.",
+    "..ACCCCCCCCCCCCCCCCCCCCCCCB.",
+    "..ACCCCCCCCCCCCCCCCCCCCCCCB.",
+    "..ACCFCCCCCCCCCCCCCCCCCCCCB.",
+    "..ACCCCCCCCCCCCCCCCCCCCCCCA.",
+    "..ACCCCCCCCCCCCCCCCCCCCCCCB.",
+    "..ACCCCCCCCCCCCCCCCCCCCCCCB.",
+    "..ACCCCCCCCCCCCCCCCCCCCCCCB.",
+    "..ABBBBAAAAAAAAAAAAAABBBBBB.",
+    ".......ACCCCCCCCCCCCCB......",
+    ".......ACCCCCCCCCCCCCB......",
+    ".......AGGGGGGGGGGGGGB......",
+    ".......ABBBBBBBBBBBBBB......",
+    "............................"
+  ],
+  "anchors": []
+}

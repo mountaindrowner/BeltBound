@@ -1416,3 +1416,17 @@ Owner, 2026-12-10: "We do need to make stations much larger and nuanced and deta
 - **A target bigger than much of the screen** lets the target card sit over its art (still clear of the HUD boxes), instead of being pushed onto the mission pill.
 - **Recipe size:** stations may be up to 544 px; every other kind keeps the 288 limit.
 - **The port's humstone is drawn by its generator** (cells in the hub), as the Ninth's is, so it carries no Magitech R5 layer. The R5 test exempts it and checks its violet separately.
+
+## 2026-12-10 — station batch 1: Crown Watch and Crossing Customs as ports (M7-STATION-01)
+
+Follows the station looks paper (`docs/design/stations/station-looks-2026-12.md` §4.5, §4.7) on the Dock Nine system (`docs/design/stations/README.md`). These are the agent's choices. They stand unless the owner overrules them:
+
+- **A new berth kind, `lane`, with an `exit` point.** Crossing Customs is flown through: S, M and H stop at the inspection berth in the lane and leave forward through the exit (no turn), so the lane is one-way, west to east. Only a lane may have an exit; the loader checks it is past the berth, in reach and clear of the hull. No state field changes (a sequence is still never saved), so the save schema stays 35.
+- **Capitals are scanned outside the lane** at the Inspection Boom (an external clamp south of the south wall), as the paper says; nothing that big goes in.
+- **Crown Watch's berths:** Bay One and Bay Two (S, M, hangar), the Shelf Berth (H, at the cradle past the shelves) and the Far Clamp (C, under the tank farm's gantry). A Worldbreaker with a rock in its jaws now docks at the Far Clamp instead of the apron; the rock stays held and selling it whole still works (tests).
+- **Neither station moved, and no rock was lifted.** Each keeps its old footprint as `fieldLayout`; the dock reaches (336 and 452) were chosen so that no rock lies within reach plus its radius. Services, markets and hangars are unchanged (Crossing Customs still sells no hulls).
+- **Marks are read from the state, never written:** Crown Watch's shelves fill and its hoist works once `mission.ch4.supply-line` is done; its filing beacon keeps the filing rhythm until `mission.ch4.ore-crown-dispute` is done, then blinks plainly ("my beacon is just a beacon again"). Banda's window lights while the player docks or is docked there.
+- **Shared code extended, not forked:** the port painter moved from `tools/art/dock-nine-port.ts` into `tools/art/lib/port-paint.ts` (Dock Nine's recipes regenerate byte-identical); later ports keep their geometry and kit in `src/render/ports/<station>.ts`; the new parts (shows, slits, scan bar, curtain, boom, hoses, lamp marks and patterns, cranes by mark, a kit's own work craft and moored hull) are optional fields on `StationKit`, so Dock Nine's kit is unchanged.
+- **Crown Watch uses Union hardware as drawn:** Dock Nine's roller door, clamp head, trolley and crate, not copies.
+- **Docking hails are drafts only.** Banda's and Varga's hails (`narrative/passes/2026-12-10-station-batch-1-words.md`) are not wired: spoken lines are voiced, voice renders were out of this ticket, and the owner signs text off first. The berth names and the painted words are in the game (candidate).
+- **The lane's mouths are open:** no frame or gate crosses the lane in the art, so it never reads as a closed box; the ward curtain is the only thing across it, and only in code.
