@@ -1,0 +1,48 @@
+hull.klykk.atlas: 9 parts (core, neck, armL, armR, jawL, jawR, stackL, stackR, foreStack), pad 2 px, 7 vents, mode shift 1200 ms, settle 0 px
+rest pose vs atlas sprite: identical
+continuous / rest: rest
+continuous / accelerating: neck dy-1; foreStack dy-1
+continuous / braking: armL dy-1; armR dy-1; jawL dy-1; jawR dy-1; stackL dy-1; stackR dy-1
+continuous / turn left: no part answers on this ship
+continuous / turn right: no part answers on this ship
+continuous / vectoring: neck dy-1; foreStack dy-1
+continuous / strafe right: rest; puffs 3 px
+continuous / heat 70: no part answers on this ship
+continuous / heat shimmer: no part answers on this ship
+continuous / hold full: armL dy+1; armR dy+1; jawL dy+1; jawR dy+1; stackL dy+1; stackR dy+1
+continuous / arcshell refill: no part answers on this ship
+continuous / target lock: no part answers on this ship
+continuous / boarding: no part answers on this ship
+continuous / damaged: armL dy+1; jawL dy+1; stackL dy+1
+modes / cruise: armL dx+1 dy-1; armR dx-1 dy-1; jawL dx+1 dy-1; jawR dx-1 dy-1; stackL dx+1 dy-1; stackR dx-1 dy-1 [mode cruise]
+modes / combat settle: armL dx+1; armR dx-1; jawL dx+1; jawR dx-1; stackL dx+1; stackR dx-1 [mode combat]
+modes / combat: armL dx+1; armR dx-1; jawL dx+1; jawR dx-1; stackL dx+1; stackR dx-1 [mode combat]
+modes / mining: neck dy-2; foreStack dy-2 [mode mining]
+modes / mining pulse: neck dy-1; foreStack dy-1 [mode mining]
+modes / scan: no part answers on this ship
+modes / dock: neck dy-2; armL dx-2; armR dx+2; jawL dx-2; jawR dx+2; stackL dx-2; stackR dx+2; foreStack dy-2 [mode dock]
+modes / warp: neck dy+2; armL dx+2; armR dx-2; jawL dx+2; jawR dx-2; stackL dx+2; stackR dx-2; foreStack dy+2 [mode warp]
+modes / warp unfolding: neck dy+1; armL dx+1; armR dx-2; jawL dx+1; jawR dx-2; stackL dx+1; stackR dx-2; foreStack dy+1
+modes / park: armL dy+1; armR dy+1; jawL dy+1; jawR dy+1; stackL dy+1; stackR dy+1 [mode park]
+reflexes / recoil: no part answers on this ship
+reflexes / missile: no part answers on this ship
+reflexes / hit: no part answers on this ship
+reflexes / near miss: no part answers on this ship
+reflexes / rock shudder: no part answers on this ship
+reflexes / cast: no part answers on this ship
+reflexes / dodge right: rest; puffs 3 px
+reflexes / boost: no part answers on this ship
+reflexes / shell breaks: no part answers on this ship
+puffs / strafe puffs: rest; puffs 6 px
+puffs / turn start: rest; puffs 6 px
+puffs / retro: neck dy-1; armL dy-1; armR dy-1; jawL dy-1; jawR dy-1; stackL dy-1; stackR dy-1; foreStack dy-1; puffs 2 px
+puffs / venting: rest; puffs 7 px
+puffs / ready click: rest; puffs 6 px
+reduce motion combat: armL dx+1; armR dx-1; jawL dx+1; jawR dx-1; stackL dx+1; stackR dx-1
+reduce motion mining: neck dy-1; foreStack dy-1
+reduce motion scan: rest
+reduce motion dock: neck dy-2; armL dx-2; armR dx+2; jawL dx-2; jawR dx+2; stackL dx-2; stackR dx+2; foreStack dy-2
+reduce motion modes: no swing past the mark; 3 of 4 modes equal the full-motion settled frame (the rest differ by a pulse)
+reduce motion reflexes: at most 1 px
+reduce motion puffs: kept (18 pixels at most)
+cracks (hull pixels opened with hull on both sides): moments 0, tour none

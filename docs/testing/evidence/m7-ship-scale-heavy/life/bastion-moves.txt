@@ -1,0 +1,47 @@
+hull.helix.bastion: 12 parts (core, arc, tier1L, tier1R, tier2L, tier2R, tier3L, tier3R, bellL1, bellR1, bellL2, bellR2), pad 2 px, 7 vents, mode shift 600 ms, settle 0 px
+rest pose vs atlas sprite: identical
+continuous / rest: rest
+continuous / accelerating: bellL1 flare+1; bellR1 flare+1; bellL2 flare+1; bellR2 flare+1
+continuous / braking: no part answers on this ship
+continuous / turn left: no part answers on this ship
+continuous / turn right: no part answers on this ship
+continuous / vectoring: bellL1 lean+1 flare+1; bellR1 lean+1 flare+1; bellL2 lean+1 flare+1; bellR2 lean+1 flare+1
+continuous / strafe right: rest; puffs 2 px
+continuous / heat 70: tier2L dx-1; tier2R dx+1
+continuous / heat shimmer: tier2L dx-1; tier2R dx+1
+continuous / hold full: no part answers on this ship
+continuous / arcshell refill: arc sweep-1
+continuous / target lock: no part answers on this ship
+continuous / boarding: no part answers on this ship
+continuous / damaged: bellL1 lean+1
+modes / cruise: arc sweep+1; bellL1 flare+1; bellR1 flare+1; bellL2 flare+1; bellR2 flare+1 [mode cruise]
+modes / combat settle: arc sweep-1; tier1L dx-1; tier1R dx+1; tier2L dx-2; tier2R dx+2; tier3L dx-2; tier3R dx+2 [mode combat]
+modes / combat: arc sweep-1; tier1L dx-1; tier1R dx+1; tier2L dx-2; tier2R dx+2; tier3L dx-2; tier3R dx+2 [mode combat]
+modes / mining: no part answers on this ship
+modes / scan: no part answers on this ship
+modes / dock: arc sweep+1 [mode dock]
+modes / warp: arc sweep+1 [mode warp]
+modes / warp unfolding: no part answers on this ship
+modes / park: no part answers on this ship
+reflexes / recoil: no part answers on this ship
+reflexes / missile: no part answers on this ship
+reflexes / hit: tier1L dx-1; tier1R dx-1
+reflexes / near miss: no part answers on this ship
+reflexes / rock shudder: tier1L dy+1; tier1R dy+1
+reflexes / cast: no part answers on this ship
+reflexes / dodge right: rest; puffs 2 px
+reflexes / boost: no part answers on this ship
+reflexes / shell breaks: tier1L dx-1; tier1R dx-1
+puffs / strafe puffs: rest; puffs 4 px
+puffs / turn start: rest; puffs 4 px
+puffs / retro: bellL1 flare+1; bellR1 flare+1; bellL2 flare+1; bellR2 flare+1; puffs 3 px
+puffs / venting: rest; puffs 7 px
+puffs / ready click: rest; puffs 4 px
+reduce motion combat: arc sweep-1; tier1L dx-1; tier1R dx+1; tier2L dx-2; tier2R dx+2; tier3L dx-2; tier3R dx+2
+reduce motion mining: rest
+reduce motion scan: rest
+reduce motion dock: arc sweep+1
+reduce motion modes: no swing past the mark; 4 of 4 modes equal the full-motion settled frame (the rest differ by a pulse)
+reduce motion reflexes: at most 1 px
+reduce motion puffs: kept (12 pixels at most)
+cracks (hull pixels opened with hull on both sides): moments 0, tour none

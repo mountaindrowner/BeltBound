@@ -270,6 +270,7 @@ Helix arcshell frigate), then by price. Evidence: `docs/testing/evidence/m7-ship
   the reel paying cable out in step with the port harpoon, and the ram runs out for the charge.** Why: a monster
   hunter's weapons are its harpoons; a scrapyard boss whose two sides were built by different hands should never move
   as one.
+  *Redrawn at 126 px (M7-SHIP-SCALE-HEAVY, 2026-12-10):* the same parts, moves and signature, re-cut on the new pixels.
 - **Bastion** (Helix Forge defence frigate, the arcshell frigate in Kepler). Parts: the shield projector arc, the outer
   edge of each of the three stepped armour tiers a side (the batteries ride them), four engine bells. Feel: stiff, fully
   damped, on threes, a sticky pixel; no overshoot. Modes: the arc's horns sweep back for warp, docking and cruise;
@@ -277,12 +278,14 @@ Helix arcshell frigate), then by price. Evidence: `docs/testing/evidence/m7-ship
   stern a fifth of a second apart (one pixel, then two, then two) and the projector horns rise to throw the shield.**
   Why: a Helix shield ship goes to battle stations by the clock, plate by plate; the player reads "it is closing up"
   before the shield takes the first shot.
+  *Redrawn at 118 px (M7-SHIP-SCALE-HEAVY, 2026-12-10):* the same parts, moves and signature, re-cut on the new pixels.
 - **Dredger** (Union Works deep miner). Parts: three cutters on the forward rig, two outrigger ore hoppers, two banks of
   three thrusters. Feel: a slow, soft spring on twos with a sticky pixel; the hoppers swing a pixel too far and clunk
   back. Modes: mining, the hoppers brace a pixel out; parked, they settle on their struts; cargo sags them.
   **Signature (mining): the cutters work like a bank of pistons, each driving a pixel into the rock and pounding a
   pixel more on a 0.4 s beat, rolling port, centre, starboard.** Why: three cutters on one rig share the load in turn,
   the way a real face cutter does, so the rig never stalls.
+  *Redrawn at 115 px (M7-SHIP-SCALE-HEAVY, 2026-12-10):* the same parts, moves and signature, re-cut on the new pixels.
 - **Atlas** (Klykk heavy hauler). Parts: the fore container stack on its telescoping neck, two aft stacks with their
   engines on steel arms and clamp jaws. Feel: a firm, well-damped spring on fours with a very sticky pixel, so every
   move is a notch; the three arms answer a fifth of a second apart. Modes: the stacks draw in behind the core for
@@ -290,6 +293,7 @@ Helix arcshell frigate), then by price. Evidence: `docs/testing/evidence/m7-ship
   parked, the aft stacks settle a notch. **Signature (docked): the arms ratchet the stacks out to the station's cranes
   one after another, fore two notches forward, then port, then starboard, two notches out; leaving, they ratchet
   back.** Why: Atlas exists to hand containers over; a Klykk ratchet arm makes the handover something you can see.
+  *Redrawn at 134 px (M7-SHIP-SCALE-HEAVY, 2026-12-10):* the same parts, moves and signature, re-cut on the new pixels.
 - **Specter** (Helix Forge stealth frigate). Parts: the outer flanks of the two lower plate layers (the recessed guns
   and side nacelles on them), the centre drive. Feel: stiff, fully damped, on threes; the stern layer first and the
   middle layer a sixth of a second after. **Signature (running silent): cruising, parked, scanning, docking and through
@@ -298,36 +302,42 @@ Helix arcshell frigate), then by price. Evidence: `docs/testing/evidence/m7-ship
   fight; the change of outline is the tell.
   *Redrawn at 104 px (M7-SHIP-SCALE-PILOT, 2026-12-10):* the plates slide 2 px instead of 1 (one pixel was lost on a
   hull 44% longer); same parts, lag and timing.
+  *Detailed (M7-SHIP-SCALE-HEAVY, 2026-12-10):* the new detail lies inside the existing parts; the manifest is unchanged.
 - **Hammerhead** (Union heavy driller). Parts: the hammer head (four cutters, the crusher, the side gun drums), the
   braces that carry it, two radiator wings, the six-bell stern drive. Feel: a slow, well-damped spring on twos. Modes:
   the head draws back a pixel onto its braces for cruise, warp and parking; the radiator wings open a pixel as heat
   climbs. **Signature (mining): it hammers. Drawn back a pixel, the whole head drives two pixels into the rock and back
   on a steady 0.7 s stroke, the braces telescoping under it.** Why: the name and the shape; a pile driver breaks stone
   that a cutter skates on.
+  *Redrawn at 130 px (M7-SHIP-SCALE-HEAVY, 2026-12-10):* the same parts, moves and signature, re-cut on the new pixels.
 - **Hearth** (Glubbi furnace hauler). Parts: two intake scoops on their pipe necks, two coolant vessels beside the
   furnace, two swept radiator fins, the stern bells. Feel: a soft, slow, lightly damped spring that eases out and
   settles a little past. Modes: mining, the scoops reach a pixel into the stream; hot, the vessels hold swollen and the
   fins open; a full hold bulges the vessels. **Signature (mining): it breathes with its furnace. The coolant vessels
   swell a pixel each way and relax on the furnace's slow 1.6 s beat, port and starboard a quarter beat apart.** Why:
   Glubbi ships swell and relax; a furnace hauler's coolant is what works hardest while it refines.
+  *Redrawn at 123 px (M7-SHIP-SCALE-HEAVY, 2026-12-10):* the same parts, moves and signature, re-cut on the new pixels.
 - **Nomad** (Vela deep-range surveyor). Parts: two survey masts, two small cutters on their yokes, two long cargo pods
   on rail clamps, four stern bells. Feel: Vela precision at a heavy size, one crisp pixel past, the pods late. Modes:
   mining, the cutters push onto the rock; the pods slide a pixel aft on their rails under thrust and with a full hold,
   and settle there parked. **Signature (scanning): it measures. The masts telescope a pixel out and lean apart like
   the jaws of a caliper, then step a second pixel out and back in turn, port then starboard, taking the baseline.**
   Why: a surveyor ranges with two sensors a known distance apart; the moving baseline is how it measures.
+  *Redrawn at 133 px (M7-SHIP-SCALE-HEAVY, 2026-12-10):* the same parts, moves and signature, re-cut on the new pixels.
 - **Reliquary** (Meridian Legacy relic ship). Parts: two free-floating outer slabs (side guns on them), two inner slabs
   standing on the ring, a loose shard, the aft monolith with its light seam. Feel: slow, soft, well damped; the free
   pieces drift late and never snap. Modes: the outer slabs draw in close for a jump or a dock; they and the shard drift
   a pixel out of turns and slides. **Signature (scanning): it listens with its whole body. The floating slabs part a
   pixel and breathe a second pixel apart and back, the inner slabs lean open, the shard drifts out and the aft monolith
   opens along its light seam.** Why: Meridian hulls are separate pieces held by a field; listening, the field loosens.
+  *Redrawn at 121 px (M7-SHIP-SCALE-HEAVY, 2026-12-10):* the same parts, moves and signature, re-cut on the new pixels.
 - **Titan** (Union strip miner, the biggest in the yards). Parts: the rotary cutter drum on its yokes (its cutters,
   side guns and four mining tools), six ore hoppers in three tiers either side of the conveyor spine, eight stern
   bells. Feel: the slowest spring in the yards; the drum answers late. **Signature (mining): it is a production line.
   The drum runs two pixels out on its yokes to the face, and the ore marches aft down the line: the fore hoppers kick
   a pixel aft, then the middle, then the stern pair, a fifth of a second apart, over and over, like buckets on a bucket
   line.** Why: the Titan is a factory; you should see the ore move through it.
+  *Redrawn at 146 px (M7-SHIP-SCALE-HEAVY, 2026-12-10):* the same parts, moves and signature, re-cut on the new pixels.
 
 Cues these hulls would use that the scene does not give yet (left unwired, listed in NEXT): hostiles get only speed,
 turn, hit, damage stage, cruise and combat (attacking), so on the Breaker and the arcshell frigate the reel's missile

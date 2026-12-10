@@ -423,8 +423,9 @@ describe('every gun on every hull (the tracked content and art)', () => {
     expect(draw(star)).toEqual(draw(port).map((k) => k.split(',').map(Number) as [number, number]).map(([x, y]) => key([2 * mask.pivot[0] - 1 - x, y])).sort());
     for (const [s, on] of [[port, 'port'], [star, 'starboard']] as const) {
       const f = seatFootprint(mask, on, s.at);
-      // The bar's end wall (rows 30..38 from the pivot) is nine rows; the rack is centred on it, its outer column on the wall.
-      expect(f.seam.map(([, y]) => y - mask.pivot[1])).toEqual([32, 33, 34, 35, 36]);
+      // The bar's end wall (rows 42..54 from the pivot on the M7-SHIP-SCALE-HEAVY redraw) is thirteen rows; the rack is
+      // centred on it, its outer column on the wall.
+      expect(f.seam.map(([, y]) => y - mask.pivot[1])).toEqual([46, 47, 48, 49, 50]);
       expect(checkSeat(mask, f).rackInside).toBe(true);
     }
   });
@@ -455,8 +456,10 @@ describe('every gun on every hull (the tracked content and art)', () => {
 
   it('spots the rules could not keep as they were change mount kind, listed, ids and counts kept: turret pairs with no room for two rings become mirrored side guns, a lone side gun with no clean seat a centred turret', () => {
     const converted = Object.fromEntries(plan.filter((p) => p.converted !== undefined).map((p) => [p.hull, p.converted!.map((c) => [c.id, c.from, c.to])]));
+    // The Reliquary's two extras (converted before M7-SHIP-SCALE-HEAVY) now land on the redrawn ring's side faces as
+    // port and starboard guns by the plain rules: same ids, same kinds, nothing left to convert.
+    expect(content.hulls.get('hull.meridian.reliquary')!.extraMounts.map((e) => [e.id, e.mount])).toEqual([['extra-1', 'port'], ['extra-2', 'starboard']]);
     expect(converted).toEqual({
-      'hull.meridian.reliquary': [['extra-1', 'turret', 'port'], ['extra-2', 'turret', 'starboard']],
       'hull.vela.needle': [['extra-1', 'turret', 'port'], ['extra-2', 'turret', 'starboard']],
       'hull.vela.lantern': [['extra-1', 'starboard', 'turret']],
     });

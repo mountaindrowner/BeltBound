@@ -13,39 +13,7 @@
   "hulls": {
     "hull.glubbi.hearth": {
       "spine": 0,
-      "middle": [-18, 18],
-      "mounts": [
-        {
-          "id": "main-1",
-          "at": [0, 1],
-          "seat": {
-            "on": "top",
-            "hand": "centre"
-          },
-          "place": "fore",
-          "level": "clean",
-          "promotes": null
-        },
-        {
-          "id": "main-2",
-          "at": [0, 30],
-          "seat": {
-            "on": "top",
-            "hand": "centre"
-          },
-          "place": "aft",
-          "level": "wide",
-          "promotes": null
-        }
-      ],
-      "remarks": [
-        "main-1 (fore) at 0,1, 10 px from its target row -9: clean, in the middle section",
-        "main-2 (aft) at 0,30, 17 px from its target row 13: no clean place in the middle section: in the wider section"
-      ]
-    },
-    "hull.helix.bastion": {
-      "spine": 0,
-      "middle": [-16, 18],
+      "middle": [-24, 25],
       "mounts": [
         {
           "id": "main-1",
@@ -60,7 +28,39 @@
         },
         {
           "id": "main-2",
-          "at": [0, 28],
+          "at": [0, 16],
+          "seat": {
+            "on": "top",
+            "hand": "centre"
+          },
+          "place": "aft",
+          "level": "clean",
+          "promotes": null
+        }
+      ],
+      "remarks": [
+        "main-1 (fore) at 0,-3, 8 px from its target row -11: clean, in the middle section",
+        "main-2 (aft) at 0,16, 3 px from its target row 19: clean, in the middle section"
+      ]
+    },
+    "hull.helix.bastion": {
+      "spine": 0,
+      "middle": [-24, 24],
+      "mounts": [
+        {
+          "id": "main-1",
+          "at": [0, -4],
+          "seat": {
+            "on": "top",
+            "hand": "centre"
+          },
+          "place": "fore",
+          "level": "clean",
+          "promotes": null
+        },
+        {
+          "id": "main-2",
+          "at": [0, 38],
           "seat": {
             "on": "top",
             "hand": "centre"
@@ -71,8 +71,8 @@
         }
       ],
       "remarks": [
-        "main-1 (fore) at 0,-3, 0 px from its target row -3: clean, in the middle section",
-        "main-2 (aft) at 0,28, 11 px from its target row 17: no clean place in the middle section: in the wider section"
+        "main-1 (fore) at 0,-4, 0 px from its target row -4: clean, in the middle section",
+        "main-2 (aft) at 0,38, 14 px from its target row 24: no clean place in the middle section: in the wider section"
       ]
     },
     "hull.helix.dominion": {
@@ -219,7 +219,7 @@
     },
     "hull.klykk.atlas": {
       "spine": 0,
-      "middle": [-20, 19],
+      "middle": [-27, 27],
       "mounts": [
         {
           "id": "main-1",
@@ -234,7 +234,7 @@
         },
         {
           "id": "main-2",
-          "at": [0, 19],
+          "at": [0, 27],
           "seat": {
             "on": "top",
             "hand": "centre"
@@ -246,8 +246,8 @@
       ],
       "remarks": [
         "main-1 (fore) at 0,-4, 0 px from its target row -4: clean, in the middle section",
-        "main-1 (fore): its ring covers 42 px of the ward stone (no cleaner place in reach)",
-        "main-2 (aft) at 0,19, 1 px from its target row 20: clean, in the middle section"
+        "main-1 (fore): its ring covers 69 px of the ward stone (no cleaner place in reach)",
+        "main-2 (aft) at 0,27, 1 px from its target row 28: clean, in the middle section"
       ]
     },
     "hull.meridian.meridian-one": {
@@ -284,11 +284,11 @@
     },
     "hull.meridian.reliquary": {
       "spine": 0,
-      "middle": [-17, 17],
+      "middle": [-25, 24],
       "mounts": [
         {
           "id": "weapon-1",
-          "at": [0, -27],
+          "at": [0, -37],
           "seat": {
             "on": "top",
             "hand": "centre"
@@ -302,19 +302,19 @@
         },
         {
           "id": "main-1",
-          "at": [0, -4],
+          "at": [0, -2],
           "seat": {
             "on": "top",
             "hand": "centre"
           },
           "place": "aft",
-          "level": "anywhere",
+          "level": "overhang",
           "promotes": null
         }
       ],
       "remarks": [
-        "main-1 (fore): the owner's gun weapon-1, a turret on the spine at 0,-27, becomes the main mount in place (in the wider section)",
-        "main-2 (aft) at 0,-4, 12 px from its target row 8: no place in its own half: anywhere in the wider section (22 ring px off the hull)"
+        "main-1 (fore): the owner's gun weapon-1, a turret on the spine at 0,-37, becomes the main mount in place (in the wider section)",
+        "main-2 (aft) at 0,-2, 13 px from its target row 11: no place where the ring fits on the hull: it overhangs the hull edge (6 ring px off the hull)"
       ]
     },
     "hull.pelagi.manta": {
@@ -339,23 +339,23 @@
       ]
     },
     "hull.ragline.chimera": {
-      "spine": -1,
-      "middle": [-19, 17],
+      "spine": 1,
+      "middle": [-24, 26],
       "mounts": [
         {
           "id": "main-1",
-          "at": [-1, -24],
+          "at": [1, -12],
           "seat": {
             "on": "top",
             "hand": "centre"
           },
           "place": "fore",
-          "level": "wide",
+          "level": "clean",
           "promotes": null
         },
         {
           "id": "extra-1",
-          "at": [5, 14],
+          "at": [7, 20],
           "seat": {
             "on": "top",
             "hand": "centre"
@@ -369,8 +369,8 @@
         }
       ],
       "remarks": [
-        "main-1 (fore) at -1,-24, 14 px from its target row -10: no clean place in the middle section: in the wider section",
-        "main-2 (aft): the owner's extra spot extra-1, a turret on the spine at 5,14, becomes the main mount in place (in the middle section)"
+        "main-1 (fore) at 1,-12, 0 px from its target row -12: clean, in the middle section",
+        "main-2 (aft): the owner's extra spot extra-1, a turret on the spine at 7,20, becomes the main mount in place (in the middle section)"
       ]
     },
     "hull.ragline.gnat": {
@@ -535,11 +535,11 @@
     },
     "hull.union.dredger": {
       "spine": 0,
-      "middle": [-17, 16],
+      "middle": [-23, 23],
       "mounts": [
         {
           "id": "main-1",
-          "at": [0, 2],
+          "at": [0, -4],
           "seat": {
             "on": "top",
             "hand": "centre"
@@ -550,20 +550,19 @@
         },
         {
           "id": "main-2",
-          "at": [0, 26],
+          "at": [0, 12],
           "seat": {
             "on": "top",
             "hand": "centre"
           },
           "place": "aft",
-          "level": "wide",
+          "level": "clean",
           "promotes": null
         }
       ],
       "remarks": [
-        "main-1 (fore) at 0,2, 9 px from its target row -7: clean, in the middle section",
-        "main-2 (aft) at 0,26, 13 px from its target row 13: no clean place in the middle section: in the wider section",
-        "main-2 (aft): its ring covers 72 px of the ward stone (no cleaner place in reach)"
+        "main-1 (fore) at 0,-4, 6 px from its target row -10: clean, in the middle section",
+        "main-2 (aft) at 0,12, 6 px from its target row 18: clean, in the middle section"
       ]
     },
     "hull.union.forge-ark": {
@@ -600,11 +599,11 @@
     },
     "hull.union.hammerhead": {
       "spine": 0,
-      "middle": [-20, 18],
+      "middle": [-26, 26],
       "mounts": [
         {
           "id": "main-1",
-          "at": [0, -7],
+          "at": [0, -9],
           "seat": {
             "on": "top",
             "hand": "centre"
@@ -615,7 +614,7 @@
         },
         {
           "id": "main-2",
-          "at": [0, 5],
+          "at": [0, 9],
           "seat": {
             "on": "top",
             "hand": "centre"
@@ -626,8 +625,8 @@
         }
       ],
       "remarks": [
-        "main-1 (fore) at 0,-7, 5 px from its target row -12: clean, in the middle section",
-        "main-2 (aft) at 0,5, 5 px from its target row 10: clean, in the middle section"
+        "main-1 (fore) at 0,-9, 5 px from its target row -14: clean, in the middle section",
+        "main-2 (aft) at 0,9, 9 px from its target row 18: clean, in the middle section"
       ]
     },
     "hull.union.kestrel": {
@@ -696,22 +695,22 @@
     },
     "hull.union.titan": {
       "spine": 0,
-      "middle": [-22, 21],
+      "middle": [-29, 29],
       "mounts": [
         {
           "id": "main-1",
-          "at": [0, 0],
+          "at": [0, -17],
           "seat": {
             "on": "top",
             "hand": "centre"
           },
           "place": "fore",
-          "level": "anywhere",
+          "level": "clean",
           "promotes": null
         },
         {
           "id": "main-2",
-          "at": [0, 12],
+          "at": [0, 24],
           "seat": {
             "on": "top",
             "hand": "centre"
@@ -722,10 +721,8 @@
         }
       ],
       "remarks": [
-        "main-1 (fore) at 0,0, 14 px from its target row -14: no place in its own half: anywhere in the wider section",
-        "main-1 (fore): its ring covers 6 px of the ward stone (no cleaner place in reach)",
-        "main-2 (aft) at 0,12, 0 px from its target row 12: clean, in the middle section",
-        "main-2 (aft): its ring covers 54 px of the ward stone (no cleaner place in reach)"
+        "main-1 (fore) at 0,-17, 0 px from its target row -17: clean, in the middle section",
+        "main-2 (aft) at 0,24, 5 px from its target row 19: clean, in the middle section"
       ]
     },
     "hull.union.worldbreaker": {
@@ -805,37 +802,37 @@
     },
     "hull.vela.nomad": {
       "spine": 0,
-      "middle": [-21, 17],
+      "middle": [-27, 26],
       "mounts": [
         {
-          "id": "main-1",
-          "at": [0, -10],
+          "id": "weapon-4",
+          "at": [0, 3],
           "seat": {
             "on": "top",
             "hand": "centre"
           },
           "place": "fore",
           "level": "clean",
-          "promotes": null
+          "promotes": {
+            "kind": "slot",
+            "id": "weapon-4"
+          }
         },
         {
-          "id": "weapon-4",
-          "at": [0, 2],
+          "id": "main-1",
+          "at": [0, 20],
           "seat": {
             "on": "top",
             "hand": "centre"
           },
           "place": "aft",
           "level": "clean",
-          "promotes": {
-            "kind": "slot",
-            "id": "weapon-4"
-          }
+          "promotes": null
         }
       ],
       "remarks": [
-        "main-1 (fore) at 0,-10, 1 px from its target row -11: clean, in the middle section",
-        "main-2 (aft): the owner's gun weapon-4, a turret on the spine at 0,2, becomes the main mount in place (in the middle section)"
+        "main-1 (fore): the owner's gun weapon-4, a turret on the spine at 0,3, becomes the main mount in place (in the middle section)",
+        "main-2 (aft) at 0,20, 0 px from its target row 20: clean, in the middle section"
       ]
     },
     "hull.vela.pipit": {

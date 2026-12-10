@@ -1,0 +1,48 @@
+hull.union.dredger: 8 parts (core, cutterL, cutterR, cutterC, hopperL, hopperR, bellsL, bellsR), pad 2 px, 7 vents, mode shift 900 ms, settle 0.6 px
+rest pose vs atlas sprite: identical
+continuous / rest: rest
+continuous / accelerating: hopperL dy-1
+continuous / braking: hopperL dy-1; hopperR dy-1
+continuous / turn left: hopperL dx+1
+continuous / turn right: hopperL dx-1
+continuous / vectoring: hopperL dx-1 dy-1; hopperR dy-1; bellsL lean+1; bellsR lean+1
+continuous / strafe right: hopperL dx-2; hopperR dx-1
+continuous / heat 70: no part answers on this ship
+continuous / heat shimmer: no part answers on this ship
+continuous / hold full: hopperL dy+1; hopperR dy+1
+continuous / arcshell refill: no part answers on this ship
+continuous / target lock: no part answers on this ship
+continuous / boarding: no part answers on this ship
+continuous / damaged: hopperL dy+1
+modes / cruise: hopperL dy-1; hopperR dy-1 [mode cruise]
+modes / combat settle: no part answers on this ship
+modes / combat: no part answers on this ship
+modes / mining: cutterL dy-2; cutterR dy-1; cutterC dy-2; hopperL dx-1; hopperR dx+1 [mode mining]
+modes / mining pulse: cutterL dy-1; cutterR dy-1; cutterC dy-2; hopperL dx-1; hopperR dx+1 [mode mining]
+modes / scan: no part answers on this ship
+modes / dock: no part answers on this ship
+modes / warp: no part answers on this ship
+modes / warp unfolding: no part answers on this ship
+modes / park: hopperL dy+1; hopperR dy+1 [mode park]
+reflexes / recoil: no part answers on this ship
+reflexes / missile: no part answers on this ship
+reflexes / hit: hopperL dx-1
+reflexes / near miss: no part answers on this ship
+reflexes / rock shudder: cutterL dy+1
+reflexes / cast: no part answers on this ship
+reflexes / dodge right: rest; puffs 2 px
+reflexes / boost: bellsL dy+1; bellsR dy+1
+reflexes / shell breaks: cutterL dx-1; cutterC dx-1
+puffs / strafe puffs: rest; puffs 4 px
+puffs / turn start: rest; puffs 4 px
+puffs / retro: hopperL dy-1; hopperR dy-1; puffs 3 px
+puffs / venting: rest; puffs 7 px
+puffs / ready click: rest; puffs 4 px
+reduce motion combat: rest
+reduce motion mining: cutterL dy-1; cutterR dy-1; cutterC dy-1; hopperL dx-1; hopperR dx+1
+reduce motion scan: rest
+reduce motion dock: rest
+reduce motion modes: no swing past the mark; 3 of 4 modes equal the full-motion settled frame (the rest differ by a pulse)
+reduce motion reflexes: at most 1 px
+reduce motion puffs: kept (12 pixels at most)
+cracks (hull pixels opened with hull on both sides): moments 0, tour none

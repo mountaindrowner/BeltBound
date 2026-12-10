@@ -1,0 +1,48 @@
+hull.vela.nomad: 10 parts (core, railL, railR, podL, podR, bells, mastL, mastR, cutterL, cutterR), pad 2 px, 4 vents, mode shift 500 ms, settle 0.7 px
+rest pose vs atlas sprite: identical
+continuous / rest: rest
+continuous / accelerating: railL dy+1; podL dy+1; bells flare+1
+continuous / braking: railL dy+1; railR dy+1; podL dy+1; podR dy+1
+continuous / turn left: mastL lean-1
+continuous / turn right: mastL lean+1
+continuous / vectoring: railL dy+1; railR dy+1; podL dy+1; podR dy+1; bells flare+1; mastL lean+1
+continuous / strafe right: rest; puffs 2 px
+continuous / heat 70: no part answers on this ship
+continuous / heat shimmer: no part answers on this ship
+continuous / hold full: railL dy+1; railR dy+1; podL dy+1; podR dy+1
+continuous / arcshell refill: no part answers on this ship
+continuous / target lock: no part answers on this ship
+continuous / boarding: no part answers on this ship
+continuous / damaged: no part answers on this ship
+modes / cruise: railL dy+1; railR dy+1; podL dy+1; podR dy+1; bells flare+1 [mode cruise]
+modes / combat settle: no part answers on this ship
+modes / combat: no part answers on this ship
+modes / mining: cutterL dy-1; cutterR dy-1 [mode mining]
+modes / scan: mastL dy-2 lean+1; mastR dy-1 lean-1 [mode scan]
+modes / scan pulse: mastL dy-2 lean+1; mastR dy-2 lean-1 [mode scan]
+modes / dock: no part answers on this ship
+modes / warp: no part answers on this ship
+modes / warp unfolding: no part answers on this ship
+modes / park: railL dy+1; railR dy+1; podL dy+1; podR dy+1 [mode park]
+reflexes / recoil: no part answers on this ship
+reflexes / missile: no part answers on this ship
+reflexes / hit: mastL dx-1; cutterL dx-1
+reflexes / near miss: no part answers on this ship
+reflexes / rock shudder: mastL dy+1; cutterL dy+1
+reflexes / cast: no part answers on this ship
+reflexes / dodge right: rest; puffs 2 px
+reflexes / boost: bells dy+1
+reflexes / shell breaks: mastL dx-1; cutterL dx-1
+puffs / strafe puffs: rest; puffs 2 px
+puffs / turn start: rest; puffs 2 px
+puffs / retro: railL dy+1; railR dy+1; podL dy+1; podR dy+1; bells flare+1
+puffs / venting: rest; puffs 4 px
+puffs / ready click: rest; puffs 4 px
+reduce motion combat: rest
+reduce motion mining: cutterL dy-1; cutterR dy-1
+reduce motion scan: mastL dy-1 lean+1; mastR dy-1 lean-1
+reduce motion dock: rest
+reduce motion modes: no swing past the mark; 3 of 4 modes equal the full-motion settled frame (the rest differ by a pulse)
+reduce motion reflexes: at most 1 px
+reduce motion puffs: kept (6 pixels at most)
+cracks (hull pixels opened with hull on both sides): moments 0, tour none

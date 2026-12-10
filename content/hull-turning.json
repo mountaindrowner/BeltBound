@@ -5,12 +5,12 @@
   },
   "hulls": {
     "hull.glubbi.hearth": {
-      "lengthPx": 88,
-      "pivotAftPx": 35
+      "lengthPx": 123,
+      "pivotAftPx": 50
     },
     "hull.helix.bastion": {
-      "lengthPx": 84,
-      "pivotAftPx": 35
+      "lengthPx": 118,
+      "pivotAftPx": 47
     },
     "hull.helix.dominion": {
       "lengthPx": 280,
@@ -33,24 +33,24 @@
       "pivotAftPx": 25
     },
     "hull.klykk.atlas": {
-      "lengthPx": 97,
-      "pivotAftPx": 38
+      "lengthPx": 134,
+      "pivotAftPx": 54
     },
     "hull.meridian.meridian-one": {
       "lengthPx": 246,
       "pivotAftPx": 99
     },
     "hull.meridian.reliquary": {
-      "lengthPx": 86,
-      "pivotAftPx": 34
+      "lengthPx": 121,
+      "pivotAftPx": 48
     },
     "hull.pelagi.manta": {
       "lengthPx": 74,
       "pivotAftPx": 35
     },
     "hull.ragline.chimera": {
-      "lengthPx": 90,
-      "pivotAftPx": 35
+      "lengthPx": 126,
+      "pivotAftPx": 51
     },
     "hull.ragline.gnat": {
       "lengthPx": 26,
@@ -81,16 +81,16 @@
       "pivotAftPx": 17
     },
     "hull.union.dredger": {
-      "lengthPx": 81,
-      "pivotAftPx": 32
+      "lengthPx": 115,
+      "pivotAftPx": 46
     },
     "hull.union.forge-ark": {
       "lengthPx": 252,
       "pivotAftPx": 98
     },
     "hull.union.hammerhead": {
-      "lengthPx": 94,
-      "pivotAftPx": 37
+      "lengthPx": 130,
+      "pivotAftPx": 52
     },
     "hull.union.kestrel": {
       "lengthPx": 48,
@@ -105,8 +105,8 @@
       "pivotAftPx": 32
     },
     "hull.union.titan": {
-      "lengthPx": 107,
-      "pivotAftPx": 42
+      "lengthPx": 146,
+      "pivotAftPx": 58
     },
     "hull.union.worldbreaker": {
       "lengthPx": 269,
@@ -121,8 +121,8 @@
       "pivotAftPx": 18
     },
     "hull.vela.nomad": {
-      "lengthPx": 96,
-      "pivotAftPx": 36
+      "lengthPx": 133,
+      "pivotAftPx": 53
     },
     "hull.vela.pipit": {
       "lengthPx": 34,

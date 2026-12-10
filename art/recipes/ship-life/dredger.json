@@ -17,39 +17,39 @@
     {
       "id": "cutterL",
       "note": "The port cutter on the rig (a mining tool rides it). Signature, mining: it drives a pixel forward and pounds a pixel more and back, first of the three. It rings on a rock. A retro puff from its housing.",
-      "rects": [[7, 4, 16, 13]],
+      "rects": [[9, 6, 22, 22]],
       "mirror": "cutterR",
       "mirrorLagMs": 260,
       "z": 1,
-      "pivot": [12, 14],
+      "pivot": [16, 22],
       "max": 2,
       "gap": "stretch",
       "bump": 1,
       "modes": { "mining": { "dy": -1, "pulse": { "move": { "dy": -1 }, "periodMs": 400 } } },
-      "vents": [{ "at": [11, 4], "dir": "fore", "size": 1 }]
+      "vents": [{ "at": [15, 7], "dir": "fore", "size": 1 }]
     },
     {
       "id": "cutterC",
       "note": "The centre cutter with the stone cradle (the bow tool and the beam ride it): as the side ones, between them in the roll. A retro puff from its tip.",
-      "rects": [[27, 1, 36, 13]],
+      "rects": [[37, 2, 50, 21]],
       "lagMs": 130,
       "z": 1,
-      "pivot": [32, 14],
+      "pivot": [44, 22],
       "max": 2,
       "gap": "stretch",
       "bump": 1,
       "modes": { "mining": { "dy": -1, "pulse": { "move": { "dy": -1 }, "periodMs": 400 } } },
-      "vents": [{ "at": [31, 1], "dir": "fore", "size": 1 }]
+      "vents": [{ "at": [43, 3], "dir": "fore", "size": 1 }]
     },
     {
       "id": "hopperL",
       "note": "The port ore hopper on its three struts (the side guns ride it): heavy with ore, so it answers late. Pushes a pixel forward speeding up and back slowing down, swings out of a turn, rolls away from a slide, sags a pixel as the hold fills, knocks on a hit and a rock; badly damaged it hangs off its struts. Mining, it braces a pixel out to take the ore; parked, it settles on its struts. Side puffs fore and aft on its outer face.",
-      "rects": [[3, 24, 15, 59]],
+      "rects": [[3, 34, 22, 86]],
       "mirror": "hopperR",
       "mirrorLagMs": 80,
       "lagMs": 200,
       "z": 1,
-      "pivot": [9, 42],
+      "pivot": [13, 60],
       "max": 2,
       "gap": "stretch",
       "surge": { "dy": -1 },
@@ -65,18 +65,18 @@
         "park": { "dy": 1 }
       },
       "vents": [
-        { "at": [3, 30], "dir": "left", "size": 2 },
-        { "at": [3, 52], "dir": "left", "size": 2 }
+        { "at": [4, 43], "dir": "left", "size": 2 },
+        { "at": [4, 74], "dir": "left", "size": 2 }
       ]
     },
     {
       "id": "bellsL",
       "note": "The port bank of three thrusters: they gimbal together a pixel toward a turn under thrust (the mouths swing from the stern block) and kick back on a boost.",
-      "rects": [[6, 77, 29, 81]],
+      "rects": [[9, 110, 39, 116]],
       "mirror": "bellsR",
       "lagMs": 40,
       "z": 1,
-      "pivot": [17, 76],
+      "pivot": [24, 109],
       "max": 1,
       "gap": "stretch",
       "vector": { "lean": 1 },

@@ -39,6 +39,24 @@ Owner, 2026-12-10: "Yes keep going. The largest ships also need a bit more detai
 
 ### Not verified
 - Nobody has played it; not on a device. `npm run qa:capture` not run (per brief). A held rock has not been seen in a running game: nothing can grab one until ticket 3 (UI and tester); the jaws are shown composed through the same rig in `worldbreaker-jaws-*.png` and unit-tested. Docking the Dominion only checked by the content rules and tests. Still open from ticket 2: chips and cracks on the held rock, cradle sounds, collision grown forward with a rock held (domain).
+## 2026-12-10 — M7-SHIP-SCALE-HEAVY: the other nine heavy hulls redrawn bigger, more detail on all ten
+
+Owner, 2026-12-10: "Yes keep going. The largest ships also need a bit more detailing so they're not too blocky and plain." Branch `m7-ship-scale-heavy` (from `claude/optimistic-newton-c2ems9`, 89c8b7c). Nothing in `src/`, no save schema change. Evidence: `docs/testing/evidence/m7-ship-scale-heavy/README.md`.
+
+- **Redrawn, candidate:** Dredger 81 → 115 px, Bastion 84 → 118, Reliquary 86 → 121, Hearth 88 → 123, Chimera 90 → 126, Hammerhead 94 → 130, Nomad 96 → 133, Atlas 97 → 134, Titan 107 → 146. Each is a new recipe at the same pixel size, keeps its silhouette and parts, and has a detailing pass (seams, plate layers, hatches, vents and louvres, lit ports, pipes, armour edges, docking points; checker fills replaced by structure; no noise or dither). The Specter keeps its pilot length (104) and gets the same detailing pass.
+- **What follows the hull:** gun marks are scaled (`RESIZED_MARKS`), then plans, main mounts, arcs and turning are regenerated, for these nine hulls' entries only. Same slot ids, counts and mount kinds. The Hammerhead's owner rack seats move to the new end walls; the Reliquary's extras are now port and starboard guns by the plain rules (same kinds as before). Collision grows with the length (47/45/39/45/48/53/42/47/58). The Breaker goes 30 → 42, the arcshell frigate 32 → 45, Kade's contact 34 → 48. Docks are unchanged (the widest hull is still 78).
+- **Ship life re-cut** on the new pixels for the nine (`art/recipes/ship-life/<hull>.json`), with the same parts, moves and signatures. The Specter's manifest is unchanged.
+- **Tools:** `tools/qa/m7-ship-scale-heavy-capture.ts` (new: in the combat tester, the starter ship against the Breaker and against the arcshell frigate, and the player in the Titan).
+
+### Verified
+- `npm run art:compile -- --update-hashes` (280 images, 731 atlas sprites). `npm run check`: validate:repo, typecheck, lint, validate:content and art:compile pass. Tests: 1798/1803 under load (load about 8 on 4 cores, other batches running). The 5 failures were all timeouts (4 at 5 s, 1 at 30 s) in `chapter2`, `chapter5` and `ship-life`. Each passed when rerun alone: ship-life 33/33; chapter 2 and 5 39/39 with a 60 s limit. `npm run validate:repo`, and `npm run build` (the usual chunk-size warning).
+- Updated tests: `hardpoint-seat` (the Hammerhead's rack seam rows 46..50; the Reliquary's extras are no longer "converted", and their port/starboard kinds are asserted directly).
+- `node tools/qa/ship-life-sheet.ts` on all ten: rest pose identical to the atlas sprite, 0 cracks (moments and tour), no part comes away, no holes.
+- In game (production build, headless Chromium, 1280x720, combat tester): the Breaker, the arcshell frigate and the Titan are drawn at their new size, the canvas stays 640x270, and there are no console errors.
+- `npm run art:review` was run. Its sheets (fleet, M0, catalogue) show the new hulls but were put back and are not committed, so the three parallel batches do not conflict on binary files. The lead can regenerate them after merging. `art/review/portrait-candidates.png` was restored.
+
+### Not verified
+- Nobody has played it, and it has not run on a device. `npm run qa:capture` was not run, per the brief. The new art has only been judged by the agent at 1x and 4x. Stations stay their old size, so the heavies are now longer than Dock Nine's sprite (the separate station-scale question). Docking with a 146 px Titan was not seen in the game; only the content dock rule passed.
 
 ## 2026-12-10 — merged M7-WORLDBREAKER-02 ticket 1 (rock capture rules, save schema 35)
 - Merged `m7-worldbreaker-rules` (d605296) on top of the resize pilot; STATUS and DECISIONS conflicts kept both sides; `content/hulls.json` merged cleanly (the Worldbreaker's grip beside the pilot's new collision sizes). `npm run check` 1803/1803 on an idle machine, `validate:repo`, `art:compile` and `npm run build` pass. Pushed. Save schema is 35.

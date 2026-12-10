@@ -749,7 +749,7 @@
       "class": "H",
       "sprite": "hull.union.dredger",
       "price": 22000,
-      "collisionRadius": 33,
+      "collisionRadius": 47,
       "description": "Union Works deep miner: two cutters on a forward rig and bunkers for what they bring up.",
       "base": {
         "cargo": 180,
@@ -762,18 +762,18 @@
         {
           "id": "mining-1",
           "type": "mining",
-          "at": [-23, -32]
+          "at": [-32, -47]
         },
         {
           "id": "mining-2",
           "type": "mining",
-          "at": [23, -32]
+          "at": [32, -47]
         },
         {
           "id": "weapon-1",
           "type": "weapon",
           "mount": "port",
-          "at": [-30, -3],
+          "at": [-42, -4],
           "seat": {
             "on": "port"
           }
@@ -782,7 +782,7 @@
           "id": "weapon-2",
           "type": "weapon",
           "mount": "starboard",
-          "at": [30, -3],
+          "at": [42, -4],
           "seat": {
             "on": "starboard"
           }
@@ -791,7 +791,7 @@
           "id": "weapon-3",
           "type": "weapon",
           "mount": "port",
-          "at": [-30, 15],
+          "at": [-42, 23],
           "seat": {
             "on": "port"
           }
@@ -800,7 +800,7 @@
           "id": "weapon-4",
           "type": "weapon",
           "mount": "starboard",
-          "at": [30, 15],
+          "at": [42, 23],
           "seat": {
             "on": "starboard"
           }
@@ -809,7 +809,7 @@
           "id": "main-1",
           "type": "weapon",
           "mount": "main",
-          "at": [0, 2],
+          "at": [0, -4],
           "seat": {
             "on": "top",
             "hand": "centre"
@@ -819,7 +819,7 @@
           "id": "main-2",
           "type": "weapon",
           "mount": "main",
-          "at": [0, 26],
+          "at": [0, 12],
           "seat": {
             "on": "top",
             "hand": "centre"
@@ -842,7 +842,7 @@
         {
           "id": "extra-1",
           "mount": "turret",
-          "at": [-7, -9],
+          "at": [-9, -13],
           "size": "L",
           "seat": {
             "on": "top",
@@ -852,7 +852,7 @@
         {
           "id": "extra-2",
           "mount": "turret",
-          "at": [7, -9],
+          "at": [9, -13],
           "size": "L",
           "seat": {
             "on": "top",
@@ -862,7 +862,7 @@
         {
           "id": "extra-3",
           "mount": "turret",
-          "at": [-7, 15],
+          "at": [-9, 21],
           "size": "L",
           "seat": {
             "on": "top",
@@ -872,7 +872,7 @@
         {
           "id": "extra-4",
           "mount": "turret",
-          "at": [7, 15],
+          "at": [9, 21],
           "size": "L",
           "seat": {
             "on": "top",
@@ -889,7 +889,7 @@
       "class": "H",
       "sprite": "hull.klykk.atlas",
       "price": 38000,
-      "collisionRadius": 34,
+      "collisionRadius": 47,
       "description": "Klykk Foundries heavy hauler: three jointed arms, each gripping a container stack. Every arm is a separate contract.",
       "base": {
         "cargo": 580,
@@ -902,18 +902,18 @@
         {
           "id": "mining-1",
           "type": "mining",
-          "at": [-8, -46]
+          "at": [-11, -64]
         },
         {
           "id": "mining-2",
           "type": "mining",
-          "at": [8, -46]
+          "at": [11, -64]
         },
         {
           "id": "weapon-1",
           "type": "weapon",
           "mount": "port",
-          "at": [-16, -8],
+          "at": [-21, -10],
           "seat": {
             "on": "port"
           }
@@ -922,7 +922,7 @@
           "id": "weapon-2",
           "type": "weapon",
           "mount": "starboard",
-          "at": [16, -8],
+          "at": [21, -10],
           "seat": {
             "on": "starboard"
           }
@@ -941,7 +941,7 @@
           "id": "main-2",
           "type": "weapon",
           "mount": "main",
-          "at": [0, 19],
+          "at": [0, 27],
           "seat": {
             "on": "top",
             "hand": "centre"
@@ -968,7 +968,7 @@
         {
           "id": "extra-1",
           "mount": "turret",
-          "at": [-24, 26],
+          "at": [-33, 36],
           "size": "L",
           "seat": {
             "on": "top",
@@ -978,7 +978,7 @@
         {
           "id": "extra-2",
           "mount": "turret",
-          "at": [24, 26],
+          "at": [33, 36],
           "size": "L",
           "seat": {
             "on": "top",
@@ -1080,7 +1080,7 @@
       "class": "H",
       "sprite": "hull.union.hammerhead",
       "price": 56000,
-      "collisionRadius": 38,
+      "collisionRadius": 53,
       "description": "Union Works industrial cutter: four tools across a hammer-shaped head.",
       "base": {
         "cargo": 400,
@@ -1093,48 +1093,46 @@
         {
           "id": "mining-1",
           "type": "mining",
-          "at": [-25, -44]
+          "at": [-34, -61]
         },
         {
           "id": "mining-2",
           "type": "mining",
-          "at": [-11, -44]
+          "at": [-15, -61]
         },
         {
           "id": "mining-3",
           "type": "mining",
-          "at": [11, -44]
+          "at": [15, -61]
         },
         {
           "id": "mining-4",
           "type": "mining",
-          "at": [25, -44]
+          "at": [34, -61]
         },
         {
           "id": "weapon-1",
           "type": "weapon",
           "mount": "port",
-          "at": [-37, -33],
+          "at": [-48, -43],
           "seat": {
-            "on": "port",
-            "plate": "short"
+            "on": "port"
           }
         },
         {
           "id": "weapon-2",
           "type": "weapon",
           "mount": "starboard",
-          "at": [37, -33],
+          "at": [48, -43],
           "seat": {
-            "on": "starboard",
-            "plate": "short"
+            "on": "starboard"
           }
         },
         {
           "id": "main-1",
           "type": "weapon",
           "mount": "main",
-          "at": [0, -7],
+          "at": [0, -9],
           "seat": {
             "on": "top",
             "hand": "centre"
@@ -1144,7 +1142,7 @@
           "id": "main-2",
           "type": "weapon",
           "mount": "main",
-          "at": [0, 5],
+          "at": [0, 9],
           "seat": {
             "on": "top",
             "hand": "centre"
@@ -1171,7 +1169,7 @@
         {
           "id": "extra-1",
           "mount": "port",
-          "at": [-22, 5],
+          "at": [-29, 7],
           "size": "L",
           "seat": {
             "on": "port"
@@ -1180,7 +1178,7 @@
         {
           "id": "extra-2",
           "mount": "starboard",
-          "at": [22, 5],
+          "at": [29, 7],
           "size": "L",
           "seat": {
             "on": "starboard"
@@ -1189,7 +1187,7 @@
         {
           "id": "extra-3",
           "mount": "port",
-          "at": [-30, 34],
+          "at": [-43, 48],
           "size": "L",
           "seat": {
             "on": "port"
@@ -1198,7 +1196,7 @@
         {
           "id": "extra-4",
           "mount": "starboard",
-          "at": [30, 34],
+          "at": [43, 48],
           "size": "L",
           "seat": {
             "on": "starboard"
@@ -1214,7 +1212,7 @@
       "class": "H",
       "sprite": "hull.glubbi.hearth",
       "price": 65000,
-      "collisionRadius": 32,
+      "collisionRadius": 45,
       "description": "Glubbi Fluidworks mobile refinery: furnaces and coolant tanks you can see into, radiators like wings.",
       "base": {
         "cargo": 480,
@@ -1227,18 +1225,18 @@
         {
           "id": "mining-1",
           "type": "mining",
-          "at": [-25, -43]
+          "at": [-35, -59]
         },
         {
           "id": "mining-2",
           "type": "mining",
-          "at": [25, -43]
+          "at": [35, -59]
         },
         {
           "id": "weapon-1",
           "type": "weapon",
           "mount": "port",
-          "at": [-33, -41],
+          "at": [-45, -56],
           "seat": {
             "on": "port",
             "plate": "short"
@@ -1248,7 +1246,7 @@
           "id": "weapon-2",
           "type": "weapon",
           "mount": "starboard",
-          "at": [33, -41],
+          "at": [45, -56],
           "seat": {
             "on": "starboard",
             "plate": "short"
@@ -1258,7 +1256,7 @@
           "id": "weapon-3",
           "type": "weapon",
           "mount": "turret",
-          "at": [-18, -9],
+          "at": [-25, -13],
           "seat": {
             "on": "top",
             "hand": "centre"
@@ -1268,7 +1266,7 @@
           "id": "weapon-4",
           "type": "weapon",
           "mount": "turret",
-          "at": [18, -9],
+          "at": [25, -13],
           "seat": {
             "on": "top",
             "hand": "centre"
@@ -1278,7 +1276,7 @@
           "id": "weapon-5",
           "type": "weapon",
           "mount": "turret",
-          "at": [-7, 19],
+          "at": [-7, 27],
           "seat": {
             "on": "top",
             "hand": "centre"
@@ -1288,7 +1286,7 @@
           "id": "weapon-6",
           "type": "weapon",
           "mount": "turret",
-          "at": [7, 19],
+          "at": [7, 27],
           "seat": {
             "on": "top",
             "hand": "centre"
@@ -1298,7 +1296,7 @@
           "id": "main-1",
           "type": "weapon",
           "mount": "main",
-          "at": [0, 1],
+          "at": [0, -3],
           "seat": {
             "on": "top",
             "hand": "centre"
@@ -1308,7 +1306,7 @@
           "id": "main-2",
           "type": "weapon",
           "mount": "main",
-          "at": [0, 30],
+          "at": [0, 16],
           "seat": {
             "on": "top",
             "hand": "centre"
@@ -1339,7 +1337,7 @@
         {
           "id": "extra-1",
           "mount": "port",
-          "at": [-33, 18],
+          "at": [-47, 26],
           "size": "L",
           "seat": {
             "on": "port"
@@ -1348,7 +1346,7 @@
         {
           "id": "extra-2",
           "mount": "starboard",
-          "at": [33, 18],
+          "at": [47, 26],
           "size": "L",
           "seat": {
             "on": "starboard"
@@ -1364,7 +1362,7 @@
       "class": "H",
       "sprite": "hull.union.titan",
       "price": 125000,
-      "collisionRadius": 42,
+      "collisionRadius": 58,
       "description": "Union Works bulk excavator. Four excavation tools and a hold the size of a small station.",
       "base": {
         "cargo": 850,
@@ -1377,28 +1375,28 @@
         {
           "id": "mining-1",
           "type": "mining",
-          "at": [-28, -50]
+          "at": [-38, -68]
         },
         {
           "id": "mining-2",
           "type": "mining",
-          "at": [28, -50]
+          "at": [38, -68]
         },
         {
           "id": "mining-3",
           "type": "mining",
-          "at": [-4, -49]
+          "at": [-3, -67]
         },
         {
           "id": "mining-4",
           "type": "mining",
-          "at": [4, -49]
+          "at": [3, -67]
         },
         {
           "id": "weapon-1",
           "type": "weapon",
           "mount": "port",
-          "at": [-40, -41],
+          "at": [-54, -54],
           "seat": {
             "on": "port"
           }
@@ -1407,7 +1405,7 @@
           "id": "weapon-2",
           "type": "weapon",
           "mount": "starboard",
-          "at": [40, -41],
+          "at": [54, -54],
           "seat": {
             "on": "starboard"
           }
@@ -1416,7 +1414,7 @@
           "id": "weapon-3",
           "type": "weapon",
           "mount": "turret",
-          "at": [-7, -11],
+          "at": [-7, -35],
           "seat": {
             "on": "top",
             "hand": "centre"
@@ -1426,7 +1424,7 @@
           "id": "weapon-4",
           "type": "weapon",
           "mount": "turret",
-          "at": [7, -11],
+          "at": [7, -35],
           "seat": {
             "on": "top",
             "hand": "centre"
@@ -1436,7 +1434,7 @@
           "id": "weapon-5",
           "type": "weapon",
           "mount": "turret",
-          "at": [-7, 38],
+          "at": [-7, 52],
           "seat": {
             "on": "top",
             "hand": "centre"
@@ -1446,7 +1444,7 @@
           "id": "weapon-6",
           "type": "weapon",
           "mount": "turret",
-          "at": [7, 38],
+          "at": [7, 52],
           "seat": {
             "on": "top",
             "hand": "centre"
@@ -1456,7 +1454,7 @@
           "id": "main-1",
           "type": "weapon",
           "mount": "main",
-          "at": [0, 0],
+          "at": [0, -17],
           "seat": {
             "on": "top",
             "hand": "centre"
@@ -1466,7 +1464,7 @@
           "id": "main-2",
           "type": "weapon",
           "mount": "main",
-          "at": [0, 12],
+          "at": [0, 24],
           "seat": {
             "on": "top",
             "hand": "centre"
@@ -2033,7 +2031,7 @@
       "class": "H",
       "sprite": "hull.helix.bastion",
       "price": 72000,
-      "collisionRadius": 32,
+      "collisionRadius": 45,
       "description": "Helix Forge defence frigate: an arcwall with five gun batteries and a forward arcshell projector.",
       "acquisition": {
         "kind": "shop"
@@ -2050,7 +2048,7 @@
           "id": "weapon-1",
           "type": "weapon",
           "mount": "turret",
-          "at": [0, -26],
+          "at": [0, -37],
           "seat": {
             "on": "top",
             "hand": "centre"
@@ -2060,7 +2058,7 @@
           "id": "weapon-2",
           "type": "weapon",
           "mount": "port",
-          "at": [-17, -19],
+          "at": [-22, -27],
           "seat": {
             "on": "port"
           }
@@ -2069,7 +2067,7 @@
           "id": "weapon-3",
           "type": "weapon",
           "mount": "starboard",
-          "at": [17, -19],
+          "at": [22, -27],
           "seat": {
             "on": "starboard"
           }
@@ -2078,25 +2076,27 @@
           "id": "weapon-4",
           "type": "weapon",
           "mount": "port",
-          "at": [-23, -9],
+          "at": [-31, -15],
           "seat": {
-            "on": "port"
+            "on": "port",
+            "plate": "short"
           }
         },
         {
           "id": "weapon-5",
           "type": "weapon",
           "mount": "starboard",
-          "at": [23, -9],
+          "at": [31, -15],
           "seat": {
-            "on": "starboard"
+            "on": "starboard",
+            "plate": "short"
           }
         },
         {
           "id": "main-1",
           "type": "weapon",
           "mount": "main",
-          "at": [0, -3],
+          "at": [0, -4],
           "seat": {
             "on": "top",
             "hand": "centre"
@@ -2106,7 +2106,7 @@
           "id": "main-2",
           "type": "weapon",
           "mount": "main",
-          "at": [0, 28],
+          "at": [0, 38],
           "seat": {
             "on": "top",
             "hand": "centre"
@@ -2133,7 +2133,7 @@
         {
           "id": "extra-1",
           "mount": "turret",
-          "at": [-7, 16],
+          "at": [-10, 22],
           "size": "L",
           "seat": {
             "on": "top",
@@ -2143,7 +2143,7 @@
         {
           "id": "extra-2",
           "mount": "turret",
-          "at": [7, 16],
+          "at": [10, 22],
           "size": "L",
           "seat": {
             "on": "top",
@@ -2160,7 +2160,7 @@
       "class": "H",
       "sprite": "hull.vela.nomad",
       "price": 78000,
-      "collisionRadius": 30,
+      "collisionRadius": 42,
       "description": "Vela Dynamics expedition cruiser: crew section, survey masts, two mining tools and a long cargo spine. A home for long trips.",
       "acquisition": {
         "kind": "shop"
@@ -2176,18 +2176,18 @@
         {
           "id": "mining-1",
           "type": "mining",
-          "at": [-15, -30]
+          "at": [-21, -42]
         },
         {
           "id": "mining-2",
           "type": "mining",
-          "at": [15, -30]
+          "at": [21, -42]
         },
         {
           "id": "weapon-1",
           "type": "weapon",
           "mount": "turret",
-          "at": [0, -22],
+          "at": [0, -30],
           "seat": {
             "on": "top",
             "hand": "centre"
@@ -2197,27 +2197,25 @@
           "id": "weapon-2",
           "type": "weapon",
           "mount": "port",
-          "at": [-27, -14],
+          "at": [-37, -16],
           "seat": {
-            "on": "port",
-            "plate": "short"
+            "on": "port"
           }
         },
         {
           "id": "weapon-3",
           "type": "weapon",
           "mount": "starboard",
-          "at": [27, -14],
+          "at": [37, -16],
           "seat": {
-            "on": "starboard",
-            "plate": "short"
+            "on": "starboard"
           }
         },
         {
           "id": "weapon-4",
           "type": "weapon",
           "mount": "main",
-          "at": [0, 2],
+          "at": [0, 3],
           "seat": {
             "on": "top",
             "hand": "centre"
@@ -2227,7 +2225,7 @@
           "id": "main-1",
           "type": "weapon",
           "mount": "main",
-          "at": [0, -10],
+          "at": [0, 20],
           "seat": {
             "on": "top",
             "hand": "centre"
@@ -2263,7 +2261,7 @@
       "class": "H",
       "sprite": "hull.ragline.chimera",
       "price": 100000,
-      "collisionRadius": 34,
+      "collisionRadius": 48,
       "description": "Ragline monster hunter: harpoon booms, a ram prow and trophy plates. Built to bring down what lives between the stars.",
       "acquisition": {
         "kind": "shop"
@@ -2279,18 +2277,18 @@
         {
           "id": "mining-1",
           "type": "mining",
-          "at": [-17, -42]
+          "at": [-23, -59]
         },
         {
           "id": "mining-2",
           "type": "mining",
-          "at": [19, -35]
+          "at": [28, -49]
         },
         {
           "id": "weapon-1",
           "type": "weapon",
           "mount": "turret",
-          "at": [-8, -7],
+          "at": [-13, -10],
           "seat": {
             "on": "top",
             "hand": "centre"
@@ -2300,7 +2298,7 @@
           "id": "weapon-2",
           "type": "weapon",
           "mount": "turret",
-          "at": [11, -7],
+          "at": [17, -10],
           "seat": {
             "on": "top",
             "hand": "centre"
@@ -2310,7 +2308,7 @@
           "id": "main-1",
           "type": "weapon",
           "mount": "main",
-          "at": [-1, -24],
+          "at": [1, -12],
           "seat": {
             "on": "top",
             "hand": "centre"
@@ -2320,7 +2318,7 @@
           "id": "extra-1",
           "type": "weapon",
           "mount": "main",
-          "at": [5, 14],
+          "at": [7, 20],
           "seat": {
             "on": "top",
             "hand": "centre"
@@ -2347,7 +2345,7 @@
         {
           "id": "extra-2",
           "mount": "turret",
-          "at": [-4, 23],
+          "at": [-3, 29],
           "size": "L",
           "seat": {
             "on": "top",
@@ -2364,7 +2362,7 @@
       "class": "H",
       "sprite": "hull.meridian.reliquary",
       "price": 110000,
-      "collisionRadius": 28,
+      "collisionRadius": 39,
       "description": "Meridian Legacy science ship: rings and floating slabs around a core held by nothing visible. Restored from a vault wreck.",
       "acquisition": {
         "kind": "shop"
@@ -2380,13 +2378,13 @@
         {
           "id": "mining-1",
           "type": "mining",
-          "at": [0, -40]
+          "at": [0, -56]
         },
         {
           "id": "weapon-1",
           "type": "weapon",
           "mount": "main",
-          "at": [0, -27],
+          "at": [0, -37],
           "seat": {
             "on": "top",
             "hand": "centre"
@@ -2396,7 +2394,7 @@
           "id": "weapon-2",
           "type": "weapon",
           "mount": "port",
-          "at": [-31, -17],
+          "at": [-43, -19],
           "seat": {
             "on": "port"
           }
@@ -2405,7 +2403,7 @@
           "id": "weapon-3",
           "type": "weapon",
           "mount": "starboard",
-          "at": [31, -17],
+          "at": [43, -19],
           "seat": {
             "on": "starboard"
           }
@@ -2414,7 +2412,7 @@
           "id": "main-1",
           "type": "weapon",
           "mount": "main",
-          "at": [0, -4],
+          "at": [0, -2],
           "seat": {
             "on": "top",
             "hand": "centre"
@@ -2449,7 +2447,7 @@
         {
           "id": "extra-1",
           "mount": "port",
-          "at": [-5, 25],
+          "at": [-4, 35],
           "size": "L",
           "seat": {
             "on": "fore"
@@ -2458,7 +2456,7 @@
         {
           "id": "extra-2",
           "mount": "starboard",
-          "at": [5, 25],
+          "at": [4, 35],
           "size": "L",
           "seat": {
             "on": "fore",

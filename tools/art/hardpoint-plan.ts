@@ -81,8 +81,9 @@ export const UNMARKED_MINING_KEPT: Readonly<Record<string, number>> = { 'hull.un
  *   keeps its starboard prong; extra-1 becomes the port prong's gun (a port mount: it takes what it took as a turret)
  *   and extra-2 the centred turret, so the hull keeps one built-in gun and two extra spots.
  * - Hammerhead (third send): missile racks built into the two ends of the rear bar, flush with its outer edge and
- *   mirrored: extra-3 and extra-4 become port and starboard mounts on the bar's end walls (rows 30..38), the base
- *   centred on each wall so a rack set in there fills the bar's end.
+ *   mirrored: extra-3 and extra-4 become port and starboard mounts on the bar's end walls (rows 30..38; rows 42..54
+ *   since the M7-SHIP-SCALE-HEAVY redraw, seams carried to the new walls), the base centred on each wall so a rack set
+ *   in there fills the bar's end.
  * - Meridian One (owner, 2026-12-07): the two nose guns go on the two flat side faces of the nose (its widest run,
  *   rows -59..-54, outline columns -10 and 9) as an exact mirrored pair of side guns, flush long plates at the face's
  *   front end, barrels forward at rest. The rules stacked them as two turrets on the mirror line, which read cramped;
@@ -96,8 +97,8 @@ export const OWNER_SEATS: Readonly<Record<string, Readonly<Record<string, OwnerS
     'extra-2': { mount: 'turret', on: 'top', at: [0, 7] },
   },
   'hull.union.hammerhead': {
-    'extra-3': { mount: 'port', on: 'port', seam: [-29, 32] },
-    'extra-4': { mount: 'starboard', on: 'starboard', seam: [28, 32] },
+    'extra-3': { mount: 'port', on: 'port', seam: [-42, 46] },
+    'extra-4': { mount: 'starboard', on: 'starboard', seam: [41, 46] },
   },
   'hull.meridian.meridian-one': {
     'weapon-1': { mount: 'port', on: 'port', seam: [-15, -94] },
@@ -131,6 +132,16 @@ export const RESIZED_MARKS: Readonly<Record<string, { readonly from: number; rea
   'hull.union.forge-ark': { from: 165, to: 252 },
   'hull.union.worldbreaker': { from: 173, to: 269 },
   'hull.helix.dominion': { from: 178, to: 280 },
+  // M7-SHIP-SCALE-HEAVY: the other nine heavy hulls.
+  'hull.helix.bastion': { from: 84, to: 118 },
+  'hull.ragline.chimera': { from: 90, to: 126 },
+  'hull.union.dredger': { from: 81, to: 115 },
+  'hull.meridian.reliquary': { from: 86, to: 121 },
+  'hull.glubbi.hearth': { from: 88, to: 123 },
+  'hull.vela.nomad': { from: 96, to: 133 },
+  'hull.klykk.atlas': { from: 97, to: 134 },
+  'hull.union.hammerhead': { from: 94, to: 130 },
+  'hull.union.titan': { from: 107, to: 146 },
 };
 
 /** A hull's marks carried onto its redrawn art (unchanged for a hull that was not redrawn). */
