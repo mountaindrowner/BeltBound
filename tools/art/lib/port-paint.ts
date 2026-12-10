@@ -4,7 +4,8 @@ import { ART_ROOT } from './build.ts';
 
 /**
  * The shared painter for stations drawn as ports (M7-STATION-PILOT, moved here by M7-STATION-01 so every port's
- * generator draws the same way: tools/art/dock-nine-port.ts, crown-watch-port.ts, crossing-customs-port.ts).
+ * generator draws the same way: tools/art/dock-nine-port.ts, crown-watch-port.ts, crossing-customs-port.ts, and
+ * foundry-port.ts (M7-STATION-02), which uses it through the `Painter` object below).
  *
  * Per pixel a ramp, a normal, a tone offset or a fixed glowing tone, lit once from the upper left and written as an
  * indexed recipe (`emit`). No randomness (wear comes from a fixed `hash`), no external input. One canvas at a time:
@@ -240,7 +241,9 @@ export function toneFor(ramp: string, lam: number, off: number): number {
 
 const CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
 
-export interface Out { id: string; file: string; description: string; x0: number; y0: number; w: number; h: number; pivot: [number, number]; outline: boolean; manufacturer?: string }
+export interface Out { id: string; file: string; description: string; x0: number; y0: number; w: number; h: number; pivot: [number, number]; outline: boolean; manufacturer?: string; species?: string }
+/** The same shape under the name the Foundry's generator uses. */
+export type Emit = Out;
 
 /** Light the canvas once, index it and write it as a station recipe in art/recipes/stations. */
 export function emit(o: Out): void {
@@ -281,6 +284,7 @@ export function emit(o: Out): void {
     description: o.description,
     forward: 'north',
     manufacturer: o.manufacturer ?? 'union',
+    ...(o.species !== undefined ? { species: o.species } : {}),
     size: [o.w, o.h],
     pivot: o.pivot,
     mirror: false,
@@ -292,4 +296,40 @@ export function emit(o: Out): void {
   const path = join(ART_ROOT, 'recipes/stations', o.file);
   writeFileSync(path, `${JSON.stringify(out, null, 2)}\n`);
   console.log(`wrote ${path} (${o.w}x${o.h}, ${charOf.size} colours)`);
+}
+
+const draw = { set, get, clear, shade, glow, line, plate, ball, truss, tube, hazard };
+
+/**
+ * The painter as an object (tools/art/foundry-port.ts destructures its brushes from one). It draws on the same single
+ * canvas as the functions above: `reset` starts a new one, `take` hands the current pixels over, `px` reads them.
+ */
+export class Painter {
+  get px(): Map<string, Px> {
+    return px;
+  }
+
+  reset(): void {
+    fresh();
+  }
+
+  take(): Map<string, Px> {
+    return fresh();
+  }
+
+  readonly set = draw.set;
+  readonly get = draw.get;
+  readonly clear = draw.clear;
+  readonly shade = draw.shade;
+  readonly glow = draw.glow;
+  readonly line = draw.line;
+  readonly plate = draw.plate;
+  readonly ball = draw.ball;
+  readonly truss = draw.truss;
+  readonly tube = draw.tube;
+  readonly hazard = draw.hazard;
+
+  emit(o: Out): void {
+    emit(o);
+  }
 }

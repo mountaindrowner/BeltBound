@@ -1,0 +1,56 @@
+{
+  "id": "station.klykk.foundry-port.clamp",
+  "assetVersion": 1,
+  "kind": "station",
+  "approval": "candidate",
+  "description": "A Foundry cradle's clamp pad (M7-STATION-02): a brass bar with three teeth and an amber lock eye, facing north; its brass ram is drawn live from the cradle's mount. Pivot at the ram's end. Drawn by tools/art/foundry-port.ts (M7-STATION-02); moves in src/render/station-life.ts.",
+  "forward": "north",
+  "manufacturer": "klykk-mutual",
+  "species": "klykk",
+  "size": [
+    11,
+    8
+  ],
+  "pivot": [
+    5,
+    7
+  ],
+  "mirror": false,
+  "outline": {
+    "ramp": "space-navy",
+    "tone": 0
+  },
+  "legend": {
+    "A": {
+      "ramp": "klykk-brass",
+      "tone": 3,
+      "shade": "flat"
+    },
+    "B": {
+      "ramp": "klykk-brass",
+      "tone": 1,
+      "shade": "flat"
+    },
+    "C": {
+      "ramp": "klykk-brass",
+      "tone": 2,
+      "shade": "flat"
+    },
+    "D": {
+      "ramp": "industrial-ochre",
+      "tone": 3,
+      "shade": "flat"
+    }
+  },
+  "rows": [
+    "...........",
+    ".A...A...A.",
+    ".A...A...A.",
+    ".AAAAAAAAB.",
+    ".ACCCCCCCB.",
+    ".ACCCDCCCB.",
+    ".ABBBBBBBB.",
+    "..........."
+  ],
+  "anchors": []
+}

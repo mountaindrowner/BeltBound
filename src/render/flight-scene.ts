@@ -1480,6 +1480,23 @@ export class FlightScene extends Phaser.Scene {
     this.syncStationRigs(tick, now);
   }
 
+  /**
+   * The held rock, sold whole at a berth whose claw takes rocks (M7-STATION-02): handed to that station's rig from
+   * where it sits in the arms, so it does not drift off; the rig draws it into the crusher once the ship leaves.
+   */
+  private handRockToStation(station: string, resource: string): void {
+    const rock = this.heldRock;
+    const berth = this.playerBerth();
+    const rig = this.stationRigs.find((r) => r.station.id === station)?.rig;
+    if (!rock?.visible || berth === null || !rig || rig.rockClawAt(berth) < 0) return;
+    const base = this.deps.game.content.resources.get(resource)?.asteroidSprite;
+    const frames = [rock.frame.name, ...(base === undefined ? [] : [`${base}.medium`, `${base}.small`])].filter((f) => this.deps.registry.sprites[f] !== undefined);
+    if (rig.takeRock(berth, frames, rock.x, rock.y, this.heldRadius)) rock.setVisible(false);
+  }
+
+  /** The held rock's radius as last drawn (the claw that takes it closes round it). */
+  private heldRadius = 0;
+
   /** The berth the player's ship is using: its docking sequence's, or the one it is moored in at a port; else null. */
   private playerBerth(): string | null {
     const state = this.deps.game.state;
@@ -1500,12 +1517,14 @@ export class FlightScene extends Phaser.Scene {
     const size = this.shipMeta?.size ?? [16, 16];
     for (const { rig, station } of this.stationRigs) {
       const mine = state.docking?.station === station.id || state.dockedAt === station.id;
+      // The rock in its arms (a claw takes it, M7-STATION-02); the tugs push the hull where the sequence has it.
+      const rock = state.systems.cradle !== null && this.heldRock?.visible ? { rock: { x: this.heldRock.x, y: this.heldRock.y, r: state.systems.cradle.radius } } : {};
       const player: PlayerAtStation | null = mine
-        ? { berth, kind: state.docking?.kind ?? 'docked', phase: pose?.phase ?? null, u: pose?.u ?? 1, heading: state.docking ? state.docking.berth.heading : state.ship.heading, size, x: pose?.x ?? state.ship.x, y: pose?.y ?? state.ship.y }
+        ? { berth, kind: state.docking?.kind ?? 'docked', phase: pose?.phase ?? null, u: pose?.u ?? 1, heading: state.docking ? state.docking.berth.heading : state.ship.heading, size, x: pose?.x ?? state.ship.x, y: pose?.y ?? state.ship.y, ...rock }
         : null;
       const moored = traffic.filter((t) => t.berth !== undefined && t.berth !== berth).map((t) => ({ berth: t.berth!, heading: t.heading, size: this.deps.registry.sprites[t.sprite]?.size ?? ([16, 16] as const) }));
       const cues = stationCues(rig.kit, { x: station.x, y: station.y, berths: station.berths }, tick / SIM_HZ, this.deps.reducedMotion(), player, traffic.filter((t) => t.depth === 0), moored, (mark) => markHolds(state, mark));
-      rig.update(cues, dt);
+      rig.update(cues, dt, player === null ? null : { ...player, heading: this.ship.rotation }, station.berths.find((b) => b.id === berth)?.kind ?? null);
     }
   }
 
@@ -1810,6 +1829,8 @@ export class FlightScene extends Phaser.Scene {
       }
       if (e.type === 'ScanPulsed') this.pulseAge = 0;
       if (e.type === 'RockReleased' || e.type === 'RockDelivered') this.cradleLet = true;
+      // Sold at a berth with a claw that takes rocks (M7-STATION-02, the Foundry's Hopper): the claw keeps it.
+      if (e.type === 'RockDelivered') this.handRockToStation(e.station, e.resource);
       // Which rack launched each of your missiles (M7-COMBAT-HANDSON: racks launch on a press, not on a beat).
       if (e.type === 'MissileLaunched' && e.from === 'player' && e.gun !== undefined) this.missileGuns.set(e.missile, e.gun);
       // A hostile's missile leaving: its parts take the launch on its next frame (M7-SHIP-LIFE-POLISH).
@@ -3588,6 +3609,7 @@ export class FlightScene extends Phaser.Scene {
     this.drawStasisField(hx, hy, heading, held !== null && at !== null && shown ? held.radius : null);
     if (held !== null && at !== null && shown) {
       this.driftRock = null;
+      this.heldRadius = held.radius;
       const rock: AsteroidState = { id: held.rock, kind: heldKind(held), x: 0, y: 0, radius: held.radius, resource: held.resource, initialYield: held.initialYield, remaining: held.units };
       let frame = rockLook(game.content, held.sector, rock).sprite;
       if (!registry.sprites[frame]) frame = `${game.content.resources.get(held.resource)!.asteroidSprite}.${rock.kind}`;

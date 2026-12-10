@@ -1,5 +1,5 @@
 import type { SectorDef, StationDef } from '../domain/content-types.ts';
-import { hullReach } from '../domain/docking.ts';
+import { hullReach, stationCircles } from '../domain/docking.ts';
 import { STATION_KITS, type StationKit } from './station-life.ts';
 
 /**
@@ -198,7 +198,30 @@ function portPath(st: StationDef, i: number, gx: number, gy: number): (readonly 
     pts.push([st.x + side * (reach + 40), apron[1]]);
     if (passesNear(pts[pts.length - 1]!, [gx, gy], st.x, st.y, reach)) pts.push([st.x + side * (reach + 40), st.y]);
   }
+  // A port whose hangars do not all face its apron (M7-STATION-02, the Foundry's pods face three ways): when that way
+  // round would cross its hull, out from the apron point onto a ring clear of it and round the shorter way to the gate.
+  const legs = [...pts.slice(2), [gx, gy] as const];
+  if (legs.some((p, k) => k > 0 && hullCrossed(st, legs[k - 1]!, p))) return [...pts.slice(0, 3), ...ringRound(st, apron, gx, gy, reach + 40)];
   return pts;
+}
+
+/** Whether the segment p-q passes within a few units of any circle of the station's hull. */
+function hullCrossed(st: StationDef, p: readonly [number, number], q: readonly [number, number]): boolean {
+  return stationCircles(st).some((c) => passesNear(p, q, c.x, c.y, c.radius + 4));
+}
+
+/** Points on a ring of radius `r` round the station, from beside `from` round the shorter way to the gate's bearing. */
+function ringRound(st: StationDef, from: readonly [number, number], gx: number, gy: number, r: number): (readonly [number, number])[] {
+  const a0 = Math.atan2(from[1] - st.y, from[0] - st.x);
+  const a1 = Math.atan2(gy - st.y, gx - st.x);
+  const span = Math.atan2(Math.sin(a1 - a0), Math.cos(a1 - a0));
+  const steps = Math.max(1, Math.ceil(Math.abs(span) / (Math.PI / 4)));
+  const out: (readonly [number, number])[] = [];
+  for (let i = 0; i <= steps; i++) {
+    const a = a0 + (span * i) / steps;
+    out.push([st.x + Math.cos(a) * r, st.y + Math.sin(a) * r]);
+  }
+  return out;
 }
 
 /** Round the station to the gate if the way from `from` passes over it (the side the gate is on). */

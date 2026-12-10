@@ -129,6 +129,8 @@ export class EventNews {
   private readonly spawned = new Map<string, string>();
   /** The held rock whose first chip was told (M7-WORLDBREAKER-03): later chips off the same rock make no toast. */
   private chipped: string | null = null;
+  /** Berth hails told this visit (M7-STATION-02): each once a visit, told again after the next arrival. */
+  private readonly berthHails = new Set<string>();
   /** The state after the last batch read: what the world was like just before the next one (what beat you, M6-FEEL-01). */
   private before: GameState | null = null;
 
@@ -179,6 +181,15 @@ export class EventNews {
       if (e.type === 'Claimed') say(e, state.colonies.length > 1 ? `Claim registered: claim ${state.colonies.length} of ${state.claimSlots}. This rock is yours too.` : 'Claim registered. This rock is yours.');
       if (e.type === 'LaneJumped') say(e, `Lane transit to ${content.systems.get(e.system)!.name}… (${e.fuel} fuel cell${e.fuel === 1 ? '' : 's'} burned)`, 2600, `Lane transit · ${e.fuel} fuel`, 'gate');
       // Arriving, the sector's name shows and fades (M5-HUD-01); the message log keeps the line.
+      // A berth's hail (M7-STATION-02: the Foundry's translator lines), once a visit, as the docking starts.
+      if (e.type === 'SectorChanged') this.berthHails.clear();
+      if (e.type === 'DockingStarted' && e.berth !== null) {
+        const hail = content.sectors.get(state.sectorId)?.stations.find((x) => x.id === e.station)?.berths.find((b) => b.id === e.berth)?.hail ?? null;
+        if (hail !== null && !this.berthHails.has(hail.text)) {
+          this.berthHails.add(hail.text);
+          say(e, hail.text, 4200, hail.short, 'talk');
+        }
+      }
       if (e.type === 'SectorChanged') {
         const to = content.sectors.get(e.to)!;
         out.push({ text: events.some((x) => x.type === 'LaneJumped') ? `Entered ${content.systems.get(to.system)!.name}: ${to.name}` : `Entered ${to.name}`, category: 'discovery', toast: false });

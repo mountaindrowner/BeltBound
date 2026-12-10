@@ -186,7 +186,15 @@ describe('by hand', () => {
   });
 
   it('not too fast, not sideways, not backing out, not a berth for another class', () => {
-    const at = (cls: HullClass, vx: number, vy: number, heading: number): GameState => ({ ...flying(cls, mouth.x, mouth.y), ship: { x: mouth.x, y: mouth.y, vx, vy, heading, throttle: 0, spin: 0 } });
+    // Each ship starts just outside the capture zone and comes into it on its first tick (a ship already in the zone a
+    // tick ago is not caught, M7-STATION-02).
+    const at = (cls: HullClass, vx: number, vy: number, heading: number): GameState => {
+      const speed = Math.hypot(vx, vy);
+      const back = bayOne.captureRadius + Math.min(0.3, speed / SIM_HZ / 2);
+      const x = mouth.x - (vx / speed) * back;
+      const y = mouth.y - (vy / speed) * back;
+      return { ...flying(cls, x, y), ship: { x, y, vx, vy, heading, throttle: 0, spin: 0 } };
+    };
     const capture = (s: GameState): boolean => stepWorld(content, s, { thrust: { x: 0, y: 0 }, brake: false }).state.docking !== null;
     expect(capture(at('S', 0, -20, 0))).toBe(true);
     expect(capture(at('S', 0, -(HAND.maxSpeed + 15), 0))).toBe(false);
@@ -194,6 +202,9 @@ describe('by hand', () => {
     expect(capture(at('S', 0, -20, Math.PI / 2))).toBe(false);
     expect(capture(at('S', 0, 20, 0))).toBe(false);
     expect(capture(at('C', 0, -20, 0))).toBe(false);
+    // Already in the zone a tick ago (as a ship is when its undock ends): not caught, even nose on and moving in.
+    const inside = flying('S', mouth.x, mouth.y);
+    expect(capture({ ...inside, ship: { ...inside.ship, x: mouth.x, y: mouth.y, vx: 0, vy: -20, heading: 0 } })).toBe(false);
   });
 });
 
@@ -359,9 +370,11 @@ describe('content: berths and the rebuilt field', () => {
         const ids = new Set(st.berths.map((b) => b.id));
         for (const id of kitBerths(kit)) expect(ids.has(id), `${st.id}: ${id}`).toBe(true);
         for (const b of st.berths) {
-          // Every berth has a part that answers it: a door for a hangar, clamps otherwise, and a chase or slits to guide.
-          if (b.kind === 'hangar') expect(kit.doors.some((d) => d.berth === b.id), b.id).toBe(true);
-          else expect(kit.clamps.some((c) => c.berth === b.id), b.id).toBe(true);
+          // Every berth has a part that answers it: a door for a hangar, clamps otherwise (or, at the Foundry, a Klykk
+          // claw for either, M7-STATION-02), and a chase or slits to guide.
+          const claw = (kit.claws ?? []).some((c) => c.berth === b.id);
+          if (b.kind === 'hangar') expect(kit.doors.some((d) => d.berth === b.id) || claw, b.id).toBe(true);
+          else expect(kit.clamps.some((c) => c.berth === b.id) || claw, b.id).toBe(true);
           expect(kit.chases.some((c) => c.berth === b.id) || (kit.slits ?? []).some((c) => c.berth === b.id), b.id).toBe(true);
         }
         for (const id of kitSprites(kit)) expect(art.sprites.has(id), id).toBe(true);
@@ -481,7 +494,12 @@ describe('M7-STATION-01: Crown Watch and Crossing Customs as ports', () => {
     const lane = st.berths.find((b) => b.kind === 'lane')!;
     const mx = st.x + lane.mouthX;
     const my = st.y + lane.mouthY;
-    const go = (vx: number, heading: number): boolean => stepWorld(content, { ...at(p, 'S', mx - 4, my, heading), ship: { x: mx - 4, y: my, vx, vy: 0, heading, throttle: 0, spin: 0 } }, { thrust: { x: 0, y: 0 }, brake: false }).state.docking !== null;
+    // Just outside the mouth's capture zone, coming into it on the first tick (a hand dock needs the ship to come in
+    // from outside the zone, M7-STATION-02).
+    const go = (vx: number, heading: number): boolean => {
+      const x = mx - Math.sign(vx) * (lane.captureRadius + 0.3);
+      return stepWorld(content, { ...at(p, 'S', x, my, heading), ship: { x, y: my, vx, vy: 0, heading, throttle: 0, spin: 0 } }, { thrust: { x: 0, y: 0 }, brake: false }).state.docking !== null;
+    };
     expect(go(20, Math.PI / 2)).toBe(true);
     expect(go(-20, Math.PI / 2)).toBe(false);
     expect(go(20, 0)).toBe(false);

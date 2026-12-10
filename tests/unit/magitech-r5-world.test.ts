@@ -25,9 +25,10 @@ const alphaOf = (r: Raster): string => {
  * The R5 first pass: every recipe-built station except the Meridian works and the Ninth, every building and drone. The
  * Dock Nine port (M7-STATION-PILOT) and its moving-part layers came later: its generator draws the hub's humstone cells
  * itself (tools/art/dock-nine-port.ts), as the Ninth's does, so it carries no R5 layer. The same holds for the later
- * ports (M7-STATION-01): Crown Watch's beacon cells and Crossing Customs' humstone bar are drawn by their generators.
+ * ports: Crown Watch's beacon cells and Crossing Customs' humstone bar (M7-STATION-01), and the humstones in the Foundry's
+ * brass collars (M7-STATION-02), are drawn by their generators.
  */
-const PORTS = ['station.union.dock-nine-port', 'station.union.crown-watch-port', 'station.helix.crossing-customs-port'];
+const PORTS = ['station.union.dock-nine-port', 'station.union.crown-watch-port', 'station.helix.crossing-customs-port', 'station.klykk.foundry-port'];
 const KEPT = ['station.meridian.', 'station.sanctum.ninth', ...PORTS];
 const world = [...art.recipes.values()].filter((r) => r.kind === 'station' || r.kind === 'building' || r.kind === 'drone');
 const layered = world.filter((r) => !KEPT.some((k) => r.id.startsWith(k)));

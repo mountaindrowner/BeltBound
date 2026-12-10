@@ -28,6 +28,14 @@ Each port lists `berths` in content: an id, a name the player sees, a kind, the 
 
 A `lane` berth has an `exit` point (station-local); no other kind may. The loader refuses a lane without one, an exit on another kind, an exit inside the dock reach's edge or on the berth, an exit that is not past the berth (seen from the mouth), and one not clear of every hull circle for the widest ship of its classes.
 
+The Foundry Exchange (M7-STATION-02) uses the same three kinds: nine hex pods (`hangar`, S and M, Pod 2-1 to 2-9), three cradles (`bay`, H) and the Third Arm (`clamp`, C), plus the Hopper.
+
+- **A rock berth** (`takesRock: true`, default false): only a ship holding a rock in its cradle is given it, and that ship is given nothing else. Every other ship never gets it. The class check ignores rock berths, so the port still needs an ordinary C berth (the Third Arm).
+- **A berth hail** (`hail: {text, short}`, at most 120 and 34 characters): shown once per visit to the sector when docking starts there (`src/application/event-news.ts`). The short form is what the toast shows.
+- A station may list up to 16 berths.
+- A docked ship leaves from the berth it sits at.
+- A hand dock needs the ship to come into a mouth's capture zone from outside it (a ship whose undock has just ended there is not caught again).
+
 `src/content/load.ts` (with `berthProblems`) refuses a berth whose id repeats, that lists a class twice or none, whose berth or mouth lies outside the dock reach, whose mouth sits on the berth, or whose mouth is not clear of every hull circle for the widest ship of its classes. It also refuses any port that leaves out a class, so every hull can dock. Stations without berths (every other station today) keep the old way: the autopilot brings the ship to the apron.
 
 ## 3. The docking sequence (domain)
@@ -68,6 +76,15 @@ More kinds of part (M7-STATION-01; each optional on a kit, each tested in `tests
 - **Own work craft and moored hull:** a kit may list its work runs (station-local paths) and the hull moored at a berth (or none) instead of Dock Nine's.
 - **Lane ports in traffic:** a lane port's outbound ships fly the lane from the queue off the mouth, through the berth and out of the exit; inbound ships fly to the queue and fade there. An outbound ship holds back while the player uses the lane.
 
+Optional kit parts (the Foundry Exchange's, M7-STATION-02; `src/render/ports/foundry-exchange.ts` holds its kit and its work craft):
+
+- **Claws:** three fingers on a boom. They open as a ship comes and close on the hull in the lock (every pod and the Third Arm). The Hopper's claw grips the held rock instead.
+- **Tugs:** small craft that meet an S, M or H ship in the line-up and push at its stern and flanks into the berth, then go back to their pads. Capitals get none.
+- **The Hopper hand-over:** when the rock is sold there (`RockDelivered`), the scene gives the held-rock picture to the claw. Once the ship has backed out, the claw draws the rock into the crusher, it breaks up, the tally board ticks, chunks run down the conveyor and the crucible pours.
+- **Furnace pour:** the crucible brightens and throws sparks every 14 s and after each rock.
+- **Tally board:** marks in threes, one per pour.
+- **Counted lamps:** a lamp may blink in counts (threes at the Foundry) and is steady while its berth is in use. Rams may be brass or steel.
+
 ## 5. Camera and depth
 
 - **Camera:** while a sequence runs, the view pulls toward the berth (half way between ship and berth) and widens. A capital at the pier is framed whole (`dockViewTarget`, `DOCK_VIEW` in `src/render/flight-camera.ts`). The view only changes size in whole steps, so pixels stay crisp.
@@ -82,8 +99,8 @@ More kinds of part (M7-STATION-01; each optional on a kit, each tested in `tests
 
 1. Art: a generator or recipe at scale 1, with its moving-part layers.
 2. Content: `hull` circles that lie on the sprite, `berths` covering S, M, H and C, `dockRadius` at least `hullReach` plus the widest ship, and `fieldLayout` if it moves and must keep its old rock field.
-3. A kit in `STATION_KITS` for its doors, clamps, chases, cranes, radars and lamps, and any of the M7-STATION-01 parts. Put the geometry and kit in `src/render/ports/<station>.ts` and draw the art with the shared painter `tools/art/lib/port-paint.ts` (plates, tubes, trusses, hazard bands, 3x5 stencils, lighting and the recipe writer); a part may reuse another port's layer when it is the same hardware (Crown Watch uses Dock Nine's door and clamp heads).
-4. Run the tests in `tests/integration/{docking,stations}.test.ts`. They check every kit against its station's berths, the circles against the sprite, and lanes, rocks and the apron against the hull. Add the port to the per-port docking tests (every class from all round, undock, rocks kept).
+3. A kit in `STATION_KITS` for its doors, clamps, chases, cranes, radars and lamps, and any of the M7-STATION-01 parts. Put the geometry and kit in `src/render/ports/<station>.ts` and draw the art with the shared painter `tools/art/lib/port-paint.ts` (plates, tubes, trusses, hazard bands, 3x5 stencils, lighting and the recipe writer); a part may reuse another port's layer when it is the same hardware (Crown Watch uses Dock Nine's door and clamp heads). A lane leg that would cross the hull goes round it on a ring.
+4. Run the tests in `tests/integration/{docking,stations}.test.ts`. They check every kit against its station's berths, the circles against the sprite, and lanes, rocks and the apron against the hull. Add the port to the per-port docking tests (every class from all round, undock, rocks kept), or give it its own test file as the Foundry has (`tests/integration/foundry-port.test.ts`).
 
 ## 8. Moving Dock Nine without losing anything
 

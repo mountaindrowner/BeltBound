@@ -1,0 +1,85 @@
+{
+  "id": "station.klykk.foundry-port.pour",
+  "assetVersion": 1,
+  "kind": "station",
+  "approval": "candidate",
+  "description": "The great crucible on a pour (M7-STATION-02): the melt white-hot to the rim and spilling over the lip, shown over the dome while it pours. Pivot at the crucible's centre. Drawn by tools/art/foundry-port.ts (M7-STATION-02); moves in src/render/station-life.ts.",
+  "forward": "north",
+  "manufacturer": "klykk-mutual",
+  "species": "klykk",
+  "size": [
+    38,
+    45
+  ],
+  "pivot": [
+    19,
+    19
+  ],
+  "mirror": false,
+  "outline": null,
+  "legend": {
+    "A": {
+      "ramp": "exhaust",
+      "tone": 1,
+      "shade": "flat"
+    },
+    "B": {
+      "ramp": "exhaust",
+      "tone": 2,
+      "shade": "flat"
+    },
+    "C": {
+      "ramp": "exhaust",
+      "tone": 3,
+      "shade": "flat"
+    }
+  },
+  "rows": [
+    "......................................",
+    "...............AAAAAAAA...............",
+    "............AAAAAAAAAAAAAA............",
+    "..........AAAAAAAAAAAAAAAAAA..........",
+    "........AAAAAABBBBBBBBBBAAAAAA........",
+    ".......AAAAABBBBBBBBBBBBBBAAAAA.......",
+    "......AAAABBBBBBBBBBBBBBBBBBAAAA......",
+    ".....AAAABBBBBBBBBBBBBBBBBBBBAAAA.....",
+    "....AAAABBBBBBBBBBBBBBBBBBBBBBAAAA....",
+    "....AAABBBBBBBBBCCCCCCBBBBBBBBBAAA....",
+    "...AAABBBBBBBBCCCCCCCCCCBBBBBBBBAAA...",
+    "...AAABBBBBBBCCCCCCCCCCCCBBBBBBBAAA...",
+    "..AAABBBBBBBCCCCCCCCCCCCCCBBBBBBBAAA..",
+    "..AAABBBBBBCCCCCCCCCCCCCCCCBBBBBBAAA..",
+    "..AABBBBBBCCCCCCCCCCCCCCCCCCBBBBBBAA..",
+    ".AAABBBBBBCCCCCCCCCCCCCCCCCCBBBBBBAAA.",
+    ".AAABBBBBCCCCCCCCCCCCCCCCCCCCBBBBBAAA.",
+    ".AAABBBBBCCCCCCCCCCCCCCCCCCCCBBBBBAAA.",
+    ".AAABBBBBCCCCCCCCCCCCCCCCCCCCBBBBBAAA.",
+    ".AAABBBBBCCCCCCCCCCCCCCCCCCCCBBBBBAAA.",
+    ".AAABBBBBCCCCCCCCCCCCCCCCCCCCBBBBBAAA.",
+    ".AAABBBBBCCCCCCCCCCCCCCCCCCCCBBBBBAAA.",
+    ".AAABBBBBBCCCCCCCCCCCCCCCCCCBBBBBBAAA.",
+    "..AABBBBBBCCCCCCCCCCCCCCCCCCBBBBBBAA..",
+    "..AAABBBBBBCCCCCCCCCCCCCCCCBBBBBBAAA..",
+    "..AAABBBBBBBCCCCCCCCCCCCCCBBBBBBBAAA..",
+    "...AAABBBBBBBCCCCCCCCCCCCBBBBBBBAAA...",
+    "...AAABBBBBBBBCCCCCCCCCCBBBBBBBBAAA...",
+    "....AAABBBBBBBBBCCCCCCBBBBBBBBBAAA....",
+    "....AAAABBBBBBBBBBBBBBBBBBBBBBAAAA....",
+    ".....AAAABBBBBBBBBBBBBBBBBBBBAAAA.....",
+    "......AAAABBBBBBBBBBBBBBBBBBAAAA......",
+    ".......AAAAABBBBBBBBBBBBBBAAAAA.......",
+    "........AAAAAABBBBBBBBBBAAAAAA........",
+    "..........AAAAAAAAAAAAAAAAAA..........",
+    "............AAAAAAAAAAAAAA............",
+    "...............AAAAAAAA...............",
+    "..................BB..................",
+    "..................BB..................",
+    "..................BB..................",
+    "..................BB..................",
+    "..................AA..................",
+    "..................AA..................",
+    "..................AA..................",
+    "......................................"
+  ],
+  "anchors": []
+}

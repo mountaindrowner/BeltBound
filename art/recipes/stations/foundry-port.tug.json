@@ -1,0 +1,93 @@
+{
+  "id": "station.klykk.foundry-port.tug",
+  "assetVersion": 1,
+  "kind": "station",
+  "approval": "candidate",
+  "description": "A Klykk tug (M7-STATION-02): a hex body with an amber eye, two push arms forward and one aft, three small engines; it meets ships on the apron and pushes them into a pod or cradle. Faces north; pivot at its centre. Drawn by tools/art/foundry-port.ts (M7-STATION-02); moves in src/render/station-life.ts.",
+  "forward": "north",
+  "manufacturer": "klykk-mutual",
+  "species": "klykk",
+  "size": [
+    19,
+    20
+  ],
+  "pivot": [
+    9,
+    10
+  ],
+  "mirror": false,
+  "outline": {
+    "ramp": "space-navy",
+    "tone": 0
+  },
+  "legend": {
+    "A": {
+      "ramp": "steel",
+      "tone": 3,
+      "shade": "flat"
+    },
+    "B": {
+      "ramp": "steel",
+      "tone": 1,
+      "shade": "flat"
+    },
+    "C": {
+      "ramp": "klykk-brass",
+      "tone": 4,
+      "shade": "flat"
+    },
+    "D": {
+      "ramp": "klykk-brass",
+      "tone": 3,
+      "shade": "flat"
+    },
+    "E": {
+      "ramp": "klykk-brass",
+      "tone": 1,
+      "shade": "flat"
+    },
+    "F": {
+      "ramp": "steel",
+      "tone": 2,
+      "shade": "flat"
+    },
+    "G": {
+      "ramp": "industrial-ochre",
+      "tone": 4,
+      "shade": "flat"
+    },
+    "H": {
+      "ramp": "industrial-ochre",
+      "tone": 3,
+      "shade": "flat"
+    },
+    "I": {
+      "ramp": "klykk-brass",
+      "tone": 2,
+      "shade": "flat"
+    }
+  },
+  "rows": [
+    "...................",
+    "..AAB.........AAB..",
+    "..ABB.........ABB..",
+    "....C.........C....",
+    "....C.........C....",
+    ".....C..DD...C.....",
+    "......CDDDDEC......",
+    ".....CCCFFEEE......",
+    ".....CFFFGFFE......",
+    ".....CFFFHFFE......",
+    ".....IFFFFFFE......",
+    ".....IFFFFFFE......",
+    ".....IIIFFEEE......",
+    "......IEEEEE.......",
+    "......B.EE..B......",
+    ".........C.........",
+    ".........B.........",
+    ".........C.........",
+    ".........C.........",
+    "..................."
+  ],
+  "anchors": []
+}

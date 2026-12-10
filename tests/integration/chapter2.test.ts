@@ -289,7 +289,8 @@ function toDory(): GameState {
   s = dockAt(s, exchange);
   s = buy(s, COOLANT, 10);
   s = must(content, must(content, s, { type: 'Undock' }), { type: 'SkipDocking' });
-  s = travel(s, [[tikk.x, tikk.y]], tikk.talkRadius - 20);
+  // The port's pods face west (M7-STATION-02): round them to the south, as a pilot would, rather than through the hull.
+  s = travel(s, [[-420, 300], [tikk.x, tikk.y]], tikk.talkRadius - 20);
   s = must(content, s, { type: 'Talk', contact: tikk.id });
   expect(s.dialogue!.node).toBe('meet');
   s = say(say(s, 'options'), 'heat');

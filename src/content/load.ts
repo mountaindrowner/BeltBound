@@ -259,10 +259,12 @@ const sectorSchema = z.strictObject({
             mouthX: z.number(),
             mouthY: z.number(),
             captureRadius: z.number().min(8).max(80),
+            takesRock: z.boolean().default(false),
+            hail: z.strictObject({ text: z.string().min(1).max(120), short: z.string().min(1).max(34) }).nullable().default(null),
             exit: z.strictObject({ x: z.number(), y: z.number() }).nullable().default(null),
           }),
         )
-        .max(12)
+        .max(16)
         .default([]),
       fieldLayout: z.strictObject({ x: z.number(), y: z.number(), r: z.number().positive() }).nullable().default(null),
     }),
