@@ -2,6 +2,27 @@
 
 **Phase:** M4 well under way: chapters 1–5 of the campaign and six systems (Anchor, Cinder, the Drift, Kepler, Pale, Nacre) are built, with chapter 6's mechanics (fauna, the Glassmother, the Silent Vault) ready for its missions, with several claims, chapter 4's set pieces and combat depth (damage types, shields, armour, heat, subsystems, missiles, a 42-module catalogue) (M4-01, M4-02, M4-06…M4-09, M4-13); chapters 1–3 are played by touch in the e2e (M4-05, M4-10). M5 presentation done (title and story intro, PixelLab portraits for every speaker and the title key art, PixelLab music and sound effects with the synthesis as fallback, PIP's coached tutorial, living planets). M3 complete in engineering; quality passes under way (sound, game feel and a balance harness done; balance tuning awaits an owner decision). Every M3 engineering item on the masterplan list is built (two systems, salvage, boarding and capture, contracts, faction standing, active scanning, fleet orders, the language prototype). The M3 gate (masterplan: capture and recover, multiple career paths, saves at boundaries, two systems tested) needs human play, which has not happened. **All M2 engineering tickets are done**; the M2 gate (a 1–2 hour slice played by real people on real devices) is **not passed** because **no human has played any build**. The M0/M1 gates that need people and devices also remain open.
 
+## 2026-12-10 — Station batches 1 and 2 merged (Crown Watch, Crossing Customs, the Foundry Exchange)
+
+Merge 2c8af76 on `m7-station-02`: the session branch with batch 1 (5e9f1da, M7-STATION-01) into batch 2 (962524d, M7-STATION-02). Both entries below still hold; what the merge changed:
+
+- **One port painter.** Batch 1's functions stay in `tools/art/lib/port-paint.ts`. A `Painter` object over them serves the Foundry's generator, and the recipe gains an optional `species`. Every port regenerates byte for byte: Dock Nine as at e736852, Crown Watch and Crossing Customs as at 0d5b040, the Foundry as at 962524d.
+- **The Foundry's geometry and kit moved** to `src/render/ports/foundry-exchange.ts`, beside batch 1's ports. Its work craft and moored Atlas now use the kit's `work` and `moored` fields (batch 1's), and the `PORT_WORK` table is gone. The plan is unchanged.
+- **Kit and cues joined:**
+  - Lamps keep counts (Foundry), patterns and marks (batch 1) together.
+  - The cues carry claw needs, the held rock and hull sizes.
+  - The tugs read the ship position batch 1 added to the player cue.
+- **Tests adjusted:**
+  - Batch 1's lane hand dock now starts just outside the mouth's zone, because of the hand-dock entry rule.
+  - Its kit check accepts a Klykk claw as the part that answers a berth.
+  - The R5 test lists all four ports.
+- **Verified:**
+  - `npm run art:compile -- --update-hashes`.
+  - `npm run check`: 145 files, 1919/1919 tests, chapters 1 to 6 included.
+  - `validate:repo` (10492 files) and `build`.
+  - Both capture tools re-run into a scratch folder on all three ports, phone and PC. There were no console errors, and the logs match the committed evidence apart from timing. The evidence images were not replaced, since no port's look changed.
+- **Not verified:** the same as in the two entries below.
+
 ## 2026-12-10 — M7-STATION-02: the Foundry Exchange as a port
 
 Second port on the Dock Nine system (`docs/design/stations/README.md`), from the paper (`docs/design/stations/station-looks-2026-12.md` §4.2). Branch `m7-station-02` (from e736852). No save schema change. Evidence: `docs/testing/evidence/m7-station-02/README.md`. Choices: DECISIONS 2026-12-10 "the Foundry Exchange as a port".
