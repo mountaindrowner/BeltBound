@@ -330,7 +330,7 @@ function execute(content: Content, state: GameState, command: Command): Exec {
   // While a conversation is open the world is paused; only the answer is accepted.
   if (state.dialogue !== null && command.type !== 'ResolveChoice') return fail('in-dialogue', 'finish the conversation first');
   // While the autopilot docks or undocks the ship (M7-STATION-PILOT), only skipping it and a few harmless commands go through.
-  if (state.docking !== null && !ALLOWED_WHILE_DOCKING.has(command.type)) return fail('docking', state.docking.kind === 'dock' ? 'docking: wait or skip' : 'leaving the berth: wait or skip');
+  if (state.docking !== null && !ALLOWED_WHILE_DOCKING.has(command.type)) return fail('docking', state.docking.kind === 'dock' ? 'Docking under way. Tap SKIP to finish it.' : 'Leaving the berth. Tap SKIP to finish it.');
 
   switch (command.type) {
     case 'SelectTarget': {
@@ -374,14 +374,14 @@ function execute(content: Content, state: GameState, command: Command): Exec {
       if (Math.hypot(state.ship.x - station.x, state.ship.y - station.y) > station.dockRadius) return fail('out-of-range', 'fly closer to dock');
       // The autopilot takes the ship to its berth (M7-STATION-PILOT, src/domain/docking.ts); docked when it locks in.
       const berth = berthFor(content, state, station);
-      if (berth === null) return fail('no-berth', 'no berth here takes your ship');
+      if (berth === null) return fail('no-berth', 'No berth here takes your hull.');
       const radius = content.hulls.get(state.hullId)!.collisionRadius;
       const events: GameEvent[] = [];
       return done(beginDock(state, dockSequence(station, berth, state.ship, radius, state.tick, 'auto'), events), ...events);
     }
 
     case 'SkipDocking': {
-      if (state.docking === null) return fail('not-docking', 'nothing to skip');
+      if (state.docking === null) return fail('not-docking', 'Nothing to skip.');
       const events: GameEvent[] = [{ type: 'DockingSkipped', station: state.docking.station, kind: state.docking.kind }];
       return done(settleDocking(content, state, events), ...events);
     }

@@ -5,7 +5,7 @@ import { selectSaveSummary } from '../../src/application/save-summary.ts';
 import { bundledContent } from '../../src/content/bundled.ts';
 import { loadContent } from '../../src/content/load.ts';
 import { applyCommand, type Command } from '../../src/domain/commands.ts';
-import { createNewGame } from '../../src/domain/new-game.ts';
+import { createNewGame, liftedRocks } from '../../src/domain/new-game.ts';
 import type { GameState } from '../../src/domain/state.ts';
 import { stepWorld } from '../../src/domain/world-step.ts';
 import { assertInvariants, rawContent, withoutNewListings } from './helpers.ts';
@@ -143,6 +143,11 @@ describe('save schema 23: the pilot', () => {
     expect(d.value.state).toEqual(r.value.state);
   });
 
+  /** Dock Nine's rebuild as a port (M7-STATION-PILOT) drops the few untouched rocks it lifted out of its approaches on load. */
+  const unlifted = (raw: Record<string, unknown>): unknown[] => {
+    const lifted = new Set(liftedRocks(content, raw['sectorId'] as string).map((a) => a.id));
+    return (raw['asteroids'] as { id: string }[]).filter((a) => !lifted.has(a.id));
+  };
   it('a v22 save written by the 69e23f2 build (the onboarding, mining the first rock) loads with the default pilot and plays on', () => {
     const text = readFileSync(FIXTURE, 'utf8').trim();
     const raw = JSON.parse(JSON.parse(text).payload) as Record<string, unknown>;
@@ -157,7 +162,7 @@ describe('save schema 23: the pilot', () => {
     expect(s.pilot).toEqual({ name: 'Kit Marrow', portrait: 'portrait.pilot.01' });
     // Everything else is the v22 save as written.
     expect(s.ship.spin).toBe(0); // v32: at rest (a v22 save never held a turn rate)
-    expect({ ...s, docking: undefined, schemaVersion: 22, pilot: undefined, ship: { ...s.ship, spin: undefined }, fauna: (raw as Record<string, unknown>)['fauna'], systems: { ...s.systems, strafe: undefined, sigils: undefined, racks: undefined, pilotFire: undefined, volley: undefined, cradle: undefined }, openedSpots: undefined, spotFees: undefined, hostileLog: undefined, fireModes: undefined, hangar: s.hangar.map((sh) => ({ ...sh, openedSpots: undefined, spotFees: undefined, fireModes: undefined })), markets: withoutNewListings(s.markets) }).toEqual({ ...raw, pilot: undefined });
+    expect({ ...s, docking: undefined, schemaVersion: 22, pilot: undefined, ship: { ...s.ship, spin: undefined }, fauna: (raw as Record<string, unknown>)['fauna'], systems: { ...s.systems, strafe: undefined, sigils: undefined, racks: undefined, pilotFire: undefined, volley: undefined, cradle: undefined }, openedSpots: undefined, spotFees: undefined, hostileLog: undefined, fireModes: undefined, hangar: s.hangar.map((sh) => ({ ...sh, openedSpots: undefined, spotFees: undefined, fireModes: undefined })), markets: withoutNewListings(s.markets) }).toEqual({ ...raw, pilot: undefined, asteroids: unlifted(raw) });
     assertInvariants(content, s);
     // It plays on: mining continues, the pilot can be renamed, and it saves at the latest schema.
     let t = s;

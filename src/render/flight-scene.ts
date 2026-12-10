@@ -32,7 +32,8 @@ import { STASIS_FIELD, stasisFieldPixels } from './stasis-field.ts';
 import { aimLineDots, RETICLE_COLOURS, RETICLE_REACH, reticleRects } from './aim-reticle.ts';
 import { addChunks, bigHitOf, chunkAlpha, chunkSize, dodgeStreaks, DODGE_CUE_MS, hitstop, KILL_MARK_MS, KILL_SHAKE, killDebris, killKick, killMark, NO_HITSTOP, shotLineAlpha, stepChunks, type BigHit, type DriftChunk, type HitstopMemory } from './hit-juice.ts';
 import { lockedOn } from '../domain/dodge.ts';
-import type { ArcDef, EnemyDef, MountKind } from '../domain/content-types.ts';
+import type { ArcDef, EnemyDef, MountKind, StationDef } from '../domain/content-types.ts';
+import { dockingPhase } from '../domain/docking.ts';
 import { sectorOf } from '../domain/commands.ts';
 import { edgeDepth } from '../domain/edge.ts';
 import { rockLook } from '../domain/rock-looks.ts';
@@ -47,7 +48,7 @@ import type { AssetRegistry, RegistryBackground, RegistrySprite } from './asset-
 import { edgeMarkerPoint, type Rect } from './edge-markers.ts';
 import { lerp, lerpAngle, LOGICAL_HEIGHT, quantizeHeading, rotateAnchor } from './pixel-math.ts';
 import { advanceSkyClock, driftOffset, SkyBody, SkyScheduler, type SkyClock, type SkyDrift } from './sky-body.ts';
-import { BIG_SHIP_VIEW, bigShipZoom, ease, pushOffset, REST_RIG, SPEED_EFFECTS_ENABLED, stepCamera, type CameraRig } from './flight-camera.ts';
+import { BIG_SHIP_VIEW, bigShipZoom, DOCK_VIEW, dockViewTarget, ease, pushOffset, REST_RIG, SPEED_EFFECTS_ENABLED, stepCamera, type CameraRig } from './flight-camera.ts';
 import { applyLook, flierShipMagic, ShipFx, ShipFxLayer, shipMagic } from './ship-fx-layer.ts';
 import type { LifeCues } from './ship-life.ts';
 import { hostileMagic, MAGIC_VIOLET, OUR_MARKS, PRISM, type MagicKind } from './magic-palette.ts';
@@ -62,7 +63,9 @@ import { SPRITE_LIGHT_PIPELINE, SpriteLightPipeline, spriteLightSupported } from
 import { creatureClipFrame } from './creature-clip.ts';
 import { awakeRocks, bedsHere, falserockGroup, falserockPlan, latchedMites, mimicOf, MOON_ROCK, unfurlTicks } from '../domain/falserocks.ts';
 import { glintTint, gravelLayout, riderSpots, sleeperDrift, stirShake, unfurlFrame } from './falserock-draw.ts';
-import { ENCOUNTER_PROPS, LANE_SPEED, trafficAt, trafficPlan, type TrafficPlan } from './station-traffic.ts';
+import { ENCOUNTER_PROPS, LANE_SPEED, trafficAt, trafficPlan, type TrafficPlan, type TrafficSprite } from './station-traffic.ts';
+import { STATION_KITS, stationCues, type PlayerAtStation } from './station-life.ts';
+import { StationRig } from './station-rig.ts';
 import { activeFind } from '../domain/random-encounters.ts';
 import { ShieldFx, type ShieldBody } from './shield-fx.ts';
 import { graphicsSink, SanctumView, drawStatic, type SanctumSink } from './sanctum-fx.ts';
@@ -100,6 +103,8 @@ const SHIELD_PULSE_GAP_MS = 180;
 const HULL_SPARK_GAP_MS = 150;
 
 /** A boss's shield wall stands this far off its sprite (M6-SHIELD-01): its collision ring plus 10, at least 8 px. */
+/** Lane traffic far below the play plane (M7-STATION-PILOT depth), in whole steps: a multiply toward the deep navy. */
+const DEPTH_TINTS = [0xa7bbc4, 0x70889a, 0x47596b] as const;
 const wallMargin = (collisionRadius: number, size: readonly [number, number]): number => Math.max(8, collisionRadius + 10 - Math.ceil(Math.max(size[0], size[1]) / 2));
 
 
@@ -413,7 +418,14 @@ export class FlightScene extends Phaser.Scene {
   /** The Glassmother calmed on this visit: where it stopped and the art it rests in (render memory only). */
   private calmed: { x: number; y: number; heading: number; sprite: string } | null = null;
   /** Life round the stations (src/render/station-traffic.ts): the plan for this sector and one image per item (null: no art). */
-  private traffic: TrafficPlan = { lanes: [], drones: [], berths: [] };
+  private traffic: TrafficPlan = { lanes: [], drones: [], berths: [], runs: [] };
+  /** Lane ships far below the play plane, drawn under the stations (M7-STATION-PILOT depth); one per lane. */
+  private trafficFar: (Phaser.GameObjects.Image | null)[] = [];
+  /** The stations' moving parts (M7-STATION-PILOT, src/render/station-rig.ts), with the station each belongs to. */
+  private stationRigs: { readonly rig: StationRig; readonly station: StationDef }[] = [];
+  /** The view framing a docking: the eased share of the way from the ship to its berth, and the eased zoom. */
+  private dockFrame = { share: 0, zoom: 1 };
+  private dockBerth = { x: 0, y: 0 };
   private trafficSprites: (Phaser.GameObjects.Image | null)[] = [];
   /** A trader in trouble (M6-WORLD-02 random encounter): where it was hailing from, the tick, and when its raiders were gone. */
   private trader: { sprite: Phaser.GameObjects.Image; fx: DrivenFx | null; x: number; y: number; dx: number; dy: number; tick: number; clearTick: number | null } | null = null;
@@ -508,8 +520,11 @@ export class FlightScene extends Phaser.Scene {
     this.landmarkSprites.clear();
     this.nacreSprites.clear();
     this.calmed = null;
-    this.traffic = { lanes: [], drones: [], berths: [] };
+    this.traffic = { lanes: [], drones: [], berths: [], runs: [] };
     this.trafficSprites = [];
+    this.trafficFar = [];
+    this.stationRigs = [];
+    this.dockFrame = { share: 0, zoom: 1 };
     this.trader = null;
     this.podSprite = null;
     this.frameLights = [];
@@ -636,15 +651,20 @@ export class FlightScene extends Phaser.Scene {
     // The sector's edge is no longer a hard line: the wilds band is drawn in the overlay (drawEdge, M6-WORLD-01).
     const sector = sectorOf(game.content, game.state);
 
-    // Stations are drawn at a whole multiple of their sprite (M6-WORLD-02: larger); their collision radius matches.
+    // Traffic under everything else that moves: shuttles on the gate lanes, drones, ships at their berths. A sanctum
+    // has no traffic (no lanes, no berths). A lane ship far off is far below the play plane (M7-STATION-PILOT): those
+    // are drawn by a twin made before the stations, so they pass under them.
+    this.traffic = trafficPlan({ ...sector, stations: portsOf(sector) });
+    const placed = trafficAt(this.traffic, 0, true);
+    this.trafficFar = placed.slice(0, this.traffic.lanes.length).map((t) => (this.deps.registry.sprites[t.sprite] ? this.placeSprite(t.sprite, t.x, t.y, t.heading).setVisible(false) : null));
+    // Stations are drawn at a whole multiple of their sprite (M6-WORLD-02: larger); their collision radius matches. A
+    // port (M7-STATION-PILOT) is drawn at 1x with its moving parts over its body.
     for (const s of sector.stations) {
       if (isSanctum(s)) this.placeSanctum(s.id, s.sprite, s.x, s.y);
       else this.placeSprite(s.sprite, s.x, s.y, 0).setScale(s.scale);
+      const kit = STATION_KITS[s.sprite];
+      if (kit && s.scale === 1) this.stationRigs.push({ rig: new StationRig(this, this.deps.registry.sprites, s.x, s.y, kit), station: s });
     }
-    // Traffic under everything else that moves: shuttles on the gate lanes, drones, ships at their berths. A sanctum
-    // has no traffic (no lanes, no berths).
-    this.traffic = trafficPlan({ ...sector, stations: portsOf(sector) });
-    const placed = trafficAt(this.traffic, 0, true);
     this.trafficSprites = placed.map((t) => (this.deps.registry.sprites[t.sprite] ? this.placeSprite(t.sprite, t.x, t.y, t.heading) : null));
     // Every contact gets a sprite; ones who arrive with a mission stay hidden until they do.
     for (const c of sector.contacts) this.contactSprites.set(c.id, this.placeSprite(c.sprite, c.x, c.y, c.heading).setVisible(false));
@@ -686,6 +706,8 @@ export class FlightScene extends Phaser.Scene {
     const back = this.wardBack;
     this.wardBackSink = { fill: (colour, x, y, w, h) => void back.fillStyle(colour, 1).fillRect(x, y, w, h) };
     this.fx.reset();
+    // Hangar roofs over every ship (a ship in a bay goes in under it).
+    for (const r of this.stationRigs) r.rig.addRoof();
     this.conjures.clear();
     this.hostileConjures.clear();
     this.overlay = this.add.graphics();
@@ -899,6 +921,7 @@ export class FlightScene extends Phaser.Scene {
       this.playerFx?.raiseMagic();
     }
     for (const r of this.riders) this.children.bringToTop(r);
+    if (this.riders.length > 0) for (const r of this.stationRigs) r.rig.raiseRoof();
   }
 
   /** Wrecks look dead; stripped ones look stripped. */
@@ -1418,20 +1441,68 @@ export class FlightScene extends Phaser.Scene {
   /** Drones are drawn where the simulation says they are, nose toward travel. */
   /** Station traffic at this moment of game time (stops while paused; a still picture with Reduce motion). Render only. */
   private syncTraffic(tick: number): void {
-    const now = trafficAt(this.traffic, tick / SIM_HZ, this.deps.reducedMotion());
+    const still = this.deps.reducedMotion();
+    const now = trafficAt(this.traffic, tick / SIM_HZ, still);
     const view = this.cameras.main.worldView;
+    // The player's berth: a moored ship there makes way (it is hidden while the player uses that berth).
+    const playerBerth = this.playerBerth();
     now.forEach((t, i) => {
       const sprite = this.trafficSprites[i];
       if (!sprite) return;
       const heading = quantizeHeading(t.heading);
-      sprite.setPosition(Math.round(t.x), Math.round(t.y)).setRotation(heading).setAlpha(t.alpha).setVisible(t.alpha > 0);
+      // Depth (M7-STATION-PILOT): far below, it drifts less against the view (pulled toward the view's centre), darker
+      // in whole steps, and past half it is the twin under the stations.
+      const far = this.trafficFar[i] ?? null;
+      const step = Math.min(3, Math.floor(t.depth * 4));
+      const pull = still ? 0 : t.depth * 0.22;
+      const x = Math.round(t.x + (view.centerX - t.x) * pull);
+      const y = Math.round(t.y + (view.centerY - t.y) * pull);
+      const under = far !== null && t.depth > 0.5;
+      const hidden = t.berth !== undefined && t.berth === playerBerth;
+      // A lane ship of the hangar the player is using holds back: it fades in only well clear of that bay's mouth.
+      const alpha = t.bay !== undefined && t.bay.id === playerBerth ? t.alpha * Math.max(0, Math.min(1, (t.bay.fromMouth - 60) / 60)) : t.alpha;
+      const shown = under ? far : sprite;
+      (under ? sprite : far)?.setVisible(false);
+      shown.setPosition(x, y).setRotation(heading).setAlpha(alpha).setVisible(alpha > 0 && !hidden);
+      if (step > 0) shown.setTint(DEPTH_TINTS[step - 1]!);
+      else shown.clearTint();
       // Its engines (Magitech R3), only while it can be seen: off screen it neither burns nor sheds a wake.
       const m = this.trafficFx[i];
       if (!m) return;
-      const seen = t.alpha > 0.05 && t.x > view.x - 40 && t.x < view.right + 40 && t.y > view.y - 40 && t.y < view.bottom + 40;
-      this.drivenEngines(m, sprite, t.x, t.y, heading, tick, TRAFFIC_TOP, 1, t.alpha, seen);
+      const seen = !under && alpha > 0.05 && t.x > view.x - 40 && t.x < view.right + 40 && t.y > view.y - 40 && t.y < view.bottom + 40;
+      this.drivenEngines(m, sprite, t.x, t.y, heading, tick, TRAFFIC_TOP, 1, alpha, seen);
     });
     this.syncEncounterProps(tick);
+    this.syncStationRigs(tick, now);
+  }
+
+  /** The berth the player's ship is using: its docking sequence's, or the one it is moored in at a port; else null. */
+  private playerBerth(): string | null {
+    const state = this.deps.game.state;
+    if (state.docking !== null) return state.docking.berth.id;
+    if (state.dockedAt === null) return null;
+    const st = sectorOf(this.deps.game.content, state).stations.find((x) => x.id === state.dockedAt);
+    return st?.berths.find((b) => Math.hypot(st.x + b.x - state.ship.x, st.y + b.y - state.ship.y) < 1)?.id ?? null;
+  }
+
+  /** The stations' moving parts (M7-STATION-PILOT): cues from the player's sequence, the traffic and the clock. */
+  private syncStationRigs(tick: number, traffic: readonly TrafficSprite[]): void {
+    if (this.stationRigs.length === 0) return;
+    const state = this.deps.game.state;
+    const paused = this.deps.isPaused();
+    const dt = paused ? 0 : Math.min(100, this.game.loop.delta) / 1000;
+    const berth = this.playerBerth();
+    const pose = dockingPhase(state);
+    const size = this.shipMeta?.size ?? [16, 16];
+    for (const { rig, station } of this.stationRigs) {
+      const mine = state.docking?.station === station.id || state.dockedAt === station.id;
+      const player: PlayerAtStation | null = mine
+        ? { berth, kind: state.docking?.kind ?? 'docked', phase: pose?.phase ?? null, u: pose?.u ?? 1, heading: state.docking ? state.docking.berth.heading : state.ship.heading, size }
+        : null;
+      const moored = traffic.filter((t) => t.berth !== undefined && t.berth !== berth).map((t) => ({ berth: t.berth!, heading: t.heading, size: this.deps.registry.sprites[t.sprite]?.size ?? ([16, 16] as const) }));
+      const cues = stationCues(rig.kit, { x: station.x, y: station.y, berths: station.berths }, tick / SIM_HZ, this.deps.reducedMotion(), player, traffic.filter((t) => t.depth === 0), moored);
+      rig.update(cues, dt);
+    }
   }
 
   /** Engines for a ship drawn by the scene and read from how it moves (Magitech R3: allies, escorts, traffic), or null when its art has none. */
@@ -1615,6 +1686,8 @@ export class FlightScene extends Phaser.Scene {
     for (const k of this.kits) if (k.base === null && k.mount !== null) this.children.bringToTop(k.sprite);
     for (const k of this.kits) if (k.base !== null) this.children.bringToTop(k.base);
     for (const k of this.kits) if (k.base !== null) this.children.bringToTop(k.sprite);
+    // A port's hangar roof stays over the hull, so a ship that flies into a bay goes in under it (M7-STATION-PILOT).
+    for (const r of this.stationRigs) r.rig.raiseRoof();
   }
 
   /** Pick the composite that matches what is actually fitted. */
@@ -3149,7 +3222,9 @@ export class FlightScene extends Phaser.Scene {
     const sy = Math.round(y);
     // Docking (M6-SHIP-ANIM-01): after the Docked event the ship stays in view, folded, for a moment.
     if (this.dockHoldLeft > 0 && !this.deps.isPaused()) this.dockHoldLeft = Math.max(0, this.dockHoldLeft - delta);
-    const shown = state.dockedAt === null || this.dockHoldLeft > 0;
+    // Moored at a port (M7-STATION-PILOT) the ship stays where it is, in its berth: under the roof or in the clamps.
+    const mooredAtPort = state.dockedAt !== null && this.playerBerth() !== null;
+    const shown = state.dockedAt === null || this.dockHoldLeft > 0 || mooredAtPort;
     this.ship.setPosition(sx, sy).setRotation(heading).setVisible(shown);
     // Phased: the hull goes half out of the world (a flat alpha step, never a blur; it flickers unless Reduce motion).
     const phased = phaseActive(state);
@@ -3179,7 +3254,17 @@ export class FlightScene extends Phaser.Scene {
       const bigTarget = bigShipZoom(this.bigShipLength(), LOGICAL_HEIGHT);
       this.bigZoom = this.deps.reducedMotion() ? bigTarget : ease(this.bigZoom, bigTarget, BIG_SHIP_VIEW.rate, Math.min(100, delta) / 1000);
       if (Math.abs(this.bigZoom - bigTarget) < 0.002) this.bigZoom = bigTarget;
-      this.deps.zoomView(Math.min(this.rig.zoom, this.bigZoom));
+      // The docking view (M7-STATION-PILOT): a sequence at a port centres between the ship and its berth and widens.
+      const seq = state.docking;
+      const port = seq !== null && seq.berth.id !== null;
+      const berthAt = port ? { x: seq.berth.x, y: seq.berth.y } : mooredAtPort ? { x: ship.x, y: ship.y } : null;
+      const length = this.shipMeta ? Math.max(this.shipMeta.size[0], this.shipMeta.size[1]) : 32;
+      const want = dockViewTarget({ x, y }, berthAt, !port && mooredAtPort, length, LOGICAL_HEIGHT);
+      const dt = Math.min(100, delta) / 1000;
+      this.dockFrame = this.deps.reducedMotion() ? want : { share: ease(this.dockFrame.share, want.share, DOCK_VIEW.rate, dt), zoom: ease(this.dockFrame.zoom, want.zoom, DOCK_VIEW.rate, dt) };
+      if (Math.abs(this.dockFrame.zoom - want.zoom) < 0.002) this.dockFrame = { ...this.dockFrame, zoom: want.zoom };
+      if (berthAt !== null) this.dockBerth = berthAt;
+      this.deps.zoomView(Math.min(this.rig.zoom, this.bigZoom, this.dockFrame.zoom));
     }
     // Engines (M6-SHIP-FX-01): plumes by the hull's engine profile, a short flare in the plume when thrust starts
     // from rest or the stick goes to full (the engines' own rule; the camera is not involved), brake ports while
@@ -3290,8 +3375,11 @@ export class FlightScene extends Phaser.Scene {
 
     // The view's centre: the ship plus the lead and the push, whole pixels (the canvas may just have been resized).
     const push = pushOffset(this.rig);
-    const fx = sx + this.rig.shownX + push.x;
-    const fy = sy + this.rig.shownY + push.y;
+    // Framing a docking: the eased share of the way to the berth (whole pixels).
+    const toBerthX = Math.round((this.dockBerth.x - sx) * this.dockFrame.share);
+    const toBerthY = Math.round((this.dockBerth.y - sy) * this.dockFrame.share);
+    const fx = sx + this.rig.shownX + push.x + toBerthX;
+    const fy = sy + this.rig.shownY + push.y + toBerthY;
     cam.setScroll(fx - Math.floor(cam.width / 2), fy - Math.floor(cam.height / 2));
     // Shake: whole-pixel offsets from a fixed pattern, decaying; off with reduced motion.
     if (this.shakeLeft > 0) {

@@ -27,6 +27,7 @@ import { SIM_HZ } from '../domain/clock.ts';
 import { checkFit, colonyInReach, FUEL_CELL, licenceBlocker, recoverBlocker, repairPrice, saleOffer, distanceToAsteroidSurface, JUMP_RANGE, miningBlocker, miningBlockerText, SALVAGE_RANGE, sectorOf } from '../domain/commands.ts';
 import { contactReadings, enemyReading, organismReading, type SpeciesReading } from '../domain/species.ts';
 import type { ContactDef, Content, ConvoyDef, DialogueDef, Effect, HullRole, ModuleDef, ObjectiveDef, StationDef, TutorialStepDef } from '../domain/content-types.ts';
+import { berthFor, hullReach, stationCircles } from '../domain/docking.ts';
 import { choiceBlocker, nextObjective, objectiveStatus } from '../domain/missions.ts';
 import { gateRoute, presentLandmarks, rocksIn, sectorOfSite, visibleContacts } from '../domain/world.ts';
 import { cargoUsed, type BuildingState, type ColonyState, type ContractState, type DroneTask, type FleetOrder, type GameState, type StoredShip, type TradeOrder } from '../domain/state.ts';
@@ -232,7 +233,7 @@ export function defenceLine(content: Content, def: EnemyDef): string {
 export type ContextAction =
   | { readonly kind: 'none' }
   | {
-      readonly kind: 'mine' | 'stop' | 'dock' | 'talk' | 'claim' | 'manage' | 'attack' | 'cease' | 'jump' | 'salvage' | 'board' | 'abort-board' | 'deep-scan' | 'surrender' | 'recover' | 'lure' | 'power' | 'strike' | 'crush' | 'uncrush';
+      readonly kind: 'mine' | 'stop' | 'dock' | 'skip-dock' | 'talk' | 'claim' | 'manage' | 'attack' | 'cease' | 'jump' | 'salvage' | 'board' | 'abort-board' | 'deep-scan' | 'surrender' | 'recover' | 'lure' | 'power' | 'strike' | 'crush' | 'uncrush';
       readonly label: string;
       readonly enabled: boolean;
       readonly reason: string;
@@ -293,6 +294,8 @@ export interface TargetView {
   readonly look?: readonly string[];
   /** Flying a hull with jaws (M7-WORLDBREAKER-03): whether this rock fits them, its units and a found core, or why not. */
   readonly cradle?: string;
+  /** A port in dock reach, or docking at it (M7-STATION-PILOT): the berth the station clears you for, shown on the chip. */
+  readonly berthLine?: string;
   /** A Quor bell's scanner readout (M7-ALIEN-01, src/application/chord-views.ts): its beat, its pitch, the standing node. */
   readonly chord?: readonly string[];
   /** A vault console's glyph word and its vault (M6-ART-WORLD: drawn in the vault's relic glyphs beside the word). */
@@ -335,9 +338,41 @@ function contactReading(content: Content, contact: ContactDef): { reading?: Spec
   return first ? { reading: first } : {};
 }
 
+/**
+ * A station's target card. In range the DOCK button's line names the berth the station gives this hull (M7-STATION-PILOT:
+ * the same choice the Dock command makes, src/domain/docking.ts `berthFor`).
+ */
+function stationCard(content: Content, state: GameState, station: StationDef): TargetView {
+  const d = Math.hypot(state.ship.x - station.x, state.ship.y - station.y);
+  const inRange = d <= station.dockRadius;
+  const berth = inRange ? berthFor(content, state, station) : null;
+  const named = berth?.id ? station.berths.find((b) => b.id === berth.id)?.name : undefined;
+  const reason = !inRange ? 'Fly closer' : berth === null ? 'No berth here takes your hull' : named !== undefined ? `Cleared for ${named}` : 'In range';
+  return {
+    id: station.id, kind: 'station', name: station.name, detail: station.sanctum ? `Sigil sanctum · ${station.sanctum.keeper}, ${station.sanctum.role}` : 'Station · trade and workshop', sprite: station.sprite, status: [], distance: Math.max(0, Math.round(d - station.dockRadius)), x: station.x, y: station.y, radius: hullReach(station),
+    action: { kind: 'dock', label: 'DOCK', enabled: inRange && berth !== null, reason },
+    ...(named !== undefined ? { berthLine: reason } : {}),
+  };
+}
+
+/** The SKIP button's line while a sequence runs: where the ship is going in, or coming out of. */
+export function dockingWords(station: StationDef | null, berthId: string | null, kind: 'dock' | 'undock'): string {
+  const named = (berthId === null ? undefined : station?.berths.find((b) => b.id === berthId)?.name) ?? station?.name ?? 'the station';
+  return kind === 'dock' ? `Docking at ${named}` : `Leaving ${named}`;
+}
+
 export function selectTarget(content: Content, state: GameState): TargetView | null {
-  if (state.target === null || state.dockedAt !== null) return null;
+  if (state.dockedAt !== null) return null;
   const sector = sectorOf(content, state);
+  // While the autopilot docks or undocks the ship (M7-STATION-PILOT), the card is the station's and its button skips.
+  if (state.docking !== null) {
+    const seq = state.docking;
+    const st = sector.stations.find((s) => s.id === seq.station);
+    const progress = Math.max(0, Math.min(1, (state.tick - seq.startTick) / Math.max(1, seq.lockEnd)));
+    const words = dockingWords(st ?? null, seq.berth.id, seq.kind);
+    if (st) return { ...stationCard(content, state, st), action: { kind: 'skip-dock', label: 'SKIP', enabled: true, reason: words, progress }, ...(seq.berth.id !== null ? { berthLine: words } : {}) };
+  }
+  if (state.target === null) return null;
   const stats = shipStats(content, state);
 
   const asteroid = state.asteroids.find((a) => a.id === state.target);
@@ -380,14 +415,7 @@ export function selectTarget(content: Content, state: GameState): TargetView | n
   }
 
   const station = sector.stations.find((s) => s.id === state.target);
-  if (station) {
-    const d = Math.hypot(state.ship.x - station.x, state.ship.y - station.y);
-    const inRange = d <= station.dockRadius;
-    return {
-      id: station.id, kind: 'station', name: station.name, detail: station.sanctum ? `Sigil sanctum · ${station.sanctum.keeper}, ${station.sanctum.role}` : 'Station · trade and workshop', sprite: station.sprite, status: [], distance: Math.max(0, Math.round(d - station.dockRadius)), x: station.x, y: station.y, radius: station.collisionRadius,
-      action: { kind: 'dock', label: 'DOCK', enabled: inRange, reason: inRange ? 'In range' : 'Fly closer' },
-    };
-  }
+  if (station) return stationCard(content, state, station);
 
   const enemy = hostileById(state, state.target);
   // What a hostile's guns are on: you, or (a wing raider) a freighter or the zone it was sent at.
@@ -1068,7 +1096,8 @@ export function pickEntity(content: Content, state: GameState, x: number, y: num
   const sector = sectorOf(content, state);
   const candidates = [
     ...state.asteroids.filter((a) => a.remaining > 0).map((a) => ({ id: a.id, x: a.x, y: a.y, r: a.radius })),
-    ...sector.stations.map((s) => ({ id: s.id, x: s.x, y: s.y, r: s.collisionRadius })),
+    // A port's arms and piers are part of it (M7-STATION-PILOT): a tap on any circle of its hull picks it.
+    ...sector.stations.flatMap((s) => stationCircles(s).map((c) => ({ id: s.id, x: c.x, y: c.y, r: c.radius }))),
     ...visibleContacts(sector, state).map((c) => ({ id: c.id, x: c.x, y: c.y, r: c.collisionRadius })),
     ...sector.claimSites.map((c) => ({ id: c.id, x: c.x, y: c.y, r: c.collisionRadius })),
     ...sector.gates.map((g) => ({ id: g.id, x: g.x, y: g.y, r: 24 })),

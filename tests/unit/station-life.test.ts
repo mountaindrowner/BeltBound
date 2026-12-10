@@ -1,0 +1,109 @@
+import { describe, expect, it } from 'vitest';
+import { bundledContent } from '../../src/content/bundled.ts';
+import { DOCK_VIEW, dockViewTarget } from '../../src/render/flight-camera.ts';
+import { chaseLevels, clampWanted, cranePose, DOCK_NINE_KIT, doorWanted, easePart, halfExtent, lampLit, radarHeading, stationCues, type PlayerAtStation } from '../../src/render/station-life.ts';
+
+/** M7-STATION-PILOT: Dock Nine's moving parts move for a reason, and hold still under Reduce motion. Render only. */
+
+const content = bundledContent();
+const nine = content.sectors.get('sector.anchor.dock-nine')!.stations[0]!;
+const BAY_ONE = 'berth.dock-nine.bay-one';
+const ARM = 'berth.dock-nine.long-arm';
+const PIER = 'berth.dock-nine.breakwater';
+const at = (berth: string, kind: PlayerAtStation['kind'], phase: string | null, u = 0.5, size: readonly [number, number] = [40, 43], heading = 0): PlayerAtStation => ({ berth, kind, phase, u, heading, size });
+const cues = (player: PlayerAtStation | null, traffic: { x: number; y: number }[] = [], still = false, t = 3) => stationCues(DOCK_NINE_KIT, nine, t, still, player, traffic);
+
+describe('doors', () => {
+  const door = DOCK_NINE_KIT.doors.find((d) => d.berth === BAY_ONE)!;
+  it('go up as the player nears the mouth, stay up through the enter, and shut once moored', () => {
+    expect(doorWanted(door, cues(null))).toBe(0);
+    expect(doorWanted(door, cues(at(BAY_ONE, 'dock', 'lineup', 0.1)))).toBe(0);
+    expect(doorWanted(door, cues(at(BAY_ONE, 'dock', 'lineup', 0.6)))).toBe(1);
+    expect(doorWanted(door, cues(at(BAY_ONE, 'dock', 'enter')))).toBe(1);
+    expect(doorWanted(door, cues(at(BAY_ONE, 'docked', null)))).toBe(0);
+    expect(doorWanted(door, cues(at(BAY_ONE, 'undock', 'out')))).toBe(1);
+    expect(doorWanted(door, cues(at(BAY_ONE, 'undock', 'turn')))).toBe(0);
+    // The other bay's door stays shut.
+    expect(doorWanted(DOCK_NINE_KIT.doors.find((d) => d.berth !== BAY_ONE)!, cues(at(BAY_ONE, 'dock', 'enter')))).toBe(0);
+  });
+  it('go up for traffic at the mouth', () => {
+    const b = nine.berths.find((x) => x.id === BAY_ONE)!;
+    expect(doorWanted(door, cues(null, [{ x: nine.x + b.mouthX, y: nine.y + b.mouthY + 40 }]))).toBe(1);
+    expect(doorWanted(door, cues(null, [{ x: nine.x + b.mouthX, y: nine.y + b.mouthY + 400 }]))).toBe(0);
+  });
+  it('roll at their rate, or snap under Reduce motion', () => {
+    expect(easePart(0, 1, 1.6, 0.05, false)).toBeCloseTo(0.08, 6);
+    // A long frame (a hitch) moves it no more than a tenth of a second's worth.
+    expect(easePart(0, 1, 1.6, 0.25, false)).toBeCloseTo(0.16, 6);
+    expect(easePart(0, 1, 1.6, 0.25, true)).toBe(1);
+    expect(easePart(0.9, 1, 1.6, 0.25, false)).toBe(1);
+  });
+});
+
+describe('clamps', () => {
+  const arm = DOCK_NINE_KIT.clamps.find((c) => c.berth === ARM)!;
+  const pier = DOCK_NINE_KIT.clamps.find((c) => c.berth === PIER)!;
+  it('rest until a ship locks, then reach its hull (no further than they can)', () => {
+    expect(clampWanted(arm, cues(null))).toBe(arm.rest);
+    expect(clampWanted(arm, cues(at(ARM, 'dock', 'lineup', 0.5, [72, 88], Math.PI / 2)))).toBe(arm.rest);
+    const titan = clampWanted(arm, cues(at(ARM, 'dock', 'lock', 0.5, [112, 148], Math.PI / 2)));
+    const dredger = clampWanted(arm, cues(at(ARM, 'docked', null, 1, [60, 100], Math.PI / 2)));
+    expect(dredger).toBeGreaterThan(titan);
+    expect(dredger).toBeLessThanOrEqual(arm.reach);
+    // The Dominion at the pier, nose north: its side is 96 from its centre.
+    const need = clampWanted(pier, cues(at(PIER, 'docked', null, 1, [192, 288], 0)));
+    expect(need).toBeGreaterThanOrEqual(pier.rest);
+    expect(need).toBeLessThanOrEqual(pier.reach);
+  });
+  it('a hull reaches half its width across its nose and half its length along it', () => {
+    expect(halfExtent([40, 100], 0, Math.PI / 2)).toBeCloseTo(20, 6);
+    expect(halfExtent([40, 100], Math.PI / 2, Math.PI / 2)).toBeCloseTo(50, 6);
+    expect(halfExtent([40, 100], 0, 0)).toBeCloseTo(50, 6);
+  });
+});
+
+describe('the chase, the crane, the radar and the beacon', () => {
+  const chase = DOCK_NINE_KIT.chases.find((c) => c.berth === BAY_ONE)!;
+  it('the chase runs toward the berth only while it is cleared; still under Reduce motion', () => {
+    expect(chaseLevels(chase, cues(null)).every((v) => v < 1)).toBe(true);
+    const a = chaseLevels(chase, cues(at(BAY_ONE, 'dock', 'lineup'), [], false, 1));
+    const b = chaseLevels(chase, cues(at(BAY_ONE, 'dock', 'lineup'), [], false, 1.3));
+    expect(a.filter((v) => v === 1).length).toBeGreaterThan(0);
+    expect(a).not.toEqual(b);
+    expect(chaseLevels(chase, cues(at(BAY_ONE, 'dock', 'lineup'), [], true)).every((v) => v === 1)).toBe(true);
+  });
+  it('the crane carries a box across and comes back empty; parked under Reduce motion', () => {
+    const crane = DOCK_NINE_KIT.cranes[0]!;
+    expect(cranePose(crane, crane.seconds * 0.3, false)).toMatchObject({ carrying: true });
+    expect(cranePose(crane, crane.seconds * 0.7, false)).toMatchObject({ carrying: false });
+    expect(cranePose(crane, crane.seconds * 0.5, false).x).toBe(crane.toX);
+    expect(cranePose(crane, 123, true)).toEqual({ x: crane.fromX, trolleyY: crane.topY, carrying: false });
+    for (let t = 0; t < crane.seconds; t += 0.25) {
+      const p = cranePose(crane, t, false);
+      expect(p.x).toBeGreaterThanOrEqual(crane.fromX - 1e-9);
+      expect(p.x).toBeLessThanOrEqual(crane.toX + 1e-9);
+    }
+  });
+  it('the radar turns once in its period; the beacon blinks; both still under Reduce motion', () => {
+    const radar = DOCK_NINE_KIT.radars[0]!;
+    expect(radarHeading(radar, radar.seconds / 4, false)).toBeCloseTo(Math.PI / 2, 6);
+    expect(radarHeading(radar, 5, true)).toBe(0);
+    const beacon = DOCK_NINE_KIT.lamps[0]!;
+    const lit = Array.from({ length: 40 }, (_, i) => lampLit(beacon, (i * beacon.seconds) / 40, false));
+    expect(lit.some(Boolean)).toBe(true);
+    expect(lit.every(Boolean)).toBe(false);
+    expect(lampLit(beacon, 0.9, true)).toBe(true);
+  });
+});
+
+describe('the docking view', () => {
+  it('centres between the ship and its berth and widens to fit both, no wider than its floor', () => {
+    expect(dockViewTarget({ x: 0, y: 0 }, null, false, 40, 270)).toEqual({ share: 0, zoom: 1 });
+    const near = dockViewTarget({ x: 0, y: 0 }, { x: 0, y: 40 }, false, 40, 270);
+    const far = dockViewTarget({ x: 0, y: 0 }, { x: 0, y: 400 }, false, 40, 270);
+    expect(near.share).toBe(DOCK_VIEW.share);
+    expect(far.zoom).toBeLessThan(near.zoom);
+    expect(far.zoom).toBeGreaterThanOrEqual(DOCK_VIEW.zoomMin);
+    expect(dockViewTarget({ x: 0, y: 0 }, { x: 0, y: 0 }, true, 40, 270)).toEqual({ share: 0, zoom: DOCK_VIEW.mooredZoom });
+  });
+});

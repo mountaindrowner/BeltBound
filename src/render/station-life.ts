@@ -233,3 +233,98 @@ export function lampLit(lamp: LampPart, t: number, still: boolean): boolean {
   if (still) return true;
   return ((((t / lamp.seconds + lamp.phase) % 1) + 1) % 1) < lamp.lit;
 }
+
+/** A berth as the cues need it: content offsets from the station's centre. */
+export interface CueBerth {
+  readonly id: string;
+  readonly kind: string;
+  readonly x: number;
+  readonly y: number;
+  readonly mouthX: number;
+  readonly mouthY: number;
+}
+
+/** The player's ship as the station sees it this frame. */
+export interface PlayerAtStation {
+  /** The berth the player's sequence uses or the ship is moored in, or null. */
+  readonly berth: string | null;
+  /** A docking or undocking sequence (its phase: src/domain/docking.ts DockPhase), moored ('docked'), or null. */
+  readonly kind: 'dock' | 'undock' | 'docked' | null;
+  readonly phase: string | null;
+  readonly u: number;
+  /** Heading and the sprite's size (for how far the clamps reach to its hull). */
+  readonly heading: number;
+  readonly size: readonly [number, number];
+}
+
+/** How far a ship of `size` (a north-facing sprite) at `heading` reaches from its centre the way `dir` points. */
+export function halfExtent(size: readonly [number, number], heading: number, dir: number): number {
+  const ux = Math.sin(dir);
+  const uy = -Math.cos(dir);
+  const along = Math.abs(ux * Math.sin(heading) - uy * Math.cos(heading));
+  const across = Math.abs(ux * Math.cos(heading) + uy * Math.sin(heading));
+  return (along * size[1] + across * size[0]) / 2;
+}
+
+/**
+ * What a station's parts answer to: the player's sequence (its berth cleared, the door up as it nears the mouth, the
+ * clamps reaching for its hull as it locks), traffic at a hangar mouth (the door goes up for it too), and moored
+ * traffic (clamps closed on it). `station` is the station's centre in the world; traffic is in world coordinates.
+ */
+export function stationCues(
+  kit: StationKit,
+  station: { readonly x: number; readonly y: number; readonly berths: readonly CueBerth[] },
+  t: number,
+  still: boolean,
+  player: PlayerAtStation | null,
+  traffic: readonly { readonly x: number; readonly y: number }[],
+  moored: readonly { readonly berth: string; readonly heading: number; readonly size: readonly [number, number] }[] = [],
+): StationCues {
+  const approaching = new Map<string, number>();
+  const mooredSet = new Set<string>();
+  const cleared = new Set<string>();
+  const clampNeed = new Map<string, number>();
+  const need = (berth: CueBerth, heading: number, size: readonly [number, number]): number | undefined => {
+    const clamp = kit.clamps.find((c) => c.berth === berth.id);
+    if (!clamp) return undefined;
+    const ux = Math.sin(clamp.dir);
+    const uy = -Math.cos(clamp.dir);
+    const to = (berth.x - clamp.at[0]) * ux + (berth.y - clamp.at[1]) * uy;
+    return to - halfExtent(size, heading, clamp.dir);
+  };
+  for (const m of moored) {
+    const b = station.berths.find((x) => x.id === m.berth);
+    if (!b) continue;
+    mooredSet.add(b.id);
+    const n = need(b, m.heading, m.size);
+    if (n !== undefined) clampNeed.set(b.id, n);
+  }
+  if (player !== null && player.berth !== null) {
+    const b = station.berths.find((x) => x.id === player.berth);
+    if (b) {
+      const n = need(b, player.heading, player.size);
+      if (n !== undefined) clampNeed.set(b.id, n);
+      if (player.kind === 'docked') mooredSet.add(b.id);
+      else if (player.kind === 'dock') {
+        if (player.phase === 'lineup') {
+          cleared.add(b.id);
+          approaching.set(b.id, Math.min(0.97, player.u));
+        } else if (player.phase === 'enter') {
+          cleared.add(b.id);
+          approaching.set(b.id, 0.97);
+        } else approaching.set(b.id, 1);
+      } else if (player.kind === 'undock') approaching.set(b.id, player.phase === 'turn' || player.phase === 'done' ? 0.2 : player.phase === 'release' ? 1 : 0.97);
+    }
+  }
+  // Traffic at a hangar's mouth or inside the bay: the door goes up for it.
+  for (const b of station.berths) {
+    if (b.kind !== 'hangar') continue;
+    const mx = station.x + b.mouthX;
+    const my = station.y + b.mouthY;
+    const depth = Math.hypot(b.mouthX - b.x, b.mouthY - b.y);
+    for (const s of traffic) {
+      if (Math.hypot(s.x - mx, s.y - my) < 90 || Math.hypot(s.x - station.x - b.x, s.y - station.y - b.y) < depth) approaching.set(b.id, Math.max(approaching.get(b.id) ?? 0, 0.9));
+    }
+  }
+  return { t, approaching, moored: mooredSet, cleared, clampNeed, still };
+}

@@ -84,6 +84,22 @@ export function bigShipZoom(lengthPx: number, restHeight: number, view: { readon
   return Math.max(view.zoomMin, Math.min(1, (view.fillShare * restHeight) / lengthPx));
 }
 
+/**
+ * The docking view (M7-STATION-PILOT: "the camera frames the berth"). While a docking or undocking sequence runs at a
+ * port, the view's centre moves `share` of the way from the ship to its berth and widens (by the same whole canvas
+ * steps, never wider than `zoomMin`) until the ship, the berth and `margin` around them fit in `fill` of the view's
+ * height. Moored at a port it holds the berth a little wide. Eased at `rate` a second; at once under Reduce motion.
+ */
+export const DOCK_VIEW = { share: 0.5, fill: 0.8, margin: 90, zoomMin: 0.65, mooredZoom: 0.8, rate: 2.2 } as const;
+
+/** The docking view's target: where between ship and berth the view centres (0..1) and the zoom it asks. */
+export function dockViewTarget(ship: { readonly x: number; readonly y: number }, berth: { readonly x: number; readonly y: number } | null, moored: boolean, shipLengthPx: number, restHeight: number): { share: number; zoom: number } {
+  if (berth === null || !(restHeight > 0)) return { share: 0, zoom: 1 };
+  if (moored) return { share: 0, zoom: DOCK_VIEW.mooredZoom };
+  const span = Math.hypot(berth.x - ship.x, berth.y - ship.y) * DOCK_VIEW.share * 2 + shipLengthPx + DOCK_VIEW.margin;
+  return { share: DOCK_VIEW.share, zoom: Math.max(DOCK_VIEW.zoomMin, Math.min(1, (DOCK_VIEW.fill * restHeight) / span)) };
+}
+
 /** What the canvas resize allows: the speed widening's steps, as wide as either the speed or the big-ship view asks. */
 export const VIEW_TUNING: CameraTuning = { ...CAMERA_TUNING, zoomMin: Math.min(CAMERA_TUNING.zoomMin, BIG_SHIP_VIEW.enabled ? BIG_SHIP_VIEW.zoomMin : 1) };
 

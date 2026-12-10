@@ -10,6 +10,7 @@ import type { GameState } from '../domain/state.ts';
 import { gateRoute, presentLandmarks, rocksIn, routeLockText, sectorOfSite, visibleContacts } from '../domain/world.ts';
 import { leadingRoute, objectiveStatus } from '../domain/missions.ts';
 import { defenceCentre } from '../domain/scenarios.ts';
+import { hullReach } from '../domain/docking.ts';
 
 export { gateRoute };
 
@@ -91,7 +92,7 @@ export function selectSectorMap(content: Content, state: GameState, sectorId = s
   const places: Place[] = [];
   const claims = `Claims ${state.colonies.length}/${state.claimSlots}`;
   // A sigil sanctum (M7-SANCTUM-01) shows once charted: by the passive scanner, or by mission 3.2.
-  for (const s of sector.stations) if (stationCharted(state, s)) places.push({ id: s.id, kind: 'station', name: s.name, note: s.sanctum ? `Sigil sanctum: ${s.sanctum.keeper} tunes and sells sigils` : 'Trade, workshop, hangar, repairs', x: s.x, y: s.y, radius: s.collisionRadius });
+  for (const s of sector.stations) if (stationCharted(state, s)) places.push({ id: s.id, kind: 'station', name: s.name, note: s.sanctum ? `Sigil sanctum: ${s.sanctum.keeper} tunes and sells sigils` : 'Trade, workshop, hangar, repairs', x: s.x, y: s.y, radius: hullReach(s) });
   for (const c of sector.claimSites) {
     const mine = colonyAt(state, c.id);
     const blocked = mine === null ? claimBlocker(state, c) : null;

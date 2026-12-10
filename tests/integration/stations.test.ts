@@ -5,7 +5,7 @@ import { generateSectorRocks, createNewGame } from '../../src/domain/new-game.ts
 import { hullReach, stationCircles } from '../../src/domain/docking.ts';
 import { stationApron } from '../../src/domain/world.ts';
 import { buildArt } from '../../tools/art/lib/build.ts';
-import { LANE_SPEED, MAX_LANES, TRAFFIC_SPRITES, trafficAt, trafficPlan } from '../../src/render/station-traffic.ts';
+import { DEPTH_SPAN, LANE_SPEED, MAX_LANES, pathLength, TRAFFIC_SPRITES, trafficAt, trafficPlan } from '../../src/render/station-traffic.ts';
 import { must, rawContent } from './helpers.ts';
 
 /**
@@ -119,20 +119,57 @@ describe('traffic round the stations (render only)', () => {
       const lanes = Math.min(MAX_LANES, sector.gates.length);
       expect(plan.lanes.length, sector.id).toBe(lanes * sector.stations.length * 2);
       for (const l of plan.lanes) {
-        // A trip is the lane's length at the cruise speed.
-        expect(l.seconds).toBeCloseTo(Math.max(20, Math.hypot(l.bx - l.ax, l.by - l.ay) / LANE_SPEED), 6);
+        // A trip is the lane's length at the cruise speed (a port's lane bends out of its hangar: M7-STATION-PILOT).
+        expect(l.seconds).toBeCloseTo(Math.max(20, pathLength(l.pts) / LANE_SPEED), 6);
         expect(sector.gates.some((g) => Math.hypot(g.x - l.bx, g.y - l.by) <= 61)).toBe(true);
+      }
+      // A port's lanes start inside a hangar bay, under the roof, and never cross the port's hull on the way out.
+      if (st.berths.length > 0) {
+        for (const l of plan.lanes) {
+          expect(st.berths.some((b) => b.kind === 'hangar' && st.x + b.x === l.ax && st.y + b.y === l.ay), st.id).toBe(true);
+          expect(l.fadeAtStation).toBe(false);
+          // It names its hangar and that hangar's mouth, so the scene can hold it back while the player uses that bay.
+          const bay = st.berths.find((b) => b.id === l.bay?.id)!;
+          expect(bay.kind).toBe('hangar');
+          expect(st.x + bay.x === l.ax && st.y + bay.y === l.ay).toBe(true);
+          expect(l.bay).toMatchObject({ x: st.x + bay.mouthX, y: st.y + bay.mouthY });
+          for (let i = 2; i + 1 < l.pts.length; i++) {
+            const [ax, ay] = l.pts[i]!;
+            const [bx, by] = l.pts[i + 1]!;
+            for (let k = 0; k <= 40; k++) {
+              const x = ax + ((bx - ax) * k) / 40;
+              const y = ay + ((by - ay) * k) / 40;
+              for (const c of stationCircles(st)) expect(Math.hypot(x - c.x, y - c.y), `${st.id} lane leg ${i}`).toBeGreaterThan(c.radius);
+            }
+          }
+        }
       }
       // Over a long stretch every ship is seen faded at its ends and whole in between.
       const seen = new Set<string>();
       for (let t = 0; t < 600; t += 0.5) for (const [i, x] of trafficAt(plan, t, false).slice(0, plan.lanes.length).entries()) seen.add(`${i}:${x.alpha === 1 ? 'whole' : 'fading'}`);
       for (let i = 0; i < plan.lanes.length; i++) expect(seen.has(`${i}:whole`), `${st.id} lane ${i}`).toBe(true);
+      // Each port lane ship says how far it is from its bay's mouth (none elsewhere).
+      for (const [i, x] of trafficAt(plan, 3, false).slice(0, plan.lanes.length).entries()) {
+        const l = plan.lanes[i]!;
+        if (l.bay === undefined) expect(x.bay).toBeUndefined();
+        else expect(Math.abs(x.bay!.fromMouth - Math.hypot(x.x - l.bay.x, x.y - l.bay.y))).toBeLessThanOrEqual(9); // the sway
+      }
     }
   });
 
   it('drones and berthed ships stay clear of the hull, berths off the south apron, and they drift only a little', () => {
     for (const { sector, st } of stations) {
       const plan = trafficPlan(sector);
+      // A port's work craft fly over it (drones) or round its apron (a tug), and its one moored hull is in its heavy bay,
+      // held still by the clamps (M7-STATION-PILOT).
+      if (st.berths.length > 0) {
+        expect(plan.drones).toEqual([]);
+        expect(plan.berths.map((b) => b.berth)).toEqual([st.berths.find((b) => b.kind === 'bay')!.id]);
+        const held = trafficAt(plan, 0, false).find((x) => x.berth !== undefined)!;
+        expect(trafficAt(plan, 37, false).find((x) => x.berth !== undefined)).toEqual(held);
+        expect(plan.runs.length).toBe(3);
+        continue;
+      }
       for (let t = 0; t < 300; t += 7) {
         const now = trafficAt(plan, t, false);
         const rest = now.slice(plan.lanes.length);
@@ -145,6 +182,23 @@ describe('traffic round the stations (render only)', () => {
         expect(Math.hypot(b.x - at1[i]!.x, b.y - at1[i]!.y)).toBeLessThanOrEqual(5);
         expect(Math.abs(b.heading - at1[i]!.heading)).toBeLessThanOrEqual(0.25);
       });
+    }
+  });
+
+  it('depth: a lane ship far from its station is far below, coming up to the play plane as it nears', () => {
+    for (const { sector, st } of stations) {
+      const plan = trafficPlan(sector);
+      for (let t = 0; t < 400; t += 3) {
+        trafficAt(plan, t, false).slice(0, plan.lanes.length).forEach((x) => {
+          const d = Math.hypot(x.x - st.x, x.y - st.y);
+          expect(x.depth).toBeGreaterThanOrEqual(0);
+          expect(x.depth).toBeLessThanOrEqual(1);
+          // (The sway puts a ship up to 8 units off its lane.)
+          if (d <= hullReach(st) + 110) expect(x.depth, st.id).toBe(0);
+          if (d > hullReach(st) + 130 + DEPTH_SPAN) expect(x.depth, st.id).toBe(1);
+        });
+      }
+      for (const x of trafficAt(plan, 50, false).slice(plan.lanes.length)) expect(x.depth).toBe(0);
     }
   });
 

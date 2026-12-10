@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { decodeSave, encodeSave } from '../../src/application/save-codec.ts';
+import { actionBar, chipHint, selectTarget } from '../../src/application/selectors.ts';
 import { bundledContent } from '../../src/content/bundled.ts';
 import { loadContent } from '../../src/content/load.ts';
 import { applyCommand } from '../../src/domain/commands.ts';
@@ -270,6 +271,34 @@ describe('saves, tows and the held rock', () => {
     const end = run(r.value.state, sequenceTicks(r.value.state.docking!) + 1);
     expect(end.dockedAt).toBe(st.id);
     expect(end.systems.cradle).toEqual(held);
+  });
+});
+
+describe('the prompt and the SKIP button (selectors)', () => {
+  it('DOCK in reach names the berth for the hull; out of reach it says fly closer', () => {
+    const small = selectTarget(content, { ...flying('S', nine.x - 60, nine.y + 400), target: nine.id })!;
+    expect(small.action).toMatchObject({ kind: 'dock', enabled: true, reason: 'Cleared for Bay One' });
+    expect(small.berthLine).toBe('Cleared for Bay One');
+    expect(chipHint(small, actionBar(small, null).primary)).toBe('Cleared for Bay One');
+    expect(selectTarget(content, { ...flying('S', nine.x + 60, nine.y + 400), target: nine.id })!.action).toMatchObject({ reason: 'Cleared for Bay Two' });
+    expect(selectTarget(content, { ...flying('H', nine.x + 100, nine.y + 400), target: nine.id })!.action).toMatchObject({ reason: 'Cleared for The Long Arm' });
+    expect(selectTarget(content, { ...flying('C', nine.x - 360, nine.y + 300), target: nine.id })!.action).toMatchObject({ reason: 'Cleared for Breakwater Pier' });
+    const far = selectTarget(content, { ...flying('S', nine.x, nine.y + nine.dockRadius + 50), target: nine.id })!;
+    expect(far.action).toMatchObject({ kind: 'dock', enabled: false, reason: 'Fly closer' });
+    expect(far.berthLine).toBeUndefined();
+  });
+
+  it('while it runs the card is the station whatever is selected, its button SKIP with the run so far', () => {
+    let s = must(content, flying('S', nine.x - 60, nine.y + 400), { type: 'Dock', station: nine.id });
+    s = run(s, 30);
+    const card = selectTarget(content, { ...s, target: null })!;
+    expect(card.id).toBe(nine.id);
+    expect(card.action).toMatchObject({ kind: 'skip-dock', label: 'SKIP', enabled: true, reason: 'Docking at Bay One' });
+    expect((card.action as { progress: number }).progress).toBeCloseTo(30 / sequenceTicks(s.docking!), 6);
+    const bar = actionBar(card, null);
+    expect(bar.primary?.word).toBe('SKIP');
+    const leaving = must(content, must(content, s, { type: 'SkipDocking' }), { type: 'Undock' });
+    expect(selectTarget(content, leaving)!.action).toMatchObject({ kind: 'skip-dock', reason: 'Leaving Bay One' });
   });
 });
 

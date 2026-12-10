@@ -284,6 +284,7 @@ const WORDS: Readonly<Record<LiveAction['kind'], { readonly word: string; readon
   mine: { word: 'MINE', icon: 'mine' },
   stop: { word: 'STOP', icon: 'mine' },
   dock: { word: 'DOCK', icon: 'dock' },
+  'skip-dock': { word: 'SKIP', icon: 'dock' },
   talk: { word: 'TALK', icon: 'talk' },
   claim: { word: 'CLAIM', icon: 'objective' },
   manage: { word: 'MANAGE', icon: 'dock' },
@@ -459,7 +460,8 @@ export function targetInfo(target: TargetView): TargetInfoView {
 export function chipHint(target: TargetView, primary: ActionSlot | null): string | null {
   if (primary === null) return null;
   const a = primary.action;
-  if (a.enabled) return a.kind === 'cease' || a.progress !== undefined ? a.reason : null;
+  // DOCK names the berth it clears you for; SKIP says where the autopilot is taking you (M7-STATION-PILOT).
+  if (a.enabled) return a.kind === 'cease' || a.kind === 'dock' || a.kind === 'skip-dock' || a.progress !== undefined ? a.reason : null;
   return target.distance > 0 && !a.reason.includes(String(target.distance)) ? `${a.reason} · ${distanceText(target.distance)}` : a.reason;
 }
 

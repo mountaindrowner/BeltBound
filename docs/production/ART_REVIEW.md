@@ -454,3 +454,19 @@ Owner, 2026-12-10: "The World Breaker actually had better grips with the other o
 | `hull.union.worldbreaker` | 176x276 (drawn 176x269) | candidate | the 89c8b7c design scaled up: open slim segmented arms with emitter nodes on their inner faces, shoulders on rails, the crusher, the bridge with violet glass, the ore spine, four binned hold pods with radiators, the stern bar and bells; no rock in the picture | owner: pending |
 | the stasis field (`src/render/stasis-field.ts`, drawn in code) | round the held rock | candidate | beams from the six emitters to a shell round the rock, four magitech violets and a pale cyan glint, whole pixels, a travelling shimmer; one still frame under Reduce motion | owner: pending |
 | `life.hull.union.worldbreaker.*` (14 parts) | re-cut | candidate | same parts and moves on the new pixels; rest pose equals the sprite, 0 cracks, no holes, nothing comes away | owner: pending |
+
+## Dock Nine as a port (M7-STATION-PILOT, 2026-12-10)
+
+Owner, 2026-12-10: "We do need to make stations much larger and nuanced and detailed". Drawn by the tracked generator `tools/art/dock-nine-port.ts` from the berth geometry in `src/render/station-life.ts`. Evidence: `docs/testing/evidence/m7-station-pilot/` (old against new at 1x and 2x; a Kestrel, a Titan and a Dominion at their berths; the port in the running game).
+
+| Asset | Size | State | What it is | Review |
+| --- | --- | --- | --- | --- |
+| `station.union.dock-nine-port` | 526x484, scale 1 | candidate | Union industrial port: habitat ring and hub with humstone cells, hangar block with two bays, the Long Arm (heavy bay) with cab and clamp mounts, the Breakwater Pier (capital clamps), tank farm, container yard, mast with dishes, radar pedestal, solar wings, radiator | owner: pending |
+| `station.union.dock-nine-port.roof` | 213x88 | candidate | the hangar roof, drawn over ships in the bays | owner: pending |
+| `station.union.dock-nine-port.door` | 86x7 | candidate | a roller door, rolls up under the roof | owner: pending |
+| `station.union.dock-nine-port.clamp` | 12x10 | candidate | a clamp head on a ram drawn in code (steel ramp) | owner: pending |
+| `station.union.dock-nine-port.crane`, `.trolley`, `.box` | 10x82, 14x10, 8x12 | candidate | the yard crane, its trolley and a container | owner: pending |
+| `station.union.dock-nine-port.radar` | 23x9 | candidate | the turning radar | owner: pending |
+| chase lights and beacons (drawn in code) | 2x2 and 3x3 px | candidate | palette amber and red lamps | owner: pending |
+
+`station.union.dock-nine` (96 px) is unchanged and stays Crown Watch's.
