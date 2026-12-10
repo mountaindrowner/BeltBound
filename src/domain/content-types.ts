@@ -488,9 +488,10 @@ export interface StationCircleDef {
 /**
  * Where a berth takes a ship (M7-STATION-PILOT): `hangar` an internal hangar mouth (small and medium ships fly in),
  * `bay` an open bay or an external arm (heavies moor alongside), `clamp` an external clamp berth (capitals moor
- * alongside; nothing that big flies inside).
+ * alongside; nothing that big flies inside), `lane` a berth inside a lane the ship flies through (M7-STATION-01:
+ * Crossing Customs' inspection lane): in by the mouth, nose first, and out forward by its `exit`, not back.
  */
-export type BerthKind = 'hangar' | 'bay' | 'clamp';
+export type BerthKind = 'hangar' | 'bay' | 'clamp' | 'lane';
 
 /**
  * One berth of a station (M7-STATION-PILOT). Offsets are from the station's centre, in world units. A ship docks by
@@ -512,6 +513,11 @@ export interface BerthDef {
   readonly mouthY: number;
   /** Flying in by hand: inside this distance of the mouth, aligned and slow, the berth takes the ship. */
   readonly captureRadius: number;
+  /**
+   * Where a ship leaving it comes out (M7-STATION-01), or null: back out of the mouth. A `lane` berth has one, past
+   * the lane's far end, and the ship leaves forward through it, nose first.
+   */
+  readonly exit: { readonly x: number; readonly y: number } | null;
 }
 
 /**

@@ -1,5 +1,6 @@
 import type { SectorDef, StationDef } from '../domain/content-types.ts';
 import { hullReach } from '../domain/docking.ts';
+import { STATION_KITS, type StationKit } from './station-life.ts';
 
 /**
  * Life round the stations (M6-WORLD-02; owner, 2026-11-30: "more life around them: traffic, drones and ships that
@@ -21,6 +22,10 @@ import { hullReach } from '../domain/docking.ts';
  *   side is left clear: it is the player's apron (docking, tows). At a port one heavy hull is moored under the heavy
  *   bay's arm (`berth` names it, so the scene can clear it for the player and close the clamps on it).
  *
+ * - **M7-STATION-01:** a port with no hangar but a lane (Crossing Customs) sends its outbound ships through the lane
+ *   from the queue at its mouth, out past the exit and away (fading in at the queue); inbound ships come to the queue
+ *   and fade there (they wait their turn). A kit may name its own work craft and moored hull instead of Dock Nine's.
+ *
  * Reduce motion: a still picture (the clock held at 0): everything is where it was, nothing moves or bobs.
  */
 
@@ -36,7 +41,7 @@ export interface TrafficSprite {
   /** A moored ship's berth (content id), when it sits in one. */
   readonly berth?: string;
   /** A lane ship at a port: the hangar it flies in and out of, and how far it is from that hangar's mouth now. */
-  readonly bay?: { readonly id: string; readonly fromMouth: number };
+  readonly bay?: { readonly id: string; readonly fromMouth: number; readonly clear?: number };
 }
 
 interface Lane {
@@ -59,8 +64,9 @@ interface Lane {
   readonly cx: number;
   readonly cy: number;
   readonly near: number;
-  /** At a port: the hangar berth the lane starts in, and its mouth in world units. */
-  readonly bay?: { readonly id: string; readonly x: number; readonly y: number };
+  /** At a port: the hangar berth the lane starts in, and its mouth in world units (`clear`: how far from the mouth it
+   * must be before it shows while the player uses that berth; a lane is long). */
+  readonly bay?: { readonly id: string; readonly x: number; readonly y: number; readonly clear?: number };
 }
 
 interface Orbit {
@@ -114,8 +120,22 @@ const PORT_TUG = 'hull.union.burro';
 /** Random encounters' props (M6-WORLD-02), drawn by the flight scene: the hauler in a distress call, the drifting cargo pod. */
 export const ENCOUNTER_PROPS = { trader: 'hull.union.burro', pod: 'kit.union.cargo-rack' } as const;
 
+/** The kit a station is drawn with as a port (as the flight scene picks it), or null. */
+function kitOf(st: StationDef): StationKit | null {
+  return st.scale === 1 ? (STATION_KITS[st.sprite] ?? null) : null;
+}
+
 /** Every sprite the traffic may use (the renderer skips any the atlas lacks; the content check lists them). */
-export const TRAFFIC_SPRITES: readonly string[] = [...new Set([...SHUTTLES, ...DRONES, ...BERTHED, PORT_HEAVY, PORT_TUG])];
+export const TRAFFIC_SPRITES: readonly string[] = [
+  ...new Set([
+    ...SHUTTLES,
+    ...DRONES,
+    ...BERTHED,
+    PORT_HEAVY,
+    PORT_TUG,
+    ...Object.values(STATION_KITS).flatMap((k) => [...(k.work ?? []).map((w) => w.sprite), ...(k.moored ? [k.moored.sprite] : [])]),
+  ]),
+];
 
 /** FNV-1a: a stable small number per name, so each station gets its own mix. */
 function hash(text: string): number {
@@ -181,6 +201,37 @@ function portPath(st: StationDef, i: number, gx: number, gy: number): (readonly 
   return pts;
 }
 
+/** Round the station to the gate if the way from `from` passes over it (the side the gate is on). */
+function roundTo(st: StationDef, pts: (readonly [number, number])[], gx: number, gy: number): void {
+  const reach = hullReach(st) + 40;
+  const from = pts[pts.length - 1]!;
+  if (!passesNear(from, [gx, gy], st.x, st.y, reach)) return;
+  const side = gx < st.x ? -1 : 1;
+  pts.push([st.x + side * (reach + 40), from[1]]);
+  if (passesNear(pts[pts.length - 1]!, [gx, gy], st.x, st.y, reach)) pts.push([st.x + side * (reach + 40), st.y]);
+}
+
+/**
+ * A lane port's path (M7-STATION-01). Outbound: from the queue off the mouth, through the lane past the berth and
+ * out of the exit, on clear of the station; inbound (`toQueue`): to the queue, which is where it ends.
+ */
+function lanePath(st: StationDef, lane: StationDef['berths'][number], gx: number, gy: number, toQueue: boolean): (readonly [number, number])[] {
+  const exit = lane.exit!;
+  const ux = lane.x - lane.mouthX;
+  const uy = lane.y - lane.mouthY;
+  const ul = Math.hypot(ux, uy) || 1;
+  const queue: [number, number] = [st.x + lane.mouthX - (ux / ul) * 90, st.y + lane.mouthY - (uy / ul) * 90];
+  if (toQueue) {
+    // Reversed later (inbound flies b to a): the queue first, then out round the station to the gate.
+    const pts: (readonly [number, number])[] = [queue, [queue[0] - (ux / ul) * 110, queue[1] - (uy / ul) * 110]];
+    roundTo(st, pts, gx, gy);
+    return pts;
+  }
+  const pts: (readonly [number, number])[] = [queue, [st.x + lane.mouthX, st.y + lane.mouthY], [st.x + lane.x, st.y + lane.y], [st.x + exit.x, st.y + exit.y], [st.x + exit.x + (ux / ul) * 110, st.y + exit.y + (uy / ul) * 110]];
+  roundTo(st, pts, gx, gy);
+  return pts;
+}
+
 export function trafficPlan(sector: Pick<SectorDef, 'stations' | 'gates'>): TrafficPlan {
   const lanes: Lane[] = [];
   const drones: Orbit[] = [];
@@ -189,6 +240,8 @@ export function trafficPlan(sector: Pick<SectorDef, 'stations' | 'gates'>): Traf
   for (const st of sector.stations) {
     const h = hash(st.id);
     const port = st.berths.some((b) => b.kind === 'hangar');
+    const lane = port ? undefined : st.berths.find((b) => b.kind === 'lane' && b.exit !== null);
+    const kit = kitOf(st);
     const near = hullReach(st) + 120;
     const gates = [...sector.gates].sort((a, b) => Math.hypot(a.x - st.x, a.y - st.y) - Math.hypot(b.x - st.x, b.y - st.y)).slice(0, MAX_LANES);
     gates.forEach((g, i) => {
@@ -197,7 +250,11 @@ export function trafficPlan(sector: Pick<SectorDef, 'stations' | 'gates'>): Traf
       const uy = (g.y - st.y) / d;
       for (const inbound of [false, true]) {
         // From just off the station's hull (a port: from inside a hangar) to just short of the gate's ring.
-        const pts: (readonly [number, number])[] = port ? portPath(st, i * 2 + (inbound ? 1 : 0), g.x, g.y) : [[st.x + ux * (st.collisionRadius + 24), st.y + uy * (st.collisionRadius + 24)]];
+        const pts: (readonly [number, number])[] = port
+          ? portPath(st, i * 2 + (inbound ? 1 : 0), g.x, g.y)
+          : lane
+            ? lanePath(st, lane, g.x, g.y, inbound)
+            : [[st.x + ux * (st.collisionRadius + 24), st.y + uy * (st.collisionRadius + 24)]];
         const last = pts[pts.length - 1]!;
         const ld = Math.hypot(g.x - last[0], g.y - last[1]) || 1;
         pts.push([g.x - ((g.x - last[0]) / ld) * 60, g.y - ((g.y - last[1]) / ld) * 60]);
@@ -206,10 +263,19 @@ export function trafficPlan(sector: Pick<SectorDef, 'stations' | 'gates'>): Traf
         const seconds = Math.max(20, pathLength(pts) / LANE_SPEED);
         const k = (h >>> (i * 4 + (inbound ? 2 : 0))) % SHUTTLES.length;
         const hangar = port ? st.berths.filter((b) => b.kind === 'hangar')[(i * 2 + (inbound ? 1 : 0)) % st.berths.filter((b) => b.kind === 'hangar').length]! : null;
-        const bay = hangar !== null ? { bay: { id: hangar.id, x: st.x + hangar.mouthX, y: st.y + hangar.mouthY } } : {};
+        // A lane port's outbound ships pass through the player's lane: they hold back while the player uses it.
+        const bay = hangar !== null ? { bay: { id: hangar.id, x: st.x + hangar.mouthX, y: st.y + hangar.mouthY } } : lane && !inbound ? { bay: { id: lane.id, x: st.x + lane.mouthX, y: st.y + lane.mouthY, clear: Math.hypot(lane.exit!.x - lane.mouthX, lane.exit!.y - lane.mouthY) + 60 } } : {};
         lanes.push({ sprite: SHUTTLES[k]!, ax, ay, bx, by, pts, seconds, offset: ((h >>> (i * 3 + (inbound ? 1 : 0))) % 100) / 100, inbound, fadeAtStation: !port, cx: st.x, cy: st.y, near, ...bay });
       }
     });
+    if (kit !== null && (kit.work !== undefined || kit.moored !== undefined)) {
+      // A port with its own work craft and moored hull (M7-STATION-01): from its kit, station-local.
+      (kit.work ?? []).forEach((w) => runs.push({ sprite: w.sprite, pts: w.pts.map(([x, y]) => [st.x + x, st.y + y] as const), seconds: w.seconds, offset: w.offset }));
+      const m = kit.moored ?? null;
+      const b = m !== null ? st.berths.find((x) => x.id === m.berth) : undefined;
+      if (m !== null && b !== undefined) berths.push({ sprite: m.sprite, x: st.x + b.x, y: st.y + b.y, heading: b.heading, phase: h % 5, berth: b.id });
+      continue;
+    }
     if (port) {
       // Work at a port: drones between the tank farm and the yard, over the mast; a tug between the heavy bay and the
       // capital pier, round the apron. Both start from content berths and the station's own geometry.
@@ -262,7 +328,7 @@ export function trafficAt(plan: TrafficPlan, t: number, still: boolean): Traffic
     const stationEnd = l.inbound ? 1 - u : u;
     const alpha = Math.max(0, Math.min(1, gateEnd * 12, l.fadeAtStation ? stationEnd * 12 : 1));
     const depth = Math.max(0, Math.min(1, (fromStation - l.near) / DEPTH_SPAN));
-    out.push({ sprite: l.sprite, x, y, heading, alpha, depth, ...(l.bay !== undefined ? { bay: { id: l.bay.id, fromMouth: Math.hypot(at.x - l.bay.x, at.y - l.bay.y) } } : {}) });
+    out.push({ sprite: l.sprite, x, y, heading, alpha, depth, ...(l.bay !== undefined ? { bay: { id: l.bay.id, fromMouth: Math.hypot(at.x - l.bay.x, at.y - l.bay.y), ...(l.bay.clear !== undefined ? { clear: l.bay.clear } : {}) } } : {}) });
   }
   for (const o of plan.drones) {
     const a = o.angle + now * o.rate;

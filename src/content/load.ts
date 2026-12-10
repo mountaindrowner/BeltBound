@@ -251,7 +251,7 @@ const sectorSchema = z.strictObject({
           z.strictObject({
             id: id('berth'),
             name: z.string().min(1).max(24),
-            kind: z.enum(['hangar', 'bay', 'clamp']),
+            kind: z.enum(['hangar', 'bay', 'clamp', 'lane']),
             classes: z.array(z.enum(['S', 'M', 'H', 'C'])).min(1).max(4),
             x: z.number(),
             y: z.number(),
@@ -259,6 +259,7 @@ const sectorSchema = z.strictObject({
             mouthX: z.number(),
             mouthY: z.number(),
             captureRadius: z.number().min(8).max(80),
+            exit: z.strictObject({ x: z.number(), y: z.number() }).nullable().default(null),
           }),
         )
         .max(12)
