@@ -24,7 +24,7 @@
       {"kind": "ward", "at": [12, 15], "size": 2},
       {"kind": "band", "at": [13, 22], "length": 6, "dir": "v", "style": "strip", "mirror": true}
     ],
-    "signature": {"kind": "seam", "style": "prism", "at": [13, 21], "length": 10, "dir": "v", "mirror": true}
+    "signature": {"kind": "seam", "style": "prism", "at": [13, 26], "length": 6, "dir": "v", "mirror": true}
   },
   "legend": {
     "S": { "ramp": "steel", "tone": 2, "shade": "auto" },
@@ -85,6 +85,7 @@
     { "id": "mining-1", "type": "mining", "x": 0, "y": -13, "layer": 30 },
     { "id": "extra-1", "type": "utility", "x": -14, "y": 8, "layer": 30 },
     { "id": "extra-2", "type": "utility", "x": 14, "y": 8, "layer": 30 },
+    { "id": "main-1", "type": "utility", "x": 0, "y": 2, "layer": 30 },
     { "id": "exhaust-left", "type": "exhaust", "x": -9, "y": 16, "layer": 5 },
     { "id": "exhaust-center", "type": "exhaust", "x": 0, "y": 16, "layer": 5 },
     { "id": "exhaust-right", "type": "exhaust", "x": 9, "y": 16, "layer": 5 },

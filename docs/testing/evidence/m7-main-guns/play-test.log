@@ -1,0 +1,44 @@
+M7-MAIN-GUNS play-test, 2026-12-10T00:31:07.747Z, headless Chromium (browser emulation, not device verification)
+A phone: setup rows ["Gun 1 · nose -","Gun 2 · left Auto","Gun 3 · right Auto","Gun 4 · turret -","Gun 5 · turret -","Gun 6 · main Manual"]
+A phone: guns ["weapon-2","weapon-3","main-1"], fire modes {}, FIRE label "FIRE: Hold to fire. Your other guns join in once you do."
+A phone: 1.5 s with nothing held: side-gun shots 0, main 0
+A phone: FIRE held 14 s: hostile bearing -180 to 179 deg over 50 samples; main-gun hits by bearing {"ahead":0,"beside":2,"behind":5} (main shots 10); side-gun shots 14; hostiles left 0, kills logged 1; pilotFire {"enemy":"enemy.instance.1","tick":226}; stills ["beside","behind"]
+A PC: setup rows ["Gun 1 · nose -","Gun 2 · left Auto","Gun 3 · right Auto","Gun 4 · turret -","Gun 5 · turret -","Gun 6 · main Manual"]
+A PC: guns ["weapon-2","weapon-3","main-1"], fire modes {}, FIRE label "AIM unavailable: Click to fire. Your other guns join in once you do."
+A PC: 1.5 s with nothing held: side-gun shots 0, main 0
+A PC: FIRE held 14 s: hostile bearing -180 to 179 deg over 38 samples; main-gun hits by bearing {"ahead":0,"beside":2,"behind":5} (main shots 10); side-gun shots 14; hostiles left 0, kills logged 1; pilotFire {"enemy":"enemy.instance.1","tick":226}; stills ["beside","behind"]
+B phone: setup rows ["Gun 1 · nose -","Gun 2 · left Auto","Gun 3 · right Auto","Gun 4 · turret -","Gun 5 · turret -","Gun 6 · main Manual"]
+B phone: guns ["weapon-2","weapon-3","main-1"], fire modes {}, FIRE label "FIRE: Tap for a burst. Drag to aim."
+B phone: 1.5 s with nothing held: side-gun shots 0, main 0
+B phone: FIRE held 14 s: hostile bearing -180 to 179 deg over 42 samples; main-gun hits by bearing {"ahead":0,"beside":2,"behind":5} (main shots 10); side-gun shots 14; hostiles left 0, kills logged 1; pilotFire {"enemy":"enemy.instance.1","tick":226}; stills ["beside","behind"]
+B PC: setup rows ["Gun 1 · nose -","Gun 2 · left Auto","Gun 3 · right Auto","Gun 4 · turret -","Gun 5 · turret -","Gun 6 · main Manual"]
+B PC: guns ["weapon-2","weapon-3","main-1"], fire modes {}, FIRE label "AIM unavailable: Click to fire. Your other guns join in once you do."
+B PC: 1.5 s with nothing held: side-gun shots 0, main 0
+B PC: FIRE held 14 s: hostile bearing -180 to 180 deg over 39 samples; main-gun hits by bearing {"ahead":0,"beside":2,"behind":5} (main shots 10); side-gun shots 14; hostiles left 0, kills logged 1; pilotFire {"enemy":"enemy.instance.1","tick":226}; stills ["beside","behind"]
+A PC control (nothing held): setup rows ["Gun 1 · nose -","Gun 2 · left Auto","Gun 3 · right Auto","Gun 4 · turret -","Gun 5 · turret -","Gun 6 · main Manual"]
+A PC control (nothing held): guns ["weapon-2","weapon-3","main-1"], fire modes {}, FIRE label "AIM unavailable: Click to fire. Your other guns join in once you do."
+A PC control (nothing held): 1.5 s with nothing held: side-gun shots 0, main 0
+A PC control (nothing held): nothing held for 14 s: hostile bearing -180 to 178 deg over 168 samples; main-gun hits by bearing {"ahead":0,"beside":0,"behind":0} (main shots 0); side-gun shots 0; hostiles left 1, kills logged 0; pilotFire {"enemy":null,"tick":0}; stills []
+
+PASS A phone: side guns silent before the pilot fires
+PASS A phone: main gun hits a hostile beside the ship
+PASS A phone: main gun hits a hostile behind the ship
+PASS A phone: side guns auto-fire after the pilot fires
+PASS A PC: side guns silent before the pilot fires
+PASS A PC: main gun hits a hostile beside the ship
+PASS A PC: main gun hits a hostile behind the ship
+PASS A PC: side guns auto-fire after the pilot fires
+PASS B phone: side guns silent before the pilot fires
+PASS B phone: main gun hits a hostile beside the ship
+PASS B phone: main gun hits a hostile behind the ship
+PASS B phone: side guns auto-fire after the pilot fires
+PASS B PC: side guns silent before the pilot fires
+PASS B PC: main gun hits a hostile beside the ship
+PASS B PC: main gun hits a hostile behind the ship
+PASS B PC: side guns auto-fire after the pilot fires
+PASS A PC control (nothing held): side guns silent before the pilot fires
+PASS A PC control (nothing held): no gun fires while nothing is held
+
+page errors: none
+
+Stills kept (one per run, the rest of the eight a run can take were removed as near duplicates): a-phone-main-gun-hits-hostile-beside.png, a-pc-main-gun-hits-hostile-behind.png, b-phone-main-gun-hits-hostile-behind.png, b-pc-main-gun-hits-hostile-behind.png. The four held runs give the same counts because the simulation is deterministic and the skirmisher flies the same path; the main gun only fires when the pilot holds (control run: 0 shots). Script: a scratch copy of tools/qa/m7-combat-styles-capture.ts (not committed), against the Vite dev server.

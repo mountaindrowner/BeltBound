@@ -213,6 +213,7 @@
     { "id": "extra-2", "type": "utility", "x": 0, "y": 8, "layer": 30 },
     { "id": "extra-3", "type": "utility", "x": -11, "y": 41, "layer": 30 },
     { "id": "extra-4", "type": "utility", "x": 11, "y": 41, "layer": 30 },
+    { "id": "main-1", "type": "utility", "x": 0, "y": 28, "layer": 30 },
     { "id": "exhaust-1", "type": "exhaust", "x": -26, "y": 71, "layer": 5 },
     { "id": "exhaust-2", "type": "exhaust", "x": -17, "y": 71, "layer": 5 },
     { "id": "exhaust-3", "type": "exhaust", "x": -8, "y": 71, "layer": 5 },

@@ -27,10 +27,11 @@ const CORVETTE = 'enemy.helix.patrol-corvette';
 const AC = 'module.weapon.autocannon-mk1';
 const KESTREL = 'hull.union.kestrel';
 
+/** A Kestrel with its autocannon on its main mount (extra-2, Manual by default: the pilot's own gun, M7-MAIN-GUNS). */
 function pilot(c: Content): GameState {
   let s = must(c, openWorld(createNewGame(c)), { type: 'SkipTutorial' });
   s = enterSector(c, s, SHALE, -1500, 1350, 0, []);
-  s = { ...s, hullId: KESTREL, modules: { ...s.modules, 'module-instance.400': AC }, fit: { 'weapon-1': 'module-instance.400' }, fitVersion: s.fitVersion + 1, fireModes: {}, asteroids: [], encounter: { ...s.encounter, nextSpawnTick: null } };
+  s = { ...s, hullId: KESTREL, modules: { ...s.modules, 'module-instance.400': AC }, fit: { 'extra-2': 'module-instance.400' }, fitVersion: s.fitVersion + 1, fireModes: {}, asteroids: [], encounter: { ...s.encounter, nextSpawnTick: null } };
   const stats = shipStats(c, s);
   return { ...s, combat: { hull: stats.hullMax * 1000, shield: stats.shieldMax * 1000, lastHitTick: 0, firing: false } };
 }

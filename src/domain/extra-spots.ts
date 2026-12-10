@@ -163,3 +163,31 @@ export function listSpotFees(content: Content, hullId: string, opened: readonly 
 export function sortedSpots(hull: Pick<HullDef, 'extraMounts'>, ids: readonly string[]): string[] {
   return hull.extraMounts.map((e) => e.id).filter((id) => ids.includes(id));
 }
+
+/** A ship's opened spots and fees once the spots its hull no longer offers are taken off, and the fees to refund. */
+export interface KeptSpots {
+  readonly openedSpots: readonly string[];
+  readonly spotFees: Readonly<Record<string, number>>;
+  /** The full fee paid for every spot taken off (the player paid for what the hull now comes with). */
+  readonly refund: number;
+}
+
+/**
+ * The spots of a ship that are still extra spots of its hull, with their fees; the rest are taken off and their fees
+ * refunded in full (M7-MAIN-GUNS: eight extra spots, the owner's turret marks on the spine, became main mounts every
+ * ship of the hull comes with, under the same slot id, so a gun fitted there stays where it is). Used once, by the
+ * v33 to v34 save migration. An unknown hull keeps its spots as written (the save is refused after migrating).
+ *
+ * `listFee(n)`: the list fee of the n-th spot opened on this hull, for a spot taken off with no fee on record. Only a
+ * v28 save has one: the v28 to v29 migration lists fees from today's content, which no longer counts the spot, so
+ * the refund is the list fee for its place in the ship's opened spots, as that migration would have recorded it.
+ */
+export function keptSpots(hull: Pick<HullDef, 'extraMounts'> | undefined, opened: readonly string[], fees: Readonly<Record<string, number>>, listFee: (n: number) => number = () => 0): KeptSpots {
+  if (hull === undefined) return { openedSpots: opened, spotFees: fees, refund: 0 };
+  const still = new Set(hull.extraMounts.map((e) => e.id));
+  const openedSpots = opened.filter((id) => still.has(id));
+  const spotFees = Object.fromEntries(Object.entries(fees).filter(([id]) => still.has(id)));
+  const gone = [...new Set([...opened, ...Object.keys(fees)])].filter((id) => !still.has(id));
+  const refund = gone.reduce((sum, id) => sum + (fees[id] ?? listFee(opened.indexOf(id))), 0);
+  return { openedSpots, spotFees, refund };
+}

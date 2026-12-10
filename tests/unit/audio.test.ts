@@ -7,6 +7,7 @@ import { cueForEvent, jumpCue, layerGains, loopLevels, MIN_GAP_MS, MOOD_HOLD_MS,
 import { bundledContent } from '../../src/content/bundled.ts';
 import { createNewGame } from '../../src/domain/new-game.ts';
 import type { GameState } from '../../src/domain/state.ts';
+import { onNoseGun } from '../integration/helpers.ts';
 
 const content = bundledContent();
 const manifest = audioManifest();
@@ -110,7 +111,8 @@ describe('music', () => {
 });
 
 describe('routing', () => {
-  const base = (): GameState => ({ ...createNewGame(content), tutorial: { step: content.tutorialSteps.length - 1, skipped: true, lessons: [], replay: null } });
+  // The gun on the Kestrel's fixed nose mount (its arc limited), not on its main mount (M7-MAIN-GUNS).
+  const base = (): GameState => ({ ...onNoseGun(createNewGame(content)), tutorial: { step: content.tutorialSteps.length - 1, skipped: true, lessons: [], replay: null } });
 
   it('events map to cues; gate jumps sound, lane jumps use their own cue', () => {
     expect(cueForEvent({ type: 'ShipHit', shield: 300, hull: 0 })).toBe('combat.shield-hit');

@@ -910,9 +910,15 @@ export interface AccuracyRulesDef {
  * turret on top (wide, tracking). Enemies may also carry a broadside (both flanks, blind fore and aft) and creatures
  * an omni mount (a pulse or a bite has no gun to point).
  */
-export type MountKind = 'fixed' | 'port' | 'starboard' | 'turret' | 'broadside' | 'omni';
-/** The mounts a hull's weapon slot may have (a player ship's guns are single guns). */
-export type HullMountKind = 'fixed' | 'port' | 'starboard' | 'turret';
+export type MountKind = 'fixed' | 'port' | 'starboard' | 'turret' | 'main' | 'broadside' | 'omni';
+/**
+ * The mounts a hull's weapon slot may have (a player ship's guns are single guns). `main` (M7-MAIN-GUNS; owner
+ * 2026-12-09: "main guns should always be mounted on top so that they can shoot from every direction ... every ship
+ * should have like a middle section that is for main gun or main guns"): a ring on the hull's spine in its middle
+ * section, all round, for the pilot's own guns (placed from the art by tools/art/main-mounts.ts; one on a class S or M
+ * hull, two on H and C).
+ */
+export type HullMountKind = 'fixed' | 'port' | 'starboard' | 'turret' | 'main';
 /** How a gun kit docks on its hull (`HullSlotDef.seat`, M6-HARDPOINTS-04). */
 export interface KitSeatDef {
   readonly on: 'port' | 'starboard' | 'fore' | 'top';
@@ -923,8 +929,10 @@ export interface KitSeatDef {
    */
   readonly plate?: 'short' | 'tip' | undefined;
 }
-export const HULL_MOUNTS: readonly HullMountKind[] = ['fixed', 'port', 'starboard', 'turret'];
-export const MOUNT_KINDS: readonly MountKind[] = ['fixed', 'port', 'starboard', 'turret', 'broadside', 'omni'];
+export const HULL_MOUNTS: readonly HullMountKind[] = ['fixed', 'port', 'starboard', 'turret', 'main'];
+export const MOUNT_KINDS: readonly MountKind[] = ['fixed', 'port', 'starboard', 'turret', 'main', 'broadside', 'omni'];
+/** Mounts whose kit sits on a ring on top of the hull (a turret's, or a main mount's). */
+export const isTopMount = (m: MountKind | null | undefined): boolean => m === 'turret' || m === 'main';
 
 /** One arc: its centre in degrees from the nose (clockwise, so starboard is +90) and its whole width in degrees. */
 export interface ArcDef {

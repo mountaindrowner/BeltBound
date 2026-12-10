@@ -334,7 +334,7 @@ async function boot(): Promise<void> {
   const input = new DomInput(el('surface'), el('btn-brake'), mirrored);
   // Hands-on (M7-COMBAT-HANDSON; was Manual aim, M7-COMBAT-ACTIVE): the default on every device. You fire your main
   // guns yourself: with a mouse, the mouse is the reticle and the bindings fire the weapon groups (src/domain/aim.ts);
-  // on a touch screen, FIRE is held and the guns fire at your target while it is. The turrets join in once you fire.
+  // on a touch screen, FIRE is held and the guns fire at your target while it is. Your other guns (Auto) join in once you fire.
   // All automatic (`auto`) stays as an assist in Settings.
   let aimMode: AimMode = parseAimMode(readSetting(AIM_KEY));
   let fireBindings: FireBindings = parseBindings(readSetting(BINDINGS_KEY));

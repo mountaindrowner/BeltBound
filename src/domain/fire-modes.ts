@@ -24,20 +24,36 @@ export const FIRE_MODES: readonly FireMode[] = ['auto', 'manual'];
 export type FireModes = Readonly<Record<string, FireMode>>;
 
 /**
- * The lead's default mapping (DECISIONS 2026-12-08, the owner may overrule): a turret swivels on top and fires on its
- * own, like a gunner; the fixed nose mount and the port and starboard side mounts are the pilot's to aim. A missile
- * rack waits for the pilot (F) on any mount: a salvo is a choice.
+ * The default mapping (M7-MAIN-GUNS, the lead's rule of 2026-12-09 on the owner's "main guns should always be mounted
+ * on top so that they can shoot from every direction"; DECISIONS, the owner may overrule): the main mounts are the
+ * pilot's own guns (Manual, "your guns"); every other mount (turrets, the fixed nose mount, the port and starboard side
+ * mounts) fires on its own like a gunner (Auto), joining in once the pilot fires (src/domain/aim.ts `turretsFollow`).
+ * A missile rack waits for the pilot (F) on any mount: a salvo is a choice. A choice the pilot made for a slot
+ * (`GameState.fireModes`) is kept; only these defaults changed (they were turret Auto, every edge mount Manual, from
+ * M7-COMBAT-FIREMODES).
+ *
+ * A ship with no gun on a main mount (an old save, or a pilot who left the main empty) keeps the earlier mapping
+ * (`NO_MAIN_FIRE_MODE`): its edge guns stay the pilot's own, so FIRE, the let-go and the charge still have guns to fire
+ * and a knocked-out prize can still be finished (an Auto gun never shoots one).
  */
-export const DEFAULT_FIRE_MODE: Readonly<Record<HullMountKind, FireMode>> = { turret: 'auto', fixed: 'manual', port: 'manual', starboard: 'manual' };
+export const DEFAULT_FIRE_MODE: Readonly<Record<HullMountKind, FireMode>> = { main: 'manual', turret: 'auto', fixed: 'auto', port: 'auto', starboard: 'auto' };
 
-/** A gun's default mode from its mount, and whether it is a missile rack (always manual). */
-export function defaultFireMode(mount: HullMountKind, missile: boolean): FireMode {
-  return missile ? 'manual' : DEFAULT_FIRE_MODE[mount];
+/** The defaults while no gun sits on a main mount: the M7-COMBAT-FIREMODES mapping (turret Auto, edge mounts Manual). */
+export const NO_MAIN_FIRE_MODE: Readonly<Record<HullMountKind, FireMode>> = { main: 'manual', turret: 'auto', fixed: 'manual', port: 'manual', starboard: 'manual' };
+
+/** Does a gun (not a missile rack) sit on a main mount among these fitted weapons? */
+export function mainGunFitted(weapons: readonly Pick<FittedWeapon, 'mount' | 'def'>[]): boolean {
+  return weapons.some((w) => w.mount === 'main' && w.def.missile === null);
 }
 
-/** The mode a fitted gun fires in: the pilot's choice for its slot, else its default. */
-export function gunFireMode(modes: FireModes | undefined, weapon: Pick<FittedWeapon, 'slot' | 'mount' | 'def'>): FireMode {
-  return modes?.[weapon.slot] ?? defaultFireMode(weapon.mount, weapon.def.missile !== null);
+/** A gun's default mode from its mount, whether it is a missile rack (always manual) and whether a main gun is fitted. */
+export function defaultFireMode(mount: HullMountKind, missile: boolean, mainArmed: boolean): FireMode {
+  return missile ? 'manual' : (mainArmed ? DEFAULT_FIRE_MODE : NO_MAIN_FIRE_MODE)[mount];
+}
+
+/** The mode a fitted gun fires in: the pilot's choice for its slot, else its default (`mainArmed`: `mainGunFitted`). */
+export function gunFireMode(modes: FireModes | undefined, weapon: Pick<FittedWeapon, 'slot' | 'mount' | 'def'>, mainArmed: boolean): FireMode {
+  return modes?.[weapon.slot] ?? defaultFireMode(weapon.mount, weapon.def.missile !== null, mainArmed);
 }
 
 export const isFireMode = (mode: unknown): mode is FireMode => mode === 'auto' || mode === 'manual';

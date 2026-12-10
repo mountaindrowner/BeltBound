@@ -164,7 +164,7 @@ describe('pirate encounter', () => {
   it('firing needs a selected hostile, a weapon and open space', () => {
     expect(applyCommand(content, pirateDue(), cmd({ type: 'SetFiring', firing: true }))).toMatchObject({ ok: false, code: 'no-hostile' });
     let s = withPirate();
-    const unarmed = { ...s, fit: Object.fromEntries(Object.entries(s.fit).filter(([slot]) => slot !== 'weapon-1')) };
+    const unarmed = { ...s, fit: Object.fromEntries(Object.entries(s.fit).filter(([slot]) => slot === 'mining-1')) };
     expect(applyCommand(content, unarmed, cmd({ type: 'SetFiring', firing: true }))).toMatchObject({ ok: false, code: 'no-weapon' });
     s = must(content, s, { type: 'SetFiring', firing: true });
     // Selecting something else ceases fire.

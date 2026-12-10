@@ -11,7 +11,7 @@ import { autoFireHostile, pilotGuns, type AimInput, type WeaponGroup } from '../
 import { gunsLive } from '../../src/domain/combat.ts';
 import { applyCommand } from '../../src/domain/commands.ts';
 import type { Content } from '../../src/domain/content-types.ts';
-import { DEFAULT_FIRE_MODE, defaultFireMode, fireModesProblem, gunFireMode, keptFireModes, weaponSlotIds, type FireModes } from '../../src/domain/fire-modes.ts';
+import { DEFAULT_FIRE_MODE, defaultFireMode, fireModesProblem, gunFireMode, keptFireModes, mainGunFitted, NO_MAIN_FIRE_MODE, weaponSlotIds, type FireModes } from '../../src/domain/fire-modes.ts';
 import type { FlightInput } from '../../src/domain/flight.ts';
 import { ENEMY_EXTRAS } from '../../src/domain/hostiles.ts';
 import { createNewGame } from '../../src/domain/new-game.ts';
@@ -34,9 +34,9 @@ const SHALE = 'sector.anchor.shale-belt';
 const SKIRMISHER = 'enemy.red-wake.skirmisher';
 const AC = 'module.weapon.autocannon-mk1';
 const MISSILES = 'module.weapon.missile-rack-mk1';
-const NEEDLE = 'hull.vela.needle'; // weapon-1 port, weapon-2 starboard
-const BURRO = 'hull.union.burro'; // weapon-1 and weapon-2 turrets
-const WASP = 'hull.helix.wasp'; // weapon-1 fixed, -2 port, -3 starboard, -4 and -5 turrets
+const NEEDLE = 'hull.vela.needle'; // weapon-1 port, weapon-2 starboard, main-1 main (on top)
+const BURRO = 'hull.union.burro'; // weapon-1 and weapon-2 turrets, main-1 main
+const WASP = 'hull.helix.wasp'; // weapon-1 fixed, -2 port, -3 starboard, -4 and -5 turrets, main-1 main
 const HOLD = { thrust: { x: 0, y: 0 }, brake: true } as const;
 const SECOND = 30;
 
@@ -86,14 +86,19 @@ const selected = (s: GameState): GameState => ({ ...s, target: s.encounter.enemy
 const cued = (s: GameState): GameState => ({ ...s, systems: { ...s.systems, pilotFire: { enemy: s.encounter.enemy!.id, tick: s.tick } } });
 
 describe('fire modes: defaults by mount kind (src/domain/fire-modes.ts)', () => {
-  it('a turret fires on its own; the nose and side mounts and every missile rack are the pilot\'s', () => {
-    expect(DEFAULT_FIRE_MODE).toEqual({ turret: 'auto', fixed: 'manual', port: 'manual', starboard: 'manual' });
-    expect(defaultFireMode('turret', false)).toBe('auto');
-    expect(defaultFireMode('turret', true)).toBe('manual');
-    for (const m of ['fixed', 'port', 'starboard'] as const) {
-      expect(defaultFireMode(m, false)).toBe('manual');
-      expect(defaultFireMode(m, true)).toBe('manual');
+  it('the main mounts are the pilot\'s; turrets, the nose and the side mounts fire on their own; every missile rack waits (M7-MAIN-GUNS)', () => {
+    expect(DEFAULT_FIRE_MODE).toEqual({ main: 'manual', turret: 'auto', fixed: 'auto', port: 'auto', starboard: 'auto' });
+    expect(defaultFireMode('main', false, true)).toBe('manual');
+    expect(defaultFireMode('main', true, true)).toBe('manual');
+    for (const m of ['turret', 'fixed', 'port', 'starboard'] as const) {
+      expect(defaultFireMode(m, false, true)).toBe('auto');
+      expect(defaultFireMode(m, true, true)).toBe('manual');
     }
+    // No gun on a main mount: the earlier mapping, the edge guns stay the pilot's (turrets Auto, racks Manual).
+    expect(NO_MAIN_FIRE_MODE).toEqual({ main: 'manual', turret: 'auto', fixed: 'manual', port: 'manual', starboard: 'manual' });
+    for (const m of ['fixed', 'port', 'starboard'] as const) expect(defaultFireMode(m, false, false)).toBe('manual');
+    expect(defaultFireMode('turret', false, false)).toBe('auto');
+    expect(defaultFireMode('turret', true, false)).toBe('manual');
     // Every mount kind a hull hardpoint or extra spot uses has a default.
     const kinds = new Set<string>();
     for (const h of content.hulls.values()) {
@@ -103,12 +108,31 @@ describe('fire modes: defaults by mount kind (src/domain/fire-modes.ts)', () => 
     for (const k of kinds) expect(Object.keys(DEFAULT_FIRE_MODE)).toContain(k);
   });
 
-  it('on a real fit: the Wasp\'s nose and side guns are Manual, its turrets Auto, a rack on a turret Manual; a choice overrides', () => {
-    const s = pilot(content, WASP, { 'weapon-1': AC, 'weapon-2': AC, 'weapon-3': AC, 'weapon-4': AC, 'weapon-5': MISSILES });
-    const modes = (x: GameState): string[] => shipStats(content, x).weapons.map((w) => gunFireMode(x.fireModes, w));
-    expect(modes(s)).toEqual(['manual', 'manual', 'manual', 'auto', 'manual']);
-    expect(modes({ ...s, fireModes: { 'weapon-1': 'auto', 'weapon-4': 'manual', 'weapon-5': 'auto' } })).toEqual(['auto', 'manual', 'manual', 'manual', 'auto']);
-    expect(autoGunCount(content, s)).toBe(1);
+  it('on a real fit: the Wasp\'s main gun is Manual, its nose, side and turret guns Auto, a rack on a turret Manual; a choice overrides', () => {
+    const s = pilot(content, WASP, { 'weapon-1': AC, 'weapon-2': AC, 'weapon-3': AC, 'weapon-4': AC, 'weapon-5': MISSILES, 'main-1': AC });
+    const modes = (x: GameState): string[] => shipStats(content, x).weapons.map((w) => gunFireMode(x.fireModes, w, mainGunFitted(shipStats(content, x).weapons)));
+    expect(shipStats(content, s).weapons.map((w) => w.slot)).toEqual(['weapon-1', 'weapon-2', 'weapon-3', 'weapon-4', 'weapon-5', 'main-1']);
+    expect(modes(s)).toEqual(['auto', 'auto', 'auto', 'auto', 'manual', 'manual']);
+    expect(modes({ ...s, fireModes: { 'weapon-1': 'manual', 'main-1': 'auto', 'weapon-5': 'auto' } })).toEqual(['manual', 'auto', 'auto', 'auto', 'auto', 'auto']);
+    expect(autoGunCount(content, s)).toBe(4);
+  });
+
+  it('with the main mount empty (an old save, or left empty), the nose and side guns stay the pilot\'s; a missile rack on the main does not count', () => {
+    const s = pilot(content, WASP, { 'weapon-1': AC, 'weapon-2': AC, 'weapon-3': AC, 'weapon-4': AC });
+    const modes = (x: GameState): string[] => shipStats(content, x).weapons.map((w) => gunFireMode(x.fireModes, w, mainGunFitted(shipStats(content, x).weapons)));
+    expect(mainGunFitted(shipStats(content, s).weapons)).toBe(false);
+    const kinds = shipStats(content, s).weapons.map((w) => w.mount);
+    expect(modes(s)).toEqual(kinds.map((k) => (k === 'turret' ? 'auto' : 'manual')));
+    expect(autoGunCount(content, s)).toBe(kinds.filter((k) => k === 'turret').length);
+    // A rack on the main mount is not a main gun: the edge guns stay Manual.
+    const racked = pilot(content, WASP, { 'weapon-1': AC, 'main-1': MISSILES });
+    expect(mainGunFitted(shipStats(content, racked).weapons)).toBe(false);
+    expect(modes(racked)).toEqual(['manual', 'manual']);
+    // A gun on the main: the edge guns turn Auto; a choice the pilot made is kept either way.
+    const armed = pilot(content, WASP, { 'weapon-1': AC, 'main-1': AC }, { 'weapon-1': 'manual' });
+    expect(modes(armed)).toEqual(['manual', 'manual']);
+    expect(modes({ ...armed, fireModes: {} })).toEqual(['auto', 'manual']);
+    expect(mainGunFitted([])).toBe(false);
   });
 });
 
@@ -152,8 +176,20 @@ describe('fire modes: Aim per gun (stepCombat)', () => {
     expect(shotsByGun(fought.events)).toEqual({});
   });
 
+  it('the main gun is Manual by default: silent without its button, on it it fires at a hostile on any side (M7-MAIN-GUNS)', () => {
+    for (const [dx, dy] of [[150, 0], [-150, 0], [0, 150], [0, -150]] as const) {
+      const s = selected(withHostile(pilot(content, NEEDLE, { 'main-1': AC }), dx, dy));
+      const e = s.encounter.enemy!;
+      expect(shotsByGun(run(s, 2 * SECOND, () => aimAt(e.x, e.y, [])).events), `${dx},${dy}`).toEqual({});
+      // A one-main hull's main gun is in the centre group: both side buttons fire it (src/application/bindings.ts).
+      const held = run(s, 2 * SECOND, () => aimAt(e.x, e.y, ['centre']));
+      expect(Object.keys(shotsByGun(held.events)), `${dx},${dy}`).toEqual(['0']);
+      expect(held.state.encounter.enemy!.hull, `${dx},${dy}`).toBeLessThan(e.hull);
+    }
+  });
+
   it('Manual guns do not fire without their button, even with the hostile selected and FIRE on', () => {
-    const s = selected(withHostile(pilot(content, NEEDLE, { 'weapon-1': AC, 'weapon-2': AC }), 150, 0));
+    const s = selected(withHostile(pilot(content, NEEDLE, { 'weapon-1': AC, 'weapon-2': AC }, { 'weapon-1': 'manual', 'weapon-2': 'manual' }), 150, 0));
     const fire = { ...s, combat: { ...s.combat, firing: true } };
     const e = s.encounter.enemy!;
     const idle = run(fire, 3 * SECOND, () => aimAt(e.x, e.y, []));
@@ -164,28 +200,30 @@ describe('fire modes: Aim per gun (stepCombat)', () => {
     expect(Object.keys(shotsByGun(right.events))).toEqual(['1']);
   });
 
-  it('mixed: the Wasp\'s side guns wait for their click; the turret joins once the pilot fires', () => {
-    const s = selected(withHostile(pilot(content, WASP, { 'weapon-2': AC, 'weapon-3': AC, 'weapon-4': AC }), 150, 0));
+  it('mixed: the Wasp\'s main gun waits for its click; the side and turret guns join once the pilot fires', () => {
+    const s = selected(withHostile(pilot(content, WASP, { 'weapon-2': AC, 'weapon-3': AC, 'weapon-4': AC, 'main-1': AC }), 150, 0));
     const e = s.encounter.enemy!;
     const guns = shipStats(content, s).weapons.map((w) => w.slot);
     const turret = guns.indexOf('weapon-4');
     const right = guns.indexOf('weapon-3');
     const left = guns.indexOf('weapon-2');
-    // Nothing held, nothing fired yet: all quiet (the turret waits for the pilot, M7-COMBAT-HANDSON).
+    const main = guns.indexOf('main-1');
+    // Nothing held, nothing fired yet: all quiet (the Auto guns wait for the pilot, M7-COMBAT-HANDSON).
     expect(shotsByGun(run(s, 3 * SECOND, () => aimAt(e.x, e.y, [])).events)).toEqual({});
-    // After the pilot's shot, with nothing held, the turret alone keeps at it.
+    // After the pilot's shot, with nothing held, the Auto guns that bear keep at it (the port gun cannot see it).
     const idle = shotsByGun(run(cued(s), 3 * SECOND, () => aimAt(e.x, e.y, [])).events);
-    expect(Object.keys(idle).map(Number)).toEqual([turret]);
-    const clicked = shotsByGun(run(s, 3 * SECOND, () => aimAt(e.x, e.y, ['right'])).events);
-    expect(Object.keys(clicked).map(Number).sort()).toEqual([right, turret].sort());
+    expect(Object.keys(idle).map(Number).sort()).toEqual([right, turret].sort());
+    // The main gun on its button: it fires, and the Auto guns that bear join in.
+    const clicked = shotsByGun(run(s, 3 * SECOND, () => aimAt(e.x, e.y, ['centre'])).events);
+    expect(Object.keys(clicked).map(Number).sort()).toEqual([main, right, turret].sort());
     expect(clicked[left]).toBeUndefined();
-    // Flipped: the turret on Manual is silent without its group; the right gun on Auto fires by itself.
-    const flipped = { ...cued(s), fireModes: { 'weapon-4': 'manual', 'weapon-3': 'auto' } as FireModes };
-    expect(Object.keys(shotsByGun(run(flipped, 3 * SECOND, () => aimAt(e.x, e.y, [])).events)).map(Number)).toEqual([right]);
+    // Flipped: the right gun on Manual is silent without its group; the main gun on Auto fires by itself.
+    const flipped = { ...cued(s), fireModes: { 'weapon-3': 'manual', 'main-1': 'auto' } as FireModes };
+    expect(Object.keys(shotsByGun(run(flipped, 3 * SECOND, () => aimAt(e.x, e.y, [])).events)).map(Number).sort()).toEqual([turret, main].sort());
     // The renderer and the audio read the same guns.
     const view = pilotGuns(content, cued(s), shipStats(content, s), { x: e.x, y: e.y, held: [] }, gunsLive(s));
-    expect(view.filter((g) => g.firing).map((g) => g.weapon.slot)).toEqual(['weapon-4']);
-    expect(playerFires(content, cued(s), { x: e.x, y: e.y, held: [] }).map((f) => f.slot)).toEqual(['weapon-4']);
+    expect(view.filter((g) => g.firing).map((g) => g.weapon.slot)).toEqual(['weapon-3', 'weapon-4']);
+    expect(playerFires(content, cued(s), { x: e.x, y: e.y, held: [] }).map((f) => f.slot)).toEqual(['weapon-3', 'weapon-4']);
     expect(playerFires(content, s, { x: e.x, y: e.y, held: [] })).toEqual([]);
   });
 
@@ -211,17 +249,20 @@ describe('fire modes: Aim per gun (stepCombat)', () => {
 });
 
 describe('fire modes: the reticle and the target card', () => {
-  it('the arms count Manual guns only; the Auto guns get one square, teal while they fire', () => {
-    const s = cued(selected(withHostile(pilot(content, WASP, { 'weapon-2': AC, 'weapon-3': AC, 'weapon-4': AC }), 150, 0)));
+  it('the arms count Manual guns only (the main arm for the main gun); the Auto guns get one square, teal while they fire', () => {
+    const s = cued(selected(withHostile(pilot(content, WASP, { 'weapon-2': AC, 'weapon-3': AC, 'weapon-4': AC, 'main-1': AC }), 150, 0)));
     const e = s.encounter.enemy!;
     const aim: AimInput = { x: e.x, y: e.y, held: [] };
     const view = reticleView(content, s, aim);
-    expect(view.marks.map((m) => [m.group, m.guns])).toEqual([['left', 1], ['right', 1]]);
-    expect(view.auto).toEqual({ guns: 1, firing: 1 });
+    expect(view.marks.map((m) => [m.group, m.guns])).toEqual([['main', 1]]);
+    expect(view.auto).toEqual({ guns: 3, firing: 2 });
     const square = reticleRects(view.marks, true, view.auto).filter((r) => r.colour === RETICLE_COLOURS.autoFiring);
     expect(square).toHaveLength(1);
-    expect(reticleView(content, { ...s, target: null }, aim).auto).toEqual({ guns: 1, firing: 0 });
-    expect(reticleView(content, { ...s, fireModes: { 'weapon-4': 'manual' } }, aim).auto).toBeNull();
+    expect(reticleView(content, { ...s, target: null }, aim).auto).toEqual({ guns: 3, firing: 0 });
+    // Side guns set to Manual get their own arms beside the main arm.
+    const manual = reticleView(content, { ...s, fireModes: { 'weapon-2': 'manual', 'weapon-3': 'manual', 'weapon-4': 'manual' } }, aim);
+    expect(manual.auto).toBeNull();
+    expect(manual.marks.map((m) => m.group)).toEqual(expect.arrayContaining(['main', 'left', 'right']));
     // The square is one rim and one lit rectangle; without Auto guns it is not drawn.
     expect(reticleRects(view.marks, true, view.auto).length - reticleRects(view.marks, true, null).length).toBe(2);
   });
@@ -307,7 +348,7 @@ describe('fire modes: saves (required from schema 32)', () => {
       expect(d.value.state.fireModes).toEqual({});
       for (const sh of d.value.state.hangar) expect(sh.fireModes).toEqual({});
       const weapons = shipStats(content, d.value.state).weapons;
-      for (const w of weapons) expect(gunFireMode(d.value.state.fireModes, w)).toBe(defaultFireMode(w.mount, w.def.missile !== null));
+      for (const w of weapons) expect(gunFireMode(d.value.state.fireModes, w, mainGunFitted(weapons))).toBe(defaultFireMode(w.mount, w.def.missile !== null, mainGunFitted(weapons)));
       assertInvariants(content, d.value.state);
     }
     // A schema 31 save without the field (written by the build before fire modes) migrates the same way.
@@ -351,20 +392,21 @@ describe('fire modes: the combat tester\'s loadout', () => {
     let draft = withHull(content, setupDraft(defaultSetup(content)), WASP);
     draft = withModule(withModule(draft, 'weapon-4', AC), 'weapon-5', MISSILES);
     const modeOf = (slot: string): string | null => testerSetupView(content, draft).slots.find((x) => x.slot === slot)?.fireMode ?? null;
-    expect(modeOf('weapon-1')).toBe('manual');
+    expect(modeOf('main-1')).toBe('manual');
+    expect(modeOf('weapon-1')).toBe('auto');
     expect(modeOf('weapon-4')).toBe('auto');
     expect(modeOf('weapon-5')).toBe('manual');
     expect(testerSetupView(content, draft).slots.filter((x) => x.kind !== 'weapon').every((x) => x.fireMode === null)).toBe(true);
     draft = withFireModeDraft(draft, 'weapon-4', 'manual');
-    draft = withFireModeDraft(draft, 'weapon-1', 'auto');
+    draft = withFireModeDraft(draft, 'main-1', 'auto');
     expect(modeOf('weapon-4')).toBe('manual');
-    expect(modeOf('weapon-1')).toBe('auto');
+    expect(modeOf('main-1')).toBe('auto');
     const setup = draftSetup(draft);
-    expect(setup.fireModes).toEqual({ 'weapon-4': 'manual', 'weapon-1': 'auto' });
+    expect(setup.fireModes).toEqual({ 'weapon-4': 'manual', 'main-1': 'auto' });
     expect(testerBlocker(content, setup)).toBeNull();
     const round = startTester(content, setup, 1);
     if (!round.ok) throw new Error(round.detail);
-    expect(round.value.state.fireModes).toEqual({ 'weapon-4': 'manual', 'weapon-1': 'auto' });
+    expect(round.value.state.fireModes).toEqual({ 'weapon-4': 'manual', 'main-1': 'auto' });
     // It flies: a tick under Aim per gun steps without trouble.
     expect(stepTester(content, round.value, { ...HOLD, aim: { x: 0, y: 0, held: [] } }).round.state.tick).toBe(round.value.state.tick + 1);
     // A bad mode or a slot the hull lacks is refused; another ship starts on its defaults.

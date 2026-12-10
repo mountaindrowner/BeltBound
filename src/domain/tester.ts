@@ -109,12 +109,14 @@ export function testerChoices(content: Content, hullId: string, slotId: string):
 
 /**
  * The tester's Standard fit for a hull: every weapon mount gets an Autocannon Mk I, or where that does not fit the
- * first standard-edition gun that does (never a missile rack), in slot order while the hull's power lasts (the Gnat's
- * reactor feeds two of its three mounts). Utility slots and sockets stay empty.
+ * first standard-edition gun that does (never a missile rack), while the hull's power lasts. The main mounts are armed
+ * first (owner, 2026-12-09: the main guns are the pilot's own), then the rest in slot order, so a hull whose reactor
+ * runs short (the Gnat feeds two of its mounts) always keeps its main gun. Utility slots and sockets stay empty.
  */
 export function standardFit(content: Content, hullId: string): Readonly<Record<string, string>> {
   const fit: Record<string, string> = {};
-  for (const slot of testerSlots(content, hullId)) {
+  const slots = testerSlots(content, hullId);
+  for (const slot of [...slots.filter((s) => s.mount === 'main'), ...slots.filter((s) => s.mount !== 'main')]) {
     if (slot.type !== 'weapon') continue;
     const choices = testerChoices(content, hullId, slot.id);
     const gun = choices.find((m) => m.id === STANDARD_GUN) ?? choices.find((m) => m.edition === 'standard' && m.effects.weapon !== undefined && m.effects.weapon.missile == null) ?? null;

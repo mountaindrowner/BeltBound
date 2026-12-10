@@ -1,5 +1,4 @@
-import type { AutoMark, ReticleMark } from '../application/aim-views.ts';
-import type { WeaponGroup } from '../domain/aim.ts';
+import type { AutoMark, ReticleArm, ReticleMark } from '../application/aim-views.ts';
 import { MAGIC_VIOLET } from './magic-palette.ts';
 
 /**
@@ -7,9 +6,9 @@ import { MAGIC_VIOLET } from './magic-palette.ts';
  * the aim point; flight-scene.ts fills the rectangles. Palette colours only (hud.css and the magic ramp).
  *
  * - A crosshair with a five-pixel gap and a centre pixel (eight-pixel arms since M7-COMBAT-FEEL: the six-pixel ones read
- *   small at 1280x720). Each arm is one weapon group, where it sits on the ship: the
- *   left arm the left guns, the right arm the right guns, the top arm the nose (centre) guns, the bottom arm the
- *   missiles. So a glance says which guns can reach the mark.
+ *   small at 1280x720). Since M7-MAIN-GUNS the top arm is the main guns (your guns, on top of the ship, all round, with
+ *   a nose gun set to Manual), the bottom arm the missiles, and the left and right arms only a side gun you set to
+ *   Manual. So a glance says which of your guns can reach the mark.
  * - An arm is violet when a gun of its group can bear on the mark, slate when none can, coral when it is held but none
  *   can bear (you are pressing and nothing fires), and pale and two pixels longer while its guns fire. A group the
  *   ship has no guns in has no arm, only its dark stub.
@@ -44,7 +43,7 @@ export const RETICLE_COLOURS = {
 } as const;
 
 /** Where each group's arm points: unit steps from the centre. */
-const ARMS: Readonly<Record<WeaponGroup, readonly [number, number]>> = { left: [-1, 0], right: [1, 0], centre: [0, -1], missiles: [0, 1] };
+const ARMS: Readonly<Record<ReticleArm, readonly [number, number]>> = { left: [-1, 0], right: [1, 0], main: [0, -1], missiles: [0, 1] };
 /** The gap between the centre and an arm, and an arm's length. */
 const GAP = 5;
 const ARM = 8;
@@ -77,7 +76,7 @@ export function reticleRects(marks: readonly ReticleMark[], onHostile: boolean, 
     rims.push({ x: x - 1, y: y - 1, w: w + 2, h: h + 2, colour: RETICLE_COLOURS.rim });
     lit.push({ x, y, w, h, colour });
   };
-  for (const group of Object.keys(ARMS) as WeaponGroup[]) {
+  for (const group of Object.keys(ARMS) as ReticleArm[]) {
     const [dx, dy] = ARMS[group];
     const mark = marks.find((m) => m.group === group);
     const colour = armColour(mark);

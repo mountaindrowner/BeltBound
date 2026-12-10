@@ -28,11 +28,17 @@ const SKIRMISHER = 'enemy.red-wake.skirmisher';
 const AC = 'module.weapon.autocannon-mk1';
 const STILL: FlightInput = { thrust: { x: 0, y: 0 }, brake: true };
 
-/** A Wasp with an autocannon on each of its fixed (centre), port (left) and starboard (right) mounts. */
-function wasp(): GameState {
+/**
+ * A Wasp with an autocannon on each of its fixed (centre), port (left) and starboard (right) mounts, all three set to
+ * Manual by the pilot (from M7-MAIN-GUNS those mounts default to Auto and only the main mount is the pilot's), so each
+ * side has a gun of its own to charge. `mainOnly`: one autocannon on the main mount, every mode on its default.
+ */
+function wasp(mainOnly = false): GameState {
   let s = must(content, openWorld(createNewGame(content)), { type: 'SkipTutorial' });
   s = enterSector(content, s, SHALE, -1500, 1350, 0, []);
-  s = { ...s, hullId: WASP, modules: { ...s.modules, 'module-instance.400': AC, 'module-instance.401': AC, 'module-instance.402': AC }, fit: { 'weapon-1': 'module-instance.400', 'weapon-2': 'module-instance.401', 'weapon-3': 'module-instance.402' }, fitVersion: s.fitVersion + 1, fireModes: {}, asteroids: [], encounter: { ...s.encounter, nextSpawnTick: null } };
+  const fit = mainOnly ? { 'main-1': 'module-instance.400' } : { 'weapon-1': 'module-instance.400', 'weapon-2': 'module-instance.401', 'weapon-3': 'module-instance.402' };
+  const fireModes = mainOnly ? {} : ({ 'weapon-1': 'manual', 'weapon-2': 'manual', 'weapon-3': 'manual' } as const);
+  s = { ...s, hullId: WASP, modules: { ...s.modules, 'module-instance.400': AC, 'module-instance.401': AC, 'module-instance.402': AC }, fit, fitVersion: s.fitVersion + 1, fireModes, asteroids: [], encounter: { ...s.encounter, nextSpawnTick: null } };
   const stats = shipStats(content, s);
   return { ...s, combat: { hull: stats.hullMax * 1000, shield: stats.shieldMax * 1000, lastHitTick: 0, firing: false } };
 }
@@ -106,8 +112,27 @@ describe('the volley piece (src/domain/volley.ts)', () => {
     const stats = shipStats(content, s);
     expect(volleySides(content, s, stats)).toEqual(['left', 'right', 'centre']);
     expect(volleyGuns(content, s, stats, ['left']).map((g) => g.slot)).toEqual(['weapon-2']);
-    const auto = { ...s, fireModes: { 'weapon-2': 'auto' as const } };
+    const auto = { ...s, fireModes: { ...s.fireModes, 'weapon-2': 'auto' as const } };
     expect(volleySides(content, auto, shipStats(content, auto))).toEqual(['right', 'centre']);
+    // On the defaults with the main mount empty (an old save) the side and nose guns stay the pilot's.
+    const defaults = { ...s, fireModes: {} };
+    expect(volleySides(content, defaults, shipStats(content, defaults))).toEqual(['left', 'right', 'centre']);
+    // With a gun on the main (M7-MAIN-GUNS) the side and nose guns turn Auto: only the main gun volleys.
+    const armed = { ...defaults, modules: { ...defaults.modules, 'module-instance.399': 'module.weapon.autocannon-mk1' }, fit: { ...defaults.fit, 'main-1': 'module-instance.399' }, fitVersion: defaults.fitVersion + 1 };
+    expect(volleySides(content, armed, shipStats(content, armed))).toEqual(['centre']);
+    expect(volleyGuns(content, armed, shipStats(content, armed), ['centre']).map((g) => g.slot)).toEqual(['main-1']);
+  });
+
+  it('on the defaults the volley is the main gun\'s: the centre side, and it bears on a hostile dead astern (M7-MAIN-GUNS)', () => {
+    const s = wasp(true);
+    const stats = shipStats(content, s);
+    expect(volleySides(content, s, stats)).toEqual(['centre']);
+    expect(volleyGuns(content, s, stats, ['centre']).map((g) => g.slot)).toEqual(['main-1']);
+    for (const [dx, dy] of [[0, 120], [120, 0], [-120, 0], [0, -120]] as const) {
+      const out = volley(withFoe(s, dx, dy), CHARGE.bandFrom + 1, ['centre']);
+      expect(out.events.find((e) => e.type === 'VolleyFired'), `${dx},${dy}`).toMatchObject({ kind: 'full', guns: [0] });
+      expect(out.dealt, `${dx},${dy}`).toBeGreaterThan(0);
+    }
   });
 });
 
@@ -150,6 +175,29 @@ describe('a charge flown (StartCharge, ReleaseCharge, the combat step)', () => {
     expect(applyCommand(content, later, cmd({ type: 'StartCharge', sides: ['centre'] })).ok).toBe(true);
   });
 
+  it('a light shot heats its guns as the steady fire it is worth would (M7-MAIN-GUNS balance); an early or full volley adds none on release', () => {
+    const s = withFoe(wasp(true));
+    const ac = content.modules.get(AC)!.effects.weapon!;
+    const charged = fly(must(content, s, { type: 'StartCharge', sides: ['centre'] }), 0).state;
+    const tapped = must(content, charged, { type: 'ReleaseCharge', point: null });
+    const heatBefore = tapped.systems.heat;
+    const out = stepWorld(content, tapped, STILL);
+    const fired = out.events.find((e) => e.type === 'VolleyFired');
+    expect(fired).toMatchObject({ kind: 'light', guns: [0] });
+    // The light shot's heat (one gun, `lightWorth` ticks of it) went on the crystal; the ship cools a little the same tick.
+    const worth = heatPerTick(ac.heatPerSecond) * CHARGE.lightWorth;
+    expect(worth).toBeGreaterThan(0);
+    expect(out.state.systems.heat - heatBefore).toBeGreaterThan(worth / 2);
+    expect(out.state.systems.heat - heatBefore).toBeLessThanOrEqual(worth);
+    // A full volley: its heat came while charging, none is added as it fires.
+    let f = must(content, s, { type: 'StartCharge', sides: ['centre'] });
+    f = fly(f, CHARGE.bandFrom + 1).state;
+    f = must(content, f, { type: 'ReleaseCharge', point: null });
+    const fullOut = stepWorld(content, f, STILL);
+    expect(fullOut.events.find((e) => e.type === 'VolleyFired')).toMatchObject({ kind: 'full' });
+    expect(fullOut.state.systems.heat).toBeLessThanOrEqual(f.systems.heat);
+  });
+
   it('only guns that can bear on the point fire: a target dead astern takes nothing from the fixed gun', () => {
     const s = withFoe(wasp(), 0, 120);
     const out = volley(s, CHARGE.bandFrom + 1, ['centre']);
@@ -183,7 +231,7 @@ describe('a charge flown (StartCharge, ReleaseCharge, the combat step)', () => {
     expect(no(s, { type: 'StartCharge', sides: 'left' })).toMatchObject({ ok: false, code: 'invalid-sides' });
     expect(no({ ...s, dockedAt: 'station.x' }, { type: 'StartCharge', sides: ['left'] })).toMatchObject({ ok: false, code: 'docked' });
     expect(no({ ...s, systems: { ...s.systems, overheatedTick: s.tick } }, { type: 'StartCharge', sides: ['left'] })).toMatchObject({ ok: false, code: 'overheated' });
-    expect(no({ ...s, fireModes: { 'weapon-2': 'auto' } }, { type: 'StartCharge', sides: ['left'] })).toMatchObject({ ok: false, code: 'no-guns' });
+    expect(no({ ...s, fireModes: { ...s.fireModes, 'weapon-2': 'auto' } }, { type: 'StartCharge', sides: ['left'] })).toMatchObject({ ok: false, code: 'no-guns' });
     const kestrel = { ...s, hullId: KESTREL, fit: { 'weapon-1': 'module-instance.400' } };
     expect(no(kestrel, { type: 'StartCharge', sides: ['left', 'right'] })).toMatchObject({ ok: false, code: 'no-guns' });
     expect(no(s, { type: 'ReleaseCharge', point: null })).toMatchObject({ ok: false, code: 'not-charging' });

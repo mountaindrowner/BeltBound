@@ -355,7 +355,7 @@ function briefed(): GameState {
 /** Into the Shoal with the ion cannon fitted (and a pod if boarding), then close on the marked Jackal until it is beaten. */
 function beatJackal(state: GameState, withPod: boolean): GameState {
   let s = dock(state);
-  s = fit(s, 'weapon-1', 'module.weapon.ion-cannon-mk1');
+  s = fit(s, 'extra-2', 'module.weapon.ion-cannon-mk1');
   if (withPod) {
     s = must(content, s, { type: 'BuyModule', module: 'module.utility.boarding-pod' });
     s = fit(s, 'utility-2', 'module.utility.boarding-pod');

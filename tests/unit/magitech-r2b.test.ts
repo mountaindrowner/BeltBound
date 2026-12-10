@@ -19,8 +19,13 @@ const art = buildArt();
 const content = bundledContent();
 const palette = art.palette;
 const registry = art.json.get('registry.json') as AssetRegistry;
-/** Hulls whose piece the owner took off for now (2026-12-08: the Kestrel's stone between its prongs, "too big, its jammed in between. just remove it for now"); a smaller one comes later. */
-const REMOVED = new Set(['hull.union.kestrel']);
+/**
+ * Hulls whose piece is off for now: the Kestrel's (the owner, 2026-12-08: its stone between its prongs, "too big, its
+ * jammed in between. just remove it for now"; a smaller one comes later) and the Mole's (M7-MAIN-GUNS, the lead's
+ * call, candidate: its floating stone sat on the only deck where the main gun's ring fits; a smaller one placed clear
+ * of the ring is an owner question).
+ */
+const REMOVED = new Set(['hull.union.kestrel', 'hull.union.mole']);
 const allHullRecipes: SpriteRecipe[] = [...content.hulls.values()].map((h) => art.recipes.get(h.id)!);
 const hullRecipes: SpriteRecipe[] = allHullRecipes.filter((r) => !REMOVED.has(r.id));
 const rgb = (hex: string): number => parseInt(hex.slice(1), 16);

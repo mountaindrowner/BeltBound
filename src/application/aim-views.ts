@@ -1,6 +1,6 @@
-import { pilotGuns, WEAPON_GROUPS, type AimInput, type WeaponGroup } from '../domain/aim.ts';
+import { pilotGuns, type AimInput } from '../domain/aim.ts';
 import { gunsLive } from '../domain/combat.ts';
-import { gunFireMode } from '../domain/fire-modes.ts';
+import { gunFireMode, mainGunFitted } from '../domain/fire-modes.ts';
 import type { Content } from '../domain/content-types.ts';
 import type { GameState } from '../domain/state.ts';
 import { shipStats } from '../domain/stats.ts';
@@ -15,8 +15,15 @@ import type { TargetView } from './selectors.ts';
  * of the group can bear on the reticle, grey when none can, bright while it fires. Read from the domain's own
  * `manualGuns`, so the reticle and the combat step cannot disagree.
  */
+/**
+ * A reticle arm (M7-MAIN-GUNS): `main` the pilot's main guns (with any nose gun set to Manual), on top; `left` and
+ * `right` any side gun the pilot set to Manual; `missiles` the racks, below.
+ */
+export type ReticleArm = 'main' | 'left' | 'right' | 'missiles';
+export const RETICLE_ARMS: readonly ReticleArm[] = ['main', 'left', 'right', 'missiles'];
+
 export interface ReticleMark {
-  readonly group: WeaponGroup;
+  readonly group: ReticleArm;
   /** Guns of this group fitted. */
   readonly guns: number;
   /** How many of them can bear on the reticle now. */
@@ -40,7 +47,7 @@ export interface ReticleView {
   readonly y: number;
   /** The hostile the reticle is on (or on the line to), in reach of at least one held gun's range, else null. */
   readonly on: string | null;
-  /** One arm per weapon group of the Manual guns only: the Auto guns do not answer the buttons. */
+  /** One arm per kind of Manual gun (`ReticleArm`): the Auto guns do not answer the buttons. */
   readonly marks: readonly ReticleMark[];
   readonly auto: AutoMark | null;
 }
@@ -49,10 +56,12 @@ export function reticleView(content: Content, state: GameState, aim: AimInput): 
   const all = pilotGuns(content, state, shipStats(content, state), aim, gunsLive(state));
   const guns = all.filter((g) => g.mode === 'manual');
   const autos = all.filter((g) => g.mode === 'auto');
-  const marks = WEAPON_GROUPS.flatMap((group): ReticleMark[] => {
-    const mine = guns.filter((g) => g.group === group);
+  // The main arm: the main guns (whatever button fires them) and a Manual nose gun; the side arms: Manual side guns.
+  const armOf = (g: (typeof guns)[number]): ReticleArm => (g.group === 'missiles' ? 'missiles' : g.weapon.mount === 'main' || g.group === 'centre' ? 'main' : g.group);
+  const marks = RETICLE_ARMS.flatMap((arm): ReticleMark[] => {
+    const mine = guns.filter((g) => armOf(g) === arm);
     if (mine.length === 0) return [];
-    return [{ group, guns: mine.length, bearing: mine.filter((g) => g.bears).length, held: aim.held.includes(group), firing: mine.some((g) => g.firing) }];
+    return [{ group: arm, guns: mine.length, bearing: mine.filter((g) => g.bears).length, held: mine.some((g) => g.held), firing: mine.some((g) => g.firing) }];
   });
   const on = guns.find((g) => g.target !== null)?.target?.id ?? null;
   return { x: aim.x, y: aim.y, on, marks, auto: autos.length === 0 ? null : { guns: autos.length, firing: autos.filter((g) => g.firing).length } };
@@ -71,22 +80,25 @@ export const FIRE_MODE_WORDS = {
   // M7-COMBAT-HANDSON (candidate pass narrative/passes/2026-12-09-hands-on-words.md): the default, on every device.
   aimPerGun: 'Hands-on',
   aimAllNote: 'Select a target and press FIRE. Your guns aim themselves.',
-  aimPerGunNote: 'Hold a gun button to fire at the mouse. Turrets join in once you fire.',
-  aimPerGunNoteTouch: 'Hold FIRE to shoot your target. Turrets join in once you fire.',
+  // M7-MAIN-GUNS (candidate pass narrative/passes/2026-12-09-main-gun-words.md): the main guns are yours, the rest follow.
+  aimPerGunNote: 'Hold a gun button to fire your main guns at the mouse. The rest join in once you fire.',
+  aimPerGunNoteTouch: 'Hold FIRE and your main guns shoot your target. The rest join in once you fire.',
   label: 'Fires',
   auto: 'Auto',
   manual: 'Manual',
   autoLine: 'Joins in on your target once you fire.',
   manualLine: 'Fires while you hold FIRE, or its button on PC.',
   when: 'Counts with Aim set to Hands-on.',
-  autoReason: 'Click to fire. Turrets join in once you do.',
+  autoReason: 'Click to fire. Your other guns join in once you do.',
   holdReason: 'Hold to fire',
-  holdReasonTurrets: 'Hold to fire. Turrets join in once you do.',
+  holdReasonTurrets: 'Hold to fire. Your other guns join in once you do.',
 } as const;
 
 /** How many fitted guns fire on their own under Aim per gun (src/domain/fire-modes.ts). */
 export function autoGunCount(content: Content, state: GameState): number {
-  return shipStats(content, state).weapons.filter((w) => gunFireMode(state.fireModes, w) === 'auto').length;
+  const weapons = shipStats(content, state).weapons;
+  const mainArmed = mainGunFitted(weapons);
+  return weapons.filter((w) => gunFireMode(state.fireModes, w, mainArmed) === 'auto').length;
 }
 
 /**

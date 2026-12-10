@@ -22,7 +22,8 @@ const fileSchema = z.strictObject({
     z.string().regex(/^hull\.[a-z0-9-]+\.[a-z0-9-]+$/),
     z.strictObject({
       sprites: z.array(z.string().min(1)).min(1),
-      guns: z.record(z.string().regex(/^weapon-\d+$/), hardpoint),
+      /** Weapon slots: `weapon-N`, a main mount's `main-N`, or an extra spot promoted to a main mount (M7-MAIN-GUNS). */
+      guns: z.record(z.string().regex(/^(weapon|main|extra)-\d+$/), hardpoint),
       /** Each mining slot's emitter (M6-HARDPOINTS-01). */
       mining: z.record(z.string().regex(/^mining-\d+$/), hardpoint).optional(),
       /** Planned extra spots (M6-HARDPOINTS-01), cast so later shipyard work can use them. */
@@ -99,6 +100,8 @@ export function withHullArcs(parsed: readonly HullDef[], raw: unknown, combat: C
  */
 export function enemyArcs(def: Omit<EnemyDef, 'arcs'>, hulls: ReadonlyMap<string, HullDef>, combat: CombatRulesDef): readonly ArcDef[] {
   const hull = [...hulls.values()].find((h) => h.sprite === def.sprite);
-  const clear = hull?.slots.flatMap((s) => (s.type === 'weapon' && s.clear !== undefined ? [s.clear] : [])) ?? [];
+  // Not its main mounts (M7-MAIN-GUNS): a hostile fires as it always has, by its own mount (the lead's choice, DECISIONS
+  // 2026-12-09), so a hull's new main ring changes no hostile's reach.
+  const clear = hull?.slots.flatMap((s) => (s.type === 'weapon' && s.mount !== 'main' && s.clear !== undefined ? [s.clear] : [])) ?? [];
   return clear.length === 0 ? combat.mounts[def.mount.kind].arcs : gunArcs(combat, def.mount.kind, unionArcs(clear));
 }

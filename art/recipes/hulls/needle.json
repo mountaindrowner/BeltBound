@@ -23,7 +23,7 @@
       {"kind": "band", "at": [15, 3], "length": 4, "dir": "v", "style": "strip", "mirror": true},
       {"kind": "ward", "at": [14, 21], "size": 2}
     ],
-    "signature": {"kind": "seam", "style": "prism", "at": [15, 27], "length": 14, "dir": "v", "mirror": true}
+    "signature": {"kind": "seam", "style": "prism", "at": [15, 37], "length": 5, "dir": "v", "mirror": true}
   },
   "legend": {
     "A": { "ramp": "vela-alloy", "tone": 3, "shade": "auto" },
@@ -90,6 +90,7 @@
     { "id": "extra-2", "type": "utility", "x": 7, "y": -5, "layer": 32 },
     { "id": "extra-3", "type": "utility", "x": -17, "y": 15, "layer": 32 },
     { "id": "extra-4", "type": "utility", "x": 17, "y": 15, "layer": 32 },
+    { "id": "main-1", "type": "utility", "x": 0, "y": 8, "layer": 32 },
     { "id": "exhaust-left", "type": "exhaust", "x": -13, "y": 21, "layer": 5 },
     { "id": "exhaust-right", "type": "exhaust", "x": 13, "y": 21, "layer": 5 },
     { "id": "exhaust-center", "type": "exhaust", "x": 0, "y": 21, "layer": 5 },

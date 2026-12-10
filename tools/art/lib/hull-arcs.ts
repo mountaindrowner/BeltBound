@@ -172,7 +172,7 @@ export interface HullShape {
  */
 export function hardpointArcs(sprites: readonly Sprite[], at: readonly [number, number], kind: HullMountKind | 'cutter', cap: readonly ArcDef[], method: HullArcMethod = HULL_ARC_METHOD): HardpointArcs {
   const point: [number, number] = [at[0], at[1]];
-  if (kind !== 'turret') {
+  if (kind !== 'turret' && kind !== 'main') {
     const rim = castArcs(sprites, at, false, method);
     const reach = intersectArcs(rim.clear, cap);
     if (arcsSpan(reach) >= method.minRimSpanDeg && (kind !== 'cutter' || arcsContain(reach, 0))) return { at: point, raised: false, ...rim };

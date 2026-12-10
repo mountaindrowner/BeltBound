@@ -167,6 +167,8 @@
     { "id": "mining-2", "type": "mining", "x": 28, "y": -50, "layer": 30 },
     { "id": "mining-3", "type": "mining", "x": -4, "y": -49, "layer": 30 },
     { "id": "mining-4", "type": "mining", "x": 4, "y": -49, "layer": 30 },
+    { "id": "main-1", "type": "utility", "x": 0, "y": 0, "layer": 30 },
+    { "id": "main-2", "type": "utility", "x": 0, "y": 12, "layer": 30 },
     { "id": "exhaust-1", "type": "exhaust", "x": -28, "y": 52, "layer": 5 },
     { "id": "exhaust-2", "type": "exhaust", "x": -20, "y": 52, "layer": 5 },
     { "id": "exhaust-3", "type": "exhaust", "x": -12, "y": 52, "layer": 5 },

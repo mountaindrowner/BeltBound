@@ -152,6 +152,8 @@
     { "id": "extra-2", "type": "utility", "x": 22, "y": 5, "layer": 35 },
     { "id": "extra-3", "type": "utility", "x": -30, "y": 34, "layer": 35 },
     { "id": "extra-4", "type": "utility", "x": 30, "y": 34, "layer": 35 },
+    { "id": "main-1", "type": "utility", "x": 0, "y": -7, "layer": 35 },
+    { "id": "main-2", "type": "utility", "x": 0, "y": 5, "layer": 35 },
     { "id": "tool-1", "type": "mining", "x": -26, "y": -47, "layer": 30 },
     { "id": "tool-2", "type": "mining", "x": -10, "y": -47, "layer": 30 },
     { "id": "tool-3", "type": "mining", "x": 10, "y": -47, "layer": 30 },

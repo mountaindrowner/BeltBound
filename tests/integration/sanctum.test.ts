@@ -205,7 +205,7 @@ describe('old saves', () => {
     const text = readFileSync('tests/fixtures/save-v31-freeport-sigils-bought.json', 'utf8').trim();
     const raw = JSON.parse((JSON.parse(text) as { payload: string }).payload) as Record<string, unknown>;
     expect(raw['schemaVersion']).toBe(31);
-    expect(SAVE_SCHEMA_VERSION).toBe(33);
+    expect(SAVE_SCHEMA_VERSION).toBe(34);
     const d = decodeSave(text, content);
     if (!d.ok) throw new Error(`${d.code}: ${d.detail}`);
     const s = d.value.state;

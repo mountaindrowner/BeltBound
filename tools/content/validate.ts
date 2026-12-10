@@ -10,6 +10,7 @@ import { ROCK_FORMS } from '../../src/domain/rock-looks.ts';
 import { buildArt } from '../art/lib/build.ts';
 import { expectedHullArcs, HULL_ARCS_PATH } from '../art/hull-arcs.ts';
 import { expectedHullTurning, HULL_TURNING_PATH } from '../art/hull-turning.ts';
+import { mainMountProblems } from '../art/main-mounts.ts';
 import { ENCOUNTER_PROPS, TRAFFIC_SPRITES } from '../../src/render/station-traffic.ts';
 
 const errors: string[] = [];
@@ -25,6 +26,8 @@ try {
   if (readFileSync(HULL_ARCS_PATH, 'utf8') !== expectedHullArcs(errors, art)) errors.push('content/hull-arcs.json differs from the art: run node tools/art/hull-arcs.ts');
   // Each hull's length and turn pivot are measured from the art too (M7-FLIGHT-TURN).
   if (readFileSync(HULL_TURNING_PATH, 'utf8') !== expectedHullTurning(errors, art)) errors.push('content/hull-turning.json differs from the art: run node tools/art/hull-turning.ts');
+  // The main mounts are placed from the art too (M7-MAIN-GUNS): the plan, content/hulls.json and the recipes' anchors agree with it.
+  errors.push(...mainMountProblems(art, errors));
   // Every look the rock rule can pick (src/domain/rock-looks.ts: three forms, plain and rich) for every size of every resource.
   for (const r of content.resources.values()) for (const size of ['small', 'medium', 'large']) for (const form of ROCK_FORMS) for (const rich of ['', '-rich']) need(`${r.asteroidSprite}.${size}${form === '' ? '' : `-${form}`}${rich}`, r.id);
   for (const sector of content.sectors.values()) {

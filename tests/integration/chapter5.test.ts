@@ -231,7 +231,8 @@ function chapterFourDone(route: 'fight' | 'hold' | 'ceasefire' = 'ceasefire', sh
   const modules = { ...s.modules, 'module-instance.80': 'module.utility.cargo-rack', 'module-instance.81': 'module.weapon.autocannon-mk1', 'module-instance.82': 'module.weapon.pulse-laser-mk1', 'module-instance.83': 'module.weapon.ion-cannon-mk1' };
   const jackal: StoredShip = { id: 'ship.instance.3', hullId: 'hull.ragline.jackal', name: 'Jackal', fit: { 'weapon-1': 'module-instance.81', 'weapon-2': 'module-instance.82' }, fitVersion: 1, openedSpots: [], spotFees: {}, fireModes: {}, hull: 250_000, station: 'station.kepler.crown-watch', job: null };
   s = { ...s, credits, modules, fit: { ...s.fit, 'utility-1': 'module-instance.80' }, fitVersion: s.fitVersion + 1, hangar: [jackal], nextShip: 4 };
-  if (ship === 'mule') s = { ...s, hullId: 'hull.union.mule', shipName: 'Mule', fitVersion: s.fitVersion + 1 };
+  // The Kestrel's main mount is extra-2, the Mule's main-1: the starting gun moves with the main mount (M7-MAIN-GUNS).
+  if (ship === 'mule') s = { ...s, hullId: 'hull.union.mule', shipName: 'Mule', fit: Object.fromEntries(Object.entries(s.fit).map(([slot, i]) => [slot === 'extra-2' ? 'main-1' : slot, i])), fireModes: {}, fitVersion: s.fitVersion + 1 };
   const rewarded = Object.fromEntries(CH1_4.flatMap((m) => content.missions.get(m)!.rewards.flatMap((e) => (e.type === 'flag' ? [[e.key, true] as const] : []))));
   const how: Record<string, true> = { fight: { 'crown.by-fight': true, 'kade.crown-gone': true }, hold: { 'crown.by-hold': true, 'kade.crown-gone': true }, ceasefire: { 'crown.by-ceasefire': true, 'kade.crown-gone': true, 'kade.ceasefire': true } }[route] as Record<string, true>;
   s = { ...s, flags: { ...s.flags, ...rewarded, ...how, 'kepler.filed': true, 'deed.ore-crown': true }, claimSlots: 2, reputation: {}, missions: { active: {}, completed: CH1_4, pinned: null } };

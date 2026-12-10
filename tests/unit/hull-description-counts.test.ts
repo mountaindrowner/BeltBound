@@ -58,10 +58,15 @@ function countClaims(text: string): CountClaim[] {
   return claims;
 }
 
-/** What the hull has for a claim: weapon slots (on a side, when the claim names one), turret mounts, mining or utility slots. */
+/**
+ * What the hull has for a claim: weapon slots (on a side, when the claim names one), turret mounts, mining or utility
+ * slots. Gun counts leave out the main mounts (M7-MAIN-GUNS): every hull has its one or two main guns on top besides
+ * the mounts its description counts, and the Workshop lists them. Rewording the descriptions to name the main guns is
+ * an owner question (narrative/passes/2026-12-09-main-gun-words.md); until then the counted mounts stay exact.
+ */
 function actual(hull: HullDef, c: CountClaim): number {
   if (c.kind === 'turret') return hull.slots.filter((s) => s.type === 'weapon' && s.mount === 'turret').length;
-  return hull.slots.filter((s) => s.type === c.kind && (c.side === null || s.mount === c.side)).length;
+  return hull.slots.filter((s) => s.type === c.kind && s.mount !== 'main' && (c.side === null || s.mount === c.side)).length;
 }
 
 describe('hull descriptions count their own hardpoints', () => {
@@ -104,6 +109,6 @@ describe('hull descriptions count their own hardpoints', () => {
     const dialogue = JSON.parse(readFileSync('content/dialogues/mara-prize.json', 'utf8')) as { nodes: Record<string, { text: string }> };
     const claims = countClaims(dialogue.nodes['report']!.text).filter((c) => c.kind === 'weapon');
     expect(claims.map((c) => c.words)).toEqual(['two gun mounts']);
-    expect(claims[0]!.count).toBe(content.hulls.get('hull.ragline.jackal')!.slots.filter((s) => s.type === 'weapon').length);
+    expect(claims[0]!.count).toBe(content.hulls.get('hull.ragline.jackal')!.slots.filter((s) => s.type === 'weapon' && s.mount !== 'main').length);
   });
 });

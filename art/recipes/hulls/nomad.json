@@ -153,6 +153,7 @@
     { "id": "weapon-4", "type": "utility", "x": 0, "y": 2, "layer": 30 },
     { "id": "mining-1", "type": "mining", "x": -15, "y": -30, "layer": 30 },
     { "id": "mining-2", "type": "mining", "x": 15, "y": -30, "layer": 30 },
+    { "id": "main-1", "type": "utility", "x": 0, "y": -10, "layer": 30 },
     { "id": "exhaust-1", "type": "exhaust", "x": -14, "y": 45, "layer": 5 },
     { "id": "exhaust-2", "type": "exhaust", "x": -6, "y": 45, "layer": 5 },
     { "id": "exhaust-3", "type": "exhaust", "x": 6, "y": 45, "layer": 5 },

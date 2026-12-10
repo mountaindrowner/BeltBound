@@ -126,6 +126,50 @@
               "width": 18
             }
           ]
+        },
+        "main-1": {
+          "at": [
+            0,
+            1
+          ],
+          "raised": true,
+          "platePx": 0,
+          "clear": [
+            {
+              "centre": -170.5,
+              "width": 11
+            },
+            {
+              "centre": 0,
+              "width": 304
+            },
+            {
+              "centre": 170.5,
+              "width": 11
+            }
+          ]
+        },
+        "main-2": {
+          "at": [
+            0,
+            30
+          ],
+          "raised": true,
+          "platePx": 0,
+          "clear": [
+            {
+              "centre": -159,
+              "width": 16
+            },
+            {
+              "centre": 0,
+              "width": 230
+            },
+            {
+              "centre": 159,
+              "width": 16
+            }
+          ]
         }
       },
       "mining": {
@@ -265,6 +309,42 @@
             {
               "centre": 75.5,
               "width": 177
+            }
+          ]
+        },
+        "main-1": {
+          "at": [
+            0,
+            -3
+          ],
+          "raised": true,
+          "platePx": 0,
+          "clear": [
+            {
+              "centre": 0,
+              "width": 306
+            },
+            {
+              "centre": 180,
+              "width": 12
+            }
+          ]
+        },
+        "main-2": {
+          "at": [
+            0,
+            28
+          ],
+          "raised": true,
+          "platePx": 0,
+          "clear": [
+            {
+              "centre": 0,
+              "width": 238
+            },
+            {
+              "centre": 180,
+              "width": 28
             }
           ]
         }
@@ -500,6 +580,46 @@
               "width": 282
             }
           ]
+        },
+        "main-1": {
+          "at": [
+            0,
+            -15
+          ],
+          "raised": true,
+          "platePx": 0,
+          "clear": [
+            {
+              "centre": 0,
+              "width": 308
+            }
+          ]
+        },
+        "main-2": {
+          "at": [
+            0,
+            38
+          ],
+          "raised": true,
+          "platePx": 0,
+          "clear": [
+            {
+              "centre": -162.5,
+              "width": 9
+            },
+            {
+              "centre": 0,
+              "width": 268
+            },
+            {
+              "centre": 162.5,
+              "width": 9
+            },
+            {
+              "centre": 180,
+              "width": 8
+            }
+          ]
         }
       },
       "extras": {
@@ -685,6 +805,38 @@
               "width": 305
             }
           ]
+        },
+        "extra-2": {
+          "at": [
+            0,
+            8
+          ],
+          "raised": true,
+          "platePx": 0,
+          "clear": [
+            {
+              "centre": 0,
+              "width": 310
+            }
+          ]
+        },
+        "main-1": {
+          "at": [
+            0,
+            28
+          ],
+          "raised": true,
+          "platePx": 0,
+          "clear": [
+            {
+              "centre": 0,
+              "width": 290
+            },
+            {
+              "centre": 180,
+              "width": 10
+            }
+          ]
         }
       },
       "extras": {
@@ -699,20 +851,6 @@
             {
               "centre": 0,
               "width": 322
-            }
-          ]
-        },
-        "extra-2": {
-          "at": [
-            0,
-            8
-          ],
-          "raised": true,
-          "platePx": 0,
-          "clear": [
-            {
-              "centre": 0,
-              "width": 310
             }
           ]
         },
@@ -822,9 +960,29 @@
               "width": 290
             }
           ]
-        }
-      },
-      "extras": {
+        },
+        "main-1": {
+          "at": [
+            0,
+            -13
+          ],
+          "raised": true,
+          "platePx": 0,
+          "clear": [
+            {
+              "centre": -172,
+              "width": 8
+            },
+            {
+              "centre": 0,
+              "width": 308
+            },
+            {
+              "centre": 172,
+              "width": 8
+            }
+          ]
+        },
         "extra-1": {
           "at": [
             0,
@@ -907,6 +1065,24 @@
             {
               "centre": 75.5,
               "width": 155
+            }
+          ]
+        },
+        "main-1": {
+          "at": [
+            0,
+            -2
+          ],
+          "raised": true,
+          "platePx": 0,
+          "clear": [
+            {
+              "centre": 0,
+              "width": 318
+            },
+            {
+              "centre": 180,
+              "width": 12
             }
           ]
         }
@@ -1032,6 +1208,24 @@
               "width": 301
             }
           ]
+        },
+        "main-1": {
+          "at": [
+            0,
+            -5
+          ],
+          "raised": true,
+          "platePx": 0,
+          "clear": [
+            {
+              "centre": 0,
+              "width": 314
+            },
+            {
+              "centre": 180,
+              "width": 14
+            }
+          ]
         }
       },
       "extras": {
@@ -1131,6 +1325,50 @@
             {
               "centre": 69.5,
               "width": 143
+            }
+          ]
+        },
+        "main-1": {
+          "at": [
+            0,
+            -4
+          ],
+          "raised": true,
+          "platePx": 0,
+          "clear": [
+            {
+              "centre": -168.5,
+              "width": 13
+            },
+            {
+              "centre": 0.5,
+              "width": 301
+            },
+            {
+              "centre": 169,
+              "width": 12
+            }
+          ]
+        },
+        "main-2": {
+          "at": [
+            0,
+            19
+          ],
+          "raised": true,
+          "platePx": 0,
+          "clear": [
+            {
+              "centre": -159.5,
+              "width": 13
+            },
+            {
+              "centre": 0.5,
+              "width": 267
+            },
+            {
+              "centre": 160,
+              "width": 12
             }
           ]
         }
@@ -1320,6 +1558,34 @@
               "width": 114
             }
           ]
+        },
+        "main-1": {
+          "at": [
+            0,
+            -2
+          ],
+          "raised": true,
+          "platePx": 0,
+          "clear": [
+            {
+              "centre": 0,
+              "width": 354
+            }
+          ]
+        },
+        "main-2": {
+          "at": [
+            0,
+            51
+          ],
+          "raised": true,
+          "platePx": 0,
+          "clear": [
+            {
+              "centre": 0,
+              "width": 348
+            }
+          ]
         }
       },
       "mining": {
@@ -1397,6 +1663,20 @@
             {
               "centre": 68.5,
               "width": 237
+            }
+          ]
+        },
+        "main-1": {
+          "at": [
+            0,
+            -4
+          ],
+          "raised": true,
+          "platePx": 0,
+          "clear": [
+            {
+              "centre": 0,
+              "width": 352
             }
           ]
         }
@@ -1478,6 +1758,20 @@
             {
               "centre": 92.5,
               "width": 253
+            }
+          ]
+        },
+        "main-1": {
+          "at": [
+            0,
+            14
+          ],
+          "raised": true,
+          "platePx": 0,
+          "clear": [
+            {
+              "centre": 0,
+              "width": 258
             }
           ]
         }
@@ -1579,6 +1873,34 @@
               "width": 326
             }
           ]
+        },
+        "main-1": {
+          "at": [
+            -1,
+            -24
+          ],
+          "raised": true,
+          "platePx": 0,
+          "clear": [
+            {
+              "centre": 3,
+              "width": 332
+            }
+          ]
+        },
+        "extra-1": {
+          "at": [
+            5,
+            14
+          ],
+          "raised": true,
+          "platePx": 0,
+          "clear": [
+            {
+              "centre": 17,
+              "width": 302
+            }
+          ]
         }
       },
       "mining": {
@@ -1612,20 +1934,6 @@
         }
       },
       "extras": {
-        "extra-1": {
-          "at": [
-            5,
-            14
-          ],
-          "raised": true,
-          "platePx": 0,
-          "clear": [
-            {
-              "centre": 17,
-              "width": 302
-            }
-          ]
-        },
         "extra-2": {
           "at": [
             -4,
@@ -1688,6 +1996,20 @@
               "width": 223
             }
           ]
+        },
+        "main-1": {
+          "at": [
+            0,
+            -1
+          ],
+          "raised": true,
+          "platePx": 0,
+          "clear": [
+            {
+              "centre": 0,
+              "width": 334
+            }
+          ]
         }
       }
     },
@@ -1721,6 +2043,24 @@
             {
               "centre": 97,
               "width": 196
+            }
+          ]
+        },
+        "extra-2": {
+          "at": [
+            7,
+            -5
+          ],
+          "raised": true,
+          "platePx": 0,
+          "clear": [
+            {
+              "centre": -171.5,
+              "width": 31
+            },
+            {
+              "centre": 10.5,
+              "width": 293
             }
           ]
         }
@@ -1777,24 +2117,6 @@
               "width": 29
             }
           ]
-        },
-        "extra-2": {
-          "at": [
-            7,
-            -5
-          ],
-          "raised": true,
-          "platePx": 0,
-          "clear": [
-            {
-              "centre": -171.5,
-              "width": 31
-            },
-            {
-              "centre": 10.5,
-              "width": 293
-            }
-          ]
         }
       }
     },
@@ -1842,6 +2164,20 @@
             {
               "centre": 58,
               "width": 238
+            }
+          ]
+        },
+        "main-1": {
+          "at": [
+            0,
+            4
+          ],
+          "raised": true,
+          "platePx": 0,
+          "clear": [
+            {
+              "centre": 15.5,
+              "width": 295
             }
           ]
         }
@@ -1895,6 +2231,24 @@
               "width": 238
             }
           ]
+        },
+        "extra-1": {
+          "at": [
+            1,
+            3
+          ],
+          "raised": true,
+          "platePx": 0,
+          "clear": [
+            {
+              "centre": -175.5,
+              "width": 21
+            },
+            {
+              "centre": 6,
+              "width": 300
+            }
+          ]
         }
       },
       "mining": {
@@ -1928,24 +2282,6 @@
         }
       },
       "extras": {
-        "extra-1": {
-          "at": [
-            1,
-            3
-          ],
-          "raised": true,
-          "platePx": 0,
-          "clear": [
-            {
-              "centre": -175.5,
-              "width": 21
-            },
-            {
-              "centre": 6,
-              "width": 300
-            }
-          ]
-        },
         "extra-2": {
           "at": [
             1,
@@ -2024,6 +2360,34 @@
             {
               "centre": 6.5,
               "width": 333
+            }
+          ]
+        },
+        "main-1": {
+          "at": [
+            0,
+            -13
+          ],
+          "raised": true,
+          "platePx": 0,
+          "clear": [
+            {
+              "centre": -0.5,
+              "width": 327
+            }
+          ]
+        },
+        "main-2": {
+          "at": [
+            0,
+            19
+          ],
+          "raised": true,
+          "platePx": 0,
+          "clear": [
+            {
+              "centre": -0.5,
+              "width": 309
             }
           ]
         }
@@ -2149,6 +2513,20 @@
               "width": 233
             }
           ]
+        },
+        "extra-1": {
+          "at": [
+            0,
+            3
+          ],
+          "raised": true,
+          "platePx": 0,
+          "clear": [
+            {
+              "centre": 0,
+              "width": 306
+            }
+          ]
         }
       },
       "mining": {
@@ -2168,20 +2546,6 @@
         }
       },
       "extras": {
-        "extra-1": {
-          "at": [
-            0,
-            3
-          ],
-          "raised": true,
-          "platePx": 0,
-          "clear": [
-            {
-              "centre": 0,
-              "width": 306
-            }
-          ]
-        },
         "extra-2": {
           "at": [
             0,
@@ -2236,6 +2600,24 @@
             {
               "centre": 14,
               "width": 306
+            }
+          ]
+        },
+        "main-1": {
+          "at": [
+            0,
+            7
+          ],
+          "raised": true,
+          "platePx": 0,
+          "clear": [
+            {
+              "centre": 0,
+              "width": 262
+            },
+            {
+              "centre": 180,
+              "width": 26
             }
           ]
         }
@@ -2329,6 +2711,38 @@
             {
               "centre": 94.5,
               "width": 189
+            }
+          ]
+        },
+        "main-1": {
+          "at": [
+            0,
+            2
+          ],
+          "raised": true,
+          "platePx": 0,
+          "clear": [
+            {
+              "centre": 0,
+              "width": 290
+            }
+          ]
+        },
+        "main-2": {
+          "at": [
+            0,
+            26
+          ],
+          "raised": true,
+          "platePx": 0,
+          "clear": [
+            {
+              "centre": 0,
+              "width": 228
+            },
+            {
+              "centre": 180,
+              "width": 12
             }
           ]
         }
@@ -2482,6 +2896,34 @@
               "width": 91
             }
           ]
+        },
+        "main-1": {
+          "at": [
+            0,
+            -12
+          ],
+          "raised": true,
+          "platePx": 0,
+          "clear": [
+            {
+              "centre": 0,
+              "width": 306
+            }
+          ]
+        },
+        "main-2": {
+          "at": [
+            0,
+            31
+          ],
+          "raised": true,
+          "platePx": 0,
+          "clear": [
+            {
+              "centre": 0.5,
+              "width": 269
+            }
+          ]
         }
       },
       "mining": {
@@ -2617,6 +3059,34 @@
             {
               "centre": 77,
               "width": 218
+            }
+          ]
+        },
+        "main-1": {
+          "at": [
+            0,
+            -7
+          ],
+          "raised": true,
+          "platePx": 0,
+          "clear": [
+            {
+              "centre": 0,
+              "width": 310
+            }
+          ]
+        },
+        "main-2": {
+          "at": [
+            0,
+            5
+          ],
+          "raised": true,
+          "platePx": 0,
+          "clear": [
+            {
+              "centre": 0,
+              "width": 298
             }
           ]
         }
@@ -2757,6 +3227,28 @@
               "width": 199
             }
           ]
+        },
+        "extra-2": {
+          "at": [
+            0,
+            7
+          ],
+          "raised": true,
+          "platePx": 0,
+          "clear": [
+            {
+              "centre": -161,
+              "width": 12
+            },
+            {
+              "centre": 0,
+              "width": 242
+            },
+            {
+              "centre": 161,
+              "width": 12
+            }
+          ]
         }
       },
       "mining": {
@@ -2787,28 +3279,6 @@
             {
               "centre": -67,
               "width": 156
-            }
-          ]
-        },
-        "extra-2": {
-          "at": [
-            0,
-            7
-          ],
-          "raised": true,
-          "platePx": 0,
-          "clear": [
-            {
-              "centre": -161,
-              "width": 12
-            },
-            {
-              "centre": 0,
-              "width": 242
-            },
-            {
-              "centre": 161,
-              "width": 12
             }
           ]
         }
@@ -2844,6 +3314,24 @@
             {
               "centre": -6,
               "width": 128
+            }
+          ]
+        },
+        "main-1": {
+          "at": [
+            0,
+            0
+          ],
+          "raised": true,
+          "platePx": 0,
+          "clear": [
+            {
+              "centre": 0,
+              "width": 274
+            },
+            {
+              "centre": 180,
+              "width": 38
             }
           ]
         }
@@ -2947,6 +3435,24 @@
             {
               "centre": 11.5,
               "width": 211
+            }
+          ]
+        },
+        "main-1": {
+          "at": [
+            0,
+            1
+          ],
+          "raised": true,
+          "platePx": 0,
+          "clear": [
+            {
+              "centre": 0,
+              "width": 306
+            },
+            {
+              "centre": 180,
+              "width": 8
             }
           ]
         }
@@ -3114,6 +3620,34 @@
               "width": 224
             }
           ]
+        },
+        "main-1": {
+          "at": [
+            0,
+            0
+          ],
+          "raised": true,
+          "platePx": 0,
+          "clear": [
+            {
+              "centre": 0,
+              "width": 296
+            }
+          ]
+        },
+        "main-2": {
+          "at": [
+            0,
+            12
+          ],
+          "raised": true,
+          "platePx": 0,
+          "clear": [
+            {
+              "centre": 0,
+              "width": 282
+            }
+          ]
         }
       },
       "mining": {
@@ -3205,6 +3739,34 @@
             {
               "centre": 84,
               "width": 178
+            }
+          ]
+        },
+        "main-1": {
+          "at": [
+            0,
+            -14
+          ],
+          "raised": true,
+          "platePx": 0,
+          "clear": [
+            {
+              "centre": 0.5,
+              "width": 301
+            }
+          ]
+        },
+        "main-2": {
+          "at": [
+            0,
+            28
+          ],
+          "raised": true,
+          "platePx": 0,
+          "clear": [
+            {
+              "centre": 0.5,
+              "width": 269
             }
           ]
         }
@@ -3330,6 +3892,20 @@
               "width": 141
             }
           ]
+        },
+        "extra-1": {
+          "at": [
+            0,
+            4
+          ],
+          "raised": true,
+          "platePx": 0,
+          "clear": [
+            {
+              "centre": 0,
+              "width": 320
+            }
+          ]
         }
       },
       "mining": {
@@ -3358,22 +3934,6 @@
             {
               "centre": 57,
               "width": 222
-            }
-          ]
-        }
-      },
-      "extras": {
-        "extra-1": {
-          "at": [
-            0,
-            4
-          ],
-          "raised": true,
-          "platePx": 0,
-          "clear": [
-            {
-              "centre": 0,
-              "width": 320
             }
           ]
         }
@@ -3409,6 +3969,28 @@
             {
               "centre": 78,
               "width": 206
+            }
+          ]
+        },
+        "main-1": {
+          "at": [
+            0,
+            8
+          ],
+          "raised": true,
+          "platePx": 0,
+          "clear": [
+            {
+              "centre": -163.5,
+              "width": 7
+            },
+            {
+              "centre": 0,
+              "width": 250
+            },
+            {
+              "centre": 163.5,
+              "width": 7
             }
           ]
         }
@@ -3532,6 +4114,20 @@
               "width": 316
             }
           ]
+        },
+        "main-1": {
+          "at": [
+            0,
+            -10
+          ],
+          "raised": true,
+          "platePx": 0,
+          "clear": [
+            {
+              "centre": 0,
+              "width": 324
+            }
+          ]
         }
       },
       "mining": {
@@ -3595,6 +4191,20 @@
             {
               "centre": 75,
               "width": 216
+            }
+          ]
+        },
+        "main-1": {
+          "at": [
+            0,
+            2
+          ],
+          "raised": true,
+          "platePx": 0,
+          "clear": [
+            {
+              "centre": 0,
+              "width": 274
             }
           ]
         }

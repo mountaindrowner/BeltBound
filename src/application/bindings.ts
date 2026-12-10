@@ -21,7 +21,10 @@ export type FireBindings = Readonly<Record<FireAction, readonly [string | null, 
 
 /**
  * The defaults (owner, 2026-12-08: left click the left guns, right click the right guns, both for both; middle click or
- * a key for all; a key for missiles). Space is the brake, so "all guns" takes X; F fires missiles.
+ * a key for all; a key for missiles). Space is the brake, so "all guns" takes X; F fires missiles. From M7-MAIN-GUNS
+ * (the lead's bindings, DECISIONS 2026-12-10) the buttons fire the main guns on top (`weaponGroup` in
+ * src/domain/aim.ts): left click the main gun (a two-main hull's fore one), right click a two-main hull's aft one, or
+ * the one main gun again; middle click or X every main gun. Guns the pilot set to Manual fire with their side as before.
  */
 export const DEFAULT_BINDINGS: FireBindings = Object.freeze({
   'fire-left': ['Mouse0', null],

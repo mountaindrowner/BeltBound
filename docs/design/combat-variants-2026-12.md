@@ -254,7 +254,7 @@ Run with `node tools/balance/styles.ts` (the duel and boss pilots of `tools/bala
 - **B** fires exactly as A in the harness (a tap or drag is the same gun command); 100% everywhere.
 - **F** ties A against hostiles that close in, and is much slower against kiting and missile ships and bosses (43% and 18% against the missile raider, 42% and 57% on the boss), because a pilot who dodges stops shooting. That is the style's trade, and its weak spot.
 - **E** in the band is 88% to 101% on most fights, slower on the Needle's hot fit (65% to 79%) where the charge's heat locks it out. Light taps (E tap) and early releases are slower still, as meant.
-- Tuning that got here: while held, the charge heats the guns at 1.5 times their own firing heat and cooling keeps running; a full volley is worth the time held at 110% of steady fire, an early one at 90%; a tap is a light shot worth 0.2 s; a side refills for 6 ticks after a volley; holding past the band (39 ticks) locks the guns. A push on the stick under 0.35 does not count as steering for F.
+- Tuning that got here: while held, the charge heats the guns at 1.5 times their own firing heat and cooling keeps running; a full volley is worth the time held at 110% of steady fire, an early one at 90%; a tap is a light shot worth 0.2 s; a side refills for 6 ticks after a volley; holding past the band (39 ticks) locks the guns. A push on the stick under 0.35 does not count as steering for F. (M7-MAIN-GUNS, 2026-12-10: a full volley is now worth 104%, and a light shot heats its guns as the fire it is worth; DECISIONS 2026-12-10.)
 
 | Fight | Loadout | A | B | F | E band | E tap | E early |
 |---|---|---|---|---|---|---|---|

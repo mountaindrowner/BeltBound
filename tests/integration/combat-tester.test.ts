@@ -115,10 +115,12 @@ describe('combat tester: what can be picked', () => {
       expect(Object.keys(fit).length).toBeGreaterThan(0);
       expect(testerBlocker(content, setup({ hull: hull.id, fit }))).toBeNull();
       for (const slot of Object.keys(fit)) expect(hull.slots.find((s) => s.id === slot)?.type).toBe('weapon');
+      // The main mounts are armed first (M7-MAIN-GUNS): every hull's main guns are in its Standard fit.
+      for (const main of hull.slots.filter((s) => s.mount === 'main')) expect(fit[main.id], `${hull.id} ${main.id}`).toBeDefined();
     }
-    // The Gnat's reactor feeds two of its three mounts.
-    expect(Object.keys(standardFit(content, 'hull.ragline.gnat'))).toHaveLength(2);
-    expect(standardFit(content, WASP)).toEqual({ 'weapon-1': AC, 'weapon-2': AC, 'weapon-3': AC, 'weapon-4': AC, 'weapon-5': AC });
+    // The Gnat's reactor feeds two of its four mounts: the main gun first, then the first side mount.
+    expect(standardFit(content, 'hull.ragline.gnat')).toEqual({ 'main-1': AC, 'weapon-1': AC });
+    expect(standardFit(content, WASP)).toEqual({ 'main-1': AC, 'weapon-1': AC, 'weapon-2': AC, 'weapon-3': AC, 'weapon-4': AC, 'weapon-5': AC });
     expect(testerBlocker(content, defaultSetup(content))).toBeNull();
     expect(defaultSetup(content).hull).toBe(content.newGame.hull);
     expect(defaultSetup(content).enemies).toEqual([GNAT]);
@@ -393,7 +395,7 @@ describe('combat tester: setup screen and readout views', () => {
     expect(v.hulls).toHaveLength(content.hulls.size);
     expect(v.foes).toHaveLength(testerFoes(content).length);
     expect(v.foes.find((f) => f.id === CROWNBREAKER)?.label).toBe('Crownbreaker (boss)');
-    expect(v.slots.map((x) => x.label)).toEqual(['Gun 1 · nose', 'Gun 2 · left', 'Gun 3 · right', 'Gun 4 · turret', 'Gun 5 · turret', 'Utility 1', 'Utility 2', 'Utility 3', 'Sigil 1', 'Sigil 2']);
+    expect(v.slots.map((x) => x.label)).toEqual(['Gun 1 · nose', 'Gun 2 · left', 'Gun 3 · right', 'Gun 4 · turret', 'Gun 5 · turret', 'Gun 6 · main', 'Utility 1', 'Utility 2', 'Utility 3', 'Sigil 1', 'Sigil 2']);
     expect(v.foeCount).toBe(3);
     expect(v.blocker).toBeNull();
     expect(testerSetupView(content, withModule(withHull(content, d, KESTREL), 'weapon-1', RAIL)).blocker).toMatch(/Size M/);

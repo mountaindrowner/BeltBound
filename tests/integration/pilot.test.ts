@@ -150,8 +150,8 @@ describe('save schema 23: the pilot', () => {
     const d = decodeSave(text, content);
     if (!d.ok) throw new Error(`${d.code}: ${d.detail}`);
     const s = d.value.state;
-    expect(SAVE_SCHEMA_VERSION).toBe(33);
-    expect(s.schemaVersion).toBe(33);
+    expect(SAVE_SCHEMA_VERSION).toBe(34);
+    expect(s.schemaVersion).toBe(34);
     expect(s.pilot).toEqual({ name: 'Kit Marrow', portrait: 'portrait.pilot.01' });
     // Everything else is the v22 save as written.
     expect(s.ship.spin).toBe(0); // v32: at rest (a v22 save never held a turn rate)

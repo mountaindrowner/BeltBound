@@ -120,6 +120,7 @@
     { "id": "weapon-3", "type": "utility", "x": -16, "y": 7, "layer": 30 },
     { "id": "weapon-4", "type": "utility", "x": 16, "y": 7, "layer": 30 },
     { "id": "extra-1", "type": "utility", "x": 0, "y": 13, "layer": 30 },
+    { "id": "main-1", "type": "utility", "x": 0, "y": -13, "layer": 30 },
     { "id": "exhaust-port", "type": "exhaust", "x": -15, "y": 26, "layer": 5 },
     { "id": "exhaust-starboard", "type": "exhaust", "x": 15, "y": 26, "layer": 5 },
     { "id": "exhaust-centre", "type": "exhaust", "x": 0, "y": 33, "layer": 5 },

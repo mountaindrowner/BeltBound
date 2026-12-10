@@ -72,7 +72,7 @@ describe('switching ships', () => {
     expect(selectWorkshop(content, s)!.slots.find((x) => x.slot === 'weapon-1')!.offers.some((o) => o.instance === cannon)).toBe(false);
     // Move it properly: back to the Kestrel, remove it, then fit it to the Needle.
     s = must(content, s, { type: 'SwitchShip', ship: 'ship.instance.1' });
-    s = must(content, s, { type: 'Uninstall', slot: 'weapon-1', expectedFitVersion: s.fitVersion });
+    s = must(content, s, { type: 'Uninstall', slot: 'extra-2', expectedFitVersion: s.fitVersion });
     s = must(content, s, { type: 'SwitchShip', ship: 'ship.instance.2' });
     s = must(content, s, { type: 'Install', slot: 'weapon-1', instance: cannon, expectedFitVersion: s.fitVersion });
     s = must(content, s, { type: 'BuyModule', module: 'module.weapon.pulse-laser-mk1' });

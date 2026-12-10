@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { bundledContent } from '../../src/content/bundled.ts';
-import { applyPlan, computePlan, formatJson, MARKS_PATH, PLAN_PATH } from '../../tools/art/hardpoint-plan.ts';
+import { computePlan, formatJson, MARKS_PATH, PLAN_PATH, plannedHulls, type applyPlan } from '../../tools/art/hardpoint-plan.ts';
 import { expectedHullArcs, HULL_ARCS_PATH } from '../../tools/art/hull-arcs.ts';
 import { buildArt } from '../../tools/art/lib/build.ts';
 import type { OwnerHullMarks } from '../../tools/art/lib/hardpoint-plan.ts';
@@ -141,7 +141,8 @@ describe('Magitech R2 hull layer', () => {
     const plan = computePlan(marks, hulls, art.sprites, errors);
     expect(errors).toEqual([]);
     expect(formatJson(plan)).toBe(readFileSync(PLAN_PATH, 'utf8'));
-    expect(applyPlan(hulls, plan, sizes)).toEqual(hulls);
+    // The plan's hardpoints, with the main mounts on top (M7-MAIN-GUNS, content/main-mounts.json).
+    expect(plannedHulls(hulls, plan, sizes)).toEqual(hulls);
   });
 
   it('rejects a layer that paints outside the hull, a second ward, a glint on enemy magic and a layer on a non-hull', () => {

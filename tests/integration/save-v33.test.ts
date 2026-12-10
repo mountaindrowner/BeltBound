@@ -37,11 +37,11 @@ const systems = (p: Record<string, unknown>): Record<string, unknown> => p['syst
 const withVolley = (v: unknown) => (p: Record<string, unknown>): void => { systems(p)['volley'] = v; };
 
 describe('save schema 33: the volley', () => {
-  it('the schema is 33; the fixture is a v33 save with the volley off its defaults, kept as written', () => {
-    expect(SAVE_SCHEMA_VERSION).toBe(33);
+  it('the fixture is a v33 save with the volley off its defaults, kept as written at schema 34', () => {
+    expect(SAVE_SCHEMA_VERSION).toBe(34);
     expect((JSON.parse(fixture(V33_VOLLEY)) as { schemaVersion: number }).schemaVersion).toBe(33);
     const s = load(fixture(V33_VOLLEY));
-    expect(s.schemaVersion).toBe(33);
+    expect(s.schemaVersion).toBe(34);
     expect(s.systems.volley.ready.right).toBeGreaterThan(s.tick);
     expect(s.systems.volley.pending).toMatchObject({ sides: ['left'], kind: 'light', worthTicks: CHARGE.lightWorth });
     assertInvariants(content, s);
@@ -55,12 +55,12 @@ describe('save schema 33: the volley', () => {
   it('a v32 save migrates to v33 with nothing charging, every side ready and nothing let go; nothing else changes', () => {
     const v32 = fixture(V32_EVERY_FIELD);
     const s = load(v32);
-    expect(s.schemaVersion).toBe(33);
+    expect(s.schemaVersion).toBe(34);
     expect(s.systems.volley).toEqual(NO_VOLLEY);
     expect(v32).not.toMatch(/volley/);
     // Written again it is a v33 save with the volley, and reads back the same.
     const text = encodeSave(s, 1, 0, content);
-    expect((JSON.parse(text) as { schemaVersion: number }).schemaVersion).toBe(33);
+    expect((JSON.parse(text) as { schemaVersion: number }).schemaVersion).toBe(34);
     expect(systems(JSON.parse((JSON.parse(text) as { payload: string }).payload) as Record<string, unknown>)['volley']).toEqual(NO_VOLLEY);
     expect(load(text)).toEqual(s);
   });
@@ -103,7 +103,7 @@ describe('save schema 33: the volley', () => {
     for (let v = 1; v <= 33; v++) expect(versions.has(v), `a fixture for v${v}`).toBe(true);
     for (const file of files) {
       const s = load(fixture(file));
-      expect(s.schemaVersion, file).toBe(33);
+      expect(s.schemaVersion, file).toBe(34);
       if (!file.startsWith('save-v33-')) expect(s.systems.volley, file).toEqual(NO_VOLLEY);
       assertInvariants(content, s);
       const text = encodeSave(s, 1, 0, content);

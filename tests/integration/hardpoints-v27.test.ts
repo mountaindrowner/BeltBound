@@ -33,8 +33,8 @@ describe('save schema 27: modules on lost slots go to storage', () => {
     const d = decodeSave(text, content);
     if (!d.ok) throw new Error(`${d.code}: ${d.detail}`);
     const s = d.value.state;
-    expect(SAVE_SCHEMA_VERSION).toBe(33);
-    expect(s.schemaVersion).toBe(33);
+    expect(SAVE_SCHEMA_VERSION).toBe(34);
+    expect(s.schemaVersion).toBe(34);
     // Nothing owned is lost: the same modules, only fewer of them fitted.
     expect(s.modules).toEqual(raw.modules);
     // The flown Jackal keeps the two guns on the mounts the owner marked; the ion on its old third mount is stored.
@@ -97,7 +97,9 @@ describe('extra spots: planned hull data, opened later as ordinary weapon slots'
   const hull = content.hulls.get(JACKAL)!;
 
   it('are on the hulls with a mount, a place, a size and arcs, and are not slots: nothing can be fitted to one yet', () => {
-    expect(hull.extraMounts.map((e) => [e.id, e.mount, e.at, e.size])).toEqual([['extra-1', 'turret', [-7, -5], 'M'], ['extra-2', 'turret', [7, -5], 'M']]);
+    // The Jackal's second turret mark (extra-2) is its main mount from M7-MAIN-GUNS: a built-in slot, not a spot.
+    expect(hull.extraMounts.map((e) => [e.id, e.mount, e.at, e.size])).toEqual([['extra-1', 'turret', [-7, -5], 'M']]);
+    expect(hull.slots.find((x) => x.id === 'extra-2')).toMatchObject({ type: 'weapon', mount: 'main', at: [7, -5] });
     for (const e of hull.extraMounts) expect(e.arcs).toEqual([{ centre: 0, width: 360 }]);
     const spots = [...content.hulls.values()].reduce((n, h) => n + h.extraMounts.length, 0);
     expect(spots).toBeGreaterThanOrEqual(60);
@@ -110,12 +112,16 @@ describe('extra spots: planned hull data, opened later as ordinary weapon slots'
 
   it('withOpenedSpots: an opened spot is a weapon slot after the hull’s own, with its id, mount, place, kit seat and arcs; unknown or repeated ids are refused', () => {
     expect(withOpenedSpots(hull, [])).toBe(hull);
-    const opened = withOpenedSpots(hull, ['extra-2', 'extra-1'])!;
+    const opened = withOpenedSpots(hull, ['extra-1'])!;
     expect(opened.slots.slice(0, hull.slots.length)).toEqual(hull.slots);
     expect(opened.slots.slice(hull.slots.length)).toEqual([
-      { id: 'extra-2', type: 'weapon', mount: 'turret', at: [7, -5], seat: { on: 'top', hand: 'centre' }, clear: hull.extraMounts[1]!.clear, arcs: hull.extraMounts[1]!.arcs },
       { id: 'extra-1', type: 'weapon', mount: 'turret', at: [-7, -5], seat: { on: 'top', hand: 'centre' }, clear: hull.extraMounts[0]!.clear, arcs: hull.extraMounts[0]!.arcs },
     ]);
+    // Two spots, opened in either order, come after the hull's own slots in the order given (the Needle's side spots).
+    const needle = content.hulls.get('hull.vela.needle')!;
+    expect(withOpenedSpots(needle, ['extra-2', 'extra-1'])!.slots.slice(needle.slots.length).map((x) => x.id)).toEqual(['extra-2', 'extra-1']);
+    // extra-2 is the Jackal's main mount (M7-MAIN-GUNS), not a spot to open.
+    expect(withOpenedSpots(hull, ['extra-2'])).toBeNull();
     expect(withOpenedSpots(hull, ['extra-3'])).toBeNull();
     expect(withOpenedSpots(hull, ['extra-1', 'extra-1'])).toBeNull();
   });

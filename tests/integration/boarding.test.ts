@@ -19,15 +19,15 @@ const ION = 'module.weapon.ion-cannon-mk1';
 const POD = 'module.utility.boarding-pod';
 const HOLD: FlightInput = { thrust: { x: 0, y: 0 }, brake: true };
 
-/** A Kestrel refitted at Dock Nine with an ion cannon and a boarding pod, out east with a skirmisher arriving. */
+/** A Kestrel refitted at Dock Nine with an ion cannon on its main mount and a boarding pod, out east with a skirmisher arriving. */
 function raiderReady(opts: { pod?: boolean; charges?: number } = {}): GameState {
   let s = must(content, openWorld(createNewGame(content)), { type: 'SkipTutorial' });
   s = { ...flyTo(content, s, dock.x, dock.y, dock.dockRadius - 20), credits: 20_000 };
   s = must(content, s, { type: 'Dock', station: dock.id });
-  s = must(content, s, { type: 'Uninstall', slot: 'weapon-1', expectedFitVersion: s.fitVersion });
+  s = must(content, s, { type: 'Uninstall', slot: 'extra-2', expectedFitVersion: s.fitVersion });
   s = must(content, s, { type: 'BuyModule', module: ION });
   const ion = Object.entries(s.modules).find(([, d]) => d === ION)![0];
-  s = must(content, s, { type: 'Install', slot: 'weapon-1', instance: ion, expectedFitVersion: s.fitVersion });
+  s = must(content, s, { type: 'Install', slot: 'extra-2', instance: ion, expectedFitVersion: s.fitVersion });
   if (opts.pod !== false) {
     s = must(content, s, { type: 'BuyModule', module: POD });
     const pod = Object.entries(s.modules).find(([, d]) => d === POD)![0];

@@ -370,8 +370,8 @@ describe('save schema 31: sigils', () => {
     const d = decodeSave(text, content);
     if (!d.ok) throw new Error(`${d.code}: ${d.detail}`);
     const s = d.value.state;
-    expect(SAVE_SCHEMA_VERSION).toBe(33);
-    expect(s.schemaVersion).toBe(33);
+    expect(SAVE_SCHEMA_VERSION).toBe(34);
+    expect(s.schemaVersion).toBe(34);
     expect(s.systems.sigils).toEqual({ ready: {}, holdUntilTick: 0, foldUntilTick: 0, wardUntilTick: 0, casts: [], nextCast: 1 });
     expect(Object.keys(s.fit).some((x) => x.startsWith('sigil-'))).toBe(false);
     // Everything the fight had is as written.

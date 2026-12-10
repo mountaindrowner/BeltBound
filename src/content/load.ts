@@ -107,7 +107,7 @@ const arcSchema = z.strictObject({ centre: z.number().int().min(-180).max(180), 
  * (content/hull-arcs.json). No cap: the arcs are the cap.
  */
 const mountRuleSchema = z.strictObject({ name: z.string().min(1).max(24), arcs: z.array(arcSchema).min(1).max(4), cap: z.array(arcSchema).min(1).max(4).optional(), tracks: z.boolean() });
-const mountKind = z.enum(['fixed', 'port', 'starboard', 'turret', 'broadside', 'omni']);
+const mountKind = z.enum(['fixed', 'port', 'starboard', 'turret', 'main', 'broadside', 'omni']);
 const combatSchema = z.strictObject({
   note: z.string().optional(),
   damageTypes: z.array(z.strictObject({ id: damageType, name: z.string().min(1).max(20), short: z.string().min(2).max(4), summary: z.string().min(1).max(120) })).length(4),
@@ -128,7 +128,7 @@ const combatSchema = z.strictObject({
     .refine((a) => a.floorPermille <= a.ceilingPermille && a.evLargePermille <= a.evSmallPermille, 'accuracy: floor at most the ceiling, small ships at least as evasive as large ones'),
   sizes: z.strictObject({ S: z.array(z.enum(['S', 'M', 'L'])).min(1), M: z.array(z.enum(['S', 'M', 'L'])).min(1), H: z.array(z.enum(['S', 'M', 'L'])).min(1), C: z.array(z.enum(['S', 'M', 'L'])).min(1) }),
   editions: z.strictObject({ efficient: editionRuleSchema, heavy: editionRuleSchema, precision: editionRuleSchema }),
-  mounts: z.strictObject({ fixed: mountRuleSchema, port: mountRuleSchema, starboard: mountRuleSchema, turret: mountRuleSchema, broadside: mountRuleSchema, omni: mountRuleSchema }),
+  mounts: z.strictObject({ fixed: mountRuleSchema, port: mountRuleSchema, starboard: mountRuleSchema, turret: mountRuleSchema, main: mountRuleSchema, broadside: mountRuleSchema, omni: mountRuleSchema }),
 });
 /** How a gun kit docks on the hull (M6-HARDPOINTS-04, `HullSlotDef.seat`). */
 const kitSeat = z.strictObject({ on: z.enum(['port', 'starboard', 'fore', 'top']), hand: z.enum(['right', 'centre']).optional(), plate: z.enum(['short', 'tip']).optional() });
@@ -145,7 +145,7 @@ const hullSchema = z.strictObject({
   spriteByModule: z.record(id('module'), z.string().min(1)).default({}),
   collisionRadius: z.number().positive(),
   base: z.strictObject({ cargo: quantity, power: quantity, hull: z.number().int().min(1).max(100_000), shield: z.number().int().min(0).max(100_000), speed: z.number().positive().max(400) }),
-  slots: z.array(z.strictObject({ id: z.string().regex(/^[a-z]+-\d+$/), type: slotType, mount: z.enum(['fixed', 'port', 'starboard', 'turret']).optional(), at: z.tuple([z.number().int().min(-200).max(200), z.number().int().min(-200).max(200)]).optional(), seat: kitSeat.optional() })).min(1),
+  slots: z.array(z.strictObject({ id: z.string().regex(/^[a-z]+-\d+$/), type: slotType, mount: z.enum(['fixed', 'port', 'starboard', 'turret', 'main']).optional(), at: z.tuple([z.number().int().min(-200).max(200), z.number().int().min(-200).max(200)]).optional(), seat: kitSeat.optional() })).min(1),
   /** Extra spots (M6-HARDPOINTS-01): planned hardpoints a shipyard could fit later. Not purchasable yet. */
   extraMounts: z.array(z.strictObject({ id: z.string().regex(/^extra-\d+$/), mount: z.enum(['fixed', 'port', 'starboard', 'turret']), at: z.tuple([z.number().int().min(-200).max(200), z.number().int().min(-200).max(200)]), size: z.enum(['S', 'M', 'L']), seat: kitSeat.optional() })).max(12).default([]),
   /** Side thrusters (M6-COMBAT-04): STRAFE's kick across the nose (units a second) and its wait. Absent = none. */
@@ -905,7 +905,7 @@ export function loadContent(raw: RawContent): Content {
     if (new Set(hull.slots.map((s) => s.id)).size !== hull.slots.length) errors.push(`${hull.id}: duplicate slot ids`);
     // Every gun sits on a hardpoint with a firing arc (M6-COMBAT-01); nothing else has one.
     for (const slot of hull.slots) {
-      if (slot.type === 'weapon' && slot.mount === undefined) errors.push(`${hull.id}: weapon slot ${slot.id} needs a mount (fixed, port, starboard or turret)`);
+      if (slot.type === 'weapon' && slot.mount === undefined) errors.push(`${hull.id}: weapon slot ${slot.id} needs a mount (fixed, port, starboard, turret or main)`);
       if (slot.type !== 'weapon' && slot.mount !== undefined) errors.push(`${hull.id}: ${slot.id} is not a weapon slot and cannot have a mount`);
       // Its hardpoint's place on the hull (M6-FIX-02): missiles leave from it.
       if (slot.type === 'weapon' && slot.at === undefined) errors.push(`${hull.id}: weapon slot ${slot.id} needs its hardpoint position (at)`);
@@ -916,12 +916,18 @@ export function loadContent(raw: RawContent): Content {
     // A gun kit docks where its mount can (M6-HARDPOINTS-04): a turret on top, an edge mount on a side or forward face.
     for (const s of [...hull.slots, ...hull.extraMounts]) {
       if (s.seat === undefined || s.mount === undefined) continue;
-      const ok = s.mount === 'turret' ? s.seat.on === 'top' : s.seat.on !== 'top' && !(s.mount === 'port' && s.seat.on === 'starboard') && !(s.mount === 'starboard' && s.seat.on === 'port');
+      const ok = s.mount === 'turret' || s.mount === 'main' ? s.seat.on === 'top' : s.seat.on !== 'top' && !(s.mount === 'port' && s.seat.on === 'starboard') && !(s.mount === 'starboard' && s.seat.on === 'port');
       if (!ok) errors.push(`${hull.id}: ${s.id} is a ${s.mount} mount and cannot dock its kit on ${s.seat.on}`);
       if (s.seat.hand !== undefined && (s.seat.on === 'port' || s.seat.on === 'starboard')) errors.push(`${hull.id}: ${s.id} docks on a side face, which has no hand`);
       if (s.seat.plate !== undefined && s.seat.on === 'top') errors.push(`${hull.id}: ${s.id} is a turret, which has no base plate`);
       if (s.seat.plate === 'tip' && !(s.seat.on === 'fore' && s.seat.hand === 'centre')) errors.push(`${hull.id}: ${s.id} takes the tip plate only on a centred fore seat`);
     }
+    // Main mounts (M7-MAIN-GUNS, placed from the art by tools/art/main-mounts.ts, which npm run validate:content
+    // re-runs against the art): one on a class S or M hull, two on H and C, each on a ring on top.
+    const mains = hull.slots.filter((s) => s.mount === 'main');
+    const wantMains = hull.class === 'H' || hull.class === 'C' ? 2 : 1;
+    if (mains.length !== wantMains) errors.push(`${hull.id}: a class ${hull.class} hull has ${wantMains} main mount${wantMains > 1 ? 's' : ''}, not ${mains.length} (run node tools/art/main-mounts.ts --apply)`);
+    for (const s of mains) if (s.seat?.on !== 'top') errors.push(`${hull.id}: main mount ${s.id} sits on a ring on top`);
     const extraIds = hull.extraMounts.map((e) => e.id);
     if (new Set(extraIds).size !== extraIds.length) errors.push(`${hull.id}: duplicate extra spot ids`);
     for (const e of hull.extraMounts) if (hull.slots.some((x) => x.at !== undefined && x.at[0] === e.at[0] && x.at[1] === e.at[1])) errors.push(`${hull.id}: extra spot ${e.id} sits on a slot's hardpoint`);
@@ -1641,7 +1647,7 @@ function checkMounts(mounts: CombatRulesDef['mounts']): string[] {
   const errors: string[] = [];
   const covers = (kind: keyof CombatRulesDef['mounts'], degrees: number): boolean => mounts[kind].arcs.some((a) => Math.abs((((degrees - a.centre) % 360) + 540) % 360 - 180) <= a.width / 2);
   const span = (kind: keyof CombatRulesDef['mounts']): number => mounts[kind].arcs.reduce((n, a) => n + a.width, 0);
-  for (const kind of ['fixed', 'port', 'starboard', 'turret'] as const) if (!covers(kind, 0)) errors.push(`combat: the ${kind} mount must cover the nose (0°)`);
+  for (const kind of ['fixed', 'port', 'starboard', 'turret', 'main'] as const) if (!covers(kind, 0)) errors.push(`combat: the ${kind} mount must cover the nose (0°)`);
   if (!covers('port', -90) || covers('port', 90)) errors.push('combat: a port mount covers its own flank (-90°) and never starboard (+90°)');
   if (!covers('starboard', 90) || covers('starboard', -90)) errors.push('combat: a starboard mount covers its own flank (+90°) and never port (-90°)');
   if (span('fixed') >= span('turret')) errors.push('combat: a fixed mount must be narrower than a turret');
@@ -1651,6 +1657,8 @@ function checkMounts(mounts: CombatRulesDef['mounts']): string[] {
   for (const [kind, m] of Object.entries(mounts)) if (m.cap !== undefined && arcsSpan(intersectArcs(m.arcs, m.cap)) < arcsSpan(m.arcs)) errors.push(`combat: the ${kind} mount's cap must contain its arcs`);
   if (mounts.fixed.tracks) errors.push('combat: a fixed mount does not track');
   if (!mounts.turret.tracks) errors.push('combat: a turret tracks');
+  // A main mount (M7-MAIN-GUNS; owner 2026-12-09: "so that they can shoot from every direction") bears all round and tracks.
+  if (span('main') < 360 || arcsSpan(mounts.main.cap ?? mounts.main.arcs) < 360 || !mounts.main.tracks) errors.push('combat: a main mount covers all round (360°) and tracks');
   return errors;
 }
 

@@ -26,7 +26,7 @@
       {"kind": "gem", "at": [46, 144], "size": 3, "cut": "hex", "clasp": "none", "mirror": true},
       {"kind": "gem", "at": [46, 149], "size": 3, "cut": "hex", "clasp": "none", "mirror": true}
     ],
-    "signature": {"kind": "seam", "style": "hex", "at": [59, 83], "length": 89, "dir": "v", "mirror": true}
+    "signature": {"kind": "seam", "style": "hex", "at": [59, 83], "length": 40, "dir": "v", "mirror": true}
   },
   "legend": {
     "P": { "ramp": "helix-gunmetal", "tone": 4, "shade": "auto" },
@@ -251,6 +251,8 @@
     { "id": "extra-2", "type": "utility", "x": 49, "y": 41, "layer": 30 },
     { "id": "extra-3", "type": "utility", "x": -35, "y": 69, "layer": 30 },
     { "id": "extra-4", "type": "utility", "x": 35, "y": 69, "layer": 30 },
+    { "id": "main-1", "type": "utility", "x": 0, "y": -15, "layer": 30 },
+    { "id": "main-2", "type": "utility", "x": 0, "y": 38, "layer": 30 },
     { "id": "exhaust-1", "type": "exhaust", "x": -45, "y": 87, "layer": 5 },
     { "id": "exhaust-2", "type": "exhaust", "x": -37, "y": 87, "layer": 5 },
     { "id": "exhaust-3", "type": "exhaust", "x": -29, "y": 87, "layer": 5 },

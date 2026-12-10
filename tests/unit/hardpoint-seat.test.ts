@@ -196,7 +196,19 @@ describe('every gun on every hull (the tracked content and art)', () => {
     for (const h of hulls) {
       const p = plan.find((x) => x.hull === h.id)!;
       for (const s of [...h.slots.filter((x) => x.type === 'weapon'), ...h.extraMounts]) {
-        const q = [...p.guns, ...p.extras].find((x) => x.id === s.id)!;
+        const found = [...p.guns, ...p.extras].find((x) => x.id === s.id);
+        // A main mount (M7-MAIN-GUNS, tools/art/main-mounts.ts) is on top. A new one is not in the plan (the main
+        // mount tests check it); one promoted from an owner turret mark keeps the plan's place and seat unmoved.
+        if (s.mount === 'main') {
+          expect(s.seat!.on, `${h.id} ${s.id}`).toBe('top');
+          if (found !== undefined) {
+            expect(found.mount, `${h.id} ${s.id} promoted from a turret`).toBe('turret');
+            expect([s.at, s.seat], `${h.id} ${s.id}`).toEqual([found.at, found.seat]);
+          }
+          points++;
+          continue;
+        }
+        const q = found!;
         expect(s.seat, `${h.id} ${s.id}`).toEqual(q.seat);
         expect(s.at, `${h.id} ${s.id}`).toEqual(q.at);
         expect(s.mount, `${h.id} ${s.id}`).toBe(q.mount);
@@ -394,8 +406,8 @@ describe('every gun on every hull (the tracked content and art)', () => {
       expect(draw(gun), g).toEqual(draw(left).map((k) => k.split(',').map(Number) as [number, number]).map(([x, y]) => key([2 * mask.pivot[0] - 1 - x, y])).sort());
     }
     // One turret, its ring the even-width one centred on the mirror line (the owner's x -1 with an 11 px ring was
-    // a pixel off-centre).
-    expect([turret.mount, turret.at, turret.seat]).toEqual(['turret', [0, 7], { on: 'top', hand: 'centre' }]);
+    // a pixel off-centre). From M7-MAIN-GUNS it is the Kestrel's main mount, built in, in the same place.
+    expect([turret.mount, turret.at, turret.seat]).toEqual(['main', [0, 7], { on: 'top', hand: 'centre' }]);
     expect(seatedKit(registry, 'kit.module.autocannon', turret.seat, 'turret').base?.sprite).toBe(`${TURRET_RING}.wide`);
   });
 
@@ -447,12 +459,15 @@ describe('every gun on every hull (the tracked content and art)', () => {
       'hull.vela.needle': [['extra-1', 'turret', 'port'], ['extra-2', 'turret', 'starboard']],
       'hull.vela.lantern': [['extra-1', 'starboard', 'turret']],
     });
+    // The Lantern's centred turret is its main mount from M7-MAIN-GUNS (a built-in slot, same place and seat).
+    const promoted = (hull: string, id: string): boolean => content.hulls.get(hull)!.slots.some((x) => x.id === id && x.mount === 'main');
     for (const [hull, list] of Object.entries(converted)) {
       const h = content.hulls.get(hull)!;
-      for (const [id, , to] of list) expect(h.extraMounts.find((e) => e.id === id)?.mount).toBe(to);
+      for (const [id, , to] of list) expect(promoted(hull, id!) ? 'turret' : h.extraMounts.find((e) => e.id === id)?.mount).toBe(to);
     }
-    const lantern = content.hulls.get('hull.vela.lantern')!.extraMounts.find((e) => e.id === 'extra-1')!;
-    expect([lantern.at[0], lantern.seat]).toEqual([0, { on: 'top', hand: 'centre' }]);
+    expect(promoted('hull.vela.lantern', 'extra-1')).toBe(true);
+    const lantern = content.hulls.get('hull.vela.lantern')!.slots.find((e) => e.id === 'extra-1')!;
+    expect([lantern.at![0], lantern.seat]).toEqual([0, { on: 'top', hand: 'centre' }]);
   });
 
   it('mirrored pairs are exact pixel mirrors: same seat, mirrored hinge, and the drawn kits (base, barrel at rest, rack) mirror for every gun', () => {

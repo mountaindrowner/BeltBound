@@ -12,7 +12,7 @@ import { allyDef, convoyOfAlly, defenceCentre, formConvoy, RUN_LOCK_FULL, runSta
 import { bestHoldRun, brokerage, knownPrices, restrictedBlocker, tradeBuyQuote, tradeSellQuote } from '../domain/trade.ts';
 import { hailOf, passing } from '../domain/patrols.ts';
 import { isSanctum, sanctumRefitBlocker } from '../domain/sanctum.ts';
-import { defaultFireMode, gunFireMode, type FireMode } from '../domain/fire-modes.ts';
+import { defaultFireMode, gunFireMode, mainGunFitted, type FireMode } from '../domain/fire-modes.ts';
 import { enemyIntent, homeStation, isDisabled, playerGunsOn, wallUp, weaponsInRange } from '../domain/combat.ts';
 import { bandAlert, expeditionLine, lureAction, yardView, type YardView } from './chapter5-views.ts';
 import { consoleTargetView, faunaLine, guardedReason, nacreMarks, noduleTargetView, organismAction, partLine, partsNote, partsNoteShort, partsTelegraph, sporesAlert, vaultLine } from './chapter6-views.ts';
@@ -985,7 +985,8 @@ export function selectWorkshop(content: Content, state: GameState): WorkshopView
     for (const id of station.moduleShop) consider(content.modules.get(id)!, null);
     const spot = hull.extraMounts.find((e) => e.id === slot.id);
     const gun = stats.weapons.find((w) => w.slot === slot.id);
-    const fireMode = gun === undefined ? null : { mode: gunFireMode(state.fireModes, gun), fallback: defaultFireMode(gun.mount, gun.def.missile !== null) };
+    const mainArmed = mainGunFitted(stats.weapons);
+    const fireMode = gun === undefined ? null : { mode: gunFireMode(state.fireModes, gun, mainArmed), fallback: defaultFireMode(gun.mount, gun.def.missile !== null, mainArmed) };
     return { slot: slot.id, type: slot.type, spot: spot ? SPOT_PLACE[spot.mount]! : null, fitted, removeBlocked: removeCheck && !removeCheck.ok ? removeCheck.detail : null, offers, fireMode };
   });
   const lockedSpots = sanctum ? [] : spotQuotes(content, state, state.activeShipId).filter((q) => !q.opened).map((q): LockedSpotView => ({ spot: q.spot.id, place: SPOT_PLACE[q.spot.mount]!, takes: spotTakes(content, q.spot.mount, q.spot.size), price: q.price, blocked: q.blocker?.text ?? null, ship: state.activeShipId, fitVersion: state.fitVersion }));

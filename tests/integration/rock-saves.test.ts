@@ -44,8 +44,8 @@ describe('save schema 24: rock fields saved as changes', () => {
     expect(rocksOf(raw).filter((a) => a.remaining === 0).length).toBeGreaterThan(20);
     expect(rocksOf(raw).filter((a) => a.loose !== undefined)).toHaveLength(1);
     const s = load(text);
-    expect(SAVE_SCHEMA_VERSION).toBe(33);
-    expect(s.schemaVersion).toBe(33);
+    expect(SAVE_SCHEMA_VERSION).toBe(34);
+    expect(s.schemaVersion).toBe(34);
     // Nothing moves: the whole state, every rock list included, is the v23 save as written.
     // (v25 added the Falserocks to `fauna`, checked in falserocks.test.ts; v26 the side thrusters, in strafe.test.ts; v28 the opened extra spots, in extra-spots.test.ts.)
     expect(s.ship.spin).toBe(0); // v32: at rest (a v23 save never held a turn rate)

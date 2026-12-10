@@ -143,6 +143,19 @@ export function rawContent(): RawContent {
 }
 
 /**
+ * The starting Kestrel with its autocannon on the fixed nose mount (weapon-1), as the game began before M7-MAIN-GUNS
+ * put it on the main mount (extra-2). For tests of a gun with a limited arc (out of arc, the nose gun's gimbal), which
+ * a main gun, firing all round, never shows. The gun on the nose fires Auto by default.
+ */
+export function onNoseGun(state: GameState): GameState {
+  const gun = state.fit['extra-2'];
+  if (gun === undefined) return state;
+  const { 'extra-2': _main, ...rest } = state.fit;
+  void _main;
+  return { ...state, fit: { ...rest, 'weapon-1': gun }, fitVersion: state.fitVersion + 1 };
+}
+
+/**
  * A pilot past chapter 1's story gates: holds the claim deed and may use the Cinder lane.
  * System tests use it so they exercise claims and lanes without replaying the campaign;
  * the campaign itself is tested in missions.test.ts.

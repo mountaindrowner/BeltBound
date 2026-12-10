@@ -81,9 +81,10 @@ describe('hands-on: the turrets follow the pilot (src/domain/aim.ts)', () => {
   it('stay silent while a hostile shoots at you, join the moment you fire, and stop 4 s after you stop', () => {
     expect(TURRET_FOLLOW_TICKS).toBe(4 * SECOND);
     // A live raider off the starboard beam, mid-rhythm: it fires on you and becomes your target by the auto-target rule.
-    const s = withHostile(pilot(content, WASP, { 'weapon-3': AC, 'weapon-4': AC }), 150, 0, { cycle: 21 });
+    // The pilot's gun is the main gun on top (M7-MAIN-GUNS: Manual by default), the turret an Auto gun.
+    const s = withHostile(pilot(content, WASP, { 'main-1': AC, 'weapon-4': AC }), 150, 0, { cycle: 21 });
     const guns = shipStats(content, s).weapons.map((w) => w.slot);
-    const right = guns.indexOf('weapon-3');
+    const right = guns.indexOf('main-1');
     const turret = guns.indexOf('weapon-4');
     const e = s.encounter.enemy!;
     const attacked = run(s, 3 * SECOND, () => aimAt(e.x, e.y, []));
@@ -91,8 +92,8 @@ describe('hands-on: the turrets follow the pilot (src/domain/aim.ts)', () => {
     expect(attacked.state.target).toBe(e.id);
     expect(shotsBy(attacked.events, turret)).toBe(0);
     expect(shotsBy(attacked.events, right)).toBe(0);
-    // You hold the right guns on it for 1 s: the right gun fires, and the turret joins from the next tick.
-    const fired = run(attacked.state, SECOND, () => aimAt(e.x, e.y, ['right']));
+    // You hold the main gun on it for 1 s: it fires, and the turret joins from the next tick.
+    const fired = run(attacked.state, SECOND, () => aimAt(e.x, e.y, ['centre']));
     expect(shotsBy(fired.events, right)).toBeGreaterThan(0);
     expect(shotsBy(fired.events, turret)).toBeGreaterThan(0);
     expect(fired.state.systems.pilotFire.enemy).toBe(e.id);
@@ -275,12 +276,13 @@ describe('hands-on: the HUD and the lesson', () => {
     const card = { action: { kind: 'attack', label: 'FIRE', enabled: true, reason: 'In range' } } as unknown as TargetView;
     expect(withHandsOnFire(card)?.action).toMatchObject({ kind: 'attack', label: 'FIRE', reason: FIRE_MODE_WORDS.holdReason });
     expect(withHandsOnFire(card, 1, true)?.action).toMatchObject({ kind: 'cease', label: 'FIRE', reason: FIRE_MODE_WORDS.holdReasonTurrets });
-    const s = selected(withHostile(pilot(content, WASP, { 'weapon-2': AC, 'weapon-3': AC, 'weapon-4': AC }), 150, 0));
+    // The main gun is the pilot's (Manual); the nose, side and turret guns are Auto (M7-MAIN-GUNS).
+    const s = selected(withHostile(pilot(content, WASP, { 'weapon-2': AC, 'weapon-3': AC, 'weapon-4': AC, 'main-1': AC }), 150, 0));
     const e = s.encounter.enemy!;
-    expect(gunneryView(content, s, { x: e.x, y: e.y, held: [] })).toEqual({ main: 0, mainTotal: 2, turrets: 'waiting' });
+    expect(gunneryView(content, s, { x: e.x, y: e.y, held: [] })).toEqual({ main: 0, mainTotal: 1, turrets: 'waiting' });
     const held = { x: e.x, y: e.y, held: [...HANDS_ON_GROUPS] };
     const after = run(s, 5, () => ({ ...HOLD, aim: held })).state;
-    expect(gunneryView(content, after, held)).toEqual({ main: 1, mainTotal: 2, turrets: 'firing' });
+    expect(gunneryView(content, after, held)).toEqual({ main: 1, mainTotal: 1, turrets: 'firing' });
   });
 
   it('the raider lesson counts a hands-on shot as firing (no FIRE toggle under Hands-on)', () => {
@@ -318,7 +320,7 @@ describe('hands-on: saves (required from schema 32)', () => {
     const without = (p: Record<string, unknown>): void => { delete systemsOf(p)['racks']; delete systemsOf(p)['pilotFire']; };
     const old = decodeSave(reseal(s, without, 31), content);
     if (!old.ok) throw new Error(old.detail);
-    expect(old.value.state.schemaVersion).toBe(33);
+    expect(old.value.state.schemaVersion).toBe(34);
     expect(old.value.state.systems.racks).toEqual({});
     expect(old.value.state.systems.pilotFire).toEqual(NO_PILOT_FIRE);
     assertInvariants(content, old.value.state);

@@ -38,7 +38,7 @@ export interface ControlSettings {
 }
 
 /** The fire actions' names in the list. */
-export const FIRE_ACTION_LABELS: Readonly<Record<FireAction, string>> = { 'fire-left': 'Left guns', 'fire-right': 'Right guns', 'fire-all': 'All guns', 'fire-missiles': 'Missiles' };
+export const FIRE_ACTION_LABELS: Readonly<Record<FireAction, string>> = { 'fire-left': 'Main gun', 'fire-right': 'Second main gun', 'fire-all': 'All main guns', 'fire-missiles': 'Missiles' };
 
 /** A binding slot waiting for its key or button (one at a time, across both settings screens), and the last refusal. */
 let listening: { readonly action: FireAction; readonly slot: 0 | 1 } | null = null;

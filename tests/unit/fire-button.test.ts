@@ -9,7 +9,7 @@ import { ENEMY_EXTRAS } from '../../src/domain/hostiles.ts';
 import { createNewGame } from '../../src/domain/new-game.ts';
 import type { EnemyState, GameState } from '../../src/domain/state.ts';
 import { enterSector } from '../../src/domain/world.ts';
-import { must, openWorld } from '../integration/helpers.ts';
+import { must, onNoseGun, openWorld } from '../integration/helpers.ts';
 
 /**
  * M6-COMBAT-03b, the FIRE button (owner, 2026-12-04: "Clicking on the target and then a big red glowing Fire Button"):
@@ -24,7 +24,8 @@ const SHARDLING = 'enemy.fauna.shardling';
 const ROOT = new URL('../../', import.meta.url);
 
 function pilot(): GameState {
-  let s = must(content, openWorld(createNewGame(content)), { type: 'SkipTutorial' });
+  // The nose gun (its arc limited, so out of arc can show), not the main gun (M7-MAIN-GUNS).
+  let s = must(content, openWorld(onNoseGun(createNewGame(content))), { type: 'SkipTutorial' });
   s = enterSector(content, s, SHALE, -1500, 1350, 0, []);
   return { ...s, asteroids: [], target: null, encounter: { ...s.encounter, nextSpawnTick: null } };
 }

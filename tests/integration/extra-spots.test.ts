@@ -59,8 +59,8 @@ describe('save schema 28: opened extra spots', () => {
   it('a v27 save written by the 7ce47b6 build (a Jackal docked at Dock Nine, a Kestrel and a Needle in the hangar) loads with no spot opened', () => {
     const { raw, s } = loadFixture();
     expect(raw.schemaVersion).toBe(27);
-    expect(SAVE_SCHEMA_VERSION).toBe(33);
-    expect(s.schemaVersion).toBe(33);
+    expect(SAVE_SCHEMA_VERSION).toBe(34);
+    expect(s.schemaVersion).toBe(34);
     expect(s.openedSpots).toEqual([]);
     expect(s.hangar.map((h) => [h.hullId, h.openedSpots])).toEqual([['hull.union.kestrel', []], ['hull.vela.needle', []]]);
     // Everything else is as written.
@@ -100,13 +100,20 @@ describe('OpenExtraSpot: a yard fee at a station shipyard', () => {
     expect(state.flags['did.open-spot']).toBe(true);
     expect(events).toContainEqual({ type: 'ExtraSpotOpened', ship: s.activeShipId, hull: JACKAL, spot: 'extra-1', credits: 1700 });
     expect(shipHull(content, state).slots.map((x) => x.id)).toEqual([...content.hulls.get(JACKAL)!.slots.map((x) => x.id), 'extra-1']);
-    // The second spot on the same ship costs half as much again, rounded: 2,520 -> 2,500.
-    expect(openSpotQuote(content, state, s.activeShipId, 'extra-2').price).toBe(2500);
-    const both = opened(state, s.activeShipId, 'extra-2').state;
-    expect(both.credits).toBe(s.credits - 1700 - 2500);
-    // The second opened first would still be saved in the hull's order.
-    const reversed = opened(opened(s, s.activeShipId, 'extra-2').state, s.activeShipId, 'extra-1').state;
-    expect(reversed.openedSpots).toEqual(['extra-1', 'extra-2']);
+    // The Jackal's other turret mark is its main mount now (M7-MAIN-GUNS): no second spot to open on it.
+    expect(openSpotQuote(content, state, s.activeShipId, 'extra-2').blocker?.code).toBe('unknown-spot');
+    // A second spot on the same ship costs half as much again, rounded: 2,520 -> 2,500 on a Jackal.
+    expect(extraSpotPrice(content.shipyard.extraSpots!, content.hulls.get(JACKAL)!, 1)).toBe(2500);
+    // On the parked Needle: the second spot costs more than the first, and the second opened first is still saved in
+    // the hull's order.
+    const needle = 'ship.instance.3';
+    const first = openSpotQuote(content, state, needle, 'extra-2').price!;
+    const afterFirst = opened(state, needle, 'extra-2').state;
+    const second = openSpotQuote(content, afterFirst, needle, 'extra-1').price!;
+    expect(second).toBeGreaterThan(first);
+    const both = opened(afterFirst, needle, 'extra-1').state;
+    expect(both.credits).toBe(s.credits - 1700 - first - second);
+    expect(both.hangar.find((h) => h.id === needle)!.openedSpots).toEqual(['extra-1', 'extra-2']);
     assertInvariants(content, both);
     const back = decodeSave(encodeSave(both, 9, 3, content), content);
     expect(back.ok && back.value.state).toEqual(both);
@@ -249,12 +256,13 @@ describe('the Workshop and PIP', () => {
   it('shows each locked spot with its fee and the reason it cannot open, and an opened one as a socket with its place', () => {
     const { s } = loadFixture();
     const v = selectWorkshop(content, s)!;
-    expect(v.lockedSpots.map((x) => [x.spot, x.place, x.price, x.blocked])).toEqual([['extra-1', 'Turret on top', 1700, null], ['extra-2', 'Turret on top', 1700, null]]);
+    // One spot: the Jackal's other turret mark is its main mount (M7-MAIN-GUNS).
+    expect(v.lockedSpots.map((x) => [x.spot, x.place, x.price, x.blocked])).toEqual([['extra-1', 'Turret on top', 1700, null]]);
     expect(v.lockedSpots[0]!.takes).toBe('small and medium guns or point defence');
     expect(selectWorkshop(content, { ...s, credits: 100 })!.lockedSpots[0]!.blocked).toBe('Needs 1,700 Cr');
     const t = give(opened(s, s.activeShipId, 'extra-1').state, PD, 5);
     const w = selectWorkshop(content, t)!;
-    expect(w.lockedSpots.map((x) => [x.spot, x.price])).toEqual([['extra-2', 2500]]);
+    expect(w.lockedSpots).toEqual([]);
     const slot = w.slots.find((x) => x.slot === 'extra-1')!;
     expect(slot.spot).toBe('Turret on top');
     expect(slot.offers.map((o) => o.module.id)).toEqual(expect.arrayContaining([ION, PD]));

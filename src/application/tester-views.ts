@@ -38,7 +38,7 @@ export const TESTER_WORDS = {
   down: 'Your ship is down. Reset the fight to go again.',
 } as const;
 
-const MOUNT_WORDS: Readonly<Record<string, string>> = { fixed: 'nose', port: 'left', starboard: 'right', turret: 'turret' };
+const MOUNT_WORDS: Readonly<Record<string, string>> = { fixed: 'nose', port: 'left', starboard: 'right', turret: 'turret', main: 'main' };
 
 /** One enemy row on the setup screen: a kind and how many. */
 export interface FoeGroup {
@@ -124,13 +124,16 @@ const CLASS_WORDS: Readonly<Record<string, string>> = { S: 'small', M: 'medium',
 export function testerSetupView(content: Content, draft: TesterDraft): TesterSetupView {
   const hull = content.hulls.get(draft.hull) ?? testerHulls(content)[0]!;
   const counters: Record<string, number> = {};
-  const slots = testerSlots(content, hull.id).map((s): SlotView => {
+  const all = testerSlots(content, hull.id);
+  const gunOn = (slot: string): { missile?: unknown } | undefined => (draft.fit[slot] === undefined ? undefined : content.modules.get(draft.fit[slot]!)?.effects.weapon);
+  const mainArmed = all.some((s) => s.mount === 'main' && gunOn(s.id) !== undefined && gunOn(s.id)!.missile == null);
+  const slots = all.map((s): SlotView => {
     counters[s.type] = (counters[s.type] ?? 0) + 1;
     const n = counters[s.type]!;
     const label = s.type === 'weapon' ? `Gun ${n} · ${MOUNT_WORDS[s.mount ?? 'fixed'] ?? s.mount}` : s.type === 'sigil' ? `Sigil ${n}` : `Utility ${n}`;
     const current = draft.fit[s.id] ?? null;
     const weapon = current === null ? undefined : content.modules.get(current)?.effects.weapon;
-    const fireMode = weapon === undefined ? null : (draft.fireModes?.[s.id] ?? defaultFireMode(s.mount ?? 'fixed', weapon.missile != null));
+    const fireMode = weapon === undefined ? null : (draft.fireModes?.[s.id] ?? defaultFireMode(s.mount ?? 'fixed', weapon.missile != null, mainArmed));
     return { slot: s.id, kind: s.type, label, current, options: testerChoices(content, hull.id, s.id).map((m) => ({ id: m.id, label: m.name })), fireMode };
   });
   const stats = evaluateFit(content, hull.id, Object.values(draft.fit).filter((m) => content.modules.has(m)), Object.keys(draft.fit).filter((s) => content.modules.has(draft.fit[s]!)));

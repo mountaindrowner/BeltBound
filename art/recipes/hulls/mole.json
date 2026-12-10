@@ -17,14 +17,13 @@
   "collisionRadius": 21,
   "magitech": {
     "magic": "violet", "glint": true, "clasp": "steel",
-    "note": "Union Works: humstone canopy, one big ward stone clasped in the core behind the crates, a crystal in each tool-fork tip.",
+    "note": "Union Works: humstone canopy, one big ward stone clasped in the core behind the crates, a crystal in each tool-fork tip. No signature piece for now: the floating stone on the deck between canopy and ward was taken off on 2026-12-09 (M7-MAIN-GUNS) because the main gun's ring needs that deck, the only clear stretch of the spine in the middle section; a smaller replacement elsewhere is an owner question.",
     "features": [
       {"kind": "glass", "rect": [23, 15, 4, 4]},
       {"kind": "ward", "at": [21, 27], "size": 4},
       {"kind": "gem", "at": [6, 2], "size": 2, "cut": "shard"},
       {"kind": "gem", "at": [41, 2], "size": 2, "cut": "shard"}
-    ],
-    "signature": {"kind": "stone", "cut": "shard", "mount": "cradle", "stones": [{"at": [22, 20], "size": [4, 4], "beats": 1}]}
+    ]
   },
   "legend": {
     "S": { "ramp": "steel", "tone": 2, "shade": "auto" },
@@ -105,6 +104,7 @@
     { "id": "mining-2", "type": "mining", "x": 18, "y": -26, "layer": 30 },
     { "id": "extra-1", "type": "utility", "x": -7, "y": 13, "layer": 30 },
     { "id": "extra-2", "type": "utility", "x": 7, "y": 13, "layer": 30 },
+    { "id": "main-1", "type": "utility", "x": 0, "y": 0, "layer": 30 },
     { "id": "exhaust-left", "type": "exhaust", "x": -16, "y": 22, "layer": 5 },
     { "id": "exhaust-right", "type": "exhaust", "x": 16, "y": 22, "layer": 5 },
     { "id": "cockpit-light", "type": "emission", "x": 0, "y": -12, "layer": 40 },

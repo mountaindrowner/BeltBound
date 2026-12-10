@@ -222,6 +222,8 @@
     { "id": "weapon-8", "type": "utility", "x": 10, "y": 56, "layer": 30 },
     { "id": "mining-1", "type": "mining", "x": -5, "y": -66, "layer": 30 },
     { "id": "mining-2", "type": "mining", "x": 5, "y": -66, "layer": 30 },
+    { "id": "main-1", "type": "utility", "x": 0, "y": -2, "layer": 30 },
+    { "id": "main-2", "type": "utility", "x": 0, "y": 51, "layer": 30 },
     { "id": "exhaust-seam", "type": "exhaust", "x": 0, "y": 80, "layer": 5 },
     { "id": "cockpit-light", "type": "emission", "x": 0, "y": 0, "layer": 40 },
     { "id": "tool-1", "type": "mining", "x": 0, "y": -79, "layer": 30 },

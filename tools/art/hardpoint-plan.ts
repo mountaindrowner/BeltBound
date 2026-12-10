@@ -20,6 +20,16 @@ import { maskOf, planHull, solidity, unionMask, type HullPlan, type OwnerHullMar
 import { FORE_BASE, INWARD_PENALTY, LONG_FACE, RACK_FORE, RACK_SIDE, RING_GAP, SEAT_RADIUS, FAR_RADIUS, SEAT_SNAP, SIDE_BASE, TIP_BONUS, TURRET_FAR, TURRET_RADIUS, WALL_RADIUS, WIDE_RADIUS, seatHull, type OwnerSeat, type RingShape, type RingShapes, type SeatedPlan } from './lib/hardpoint-seat.ts';
 import { TURRET_RING } from './lib/kit-parts.ts';
 import type { CompiledSprite } from './lib/composite.ts';
+import { applyMainMounts, MAIN_MOUNTS_PATH, type MainMountFile } from './main-mounts.ts';
+
+/** content/main-mounts.json (M7-MAIN-GUNS), or no main mounts when it is not there yet. */
+function readMainMounts(): MainMountFile {
+  try {
+    return JSON.parse(readFileSync(MAIN_MOUNTS_PATH, 'utf8')) as MainMountFile;
+  } catch {
+    return { note: '', rules: {}, hulls: {} };
+  }
+}
 
 export const MARKS_PATH = join(REPO_ROOT, 'docs/design/hardpoints/owner-marks-2026-12-05.json');
 export const PLAN_PATH = join(REPO_ROOT, 'content/hardpoint-plan.json');
@@ -183,6 +193,15 @@ export function formatJson(value: unknown): string {
 }
 
 /** Hulls with the plan applied: guns, mining emitters and extra spots; other slots kept in their order. */
+/**
+ * content/hulls.json as the plan and the main mounts give it (M7-MAIN-GUNS): the plan's hardpoints, then the main
+ * mounts of content/main-mounts.json (tools/art/main-mounts.ts) on top. What --check compares and --apply writes.
+ */
+export function plannedHulls(hulls: readonly HullJson[], plan: PlanFile, sizes: ClassSizes): HullJson[] {
+  type MainHulls = Parameters<typeof applyMainMounts>[0];
+  return applyMainMounts(applyPlan(hulls, plan, sizes) as unknown as MainHulls, readMainMounts()) as unknown as HullJson[];
+}
+
 export function applyPlan(hulls: readonly HullJson[], plan: PlanFile, sizes: ClassSizes): HullJson[] {
   return hulls.map((h) => {
     const p = plan.hulls.find((x) => x.hull === h.id);
@@ -249,7 +268,8 @@ if (import.meta.main) {
   if (process.argv.includes('--check')) {
     const problems: string[] = [];
     if (readFileSync(PLAN_PATH, 'utf8') !== text) problems.push('content/hardpoint-plan.json differs from the marks and the art: run node tools/art/hardpoint-plan.ts');
-    const applied = applyPlan(hulls, plan, sizes);
+    // The main mounts (M7-MAIN-GUNS, tools/art/main-mounts.ts) go on after the plan: they are part of content/hulls.json too.
+    const applied = plannedHulls(hulls, plan, sizes);
     if (JSON.stringify(applied) !== JSON.stringify(hulls)) problems.push('content/hulls.json hardpoints differ from the plan: run node tools/art/hardpoint-plan.ts --apply');
     for (const p of plan.hulls) {
       const recipe = readFileSync(recipePath(p.hull), 'utf8');
@@ -265,7 +285,8 @@ if (import.meta.main) {
     console.log(`wrote ${PLAN_PATH}`);
     if (process.argv.includes('--apply')) {
       const raw = JSON.parse(readFileSync(HULLS_PATH, 'utf8')) as { hulls: HullJson[] };
-      writeFileSync(HULLS_PATH, formatJson({ ...raw, hulls: applyPlan(raw.hulls, plan, sizes) }));
+      // The main mounts (M7-MAIN-GUNS) are kept as content/main-mounts.json has them; re-run tools/art/main-mounts.ts --apply after a re-plan.
+      writeFileSync(HULLS_PATH, formatJson({ ...raw, hulls: plannedHulls(raw.hulls, plan, sizes) }));
       for (const p of plan.hulls) {
         const file = recipePath(p.hull);
         writeFileSync(file, applyAnchors(readFileSync(file, 'utf8'), p));

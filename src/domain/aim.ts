@@ -2,7 +2,7 @@ import { arcsContain } from './arc-set.ts';
 import { relativeBearing, slotHardpoint } from './arcs.ts';
 import type { Content } from './content-types.ts';
 import { firesOn } from './damage.ts';
-import { gunFireMode, type FireMode } from './fire-modes.ts';
+import { gunFireMode, mainGunFitted, type FireMode } from './fire-modes.ts';
 import { hostiles } from './hostiles.ts';
 import { aimedAt, coreGuarded } from './parts.ts';
 import { engages } from './patrols.ts';
@@ -70,12 +70,33 @@ export function sanitizeAim(aim: unknown): AimInput | null {
 }
 
 /**
+ * A hull's main mounts (M7-MAIN-GUNS), fore to aft: the slot ids of its `main` weapon slots, ordered by where they sit
+ * on the spine (the fore one first). Empty for an unknown hull.
+ */
+export function mainSlots(content: Content, hullId: string): readonly string[] {
+  const hull = content.hulls.get(hullId);
+  if (hull === undefined) return [];
+  return hull.slots.filter((s) => s.type === 'weapon' && s.mount === 'main').sort((a, b) => (a.at?.[1] ?? 0) - (b.at?.[1] ?? 0)).map((s) => s.id);
+}
+
+/**
  * The group a fitted weapon fires with: a missile rack is a missile; a port mount fires left and a starboard mount
  * right; a fixed forward mount is a nose gun on the centre line (it fires along the keel, wherever its barrel sits); a
  * turret takes the side its hardpoint is on (its x on the hull, the ship facing north), or the centre on the line.
+ *
+ * A main mount (M7-MAIN-GUNS; the lead's PC bindings, DECISIONS 2026-12-10): the only main gun of a one-main hull is
+ * centre, so the left button, the right button and the all-guns button each fire it; on a two-main hull the fore main
+ * is left and the aft main right, so the left button fires the first main gun, the right button the second, and the
+ * all-guns button both (src/application/bindings.ts `groupsFor`: left holds left and centre, right holds right and
+ * centre, all holds every gun group). Hands-on FIRE on a phone holds every group, so it fires every main gun.
  */
 export function weaponGroup(content: Content, state: Pick<GameState, 'hullId' | 'openedSpots'>, weapon: FittedWeapon): WeaponGroup {
   if (weapon.def.missile !== null) return 'missiles';
+  if (weapon.mount === 'main') {
+    const mains = mainSlots(content, state.hullId);
+    if (mains.length < 2) return 'centre';
+    return mains[0] === weapon.slot ? 'left' : 'right';
+  }
   if (weapon.mount === 'port') return 'left';
   if (weapon.mount === 'starboard') return 'right';
   if (weapon.mount === 'fixed') return 'centre';
@@ -233,9 +254,10 @@ export function manualGuns(content: Content, state: Pick<GameState, 'ship' | 'en
   const autoBearing = auto === null ? 0 : relativeBearing(state.ship.heading, state.ship.x, state.ship.y, auto.x, auto.y);
   const autoDistance = auto === null ? Infinity : Math.hypot(auto.x - state.ship.x, auto.y - state.ship.y);
   const flying = live && state.dockedAt === null;
+  const mainArmed = mainGunFitted(stats.weapons);
   return stats.weapons.map((weapon, index) => {
     const group = weaponGroup(content, state, weapon);
-    const mode = gunFireMode(state.fireModes, weapon);
+    const mode = gunFireMode(state.fireModes, weapon, mainArmed);
     if (mode === 'auto') {
       const bears = auto !== null && arcsContain(weapon.arcs, autoBearing);
       const target = auto !== null && autoDistance <= weapon.def.range ? auto : null;

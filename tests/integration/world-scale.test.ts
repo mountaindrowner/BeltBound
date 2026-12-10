@@ -108,7 +108,7 @@ describe('save schema 22: the v21 world moved into the doubled sectors', () => {
     if (!d.ok) throw new Error(`${d.code}: ${d.detail}`);
     const s = d.value.state;
     expect(s.schemaVersion).toBe(SAVE_SCHEMA_VERSION);
-    expect(SAVE_SCHEMA_VERSION).toBe(33);
+    expect(SAVE_SCHEMA_VERSION).toBe(34);
     // The ship: the same place in the doubled corridor, its speed and heading kept (and v32's turn rate, 0: at rest).
     expect(s.ship).toEqual({ ...raw.ship, x: raw.ship.x * 2, y: raw.ship.y * 2, spin: 0 });
     const dx = raw.ship.x;

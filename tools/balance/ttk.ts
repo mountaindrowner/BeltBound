@@ -34,7 +34,11 @@ import { aim, postBoss, postDuel } from '../../src/domain/sim.ts';
  * of fire as a hostile fires; spells that only hurt keep a quarter of the shield in reserve. The sigil table flies each
  * fit with and without sigils, in duels and against a pack (three raiders at once), with the same pilot.
  *
- * Usage: node tools/balance/ttk.ts [--markdown] [--sigils (the sigil table only)]
+ * Main guns (M7-MAIN-GUNS): with `--main-first` every loadout's first gun (not a missile rack) moves to the hull's first
+ * main mount, the pilot's own gun on top that fires all round, as a player re-fitting for the main mount would; the
+ * rest stay where they are. Without it the loadouts are flown as written (their guns on the edge mounts).
+ *
+ * Usage: node tools/balance/ttk.ts [--markdown] [--sigils (the sigil table only)] [--main-first]
  */
 
 type Body = Command extends infer C ? (C extends { id: string } ? Omit<C, 'id'> : never) : never;
@@ -146,8 +150,19 @@ export const STRAFE_LOADOUTS: readonly Loadout[] = [{ id: 'ch2 Needle AC+AC', ch
 
 export const ORDINARY = ['enemy.scavenger.gnat', 'enemy.red-wake.skirmisher', 'enemy.red-wake.runner', 'enemy.red-wake.missile-raider', 'enemy.helix.patrol-corvette', 'enemy.helix.shield-frigate'] as const;
 
+/** `l` with its first gun (not a missile rack) on the hull's first main mount (M7-MAIN-GUNS), or as it is without one. */
+export function mainFirst(content: Content, l: Loadout): Loadout {
+  const main = content.hulls.get(l.hull)?.slots.filter((s) => s.mount === 'main').sort((a, b) => (a.at?.[1] ?? 0) - (b.at?.[1] ?? 0))[0];
+  const first = Object.entries(l.fit).find(([slot, m]) => slot.startsWith('weapon-') && content.modules.get(m)?.effects.weapon !== undefined && content.modules.get(m)?.effects.weapon?.missile == null);
+  if (main === undefined || first === undefined || l.fit[main.id] !== undefined) return l;
+  const fit = Object.fromEntries(Object.entries(l.fit).filter(([slot]) => slot !== first[0]));
+  return { ...l, fit: { ...fit, [main.id]: first[1] } };
+}
+const MAIN_FIRST = process.argv.includes('--main-first');
+
 /** A pilot past onboarding in open Shale space flying `l` at full hull and shield. Null if this build lacks a module. */
-export function pilot(content: Content, l: Loadout): GameState | null {
+export function pilot(content: Content, written: Loadout): GameState | null {
+  const l = MAIN_FIRST ? mainFirst(content, written) : written;
   if (Object.values(l.fit).some((m) => !content.modules.has(m)) || !content.hulls.has(l.hull)) return null;
   let s = must(content, { ...createNewGame(content), flags: { ...createNewGame(content).flags, 'deed.first-claim': true, 'unlock.cinder': true } }, { type: 'SkipTutorial' });
   s = { ...s, hullId: l.hull, modules: {}, fit: {}, fitVersion: s.fitVersion + 1 };

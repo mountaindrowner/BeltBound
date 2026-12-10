@@ -109,8 +109,9 @@ describe('firing arcs (M6-COMBAT-01)', () => {
     expect(mountAim(rules, 'omni', 135 * DEG)).toBeCloseTo(135 * DEG);
     // Hull mounts come from content (M6-HARDPOINTS-01, the owner's marks): the Bastion's turret on its spine and a gun on
     // each flank, twice; the Jackal's two guns on its starboard flank; the Kestrel's fixed nose gun.
-    expect(content.hulls.get('hull.helix.bastion')!.slots.filter((x) => x.type === 'weapon').map((x) => x.mount)).toEqual(['turret', 'port', 'starboard', 'port', 'starboard']);
-    expect(content.hulls.get('hull.ragline.jackal')!.slots.filter((x) => x.type === 'weapon').map((x) => x.mount)).toEqual(['starboard', 'starboard']);
+    // From M7-MAIN-GUNS each also has its main mounts on top (two on the Bastion, a large hull; one on the Jackal).
+    expect(content.hulls.get('hull.helix.bastion')!.slots.filter((x) => x.type === 'weapon').map((x) => x.mount)).toEqual(['turret', 'port', 'starboard', 'port', 'starboard', 'main', 'main']);
+    expect(content.hulls.get('hull.ragline.jackal')!.slots.filter((x) => x.type === 'weapon').map((x) => x.mount)).toEqual(['starboard', 'starboard', 'main']);
     expect(content.hulls.get('hull.union.kestrel')!.slots.find((x) => x.type === 'weapon')!.mount).toBe('fixed');
     for (const hull of content.hulls.values()) for (const slot of hull.slots) expect(slot.type === 'weapon' ? slot.mount !== undefined : slot.mount === undefined, `${hull.id} ${slot.id}`).toBe(true);
   });

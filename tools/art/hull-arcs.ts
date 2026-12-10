@@ -20,7 +20,7 @@ export function expectedHullArcs(errors: string[], art = buildArt()): string {
   const hulls = (JSON.parse(readFileSync(join(REPO_ROOT, 'content/hulls.json'), 'utf8')) as { hulls: HullShape[] }).hulls;
   const mounts = (JSON.parse(readFileSync(join(REPO_ROOT, 'content/combat.json'), 'utf8')) as { mounts: Record<HullMountKind, { arcs: ArcDef[]; cap?: ArcDef[] }> }).mounts;
   const cap = (k: HullMountKind): ArcDef[] => mounts[k].cap ?? mounts[k].arcs;
-  const caps = { fixed: cap('fixed'), port: cap('port'), starboard: cap('starboard'), turret: cap('turret') };
+  const caps = { fixed: cap('fixed'), port: cap('port'), starboard: cap('starboard'), turret: cap('turret'), main: cap('main') };
   return JSON.stringify(computeHullArcs(hulls, art.sprites, caps, errors), null, 2) + '\n';
 }
 

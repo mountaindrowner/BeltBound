@@ -145,6 +145,8 @@
     { "id": "weapon-5", "type": "utility", "x": 23, "y": -9, "layer": 30 },
     { "id": "extra-1", "type": "utility", "x": -7, "y": 16, "layer": 30 },
     { "id": "extra-2", "type": "utility", "x": 7, "y": 16, "layer": 30 },
+    { "id": "main-1", "type": "utility", "x": 0, "y": -3, "layer": 30 },
+    { "id": "main-2", "type": "utility", "x": 0, "y": 28, "layer": 30 },
     { "id": "exhaust-1", "type": "exhaust", "x": -19, "y": 42, "layer": 5 },
     { "id": "exhaust-2", "type": "exhaust", "x": -10, "y": 42, "layer": 5 },
     { "id": "exhaust-3", "type": "exhaust", "x": 10, "y": 42, "layer": 5 },

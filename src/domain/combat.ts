@@ -784,6 +784,9 @@ function stepVolley(content: Content, state: GameState, stats: ShipStats, events
   const guns = volleyGuns(content, s, stats, v.sides).filter((g) => arcsContain(g.arcs, bearing));
   const fired = guns.map((g) => stats.weapons.indexOf(g));
   systems = { ...systems, volley: withRefill(systems.volley, v.sides, tick + CHARGE.refillTicks) };
+  // A light shot heats its guns as the steady fire it is worth would (M7-MAIN-GUNS balance): a tap barely charges, so
+  // without this a row of taps fired nearly cool and outran held fire on a hot fit.
+  if (v.kind === 'light') systems = addHeat(systems, guns.reduce((n, g) => n + heatPerTick(g.def.heatPerSecond), 0) * v.worthTicks, tick);
   s = { ...s, systems };
   events.push({ type: 'VolleyFired', kind: v.kind, strengthPermille: v.strengthPermille, guns: fired, target: aimed?.id ?? null, x: v.x, y: v.y });
   if (aimed === null || guns.length === 0) return { state: s, struck };

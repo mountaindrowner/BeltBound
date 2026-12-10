@@ -53,6 +53,13 @@ Done: sound (synthesised prototype cues, music layers, mixer, measured levels); 
 - Hostiles still turn instantly to face their motion (their own model in `src/domain/combat.ts`). Giving them the same ramp and stern pivot is a separate ticket once the combat work settles.
 - Not checked: the touch stick, a phone, a capital turning beside a dock.
 
+## M7-MAIN-GUNS: a main gun on top of every ship (owner 2026-12-09)
+
+- **Built, candidate (branch `m7-main-guns`, STATUS 2026-12-10):** every hull has a main mount on its spine, middle section (two on heavy and capital hulls), all round; the main guns are yours (Manual), every other gun is Auto and joins in once you fire. The starting Kestrel's autocannon sits on its main. Save schema 34.
+- **Owner questions** (each with its suggested answer in STATUS 2026-12-10): main-first fits kill short duels faster (keep it); the five hull descriptions that count guns (apply the proposal in `narrative/passes/2026-12-09-main-gun-words.md`); the placement sheet `docs/testing/evidence/m7-main-guns/main-mounts-sheet.png` and its judgement calls (Jackal, Reliquary, Titan, Pipit, Meridian One).
+- Under F (Let go to shoot) the Auto guns keep following your fire for 4 s while you steer; F holds only the main guns. If that feels wrong, hold the Auto guns too while steering under F.
+- Not done: a real phone; the Workshop and Settings rows in a browser screenshot; the tutorial and lessons still talk about "your guns" without naming the main gun.
+
 ## M7-COMBAT-STYLES: combat styles to try (owner 2026-12-09)
 
 - **Built, candidate (branch `m7-combat-styles`, STATUS 2026-12-09):** A Hold to fire (default), B Aim stick, F Let go to shoot and E Charge and release, picked in the combat tester's setup or Settings > Controls (Hands-on). Save schema 33 for E's volley. Owner: try each in the tester on a phone and on PC and say which to keep, which to drop, and whether one should be the default. The lead took the paper's three suggested answers (`docs/design/combat-variants-2026-12.md`); overrule any.

@@ -80,6 +80,7 @@
     { "id": "weapon-1", "type": "utility", "x": 10, "y": -11, "layer": 30 },
     { "id": "weapon-2", "type": "utility", "x": 11, "y": -1, "layer": 30 },
     { "id": "weapon-3", "type": "utility", "x": -10, "y": -1, "layer": 30 },
+    { "id": "main-1", "type": "utility", "x": 0, "y": -1, "layer": 30 },
     { "id": "exhaust", "type": "exhaust", "x": 0, "y": 12, "layer": 5 },
     { "id": "cockpit-light", "type": "emission", "x": 0, "y": -8, "layer": 40 }
   ]

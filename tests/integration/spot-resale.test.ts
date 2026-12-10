@@ -51,23 +51,27 @@ describe('save schema 29: the fee paid for each opened spot', () => {
   it('a v28 save written by the 4bdb869 build (Jackal with extra-1, Kestrel with both spots, Needle with none) gets list fees in hull order', () => {
     const { raw, s } = loadFixture();
     expect(raw.schemaVersion).toBe(28);
-    expect(SAVE_SCHEMA_VERSION).toBe(33);
-    expect(s.schemaVersion).toBe(33);
+    expect(SAVE_SCHEMA_VERSION).toBe(34);
+    expect(s.schemaVersion).toBe(34);
     // The flown Jackal: its one spot at the Jackal's first list fee.
     expect(s.hullId).toBe(JACKAL);
     expect(s.openedSpots).toEqual(['extra-1']);
     expect(s.spotFees).toEqual({ 'extra-1': 1700 });
     // The Kestrel's spots were bought extra-2 first (500) then extra-1 (750); the save did not say so, so the migration
     // takes the hull's order: extra-1 500, extra-2 750. The total, which is all resale reads, is the same.
+    // From schema 34 (M7-MAIN-GUNS) the Kestrel's extra-2 is its main mount, built in: it is taken off its opened
+    // spots and its list fee (750, the second spot) is refunded to the credits.
     const [kestrel, needle] = s.hangar;
-    expect(kestrel!.openedSpots).toEqual(['extra-1', 'extra-2']);
-    expect(kestrel!.spotFees).toEqual({ 'extra-1': 500, 'extra-2': 750 });
+    expect(raw.hangar[0]!.openedSpots).toEqual(['extra-1', 'extra-2']);
+    expect(kestrel!.openedSpots).toEqual(['extra-1']);
+    expect(kestrel!.spotFees).toEqual({ 'extra-1': 500 });
     expect(needle!.spotFees).toEqual({});
+    expect(s.credits).toBe(raw.credits + 750);
     // Everything else is as written.
     // (v32 gives the ship a turn rate of 0 and every ship no fire mode chosen: a v28 save never held either.)
-    for (const k of ['tick', 'ship', 'credits', 'hullId', 'fit', 'fitVersion', 'openedSpots', 'modules', 'rng', 'cargo', 'dockedAt', 'reputation'] as const) expect(s[k], k).toEqual(k === 'ship' ? { ...raw.ship, spin: 0 } : raw[k]);
+    for (const k of ['tick', 'ship', 'hullId', 'fit', 'fitVersion', 'openedSpots', 'modules', 'rng', 'cargo', 'dockedAt', 'reputation'] as const) expect(s[k], k).toEqual(k === 'ship' ? { ...raw.ship, spin: 0 } : raw[k]);
     expect(s.hangar.every((h) => Object.keys(h.fireModes).length === 0)).toBe(true);
-    expect(s.hangar.map(({ spotFees, fireModes, ...h }) => (void spotFees, void fireModes, h))).toEqual(raw.hangar);
+    expect(s.hangar.map(({ spotFees, fireModes, openedSpots, ...h }) => (void spotFees, void fireModes, void openedSpots, h))).toEqual(raw.hangar.map(({ openedSpots, ...h }) => (void openedSpots, h)));
     assertInvariants(content, s);
     const back = decodeSave(encodeSave(s, 9, 2, content), content);
     expect(back.ok && back.value.state).toEqual(s);
@@ -90,7 +94,9 @@ describe('save schema 29: the fee paid for each opened spot', () => {
     expect(bad({ ...s, spotFees: { 'extra-2': 1700 } })).toMatchObject({ ok: false, code: 'invalid' });
     expect(bad({ ...s, spotFees: { 'extra-1': -1 } })).toMatchObject({ ok: false, code: 'corrupt' });
     expect(bad({ ...s, spotFees: { 'extra-1': 1700.5 } })).toMatchObject({ ok: false, code: 'corrupt' });
-    expect(bad({ ...s, hangar: s.hangar.map((h) => (h.id === KESTREL_SHIP ? { ...h, spotFees: { 'extra-1': 500 } } : h)) })).toMatchObject({ ok: false, code: 'invalid' });
+    expect(bad({ ...s, hangar: s.hangar.map((h) => (h.id === KESTREL_SHIP ? { ...h, spotFees: {} } : h)) })).toMatchObject({ ok: false, code: 'invalid' });
+    // A promoted spot (M7-MAIN-GUNS: the Kestrel's extra-2 is its main mount) cannot be listed as opened from schema 34.
+    expect(bad({ ...s, hangar: s.hangar.map((h) => (h.id === KESTREL_SHIP ? { ...h, openedSpots: ['extra-1', 'extra-2'], spotFees: { 'extra-1': 500, 'extra-2': 750 } } : h)) })).toMatchObject({ ok: false, code: 'invalid' });
     expect(bad({ ...s, hangar: s.hangar.map((h) => (h.id === NEEDLE_SHIP ? { ...h, spotFees: { 'extra-1': 650 } } : h)) })).toMatchObject({ ok: false, code: 'invalid' });
   });
 });
@@ -98,27 +104,27 @@ describe('save schema 29: the fee paid for each opened spot', () => {
 describe('OpenExtraSpot records what was paid', () => {
   it('on the flown ship and on a hangar ship, at escalating fees; SwitchShip carries the record both ways', () => {
     const { s } = loadFixture();
-    // The Jackal's second spot costs 2,500 (the first was 1,700).
-    const two = open(s, s.activeShipId, 'extra-2').state;
-    expect(two.spotFees).toEqual({ 'extra-1': 1700, 'extra-2': 2500 });
+    // The flown Jackal's one spot is open at 1,700 (its other turret mark is its main mount, M7-MAIN-GUNS).
+    expect(s.spotFees).toEqual({ 'extra-1': 1700 });
     // A hangar ship: the Needle's spots at 650, then 1,000 (opened out of hull order; the record keeps each spot's own fee).
-    let t = open(two, NEEDLE_SHIP, 'extra-3').state;
+    let t = open(s, NEEDLE_SHIP, 'extra-3').state;
     t = open(t, NEEDLE_SHIP, 'extra-1').state;
     expect(t.hangar.find((h) => h.id === NEEDLE_SHIP)!.spotFees).toEqual({ 'extra-3': 650, 'extra-1': 1000 });
     assertInvariants(content, t);
     // Fly the Needle: the Jackal parks with its record, and the Needle brings its own.
     const swapped = must(content, t, { type: 'SwitchShip', ship: NEEDLE_SHIP });
     expect(swapped.spotFees).toEqual({ 'extra-3': 650, 'extra-1': 1000 });
-    expect(swapped.hangar.find((h) => h.hullId === JACKAL)!.spotFees).toEqual({ 'extra-1': 1700, 'extra-2': 2500 });
+    expect(swapped.hangar.find((h) => h.hullId === JACKAL)!.spotFees).toEqual({ 'extra-1': 1700 });
     assertInvariants(content, swapped);
   });
 
   it('with standing, the record is the discounted fee actually paid', () => {
     const { s } = loadFixture();
     const trusted: GameState = { ...s, reputation: { ...s.reputation, 'faction.belt-union': 30 } };
-    const fee = openSpotQuote(content, trusted, s.activeShipId, 'extra-2').price!;
-    expect(fee).toBe(Math.ceil((2500 * 950) / 1000)); // trusted (standing 30): 95% of list
-    expect(open(trusted, s.activeShipId, 'extra-2').state.spotFees).toEqual({ 'extra-1': 1700, 'extra-2': 2375 });
+    // The Needle's first spot lists at 650.
+    const fee = openSpotQuote(content, trusted, NEEDLE_SHIP, 'extra-2').price!;
+    expect(fee).toBe(Math.ceil((650 * 950) / 1000)); // trusted (standing 30): 95% of list
+    expect(open(trusted, NEEDLE_SHIP, 'extra-2').state.hangar.find((h) => h.id === NEEDLE_SHIP)!.spotFees).toEqual({ 'extra-2': 618 });
   });
 });
 
@@ -157,39 +163,37 @@ describe('selling an upgraded ship: half the spot fees back', () => {
   it('with standing: half of the discounted fees actually paid, two spots at escalating fees', () => {
     const { s } = loadFixture();
     const trusted: GameState = { ...s, reputation: { ...s.reputation, 'faction.belt-union': 30 } };
-    // The second spot at 95% of 2,500 = 2,375; the first was 1,700 at list (written before the standing).
-    const upgraded = parkJackal(open(trusted, s.activeShipId, 'extra-2').state);
-    const jackal = upgraded.hangar.find((h) => h.hullId === JACKAL)!;
-    expect(jackal.spotFees).toEqual({ 'extra-1': 1700, 'extra-2': 2375 });
-    const bare = brokerOffer(content, broker(), JACKAL, jackal.hull);
-    const view = selectHangar(content, upgraded)!.owned.find((o) => o.id === jackal.id)!;
-    expect(view.spotRefund).toEqual({ credits: 2037, spots: 2, line: 'Includes half the yard fees for 2 extra spots (2,037\u00a0Cr)' });
-    expect(sell(upgraded, jackal.id).state.credits).toBe(upgraded.credits + bare + 2037);
+    // The parked Needle: its first spot at 95% of 650 = 618, its second at 95% of 1,000 = 950.
+    const upgraded = open(open(trusted, NEEDLE_SHIP, 'extra-1').state, NEEDLE_SHIP, 'extra-2').state;
+    const needle = upgraded.hangar.find((h) => h.id === NEEDLE_SHIP)!;
+    expect(needle.spotFees).toEqual({ 'extra-1': 618, 'extra-2': 950 });
+    const bare = brokerOffer(content, broker(), needle.hullId, needle.hull);
+    const view = selectHangar(content, upgraded)!.owned.find((o) => o.id === needle.id)!;
+    expect(view.spotRefund).toEqual({ credits: 784, spots: 2, line: 'Includes half the yard fees for 2 extra spots (784\u00a0Cr)' });
+    expect(sell(upgraded, needle.id).state.credits).toBe(upgraded.credits + bare + 784);
   });
 
-  it('a migrated hangar ship (the Kestrel, two spots at list 500 and 750) refunds 625; a ship with no spots refunds nothing and shows no line', () => {
+  it('a migrated hangar ship (the Kestrel, one spot left at list 500, M7-MAIN-GUNS) refunds 250; a ship with no spots refunds nothing and shows no line', () => {
     const { s } = loadFixture();
     const kestrel = s.hangar.find((h) => h.id === KESTREL_SHIP)!;
     const bare = brokerOffer(content, broker(), kestrel.hullId, kestrel.hull);
     const view = selectHangar(content, s)!;
-    expect(view.owned.find((o) => o.id === KESTREL_SHIP)).toMatchObject({ brokerOffer: bare + 625, spotRefund: { credits: 625, spots: 2 } });
+    expect(view.owned.find((o) => o.id === KESTREL_SHIP)).toMatchObject({ brokerOffer: bare + 250, spotRefund: { credits: 250, spots: 1 } });
     expect(view.owned.find((o) => o.id === NEEDLE_SHIP)).toMatchObject({ spotRefund: null });
     expect(view.owned.find((o) => o.active)).toMatchObject({ brokerOffer: null, spotRefund: null });
     const sold = sell(s, KESTREL_SHIP);
-    expect(sold.state.credits).toBe(s.credits + bare + 625);
-    expect(sold.events).toContainEqual(expect.objectContaining({ type: 'ShipSold', spotRefund: 625 }));
+    expect(sold.state.credits).toBe(s.credits + bare + 250);
+    expect(sold.events).toContainEqual(expect.objectContaining({ type: 'ShipSold', spotRefund: 250 }));
     const needle = s.hangar.find((h) => h.id === NEEDLE_SHIP)!;
     expect(sell(s, NEEDLE_SHIP).events).toContainEqual(expect.objectContaining({ type: 'ShipSold', credits: brokerOffer(content, broker(), needle.hullId, needle.hull), spotRefund: 0 }));
   });
 
   it('opening a spot and selling the ship at once never makes money (no farming)', () => {
     const { s } = loadFixture();
-    const parked = parkJackal(s);
-    const jackal = parked.hangar.find((h) => h.hullId === JACKAL)!;
-    const after = open(parked, jackal.id, 'extra-2').state;
-    const sold = sell(after, jackal.id).state;
-    // Paid 2,500, got 1,250 back.
-    expect(sold.credits - sell(parked, jackal.id).state.credits).toBe(-1250);
+    const after = open(s, NEEDLE_SHIP, 'extra-1').state;
+    const sold = sell(after, NEEDLE_SHIP).state;
+    // Paid 650 for the Needle's spot, got 325 back.
+    expect(sold.credits - sell(s, NEEDLE_SHIP).state.credits).toBe(-325);
   });
 
   it('the line reads the share from content', () => {

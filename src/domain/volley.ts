@@ -1,7 +1,7 @@
 import { SIM_HZ } from './clock.ts';
 import type { Content } from './content-types.ts';
 import { weaponGroup } from './aim.ts';
-import { gunFireMode } from './fire-modes.ts';
+import { gunFireMode, mainGunFitted } from './fire-modes.ts';
 import { heatPerTick, subsystemDown } from './systems.ts';
 import type { GameState, PendingVolley, VolleyKind, VolleySide, VolleyState } from './state.ts';
 import type { FittedWeapon, ShipStats } from './stats.ts';
@@ -62,7 +62,8 @@ export function volleyRound(dps: number, worthTicks: number): number {
 
 /** The pilot's guns (Manual, not missile racks) on these sides, in slot order. */
 export function volleyGuns(content: Content, state: Pick<GameState, 'hullId' | 'openedSpots' | 'fireModes'>, stats: Pick<ShipStats, 'weapons'>, sides: readonly VolleySide[]): FittedWeapon[] {
-  return stats.weapons.filter((w) => w.def.missile === null && gunFireMode(state.fireModes, w) === 'manual' && sides.includes(weaponGroup(content, state, w) as VolleySide));
+  const mainArmed = mainGunFitted(stats.weapons);
+  return stats.weapons.filter((w) => w.def.missile === null && gunFireMode(state.fireModes, w, mainArmed) === 'manual' && sides.includes(weaponGroup(content, state, w) as VolleySide));
 }
 
 /** The sides this ship has guns of the pilot's own on (Manual, not racks), in order. */
@@ -72,8 +73,9 @@ export function volleySides(content: Content, state: Pick<GameState, 'hullId' | 
 
 /**
  * E. Charge and release (the lead's numbers, tuned on the balance harness so no style kills more than 10% faster than
- * Hold to fire; DECISIONS 2026-12-09, the owner may overrule):
- * - a press let go within `tapTicks` (0.2 s) is a **light** shot, worth `lightWorth` ticks of fire;
+ * Hold to fire; DECISIONS 2026-12-09, retuned 2026-12-10 for main guns; the owner may overrule):
+ * - a press let go within `tapTicks` (0.2 s) is a **light** shot, worth `lightWorth` ticks of fire, and heats its guns as
+ *   that much steady fire would (`stepVolley` in src/domain/combat.ts; a tap barely charges);
  * - let go before the band (`bandFrom`, 0.9 s) for an **early** volley, worth the time held at `earlyPermille`;
  * - let go inside the bright band (0.9 s to `bandTo`, 1.3 s) for a **full** volley, worth the time held at `fullPermille`;
  * - held past the band, the guns lock out (the heat lockout, src/domain/systems.ts) and nothing fires;
@@ -87,7 +89,7 @@ export const CHARGE = {
   bandTo: Math.round(1.3 * SIM_HZ),
   lightWorth: Math.round(0.2 * SIM_HZ),
   earlyPermille: 900,
-  fullPermille: 1100,
+  fullPermille: 1040,
   refillTicks: Math.round(0.2 * SIM_HZ),
   heatPermille: 1500,
 } as const;

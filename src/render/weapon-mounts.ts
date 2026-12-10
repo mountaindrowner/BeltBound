@@ -161,7 +161,7 @@ export function seatedKit(sprites: Readonly<Record<string, Pick<RegistrySprite, 
   };
   const whole = (): SeatedKit => {
     const gun = part(kit, false);
-    return { base: mount === 'turret' ? part(TURRET_RING, false) : null, gun, ...muzzle(gun, false) };
+    return { base: mount === 'turret' || mount === 'main' ? part(TURRET_RING, false) : null, gun, ...muzzle(gun, false) };
   };
   if (seat === undefined || !sprites[kit]) return whole();
   // A missile rack is built into the hull (M6-HARDPOINTS-05, the owner: "built into the hull … not snap-on turret

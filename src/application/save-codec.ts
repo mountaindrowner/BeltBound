@@ -5,7 +5,7 @@ import { routeBlocker } from '../domain/trade-dock.ts';
 import { SIM_HZ } from '../domain/clock.ts';
 import { cargoUsed, fail, MAX_CREDITS, NO_FAUNA, NO_INDUSTRY, NO_PILOT_FIRE, ok, type AsteroidState, type GameState, type Result } from '../domain/state.ts';
 import { evaluateFit } from '../domain/stats.ts';
-import { listSpotFees, shipHull, slotTakes, sortedSpots } from '../domain/extra-spots.ts';
+import { extraSpotPrice, keptSpots, listSpotFees, shipHull, slotTakes, sortedSpots } from '../domain/extra-spots.ts';
 import { keptFireModes, NO_FIRE_MODES, type FireModes } from '../domain/fire-modes.ts';
 import { keptRacks, RACK_STOCK, racksProblem, RESTOCKED } from '../domain/missile-racks.ts';
 import { withOpenedSpots } from '../domain/arcs.ts';
@@ -98,11 +98,16 @@ import { AIM_LIMIT } from '../domain/aim.ts';
  *      release (the tick it began and the sides charging), each gun side's refill tick after a volley, and a volley let
  *      go and not yet fired. Required in 33. The v32 to v33 migration is the only filler: nothing charging, every side
  *      ready, nothing pending (`NO_VOLLEY`).
+ * 34 = main mounts (M7-MAIN-GUNS): every hull comes with one or two main mounts on top. Eight of them were extra spots
+ *      (the owner's turret marks on the spine), now built in under the same slot id. No field changes; the v33 to v34
+ *      migration takes those spots off `openedSpots` on the flown ship and every parked ship and refunds their whole
+ *      `spotFees` to the credits (capped at the credit limit), so a save that had opened one still loads. Fits, fire
+ *      modes and racks keep their slot ids, so no gun moves. New main slots come empty.
  * A new state field bumps the schema, with a migration and a fixture (.claude/rules/domain.md); no more fields inside a
  * version without a bump.
  * Every shipped version keeps a migration and a fixture in tests/fixtures.
  */
-export const SAVE_SCHEMA_VERSION = 33;
+export const SAVE_SCHEMA_VERSION = 34;
 
 /** On-disk wrapper (masterplan §05.3). The checksum catches corruption, not tampering. */
 export interface SnapshotEnvelope {
@@ -587,11 +592,14 @@ const volleySchema = z
       .nullable(),
   })
   .refine((v) => (v.chargeTick === null) === (v.charging.length === 0), 'a charge needs both its tick and its sides');
-const stateSchema = z.strictObject({
+const stateV33Shape = {
   ...stateV32Shape,
   schemaVersion: z.literal(33),
   systems: z.strictObject({ ...stateV32Shape.systems.shape, volley: volleySchema }),
-});
+};
+const stateV33Schema = z.strictObject(stateV33Shape);
+/** Schema 34 (M7-MAIN-GUNS): the same fields as 33; the extra spots that became main mounts are gone (see the history). */
+const stateSchema = z.strictObject({ ...stateV33Shape, schemaVersion: z.literal(34) });
 
 /**
  * Deterministic migrations, oldest first. Each takes a validated older payload
@@ -714,7 +722,7 @@ function migrateV13toV14(v13: z.infer<typeof stateV13Schema>, content: Content):
   // The lesson rules read today's state shape: the one colony is shown to them as a one-element list.
   const colonies = v13.colony === null ? [] : [{ ...v13.colony, id: 'colony.1', buildings: v13.colony.buildings.map((b) => ({ ...b, route: null, yard: null })) }];
   // (The chapter 5 lessons read expeditions and the industry state, which v13 saves never had.)
-  const lessons = lessonsAlreadyLearned(content, { ...(v13 as unknown as GameState), schemaVersion: 33, openedSpots: [], spotFees: {}, hostileLog: [], colonies, tutorial, expeditions: [], industry: NO_INDUSTRY, fauna: NO_FAUNA, vaults: [], messageLog: [], edgeRecall: null, pilot: defaultPilot(content.pilot) });
+  const lessons = lessonsAlreadyLearned(content, { ...(v13 as unknown as GameState), schemaVersion: 34, openedSpots: [], spotFees: {}, hostileLog: [], colonies, tutorial, expeditions: [], industry: NO_INDUSTRY, fauna: NO_FAUNA, vaults: [], messageLog: [], edgeRecall: null, pilot: defaultPilot(content.pilot) });
   return { ...v13, schemaVersion: 14, tutorial: { ...tutorial, lessons } };
 }
 
@@ -981,10 +989,31 @@ function migrateV31toV32(v31: StateV31): z.infer<typeof stateV32Schema> {
   };
 }
 
-function migrateV32toV33(v32: z.infer<typeof stateV32Schema>): z.infer<typeof stateSchema> {
+function migrateV32toV33(v32: z.infer<typeof stateV32Schema>): z.infer<typeof stateV33Schema> {
   // v33 (M7-COMBAT-STYLES): the volley. A v32 save was written before any charge or volley existed: nothing charging,
   // every side ready, nothing let go. This is the only place it is filled in.
   return { ...v32, schemaVersion: 33, systems: { ...v32.systems, volley: { chargeTick: null, charging: [], ready: {}, pending: null } } };
+}
+
+function migrateV33toV34(v33: z.infer<typeof stateV33Schema>, content: Content): z.infer<typeof stateSchema> {
+  // v34 (M7-MAIN-GUNS): the extra spots that became main mounts are built in. Each ship loses them from its opened
+  // spots and gets their fees back in full; the slot ids stay, so fits, fire modes and racks are kept as written.
+  // A spot with no fee on record (a v28 save: its fees were listed from today's content) is refunded at its list fee.
+  const listFee = (hullId: string) => (n: number): number => {
+    const hull = content.hulls.get(hullId);
+    return hull === undefined || content.shipyard.extraSpots === null ? 0 : extraSpotPrice(content.shipyard.extraSpots, hull, Math.max(0, n));
+  };
+  const flown = keptSpots(content.hulls.get(v33.hullId), v33.openedSpots, v33.spotFees, listFee(v33.hullId));
+  const parked = v33.hangar.map((sh) => keptSpots(content.hulls.get(sh.hullId), sh.openedSpots, sh.spotFees, listFee(sh.hullId)));
+  const refund = parked.reduce((sum, k) => sum + k.refund, flown.refund);
+  return {
+    ...v33,
+    schemaVersion: 34,
+    credits: Math.min(MAX_CREDITS, v33.credits + refund),
+    openedSpots: [...flown.openedSpots],
+    spotFees: { ...flown.spotFees },
+    hangar: v33.hangar.map((sh, i) => ({ ...sh, openedSpots: [...parked[i]!.openedSpots], spotFees: { ...parked[i]!.spotFees } })),
+  };
 }
 
 /**
@@ -1070,7 +1099,7 @@ function expandRocks(content: Content, saved: z.infer<typeof stateSchema>): Resu
   });
 }
 
-const SCHEMAS = { 1: stateV1Schema, 2: stateV2Schema, 3: stateV3Schema, 4: stateV4Schema, 5: stateV5Schema, 6: stateV6Schema, 7: stateV7Schema, 8: stateV8Schema, 9: stateV9Schema, 10: stateV10Schema, 11: stateV11Schema, 12: stateV12Schema, 13: stateV13Schema, 14: stateV14Schema, 15: stateV15Schema, 16: stateV16Schema, 17: stateV17Schema, 18: stateV18Schema, 19: stateV19Schema, 20: stateV20Schema, 21: stateV21Schema, 22: stateV22Schema, 23: stateV23Schema, 24: stateV24Schema, 25: stateV25Schema, 26: stateV26Schema, 27: stateV27Schema, 28: stateV28Schema, 29: stateV29Schema, 30: stateV30Schema, 31: stateV31Schema, 32: stateV32Schema, 33: stateSchema } as const;
+const SCHEMAS = { 1: stateV1Schema, 2: stateV2Schema, 3: stateV3Schema, 4: stateV4Schema, 5: stateV5Schema, 6: stateV6Schema, 7: stateV7Schema, 8: stateV8Schema, 9: stateV9Schema, 10: stateV10Schema, 11: stateV11Schema, 12: stateV12Schema, 13: stateV13Schema, 14: stateV14Schema, 15: stateV15Schema, 16: stateV16Schema, 17: stateV17Schema, 18: stateV18Schema, 19: stateV19Schema, 20: stateV20Schema, 21: stateV21Schema, 22: stateV22Schema, 23: stateV23Schema, 24: stateV24Schema, 25: stateV25Schema, 26: stateV26Schema, 27: stateV27Schema, 28: stateV28Schema, 29: stateV29Schema, 30: stateV30Schema, 31: stateV31Schema, 32: stateV32Schema, 33: stateV33Schema, 34: stateSchema } as const;
 
 /** One migration step from version `from` to `from + 1`. The input has been validated against its own version's schema. */
 function migrateStep(from: number, s: unknown, savedAtUtcMs: number, content: Content): unknown {
@@ -1107,6 +1136,7 @@ function migrateStep(from: number, s: unknown, savedAtUtcMs: number, content: Co
     case 30: return migrateV30toV31(s as z.infer<typeof stateV30Schema>);
     case 31: return migrateV31toV32(s as StateV31);
     case 32: return migrateV32toV33(s as z.infer<typeof stateV32Schema>);
+    case 33: return migrateV33toV34(s as z.infer<typeof stateV33Schema>, content);
     default: throw new Error(`no migration from save schema ${from}`);
   }
 }

@@ -5,6 +5,6 @@
   "hull": "hull.union.kestrel",
   "fit": {
     "mining-1": "module.mining.laser-mk1",
-    "weapon-1": "module.weapon.autocannon-mk1"
+    "extra-2": "module.weapon.autocannon-mk1"
   }
 }

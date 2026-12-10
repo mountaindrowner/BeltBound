@@ -151,7 +151,8 @@ export function hostileHardpoint(content: Content, def: EnemyDef, bearing: numbe
   let all: { readonly at: readonly [number, number]; readonly clear: readonly ArcDef[] | undefined }[] = [];
   for (const hull of content.hulls.values()) {
     if (hull.sprite !== def.sprite) continue;
-    all = hull.slots.flatMap((x) => (x.type === 'weapon' && x.at !== undefined ? [{ at: x.at, clear: x.clear }] : []));
+    // Not its main mounts (M7-MAIN-GUNS): a hostile's shots leave from the hardpoints they always did.
+    all = hull.slots.flatMap((x) => (x.type === 'weapon' && x.mount !== 'main' && x.at !== undefined ? [{ at: x.at, clear: x.clear }] : []));
     break;
   }
   if (all.length === 0) return null;

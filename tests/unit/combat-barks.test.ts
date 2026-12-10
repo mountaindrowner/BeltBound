@@ -8,7 +8,7 @@ import { createNewGame } from '../../src/domain/new-game.ts';
 import type { EnemyState, GameEvent, GameState } from '../../src/domain/state.ts';
 import { shipStats } from '../../src/domain/stats.ts';
 import { enterSector } from '../../src/domain/world.ts';
-import { must, openWorld } from '../integration/helpers.ts';
+import { must, onNoseGun, openWorld } from '../integration/helpers.ts';
 
 /**
  * M6-COMBAT-03c PIP's combat barks: which moment speaks, the global gap, once per engagement (kills excepted), rotating
@@ -22,7 +22,8 @@ const ENEMY = 'enemy.instance.50';
 
 /** The starter ship past onboarding in open Shale space, full hull and shields. */
 function pilot(): GameState {
-  let s = must(content, openWorld(createNewGame(content)), { type: 'SkipTutorial' });
+  // The nose gun (its arc limited, so out of arc can show), not the main gun (M7-MAIN-GUNS).
+  let s = must(content, openWorld(onNoseGun(createNewGame(content))), { type: 'SkipTutorial' });
   s = enterSector(content, s, SHALE, -1500, 1350, 0, []);
   const stats = shipStats(content, s);
   return { ...s, asteroids: [], target: null, encounter: { ...s.encounter, nextSpawnTick: null }, combat: { ...s.combat, hull: stats.hullMax * 1000, shield: stats.shieldMax * 1000, firing: false } };

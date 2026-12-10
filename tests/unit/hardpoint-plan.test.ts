@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { bundledContent } from '../../src/content/bundled.ts';
-import { applyAnchors, applyPlan, computePlan, formatJson, MARKS_PATH, PLAN_PATH, recipePath, spotSize, UNMARKED_MINING_KEPT, type ClassSizes } from '../../tools/art/hardpoint-plan.ts';
+import { applyAnchors, computePlan, formatJson, MARKS_PATH, PLAN_PATH, plannedHulls, recipePath, spotSize, UNMARKED_MINING_KEPT, type applyPlan, type ClassSizes } from '../../tools/art/hardpoint-plan.ts';
 import { buildArt } from '../../tools/art/lib/build.ts';
 import { INTERIOR_SOLIDITY, maskOf, mirrorAxis, mountKind, nearest, noteShift, onHull, planHull, solidity, SYMMETRIC_SCORE, unionMask, type Mask, type OwnerHullMarks } from '../../tools/art/lib/hardpoint-plan.ts';
 
@@ -160,7 +160,8 @@ describe('the tracked plan, content and art agree with the marks (M6-HARDPOINTS-
     const plan = computePlan(ownerMarks, hulls, a.sprites, errors);
     expect(errors).toEqual([]);
     expect(formatJson(plan)).toBe(readFileSync(PLAN_PATH, 'utf8'));
-    expect(applyPlan(hulls, plan, sizes)).toEqual(hulls);
+    // The plan's hardpoints, with the main mounts on top (M7-MAIN-GUNS, content/main-mounts.json).
+    expect(plannedHulls(hulls, plan, sizes)).toEqual(hulls);
     for (const p of plan.hulls) {
       const recipe = readFileSync(recipePath(p.hull), 'utf8');
       expect(applyAnchors(recipe, p), p.hull).toBe(recipe);

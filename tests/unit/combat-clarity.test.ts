@@ -19,7 +19,7 @@ import { arcsContain } from '../../src/domain/arc-set.ts';
 import { brackets, firingMarks, lockNotches, SHOT_SNAP, snapFor } from '../../src/render/lock-reticle.ts';
 import { HEADING_STEPS } from '../../src/render/pixel-math.ts';
 import { shotScale } from '../../src/render/weapon-fx.ts';
-import { must, openWorld } from '../integration/helpers.ts';
+import { must, onNoseGun, openWorld } from '../integration/helpers.ts';
 
 /**
  * M6-COMBAT-03 combat clarity: the once-per-engagement alert, auto-targeting a hostile that shoots at you, a gun's pose
@@ -39,7 +39,8 @@ const HOLD = { thrust: { x: 0, y: 0 }, brake: true } as const;
 
 /** The starter ship (the Kestrel: one fixed autocannon) past onboarding in open Shale space, heading north. */
 function pilot(): GameState {
-  let s = must(content, openWorld(createNewGame(content)), { type: 'SkipTutorial' });
+  // The nose gun (its arc limited, so out of arc can show), not the main gun (M7-MAIN-GUNS).
+  let s = must(content, openWorld(onNoseGun(createNewGame(content))), { type: 'SkipTutorial' });
   s = enterSector(content, s, SHALE, -1500, 1350, 0, []);
   return { ...s, asteroids: [], target: null, encounter: { ...s.encounter, nextSpawnTick: null } };
 }
