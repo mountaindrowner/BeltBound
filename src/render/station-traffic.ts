@@ -1,5 +1,5 @@
 import type { SectorDef, StationDef } from '../domain/content-types.ts';
-import { hullReach } from '../domain/docking.ts';
+import { hullReach, stationCircles } from '../domain/docking.ts';
 
 /**
  * Life round the stations (M6-WORLD-02; owner, 2026-11-30: "more life around them: traffic, drones and ships that
@@ -15,7 +15,8 @@ import { hullReach } from '../domain/docking.ts';
  * - **Depth (M7-STATION-PILOT; owner, 2026-12-10: ships that "look like they're on the same surface"):** a lane ship
  *   far from its station is far below the play plane, coming up as it nears: `depth` 1 far to 0 near. The flight
  *   scene draws depth as a darker shade, a slower drift against the view and, past half, under the stations.
- * - **Drones:** small work drones circle each station just outside its hull. At a port they work instead: shuttling
+ * - **Drones:** small work drones circle each station just outside its hull. At a port they work instead (its own work,
+ *   `PORT_WORK`, M7-STATION-02, or else the pilot's): shuttling
  *   between the tank farm and the container yard, and a tug runs between the heavy bay and the capital pier.
  * - **Berths:** two or three ships sit at berths round the station, bobbing and turning a little at anchor. The south
  *   side is left clear: it is the player's apron (docking, tows). At a port one heavy hull is moored under the heavy
@@ -111,11 +112,33 @@ const BERTHED = ['hull.union.mole', 'hull.union.mule', 'hull.ragline.sifter', 'h
 const PORT_HEAVY = 'hull.union.dredger';
 const PORT_TUG = 'hull.union.burro';
 
+/**
+ * A port's own work (M7-STATION-02), by its sprite, where it is not the pilot's (Dock Nine's tank farm, yard and pier):
+ * the hull moored in its first heavy berth, and its work craft's runs (station-local points, seconds a trip, start).
+ * Every port has three runs and one moored hull.
+ */
+interface PortWork {
+  readonly heavy: string;
+  readonly runs: readonly { readonly sprite: string; readonly pts: readonly (readonly [number, number])[]; readonly seconds: number; readonly offset: number }[];
+}
+const PORT_WORK: Readonly<Record<string, PortWork>> = {
+  // The Foundry: a Klykk heavy in Cradle One; drones carry ingots from the racks on the apron up to it, watch the
+  // crusher's rollers, and run between the Third Arm's knuckle and Cradle Two.
+  'station.klykk.foundry-port': {
+    heavy: 'hull.klykk.atlas',
+    runs: [
+      { sprite: DRONES[0], pts: [[40, 112], [118, -36], [104, -150]], seconds: 16, offset: 0.2 },
+      { sprite: DRONES[1], pts: [[136, 60], [198, 52], [214, 96]], seconds: 12, offset: 0.65 },
+      { sprite: DRONES[0], pts: [[-6, -252], [-58, -236], [-96, -176]], seconds: 18, offset: 0.4 },
+    ],
+  },
+};
+
 /** Random encounters' props (M6-WORLD-02), drawn by the flight scene: the hauler in a distress call, the drifting cargo pod. */
 export const ENCOUNTER_PROPS = { trader: 'hull.union.burro', pod: 'kit.union.cargo-rack' } as const;
 
 /** Every sprite the traffic may use (the renderer skips any the atlas lacks; the content check lists them). */
-export const TRAFFIC_SPRITES: readonly string[] = [...new Set([...SHUTTLES, ...DRONES, ...BERTHED, PORT_HEAVY, PORT_TUG])];
+export const TRAFFIC_SPRITES: readonly string[] = [...new Set([...SHUTTLES, ...DRONES, ...BERTHED, PORT_HEAVY, PORT_TUG, ...Object.values(PORT_WORK).flatMap((w) => [w.heavy, ...w.runs.map((r) => r.sprite)])])];
 
 /** FNV-1a: a stable small number per name, so each station gets its own mix. */
 function hash(text: string): number {
@@ -178,7 +201,30 @@ function portPath(st: StationDef, i: number, gx: number, gy: number): (readonly 
     pts.push([st.x + side * (reach + 40), apron[1]]);
     if (passesNear(pts[pts.length - 1]!, [gx, gy], st.x, st.y, reach)) pts.push([st.x + side * (reach + 40), st.y]);
   }
+  // A port whose hangars do not all face its apron (M7-STATION-02, the Foundry's pods face three ways): when that way
+  // round would cross its hull, out from the apron point onto a ring clear of it and round the shorter way to the gate.
+  const legs = [...pts.slice(2), [gx, gy] as const];
+  if (legs.some((p, k) => k > 0 && hullCrossed(st, legs[k - 1]!, p))) return [...pts.slice(0, 3), ...ringRound(st, apron, gx, gy, reach + 40)];
   return pts;
+}
+
+/** Whether the segment p-q passes within a few units of any circle of the station's hull. */
+function hullCrossed(st: StationDef, p: readonly [number, number], q: readonly [number, number]): boolean {
+  return stationCircles(st).some((c) => passesNear(p, q, c.x, c.y, c.radius + 4));
+}
+
+/** Points on a ring of radius `r` round the station, from beside `from` round the shorter way to the gate's bearing. */
+function ringRound(st: StationDef, from: readonly [number, number], gx: number, gy: number, r: number): (readonly [number, number])[] {
+  const a0 = Math.atan2(from[1] - st.y, from[0] - st.x);
+  const a1 = Math.atan2(gy - st.y, gx - st.x);
+  const span = Math.atan2(Math.sin(a1 - a0), Math.cos(a1 - a0));
+  const steps = Math.max(1, Math.ceil(Math.abs(span) / (Math.PI / 4)));
+  const out: (readonly [number, number])[] = [];
+  for (let i = 0; i <= steps; i++) {
+    const a = a0 + (span * i) / steps;
+    out.push([st.x + Math.cos(a) * r, st.y + Math.sin(a) * r]);
+  }
+  return out;
 }
 
 export function trafficPlan(sector: Pick<SectorDef, 'stations' | 'gates'>): TrafficPlan {
@@ -215,6 +261,12 @@ export function trafficPlan(sector: Pick<SectorDef, 'stations' | 'gates'>): Traf
       // capital pier, round the apron. Both start from content berths and the station's own geometry.
       const heavy = st.berths.find((b) => b.kind === 'bay');
       const pier = st.berths.find((b) => b.kind === 'clamp');
+      const work = PORT_WORK[st.sprite];
+      if (work !== undefined) {
+        for (const r of work.runs) runs.push({ ...r, pts: r.pts.map(([x, y]) => [st.x + x, st.y + y] as const) });
+        if (heavy) berths.push({ sprite: work.heavy, x: st.x + heavy.x, y: st.y + heavy.y, heading: heavy.heading, phase: h % 5, berth: heavy.id });
+        continue;
+      }
       const top = st.y - hullReach(st) + 40;
       runs.push({ sprite: DRONES[0], pts: [[st.x - 58, st.y - 150], [st.x - 20, top], [st.x + 30, top], [st.x + 78, st.y - 150]], seconds: 14, offset: 0.1 });
       runs.push({ sprite: DRONES[1], pts: [[st.x + 110, st.y - 140], [st.x + 60, top - 10], [st.x - 40, top - 10], [st.x - 84, st.y - 150]], seconds: 17, offset: 0.55 });

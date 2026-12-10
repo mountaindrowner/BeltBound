@@ -1416,3 +1416,21 @@ Owner, 2026-12-10: "We do need to make stations much larger and nuanced and deta
 - **A target bigger than much of the screen** lets the target card sit over its art (still clear of the HUD boxes), instead of being pushed onto the mission pill.
 - **Recipe size:** stations may be up to 544 px; every other kind keeps the 288 limit.
 - **The port's humstone is drawn by its generator** (cells in the hub), as the Ninth's is, so it carries no Magitech R5 layer. The R5 test exempts it and checks its violet separately.
+
+## 2026-12-10 — the Foundry Exchange as a port (M7-STATION-02)
+
+The second port on the Dock Nine system, from the paper (`docs/design/stations/station-looks-2026-12.md` §4.2). These are the agent's choices. They stand unless the owner overrules them:
+
+- **A rock berth (`takesRock` on a berth, content only, default false).** The Hopper is a C berth that only a ship holding a rock is given: `assignBerth` offers rock berths, and only them, to a ship whose cradle holds a rock; every other ship never gets one, and a hand capture skips them with empty arms. The class check in `berthProblems` ignores rock berths, so a port still needs an ordinary berth for every class (the Third Arm for C). No state field, so no save schema change.
+- **The berth a docked ship leaves from is the one it sits at.** `berthFor` returns the berth under a docked ship before asking for the nearest. Without this, a Worldbreaker that sold its rock at the Hopper would undock from the Third Arm.
+- **A berth may carry a hail** (`hail: {text, short}`, text at most 120 characters, short at most 34, the toast's limit). It shows once per visit to the sector when docking starts there (`event-news.ts`). The translator speaks it, since the crews are Klykk. Words are a draft pass, `narrative/passes/2026-12-10-foundry-port-words.md`.
+- **Up to 16 berths a station** (was 12): the Foundry has 14 (nine pods, three cradles, the Third Arm, the Hopper).
+- **The Hopper is render only.** Selling the rock is the existing `SellRock` command; on `RockDelivered` the scene hands the held-rock picture to the Hopper's claw, which draws it into the crusher (the tally ticks, the belt runs, the crucible pours). Nothing in the domain knows about the claw.
+- **Lanes round a port that faces three ways:** a lane leg that would cross the hull goes round on a ring outside `hullReach` (`portPath` in `station-traffic.ts`). Every other sector's traffic plan is unchanged (compared before and after).
+- **Work craft per port (`PORT_WORK`, keyed by sprite):** the Foundry moors a Klykk Atlas at Cradle One and runs three drones; Dock Nine's set is unchanged.
+- **The station kit grew optional parts** (claws, tugs, the furnace pour, the tally board, the conveyor, counted lamps, brass rams) in `src/render/station-life.ts`, each a pure cue function with a test; Dock Nine's kit does not use them and draws as before. Under Reduce motion they are all still.
+- **Tugs push S, M and H ships, not capitals** (paper: "capitals get no tugs"). The Third Arm's claw takes a capital by the nose instead.
+- **Moved without loss:** the Foundry stays at its place; `fieldLayout` keeps its old field, and one rock under the new hull (`asteroid.209`) is lifted. Tikk-of-Two's place, the missions and the chapter 2 to 6 scenes are unchanged (tested).
+- **The painter is shared:** `tools/art/lib/port-paint.ts` holds the brush both port generators use; Dock Nine's output is byte for byte the same.
+- **A hand dock needs the ship to come into a mouth's zone, not start in it.** A ship ends its undock inside the zone of the mouth it left; at the Foundry, turning round to fly east past the pods pulled it straight back into Pod 2-9 (the chapter 2 run to Tikk-of-Two found it). `handCapture` now takes where the ship was a tick ago and skips a berth whose zone it was already in. A pilot hovering in a mouth backs out and comes in again.
+- **Chapter 2's test flight to Tikk goes round the pods** (one waypoint south-west of the station). The straight line from Pod 2-9 runs through the hull, where the test's straight-line helper sticks; every assertion is unchanged.

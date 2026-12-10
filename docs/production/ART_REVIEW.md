@@ -470,3 +470,17 @@ Owner, 2026-12-10: "We do need to make stations much larger and nuanced and deta
 | chase lights and beacons (drawn in code) | 2x2 and 3x3 px | candidate | palette amber and red lamps | owner: pending |
 
 `station.union.dock-nine` (96 px) is unchanged and stays Crown Watch's.
+
+## Foundry Exchange as a port (M7-STATION-02, 2026-12-10)
+
+Paper: `docs/design/stations/station-looks-2026-12.md` §4.2. Drawn by the tracked generator `tools/art/foundry-port.ts` from the berth geometry in `src/render/foundry-port.ts`, with the brush shared with Dock Nine (`tools/art/lib/port-paint.ts`). Evidence: `docs/testing/evidence/m7-station-02/` (old against new at 1x and 2x; a Kestrel, a Titan, a Dominion and the Worldbreaker at their berths; the port in the running game).
+
+| Asset | Size | State | What it is | Review |
+| --- | --- | --- | --- | --- |
+| `station.klykk.foundry-port` | 510x453, scale 1 | candidate | Klykk three-fold port: hex core under a teal glass dome with the crucible glowing in it, three ribbed steel arms with brass collars and humstones, a brass brace triangle, nine hex pods in threes on the west and south-west, three heavy cradles (two on the north arm, one on the east), the crusher block with roller drums, flue and toothed intake at the east tip, a conveyor down the east arm, a tally board on the core, tug pads and ingot racks on the apron | owner: pending |
+| `station.klykk.foundry-port.tug` | 19x20 | candidate | a three-armed Klykk tug that pushes S, M and H ships into their berths | owner: pending |
+| `station.klykk.foundry-port.clamp` | 11x8 | candidate | a cradle's brass clamp bar with three teeth and an amber eye, on a brass ram drawn in code | owner: pending |
+| `station.klykk.foundry-port.pour` | 38x45 | candidate | the crucible's pour, shown over the dome when it brightens | owner: pending |
+| claws, chase lights, lamps, sparks, tally marks, belt chunks (drawn in code) | 1 to 3 px strokes | candidate | three-fingered claws on every pod, the Third Arm and the Hopper; amber lamps that blink in threes; red lamps on the capital berths; palette ramps only | owner: pending |
+
+`station.klykk.foundry-exchange` (96 px) is unchanged; it is now used only in the old-against-new sheet. The body is 510x453, under the paper's "576": the claws, the booms and the Third Arm's reach go past it, and the berths did not need more. The station recipe limit stays at 544.

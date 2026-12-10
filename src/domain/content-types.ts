@@ -512,6 +512,16 @@ export interface BerthDef {
   readonly mouthY: number;
   /** Flying in by hand: inside this distance of the mouth, aligned and slow, the berth takes the ship. */
   readonly captureRadius: number;
+  /**
+   * A berth that takes a held rock whole (M7-STATION-02: the Foundry's Hopper): given only to a ship holding a rock in
+   * its jaws (src/domain/cradle.ts), and to that ship first. Every other ship is given the station's other berths.
+   */
+  readonly takesRock: boolean;
+  /**
+   * A line the station says when a ship starts docking here, once a visit (M7-STATION-02): `text` in the message log,
+   * `short` on the HUD's toast (src/application/hud-views.ts TOAST_MAX). Null: it says nothing.
+   */
+  readonly hail: { readonly text: string; readonly short: string } | null;
 }
 
 /**

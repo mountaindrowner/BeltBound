@@ -1,0 +1,5 @@
+scale sheet: Kestrel (S, 40x48) at Pod 2-7 (-204,178) turned 0 quarter(s)
+scale sheet: Titan (H, 112x148) at Cradle One (71,-160) turned 0 quarter(s)
+scale sheet: Dominion (C, 192x288) at The Third Arm (0,-396) turned 2 quarter(s)
+sheets: old 96x96 (x2 = 192x192), port 510x453
+console errors: none

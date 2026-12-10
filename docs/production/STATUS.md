@@ -2,6 +2,60 @@
 
 **Phase:** M4 well under way: chapters 1–5 of the campaign and six systems (Anchor, Cinder, the Drift, Kepler, Pale, Nacre) are built, with chapter 6's mechanics (fauna, the Glassmother, the Silent Vault) ready for its missions, with several claims, chapter 4's set pieces and combat depth (damage types, shields, armour, heat, subsystems, missiles, a 42-module catalogue) (M4-01, M4-02, M4-06…M4-09, M4-13); chapters 1–3 are played by touch in the e2e (M4-05, M4-10). M5 presentation done (title and story intro, PixelLab portraits for every speaker and the title key art, PixelLab music and sound effects with the synthesis as fallback, PIP's coached tutorial, living planets). M3 complete in engineering; quality passes under way (sound, game feel and a balance harness done; balance tuning awaits an owner decision). Every M3 engineering item on the masterplan list is built (two systems, salvage, boarding and capture, contracts, faction standing, active scanning, fleet orders, the language prototype). The M3 gate (masterplan: capture and recover, multiple career paths, saves at boundaries, two systems tested) needs human play, which has not happened. **All M2 engineering tickets are done**; the M2 gate (a 1–2 hour slice played by real people on real devices) is **not passed** because **no human has played any build**. The M0/M1 gates that need people and devices also remain open.
 
+## 2026-12-10 — M7-STATION-02: the Foundry Exchange as a port
+
+Second port on the Dock Nine system (`docs/design/stations/README.md`), from the paper (`docs/design/stations/station-looks-2026-12.md` §4.2). Branch `m7-station-02` (from e736852). No save schema change. Evidence: `docs/testing/evidence/m7-station-02/README.md`. Choices: DECISIONS 2026-12-10 "the Foundry Exchange as a port".
+
+- **The Foundry redrawn as a Klykk port, candidate.** `station.klykk.foundry-port` is 510x453 at scale 1. It has:
+  - a hex core under a glass dome, with the crucible glowing in it;
+  - three ribbed arms with brass collars and humstones, and brass braces between them;
+  - nine hex pods in threes for S and M ships;
+  - three cradles for H ships;
+  - the Third Arm's claw for C ships;
+  - the crusher with the Hopper at the east tip, a conveyor, a tally board, tug pads and ingot racks.
+
+  It is drawn by the tracked generator `tools/art/foundry-port.ts`, which shares its painter with Dock Nine (`tools/art/lib/port-paint.ts`; Dock Nine's output is unchanged). The old `station.klykk.foundry-exchange` is kept but no longer placed.
+- **Berths:** fourteen, as content (Pod 2-1 to 2-9, Cradle One to Three, The Third Arm, The Hopper).
+  - **The Hopper takes rocks.** It is a rock berth (`takesRock`), given only to a ship holding a rock, and never to any other ship.
+  - **Hails.** A berth may carry a translator hail with its own short form for the toast. The words are a draft: `narrative/passes/2026-12-10-foundry-port-words.md`.
+  - A station may now list up to 16 berths.
+  - A docked ship leaves from the berth it sits at.
+- **Moving parts, render only:**
+  - Klykk tugs push S, M and H ships into their berths.
+  - Three-fingered claws on every pod and on the Third Arm close on the hull.
+  - Brass cradle clamps.
+  - Lamps blink in threes.
+  - The crucible pours and sparks.
+  - The tally board counts in threes.
+  - Belt chunks run down the east arm.
+  - **At the Hopper**, the scene hands the sold rock (`RockDelivered`) to the claw. Once the Worldbreaker backs out, the claw draws the rock into the crusher, and the crucible pours.
+
+  All of these are still under Reduce motion.
+- **Traffic:** lane legs that would cross the hull go round it on a ring, and the work craft are listed per port (`PORT_WORK`). A Klykk Atlas is moored at Cradle One. Every other sector's traffic is unchanged.
+- **Moved without loss:** the Foundry keeps its place and its rock field (`fieldLayout`). Only `asteroid.209` is lifted. Tikk-of-Two, the gates and the missions are unchanged.
+- **Found by the campaign tests and fixed:**
+  - **Hand docks:** a ship that had just undocked from a pod was caught again by the same mouth when it turned to fly east. A hand dock now needs the ship to come into a mouth's zone from outside it (`handCapture`).
+  - **Chapter 2's flight to Tikk:** the test now goes round the pods (one waypoint), with every assertion unchanged.
+- **Verified:**
+  - `npm run art:compile -- --update-hashes`, `npm run check`, `npm run validate:repo` and `npm run build` pass.
+  - `npm run check`: 144 files, 1895/1895 tests. `validate:repo`: 10385 files. `art:review` ran, and the portrait sheet was restored.
+  - `tests/integration/foundry-port.test.ts` (15 tests) checks that every class docks and leaves without touching the hull, the Hopper hand-over, the hand dock rules, the loader's refusals and the hails. `tests/unit/foundry-life.test.ts` (8) checks the cues.
+  - In the browser (headless Chromium, phone and PC, the production build), with no console errors:
+    - the prompt "Cleared for Pod 2-7", the autopilot with tugs (2.9 to 3.0 s), SKIP both ways and the undock;
+    - a Titan at Cradle Three and a Dominion at the Third Arm;
+    - a Kestrel docked by hand;
+    - a Worldbreaker selling a whole boulder at the Hopper, the claw taking it and the crucible pouring;
+    - the toasts reading whole.
+  - The old-against-new and scale sheets were looked at.
+- **Not verified:**
+  - Nobody has played it, and there has been no device run.
+  - No sound has been heard (no new cues).
+  - `qa:capture` was not run.
+  - The hails are draft words that the owner has not read.
+  - The belt chunks and the tally tick are too small to judge in stills.
+  - The browser evidence was captured before the hand-dock rule changed. The hand dock there starts outside the mouth, and it was run again on the phone after the change: same result. The other steps were not re-run.
+  - The Mule (radius 32) is wider than a pod's hex (26). It docks clear of the hull, but it overhangs the pod.
+
 ## 2026-12-10 — Play build v66 (Dock Nine as a big port; the docking sequence; the station looks paper)
 
 - Merged `m7-station-paper` (2140581, paper and sketches) and `m7-station-pilot` (65b32dc, 8876e94) onto the session branch; NEXT's two station sections joined into one, with the paper's batch order. The owner's two paper questions answered with the suggested answers (hubs may be bigger than a phone screen; backdrops kept and animated in code, any repaint a later capped batch).

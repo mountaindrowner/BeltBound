@@ -1,0 +1,9 @@
+phone 9-heavy-cradle prompt at 403,-120: line "Cleared for Cradle Three"; actions dock "DOCK" title="Cleared for Cradle Three"
+phone 9-heavy-cradle: phases dock:lineup > dock:enter > dock:lock > docked; 115 ticks (3.83 s of game); lock frame taken
+pc 9-heavy-cradle prompt at 403,-120: line "Cleared for Cradle Three"; actions dock "DOCK" title="Cleared for Cradle Three"
+pc 9-heavy-cradle: phases dock:lineup > dock:enter > dock:lock > docked; 110 ticks (3.67 s of game); lock frame taken
+scale sheet: Kestrel (S, 40x48) at Pod 2-7 (-204,178) turned 0 quarter(s)
+scale sheet: Titan (H, 112x148) at Cradle One (71,-160) turned 0 quarter(s)
+scale sheet: Dominion (C, 192x288) at The Third Arm (0,-396) turned 2 quarter(s)
+sheets: old 96x96 (x2 = 192x192), port 510x453
+console errors: none

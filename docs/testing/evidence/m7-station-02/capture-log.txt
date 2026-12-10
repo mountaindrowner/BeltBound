@@ -1,0 +1,45 @@
+phone 1 approach at -60,510: line ""; actions dock(off) "DOCK" title="Fly closer"
+phone 2 prompt at -120,210: line "Cleared for Pod 2-7"; actions dock "DOCK" title="Cleared for Pod 2-7"
+phone 3 SKIP while docking: line "Docking at Pod 2-7"; actions skip-dock "SKIP" title="Docking at Pod 2-7"; toasts: last "[TRANSLATOR: TUG CREW HAS PUSHED YOU. A DEBT IS OPEN. THEY SEEM PLEASED.]" shown as "[TRANSLATOR: A DEBT IS OPEN.]"
+phone 3 autopilot into -204: phases dock:lineup > dock:enter > dock:lock > docked; 88 ticks (2.93 s of game), 3.20 s wall
+phone 4 docked at station.cinder.foundry-exchange
+phone 5-6 undock: phases undock:release > undock:out > undock:turn > free; 63 ticks; ship at -204,158 heading 3.14
+phone 7a docking dock:lineup: line "Docking at Pod 2-7"; actions skip-dock "SKIP" title="Docking at Pod 2-7"
+phone 7b after SKIP: docked (docked station.cinder.foundry-exchange)
+phone 8a undocking undock:out: line "Leaving Pod 2-7"; actions skip-dock "SKIP" title="Leaving Pod 2-7"
+phone 8b after SKIP: free at -204,157
+phone 9-heavy-cradle prompt at 403,-120: line "Cleared for Cradle Three"; actions dock "DOCK" title="Cleared for Cradle Three"
+phone 9-heavy-cradle: phases dock:lineup > dock:enter > dock:lock > docked; 124 ticks (4.13 s of game); lock frame taken
+phone 10-capital-third-arm prompt at -431,-277: line "Cleared for The Third Arm"; actions dock "DOCK" title="Cleared for The Third Arm"
+phone 10-capital-third-arm: phases dock:lineup > dock:enter > dock:lock > docked; 138 ticks (4.60 s of game); lock frame taken
+phone 11 hand dock (short burns north from 60 below Pod 2-7's mouth): dock/hand into berth.foundry.pod-2-7; phases free > dock:enter > dock:lock > docked; 94 ticks; ship at -204,58
+phone 12a Worldbreaker holding asteroid.260 (resource.copper-ore): line "Cleared for The Hopper"; actions crush(off) "" title="CRUSH: No mining tool fitted. The jaws can hold, but not crush." | dock "DOCK" title="Cleared for The Hopper"
+phone 12b dock: berth done; phases dock:lineup > dock:enter > dock:lock > docked; lock frame taken; toasts: last "[TRANSLATOR: INTAKE CREW WILL WEIGH YOUR ROCK THREE TIMES. ONCE PER ARM.]" shown as "[TRANSLATOR: WEIGHING IT THRICE.]" (now hidden)
+phone 12c docked at station.cinder.foundry-exchange, holding true
+phone 12d SELL ROCK: holding false; toasts: last "Done: Mine ore and sell 10 units at Dock Nine" shown as "Done · Sell ore at Dock Nine"
+phone 12e undock from the Hopper: phases undock:release > undock:out > free; ship at 441,-17
+pc 1 approach at -60,510: line ""; actions dock(off) "DOCK" title="Fly closer"
+pc 2 prompt at -120,210: line "Cleared for Pod 2-7"; actions dock "DOCK" title="Cleared for Pod 2-7"
+pc 3 SKIP while docking: line "Docking at Pod 2-7"; actions skip-dock "SKIP" title="Docking at Pod 2-7"; toasts: last "[TRANSLATOR: TUG CREW HAS PUSHED YOU. A DEBT IS OPEN. THEY SEEM PLEASED.]" shown as "[TRANSLATOR: A DEBT IS OPEN.]"
+pc 3 autopilot into -204: phases dock:lineup > dock:enter > dock:lock > docked; 91 ticks (3.03 s of game), 3.20 s wall
+pc 4 docked at station.cinder.foundry-exchange
+pc 5-6 undock: phases undock:release > undock:out > undock:turn > free; 65 ticks; ship at -204,158 heading 3.14
+pc 7a docking dock:lineup: line "Docking at Pod 2-7"; actions skip-dock "SKIP" title="Docking at Pod 2-7"
+pc 7b after SKIP: docked (docked station.cinder.foundry-exchange)
+pc 8a undocking undock:out: line "Leaving Pod 2-7"; actions skip-dock "SKIP" title="Leaving Pod 2-7"
+pc 8b after SKIP: free at -204,157
+pc 9-heavy-cradle prompt at 403,-120: line "Cleared for Cradle Three"; actions dock "DOCK" title="Cleared for Cradle Three"
+pc 9-heavy-cradle: phases dock:lineup > dock:enter > dock:lock > docked; 109 ticks (3.63 s of game); lock frame taken
+pc 10-capital-third-arm prompt at -431,-277: line "Cleared for The Third Arm"; actions dock "DOCK" title="Cleared for The Third Arm"
+pc 10-capital-third-arm: phases dock:lineup > dock:enter > dock:lock > docked; 130 ticks (4.33 s of game); lock frame taken
+pc 11 hand dock (short burns north from 60 below Pod 2-7's mouth): dock/hand into berth.foundry.pod-2-7; phases free > dock:enter > dock:lock > docked; 98 ticks; ship at -204,58
+pc 12a Worldbreaker holding asteroid.260 (resource.copper-ore): line "Cleared for The Hopper"; actions crush(off) "" title="CRUSH: No mining tool fitted. The jaws can hold, but not crush." | dock "DOCK" title="Cleared for The Hopper"
+pc 12b dock: berth done; phases dock:lineup > dock:enter > dock:lock > docked; lock frame taken; toasts: last "[TRANSLATOR: INTAKE CREW WILL WEIGH YOUR ROCK THREE TIMES. ONCE PER ARM.]" shown as "[TRANSLATOR: WEIGHING IT THRICE.]" (now hidden)
+pc 12c docked at station.cinder.foundry-exchange, holding true
+pc 12d SELL ROCK: holding false; toasts: last "Done: Mine ore and sell 10 units at Dock Nine" shown as "Done · Sell ore at Dock Nine"
+pc 12e undock from the Hopper: phases undock:release > undock:out > free; ship at 441,-17
+scale sheet: Kestrel (S, 40x48) at Pod 2-7 (-204,178) turned 0 quarter(s)
+scale sheet: Titan (H, 112x148) at Cradle One (71,-160) turned 0 quarter(s)
+scale sheet: Dominion (C, 192x288) at The Third Arm (0,-396) turned 2 quarter(s)
+sheets: old 96x96 (x2 = 192x192), port 510x453
+console errors: none

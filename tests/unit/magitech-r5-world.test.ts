@@ -24,9 +24,10 @@ const alphaOf = (r: Raster): string => {
 /**
  * The R5 first pass: every recipe-built station except the Meridian works and the Ninth, every building and drone. The
  * Dock Nine port (M7-STATION-PILOT) and its moving-part layers came later: its generator draws the hub's humstone cells
- * itself (tools/art/dock-nine-port.ts), as the Ninth's does, so it carries no R5 layer.
+ * itself (tools/art/dock-nine-port.ts), as the Ninth's does, so it carries no R5 layer. The Foundry port (M7-STATION-02)
+ * is the same: its generator sets humstones in the arms' brass collars (tools/art/foundry-port.ts).
  */
-const KEPT = ['station.meridian.', 'station.sanctum.ninth', 'station.union.dock-nine-port'];
+const KEPT = ['station.meridian.', 'station.sanctum.ninth', 'station.union.dock-nine-port', 'station.klykk.foundry-port'];
 const world = [...art.recipes.values()].filter((r) => r.kind === 'station' || r.kind === 'building' || r.kind === 'drone');
 const layered = world.filter((r) => !KEPT.some((k) => r.id.startsWith(k)));
 
@@ -53,6 +54,8 @@ describe('Magitech R5 World layer', () => {
     };
     expect(violet('station.union.dock-nine-port')).toBeGreaterThanOrEqual(12);
     for (const r of world.filter((x) => x.id.startsWith('station.union.dock-nine-port.'))) expect(violet(r.id), r.id).toBe(0);
+    expect(violet('station.klykk.foundry-port')).toBeGreaterThanOrEqual(12);
+    for (const r of world.filter((x) => x.id.startsWith('station.klykk.foundry-port.'))) expect(violet(r.id), r.id).toBe(0);
   });
 
   it('only recolours the object\'s own cells: the alpha mask is the same with and without the layer', () => {

@@ -186,7 +186,15 @@ describe('by hand', () => {
   });
 
   it('not too fast, not sideways, not backing out, not a berth for another class', () => {
-    const at = (cls: HullClass, vx: number, vy: number, heading: number): GameState => ({ ...flying(cls, mouth.x, mouth.y), ship: { x: mouth.x, y: mouth.y, vx, vy, heading, throttle: 0, spin: 0 } });
+    // Each ship starts just outside the capture zone and comes into it on its first tick (a ship already in the zone a
+    // tick ago is not caught, M7-STATION-02).
+    const at = (cls: HullClass, vx: number, vy: number, heading: number): GameState => {
+      const speed = Math.hypot(vx, vy);
+      const back = bayOne.captureRadius + Math.min(0.3, speed / SIM_HZ / 2);
+      const x = mouth.x - (vx / speed) * back;
+      const y = mouth.y - (vy / speed) * back;
+      return { ...flying(cls, x, y), ship: { x, y, vx, vy, heading, throttle: 0, spin: 0 } };
+    };
     const capture = (s: GameState): boolean => stepWorld(content, s, { thrust: { x: 0, y: 0 }, brake: false }).state.docking !== null;
     expect(capture(at('S', 0, -20, 0))).toBe(true);
     expect(capture(at('S', 0, -(HAND.maxSpeed + 15), 0))).toBe(false);
@@ -194,6 +202,9 @@ describe('by hand', () => {
     expect(capture(at('S', 0, -20, Math.PI / 2))).toBe(false);
     expect(capture(at('S', 0, 20, 0))).toBe(false);
     expect(capture(at('C', 0, -20, 0))).toBe(false);
+    // Already in the zone a tick ago (as a ship is when its undock ends): not caught, even nose on and moving in.
+    const inside = flying('S', mouth.x, mouth.y);
+    expect(capture({ ...inside, ship: { ...inside.ship, x: mouth.x, y: mouth.y, vx: 0, vy: -20, heading: 0 } })).toBe(false);
   });
 });
 

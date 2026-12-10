@@ -144,13 +144,17 @@ export function worldBerth(st: Pick<StationDef, 'x' | 'y'>, b: BerthDef): DockBe
 
 /**
  * The berth a station gives a ship of `hullClass` at (x, y): of the berths that take its class, the one whose mouth is
- * nearest (ties: content order). Null when the station has berths but none for this class (content forbids that).
+ * nearest (ties: content order). A ship holding a rock (`holding`) is given a berth that takes rocks whole when the
+ * station has one for its class (M7-STATION-02, the Foundry's Hopper); every other ship never is. Null when the station
+ * has berths but none for this class (content forbids that).
  */
-export function assignBerth(st: StationDef, hullClass: HullClass, x: number, y: number): BerthDef | null {
+export function assignBerth(st: StationDef, hullClass: HullClass, x: number, y: number, holding = false): BerthDef | null {
+  const takes = st.berths.filter((b) => b.classes.includes(hullClass));
+  const rock = holding && takes.some((b) => b.takesRock);
   let best: BerthDef | null = null;
   let bestD = Infinity;
-  for (const b of st.berths) {
-    if (!b.classes.includes(hullClass)) continue;
+  for (const b of takes) {
+    if (b.takesRock !== rock) continue;
     const d = Math.hypot(st.x + b.mouthX - x, st.y + b.mouthY - y);
     if (d < bestD) {
       best = b;
@@ -174,11 +178,18 @@ export function apronBerth(st: Pick<StationDef, 'x' | 'y' | 'collisionRadius' | 
   return { id: null, kind: 'apron', x: st.x + ux * r, y: st.y + uy * r, heading, mouthX: st.x + ux * (r + DOCKING.apronMouth), mouthY: st.y + uy * (r + DOCKING.apronMouth) };
 }
 
-/** The berth a sequence would use for this ship at this station now. */
+/**
+ * The berth a sequence would use for this ship at this station now. Docked there and sitting in one of its berths, the
+ * ship leaves by that berth (it may hold no rock now, having sold it in the berth that takes rocks).
+ */
 export function berthFor(content: Content, state: GameState, st: StationDef): DockBerth | null {
   const hull = content.hulls.get(state.hullId)!;
   if (st.berths.length === 0) return apronBerth(st, hull.collisionRadius, state.ship.x, state.ship.y);
-  const b = assignBerth(st, hull.class, state.ship.x, state.ship.y);
+  if (state.dockedAt === st.id) {
+    const sits = st.berths.find((b) => b.classes.includes(hull.class) && Math.hypot(st.x + b.x - state.ship.x, st.y + b.y - state.ship.y) < 1);
+    if (sits !== undefined) return worldBerth(st, sits);
+  }
+  const b = assignBerth(st, hull.class, state.ship.x, state.ship.y, state.systems.cradle !== null);
   return b === null ? null : worldBerth(st, b);
 }
 
@@ -367,8 +378,11 @@ export function finalShip(seq: DockSequence, previous: FlownShipState): FlownShi
   return { ...previous, x: end.x + 0, y: end.y + 0, vx: ox * DOCKING.turnDrift + 0, vy: oy * DOCKING.turnDrift + 0, heading: normalizeAngle(end.heading) + 0, throttle: 0, spin: 0 };
 }
 
-/** Whether the ship flying by hand is in a berth's capture zone now (the first such berth, content order), or null. */
-export function handCapture(content: Content, state: GameState, stations: readonly StationDef[]): { station: StationDef; berth: BerthDef } | null {
+/**
+ * Whether the ship flying by hand has just come into a berth's capture zone (the first such berth, content order), or
+ * null. `from` is where the ship was a tick ago; with it, a ship already in the zone then is not caught.
+ */
+export function handCapture(content: Content, state: GameState, stations: readonly StationDef[], from: { readonly x: number; readonly y: number } | null = null): { station: StationDef; berth: BerthDef } | null {
   const ship = state.ship;
   const speed = Math.hypot(ship.vx, ship.vy);
   if (speed < HAND.minSpeed || speed > HAND.maxSpeed) return null;
@@ -377,7 +391,12 @@ export function handCapture(content: Content, state: GameState, stations: readon
   for (const st of stations) {
     for (const b of st.berths) {
       if (!b.classes.includes(cls)) continue;
+      // A berth that takes rocks whole takes only a ship holding one.
+      if (b.takesRock && state.systems.cradle === null) continue;
       if (Math.hypot(st.x + b.mouthX - ship.x, st.y + b.mouthY - ship.y) > b.captureRadius) continue;
+      // Coming into the mouth's zone, not starting in it: a ship that has just left a berth ends its undock inside the
+      // zone, and turning round to fly off past the station must not pull it back in (M7-STATION-02).
+      if (from !== null && Math.hypot(st.x + b.mouthX - from.x, st.y + b.mouthY - from.y) <= b.captureRadius) continue;
       if (Math.abs(normalizeAngle(ship.heading - b.heading)) > HAND.alignRad) continue;
       // Going in, not coming out: the ship's way points from the mouth toward the berth (a ship that has just left
       // the berth sits in the mouth, nose on, moving out).
@@ -407,7 +426,8 @@ export function phaseEvents(seq: DockSequence, k: number, events: GameEvent[]): 
 }
 
 /**
- * Content checks for a station's berths (src/content/load.ts): ids, every flown class taken, the mouth and berth inside
+ * Content checks for a station's berths (src/content/load.ts): ids, every flown class taken (a berth that takes rocks
+ * whole does not count), the mouth and berth inside
  * the dock reach, and each mouth clear of the hull by the widest ship of its classes, so it can be flown into by hand.
  */
 export function berthProblems(st: StationDef, widestByClass: Readonly<Partial<Record<HullClass, number>>>): string[] {
@@ -427,6 +447,7 @@ export function berthProblems(st: StationDef, widestByClass: Readonly<Partial<Re
       if (Math.hypot(b.mouthX - c.x, b.mouthY - c.y) < c.radius + widest) out.push(`${b.id}: its mouth is not clear of the hull for a ship of radius ${widest}`);
     }
   }
-  for (const c of Object.keys(widestByClass) as HullClass[]) if (!st.berths.some((b) => b.classes.includes(c))) out.push(`${st.id}: no berth takes class ${c} ships`);
+  // A berth that takes rocks whole is given only to a ship holding one: every class needs another berth.
+  for (const c of Object.keys(widestByClass) as HullClass[]) if (!st.berths.some((b) => !b.takesRock && b.classes.includes(c))) out.push(`${st.id}: no berth takes class ${c} ships`);
   return out;
 }

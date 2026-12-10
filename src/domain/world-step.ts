@@ -103,7 +103,7 @@ export function stepWorld(content: Content, state: GameState, input: FlightInput
     next = stepEdge(sector, state, next, events);
     // Flown slowly into a berth's mouth, nose on its heading, the berth takes the ship (M7-STATION-PILOT): by hand.
     if (next.edgeRecall === null) {
-      const caught = handCapture(content, next, sector.stations);
+      const caught = handCapture(content, next, sector.stations, state.ship);
       if (caught !== null) next = beginHandDock(content, next, caught.station, worldBerth(caught.station, caught.berth), events);
     }
 
