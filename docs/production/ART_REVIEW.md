@@ -347,3 +347,16 @@ Moving parts cut from the compiled sprites of eight more flown hulls (no new pix
 | `life.hull.helix.wasp.*` (12 parts) | 44×55, moves up to 2 px | candidate | stiff, quick fighter: mandibles, blades and outer vanes move 1–2 px with little overshoot; dark gunmetal makes the moves subtle at 1x | owner: pending |
 | `life.hull.tessel.osprey.*` (15 parts) | 56×59, moves up to 2 px | candidate | modular escort: the modules ripple outward and open hairline seams (no stretch fill, on purpose), the wing tips swing 2 px into turns | owner: pending |
 | Ship life gap fill fix (`src/render/ship-life.ts`, all living hulls) | n/a | candidate | a part that moves now fills its whole gap (up to 4 px) instead of leaving the last pixel open; the Kestrel nozzle flare is now one solid bell 2 px wider instead of two splayed lobes | owner: pending |
+
+## Ship life v2: modes, reflexes and puffs (M7-SHIP-LIFE-V2, 2026-12-10)
+
+The same part layers (no new pixels), moved for more reasons: modes (warp, dock, mining, scan, combat, cruise, park), thrust vectoring, heat, cargo, the Arcshell, missile, cast, dodge, rock and near-miss reflexes. Thruster puffs are drawn at runtime as 1 to 4 single pixels of the engine's own ramp at vents on the parts. Vocabulary: `docs/design/ship-life/motion-vocabulary.md`. Evidence: `docs/testing/evidence/m7-ship-life-v2/` (labelled strips of every move at 1x and 4x, tour GIFs, in-game Kestrel bursts; `batch-02/` for the eight).
+
+| Asset | Size | State | Author's notes (not approval) | Owner decision |
+|---|---|---|---|---|
+| `life.ship.kestrel.*` / `life.hull.union.kestrel.*` v2 manifest | moves up to 3 px | candidate | mining: the forks lift 2 px and clamp, chattering a pixel; combat: the pods spread and the shoulder plates lift, settling a pixel past and back; cargo: the pods sag; heat: the caps lift; 6 vents (pod sides, cap tops); the nozzle opens only its 2 mouth rows (`flareRows`), on top of the gap fill fix | owner: pending |
+| `life.hull.vela.needle.*` v2 manifest | moves up to 2 px | candidate | cruise: the nacelles tuck in and back; scan: the spike telescopes 2 px; crisp side puffs on STRAFE; the smallest moves of the four, quick shifts (260 ms) | owner: pending |
+| `life.hull.pelagi.manta.*` v2 manifest | moves up to 3 px | candidate | warp: the wings furl back 2 px and the tail tucks; combat: the wings spread; scan: the tail curls and sways slowly, the barbels reach; slowest settle; reads best of the four | owner: pending |
+| `life.hull.chantry.taproot.*` v2 manifest | moves up to 2 px | candidate | cast: the prongs open wide; Arcshell refill: the crystals rise; mining: the laser slides forward and chatters; no settle bounce (heavy); modes are 1 px prong leans, subtle at 1x | owner: pending |
+| The eight M7-SHIP-LIFE-02 manifests, first modes | moves up to 3 px | candidate | one to three mode or channel moves each from the README section 4b ideas (vocabulary section 5b); no vents yet, so no puffs | owner: pending |
+| Thruster puffs (runtime, `src/render/ship-fx-layer.ts`) | 1–4 px, 100–200 ms | candidate | drawn in the engine (or magic fire) ramp's three tones; very small at 1x by design | owner: pending |

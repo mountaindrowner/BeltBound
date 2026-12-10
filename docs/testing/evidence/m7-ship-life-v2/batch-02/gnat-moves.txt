@@ -1,0 +1,47 @@
+hull.ragline.gnat: 4 parts (thr, core, boom, plate), pad 2 px, 0 vents, mode shift 318 ms, settle 0.6 px
+rest pose vs atlas sprite: identical
+continuous / rest: rest
+continuous / accelerating: thr dy-1; boom dy-1; plate dy-1
+continuous / braking: thr dy+1; boom dy+1; plate dy+1
+continuous / turn left: thr dx-1; boom lean-1; plate dx+1
+continuous / turn right: thr dx+1; boom lean+1; plate dx-1
+continuous / vectoring: thr dx+1 dy-1; boom dy-1 lean+1; plate dx-1 dy-1
+continuous / strafe right: boom dx-2
+continuous / heat 70: no part answers on this ship
+continuous / heat shimmer: no part answers on this ship
+continuous / hold full: no part answers on this ship
+continuous / arcshell refill: no part answers on this ship
+continuous / damaged: plate dy+1 lean-1
+modes / cruise: thr dy-1; boom dy-1; plate dy-1 [mode cruise]
+modes / combat settle: boom dx+1; plate dy-1 [mode combat]
+modes / combat: plate dy-1 [mode combat]
+modes / combat pulse: boom dx+1; plate dy-1 [mode combat]
+modes / mining: no part answers on this ship
+modes / scan: boom lean-1 [mode scan]
+modes / scan pulse: boom lean+1 [mode scan]
+modes / dock: no part answers on this ship
+modes / warp: no part answers on this ship
+modes / warp unfolding: no part answers on this ship
+modes / park: boom lean+1 [mode park]
+modes / park pulse: boom lean+1; plate dy+1 [mode park]
+reflexes / recoil: boom dy+1
+reflexes / missile: no part answers on this ship
+reflexes / hit: thr dx-1; boom dx-2
+reflexes / near miss: thr dx-1; boom dx-1
+reflexes / rock shudder: thr dy-1; boom dy-2; plate dy+1
+reflexes / cast: no part answers on this ship
+reflexes / dodge right: no part answers on this ship
+reflexes / boost: thr dy+1
+reflexes / shell breaks: thr dx+1; boom dx+2; plate dx-1
+puffs / strafe puffs: boom dx-2
+puffs / turn start: thr dx+1; boom lean+1; plate dx-1
+puffs / retro: thr dy-1; boom dy-1; plate dy-1
+puffs / venting: no part answers on this ship
+puffs / ready click: no part answers on this ship
+reduce motion combat: plate dy-1
+reduce motion mining: rest
+reduce motion scan: boom lean-1
+reduce motion dock: rest
+reduce motion modes: no swing past the mark; 4 of 4 modes equal the full-motion settled frame (the rest differ by a pulse)
+reduce motion reflexes: at most 1 px
+reduce motion puffs: none (no side vents)

@@ -14,7 +14,7 @@
   "parts": [
     {
       "id": "cutter",
-      "note": "The small cutter on its stalk by the cockpit (the mining tool rides it): reaches a pixel forward under thrust, sits back a pixel braking and two to dock, and kicks on a hit.",
+      "note": "The small cutter on its stalk by the cockpit (the mining tool rides it): reaches a pixel forward under thrust, sits back a pixel braking and two to dock, and kicks on a hit. v2: mining, the cutter telescopes out and chatters.",
       "rects": [[15, 1, 19, 9]],
       "lagMs": 40,
       "z": 1,
@@ -24,7 +24,8 @@
       "surge": { "dy": -1 },
       "brake": { "dy": 1 },
       "dock": { "dy": 2 },
-      "hit": 1
+      "hit": 1,
+      "modes": { "mining": { "dy": -2, "pulse": { "move": { "dy": 1 }, "periodMs": 320 } } }
     },
     {
       "id": "aerial",
@@ -41,7 +42,7 @@
     },
     {
       "id": "rack1L",
-      "note": "The fore rack tier: first of the cargo to answer, a pixel forward speeding up and back slowing down (a pixel too far, then settling), out to the side in a turn, and a shudder on a shot.",
+      "note": "The fore rack tier: first of the cargo to answer, a pixel forward speeding up and back slowing down (a pixel too far, then settling), out to the side in a turn, and a shudder on a shot. v2: sags a pixel as the hold fills (the tiers one after another down the spine).",
       "rects": [[9, 16, 23, 22]],
       "mirror": "rack1R",
       "mirrorLagMs": 60,
@@ -57,11 +58,12 @@
       "strafe": { "dx": -1 },
       "recoil": { "dy": 1 },
       "hit": 1,
-      "idle": { "move": { "dy": 1 }, "periodMs": 4000, "phase": 0 }
+      "idle": { "move": { "dy": 1 }, "periodMs": 4000, "phase": 0 },
+      "cargo": { "dy": 1 }
     },
     {
       "id": "rack2L",
-      "note": "The second tier, the widest (two cheek mounts ride its outer cages): the same moves a beat later.",
+      "note": "The second tier, the widest (two cheek mounts ride its outer cages): the same moves a beat later. v2: sags a pixel as the hold fills.",
       "rects": [[2, 23, 23, 29]],
       "mirror": "rack2R",
       "mirrorLagMs": 60,
@@ -76,11 +78,12 @@
       "turn": { "dx": -1 },
       "strafe": { "dx": -1 },
       "hit": 1,
-      "idle": { "move": { "dy": 1 }, "periodMs": 4000, "phase": 0.12 }
+      "idle": { "move": { "dy": 1 }, "periodMs": 4000, "phase": 0.12 },
+      "cargo": { "dy": 1 }
     },
     {
       "id": "rack3L",
-      "note": "The third tier, against the crossbeam: a beat after the second; it slides back under the beam when braking.",
+      "note": "The third tier, against the crossbeam: a beat after the second; it slides back under the beam when braking. v2: sags a pixel as the hold fills.",
       "rects": [[2, 30, 23, 36]],
       "mirror": "rack3R",
       "mirrorLagMs": 60,
@@ -95,11 +98,12 @@
       "turn": { "dx": -1 },
       "strafe": { "dx": -1 },
       "hit": 1,
-      "idle": { "move": { "dy": 1 }, "periodMs": 4000, "phase": 0.24 }
+      "idle": { "move": { "dy": 1 }, "periodMs": 4000, "phase": 0.24 },
+      "cargo": { "dy": 1 }
     },
     {
       "id": "rack4L",
-      "note": "The fourth tier, behind the crossbeam (its crystal rack too): slides up under the beam under thrust; badly damaged, the port tier hangs crooked in its rails.",
+      "note": "The fourth tier, behind the crossbeam (its crystal rack too): slides up under the beam under thrust; badly damaged, the port tier hangs crooked in its rails. v2: sags a pixel as the hold fills.",
       "rects": [[2, 42, 23, 48], [2, 49, 8, 49]],
       "mirror": "rack4R",
       "mirrorLagMs": 60,
@@ -115,11 +119,12 @@
       "strafe": { "dx": -1 },
       "damage": { "dy": 1, "lean": -1 },
       "hit": 1,
-      "idle": { "move": { "dy": 1 }, "periodMs": 4000, "phase": 0.36 }
+      "idle": { "move": { "dy": 1 }, "periodMs": 4000, "phase": 0.36 },
+      "cargo": { "dy": 1 }
     },
     {
       "id": "rack5L",
-      "note": "The aft tier, last of the wave: it swings a pixel too far and settles.",
+      "note": "The aft tier, last of the wave: it swings a pixel too far and settles. v2: sags a pixel as the hold fills, last.",
       "rects": [[9, 49, 23, 55]],
       "mirror": "rack5R",
       "mirrorLagMs": 60,
@@ -134,7 +139,8 @@
       "turn": { "dx": -1 },
       "strafe": { "dx": -1 },
       "hit": 1,
-      "idle": { "move": { "dy": 1 }, "periodMs": 4000, "phase": 0.48 }
+      "idle": { "move": { "dy": 1 }, "periodMs": 4000, "phase": 0.48 },
+      "cargo": { "dy": 1 }
     },
     {
       "id": "thrL",

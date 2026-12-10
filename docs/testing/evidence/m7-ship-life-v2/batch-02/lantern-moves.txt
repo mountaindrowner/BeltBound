@@ -1,0 +1,46 @@
+hull.vela.lantern: 7 parts (nozL, nozR, core, dish, finL, finR, arm), pad 2 px, 0 vents, mode shift 607 ms, settle 0.3 px
+rest pose vs atlas sprite: identical
+continuous / rest: rest
+continuous / accelerating: dish dy-1 sweep+1; finL sweep-1; finR sweep-1; arm dy-1
+continuous / braking: dish dy+1 sweep-1; finL sweep+1
+continuous / turn left: dish dx+1; finL sweep-1; finR sweep+1
+continuous / turn right: dish dx-1; finL sweep+1; finR sweep-1
+continuous / vectoring: dish dx-1 dy-1 sweep+1; finR sweep-2; arm dy-1
+continuous / strafe right: dish dx-1
+continuous / heat 70: no part answers on this ship
+continuous / heat shimmer: no part answers on this ship
+continuous / hold full: no part answers on this ship
+continuous / arcshell refill: no part answers on this ship
+continuous / damaged: dish dx+1 sweep+1; finL sweep+1
+modes / cruise: dish dy-1 sweep+1; finL sweep-1; finR sweep-1; arm dy-1 [mode cruise]
+modes / combat settle: no part answers on this ship
+modes / combat: no part answers on this ship
+modes / mining: arm dy-1 [mode mining]
+modes / scan: dish dx-1; finL sweep+1; finR sweep+1 [mode scan]
+modes / scan pulse: dish dx+1; finL sweep+1; finR sweep+1 [mode scan]
+modes / dock: dish dy+1; finL sweep-1; finR sweep-1; arm dx-1 dy+1 [mode dock]
+modes / warp: no part answers on this ship
+modes / warp unfolding: no part answers on this ship
+modes / park: no part answers on this ship
+modes / park pulse: finR sweep+1 [mode park]
+reflexes / recoil: no part answers on this ship
+reflexes / missile: no part answers on this ship
+reflexes / hit: dish dx-1
+reflexes / near miss: no part answers on this ship
+reflexes / rock shudder: dish dy+1
+reflexes / cast: no part answers on this ship
+reflexes / dodge right: no part answers on this ship
+reflexes / boost: nozL flare+1; nozR flare+1
+reflexes / shell breaks: dish dx-1
+puffs / strafe puffs: dish dx-1
+puffs / turn start: no part answers on this ship
+puffs / retro: dish dy-1 sweep+1; finL sweep-1; finR sweep-1; arm dy-1
+puffs / venting: no part answers on this ship
+puffs / ready click: no part answers on this ship
+reduce motion combat: rest
+reduce motion mining: arm dy-1
+reduce motion scan: dish dx-1; finL sweep+1; finR sweep+1
+reduce motion dock: dish dy+1; finL sweep-1; finR sweep-1; arm dx-1 dy+1
+reduce motion modes: no swing past the mark; 4 of 4 modes equal the full-motion settled frame (the rest differ by a pulse)
+reduce motion reflexes: at most 1 px
+reduce motion puffs: none (no side vents)

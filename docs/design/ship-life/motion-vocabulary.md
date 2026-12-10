@@ -39,7 +39,7 @@ These follow a value every frame. A part leans further the more of it there is, 
 | **Turn lean** (built) | A hard turn throws the outer mass out; hinged parts lag | Turn rate (the ship's spin) | Pods and wings swing to the outside of the turn and bank a pixel; tails bend late | As long as the turn |
 | **Thrust vectoring** (new) | Engines gimbal their nozzles to help the nose round | Turning while the engines burn | Nozzle bells (and the engines they sit on) tip a pixel toward the turn | As long as the turn under thrust |
 | **Strafe roll** (new) | The side thrusters fire and the hull rolls slightly away from the push | STRAFE (the side-thruster kick), and any sideways slide | The leading side tucks in, the trailing side lifts out a pixel: the ship "leans into" the slide; side vents puff | The kick: about half a second; a slide: as long as it lasts |
-| **Heat** (new) | Radiators must open to shed heat | The heat bar | Radiator fins, vent caps or gills open a pixel as heat climbs past half; near the lockout (85% or locked) they shimmer, flicking a pixel open and shut | Follows the heat bar; the shimmer stops when it cools |
+| **Heat** (new) | Radiators must open to shed heat | The heat bar | Radiator fins, vent caps or gills start to open at 40% heat and are fully open by 75%; near the lockout (85% or locked) they shimmer, flicking a pixel open and shut | Follows the heat bar; the shimmer stops when it cools |
 | **Cargo fill** (new) | A full hold is heavy: pods and their struts sag under the load | Cargo held against the hold's size | Cargo pods sit a pixel lower; each load that lands settles them with a small bounce | Follows the hold; the bounce is about a third of a second |
 | **Low hull** (partly built) | A broken mount hangs crooked | Hull under 30% | One part (never its mirror) hangs a pixel and jerks now and then | Until repaired |
 | **Arcshell recharge** (new) | The shell's emitters have to open to draw the field back in | The Arcshell refilling after a hit | Emitter vanes, crystals or plates lift and open a pixel; they close when the shell is full | While it refills |
@@ -104,10 +104,30 @@ a dark tail). No blur, no soft smoke.
   foot. Combat: the nacelles spread. Heat: the fin tips open.
 - **Manta** (Pelagi, organic): soft, boneless, long lags. Warp: the wings furl back. Combat: the wings spread wide.
   Scanning: the tail curls and sways like a feeler, the barbels reach. Arcshell: the wing edges lift. Cargo: the
-  siphons sag.
+  tail hangs a pixel lower. Heat: the siphons drop open.
 - **Taproot** (Chantry, magic-heavy): slow and creaking, no bounce. Spell cast: the prongs open wide. Arcshell
   recharge: the crystals rise off the bark. Mining: the laser slides forward, the prongs grip. Warp: the prongs fold
   in. Park: the prongs droop and nod slowly.
+
+## 5b. The second eight (first pass)
+
+The eight hulls built by M7-SHIP-LIFE-02 got their first modes from the ideas in `README.md` section 4b. They have
+no vents yet, so they do not puff; that and a closer pass on each is the next step.
+
+- **Burro:** the cargo tiers sag a pixel as the hold fills, fore tier first. Mining: the fork prongs splay open and
+  chatter. Docking and warp: the thrusters fold in under the bar.
+- **Gnat:** combat: the cannon boom jitters a pixel and the scrap plate lifts like a hackle. Scanning: the boom swings
+  slowly side to side.
+- **Pipit:** cruise: the nacelles settle a pixel in. Warp: the centre thruster mouth breathes as the jump spools.
+- **Jackal:** mining: the claw reaches two pixels out and its jaws snap. Heat: the stolen pod judders out. Scanning:
+  the mast swings side to side.
+- **Lantern:** scanning: the dish sweeps side to side and the fins fan open. Mining: the sampling arm reaches forward.
+- **Mule:** the racks sag tier by tier down the spine as the hold fills. Mining: the cutter telescopes out and
+  chatters.
+- **Wasp:** combat: the mandibles open and the outer blades lock out. Heat: the flats click open. Warp: the spike
+  retracts and the blades fold in.
+- **Osprey:** a missile launch drops the drone pods like bay doors. Scanning: the side modules slide out. Warp: the
+  whole grid closes up a pixel toward the spine.
 
 ## 6. What it costs
 

@@ -1,0 +1,47 @@
+ship.kestrel.base: 13 parts (forkL, forkR, core, strutL, strutR, podL, podR, nozL, nozR, plateL, plateR, capL, capR), pad 3 px, 6 vents, mode shift 480 ms, settle 0.65 px
+rest pose vs atlas sprite: identical
+continuous / rest: rest
+continuous / accelerating: strutL dy-2; strutR dy-2; podL dy-2; podR dy-2; nozL dy-2 flare+1; nozR dy-2 flare+1; capL dy-2; capR dy-2
+continuous / braking: forkL dy+1; forkR dy+1; strutL dy+1; strutR dy+1; podL dy+1; podR dy+1; nozL dy+1; nozR dy+1; capL dy+2; capR dy+2
+continuous / turn left: strutL dx+1 lean-1; strutR dx+1 lean-1; podL dx+1 lean-1; podR dx+1 lean-1; nozL dx+1 lean-1; nozR dx+1 lean-1; capL dx+1 lean-1; capR dx+1 lean-1
+continuous / turn right: strutL dx-1 lean+1; strutR dx-1 lean+1; podL dx-1 lean+1; podR dx-1 lean+1; nozL dx-1 lean+1; nozR dx-1 lean+1; capL dx-1 lean+1; capR dx-1 lean+1
+continuous / vectoring: strutL dx-1 dy-2 lean+1; strutR dx-1 dy-2 lean+1; podL dx-1 dy-2 lean+1; podR dx-1 dy-2 lean+1; nozL dy-2 lean+1 flare+1; nozR dy-2 lean+1 flare+1; capL dx-1 dy-2 lean+1; capR dx-1 dy-2 lean+1
+continuous / strafe right: strutL dx-2; strutR dx-2; podL dx-2; podR dx-2; nozL dx-2; nozR dx-2; capL dx-2; capR dx-2
+continuous / heat 70: capL dy-1; capR dy-1
+continuous / heat shimmer: capL dy-1; capR dy-1
+continuous / hold full: strutL dy+1; strutR dy+1; podL dy+1; podR dy+1; nozL dy+1; nozR dy+1; capL dy+1; capR dy+1
+continuous / arcshell refill: plateL dx-1; plateR dx+1
+continuous / damaged: strutL dy+1 lean-1; podL dy+1 lean-1; nozL dy+1 lean-1; capL dy+1 lean-1
+modes / cruise: forkL dy+1; forkR dy+1; strutL dx+1 dy-2; strutR dx-1 dy-2; podL dx+1 dy-2; podR dx-1 dy-2; nozL dx+1 dy-2 flare+1; nozR dx-1 dy-2 flare+1; capL dx+1 dy-2; capR dx-1 dy-2 [mode cruise]
+modes / combat settle: forkL dx-2; forkR dx+2; strutL dx-2; strutR dx+2; podL dx-2; podR dx+2; nozL dx-2; nozR dx+2; plateL dy-1; plateR dy-1; capL dx-2; capR dx+2 [mode combat]
+modes / combat: forkL dx-1; forkR dx+1; strutL dx-1; strutR dx+1; podL dx-1; podR dx+1; nozL dx-1; nozR dx+1; plateL dy-1; plateR dy-1; capL dx-1; capR dx+1 [mode combat]
+modes / mining: forkL dx+1 dy-2; forkR dx-1 dy-2; strutL dx-1 dy+1; strutR dx+1 dy+1; podL dx-1 dy+1; podR dx+1 dy+1; nozL dx-1 dy+1; nozR dx+1 dy+1; capL dx-1 dy+1; capR dx+1 dy+1 [mode mining]
+modes / mining pulse: forkL dx+1 dy-1; forkR dx-1 dy-2; strutL dx-1 dy+1; strutR dx+1 dy+1; podL dx-1 dy+1; podR dx+1 dy+1; nozL dx-1 dy+1; nozR dx+1 dy+1; capL dx-1 dy+1; capR dx+1 dy+1 [mode mining]
+modes / scan: forkL dx-1; forkR dx+1 [mode scan]
+modes / scan pulse: forkR dx+1 [mode scan]
+modes / dock: forkL dy+2; forkR dy+2; strutL dx+1 dy-1; strutR dx-1 dy-1; podL dx+1 dy-1; podR dx-1 dy-1; nozL dx+1 dy-1; nozR dx-1 dy-1; capL dx+1 dy-1; capR dx-1 dy-1 [mode dock]
+modes / warp: forkL dy+2; forkR dy+2; strutL dx+1 dy+1; strutR dx-1 dy+1; podL dx+1 dy+1; podR dx-1 dy+1; nozL dx+1 dy+1; nozR dx-1 dy+1; capL dx+1 dy+1; capR dx-1 dy+1 [mode warp]
+modes / warp unfolding: forkR dy+1; strutR dx-1 dy+1; podR dx-1 dy+1; nozR dx-1 dy+1; capR dx-1 dy+1
+modes / park: strutL dy+1; strutR dy+2; podL dy+1; podR dy+2; nozL dy+1; nozR dy+2; capL dy+1; capR dy+2 [mode park]
+modes / park pulse: strutL dy+1; strutR dy+1; podL dy+1; podR dy+1; nozL dy+1; nozR dy+1; capL dy+1; capR dy+1 [mode park]
+reflexes / recoil: forkL dy+1; forkR dy+1; plateL dy+1; plateR dy+1
+reflexes / missile: plateL dy+1; plateR dy+1
+reflexes / hit: forkL dx-1; forkR dx-1; strutL dx-2; strutR dx-2; podL dx-2; podR dx-2; nozL dx-2; nozR dx-2; plateL dx-1; capL dx-2; capR dx-2
+reflexes / near miss: strutL dx-1; strutR dx-1; podL dx-1; podR dx-1; nozL dx-1; nozR dx-1; capL dx-1; capR dx-1
+reflexes / rock shudder: forkR dy+2; strutL dy+1; strutR dy+3; podL dy+1; podR dy+3; nozL dy+1; nozR dy+3; plateL dy+1; plateR dy+1; capL dy+1; capR dy+2
+reflexes / cast: no part answers on this ship
+reflexes / dodge right: strutL dx+1; strutR dx+1; podL dx+1; podR dx+1; nozL dx+1; nozR dx+1; capL dx+1; capR dx+1; puffs 2 px
+reflexes / boost: strutL dy+1; strutR dy+1; podL dy+1; podR dy+1; nozL dy+1; nozR dy+1; plateL dy+1; plateR dy+1; capL dy+1; capR dy+1
+reflexes / shell breaks: forkR dx-2; strutL dx-1; strutR dx-3; podL dx-1; podR dx-3; nozL dx-1; nozR dx-3; plateL dx-1; capL dx-1; capR dx-2
+puffs / strafe puffs: strutL dx-1; podL dx-1; nozL dx-1; capL dx-1; puffs 4 px
+puffs / turn start: rest; puffs 4 px
+puffs / retro: forkL dy+1; strutL dx+1 dy-2; strutR dy-2; podL dx+1 dy-2; podR dy-2; nozL dx+1 dy-2 flare+1; nozR dy-2 flare+1; capL dx+1 dy-2; capR dy-2; puffs 4 px
+puffs / venting: rest; puffs 6 px
+puffs / ready click: rest; puffs 4 px
+reduce motion combat: forkL dx-1; forkR dx+1; strutL dx-1; strutR dx+1; podL dx-1; podR dx+1; nozL dx-1; nozR dx+1; plateL dy-1; plateR dy-1; capL dx-1; capR dx+1
+reduce motion mining: forkL dx+1 dy-2; forkR dx-1 dy-2; strutL dx-1 dy+1; strutR dx+1 dy+1; podL dx-1 dy+1; podR dx+1 dy+1; nozL dx-1 dy+1; nozR dx+1 dy+1; capL dx-1 dy+1; capR dx+1 dy+1
+reduce motion scan: forkL dx-1; forkR dx+1
+reduce motion dock: forkL dy+2; forkR dy+2; strutL dx+1 dy-1; strutR dx-1 dy-1; podL dx+1 dy-1; podR dx-1 dy-1; nozL dx+1 dy-1; nozR dx-1 dy-1; capL dx+1 dy-1; capR dx-1 dy-1
+reduce motion modes: no swing past the mark; 4 of 4 modes equal the full-motion settled frame (the rest differ by a pulse)
+reduce motion reflexes: at most 1 px
+reduce motion puffs: kept (12 pixels at most)

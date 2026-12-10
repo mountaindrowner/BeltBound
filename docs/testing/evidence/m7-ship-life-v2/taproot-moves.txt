@@ -1,0 +1,47 @@
+hull.chantry.taproot: 9 parts (cryC, cryA, cryB, core, prongL, prongR, laser, engine, plate), pad 2 px, 4 vents, mode shift 900 ms, settle 0 px
+rest pose vs atlas sprite: identical
+continuous / rest: rest
+continuous / accelerating: cryC dy-1; cryA dy-1; cryB dy-1; prongL dy-1; engine dy-1
+continuous / braking: cryC dy+1; prongL dy+1; prongR dy-1; laser dy+1
+continuous / turn left: cryA dx+1; prongL lean-2; prongR lean-1
+continuous / turn right: cryA dx-1; prongL lean+2; prongR lean+1
+continuous / vectoring: cryC dy-1; cryA dx-1 dy-1; cryB dy-1; prongL dy-1 lean+2; prongR lean+1; engine dx+1 dy-1
+continuous / strafe right: rest; puffs 1 px
+continuous / heat 70: plate dx+1
+continuous / heat shimmer: plate dx+1
+continuous / hold full: no part answers on this ship
+continuous / arcshell refill: cryC dx-1 dy-1; cryA dx-1 dy-1; cryB dx-1 dy-1
+continuous / damaged: prongL dy+1 lean-1
+modes / cruise: cryC dy-1; cryA dy-1; cryB dy-1; engine dy-1 [mode cruise]
+modes / combat settle: prongL lean+1; prongR lean-1 [mode combat]
+modes / combat: prongL lean+1; prongR lean-1 [mode combat]
+modes / mining: prongL dy-1 lean-1; prongR dy-1 lean+1; laser dy-1 [mode mining]
+modes / mining pulse: prongL dy-1 lean-1; prongR dy-1 lean+1 [mode mining]
+modes / scan: prongL lean+1 [mode scan]
+modes / scan pulse: prongL lean+1; prongR lean-1 [mode scan]
+modes / dock: prongL lean-1; prongR lean+1 [mode dock]
+modes / warp: prongL dy+1 lean-1; prongR dy+1 lean+1; engine dy-1 [mode warp]
+modes / warp unfolding: prongR dy+1 lean+1
+modes / park: prongL dy+2; prongR dy+1 [mode park]
+modes / park pulse: prongL dy+1; prongR dy+1 [mode park]
+reflexes / recoil: laser dy+1; plate dx+1
+reflexes / missile: plate dx+1
+reflexes / hit: cryC dx-1; cryA dx-1; cryB dx-1; prongL dx-1; laser dx-1; plate dx-1
+reflexes / near miss: no part answers on this ship
+reflexes / rock shudder: cryC dy+1; cryA dy+1; prongL dy+1; laser dy+1
+reflexes / cast: cryC dx-1; cryA dx-1; cryB dx-1; prongL lean+2; prongR lean-2
+reflexes / dodge right: rest; puffs 1 px
+reflexes / boost: engine dy+1; plate dy+1
+reflexes / shell breaks: cryC dx-1 dy-1; cryA dx-1 dy-1; cryB dx-1 dy-1
+puffs / strafe puffs: rest; puffs 2 px
+puffs / turn start: rest; puffs 2 px
+puffs / retro: cryC dy-1; cryA dy-1; cryB dy-1; prongL dy-1; prongR dy-1; engine dy-1; puffs 2 px
+puffs / venting: rest; puffs 4 px
+puffs / ready click: rest; puffs 2 px
+reduce motion combat: prongL lean+1; prongR lean-1
+reduce motion mining: prongL dy-1 lean-1; prongR dy-1 lean+1; laser dy-1
+reduce motion scan: prongL lean+1; prongR lean-1
+reduce motion dock: prongL lean-1; prongR lean+1
+reduce motion modes: no swing past the mark; 3 of 4 modes equal the full-motion settled frame (the rest differ by a pulse)
+reduce motion reflexes: at most 1 px
+reduce motion puffs: kept (6 pixels at most)

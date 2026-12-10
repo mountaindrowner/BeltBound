@@ -1,0 +1,46 @@
+hull.union.mule: 15 parts (rack3L, rack3R, rack4L, rack4R, rack1L, rack1R, rack2L, rack2R, rack5L, rack5R, thrL, thrR, core, cutter, aerial), pad 2 px, 0 vents, mode shift 712 ms, settle 0.6 px
+rest pose vs atlas sprite: identical
+continuous / rest: rest
+continuous / accelerating: rack3L dy-1; rack3R dy-1; rack4L dy-1; rack1L dy-1; rack1R dy-1; rack2L dy-1; rack2R dy-1; thrL dy-1; thrR dy-1; cutter dy-1
+continuous / braking: rack3R dy-1; rack4L dy-1; rack4R dy-1; rack1L dy+1; rack2L dy+1; rack5L dy-1; rack5R dy-1; thrL dy+1; thrR dy+1; cutter dy+1
+continuous / turn left: rack3L dx+1; rack3R dx+1; rack4L dx+1; rack1L dx+1; rack1R dx+1; rack2L dx+1; rack2R dx+1; rack5L dx+1; thrL dx-1; thrR dx-1; aerial dx+1
+continuous / turn right: rack3L dx-1; rack3R dx-1; rack4L dx-1; rack1L dx-1; rack1R dx-1; rack2L dx-1; rack2R dx-1; rack5L dx-1; thrL dx+1; thrR dx+1; aerial dx-1
+continuous / vectoring: rack3L dx-1 dy-1; rack3R dx-1 dy-1; rack4L dx-1 dy-1; rack4R dy-1; rack1L dx-1 dy-1; rack1R dx-1 dy-1; rack2L dx-1 dy-1; rack2R dx-1 dy-1; rack5L dx-1 dy-1; rack5R dy-1; thrL dx+1 dy-1; thrR dx+1 dy-1; cutter dy-1; aerial dx-1
+continuous / strafe right: rack3L dx-1; rack3R dx-1; rack4L dx-1; rack4R dx-1; rack1L dx-2; rack1R dx-2; rack2L dx-1; rack2R dx-1; rack5L dx-1
+continuous / heat 70: no part answers on this ship
+continuous / heat shimmer: no part answers on this ship
+continuous / hold full: rack3L dy+1; rack3R dy+1; rack4L dy+1; rack4R dy+1; rack1L dy+1; rack1R dy+1; rack2L dy+1; rack2R dy+1; rack5L dy+1; rack5R dy+1
+continuous / arcshell refill: no part answers on this ship
+continuous / damaged: rack4L dy+1 lean-1
+modes / cruise: rack3L dy-1; rack3R dy-1; rack4L dy-1; rack4R dy-1; rack1L dy-1; rack1R dy-1; rack2L dy-1; rack2R dy-1; rack5L dy-1; rack5R dy-1; thrL dy-1; thrR dy-1; cutter dy-1 [mode cruise]
+modes / combat settle: no part answers on this ship
+modes / combat: no part answers on this ship
+modes / mining: cutter dy-1 [mode mining]
+modes / mining pulse: cutter dy-2 [mode mining]
+modes / scan: no part answers on this ship
+modes / dock: cutter dy+2 [mode dock]
+modes / warp: no part answers on this ship
+modes / warp unfolding: no part answers on this ship
+modes / park: rack3L dy+1; rack3R dy+1; rack4L dy+1; rack4R dy+1; rack2R dy+1; rack5L dy+1; rack5R dy+1 [mode park]
+modes / park pulse: rack3L dy+1; rack3R dy+1; rack4L dy+1; rack4R dy+1; rack1R dy+1; rack2R dy+1; rack5L dy+1; rack5R dy+1 [mode park]
+reflexes / recoil: rack1L dy+1; rack1R dy+1
+reflexes / missile: no part answers on this ship
+reflexes / hit: rack3L dx-1; rack3R dx-1; rack4L dx-1; rack1L dx-1; rack1R dx-1; rack2L dx-1; rack2R dx-1; thrL dx-1; thrR dx-1; cutter dx-1; aerial dx-1
+reflexes / near miss: no part answers on this ship
+reflexes / rock shudder: rack1L dy+1; rack1R dy+1; rack2L dy+1; thrL dy+1; thrR dy+1; cutter dy+1; aerial dy+1
+reflexes / cast: no part answers on this ship
+reflexes / dodge right: no part answers on this ship
+reflexes / boost: thrL dy+1; thrR dy+1
+reflexes / shell breaks: rack3L dx-1; rack3R dx-1; rack4L dx-1; rack4R dx-1; rack1L dx-1; rack1R dx-1; rack2L dx-1; rack2R dx-1; rack5L dx-1; thrR dx-1; cutter dx-1; aerial dx-1
+puffs / strafe puffs: rack1L dx-1; rack1R dx-1; rack2L dx-1
+puffs / turn start: thrL dx+1
+puffs / retro: rack3L dy-1; rack3R dy-1; rack4L dy-1; rack4R dy-1; rack1L dy-1; rack1R dy-1; rack2L dy-1; rack2R dy-1; rack5L dy-1; rack5R dy-1; thrL dy-1; thrR dy-1; cutter dy-1
+puffs / venting: no part answers on this ship
+puffs / ready click: no part answers on this ship
+reduce motion combat: rest
+reduce motion mining: cutter dy-2
+reduce motion scan: rest
+reduce motion dock: cutter dy+2
+reduce motion modes: no swing past the mark; 3 of 4 modes equal the full-motion settled frame (the rest differ by a pulse)
+reduce motion reflexes: at most 1 px
+reduce motion puffs: none (no side vents)

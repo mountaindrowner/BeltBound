@@ -14,21 +14,23 @@
   "parts": [
     {
       "id": "jawL",
-      "note": "The outer jaw of the claw: rides the claw, opens a pixel when braking (ready to grab) and works open and shut at idle.",
+      "note": "The outer jaw of the claw: rides the claw, opens a pixel when braking (ready to grab) and works open and shut at idle. v2: mining, it snaps open and shut.",
       "rects": [[0, 0, 5, 5]],
       "with": "claw",
       "z": 2,
       "brake": { "dx": -1 },
-      "idle": { "move": { "dx": -1 }, "periodMs": 2300, "phase": 0 }
+      "idle": { "move": { "dx": -1 }, "periodMs": 2300, "phase": 0 },
+      "modes": { "mining": { "dx": -1, "pulse": { "move": { "dx": 1 }, "periodMs": 420 } } }
     },
     {
       "id": "jawR",
-      "note": "The inner jaw: the mirror of the outer one's moves, so the claw opens and snaps shut.",
+      "note": "The inner jaw: the mirror of the outer one's moves, so the claw opens and snaps shut. v2: mining, it snaps open and shut.",
       "rects": [[11, 0, 16, 5]],
       "with": "claw",
       "z": 2,
       "brake": { "dx": 1 },
-      "idle": { "move": { "dx": 1 }, "periodMs": 2300, "phase": 0 }
+      "idle": { "move": { "dx": 1 }, "periodMs": 2300, "phase": 0 },
+      "modes": { "mining": { "dx": 1, "pulse": { "move": { "dx": -1 }, "periodMs": 420 } } }
     },
     {
       "id": "arm",
@@ -40,7 +42,7 @@
     },
     {
       "id": "claw",
-      "note": "The port boarding claw and its housing with the cracked stone (the claw's tools ride it), the long outrigger: reaches a pixel forward speeding up and sits back slowing down, swings about its shoulder to the outside of a turn, last of all, and rocks two pixels on a hit; folds back a pixel to dock.",
+      "note": "The port boarding claw and its housing with the cracked stone (the claw's tools ride it), the long outrigger: reaches a pixel forward speeding up and sits back slowing down, swings about its shoulder to the outside of a turn, last of all, and rocks two pixels on a hit; folds back a pixel to dock. v2: mining, the claw reaches two pixels out.",
       "rects": [[0, 0, 16, 9], [0, 10, 15, 13]],
       "lagMs": 140,
       "z": 2,
@@ -52,11 +54,12 @@
       "turn": { "lean": 2 },
       "strafe": { "lean": 1 },
       "dock": { "dx": 1, "dy": 1 },
-      "hit": 2
+      "hit": 2,
+      "modes": { "mining": { "dy": -2 } }
     },
     {
       "id": "mast",
-      "note": "The bent mast behind the cockpit: whips to the outside of a turn, sways at idle and shakes on a hit, long after the hull.",
+      "note": "The bent mast behind the cockpit: whips to the outside of a turn, sways at idle and shakes on a hit, long after the hull. v2: scanning, it swings to point side to side.",
       "rects": [[32, 0, 36, 8], [34, 9, 36, 9]],
       "lagMs": 120,
       "z": 1,
@@ -66,11 +69,12 @@
       "turn": { "lean": 2 },
       "strafe": { "lean": 1 },
       "hit": 1,
-      "idle": { "move": { "lean": 1 }, "periodMs": 3100, "phase": 0.2 }
+      "idle": { "move": { "lean": 1 }, "periodMs": 3100, "phase": 0.2 },
+      "modes": { "scan": { "lean": -1, "pulse": { "move": { "lean": 2 }, "periodMs": 1400 } } }
     },
     {
       "id": "pod",
-      "note": "The oversized stolen engine pod on the starboard side with its struts (its two gun mounts and the cracked pod stone ride it): first to answer, a pixel forward speeding up and back slowing down, out to the side in a turn, kicks on a boost and idles rough.",
+      "note": "The oversized stolen engine pod on the starboard side with its struts (its two gun mounts and the cracked pod stone ride it): first to answer, a pixel forward speeding up and back slowing down, out to the side in a turn, kicks on a boost and idles rough. v2: judders a pixel out as the guns run hot (and shimmers near the lockout).",
       "rects": [[36, 15, 49, 53], [35, 21, 35, 28], [35, 35, 35, 39]],
       "lagMs": 20,
       "z": 1,
@@ -83,7 +87,8 @@
       "strafe": { "dx": -1 },
       "boost": { "dy": 1 },
       "hit": 2,
-      "idle": { "move": { "dy": 1 }, "periodMs": 2300, "phase": 0.5 }
+      "idle": { "move": { "dy": 1 }, "periodMs": 2300, "phase": 0.5 },
+      "heat": { "dx": 1 }
     },
     {
       "id": "port",

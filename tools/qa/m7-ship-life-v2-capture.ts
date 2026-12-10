@@ -3,7 +3,8 @@
  *
  * Ship life v2 evidence in the running game (M7-SHIP-LIFE-V2), focused (not `npm run qa:capture`): a prepared save in
  * the production build in headless Chromium at a PC window (1280x720, one device pixel per CSS pixel), the starting
- * Kestrel in Shale space. Moments, each a burst of crops of the ship 60 ms apart (a 1x and a 3x strip) plus a full still:
+ * Kestrel in Shale space. Moments, each a burst of crops of the ship 60 ms apart (a strip at the screen's own size, the
+ * first crop at 3x) plus a full still:
  * - mining: a rock set just ahead and targeted in the save, MINE clicked: the forks lift into their clamp and chatter;
  * - slide: a run north, then D held (a hard turn at speed slides the ship sideways: the Kestrel has no STRAFE): the
  *   strafe roll, thrust vectoring and the turn puffs from its pod vents;
@@ -81,7 +82,8 @@ const MOMENTS: readonly { name: string; rock: boolean; steps: readonly { keys: r
 ];
 const BURST = 10;
 const BURST_GAP_MS = 60;
-const HALF = 40;
+/** Half the crop, in CSS pixels (the canvas draws one game pixel as about 2.7 CSS pixels at 1280x720). */
+const HALF = 72;
 
 async function main(): Promise<void> {
   const server = spawn(process.execPath, [join(ROOT, 'node_modules/vite/bin/vite.js'), 'preview', '--port', String(PORT), '--strictPort', '--host', '127.0.0.1'], { cwd: ROOT, stdio: 'ignore' });
@@ -147,7 +149,7 @@ async function main(): Promise<void> {
       const strip = new Raster(crops.length * (HALF * 2 + 2) - 2, HALF * 2);
       crops.forEach((r, i) => strip.blit(r, i * (HALF * 2 + 2), 0));
       writeFileSync(join(OUT, `ingame-${m.name}-1x.png`), strip.toPng());
-      writeFileSync(join(OUT, `ingame-${m.name}-3x.png`), strip.scaled(3).toPng());
+      writeFileSync(join(OUT, `ingame-${m.name}-3x.png`), crops[0]!.scaled(3).toPng());
       log.push(`${m.name}:`, ...lines);
       await context.close();
     }

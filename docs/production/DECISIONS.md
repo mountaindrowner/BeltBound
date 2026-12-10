@@ -1214,3 +1214,16 @@ Lead's brief: guns stay seated when the part under them moves, and the main moun
 - **Kits count in the ward fit at their furthest move:** each kit is added at its seat and 1 to 3 px (the hull's largest part move) to each side. Ward fits on the Kestrel, Needle and Manta grow a little as a result.
 - **Gap fill fix:** a moved part now fills its whole gap (up to 4 px), not all but the last pixel. This removes the Kestrel's two-lobed nozzle flare (now one bell 2 px wider) and touches every living hull's flare and stretch frames; rest poses are unchanged.
 - **The Osprey opens its seams:** its modules are Tessel blocks, so they move with `gap: none` and show a 1 px seam when they shift, instead of stretching.
+
+## 2026-12-10 — ship life v2: why a ship shifts (M7-SHIP-LIFE-V2)
+
+Owner, 2026-12-10: "think about the feasible reasons why we would need movement … turning or accelerating, decelerating, changing shifts or like shifting to sides or propelling itself … Make it interesting." The vocabulary is `docs/design/ship-life/motion-vocabulary.md`. Agent's choices, going ahead unless the owner overrules:
+
+- **Modes are poses the ship shifts into**, chosen by priority (warp, dock, mining, scan, combat, cruise, park) from what the scene already knows: the lane transit or a Fold, the dock, the mining beam, a scan pulse, firing or being attacked within 700 units, at least 75% of top speed in a straight line, and 6 s still. A wish holds 140 ms before the shift (warp and dock at once); the shift eases out and, on makers that bounce, goes a fraction of a pixel past and back. Render only; nothing in `src/domain` changed.
+- **The v1 `dock` move became the dock mode** (same pose, now eased like the other modes). Old manifests load unchanged; every new channel is optional per part.
+- **Reduce motion:** the mode poses, heat, cargo and Arcshell still show (they carry information) but arrive without a spring or settle and without pulses; reflexes show as one pixel for a twelfth of a second; the sway (thrust, brake, turn, slide, idle) holds still; puffs are kept (they say a thruster fired).
+- **Hit angles fixed:** the scene measures a hit's direction as atan2 (0 = east); v1 read it as an angle from north, so every hit jolt was a quarter turn off. Hits, rock bumps and near misses now read the scene's convention.
+- **Heat:** radiators start to open at 40% of the heat bar and are open by 75%; they shimmer at 85% or locked out.
+- **Puffs** are runtime pixels in the engine's own ramp (the magic fire ramp on a magic ship), from vents placed in each manifest on a pixel of its part (checked at compile time). The eight M7-SHIP-LIFE-02 hulls have modes but no vents yet.
+- **Guns, plumes and puffs share one seat lookup** after the merge with M7-SHIP-LIFE-02: the pixel `mountPixel` finds, memoised per point in `ShipFx`, moved exactly as its part moves.
+

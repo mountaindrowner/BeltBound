@@ -14,7 +14,7 @@
   "parts": [
     {
       "id": "spike",
-      "note": "The nose spike: clicks a pixel out under thrust, back into the head when braking or docked, and back on every shot of the nose gun it carries.",
+      "note": "The nose spike: clicks a pixel out under thrust, back into the head when braking or docked, and back on every shot of the nose gun it carries. v2: retracts for a jump.",
       "rects": [[19, 0, 24, 8]],
       "z": -1,
       "pivot": [21, 9],
@@ -24,11 +24,12 @@
       "brake": { "dy": 1 },
       "dock": { "dy": 1 },
       "recoil": { "dy": 1 },
-      "hit": 1
+      "hit": 1,
+      "modes": { "warp": { "dy": 1 } }
     },
     {
       "id": "mandL",
-      "note": "The mandible prong beside the head, hinged at its root: its tip clicks a pixel inward under thrust and splays out when braking, and the two tick open in turn at idle.",
+      "note": "The mandible prong beside the head, hinged at its root: its tip clicks a pixel inward under thrust and splays out when braking, and the two tick open in turn at idle. v2: opens for a fight.",
       "rects": [[14, 8, 17, 16]],
       "mirror": "mandR",
       "mirrorLagMs": 50,
@@ -40,11 +41,12 @@
       "surge": { "lean": -1 },
       "brake": { "lean": 1 },
       "hit": 1,
-      "idle": { "move": { "lean": 1 }, "periodMs": 1600, "phase": 0 }
+      "idle": { "move": { "lean": 1 }, "periodMs": 1600, "phase": 0 },
+      "modes": { "combat": { "lean": 1 } }
     },
     {
       "id": "bladeL",
-      "note": "The fore blade on the flank (two side mounts ride it): clicks a pixel forward under thrust, its tip splays a pixel out when braking, and it steps out of a turn.",
+      "note": "The fore blade on the flank (two side mounts ride it): clicks a pixel forward under thrust, its tip splays a pixel out when braking, and it steps out of a turn. v2: folds in for a jump.",
       "rects": [[7, 18, 10, 25]],
       "mirror": "bladeR",
       "mirrorLagMs": 50,
@@ -57,11 +59,12 @@
       "brake": { "lean": 1 },
       "turn": { "dx": -1 },
       "strafe": { "dx": -1 },
-      "hit": 1
+      "hit": 1,
+      "modes": { "warp": { "dx": 1 } }
     },
     {
       "id": "flatL",
-      "note": "The stepped weapon flat with its two hex stones: clicks a pixel forward under thrust and a pixel out to the side when braking (an air brake), steps out of a turn.",
+      "note": "The stepped weapon flat with its two hex stones: clicks a pixel forward under thrust and a pixel out to the side when braking (an air brake), steps out of a turn. v2: clicks open a pixel as the guns run hot.",
       "rects": [[5, 27, 11, 49]],
       "mirror": "flatR",
       "mirrorLagMs": 50,
@@ -75,11 +78,12 @@
       "turn": { "dx": -1 },
       "strafe": { "dx": -1 },
       "dock": { "dx": 1 },
-      "hit": 1
+      "hit": 1,
+      "heat": { "dx": -1 }
     },
     {
       "id": "outerL",
-      "note": "The outer blade (an outrigger mount rides it), last on the clock: forward a pixel under thrust and back slowing down, it steps out of a turn with its nose a pixel further, it ticks a pixel at idle out of step with the other; badly damaged, the port blade hangs crooked.",
+      "note": "The outer blade (an outrigger mount rides it), last on the clock: forward a pixel under thrust and back slowing down, it steps out of a turn with its nose a pixel further, it ticks a pixel at idle out of step with the other; badly damaged, the port blade hangs crooked. v2: locks a pixel out for a fight and folds in for a jump.",
       "rects": [[0, 30, 4, 48]],
       "mirror": "outerR",
       "mirrorLagMs": 50,
@@ -96,7 +100,8 @@
       "dock": { "dx": 1 },
       "damage": { "dy": 1, "lean": -1 },
       "hit": 1,
-      "idle": { "move": { "dy": 1 }, "periodMs": 2000, "phase": 0 }
+      "idle": { "move": { "dy": 1 }, "periodMs": 2000, "phase": 0 },
+      "modes": { "combat": { "dx": -1 }, "warp": { "dx": 1 } }
     },
     {
       "id": "nozL",

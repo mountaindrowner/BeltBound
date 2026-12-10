@@ -14,7 +14,7 @@
   "parts": [
     {
       "id": "dish",
-      "note": "The sensor dish and feed horn on their neck: under thrust its middle leads a pixel while the rims hold (it billows forward); slowing, its middle sinks back a pixel and the rims stay (it cups); it swings to the outside of a turn, floats up a pixel at idle, lowers onto its neck to dock and is knocked askew by a hit. It stretches from the neck, never comes away.",
+      "note": "The sensor dish and feed horn on their neck: under thrust its middle leads a pixel while the rims hold (it billows forward); slowing, its middle sinks back a pixel and the rims stay (it cups); it swings to the outside of a turn, floats up a pixel at idle, lowers onto its neck to dock and is knocked askew by a hit. It stretches from the neck, never comes away. v2: scanning, the dish sweeps side to side.",
       "rects": [[9, 0, 30, 11]],
       "lagMs": 90,
       "z": 1,
@@ -28,11 +28,12 @@
       "dock": { "dy": 1 },
       "damage": { "dx": 1, "sweep": 1 },
       "hit": 1,
-      "idle": { "move": { "dy": -1 }, "periodMs": 4200, "phase": 0 }
+      "idle": { "move": { "dy": -1 }, "periodMs": 4200, "phase": 0 },
+      "modes": { "scan": { "dx": -1, "pulse": { "move": { "dx": 2 }, "periodMs": 2000 } } }
     },
     {
       "id": "finL",
-      "note": "The folded swept fin (a utility mount rides it): each column further from the hull moves further, so the tip leads a pixel forward under thrust and trails two back when braking; in a turn the outer fin drags back and the inner one eases forward; both breathe a pixel together at idle, like a slow wingbeat; badly damaged, the port fin droops.",
+      "note": "The folded swept fin (a utility mount rides it): each column further from the hull moves further, so the tip leads a pixel forward under thrust and trails two back when braking; in a turn the outer fin drags back and the inner one eases forward; both breathe a pixel together at idle, like a slow wingbeat; badly damaged, the port fin droops. v2: scanning, the fins fan open a pixel.",
       "rects": [[4, 31, 13, 42], [14, 37, 15, 42]],
       "mirror": "finR",
       "mirrorLagMs": 40,
@@ -46,11 +47,12 @@
       "turn": { "sweep": 1 },
       "dock": { "sweep": -1 },
       "damage": { "sweep": 1 },
-      "idle": { "move": { "sweep": 1 }, "periodMs": 4400, "phase": 0.25 }
+      "idle": { "move": { "sweep": 1 }, "periodMs": 4400, "phase": 0.25 },
+      "modes": { "scan": { "sweep": 1 } }
     },
     {
       "id": "arm",
-      "note": "The sampling arm to starboard with its cutter tip: last to answer, a pixel forward under thrust and back slowing down, folds in to dock and sways gently at idle.",
+      "note": "The sampling arm to starboard with its cutter tip: last to answer, a pixel forward under thrust and back slowing down, folds in to dock and sways gently at idle. v2: mining, the arm reaches forward.",
       "rects": [[25, 14, 29, 20]],
       "lagMs": 200,
       "z": 1,
@@ -61,7 +63,8 @@
       "brake": { "dy": 1 },
       "dock": { "dx": -1, "dy": 1 },
       "hit": 1,
-      "idle": { "move": { "lean": 1 }, "periodMs": 3100, "phase": 0.6 }
+      "idle": { "move": { "lean": 1 }, "periodMs": 3100, "phase": 0.6 },
+      "modes": { "mining": { "dy": -1 } }
     },
     {
       "id": "nozL",

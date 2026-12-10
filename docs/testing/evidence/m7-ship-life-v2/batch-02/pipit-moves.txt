@@ -1,0 +1,45 @@
+hull.vela.pipit: 8 parts (nozL, nozR, nacL, nacR, nozC, fairL, fairR, core), pad 2 px, 0 vents, mode shift 395 ms, settle 0.3 px
+rest pose vs atlas sprite: identical
+continuous / rest: rest
+continuous / accelerating: nozL dy-1; nozR dy-1; nacL dy-1; nacR dy-1; fairL dy-1; fairR dy-1
+continuous / braking: nozL dy+1; nozR dy+1; nacL dy+1; nacR dy+1; fairL dy+1; fairR dy+1
+continuous / turn left: nozL dx+1 lean-1; nozR dx+1 lean-1; nacL dx+1 lean-1; nacR dx+1 lean-1; fairL dx+1 lean-1; fairR dx+1 lean-1
+continuous / turn right: nozL dx-1 lean+1; nozR dx-1 lean+1; nacL dx-1 lean+1; nacR dx-1 lean+1; fairL dx-1 lean+1; fairR dx-1 lean+1
+continuous / vectoring: nozL dx-1 dy-1 lean+1; nozR dx-1 dy-1 lean+1; nacL dx-1 dy-1 lean+1; nacR dx-1 dy-1 lean+1; fairL dx-1 dy-1 lean+1; fairR dx-1 dy-1 lean+1
+continuous / strafe right: nozL dx-1; nozR dx-1; nacL dx-1; nacR dx-1; fairL dx-1; fairR dx-1
+continuous / heat 70: no part answers on this ship
+continuous / heat shimmer: no part answers on this ship
+continuous / hold full: no part answers on this ship
+continuous / arcshell refill: no part answers on this ship
+continuous / damaged: nozL dy+1 lean-1; nacL dy+1 lean-1; fairL dy+1 lean-1
+modes / cruise: nozL dx+1 dy-1; nozR dx-1 dy-1; nacL dx+1 dy-1; nacR dx-1 dy-1; fairL dx+1 dy-1; fairR dx-1 dy-1 [mode cruise]
+modes / combat settle: no part answers on this ship
+modes / combat: no part answers on this ship
+modes / mining: no part answers on this ship
+modes / scan: no part answers on this ship
+modes / dock: nozL dx+1; nozR dx-1; nacL dx+1; nacR dx-1; fairL dx+1; fairR dx-1 [mode dock]
+modes / warp: nozC flare+1 [mode warp]
+modes / warp unfolding: no part answers on this ship
+modes / park: nozR dy+1; nacR dy+1; fairR dy+1 [mode park]
+modes / park pulse: no part answers on this ship
+reflexes / recoil: no part answers on this ship
+reflexes / missile: no part answers on this ship
+reflexes / hit: nozL dx-1; nozR dx-1; nacL dx-1; nacR dx-1; fairL dx-1; fairR dx-1
+reflexes / near miss: no part answers on this ship
+reflexes / rock shudder: nozL dy+1; nozR dy+1; nacL dy+1; nacR dy+1; fairL dy+1; fairR dy+1
+reflexes / cast: no part answers on this ship
+reflexes / dodge right: no part answers on this ship
+reflexes / boost: nozL dy+1 flare+1; nozR dy+1 flare+1; nacL dy+1; nacR dy+1; nozC flare+1; fairL dy+1; fairR dy+1
+reflexes / shell breaks: nozL dx-1; nozR dx-1; nacL dx-1; nacR dx-1; fairL dx-1; fairR dx-1
+puffs / strafe puffs: nozL dx-1; nozR dx-1; nacL dx-1; nacR dx-1; fairL dx-1; fairR dx-1
+puffs / turn start: nozL dx-1 lean+1; nozR dx-1 lean+1; nacL dx-1 lean+1; nacR dx-1 lean+1; fairL dx-1 lean+1; fairR dx-1 lean+1
+puffs / retro: nozL dx+1 dy-1; nozR dx-1 dy-1; nacL dx+1 dy-1; nacR dx-1 dy-1; fairL dx+1 dy-1; fairR dx-1 dy-1
+puffs / venting: no part answers on this ship
+puffs / ready click: no part answers on this ship
+reduce motion combat: rest
+reduce motion mining: rest
+reduce motion scan: rest
+reduce motion dock: nozL dx+1; nozR dx-1; nacL dx+1; nacR dx-1; fairL dx+1; fairR dx-1
+reduce motion modes: no swing past the mark; 4 of 4 modes equal the full-motion settled frame (the rest differ by a pulse)
+reduce motion reflexes: at most 1 px
+reduce motion puffs: none (no side vents)

@@ -14,7 +14,7 @@
   "parts": [
     {
       "id": "prongL",
-      "note": "The tool-fork prong on the prow (its mining tool rides it): reaches a pixel forward under thrust and sits a pixel back into the cockpit when braking or docked, stretching from it, never coming away.",
+      "note": "The tool-fork prong on the prow (its mining tool rides it): reaches a pixel forward under thrust and sits a pixel back into the cockpit when braking or docked, stretching from it, never coming away. v2: mining, the prongs splay a pixel open and chatter.",
       "rects": [[16, 3, 18, 6]],
       "mirror": "prongR",
       "mirrorLagMs": 30,
@@ -25,11 +25,12 @@
       "surge": { "dy": -1 },
       "brake": { "dy": 1 },
       "dock": { "dy": 1 },
-      "hit": 1
+      "hit": 1,
+      "modes": { "mining": { "dx": -1, "pulse": { "move": { "dy": -1 }, "periodMs": 340 } } }
     },
     {
       "id": "cargoAL",
-      "note": "The fore tier of cages (the cheek gun sits on it): pushes a pixel forward speeding up and settles a pixel back slowing down, swings to the outside of a turn, kicks back on a shot and shifts a pixel now and then at idle.",
+      "note": "The fore tier of cages (the cheek gun sits on it): pushes a pixel forward speeding up and settles a pixel back slowing down, swings to the outside of a turn, kicks back on a shot and shifts a pixel now and then at idle. v2: sags a pixel as the hold fills.",
       "rects": [[4, 13, 12, 20], [13, 14, 16, 20]],
       "mirror": "cargoAR",
       "mirrorLagMs": 50,
@@ -45,11 +46,12 @@
       "strafe": { "dx": -1 },
       "recoil": { "dy": 1 },
       "hit": 1,
-      "idle": { "move": { "dy": 1 }, "periodMs": 3600, "phase": 0 }
+      "idle": { "move": { "dy": 1 }, "periodMs": 3600, "phase": 0 },
+      "cargo": { "dy": 1 }
     },
     {
       "id": "cargoBL",
-      "note": "The middle tier (the crystal racks): the same moves a beat later than the fore tier.",
+      "note": "The middle tier (the crystal racks): the same moves a beat later than the fore tier. v2: sags a pixel as the hold fills, a beat after the fore tier.",
       "rects": [[4, 21, 16, 26]],
       "mirror": "cargoBR",
       "mirrorLagMs": 50,
@@ -64,11 +66,12 @@
       "turn": { "dx": -1 },
       "strafe": { "dx": -1 },
       "hit": 1,
-      "idle": { "move": { "dy": 1 }, "periodMs": 3600, "phase": 0.15 }
+      "idle": { "move": { "dy": 1 }, "periodMs": 3600, "phase": 0.15 },
+      "cargo": { "dy": 1 }
     },
     {
       "id": "cargoCL",
-      "note": "The aft tier, last to answer: on a stop it slides back under the bumper bar, a pixel too far, and settles; badly damaged, the port aft tier hangs crooked in its clamps.",
+      "note": "The aft tier, last to answer: on a stop it slides back under the bumper bar, a pixel too far, and settles; badly damaged, the port aft tier hangs crooked in its clamps. v2: sags a pixel as the hold fills, last.",
       "rects": [[4, 27, 16, 31]],
       "mirror": "cargoCR",
       "mirrorLagMs": 50,
@@ -84,11 +87,12 @@
       "strafe": { "dx": -1 },
       "damage": { "dy": 1, "lean": -1 },
       "hit": 1,
-      "idle": { "move": { "dy": 1 }, "periodMs": 3600, "phase": 0.3 }
+      "idle": { "move": { "dy": 1 }, "periodMs": 3600, "phase": 0.3 },
+      "cargo": { "dy": 1 }
     },
     {
       "id": "thrL",
-      "note": "The thruster under the bumper bar: shoves a pixel up under the bar under thrust, drops back a pixel braking and kicks on a boost; it gimbals a pixel into a turn.",
+      "note": "The thruster under the bumper bar: shoves a pixel up under the bar under thrust, drops back a pixel braking and kicks on a boost; it gimbals a pixel into a turn. v2: folds a pixel in under the bar to dock and for a jump.",
       "rects": [[9, 34, 12, 34], [7, 35, 14, 41]],
       "mirror": "thrR",
       "mirrorLagMs": 30,
@@ -100,7 +104,8 @@
       "brake": { "dy": 1 },
       "turn": { "dx": 1 },
       "boost": { "dy": 1 },
-      "hit": 1
+      "hit": 1,
+      "modes": { "dock": { "dx": 1 }, "warp": { "dx": 1 } }
     }
   ]
 }

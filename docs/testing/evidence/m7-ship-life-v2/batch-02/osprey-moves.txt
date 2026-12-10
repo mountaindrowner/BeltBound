@@ -1,0 +1,45 @@
+hull.tessel.osprey: 15 parts (sideL, sideR, wingL, wingR, sternL, sternR, sternC, core, prow, upL, upR, podL, podR, tipL, tipR), pad 2 px, 0 vents, mode shift 424 ms, settle 0.3 px
+rest pose vs atlas sprite: identical
+continuous / rest: rest
+continuous / accelerating: sideL dy-1; sideR dy-1; wingL dy-1; wingR dy-1; sternL dy-1; sternR dy-1; sternC dy-1; prow dy-1; upL dy-1; upR dy-1; podL dy-1; podR dy-1; tipL dy-1; tipR dy-1
+continuous / braking: sideL dy+1; sideR dy+1; wingL dx-1 dy+1; wingR dx+1; sternL dy+1; sternR dy+1; sternC dy+1; prow dy+1; upL dy+1; upR dy+1; podL dy+1; podR dy+1; tipL dx-1
+continuous / turn left: sideL dx+1; sideR dx+1; wingL dx+1; wingR dx+1; sternL dx-1; sternR dx-1; upL dx+1; upR dx+1; tipL dx+1; tipR dx+1
+continuous / turn right: sideL dx-1; sideR dx-1; wingL dx-1; wingR dx-1; sternL dx+1; sternR dx+1; upL dx-1; upR dx-1; tipL dx-1; tipR dx-1
+continuous / vectoring: sideL dx-1 dy-1; sideR dx-1 dy-1; wingL dx-1 dy-1; wingR dx-1 dy-1; sternL dx+1 dy-1; sternR dx+1 dy-1; sternC dy-1; prow dy-1; upL dx-1 dy-1; upR dx-1 dy-1; podL dy-1; podR dy-1; tipL dx-1 dy-1; tipR dx-1 dy-1
+continuous / strafe right: sideL dx-1; sideR dx-1; wingL dx-1; wingR dx-1; tipL dx-1; tipR dx-1
+continuous / heat 70: no part answers on this ship
+continuous / heat shimmer: no part answers on this ship
+continuous / hold full: no part answers on this ship
+continuous / arcshell refill: no part answers on this ship
+continuous / damaged: tipL dy+1
+modes / cruise: sideL dy-1; sideR dy-1; wingL dy-1; wingR dy-1; sternL dy-1; sternR dy-1; sternC dy-1; prow dy-1; upL dy-1; upR dy-1; podL dy-1; podR dy-1; tipL dy-1; tipR dy-1 [mode cruise]
+modes / combat settle: no part answers on this ship
+modes / combat: no part answers on this ship
+modes / mining: no part answers on this ship
+modes / scan: sideL dx-1; sideR dx+1 [mode scan]
+modes / dock: wingL dx+1; wingR dx-1; prow dy+1; podL dy-1; podR dy-1; tipL dx+1; tipR dx-1 [mode dock]
+modes / warp: sideL dx+1; sideR dx-1; wingL dx+1; wingR dx-1; prow dy+1; upL dx+1; upR dx-1; tipL dx+1; tipR dx-1 [mode warp]
+modes / warp unfolding: sideL dx+1; sideR dx-1; wingL dx+1; wingR dx-1; upR dx-1; tipL dx+1; tipR dx-1
+modes / park: sideL dx-1; wingL dx-1; upL dx-1; podL dy+1; tipL dx-1 [mode park]
+modes / park pulse: sideL dx-1; wingL dx-1; prow dy-1; upL dx-1; podL dy+1; tipL dx-1 [mode park]
+reflexes / recoil: no part answers on this ship
+reflexes / missile: podL dy+1; podR dy+1
+reflexes / hit: sideL dx-1; sternL dx-1; sternR dx-1; upR dx-1
+reflexes / near miss: no part answers on this ship
+reflexes / rock shudder: sideL dy+1; sideR dy+1; wingL dy+1; sternR dy+1; podL dy+1
+reflexes / cast: no part answers on this ship
+reflexes / dodge right: no part answers on this ship
+reflexes / boost: sternL dy+1; sternR dy+1
+reflexes / shell breaks: sideL dx-1; sideR dx-1; wingL dx-1; sternR dx-1; podL dx-1
+puffs / strafe puffs: sideL dx-1; sideR dx-1
+puffs / turn start: upL dx-1
+puffs / retro: sideL dy-1; sideR dy-1; wingL dy-1; wingR dy-1; sternL dy-1; sternR dy-1; sternC dy-1; prow dy-1; upL dy-1; upR dy-1; podL dy-1; podR dy-1; tipL dy-1; tipR dy-1
+puffs / venting: no part answers on this ship
+puffs / ready click: no part answers on this ship
+reduce motion combat: rest
+reduce motion mining: rest
+reduce motion scan: sideL dx-1; sideR dx+1
+reduce motion dock: wingL dx+1; wingR dx-1; prow dy+1; podL dy-1; podR dy-1; tipL dx+1; tipR dx-1
+reduce motion modes: no swing past the mark; 4 of 4 modes equal the full-motion settled frame (the rest differ by a pulse)
+reduce motion reflexes: at most 1 px
+reduce motion puffs: none (no side vents)

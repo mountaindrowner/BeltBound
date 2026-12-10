@@ -55,6 +55,9 @@ describe('ship life part layers', () => {
     for (const id of ['ship.kestrel.base', 'hull.vela.needle', 'hull.pelagi.manta', 'hull.chantry.taproot', ...SECOND_BATCH]) expect(ids, id).toContain(id);
     for (const id of SECOND_BATCH) expect(registry.sprites[id]?.life?.parts.length, id).toBeGreaterThanOrEqual(4);
     expect(registry.sprites['hull.chantry.taproot']?.approval).toBe('candidate');
+    // v2 (M7-SHIP-LIFE-V2): the four showcase hulls have modes and vents; every manifest has at least one mode now.
+    for (const id of SHOWCASE) expect(registry.sprites[id]!.life!.vents.length, id).toBeGreaterThan(0);
+    for (const [id, meta] of living) expect(meta.life!.parts.some((p) => p.modes.some((m) => m !== null)), id).toBe(true);
   });
 
   it('composes the rest pose pixel-identical to the plain hull sprite, every opaque pixel in exactly one part', () => {
@@ -305,8 +308,8 @@ function intoMode(life: RegistryLife, mode: LifeModeName, ms: number, reducedMot
 }
 
 describe('ship life v2: modes, channels, reflexes and puffs', () => {
-  it('reaches every mode pose and settles there, on all four ships, with and without Reduce motion', () => {
-    for (const id of SHOWCASE) {
+  it('reaches every mode pose and settles there, on every living hull (the eight v1-made ones too), with and without Reduce motion', () => {
+    for (const [id] of living) {
       const life = lifeOf(id);
       for (const mode of Object.keys(WISH) as LifeModeName[]) {
         for (const reduced of [false, true]) {
@@ -405,8 +408,8 @@ describe('ship life v2: modes, channels, reflexes and puffs', () => {
     fold: i === 380,
   });
 
-  it('is deterministic through every v2 channel, reflex, mode and puff', () => {
-    for (const id of SHOWCASE) {
+  it('is deterministic through every v2 channel, reflex, mode and puff, and every living hull animates', () => {
+    for (const [id] of living) {
       const run = (): string[] => {
         const s = createLife(lifeOf(id));
         const out: string[] = [];
@@ -428,7 +431,7 @@ describe('ship life v2: modes, channels, reflexes and puffs', () => {
   });
 
   it('under Reduce motion: reflexes one pixel at most, puffs kept', () => {
-    for (const id of SHOWCASE) {
+    for (const [id] of living) {
       const life = lifeOf(id);
       const s = createLife(life);
       let input: LifeInput = { ...still, reducedMotion: true };

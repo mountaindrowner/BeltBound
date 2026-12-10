@@ -1,0 +1,45 @@
+hull.vela.needle: 10 parts (pylonL, pylonR, core, spike, nacL, nacR, finL, finR, nozL, nozR), pad 2 px, 6 vents, mode shift 260 ms, settle 0.7 px
+rest pose vs atlas sprite: identical
+continuous / rest: rest
+continuous / accelerating: pylonL dy-1; pylonR dy-1; nacL dy-1; nacR dy-1; finL dy-1; finR dy-1; nozL dy-1; nozR dy-1
+continuous / braking: pylonL dx+1 dy+1; pylonR dx-1 dy+1; spike dy+1; nacL dx+1 dy+1; nacR dx-1 dy+1; finL dx+2 dy+1; finR dx-2 dy+1; nozL dx+1 dy+1; nozR dx-1 dy+1
+continuous / turn left: pylonL dx+1 lean-1; pylonR dx+1 lean-1; nacL dx+1 lean-1; nacR dx+1 lean-1; finL dx+1 lean-1; finR dx+1 lean-1; nozL dx+1 lean-1; nozR dx+1 lean-1
+continuous / turn right: pylonL dx-1 lean+1; pylonR dx-1 lean+1; nacL dx-1 lean+1; nacR dx-1 lean+1; finL dx-1 lean+1; finR dx-1 lean+1; nozL dx-1 lean+1; nozR dx-1 lean+1
+continuous / vectoring: pylonL dx-1 dy-1 lean+1; pylonR dx-1 dy-1 lean+1; nacL dx-1 dy-1 lean+1; nacR dx-1 dy-1 lean+1; finL dx-1 dy-1 lean+1; finR dx-1 dy-1 lean+1; nozL dy-1 lean+1; nozR dy-1 lean+1
+continuous / strafe right: pylonL dx-1; pylonR dx-1; nacL dx-1; nacR dx-1; finL dx-1; finR dx-1; nozL dx-1; nozR dx-1; puffs 4 px
+continuous / heat 70: finL dx-1; finR dx+1
+continuous / heat shimmer: finL dx-1; finR dx+1
+continuous / hold full: no part answers on this ship
+continuous / arcshell refill: no part answers on this ship
+continuous / damaged: pylonL dy+1 lean-1; nacL dy+1 lean-1; finL dy+1 lean-1; nozL dy+1 lean-1
+modes / cruise: pylonL dx+1; pylonR dx-1; nacL dx+1; nacR dx-1; finL dx+1; finR dx-1; nozL dx+1; nozR dx-1 [mode cruise]
+modes / combat settle: pylonL dx-2; pylonR dx+2; nacL dx-2; nacR dx+2; finL dx-2; finR dx+2; nozL dx-2; nozR dx+2 [mode combat]
+modes / combat: pylonL dx-1; pylonR dx+1; nacL dx-1; nacR dx+1; finL dx-1; finR dx+1; nozL dx-1; nozR dx+1 [mode combat]
+modes / mining: pylonL dy+1; pylonR dy+1; nacL dy+1; nacR dy+1; finL dy+1; finR dy+1; nozL dy+1; nozR dy+1 [mode mining]
+modes / scan: spike dy-2 [mode scan]
+modes / dock: pylonL dx+1 dy-1; pylonR dx-1 dy-1; nacL dx+1 dy-1; nacR dx-1 dy-1; finL dx+1 dy-1; finR dx-1 dy-1; nozL dx+1 dy-1; nozR dx-1 dy-1 [mode dock]
+modes / warp: pylonL dx+2 dy+1; pylonR dx-2 dy+1; spike dy+1; nacL dx+2 dy+1; nacR dx-2 dy+1; finL dx+2 dy+1; finR dx-2 dy+1; nozL dx+2 dy+1; nozR dx-2 dy+1 [mode warp]
+modes / warp unfolding: pylonL dx+1; pylonR dx-1 dy+1; nacL dx+1; nacR dx-1 dy+1; finL dx+1; finR dx-1 dy+1; nozL dx+1; nozR dx-1 dy+1
+modes / park: pylonL dy+2; pylonR dy+1; nacL dy+2; nacR dy+1; finL dy+2; finR dy+1; nozL dy+2; nozR dy+1 [mode park]
+modes / park pulse: pylonL dy+1; pylonR dy+1; nacL dy+1; nacR dy+1; finL dy+1; finR dy+1; nozL dy+1; nozR dy+1 [mode park]
+reflexes / recoil: pylonL dy+1; pylonR dy+1; nacL dy+1; nacR dy+1; finL dy+1; finR dy+1; nozL dy+1; nozR dy+1
+reflexes / missile: pylonL dy+1; pylonR dy+1; nacL dy+1; nacR dy+1; finL dy+1; finR dy+1; nozL dy+1; nozR dy+1
+reflexes / hit: pylonL dx-1; pylonR dx-2; spike dx-1; nacL dx-1; nacR dx-2; finL dx-1; finR dx-2; nozL dx-1; nozR dx-2
+reflexes / near miss: pylonL dx-1; pylonR dx-1; nacL dx-1; nacR dx-1; finL dx-1; finR dx-1; nozL dx-1; nozR dx-1
+reflexes / rock shudder: pylonL dy+2; pylonR dy+2; spike dy+1; nacL dy+2; nacR dy+2; finL dy+2; finR dy+2; nozL dy+2; nozR dy+2
+reflexes / cast: no part answers on this ship
+reflexes / dodge right: pylonL dx+1; pylonR dx+1; nacL dx+1; nacR dx+1; finL dx+1; finR dx+1; nozL dx+1; nozR dx+1; puffs 4 px
+reflexes / boost: pylonL dy+1; pylonR dy+1; nacL dy+1; nacR dy+1; finL dy+1; finR dy+1; nozL dy+1 flare+1; nozR dy+1 flare+1
+reflexes / shell breaks: pylonL dx-2; pylonR dx-2; spike dx-1; nacL dx-2; nacR dx-2; finL dx-2; finR dx-2; nozL dx-2; nozR dx-2
+puffs / strafe puffs: pylonL dx-1; pylonR dx-1; nacL dx-1; nacR dx-1; finL dx-1; finR dx-1; nozL dx-1; nozR dx-1; puffs 4 px
+puffs / turn start: pylonL dx-1 lean+1; nacL dx-1 lean+1; finL dx-1 lean+1; nozL lean+1; puffs 4 px
+puffs / retro: pylonL dx+2 dy+2; pylonR dx-1 dy+1; spike dy+1; nacL dx+2 dy+2; nacR dx-1 dy+1; finL dx+2 dy+2; finR dx-2 dy+1; nozL dx+2 dy+2; nozR dx-1 dy+1; puffs 2 px
+puffs / venting: rest; puffs 6 px
+puffs / ready click: rest; puffs 4 px
+reduce motion combat: pylonL dx-1; pylonR dx+1; nacL dx-1; nacR dx+1; finL dx-1; finR dx+1; nozL dx-1; nozR dx+1
+reduce motion mining: pylonL dy+1; pylonR dy+1; nacL dy+1; nacR dy+1; finL dy+1; finR dy+1; nozL dy+1; nozR dy+1
+reduce motion scan: spike dy-2
+reduce motion dock: pylonL dx+1 dy-1; pylonR dx-1 dy-1; nacL dx+1 dy-1; nacR dx-1 dy-1; finL dx+1 dy-1; finR dx-1 dy-1; nozL dx+1 dy-1; nozR dx-1 dy-1
+reduce motion modes: no swing past the mark; 4 of 4 modes equal the full-motion settled frame (the rest differ by a pulse)
+reduce motion reflexes: at most 1 px
+reduce motion puffs: kept (12 pixels at most)

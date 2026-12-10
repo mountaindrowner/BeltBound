@@ -14,7 +14,7 @@
   "parts": [
     {
       "id": "boom",
-      "note": "The autocannon boom welded to the starboard rail (two gun mounts ride it): flicks a pixel forward speeding up and back slowing down, its muzzle end swings out of a turn (a lean about its root), kicks back on every shot and twitches at idle.",
+      "note": "The autocannon boom welded to the starboard rail (two gun mounts ride it): flicks a pixel forward speeding up and back slowing down, its muzzle end swings out of a turn (a lean about its root), kicks back on every shot and twitches at idle. v2: in a fight it jitters a pixel between shots; scanning it swings slowly side to side.",
       "rects": [[17, 0, 21, 17]],
       "z": 1,
       "pivot": [19, 18],
@@ -26,11 +26,12 @@
       "strafe": { "dx": -1 },
       "recoil": { "dy": 1 },
       "hit": 2,
-      "idle": { "move": { "lean": 1 }, "periodMs": 1100, "phase": 0 }
+      "idle": { "move": { "lean": 1 }, "periodMs": 1100, "phase": 0 },
+      "modes": { "combat": { "pulse": { "move": { "dx": 1 }, "periodMs": 380 } }, "scan": { "lean": -1, "pulse": { "move": { "lean": 2 }, "periodMs": 1800 } } }
     },
     {
       "id": "plate",
-      "note": "The scrap plate bolted over the port side, with its chipped stone and the port gun: a beat late on every move, it rattles on a hit and on a stop; badly damaged it hangs off its bolts.",
+      "note": "The scrap plate bolted over the port side, with its chipped stone and the port gun: a beat late on every move, it rattles on a hit and on a stop; badly damaged it hangs off its bolts. v2: lifts a pixel like a hackle in a fight.",
       "rects": [[3, 8, 7, 19], [8, 9, 12, 11], [8, 18, 10, 19]],
       "lagMs": 50,
       "z": 1,
@@ -43,7 +44,8 @@
       "strafe": { "dx": -1 },
       "damage": { "dy": 1, "lean": -1 },
       "hit": 1,
-      "idle": { "move": { "dy": 1 }, "periodMs": 1500, "phase": 0.4 }
+      "idle": { "move": { "dy": 1 }, "periodMs": 1500, "phase": 0.4 },
+      "modes": { "combat": { "dy": -1 } }
     },
     {
       "id": "thr",

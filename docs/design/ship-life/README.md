@@ -3,7 +3,8 @@
 Status: design proposal and showcase, version 2, candidate art. Built into the game for the Kestrel, Needle, Manta and
 Taproot by M7-SHIP-LIFE (2026-12-09), and for the Burro, Gnat, Pipit, Jackal, Lantern, Mule, Wasp and Osprey by
 M7-SHIP-LIFE-02 (2026-12-10, section 4b): the manifests are `art/recipes/ship-life/`, the runtime
-`src/render/ship-life.ts` (see docs/production/STATUS.md). The page here stays the hand-timed reference.
+`src/render/ship-life.ts` (see docs/production/STATUS.md). M7-SHIP-LIFE-V2 (2026-12-10) added the motion vocabulary,
+`motion-vocabulary.md`: modes, more channels, reflexes and thruster puffs. The page here stays the hand-timed reference.
 
 Owner, 2026-12-07: "one of the best things that you've done, which is adding moving animations around the ships and
 animating the ships whenever they move … Let's consider that for every ship. Different interactions create different

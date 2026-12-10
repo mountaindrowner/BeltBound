@@ -14,7 +14,7 @@
   "parts": [
     {
       "id": "prow",
-      "note": "The prow ward module: leads every move, a pixel forward under thrust and back slowing down, sits back to dock, and lifts a pixel off the hull at idle, first of the ripple.",
+      "note": "The prow ward module: leads every move, a pixel forward under thrust and back slowing down, sits back to dock, and lifts a pixel off the hull at idle, first of the ripple. v2: closes up toward the spine for a jump.",
       "rects": [[23, 0, 32, 8]],
       "z": 1,
       "pivot": [28, 9],
@@ -23,11 +23,12 @@
       "brake": { "dy": 1 },
       "dock": { "dy": 1 },
       "hit": 1,
-      "idle": { "move": { "dy": -1 }, "periodMs": 3600, "phase": 0 }
+      "idle": { "move": { "dy": -1 }, "periodMs": 3600, "phase": 0 },
+      "modes": { "warp": { "dy": 1 } }
     },
     {
       "id": "upL",
-      "note": "The upper side module: the prow's moves a step later; it steps out of a turn.",
+      "note": "The upper side module: the prow's moves a step later; it steps out of a turn. v2: closes up toward the spine for a jump.",
       "rects": [[18, 9, 22, 17]],
       "mirror": "upR",
       "mirrorLagMs": 30,
@@ -39,11 +40,12 @@
       "brake": { "dy": 1 },
       "turn": { "dx": -1 },
       "hit": 1,
-      "idle": { "move": { "dx": -1 }, "periodMs": 3600, "phase": 0.08 }
+      "idle": { "move": { "dx": -1 }, "periodMs": 3600, "phase": 0.08 },
+      "modes": { "warp": { "dx": 1 } }
     },
     {
       "id": "sideL",
-      "note": "The two stacked side modules: a step after the upper module, forward under thrust, back slowing down, out of a turn.",
+      "note": "The two stacked side modules: a step after the upper module, forward under thrust, back slowing down, out of a turn. v2: slides out to show the trace light when scanning; closes up for a jump.",
       "rects": [[14, 18, 22, 26], [15, 27, 22, 36]],
       "mirror": "sideR",
       "mirrorLagMs": 30,
@@ -56,11 +58,12 @@
       "turn": { "dx": -1 },
       "strafe": { "dx": -1 },
       "hit": 1,
-      "idle": { "move": { "dx": -1 }, "periodMs": 3600, "phase": 0.16 }
+      "idle": { "move": { "dx": -1 }, "periodMs": 3600, "phase": 0.16 },
+      "modes": { "scan": { "dx": -1 }, "warp": { "dx": 1 } }
     },
     {
       "id": "podL",
-      "note": "The small drone pod under the side modules (a bay mount rides it): drops a pixel when braking like a bay door opening, draws up to dock and ticks at idle.",
+      "note": "The small drone pod under the side modules (a bay mount rides it): drops a pixel when braking like a bay door opening, draws up to dock and ticks at idle. v2: drops a pixel like a bay door on a launch.",
       "rects": [[15, 37, 22, 44]],
       "mirror": "podR",
       "mirrorLagMs": 30,
@@ -72,11 +75,12 @@
       "brake": { "dy": 1 },
       "dock": { "dy": -1 },
       "hit": 1,
-      "idle": { "move": { "dy": 1 }, "periodMs": 3600, "phase": 0.3 }
+      "idle": { "move": { "dy": 1 }, "periodMs": 3600, "phase": 0.3 },
+      "launch": { "dy": 1 }
     },
     {
       "id": "wingL",
-      "note": "The slatted wing bay: a pixel forward under thrust; slowing down it slides back and out a pixel, opening its seam like an air brake; out of a turn and in to dock; it breathes a pixel out at idle.",
+      "note": "The slatted wing bay: a pixel forward under thrust; slowing down it slides back and out a pixel, opening its seam like an air brake; out of a turn and in to dock; it breathes a pixel out at idle. v2: closes up for a jump.",
       "rects": [[5, 37, 5, 44], [6, 27, 14, 45]],
       "mirror": "wingR",
       "mirrorLagMs": 30,
@@ -90,11 +94,12 @@
       "strafe": { "dx": -1 },
       "dock": { "dx": 1 },
       "hit": 1,
-      "idle": { "move": { "dx": -1 }, "periodMs": 3600, "phase": 0.24 }
+      "idle": { "move": { "dx": -1 }, "periodMs": 3600, "phase": 0.24 },
+      "modes": { "warp": { "dx": 1 } }
     },
     {
       "id": "tipL",
-      "note": "The wingtip module (the edge gun rides it), the end of the ripple: the wing's moves a step later, two pixels out in a hard turn; badly damaged, the port tip hangs a pixel low.",
+      "note": "The wingtip module (the edge gun rides it), the end of the ripple: the wing's moves a step later, two pixels out in a hard turn; badly damaged, the port tip hangs a pixel low. v2: closes up for a jump.",
       "rects": [[0, 27, 5, 36]],
       "mirror": "tipR",
       "mirrorLagMs": 30,
@@ -109,7 +114,8 @@
       "dock": { "dx": 1 },
       "damage": { "dy": 1 },
       "hit": 1,
-      "idle": { "move": { "dx": -1 }, "periodMs": 3600, "phase": 0.32 }
+      "idle": { "move": { "dx": -1 }, "periodMs": 3600, "phase": 0.32 },
+      "modes": { "warp": { "dx": 1 } }
     },
     {
       "id": "sternL",
