@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { bundledContent } from '../../src/content/bundled.ts';
-import { FOUNDRY, FOUNDRY_KIT } from '../../src/render/foundry-port.ts';
+import { FOUNDRY, FOUNDRY_KIT } from '../../src/render/ports/foundry-exchange.ts';
 import {
   clawFingers,
   clawWanted,
@@ -72,7 +72,7 @@ describe('claws', () => {
 
 describe('tugs', () => {
   const tugs = k.tugs!;
-  const ship = (phase: string, u: number, kind: PlayerAtStation['kind'] = 'dock') => at(POD, kind, phase, u, { at: [fx.x - 60, fx.y + 200], heading: 0 });
+  const ship = (phase: string, u: number, kind: PlayerAtStation['kind'] = 'dock') => at(POD, kind, phase, u, { x: fx.x - 60, y: fx.y + 200, heading: 0 });
   it('stay on their pads until a ship is a third of the way through its line-up into a pod or cradle', () => {
     const parked = tugs.pads.map(([x, y]) => ({ x: fx.x + x, y: fx.y + y, heading: 0 }));
     expect(tugTargets(tugs, fx, null, null, false)).toEqual({ targets: parked, pushing: false });

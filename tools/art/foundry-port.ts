@@ -1,4 +1,4 @@
-import { ARM_BEARING, FOUNDRY, alongArm, cradleLimbs } from '../../src/render/foundry-port.ts';
+import { ARM_BEARING, FOUNDRY, alongArm, cradleLimbs } from '../../src/render/ports/foundry-exchange.ts';
 import { FLAT, hash, norm3, Painter, type Emit, type Vec } from './lib/port-paint.ts';
 
 /**
@@ -19,7 +19,7 @@ import { FLAT, hash, norm3, Painter, type Emit, type Vec } from './lib/port-pain
  * - West arm: nine hex pods in threes on necks, each a cup open to its mouth with a three-ray floor mark and an eye lamp.
  * - Tug pads on the apron, the tugs' home.
  *
- * The geometry is shared with the berths and the moving parts (src/render/foundry-port.ts `FOUNDRY`). Besides the body
+ * The geometry is shared with the berths and the moving parts (src/render/ports/foundry-exchange.ts `FOUNDRY`). Besides the body
  * it writes the parts drawn live: the tug and the crucible's pour. The claws' fingers, booms and clamp rams are drawn
  * live as pixels (src/render/station-rig.ts). Same method and painter as tools/art/dock-nine-port.ts. Candidate art.
  * Usage: node tools/art/foundry-port.ts

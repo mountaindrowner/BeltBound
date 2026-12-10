@@ -469,11 +469,29 @@ Owner, 2026-12-10: "We do need to make stations much larger and nuanced and deta
 | `station.union.dock-nine-port.radar` | 23x9 | candidate | the turning radar | owner: pending |
 | chase lights and beacons (drawn in code) | 2x2 and 3x3 px | candidate | palette amber and red lamps | owner: pending |
 
-`station.union.dock-nine` (96 px) is unchanged and stays Crown Watch's.
+`station.union.dock-nine` (96 px) is unchanged; Crown Watch has its own port since M7-STATION-01, and the old sprite is still drawn in the intro scenes.
+
+## Crown Watch and Crossing Customs as ports (M7-STATION-01, 2026-12-10)
+
+Station batch 1 from `docs/design/stations/station-looks-2026-12.md` (§4.7 and §4.5). Drawn by the tracked generators `tools/art/crown-watch-port.ts` and `tools/art/crossing-customs-port.ts` through the shared painter `tools/art/lib/port-paint.ts`, from the geometry in `src/render/ports/`. Evidence: `docs/testing/evidence/m7-station-01/` (old against new at 1x and 2x; an S, an H and a C hull at their berths; both ports in the running game on phone and PC; docking GIFs).
+
+| Asset | Size | State | What it is | Review |
+| --- | --- | --- | --- | --- |
+| `station.union.crown-watch-port` | 427x398, scale 1 | candidate | Union claims office in Ore Crown: blockhouse office painted UNION CLAIMS and CROWN WATCH with Banda's window, bolted to a stake rock of Crown nickel (quarried benches, survey stakes, drill holes); lattice mast taller than the office with the filing beacon and its K-114 plate, humstone cells and a gauge; empty cage shelves east with a hoist rail and the shelf berth's cradle; fuel tank farm west under the far clamp's gantry; two-bay hangar south with a steel roof and ochre bay numbers | owner: pending |
+| `station.union.crown-watch-port.roof` | 189x104 | candidate | the hangar roof, drawn over ships in the bays | owner: pending |
+| `station.union.crown-watch-port.hoist` | 8x72 | candidate | the shelf hoist's bridge (works once mission 4.2 is done) | owner: pending |
+| `station.union.crown-watch-port.stock` | 129x61 | candidate | the shelves stocked (crates, lamps lit), shown once mission 4.2 is done | owner: pending |
+| `station.union.crown-watch-port.window` | 48x6 | candidate | Banda's window lit, while you dock and stay | owner: pending |
+| `station.helix.crossing-customs-port` | 389x288, scale 1 | candidate | Helix checkpoint in Narrow Crossing: a long east-west inspection lane between two chamfered gunmetal walls (armoured spines, point-defence domes, scanner slit recesses, red-and-white mouth bands, LANE and HOLD FOR SCAN, a length scale), the stepped customs block with Varga's amber window, a humstone bar in clamps, sensor fins and CUSTOMS; violet ward emitters at the east mouth; two holding-mark buoys west; the inspection boom's rail outside the south wall | owner: pending |
+| `station.helix.crossing-customs-port.clamp` | 12x10 | candidate | a Helix clamp head (brass teeth, white slit) on a ram drawn in code | owner: pending |
+| `station.helix.crossing-customs-port.carriage` | 28x18 | candidate | the inspection boom's scanner carriage | owner: pending |
+| slits, scan bar and readout, ward curtain, fuel hoses (drawn in code) | 1-3 px | candidate | palette whites (vela-alloy), violets (magic-violet) and ochre | owner: pending |
+
+Crown Watch reuses Dock Nine's roller door, clamp head, trolley and crate (same Union hardware). `station.union.dock-nine` (still in the intro scenes) and `station.helix.checkpoint` are unchanged.
 
 ## Foundry Exchange as a port (M7-STATION-02, 2026-12-10)
 
-Paper: `docs/design/stations/station-looks-2026-12.md` §4.2. Drawn by the tracked generator `tools/art/foundry-port.ts` from the berth geometry in `src/render/foundry-port.ts`, with the brush shared with Dock Nine (`tools/art/lib/port-paint.ts`). Evidence: `docs/testing/evidence/m7-station-02/` (old against new at 1x and 2x; a Kestrel, a Titan, a Dominion and the Worldbreaker at their berths; the port in the running game).
+Paper: `docs/design/stations/station-looks-2026-12.md` §4.2. Drawn by the tracked generator `tools/art/foundry-port.ts` from the berth geometry in `src/render/ports/foundry-exchange.ts`, with the brush shared with Dock Nine (`tools/art/lib/port-paint.ts`). Evidence: `docs/testing/evidence/m7-station-02/` (old against new at 1x and 2x; a Kestrel, a Titan, a Dominion and the Worldbreaker at their berths; the port in the running game).
 
 | Asset | Size | State | What it is | Review |
 | --- | --- | --- | --- | --- |

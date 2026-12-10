@@ -1,0 +1,67 @@
+crown-watch phone 1 approach at -2553,2486: line ""; actions dock(off) "DOCK" title="Fly closer"
+crown-watch phone 2 prompt at -2553,2250: line "Cleared for Bay Two"; actions dock "DOCK" title="Cleared for Bay Two"
+crown-watch phone 3 autopilot: phases dock:lineup > dock:enter > dock:lock > docked; 115 ticks (3.83 s of game), 4.01 s of wall time
+crown-watch phone 4 docked at station.kepler.crown-watch, ship -2553,2100
+crown-watch phone 5-6 undock: phases undock:release > undock:out > undock:turn > free; 82 ticks; ship at -2553,2248 heading 3.14
+crown-watch phone 7a docking dock:lineup: line "Docking at Bay One"; actions skip-dock "SKIP" title="Docking at Bay One"
+crown-watch phone 7b after SKIP: docked (docked station.kepler.crown-watch)
+crown-watch phone 8a undocking undock:out: line "Leaving Bay One"; actions skip-dock "SKIP" title="Leaving Bay One"
+crown-watch phone 8b after SKIP: free at -2647,2247
+crown-watch phone 9-heavy prompt at -2326,2158: line "Cleared for Shelf Berth"; actions dock "DOCK" title="Cleared for Shelf Berth"
+crown-watch phone 9-heavy: phases dock:lineup > dock:enter > dock:lock > docked; 116 ticks (3.87 s of game); lock frame taken
+crown-watch phone 10-capital prompt at -2708,1703: line "Cleared for Far Clamp"; actions dock "DOCK" title="Cleared for Far Clamp"
+crown-watch phone 10-capital: phases dock:lineup > dock:enter > dock:lock > docked; 104 ticks (3.47 s of game); lock frame taken
+crown-watch phone 11 hand dock (short burns from 60 back of Bay One's mouth): dock/hand into berth.crown-watch.bay-one; phases free > dock:enter > dock:lock > docked; 109 ticks; ship at -2647,2100
+crown-watch phone 12 marks (mission.ch4.ore-crown-dispute, mission.ch4.supply-line done) at -2480,2060 (re-shot after the sign fix)
+crown-watch pc 1 approach at -2553,2486: line ""; actions dock(off) "DOCK" title="Fly closer"
+crown-watch pc 2 prompt at -2553,2250: line "Cleared for Bay Two"; actions dock "DOCK" title="Cleared for Bay Two"
+crown-watch pc 3 autopilot: phases dock:lineup > dock:enter > dock:lock > docked; 109 ticks (3.63 s of game), 3.82 s of wall time
+crown-watch pc 4 docked at station.kepler.crown-watch, ship -2553,2100
+crown-watch pc 5-6 undock: phases undock:release > undock:out > undock:turn > free; 81 ticks; ship at -2553,2248 heading 3.14
+crown-watch pc 7a docking dock:lineup: line "Docking at Bay One"; actions skip-dock "SKIP" title="Docking at Bay One"
+crown-watch pc 7b after SKIP: docked (docked station.kepler.crown-watch)
+crown-watch pc 8a undocking undock:out: line "Leaving Bay One"; actions skip-dock "SKIP" title="Leaving Bay One"
+crown-watch pc 8b after SKIP: free at -2647,2247
+crown-watch pc 9-heavy prompt at -2326,2158: line "Cleared for Shelf Berth"; actions dock "DOCK" title="Cleared for Shelf Berth"
+crown-watch pc 9-heavy: phases dock:lineup > dock:enter > dock:lock > docked; 110 ticks (3.67 s of game); lock frame taken
+crown-watch pc 10-capital prompt at -2708,1703: line "Cleared for Far Clamp"; actions dock "DOCK" title="Cleared for Far Clamp"
+crown-watch pc 10-capital: phases dock:lineup > dock:enter > dock:lock > docked; 104 ticks (3.47 s of game); lock frame taken
+crown-watch pc 11 hand dock (short burns from 60 back of Bay One's mouth): dock/hand into berth.crown-watch.bay-one; phases free > dock:enter > dock:lock > docked; 111 ticks; ship at -2647,2100
+crown-watch pc 12 marks (mission.ch4.ore-crown-dispute, mission.ch4.supply-line done) at -2480,2060 (re-shot after the sign fix)
+crossing-customs phone 1 approach at -330,842: line ""; actions dock(off) "DOCK" title="Fly closer"
+crossing-customs phone 2 prompt at -330,360: line "Cleared for Inspection Lane"; actions dock "DOCK" title="Cleared for Inspection Lane"
+crossing-customs phone 3 autopilot: phases dock:lineup > dock:enter > dock:lock > docked; 109 ticks (3.63 s of game), 4.02 s of wall time
+crossing-customs phone 4 docked at station.kepler.crossing-customs, ship -20,360
+crossing-customs phone 5-6 undock: phases undock:release > undock:out > free; 66 ticks; ship at 242,360 heading 1.57
+crossing-customs phone 7a docking dock:lineup: line "Docking at Inspection Lane"; actions skip-dock "SKIP" title="Docking at Inspection Lane"
+crossing-customs phone 7b after SKIP: docked (docked station.kepler.crossing-customs)
+crossing-customs phone 8a undocking undock:out: line "Leaving Inspection Lane"; actions skip-dock "SKIP" title="Leaving Inspection Lane"
+crossing-customs phone 8b after SKIP: free at 241,360
+crossing-customs phone 9-heavy prompt at -432,240: line "Cleared for Inspection Lane"; actions dock "DOCK" title="Cleared for Inspection Lane"
+crossing-customs phone 9-heavy: phases dock:lineup > dock:enter > dock:lock > docked; 115 ticks (3.83 s of game); lock frame taken
+crossing-customs phone 10-capital prompt at 0,672: line "Cleared for Inspection Boom"; actions dock "DOCK" title="Cleared for Inspection Boom"
+crossing-customs phone 10-capital: phases dock:lineup > dock:enter > dock:lock > docked; 116 ticks (3.87 s of game); lock frame taken
+crossing-customs phone 11 hand dock (short burns from 60 back of Inspection Lane's mouth): dock/hand into berth.crossing-customs.lane; phases free > dock:enter > dock:lock > docked; 101 ticks; ship at -20,360
+crossing-customs pc 1 approach at -330,842: line ""; actions dock(off) "DOCK" title="Fly closer"
+crossing-customs pc 2 prompt at -330,360: line "Cleared for Inspection Lane"; actions dock "DOCK" title="Cleared for Inspection Lane"
+crossing-customs pc 3 autopilot: phases dock:lineup > dock:enter > dock:lock > docked; 112 ticks (3.73 s of game), 4.08 s of wall time
+crossing-customs pc 4 docked at station.kepler.crossing-customs, ship -20,360
+crossing-customs pc 5-6 undock: phases undock:release > undock:out > free; 64 ticks; ship at 242,360 heading 1.57
+crossing-customs pc 7a docking dock:lineup: line "Docking at Inspection Lane"; actions skip-dock "SKIP" title="Docking at Inspection Lane"
+crossing-customs pc 7b after SKIP: docked (docked station.kepler.crossing-customs)
+crossing-customs pc 8a undocking undock:out: line "Leaving Inspection Lane"; actions skip-dock "SKIP" title="Leaving Inspection Lane"
+crossing-customs pc 8b after SKIP: free at 241,360
+crossing-customs pc 9-heavy prompt at -432,240: line "Cleared for Inspection Lane"; actions dock "DOCK" title="Cleared for Inspection Lane"
+crossing-customs pc 9-heavy: phases dock:lineup > dock:enter > dock:lock > docked; 110 ticks (3.67 s of game); lock frame taken
+crossing-customs pc 10-capital prompt at 0,672: line "Cleared for Inspection Boom"; actions dock "DOCK" title="Cleared for Inspection Boom"
+crossing-customs pc 10-capital: phases dock:lineup > dock:enter > dock:lock > docked; 111 ticks (3.70 s of game); lock frame taken
+crossing-customs pc 11 hand dock (short burns from 60 back of Inspection Lane's mouth): dock/hand into berth.crossing-customs.lane; phases free > dock:enter > dock:lock > docked; 101 ticks; ship at -20,360
+crown-watch scale sheet: Kestrel (S, 40x48) at Bay One turned 0 quarter(s)
+crown-watch scale sheet: Titan (H, 112x148) at Shelf Berth turned 0 quarter(s)
+crown-watch scale sheet: Dominion (C, 192x288) at Far Clamp turned -1 quarter(s)
+crown-watch sheets: old 96x96 (x2 = 192x192), port 427x398
+crossing-customs scale sheet: Titan (H, 112x148) at Inspection Lane turned 1 quarter(s)
+crossing-customs scale sheet: Kestrel (S, 40x48) at -198,120 turned 1 quarter(s)
+crossing-customs scale sheet: Dominion (C, 192x288) at Inspection Boom turned 1 quarter(s)
+crossing-customs sheets: old 64x64 (x2 = 128x128), port 389x288
+console errors: none

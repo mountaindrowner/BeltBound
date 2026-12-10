@@ -1,4 +1,4 @@
-import type { Offset, StationKit } from './station-life.ts';
+import type { Offset, StationKit } from '../station-life.ts';
 
 /**
  * The Foundry Exchange as a port (M7-STATION-02; docs/design/stations/station-looks-2026-12.md §4.2): its geometry,
@@ -180,5 +180,13 @@ export const FOUNDRY_KIT: StationKit = (() => {
     furnace: { sprite: `${F.sprite}.pour`, at: [0, 0] as Offset, seconds: 14, pour: 2.6 },
     tally: { ...F.tally, base: 11 },
     conveyor: { from: alongArm(E, 124, 2), to: alongArm(E, 70, 2), seconds: 6 },
+    // Drones carry ingots from the racks on the apron up to the heavy in Cradle One, watch the crusher's rollers, and
+    // run between the Third Arm's knuckle and Cradle Two (src/render/station-traffic.ts).
+    work: [
+      { sprite: 'drone.union.hauler', pts: [[40, 112], [118, -36], [104, -150]], seconds: 16, offset: 0.2 },
+      { sprite: 'drone.union.miner', pts: [[136, 60], [198, 52], [214, 96]], seconds: 12, offset: 0.65 },
+      { sprite: 'drone.union.hauler', pts: [[-6, -252], [-58, -236], [-96, -176]], seconds: 18, offset: 0.4 },
+    ],
+    moored: { berth: F.cradles[0]!.berth, sprite: 'hull.klykk.atlas' },
   };
 })();

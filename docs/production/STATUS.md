@@ -14,7 +14,7 @@ Second port on the Dock Nine system (`docs/design/stations/README.md`), from the
   - the Third Arm's claw for C ships;
   - the crusher with the Hopper at the east tip, a conveyor, a tally board, tug pads and ingot racks.
 
-  It is drawn by the tracked generator `tools/art/foundry-port.ts`, which shares its painter with Dock Nine (`tools/art/lib/port-paint.ts`; Dock Nine's output is unchanged). The old `station.klykk.foundry-exchange` is kept but no longer placed.
+  It is drawn by the tracked generator `tools/art/foundry-port.ts` through the shared port painter (`tools/art/lib/port-paint.ts`). The old `station.klykk.foundry-exchange` is kept but no longer placed.
 - **Berths:** fourteen, as content (Pod 2-1 to 2-9, Cradle One to Three, The Third Arm, The Hopper).
   - **The Hopper takes rocks.** It is a rock berth (`takesRock`), given only to a ship holding a rock, and never to any other ship.
   - **Hails.** A berth may carry a translator hail with its own short form for the toast. The words are a draft: `narrative/passes/2026-12-10-foundry-port-words.md`.
@@ -31,7 +31,7 @@ Second port on the Dock Nine system (`docs/design/stations/README.md`), from the
   - **At the Hopper**, the scene hands the sold rock (`RockDelivered`) to the claw. Once the Worldbreaker backs out, the claw draws the rock into the crusher, and the crucible pours.
 
   All of these are still under Reduce motion.
-- **Traffic:** lane legs that would cross the hull go round it on a ring, and the work craft are listed per port (`PORT_WORK`). A Klykk Atlas is moored at Cradle One. Every other sector's traffic is unchanged.
+- **Traffic:** lane legs that would cross the hull go round it on a ring. The kit lists its work craft (three drones) and the Klykk Atlas moored at Cradle One. Every other sector's traffic is unchanged.
 - **Moved without loss:** the Foundry keeps its place and its rock field (`fieldLayout`). Only `asteroid.209` is lifted. Tikk-of-Two, the gates and the missions are unchanged.
 - **Found by the campaign tests and fixed:**
   - **Hand docks:** a ship that had just undocked from a pod was caught again by the same mouth when it turned to fly east. A hand dock now needs the ship to come into a mouth's zone from outside it (`handCapture`).
@@ -55,6 +55,32 @@ Second port on the Dock Nine system (`docs/design/stations/README.md`), from the
   - The belt chunks and the tally tick are too small to judge in stills.
   - The browser evidence was captured before the hand-dock rule changed. The hand dock there starts outside the mouth, and it was run again on the phone after the change: same result. The other steps were not re-run.
   - The Mule (radius 32) is wider than a pod's hex (26). It docks clear of the hull, but it overhangs the pod.
+
+## 2026-12-10 — M7-STATION-01: Crown Watch and Crossing Customs as ports (station batch 1)
+
+Batch 1 of the station looks paper (`docs/design/stations/station-looks-2026-12.md` §4.7, §4.5) on the Dock Nine system (`docs/design/stations/README.md`). Branch `m7-station-01` (from e736852). No save schema change (35): no state field was added. Evidence: `docs/testing/evidence/m7-station-01/README.md`. Choices: DECISIONS 2026-12-10 "station batch 1".
+
+- **Crown Watch, its own port, candidate.** `station.union.crown-watch-port`, 427x398 at scale 1, Union claims office: a blockhouse office painted UNION CLAIMS and CROWN WATCH with Banda's window, bolted to a stake rock of Crown nickel (quarried benches, survey stakes, drill holes); a lattice mast taller than the office with the filing beacon and its K-114 plate; cage shelves east with a hoist and the cradle; a fuel tank farm west under the far clamp's gantry; a two-bay hangar south. Berths: Bay One and Bay Two (S, M), the Shelf Berth (H), the Far Clamp (C). Moving parts: doors, chases and clamps as at Dock Nine; the shelves fill and the hoist works once mission 4.2 is done; the beacon keeps its filing rhythm until 4.1 is done, then blinks plainly; fuel hoses swing to a capital at the far clamp; Banda's window lights while you dock; a hauler and a miner drone and a tug work it, a dredger is moored at the Shelf Berth.
+- **Crossing Customs, a lane you fly through, candidate.** `station.helix.crossing-customs-port`, 389x288 at scale 1, Helix: two long gunmetal walls (LANE, HOLD FOR SCAN, a length scale, point-defence domes), the customs block with Varga's window, a humstone bar and CUSTOMS, ward emitters at the east mouth, two holding marks west, and an inspection boom outside the south wall. S, M and H dock in the Inspection Lane and leave forward through its exit; C docks at the Inspection Boom. Moving parts: scanner slits light beside the hull, a scan bar sweeps it nose to tail and the bracket reads out its length, the violet ward curtain parts to let you out, the boom's carriage runs along a capital, Varga's coffee machine's fault lamp blinks, two Wasps hold off the lane's ends. No shipyard; services unchanged.
+- **A new berth kind, `lane`, with an `exit`** (content, loader, `src/domain/docking.ts`): undock goes forward through the exit, no turn. The loader refuses a lane without an exit, an exit on another kind, an exit short of the berth, out of reach or in the hull.
+- **Shared code extended:** the port painter is `tools/art/lib/port-paint.ts` (Dock Nine's generator uses it; its recipes regenerate byte-identical); each new port keeps its geometry and kit in `src/render/ports/`; `StationKit` gains optional parts (shows, slits, scans, curtains, booms, hoses, lamp patterns and marks, cranes by mark, its own work craft and moored hull); lane ports get their own traffic (out through the lane from the queue; in to the queue). Marks are read from the state (`markHolds`), never written.
+- **Moved:** nothing. Both stations keep their place and old field (`fieldLayout`); no rock is lifted (tested).
+- **Words:** berth names (Bay One, Bay Two, Shelf Berth, Far Clamp, Inspection Lane, Inspection Boom) and the painted words are in, candidate. Banda's and Varga's docking hails are drafts only, not in the game (`narrative/passes/2026-12-10-station-batch-1-words.md`): spoken lines need the owner's sign-off and a voice render.
+- **Tools:** `tools/art/crown-watch-port.ts`, `tools/art/crossing-customs-port.ts`, `tools/qa/m7-station-01-capture.ts` (free port, phone and PC, both stations).
+
+### Verified
+- `npm run art:compile -- --update-hashes`; `npm run check` (validate:repo, typecheck, lint, validate:content, art:compile, tests): 143 files, 1895 of 1896 tests; the one failure was `tests/unit/ship-life.test.ts` "composes the rest pose ..." timing out at 5.9 s against its 5 s limit under the full run's load (it does not touch stations; run alone, the file passes 33/33). An earlier full run had the same kind of timeout there and in the Dock Nine line-up test while a capture ran beside it; both pass alone. `npm run validate:repo`; `npm run build` (the usual chunk-size warning).
+- `tests/integration/docking.test.ts` adds, for each new port: every class (S Kestrel, M Mule, H Titan, C Dominion) docks from points all round into the right kind of berth in 3 to 5 s, never through the hull in the line-up, docked at the berth pose; every class undocks clear of the hull within 3 s and SKIP ends in the same place; the rock field is unchanged with none lifted. Also: the lane's undock goes only east and ends past the exit, nose unchanged; a hand dock into the lane (and not backwards or sideways); the loader's five lane refusals; every kit's parts name berths that exist and its art compiles. The Worldbreaker test now docks at the Far Clamp with its rock still held; `worldbreaker-cradle.test.ts` (dock at Crown Watch, sell whole) passes unchanged.
+- `tests/unit/station-parts.test.ts` (9): marks, shows and cranes by mark, the beacon's pattern before and after 4.1, slits, the scan bar and bracket, the curtain, the boom, the hoses, each still under Reduce motion. `tests/integration/stations.test.ts`: lane-port traffic (queue, mouth, berth, exit, clear of the hull), a kit's own work craft and moored hull.
+- The campaign tests for chapters 1 to 6 pass unchanged.
+- In the running game, phone and PC, both stations: approach, prompt, autopilot frames, docked, undock, SKIP both ways, a Titan, a Dominion at its external berth, a hand dock, and Crown Watch with its marks; no console errors. Docking GIFs (phone). Old against new at 1x and 2x, and scale sheets with S, H and C hulls. The stills were looked at and three faults fixed from them (the lane's mouth frames read as walls, the prompt view, a loud roof).
+- `npm run art:review` run; `art/review/portrait-candidates.png` restored.
+
+### Not verified
+- Nobody has played it; no device; no sound heard (headless). `npm run qa:capture` not run (per brief).
+- Motion judged in frames only; the hoses on a moored capital and the boom's run happen while the station screen is open, so they are tested but not pictured.
+- The docking hails are not in the game. The lane's traffic only queues and leaves (no ship is shown being scanned).
+- The owner has not approved the art.
 
 ## 2026-12-10 — Play build v66 (Dock Nine as a big port; the docking sequence; the station looks paper)
 

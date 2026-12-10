@@ -64,7 +64,7 @@ import { creatureClipFrame } from './creature-clip.ts';
 import { awakeRocks, bedsHere, falserockGroup, falserockPlan, latchedMites, mimicOf, MOON_ROCK, unfurlTicks } from '../domain/falserocks.ts';
 import { glintTint, gravelLayout, riderSpots, sleeperDrift, stirShake, unfurlFrame } from './falserock-draw.ts';
 import { ENCOUNTER_PROPS, LANE_SPEED, trafficAt, trafficPlan, type TrafficPlan, type TrafficSprite } from './station-traffic.ts';
-import { STATION_KITS, stationCues, type PlayerAtStation } from './station-life.ts';
+import { STATION_KITS, markHolds, stationCues, type PlayerAtStation } from './station-life.ts';
 import { StationRig } from './station-rig.ts';
 import { activeFind } from '../domain/random-encounters.ts';
 import { ShieldFx, type ShieldBody } from './shield-fx.ts';
@@ -663,7 +663,11 @@ export class FlightScene extends Phaser.Scene {
       if (isSanctum(s)) this.placeSanctum(s.id, s.sprite, s.x, s.y);
       else this.placeSprite(s.sprite, s.x, s.y, 0).setScale(s.scale);
       const kit = STATION_KITS[s.sprite];
-      if (kit && s.scale === 1) this.stationRigs.push({ rig: new StationRig(this, this.deps.registry.sprites, s.x, s.y, kit), station: s });
+      if (kit && s.scale === 1) {
+        const rig = new StationRig(this, this.deps.registry.sprites, s.x, s.y, kit);
+        rig.berths = s.berths;
+        this.stationRigs.push({ rig, station: s });
+      }
     }
     this.trafficSprites = placed.map((t) => (this.deps.registry.sprites[t.sprite] ? this.placeSprite(t.sprite, t.x, t.y, t.heading) : null));
     // Every contact gets a sprite; ones who arrive with a mission stay hidden until they do.
@@ -1460,7 +1464,7 @@ export class FlightScene extends Phaser.Scene {
       const under = far !== null && t.depth > 0.5;
       const hidden = t.berth !== undefined && t.berth === playerBerth;
       // A lane ship of the hangar the player is using holds back: it fades in only well clear of that bay's mouth.
-      const alpha = t.bay !== undefined && t.bay.id === playerBerth ? t.alpha * Math.max(0, Math.min(1, (t.bay.fromMouth - 60) / 60)) : t.alpha;
+      const alpha = t.bay !== undefined && t.bay.id === playerBerth ? t.alpha * Math.max(0, Math.min(1, (t.bay.fromMouth - (t.bay.clear ?? 60)) / 60)) : t.alpha;
       const shown = under ? far : sprite;
       (under ? sprite : far)?.setVisible(false);
       shown.setPosition(x, y).setRotation(heading).setAlpha(alpha).setVisible(alpha > 0 && !hidden);
@@ -1513,13 +1517,13 @@ export class FlightScene extends Phaser.Scene {
     const size = this.shipMeta?.size ?? [16, 16];
     for (const { rig, station } of this.stationRigs) {
       const mine = state.docking?.station === station.id || state.dockedAt === station.id;
-      // Where the hull is drawn (the tugs push it, M7-STATION-02) and the rock in its arms (a claw takes it).
+      // The rock in its arms (a claw takes it, M7-STATION-02); the tugs push the hull where the sequence has it.
       const rock = state.systems.cradle !== null && this.heldRock?.visible ? { rock: { x: this.heldRock.x, y: this.heldRock.y, r: state.systems.cradle.radius } } : {};
       const player: PlayerAtStation | null = mine
-        ? { berth, kind: state.docking?.kind ?? 'docked', phase: pose?.phase ?? null, u: pose?.u ?? 1, heading: state.docking ? state.docking.berth.heading : state.ship.heading, size, at: [this.ship.x, this.ship.y], ...rock }
+        ? { berth, kind: state.docking?.kind ?? 'docked', phase: pose?.phase ?? null, u: pose?.u ?? 1, heading: state.docking ? state.docking.berth.heading : state.ship.heading, size, x: pose?.x ?? state.ship.x, y: pose?.y ?? state.ship.y, ...rock }
         : null;
       const moored = traffic.filter((t) => t.berth !== undefined && t.berth !== berth).map((t) => ({ berth: t.berth!, heading: t.heading, size: this.deps.registry.sprites[t.sprite]?.size ?? ([16, 16] as const) }));
-      const cues = stationCues(rig.kit, { x: station.x, y: station.y, berths: station.berths }, tick / SIM_HZ, this.deps.reducedMotion(), player, traffic.filter((t) => t.depth === 0), moored);
+      const cues = stationCues(rig.kit, { x: station.x, y: station.y, berths: station.berths }, tick / SIM_HZ, this.deps.reducedMotion(), player, traffic.filter((t) => t.depth === 0), moored, (mark) => markHolds(state, mark));
       rig.update(cues, dt, player === null ? null : { ...player, heading: this.ship.rotation }, station.berths.find((b) => b.id === berth)?.kind ?? null);
     }
   }

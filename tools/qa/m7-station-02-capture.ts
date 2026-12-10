@@ -40,7 +40,7 @@ import { dockingPhase, hullReach, stationCircles } from '../../src/domain/dockin
 import { createNewGame } from '../../src/domain/new-game.ts';
 import type { GameState } from '../../src/domain/state.ts';
 import { enterSector } from '../../src/domain/world.ts';
-import { FOUNDRY, FOUNDRY_KIT } from '../../src/render/foundry-port.ts';
+import { FOUNDRY, FOUNDRY_KIT } from '../../src/render/ports/foundry-exchange.ts';
 import { buildArt } from '../art/lib/build.ts';
 import { drawText } from '../art/lib/pixel-font.ts';
 import { Raster, type Rgba } from '../art/lib/raster.ts';

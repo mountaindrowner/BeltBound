@@ -1417,6 +1417,20 @@ Owner, 2026-12-10: "We do need to make stations much larger and nuanced and deta
 - **Recipe size:** stations may be up to 544 px; every other kind keeps the 288 limit.
 - **The port's humstone is drawn by its generator** (cells in the hub), as the Ninth's is, so it carries no Magitech R5 layer. The R5 test exempts it and checks its violet separately.
 
+## 2026-12-10 — station batch 1: Crown Watch and Crossing Customs as ports (M7-STATION-01)
+
+Follows the station looks paper (`docs/design/stations/station-looks-2026-12.md` §4.5, §4.7) on the Dock Nine system (`docs/design/stations/README.md`). These are the agent's choices. They stand unless the owner overrules them:
+
+- **A new berth kind, `lane`, with an `exit` point.** Crossing Customs is flown through: S, M and H stop at the inspection berth in the lane and leave forward through the exit (no turn), so the lane is one-way, west to east. Only a lane may have an exit; the loader checks it is past the berth, in reach and clear of the hull. No state field changes (a sequence is still never saved), so the save schema stays 35.
+- **Capitals are scanned outside the lane** at the Inspection Boom (an external clamp south of the south wall), as the paper says; nothing that big goes in.
+- **Crown Watch's berths:** Bay One and Bay Two (S, M, hangar), the Shelf Berth (H, at the cradle past the shelves) and the Far Clamp (C, under the tank farm's gantry). A Worldbreaker with a rock in its jaws now docks at the Far Clamp instead of the apron; the rock stays held and selling it whole still works (tests).
+- **Neither station moved, and no rock was lifted.** Each keeps its old footprint as `fieldLayout`; the dock reaches (336 and 452) were chosen so that no rock lies within reach plus its radius. Services, markets and hangars are unchanged (Crossing Customs still sells no hulls).
+- **Marks are read from the state, never written:** Crown Watch's shelves fill and its hoist works once `mission.ch4.supply-line` is done; its filing beacon keeps the filing rhythm until `mission.ch4.ore-crown-dispute` is done, then blinks plainly ("my beacon is just a beacon again"). Banda's window lights while the player docks or is docked there.
+- **Shared code extended, not forked:** the port painter moved from `tools/art/dock-nine-port.ts` into `tools/art/lib/port-paint.ts` (Dock Nine's recipes regenerate byte-identical); later ports keep their geometry and kit in `src/render/ports/<station>.ts`; the new parts (shows, slits, scan bar, curtain, boom, hoses, lamp marks and patterns, cranes by mark, a kit's own work craft and moored hull) are optional fields on `StationKit`, so Dock Nine's kit is unchanged.
+- **Crown Watch uses Union hardware as drawn:** Dock Nine's roller door, clamp head, trolley and crate, not copies.
+- **Docking hails are drafts only.** Banda's and Varga's hails (`narrative/passes/2026-12-10-station-batch-1-words.md`) are not wired: spoken lines are voiced, voice renders were out of this ticket, and the owner signs text off first. The berth names and the painted words are in the game (candidate).
+- **The lane's mouths are open:** no frame or gate crosses the lane in the art, so it never reads as a closed box; the ward curtain is the only thing across it, and only in code.
+
 ## 2026-12-10 — the Foundry Exchange as a port (M7-STATION-02)
 
 The second port on the Dock Nine system, from the paper (`docs/design/stations/station-looks-2026-12.md` §4.2). These are the agent's choices. They stand unless the owner overrules them:
@@ -1427,10 +1441,10 @@ The second port on the Dock Nine system, from the paper (`docs/design/stations/s
 - **Up to 16 berths a station** (was 12): the Foundry has 14 (nine pods, three cradles, the Third Arm, the Hopper).
 - **The Hopper is render only.** Selling the rock is the existing `SellRock` command; on `RockDelivered` the scene hands the held-rock picture to the Hopper's claw, which draws it into the crusher (the tally ticks, the belt runs, the crucible pours). Nothing in the domain knows about the claw.
 - **Lanes round a port that faces three ways:** a lane leg that would cross the hull goes round on a ring outside `hullReach` (`portPath` in `station-traffic.ts`). Every other sector's traffic plan is unchanged (compared before and after).
-- **Work craft per port (`PORT_WORK`, keyed by sprite):** the Foundry moors a Klykk Atlas at Cradle One and runs three drones; Dock Nine's set is unchanged.
+- **Work craft from the kit:** the Foundry's kit lists its three drone runs and the Klykk Atlas moored at Cradle One (`work`, `moored`, the fields station batch 1 added); Dock Nine's set is unchanged. (Built first as a `PORT_WORK` table in `station-traffic.ts`; folded into the kit when the batches were merged.)
 - **The station kit grew optional parts** (claws, tugs, the furnace pour, the tally board, the conveyor, counted lamps, brass rams) in `src/render/station-life.ts`, each a pure cue function with a test; Dock Nine's kit does not use them and draws as before. Under Reduce motion they are all still.
 - **Tugs push S, M and H ships, not capitals** (paper: "capitals get no tugs"). The Third Arm's claw takes a capital by the nose instead.
 - **Moved without loss:** the Foundry stays at its place; `fieldLayout` keeps its old field, and one rock under the new hull (`asteroid.209`) is lifted. Tikk-of-Two's place, the missions and the chapter 2 to 6 scenes are unchanged (tested).
-- **The painter is shared:** `tools/art/lib/port-paint.ts` holds the brush both port generators use; Dock Nine's output is byte for byte the same.
+- **The painter is shared:** both batches wrote one, and the merge kept batch 1's functions in `tools/art/lib/port-paint.ts` with a `Painter` object over them for the Foundry's generator and a `species` field on the recipe it writes. Dock Nine, Crown Watch, Crossing Customs and the Foundry all regenerate byte for byte as before.
 - **A hand dock needs the ship to come into a mouth's zone, not start in it.** A ship ends its undock inside the zone of the mouth it left; at the Foundry, turning round to fly east past the pods pulled it straight back into Pod 2-9 (the chapter 2 run to Tikk-of-Two found it). `handCapture` now takes where the ship was a tick ago and skips a berth whose zone it was already in. A pilot hovering in a mouth backs out and comes in again.
 - **Chapter 2's test flight to Tikk goes round the pods** (one waypoint south-west of the station). The straight line from Pod 2-9 runs through the hull, where the test's straight-line helper sticks; every assertion is unchanged.

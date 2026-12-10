@@ -1,0 +1,170 @@
+{
+  "id": "station.union.crown-watch-port.stock",
+  "assetVersion": 1,
+  "kind": "station",
+  "approval": "candidate",
+  "description": "Crown Watch's stocked shelves (M7-STATION-01): crates of plate and alloy in the cages and each cage's lamp lit, drawn over the empty cages once mission 4.2 has landed its hundred units. Pivot at the outrigger's top-left corner. Drawn by tools/art/crown-watch-port.ts (M7-STATION-01); moves in src/render/ports/crown-watch.ts.",
+  "forward": "north",
+  "manufacturer": "union",
+  "size": [
+    129,
+    61
+  ],
+  "pivot": [
+    0,
+    0
+  ],
+  "mirror": false,
+  "outline": null,
+  "legend": {
+    "A": {
+      "ramp": "industrial-ochre",
+      "tone": 3,
+      "shade": "flat"
+    },
+    "B": {
+      "ramp": "industrial-ochre",
+      "tone": 1,
+      "shade": "flat"
+    },
+    "C": {
+      "ramp": "coolant-teal",
+      "tone": 3,
+      "shade": "flat"
+    },
+    "D": {
+      "ramp": "industrial-ochre",
+      "tone": 4,
+      "shade": "flat"
+    },
+    "E": {
+      "ramp": "coolant-teal",
+      "tone": 1,
+      "shade": "flat"
+    },
+    "F": {
+      "ramp": "klykk-brass",
+      "tone": 3,
+      "shade": "flat"
+    },
+    "G": {
+      "ramp": "klykk-brass",
+      "tone": 1,
+      "shade": "flat"
+    },
+    "H": {
+      "ramp": "industrial-ochre",
+      "tone": 2,
+      "shade": "flat"
+    },
+    "I": {
+      "ramp": "coolant-teal",
+      "tone": 2,
+      "shade": "flat"
+    },
+    "J": {
+      "ramp": "klykk-brass",
+      "tone": 2,
+      "shade": "flat"
+    },
+    "K": {
+      "ramp": "space-navy",
+      "tone": 1,
+      "shade": "flat"
+    },
+    "L": {
+      "ramp": "hazard-red",
+      "tone": 3,
+      "shade": "flat"
+    },
+    "M": {
+      "ramp": "hazard-red",
+      "tone": 1,
+      "shade": "flat"
+    },
+    "N": {
+      "ramp": "hazard-red",
+      "tone": 2,
+      "shade": "flat"
+    },
+    "O": {
+      "ramp": "steel",
+      "tone": 3,
+      "shade": "flat"
+    },
+    "P": {
+      "ramp": "steel",
+      "tone": 1,
+      "shade": "flat"
+    },
+    "Q": {
+      "ramp": "steel",
+      "tone": 2,
+      "shade": "flat"
+    }
+  },
+  "rows": [
+    ".................................................................................................................................",
+    ".................................................................................................................................",
+    ".................................................................................................................................",
+    ".................................................................................................................................",
+    ".................................................................................................................................",
+    ".................................................................................................................................",
+    ".......AAAAAAAAAAAB.CCCCCCCCCADE......FFFFFFFFFFFG.AAAAAAAAAADB......CCCCCCCCCCCE.AAAAAAAAAADB...................CCCCCCCCCADE....",
+    ".......AHHHHHHHHHHB.CIIIIIIIIIIE......FJJJJJJJJJJG.AHHHHHHHHHHB......CIIIIIIIIIIE.AHHHHHHHHHHB...................CIIIIIIIIIIE....",
+    ".......ABHHBHHBHHBB.CEIIEIIEIIEE......FGJJGJJGJJGG.ABHHBHHBHHBB......CEIIEIIEIIEE.ABHHBHHBHHBB...................CEIIEIIEIIEE....",
+    ".......ABHHBHHBHHBB.CEIIEIIEIIEE......FGJJGJJGJJGG.ABHHBHHBHHBB......CEIIEIIEIIEE.ABHHBHHBHHBB...................CEIIEIIEIIEE....",
+    ".......ABKHBHHBHHBB.CEKIEIIEIIEE......FGKJGJJGJJGG.ABKHBHHBHHBB......CEKIEIIEIIEE.ABKHBHHBHHBB...................CEKIEIIEIIEE....",
+    ".......ABHHBHHBHHBB.CEIIEIIEIIEE......FGJJGJJGJJGG.ABHHBHHBHHBB......CEIIEIIEIIEE.ABHHBHHBHHBB...................CEIIEIIEIIEE....",
+    ".......ABHHBHHBHHBB.CEIIEIIEIIEE......FGJJGJJGJJGG.ABHHBHHBHHBB......CEIIEIIEIIEE.ABHHBHHBHHBB...................CEIIEIIEIIEE....",
+    ".......AHHHHHHHHHHB.CIIIIIIIIIIE......FJJJJJJJJJJG.AHHHHHHHHHHB......CIIIIIIIIIIE.AHHHHHHHHHHB...................CIIIIIIIIIIE....",
+    ".......ABBBBBBBBBBB.CEEEEEEEEEEE......FGGGGGGGGGGG.ABBBBBBBBBBB......CEEEEEEEEEEE.ABBBBBBBBBBB...................CEEEEEEEEEEE....",
+    ".................................................................................................................................",
+    ".......AAAAAAAAAAAB.LLLLLLLLLLLM......AAAAAAAAAAAB.LLLLLLLLLLLM......AAAAAAAAAAAB...................FFFFFFFFFFFG.AAAAAAAAAAAB....",
+    ".......AHHHHHHHHHHB.LNNNNNNNNNNM......AHHHHHHHHHHB.LNNNNNNNNNNM......AHHHHHHHHHHB...................FJJJJJJJJJJG.AHHHHHHHHHHB....",
+    ".......ABHHBHHBHHBB.LMNNMNNMNNMM......ABHHBHHBHHBB.LMNNMNNMNNMM......ABHHBHHBHHBB...................FGJJGJJGJJGG.ABHHBHHBHHBB....",
+    ".......ABHHBHHBHHBB.LMNNMNNMNNMM......ABHHBHHBHHBB.LMNNMNNMNNMM......ABHHBHHBHHBB...................FGJJGJJGJJGG.ABHHBHHBHHBB....",
+    ".......ABKHBHHBHHBB.LMKNMNNMNNMM......ABKHBHHBHHBB.LMKNMNNMNNMM......ABKHBHHBHHBB...................FGKJGJJGJJGG.ABKHBHHBHHBB....",
+    ".......ABHHBHHBHHBB.LMNNMNNMNNMM......ABHHBHHBHHBB.LMNNMNNMNNMM......ABHHBHHBHHBB...................FGJJGJJGJJGG.ABHHBHHBHHBB....",
+    ".......ABHHBHHBHHBB.LMNNMNNMNNMM......ABHHBHHBHHBB.LMNNMNNMNNMM......ABHHBHHBHHBB...................FGJJGJJGJJGG.ABHHBHHBHHBB....",
+    ".......AHHHHHHHHHHB.LNNNNNNNNNNM......AHHHHHHHHHHB.LNNNNNNNNNNM......AHHHHHHHHHHB...................FJJJJJJJJJJG.AHHHHHHHHHHB....",
+    ".......ABBBBBBBBBBB.LMMMMMMMMMMM......ABBBBBBBBBBB.LMMMMMMMMMMM......ABBBBBBBBBBB...................FGGGGGGGGGGG.ABBBBBBBBBBB....",
+    ".................................................................................................................................",
+    ".................................................................................................................................",
+    ".................................................................................................................................",
+    ".................................................................................................................................",
+    ".................................................................................................................................",
+    ".................................................................................................................................",
+    ".................................................................................................................................",
+    ".................................................................................................................................",
+    ".................................................................................................................................",
+    ".................................................................................................................................",
+    ".......AAAAAAAAAAAB.LLLLLLLLLADM......OOOOOOOOOOOP.LLLLLLLLLADM...................AAAAAAAAAADB...................AAAAAAAAAADB....",
+    ".......AHHHHHHHHHHB.LNNNNNNNNNNM......OQQQQQQQQQQP.LNNNNNNNNNNM...................AHHHHHHHHHHB...................AHHHHHHHHHHB....",
+    ".......ABHHBHHBHHBB.LMNNMNNMNNMM......OPQQPQQPQQPP.LMNNMNNMNNMM...................ABHHBHHBHHBB...................ABHHBHHBHHBB....",
+    ".......ABHHBHHBHHBB.LMNNMNNMNNMM......OPQQPQQPQQPP.LMNNMNNMNNMM...................ABHHBHHBHHBB...................ABHHBHHBHHBB....",
+    ".......ABKHBHHBHHBB.LMKNMNNMNNMM......OPKQPQQPQQPP.LMKNMNNMNNMM...................ABKHBHHBHHBB...................ABKHBHHBHHBB....",
+    ".......ABHHBHHBHHBB.LMNNMNNMNNMM......OPQQPQQPQQPP.LMNNMNNMNNMM...................ABHHBHHBHHBB...................ABHHBHHBHHBB....",
+    ".......ABHHBHHBHHBB.LMNNMNNMNNMM......OPQQPQQPQQPP.LMNNMNNMNNMM...................ABHHBHHBHHBB...................ABHHBHHBHHBB....",
+    ".......AHHHHHHHHHHB.LNNNNNNNNNNM......OQQQQQQQQQQP.LNNNNNNNNNNM...................AHHHHHHHHHHB...................AHHHHHHHHHHB....",
+    ".......ABBBBBBBBBBB.LMMMMMMMMMMM......OPPPPPPPPPPP.LMMMMMMMMMMM...................ABBBBBBBBBBB...................ABBBBBBBBBBB....",
+    ".................................................................................................................................",
+    ".......CCCCCCCCCCCE.FFFFFFFFFFFG......AAAAAAAAAAAB.OOOOOOOOOOOP......AAAAAAAAAAAB................................AAAAAAAAAAAB....",
+    ".......CIIIIIIIIIIE.FJJJJJJJJJJG......AHHHHHHHHHHB.OQQQQQQQQQQP......AHHHHHHHHHHB................................AHHHHHHHHHHB....",
+    ".......CEIIEIIEIIEE.FGJJGJJGJJGG......ABHHBHHBHHBB.OPQQPQQPQQPP......ABHHBHHBHHBB................................ABHHBHHBHHBB....",
+    ".......CEIIEIIEIIEE.FGJJGJJGJJGG......ABHHBHHBHHBB.OPQQPQQPQQPP......ABHHBHHBHHBB................................ABHHBHHBHHBB....",
+    ".......CEKIEIIEIIEE.FGKJGJJGJJGG......ABKHBHHBHHBB.OPKQPQQPQQPP......ABKHBHHBHHBB................................ABKHBHHBHHBB....",
+    ".......CEIIEIIEIIEE.FGJJGJJGJJGG......ABHHBHHBHHBB.OPQQPQQPQQPP......ABHHBHHBHHBB................................ABHHBHHBHHBB....",
+    ".......CEIIEIIEIIEE.FGJJGJJGJJGG......ABHHBHHBHHBB.OPQQPQQPQQPP......ABHHBHHBHHBB................................ABHHBHHBHHBB....",
+    ".......CIIIIIIIIIIE.FJJJJJJJJJJG......AHHHHHHHHHHB.OQQQQQQQQQQP......AHHHHHHHHHHB................................AHHHHHHHHHHB....",
+    ".......CEEEEEEEEEEE.FGGGGGGGGGGG......ABBBBBBBBBBB.OPPPPPPPPPPP......ABBBBBBBBBBB................................ABBBBBBBBBBB....",
+    ".................................................................................................................................",
+    ".................................................................................................................................",
+    ".................................................................................................................................",
+    ".................................................................................................................................",
+    ".................................................................................................................................",
+    ".................................................................................................................................",
+    "................................................................................................................................."
+  ],
+  "anchors": []
+}

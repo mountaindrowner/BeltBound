@@ -11,7 +11,7 @@ import { createNewGame, generateSectorRocks, liftedRocks } from '../../src/domai
 import type { GameEvent, GameState } from '../../src/domain/state.ts';
 import { enterSector, stationApron } from '../../src/domain/world.ts';
 import { stepWorld } from '../../src/domain/world-step.ts';
-import { FOUNDRY, FOUNDRY_KIT } from '../../src/render/foundry-port.ts';
+import { FOUNDRY, FOUNDRY_KIT } from '../../src/render/ports/foundry-exchange.ts';
 import { STATION_KITS, kitSprites } from '../../src/render/station-life.ts';
 import { buildArt } from '../../tools/art/lib/build.ts';
 import { assertInvariants, cmd, must, openWorld, rawContent } from './helpers.ts';

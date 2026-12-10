@@ -12,7 +12,7 @@ import { createNewGame, generateSectorRocks, liftedRocks } from '../../src/domai
 import type { GameEvent, GameState } from '../../src/domain/state.ts';
 import { enterSector } from '../../src/domain/world.ts';
 import { stepWorld } from '../../src/domain/world-step.ts';
-import { DOCK_NINE_KIT, STATION_KITS, kitSprites } from '../../src/render/station-life.ts';
+import { DOCK_NINE_KIT, STATION_KITS, kitBerths, kitSprites } from '../../src/render/station-life.ts';
 import { buildArt } from '../../tools/art/lib/build.ts';
 import { assertInvariants, cmd, must, openWorld, rawContent } from './helpers.ts';
 
@@ -274,11 +274,13 @@ describe('saves, tows and the held rock', () => {
     s = must(content, s, { type: 'GrabRock', rock: rock.id });
     const held = s.systems.cradle;
     expect(held).not.toBeNull();
-    // Then at the station: a station without berths (Crown Watch) takes the ship to its apron.
+    // Then at the station: Crown Watch (a port since M7-STATION-01) takes a capital to its far clamp, round the
+    // station from the south apron, the rock still held.
     s = { ...s, ship: { ...s.ship, x: st.x, y: st.y + st.dockRadius - 10, vx: 0, vy: 0 } };
     const r = attempt(s, { type: 'Dock', station: st.id });
     if (!r.ok) throw new Error(r.code);
-    expect(r.value.state.docking!.berth.kind).toBe('apron');
+    expect(r.value.state.docking!.berth.kind).toBe('clamp');
+    expect(r.value.state.docking!.berth.id).toBe('berth.crown-watch.far-clamp');
     const end = run(r.value.state, sequenceTicks(r.value.state.docking!) + 1);
     expect(end.dockedAt).toBe(st.id);
     expect(end.systems.cradle).toEqual(held);
@@ -357,22 +359,167 @@ describe('content: berths and the rebuilt field', () => {
   });
 
   it('the moving parts belong to berths that exist, and their art is compiled', () => {
-    const ids = new Set(nine.berths.map((b) => b.id));
-    for (const part of [...DOCK_NINE_KIT.doors, ...DOCK_NINE_KIT.clamps, ...DOCK_NINE_KIT.chases]) expect(ids.has(part.berth), part.berth).toBe(true);
-    for (const b of nine.berths) {
-      if (b.kind === 'hangar') expect(DOCK_NINE_KIT.doors.some((d) => d.berth === b.id), b.id).toBe(true);
-      else expect(DOCK_NINE_KIT.clamps.some((c) => c.berth === b.id), b.id).toBe(true);
-      expect(DOCK_NINE_KIT.chases.some((c) => c.berth === b.id), b.id).toBe(true);
-    }
-    expect(STATION_KITS[nine.sprite]).toBe(DOCK_NINE_KIT);
     const art = buildArt();
-    for (const id of kitSprites(DOCK_NINE_KIT)) expect(art.sprites.has(id), id).toBe(true);
-    // Crown Watch keeps the old Dock Nine sprite: a station of its own size, not the port.
-    expect(content.sectors.get('sector.kepler.ore-crown')!.stations.find((x) => x.id === 'station.kepler.crown-watch')!.sprite).toBe('station.union.dock-nine');
+    const used = new Set<string>();
+    for (const sector of content.sectors.values()) {
+      for (const st of sector.stations) {
+        const kit = STATION_KITS[st.sprite];
+        if (!kit) continue;
+        used.add(st.sprite);
+        expect(st.scale, st.id).toBe(1);
+        const ids = new Set(st.berths.map((b) => b.id));
+        for (const id of kitBerths(kit)) expect(ids.has(id), `${st.id}: ${id}`).toBe(true);
+        for (const b of st.berths) {
+          // Every berth has a part that answers it: a door for a hangar, clamps otherwise (or, at the Foundry, a Klykk
+          // claw for either, M7-STATION-02), and a chase or slits to guide.
+          const claw = (kit.claws ?? []).some((c) => c.berth === b.id);
+          if (b.kind === 'hangar') expect(kit.doors.some((d) => d.berth === b.id) || claw, b.id).toBe(true);
+          else expect(kit.clamps.some((c) => c.berth === b.id) || claw, b.id).toBe(true);
+          expect(kit.chases.some((c) => c.berth === b.id) || (kit.slits ?? []).some((c) => c.berth === b.id), b.id).toBe(true);
+        }
+        for (const id of kitSprites(kit)) expect(art.sprites.has(id), id).toBe(true);
+        for (const w of kit.work ?? []) expect(art.sprites.has(w.sprite), w.sprite).toBe(true);
+        if (kit.moored) expect(ids.has(kit.moored.berth) && art.sprites.has(kit.moored.sprite), kit.moored.berth).toBe(true);
+      }
+    }
+    // Every kit is used by a station, and Dock Nine's is its own.
+    expect([...used].sort()).toEqual(Object.keys(STATION_KITS).sort());
+    expect(STATION_KITS[nine.sprite]).toBe(DOCK_NINE_KIT);
+    // M7-STATION-01: Crown Watch and Crossing Customs are ports with their own art now.
+    const kepler = (sector: string, id: string) => content.sectors.get(sector)!.stations.find((x) => x.id === id)!;
+    expect(kepler('sector.kepler.ore-crown', 'station.kepler.crown-watch').sprite).toBe('station.union.crown-watch-port');
+    expect(kepler('sector.kepler.narrow-crossing', 'station.kepler.crossing-customs').sprite).toBe('station.helix.crossing-customs-port');
   }, 60_000);
 
   it('the timing constants keep a sequence within 3 to 5 seconds', () => {
     expect((DOCKING.lineupMinTicks + DOCKING.enterMinTicks + DOCKING.lockTicks) / SIM_HZ).toBeGreaterThanOrEqual(3);
     expect((DOCKING.lineupMaxTicks + DOCKING.enterMaxTicks + DOCKING.lockTicks) / SIM_HZ).toBeLessThanOrEqual(5);
+  });
+});
+
+describe('M7-STATION-01: Crown Watch and Crossing Customs as ports', () => {
+  const PORTS = [
+    { sector: 'sector.kepler.ore-crown', id: 'station.kepler.crown-watch', kinds: { S: 'hangar', M: 'hangar', H: 'bay', C: 'clamp' } },
+    { sector: 'sector.kepler.narrow-crossing', id: 'station.kepler.crossing-customs', kinds: { S: 'lane', M: 'lane', H: 'lane', C: 'clamp' } },
+  ] as const;
+  const stationOf = (p: (typeof PORTS)[number]): StationDef => content.sectors.get(p.sector)!.stations.find((x) => x.id === p.id)!;
+  /** In that station's sector in a hull of `cls`, stopped at (x, y). */
+  const at = (p: (typeof PORTS)[number], cls: HullClass, x: number, y: number, heading = 0): GameState => {
+    const s = enterSector(content, flying(cls, 0, 0), p.sector, x, y, heading, []);
+    return { ...s, ship: { x, y, vx: 0, vy: 0, heading, throttle: 0, spin: 0 }, encounter: { ...s.encounter, nextSpawnTick: null } };
+  };
+
+  for (const p of PORTS) {
+    for (const cls of ['S', 'M', 'H', 'C'] as const) {
+      it(`${p.id}: class ${cls} docks at its ${p.kinds[cls]} from all round in 3 to 5 seconds, never through the hull`, () => {
+        const st = stationOf(p);
+        const radius = content.hulls.get(BY_CLASS[cls])!.collisionRadius;
+        const points = openPoints(st, radius);
+        expect(points.length).toBeGreaterThan(8);
+        for (const q of points) {
+          const r = attempt(at(p, cls, q.x, q.y, Math.atan2(q.x - st.x, -(q.y - st.y))), { type: 'Dock', station: st.id });
+          if (!r.ok) throw new Error(`${r.code} at ${q.x.toFixed(0)},${q.y.toFixed(0)}`);
+          const seq = r.value.state.docking!;
+          expect(seq.berth.kind).toBe(p.kinds[cls]);
+          expect(sequenceTicks(seq) / SIM_HZ).toBeGreaterThanOrEqual(3);
+          expect(sequenceTicks(seq) / SIM_HZ).toBeLessThanOrEqual(5);
+          for (let k = 0; k < seq.lineupEnd; k++) {
+            const pose = dockPose(seq, k);
+            for (const c of stationCircles(st)) expect(Math.hypot(pose.x - c.x, pose.y - c.y), `${cls} k=${k}`).toBeGreaterThan(c.radius + radius * 0.5);
+          }
+          const events: GameEvent[] = [];
+          const end = run(r.value.state, sequenceTicks(seq) + 1, events);
+          expect(end.dockedAt).toBe(st.id);
+          expect(events.filter((e) => e.type === 'DockingPhase').map((e) => (e as { phase: string }).phase)).toEqual(['enter', 'lock']);
+          expect([end.ship.x, end.ship.y, end.ship.heading]).toEqual([seq.berth.x, seq.berth.y, seq.berth.heading]);
+          assertInvariants(content, end);
+        }
+      });
+    }
+
+    it(`${p.id}: every class leaves its berth clear of the hull, the helm back in 3 seconds`, () => {
+      const st = stationOf(p);
+      for (const cls of ['S', 'M', 'H', 'C'] as const) {
+        const docked = must(content, must(content, at(p, cls, st.x, st.y + st.dockRadius - 10), { type: 'Dock', station: st.id }), { type: 'SkipDocking' });
+        const r = attempt(docked, { type: 'Undock' });
+        if (!r.ok) throw new Error(r.code);
+        const seq = r.value.state.docking!;
+        expect(sequenceTicks(seq) / SIM_HZ).toBeLessThanOrEqual(3);
+        const out = run(r.value.state, sequenceTicks(seq));
+        expect(out.docking).toBeNull();
+        const radius = content.hulls.get(BY_CLASS[cls])!.collisionRadius;
+        for (const c of stationCircles(st)) expect(Math.hypot(out.ship.x - c.x, out.ship.y - c.y), `${cls}`).toBeGreaterThan(c.radius + radius - 1e-6);
+        expect(run(out, 30).docking).toBeNull();
+        expect(must(content, r.value.state, { type: 'SkipDocking' }).ship).toEqual(out.ship);
+        assertInvariants(content, out);
+      }
+    });
+
+    it(`${p.id}: rebuilt, it keeps every rock id and place (none lifted)`, () => {
+      const st = stationOf(p);
+      const layout = st.fieldLayout!;
+      const before: Content = { ...content, sectors: new Map([...content.sectors].map(([id, x]) => [id, id === p.sector ? { ...x, stations: x.stations.map((s) => (s.id === st.id ? { ...s, x: layout.x, y: layout.y, collisionRadius: layout.r, scale: 1, fieldLayout: null, hull: [], berths: [] } : s)) } : x])) };
+      expect(generateSectorRocks(content, p.sector)).toEqual(generateSectorRocks(before, p.sector));
+      expect(liftedRocks(content, p.sector)).toEqual([]);
+      for (const a of generateSectorRocks(content, p.sector)) for (const c of stationCircles(st)) expect(Math.hypot(a.x - c.x, a.y - c.y)).toBeGreaterThan(c.radius + a.radius);
+    });
+  }
+
+  it('the lane: in from the west mouth, out forward through the exit past the curtain, nose still east', () => {
+    const p = PORTS[1];
+    const st = stationOf(p);
+    const lane = st.berths.find((b) => b.kind === 'lane')!;
+    expect(lane.exit).not.toBeNull();
+    const docked = must(content, must(content, at(p, 'M', st.x - 380, st.y + 120, Math.PI / 2), { type: 'Dock', station: st.id }), { type: 'SkipDocking' });
+    expect([docked.ship.x, docked.ship.y]).toEqual([st.x + lane.x, st.y + lane.y]);
+    const r = attempt(docked, { type: 'Undock' });
+    if (!r.ok) throw new Error(r.code);
+    const seq = r.value.state.docking!;
+    const xs: number[] = [];
+    for (let k = 0; k <= sequenceTicks(seq); k++) {
+      const pose = dockPose(seq, k);
+      xs.push(pose.x);
+      expect(pose.heading).toBeCloseTo(lane.heading, 6);
+    }
+    // Only ever east, ending past the exit.
+    for (let i = 1; i < xs.length; i++) expect(xs[i]!).toBeGreaterThanOrEqual(xs[i - 1]! - 1e-9);
+    const out = run(r.value.state, sequenceTicks(seq));
+    expect(out.ship.x).toBeGreaterThanOrEqual(st.x + lane.exit!.x - 1e-6);
+    expect(out.ship.heading).toBeCloseTo(lane.heading, 6);
+  });
+
+  it('by hand into the lane: slow, nose east at the west mouth', () => {
+    const p = PORTS[1];
+    const st = stationOf(p);
+    const lane = st.berths.find((b) => b.kind === 'lane')!;
+    const mx = st.x + lane.mouthX;
+    const my = st.y + lane.mouthY;
+    // Just outside the mouth's capture zone, coming into it on the first tick (a hand dock needs the ship to come in
+    // from outside the zone, M7-STATION-02).
+    const go = (vx: number, heading: number): boolean => {
+      const x = mx - Math.sign(vx) * (lane.captureRadius + 0.3);
+      return stepWorld(content, { ...at(p, 'S', x, my, heading), ship: { x, y: my, vx, vy: 0, heading, throttle: 0, spin: 0 } }, { thrust: { x: 0, y: 0 }, brake: false }).state.docking !== null;
+    };
+    expect(go(20, Math.PI / 2)).toBe(true);
+    expect(go(-20, Math.PI / 2)).toBe(false);
+    expect(go(20, 0)).toBe(false);
+  });
+
+  it('the loader refuses a lane with no exit, an exit on another kind, an exit short of the berth, and one in the hull', () => {
+    const raw = rawContent();
+    type RawBerth = { id: string; kind: string; x: number; y: number; mouthX: number; mouthY: number; exit?: { x: number; y: number } | null };
+    const edit = (fn: (berths: RawBerth[]) => void): typeof raw => {
+      const sectors = JSON.parse(JSON.stringify(raw.sectors)) as { sectors: { id: string; stations: { id: string; berths?: RawBerth[] }[] }[] };
+      fn(sectors.sectors.find((x) => x.id === 'sector.kepler.narrow-crossing')!.stations.find((x) => x.id === 'station.kepler.crossing-customs')!.berths!);
+      return { ...raw, sectors } as typeof raw;
+    };
+    const lane = (b: RawBerth[]): RawBerth => b.find((x) => x.kind === 'lane')!;
+    expect(() => loadContent(edit((b) => (lane(b).exit = null)))).toThrow(/exit/);
+    expect(() => loadContent(edit((b) => (b.find((x) => x.kind === 'clamp')!.exit = { x: 0, y: 500 })))).toThrow(/exit/);
+    expect(() => loadContent(edit((b) => (lane(b).exit = { x: -300, y: 120 })))).toThrow(/exit/);
+    expect(() => loadContent(edit((b) => (lane(b).exit = { x: 0, y: 195 })))).toThrow(/exit/);
+    expect(() => loadContent(edit((b) => (lane(b).exit = { x: 5000, y: 120 })))).toThrow(/exit/);
+    // Unchanged, it loads.
+    expect(() => loadContent(edit(() => undefined))).not.toThrow();
   });
 });

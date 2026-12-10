@@ -1,4 +1,6 @@
-import { FOUNDRY_KIT } from './foundry-port.ts';
+import { FOUNDRY_KIT } from './ports/foundry-exchange.ts';
+import { CROSSING_CUSTOMS_KIT } from './ports/crossing-customs.ts';
+import { CROWN_WATCH_KIT } from './ports/crown-watch.ts';
 
 /**
  * Station life (M7-STATION-PILOT): the moving parts of a station, each moving for a reason (owner, 2026-12-10: "dynamic,
@@ -21,7 +23,7 @@ import { FOUNDRY_KIT } from './foundry-port.ts';
  * Reduce motion: everything holds a still pose (doors and clamps snap to where they should be, no chase, no turning, the
  * beacon lit, the crane parked).
  *
- * Parts a kit may add (M7-STATION-02, first used by the Foundry Exchange, src/render/foundry-port.ts):
+ * Parts a kit may add (M7-STATION-02, first used by the Foundry Exchange, src/render/ports/foundry-exchange.ts):
  * - **Claws:** three-fingered Klykk claws on a boom, drawn as pixels: open as a ship comes, closed on its hull (or on
  *   the rock it hands over) while it locks and is moored, folded back otherwise.
  * - **Tugs:** small craft parked on pads that meet a ship on its line-up into a hangar or bay and push it in.
@@ -29,6 +31,19 @@ import { FOUNDRY_KIT } from './foundry-port.ts';
  * - **Conveyor:** chunks of ore running along a belt, many after a delivery.
  * - **Lamps in counts:** a lamp may blink in bursts (`count`) and burn steady while its berth is in use.
  * Reduce motion: claws snap, tugs stay parked, no pour, no sparks, no chunks; the tally shows a still number.
+ * More parts (M7-STATION-01, Crown Watch and Crossing Customs; each optional on a kit):
+ * - **Shows:** a fixed layer drawn while a state mark holds (Crown Watch's shelves, full once the supply line is done).
+ * - **Slits:** lamps along a wall that light where the player's hull is beside them (customs reads it section by section).
+ * - **Scan bar:** a bar across a berth that sweeps the hull nose to tail as it comes in, with a length bracket and the
+ *   length read out.
+ * - **Curtain:** a ward across a lane's far end, up until the scan clears, down while the ship is in or leaving.
+ * - **Boom:** a carriage on a rail that runs along a moored hull (a capital is scanned from outside).
+ * - **Hoses:** fuel hoses that swing from a tank to a moored hull's side and draw back when it leaves.
+ * - Lamps may blink a pattern, light only for the player, or show only while a mark holds; a crane may work only while
+ *   one holds. A kit may name its own work craft and the hull moored at it (src/render/station-traffic.ts).
+ * A mark is a mission id (done) or a flag key (set), read from the game state (`markHolds`); render never writes it.
+ * Reduce motion: shows and lamps as the marks say, slits all lit, the bracket without the sweep, the curtain where it
+ * should be, the boom and hoses parked or snapped.
  */
 
 /** A point as an offset from the station's centre, world units (logical pixels at 1x). */
@@ -66,6 +81,8 @@ export interface ChasePart {
 }
 
 export interface CranePart {
+  /** Works only while this mark holds (M7-STATION-01); parked otherwise. */
+  readonly when?: string;
   readonly bridge: string;
   readonly trolley: string;
   readonly box: string;
@@ -98,6 +115,13 @@ export interface LampPart {
   readonly count?: number;
   /** The berth it watches: steady while a ship is cleared for, coming into or moored in it. */
   readonly berth?: string;
+  /** Blink this pattern over the cycle instead ('1' lit, '0' dark, one step each; M7-STATION-01). */
+  readonly pattern?: string;
+  /** Only while this mark holds, or does not (a mission id done or a flag set; `markHolds`). */
+  readonly when?: string;
+  readonly unless?: string;
+  /** Only while the player's ship is docking, moored or leaving here (a window lights for you). */
+  readonly forPlayer?: boolean;
 }
 
 /** A three-fingered claw (M7-STATION-02): a boom out of its mount, a hub and three jointed fingers, drawn as pixels. */
@@ -145,6 +169,67 @@ export interface ConveyorPart {
   readonly seconds: number;
 }
 
+/** A fixed layer shown while a mark holds, or does not (M7-STATION-01). */
+export interface ShowPart {
+  readonly sprite: string;
+  /** Where its pivot sits. */
+  readonly at: Offset;
+  readonly when?: string;
+  readonly unless?: string;
+  /** Only while the player's ship is docking, moored or leaving here. */
+  readonly forPlayer?: boolean;
+}
+
+/** Lamps along a wall that light where the player's hull is beside them, measured along x or y (M7-STATION-01). */
+export interface SlitPart {
+  readonly berth: string;
+  readonly lamps: readonly Offset[];
+  readonly along: 'x' | 'y';
+}
+
+/** A scan bar across a berth (M7-STATION-01): it runs along the berth's heading over the hull, nose to tail. */
+export interface ScanPart {
+  readonly berth: string;
+  /** Half the bar's length, across the berth's heading. */
+  readonly half: number;
+}
+
+/** A ward across a lane's far end, from one point to the other (M7-STATION-01). */
+export interface CurtainPart {
+  readonly berth: string;
+  readonly from: Offset;
+  readonly to: Offset;
+}
+
+/** A carriage that runs a rail along a moored hull, from one end to the other and back (M7-STATION-01). */
+export interface BoomPart {
+  readonly berth: string;
+  readonly sprite: string;
+  readonly from: Offset;
+  readonly to: Offset;
+  /** Seconds for one run there and back. */
+  readonly seconds: number;
+}
+
+/** A hose from a tank that swings to a moored hull's side (M7-STATION-01). */
+export interface HosePart {
+  readonly berth: string;
+  readonly at: Offset;
+  /** Its stowed direction (radians, 0 = north, clockwise) and length. */
+  readonly rest: number;
+  readonly stowed: number;
+  /** The longest it reaches. */
+  readonly reach: number;
+}
+
+/** A work craft's run at a port, there and back (station-local; src/render/station-traffic.ts). */
+export interface WorkRun {
+  readonly sprite: string;
+  readonly pts: readonly Offset[];
+  readonly seconds: number;
+  readonly offset: number;
+}
+
 export interface StationKit {
   readonly sprite: string;
   readonly roof: { readonly sprite: string; readonly at: Offset } | null;
@@ -159,6 +244,16 @@ export interface StationKit {
   readonly furnace?: FurnacePart;
   readonly tally?: TallyPart;
   readonly conveyor?: ConveyorPart;
+  /** M7-STATION-01: more parts (see the module note). */
+  readonly shows?: readonly ShowPart[];
+  readonly slits?: readonly SlitPart[];
+  readonly scans?: readonly ScanPart[];
+  readonly curtains?: readonly CurtainPart[];
+  readonly booms?: readonly BoomPart[];
+  readonly hoses?: readonly HosePart[];
+  /** Its own work craft (else Dock Nine's), and the hull moored at a berth (else a dredger at its heavy bay; null: none). */
+  readonly work?: readonly WorkRun[];
+  readonly moored?: { readonly berth: string; readonly sprite: string } | null;
 }
 
 /** Dock Nine's geometry (station.union.dock-nine-port), shared by its art generator (tools/art/dock-nine-port.ts). */
@@ -224,12 +319,43 @@ export const DOCK_NINE_KIT: StationKit = {
   ],
 };
 
-export const STATION_KITS: Readonly<Record<string, StationKit>> = Object.freeze({ [DOCK_NINE_KIT.sprite]: DOCK_NINE_KIT, [FOUNDRY_KIT.sprite]: FOUNDRY_KIT });
+export const STATION_KITS: Readonly<Record<string, StationKit>> = Object.freeze({ [DOCK_NINE_KIT.sprite]: DOCK_NINE_KIT, [CROWN_WATCH_KIT.sprite]: CROWN_WATCH_KIT, [CROSSING_CUSTOMS_KIT.sprite]: CROSSING_CUSTOMS_KIT, [FOUNDRY_KIT.sprite]: FOUNDRY_KIT });
 
 /** Every sprite a kit draws (the content check and the atlas test list them). */
 export function kitSprites(kit: StationKit): string[] {
-  const extra = [...(kit.tugs ? [kit.tugs.sprite] : []), ...(kit.furnace ? [kit.furnace.sprite] : [])];
-  return [kit.sprite, ...(kit.roof ? [kit.roof.sprite] : []), ...new Set([...kit.doors.map((d) => d.sprite), ...kit.clamps.map((c) => c.sprite), ...kit.cranes.flatMap((c) => [c.bridge, c.trolley, c.box]), ...kit.radars.map((r) => r.sprite), ...extra])];
+  return [
+    kit.sprite,
+    ...(kit.roof ? [kit.roof.sprite] : []),
+    ...new Set([
+      ...kit.doors.map((d) => d.sprite),
+      ...kit.clamps.map((c) => c.sprite),
+      ...kit.cranes.flatMap((c) => [c.bridge, c.trolley, c.box]),
+      ...kit.radars.map((r) => r.sprite),
+      ...(kit.shows ?? []).map((s) => s.sprite),
+      ...(kit.booms ?? []).map((b) => b.sprite),
+      ...(kit.tugs ? [kit.tugs.sprite] : []),
+      ...(kit.furnace ? [kit.furnace.sprite] : []),
+    ]),
+  ];
+}
+
+/** Every berth a kit's parts name (a test checks each exists in content). */
+export function kitBerths(kit: StationKit): string[] {
+  const lamps = kit.lamps.flatMap((l) => (l.berth !== undefined ? [{ berth: l.berth }] : []));
+  return [...new Set([...kit.doors, ...kit.clamps, ...kit.chases, ...(kit.slits ?? []), ...(kit.scans ?? []), ...(kit.curtains ?? []), ...(kit.booms ?? []), ...(kit.hoses ?? []), ...(kit.claws ?? []), ...lamps].map((p) => p.berth))];
+}
+
+/**
+ * Whether a state mark holds (M7-STATION-01): a mission id is done, or a flag is set. Read only, from the state the
+ * scene already has.
+ */
+export function markHolds(state: { readonly missions: { readonly completed: readonly string[] }; readonly flags: Readonly<Record<string, boolean>> }, mark: string): boolean {
+  return mark.startsWith('mission.') ? state.missions.completed.includes(mark) : state.flags[mark] === true;
+}
+
+/** Whether a part shown by marks shows now. */
+export function shown(part: { readonly when?: string; readonly unless?: string }, cues: Pick<StationCues, 'holds'>): boolean {
+  return (part.when === undefined || cues.holds(part.when)) && (part.unless === undefined || !cues.holds(part.unless));
 }
 
 /** What the station's parts answer to this frame. */
@@ -248,7 +374,24 @@ export interface StationCues {
   readonly clawNeed: ReadonlyMap<string, number>;
   /** The rock the player's ship holds at its berth (station-local centre and radius), for a claw that grips rocks. */
   readonly rock: { readonly berth: string; readonly x: number; readonly y: number; readonly r: number } | null;
+  /** The size and heading of the hull in each berth that has one (hoses reach its side; M7-STATION-01). */
+  readonly hullSize: ReadonlyMap<string, { readonly size: readonly [number, number]; readonly heading: number }>;
   readonly still: boolean;
+  /** M7-STATION-01: the player's ship here (station-local), and whether a state mark holds. */
+  readonly player: CuePlayer | null;
+  readonly holds: (mark: string) => boolean;
+}
+
+/** The player's ship at this station as the parts need it (M7-STATION-01): station-local. */
+export interface CuePlayer {
+  readonly berth: string | null;
+  readonly kind: 'dock' | 'undock' | 'docked';
+  readonly phase: string | null;
+  readonly u: number;
+  readonly x: number;
+  readonly y: number;
+  readonly heading: number;
+  readonly size: readonly [number, number];
 }
 
 /** Door openness 0 (shut) to 1 (rolled up) a berth wants now. */
@@ -300,10 +443,16 @@ export function radarHeading(radar: RadarPart, t: number, still: boolean): numbe
   return still ? 0 : ((t / radar.seconds) % 1) * Math.PI * 2;
 }
 
-/** Whether a lamp is lit at time t (still: lit). A counting lamp blinks `count` times inside its lit share. */
-export function lampLit(lamp: LampPart, t: number, still: boolean): boolean {
+/**
+ * Whether a lamp is lit at time t (still: lit). A counting lamp blinks `count` times inside its lit share (M7-STATION-02).
+ * With `cues` (M7-STATION-01): dark while its mark says so, or, for the player's lamp, while the player is not here; a
+ * pattern blinks step by step.
+ */
+export function lampLit(lamp: LampPart, t: number, still: boolean, cues?: Pick<StationCues, 'holds' | 'player'>): boolean {
+  if (cues !== undefined && (!shown(lamp, cues) || (lamp.forPlayer === true && cues.player === null))) return false;
   if (still) return true;
   const u = (((t / lamp.seconds + lamp.phase) % 1) + 1) % 1;
+  if (lamp.pattern !== undefined && lamp.pattern.length > 0) return lamp.pattern[Math.min(lamp.pattern.length - 1, Math.floor(u * lamp.pattern.length))] === '1';
   if (u >= lamp.lit) return false;
   const n = lamp.count ?? 1;
   return n <= 1 || Math.floor((u / lamp.lit) * (2 * n - 1)) % 2 === 0;
@@ -312,7 +461,7 @@ export function lampLit(lamp: LampPart, t: number, still: boolean): boolean {
 /** Whether a lamp burns now: steady while its berth is in use, else as `lampLit`. */
 export function lampOn(lamp: LampPart, cues: StationCues): boolean {
   if (lamp.berth !== undefined && (cues.cleared.has(lamp.berth) || cues.moored.has(lamp.berth) || cues.approaching.has(lamp.berth))) return true;
-  return lampLit(lamp, cues.t, cues.still);
+  return lampLit(lamp, cues.t, cues.still, cues);
 }
 
 /** Where a claw wants to be: hub distance from its mount, openness 0 (closed) to 1 (open), and the rock it closes on. */
@@ -373,9 +522,10 @@ export interface TugTarget {
  */
 export function tugTargets(tugs: TugPart, station: { readonly x: number; readonly y: number }, player: PlayerAtStation | null, berthKind: string | null, still: boolean): { readonly targets: readonly TugTarget[]; readonly pushing: boolean } {
   const parked = tugs.pads.map(([px, py]) => ({ x: station.x + px, y: station.y + py, heading: 0 }));
-  const pushing = !still && player !== null && player.kind === 'dock' && player.at !== undefined && (berthKind === 'hangar' || berthKind === 'bay') && ((player.phase === 'lineup' && player.u > 0.35) || player.phase === 'enter' || player.phase === 'lock');
-  if (!pushing || player === null || player.at === undefined) return { targets: parked, pushing: false };
-  const [sx, sy] = player.at;
+  const pushing = !still && player !== null && player.kind === 'dock' && player.x !== undefined && player.y !== undefined && (berthKind === 'hangar' || berthKind === 'bay') && ((player.phase === 'lineup' && player.u > 0.35) || player.phase === 'enter' || player.phase === 'lock');
+  if (!pushing || player === null || player.x === undefined || player.y === undefined) return { targets: parked, pushing: false };
+  const sx = player.x;
+  const sy = player.y;
   const h = player.heading;
   const fx = Math.sin(h);
   const fy = -Math.cos(h);
@@ -469,6 +619,76 @@ export function intakePose(ms: number, still: boolean): { readonly draw: number;
   return { draw: draw * draw * (3 - 2 * draw), bite, gone: bite >= 3 };
 }
 
+/** Whether a crane works now (M7-STATION-01: some only while a mark holds); parked when not. */
+export function craneWorks(crane: CranePart, cues: Pick<StationCues, 'holds'>): boolean {
+  return crane.when === undefined || cues.holds(crane.when);
+}
+
+/**
+ * Brightness 0..1 of each slit now (M7-STATION-01): lit where the player's hull lies beside it, in its berth's lane
+ * (coming in, moored or leaving); dim otherwise and in the line-up. Still: all lit while the player is in the lane.
+ */
+export function slitLevels(slit: SlitPart, cues: StationCues): number[] {
+  const p = cues.player;
+  if (p === null || p.berth !== slit.berth || (p.kind === 'dock' && p.phase === 'lineup')) return slit.lamps.map(() => 0.2);
+  if (cues.still) return slit.lamps.map(() => 1);
+  const half = halfExtent(p.size, p.heading, slit.along === 'x' ? Math.PI / 2 : Math.PI);
+  const c = slit.along === 'x' ? p.x : p.y;
+  return slit.lamps.map(([lx, ly]) => {
+    const d = Math.abs((slit.along === 'x' ? lx : ly) - c);
+    return d <= half ? 1 : d <= half + 8 ? 0.5 : 0.2;
+  });
+}
+
+/**
+ * The scan bar now (M7-STATION-01), along the berth line from the berth point (+ toward the nose): where the bar is
+ * (null: not drawn), and the bracket at the hull's nose and tail with its length in whole metres. The bar runs nose to
+ * tail through the enter and the lock and is gone once moored; the bracket stays while the hull is in the berth.
+ * Still: the bracket, no bar.
+ */
+export function scanPose(scan: ScanPart, cues: StationCues): { bar: number | null; nose: number; tail: number; length: number } | null {
+  const p = cues.player;
+  if (p === null || p.berth !== scan.berth) return null;
+  if ((p.kind === 'dock' && p.phase === 'lineup') || (p.kind === 'undock' && p.phase !== 'release')) return null;
+  const length = Math.round(p.size[1]);
+  const nose = length / 2;
+  const tail = -length / 2;
+  const s = p.phase === 'enter' ? 0.65 * p.u : p.phase === 'lock' ? 0.65 + 0.35 * p.u : 1;
+  return { bar: cues.still || p.kind !== 'dock' || p.phase === 'done' ? null : nose + (tail - nose) * s, nose, tail, length };
+}
+
+/** How far down the curtain wants to be, 0 (up, the lane shut) to 1 (down, open): down from the lock on while the player is in its lane, and while leaving. */
+export function curtainWanted(curtain: CurtainPart, cues: StationCues): number {
+  const p = cues.player;
+  if (p === null || p.berth !== curtain.berth) return 0;
+  if (p.kind === 'docked') return 1;
+  if (p.kind === 'dock') return p.phase === 'lock' || p.phase === 'done' ? 1 : 0;
+  return p.phase === 'turn' || p.phase === 'done' ? 0 : 1;
+}
+
+/** Whether a berth has a hull in it, or locking in, now. */
+function occupied(berth: string, cues: StationCues): boolean {
+  return cues.moored.has(berth) || (cues.approaching.get(berth) ?? 0) >= 0.98;
+}
+
+/** Where the boom's carriage is, 0 at `from` to 1 at `to` (M7-STATION-01): running while its berth has a hull; parked at `from` otherwise and when still. */
+export function boomPose(boom: BoomPart, cues: StationCues): number {
+  if (cues.still || !occupied(boom.berth, cues)) return 0;
+  const u = (((cues.t / boom.seconds) % 1) + 1) % 1;
+  const leg = u < 0.5 ? u * 2 : 2 - u * 2;
+  return leg * leg * (3 - 2 * leg);
+}
+
+/** The direction and length a hose wants (M7-STATION-01): to the side of the hull in its berth, else stowed. */
+export function hoseWanted(hose: HosePart, berth: { readonly x: number; readonly y: number } | undefined, cues: StationCues): { dir: number; length: number } {
+  const hull = cues.hullSize.get(hose.berth);
+  if (berth === undefined || hull === undefined || !occupied(hose.berth, cues)) return { dir: hose.rest, length: hose.stowed };
+  const dx = berth.x - hose.at[0];
+  const dy = berth.y - hose.at[1];
+  const dir = Math.atan2(dx, -dy);
+  return { dir, length: Math.max(hose.stowed, Math.min(hose.reach, Math.hypot(dx, dy) - halfExtent(hull.size, hull.heading, dir))) };
+}
+
 /** A berth as the cues need it: content offsets from the station's centre. */
 export interface CueBerth {
   readonly id: string;
@@ -490,8 +710,9 @@ export interface PlayerAtStation {
   /** Heading and the sprite's size (for how far the clamps reach to its hull). */
   readonly heading: number;
   readonly size: readonly [number, number];
-  /** Where the ship is now (world), for the tugs that push it (M7-STATION-02). */
-  readonly at?: Offset;
+  /** Where the ship is in the world (M7-STATION-01: slits and the scan read it); the berth point when left out. */
+  readonly x?: number;
+  readonly y?: number;
   /** The rock it holds in its jaws (world centre and radius), for a claw that takes rocks. */
   readonly rock?: { readonly x: number; readonly y: number; readonly r: number };
 }
@@ -518,6 +739,7 @@ export function stationCues(
   player: PlayerAtStation | null,
   traffic: readonly { readonly x: number; readonly y: number }[],
   moored: readonly { readonly berth: string; readonly heading: number; readonly size: readonly [number, number] }[] = [],
+  holds: (mark: string) => boolean = () => false,
 ): StationCues {
   const approaching = new Map<string, number>();
   const mooredSet = new Set<string>();
@@ -525,6 +747,8 @@ export function stationCues(
   const clampNeed = new Map<string, number>();
   const clawNeed = new Map<string, number>();
   let rock: StationCues['rock'] = null;
+  const hullSize = new Map<string, { readonly size: readonly [number, number]; readonly heading: number }>();
+  let cuePlayer: CuePlayer | null = null;
   const reachTo = (part: { readonly at: Offset; readonly dir: number } | undefined, berth: CueBerth, heading: number, size: readonly [number, number]): number | undefined => {
     if (!part) return undefined;
     const ux = Math.sin(part.dir);
@@ -533,6 +757,7 @@ export function stationCues(
     return to - halfExtent(size, heading, part.dir);
   };
   const need = (berth: CueBerth, heading: number, size: readonly [number, number]): void => {
+    hullSize.set(berth.id, { size, heading });
     const n = reachTo(kit.clamps.find((c) => c.berth === berth.id), berth, heading, size);
     if (n !== undefined) clampNeed.set(berth.id, n);
     const w = reachTo(kit.claws?.find((c) => c.berth === berth.id && c.grips === 'hull'), berth, heading, size);
@@ -547,6 +772,7 @@ export function stationCues(
   if (player !== null && player.berth !== null) {
     const b = station.berths.find((x) => x.id === player.berth);
     if (b) {
+      if (player.kind !== null) cuePlayer = { berth: b.id, kind: player.kind, phase: player.phase, u: player.u, x: (player.x ?? station.x + b.x) - station.x, y: (player.y ?? station.y + b.y) - station.y, heading: player.heading, size: player.size };
       need(b, player.heading, player.size);
       if (player.rock !== undefined) rock = { berth: b.id, x: player.rock.x - station.x, y: player.rock.y - station.y, r: player.rock.r };
       if (player.kind === 'docked') mooredSet.add(b.id);
@@ -571,5 +797,5 @@ export function stationCues(
       if (Math.hypot(s.x - mx, s.y - my) < 90 || Math.hypot(s.x - station.x - b.x, s.y - station.y - b.y) < depth) approaching.set(b.id, Math.max(approaching.get(b.id) ?? 0, 0.9));
     }
   }
-  return { t, approaching, moored: mooredSet, cleared, clampNeed, clawNeed, rock, still };
+  return { t, approaching, moored: mooredSet, cleared, clampNeed, clawNeed, rock, hullSize, still, player: cuePlayer, holds };
 }

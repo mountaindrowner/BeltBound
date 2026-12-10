@@ -24,10 +24,12 @@ const alphaOf = (r: Raster): string => {
 /**
  * The R5 first pass: every recipe-built station except the Meridian works and the Ninth, every building and drone. The
  * Dock Nine port (M7-STATION-PILOT) and its moving-part layers came later: its generator draws the hub's humstone cells
- * itself (tools/art/dock-nine-port.ts), as the Ninth's does, so it carries no R5 layer. The Foundry port (M7-STATION-02)
- * is the same: its generator sets humstones in the arms' brass collars (tools/art/foundry-port.ts).
+ * itself (tools/art/dock-nine-port.ts), as the Ninth's does, so it carries no R5 layer. The same holds for the later
+ * ports: Crown Watch's beacon cells and Crossing Customs' humstone bar (M7-STATION-01), and the humstones in the Foundry's
+ * brass collars (M7-STATION-02), are drawn by their generators.
  */
-const KEPT = ['station.meridian.', 'station.sanctum.ninth', 'station.union.dock-nine-port', 'station.klykk.foundry-port'];
+const PORTS = ['station.union.dock-nine-port', 'station.union.crown-watch-port', 'station.helix.crossing-customs-port', 'station.klykk.foundry-port'];
+const KEPT = ['station.meridian.', 'station.sanctum.ninth', ...PORTS];
 const world = [...art.recipes.values()].filter((r) => r.kind === 'station' || r.kind === 'building' || r.kind === 'drone');
 const layered = world.filter((r) => !KEPT.some((k) => r.id.startsWith(k)));
 
@@ -52,10 +54,10 @@ describe('Magitech R5 World layer', () => {
       for (let y = 0; y < r.height; y++) for (let x = 0; x < r.width; x++) if (r.alpha(x, y) !== 0 && ramp('magic-violet').has(hex(r.get(x, y)))) n++;
       return n;
     };
-    expect(violet('station.union.dock-nine-port')).toBeGreaterThanOrEqual(12);
-    for (const r of world.filter((x) => x.id.startsWith('station.union.dock-nine-port.'))) expect(violet(r.id), r.id).toBe(0);
-    expect(violet('station.klykk.foundry-port')).toBeGreaterThanOrEqual(12);
-    for (const r of world.filter((x) => x.id.startsWith('station.klykk.foundry-port.'))) expect(violet(r.id), r.id).toBe(0);
+    for (const port of PORTS) {
+      expect(violet(port), port).toBeGreaterThanOrEqual(12);
+      for (const r of world.filter((x) => x.id.startsWith(`${port}.`))) expect(violet(r.id), r.id).toBe(0);
+    }
   });
 
   it('only recolours the object\'s own cells: the alpha mask is the same with and without the layer', () => {

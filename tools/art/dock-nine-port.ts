@@ -1,5 +1,5 @@
 import { DOCK_NINE } from '../../src/render/station-life.ts';
-import { FLAT, hash, key, norm3, Painter, type Emit } from './lib/port-paint.ts';
+import { FLAT, ball, emit, fresh, glow, hash, hazard, key, line, norm3, plate, put, set, shade, truss, tube } from './lib/port-paint.ts';
 
 /**
  * Draws Dock Nine as a port (M7-STATION-PILOT, `station.union.dock-nine-port`): the owner asked for stations "much
@@ -14,13 +14,11 @@ import { FLAT, hash, key, norm3, Painter, type Emit } from './lib/port-paint.ts'
  * writes the parts: the hangar roof (drawn again over a ship in a bay), the roller door, a clamp head, the crane
  * bridge, its trolley, a container and the radar dish.
  *
- * Same method as tools/art/sanctum-ninth.ts, through the shared painter (tools/art/lib/port-paint.ts): per pixel a
- * ramp, a normal, a tone offset or a fixed glowing tone, lit once from the upper left and written as an indexed recipe. No randomness (wear comes from a fixed hash), no
- * external input. Candidate art. Usage: node tools/art/dock-nine-port.ts
+ * Same method as tools/art/sanctum-ninth.ts, through the shared port painter (tools/art/lib/port-paint.ts): per pixel a
+ * ramp, a normal, a tone offset or a fixed glowing tone, lit once from the upper left and written as an indexed
+ * recipe. No randomness (wear comes from a fixed hash), no external input. Candidate art. Usage: node
+ * tools/art/dock-nine-port.ts
  */
-
-const P = new Painter();
-const { set, shade, glow, line, plate, ball, truss, tube, hazard } = P;
 
 // ---------------------------------------------------------------- the body
 const D = DOCK_NINE;
@@ -444,9 +442,6 @@ function drawRadar(): void {
   glow(10, 3, 'coolant-teal', 4);
 }
 
-// ---------------------------------------------------------------- write
-const emit = (o: Omit<Emit, 'manufacturer'>): void => P.emit({ ...o, manufacturer: 'union' });
-
 const BY = 'Drawn by tools/art/dock-nine-port.ts (M7-STATION-PILOT); moves in src/render/station-life.ts.';
 
 drawBody();
@@ -469,44 +464,44 @@ drawBody();
 }
 {
   // The roof part: the body's roof pixels again, drawn over a ship in a bay.
-  const body = P.take();
+  const body = fresh();
   const { x0, x1, y0 } = D.block;
   for (let y = y0; y < D.doorY0; y++) for (let x = x0; x <= x1; x++) {
     const p = body.get(key(x, y));
-    if (p) P.px.set(key(x - x0, y - y0), p);
+    if (p) put(x - x0, y - y0, p);
   }
   emit({ id: 'station.union.dock-nine-port.roof', file: 'dock-nine-port.roof.json', description: `Dock Nine's hangar roof (M7-STATION-PILOT): the body's roof pixels again, drawn over a ship in a bay so it goes in under it. Pivot at its top-left corner. ${BY}`, x0: 0, y0: 0, w: x1 - x0 + 1, h: D.doorY0 - y0, pivot: [0, 0], outline: false });
 }
 {
-  P.reset();
+  fresh();
   const w = D.bays[0]!.x1 - D.bays[0]!.x0;
   const h = D.doorY1 - D.doorY0 + 1;
   drawDoor(w, h);
   emit({ id: 'station.union.dock-nine-port.door', file: 'dock-nine-port.door.json', description: `Dock Nine's roller door (M7-STATION-PILOT): steel slats with a striped foot; it rolls up under the roof as a ship comes to its bay. Pivot at its top-left corner. ${BY}`, x0: 0, y0: 0, w, h, pivot: [0, 0], outline: false });
 }
 {
-  P.reset();
+  fresh();
   drawClamp();
   emit({ id: 'station.union.dock-nine-port.clamp', file: 'dock-nine-port.clamp.json', description: `Dock Nine's clamp head (M7-STATION-PILOT): a jaw with a red lock lamp, facing north; its ram is drawn live from the mount. Pivot at the ram's end. ${BY}`, x0: -1, y0: -1, w: 12, h: 10, pivot: [6, 9], outline: true });
 }
 {
-  P.reset();
+  fresh();
   const h = D.yard.y1 - D.yard.y0 + 10;
   drawCrane(h);
   emit({ id: 'station.union.dock-nine-port.crane', file: 'dock-nine-port.crane.json', description: `Dock Nine's yard crane bridge (M7-STATION-PILOT): two ochre girders across the container yard with a cab; it runs along the rails. Pivot at its north end, middle. ${BY}`, x0: -1, y0: -1, w: 10, h: h + 2, pivot: [5, 1], outline: true });
 }
 {
-  P.reset();
+  fresh();
   drawTrolley();
   emit({ id: 'station.union.dock-nine-port.trolley', file: 'dock-nine-port.trolley.json', description: `Dock Nine's crane trolley (M7-STATION-PILOT): the hoist that runs along the bridge. Pivot at its centre. ${BY}`, x0: -1, y0: -1, w: 14, h: 10, pivot: [7, 5], outline: true });
 }
 {
-  P.reset();
+  fresh();
   drawBox();
   emit({ id: 'station.union.dock-nine-port.box', file: 'dock-nine-port.box.json', description: `A container the yard crane carries (M7-STATION-PILOT). Pivot at its centre. ${BY}`, x0: -1, y0: -1, w: 8, h: 12, pivot: [4, 6], outline: true });
 }
 {
-  P.reset();
+  fresh();
   drawRadar();
   emit({ id: 'station.union.dock-nine-port.radar', file: 'dock-nine-port.radar.json', description: `Dock Nine's traffic radar (M7-STATION-PILOT): a slotted antenna on an ochre hub; it turns live. Pivot at the hub. ${BY}`, x0: -1, y0: -1, w: 23, h: 9, pivot: [12, 5], outline: true });
 }

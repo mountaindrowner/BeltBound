@@ -1,0 +1,50 @@
+{
+  "id": "station.union.crown-watch-port.window",
+  "assetVersion": 1,
+  "kind": "station",
+  "approval": "candidate",
+  "description": "Banda's window lit (M7-STATION-01): warm glass with her desk and a stack of filings; it lights as you dock at Crown Watch and stays lit while you are there. Pivot at its top-left corner. Drawn by tools/art/crown-watch-port.ts (M7-STATION-01); moves in src/render/ports/crown-watch.ts.",
+  "forward": "north",
+  "manufacturer": "union",
+  "size": [
+    48,
+    6
+  ],
+  "pivot": [
+    0,
+    0
+  ],
+  "mirror": false,
+  "outline": null,
+  "legend": {
+    "A": {
+      "ramp": "industrial-ochre",
+      "tone": 4,
+      "shade": "flat"
+    },
+    "B": {
+      "ramp": "steel",
+      "tone": 1,
+      "shade": "flat"
+    },
+    "C": {
+      "ramp": "industrial-ochre",
+      "tone": 3,
+      "shade": "flat"
+    },
+    "D": {
+      "ramp": "industrial-ochre",
+      "tone": 1,
+      "shade": "flat"
+    }
+  },
+  "rows": [
+    "................................................",
+    ".AAAAAAABAAAAAAABAAAAAAABAAAAAAABAAAAAAABAAAAAA.",
+    ".CCCCCCCBCCCCCCCBCCDCCCCBCCCCCCCBCCCCCCCBCCCCCC.",
+    ".CCCCCCCBCCCCCCCBCDDDCCCBCCCCCCDBCCCCCCCBCCCCCC.",
+    ".CCCCCCCBCCCCCCCBCCCCCCCBCCCCCDDBCCCCCCCBCCCCCC.",
+    "................................................"
+  ],
+  "anchors": []
+}
