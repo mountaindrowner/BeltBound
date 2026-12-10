@@ -174,3 +174,11 @@ out the Worldbreaker yet.
 3. **Today the Worldbreaker is only handed over at the end of the campaign, so rock capture would be after-the-story
    play. Should it become a fourth choice in chapter 7's capital project (beside the Forge Ark, Leviathan and
    Mothership)?** Suggested answer: yes, so the feature is played in chapters 7 and 8 as well as after the ending.
+
+## Ideas from a second draft (lead, 2026-12-10)
+
+A first attempt at this paper, thought lost to a container restart, also finished (local branch `m7-worldbreaker-01`, commit 80743ee, not merged: same file). Ideas from it worth keeping for the build:
+- **Sealed cores:** some rocks hide a core that only a deep scan finds; the core comes out as existing goods when the rock is sold whole, and each core can be taken once (about 15 a sector), so it cannot become a money loop.
+- **A Lurker in disguise:** gripping a boulder can wake a rock-mimic Lurker (the M6 fauna), once boulders are allowed.
+- **Mooring:** a moored rock is a deposit only in the first version (no extra building sockets past the claim's 8, 16 and 24).
+- **Trying it early:** a Workshop test run in a real sector with a station and the claim, if the Worldbreaker stays a late reward.
