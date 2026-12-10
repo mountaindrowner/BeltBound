@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { z } from 'zod';
-import type { LifeMove, RegistryLife, RegistryLifePart } from '../../../src/render/asset-registry.ts';
+import { LIFE_MODES, type LifeMove, type RegistryLife, type RegistryLifeModePose, type RegistryLifePart, type RegistryLifeVent } from '../../../src/render/asset-registry.ts';
 import type { PaletteSlot } from './sprite-light.ts';
 import { Raster } from './raster.ts';
 
@@ -22,6 +22,27 @@ import { Raster } from './raster.ts';
 const px = z.number().int().min(-3).max(3);
 const moveSchema = z.strictObject({ dx: px.optional(), dy: px.optional(), lean: px.optional(), sweep: px.optional(), flare: z.number().int().min(0).max(2).optional() });
 type Move = z.infer<typeof moveSchema>;
+/** A mode's held pose (v2), with an optional pulse held for the top of a wave while the mode is in. */
+const modePoseSchema = z.strictObject({
+  dx: px.optional(),
+  dy: px.optional(),
+  lean: px.optional(),
+  sweep: px.optional(),
+  flare: z.number().int().min(0).max(2).optional(),
+  pulse: z.strictObject({ move: moveSchema, periodMs: z.number().int().min(300).max(8000) }).optional(),
+});
+type ModePose = z.infer<typeof modePoseSchema>;
+const modesSchema = z.strictObject({
+  warp: modePoseSchema.optional(),
+  dock: modePoseSchema.optional(),
+  mining: modePoseSchema.optional(),
+  scan: modePoseSchema.optional(),
+  combat: modePoseSchema.optional(),
+  cruise: modePoseSchema.optional(),
+  park: modePoseSchema.optional(),
+});
+/** A thruster vent (v2): a pixel of the part in the hull's grid and the way its puff blows. */
+const ventSchema = z.strictObject({ at: z.tuple([z.number().int(), z.number().int()]), dir: z.enum(['left', 'right', 'fore', 'aft']), size: z.number().int().min(1).max(3).optional() });
 
 /** An inclusive box [x0, y0, x1, y1] of the hull's grid; it may reach 8 px past the grid to take kit pixels. */
 const box = z.tuple([z.number().int().min(-8), z.number().int().min(-8), z.number().int(), z.number().int()]);
@@ -61,6 +82,20 @@ const partSchema = z.strictObject({
   recoil: moveSchema.optional(),
   hit: z.number().int().min(0).max(3).optional(),
   idle: z.strictObject({ move: moveSchema, periodMs: z.number().int().min(800).max(8000), phase: z.number().min(0).max(1) }).optional(),
+  // Ship life v2 (M7-SHIP-LIFE-V2, docs/design/ship-life/motion-vocabulary.md): every one optional, so a v1 manifest is unchanged.
+  vector: moveSchema.optional(),
+  heat: moveSchema.optional(),
+  cargo: moveSchema.optional(),
+  ward: moveSchema.optional(),
+  launch: moveSchema.optional(),
+  cast: moveSchema.optional(),
+  dodge: moveSchema.optional(),
+  /** Pixels of a rock shudder (default: its hit). */
+  bump: z.number().int().min(0).max(3).optional(),
+  /** A flare opens only the last rows of the part (its mouth). */
+  flareRows: z.number().int().min(1).max(8).optional(),
+  modes: modesSchema.optional(),
+  vents: z.array(ventSchema).min(1).max(4).optional(),
 });
 type PartSpec = z.infer<typeof partSchema>;
 
@@ -77,6 +112,9 @@ export const lifeManifestSchema = z.strictObject({
     stick: z.number().min(0).max(0.45),
     turnFull: z.number().min(0.3).max(8),
     accelFull: z.number().min(10).max(2000),
+    /** v2 modes: how long a mode change takes and how far it swings past its mark (default from hz and damping). */
+    modeMs: z.number().int().min(120).max(2000).optional(),
+    settle: z.number().min(0).max(0.9).optional(),
   }),
   /** In pixel priority order: a pixel inside two parts' rects goes to the earlier one. */
   parts: z.array(partSchema).min(1).max(15),
@@ -85,6 +123,11 @@ export type LifeManifest = z.infer<typeof lifeManifestSchema>;
 
 /** At most this many parts per sprite, the core included (README budget: 16). */
 export const LIFE_MAX_PARTS = 16;
+/** At most this many thruster vents per sprite (v2). */
+export const LIFE_MAX_VENTS = 12;
+/** Default mode timing from the maker's spring: stiff makers shift fast, soft ones slowly; underdamped ones swing past. */
+export const modeMsOf = (hz: number): number => Math.round(Math.min(1200, Math.max(200, 900 / Math.sqrt(hz))));
+export const settleOf = (damping: number): number => (damping < 0.5 ? 0.6 : 0.3);
 
 export interface LifeSource {
   readonly id: string;
@@ -131,9 +174,13 @@ interface Resolved {
   readonly rects: readonly { readonly b: readonly [number, number, number, number]; readonly ramps: readonly string[] | null }[];
   readonly pivot: readonly [number, number];
   readonly mirrored: boolean;
+  /** Its vents in the hull's grid (mirrored with the part). */
+  readonly vents: readonly { readonly at: readonly [number, number]; readonly dir: RegistryLifeVent['dir']; readonly size: number }[];
 }
 
-const MOVE_KEYS = ['surge', 'brake', 'turn', 'strafe', 'dock', 'damage', 'boost', 'recoil'] as const;
+const FLIP: Readonly<Record<RegistryLifeVent['dir'], RegistryLifeVent['dir']>> = { left: 'right', right: 'left', fore: 'fore', aft: 'aft' };
+
+const MOVE_KEYS = ['surge', 'brake', 'turn', 'strafe', 'dock', 'damage', 'boost', 'recoil', 'vector', 'heat', 'cargo', 'ward', 'launch', 'cast', 'dodge'] as const;
 const addMove = (a: Move | undefined, b: Move | undefined): Move | undefined =>
   !a ? b : !b ? a : { dx: (a.dx ?? 0) + (b.dx ?? 0), dy: (a.dy ?? 0) + (b.dy ?? 0), lean: (a.lean ?? 0) + (b.lean ?? 0), sweep: (a.sweep ?? 0) + (b.sweep ?? 0), flare: (a.flare ?? 0) + (b.flare ?? 0) };
 
@@ -157,10 +204,34 @@ export function mergeRiders(parts: readonly PartSpec[], errors: string[], where:
       if (v) merged[k] = v;
     }
     merged.hit = Math.max(lead.hit ?? 0, p.hit ?? 0);
+    if (lead.bump !== undefined || p.bump !== undefined) merged.bump = Math.max(lead.bump ?? 0, p.bump ?? 0);
     const idle = p.idle ?? lead.idle;
     if (idle) merged.idle = idle;
+    // A rider holds its lead's mode poses too, plus its own (its own pulse, else the lead's).
+    if (lead.modes || p.modes) {
+      const modes: Partial<Record<(typeof LIFE_MODES)[number], ModePose>> = {};
+      for (const m of LIFE_MODES) {
+        const a = lead.modes?.[m];
+        const b = p.modes?.[m];
+        if (!a && !b) continue;
+        const sum = addMove(a ? stripPulse(a) : undefined, b ? stripPulse(b) : undefined) ?? {};
+        const pulse = b?.pulse ?? a?.pulse;
+        modes[m] = pulse ? { ...sum, pulse } : sum;
+      }
+      merged.modes = modes;
+    }
     return merged;
   });
+}
+
+function stripPulse(m: ModePose): Move {
+  const out: Move = {};
+  if (m.dx !== undefined) out.dx = m.dx;
+  if (m.dy !== undefined) out.dy = m.dy;
+  if (m.lean !== undefined) out.lean = m.lean;
+  if (m.sweep !== undefined) out.sweep = m.sweep;
+  if (m.flare !== undefined) out.flare = m.flare;
+  return out;
 }
 
 /** The manifest's parts with their mirrors (right after each), in the hull's grid. */
@@ -169,10 +240,12 @@ function resolveParts(m: LifeManifest, hullWidth: number): Resolved[] {
   for (const p of mergeRiders(m.parts, [], m.hull)) {
     const rects = p.rects.map((r) => (Array.isArray(r) ? { b: r as readonly [number, number, number, number], ramps: p.ramps ?? null } : { b: r.at as readonly [number, number, number, number], ramps: r.ramps }));
     const pivot = p.pivot ?? [0, 0];
-    out.push({ spec: p, id: p.id, rects, pivot, mirrored: false });
+    const vents = (p.vents ?? []).map((v) => ({ at: v.at, dir: v.dir, size: v.size ?? 2 }));
+    out.push({ spec: p, id: p.id, rects, pivot, mirrored: false, vents });
     if (p.mirror) {
       const flip = rects.map((r) => ({ b: [hullWidth - 1 - r.b[2], r.b[1], hullWidth - 1 - r.b[0], r.b[3]] as const, ramps: r.ramps }));
-      out.push({ spec: p, id: p.mirror, rects: flip, pivot: [hullWidth - pivot[0], pivot[1]], mirrored: true });
+      const flipVents = vents.map((v) => ({ at: [hullWidth - 1 - v.at[0], v.at[1]] as const, dir: FLIP[v.dir], size: v.size }));
+      out.push({ spec: p, id: p.mirror, rects: flip, pivot: [hullWidth - pivot[0], pivot[1]], mirrored: true, vents: flipVents });
     }
   }
   return out;
@@ -261,6 +334,14 @@ export function buildShipLife(manifests: readonly LifeManifest[], sources: reado
         for (const [k, n] of Object.entries(v)) if (Math.abs(n ?? 0) > max) errors.push(`ship-life ${m.hull} ${p.id}: ${key}.${k} ${n} is over its max ${max}`);
       }
       if ((p.hit ?? 0) > max) errors.push(`ship-life ${m.hull} ${p.id}: hit ${p.hit} is over its max ${max}`);
+      if ((p.bump ?? 0) > max) errors.push(`ship-life ${m.hull} ${p.id}: bump ${p.bump} is over its max ${max}`);
+      for (const mode of LIFE_MODES) {
+        const pose = p.modes?.[mode];
+        if (!pose) continue;
+        // A mode's pose with its pulse on top stays inside the part's max (the ward extents count on it).
+        const top = addMove(stripPulse(pose), pose.pulse?.move) ?? {};
+        for (const v of [stripPulse(pose), top]) for (const [k, n] of Object.entries(v)) if (Math.abs(n ?? 0) > max) errors.push(`ship-life ${m.hull} ${p.id}: modes.${mode}.${k} ${n} is over its max ${max}`);
+      }
       for (const r of p.rects) {
         const b = Array.isArray(r) ? r : r.at;
         if (b[0] > b[2] || b[1] > b[3]) errors.push(`ship-life ${m.hull} ${p.id}: empty rect ${JSON.stringify(b)}`);
@@ -271,6 +352,7 @@ export function buildShipLife(manifests: readonly LifeManifest[], sources: reado
       for (const r of allRamps) if (!known.has(r)) errors.push(`ship-life ${m.hull} ${p.id}: unknown ramp ${r}`);
     }
     if (m.parts.reduce((n, p) => n + (p.mirror ? 2 : 1), 1) > LIFE_MAX_PARTS) errors.push(`ship-life ${m.hull}: more than ${LIFE_MAX_PARTS} parts`);
+    if (m.parts.reduce((n, p) => n + (p.vents?.length ?? 0) * (p.mirror ? 2 : 1), 0) > LIFE_MAX_VENTS) errors.push(`ship-life ${m.hull}: more than ${LIFE_MAX_VENTS} vents`);
   }
   for (const s of sources) {
     const m = byHull.get(s.hull);
@@ -281,6 +363,7 @@ export function buildShipLife(manifests: readonly LifeManifest[], sources: reado
     const owner = cutOwners(s.raster, offset, parts, slots);
     const { width: w, height: h } = s.raster;
     const out: RegistryLifePart[] = [];
+    const vents: RegistryLifeVent[] = [];
     const all = [...parts.map((p) => ({ p, id: p.id })), { p: null, id: 'core' }];
     all.forEach(({ p, id }, k) => {
       let x0 = Infinity;
@@ -316,7 +399,7 @@ export function buildShipLife(manifests: readonly LifeManifest[], sources: reado
       const frame = `life.${s.id}.${id}`;
       frames.set(frame, { colour, light });
       if (p === null) {
-        out.push({ id, frame, x: x0, y: y0, w: fw, h: fh, z: 0, pivot: [s.pivot[0], s.pivot[1]], reach: [1, 1], max: 1, lagMs: 0, gap: 'none', surge: null, brake: null, turn: null, strafe: null, dock: null, damage: null, boost: null, recoil: null, hit: 0, idle: null });
+        out.push({ id, frame, x: x0, y: y0, w: fw, h: fh, z: 0, pivot: [s.pivot[0], s.pivot[1]], reach: [1, 1], max: 1, lagMs: 0, gap: 'none', surge: null, brake: null, turn: null, strafe: null, damage: null, vector: null, heat: null, cargo: null, ward: null, boost: null, recoil: null, hit: 0, launch: null, cast: null, dodge: null, bump: 0, idle: null, modes: LIFE_MODES.map(() => null), flareRows: 0 });
         return;
       }
       const spec = p.spec;
@@ -331,6 +414,23 @@ export function buildShipLife(manifests: readonly LifeManifest[], sources: reado
       const plain = (v: Move | undefined): LifeMove | null => (p.mirrored ? mirrorPlain(vec(v)) : vec(v));
       const signed = (v: Move | undefined): LifeMove | null => (p.mirrored ? mirrorSigned(vec(v)) : vec(v));
       const idle = spec.idle ? { move: plain(spec.idle.move)!, periodMs: spec.idle.periodMs, phase: p.mirrored ? (spec.idle.phase + (spec.mirrorPhase ?? 0.5)) % 1 : spec.idle.phase } : null;
+      // Modes: the authored pose (a v1 manifest's `dock` move is its dock mode); mirrored plainly, pulses too.
+      const modes = LIFE_MODES.map((mode): RegistryLifeModePose | null => {
+        const pose: ModePose | undefined = spec.modes?.[mode] ?? (mode === 'dock' ? spec.dock : undefined);
+        if (!pose) return null;
+        return { move: plain(stripPulse(pose))!, pulse: pose.pulse ? { move: plain(pose.pulse.move)!, periodMs: pose.pulse.periodMs } : null };
+      });
+      for (const v of p.vents) {
+        const vx = v.at[0] + offset[0];
+        const vy = v.at[1] + offset[1];
+        const at = vx >= 0 && vy >= 0 && vx < w && vy < h ? owner[vy * w + vx]! : -1;
+        // A vent sits on its own part's pixels (on the bare hull; a kit may cover it on a loadout).
+        if (at !== k) {
+          if (s.id === s.hull) errors.push(`ship-life ${s.hull} ${id}: vent at ${v.at.join(',')} is not on the part`);
+          continue;
+        }
+        vents.push({ part: id, x: vx, y: vy, dir: v.dir, size: v.size });
+      }
       out.push({
         id,
         frame,
@@ -348,13 +448,22 @@ export function buildShipLife(manifests: readonly LifeManifest[], sources: reado
         brake: plain(spec.brake),
         turn: signed(spec.turn),
         strafe: signed(spec.strafe),
-        dock: plain(spec.dock),
         // Damage hangs the authored side only (one broken thing, not a symmetric droop).
         damage: p.mirrored ? null : vec(spec.damage),
+        vector: signed(spec.vector),
+        heat: plain(spec.heat),
+        cargo: plain(spec.cargo),
+        ward: plain(spec.ward),
         boost: plain(spec.boost),
         recoil: plain(spec.recoil),
         hit: spec.hit ?? 0,
+        launch: plain(spec.launch),
+        cast: plain(spec.cast),
+        dodge: signed(spec.dodge),
+        bump: spec.bump ?? spec.hit ?? 0,
         idle,
+        modes,
+        flareRows: spec.flareRows ?? 0,
       });
     });
     // A rider leans and sweeps on its lead's reach, so their rows and columns shift together.
@@ -381,7 +490,8 @@ export function buildShipLife(manifests: readonly LifeManifest[], sources: reado
     }
     if (opaque !== owned) errors.push(`ship-life ${s.id}: ${opaque - owned} pixels belong to no part`);
     if (h <= 0) errors.push(`ship-life ${s.id}: empty sprite`);
-    life.set(s.id, { feel: { hz: m.feel.hz, damping: m.feel.damping, hold: m.feel.hold, stick: m.feel.stick, turnFull: m.feel.turnFull, accelFull: m.feel.accelFull }, pad, parts: out });
+    const feel = m.feel;
+    life.set(s.id, { feel: { hz: feel.hz, damping: feel.damping, hold: feel.hold, stick: feel.stick, turnFull: feel.turnFull, accelFull: feel.accelFull, modeMs: feel.modeMs ?? modeMsOf(feel.hz), settle: feel.settle ?? settleOf(feel.damping) }, pad, parts: out, vents });
   }
   return { life, frames, manifests: byHull, errors };
 }

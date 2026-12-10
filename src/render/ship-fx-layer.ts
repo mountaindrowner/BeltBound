@@ -21,7 +21,8 @@ import {
   type PlumeCells,
 } from './ship-fx.ts';
 import { choosePose, lampOn, recoilOffset, REST_ANIM, shiftAt, stepAnim, type AnimMemory } from './ship-anim.ts';
-import { atRest, composeLife, createLife, lifeOwners, lifePaint, lifeShifts, poseKey, restLife, stepLife, type LifeLayer, type LifePaint, type LifeState } from './ship-life.ts';
+import { atRest, composeLife, createLife, forEachPuff, lifeMode, lifeOwners, lifePaint, lifePixelShift, lifeShifts, ownerNear, poseKey, puffCount, restLife, startMode, stepLife, VENT_DIR, type LifeCues, type LifeLayer, type LifePaint, type LifeState } from './ship-life.ts';
+import type { LifeModeName } from './asset-registry.ts';
 import { MAGIC_FIRE, PRISM, type MagicKind } from './magic-palette.ts';
 import { plotLine } from './magic-shapes.ts';
 import { ShipMagicPieces } from './ship-magic-layer.ts';
@@ -79,6 +80,8 @@ export interface ShipFrame {
   readonly hitFrom?: number | null;
   /** Ship life (M7-SHIP-LIFE): the heading before quantising, for a smooth turn rate (else `heading`). */
   readonly rawHeading?: number;
+  /** Ship life v2 (M7-SHIP-LIFE-V2): what else the scene knows (heat, cargo, Arcshell, modes, this frame's events). */
+  readonly life?: LifeCues;
 }
 
 /** What a ship sprite should show: atlas key and frame (undefined for a whole-texture look) and its origin. */
@@ -488,6 +491,10 @@ export class ShipFx {
   private lifeKey: string | null = null;
   private lifeKeyVersion = -1;
   private lifeKeyVariant: string | null = null;
+  /** Puff tones (M7-SHIP-LIFE-V2): the engine ramp's light, mid and dark (the magic fire's ramp on a magic ship). */
+  private readonly puffTones: readonly number[];
+  /** Which part owns the pixel under each mount asked about (guns, nozzles, ports), found once. */
+  private readonly mountOwners = new Map<number, number>();
 
   constructor(scene: Phaser.Scene, layer: ShipFxLayer, spriteId: string, meta: RegistrySprite, below: Phaser.GameObjects.GameObject, magic: ShipMagic | null = null) {
     this.spriteId = spriteId;
@@ -503,6 +510,7 @@ export class ShipFx {
     this.wakeGlint = magic?.glint ?? true;
     this.wakeBackground = magic?.background ?? false;
     this.ownTones = { light: hexToInt(this.engine.colours[3]), mid: hexToInt(this.engine.colours[2]) };
+    this.puffTones = [hexToInt(this.engine.colours[3]), hexToInt(this.engine.colours[2]), hexToInt(this.engine.colours[1])];
     this.plumeLens = this.engine.nozzles.map(() => 0);
     this.plumeKey = layer.plumeTexture(spriteId, this.engine, fire);
     const make = (): Phaser.GameObjects.Image => {
@@ -580,7 +588,7 @@ export class ShipFx {
       const own = i === 0 ? fl : flicker(e.flicker, e.flickerMs, e.seed + i * 7919, s.nowMs, s.reducedMotion);
       const len = plumeLength(e, n.scale, throttle, boost.length, own.length);
       this.plumeLens[i] = len;
-      const moved = shiftAt(pose, n.x, n.y);
+      const moved = this.shiftOf(n.x, n.y);
       const off = rotateAnchor(n.x + moved.dx, n.y + moved.dy, s.heading);
       if (len > 0) img.setFrame(`${Math.min(len, maxPlume(e))}.${own.frame}.${boost.hot ? 1 : 0}`);
       else if (e.idleGlow > 0 && !s.dead && s.visible && stage < 2) img.setFrame('i');
@@ -611,6 +619,8 @@ export class ShipFx {
 
     // Damage: smoke and gas from the damaged side, sparks from embers; dead ships shed a little debris.
     if (s.visible) this.drawDamage(g, s, stage);
+    // Thruster puffs from the parts' own vents (M7-SHIP-LIFE-V2): information, so drawn under Reduce motion too.
+    if (this.life && s.visible && !s.dead) this.drawPuffs(g, s);
     // The running lamp (M6-SHIP-ANIM-01): one pixel at each emission anchor, in the family's rhythm; out with the lights.
     if (this.anim && s.visible && !s.dead && !out && lampOn(this.anim.lamp.blink, this.anim.lamp.periodMs, e.seed, s.nowMs, s.reducedMotion)) {
       const lamp = hexToInt(this.anim.lamp.colour);
@@ -671,6 +681,8 @@ export class ShipFx {
         dtMs: frame.dtMs,
         seed: this.engine.seed,
         reducedMotion: frame.reducedMotion,
+        speedShare: frame.share,
+        ...frame.life,
       });
     }
     this.shotAt = null;
@@ -688,7 +700,56 @@ export class ShipFx {
 
   /** A ship-local mount point moved with its part in this pose (for guns drawn as their own sprites). */
   mountShift(x: number, y: number): { dx: number; dy: number } {
-    return shiftAt(this.pose, x, y);
+    return this.shiftOf(x, y);
+  }
+
+  /**
+   * How a pivot-relative point moves in this pose. A living hull (M7-SHIP-LIFE-V2) moves it exactly as the pixel of
+   * the part under it (lean, sweep and flare included), so a gun stays seated on its moving part; else the pose's rects.
+   */
+  private shiftOf(x: number, y: number): { dx: number; dy: number } {
+    if (!this.life || !this.lifeSheet || !this.lifePose) return shiftAt(this.pose, x, y);
+    const px = Math.floor(this.meta.pivot[0] + x);
+    const py = Math.floor(this.meta.pivot[1] + y);
+    const key = py * 4096 + px;
+    let n = this.mountOwners.get(key);
+    if (n === undefined) {
+      n = ownerNear(this.lifeSheet.owner, this.lifeSheet.size, px, py);
+      this.mountOwners.set(key, n);
+    }
+    return n < 0 ? shiftAt(this.pose, x, y) : lifePixelShift(this.life, n, px, py);
+  }
+
+  /** The puffs (M7-SHIP-LIFE-V2): each cell a palette pixel of the engine's own ramp (its magic fire's, on a magic ship). */
+  private drawPuffs(g: Phaser.GameObjects.Graphics, s: ShipFrame): void {
+    const life = this.life!;
+    if (puffCount(life) === 0) return;
+    const tones = this.puffTones;
+    const px = this.meta.pivot[0];
+    const py = this.meta.pivot[1];
+    forEachPuff(life, (vent, vx, vy, cells) => {
+      const [ax, ay] = VENT_DIR[vent.dir];
+      for (let k = 0; k < cells.length; k += 3) {
+        const along = cells[k]!;
+        const across = cells[k + 1]!;
+        // Ship space: along the vent's way, across it (perpendicular), from the vent pixel's centre.
+        const lx = vx + 0.5 + ax * along - ay * across - px;
+        const ly = vy + 0.5 + ay * along + ax * across - py;
+        const o = rotateAnchor(lx, ly, s.heading);
+        g.fillStyle(tones[cells[k + 2]!]!, s.alpha).fillRect(Math.floor(s.x + o.x), Math.floor(s.y + o.y), 1, 1);
+      }
+    });
+  }
+
+
+  /** Ship life v2: start already in a mode (a ship arriving through a lane starts tucked and unfolds). */
+  startLifeMode(mode: LifeModeName): void {
+    if (this.life) startMode(this.life, mode);
+  }
+
+  /** Ship life v2 (QA): the mode shifted to and how many puffs are live. */
+  get lifeNow(): { readonly mode: LifeModeName | null; readonly puffs: number; readonly pose: string } | null {
+    return this.life ? { mode: lifeMode(this.life), puffs: puffCount(this.life), pose: poseKey(this.life) } : null;
   }
 
   /** Start folded for the dock and open up (after undocking). */
@@ -733,7 +794,7 @@ export class ShipFx {
   }
 
   private world(x: number, y: number, s: ShipFrame): { x: number; y: number } {
-    const d = shiftAt(this.pose, x, y);
+    const d = this.shiftOf(x, y);
     const o = rotateAnchor(x + d.dx, y + d.dy, s.heading);
     return { x: Math.round(s.x + o.x), y: Math.round(s.y + o.y) };
   }

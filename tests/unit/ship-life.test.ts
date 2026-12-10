@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import type { RegistryLife, RegistrySprite } from '../../src/render/asset-registry.ts';
-import { atRest, composeLife, createLife, lifeOwners, lifeReach, lifeShifts, stepLife, type LifeInput, type LifeLayer, type LifeState } from '../../src/render/ship-life.ts';
+import { LIFE_MODES, type LifeModeName, type RegistryLife, type RegistrySprite } from '../../src/render/asset-registry.ts';
+import { atRest, composeLife, createLife, forEachPuff, LIFE, lifeMode, lifeOwners, lifeReach, pixelShift, lifeShifts, modeCurve, ownerNear, puffCount, startMode, stepLife, type LifeInput, type LifeLayer, type LifeState } from '../../src/render/ship-life.ts';
 import { buildArt } from '../../tools/art/lib/build.ts';
-import { LIFE_MAX_PARTS } from '../../tools/art/lib/ship-life.ts';
+import { buildShipLife, LIFE_MAX_PARTS, lifeManifestSchema } from '../../tools/art/lib/ship-life.ts';
+import { paletteSlots, spriteLight } from '../../tools/art/lib/sprite-light.ts';
 
 // Ship life (M7-SHIP-LIFE): moving part layers cut at compile time from the hull sprite (tools/art/lib/ship-life.ts),
 // stepped and composed by the render rules the game runs (src/render/ship-life.ts).
@@ -136,5 +137,307 @@ describe('ship life part layers', () => {
     const lean = (s: LifeState): number => s.shown[partIndex(life, 'tail') * 5 + 2]!;
     expect(lean(left)).toBeLessThan(0);
     expect(lean(right)).toBe(-lean(left));
+  });
+});
+
+// Ship life v2 (M7-SHIP-LIFE-V2, docs/design/ship-life/motion-vocabulary.md): modes, new channels, reflexes and puffs.
+const SHOWCASE = ['ship.kestrel.base', 'hull.vela.needle', 'hull.pelagi.manta', 'hull.chantry.taproot'] as const;
+const lifeOf = (id: string): RegistryLife => registry.sprites[id]!.life!;
+
+/** The cues that wish each mode (cruise and park need flying and waiting, see their own test). */
+const WISH: Partial<Record<LifeModeName, Partial<LifeInput>>> = { warp: { warp: true }, dock: { dock: 1 }, mining: { mining: true }, scan: { scanning: true }, combat: { combat: true } };
+
+/** The pixel a part should show in a mode once reached (its pulse may add to it), clamped as the runtime clamps. */
+function modeTarget(life: RegistryLife, n: number, mode: LifeModeName, pulsed: boolean): number[] {
+  const p = life.parts[n]!;
+  const pose = p.modes[LIFE_MODES.indexOf(mode)];
+  return [0, 1, 2, 3, 4].map((k) => {
+    const v = (pose?.move[k] ?? 0) + (pulsed ? (pose?.pulse?.move[k] ?? 0) : 0);
+    return Math.min(k === 4 ? Math.min(2, p.max) : p.max, Math.max(k === 4 ? 0 : -p.max, Math.round(v)));
+  });
+}
+
+/** Hold a mode's wish `ms`, recording every frame's shown pose. */
+function intoMode(life: RegistryLife, mode: LifeModeName, ms: number, reducedMotion: boolean): { s: LifeState; frames: Int8Array[] } {
+  const s = createLife(life);
+  const frames: Int8Array[] = [];
+  fly(s, ms, () => {
+    frames.push(s.shown.slice());
+    return {};
+  }, { ...still, ...WISH[mode], reducedMotion });
+  frames.push(s.shown.slice());
+  return { s, frames };
+}
+
+describe('ship life v2: modes, channels, reflexes and puffs', () => {
+  it('reaches every mode pose and settles there, on all four ships, with and without Reduce motion', () => {
+    for (const id of SHOWCASE) {
+      const life = lifeOf(id);
+      for (const mode of Object.keys(WISH) as LifeModeName[]) {
+        for (const reduced of [false, true]) {
+          // Long enough for the slowest maker (Taproot: 900 ms plus its lag), short of the idle breath.
+          const { s, frames } = intoMode(life, mode, 1300, reduced);
+          expect(lifeMode(s), `${id} ${mode}`).toBe(mode);
+          life.parts.forEach((p, n) => {
+            if (p.id === 'core') return;
+            const now = [...s.shown.subarray(n * 5, n * 5 + 5)];
+            const pulse = p.modes[LIFE_MODES.indexOf(mode)]?.pulse;
+            const ok = [modeTarget(life, n, mode, false), ...(pulse && !reduced ? [modeTarget(life, n, mode, true)] : [])];
+            expect(ok.map(String), `${id} ${p.id} in ${mode}${reduced ? ' (reduced)' : ''}`).toContain(String(now));
+            if (!reduced) return;
+            // Reduce motion: the pose changes, but never swings past its mark on the way.
+            const goal = modeTarget(life, n, mode, false);
+            for (const f of frames) for (let k = 0; k < 5; k++) {
+              const v = f[n * 5 + k]!;
+              expect(Math.min(0, goal[k]!) <= v && v <= Math.max(0, goal[k]!), `${id} ${p.id} ${mode} k${k} reduced swings to ${v}`).toBe(true);
+            }
+          });
+        }
+      }
+    }
+  });
+
+  it('settles past the mark and back when a maker asks for it (the Kestrel lifts its plates for a fight)', () => {
+    // The curve: eased out, arrived by 65%, a bump between half and the end.
+    expect(modeCurve(0).e).toBe(0);
+    expect(modeCurve(0.65).e).toBeCloseTo(1, 6);
+    expect(modeCurve(1).e).toBe(1);
+    expect(modeCurve(0.4).bump).toBe(0);
+    expect(modeCurve(0.75).bump).toBeCloseTo(1, 6);
+    expect(modeCurve(1).bump).toBe(0);
+    const life = lifeOf('ship.kestrel.base');
+    expect(life.feel.settle).toBeGreaterThan(0.5);
+    let passed = false;
+    for (const mode of Object.keys(WISH) as LifeModeName[]) {
+      const { frames } = intoMode(life, mode, 1300, false);
+      life.parts.forEach((_p, n) => {
+        const goal = modeTarget(life, n, mode, false);
+        for (const f of frames) for (let k = 0; k < 4; k++) if (goal[k] !== 0 && Math.sign(f[n * 5 + k]!) === Math.sign(goal[k]!) && Math.abs(f[n * 5 + k]!) > Math.abs(goal[k]!)) passed = true;
+      });
+    }
+    expect(passed).toBe(true);
+  });
+
+  it('shifts into cruise at speed, parks when long still, and unfolds after a Fold or a lane arrival', () => {
+    const life = lifeOf('ship.kestrel.base');
+    const go = createLife(life);
+    fly(go, 900, (p) => ({ throttle: 1, vy: p.vy - 2, speedShare: 0.9 }));
+    expect(lifeMode(go)).toBe('cruise');
+    const still6 = createLife(life);
+    fly(still6, LIFE.parkAfterMs + 400, () => ({}));
+    expect(lifeMode(still6)).toBe('park');
+    const fold = createLife(life);
+    fly(fold, 50, (p) => ({ fold: p.fold === undefined }));
+    expect(lifeMode(fold)).toBe('warp');
+    fly(fold, LIFE.foldHoldMs + 1200, () => ({ fold: false }));
+    expect(lifeMode(fold)).toBe(null);
+    expect(atRest(fold)).toBe(true);
+    const lane = createLife(life);
+    startMode(lane, 'warp');
+    stepLife(lane, still);
+    expect(lifeMode(lane)).toBe('warp');
+    expect(atRest(lane)).toBe(false);
+    fly(lane, 1300, () => ({}));
+    expect(lifeMode(lane)).toBe(null);
+    expect(atRest(lane)).toBe(true);
+  });
+
+  /** A busy minute: every v2 cue at least once. */
+  const busy = (i: number): Partial<LifeInput> => ({
+    throttle: i % 90 < 40 ? 1 : 0,
+    braking: i % 90 > 60,
+    heading: Math.sin(i / 25) * 1.4,
+    speedShare: (i % 90) / 90,
+    heat: (i % 200) / 200,
+    heatLocked: i % 200 > 185,
+    heatRecovered: i % 200 === 199,
+    cargo: Math.min(1, i / 300),
+    wardCharging: i % 150 > 100,
+    wardBroke: i === 140,
+    mining: i > 200 && i < 260,
+    scanning: i > 270 && i < 300,
+    combat: i > 300,
+    strafeKick: i === 210 ? 1 : 0,
+    strafeReady: i === 260,
+    cast: i === 230,
+    launch: i === 320,
+    dodge: i === 330 ? -1 : 0,
+    bumpFrom: i === 340 ? 0.5 : null,
+    bumpPower: 0.8,
+    flinchFrom: i === 350 ? 2 : null,
+    hitFrom: i === 360 ? -1 : null,
+    shotAt: i % 30 === 0 ? 0 : null,
+    fold: i === 380,
+  });
+
+  it('is deterministic through every v2 channel, reflex, mode and puff', () => {
+    for (const id of SHOWCASE) {
+      const run = (): string[] => {
+        const s = createLife(lifeOf(id));
+        const out: string[] = [];
+        let input = still;
+        for (let i = 0; i < 420; i++) {
+          input = { ...input, ...busy(i) };
+          stepLife(s, input);
+          const puffs: number[] = [];
+          forEachPuff(s, (_v, x, y, cells) => puffs.push(x, y, cells.length));
+          out.push(`${s.shown.join(',')}|${lifeMode(s)}|${puffs.join(',')}`);
+        }
+        return out;
+      };
+      const a = run();
+      expect(run(), id).toEqual(a);
+      // Something moved, and the moves differ over time.
+      expect(new Set(a).size, id).toBeGreaterThan(10);
+    }
+  });
+
+  it('under Reduce motion: reflexes one pixel at most, puffs kept', () => {
+    for (const id of SHOWCASE) {
+      const life = lifeOf(id);
+      const s = createLife(life);
+      let input: LifeInput = { ...still, reducedMotion: true };
+      let puffs = 0;
+      for (let i = 0; i < 240; i++) {
+        input = {
+          ...input,
+          hitFrom: i === 10 ? 0.7 : null,
+          shotAt: i % 20 === 0 ? 0 : null,
+          launch: i === 40,
+          dodge: i === 60 ? 1 : 0,
+          bumpFrom: i === 80 ? 2 : null,
+          flinchFrom: i === 100 ? -2 : null,
+          cast: i === 120,
+          boost: i === 140,
+          strafeKick: i === 160 ? -1 : 0,
+          heatRecovered: i === 180,
+          wardBroke: i === 200,
+        };
+        stepLife(s, input);
+        for (let j = 0; j < s.shown.length; j++) expect(Math.abs(s.shown[j]!), `${id} step ${i}`).toBeLessThanOrEqual(1);
+        puffs = Math.max(puffs, puffCount(s));
+      }
+      if (life.vents.length > 0) expect(puffs, id).toBeGreaterThan(0);
+    }
+  });
+
+  it('puts every vent on its own part, and a puff blows from the side away from a STRAFE', () => {
+    let vents = 0;
+    for (const [id, meta] of living) {
+      const life = meta.life!;
+      const owner = lifeOwners(layersOf(meta), meta.size);
+      for (const v of life.vents) {
+        vents++;
+        const n = owner[v.y * meta.size[0] + v.x]!;
+        // On the bare hull a vent's pixel is its part's; on a loadout a kit may cover it, then it is still the part's nearest.
+        if (n >= 0 && id.startsWith('hull.')) expect(life.parts[n]!.id, `${id} vent ${v.x},${v.y}`).toBe(v.part);
+        expect(life.parts[ownerNear(owner, meta.size, v.x, v.y, 1)]?.id, `${id} vent ${v.x},${v.y}`).toBeDefined();
+      }
+    }
+    expect(vents).toBeGreaterThan(0);
+    const life = lifeOf('hull.vela.needle');
+    const s = createLife(life);
+    stepLife(s, { ...still, strafeKick: 1 });
+    const dirs = new Set<string>();
+    forEachPuff(s, (v) => dirs.add(v.dir));
+    expect([...dirs]).toEqual(['left']);
+  });
+
+  it('keeps guns and tools seated on the part they are mounted on, through every mode', () => {
+    for (const id of ['ship.kestrel.base', 'hull.chantry.taproot']) {
+      const meta = registry.sprites[id]!;
+      const life = meta.life!;
+      const layers = layersOf(meta);
+      const owner = lifeOwners(layers, meta.size);
+      const W = meta.size[0] + life.pad * 2;
+      let moved = 0;
+      for (const mode of Object.keys(WISH) as LifeModeName[]) {
+        const { frames } = intoMode(life, mode, 1300, false);
+        // Every fifth frame of the shift and the pulse.
+        for (let f = 0; f < frames.length; f += 5) {
+          const shown = frames[f]!;
+          const colour = compose(meta, layers, shown);
+          for (const a of meta.anchors) {
+            if (a.type === 'exhaust') continue;
+            const x = Math.floor(meta.pivot[0] + a.x);
+            const y = Math.floor(meta.pivot[1] + a.y);
+            const n = ownerNear(owner, meta.size, x, y);
+            if (n < 0 || life.parts[n]!.id === 'core') continue;
+            const [dx, dy] = pixelShift(life.parts[n]!, shown, n, x, y);
+            if (dx !== 0 || dy !== 0) moved++;
+            // The part's own pixel there moved by the same shift (the gun is still on it).
+            if (owner[y * meta.size[0] + x] !== n) continue;
+            const o = ((y + dy + life.pad) * W + x + dx + life.pad) * 4;
+            expect(colour[o + 3], `${id} ${a.id} in ${mode}`).toBeGreaterThan(0);
+          }
+        }
+      }
+      expect(moved, id).toBeGreaterThan(0);
+    }
+  });
+
+  it('reads hit, bump and near-miss angles as the scene measures them (atan2: 0 is east)', () => {
+    const life = lifeOf('ship.kestrel.base');
+    const n = life.parts.findIndex((p) => p.hit > 0 && p.id !== 'core');
+    const first = (hitFrom: number, heading: number): [number, number] => {
+      const s = createLife(life);
+      const input = { ...still, heading };
+      stepLife(s, { ...input, hitFrom });
+      for (let i = 0; i < 20; i++) {
+        const d: [number, number] = [s.shown[n * 5]!, s.shown[n * 5 + 1]!];
+        if (d[0] !== 0 || d[1] !== 0) return d;
+        stepLife(s, input);
+      }
+      return [0, 0];
+    };
+    // Shot from the east, facing north: knocked west. From the south (y down): knocked forward (toward the nose).
+    expect(first(0, 0)[0]).toBeLessThan(0);
+    expect(first(Math.PI / 2, 0)[1]).toBeLessThan(0);
+    // Facing east, a shot from the east comes at the nose: knocked toward the stern.
+    expect(first(0, Math.PI / 2)[1]).toBeGreaterThan(0);
+  });
+
+  it('covers every mode and pulse in the ward extents (reach within the pad)', () => {
+    for (const [id, meta] of living) {
+      for (const p of meta.life!.parts) {
+        for (const pose of p.modes) {
+          if (!pose) continue;
+          for (let k = 0; k < 4; k++) expect(Math.abs(pose.move[k]! + (pose.pulse?.move[k] ?? 0)), `${id} ${p.id}`).toBeLessThanOrEqual(p.max);
+        }
+        expect(Math.max(lifeReach(p).x, lifeReach(p).y)).toBeLessThanOrEqual(meta.life!.pad);
+      }
+    }
+  });
+
+  it('still loads and animates an old (v1) manifest: its dock move becomes the dock mode, no vents', () => {
+    const v1 = {
+      approval: 'candidate',
+      hull: 'hull.vela.needle',
+      feel: { hz: 6.5, damping: 0.45, hold: 1, stick: 0, turnFull: 2.4, accelFull: 180 },
+      parts: [
+        { id: 'spike', rects: [[13, 0, 18, 6]], z: 1, pivot: [16, 7], max: 1, gap: 'stretch', brake: { dy: 1 }, hit: 1 },
+        { id: 'nozL', rects: [[0, 41, 5, 44]], mirror: 'nozR', with: 'nacL', z: 2, boost: { flare: 1 } },
+        { id: 'pylonL', rects: [[6, 24, 9, 28], [6, 34, 10, 37]], mirror: 'pylonR', with: 'nacL', z: 0, gap: 'stretch' },
+        { id: 'nacL', rects: [[0, 19, 5, 44]], mirror: 'nacR', mirrorLagMs: 30, z: 1, pivot: [3, 30], max: 2, surge: { dy: -1 }, brake: { dx: 1, dy: 1 }, turn: { dx: -1, lean: 1 }, dock: { dx: 1, dy: -1 }, hit: 1, idle: { move: { dy: 1 }, periodMs: 2200, phase: 0 } },
+      ],
+    };
+    const noted = { note: 'v1 Needle', ...v1, feel: { note: 'v1', ...v1.feel }, parts: v1.parts.map((p) => ({ note: p.id, ...p })) };
+    const manifest = lifeManifestSchema.parse(noted);
+    const sprite = art.sprites.get('hull.vela.needle')!;
+    const recipe = art.recipes.get('hull.vela.needle')!;
+    const slots = paletteSlots(art.palette);
+    const built = buildShipLife([manifest], [{ id: sprite.id, hull: sprite.id, raster: sprite.raster, light: spriteLight(sprite.raster, 'ship', slots), pivot: sprite.pivot }], new Map([[recipe.id, { size: recipe.size, pivot: recipe.pivot }]]), slots);
+    expect(built.errors).toEqual([]);
+    const life = built.life.get('hull.vela.needle')!;
+    expect(life.vents).toEqual([]);
+    const nac = life.parts.findIndex((p) => p.id === 'nacL');
+    expect(life.parts[nac]!.modes[LIFE_MODES.indexOf('dock')]?.move).toEqual([1, -1, 0, 0, 0]);
+    const s = createLife(life);
+    fly(s, 1300, () => ({}), { ...still, dock: 1 });
+    expect(lifeMode(s)).toBe('dock');
+    expect([s.shown[nac * 5], s.shown[nac * 5 + 1]]).toEqual([1, -1]);
+    const go = createLife(life);
+    fly(go, 400, (p) => ({ throttle: 1, vy: p.vy - 2.5 }));
+    expect(go.shown[nac * 5 + 1]).toBeLessThan(0);
   });
 });

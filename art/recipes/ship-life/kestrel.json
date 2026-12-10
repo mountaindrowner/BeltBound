@@ -1,20 +1,22 @@
 {
-  "note": "Kestrel (Union Works) ship life, M7-SHIP-LIFE. The hull cut into its own parts (from the v2 showcase, docs/design/ship-life): two outrigger pods with their nozzle bells and vent caps, the strut pairs, the tool forks and the ochre shoulder plates; the rest is the core. Moves are whole pixels at full strength; y runs toward the stern. Candidate art until the owner approves it.",
+  "note": "Kestrel (Union Works, a sturdy work fork) ship life, M7-SHIP-LIFE and v2 M7-SHIP-LIFE-V2 (docs/design/ship-life/motion-vocabulary.md). The hull cut into its own parts (from the v2 showcase, docs/design/ship-life): two outrigger pods with their nozzle bells and vent caps, the strut pairs, the tool forks and the ochre shoulder plates; the rest is the core. v2: the forks close like clamps to mine, the pods brace wide, sag with a full hold and spread for a fight, the caps lift as heat climbs, the plates open while the Arcshell refills, side and retro vents puff. Moves are whole pixels at full strength; y runs toward the stern. Candidate art until the owner approves it.",
   "approval": "candidate",
   "hull": "hull.union.kestrel",
   "feel": {
-    "note": "Union Works: clunky and heavy. A soft spring that swings a pixel too far and clunks back, drawn on twos; the starboard side answers a few frames after the port side.",
+    "note": "Union Works: clunky and heavy. A soft spring that swings a pixel too far and clunks back, drawn on twos; the starboard side answers a few frames after the port side. Mode shifts take about half a second and swing a pixel past.",
     "hz": 2.6,
     "damping": 0.32,
     "hold": 2,
     "stick": 0.1,
     "turnFull": 2.2,
-    "accelFull": 160
+    "accelFull": 160,
+    "modeMs": 480,
+    "settle": 0.65
   },
   "parts": [
     {
       "id": "forkL",
-      "note": "The split tool fork (the recipe's fork part) with its outline, and the cutter laser a loadout mounts on it. Settles a pixel back into the core when braking (stretching from the core, not coming away), slides back under the core to dock, kicks on a shot.",
+      "note": "The split tool fork (the recipe's fork part) with its outline, and the cutter laser a loadout mounts on it. Settles a pixel back into the core when braking (stretching from the core, not coming away), slides back under the core to dock and for a jump, kicks on a shot. Mining: the forks reach two pixels forward and close a pixel toward each other like clamps, chattering as the beam cuts. Combat: they spread a pixel. Scanning: they part and twitch like feelers.",
       "rects": [[12, -8, 17, 8]],
       "mirror": "forkR",
       "mirrorLagMs": 50,
@@ -23,28 +25,39 @@
       "max": 2,
       "gap": "stretch",
       "brake": { "dy": 1 },
-      "dock": { "dy": 2 },
       "recoil": { "dy": 1 },
-      "hit": 1
+      "hit": 1,
+      "modes": {
+        "warp": { "dy": 2 },
+        "dock": { "dy": 2 },
+        "mining": { "dx": 1, "dy": -2, "pulse": { "move": { "dy": 1 }, "periodMs": 320 } },
+        "scan": { "dx": -1, "pulse": { "move": { "dx": 1 }, "periodMs": 700 } },
+        "combat": { "dx": -1 },
+        "cruise": { "dy": 1 }
+      }
     },
     {
       "id": "capL",
-      "note": "The vent cap on top of the pod (the brake ports sit here): rides the pod and sits a pixel back when braking.",
+      "note": "The vent cap on top of the pod (the brake ports sit here): rides the pod and sits a pixel back when braking; lifts a pixel open as heat climbs (and shimmers near the lockout). Its forward vent puffs retro on the brake.",
       "rects": [[0, 17, 7, 19]],
       "mirror": "capR",
       "with": "podL",
       "z": 3,
       "max": 2,
-      "brake": { "dy": 1 }
+      "brake": { "dy": 1 },
+      "heat": { "dy": -1 },
+      "vents": [{ "at": [2, 17], "dir": "fore", "size": 2 }]
     },
     {
       "id": "nozL",
-      "note": "The nozzle bell at the foot of the pod: rides the pod and flares a pixel open each side under thrust and boost.",
+      "note": "The nozzle bell at the foot of the pod: rides the pod; under thrust its mouth (the last two rows) opens a pixel each side (v1 split the whole bell into two lobes); it gimbals a pixel toward a turn under thrust.",
       "rects": [[0, 38, 7, 44]],
       "mirror": "nozR",
       "with": "podL",
       "z": 2,
-      "surge": { "flare": 1 }
+      "flareRows": 2,
+      "surge": { "flare": 1 },
+      "vector": { "dx": 1 }
     },
     {
       "id": "strutL",
@@ -58,7 +71,7 @@
     },
     {
       "id": "podL",
-      "note": "The outrigger pod (the recipe's arm part): the long part that reads most. Pushes two pixels forward under thrust and a pixel back when braking (the owner's wording, 2026-12-09); leans with a turn (its stern swings out of the turn) and slides to the outside; bobs at idle out of step with the other pod; badly damaged, the port pod hangs crooked off its struts.",
+      "note": "The outrigger pod (the recipe's arm part): the long part that reads most. Pushes two pixels forward under thrust and a pixel back when braking (the owner's wording, 2026-12-09); leans with a turn (its stern swings out of the turn) and slides to the outside; rolls away from a STRAFE; bobs at idle out of step with the other pod; sags a pixel with a full hold; badly damaged, the port pod hangs crooked off its struts. Modes: braces wide and back to mine, spreads for a fight, tucks in at cruise and for a jump, folds in and forward to dock, settles at rest. Side vents fore and aft on its outer face.",
       "rects": [[0, 17, 6, 41], { "at": [7, 17, 7, 41], "ramps": ["space-navy"] }],
       "mirror": "podR",
       "mirrorLagMs": 70,
@@ -71,14 +84,28 @@
       "turn": { "dx": -1, "lean": 1 },
       "strafe": { "dx": -1 },
       "boost": { "dy": 1 },
-      "dock": { "dx": 1, "dy": -1 },
+      "cargo": { "dy": 1 },
+      "dodge": { "dx": 1 },
       "damage": { "dy": 1, "lean": -1 },
       "hit": 2,
-      "idle": { "move": { "dy": 1 }, "periodMs": 2800, "phase": 0 }
+      "bump": 2,
+      "idle": { "move": { "dy": 1 }, "periodMs": 2800, "phase": 0 },
+      "modes": {
+        "warp": { "dx": 1, "dy": 1 },
+        "dock": { "dx": 1, "dy": -1 },
+        "mining": { "dx": -1, "dy": 1 },
+        "combat": { "dx": -1 },
+        "cruise": { "dx": 1 },
+        "park": { "dy": 1 }
+      },
+      "vents": [
+        { "at": [0, 21], "dir": "left", "size": 2 },
+        { "at": [0, 37], "dir": "left", "size": 2 }
+      ]
     },
     {
       "id": "plateL",
-      "note": "The ochre plate bolted on each shoulder: it settles a pixel a beat after a boost or a shot and rattles on a hit.",
+      "note": "The ochre plate bolted on each shoulder: it settles a pixel a beat after a boost, a shot or a missile launch and rattles on a hit; it lifts a pixel open (the Arcshell emitter under it) while the shell refills and slams shut if it breaks; it lifts for a fight.",
       "rects": [[8, 10, 14, 18]],
       "ramps": ["industrial-ochre", "space-navy"],
       "mirror": "plateR",
@@ -89,7 +116,12 @@
       "max": 1,
       "boost": { "dy": 1 },
       "recoil": { "dy": 1 },
-      "hit": 1
+      "launch": { "dy": 1 },
+      "ward": { "dx": -1 },
+      "hit": 1,
+      "modes": {
+        "combat": { "dy": -1 }
+      }
     }
   ]
 }

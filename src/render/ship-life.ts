@@ -1,20 +1,30 @@
 /**
- * Ship life (M7-SHIP-LIFE): pure, render-only rules for a hull drawn as its own moving parts. Owner, 2026-12-09:
- * "Like Kestrel, when it slows, it pushes back. If it speeds up, it pushes forward. Having each part of the ship kind
- * of adjusting a little bit. And the ship's being animated as it moves."
+ * Ship life (M7-SHIP-LIFE, v2 M7-SHIP-LIFE-V2): pure, render-only rules for a hull drawn as its own moving parts.
+ * Owner, 2026-12-09: "Like Kestrel, when it slows, it pushes back. If it speeds up, it pushes forward. Having each part
+ * of the ship kind of adjusting a little bit." Owner, 2026-12-10: "think about the feasible reasons why we would need
+ * movement ... turning or accelerating, decelerating, changing shifts or like shifting to sides or propelling itself
+ * ... Make it interesting." The vocabulary: docs/design/ship-life/motion-vocabulary.md.
  *
  * The compiler (tools/art/lib/ship-life.ts) cuts a hull into part layers from its tracked manifest
- * (art/recipes/ship-life/<hull>.json); each part has a hinge and a response profile. Here the scene's own view of the
- * ship (throttle, brake, velocity, heading, hits, shots, boost, docking, hull share) becomes a few smoothed signals,
- * each part follows them on a damped spring stepped at a fixed 60 Hz from the render clock (so the same frames give
- * the same pixels on every device), and the springs are shown as whole-pixel moves: offsets, a row shear for a lean,
- * a column shear for a sweep, a split for a flare. Nothing rotates or resamples; nothing here touches game state.
+ * (art/recipes/ship-life/<hull>.json); each part has a hinge and a response profile. Here what the scene already knows
+ * about the ship becomes four kinds of move:
+ * - continuous responses (surge, brake, turn, thrust vectoring, strafe roll, heat, cargo, the Arcshell refilling, low
+ *   hull): smoothed signals that each part follows on a damped spring stepped at a fixed 60 Hz from the render clock;
+ * - mode shifts (warp, dock, mining, scan, combat, cruise, park): one held pose at a time, entered on an eased curve
+ *   with a settle past the mark, parts arriving in turn by their lag, computed from the render clock alone;
+ * - one-shot reflexes (recoil, missile launch, hit, near miss, rock shudder, spell cast, dodge snap, boost and strafe
+ *   kicks, the Arcshell breaking): spring impulses;
+ * - thruster puffs from vents on the parts (side thrusters, retro, venting), a small fixed pool.
+ * Every shown move is a whole pixel: offsets, a row shear for a lean, a column shear for a sweep, a split for a flare.
+ * Nothing rotates or resamples; nothing here touches game state.
  *
- * Reduce motion: every part holds its rest pose (the hull reads exactly as its sprite).
+ * Reduce motion: the sway of thrust, turns and the idle breath is off; modes still change the pose (eased, no settle,
+ * no pulse) and the held information (heat, cargo, Arcshell, damage) still shows; reflexes shrink to one pixel for a
+ * few frames; the puffs stay (they are information).
  * Cost: the state is preallocated per ship (typed arrays); a step allocates nothing. The layer
- * (src/render/ship-fx-layer.ts) composes a pose into a texture only when it changes, and caches it.
+ * (src/render/ship-fx-layer.ts) composes a pose into a texture only when a shown pixel changes, and caches it.
  */
-import type { LifeMove, RegistryDamage, RegistryLife, RegistryLifePart, RegistryPose } from './asset-registry.ts';
+import { LIFE_MODES, type LifeMove, type RegistryDamage, type RegistryLife, type RegistryLifePart, type RegistryLifeVent, type RegistryPose } from './asset-registry.ts';
 import { decodeDamage, hash3 } from './ship-fx.ts';
 
 /** Tuning (render-only). Times in real milliseconds. */
@@ -29,6 +39,8 @@ export const LIFE = {
   /** Quiet (no thrust, brake or turn) this long before the idle breath starts, and it fades in over `idleRiseMs`. */
   idleAfterMs: 1400,
   idleRiseMs: 900,
+  /** Quiet and still this long before the ship parks (settles on its mounts and breathes slowly). */
+  parkAfterMs: 6000,
   /** Steps of signal history kept for the parts' lag (64 steps: about a second). */
   history: 64,
   /** Kicks (boost, shot, hit) are spring impulses that peak near the profile's pixels. */
@@ -36,16 +48,99 @@ export const LIFE = {
   /** Badly damaged: the hanging part jerks every gap plus up to spread. */
   wobbleGapMs: 1300,
   wobbleSpreadMs: 1400,
+  /** Modes: a wish must hold this long before the ship shifts (warp and Fold shift at once). */
+  modeDwellMs: 140,
+  /** Cruise above this share of top speed, out again below `cruiseOut`. */
+  cruiseIn: 0.75,
+  cruiseOut: 0.55,
+  /** Fold: tucked through the jump and held this long before unfolding. */
+  foldHoldMs: 320,
+  /** Heat: radiators start opening at this share of the bar and are fully open at `heatFull`; they shimmer from `shimmerAt` (or locked out), flicking every `shimmerMs`. */
+  heatFrom: 0.4,
+  heatFull: 0.75,
+  shimmerAt: 0.85,
+  shimmerMs: 90,
+  /** Cargo and the Arcshell vanes follow slowly; the vanes slam shut when the shell breaks. */
+  cargoMs: 260,
+  wardMs: 180,
+  /** A STRAFE kick: held this long, then eased off over `strafeFallMs`. */
+  strafeHoldMs: 160,
+  strafeFallMs: 260,
+  /** A spell cast: rise, hold (two pulses), settle. */
+  castRiseMs: 120,
+  castHoldMs: 480,
+  castFallMs: 320,
+  castPulseMs: 120,
+  /** A rock shudder (and the Arcshell breaking): impulses per 60 Hz step, alternating and shrinking. */
+  shudder: [1.5, 0, 0, 0, -1.1, 0, 0, 0, 0.6] as readonly number[],
+  /** Reduce motion: a reflex shows as one pixel for this many steps. */
+  tinySteps: 5,
+} as const;
+
+/** Thruster puffs (v2): frames of 50 ms; a size-n puff lives n + 1 frames. */
+export const PUFF = {
+  frameMs: 50,
+  cap: 16,
+  /** A turn starts when its signal passes this; a brake when it passes `brakeAt`; hard braking at speed puffs every `retroEveryMs`, at most `retroMax` times. */
+  turnAt: 0.35,
+  brakeAt: 0.3,
+  hardBrakeAt: 0.8,
+  hardSpeed: 0.3,
+  retroEveryMs: 200,
+  retroMax: 3,
+  /** A sideways slide (not a STRAFE kick) puffs past this share of full acceleration. */
+  slideAt: 0.6,
+  /** The same kind of puff waits this long before firing again. */
+  gapMs: 180,
 } as const;
 
 /** Signal channels kept in the history ring. */
-const SIG = { surge: 0, brake: 1, turn: 2, strafe: 3, dock: 4, damage: 5, idle: 6, boost: 7, recoil: 8, hitX: 9, hitY: 10, wobble: 11 } as const;
-const NSIG = 12;
+const SIG = { surge: 0, brake: 1, turn: 2, strafe: 3, damage: 4, idle: 5, boost: 6, recoil: 7, hitX: 8, hitY: 9, wobble: 10, heat: 11, cargo: 12, ward: 13, cast: 14, launch: 15, dodge: 16, bumpX: 17, bumpY: 18, slam: 19, strafeKick: 20 } as const;
+const NSIG = 21;
 /** Components of a part's pose: dx, dy, lean, sweep, flare. */
 const NC = 5;
+/** Modes, by index in LIFE_MODES. */
+const NM = LIFE_MODES.length;
+const MODE = Object.fromEntries(LIFE_MODES.map((m, i) => [m, i])) as Readonly<Record<(typeof LIFE_MODES)[number], number>>;
+export const LIFE_MODE_INDEX = MODE;
 
-/** What the scene knows about the ship this frame (everything it already reads for the engines). */
-export interface LifeInput {
+/**
+ * The v2 cues: what the scene already knows (state, the sim view and this frame's events). All optional: a ship the
+ * scene knows less about (a hostile, traffic) simply never shifts into the modes it cannot tell.
+ */
+export interface LifeCues {
+  /** Speed as a share of top speed (for cruise and the retro puffs). */
+  readonly speedShare?: number;
+  /** This frame: a STRAFE kick to that side (+1 right), and the side thrusters ready again. */
+  readonly strafeKick?: number;
+  readonly strafeReady?: boolean;
+  /** The heat bar (0..1), whether the guns are locked out, and the lockout ending this frame. */
+  readonly heat?: number;
+  readonly heatLocked?: boolean;
+  readonly heatRecovered?: boolean;
+  /** The hold's fill (0..1). */
+  readonly cargo?: number;
+  /** The Arcshell refilling now; and breaking this frame. */
+  readonly wardCharging?: boolean;
+  readonly wardBroke?: boolean;
+  /** Mode wishes: the mining beam on, a scan running, weapons hot, a lane jump under way. */
+  readonly mining?: boolean;
+  readonly scanning?: boolean;
+  readonly combat?: boolean;
+  readonly warp?: boolean;
+  /** This frame: a Fold jump, a spell cast, a missile launched, a dodged volley (+1: slipped right). */
+  readonly fold?: boolean;
+  readonly cast?: boolean;
+  readonly launch?: boolean;
+  readonly dodge?: number;
+  /** This frame: a rock bump (world angle toward the rock, atan2 as `hitFrom`, and 0..1 how hard) and a near miss (world angle of the side it passed). */
+  readonly bumpFrom?: number | null;
+  readonly bumpPower?: number;
+  readonly flinchFrom?: number | null;
+}
+
+/** What the scene knows about the ship this frame (everything it already reads for the engines, and the v2 cues). */
+export interface LifeInput extends LifeCues {
   /** 0..1 forward thrust and whether the brake is held. */
   readonly throttle: number;
   readonly braking: boolean;
@@ -53,12 +148,12 @@ export interface LifeInput {
   readonly vx: number;
   readonly vy: number;
   readonly heading: number;
-  /** Docking target: 1 folded for the dock. */
+  /** Docking target: 1 folded for the dock (the dock mode). */
   readonly dock: number;
   /** Damage stage by hull share (2 below 30%), and a disabled ship. */
   readonly stage: 0 | 1 | 2;
   readonly dead: boolean;
-  /** This frame: a hull hit (world angle toward its source), one of its guns firing (world angle of the barrel), a boost start. */
+  /** This frame: a hull hit (world angle toward its source, atan2(dy, dx) as the scene measures it), one of its guns firing, a boost start. */
   readonly hitFrom: number | null;
   readonly shotAt: number | null;
   readonly boost: boolean;
@@ -81,16 +176,37 @@ export interface LifeState {
   /** Steps until each part may redraw its pixel (drawn on ones, twos or fours). */
   readonly holdLeft: Int8Array;
   readonly lagSteps: Int16Array;
+  /** Each part's mode poses and pulses (part, mode, component), pulse periods (part, mode), and mode weights now and at the shift. */
+  readonly modePose: Float32Array;
+  readonly modePulse: Float32Array;
+  readonly modePeriod: Float32Array;
+  readonly modeW: Float32Array;
+  readonly modeFrom: Float32Array;
+  /** Reduce motion: a reflex's pixel per part and component, and steps it has left. */
+  readonly tiny: Int8Array;
+  readonly tinyLeft: Int8Array;
+  /** Vents (for the puffs) with their part's index; the puff pool (vent, age in ms (<0 free), size). */
+  readonly vents: readonly RegistryLifeVent[];
+  readonly ventPart: Int16Array;
+  readonly puffVent: Int16Array;
+  readonly puffAge: Float32Array;
+  readonly puffSize: Int8Array;
+  puffNext: number;
+  /** The ship's pivot row (sprite pixels): vents ahead of it are its nose. */
+  readonly pivotY: number;
   /** Bumped whenever a shown pixel changes. */
   version: number;
   acc: number;
   clockMs: number;
-  /** Smoothed signals and what they were measured from. */
+  /** Smoothed signals and what they were measured from; whether the radiators shimmer (near the lockout). */
+  shimmer: boolean;
   surge: number;
   brake: number;
   turn: number;
   strafe: number;
-  dock: number;
+  heat: number;
+  cargo: number;
+  ward: number;
   accLong: number;
   accLat: number;
   rate: number;
@@ -101,17 +217,63 @@ export interface LifeState {
   idle: number;
   wobbleClock: number;
   wobbles: number;
-  /** Kicks waiting for the next step. */
+  /** Kicks and envelopes waiting for (or running on) the steps. */
   boostKick: number;
   shot: number;
   hitX: number;
   hitY: number;
+  launchKick: number;
+  dodgeKick: number;
+  strafeSide: number;
+  strafeAge: number;
+  castAge: number;
+  bumpX: number;
+  bumpY: number;
+  bumpStep: number;
+  slamKick: number;
+  shudders: number;
+  /** Modes: the one shifted to (-1: none), the wish and how long it has held, the shift's start and length, whether it settles. */
+  mode: number;
+  wish: number;
+  wishMs: number;
+  modeStart: number;
+  modeMs: number;
+  modeSettle: boolean;
+  foldHold: number;
+  cruising: boolean;
+  /** Puff triggers: the last turn and brake signals, the last puff of each kind, retro puffs this brake. */
+  lastTurn: number;
+  lastBrake: number;
+  lastSlide: number;
+  puffClock: Float32Array;
+  retroLeft: number;
+  retroMs: number;
 }
+
+/** Puff kinds, for their rate limits. */
+const PK = { strafe: 0, turn: 1, brake: 2, retro: 3, slide: 4, vent: 5, ready: 6 } as const;
 
 export function createLife(life: RegistryLife): LifeState {
   const n = life.parts.length;
   const lagSteps = new Int16Array(n);
   life.parts.forEach((p, i) => (lagSteps[i] = Math.min(LIFE.history - 1, Math.round(p.lagMs / LIFE.stepMs))));
+  const modePose = new Float32Array(n * NM * NC);
+  const modePulse = new Float32Array(n * NM * NC);
+  const modePeriod = new Float32Array(n * NM);
+  life.parts.forEach((p, i) => {
+    p.modes.forEach((pose, m) => {
+      if (!pose) return;
+      for (let k = 0; k < NC; k++) modePose[(i * NM + m) * NC + k] = pose.move[k]!;
+      if (pose.pulse) {
+        for (let k = 0; k < NC; k++) modePulse[(i * NM + m) * NC + k] = pose.pulse.move[k]!;
+        modePeriod[i * NM + m] = pose.pulse.periodMs;
+      }
+    });
+  });
+  const vents = life.vents;
+  const ventPart = new Int16Array(vents.length);
+  vents.forEach((v, k) => (ventPart[k] = life.parts.findIndex((p) => p.id === v.part)));
+  const core = life.parts.find((p) => p.id === 'core');
   return {
     parts: life.parts,
     feel: life.feel,
@@ -122,14 +284,31 @@ export function createLife(life: RegistryLife): LifeState {
     shown: new Int8Array(n * NC),
     holdLeft: new Int8Array(n),
     lagSteps,
+    modePose,
+    modePulse,
+    modePeriod,
+    modeW: new Float32Array(n * NM),
+    modeFrom: new Float32Array(n * NM),
+    tiny: new Int8Array(n * NC),
+    tinyLeft: new Int8Array(n),
+    vents,
+    ventPart,
+    puffVent: new Int16Array(PUFF.cap),
+    puffAge: new Float32Array(PUFF.cap).fill(-1),
+    puffSize: new Int8Array(PUFF.cap),
+    puffNext: 0,
+    pivotY: core ? core.pivot[1] : 0,
     version: 0,
     acc: 0,
     clockMs: 0,
+    shimmer: false,
     surge: 0,
     brake: 0,
     turn: 0,
     strafe: 0,
-    dock: 0,
+    heat: 0,
+    cargo: 0,
+    ward: 0,
     accLong: 0,
     accLat: 0,
     rate: 0,
@@ -144,6 +323,30 @@ export function createLife(life: RegistryLife): LifeState {
     shot: 0,
     hitX: 0,
     hitY: 0,
+    launchKick: 0,
+    dodgeKick: 0,
+    strafeSide: 0,
+    strafeAge: -1,
+    castAge: -1,
+    bumpX: 0,
+    bumpY: 0,
+    bumpStep: -1,
+    slamKick: 0,
+    shudders: 0,
+    mode: -1,
+    wish: -1,
+    wishMs: 0,
+    modeStart: 0,
+    modeMs: 0,
+    modeSettle: true,
+    foldHold: 0,
+    cruising: false,
+    lastTurn: 0,
+    lastBrake: 0,
+    lastSlide: 0,
+    puffClock: new Float32Array(7).fill(-1e9),
+    retroLeft: 0,
+    retroMs: 0,
   };
 }
 
@@ -151,7 +354,7 @@ const clamp = (v: number, lo: number, hi: number): number => (v < lo ? lo : v > 
 const ease = (v: number, target: number, dt: number, tau: number): number => v + (target - v) * (1 - Math.exp(-dt / tau));
 const wrap = (a: number): number => Math.atan2(Math.sin(a), Math.cos(a));
 
-/** Back to the rest pose at once (Reduce motion, a new ship, a jump). */
+/** Back to the rest pose at once (off screen, a new ship, a jump): springs, modes, kicks and puffs all cleared. */
 export function restLife(s: LifeState): void {
   let changed = false;
   for (let i = 0; i < s.shown.length; i++) if (s.shown[i] !== 0) changed = true;
@@ -159,25 +362,82 @@ export function restLife(s: LifeState): void {
   s.v.fill(0);
   s.shown.fill(0);
   s.hist.fill(0);
-  s.surge = s.brake = s.turn = s.strafe = s.dock = s.accLong = s.accLat = s.rate = s.idle = 0;
-  s.boostKick = s.shot = s.hitX = s.hitY = 0;
+  s.modeW.fill(0);
+  s.modeFrom.fill(0);
+  s.tiny.fill(0);
+  s.tinyLeft.fill(0);
+  s.puffAge.fill(-1);
+  s.surge = s.brake = s.turn = s.strafe = s.heat = s.cargo = s.ward = s.accLong = s.accLat = s.rate = s.idle = 0;
+  s.boostKick = s.shot = s.hitX = s.hitY = s.launchKick = s.dodgeKick = s.bumpX = s.bumpY = s.slamKick = 0;
+  s.strafeAge = s.castAge = s.bumpStep = -1;
+  s.mode = s.wish = -1;
+  s.wishMs = s.foldHold = 0;
+  s.cruising = false;
+  s.shimmer = false;
   s.quietMs = 0;
   if (changed) s.version++;
 }
 
 /**
- * Advance one frame: read the signals, then step every part's springs at the fixed rate. Returns whether any shown
- * pixel changed (the layer then composes a new texture, or finds it cached).
+ * Start in a mode already reached (a ship arriving through a lane starts tucked and unfolds; one undocking starts
+ * folded). The next step shifts out of it if the ship no longer wishes it.
+ */
+export function startMode(s: LifeState, mode: (typeof LIFE_MODES)[number]): void {
+  const m = MODE[mode];
+  s.mode = m;
+  s.wish = m;
+  s.wishMs = 0;
+  s.modeFrom.fill(0);
+  for (let i = 0; i < s.parts.length; i++) s.modeFrom[i * NM + m] = 1;
+  s.modeStart = s.clockMs - 10_000;
+  s.modeMs = s.feel.modeMs;
+}
+
+/** Which mode the ship wishes now (highest first), or -1. */
+function wishOf(s: LifeState, input: LifeInput): number {
+  if (input.dead) return -1;
+  if (s.foldHold > 0 || input.warp) return MODE.warp;
+  if (input.dock > 0.5) return MODE.dock;
+  if (input.mining) return MODE.mining;
+  if (input.scanning) return MODE.scan;
+  if (input.combat) return MODE.combat;
+  if (s.cruising) return MODE.cruise;
+  if (s.quietMs > LIFE.parkAfterMs && (input.speedShare ?? 0) < 0.05) return MODE.park;
+  return -1;
+}
+
+/** Shift to mode `m` now: every part's weights from where it is, over `ms`. */
+function shift(s: LifeState, m: number, ms: number, settle: boolean): void {
+  s.modeFrom.set(s.modeW);
+  s.mode = m;
+  s.modeStart = s.clockMs;
+  s.modeMs = ms;
+  s.modeSettle = settle;
+}
+
+/** Fire every vent that matches (a puff each, sized by the vent unless `size` is given). */
+function puff(s: LifeState, kind: number, match: (v: RegistryLifeVent) => boolean, size = 0): void {
+  if (s.clockMs - s.puffClock[kind]! < PUFF.gapMs) return;
+  let fired = false;
+  for (let k = 0; k < s.vents.length; k++) {
+    const v = s.vents[k]!;
+    if (!match(v)) continue;
+    const slot = s.puffNext;
+    s.puffNext = (slot + 1) % PUFF.cap;
+    s.puffVent[slot] = k;
+    s.puffAge[slot] = 0;
+    s.puffSize[slot] = size > 0 ? size : v.size;
+    fired = true;
+  }
+  if (fired) s.puffClock[kind] = s.clockMs;
+}
+
+/**
+ * Advance one frame: read the signals and cues, then step every part's springs and the mode at the fixed rate.
+ * Returns whether any shown pixel changed (the layer then composes a new texture, or finds it cached).
  */
 export function stepLife(s: LifeState, input: LifeInput): boolean {
-  if (input.reducedMotion) {
-    const before = s.version;
-    restLife(s);
-    s.prevHeading = input.heading;
-    s.prevVx = input.vx;
-    s.prevVy = input.vy;
-    return s.version !== before;
-  }
+  const reduced = input.reducedMotion;
   const dt = Math.max(0, Math.min(250, input.dtMs));
   const before = s.version;
   // Measured motion in the ship's own frame: forward is (sin h, -cos h), right is (cos h, sin h).
@@ -192,7 +452,7 @@ export function stepLife(s: LifeState, input: LifeInput): boolean {
     s.accLong = ease(s.accLong, along, dt, LIFE.measureMs);
     s.accLat = ease(s.accLat, across, dt, LIFE.measureMs);
     const turned = s.prevHeading === null ? 0 : wrap(h - s.prevHeading);
-    // A jump (a respawn, a lane exit) is not a turn.
+    // A jump (a respawn, a lane exit, a Fold) is not a turn.
     s.rate = ease(s.rate, Math.abs(turned) > 1 ? 0 : (turned * 1000) / dt, dt, LIFE.measureMs);
   }
   s.prevHeading = input.heading;
@@ -205,28 +465,80 @@ export function stepLife(s: LifeState, input: LifeInput): boolean {
   const pushed = clamp(s.accLong / full, -1, 1);
   const thrust = dead ? 0 : Math.max(clamp(input.throttle, 0, 1), pushed);
   const slowing = dead ? 0 : Math.max(input.braking ? 1 : 0, clamp(-pushed, 0, 1));
-  s.surge = ease(s.surge, thrust, dt, LIFE.signalMs);
-  s.brake = ease(s.brake, slowing, dt, LIFE.signalMs);
-  s.turn = ease(s.turn, dead ? 0 : clamp(s.rate / s.feel.turnFull, -1, 1), dt, LIFE.signalMs);
-  s.strafe = ease(s.strafe, dead ? 0 : clamp(s.accLat / full, -1, 1), dt, LIFE.signalMs);
-  s.dock = ease(s.dock, clamp(input.dock, 0, 1), dt, LIFE.signalMs * 3);
-  const busy = s.surge > 0.08 || s.brake > 0.08 || Math.abs(s.turn) > 0.08 || Math.abs(s.strafe) > 0.15 || s.dock > 0.05;
+  const turnNow = dead ? 0 : clamp(s.rate / s.feel.turnFull, -1, 1);
+  const slide = dead ? 0 : clamp(s.accLat / full, -1, 1);
+  // Under Reduce motion the sway (thrust, brake, turn, slide, the idle breath) holds still.
+  const sway = reduced ? 0 : 1;
+  s.surge = ease(s.surge, thrust * sway, dt, LIFE.signalMs);
+  s.brake = ease(s.brake, slowing * sway, dt, LIFE.signalMs);
+  s.turn = ease(s.turn, turnNow * sway, dt, LIFE.signalMs);
+  s.strafe = ease(s.strafe, slide * sway, dt, LIFE.signalMs);
+  // Held information: the radiators by the heat bar, the hold's sag, the Arcshell vanes while it refills.
+  const heatLevel = dead ? 0 : clamp(((input.heat ?? 0) - LIFE.heatFrom) / (LIFE.heatFull - LIFE.heatFrom), 0, 1);
+  s.shimmer = !dead && !reduced && ((input.heat ?? 0) >= LIFE.shimmerAt || input.heatLocked === true);
+  s.heat = reduced ? heatLevel : ease(s.heat, heatLevel, dt, LIFE.signalMs * 3);
+  const cargo = clamp(input.cargo ?? 0, 0, 1);
+  s.cargo = reduced ? cargo : ease(s.cargo, cargo, dt, LIFE.cargoMs);
+  const ward = !dead && input.wardCharging ? 1 : 0;
+  s.ward = reduced ? ward : ease(s.ward, ward, dt, LIFE.wardMs);
+  const busy = thrust > 0.08 || slowing > 0.08 || Math.abs(turnNow) > 0.08 || Math.abs(slide) > 0.15 || input.dock > 0.05 || input.mining === true || input.scanning === true || input.combat === true;
   s.quietMs = busy || dead ? 0 : s.quietMs + dt;
-  s.idle = ease(s.idle, s.quietMs > LIFE.idleAfterMs ? 1 : 0, dt, s.quietMs > LIFE.idleAfterMs ? LIFE.idleRiseMs : LIFE.signalMs);
+  s.idle = reduced ? 0 : ease(s.idle, s.quietMs > LIFE.idleAfterMs ? 1 : 0, dt, s.quietMs > LIFE.idleAfterMs ? LIFE.idleRiseMs : LIFE.signalMs);
+  const share = input.speedShare ?? 0;
+  s.cruising = !dead && thrust > 0.05 && Math.abs(turnNow) < 0.3 && slowing < 0.1 && share > (s.cruising ? LIFE.cruiseOut : LIFE.cruiseIn);
 
-  // Kicks, in the ship's frame (x right, y toward the stern): a world angle a from north, clockwise, is
-  // (sin a, -cos a) there once the heading is taken off.
-  if (!dead && input.hitFrom !== null) {
-    // Knocked away from the shot.
-    const a = input.hitFrom - input.heading;
-    s.hitX = -Math.sin(a);
-    s.hitY = Math.cos(a);
+  // Kicks, in the ship's frame (x right, y toward the stern). World angles come as the scene measures them,
+  // atan2(dy, dx) (0 east, y down); a quarter turn makes that an angle from north, clockwise, whose way in the ship's
+  // frame is (sin a, -cos a) once the heading is taken off. (v1 read them as from north: a hit jolted a quarter turn off.)
+  if (!dead) {
+    if (input.hitFrom !== null) {
+      // Knocked away from the shot.
+      const a = input.hitFrom + Math.PI / 2 - input.heading;
+      s.hitX = -Math.sin(a);
+      s.hitY = Math.cos(a);
+    } else if (input.flinchFrom !== undefined && input.flinchFrom !== null) {
+      // A near miss: half a jolt away from the side it passed.
+      const a = input.flinchFrom + Math.PI / 2 - input.heading;
+      s.hitX = -Math.sin(a) * 0.5;
+      s.hitY = Math.cos(a) * 0.5;
+    }
+    if (input.shotAt !== null) s.shot = 1;
+    if (input.boost) s.boostKick = 1;
+    if (input.launch) s.launchKick = 1;
+    if (input.dodge) s.dodgeKick = Math.sign(input.dodge);
+    if (input.strafeKick) {
+      s.strafeSide = Math.sign(input.strafeKick);
+      s.strafeAge = 0;
+    }
+    if (input.cast) s.castAge = 0;
+    if (input.bumpFrom !== undefined && input.bumpFrom !== null) {
+      const a = input.bumpFrom + Math.PI / 2 - input.heading;
+      const power = clamp(input.bumpPower ?? 1, 0.3, 1);
+      s.bumpX = -Math.sin(a) * power;
+      s.bumpY = Math.cos(a) * power;
+      s.bumpStep = 0;
+    }
+    if (input.wardBroke) {
+      // The shell breaks: a shudder from a side of its own, and the open vanes slam shut past closed.
+      const a = (hash3(s.shudders++, input.seed, 23) % 628) / 100;
+      s.bumpX = Math.sin(a);
+      s.bumpY = Math.cos(a);
+      s.bumpStep = 0;
+      s.slamKick = s.ward;
+      s.ward = 0;
+    }
+    if (input.fold) {
+      // Through the jump already tucked; unfold after a moment.
+      s.foldHold = LIFE.foldHoldMs;
+      shift(s, MODE.warp, 1, false);
+      s.modeW.fill(0);
+      for (let i = 0; i < s.parts.length; i++) s.modeW[i * NM + MODE.warp] = 1;
+      s.modeFrom.set(s.modeW);
+    }
   }
-  if (!dead && input.shotAt !== null) s.shot = 1;
-  if (!dead && input.boost) s.boostKick = 1;
   // Badly damaged: the hanging part jerks now and then.
   let wobble = 0;
-  if (input.stage === 2 && !dead) {
+  if (input.stage === 2 && !dead && !reduced) {
     s.wobbleClock += dt;
     if (s.wobbleClock >= LIFE.wobbleGapMs + (hash3(s.wobbles, input.seed, 11) % LIFE.wobbleSpreadMs)) {
       s.wobbleClock = 0;
@@ -234,6 +546,50 @@ export function stepLife(s: LifeState, input: LifeInput): boolean {
       wobble = 1;
     }
   } else s.wobbleClock = 0;
+
+  // Modes: a wish that holds shifts the ship (warp and docking at once).
+  if (s.foldHold > 0) s.foldHold = Math.max(0, s.foldHold - dt);
+  const wish = wishOf(s, input);
+  if (wish !== s.wish) {
+    s.wish = wish;
+    s.wishMs = 0;
+  } else s.wishMs += dt;
+  if (wish !== s.mode && (s.wishMs >= LIFE.modeDwellMs || wish === MODE.warp || wish === MODE.dock)) {
+    // Tucking for a jump is quick; everything else takes the maker's time.
+    shift(s, wish, wish === MODE.warp ? s.feel.modeMs * 0.5 : s.feel.modeMs, !reduced);
+  }
+
+  // Puffs (information: kept under Reduce motion). A STRAFE or dodge blows from the side away from the slide.
+  if (!dead) {
+    const side = input.strafeKick ? Math.sign(input.strafeKick) : input.dodge ? Math.sign(input.dodge) : 0;
+    if (side !== 0) puff(s, PK.strafe, (v) => v.dir === (side > 0 ? 'left' : 'right'));
+    // A turn starting: the nose's vents blow out of the turn, the tail's into it.
+    const turnSign = Math.abs(turnNow) > PUFF.turnAt && Math.abs(s.lastTurn) <= PUFF.turnAt ? Math.sign(turnNow) : 0;
+    if (turnSign !== 0) puff(s, PK.turn, (v) => (v.y < s.pivotY ? v.dir === (turnSign > 0 ? 'left' : 'right') : v.dir === (turnSign > 0 ? 'right' : 'left')));
+    // A slide that is not a kick.
+    if (side === 0 && Math.abs(slide) > PUFF.slideAt && Math.abs(s.lastSlide) <= PUFF.slideAt) puff(s, PK.slide, (v) => v.dir === (slide > 0 ? 'left' : 'right'), 1);
+    // Braking: the forward vents at the start, and again while braking hard at speed.
+    const braking = input.braking ? 1 : clamp(-pushed, 0, 1);
+    if (braking > PUFF.brakeAt && s.lastBrake <= PUFF.brakeAt) {
+      puff(s, PK.brake, (v) => v.dir === 'fore');
+      s.retroLeft = PUFF.retroMax;
+      s.retroMs = 0;
+    }
+    if (braking >= PUFF.hardBrakeAt && share > PUFF.hardSpeed && s.retroLeft > 0) {
+      s.retroMs += dt;
+      if (s.retroMs >= PUFF.retroEveryMs) {
+        s.retroMs = 0;
+        s.retroLeft--;
+        puff(s, PK.retro, (v) => v.dir === 'fore');
+      }
+    }
+    if (braking <= PUFF.brakeAt) s.retroLeft = 0;
+    s.lastBrake = braking;
+    if (input.heatRecovered) puff(s, PK.vent, () => true, 1);
+    if (input.strafeReady) puff(s, PK.ready, (v) => v.dir === 'left' || v.dir === 'right', 1);
+  }
+  s.lastTurn = turnNow;
+  s.lastSlide = slide;
 
   s.acc += dt;
   let steps = 0;
@@ -246,35 +602,79 @@ export function stepLife(s: LifeState, input: LifeInput): boolean {
     hist[row + SIG.surge] = s.surge;
     hist[row + SIG.brake] = s.brake;
     hist[row + SIG.turn] = s.turn;
-    hist[row + SIG.strafe] = s.strafe;
-    hist[row + SIG.dock] = s.dock;
     hist[row + SIG.damage] = input.stage === 2 && !dead ? 1 : 0;
     hist[row + SIG.idle] = s.idle;
-    hist[row + SIG.boost] = s.boostKick;
+    hist[row + SIG.heat] = s.heat;
+    hist[row + SIG.cargo] = s.cargo;
+    hist[row + SIG.ward] = s.ward;
+    // The STRAFE kick: held, then eased off; the slide adds to it.
+    let kickEnv = 0;
+    if (s.strafeAge >= 0) {
+      const t = s.strafeAge;
+      kickEnv = t < LIFE.strafeHoldMs ? 1 : Math.max(0, 1 - (t - LIFE.strafeHoldMs) / LIFE.strafeFallMs);
+      hist[row + SIG.strafeKick] = t === 0 ? s.strafeSide : 0;
+      s.strafeAge = kickEnv > 0 ? t + LIFE.stepMs : -1;
+    } else hist[row + SIG.strafeKick] = 0;
+    hist[row + SIG.strafe] = clamp(s.strafe + (reduced ? 0 : kickEnv * s.strafeSide), -1, 1);
+    // The cast: rise, hold, settle (its two pulses are drawn directly, see stepParts).
+    let cast = 0;
+    if (s.castAge >= 0) {
+      const t = s.castAge;
+      const end = LIFE.castRiseMs + LIFE.castHoldMs + LIFE.castFallMs;
+      cast = t < LIFE.castRiseMs ? t / LIFE.castRiseMs : t < LIFE.castRiseMs + LIFE.castHoldMs ? 1 : Math.max(0, 1 - (t - LIFE.castRiseMs - LIFE.castHoldMs) / LIFE.castFallMs);
+      s.castAge = t + LIFE.stepMs < end ? t + LIFE.stepMs : -1;
+    }
+    // Under Reduce motion a cast is a reflex (one pixel for a moment), not a held rise.
+    hist[row + SIG.cast] = reduced ? (s.castAge === LIFE.stepMs ? 1 : 0) : cast;
     // A part's recoil move is its answer to any of the ship's shots (the hull's own shove is src/render/muzzle-blast.ts).
+    hist[row + SIG.boost] = s.boostKick;
     hist[row + SIG.recoil] = s.shot;
     hist[row + SIG.hitX] = s.hitX;
     hist[row + SIG.hitY] = s.hitY;
     hist[row + SIG.wobble] = wobble;
-    s.boostKick = s.shot = s.hitX = s.hitY = 0;
+    hist[row + SIG.launch] = s.launchKick;
+    hist[row + SIG.dodge] = s.dodgeKick;
+    hist[row + SIG.slam] = s.slamKick;
+    const amp = s.bumpStep >= 0 ? (LIFE.shudder[s.bumpStep] ?? 0) : 0;
+    hist[row + SIG.bumpX] = s.bumpX * amp;
+    hist[row + SIG.bumpY] = s.bumpY * amp;
+    s.bumpStep = s.bumpStep >= 0 && s.bumpStep + 1 < LIFE.shudder.length ? s.bumpStep + 1 : -1;
+    s.boostKick = s.shot = s.hitX = s.hitY = s.launchKick = s.dodgeKick = s.slamKick = 0;
     wobble = 0;
-    stepParts(s);
+    stepParts(s, reduced);
     s.head = (s.head + 1) % LIFE.history;
+    // The puffs age on the same clock.
+    for (let k = 0; k < PUFF.cap; k++) {
+      if (s.puffAge[k]! < 0) continue;
+      const age = s.puffAge[k]! + LIFE.stepMs;
+      s.puffAge[k] = age >= (s.puffSize[k]! + 1) * PUFF.frameMs ? -1 : age;
+    }
   }
   if (steps === LIFE.maxSteps) s.acc = 0;
   return s.version !== before;
 }
 
 /** The value of a move component (k) scaled into a running target. */
-function addMove(t: Float32Array, m: LifeMove | null, w: number): void {
+function addMove(t: Float32Array, m: LifeMove | null | undefined, w: number): void {
   if (!m || w === 0) return;
   for (let k = 0; k < NC; k++) t[k] = t[k]! + m[k]! * w;
 }
 
 const target = new Float32Array(NC);
 const kick = new Float32Array(NC);
+const direct = new Float32Array(NC);
+const fromPose = new Float32Array(NC);
+const toPose = new Float32Array(NC);
 
-function stepParts(s: LifeState): void {
+/** A mode shift's curve: arrives at 65% of its time (ease out), and a settle bump past the mark between 50% and 100%. */
+export function modeCurve(u: number): { readonly e: number; readonly bump: number } {
+  const a = Math.min(1, u / 0.65);
+  const e = 1 - (1 - a) * (1 - a) * (1 - a);
+  const bump = u <= 0.5 || u >= 1 ? 0 : Math.sin((Math.PI * (u - 0.5)) / 0.5);
+  return { e, bump };
+}
+
+function stepParts(s: LifeState, reduced: boolean): void {
   const { feel } = s;
   const omega = 2 * Math.PI * feel.hz;
   // Stiff springs take a few sub-steps, so a snappy maker's kick still reaches its pixel.
@@ -282,6 +682,7 @@ function stepParts(s: LifeState): void {
   const dt = LIFE.stepMs / 1000 / sub;
   const k2 = omega * omega;
   const c = 2 * feel.damping * omega;
+  const shimmer = s.shimmer && Math.floor(s.clockMs / LIFE.shimmerMs) % 2 === 1;
   for (let i = 0; i < s.parts.length; i++) {
     const p = s.parts[i]!;
     if (p.id === 'core') continue;
@@ -290,12 +691,19 @@ function stepParts(s: LifeState): void {
     const h = s.hist;
     target.fill(0);
     kick.fill(0);
+    direct.fill(0);
+    // Continuous responses.
     addMove(target, p.surge, h[row + SIG.surge]!);
     addMove(target, p.brake, h[row + SIG.brake]!);
     addMove(target, p.turn, h[row + SIG.turn]!);
+    // Thrust vectoring: the turn, felt most while the engines burn.
+    addMove(target, p.vector, h[row + SIG.turn]! * Math.min(1, 0.3 + h[row + SIG.surge]!));
     addMove(target, p.strafe, h[row + SIG.strafe]!);
-    addMove(target, p.dock, h[row + SIG.dock]!);
     addMove(target, p.damage, h[row + SIG.damage]!);
+    addMove(target, p.heat, h[row + SIG.heat]!);
+    addMove(target, p.cargo, h[row + SIG.cargo]!);
+    addMove(target, p.ward, h[row + SIG.ward]!);
+    if (!reduced) addMove(target, p.cast, h[row + SIG.cast]!);
     if (p.idle) {
       const level = h[row + SIG.idle]!;
       if (level > 0.01) {
@@ -305,34 +713,69 @@ function stepParts(s: LifeState): void {
         addMove(target, p.idle.move, wave * level);
       }
     }
+    // Reflexes.
     addMove(kick, p.boost, h[row + SIG.boost]!);
     addMove(kick, p.recoil, h[row + SIG.recoil]!);
     addMove(kick, p.damage, h[row + SIG.wobble]! * 0.8);
+    addMove(kick, p.launch, h[row + SIG.launch]!);
+    if (reduced) addMove(kick, p.cast, h[row + SIG.cast]!);
+    addMove(kick, p.dodge, h[row + SIG.dodge]!);
+    addMove(kick, p.strafe, h[row + SIG.strafeKick]! * 0.8);
+    // The vanes slam shut past closed.
+    addMove(kick, p.ward, -h[row + SIG.slam]! * 1.4);
     if (p.hit > 0) {
       kick[0] = kick[0]! + p.hit * h[row + SIG.hitX]!;
       kick[1] = kick[1]! + p.hit * h[row + SIG.hitY]!;
     }
+    if (p.bump > 0) {
+      kick[0] = kick[0]! + p.bump * h[row + SIG.bumpX]!;
+      kick[1] = kick[1]! + p.bump * h[row + SIG.bumpY]!;
+    }
+    // Directly drawn (not sprung): the radiator shimmer near the lockout and the cast's two pulses.
+    if (shimmer && p.heat && h[row + SIG.heat]! > 0.5) addMove(direct, p.heat, -1);
+    if (!reduced && p.cast && h[row + SIG.cast]! >= 1 && Math.floor((s.clockMs - p.lagMs) / LIFE.castPulseMs) % 2 === 1) addMove(direct, p.cast, 1);
+    modeOffset(s, i, reduced, direct);
+
     let redraw = false;
     if (--s.holdLeft[i]! <= 0) {
       s.holdLeft[i] = feel.hold;
       redraw = true;
     }
+    // Reduce motion: a reflex is one pixel for a few steps.
+    if (reduced) {
+      let any = false;
+      for (let k = 0; k < NC; k++) if (Math.abs(kick[k]!) > 0.2) any = true;
+      if (any) {
+        for (let k = 0; k < NC; k++) s.tiny[i * NC + k] = Math.abs(kick[k]!) > 0.2 ? Math.sign(kick[k]!) : 0;
+        s.tinyLeft[i] = LIFE.tinySteps;
+      } else if (s.tinyLeft[i]! > 0) s.tinyLeft[i]!--;
+    }
     for (let k = 0; k < NC; k++) {
       const j = i * NC + k;
-      let x = s.x[j]!;
-      let v = s.v[j]! + kick[k]! * omega * LIFE.kickGain;
-      for (let n = 0; n < sub; n++) {
-        v += (-k2 * (x - target[k]!) - c * v) * dt;
-        x += v * dt;
+      let x: number;
+      if (reduced) {
+        // Held, not sprung: the information, the mode, and a tiny reflex.
+        x = target[k]!;
+        s.v[j] = 0;
+        s.x[j] = x;
+        if (s.tinyLeft[i]! > 0) x += s.tiny[j]!;
+      } else {
+        x = s.x[j]!;
+        let v = s.v[j]! + kick[k]! * omega * LIFE.kickGain;
+        for (let n = 0; n < sub; n++) {
+          v += (-k2 * (x - target[k]!) - c * v) * dt;
+          x += v * dt;
+        }
+        s.x[j] = x;
+        s.v[j] = v;
       }
-      s.x[j] = x;
-      s.v[j] = v;
       if (!redraw) continue;
+      const total = x + direct[k]!;
       const shown = s.shown[j]!;
-      if (Math.abs(x - shown) > 0.5 + feel.stick) {
+      if (Math.abs(total - shown) > 0.5 + feel.stick) {
         const lo = k === 4 ? 0 : -p.max;
         const hi = k === 4 ? Math.min(2, p.max) : p.max;
-        const next = clamp(Math.round(x), lo, hi);
+        const next = clamp(Math.round(total), lo, hi);
         if (next !== shown) {
           s.shown[j] = next;
           s.version++;
@@ -340,6 +783,58 @@ function stepParts(s: LifeState): void {
       }
     }
   }
+}
+
+/** Part i's mode pose now (added to `out`): its weights eased from where it was, a settle past the mark, a pulse while in. */
+function modeOffset(s: LifeState, i: number, reduced: boolean, out: Float32Array): void {
+  const p = s.parts[i]!;
+  const base = i * NM;
+  const t = s.clockMs - s.modeStart - p.lagMs;
+  const u = s.modeMs <= 1 ? 1 : clamp(t / s.modeMs, 0, 1);
+  // No mode, and shifted out of the last one (or never in one): nothing held.
+  if (s.mode < 0 && (u >= 1 || !anyWeight(s.modeFrom, base))) {
+    for (let m = 0; m < NM; m++) s.modeW[base + m] = 0;
+    return;
+  }
+  const { e, bump } = modeCurve(u);
+  fromPose.fill(0);
+  toPose.fill(0);
+  for (let m = 0; m < NM; m++) {
+    const from = s.modeFrom[base + m]!;
+    const w = from * (1 - e) + (m === s.mode ? e : 0);
+    s.modeW[base + m] = w;
+    const at = (base + m) * NC;
+    for (let k = 0; k < NC; k++) {
+      const pose = s.modePose[at + k]!;
+      if (pose === 0) continue;
+      out[k] = out[k]! + pose * w;
+      fromPose[k] = fromPose[k]! + pose * from;
+      if (m === s.mode) toPose[k] = pose;
+    }
+    // The mode's pulse, while it is in.
+    const period = s.modePeriod[base + m]!;
+    if (!reduced && period > 0 && w > 0.5) {
+      const on = Math.sin(((s.clockMs - p.lagMs) / period) * Math.PI * 2) > 0.2 ? 1 : 0;
+      if (on) for (let k = 0; k < NC; k++) out[k] = out[k]! + s.modePulse[at + k]! * w;
+    }
+  }
+  // The settle: a little past the mark, the way the move went, then back.
+  if (s.modeSettle && !reduced && bump > 0) {
+    for (let k = 0; k < NC; k++) {
+      const d = toPose[k]! - fromPose[k]!;
+      if (Math.abs(d) >= 0.5) out[k] = out[k]! + Math.sign(d) * s.feel.settle * bump;
+    }
+  }
+}
+
+function anyWeight(w: Float32Array, base: number): boolean {
+  for (let m = 0; m < NM; m++) if (w[base + m] !== 0) return true;
+  return false;
+}
+
+/** The mode the ship has shifted to (null: none). */
+export function lifeMode(s: LifeState): (typeof LIFE_MODES)[number] | null {
+  return s.mode < 0 ? null : LIFE_MODES[s.mode]!;
 }
 
 /** Whether every part sits at rest (the plain sprite can be shown). */
@@ -367,7 +862,8 @@ export function pixelShift(p: RegistryLifePart, shown: Int8Array | readonly numb
   let oy = dy;
   if (lean !== 0) ox += Math.round(lean * clamp((sy + 0.5 - p.pivot[1]) / p.reach[1], -1, 1));
   if (sweep !== 0) oy += Math.round(sweep * clamp(Math.abs(sx + 0.5 - p.pivot[0]) / p.reach[0], 0, 1));
-  if (flare !== 0) ox += sx + 0.5 < p.pivot[0] ? -flare : flare;
+  // A flare splits the part about its hinge; with `flareRows` only its mouth (the last rows) opens.
+  if (flare !== 0 && (!p.flareRows || sy >= p.y + p.h - p.flareRows)) ox += sx + 0.5 < p.pivot[0] ? -flare : flare;
   return [clamp(ox, -p.max, p.max) + 0, clamp(oy, -p.max, p.max) + 0];
 }
 
@@ -503,6 +999,36 @@ export function lifeOwners(layers: readonly LifeLayer[], size: readonly [number,
 }
 
 /**
+ * The part that owns the sprite pixel nearest (x, y) within `radius` (an anchor can sit just off the hull, like an
+ * exhaust under its nozzle), or -1. Ties go up (toward the hull's nose), then left.
+ */
+export function ownerNear(owner: Int16Array, size: readonly [number, number], x: number, y: number, radius = 3): number {
+  for (let r = 0; r <= radius; r++) {
+    for (let dy = -r; dy <= r; dy++) {
+      for (let dx = -r; dx <= r; dx++) {
+        if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue;
+        const px = x + dx;
+        const py = y + dy;
+        if (px < 0 || py < 0 || px >= size[0] || py >= size[1]) continue;
+        const n = owner[py * size[0] + px]!;
+        if (n >= 0) return n;
+      }
+    }
+  }
+  return -1;
+}
+
+/**
+ * Where a mount (a gun, a plume, a vent) at sprite pixel (x, y), owned by part `n`, lands in this pose: the same
+ * whole-pixel shift as the part's own pixel there, so a gun stays seated on the part it is mounted on.
+ */
+export function lifePixelShift(s: LifeState, n: number, x: number, y: number): { dx: number; dy: number } {
+  if (n < 0) return { dx: 0, dy: 0 };
+  const [dx, dy] = pixelShift(s.parts[n]!, s.shown, n, x, y);
+  return { dx, dy };
+}
+
+/**
  * This pose as the moved rectangles other drawing reads (nozzles, brake ports, lamps, guns, the magic piece ride the
  * part they sit on: src/render/ship-anim.ts shiftAt), topmost part first. Pivot-relative, edges inclusive.
  */
@@ -518,9 +1044,10 @@ export function lifeShifts(s: LifeState, pivot: readonly [number, number]): Regi
   return out;
 }
 
-/** The most each part can move (its max, plus a flare's split), for the ward extents. */
+/** The most each part can move (its max, plus a flare's split), over every channel, reflex and mode, for the ward extents. */
 export function lifeReach(p: RegistryLifePart): { readonly x: number; readonly y: number } {
-  const moves = [p.surge, p.brake, p.turn, p.strafe, p.dock, p.damage, p.boost, p.recoil, p.idle?.move ?? null];
+  const moves: (LifeMove | null | undefined)[] = [p.surge, p.brake, p.turn, p.strafe, p.damage, p.vector, p.heat, p.cargo, p.ward, p.boost, p.recoil, p.launch, p.cast, p.dodge, p.idle?.move ?? null];
+  for (const pose of p.modes) if (pose) moves.push(pose.move, pose.pulse?.move ?? null);
   let x = 0;
   let y = 0;
   for (const m of moves) {
@@ -528,8 +1055,49 @@ export function lifeReach(p: RegistryLifePart): { readonly x: number; readonly y
     x += Math.abs(m[0]) + Math.abs(m[2]) + m[4];
     y += Math.abs(m[1]) + Math.abs(m[3]);
   }
-  x += p.hit;
-  y += p.hit;
+  x += p.hit + p.bump;
+  y += p.hit + p.bump;
   // Springs overshoot, but every pixel's move is clamped to max.
   return { x: Math.min(x, p.max), y: Math.min(y, p.max) };
+}
+
+/** A puff's cells by size and frame: [along the vent's way, across it, tone (0 light, 1 mid, 2 dark)], flattened. */
+const PUFF_CELLS: readonly (readonly (readonly number[])[])[] = [
+  [],
+  [[1, 0, 0], [1, 0, 1]],
+  [[1, 0, 0], [1, 0, 0, 2, 0, 1], [2, 0, 2]],
+  [[1, 0, 0], [1, 0, 0, 2, 0, 1], [2, 0, 1, 3, -1, 2, 3, 1, 2], [3, 0, 2]],
+];
+
+/** The cells of a puff of `size` at `frame` (flattened triples), or an empty list once it is gone. */
+export function puffCells(size: number, frame: number): readonly number[] {
+  return PUFF_CELLS[clamp(size, 1, 3)]![frame] ?? [];
+}
+
+/** The way a vent blows, in ship space (x right, y toward the stern). */
+export const VENT_DIR: Readonly<Record<RegistryLifeVent['dir'], readonly [number, number]>> = { left: [-1, 0], right: [1, 0], fore: [0, -1], aft: [0, 1] };
+
+/**
+ * Every live puff: its vent, where its vent pixel sits in this pose (sprite pixels) and its cells this frame. The
+ * caller draws them (src/render/ship-fx-layer.ts). Allocates nothing.
+ */
+export function forEachPuff(s: LifeState, fn: (vent: RegistryLifeVent, x: number, y: number, cells: readonly number[]) => void): void {
+  for (let k = 0; k < PUFF.cap; k++) {
+    const age = s.puffAge[k]!;
+    if (age < 0) continue;
+    const vi = s.puffVent[k]!;
+    const vent = s.vents[vi];
+    if (!vent) continue;
+    const cells = puffCells(s.puffSize[k]!, Math.floor(age / PUFF.frameMs));
+    if (cells.length === 0) continue;
+    const at = lifePixelShift(s, s.ventPart[vi]!, vent.x, vent.y);
+    fn(vent, vent.x + at.dx, vent.y + at.dy, cells);
+  }
+}
+
+/** How many puffs are live now. */
+export function puffCount(s: LifeState): number {
+  let n = 0;
+  for (let k = 0; k < PUFF.cap; k++) if (s.puffAge[k]! >= 0) n++;
+  return n;
 }

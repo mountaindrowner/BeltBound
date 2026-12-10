@@ -1,45 +1,54 @@
 {
-  "note": "Needle (Vela Dynamics) ship life, M7-SHIP-LIFE. The hull cut into its own parts (from the v2 showcase, docs/design/ship-life): the sensor spike, two nacelles with their fin tips and nozzles, and the swept pylons that carry them; the rest is the core. Moves are whole pixels at full strength; y runs toward the stern. Candidate art until the owner approves it.",
+  "note": "Needle (Vela Dynamics, a fast courier) ship life, M7-SHIP-LIFE and v2 M7-SHIP-LIFE-V2 (docs/design/ship-life/motion-vocabulary.md). The hull cut into its own parts (from the v2 showcase, docs/design/ship-life): the sensor spike, two nacelles with their fin tips and nozzles, and the swept pylons that carry them; the rest is the core. v2: tucks in tight at cruise and for a jump, spreads for a fight, telescopes its spike to scan, opens its fin tips as heat climbs, and the crispest side thrusters of the four (vents fore and aft on each nacelle, retro on each fin tip). Moves are whole pixels at full strength; y runs toward the stern. Candidate art until the owner approves it.",
   "approval": "candidate",
   "hull": "hull.vela.needle",
   "feel": {
-    "note": "Vela Dynamics: precise and snappy. A stiff spring that clicks to its pixel with one quick overshoot and is still; drawn on ones, the two sides a frame apart.",
+    "note": "Vela Dynamics: precise and snappy. A stiff spring that clicks to its pixel with one quick overshoot and is still; drawn on ones, the two sides a frame apart. Mode shifts click over in about a quarter second with one crisp pixel past.",
     "hz": 6.5,
     "damping": 0.45,
     "hold": 1,
     "stick": 0,
     "turnFull": 2.4,
-    "accelFull": 180
+    "accelFull": 180,
+    "modeMs": 260,
+    "settle": 0.7
   },
   "parts": [
     {
       "id": "spike",
-      "note": "The sensor spike in the prow: it sits a pixel back into the prow when braking (stretching, not coming away) and jolts on a hit.",
+      "note": "The sensor spike in the prow: it sits a pixel back into the prow when braking (stretching, not coming away) and jolts on a hit. Scanning: it telescopes two pixels out of the prow (drawn along its move, so it lengthens). Tucked a pixel in for a jump.",
       "rects": [[13, 0, 18, 6]],
       "z": 1,
       "pivot": [16, 7],
-      "max": 1,
+      "max": 2,
       "gap": "stretch",
       "brake": { "dy": 1 },
-      "hit": 1
+      "hit": 1,
+      "modes": {
+        "warp": { "dy": 1 },
+        "scan": { "dy": -2 }
+      }
     },
     {
       "id": "finL",
-      "note": "The fin tip at the head of the nacelle (the retro brake ports sit here): rides the nacelle and clicks a pixel inward to brake.",
+      "note": "The fin tip at the head of the nacelle (the retro brake ports sit here): rides the nacelle and clicks a pixel inward to brake; clicks a pixel open outward as heat climbs (a radiator), flicking near the lockout. Its forward vent puffs retro.",
       "rects": [[0, 14, 5, 18]],
       "mirror": "finR",
       "with": "nacL",
       "z": 2,
-      "brake": { "dx": 1 }
+      "brake": { "dx": 1 },
+      "heat": { "dx": -1 },
+      "vents": [{ "at": [2, 14], "dir": "fore", "size": 1 }]
     },
     {
       "id": "nozL",
-      "note": "The ion nozzle at the foot of the nacelle: rides the nacelle and opens a pixel each side on a boost.",
+      "note": "The ion nozzle at the foot of the nacelle: rides the nacelle, opens a pixel each side on a boost and gimbals a pixel toward a turn under thrust.",
       "rects": [[0, 41, 5, 44]],
       "mirror": "nozR",
       "with": "nacL",
       "z": 2,
-      "boost": { "flare": 1 }
+      "boost": { "flare": 1 },
+      "vector": { "dx": 1 }
     },
     {
       "id": "pylonL",
@@ -52,7 +61,7 @@
     },
     {
       "id": "nacL",
-      "note": "The nacelle (the recipe's nacelle part): clicks a pixel forward under thrust and a pixel back and in when braking; gimbals with a turn (its stern swings out of the turn) and slides to the outside; ticks a pixel at idle out of step with the other; badly damaged, the port nacelle sags crooked.",
+      "note": "The nacelle (the recipe's nacelle part): clicks a pixel forward under thrust and a pixel back and in when braking; gimbals with a turn (its stern swings out of the turn) and slides to the outside; rolls away from a STRAFE and snaps toward a dodge; ticks a pixel at idle out of step with the other; kicks back on a shot or a missile launch; jolts two pixels on a hit (a small ship twitches); badly damaged, the port nacelle sags crooked. Modes: tucked in and back at cruise (most streamlined), tighter still for a jump, spread for a fight, braced back to mine, folded in and forward to dock, settled at rest. Side vents fore and aft on its outer face.",
       "rects": [[0, 19, 5, 44]],
       "mirror": "nacR",
       "mirrorLagMs": 30,
@@ -64,11 +73,25 @@
       "brake": { "dx": 1, "dy": 1 },
       "turn": { "dx": -1, "lean": 1 },
       "strafe": { "dx": -1 },
+      "dodge": { "dx": 1 },
       "boost": { "dy": 1 },
-      "dock": { "dx": 1, "dy": -1 },
+      "launch": { "dy": 1 },
+      "recoil": { "dy": 1 },
       "damage": { "dy": 1, "lean": -1 },
-      "hit": 1,
-      "idle": { "move": { "dy": 1 }, "periodMs": 2200, "phase": 0 }
+      "hit": 2,
+      "idle": { "move": { "dy": 1 }, "periodMs": 2200, "phase": 0 },
+      "modes": {
+        "warp": { "dx": 2, "dy": 1 },
+        "dock": { "dx": 1, "dy": -1 },
+        "mining": { "dy": 1 },
+        "combat": { "dx": -1 },
+        "cruise": { "dx": 1, "dy": 1 },
+        "park": { "dy": 1 }
+      },
+      "vents": [
+        { "at": [0, 21], "dir": "left", "size": 2 },
+        { "at": [0, 39], "dir": "left", "size": 2 }
+      ]
     }
   ]
 }

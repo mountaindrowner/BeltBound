@@ -1,8 +1,8 @@
 """python3 -I tools/qa/ship-life-gif.py <frames-dir> [out-dir]
 
-Ship life evidence (M7-SHIP-LIFE): assemble the numbered tour frames that `node tools/qa/ship-life-sheet.ts <out>
+Ship life evidence (M7-SHIP-LIFE, v2): assemble the numbered tour frames that `node tools/qa/ship-life-sheet.ts <out>
 <frames-dir>` writes (one folder per ship, 30 fps, 3x, palette colours only) into one looping GIF per ship,
-`<ship>-tour.gif`, in docs/testing/evidence/m7-ship-life/ (or `out-dir`). Uses Pillow only; no resampling.
+`<ship>-tour.gif`, in docs/testing/evidence/m7-ship-life-v2/ (or `out-dir`; v1's tours are in m7-ship-life/). Uses Pillow only; no resampling.
 """
 import os
 import sys
@@ -15,7 +15,7 @@ FRAME_MS = 33
 def main() -> None:
     frames_dir = os.path.abspath(sys.argv[1])
     root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-    out_dir = os.path.abspath(sys.argv[2]) if len(sys.argv) > 2 else os.path.join(root, 'docs', 'testing', 'evidence', 'm7-ship-life')
+    out_dir = os.path.abspath(sys.argv[2]) if len(sys.argv) > 2 else os.path.join(root, 'docs', 'testing', 'evidence', 'm7-ship-life-v2')
     os.makedirs(out_dir, exist_ok=True)
     for ship in sorted(os.listdir(frames_dir)):
         folder = os.path.join(frames_dir, ship)

@@ -1,20 +1,22 @@
 {
-  "note": "Manta (Pelagi Tide Works) ship life, M7-SHIP-LIFE. The hull cut into its own parts (from the v2 showcase, docs/design/ship-life): the two mantle wings, the barbels on the head, the twin siphons and the tail; the rest is the body. The wings never come away from the body: they sweep, each column of pixels a little further than the one nearer the body. Moves are whole pixels at full strength; y runs toward the stern. Candidate art until the owner approves it.",
+  "note": "Manta (Pelagi Tide Works, organic, Quor-like) ship life, M7-SHIP-LIFE and v2 M7-SHIP-LIFE-V2 (docs/design/ship-life/motion-vocabulary.md). The hull cut into its own parts (from the v2 showcase, docs/design/ship-life): the two mantle wings, the barbels on the head, the twin siphons and the tail; the rest is the body. The wings never come away from the body: they sweep, each column of pixels a little further than the one nearer the body, and when they spread they stretch. v2: the wings furl back for a jump and spread wide for a fight, the tail curls and sways like a feeler to scan, the barbels reach to mine and twitch to scan, the wing edges lift while the Arcshell refills, the siphons open with heat, the tail hangs with a full hold; gill vents on the wingtips and the leading edges. Moves are whole pixels at full strength; y runs toward the stern. Candidate art until the owner approves it.",
   "approval": "candidate",
   "hull": "hull.pelagi.manta",
   "feel": {
-    "note": "Pelagi Tide Works: soft and boneless. A loose spring with long lags, so the tips and the tail answer well after the body; drawn on twos.",
+    "note": "Pelagi Tide Works: soft and boneless. A loose spring with long lags, so the tips and the tail answer well after the body; drawn on twos. Mode shifts take most of a second, swing a pixel past and settle slowly.",
     "hz": 1.7,
     "damping": 0.42,
     "hold": 2,
     "stick": 0.05,
     "turnFull": 2.0,
-    "accelFull": 150
+    "accelFull": 150,
+    "modeMs": 720,
+    "settle": 0.6
   },
   "parts": [
     {
       "id": "barbL",
-      "note": "The sensor barbels curling off the head: they reach a pixel forward under thrust and trail a pixel back when braking, and swing to the outside of a turn.",
+      "note": "The sensor barbels curling off the head: they reach a pixel forward under thrust and trail a pixel back when braking, and swing to the outside of a turn; they jolt on a hit or a rock. Modes: reach forward to work the rock when mining, reach and twitch side to side while scanning, splay for a fight, tuck in for a jump.",
       "rects": [[19, 4, 24, 10], [25, 4, 26, 6]],
       "mirror": "barbR",
       "mirrorLagMs": 40,
@@ -24,11 +26,18 @@
       "max": 1,
       "surge": { "dy": -1 },
       "brake": { "dy": 1 },
-      "turn": { "dx": -1 }
+      "turn": { "dx": -1 },
+      "hit": 1,
+      "modes": {
+        "warp": { "dx": 1 },
+        "mining": { "dy": -1 },
+        "scan": { "dy": -1, "pulse": { "move": { "dx": -1 }, "periodMs": 900 } },
+        "combat": { "dx": -1 }
+      }
     },
     {
       "id": "sipL",
-      "note": "The twin siphons at the stern: they pump a pixel back on a boost and pulse at idle like a squid's.",
+      "note": "The twin siphons at the stern: they pump a pixel back on a boost and pulse at idle like a squid's; they jolt on a hit; they open a pixel as heat climbs (venting) and draw in for a jump.",
       "rects": [[22, 46, 27, 51]],
       "mirror": "sipR",
       "mirrorPhase": 0.25,
@@ -38,11 +47,16 @@
       "gap": "stretch",
       "surge": { "dy": -1 },
       "boost": { "dy": 1 },
-      "idle": { "move": { "dy": 1 }, "periodMs": 1900, "phase": 0 }
+      "heat": { "dy": 1 },
+      "hit": 1,
+      "idle": { "move": { "dy": 1 }, "periodMs": 1900, "phase": 0 },
+      "modes": {
+        "warp": { "dy": -1 }
+      }
     },
     {
       "id": "tail",
-      "note": "The tail (the recipe's tail part), the whole whip: it draws a pixel forward under thrust and a pixel back when braking, bends to the outside of a turn late (the tip the most), and sways slowly at idle.",
+      "note": "The tail (the recipe's tail part), the whole whip: it draws a pixel forward under thrust and a pixel back when braking, bends to the outside of a turn late (the tip the most), sways slowly at idle and hangs a pixel with a full hold. Modes: scanning, it curls to one side and sways back like a feeler; for a jump it draws up two pixels; docked it curls; at rest it sways slowly.",
       "rects": [[27, 51, 32, 63]],
       "lagMs": 110,
       "z": -1,
@@ -53,12 +67,19 @@
       "brake": { "dy": 1 },
       "turn": { "lean": 2 },
       "strafe": { "lean": 1 },
+      "cargo": { "dy": 1 },
       "hit": 1,
-      "idle": { "move": { "lean": 1 }, "periodMs": 3400, "phase": 0.3 }
+      "idle": { "move": { "lean": 1 }, "periodMs": 3400, "phase": 0.3 },
+      "modes": {
+        "warp": { "dy": -2 },
+        "dock": { "dy": -1, "lean": 1 },
+        "scan": { "lean": 2, "pulse": { "move": { "lean": -3 }, "periodMs": 1600 } },
+        "park": { "lean": -1, "pulse": { "move": { "lean": 1 }, "periodMs": 5200 } }
+      }
     },
     {
       "id": "wingL",
-      "note": "The mantle wing (the recipe's wingtip part, the whole wing so it can ripple): the tip sweeps two pixels forward under thrust and back two when braking; in a turn the outer wing drags back and the inner one folds forward; it breathes a pixel at idle; a hit does not move it (it would tear from the body); badly damaged, the port tip hangs back.",
+      "note": "The mantle wing (the recipe's wingtip part, the whole wing so it can ripple): the tip sweeps two pixels forward under thrust and back two when braking; in a turn the outer wing drags back and the inner one folds forward; it breathes a pixel at idle; it flinches back a pixel when the ship fires; a hit does not move it (it would tear from the body); badly damaged, the port tip hangs back; the wing's edge lifts forward while the Arcshell refills. Modes: furled two pixels back for a jump (and to dock), spread a pixel wider (stretching from the body) with the tips forward for a fight, cupped forward to mine, swept back at cruise, slowly breathing at rest. Gill vents on the wingtip and the leading edge.",
       "rects": [[0, 11, 21, 45]],
       "mirror": "wingR",
       "mirrorLagMs": 60,
@@ -67,12 +88,27 @@
       "z": 1,
       "pivot": [22, 28],
       "max": 2,
+      "gap": "stretch",
       "surge": { "sweep": -2 },
       "brake": { "sweep": 2 },
       "turn": { "sweep": 1 },
       "boost": { "sweep": 1 },
+      "recoil": { "sweep": 1 },
+      "ward": { "sweep": -1 },
       "damage": { "sweep": 1 },
-      "idle": { "move": { "sweep": 1 }, "periodMs": 3200, "phase": 0 }
+      "idle": { "move": { "sweep": 1 }, "periodMs": 3200, "phase": 0 },
+      "modes": {
+        "warp": { "sweep": 2 },
+        "dock": { "sweep": 1 },
+        "mining": { "sweep": -1 },
+        "combat": { "dx": -1, "sweep": -1 },
+        "cruise": { "sweep": 1 },
+        "park": { "sweep": 1, "pulse": { "move": { "sweep": -1 }, "periodMs": 4400 } }
+      },
+      "vents": [
+        { "at": [1, 30], "dir": "left", "size": 2 },
+        { "at": [17, 13], "dir": "fore", "size": 1 }
+      ]
     }
   ]
 }

@@ -1,20 +1,22 @@
 {
-  "note": "Taproot (Chantry concept, not flown in the game) ship life, M7-SHIP-LIFE. The concept hull cut into its own parts (from the v2 showcase, docs/design/ship-life): two root prongs, three geode crystals, the bolted iron plate, the cutting laser and the bolted engine; the rest is the trunk. Its roots, sigil glow and bead wake are follow-ups (NEXT). Moves are whole pixels at full strength; y runs toward the stern. Candidate art until the owner approves it.",
+  "note": "Taproot (Chantry concept, magic-heavy, not flown in the game) ship life, M7-SHIP-LIFE and v2 M7-SHIP-LIFE-V2 (docs/design/ship-life/motion-vocabulary.md). The concept hull cut into its own parts (from the v2 showcase, docs/design/ship-life): two root prongs, three geode crystals, the bolted iron plate, the cutting laser and the bolted engine; the rest is the trunk. v2: the prongs open wide to cast and grip to mine, the crystals rise off the bark one after another while the Arcshell refills, the laser slides out and chatters to mine, the plate lifts off its rivets to vent heat, the prongs fold in for a jump and droop and nod at rest; magic puffs from the big crystal and the laser bracket. Its roots, sigil glow and bead wake are follow-ups (NEXT). Moves are whole pixels at full strength; y runs toward the stern. Candidate art until the owner approves it.",
   "approval": "candidate",
   "hull": "hull.chantry.taproot",
   "feel": {
-    "note": "The Chantry: slow and creaking. A heavy, well-damped spring; a part sticks until it is well past the next pixel, then gives one pixel at a time, drawn on fours; the right prong answers long after the left.",
+    "note": "The Chantry: slow and creaking. A heavy, well-damped spring; a part sticks until it is well past the next pixel, then gives one pixel at a time, drawn on fours; the right prong answers long after the left. Mode shifts take most of a second and never bounce.",
     "hz": 1.8,
     "damping": 0.55,
     "hold": 4,
     "stick": 0.3,
     "turnFull": 1.8,
-    "accelFull": 120
+    "accelFull": 120,
+    "modeMs": 900,
+    "settle": 0
   },
   "parts": [
     {
       "id": "cryC",
-      "note": "The upper geode crystal growing out of the bark: the crystals push forward a pixel under thrust and settle back when braking, one after another.",
+      "note": "The upper geode crystal growing out of the bark: the crystals push forward a pixel under thrust and settle back when braking, one after another; while the Arcshell refills they rise a pixel off the bark (up and to the light), first this one.",
       "rects": [[7, 30, 16, 36], [9, 37, 16, 37], [10, 38, 16, 39], [11, 40, 16, 40], [12, 41, 16, 41], [13, 42, 16, 42]],
       "ramps": ["magic-violet", "magic-prism"],
       "outline": true,
@@ -23,11 +25,13 @@
       "max": 1,
       "surge": { "dy": -1 },
       "brake": { "dy": 1 },
+      "ward": { "dx": -1, "dy": -1 },
+      "cast": { "dx": -1 },
       "hit": 1
     },
     {
       "id": "cryA",
-      "note": "The big middle geode crystal: as the others, a beat later; it swings to the outside of a turn.",
+      "note": "The big middle geode crystal: as the others, a beat later; it swings to the outside of a turn. A magic vent at its tip puffs violet for side thrust.",
       "rects": [[1, 37, 16, 49]],
       "ramps": ["magic-violet", "magic-prism"],
       "outline": true,
@@ -38,7 +42,10 @@
       "surge": { "dy": -1 },
       "brake": { "dy": 1 },
       "turn": { "dx": -1 },
-      "hit": 1
+      "ward": { "dx": -1, "dy": -1 },
+      "cast": { "dx": -1 },
+      "hit": 1,
+      "vents": [{ "at": [2, 39], "dir": "left", "size": 2 }]
     },
     {
       "id": "cryB",
@@ -52,11 +59,13 @@
       "max": 1,
       "surge": { "dy": -1 },
       "brake": { "dy": 1 },
+      "ward": { "dx": -1, "dy": -1 },
+      "cast": { "dx": -1 },
       "hit": 1
     },
     {
       "id": "prongL",
-      "note": "The left root prong, hinged at its iron collar: it creaks forward under thrust and back when braking, its tip leans to the outside of a turn, and it nods at idle.",
+      "note": "The left root prong, hinged at its iron collar: it creaks forward under thrust and back when braking, its tip leans to the outside of a turn, and it nods at idle. A spell cast opens it wide (the tip two pixels out), holds, pulses and closes. Modes: grips in and forward to mine, spreads for a fight, parts and nods to scan, folds in for a jump and to dock, sweeps back at cruise, droops and nods slowly at rest. A retro puff from its tip.",
       "rects": [[5, 0, 21, 26]],
       "z": 1,
       "pivot": [14, 27],
@@ -64,9 +73,21 @@
       "surge": { "dy": -1 },
       "brake": { "dy": 1 },
       "turn": { "lean": 2 },
+      "cast": { "lean": 2 },
       "hit": 1,
+      "bump": 1,
       "damage": { "lean": -1, "dy": 1 },
-      "idle": { "move": { "dy": 1 }, "periodMs": 3800, "phase": 0 }
+      "idle": { "move": { "dy": 1 }, "periodMs": 3800, "phase": 0 },
+      "modes": {
+        "warp": { "lean": -1, "dy": 1 },
+        "dock": { "lean": -1 },
+        "mining": { "lean": -1, "dy": -1 },
+        "scan": { "lean": 1, "pulse": { "move": { "lean": -1 }, "periodMs": 1400 } },
+        "combat": { "lean": 1 },
+        "cruise": { "dy": 1 },
+        "park": { "dy": 1, "pulse": { "move": { "lean": 1 }, "periodMs": 4800 } }
+      },
+      "vents": [{ "at": [17, 1], "dir": "fore", "size": 1 }]
     },
     {
       "id": "prongR",
@@ -79,12 +100,24 @@
       "surge": { "dy": -1 },
       "brake": { "dy": 1 },
       "turn": { "lean": 2 },
+      "cast": { "lean": -2 },
       "hit": 1,
-      "idle": { "move": { "dy": 1 }, "periodMs": 3800, "phase": 0.5 }
+      "bump": 1,
+      "idle": { "move": { "dy": 1 }, "periodMs": 3800, "phase": 0.5 },
+      "modes": {
+        "warp": { "lean": 1, "dy": 1 },
+        "dock": { "lean": 1 },
+        "mining": { "lean": 1, "dy": -1 },
+        "scan": { "lean": -1, "pulse": { "move": { "lean": 1 }, "periodMs": 1400 } },
+        "combat": { "lean": -1 },
+        "cruise": { "dy": 1 },
+        "park": { "dy": 1, "pulse": { "move": { "lean": -1 }, "periodMs": 4800 } }
+      },
+      "vents": [{ "at": [34, 7], "dir": "fore", "size": 1 }]
     },
     {
       "id": "plate",
-      "note": "The iron plate bolted over a wound in the bark: it rattles in its rivets on a hit, a boost or a shot.",
+      "note": "The iron plate bolted over a wound in the bark: it rattles in its rivets on a hit, a boost, a shot or a missile launch; it lifts a pixel off its rivets to vent heat.",
       "rects": [[29, 38, 34, 54]],
       "lagMs": 120,
       "z": 2,
@@ -92,11 +125,13 @@
       "max": 1,
       "boost": { "dy": 1 },
       "recoil": { "dx": 1 },
+      "launch": { "dx": 1 },
+      "heat": { "dx": 1 },
       "hit": 1
     },
     {
       "id": "laser",
-      "note": "The cutting laser on its bracket: it recoils a pixel into the bracket on a shot and sits a pixel back when braking.",
+      "note": "The cutting laser on its bracket: it recoils a pixel into the bracket on a shot and sits a pixel back when braking. Mining: it slides a pixel forward and chatters. A side vent on its bracket.",
       "rects": [[38, 27, 43, 49], [37, 27, 37, 41], [37, 46, 37, 49]],
       "lagMs": 60,
       "z": 1,
@@ -104,11 +139,15 @@
       "max": 1,
       "brake": { "dy": 1 },
       "recoil": { "dy": 1 },
-      "hit": 1
+      "hit": 1,
+      "modes": {
+        "mining": { "dy": -1, "pulse": { "move": { "dy": 1 }, "periodMs": 300 } }
+      },
+      "vents": [{ "at": [43, 40], "dir": "right", "size": 2 }]
     },
     {
       "id": "engine",
-      "note": "The ship's engine bolted into the roots: it shoves a pixel forward under thrust (stretching from the trunk, not coming away) and kicks on a boost.",
+      "note": "The ship's engine bolted into the roots: it shoves a pixel forward under thrust (stretching from the trunk, not coming away), kicks on a boost, gimbals a pixel toward a turn under thrust and draws in for a jump.",
       "rects": [[17, 68, 30, 77]],
       "lagMs": 30,
       "z": 1,
@@ -116,7 +155,11 @@
       "max": 1,
       "gap": "stretch",
       "surge": { "dy": -1 },
-      "boost": { "dy": 1 }
+      "boost": { "dy": 1 },
+      "vector": { "dx": 1 },
+      "modes": {
+        "warp": { "dy": -1 }
+      }
     }
   ]
 }

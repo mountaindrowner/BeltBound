@@ -16,7 +16,7 @@ import { bossPhase, enemyRhythm, enemyWeapon } from '../domain/encounters.ts';
 import { hostileById, hostiles } from '../domain/hostiles.ts';
 import { aimPoint, defenceCentre, RUN_LOCK_FULL } from '../domain/scenarios.ts';
 import type { MissPass } from '../domain/accuracy.ts';
-import type { EnemyState } from '../domain/state.ts';
+import { cargoUsed, type EnemyState } from '../domain/state.ts';
 import { kitPlacements, seatedKit, tracerStyle, weaponMounts, type KitPart, type SeatedKit } from './weapon-mounts.ts';
 import { boltsInFlight, flightTicks, HOSTILE_BOLT_EVERY, HOSTILE_BOLT_SPEED, HOSTILE_CORE, hostileGunAnchor, MAGIC_SHOT_LOOKS, missileDrawPoint, missileLaunchTick, missKey, missLift, missLine, muzzleOffset, shotScale, type ShotSide, type SideLook } from './weapon-fx.ts';
 import { drawBeam, drawBolt, drawBoltShadow, drawFlash, drawMissile } from './weapon-draw.ts';
@@ -45,6 +45,7 @@ import { lerp, lerpAngle, LOGICAL_HEIGHT, quantizeHeading, rotateAnchor } from '
 import { advanceSkyClock, driftOffset, SkyBody, SkyScheduler, type SkyClock, type SkyDrift } from './sky-body.ts';
 import { pushOffset, REST_RIG, SPEED_EFFECTS_ENABLED, stepCamera, type CameraRig } from './flight-camera.ts';
 import { applyLook, flierShipMagic, ShipFx, ShipFxLayer, shipMagic } from './ship-fx-layer.ts';
+import type { LifeCues } from './ship-life.ts';
 import { hostileMagic, MAGIC_VIOLET, OUR_MARKS, PRISM, type MagicKind } from './magic-palette.ts';
 import { CONJURE, conjureSeat, conjureSize, drawConjure, drawMotes, drawSigil, sigilPose, stepConjure, type PixelPlot } from './magic-shapes.ts';
 import { SHIP_ANIM } from './ship-anim.ts';
@@ -76,6 +77,17 @@ const SKY_BUDGET = 6_000;
 const LIT_ATLASES = new Set(['sprites', 'poses']);
 /** Whether an image draws lit: an atlas sprite, or a ship life pose composed from one (M7-SHIP-LIFE). */
 const litKey = (key: string): boolean => LIT_ATLASES.has(key) || (key.startsWith('life.') && !key.endsWith('.light'));
+
+/** Ship life v2 (M7-SHIP-LIFE-V2): no events yet this frame. */
+const NO_LIFE_EVENTS: { strafe: number; fold: boolean; cast: boolean; launch: boolean; dodge: number; heatRecovered: boolean; bumpFrom: number | null; bumpPower: number; flinchFrom: number | null } = { strafe: 0, fold: false, cast: false, launch: false, dodge: 0, heatRecovered: false, bumpFrom: null, bumpPower: 0, flinchFrom: null };
+/** Weapons stay hot this long after you fire (ticks, 30 Hz); a hostile on the attack this near engages you; a scan pulse holds the scan pose this long (s). */
+const LIFE_COMBAT_TICKS = 4 * 30;
+const LIFE_ENGAGED_WITHIN = 700;
+const LIFE_SCAN_S = 2;
+/** The Arcshell reads as refilling for this long after it last rose; a rock bump this fast (units/s) is a full shudder; near-miss flinches at most this often. */
+const LIFE_CHARGE_HOLD_MS = 400;
+const LIFE_BUMP_FULL = 60;
+const LIFE_FLINCH_GAP_MS = 350;
 
 
 /** Hit feedback on your own ship (M6-FEEL-01): a shield impact and hull sparks are shown at most this often (ms). */
@@ -246,6 +258,12 @@ export class FlightScene extends Phaser.Scene {
   private readonly wardFits = new Map<string, WardFit | null>();
   /** The tick of the last cannon round the player's moving parts took as recoil (M7-SHIP-LIFE). */
   private lifeShotTick = -1;
+  /** Ship life v2 (M7-SHIP-LIFE-V2): this frame's events for the player's parts, handed over once, and what they are read against. */
+  private lifeEvents = { ...NO_LIFE_EVENTS };
+  private lifeShield = -1;
+  private lifeChargeMs = 0;
+  private lifeStrafeReady = true;
+  private lifeFlinchAt = -1e9;
   /**
    * Conjured shapes (Magitech R1, src/render/magic-shapes.ts): per player gun slot and per hostile, how far the
    * tetrahedron on its muzzle has grown (0..1), whether it fired this frame and on a shot's beat, and where it was last
@@ -357,7 +375,7 @@ export class FlightScene extends Phaser.Scene {
   /** The flight camera's lead, widening and thrust push (src/render/flight-camera.ts); render memory only. */
   private rig: CameraRig = REST_RIG;
   /** Top speed by fit (shipStats is not free): recomputed when the state's revision changes. */
-  private topSpeed = { revision: -1, value: 1, hullMax: 1, shieldMax: 0 };
+  private topSpeed = { revision: -1, value: 1, hullMax: 1, shieldMax: 0, cargo: 0 };
   /** Near-field dust and speed streaks, drawn behind the play layer. */
   private dust!: Phaser.GameObjects.Graphics;
   private lastShieldPulseAt = -Infinity;
@@ -654,6 +672,8 @@ export class FlightScene extends Phaser.Scene {
     this.layoutLayers();
     // Gates inside a system fade quickly; a lane to another system takes a longer transit.
     if (this.arrived) this.cameras.main.fadeIn(this.laneTransit ? 2600 : 450, 8, 13, 25);
+    // Ship life v2: out of a lane the ship arrives tucked for the jump and unfolds (M7-SHIP-LIFE-V2).
+    if (this.arrived && this.laneTransit) this.playerFx?.startLifeMode('warp');
     this.laneTransit = false;
     if (!this.readyFired) {
       this.readyFired = true;
@@ -1016,6 +1036,8 @@ export class FlightScene extends Phaser.Scene {
       reducedMotion: this.deps.reducedMotion(),
       alpha: 1,
       hitFrom: paused ? null : hitFrom,
+      // Ship life v2: a raider on the attack has its weapons hot (M7-SHIP-LIFE-V2).
+      life: { speedShare: share, combat: enemy.mode === 'attack' },
     });
     applyLook(sprite, m.fx.texture);
     if (!dead) this.engineLight(Math.round(enemy.x), Math.round(enemy.y), heading, this.deps.registry.sprites[m.fx.spriteId], share > 0.05 ? 0.35 + 0.65 * share : 0, enemy.id.length);
@@ -1558,6 +1580,7 @@ export class FlightScene extends Phaser.Scene {
         this.dodgeCues.push({ at: performance.now(), side: e.side });
         this.juiceSeen.dodges++;
       }
+      this.lifeEvent(e);
       if (e.type === 'DroneMined') rocksChanged = true;
       if (e.type === 'Salvaged' || e.type === 'WreckRecovered') this.syncLandmarks();
       // A trader in trouble: its hull where the call came from, heading away from the raiders (render only).
@@ -2977,6 +3000,11 @@ export class FlightScene extends Phaser.Scene {
     return this.kits.filter((k) => k.mount !== null).map((k) => ({ slot: k.slot, degrees: Math.round((k.drawn * 180) / Math.PI), parked: k.parkedAt !== null, tick: edgeTickColour(k.parkedAt === null ? null : this.time.now - k.parkedAt), visible: k.sprite.visible, x: k.sprite.x, y: k.sprite.y }));
   }
 
+  /** QA (M7-SHIP-LIFE-V2): the player ship's life now (its mode, live puffs and pose key), or null on a plain sprite. Read only. */
+  get playerLife(): { readonly mode: string | null; readonly puffs: number; readonly pose: string } | null {
+    return this.playerFx?.lifeNow ?? null;
+  }
+
   /** Where a world point is on screen, in CSS pixels, and how many CSS pixels one world unit takes (for coaching highlights). */
   worldToScreen(x: number, y: number): { x: number; y: number; scale: number } {
     const rect = this.game.canvas.getBoundingClientRect();
@@ -3089,6 +3117,7 @@ export class FlightScene extends Phaser.Scene {
         nowMs: this.fxClock,
         reducedMotion: this.deps.reducedMotion(),
         alpha: phased ? 0.45 : 1,
+        life: this.playerLifeCues(paused, docked, delta),
       });
       applyLook(this.ship, this.playerFx.texture);
       const knock = this.playerFx.offset;
@@ -3263,13 +3292,88 @@ export class FlightScene extends Phaser.Scene {
     );
   }
 
+  /**
+   * Ship life v2 (M7-SHIP-LIFE-V2, docs/design/ship-life/motion-vocabulary.md): this frame's events for the player's
+   * moving parts. Render memory only, read from events the scene already gets.
+   */
+  private lifeEvent(e: GameEvent): void {
+    const state = this.deps.game.state;
+    const cue = this.lifeEvents;
+    if (e.type === 'Strafed') cue.strafe = e.side === 'right' ? 1 : -1;
+    else if (e.type === 'Folded') cue.fold = true;
+    else if (e.type === 'SpellCast' && e.spell !== 'fold') cue.cast = true;
+    else if (e.type === 'MissileLaunched' && e.from === 'player') cue.launch = true;
+    else if (e.type === 'VolleyDodged') cue.dodge = e.side === 'right' ? 1 : -1;
+    else if (e.type === 'HeatRecovered') cue.heatRecovered = true;
+    else if (e.type === 'RockBumped') {
+      const rock = state.asteroids.find((a) => a.id === e.asteroid);
+      const ship = state.ship;
+      cue.bumpFrom = rock ? Math.atan2(rock.y - ship.y, rock.x - ship.x) : Math.atan2(-Math.cos(ship.heading), Math.sin(ship.heading));
+      cue.bumpPower = Math.min(1, e.speed / LIFE_BUMP_FULL);
+    } else if (e.type === 'ShotMissed' && e.target === 'player') {
+      // A near miss: a half jolt away from the shooter, at most every LIFE_FLINCH_GAP_MS.
+      const now = performance.now();
+      const foe = hostileById(state, e.shooter);
+      if (foe && now - this.lifeFlinchAt >= LIFE_FLINCH_GAP_MS) {
+        this.lifeFlinchAt = now;
+        cue.flinchFrom = Math.atan2(foe.y - state.ship.y, foe.x - state.ship.x);
+      }
+    }
+  }
+
+  /** What the player's moving parts read this frame (M7-SHIP-LIFE-V2): the state and sim view, and the events gathered since the last frame. */
+  private playerLifeCues(paused: boolean, docked: boolean, delta: number): LifeCues {
+    const { game } = this.deps;
+    const state = game.state;
+    const ev = this.lifeEvents;
+    this.lifeEvents = { ...NO_LIFE_EVENTS };
+    const sys = state.systems;
+    const shieldMax = this.topSpeed.shieldMax * 1000;
+    const shield = state.combat.shield;
+    // The Arcshell refilling: it rose since the last frame and is not full (held a moment, it rises in ticks).
+    if (!paused) this.lifeChargeMs = this.lifeShield >= 0 && shield > this.lifeShield && shield < shieldMax ? LIFE_CHARGE_HOLD_MS : Math.max(0, this.lifeChargeMs - delta);
+    const broke = !paused && this.lifeShield > 0 && shield <= 0 && shieldMax > 0;
+    this.lifeShield = shield;
+    // The side thrusters ready again after a kick.
+    const strafe = game.content.hulls.get(state.hullId)?.strafe ?? null;
+    const ready = state.tick >= sys.strafe.readyTick;
+    const strafeReady = strafe !== null && sys.strafe.side !== null && ready && !this.lifeStrafeReady;
+    this.lifeStrafeReady = ready;
+    const ship = state.ship;
+    // Weapons hot: you fired lately, your guns are on a target, or a hostile is on the attack near you.
+    const fired = sys.pilotFire.tick > 0 && state.tick - sys.pilotFire.tick < LIFE_COMBAT_TICKS;
+    const engaged = hostiles(state).some((h) => h.mode === 'attack' && Math.hypot(h.x - ship.x, h.y - ship.y) <= LIFE_ENGAGED_WITHIN);
+    const cap = this.topSpeed.cargo;
+    return {
+      strafeKick: paused ? 0 : ev.strafe,
+      strafeReady: !paused && strafeReady,
+      heat: Math.min(1, sys.heat / 100_000),
+      heatLocked: sys.overheatedTick !== null,
+      heatRecovered: !paused && ev.heatRecovered,
+      cargo: cap > 0 ? Math.min(1, cargoUsed(state.cargo) / cap) : 0,
+      wardCharging: !docked && this.lifeChargeMs > 0,
+      wardBroke: broke,
+      mining: !docked && state.mining.active,
+      scanning: !docked && ((this.pulseAge !== null && this.pulseAge < LIFE_SCAN_S) || state.scanner.deep !== null),
+      combat: !docked && (fired || (state.combat.firing && hostileById(state, state.target) !== null) || engaged),
+      warp: this.laneTransit,
+      fold: !paused && ev.fold,
+      cast: !paused && ev.cast,
+      launch: !paused && ev.launch,
+      dodge: paused ? 0 : ev.dodge,
+      bumpFrom: paused ? null : ev.bumpFrom,
+      bumpPower: ev.bumpPower,
+      flinchFrom: paused ? null : ev.flinchFrom,
+    };
+  }
+
   /** Speed as a share of the fitted top speed (the speed gauge's number, src/application/hud-views.ts). */
   private speedShare(): number {
     const { game } = this.deps;
     const state = game.state;
     if (this.topSpeed.revision !== state.revision) {
       const stats = shipStats(game.content, state);
-      this.topSpeed = { revision: state.revision, value: stats.maxSpeed, hullMax: Math.max(1, stats.hullMax), shieldMax: stats.shieldMax };
+      this.topSpeed = { revision: state.revision, value: stats.maxSpeed, hullMax: Math.max(1, stats.hullMax), shieldMax: stats.shieldMax, cargo: stats.cargoCapacity };
     }
     const top = this.topSpeed.value;
     return top > 0 ? Math.min(1, Math.hypot(state.ship.vx, state.ship.vy) / top) : 0;

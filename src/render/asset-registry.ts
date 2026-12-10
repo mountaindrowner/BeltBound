@@ -135,19 +135,54 @@ export interface RegistryLifePart {
   readonly lagMs: number;
   /** 'stretch': the part is drawn along its move too, so it stretches from where it sat instead of coming away. */
   readonly gap: 'none' | 'stretch';
-  /** Held moves at full strength (null: none): forward thrust, braking or slowing, a right turn, a rightward slide, docking, badly damaged. */
+  /** Held moves at full strength (null: none): forward thrust, braking or slowing, a right turn, a rightward slide, badly damaged. */
   readonly surge: LifeMove | null;
   readonly brake: LifeMove | null;
   readonly turn: LifeMove | null;
   readonly strafe: LifeMove | null;
-  readonly dock: LifeMove | null;
   readonly damage: LifeMove | null;
+  /**
+   * Ship life v2 held moves (M7-SHIP-LIFE-V2, docs/design/ship-life/motion-vocabulary.md): thrust vectoring (a right
+   * turn under thrust), heat (the bar full), cargo (the hold full), the Arcshell refilling.
+   */
+  readonly vector: LifeMove | null;
+  readonly heat: LifeMove | null;
+  readonly cargo: LifeMove | null;
+  readonly ward: LifeMove | null;
   /** Kicks (spring impulses) at full strength: a boost, a shot, and pixels knocked along a hull hit. */
   readonly boost: LifeMove | null;
   readonly recoil: LifeMove | null;
   readonly hit: number;
+  /** v2 reflexes: a missile launch kick, a spell cast (rise, pulse, settle), a dodge snap to the right, pixels of a rock shudder. */
+  readonly launch: LifeMove | null;
+  readonly cast: LifeMove | null;
+  readonly dodge: LifeMove | null;
+  readonly bump: number;
   /** The idle breath: a move held for the top part of a slow wave. */
   readonly idle: { readonly move: LifeMove; readonly periodMs: number; readonly phase: number } | null;
+  /** Held poses per mode, in `LIFE_MODES` order (null: the part holds its place in that mode). */
+  readonly modes: readonly (RegistryLifeModePose | null)[];
+  /** A flare opens only this many of the part's last rows (its mouth); 0: the whole part. */
+  readonly flareRows: number;
+}
+
+/** Ship life v2 modes, highest priority first (M7-SHIP-LIFE-V2): a held pose entered with an eased move and a settle. */
+export const LIFE_MODES = ['warp', 'dock', 'mining', 'scan', 'combat', 'cruise', 'park'] as const;
+export type LifeModeName = (typeof LIFE_MODES)[number];
+
+/** A part's pose in one mode, and an optional pulse held for the top of a wave while the mode is in (a dish turning, a breath). */
+export interface RegistryLifeModePose {
+  readonly move: LifeMove;
+  readonly pulse: { readonly move: LifeMove; readonly periodMs: number } | null;
+}
+
+/** A thruster vent on a part (M7-SHIP-LIFE-V2): sprite pixel it sits on, the way its puff blows (ship space) and its size (1 to 3 px). */
+export interface RegistryLifeVent {
+  readonly part: string;
+  readonly x: number;
+  readonly y: number;
+  readonly dir: 'left' | 'right' | 'fore' | 'aft';
+  readonly size: number;
 }
 
 /** How a living sprite's parts move (M7-SHIP-LIFE): the maker's feel, the padding its moves need, and its parts in draw order. */
@@ -163,10 +198,15 @@ export interface RegistryLife {
     /** Turn rate (rad/s) and acceleration (units/s²) that count as full strength. */
     readonly turnFull: number;
     readonly accelFull: number;
+    /** v2 modes: how long a mode change takes (real ms) and how far past its mark it swings before it settles (px). */
+    readonly modeMs: number;
+    readonly settle: number;
   };
   /** Pixels round the sprite a composed frame needs for the largest move. */
   readonly pad: number;
   readonly parts: readonly RegistryLifePart[];
+  /** Thruster vents for the puffs (v2), in draw order of nothing (they are effects). */
+  readonly vents: readonly RegistryLifeVent[];
 }
 
 export interface RegistrySprite {
