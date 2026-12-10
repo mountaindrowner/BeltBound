@@ -1,5 +1,5 @@
 {
-  "note": "Forge Ark (Union Yards mobile foundry) ship life, M7-SHIP-LIFE-05 (v2 vocabulary, docs/design/ship-life/motion-vocabulary.md). The foundry cut into its own parts from its hull recipe: the two raking tool arms with their hinge rows, the drill mast between them, the twin side towers with their three strut ties and their radiator fins, and the stern bank of nozzles; the forge body, the smelter, the fab bay, the reactor ward and both main mounts are the core. Signature: it eats rock. Mining, the drill mast drives two pixels out into the rock while the two tool arms rake the cut ore back into the forge mouth in turn, port then starboard, on a one-point-six-second stroke; docking, the arms swing a pixel wide so the cradle can take the forge between them. Moves are whole pixels at full strength; y runs toward the stern. Candidate art until the owner approves it.",
+  "note": "Forge Ark (Union Yards mobile foundry) ship life, M7-SHIP-LIFE-05 (v2 vocabulary, docs/design/ship-life/motion-vocabulary.md). The foundry cut into its own parts from its hull recipe: the two raking tool arms with their hinge rows, the drill mast between them, the twin side towers with their three strut ties and their radiator fins, and the stern bank of nozzles; the forge body, the smelter, the fab bay, the reactor ward and both main mounts are the core. Signature: it eats rock. Mining, the drill mast drives two pixels out into the rock while the two tool arms rake the cut ore back into the forge mouth in turn, port then starboard, on a one-point-six-second stroke; docking, the arms swing a pixel wide so the cradle can take the forge between them. Moves are whole pixels at full strength; y runs toward the stern. Re-cut for the redrawn hull (M7-SHIP-SCALE-CAPITAL, 2026-12-10): the same parts, moves, lags and cycles, cut from the 252 px art. Candidate art until the owner approves it.",
   "approval": "candidate",
   "hull": "hull.union.forge-ark",
   "feel": {
@@ -17,7 +17,7 @@
     {
       "id": "hingeL",
       "note": "The port tool arm's hinge rows where it meets the forge lip: they ride the arm and stretch, so a raking arm drags its hinge with it and never tears off the body.",
-      "rects": [[13, 33, 42, 35]],
+      "rects": [[18, 56, 70, 58]],
       "mirror": "hingeR",
       "with": "armL",
       "z": 1,
@@ -26,40 +26,35 @@
     {
       "id": "armL",
       "note": "The port tool arm. Signature, mining: it swings a pixel in over the forge mouth and rakes a pixel back into it on a one-point-six-second stroke; the starboard arm runs half a stroke behind, so the two take turns. Through a jump and at cruise it folds a pixel in; docking it swings a pixel wide for the cradle. It edges forward on a burn, sets back on a brake, trails out of a turn and knocks on a hit. Puffs from its outer face and its tip.",
-      "rects": [[13, 0, 42, 32]],
+      "rects": [[18, 0, 70, 54], [18, 55, 55, 56], [57, 55, 70, 56]],
       "mirror": "armR",
       "mirrorLagMs": 400,
       "lagMs": 400,
       "z": 2,
-      "pivot": [28, 36],
+      "pivot": [40, 58],
       "max": 1,
       "surge": { "dy": -1 },
       "brake": { "dy": 1 },
       "turn": { "dx": -1 },
       "hit": 1,
-      "modes": {
-        "mining": { "dx": 1, "pulse": { "move": { "dy": 1 }, "periodMs": 1600 } },
-        "dock": { "dx": -1 },
-        "warp": { "dx": 1 },
-        "cruise": { "dx": 1 }
-      },
-      "vents": [{ "at": [30, 6], "dir": "left", "size": 2 }, { "at": [31, 2], "dir": "fore", "size": 1 }]
+      "modes": { "mining": { "dx": 1, "pulse": { "move": { "dy": 1 }, "periodMs": 1600 } }, "dock": { "dx": -1 }, "warp": { "dx": 1 }, "cruise": { "dx": 1 } },
+      "vents": [{ "at": [46, 9], "dir": "left", "size": 2 }, { "at": [48, 3], "dir": "fore", "size": 1 }]
     },
     {
       "id": "mast",
       "note": "The drill mast on the axis. Signature, mining: it drives two pixels out into the rock first, before the arms start raking; its shaft stretches from the body behind it. A fore puff from its head.",
-      "rects": [[51, 8, 60, 35]],
+      "rects": [[80, 2, 91, 55]],
       "z": 2,
-      "pivot": [56, 36],
+      "pivot": [86, 58],
       "max": 2,
       "gap": "stretch",
       "modes": { "mining": { "dy": -2 } },
-      "vents": [{ "at": [53, 10], "dir": "fore", "size": 2 }]
+      "vents": [{ "at": [83, 5], "dir": "fore", "size": 2 }]
     },
     {
       "id": "strutL",
       "note": "The three tie struts between the port tower and the body: they ride the tower and stretch, so a tower that settles or swings keeps its ties.",
-      "rects": [[29, 59, 32, 64], [29, 95, 32, 100], [29, 123, 32, 128]],
+      "rects": [[41, 93, 52, 99], [41, 148, 52, 154], [41, 193, 52, 199]],
       "mirror": "strutR",
       "with": "towerL",
       "z": 0,
@@ -68,7 +63,7 @@
     {
       "id": "finsL",
       "note": "The port tower's radiator fins: they ride the tower and open a pixel as heat climbs, clicking at the lockout; they stretch from the tower.",
-      "rects": [[0, 87, 6, 125]],
+      "rects": [[1, 135, 11, 194]],
       "mirror": "finsR",
       "with": "towerL",
       "z": 1,
@@ -78,26 +73,26 @@
     {
       "id": "towerL",
       "note": "The port side tower (ore hold and its hatch). It sets a pixel down under a full hold, trails a pixel out of a turn and knocks on a hit; through a jump and docking it draws a pixel in to the body. A side puff from its face.",
-      "rects": [[7, 55, 28, 131]],
+      "rects": [[11, 86, 41, 199]],
       "mirror": "towerR",
       "mirrorLagMs": 150,
       "lagMs": 250,
       "z": 1,
-      "pivot": [18, 93],
+      "pivot": [26, 143],
       "max": 1,
       "turn": { "dx": -1 },
       "cargo": { "dy": 1 },
       "hit": 1,
       "modes": { "warp": { "dx": 1 }, "dock": { "dx": 1 } },
-      "vents": [{ "at": [8, 70], "dir": "left", "size": 2 }]
+      "vents": [{ "at": [12, 112], "dir": "left", "size": 2 }]
     },
     {
       "id": "bells",
       "note": "The stern bank of nozzles: their mouths open a pixel on a burn, they kick back a pixel on a boost and stretch from the stern block.",
-      "rects": [[10, 149, 101, 164]],
+      "rects": [[16, 232, 155, 252]],
       "lagMs": 60,
       "z": 1,
-      "pivot": [56, 149],
+      "pivot": [86, 232],
       "max": 1,
       "gap": "stretch",
       "flareRows": 3,

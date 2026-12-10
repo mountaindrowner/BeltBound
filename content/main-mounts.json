@@ -77,11 +77,11 @@
     },
     "hull.helix.dominion": {
       "spine": 0,
-      "middle": [-37, 35],
+      "middle": [-57, 55],
       "mounts": [
         {
           "id": "main-1",
-          "at": [0, -15],
+          "at": [0, -30],
           "seat": {
             "on": "top",
             "hand": "centre"
@@ -92,19 +92,19 @@
         },
         {
           "id": "main-2",
-          "at": [0, 38],
+          "at": [0, 55],
           "seat": {
             "on": "top",
             "hand": "centre"
           },
           "place": "aft",
-          "level": "wide",
+          "level": "clean",
           "promotes": null
         }
       ],
       "remarks": [
-        "main-1 (fore) at 0,-15, 7 px from its target row -8: clean, in the middle section",
-        "main-2 (aft) at 0,38, 4 px from its target row 34: no clean place in the middle section: in the wider section"
+        "main-1 (fore) at 0,-30, 14 px from its target row -16: clean, in the middle section",
+        "main-2 (aft) at 0,55, 3 px from its target row 52: clean, in the middle section"
       ]
     },
     "hull.helix.leviathan": {
@@ -252,11 +252,11 @@
     },
     "hull.meridian.meridian-one": {
       "spine": 0,
-      "middle": [-32, 32],
+      "middle": [-48, 50],
       "mounts": [
         {
           "id": "main-1",
-          "at": [0, -2],
+          "at": [0, -7],
           "seat": {
             "on": "top",
             "hand": "centre"
@@ -267,19 +267,19 @@
         },
         {
           "id": "main-2",
-          "at": [0, 51],
+          "at": [0, 86],
           "seat": {
             "on": "top",
             "hand": "centre"
           },
           "place": "aft",
-          "level": "overhang",
+          "level": "wide",
           "promotes": null
         }
       ],
       "remarks": [
-        "main-1 (fore) at 0,-2, 16 px from its target row -18: clean, in the middle section",
-        "main-2 (aft) at 0,51, 31 px from its target row 20: no place where the ring fits on the hull: it overhangs the hull edge (14 ring px off the hull)"
+        "main-1 (fore) at 0,-7, 20 px from its target row -27: clean, in the middle section",
+        "main-2 (aft) at 0,86, 53 px from its target row 33: no clean place in the middle section: in the wider section"
       ]
     },
     "hull.meridian.reliquary": {
@@ -461,11 +461,11 @@
     },
     "hull.tessel.mothership": {
       "spine": 0,
-      "middle": [-31, 30],
+      "middle": [-46, 45],
       "mounts": [
         {
           "id": "main-1",
-          "at": [0, -13],
+          "at": [0, -21],
           "seat": {
             "on": "top"
           },
@@ -475,18 +475,18 @@
         },
         {
           "id": "main-2",
-          "at": [0, 19],
+          "at": [0, 28],
           "seat": {
             "on": "top"
           },
           "place": "aft",
-          "level": "overhang",
+          "level": "clean",
           "promotes": null
         }
       ],
       "remarks": [
-        "main-1 (fore) at 0,-13, 4 px from its target row -17: clean, in the middle section",
-        "main-2 (aft) at 0,19, 0 px from its target row 19: no place where the ring fits on the hull: it overhangs the hull edge (1 ring px off the hull)"
+        "main-1 (fore) at 0,-21, 5 px from its target row -26: clean, in the middle section",
+        "main-2 (aft) at 0,28, 0 px from its target row 28: clean, in the middle section"
       ]
     },
     "hull.tessel.osprey": {
@@ -568,11 +568,11 @@
     },
     "hull.union.forge-ark": {
       "spine": 0,
-      "middle": [-34, 31],
+      "middle": [-53, 47],
       "mounts": [
         {
           "id": "main-1",
-          "at": [0, -12],
+          "at": [0, -19],
           "seat": {
             "on": "top",
             "hand": "centre"
@@ -583,7 +583,7 @@
         },
         {
           "id": "main-2",
-          "at": [0, 31],
+          "at": [0, 41],
           "seat": {
             "on": "top",
             "hand": "centre"
@@ -594,8 +594,8 @@
         }
       ],
       "remarks": [
-        "main-1 (fore) at 0,-12, 0 px from its target row -12: clean, in the middle section",
-        "main-2 (aft) at 0,31, 3 px from its target row 28: clean, in the middle section"
+        "main-1 (fore) at 0,-19, 0 px from its target row -19: clean, in the middle section",
+        "main-2 (aft) at 0,41, 0 px from its target row 41: clean, in the middle section"
       ]
     },
     "hull.union.hammerhead": {
@@ -730,11 +730,11 @@
     },
     "hull.union.worldbreaker": {
       "spine": 0,
-      "middle": [-34, 35],
+      "middle": [-54, 53],
       "mounts": [
         {
           "id": "main-1",
-          "at": [0, -14],
+          "at": [0, -35],
           "seat": {
             "on": "top",
             "hand": "centre"
@@ -745,7 +745,7 @@
         },
         {
           "id": "main-2",
-          "at": [0, 28],
+          "at": [0, 51],
           "seat": {
             "on": "top",
             "hand": "centre"
@@ -756,8 +756,8 @@
         }
       ],
       "remarks": [
-        "main-1 (fore) at 0,-14, 0 px from its target row -14: clean, in the middle section",
-        "main-2 (aft) at 0,28, 0 px from its target row 28: clean, in the middle section"
+        "main-1 (fore) at 0,-35, 22 px from its target row -13: clean, in the middle section",
+        "main-2 (aft) at 0,51, 0 px from its target row 51: clean, in the middle section"
       ]
     },
     "hull.vela.lantern": {

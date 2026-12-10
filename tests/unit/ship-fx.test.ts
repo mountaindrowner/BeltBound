@@ -312,7 +312,7 @@ describe('damage looks (M6-SHIP-FX-01)', () => {
       const map = decodeDamage(s.damage!);
       const one = map.scorch.filter((p) => p[2] === 1);
       const two = new Map(map.scorch.filter((p) => p[2] === 2).map((p) => [`${p[0]},${p[1]}`, p[3]]));
-      // At least 1.2% of the hull on the biggest hulls (30 burns), 6% on the small and mid ships flown and fought most.
+      // At least 1.2% of the hull on the biggest hulls (30 burns, more past 13,500 px), 6% on the small and mid ships flown and fought most.
       expect(one.length / opaque, id).toBeGreaterThanOrEqual(opaque <= 1600 ? 0.06 : 0.012);
       // Every stage 1 mark is marked again at stage 2 (one tone darker, or already at the bottom of its ramp).
       for (const [x, y] of one) expect(two.has(`${x},${y}`), `${id} ${x},${y}`).toBe(true);

@@ -1,0 +1,48 @@
+hull.tessel.mothership: 10 parts (core, sensorL, sensorR, engines, bay1L, bay1R, bay2L, bay2R, bay3L, bay3R), pad 1 px, 8 vents, mode shift 1000 ms, settle 0 px
+rest pose vs atlas sprite: identical
+continuous / rest: rest
+continuous / accelerating: no part answers on this ship
+continuous / braking: no part answers on this ship
+continuous / turn left: no part answers on this ship
+continuous / turn right: no part answers on this ship
+continuous / vectoring: no part answers on this ship
+continuous / strafe right: rest; puffs 3 px
+continuous / heat 70: no part answers on this ship
+continuous / heat shimmer: no part answers on this ship
+continuous / hold full: no part answers on this ship
+continuous / arcshell refill: no part answers on this ship
+continuous / target lock: no part answers on this ship
+continuous / boarding: no part answers on this ship
+continuous / damaged: no part answers on this ship
+modes / cruise: no part answers on this ship
+modes / combat settle: bay1L dx+1; bay1R dx-1; bay2L dx+1; bay2R dx-1; bay3L dx+1 [mode combat]
+modes / combat: bay1L dx+1; bay1R dx-1; bay2L dx+1; bay2R dx-1; bay3L dx+1 [mode combat]
+modes / combat pulse: bay1L dx+1; bay1R dx-1; bay2L dx+1; bay2R dx-1; bay3L dx+1; bay3R dx-1 [mode combat]
+modes / mining: no part answers on this ship
+modes / scan: sensorL dx-1 dy-1; sensorR dx+1 dy-1 [mode scan]
+modes / dock: no part answers on this ship
+modes / warp: sensorL dx+1; sensorR dx-1 [mode warp]
+modes / warp unfolding: no part answers on this ship
+modes / park: no part answers on this ship
+reflexes / recoil: no part answers on this ship
+reflexes / missile: no part answers on this ship
+reflexes / hit: no part answers on this ship
+reflexes / near miss: no part answers on this ship
+reflexes / rock shudder: no part answers on this ship
+reflexes / cast: no part answers on this ship
+reflexes / dodge right: rest; puffs 3 px
+reflexes / boost: no part answers on this ship
+reflexes / shell breaks: no part answers on this ship
+puffs / strafe puffs: rest; puffs 6 px
+puffs / turn start: rest; puffs 6 px
+puffs / retro: rest; puffs 2 px
+puffs / venting: rest; puffs 8 px
+puffs / ready click: rest; puffs 6 px
+reduce motion combat: rest
+reduce motion mining: rest
+reduce motion scan: sensorL dx-1 dy-1; sensorR dx+1 dy-1
+reduce motion dock: rest
+reduce motion modes: no swing past the mark; 3 of 4 modes equal the full-motion settled frame (the rest differ by a pulse)
+reduce motion reflexes: at most 1 px
+reduce motion puffs: kept (18 pixels at most)
+cracks (hull pixels opened with hull on both sides): moments 0, tour none

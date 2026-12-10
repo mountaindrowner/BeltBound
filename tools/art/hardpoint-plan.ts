@@ -86,7 +86,8 @@ export const UNMARKED_MINING_KEPT: Readonly<Record<string, number>> = { 'hull.un
  * - Meridian One (owner, 2026-12-07): the two nose guns go on the two flat side faces of the nose (its widest run,
  *   rows -59..-54, outline columns -10 and 9) as an exact mirrored pair of side guns, flush long plates at the face's
  *   front end, barrels forward at rest. The rules stacked them as two turrets on the mirror line, which read cramped;
- *   weapon-1 and weapon-2 become port and starboard mounts (ids and count kept).
+ *   weapon-1 and weapon-2 become port and starboard mounts (ids and count kept). Redrawn at 246 px
+ *   (M7-SHIP-SCALE-CAPITAL): the same faces on the new spire, rows -94..-85, outline columns -15 and 14.
  */
 export const OWNER_SEATS: Readonly<Record<string, Readonly<Record<string, OwnerSeat>>>> = {
   'hull.union.kestrel': {
@@ -99,8 +100,8 @@ export const OWNER_SEATS: Readonly<Record<string, Readonly<Record<string, OwnerS
     'extra-4': { mount: 'starboard', on: 'starboard', seam: [28, 32] },
   },
   'hull.meridian.meridian-one': {
-    'weapon-1': { mount: 'port', on: 'port', seam: [-10, -59] },
-    'weapon-2': { mount: 'starboard', on: 'starboard', seam: [9, -59] },
+    'weapon-1': { mount: 'port', on: 'port', seam: [-15, -94] },
+    'weapon-2': { mount: 'starboard', on: 'starboard', seam: [14, -94] },
   },
 };
 
@@ -124,6 +125,12 @@ export const RESIZED_MARKS: Readonly<Record<string, { readonly from: number; rea
   'hull.tessel.osprey': { from: 59, to: 72 },
   'hull.pelagi.manta': { from: 60, to: 74 },
   'hull.union.mule': { from: 68, to: 84 },
+  // M7-SHIP-SCALE-CAPITAL: the other five capitals.
+  'hull.tessel.mothership': { from: 153, to: 227 },
+  'hull.meridian.meridian-one': { from: 162, to: 246 },
+  'hull.union.forge-ark': { from: 165, to: 252 },
+  'hull.union.worldbreaker': { from: 173, to: 269 },
+  'hull.helix.dominion': { from: 178, to: 280 },
 };
 
 /** A hull's marks carried onto its redrawn art (unchanged for a hull that was not redrawn). */

@@ -1,5 +1,5 @@
 {
-  "note": "Mothership (Tessel Assembly carrier) ship life, M7-SHIP-LIFE-05 (v2 vocabulary, docs/design/ship-life/motion-vocabulary.md). The carrier cut into its own parts from its hull recipe: the outer launch-door strip of each hangar deck in three bays fore to aft, the twin eye modules beside the bridge stack, and the row of six nozzles; the hangar decks with their chevron launch rails, the tie struts, the spine of module stacks, the bridge stack, the reactor module and both main mounts are the core. Signature: the launch cycle. At battle stations the launch doors slide back along the decks bay by bay, fore to aft, again and again on a one-point-eight-second cycle, starboard a beat behind port, so the deck crews are seen putting out wave after wave; a missile launch throws every door open at once. No fighters are simulated; the motion shows the crews at work. The doors only ever slide inward over their own deck, so the deck never shows a slit. Moves are whole pixels at full strength; y runs toward the stern. Candidate art until the owner approves it.",
+  "note": "Mothership (Tessel Assembly carrier) ship life, M7-SHIP-LIFE-05 (v2 vocabulary, docs/design/ship-life/motion-vocabulary.md). The carrier cut into its own parts from its hull recipe: the outer launch-door strip of each hangar deck in three bays fore to aft, the twin eye modules beside the bridge stack, and the row of six nozzles; the hangar decks with their chevron launch rails, the tie struts, the spine of module stacks, the bridge stack, the reactor module and both main mounts are the core. Signature: the launch cycle. At battle stations the launch doors slide back along the decks bay by bay, fore to aft, again and again on a one-point-eight-second cycle, starboard a beat behind port, so the deck crews are seen putting out wave after wave; a missile launch throws every door open at once. No fighters are simulated; the motion shows the crews at work. The doors only ever slide inward over their own deck, so the deck never shows a slit. Moves are whole pixels at full strength; y runs toward the stern. Re-cut for the redrawn hull (M7-SHIP-SCALE-CAPITAL, 2026-12-10): the same parts, moves, lags and cycles, cut from the 227 px art. Candidate art until the owner approves it.",
   "approval": "candidate",
   "hull": "hull.tessel.mothership",
   "feel": {
@@ -17,64 +17,64 @@
     {
       "id": "bay1L",
       "note": "The fore launch door of the port hangar deck (the outer strip of deck modules). Signature, combat: it slides a pixel back along the deck and home again on a one-point-eight-second cycle, first of the three; it slides back on a missile launch. It moves only inward, over its own deck. A side puff from its face.",
-      "rects": [[1, 28, 9, 54]],
+      "rects": [[2, 43, 15, 87]],
       "mirror": "bay1R",
       "mirrorLagMs": 150,
       "z": 2,
-      "pivot": [5, 41],
+      "pivot": [9, 66],
       "max": 1,
       "launch": { "dx": 1 },
       "modes": { "combat": { "pulse": { "move": { "dx": 1 }, "periodMs": 1800 } } },
-      "vents": [{ "at": [2, 45], "dir": "left", "size": 2 }]
+      "vents": [{ "at": [3, 62], "dir": "left", "size": 2 }]
     },
     {
       "id": "bay2L",
       "note": "The middle launch door of the port hangar deck (the outer strip of deck modules). Signature, combat: it slides a pixel back along the deck and home again on a one-point-eight-second cycle, a fifth of a second after the fore bay; it slides back on a missile launch. It moves only inward, over its own deck. A side puff from its face.",
-      "rects": [[1, 55, 9, 81]],
+      "rects": [[2, 88, 15, 131]],
       "mirror": "bay2R",
       "mirrorLagMs": 150,
       "lagMs": 200,
       "z": 2,
-      "pivot": [5, 68],
+      "pivot": [9, 110],
       "max": 1,
       "launch": { "dx": 1 },
       "modes": { "combat": { "pulse": { "move": { "dx": 1 }, "periodMs": 1800 } } },
-      "vents": [{ "at": [2, 72], "dir": "left", "size": 2 }]
+      "vents": [{ "at": [3, 98], "dir": "left", "size": 2 }]
     },
     {
       "id": "bay3L",
       "note": "The aft launch door of the port hangar deck (the outer strip of deck modules). Signature, combat: it slides a pixel back along the deck and home again on a one-point-eight-second cycle, last, two fifths of a second after the fore bay; it slides back on a missile launch. It moves only inward, over its own deck. A side puff from its face.",
-      "rects": [[1, 82, 9, 118]],
+      "rects": [[2, 132, 15, 177]],
       "mirror": "bay3R",
       "mirrorLagMs": 150,
       "lagMs": 400,
       "z": 2,
-      "pivot": [5, 100],
+      "pivot": [9, 154],
       "max": 1,
       "launch": { "dx": 1 },
       "modes": { "combat": { "pulse": { "move": { "dx": 1 }, "periodMs": 1800 } } },
-      "vents": [{ "at": [2, 99], "dir": "left", "size": 2 }]
+      "vents": [{ "at": [3, 146], "dir": "left", "size": 2 }]
     },
     {
       "id": "sensorL",
       "note": "The port eye module beside the bridge stack: scanning it lifts a pixel out and a pixel wide to look past the bow; through a jump it closes a pixel in. It stretches from its grid square. A fore puff from its face.",
-      "rects": [[37, 10, 45, 18]],
+      "rects": [[56, 15, 68, 29]],
       "mirror": "sensorR",
       "lagMs": 200,
       "z": 1,
-      "pivot": [41, 19],
+      "pivot": [63, 29],
       "max": 1,
       "gap": "stretch",
       "modes": { "scan": { "dx": -1, "dy": -1 }, "warp": { "dx": 1 } },
-      "vents": [{ "at": [41, 11], "dir": "fore", "size": 1 }]
+      "vents": [{ "at": [62, 16], "dir": "fore", "size": 1 }]
     },
     {
       "id": "engines",
       "note": "The row of six nozzles under the stern modules: they kick back a pixel on a boost and stretch from the modules. (No flare: the six mouths stand a pixel apart and a flare would open notches between them.)",
-      "rects": [[29, 148, 82, 153]],
+      "rects": [[44, 218, 120, 228]],
       "lagMs": 60,
       "z": 1,
-      "pivot": [55, 148],
+      "pivot": [82, 218],
       "max": 1,
       "gap": "stretch",
       "boost": { "dy": 1 }

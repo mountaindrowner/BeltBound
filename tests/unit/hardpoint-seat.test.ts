@@ -434,13 +434,14 @@ describe('every gun on every hull (the tracked content and art)', () => {
     const mask = maskOfHull(mo);
     const port = mo.slots.find((s) => s.id === 'weapon-1')!;
     const star = mo.slots.find((s) => s.id === 'weapon-2')!;
-    expect([port.mount, port.seat, port.at, star.mount, star.seat, star.at]).toEqual(['port', { on: 'port' }, [-11, -57], 'starboard', { on: 'starboard' }, [11, -57]]);
+    expect([port.mount, port.seat, port.at, star.mount, star.seat, star.at]).toEqual(['port', { on: 'port' }, [-16, -92], 'starboard', { on: 'starboard' }, [16, -92]]);
     // No turret is left on the hull (the two nose guns were its only turrets).
     expect([...mo.slots, ...mo.extraMounts].filter((s) => s.mount === 'turret')).toEqual([]);
-    for (const [s, on, col] of [[port, 'port', -10], [star, 'starboard', 9]] as const) {
+    // Redrawn at 246 px (M7-SHIP-SCALE-CAPITAL): the same faces on the new spire, rows -94..-85, outline columns -15 and 14.
+    for (const [s, on, col] of [[port, 'port', -15], [star, 'starboard', 14]] as const) {
       const f = seatFootprint(mask, on, s.at!);
-      // The nose's widest run (rows -59..-54) is its flat side face; the long plate's seam on its outline column, at its front end.
-      expect(f.seam.map(([x, y]) => [x - mask.pivot[0], y - mask.pivot[1]])).toEqual([-59, -58, -57, -56, -55].map((y) => [col, y]));
+      // The nose's widest run (rows -94..-85) is its flat side face; the long plate's seam on its outline column, at its front end.
+      expect(f.seam.map(([x, y]) => [x - mask.pivot[0], y - mask.pivot[1]])).toEqual([-94, -93, -92, -91, -90].map((y) => [col, y]));
       expect(checkSeat(mask, f)).toMatchObject({ flush: true, clear: true, rimClear: true, barrelClear: true, rackInside: true });
     }
     for (const g of GUN_KITS) {

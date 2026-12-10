@@ -60,9 +60,14 @@ describe('the doubled world (content)', () => {
   it('objects keep their size and ranges their reach: stations, gates, docking, mining, the Silent Vault', () => {
     const dock = content.sectors.get(DOCK)!;
     // Stations kept their size through the doubling; M6-WORLD-02 then drew them twice as large on purpose (owner,
-    // 2026-11-30: "stations larger"), the hull with them and the dock reach past the hull unchanged (74).
-    expect(dock.stations[0]).toMatchObject({ x: 0, y: -80, collisionRadius: 92, dockRadius: 172, scale: 2 });
+    // 2026-11-30: "stations larger"), the hull with them and the dock reach past the hull unchanged (74); the ship scale
+    // then grew the dock to reach past the widest hull (M7-SHIP-SCALE-PILOT 172; M7-SHIP-SCALE-CAPITAL, the Dominion's 113: 207).
+    expect(dock.stations[0]).toMatchObject({ x: 0, y: -80, collisionRadius: 92, dockRadius: 207, scale: 2 });
     expect(dock.miningRange).toBe(70);
+    // A hull with cutters must be able to stop inside the mining range: collision keeps its centre a collision radius
+    // from the rock, and StartMining measures from the centre (M7-SHIP-SCALE-CAPITAL kept the mining capitals at 58, the Worldbreaker's old circle).
+    const nearest = Math.min(...[...content.sectors.values()].map((x) => x.miningRange));
+    for (const h of content.hulls.values()) if (h.slots.some((x) => x.type === 'mining')) expect(h.collisionRadius, h.id).toBeLessThanOrEqual(nearest - 12);
     expect(dock.threat).toMatchObject({ safeRadius: 230, spawnDistance: 300, firstDelaySeconds: 240, intervalSeconds: 480 });
     // The vault moved whole (its centre doubled), so its pylons still ring the Nave 820 out with doorways a hull fits.
     const vault = content.vaults.get('vault.nacre.silent')!;

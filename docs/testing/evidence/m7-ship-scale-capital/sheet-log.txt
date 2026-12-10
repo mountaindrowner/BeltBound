@@ -1,0 +1,8 @@
+hull.helix.leviathan: drawn 128x210 -> 128x210
+hull.tessel.mothership: drawn 109x153 -> 161x227
+hull.meridian.meridian-one: drawn 120x162 -> 180x246
+hull.union.forge-ark: drawn 112x165 -> 170x252
+hull.union.worldbreaker: drawn 114x173 -> 174x269
+hull.helix.dominion: drawn 116x178 -> 186x280
+lineup: 31 hulls
+worldbreaker jaws: EMPTY jaw 0 pin 0; OPEN S jaw 10 pin 0; OPEN M jaw 17 pin 0; OPEN L jaw 28 pin 0; HOLD S jaw 8 pin 2 rock 0,0; HOLD M jaw 15 pin 2 rock 0,0; HOLD L jaw 26 pin 2 rock 0,0; BRAKE jaw 26 pin 2 rock 0,-2; TURN jaw 26 pin 2 rock -1,0; HAND jaw 29 pin 0 rock 0,-6; AWAY jaw 14 pin 0 rock 0,-6

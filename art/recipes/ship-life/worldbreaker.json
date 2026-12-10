@@ -1,5 +1,5 @@
 {
-  "note": "Worldbreaker (Union Yards meteoroid carrier, 'the one with the meteor in the mandibles') ship life, M7-SHIP-LIFE-05 (v2 vocabulary, docs/design/ship-life/motion-vocabulary.md). Owner direction (2026-12-10, through the lead): it captures valuable meteoroids and delivers them, so its motion tells that story. The carrier cut into its own parts from its hull recipe: the meteoroid held in the cradle (with its ore seams and crystal), the two mandibles with their hinge plates, the two cargo blocks a side with their tie struts, and the bank of nozzles under the stern; the cradle crown between the mandibles, the crusher and its chute, the conveyor spine, the reactor and both main mounts are the core. Signature: capture, carry, hand over. Working a rock field (mining) the mandibles open a pixel wide, then bite shut and clamp a pixel in on a slow two-point-four-second cycle; carried, the rock has mass: it settles a pixel forward against the cradle crown when the ship brakes, a pixel back onto the chute when it burns, and a pixel to the side out of a turn, a beat late; docked, the mandibles open and the rock is eased a pixel forward, handed over to the station's cradle. Through a jump the mandibles clamp. Any seam that opens round the rock is the rock shifting in its cradle (the move, not a tear). A one-shot capture and a release in open space need capture and release cues the scene does not have (no capture-and-deliver feature yet): the same parts would play them, unwired. Moves are whole pixels at full strength; y runs toward the stern. Candidate art until the owner approves it.",
+  "note": "Worldbreaker (Union Yards meteoroid carrier, 'the one with the meteor in the mandibles') ship life, M7-SHIP-LIFE-05 (v2 vocabulary, docs/design/ship-life/motion-vocabulary.md), re-cut for the redrawn hull (M7-SHIP-SCALE-CAPITAL, 2026-12-10). Owner direction (2026-12-10, through the lead): it captures valuable meteoroids and delivers them, so its motion tells that story. The rock is no longer part of the hull: the hull is the empty cradle, a ring of two mandibles that ride a transverse rail (a vise: each slides out along the rail, so the jaws close on a rock of any size), and a held rock is drawn from its own rock sprite under the hull by the flight scene's cradle rig (src/render/cradle-rig.ts), which also slides the mandibles out to the read model's jaw width, closes them on the rock and runs the lock pins in. The parts: the two mandibles with their carriages, the lock pin in each grip pad (it rides its mandible), the two cargo blocks a side with their tie struts, and the bank of nozzles under the stern; the rail and its pylons, the crusher, the chute, the conveyor spine, the bridge, the stern bar and both main mounts are the core. Life moves (whole pixels at full strength, y toward the stern): working a rock field (mining) the mandibles stand a pixel open, then bite shut and clamp a pixel in on a slow two-point-four-second cycle; docked they open a pixel; through a jump they clamp a pixel. The cargo blocks set down under a full hold fore then aft, trail out of a turn and draw in for a jump; the nozzles flare and kick back. The rock's mass (settling forward on a brake, lagging out of a turn) and the hand-over push are the rig's, since the rock is its own sprite. The empty cradle between the mandibles is open at rest: it is the cradle, not a hole. Candidate art until the owner approves it.",
   "approval": "candidate",
   "hull": "hull.union.worldbreaker",
   "feel": {
@@ -15,46 +15,29 @@
   },
   "parts": [
     {
-      "id": "rock",
-      "note": "The meteoroid in the cradle, with its ore seams and crystal: the cargo. It is carried with mass, two fifths of a second behind the hull: it settles a pixel forward against the cradle crown on a hard brake, a pixel back onto the chute on a burn, and a pixel out of a turn. Signature, docking: once the mandibles have opened it is eased a pixel forward, handed over to the station's cradle. It draws beneath the hull, so it sinks under the crusher lip and the mandibles close over it.",
-      "rects": [[52, 17, 52, 17], [48, 18, 56, 18], [68, 18, 68, 18], [44, 19, 58, 19], [60, 19, 60, 19], [64, 19, 72, 19], [42, 20, 75, 20], [40, 21, 79, 21], [39, 22, 79, 22], [39, 23, 81, 25], [38, 26, 81, 26], [39, 27, 82, 27], [39, 28, 81, 29], [38, 30, 81, 30], [37, 31, 80, 31], [36, 32, 82, 32], [35, 33, 83, 33], [34, 34, 84, 34], [34, 35, 85, 35], [33, 36, 86, 37], [32, 38, 87, 40], [33, 41, 87, 41], [33, 42, 88, 42], [33, 43, 87, 44], [34, 45, 87, 46], [35, 47, 86, 47], [36, 48, 86, 48], [37, 49, 85, 49], [37, 50, 84, 50], [37, 51, 83, 52], [36, 53, 83, 53], [37, 54, 83, 54], [37, 55, 84, 55], [37, 56, 83, 57], [38, 58, 83, 59], [39, 60, 82, 60], [40, 61, 82, 61], [41, 62, 81, 62], [43, 63, 80, 63]],
-      "lagMs": 400,
-      "z": -1,
-      "pivot": [60, 64],
-      "max": 1,
-      "surge": { "dy": 1 },
-      "brake": { "dy": -1 },
-      "turn": { "dx": -1 },
-      "modes": { "dock": { "dy": -1 } }
-    },
-    {
-      "id": "hingeL",
-      "note": "The port mandible's hinge plate where it meets the cradle crown: it rides the mandible and stretches, so the jaw opens and shuts on its hinge and never tears from the crown.",
-      "rects": [[44, 13, 48, 17]],
-      "mirror": "hingeR",
+      "id": "pinL",
+      "note": "The port lock pin in the grip pad: it rides the mandible; the cradle rig runs it two pixels in once the jaws have closed on a rock (the lock), and draws it back for the hand-over.",
+      "rects": [[82, 36, 84, 40]],
+      "mirror": "pinR",
       "with": "clawL",
-      "z": 1,
+      "z": 2,
       "gap": "stretch"
     },
     {
       "id": "clawL",
-      "note": "The port mandible. Signature: working a rock field (mining) it stands a pixel open, then bites shut and clamps a pixel in on the rock on a two-point-four-second cycle; docked it opens a pixel to hand the rock over; through a jump it clamps a pixel in, gripping the rock for the fold. It does not trail on a turn: the carried rock does that. Puffs from its outer face and its tip.",
-      "rects": [[15, 6, 49, 12], [15, 13, 43, 17], [15, 18, 48, 58]],
+      "note": "The port mandible with its carriage on the rail. The cradle rig slides it out along the rail to the jaw width and closes it on a held rock (beyond these life moves). Life: working a rock field (mining) it stands a pixel open, then bites shut and clamps a pixel in on a two-point-four-second cycle; docked it opens a pixel; through a jump it clamps a pixel in. It does not trail on a turn: the carried rock does that. Puffs from its outer face and its tip.",
+      "rects": [[40, 3, 87, 65]],
       "mirror": "clawR",
       "z": 1,
-      "pivot": [24, 59],
+      "pivot": [62, 66],
       "max": 2,
-      "modes": {
-        "mining": { "dx": -1, "pulse": { "move": { "dx": 2 }, "periodMs": 2400 } },
-        "dock": { "dx": -1 },
-        "warp": { "dx": 1 }
-      },
-      "vents": [{ "at": [17, 44], "dir": "left", "size": 2 }, { "at": [46, 7], "dir": "fore", "size": 1 }]
+      "modes": { "mining": { "dx": -1, "pulse": { "move": { "dx": 2 }, "periodMs": 2400 } }, "dock": { "dx": -1 }, "warp": { "dx": 1 } },
+      "vents": [{ "at": [48, 40], "dir": "left", "size": 2 }, { "at": [80, 5], "dir": "fore", "size": 1 }]
     },
     {
       "id": "strutAL",
       "note": "The tie strut between the forward port cargo block and the conveyor spine: it rides the block and stretches.",
-      "rects": [[46, 101, 48, 108]],
+      "rects": [[66, 158, 71, 163], [66, 174, 71, 179]],
       "mirror": "strutAR",
       "with": "blockAL",
       "z": 0,
@@ -63,23 +46,23 @@
     {
       "id": "blockAL",
       "note": "The forward port cargo block with its ore bins and radiator panel. It sets a pixel down under a full hold first, trails a pixel out of a turn and knocks on a hit; through a jump it draws a pixel in to the spine. A side puff from its panel.",
-      "rects": [[11, 95, 46, 119]],
+      "rects": [[13, 149, 65, 188], [66, 150, 66, 188]],
       "mirror": "blockAR",
       "mirrorLagMs": 120,
       "lagMs": 150,
       "z": 1,
-      "pivot": [28, 107],
+      "pivot": [40, 169],
       "max": 1,
       "turn": { "dx": -1 },
       "cargo": { "dy": 1 },
       "hit": 1,
       "modes": { "warp": { "dx": 1 } },
-      "vents": [{ "at": [12, 105], "dir": "left", "size": 2 }]
+      "vents": [{ "at": [14, 168], "dir": "left", "size": 2 }]
     },
     {
       "id": "strutBL",
       "note": "The tie strut between the aft port cargo block and the conveyor spine: it rides the block and stretches.",
-      "rects": [[46, 127, 48, 134]],
+      "rects": [[66, 198, 71, 203], [66, 214, 71, 219]],
       "mirror": "strutBR",
       "with": "blockBL",
       "z": 0,
@@ -88,26 +71,26 @@
     {
       "id": "blockBL",
       "note": "The aft port cargo block: it sets down under a full hold a quarter second after the forward block, so the hold fills fore to aft.",
-      "rects": [[11, 121, 46, 145]],
+      "rects": [[13, 189, 66, 228]],
       "mirror": "blockBR",
       "mirrorLagMs": 120,
       "lagMs": 400,
       "z": 1,
-      "pivot": [28, 133],
+      "pivot": [40, 209],
       "max": 1,
       "turn": { "dx": -1 },
       "cargo": { "dy": 1 },
       "hit": 1,
       "modes": { "warp": { "dx": 1 } },
-      "vents": [{ "at": [12, 130], "dir": "left", "size": 2 }]
+      "vents": [{ "at": [14, 208], "dir": "left", "size": 2 }]
     },
     {
       "id": "bells",
       "note": "The bank of nozzles under the stern (the reactor housing between them stays): their mouths open a pixel on a burn, they kick back a pixel on a boost and stretch from the stern block.",
-      "rects": [[5, 163, 52, 178], [67, 163, 114, 178], [53, 171, 66, 178]],
+      "rects": [[4, 250, 78, 270], [97, 250, 171, 270], [78, 250, 97, 271]],
       "lagMs": 60,
       "z": 1,
-      "pivot": [60, 163],
+      "pivot": [88, 250],
       "max": 1,
       "gap": "stretch",
       "flareRows": 3,

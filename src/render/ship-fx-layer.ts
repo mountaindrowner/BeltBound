@@ -21,7 +21,7 @@ import {
   type PlumeCells,
 } from './ship-fx.ts';
 import { choosePose, lampOn, recoilOffset, REST_ANIM, shiftAt, stepAnim, type AnimMemory } from './ship-anim.ts';
-import { atRest, composeLife, createLife, forEachPuff, lifeMode, lifeOwners, lifePaint, lifePixelShift, lifeShifts, lifeTilt, mountPixel, poseKey, puffCount, restLife, startMode, stepLife, VENT_DIR, type LifeCues, type LifeLayer, type LifePaint, type LifeState } from './ship-life.ts';
+import { atRest, composeLife, createLife, forEachPuff, lifeMode, lifeOwners, lifePaint, lifePixelShift, lifeShifts, lifeTilt, mountPixel, poseKey, puffCount, restLife, setLifeRig, startMode, stepLife, VENT_DIR, type LifeCues, type LifeLayer, type LifePaint, type LifeState } from './ship-life.ts';
 import type { LifeModeName } from './asset-registry.ts';
 import { MAGIC_FIRE, PRISM, type MagicKind } from './magic-palette.ts';
 import { plotLine } from './magic-shapes.ts';
@@ -384,7 +384,7 @@ export class ShipFxLayer {
         paint = sheet.paints.get(variant) ?? lifePaint(meta.damage, variant);
         sheet.paints.set(variant, paint);
       }
-      composeLife(sheet.layers, sheet.size, sheet.pad, state.shown, colour, light, paint, sheet.owner);
+      composeLife(sheet.layers, sheet.size, sheet.pad, state.shown, colour, light, paint, sheet.owner, state.rig);
       if (tex.exists(key)) tex.remove(key);
       if (tex.exists(lightKey)) tex.remove(lightKey);
       tex.addUint8Array(key, colour, w, h)?.setFilter(Phaser.Textures.FilterMode.NEAREST);
@@ -657,6 +657,14 @@ export class ShipFx {
   /** One of this ship's guns fired (world angle of its barrel): its parts take the recoil on the next frame (M7-SHIP-LIFE). */
   fired(angle: number): void {
     this.shotAt = angle;
+  }
+
+  /**
+   * Set a living hull part's rigged move (M7-SHIP-SCALE-CAPITAL: the Worldbreaker's jaws and lock pins, from
+   * src/render/cradle-rig.ts), whole sprite pixels; false when the hull has no such part. Render-only.
+   */
+  rig(part: string, dx: number, dy: number): boolean {
+    return this.life !== null && setLifeRig(this.life, part, dx, dy);
   }
 
   /** Whether this ship draws as moving part layers (M7-SHIP-LIFE). */

@@ -395,229 +395,245 @@
       "guns": {
         "weapon-1": {
           "at": [
-            -21,
-            -43
-          ],
-          "raised": true,
-          "platePx": 0,
-          "clear": [
-            {
-              "centre": -8.5,
-              "width": 319
-            },
-            {
-              "centre": 177.5,
-              "width": 15
-            }
-          ]
-        },
-        "weapon-2": {
-          "at": [
-            21,
-            -43
-          ],
-          "raised": true,
-          "platePx": 0,
-          "clear": [
-            {
-              "centre": -177.5,
-              "width": 15
-            },
-            {
-              "centre": 8.5,
-              "width": 319
-            }
-          ]
-        },
-        "weapon-3": {
-          "at": [
-            -35,
-            -1
-          ],
-          "raised": true,
-          "platePx": 0,
-          "clear": [
-            {
-              "centre": -17.5,
-              "width": 307
-            },
-            {
-              "centre": 170.5,
-              "width": 7
-            }
-          ]
-        },
-        "weapon-4": {
-          "at": [
-            35,
-            -1
-          ],
-          "raised": true,
-          "platePx": 0,
-          "clear": [
-            {
-              "centre": -170.5,
-              "width": 7
-            },
-            {
-              "centre": 17.5,
-              "width": 307
-            }
-          ]
-        },
-        "weapon-5": {
-          "at": [
-            -35,
-            13
+            -33,
+            -68
           ],
           "raised": true,
           "platePx": 0,
           "clear": [
             {
               "centre": -19.5,
-              "width": 301
-            },
-            {
-              "centre": 169,
-              "width": 8
-            }
-          ]
-        },
-        "weapon-6": {
-          "at": [
-            35,
-            13
-          ],
-          "raised": true,
-          "platePx": 0,
-          "clear": [
-            {
-              "centre": -169,
-              "width": 8
-            },
-            {
-              "centre": 19.5,
-              "width": 301
-            }
-          ]
-        },
-        "weapon-7": {
-          "at": [
-            -7,
-            27
-          ],
-          "raised": true,
-          "platePx": 0,
-          "clear": [
-            {
-              "centre": -171,
-              "width": 10
-            },
-            {
-              "centre": -4.5,
-              "width": 281
-            },
-            {
-              "centre": 174.5,
-              "width": 7
-            }
-          ]
-        },
-        "weapon-8": {
-          "at": [
-            7,
-            27
-          ],
-          "raised": true,
-          "platePx": 0,
-          "clear": [
-            {
-              "centre": -174.5,
-              "width": 7
-            },
-            {
-              "centre": 4.5,
-              "width": 281
-            },
-            {
-              "centre": 171,
-              "width": 10
-            }
-          ]
-        },
-        "weapon-9": {
-          "at": [
-            -35,
-            41
-          ],
-          "raised": true,
-          "platePx": 0,
-          "clear": [
-            {
-              "centre": -23,
-              "width": 282
+              "width": 339
             },
             {
               "centre": 163.5,
-              "width": 9
+              "width": 7
             }
           ]
         },
-        "weapon-10": {
+        "weapon-2": {
           "at": [
-            35,
-            41
+            33,
+            -68
           ],
           "raised": true,
           "platePx": 0,
           "clear": [
             {
               "centre": -163.5,
-              "width": 9
+              "width": 7
             },
             {
-              "centre": 23,
-              "width": 282
+              "centre": 19.5,
+              "width": 339
+            }
+          ]
+        },
+        "weapon-3": {
+          "at": [
+            -55,
+            -2
+          ],
+          "raised": true,
+          "platePx": 0,
+          "clear": [
+            {
+              "centre": -16.5,
+              "width": 303
+            },
+            {
+              "centre": 150.5,
+              "width": 7
+            },
+            {
+              "centre": 170.5,
+              "width": 13
+            }
+          ]
+        },
+        "weapon-4": {
+          "at": [
+            55,
+            -2
+          ],
+          "raised": true,
+          "platePx": 0,
+          "clear": [
+            {
+              "centre": -176,
+              "width": 24
+            },
+            {
+              "centre": -150,
+              "width": 8
+            },
+            {
+              "centre": 17,
+              "width": 302
+            }
+          ]
+        },
+        "weapon-5": {
+          "at": [
+            -55,
+            20
+          ],
+          "raised": true,
+          "platePx": 0,
+          "clear": [
+            {
+              "centre": -18,
+              "width": 296
+            },
+            {
+              "centre": 146,
+              "width": 8
+            },
+            {
+              "centre": 169.5,
+              "width": 15
+            }
+          ]
+        },
+        "weapon-6": {
+          "at": [
+            55,
+            20
+          ],
+          "raised": true,
+          "platePx": 0,
+          "clear": [
+            {
+              "centre": -172.5,
+              "width": 21
+            },
+            {
+              "centre": -146,
+              "width": 8
+            },
+            {
+              "centre": 18,
+              "width": 296
+            }
+          ]
+        },
+        "weapon-7": {
+          "at": [
+            -11,
+            42
+          ],
+          "raised": true,
+          "platePx": 0,
+          "clear": [
+            {
+              "centre": -170.5,
+              "width": 19
+            },
+            {
+              "centre": -3.5,
+              "width": 277
+            },
+            {
+              "centre": 159,
+              "width": 14
+            }
+          ]
+        },
+        "weapon-8": {
+          "at": [
+            11,
+            42
+          ],
+          "raised": true,
+          "platePx": 0,
+          "clear": [
+            {
+              "centre": -159,
+              "width": 14
+            },
+            {
+              "centre": 4,
+              "width": 276
+            },
+            {
+              "centre": 170.5,
+              "width": 19
+            }
+          ]
+        },
+        "weapon-9": {
+          "at": [
+            -55,
+            64
+          ],
+          "raised": true,
+          "platePx": 0,
+          "clear": [
+            {
+              "centre": -20.5,
+              "width": 275
+            },
+            {
+              "centre": 165,
+              "width": 22
+            }
+          ]
+        },
+        "weapon-10": {
+          "at": [
+            55,
+            64
+          ],
+          "raised": true,
+          "platePx": 0,
+          "clear": [
+            {
+              "centre": -164.5,
+              "width": 21
+            },
+            {
+              "centre": 21,
+              "width": 276
             }
           ]
         },
         "main-1": {
           "at": [
             0,
-            -15
+            -30
           ],
           "raised": true,
           "platePx": 0,
           "clear": [
             {
               "centre": 0,
-              "width": 308
+              "width": 306
+            },
+            {
+              "centre": 180,
+              "width": 30
             }
           ]
         },
         "main-2": {
           "at": [
             0,
-            38
+            55
           ],
           "raised": true,
           "platePx": 0,
           "clear": [
             {
               "centre": -162.5,
-              "width": 9
+              "width": 19
             },
             {
               "centre": 0,
               "width": 268
             },
             {
-              "centre": 162.5,
-              "width": 9
-            },
-            {
-              "centre": 180,
-              "width": 8
+              "centre": 163,
+              "width": 18
             }
           ]
         }
@@ -625,65 +641,81 @@
       "extras": {
         "extra-1": {
           "at": [
-            -49,
-            41
+            -78,
+            64
           ],
           "raised": true,
           "platePx": 0,
           "clear": [
             {
-              "centre": -33.5,
-              "width": 295
+              "centre": -30.5,
+              "width": 289
+            },
+            {
+              "centre": 151,
+              "width": 16
             }
           ]
         },
         "extra-2": {
           "at": [
-            49,
-            41
+            78,
+            64
           ],
           "raised": true,
           "platePx": 0,
           "clear": [
             {
-              "centre": 33.5,
-              "width": 295
+              "centre": -150.5,
+              "width": 15
+            },
+            {
+              "centre": 31,
+              "width": 290
             }
           ]
         },
         "extra-3": {
           "at": [
-            -35,
-            69
+            -55,
+            109
           ],
           "raised": true,
           "platePx": 0,
           "clear": [
             {
-              "centre": -21,
-              "width": 242
+              "centre": -173.5,
+              "width": 9
             },
             {
-              "centre": 148,
-              "width": 8
+              "centre": -16.5,
+              "width": 233
+            },
+            {
+              "centre": 152,
+              "width": 36
             }
           ]
         },
         "extra-4": {
           "at": [
-            35,
-            69
+            55,
+            109
           ],
           "raised": true,
           "platePx": 0,
           "clear": [
             {
-              "centre": -148,
-              "width": 8
+              "centre": -151,
+              "width": 34
             },
             {
-              "centre": 21,
-              "width": 242
+              "centre": 17,
+              "width": 234
+            },
+            {
+              "centre": 175,
+              "width": 10
             }
           ]
         }
@@ -1477,112 +1509,112 @@
       "guns": {
         "weapon-1": {
           "at": [
-            -11,
-            -57
+            -16,
+            -92
           ],
           "raised": false,
           "platePx": 3,
           "clear": [
             {
-              "centre": -49,
-              "width": 138
+              "centre": -47,
+              "width": 142
             }
           ]
         },
         "weapon-2": {
           "at": [
-            11,
-            -57
+            16,
+            -92
           ],
           "raised": false,
           "platePx": 3,
           "clear": [
             {
-              "centre": 49,
-              "width": 138
+              "centre": 47,
+              "width": 142
             }
           ]
         },
         "weapon-3": {
           "at": [
-            -47,
-            -20
+            -68,
+            -15
           ],
           "raised": true,
           "platePx": 0,
           "clear": [
             {
-              "centre": -24,
-              "width": 354
+              "centre": -25.5,
+              "width": 355
             }
           ]
         },
         "weapon-4": {
           "at": [
-            47,
-            -20
+            68,
+            -15
           ],
           "raised": true,
           "platePx": 0,
           "clear": [
             {
-              "centre": 24,
-              "width": 354
+              "centre": 25.5,
+              "width": 355
             }
           ]
         },
         "weapon-5": {
           "at": [
-            -47,
-            19
+            -77,
+            14
           ],
           "raised": true,
           "platePx": 0,
           "clear": [
             {
-              "centre": -35,
-              "width": 350
+              "centre": -33.5,
+              "width": 353
             }
           ]
         },
         "weapon-6": {
           "at": [
-            47,
-            19
+            77,
+            14
           ],
           "raised": true,
           "platePx": 0,
           "clear": [
             {
-              "centre": 35,
-              "width": 350
+              "centre": 33.5,
+              "width": 353
             }
           ]
         },
         "weapon-7": {
           "at": [
-            -10,
-            56
+            -14,
+            85
           ],
           "raised": false,
           "platePx": 3,
           "clear": [
             {
-              "centre": -125,
+              "centre": -124,
               "width": 114
             }
           ]
         },
         "weapon-8": {
           "at": [
-            10,
-            56
+            14,
+            85
           ],
           "raised": false,
           "platePx": 3,
           "clear": [
             {
-              "centre": 125,
+              "centre": 124,
               "width": 114
             }
           ]
@@ -1590,28 +1622,28 @@
         "main-1": {
           "at": [
             0,
-            -2
+            -7
           ],
           "raised": true,
           "platePx": 0,
           "clear": [
             {
               "centre": 0,
-              "width": 354
+              "width": 356
             }
           ]
         },
         "main-2": {
           "at": [
             0,
-            51
+            86
           ],
           "raised": true,
           "platePx": 0,
           "clear": [
             {
               "centre": 0,
-              "width": 348
+              "width": 350
             }
           ]
         }
@@ -1619,29 +1651,29 @@
       "mining": {
         "mining-1": {
           "at": [
-            -5,
-            -66
+            -10,
+            -100
           ],
           "raised": false,
           "platePx": 4.5,
           "clear": [
             {
-              "centre": -59.5,
-              "width": 127
+              "centre": -55,
+              "width": 132
             }
           ]
         },
         "mining-2": {
           "at": [
-            5,
-            -66
+            10,
+            -100
           ],
           "raised": false,
           "platePx": 4.5,
           "clear": [
             {
-              "centre": 59.5,
-              "width": 127
+              "centre": 55,
+              "width": 132
             }
           ]
         }
@@ -2334,84 +2366,92 @@
         "weapon-1": {
           "at": [
             0,
-            -72
-          ],
-          "raised": true,
-          "platePx": 0,
-          "clear": [
-            {
-              "centre": -0.5,
-              "width": 339
-            }
-          ]
-        },
-        "weapon-2": {
-          "at": [
-            0,
-            -60
+            -107
           ],
           "raised": true,
           "platePx": 0,
           "clear": [
             {
               "centre": 0,
-              "width": 338
+              "width": 360
+            }
+          ]
+        },
+        "weapon-2": {
+          "at": [
+            0,
+            -89
+          ],
+          "raised": true,
+          "platePx": 0,
+          "clear": [
+            {
+              "centre": 0,
+              "width": 360
             }
           ]
         },
         "weapon-3": {
           "at": [
-            -13,
-            -36
+            -17,
+            -53
           ],
           "raised": true,
           "platePx": 0,
           "clear": [
             {
-              "centre": -6.5,
-              "width": 333
+              "centre": -5.5,
+              "width": 335
+            },
+            {
+              "centre": 176.5,
+              "width": 13
             }
           ]
         },
         "weapon-4": {
           "at": [
-            14,
-            -36
+            18,
+            -53
           ],
           "raised": true,
           "platePx": 0,
           "clear": [
             {
-              "centre": 6.5,
-              "width": 333
+              "centre": 10,
+              "width": 344
             }
           ]
         },
         "main-1": {
           "at": [
             0,
-            -13
+            -21
           ],
           "raised": true,
           "platePx": 0,
           "clear": [
             {
-              "centre": -0.5,
-              "width": 327
+              "centre": 0,
+              "width": 330
+            },
+            {
+              "centre": 180,
+              "width": 12
             }
           ]
         },
         "main-2": {
           "at": [
             0,
-            19
+            28
           ],
           "raised": true,
           "platePx": 0,
           "clear": [
             {
-              "centre": -0.5,
-              "width": 309
+              "centre": 0,
+              "width": 314
             }
           ]
         }
@@ -2419,29 +2459,29 @@
       "mining": {
         "mining-1": {
           "at": [
-            -8,
-            -72
+            -13,
+            -107
           ],
           "raised": false,
           "platePx": 4.25,
           "clear": [
             {
-              "centre": -34.5,
-              "width": 167
+              "centre": -44,
+              "width": 146
             }
           ]
         },
         "mining-2": {
           "at": [
-            9,
-            -72
+            14,
+            -107
           ],
           "raised": false,
           "platePx": 4,
           "clear": [
             {
-              "centre": 35,
-              "width": 166
+              "centre": 45.5,
+              "width": 143
             }
           ]
         }
@@ -2449,57 +2489,57 @@
       "extras": {
         "extra-1": {
           "at": [
-            -36,
-            12
+            -53,
+            18
           ],
           "raised": true,
           "platePx": 0,
           "clear": [
             {
-              "centre": -27,
-              "width": 322
+              "centre": -26.5,
+              "width": 325
             }
           ]
         },
         "extra-2": {
           "at": [
-            37,
-            12
+            54,
+            18
           ],
           "raised": true,
           "platePx": 0,
           "clear": [
             {
               "centre": 27,
-              "width": 322
+              "width": 326
             }
           ]
         },
         "extra-3": {
           "at": [
-            -13,
-            26
+            -17,
+            36
           ],
           "raised": true,
           "platePx": 0,
           "clear": [
             {
-              "centre": -13,
-              "width": 306
+              "centre": -10.5,
+              "width": 311
             }
           ]
         },
         "extra-4": {
           "at": [
-            14,
-            26
+            18,
+            36
           ],
           "raised": true,
           "platePx": 0,
           "clear": [
             {
-              "centre": 13,
-              "width": 306
+              "centre": 11.5,
+              "width": 311
             }
           ]
         }
@@ -2867,85 +2907,97 @@
       "guns": {
         "weapon-1": {
           "at": [
-            -38,
-            -30
+            -59,
+            -45
           ],
           "raised": false,
           "platePx": 3,
           "clear": [
             {
-              "centre": -58,
-              "width": 90
+              "centre": -54,
+              "width": 82
             }
           ]
         },
         "weapon-2": {
           "at": [
-            38,
-            -30
+            59,
+            -45
           ],
           "raised": false,
           "platePx": 3,
           "clear": [
             {
-              "centre": 58,
-              "width": 90
+              "centre": 54,
+              "width": 82
             }
           ]
         },
         "weapon-3": {
           "at": [
-            -45,
-            53
+            -56,
+            83
           ],
-          "raised": false,
-          "platePx": 3,
+          "raised": true,
+          "platePx": 0,
           "clear": [
             {
-              "centre": -84.5,
-              "width": 91
+              "centre": -29.5,
+              "width": 271
+            },
+            {
+              "centre": 162,
+              "width": 12
             }
           ]
         },
         "weapon-4": {
           "at": [
-            45,
-            53
+            56,
+            83
           ],
-          "raised": false,
-          "platePx": 3,
+          "raised": true,
+          "platePx": 0,
           "clear": [
             {
-              "centre": 84.5,
-              "width": 91
+              "centre": -162,
+              "width": 12
+            },
+            {
+              "centre": 29.5,
+              "width": 271
             }
           ]
         },
         "main-1": {
           "at": [
             0,
-            -12
+            -19
           ],
           "raised": true,
           "platePx": 0,
           "clear": [
             {
               "centre": 0,
-              "width": 306
+              "width": 308
+            },
+            {
+              "centre": 180,
+              "width": 10
             }
           ]
         },
         "main-2": {
           "at": [
             0,
-            31
+            41
           ],
           "raised": true,
           "platePx": 0,
           "clear": [
             {
-              "centre": 0.5,
-              "width": 269
+              "centre": 0,
+              "width": 280
             }
           ]
         }
@@ -2953,43 +3005,43 @@
       "mining": {
         "mining-1": {
           "at": [
-            -24,
-            -78
+            -37,
+            -119
           ],
           "raised": false,
-          "platePx": 6,
+          "platePx": 9.5,
           "clear": [
             {
-              "centre": -29,
-              "width": 226
+              "centre": -24.5,
+              "width": 203
             }
           ]
         },
         "mining-2": {
           "at": [
-            24,
-            -78
+            0,
+            -119
           ],
           "raised": false,
-          "platePx": 6,
+          "platePx": 9,
           "clear": [
             {
-              "centre": 29,
-              "width": 226
+              "centre": 0,
+              "width": 146
             }
           ]
         },
         "mining-3": {
           "at": [
-            0,
-            -74
+            37,
+            -119
           ],
           "raised": false,
-          "platePx": 4.25,
+          "platePx": 9.5,
           "clear": [
             {
-              "centre": 0,
-              "width": 134
+              "centre": 24.5,
+              "width": 203
             }
           ]
         }
@@ -2997,57 +3049,65 @@
       "extras": {
         "extra-1": {
           "at": [
-            -50,
-            -6
+            -76,
+            -9
           ],
           "raised": false,
           "platePx": 3,
           "clear": [
             {
-              "centre": -75,
+              "centre": -76,
               "width": 154
             }
           ]
         },
         "extra-2": {
           "at": [
-            50,
-            -6
+            76,
+            -9
           ],
           "raised": false,
           "platePx": 3,
           "clear": [
             {
-              "centre": 75,
+              "centre": 76,
               "width": 154
             }
           ]
         },
         "extra-3": {
           "at": [
-            -12,
-            54
+            -19,
+            82
           ],
           "raised": true,
           "platePx": 0,
           "clear": [
             {
-              "centre": -6.5,
-              "width": 231
+              "centre": -156.5,
+              "width": 9
+            },
+            {
+              "centre": -7.5,
+              "width": 243
             }
           ]
         },
         "extra-4": {
           "at": [
-            12,
-            54
+            19,
+            82
           ],
           "raised": true,
           "platePx": 0,
           "clear": [
             {
-              "centre": 7,
-              "width": 232
+              "centre": 7.5,
+              "width": 243
+            },
+            {
+              "centre": 156.5,
+              "width": 9
             }
           ]
         }
@@ -3740,57 +3800,61 @@
       "guns": {
         "weapon-1": {
           "at": [
-            -46,
-            -30
+            -68,
+            -45
           ],
           "raised": false,
           "platePx": 3,
           "clear": [
             {
-              "centre": -84,
-              "width": 178
+              "centre": -85.5,
+              "width": 173
             }
           ]
         },
         "weapon-2": {
           "at": [
-            46,
-            -30
+            68,
+            -45
           ],
           "raised": false,
           "platePx": 3,
           "clear": [
             {
-              "centre": 84,
-              "width": 178
+              "centre": 85.5,
+              "width": 173
             }
           ]
         },
         "main-1": {
           "at": [
             0,
-            -14
+            -35
           ],
           "raised": true,
           "platePx": 0,
           "clear": [
             {
-              "centre": 0.5,
-              "width": 301
+              "centre": -178,
+              "width": 10
+            },
+            {
+              "centre": 0,
+              "width": 308
             }
           ]
         },
         "main-2": {
           "at": [
             0,
-            28
+            51
           ],
           "raised": true,
           "platePx": 0,
           "clear": [
             {
-              "centre": 0.5,
-              "width": 269
+              "centre": 0,
+              "width": 268
             }
           ]
         }
@@ -3798,57 +3862,57 @@
       "mining": {
         "mining-1": {
           "at": [
-            -14,
-            -84
+            -22,
+            -130
           ],
           "raised": false,
           "platePx": 4.25,
           "clear": [
             {
-              "centre": -6.5,
-              "width": 187
+              "centre": -27.5,
+              "width": 173
             }
           ]
         },
         "mining-2": {
           "at": [
-            14,
-            -84
+            22,
+            -130
           ],
           "raised": false,
           "platePx": 4.25,
           "clear": [
             {
-              "centre": 6.5,
-              "width": 187
+              "centre": 27.5,
+              "width": 173
             }
           ]
         },
         "mining-3": {
           "at": [
-            -28,
-            -71
+            -39,
+            -110
           ],
           "raised": false,
-          "platePx": 7.25,
+          "platePx": 4.25,
           "clear": [
             {
-              "centre": -48.5,
-              "width": 133
+              "centre": -61,
+              "width": 156
             }
           ]
         },
         "mining-4": {
           "at": [
-            28,
-            -71
+            39,
+            -110
           ],
           "raised": false,
-          "platePx": 7.25,
+          "platePx": 4,
           "clear": [
             {
-              "centre": 48.5,
-              "width": 133
+              "centre": 61,
+              "width": 156
             }
           ]
         }
@@ -3856,29 +3920,29 @@
       "extras": {
         "extra-1": {
           "at": [
-            -28,
-            41
+            -44,
+            64
           ],
           "raised": true,
           "platePx": 0,
           "clear": [
             {
-              "centre": -15.5,
-              "width": 263
+              "centre": -16.5,
+              "width": 269
             }
           ]
         },
         "extra-2": {
           "at": [
-            28,
-            41
+            44,
+            64
           ],
           "raised": true,
           "platePx": 0,
           "clear": [
             {
-              "centre": 16,
-              "width": 264
+              "centre": 17,
+              "width": 268
             }
           ]
         }
