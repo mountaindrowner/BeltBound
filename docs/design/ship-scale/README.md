@@ -41,7 +41,7 @@ They are a one-off review render (a scratch script, not a project tool); regener
 3. **Grow by redrawing, not by stretching.** A bigger ship gets more detail at the same pixel size (masterplan §07); doubling pixels would break the art style. Each grown hull also needs its hardpoints, main mount, collision size and ship-life parts redone.
 4. **Stations and home buildings:** separate question. Either draw stations bigger than any ship that docks there (around 200 or more, as multi-part sprites), or accept that stations and buildings are shown smaller than life.
 
-Rough cost: 3 to 6 hours a hull to enlarge and re-cut its moving parts, about 40 to 70 hours for the 12 hulls named in step 2. Stations are a separate estimate. Nothing is resized yet.
+Cost: see "How long it really takes" below. Stations are a separate job. Nothing is resized yet.
 
 ## Growth factors (owner asked, 2026-12-10)
 
@@ -52,7 +52,7 @@ Lengths, so the screen area grows by the square (1.5 times longer is about 2.25 
 - **Ship to ship,** all 31 by length: x1.07 a step on average.
 - **Inside a class,** smallest to biggest: Small x1.85, Medium x1.33, Heavy x1.49, Capital x1.23.
 
-**A cheaper rule than the proposal above:** a steady x1.65 per class for the typical ship (about 37, 61, 101, 166; the capitals already fit), and the smallest ship of a class at least 15% longer than the biggest of the class below. Today that is broken only by six ships, each by a few pixels: Mole 51, Lantern 53, Jackal 53 and Wasp 55 (to 56 or more), Specter 72 and Dredger 81 (to 83 or more). About 20 to 30 hours, against 40 to 70 for the larger regrow.
+**A cheaper rule than the proposal above:** a steady x1.65 per class for the typical ship (about 37, 61, 101, 166; the capitals already fit), and the smallest ship of a class at least 15% longer than the biggest of the class below. Today that is broken only by six ships, each by a few pixels: Mole 51, Lantern 53, Jackal 53 and Wasp 55 (to 56 or more), Specter 72 and Dredger 81 (to 83 or more).
 
 ## The bigger step (owner, 2026-12-10: "Let's increase that factor a bit. I think ships aren't really bigger")
 
@@ -70,7 +70,11 @@ Per ship (now to new): Mole 51→62, Lantern 53→65, Jackal 53→65, Wasp 55→
 Mock-ups (ships stretched only to show size, not the real art): `target-lineup-by-class.png`, `target-on-screen-3x.png`.
 
 What it brings with it:
-- **All 26 medium, heavy and capital hulls are redrawn bigger** with more detail (never stretched), and their gun spots, main mounts, collision sizes and ship-life parts redone. Rough cost: medium 4 h, heavy 6 h, capital 8 h to draw, plus 1 to 2 h each to re-cut the moving parts: about 190 h. The motion designs (each ship's moves and reasons) carry over.
+- **All 26 medium, heavy and capital hulls are redrawn bigger** with more detail (never stretched), and their gun spots, main mounts, collision sizes and ship-life parts redone. The motion designs (each ship's moves and reasons) carry over.
 - **Capitals are as tall as the 270-pixel screen or taller** (the Dominion's nose leaves the screen in `target-on-screen-3x.png`). Flying or fighting one needs the view to widen for big ships (the camera can already widen in whole steps, `src/render/flight-camera.ts`; it is switched off today).
 - **Stations would be smaller than a heavy** (Dock Nine 96 against a 104 to 146 heavy) unless they grow too; that stays a separate question.
 - Suggested order: a pilot of three (one medium, one heavy, one capital) redrawn and seen in the game before the rest.
+
+## How long it really takes (lead, corrected 2026-12-10)
+
+The hour figures first written here (and in earlier papers: 130 h for ship life, 67 h, 155 h for new ships) were estimates of a person drawing by hand, carried over from the first plans. They are not how long the work takes here. Measured on this project: ship life batch 03 (12 hulls) took the agent about 40 minutes and batch 04 (10 hulls) about 48 minutes, checks and evidence included. Redrawing a hull bigger is harder than animating it (new art, then new gun spots and moving parts), so expect a pilot of 3 hulls in about an hour and the other 23 in a few batches of under an hour each, run side by side. What takes real time is the owner's look at each batch and any redo it asks for.

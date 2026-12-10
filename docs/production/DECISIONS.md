@@ -1280,3 +1280,7 @@ Agent's choices, going ahead unless the owner overrules:
 - **Holes are filled in the compose, not in each manifest:** one general rule covers every hull, keeps the rest pose exact and needs no art change. Only gaps that open beside a leaning or sweeping part (1 to 2 px) and pinholes inside the hull are filled; plain slides keep their gap so a slide still reads as a part moving (the Osprey's seams, the Reliquary's slabs, the showcase ships' plates).
 - **The tear check's recoil and missile windows are 700 ms,** not 300: parts lag up to 400 ms and the Chimera's reel answers late.
 
+
+## 2026-12-10 — effort is stated in batches and real agent time, not hand-drawing hours (lead)
+
+Owner, 2026-12-10: "Why did you quote so many hours of work?" The hour figures in the ship life plan (130 h), NEXT (67 h, 27 h), the roster paper (155 h) and the ship scale note (190 h) were estimates for a person doing the work by hand, copied forward from the first plans without checking them against how the work actually runs here. Measured: ship life batch 03, 12 hulls, about 40 minutes of agent time; batch 04, 10 hulls, about 48 minutes. From now on effort is given as the number of batches or tickets and the measured agent time where there is one, plus the owner review it needs. The old figures stay in their papers as written, read with this note.
