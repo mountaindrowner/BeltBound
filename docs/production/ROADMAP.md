@@ -59,6 +59,9 @@ Since the last Play build (v46) the game took on the Magitech direction: magic e
 - **Step 1, playing the magic:** Play v47 to v56 are published, and the owner's feedback has driven the work since.
 - **Step 2, the retrofit:** R5 world and R6 sound are built (candidate). Still to do: the Morrow, the Pelagi and the Chantry peoples; the R5 sky sigils; a smaller Kestrel piece. R7 waits for a budget.
 - **Step 3, ship life:** the framework and 4 ships (Kestrel, Needle, Manta, Taproot) are built. The 28 other flown hulls (about 80 h) and the native trails remain.
+  - 2026-12-10: v2 (modes, reflexes, vents and puffs) and 8 more hulls are built, so 12 move; 20 remain (about 67 h).
+  - Owner, 2026-12-10, the rule for all ships: they move as "dynamic, practical, logical things", never "JPEGs that just are dragged". Every move has a job; unique ships get unique moves ("our secret sauce").
+  - Later, owner: more early and mid-tier ships, each with its own motion (NEXT, "Later"). Needs a roster paper and an art batch first.
 - **Inserted by the owner, active combat (built, candidate):**
   - manual aim and weapon groups;
   - dodge through the telegraph, and hit and kill juice;

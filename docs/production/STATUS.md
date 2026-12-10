@@ -50,6 +50,12 @@ Owner, 2026-12-07/09: hand-crafted motion on every ship, the ship's own parts, n
 - Mode-specific moves (combat, mining, cruise, docking, scanning, warp) are ideas in the README only; the parallel ship life v2 work wires modes. Its branch may also touch the gap fill lines in `composeLife`.
 - `npm run qa:capture` not run (lead's instruction).
 
+## 2026-12-10 — Play build v59 (ship life v2 and the second eight hulls)
+- Merged `m7-ship-life-v2` (6253645) after `m7-ship-life-02`. `npm run check` 1744/1744, `validate:repo`, `art:compile` and `npm run build` pass. Pushed.
+- Published Play v59 (artifact 99SGKqtmknEJKorZkW9kMq): modes (warp, dock, mining, scan, combat, cruise, park), reflexes, heat vents and thruster puffs on the 4 starter hulls; modes and leans on the 8 batch-02 hulls. 12 hulls move; 20 remain.
+- Recorded the owner's rule for ship motion ("dynamic, practical, logical things", never "JPEGs that just are dragged") and the later wish for more early and mid-tier ships with their own moves (DECISIONS, NEXT, ROADMAP).
+- Not verified: nobody has played it; not on a device; no browser smoke test of the published page.
+
 ## 2026-12-10 — Play build v58 (main guns on top, all round)
 - Merged `m7-main-guns` (aacd6ef) cleanly. `npm run check` 1728/1728, `npm run build` and `validate:repo` pass. Save schema is 34.
 - Published Play v58 (artifact 99SGKqtmknEJKorZkW9kMq).

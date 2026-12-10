@@ -1227,3 +1227,12 @@ Owner, 2026-12-10: "think about the feasible reasons why we would need movement 
 - **Puffs** are runtime pixels in the engine's own ramp (the magic fire ramp on a magic ship), from vents placed in each manifest on a pixel of its part (checked at compile time). The eight M7-SHIP-LIFE-02 hulls have modes but no vents yet.
 - **Guns, plumes and puffs share one seat lookup** after the merge with M7-SHIP-LIFE-02: the pixel `mountPixel` finds, memoised per point in `ShipFx`, moved exactly as its part moves.
 
+
+## 2026-12-10 — ships move for a reason, never as a dragged picture (owner principle)
+
+Owner, 2026-12-10: "I wanted them to feel like dynamic ships. Like dynamic, practical, logical things. Obviously within this specific world, but I don't want them to feel like JPEGs that just are dragged." And: "we want the unique ships to have unique animations just like you have on the Jackal ... that's our secret sauce."
+
+- **The rule for every ship's motion:** each moving part has a job in the world (thrust, braking, turning, sliding, docking, mining, scanning, fighting, venting heat, carrying cargo), and the motion shows that job. No sway or bob for its own sake. `docs/design/ship-life/motion-vocabulary.md` is the list of reasons; a new move needs a reason there first.
+- **Unique ships get unique motion.** A hull the player can tell apart by name gets at least one move only it makes (like the Jackal's), drawn by hand in its manifest, not only the shared modes.
+- **A ship is not finished until it moves.** A new hull counts as done only with its ship-life manifest (modes, vents, its own move) and evidence in a capture, the same as its art.
+- **More early and mid-tier ships** are wanted (more variety and choice before the late game). Recorded for later in NEXT and ROADMAP step 3; no ticket yet, and new hull art needs an owner-approved art batch.

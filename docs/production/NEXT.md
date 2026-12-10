@@ -6,6 +6,12 @@ Bounded tasks in priority order. The phase order above these tickets is in `docs
 
 Done: sound (synthesised prototype cues, music layers, mixer, measured levels); game feel (shake, flashes, explosions, HUD pulses, Reduce motion). Done: balance harness and findings (`docs/balance/FINDINGS.md`); accessibility (text size, ore legend) and a frame-time baseline in the busiest scenes (`docs/testing/evidence/performance.md`). Next once the owner decides the retune: apply it and rerun `npm run balance`; then device performance runs (needs phones).
 
+## Later (owner 2026-12-10): more early and mid-tier ships, each moving its own way
+
+- The owner wants more early-to-mid-tier ships: more variations and more options before the late game. Each unique ship gets its own hand-made motion, like the Jackal's ("that's our secret sauce").
+- The rule for all of it (DECISIONS 2026-12-10): ships move as "dynamic, practical, logical things", never "JPEGs that just are dragged". Every move has a job in the world; a hull is done only when it moves.
+- Before a ticket: a short roster paper (which tiers are thin, roughly 4 to 8 new hulls, a role and one signature move each), then an owner-approved art batch for the hulls. Not started.
+
 ## M7-ART-01 wiring follow-ups (2026-12-07)
 
 - The Chantry priest and Mox have faces in `content/portraits.json` but no content: each needs a voice card (owner review) before any line, then a `cast.json` voice. They are listed by name in `tests/unit/portraits.test.ts` as ready for upcoming content; remove each from that list when its first line lands.
