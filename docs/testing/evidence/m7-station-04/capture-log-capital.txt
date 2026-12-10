@@ -1,0 +1,13 @@
+The capital step again, from a start lying east-west north-east of the gantry (QA_STEP=capital). Four runs:
+1. both windows (the PC stills come from this run):
+pc 10-capital-slip prompt at 200,-470 (station-local): line "Cleared for Slip B"; actions dock "DOCK" title="Cleared for Slip B"
+pc 10-capital-slip: phases dock:lineup > dock:enter > dock:lock > docked; 89 ticks (2.97 s of game); docked at station.kepler.helix-gate, ship at 156,-428 (station-local); lock frame taken
+2. phone, with GIF frames (phone-10-capital-slip.gif; its lock still was taken after the station screen had opened, so it was not kept):
+phone 10-capital-slip prompt at 200,-470 (station-local): line "Cleared for Slip B"; actions dock "DOCK" title="Cleared for Slip B"
+phone 10-capital-slip: phases dock:lineup > dock:enter > dock:lock > docked; 113 ticks (3.77 s of game); docked at station.kepler.helix-gate, ship at 156,-428 (station-local); lock frame taken
+(a further phone run with frames, 104 ticks, gave a blank lock still while the station screen faded in; discarded)
+3. phone, QA_NOFILM=1 (the phone stills come from this run):
+phone 10-capital-slip prompt at 200,-470 (station-local): line "Cleared for Slip B"; actions dock "DOCK" title="Cleared for Slip B"
+phone 10-capital-slip: phases dock:lineup > dock:enter > dock:lock > docked; 89 ticks (2.97 s of game); docked at station.kepler.helix-gate, ship at 156,-428 (station-local); lock frame taken
+console errors: none (all runs)
+The tick counts are measured from the first sample after DOCK, a tick or two after the sequence starts; the sequence itself is 3 to 5 s (tests/integration/helix-gate-port.test.ts).

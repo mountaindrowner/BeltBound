@@ -2,7 +2,7 @@
 
 Ticket M7-STATION-PILOT (2026-12-10). This is the system every big station follows. Dock Nine is the first, and its numbers are given as the example. There are no per-station design files: each station's look is in `docs/design/stations/station-looks-2026-12.md`, and its own facts live in `content/sectors.json` (its berths and hull circles), its art generator and its kit (Dock Nine's in `src/render/station-life.ts`; later ports in `src/render/ports/<station>.ts`, which hold the geometry their generator draws from).
 
-Ports so far: Dock Nine (M7-STATION-PILOT); Crown Watch and Crossing Customs (M7-STATION-01, batch 1).
+Ports so far: Dock Nine (M7-STATION-PILOT); Crown Watch and Crossing Customs (M7-STATION-01, batch 1); the Foundry Exchange (M7-STATION-02); Helix Gate (M7-STATION-04).
 
 Owner, 2026-12-10: "We do need to make stations much larger and nuanced and detailed like I had asked you to do a while ago. Complete with docking sequences, etc." Owner, 2026-12-04: "Docking sequence: approach (stations are still to be made bigger) → a prompt to dock → autopilot docks, or you dock by hand → the ship prepares and enters a specific entrance or docking connection. 3–5 seconds at most, skippable."
 
@@ -13,7 +13,8 @@ All of the art is candidate until the owner approves it in `docs/production/ART_
 - **A port is drawn at its true size, scale 1.** Dock Nine's sprite is 526x484 px, more than five times the old 96 px sprite at scale 2. A Kestrel (40x48) fits a hangar bay, a Titan (148 long) lies along the Long Arm, and a Dominion (288 long) lies along the Breakwater Pier.
 - **Its hull is several circles** (`hull` in content: the main ring, then the hangar block, arm, pier, tank farm and yard). Collision, picking, rocks, the apron, map radius and lanes all use `hullReach` (the farthest edge of any circle) or every circle (`stationCircles`), both in `src/domain/docking.ts`. Every circle must lie on the sprite (a test checks this to ±2 px).
 - **Union industrial look:** a habitat ring and hub, a hangar block with two roller-door bays, an arm with clamps for heavies, an external pier for capitals, a tank farm, a container yard with a crane, a mast and a radar. The humstone is drawn into the hub by the generator. The art is made by `tools/art/dock-nine-port.ts` from the berth geometry `DOCK_NINE`, with no randomness, and goes through the same recipe pipeline and style gate as every sprite (`art:compile`).
-- **Recipe size limit:** stations may be up to 544 px on a side, while every other kind stays at 288 or less (`validateRecipe`).
+- **Recipe size limit:** stations may be up to 640 px on a side (544 until M7-STATION-04: Helix Gate is 602x610 and the Freeport is planned at 640), while every other kind stays at 288 or less (`validateRecipe`).
+- **Atlas:** a sprite that will not fit the atlas page by shelves is packed by a skyline packer on the same 2048 page instead (`packAtlas` in `tools/art/lib/atlas.ts`); an atlas that fits by shelves keeps its layout.
 
 ## 2. Berths per class (content data, validated)
 
@@ -87,6 +88,14 @@ Optional kit parts (the Foundry Exchange's, M7-STATION-02; `src/render/ports/fou
 - **Tally board:** marks in threes, one per pour.
 - **Counted lamps:** a lamp may blink in counts (threes at the Foundry) and is steady while its berth is in use. Rams may be brass or steel.
 
+Helix Gate (M7-STATION-04; `src/render/ports/helix-gate.ts`) uses the parts above and adds one:
+
+- **Berths:** six slots (`hangar`, S and M, Slot S1 to S6) on the south pier, three a side, nose to the pier; four bays (`bay`, H, Bay N1 to N4) on the north pier; two slips (`clamp`, C, Slip A and Slip B) off the gantry rails at the north tip, crabbed in from the north. Exactly symmetric east to west.
+- **Slot doors** slide north into a pocket in the pier face as you arrive and shut behind you; a boarding collar reaches out of the door to your nose. Bays take a heavy by the nose with two clamps; each slip's gantry has three clamps that reach north to a capital's flank.
+- **Status strips:** one column of lamps per berth up the pier from the pyramid to your slot or bay, and one along the gantry rail to your slip, so no two berths share a lamp.
+- **Welding arcs** (`weld` on a lamp): sparks on the Leviathan being built in Slip A, each on its own pattern. They are dark while the player's ship uses that berth (the moored Leviathan is hidden then too) and dark under Reduce motion (no sparks). Tested in `tests/unit/helix-gate-life.test.ts`.
+- **Work craft:** a Union hauler from the east array up to the slip yard, a Union miner along the west gantry, a Helix Wasp patrolling across the south pier's tip; the Leviathan for sale lies moored in Slip A.
+
 Optional kit parts (the Freeport's and the Ninth's, M7-STATION-03; `src/render/ports/freeport.ts` and `src/render/ports/ninth.ts`):
 
 - **Mooring lines:** a rope from a spar's tip to the ship's berth, slack with a bow while the ship comes and drawn taut in the lock.
@@ -119,3 +128,5 @@ Optional kit parts (the Freeport's and the Ninth's, M7-STATION-03; `src/render/p
 Dock Nine moved to (0, −300) to give its hull room. `fieldLayout` keeps the old station footprint as a fixed number, so the field generates exactly as before. The rocks under the new hull are then lifted out after generation: 4 of 437, and every other rock id is unchanged (there is a test for this). In an old save, an untouched lifted rock is dropped on load. A worked one is kept and moved to the end of the list. Crown Watch kept the old Dock Nine sprite until M7-STATION-01; `station.union.dock-nine` is still drawn in the intro scenes.
 
 Crown Watch and Crossing Customs (M7-STATION-01) did not move: each keeps its old footprint as `fieldLayout` (Crown Watch r 40, Crossing Customs r 30, the old collision radius over the old scale 2), and no rock lies within their new dock reach, so none is lifted (tested).
+
+Helix Gate (M7-STATION-04) did not move either: it stays at (300, 0) with `fieldLayout` r 52 (the old 104 over scale 2). Its dock reach is 530 (the widest ship, a Dominion of radius 113, needs that much past the gantry ends), so three rocks are lifted: `asteroid.154` under the hull, `asteroid.066` on the south apron and `asteroid.160`, the one the paper lists as 66 off. Every other rock keeps its id and place, and Sable Rook stays at (-520, 380), more than 600 from the nearest hull circle (tested in `tests/integration/helix-gate-port.test.ts`).

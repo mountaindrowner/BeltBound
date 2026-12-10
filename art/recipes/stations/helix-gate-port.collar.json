@@ -1,0 +1,63 @@
+{
+  "id": "station.helix.gate-port.collar",
+  "assetVersion": 1,
+  "kind": "station",
+  "approval": "candidate",
+  "description": "Helix Gate's boarding collar (M7-STATION-04): the end of a slot's boarding tube, a gunmetal ring with a white seal lip, facing north; its tube is drawn live from the doorway. Pivot at the tube's end. Drawn by tools/art/helix-gate-port.ts (M7-STATION-04); moves in src/render/ports/helix-gate.ts.",
+  "forward": "north",
+  "manufacturer": "helix-forge",
+  "size": [
+    12,
+    6
+  ],
+  "pivot": [
+    6,
+    5
+  ],
+  "mirror": false,
+  "outline": {
+    "ramp": "space-navy",
+    "tone": 0
+  },
+  "legend": {
+    "A": {
+      "ramp": "vela-alloy",
+      "tone": 3,
+      "shade": "flat"
+    },
+    "B": {
+      "ramp": "vela-alloy",
+      "tone": 4,
+      "shade": "flat"
+    },
+    "C": {
+      "ramp": "helix-gunmetal",
+      "tone": 3,
+      "shade": "flat"
+    },
+    "D": {
+      "ramp": "helix-gunmetal",
+      "tone": 1,
+      "shade": "flat"
+    },
+    "E": {
+      "ramp": "klykk-brass",
+      "tone": 3,
+      "shade": "flat"
+    },
+    "F": {
+      "ramp": "helix-gunmetal",
+      "tone": 2,
+      "shade": "flat"
+    }
+  },
+  "rows": [
+    "............",
+    "..ABBBBBBA..",
+    ".CCCCCCCCCD.",
+    ".EFFFFFFFFE.",
+    ".CDDDDDDDDD.",
+    "............"
+  ],
+  "anchors": []
+}

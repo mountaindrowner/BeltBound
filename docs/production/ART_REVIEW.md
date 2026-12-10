@@ -503,6 +503,21 @@ Paper: `docs/design/stations/station-looks-2026-12.md` §4.2. Drawn by the track
 
 `station.klykk.foundry-exchange` (96 px) is unchanged; it is now used only in the old-against-new sheet. The body is 510x453, under the paper's "576": the claws, the booms and the Third Arm's reach go past it, and the berths did not need more. The station recipe limit stays at 544.
 
+## Helix Gate as a port (M7-STATION-04, 2026-12-10)
+
+Paper: `docs/design/stations/station-looks-2026-12.md` §4.6. Drawn by the tracked generator `tools/art/helix-gate-port.ts` from the berth geometry in `src/render/ports/helix-gate.ts`, through the shared port painter (`tools/art/lib/port-paint.ts`). The east half is drawn and mirrored, so the outline is exactly symmetric (tested); the words are painted after the mirror so they read the right way. Evidence: `docs/testing/evidence/m7-station-04/` (old against new at 1x and 2x; a Kestrel, a Mule, a Titan, a Dominion and the Leviathan at their berths; the port in the running game).
+
+| Asset | Size | State | What it is | Review |
+| --- | --- | --- | --- | --- |
+| `station.helix.gate-port` | 602x610, scale 1 | candidate | Helix Forge port, the black cross with two white panels: a stepped gunmetal pyramid of four chamfered octagonal tiers (darker outside, lighter to the top) with amber strips and white slits, the violet humstone seam ring and its gauge, amber listing boards at the summit, turrets on the diagonals; an armoured spine north and south with violet slits; the south pier with six slot doorways, pockets and fingers; the north pier with four heavy bays (hazard bands, clamp mounts) and a T-head with a white light bar; two gantry rails east and west for the capital slips; trusses out to two big white mirror arrays. Words: HELIX GATE, S1 to S6, N1 to N4, SLIP A, SLIP B | owner: pending |
+| `station.helix.gate-port.door` | 3x20 | candidate | a slot's door, sliding north into its pocket | owner: pending |
+| `station.helix.gate-port.collar` | 12x6 | candidate | the boarding collar that reaches out of a slot's door to a ship's nose | owner: pending |
+| bay and slip clamps (reuse `station.helix.crossing-customs-port.clamp`), status strips, lamps, welding arcs, mirror glints (drawn in code) | 1 to 3 px | candidate | two clamps a bay, three a slip; one amber strip per berth; violet seam pulse, red beacons at the gantry ends and pier tips; sparks on the Leviathan in Slip A, dark under Reduce motion and while you use that slip | owner: pending |
+
+`station.helix.gate` (112 px at scale 2) is unchanged; it is now used only in the old-against-new sheet. The station recipe limit is now 640 (was 544), for stations only.
+
+Seen at 1x and in 3x crops while drawing, and in the evidence: faults found and fixed were slits outside the core, turret barrels past the hull, a notch in the gantry rail, busy truss braces and an empty summit. Known: the turrets are drawn still (the paper's "track flagged ships" is not built; there is no flag for it); the mirror arrays do not turn (glints only), since a turning array would need a rotating layer the size of the array.
+
 ## The Freeport and the Ninth as ports (M7-STATION-03, 2026-12-10)
 
 Paper: `docs/design/stations/station-looks-2026-12.md` §4.3 and §4.4. Drawn by the tracked generators `tools/art/freeport-port.ts` and `tools/art/ninth-port.ts` from the berth geometry in `src/render/ports/freeport.ts` and `src/render/ports/ninth.ts`, with the shared brush (`tools/art/lib/port-paint.ts`, which gained a `Z` glyph). Evidence: `docs/testing/evidence/m7-station-03/` (old against new at 1x and 2x, scale sheets, every class at both ports, the ports in the running game). No PixelLab, no paid calls.

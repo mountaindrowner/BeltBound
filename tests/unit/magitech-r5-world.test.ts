@@ -29,7 +29,7 @@ const alphaOf = (r: Raster): string => {
  * brass collars (M7-STATION-02), are drawn by their generators, as are the Freeport's three humstone cells on the spine and
  * the Ninth's six emitter stones in its ward gate (M7-STATION-03).
  */
-const PORTS = ['station.union.dock-nine-port', 'station.union.crown-watch-port', 'station.helix.crossing-customs-port', 'station.klykk.foundry-port', 'station.compact.freeport-port', 'station.sanctum.ninth-port'];
+const PORTS = ['station.union.dock-nine-port', 'station.union.crown-watch-port', 'station.helix.crossing-customs-port', 'station.klykk.foundry-port', 'station.compact.freeport-port', 'station.sanctum.ninth-port', 'station.helix.gate-port'];
 const KEPT = ['station.meridian.', 'station.sanctum.ninth', ...PORTS];
 const world = [...art.recipes.values()].filter((r) => r.kind === 'station' || r.kind === 'building' || r.kind === 'drone');
 const layered = world.filter((r) => !KEPT.some((k) => r.id.startsWith(k)));
