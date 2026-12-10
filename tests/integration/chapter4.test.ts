@@ -608,9 +608,12 @@ function authorize(state: GameState, route: 'fight' | 'hold' | 'ceasefire'): Gam
   s = readComms(s);
   // Exit check (masterplan): supply contract and threat resolved.
   expect(s.missions.completed).toEqual(expect.arrayContaining([DISPUTE, SUPPLY, CROWNBREAKER]));
-  const after = steps(content, s, HOLD, 5 * SECOND);
+  const later: GameEvent[] = [];
+  const after = steps(content, s, HOLD, 5 * SECOND, later);
   expect(after.missions.completed.filter((m) => m === CROWNBREAKER)).toHaveLength(1);
-  expect(after.credits).toBe(s.credits);
+  // Nothing paid twice: only the Lantern's own trade moves the credits now (a load sold or bought in these seconds).
+  const trade = later.reduce((n, e) => n + (e.type === 'FleetSold' ? e.credits : e.type === 'FleetBought' ? -e.credits : 0), 0);
+  expect(after.credits).toBe(s.credits + trade);
   expect(Object.keys(after.missions.active)).toEqual(['mission.ch5.tail-of-the-giant']);
   assertInvariants(content, after);
   return after;
@@ -634,7 +637,12 @@ describe('chapter 4.3, Crownbreaker', () => {
     s = log.state;
     // Its bounty once (escorts pay none); the Lantern's trade runs go on meanwhile.
     expect(log.events.filter((e) => e.type === 'EnemyDestroyed' && e.bounty > 0).map((e) => (e.type === 'EnemyDestroyed' ? e.bounty : 0))).toEqual([content.enemies.get('enemy.red-wake.crownbreaker')!.bounty]);
-    expect(s.credits).toBeGreaterThanOrEqual(credits + 6000);
+    // At least the bounty, less only a load the Lantern bought and has not sold yet: the fight can end mid-run (the
+    // ship-scale docks moved its timing, M7-SHIP-SCALE-CAPITAL), and that load is still in its hold.
+    const lantern = s.hangar.find((sh) => sh.hullId === 'hull.vela.lantern')!;
+    const lastBuy = [...log.events].reverse().find((e) => e.type === 'FleetBought' && e.ship === lantern.id);
+    const inHold = lantern.job?.phase === 'outbound' && lastBuy?.type === 'FleetBought' ? lastBuy.credits : 0;
+    expect(s.credits).toBeGreaterThanOrEqual(credits + 6000 - inHold);
     expect(s.comms).toEqual(['dialogue.kade.after-crownbreaker', 'dialogue.mara.crownbreaker']);
     s = must(content, s, { type: 'OpenComms' });
     s = say(say(s, 'hurt'), 'ok');
