@@ -94,11 +94,11 @@ function go(s: GameState, to: string): GameState {
 
 function dock(s: GameState): GameState {
   const st = sector(s.sectorId).stations[0]!;
-  return must(content, flyTo(content, at(leave(s), st.x, st.y + st.collisionRadius + 120), st.x, st.y, st.dockRadius - 40), { type: 'Dock', station: st.id });
+  return must(content, must(content, flyTo(content, at(leave(s), st.x, st.y + st.collisionRadius + 120), st.x, st.y, st.dockRadius - 40), { type: 'Dock', station: st.id }), { type: 'SkipDocking' });
 }
 
 function leave(s: GameState): GameState {
-  return s.dockedAt === null ? s : must(content, s, { type: 'Undock' });
+  return s.dockedAt === null ? s : must(content, must(content, s, { type: 'Undock' }), { type: 'SkipDocking' });
 }
 
 function say(s: GameState, choice: string): GameState {

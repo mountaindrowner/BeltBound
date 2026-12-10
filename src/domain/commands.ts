@@ -39,6 +39,7 @@ import { checkPilotName } from './pilot.ts';
 import { isSanctum, sanctumRefitBlocker } from './sanctum.ts';
 import { STRIKE_REFUSALS, strikeBell, strikeBlocker } from './chord-bells.ts';
 import { crushBlocker, grabBlocker, grabRock, releaseBlocker, releaseRock, sellRock, sellRockBlocker, stopCrush } from './cradle.ts';
+import { ALLOWED_WHILE_DOCKING, berthFor, dockSequence, finalShip, undockSequence, type DockSequence } from './docking.ts';
 
 export type Command =
   | { readonly id: string; readonly type: 'SelectTarget'; readonly target: string | null }
@@ -46,6 +47,8 @@ export type Command =
   | { readonly id: string; readonly type: 'StopMining' }
   | { readonly id: string; readonly type: 'Dock'; readonly station: string }
   | { readonly id: string; readonly type: 'Undock' }
+  /** Finish a docking or undocking sequence at once (M7-STATION-PILOT): the same end state, now. */
+  | { readonly id: string; readonly type: 'SkipDocking' }
   | { readonly id: string; readonly type: 'Sell'; readonly resource: string; readonly units: number; readonly quoteVersion: number }
   | { readonly id: string; readonly type: 'SellAll'; readonly quoteVersion: number }
   | { readonly id: string; readonly type: 'Buy'; readonly resource: string; readonly units: number; readonly quoteVersion: number }
@@ -248,11 +251,86 @@ type Exec = Result<{ state: GameState; events: GameEvent[] }>;
 const done = (state: GameState, ...events: GameEvent[]): Exec => ok({ state, events });
 const setFlag = (state: GameState, key: string): GameState => (state.flags[key] ? state : { ...state, flags: { ...state.flags, [key]: true } });
 
+/**
+ * A docking sequence starts (M7-STATION-PILOT): the cutters, the boarding link and a deep scan break off at once, as
+ * they did when docking was instant; the station is selected. The guns stay as they were until the clamps lock.
+ */
+function beginDock(state: GameState, seq: DockSequence, events: GameEvent[]): GameState {
+  if (state.mining.active) events.push({ type: 'MiningStopped', reason: 'docked' });
+  if (state.boarding) events.push({ type: 'BoardingBroken', enemy: state.boarding.enemy, reason: 'docked' });
+  if (state.scanner.deep) events.push({ type: 'DeepScanBroken', target: state.scanner.deep.target, reason: 'docked' });
+  if (state.target !== seq.station) events.push({ type: 'TargetChanged', target: seq.station });
+  events.push({ type: 'DockingStarted', station: seq.station, berth: seq.berth.id, mode: seq.mode });
+  return {
+    ...state,
+    docking: seq,
+    boarding: null,
+    scanner: { ...state.scanner, deep: null },
+    target: seq.station,
+    mining: { active: false, accumulator: 0 },
+    // A held rock rides in with the ship; its cutters stop (M7-WORLDBREAKER-02).
+    systems: stopCrush(state.systems, 'docked', events),
+  };
+}
+
+/** Start a docking sequence flown into a berth's mouth by hand (stepWorld calls this; src/domain/docking.ts `handCapture`). */
+export function beginHandDock(content: Content, state: GameState, station: StationDef, berth: Parameters<typeof dockSequence>[1], events: GameEvent[]): GameState {
+  const radius = content.hulls.get(state.hullId)!.collisionRadius;
+  return beginDock(state, dockSequence(station, berth, state.ship, radius, state.tick, 'hand'), events);
+}
+
+/**
+ * The clamps lock (M7-STATION-PILOT): docked at `station`, everything the old instant dock did. The ship rests in its
+ * berth, still.
+ */
+export function completeDock(content: Content, state: GameState, station: StationDef, events: GameEvent[]): GameState {
+  // The wing breaks off as you dock (set pieces pause; src/domain/scenarios.ts).
+  const clear = withdrawWing(state, events);
+  events.push({ type: 'Docked', station: station.id });
+  const next: GameState = {
+    ...clear,
+    docking: null,
+    boarding: null,
+    scanner: { ...state.scanner, deep: null },
+    dockedAt: station.id,
+    target: station.id,
+    mining: { active: false, accumulator: 0 },
+    combat: { ...state.combat, firing: false },
+    ship: { ...state.ship, vx: 0, vy: 0, throttle: 0, spin: 0 },
+    // Docking restocks every missile rack, free (M7-COMBAT-HANDSON, src/domain/missile-racks.ts).
+    // A held rock comes into the dock with the ship; its cutters stop (M7-WORLDBREAKER-02).
+    systems: { ...stopCrush(clear.systems, 'docked', events), racks: RESTOCKED, pilotFire: NO_PILOT_FIRE, volley: NO_VOLLEY },
+  };
+  // Docking shows the board and the market: both are remembered (masterplan 3.1: learn spreads).
+  // Quest cargo due here is handed over (src/domain/rescue.ts: a rescued probe).
+  const delivered = handOverRescues(content, next, station.id, events);
+  return notePrices(setFlag(refreshBoardOnDock(content, delivered, station), 'did.dock'), station.id);
+}
+
+/**
+ * Put the ship at the end of the sequence under way, now (M7-STATION-PILOT): docked in its berth, or out of it with the
+ * helm handed back. The SKIP button and every save use it, so both end where letting it run would have.
+ */
+export function settleDocking(content: Content, state: GameState, events: GameEvent[]): GameState {
+  const seq = state.docking;
+  if (seq === null) return state;
+  const ship = finalShip(seq, state.ship);
+  if (seq.kind === 'undock') {
+    events.push({ type: 'BerthCleared', station: seq.station, berth: seq.berth.id });
+    return { ...state, docking: null, ship };
+  }
+  const station = sectorOf(content, state).stations.find((s) => s.id === seq.station);
+  if (station === undefined) return { ...state, docking: null };
+  return completeDock(content, { ...state, ship }, station, events);
+}
+
 function execute(content: Content, state: GameState, command: Command): Exec {
   const sector = sectorOf(content, state);
 
   // While a conversation is open the world is paused; only the answer is accepted.
   if (state.dialogue !== null && command.type !== 'ResolveChoice') return fail('in-dialogue', 'finish the conversation first');
+  // While the autopilot docks or undocks the ship (M7-STATION-PILOT), only skipping it and a few harmless commands go through.
+  if (state.docking !== null && !ALLOWED_WHILE_DOCKING.has(command.type)) return fail('docking', state.docking.kind === 'dock' ? 'Docking under way. Tap SKIP to finish it.' : 'Leaving the berth. Tap SKIP to finish it.');
 
   switch (command.type) {
     case 'SelectTarget': {
@@ -294,36 +372,29 @@ function execute(content: Content, state: GameState, command: Command): Exec {
       const station = sector.stations.find((s) => s.id === command.station);
       if (!station) return fail('unknown-station', `no station ${command.station}`);
       if (Math.hypot(state.ship.x - station.x, state.ship.y - station.y) > station.dockRadius) return fail('out-of-range', 'fly closer to dock');
+      // The autopilot takes the ship to its berth (M7-STATION-PILOT, src/domain/docking.ts); docked when it locks in.
+      const berth = berthFor(content, state, station);
+      if (berth === null) return fail('no-berth', 'No berth here takes your hull.');
+      const radius = content.hulls.get(state.hullId)!.collisionRadius;
       const events: GameEvent[] = [];
-      if (state.mining.active) events.push({ type: 'MiningStopped', reason: 'docked' });
-      if (state.boarding) events.push({ type: 'BoardingBroken', enemy: state.boarding.enemy, reason: 'docked' });
-      if (state.scanner.deep) events.push({ type: 'DeepScanBroken', target: state.scanner.deep.target, reason: 'docked' });
-      // The wing breaks off as you dock (set pieces pause; src/domain/scenarios.ts).
-      const clear = withdrawWing(state, events);
-      events.push({ type: 'Docked', station: station.id });
-      const next: GameState = {
-        ...clear,
-        boarding: null,
-        scanner: { ...state.scanner, deep: null },
-        dockedAt: station.id,
-        target: station.id,
-        mining: { active: false, accumulator: 0 },
-        combat: { ...state.combat, firing: false },
-        ship: { ...state.ship, vx: 0, vy: 0, throttle: 0, spin: 0 },
-        // Docking restocks every missile rack, free (M7-COMBAT-HANDSON, src/domain/missile-racks.ts).
-        // A held rock comes into the dock with the ship; its cutters stop (M7-WORLDBREAKER-02).
-        systems: { ...stopCrush(clear.systems, 'docked', events), racks: RESTOCKED, pilotFire: NO_PILOT_FIRE, volley: NO_VOLLEY },
-      };
-      // Docking shows the board and the market: both are remembered (masterplan 3.1: learn spreads).
-      // Quest cargo due here is handed over (src/domain/rescue.ts: a rescued probe).
-      const delivered = handOverRescues(content, next, station.id, events);
-      return done(notePrices(setFlag(refreshBoardOnDock(content, delivered, station), 'did.dock'), station.id), ...events);
+      return done(beginDock(state, dockSequence(station, berth, state.ship, radius, state.tick, 'auto'), events), ...events);
+    }
+
+    case 'SkipDocking': {
+      if (state.docking === null) return fail('not-docking', 'Nothing to skip.');
+      const events: GameEvent[] = [{ type: 'DockingSkipped', station: state.docking.station, kind: state.docking.kind }];
+      return done(settleDocking(content, state, events), ...events);
     }
 
     case 'Undock': {
       if (state.dockedAt === null) return fail('not-docked', 'not docked');
+      const station = sector.stations.find((s) => s.id === state.dockedAt);
+      // The ship leaves the berth it is in, the way it came (M7-STATION-PILOT): out of the mouth, then the helm is yours.
+      const berth = station === undefined ? null : berthFor(content, state, station);
+      const docking = berth === null ? null : undockSequence(state.dockedAt, berth, state.tick);
+      const ship = berth === null ? state.ship : { ...state.ship, x: berth.x, y: berth.y, vx: 0, vy: 0, heading: berth.heading, throttle: 0, spin: 0 };
       // The prices you leave with (after your own trades) are the ones you remember.
-      return done(notePrices(markBoardLeft({ ...state, dockedAt: null }, state.dockedAt), state.dockedAt), { type: 'Undocked', station: state.dockedAt });
+      return done(notePrices(markBoardLeft({ ...state, dockedAt: null, ship, docking }, state.dockedAt), state.dockedAt), { type: 'Undocked', station: state.dockedAt });
     }
 
     case 'Sell':

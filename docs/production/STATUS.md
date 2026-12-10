@@ -2,6 +2,65 @@
 
 **Phase:** M4 well under way: chapters 1–5 of the campaign and six systems (Anchor, Cinder, the Drift, Kepler, Pale, Nacre) are built, with chapter 6's mechanics (fauna, the Glassmother, the Silent Vault) ready for its missions, with several claims, chapter 4's set pieces and combat depth (damage types, shields, armour, heat, subsystems, missiles, a 42-module catalogue) (M4-01, M4-02, M4-06…M4-09, M4-13); chapters 1–3 are played by touch in the e2e (M4-05, M4-10). M5 presentation done (title and story intro, PixelLab portraits for every speaker and the title key art, PixelLab music and sound effects with the synthesis as fallback, PIP's coached tutorial, living planets). M3 complete in engineering; quality passes under way (sound, game feel and a balance harness done; balance tuning awaits an owner decision). Every M3 engineering item on the masterplan list is built (two systems, salvage, boarding and capture, contracts, faction standing, active scanning, fleet orders, the language prototype). The M3 gate (masterplan: capture and recover, multiple career paths, saves at boundaries, two systems tested) needs human play, which has not happened. **All M2 engineering tickets are done**; the M2 gate (a 1–2 hour slice played by real people on real devices) is **not passed** because **no human has played any build**. The M0/M1 gates that need people and devices also remain open.
 
+## 2026-12-10 — M7-STATION-PILOT: Dock Nine as a big port, docking as a sequence
+
+Owner, 2026-12-10: "We do need to make stations much larger and nuanced and detailed like I had asked you to do a while ago. Complete with docking sequences, etc." Branch `m7-station-pilot` (from c980633). No save schema change: a sequence is never saved. System: `docs/design/stations/README.md`. Evidence: `docs/testing/evidence/m7-station-pilot/README.md`. Choices: DECISIONS 2026-12-10 "stations as ports".
+
+- **Dock Nine redrawn huge, candidate.** `station.union.dock-nine-port` is 526x484 at scale 1, Union industrial. It has a habitat ring and hub with humstone cells, a hangar block with two roller-door bays and a roof, the Long Arm for heavies, the Breakwater Pier for capitals, a tank farm, a container yard with a crane, a mast and a radar. Seven moving-part layers (roof, door, clamp, crane, trolley, box, radar) come from the tracked generator `tools/art/dock-nine-port.ts`. Crown Watch keeps the old `station.union.dock-nine` unchanged.
+- **Berths per class as content:** Bay One and Bay Two (S, M, hangar), The Long Arm (H, bay) and Breakwater Pier (C, external clamp). The loader validates them (`berthProblems`). The hull is now several circles; collision, picking, rocks, the apron, the map, lanes and the dock reach use them.
+- **Docking as a sequence (`src/domain/docking.ts`, `GameState.docking`):**
+  - The DOCK prompt names the berth: "Cleared for Bay Two".
+  - The autopilot runs line-up, enter and lock in 3 to 5 s through `stepWorld`.
+  - Docking by hand: flying slowly, nose on and inward, through a mouth's capture zone.
+  - SKIP gives the same end state as waiting. Undocking (release, out, turn) can be skipped too.
+  - The stick is ignored while a sequence runs; other commands are refused except an allowlist.
+  - A save made mid-sequence settles first.
+  - A tow ends a sequence, and a held rock stays in the jaws. Stations without berths dock at the apron the same way.
+- **Moving parts, render only (`src/render/station-life.ts`, `station-rig.ts`):**
+  - Doors roll up for the player or traffic near a bay.
+  - Chase lights run toward the cleared berth, and clamps reach the hull in the lock.
+  - The crane, the radar and the beacons keep working on their own.
+  - Two drones and a tug work the port, and a dredger is moored at the arm (it makes way for the player).
+  - Lane ships leave from inside the hangars.
+  - All of these are still under Reduce motion.
+- **Camera and depth:** the view pulls toward the berth and widens for a capital (`dockViewTarget`). Far lane traffic is darker in whole steps, has parallax, and is drawn under the stations past half depth. Nothing is scaled.
+- **Sounds and words:** four synthesized cues (`dock.cleared`, `dock.door`, `dock.clamp`, `dock.release`). The words are a pass, `narrative/passes/2026-12-10-station-pilot-words.md`, all UI voice and not voiced.
+- **Moved without loss:** Dock Nine sits at (0, −300). `fieldLayout` keeps the old field, and only 4 of 437 rocks under the new hull are lifted; every other rock id is unchanged (tested). Old saves drop untouched lifted rocks and keep worked ones.
+- **Fixed while capturing:**
+  - The ship was drawn over the hangar roof.
+  - Lane ships came out of the bay the player was using.
+  - The target card was pushed onto the mission pill by a target bigger than the screen.
+- **Tools:** `tools/qa/m7-station-pilot-capture.ts` (free port, phone and PC), `tools/qa/station-pilot-gif.py`, and the generator `tools/art/dock-nine-port.ts`. The recipe size limit is now 544 for stations only.
+
+### Verified
+- `npm run art:compile -- --update-hashes`. `npm run check` (validate:repo, typecheck, lint, validate:content, art:compile, tests): 142 files, 1872/1872 tests. `npm run validate:repo`; `npm run build` (the usual chunk-size warning).
+- `tests/integration/docking.test.ts` (24 tests):
+  - each class docks from points all round in 3 to 5 s, into the right kind of berth
+  - the line-up never crosses the hull
+  - SKIP equals waiting
+  - the stick is ignored, and the run is deterministic
+  - refusals (docking, out of reach, no berth, nothing to skip), with the harmless commands allowed
+  - the hand capture and its negative cases
+  - undock for S, H and C
+  - saves mid-dock and mid-undock
+  - a tow ends a sequence
+  - the Worldbreaker keeps its rock through a dock
+  - the loader's refusals
+  - rock ids stable
+  - the kit matches the berths and its art compiles
+  - the prompt and SKIP selectors
+- `tests/unit/station-life.test.ts` (9) covers the moving parts' cues, including still under Reduce motion. `tests/integration/stations.test.ts` checks the circles on the sprite, the dock reach, rocks clear of the hull, lanes clear of the hull, bays named on lane ships, and depth.
+- The campaign tests for chapters 1 to 6 pass, as do the save migrations (the v22 fixture now expects the lifted rocks gone).
+- In the running game, on phone and PC: the approach, the prompt, autopilot frames, docked, undock, SKIP both ways, a Titan at the arm, a Dominion at the pier's clamps and a hand dock. There were no console errors. The stills were looked at, and three render faults were fixed from them.
+- `npm run art:review` was run and its sheets looked at; `art/review/portrait-candidates.png` was restored.
+
+### Not verified
+- Nobody has played it, and it has not been seen on a device. No sound was heard (headless). `npm run qa:capture` was not run (per brief).
+- The doors, chase lights, crane and radar were seen in single frames, not judged in motion. The GIFs are choppy (screenshot speed).
+- Drones and the fleet during a sequence have no test of their own.
+- Only Dock Nine is a port. Every other station keeps its old sprite and docks at the apron (now as a short sequence too).
+- The owner has not approved the art.
+
 ## 2026-12-10 — Play build v65 (Worldbreaker: grab, crush, let go, sell whole; back to its old field-holder look)
 
 - Merged `m7-worldbreaker-controls` (15aaaef, ticket 3) and `m7-worldbreaker-look` (b940f60). The owner disliked the resize's closed crescent claws ("too edgy"); the hull is now the 89c8b7c design scaled up to 269 px with open field-holder arms and a render-only stasis field to the held rock.

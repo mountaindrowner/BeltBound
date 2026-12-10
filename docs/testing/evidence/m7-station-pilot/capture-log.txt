@@ -1,0 +1,35 @@
+phone 1 approach at 60,330: line ""; actions dock(off) "DOCK" title="Fly closer"
+phone 2 prompt at 60,0: line "Cleared for Bay Two"; actions dock "DOCK" title="Cleared for Bay Two"
+phone 3 SKIP while docking: line "Docking at Bay Two"; actions skip-dock "SKIP" title="Docking at Bay Two"
+phone 3 autopilot: phases dock:lineup > dock:enter > dock:lock > docked; 115 ticks (3.83 s of game), 4.08 s of wall time
+phone 4 docked at station.anchor.dock-nine
+phone 5-6 undock: phases undock:release > undock:out > undock:turn > free; 86 ticks; ship at 51,6 heading 3.14
+phone 7a docking dock:lineup: line "Docking at Bay One"; actions skip-dock "SKIP" title="Docking at Bay One"
+phone 7b after SKIP: docked (docked station.anchor.dock-nine)
+phone 8a undocking undock:out: line "Leaving Bay One"; actions skip-dock "SKIP" title="Leaving Bay One"
+phone 8b after SKIP: free at -51,5
+phone 9-heavy-arm prompt at 352,-4: line "Cleared for The Long Arm"; actions dock "DOCK" title="Cleared for The Long Arm"
+phone 9-heavy-arm: phases dock:lineup > dock:enter > dock:lock > docked; 125 ticks (4.17 s of game); lock frame taken
+phone 10-capital-clamp prompt at -432,-143: line "Cleared for Breakwater Pier"; actions dock "DOCK" title="Cleared for Breakwater Pier"
+phone 10-capital-clamp: phases dock:lineup > dock:enter > dock:lock > docked; 117 ticks (3.90 s of game); lock frame taken
+phone 11 hand dock (short burns north from 60 below Bay One's mouth): dock/hand into berth.dock-nine.bay-one; phases free > dock:enter > dock:lock > docked; 110 ticks; ship at -51,-140
+pc 1 approach at 60,330: line ""; actions dock(off) "DOCK" title="Fly closer"
+pc 2 prompt at 60,0: line "Cleared for Bay Two"; actions dock "DOCK" title="Cleared for Bay Two"
+pc 3 SKIP while docking: line "Docking at Bay Two"; actions skip-dock "SKIP" title="Docking at Bay Two"
+pc 3 autopilot: phases dock:lineup > dock:enter > dock:lock > docked; 113 ticks (3.77 s of game), 4.15 s of wall time
+pc 4 docked at station.anchor.dock-nine
+pc 5-6 undock: phases undock:release > undock:out > undock:turn > free; 80 ticks; ship at 51,6 heading 3.14
+pc 7a docking dock:lineup: line "Docking at Bay One"; actions skip-dock "SKIP" title="Docking at Bay One"
+pc 7b after SKIP: docked (docked station.anchor.dock-nine)
+pc 8a undocking undock:out: line "Leaving Bay One"; actions skip-dock "SKIP" title="Leaving Bay One"
+pc 8b after SKIP: free at -51,5
+pc 9-heavy-arm prompt at 352,-4: line "Cleared for The Long Arm"; actions dock "DOCK" title="Cleared for The Long Arm"
+pc 9-heavy-arm: phases dock:lineup > dock:enter > dock:lock > docked; 109 ticks (3.63 s of game); lock frame taken
+pc 10-capital-clamp prompt at -432,-143: line "Cleared for Breakwater Pier"; actions dock "DOCK" title="Cleared for Breakwater Pier"
+pc 10-capital-clamp: phases dock:lineup > dock:enter > dock:lock > docked; 110 ticks (3.67 s of game); lock frame taken
+pc 11 hand dock (short burns north from 60 below Bay One's mouth): dock/hand into berth.dock-nine.bay-one; phases free > dock:enter > dock:lock > docked; 111 ticks; ship at -51,-140
+scale sheet: Kestrel (S, 40x48) at Bay One (-51,160) turned 0 quarter(s)
+scale sheet: Titan (H, 112x148) at The Long Arm (204,36) turned 1 quarter(s)
+scale sheet: Dominion (C, 192x288) at Breakwater Pier (-352,-30) turned 0 quarter(s)
+sheets: old 96x96 (x2 = 192x192), port 526x484
+console errors: none

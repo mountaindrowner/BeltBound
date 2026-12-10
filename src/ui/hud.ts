@@ -751,10 +751,12 @@ export class Hud {
       setText(this.cardRange, hint ?? '');
       this.card.dataset['hint'] = hint ?? '';
       this.card.setAttribute('aria-label', `${target.name}: ${target.detail}${target.status.length > 0 ? `. ${target.status.map((s) => STATUS_WORDS[s]).join(', ')}` : ''}${hint ? `. ${hint}` : ''}`);
-      // Whether this rock fits the jaws (M7-WORLDBREAKER-03): one short line, only on a hull with jaws.
-      if ((this.cardCradle.textContent ?? '') !== (target.cradle ?? '')) this.chipSize = null;
-      this.cardCradle.hidden = target.cradle === undefined;
-      setText(this.cardCradle, target.cradle ?? '');
+      // Whether this rock fits the jaws (M7-WORLDBREAKER-03): one short line, only on a hull with jaws. At a port in
+      // reach the same line names the berth it clears you for (M7-STATION-PILOT).
+      const line = target.cradle ?? target.berthLine;
+      if ((this.cardCradle.textContent ?? '') !== (line ?? '')) this.chipSize = null;
+      this.cardCradle.hidden = line === undefined;
+      setText(this.cardCradle, line ?? '');
       // The facts the info panel and the QA script read (kept current while the panel is closed).
       setText(this.targetDetail, target.detail);
       setText(this.targetDefence, target.defence ?? '');
@@ -903,8 +905,11 @@ export class Hud {
   }
 
   /** The target chip sits beside its target, clear of it and of the other HUD boxes (src/ui/hud-layout.ts). */
-  private placeChip(target: TargetView | null, at: Circle | null): void {
-    if (target === null || at === null || this.card.hidden) return;
+  private placeChip(target: TargetView | null, circle: Circle | null): void {
+    if (target === null || circle === null || this.card.hidden) return;
+    // A target that fills much of the screen (Dock Nine as a port, M7-STATION-PILOT) has no "beside" in view: the chip
+    // sits over its art, still clear of the HUD boxes, instead of being pushed onto them.
+    const at = circle.r > Math.min(window.innerWidth, window.innerHeight) * 0.3 ? { ...circle, r: 0 } : circle;
     if (this.chipSize === null) {
       const b = this.card.getBoundingClientRect();
       if (b.width <= 0) return;

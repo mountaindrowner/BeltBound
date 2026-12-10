@@ -362,6 +362,10 @@
         "gain": 0.693
       }
     },
+    {"id": "dock.cleared", "group": "effects", "ui": true, "gain": 0.26, "layers": [{"kind": "tone", "wave": "triangle", "from": 660, "to": 660, "attack": 0.004, "hold": 0.06, "release": 0.05, "gain": 0.8}, {"kind": "tone", "wave": "triangle", "from": 990, "to": 990, "start": 0.11, "attack": 0.004, "hold": 0.08, "release": 0.09, "gain": 0.8}]},
+    {"id": "dock.door", "group": "effects", "gain": 0.42, "layers": [{"kind": "tone", "wave": "sawtooth", "from": 62, "to": 70, "attack": 0.05, "hold": 0.5, "release": 0.2, "gain": 0.35}, {"kind": "noise", "color": "brown", "attack": 0.06, "hold": 0.48, "release": 0.2, "gain": 0.6, "filter": {"type": "bandpass", "from": 420, "to": 760, "q": 1.6}}, {"kind": "noise", "color": "white", "start": 0.7, "attack": 0.001, "hold": 0.02, "release": 0.12, "gain": 0.35, "filter": {"type": "lowpass", "from": 1800, "to": 600, "q": 1.2}}]},
+    {"id": "dock.clamp", "group": "effects", "gain": 0.5, "layers": [{"kind": "noise", "color": "brown", "attack": 0.02, "hold": 0.08, "release": 0.1, "gain": 0.5, "filter": {"type": "lowpass", "from": 1200, "to": 300, "q": 1.2}}, {"kind": "clicks", "count": 3, "interval": 0.07, "freq": 2200, "start": 0.1, "gain": 0.5}, {"kind": "tone", "wave": "sine", "from": 120, "to": 70, "start": 0.32, "attack": 0.002, "hold": 0.04, "release": 0.22, "gain": 0.8}]},
+    {"id": "dock.release", "group": "effects", "gain": 0.44, "layers": [{"kind": "clicks", "count": 3, "interval": 0.06, "freq": 2000, "start": 0, "gain": 0.45}, {"kind": "noise", "color": "white", "start": 0.16, "attack": 0.02, "hold": 0.14, "release": 0.3, "gain": 0.45, "filter": {"type": "highpass", "from": 2200, "to": 800, "q": 0.8}}]},
     {
       "id": "ship.jump",
       "group": "effects",

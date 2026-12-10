@@ -18,7 +18,7 @@ function dockedWithOre(): GameState {
   s = flyTo(content, s, rock.x, rock.y, rock.radius + 40);
   s = steps(content, must(content, s, { type: 'StartMining' }), { thrust: { x: 0, y: 0 }, brake: true }, 300);
   s = flyTo(content, s, dock.x, dock.y, dock.dockRadius - 20);
-  return must(content, s, { type: 'Dock', station: dock.id });
+  return must(content, must(content, s, { type: 'Dock', station: dock.id }), { type: 'SkipDocking' });
 }
 
 describe('save codec', () => {
@@ -41,6 +41,7 @@ describe('save codec', () => {
     // Well-formed and correctly checksummed, but breaking game rules: still refused.
     const forge = (mutate: (s: Record<string, unknown>) => void): string => {
       const copy = JSON.parse(JSON.stringify(state)) as Record<string, unknown>;
+      delete copy['docking']; // never in a save (M7-STATION-PILOT)
       mutate(copy);
       const payload = JSON.stringify(copy);
       return JSON.stringify({ schemaVersion: SAVE_SCHEMA_VERSION, contentVersion: state.contentVersion, revision: 2, savedAtUtcMs: 0, checksum: checksum(payload), payload });

@@ -3,7 +3,7 @@ import { bundledContent } from '../../src/content/bundled.ts';
 import { loadContent } from '../../src/content/load.ts';
 import { applyCommand, miningBlocker } from '../../src/domain/commands.ts';
 import { quoteBuy, quoteSell, unitBuyPrice, unitSellPrice } from '../../src/domain/market.ts';
-import { createNewGame } from '../../src/domain/new-game.ts';
+import { createNewGame, liftedRocks } from '../../src/domain/new-game.ts';
 import { SeededRandom } from '../../src/domain/random.ts';
 import { cargoUsed, type GameEvent, type GameState } from '../../src/domain/state.ts';
 import { shipStats } from '../../src/domain/stats.ts';
@@ -28,7 +28,7 @@ function minedAndDocked(): GameState {
   s = steps(content, s, HOLD, 30 * 12);
   s = must(content, s, { type: 'SelectTarget', target: dock.id });
   s = flyTo(content, s, dock.x, dock.y, dock.dockRadius - 20);
-  return must(content, s, { type: 'Dock', station: dock.id });
+  return must(content, must(content, s, { type: 'Dock', station: dock.id }), { type: 'SkipDocking' });
 }
 
 describe('content', () => {
@@ -46,7 +46,9 @@ describe('content', () => {
     // M4-13: 18 standard modules, and three editions each of the six guns, the shield booster and the armour tile.
     // M7-SIGILS-01: the four sigils load as modules.
     expect(content.modules.size).toBe(18 + 8 * 3 + 4);
-    expect(s.asteroids.length).toBe(sector.fixedAsteroids.length + sector.field.count + sector.field.clusters.reduce((n, c) => n + c.count, 0));
+    // M7-STATION-PILOT: Dock Nine rebuilt as a port lifted the few generated rocks in its approaches out of the field.
+    expect(s.asteroids.length + liftedRocks(content, sector.id).length).toBe(sector.fixedAsteroids.length + sector.field.count + sector.field.clusters.reduce((n, c) => n + c.count, 0));
+    expect(liftedRocks(content, sector.id).length).toBeLessThanOrEqual(8);
     expect(createNewGame(content)).toEqual(s);
   });
 
@@ -127,9 +129,9 @@ describe('mining', () => {
     // Depletion: empty the hold by selling, come back and finish the rock.
     s = must(content, s, { type: 'SelectTarget', target: dock.id });
     s = flyTo(content, s, dock.x, dock.y, dock.dockRadius - 20);
-    s = must(content, s, { type: 'Dock', station: dock.id });
+    s = must(content, must(content, s, { type: 'Dock', station: dock.id }), { type: 'SkipDocking' });
     s = must(content, s, { type: 'SellAll', quoteVersion: s.markets[dock.id]!.version });
-    s = must(content, s, { type: 'Undock' });
+    s = must(content, must(content, s, { type: 'Undock' }), { type: 'SkipDocking' });
     s = must(content, s, { type: 'SelectTarget', target: rockId });
     const rock = s.asteroids[0]!;
     s = flyTo(content, s, rock.x, rock.y, rock.radius + 40);
@@ -255,7 +257,7 @@ describe('fitting', () => {
 
     const broke = applyCommand(content, { ...s, credits: 10 }, cmd({ type: 'BuyModule', module: 'module.utility.cargo-rack' }));
     expect(broke).toMatchObject({ ok: false, code: 'insufficient-credits' });
-    expect(applyCommand(content, must(content, s, { type: 'Undock' }), cmd({ type: 'BuyModule', module: 'module.utility.cargo-rack' }))).toMatchObject({ ok: false, code: 'not-docked' });
+    expect(applyCommand(content, must(content, must(content, s, { type: 'Undock' }), { type: 'SkipDocking' }), cmd({ type: 'BuyModule', module: 'module.utility.cargo-rack' }))).toMatchObject({ ok: false, code: 'not-docked' });
   });
 
   it('rejects a fit that exceeds reactor power', () => {
@@ -334,7 +336,7 @@ describe('five-minute loop end to end', () => {
     s = must(content, s, { type: 'Install', slot: 'utility-1', instance: rack, expectedFitVersion: s.fitVersion });
     track();
     expect(content.tutorialSteps[s.tutorial.step]!.id).toBe('talk');
-    s = must(content, s, { type: 'Undock' });
+    s = must(content, must(content, s, { type: 'Undock' }), { type: 'SkipDocking' });
     s = must(content, s, { type: 'SelectTarget', target: brrk.id });
     s = flyTo(content, s, brrk.x, brrk.y, brrk.talkRadius - 15);
     s = pastTranslator(content, must(content, s, { type: 'Talk', contact: brrk.id }));

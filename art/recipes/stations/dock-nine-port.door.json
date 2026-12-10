@@ -1,0 +1,61 @@
+{
+  "id": "station.union.dock-nine-port.door",
+  "assetVersion": 1,
+  "kind": "station",
+  "approval": "candidate",
+  "description": "Dock Nine's roller door (M7-STATION-PILOT): steel slats with a striped foot; it rolls up under the roof as a ship comes to its bay. Pivot at its top-left corner. Drawn by tools/art/dock-nine-port.ts (M7-STATION-PILOT); moves in src/render/station-life.ts.",
+  "forward": "north",
+  "manufacturer": "union",
+  "size": [
+    86,
+    7
+  ],
+  "pivot": [
+    0,
+    0
+  ],
+  "mirror": false,
+  "outline": null,
+  "legend": {
+    "A": {
+      "ramp": "steel",
+      "tone": 2,
+      "shade": "flat"
+    },
+    "B": {
+      "ramp": "steel",
+      "tone": 3,
+      "shade": "flat"
+    },
+    "C": {
+      "ramp": "steel",
+      "tone": 0,
+      "shade": "flat"
+    },
+    "D": {
+      "ramp": "steel",
+      "tone": 1,
+      "shade": "flat"
+    },
+    "E": {
+      "ramp": "space-navy",
+      "tone": 1,
+      "shade": "flat"
+    },
+    "F": {
+      "ramp": "industrial-ochre",
+      "tone": 3,
+      "shade": "flat"
+    }
+  },
+  "rows": [
+    "ABBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBA",
+    "CDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDC",
+    "ABBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBA",
+    "CDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDC",
+    "ABBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBA",
+    "CDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDC",
+    "EEFFFEEEFFFEEEFFFEEEFFFEEEFFFEEEFFFEEEFFFEEEFFFEEEFFFEEEFFFEEEFFFEEEFFFEEEFFFEEEFFFEEE"
+  ],
+  "anchors": []
+}

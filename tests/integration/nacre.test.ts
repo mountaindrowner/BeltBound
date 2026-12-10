@@ -80,7 +80,7 @@ function inFarwatch(): GameState {
 
 function dockAt(s: GameState, sectorId: string): GameState {
   const st = station(sectorId);
-  return must(content, { ...s, ship: { ...s.ship, x: st.x, y: st.y + st.collisionRadius + 30, vx: 0, vy: 0 } }, { type: 'Dock', station: st.id });
+  return must(content, must(content, { ...s, ship: { ...s.ship, x: st.x, y: st.y + st.collisionRadius + 30, vx: 0, vy: 0 } }, { type: 'Dock', station: st.id }), { type: 'SkipDocking' });
 }
 
 /** Beside a large rock of `resource`, mining it. */

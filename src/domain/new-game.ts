@@ -87,6 +87,7 @@ export function createNewGame(content: Content): GameState {
     vaults: [],
     messageLog: [],
     edgeRecall: null,
+    docking: null,
     pilot: defaultPilot(content.pilot),
     hostileLog: [],
     processedCommands: [],
@@ -99,6 +100,21 @@ export function createNewGame(content: Content): GameState {
  * seed), so a sector looks the same on every first visit.
  */
 export function generateSectorRocks(content: Content, sectorId: string): AsteroidState[] {
+  return placeRocks(content, sectorId, true);
+}
+
+/**
+ * The generated rocks a rebuilt station (M7-STATION-PILOT, `fieldLayout`) lifted out of its sector's field, as they were
+ * placed (empty for most sectors). A save written before the rebuild still holds them; the codec drops those untouched.
+ */
+export function liftedRocks(content: Content, sectorId: string): AsteroidState[] {
+  const sector = content.sectors.get(sectorId);
+  if (!sector || !sector.stations.some((s) => s.fieldLayout !== null)) return [];
+  const kept = new Set(placeRocks(content, sectorId, true).map((a) => a.id));
+  return placeRocks(content, sectorId, false).filter((a) => !kept.has(a.id));
+}
+
+function placeRocks(content: Content, sectorId: string, lift: boolean): AsteroidState[] {
   const sector = content.sectors.get(sectorId);
   if (!sector) throw new Error(`unknown sector ${sectorId}`);
   const rng = new SeededRandom(sector.seed);
@@ -119,7 +135,7 @@ export function generateSectorRocks(content: Content, sectorId: string): Asteroi
     // Every rock still clears the larger hull (tests/integration/stations.test.ts).
     // A sigil sanctum (M7-SANCTUM-01) came after the fields and is placed in a clear patch instead of clearing one, so
     // no field moves (tests/integration/sanctum.test.ts checks the patch is clear).
-    ...sector.stations.filter((s) => s.kind !== 'sanctum').map((s) => ({ x: s.x, y: s.y, r: s.collisionRadius / s.scale })),
+    ...sector.stations.filter((s) => s.kind !== 'sanctum').map((s) => (s.fieldLayout ?? { x: s.x, y: s.y, r: s.collisionRadius / s.scale })),
     ...sector.contacts.map((c) => ({ x: c.x, y: c.y, r: c.collisionRadius })),
     ...sector.claimSites.map((c) => ({ x: c.x, y: c.y, r: c.collisionRadius + 40 })),
     ...sector.gates.map((g) => ({ x: g.x, y: g.y, r: 70 })),
@@ -164,6 +180,15 @@ export function generateSectorRocks(content: Content, sectorId: string): Asteroi
     }, c.resources, c.yieldPercent);
   }
   place(sector.field.count, () => ({ x: (rng.nextFloat() * 2 - 1) * sector.halfWidth, y: (rng.nextFloat() * 2 - 1) * sector.halfHeight }), sector.field.resources, 100);
+  // A station rebuilt after its field (M7-STATION-PILOT, `fieldLayout`) keeps its approaches clear: the generated rocks
+  // inside its dock reach are lifted out. Every other rock keeps its id and place; authored rocks stay where written.
+  const rebuilt = sector.stations.filter((s) => s.fieldLayout !== null);
+  if (lift && rebuilt.length > 0) {
+    const fixed = sector.fixedAsteroids.length;
+    const kept = asteroids.filter((a, i) => i < fixed || !rebuilt.some((s) => Math.hypot(a.x - s.x, a.y - s.y) < s.dockRadius + a.radius));
+    asteroids.length = 0;
+    asteroids.push(...kept);
+  }
   // The false moon (M6-FAUNA-MIMIC, src/domain/falserocks.ts): one extra rock after the field, so no other rock's id
   // or place changes. It is drawn as a moonlet; its place is chosen clear of the field (tests/unit/falserocks.test.ts).
   const moon = content.fauna.falserocks?.moon;

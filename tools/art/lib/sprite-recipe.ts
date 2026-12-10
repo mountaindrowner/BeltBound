@@ -52,8 +52,11 @@ export const spriteRecipeSchema = z.strictObject({
   description: z.string().min(1),
   forward: z.literal('north'),
   manufacturer: z.string().optional(),
-  /** Up to 288: the owner's ship scale (2026-12-10, docs/design/ship-scale/README.md) puts capitals at 210 to 280 drawn px. */
-  size: z.tuple([z.number().int().positive().max(288), z.number().int().positive().max(288)]),
+  /**
+   * Up to 288: the owner's ship scale (2026-12-10, docs/design/ship-scale/README.md) puts capitals at 210 to 280 drawn px.
+   * Stations up to 544 (M7-STATION-PILOT: Dock Nine as a port is about 520 px across at scale 1); see validateRecipe.
+   */
+  size: z.tuple([z.number().int().positive().max(544), z.number().int().positive().max(544)]),
   /** Pivot in pixel coordinates of this sprite's own raster. */
   pivot: z.tuple([z.number().int(), z.number().int()]),
   mirror: z.boolean(),
@@ -86,6 +89,7 @@ export function validateRecipe(recipe: SpriteRecipe, palette: Palette): string[]
   const [w, h] = recipe.size;
   const rowWidth = recipe.mirror ? w / 2 : w;
   if (recipe.mirror && w % 2 !== 0) errors.push(`${recipe.id}: mirrored sprite needs even width`);
+  if (recipe.kind !== 'station' && (w > 288 || h > 288)) errors.push(`${recipe.id}: only a station may be larger than 288 px`);
   if (recipe.rows.length !== h) errors.push(`${recipe.id}: ${recipe.rows.length} rows, size says ${h}`);
   recipe.rows.forEach((row, y) => {
     if (row.length !== rowWidth) errors.push(`${recipe.id}: row ${y} has ${row.length} chars, expected ${rowWidth}`);

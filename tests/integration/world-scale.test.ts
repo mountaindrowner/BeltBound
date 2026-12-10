@@ -4,7 +4,7 @@ import { checksum, decodeSave, encodeSave, SAVE_SCHEMA_VERSION, scaledPointV22, 
 import { bundledContent } from '../../src/content/bundled.ts';
 import type { FlightInput } from '../../src/domain/flight.ts';
 import { freshEnemy } from '../../src/domain/hostiles.ts';
-import { createNewGame, generateSectorRocks } from '../../src/domain/new-game.ts';
+import { createNewGame, generateSectorRocks, liftedRocks } from '../../src/domain/new-game.ts';
 import type { GameState, MissileState } from '../../src/domain/state.ts';
 import { stepWorld } from '../../src/domain/world-step.ts';
 import { assertInvariants, withoutNewListings } from './helpers.ts';
@@ -51,7 +51,8 @@ describe('the doubled world (content)', () => {
       const asked = s.field.count + s.field.clusters.reduce((n, c) => n + c.count, 0) + s.fixedAsteroids.length;
       // The false moon (M6-FAUNA-MIMIC) is one rock more than the field asks for, appended after it.
       const rocks = generateSectorRocks(content, s.id).filter((a) => a.id !== 'asteroid.false-moon');
-      expect(rocks.length, s.id).toBe(asked);
+      // Dock Nine rebuilt as a port (M7-STATION-PILOT) lifts the few generated rocks in its approaches out after placing.
+      expect(rocks.length + liftedRocks(content, s.id).length, s.id).toBe(asked);
       // The save keeps at most 2000 rocks a sector; the biggest field (the Tail Field) is about half that.
       expect(rocks.length, s.id).toBeLessThan(1200);
     }
@@ -62,13 +63,17 @@ describe('the doubled world (content)', () => {
     // Stations kept their size through the doubling; M6-WORLD-02 then drew them twice as large on purpose (owner,
     // 2026-11-30: "stations larger"), the hull with them and the dock reach past the hull unchanged (74); the ship scale
     // then grew the dock to reach past the widest hull (M7-SHIP-SCALE-PILOT 172; M7-SHIP-SCALE-CAPITAL, the Dominion's 113: 207).
-    expect(dock.stations[0]).toMatchObject({ x: 0, y: -80, collisionRadius: 92, dockRadius: 207, scale: 2 });
+    // M7-STATION-PILOT rebuilt it as a port, drawn at 1x and about 520 px across: moved north so the start, the contacts
+    // and the tutorial's first rock stay where they were; its hull is a ring of 134 and circles for its arms and piers,
+    // and the dock reaches the Breakwater pier's mouth. Its field keeps the old footprint (`fieldLayout`).
+    expect(dock.stations[0]).toMatchObject({ x: 0, y: -300, collisionRadius: 134, dockRadius: 480, scale: 1, fieldLayout: { x: 0, y: -80, r: 46 } });
     expect(dock.miningRange).toBe(70);
     // A hull with cutters must be able to stop inside the mining range: collision keeps its centre a collision radius
     // from the rock, and StartMining measures from the centre (M7-SHIP-SCALE-CAPITAL kept the mining capitals at 58, the Worldbreaker's old circle).
     const nearest = Math.min(...[...content.sectors.values()].map((x) => x.miningRange));
     for (const h of content.hulls.values()) if (h.slots.some((x) => x.type === 'mining')) expect(h.collisionRadius, h.id).toBeLessThanOrEqual(nearest - 12);
-    expect(dock.threat).toMatchObject({ safeRadius: 230, spawnDistance: 300, firstDelaySeconds: 240, intervalSeconds: 480 });
+    // The safe zone covers the whole port and its dock reach (M7-STATION-PILOT; it was 230 round the old 92 hull).
+    expect(dock.threat).toMatchObject({ safeRadius: 480, spawnDistance: 300, firstDelaySeconds: 240, intervalSeconds: 480 });
     // The vault moved whole (its centre doubled), so its pylons still ring the Nave 820 out with doorways a hull fits.
     const vault = content.vaults.get('vault.nacre.silent')!;
     expect(vault).toMatchObject({ x: 1800, y: -200, radius: 1100, reach: 150 });
@@ -136,7 +141,7 @@ describe('save schema 22: the v21 world moved into the doubled sectors', () => {
     // (v25 added the Falserocks' state to `fauna`; v26 the side thrusters to `systems`.)
     const moved = ['schemaVersion', 'ship', 'asteroids', 'sectorRocks', 'colonies', 'encounter', 'scenarios', 'pilot', 'fauna'] as const;
     const rest = (x: Record<string, unknown>): Record<string, unknown> => Object.fromEntries(Object.entries(x).filter(([k]) => !(moved as readonly string[]).includes(k)));
-    expect(rest({ ...s, systems: { ...s.systems, strafe: undefined, sigils: undefined, racks: undefined, pilotFire: undefined, volley: undefined, cradle: undefined }, openedSpots: undefined, spotFees: undefined, hostileLog: undefined, fireModes: undefined, hangar: s.hangar.map((sh) => ({ ...sh, openedSpots: undefined, spotFees: undefined, fireModes: undefined })), markets: withoutNewListings(s.markets) } as unknown as Record<string, unknown>)).toEqual(rest(raw as unknown as Record<string, unknown>));
+    expect(rest({ ...s, docking: undefined, systems: { ...s.systems, strafe: undefined, sigils: undefined, racks: undefined, pilotFire: undefined, volley: undefined, cradle: undefined }, openedSpots: undefined, spotFees: undefined, hostileLog: undefined, fireModes: undefined, hangar: s.hangar.map((sh) => ({ ...sh, openedSpots: undefined, spotFees: undefined, fireModes: undefined })), markets: withoutNewListings(s.markets) } as unknown as Record<string, unknown>)).toEqual(rest(raw as unknown as Record<string, unknown>));
     expect({ ...s.encounter, wing: [], scripted: [] }).toEqual({ ...raw.encounter, wing: [], scripted: [] });
     assertInvariants(content, s);
     // It plays on: the convoy runs, the drone works, and a save mid-way round-trips exactly.
@@ -156,6 +161,7 @@ describe('save schema 22: the v21 world moved into the doubled sectors', () => {
       ...fresh,
       schemaVersion: 21,
       pilot: undefined, // v23's field: a v21 save never had it
+      docking: undefined, // M7-STATION-PILOT: a docking sequence is never saved
       fauna: { nests: {} }, // v25 added the Falserocks' fields
       openedSpots: undefined, // v28 added the opened extra spots
       spotFees: undefined, // v29 added the fees paid for them

@@ -629,7 +629,7 @@ describe('defending a fortified zone (masterplan v1.0 4.3 "defend a fortified zo
     expect(roundTrip(content, s)).toEqual(s);
     const dock = content.sectors.get('sector.anchor.dock-nine')!.stations[0]!;
     s = { ...s, ship: { ...s.ship, x: dock.x, y: dock.y + 50, vx: 0, vy: 0 } };
-    const docked = applyCommand(content, s, cmd({ type: 'Dock', station: dock.id }));
+    const docked = applyCommand(content, must(content, s, { type: 'Dock', station: dock.id }), cmd({ type: 'SkipDocking' }));
     if (!docked.ok) throw new Error(docked.detail);
     expect(docked.value.state.encounter.wing).toEqual([]);
     const paused = stepWorld(content, docked.value.state, HOLD);
@@ -723,7 +723,7 @@ describe('fleet trade routes (masterplan v1.0 §7 fleet order "trade route"; 4.2
     const st = sector.stations[0]!;
     s = enterSector(shipped, s, sector.id, st.x, st.y + 40, 0, []);
     s = { ...s, credits, flags: { ...s.flags, 'unlock.kepler': true } };
-    s = must(shipped, s, { type: 'Dock', station: st.id });
+    s = must(shipped, must(shipped, s, { type: 'Dock', station: st.id }), { type: 'SkipDocking' });
     const ship: StoredShip = { id: 'ship.instance.9', hullId: 'hull.union.burro', name: 'Burro', fit: {}, fitVersion: 1, openedSpots: [], spotFees: {}, fireModes: {}, hull: 170_000, station: st.id, job: null };
     s = { ...s, hangar: [ship], nextShip: 10, flags: { ...s.flags, [`captain.${ship.id}`]: true } };
     return { s, ship };

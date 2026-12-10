@@ -63,7 +63,7 @@ function dockedJackal(credits: number): GameState {
   let s = must(createNewGame(content), { type: 'SkipTutorial' });
   const dock = content.sectors.get(s.sectorId)!.stations[0]!;
   s = { ...s, credits: 60_000, ship: { ...s.ship, x: dock.x, y: dock.y + dock.dockRadius - 20, vx: 0, vy: 0 } };
-  s = must(s, { type: 'Dock', station: dock.id });
+  s = must(must(s, { type: 'Dock', station: dock.id }), { type: 'SkipDocking' });
   s = must(s, { type: 'BuyHull', hull: 'hull.ragline.jackal' });
   s = must(s, { type: 'SwitchShip', ship: s.hangar.find((h) => h.hullId === 'hull.ragline.jackal')!.id });
   for (const [slot, module] of [['weapon-1', AC], ['weapon-2', PL], [null, AC]] as const) {

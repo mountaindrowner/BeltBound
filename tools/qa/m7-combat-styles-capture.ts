@@ -40,7 +40,7 @@ function realSave(): string {
   let s = must(createNewGame(content), { type: 'SkipTutorial', id: 'qa.styles.0' });
   const dock = content.sectors.get(s.sectorId)!.stations[0]!;
   s = { ...s, ship: { ...s.ship, x: dock.x, y: dock.y + dock.dockRadius - 20, vx: 0, vy: 0 } };
-  s = must(s, { type: 'Dock', station: dock.id, id: 'qa.styles.1' });
+  s = must(must(s, { type: 'Dock', station: dock.id, id: 'qa.styles.1' }), { type: 'SkipDocking', id: 'qa.styles.1s' });
   return encodeSave({ ...s, wallClockMs: Date.UTC(2026, 11, 9) }, 3, Date.UTC(2026, 11, 9), content);
 }
 

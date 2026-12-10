@@ -23,7 +23,7 @@ function fleetSave(): GameState {
   const d = decodeSave(readFileSync('tests/fixtures/save-v9-fleet-and-colony.json', 'utf8').trim(), content);
   if (!d.ok) throw new Error(`${d.code}: ${d.detail}`);
   const s = d.value.state;
-  return must(content, { ...s, credits: 20_000, ship: { ...s.ship, x: dock.x, y: dock.y + 40, vx: 0, vy: 0 } }, { type: 'Dock', station: dock.id });
+  return must(content, must(content, { ...s, credits: 20_000, ship: { ...s.ship, x: dock.x, y: dock.y + 40, vx: 0, vy: 0 } }, { type: 'Dock', station: dock.id }), { type: 'SkipDocking' });
 }
 const PIPIT = 'ship.instance.2';
 const pipitOf = (s: GameState) => s.hangar.find((x) => x.id === PIPIT)!;
@@ -39,7 +39,7 @@ describe('captains and command points', () => {
     expect(s.flags[`captain.${PIPIT}`]).toBe(true);
     expect(applyCommand(content, s, cmd({ type: 'HireCaptain', ship: PIPIT }))).toMatchObject({ ok: false, code: 'has-captain' });
     expect(applyCommand(content, { ...fleetSave(), credits: 100 }, cmd({ type: 'HireCaptain', ship: PIPIT }))).toMatchObject({ ok: false, code: 'insufficient-credits' });
-    expect(applyCommand(content, must(content, s, { type: 'Undock' }), cmd({ type: 'AssignJob', ship: PIPIT, order: HAUL }))).toMatchObject({ ok: false, detail: 'Dock where the ship is parked' });
+    expect(applyCommand(content, must(content, must(content, s, { type: 'Undock' }), { type: 'SkipDocking' }), cmd({ type: 'AssignJob', ship: PIPIT, order: HAUL }))).toMatchObject({ ok: false, detail: 'Dock where the ship is parked' });
   });
 
   it('a medium hull costs two command points, so it cannot work in chapter one', () => {

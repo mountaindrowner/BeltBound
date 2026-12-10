@@ -21,8 +21,12 @@ const alphaOf = (r: Raster): string => {
   return s;
 };
 
-/** The R5 first pass: every recipe-built station except the Meridian works and the Ninth, every building and drone. */
-const KEPT = ['station.meridian.', 'station.sanctum.ninth'];
+/**
+ * The R5 first pass: every recipe-built station except the Meridian works and the Ninth, every building and drone. The
+ * Dock Nine port (M7-STATION-PILOT) and its moving-part layers came later: its generator draws the hub's humstone cells
+ * itself (tools/art/dock-nine-port.ts), as the Ninth's does, so it carries no R5 layer.
+ */
+const KEPT = ['station.meridian.', 'station.sanctum.ninth', 'station.union.dock-nine-port'];
 const world = [...art.recipes.values()].filter((r) => r.kind === 'station' || r.kind === 'building' || r.kind === 'drone');
 const layered = world.filter((r) => !KEPT.some((k) => r.id.startsWith(k)));
 
@@ -40,6 +44,15 @@ describe('Magitech R5 World layer', () => {
     }
     // The Meridian works keep their own ancient seam and the Ninth its own magic.
     for (const r of world.filter((x) => KEPT.some((k) => x.id.startsWith(k)))) expect(r.magitech, r.id).toBeUndefined();
+    // The port's humstone is in its own pixels: a little violet on the hub, none on the moving parts.
+    const violet = (id: string): number => {
+      const r = art.sprites.get(id)!.raster;
+      let n = 0;
+      for (let y = 0; y < r.height; y++) for (let x = 0; x < r.width; x++) if (r.alpha(x, y) !== 0 && ramp('magic-violet').has(hex(r.get(x, y)))) n++;
+      return n;
+    };
+    expect(violet('station.union.dock-nine-port')).toBeGreaterThanOrEqual(12);
+    for (const r of world.filter((x) => x.id.startsWith('station.union.dock-nine-port.'))) expect(violet(r.id), r.id).toBe(0);
   });
 
   it('only recolours the object\'s own cells: the alpha mask is the same with and without the layer', () => {

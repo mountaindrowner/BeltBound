@@ -457,6 +457,61 @@ export interface StationDef {
   readonly brokerage: BrokerageDef;
   /** Goods, modules and hulls this station sells only to permit holders or trusted customers (masterplan: "restricted corporate markets"); null = no list. */
   readonly restricted: RestrictedListDef | null;
+  /**
+   * More of the station's hull than its main circle (M7-STATION-PILOT): circles as offsets from its centre. Ships
+   * collide with them like the main circle, and the docking autopilot routes round them. Empty for a station whose
+   * main circle is its whole hull.
+   */
+  readonly hull: readonly StationCircleDef[];
+  /**
+   * The station's berths (M7-STATION-PILOT, docs/design/stations/README.md): named entrances and moorings sized by hull
+   * class, where the docking sequence ends. Empty: the station takes ships at its apron, on the side they come from.
+   */
+  readonly berths: readonly BerthDef[];
+  /**
+   * The clearing the sector's rock field was laid out round when this station was first placed (src/domain/new-game.ts):
+   * its place then and its 1x footprint. Null: where it is now, `collisionRadius / scale`, as every field was laid out.
+   * A station rebuilt bigger or moved after its field (M7-STATION-PILOT: Dock Nine) keeps the old clearing, so no other
+   * rock moves (saves store rock fields as changes from this layout); the generated rocks in its new dock reach are
+   * lifted out instead, so its hull, berths and approaches are clear.
+   */
+  readonly fieldLayout: StationCircleDef | null;
+}
+
+/** A circle of a station's hull, as an offset from the station's centre. */
+export interface StationCircleDef {
+  readonly x: number;
+  readonly y: number;
+  readonly r: number;
+}
+
+/**
+ * Where a berth takes a ship (M7-STATION-PILOT): `hangar` an internal hangar mouth (small and medium ships fly in),
+ * `bay` an open bay or an external arm (heavies moor alongside), `clamp` an external clamp berth (capitals moor
+ * alongside; nothing that big flies inside).
+ */
+export type BerthKind = 'hangar' | 'bay' | 'clamp';
+
+/**
+ * One berth of a station (M7-STATION-PILOT). Offsets are from the station's centre, in world units. A ship docks by
+ * lining up at the mouth (`mouthX`, `mouthY`, outside the hull) facing `heading`, then moving in to the berth point
+ * (`x`, `y`, where its centre rests) and being locked in. It undocks the same way out.
+ */
+export interface BerthDef {
+  readonly id: string;
+  /** Its name on the DOCK prompt ("Bay One"). */
+  readonly name: string;
+  readonly kind: BerthKind;
+  /** The hull classes it takes. */
+  readonly classes: readonly HullClass[];
+  readonly x: number;
+  readonly y: number;
+  /** The ship's heading at rest in the berth (radians, 0 = north, clockwise). */
+  readonly heading: number;
+  readonly mouthX: number;
+  readonly mouthY: number;
+  /** Flying in by hand: inside this distance of the mouth, aligned and slow, the berth takes the ship. */
+  readonly captureRadius: number;
 }
 
 /**

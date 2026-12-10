@@ -22,7 +22,7 @@ const UNION = 'faction.belt-union';
 function docked(): GameState {
   // Unpinned: with no pinned mission the HUD strip follows the first accepted contract.
   const s = must(content, must(content, openWorld(createNewGame(content)), { type: 'SkipTutorial' }), { type: 'PinMission', mission: null });
-  return must(content, flyTo(content, s, dock.x, dock.y, dock.dockRadius - 20), { type: 'Dock', station: dock.id });
+  return must(content, must(content, flyTo(content, s, dock.x, dock.y, dock.dockRadius - 20), { type: 'Dock', station: dock.id }), { type: 'SkipDocking' });
 }
 const board = (s: GameState): readonly ContractState[] => s.contracts.boards[dock.id]!.offers;
 const template = (c: ContractState): ContractTemplateDef => content.contractTemplates.get(c.template)!;
@@ -80,13 +80,13 @@ describe('contract board', () => {
   it('a quick undock and re-dock cannot reroll the board; ten active minutes away refreshes it', () => {
     const s = docked();
     const before = board(s);
-    let t = must(content, s, { type: 'Undock' });
+    let t = must(content, must(content, s, { type: 'Undock' }), { type: 'SkipDocking' });
     t = steps(content, t, HOLD, 30);
-    t = must(content, t, { type: 'Dock', station: dock.id });
+    t = must(content, must(content, t, { type: 'Dock', station: dock.id }), { type: 'SkipDocking' });
     expect(board(t)).toEqual(before);
-    let u = must(content, s, { type: 'Undock' });
+    let u = must(content, must(content, s, { type: 'Undock' }), { type: 'SkipDocking' });
     u = { ...u, tick: u.tick + BOARD_REFRESH_TICKS };
-    u = must(content, u, { type: 'Dock', station: dock.id });
+    u = must(content, must(content, u, { type: 'Dock', station: dock.id }), { type: 'SkipDocking' });
     expect(board(u).map((c) => c.id)).not.toEqual(before.map((c) => c.id));
     expect(board(u)).toHaveLength(4);
   });
@@ -104,7 +104,7 @@ describe('contract board', () => {
     expect(s.contracts.accepted).toHaveLength(MAX_ACCEPTED);
     expect(applyCommand(content, s, cmd({ type: 'AcceptContract', contract: board(s)[0]!.id }))).toMatchObject({ ok: false, code: 'too-many-contracts' });
     expect(selectContracts(content, s)!.offers[0]!.blocked).toBe(`You hold ${MAX_ACCEPTED} contracts already`);
-    expect(applyCommand(content, must(content, s, { type: 'Undock' }), cmd({ type: 'AcceptContract', contract: board(s)[0]!.id }))).toMatchObject({ ok: false, code: 'not-docked' });
+    expect(applyCommand(content, must(content, must(content, s, { type: 'Undock' }), { type: 'SkipDocking' }), cmd({ type: 'AcceptContract', contract: board(s)[0]!.id }))).toMatchObject({ ok: false, code: 'not-docked' });
     expect(applyCommand(content, s, cmd({ type: 'AcceptContract', contract: 'contract.offer.9999' }))).toMatchObject({ ok: false, code: 'unknown-contract' });
     assertInvariants(content, s);
   });
@@ -139,7 +139,7 @@ describe('completing contracts', () => {
     const { s: s0, offer } = withOffer('bounty');
     if (offer.terms.kind !== 'bounty') throw new Error('expected a bounty');
     let s = must(content, s0, { type: 'AcceptContract', contract: offer.id });
-    s = must(content, s, { type: 'Undock' });
+    s = must(content, must(content, s, { type: 'Undock' }), { type: 'SkipDocking' });
     // A kill somewhere else does not count.
     const elsewhere = { ...s, sectorId: offer.terms.sector === 'sector.anchor.dock-nine' ? 'sector.anchor.hollow-17' : 'sector.anchor.dock-nine' };
     const kill = (x: GameState): GameState => {
@@ -161,7 +161,7 @@ describe('completing contracts', () => {
     expect(kill(here).contracts.accepted[0]!.progress).toBe(offer.terms.count);
     expect(selectHud(content, { ...here, sectorId: s.sectorId, asteroids: s.asteroids }).objective).toBe(`Raider bounty: done · hand in at ${dock.name}`);
     let back: GameState = { ...here, sectorId: s.sectorId, asteroids: s.asteroids, encounter: { ...here.encounter, enemy: null } };
-    back = must(content, { ...back, ship: { ...back.ship, x: dock.x, y: dock.y + 40, vx: 0, vy: 0 } }, { type: 'Dock', station: dock.id });
+    back = must(content, must(content, { ...back, ship: { ...back.ship, x: dock.x, y: dock.y + 40, vx: 0, vy: 0 } }, { type: 'Dock', station: dock.id }), { type: 'SkipDocking' });
     const credits = back.credits;
     back = must(content, back, { type: 'CompleteContract', contract: offer.id });
     expect(back.credits).toBe(credits + offer.reward);
@@ -182,7 +182,7 @@ describe('completing contracts', () => {
     let s = docked();
     const offer = board(s)[0]!;
     s = must(content, s, { type: 'AcceptContract', contract: offer.id });
-    s = must(content, s, { type: 'Undock' });
+    s = must(content, must(content, s, { type: 'Undock' }), { type: 'SkipDocking' });
     s = must(content, s, { type: 'AbandonContract', contract: offer.id });
     expect(s.reputation[UNION]).toBe(-2);
     expect(s.contracts.accepted).toEqual([]);
@@ -219,7 +219,7 @@ describe('contract saves', () => {
       events.push(...out.events);
     }
     expect(events.find((e) => e.type === 'ShipCaptured')).toMatchObject({ hull: 'hull.ragline.jackal' });
-    const home = must(content, { ...t, ship: { ...t.ship, x: dock.x, y: dock.y + 40, vx: 0, vy: 0 } }, { type: 'Dock', station: dock.id });
+    const home = must(content, must(content, { ...t, ship: { ...t.ship, x: dock.x, y: dock.y + 40, vx: 0, vy: 0 } }, { type: 'Dock', station: dock.id }), { type: 'SkipDocking' });
     expect(board(home)).toHaveLength(4);
     assertInvariants(content, home);
   });

@@ -462,6 +462,7 @@ async function boot(): Promise<void> {
       action.kind === 'mine' ? game.dispatch({ type: 'StartMining' })
       : action.kind === 'stop' ? game.dispatch({ type: 'StopMining' })
       : action.kind === 'dock' ? game.dispatch({ type: 'Dock', station: target.id })
+      : action.kind === 'skip-dock' ? game.dispatch({ type: 'SkipDocking' })
       : action.kind === 'claim' ? game.dispatch({ type: 'Claim', site: target.id })
       : action.kind === 'talk' ? game.dispatch({ type: 'Talk', contact: target.id })
       : action.kind === 'attack' ? game.dispatch({ type: 'SetFiring', firing: true })

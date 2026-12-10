@@ -10,6 +10,7 @@ import { enemyArcs, withHullArcs } from './hull-arcs.ts';
 import { withHullTurning } from './hull-turning.ts';
 import { arcsSpan, intersectArcs } from '../domain/arc-set.ts';
 import { pageCount } from '../application/text-layout.ts';
+import { berthProblems } from '../domain/docking.ts';
 import { insideNet } from '../domain/edge.ts';
 import { ASTEROID_KINDS } from '../domain/sector.ts';
 import { COACH_TARGETS, LESSON_CONDITIONS, MAX_CLAIM_SLOTS, type BandDef, type ExpeditionDef, type HullBillDef, type HullClass, type HullPlanDef, type ShipyardDef, type CombatRulesDef, type TypeTable, type BuildingDef, type Content, type Effect, type LessonDef, type MissionDef, type PortraitDef, type SupplyDef, type ContractTemplateDef, type FactionDef, type FleetDef, type FluencyRank, type LanguageDef, type UtteranceDef, type DroneDef, type EnemyDef, type ConvoyDef, type DefenceDef, type RunDef, type ScenariosDef, type SystemDef, type DialogueDef, type HullDef, type ModuleDef, type RecipeDef, type ResourceDef, type SectorDef, type SpeciesDef, type StationDef, type TutorialStepDef, type WeaponDef } from '../domain/content-types.ts';
@@ -243,6 +244,26 @@ const sectorSchema = z.strictObject({
         .strictObject({ goods: z.array(id('resource')).default([]), modules: z.array(id('module')).default([]), hulls: z.array(id('hull')).default([]), permit: flagKey, minStanding: z.number().int().min(-100).max(100), lockedText: z.string().min(1).max(160) })
         .nullable()
         .default(null),
+      // M7-STATION-PILOT (docs/design/stations/README.md): more hull circles, the berths, the field's old clearing.
+      hull: z.array(z.strictObject({ x: z.number(), y: z.number(), r: z.number().positive().max(400) })).max(32).default([]),
+      berths: z
+        .array(
+          z.strictObject({
+            id: id('berth'),
+            name: z.string().min(1).max(24),
+            kind: z.enum(['hangar', 'bay', 'clamp']),
+            classes: z.array(z.enum(['S', 'M', 'H', 'C'])).min(1).max(4),
+            x: z.number(),
+            y: z.number(),
+            heading: z.number().min(-Math.PI).max(Math.PI),
+            mouthX: z.number(),
+            mouthY: z.number(),
+            captureRadius: z.number().min(8).max(80),
+          }),
+        )
+        .max(12)
+        .default([]),
+      fieldLayout: z.strictObject({ x: z.number(), y: z.number(), r: z.number().positive() }).nullable().default(null),
     }),
   ),
   claimSites: z.array(
@@ -718,6 +739,7 @@ function index<T extends { id: string }>(kind: string, items: readonly T[], erro
 
 /** Throws with every problem listed if content is malformed or inconsistent. */
 export function loadContent(raw: RawContent): Content {
+  const berthIds = new Set<string>();
   const errors: string[] = [];
   const resources = index<ResourceDef>('resource', z.strictObject({ resources: z.array(resourceSchema) }).parse(raw.resources).resources, errors);
   const combat = combatSchema.parse(raw.combat) as unknown as CombatRulesDef;
@@ -995,6 +1017,14 @@ export function loadContent(raw: RawContent): Content {
     const widestHull = Math.max(...[...hulls.values()].map((h) => h.collisionRadius));
     // Every hull can reach the dock: the dock reaches past the station's hull by at least the widest ship (M6-WORLD-02).
     for (const st of sector.stations) if (st.dockRadius - st.collisionRadius < widestHull) errors.push(`${st.id}: dock radius ${st.dockRadius} leaves less than the widest hull (${widestHull}) beyond its ${st.collisionRadius} hull`);
+    // Berths (M7-STATION-PILOT, src/domain/docking.ts): every class taken, mouths in reach and clear of the hull.
+    const widestByClass: Partial<Record<HullClass, number>> = {};
+    for (const h of hulls.values()) widestByClass[h.class] = Math.max(widestByClass[h.class] ?? 0, h.collisionRadius);
+    for (const st of sector.stations) errors.push(...berthProblems(st, widestByClass));
+    for (const st of sector.stations) for (const b of st.berths) {
+      if (berthIds.has(b.id)) errors.push(`duplicate berth id ${b.id}`);
+      berthIds.add(b.id);
+    }
     for (const st of sector.stations) {
       if (st.language !== null && !languages.has(st.language)) errors.push(`${st.id}: unknown ${st.language}`);
       if (st.hail !== null && !utterances.has(st.hail)) errors.push(`${st.id}: unknown ${st.hail}`);

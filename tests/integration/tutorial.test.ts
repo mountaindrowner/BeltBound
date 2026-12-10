@@ -93,7 +93,7 @@ describe('onboarding coaching (the first five minutes)', () => {
     expect(c!.point).toMatchObject({ kind: 'world', id: dock.id });
     s = must(content, flyTo(content, s, dock.x, dock.y, dock.dockRadius - 30), { type: 'SelectTarget', target: dock.id });
     expect(selectorsOf(first(s))).toEqual(['#btn-action']);
-    s = must(content, s, { type: 'Dock', station: dock.id });
+    s = must(content, must(content, s, { type: 'Dock', station: dock.id }), { type: 'SkipDocking' });
 
     // 5. Sell: inside the station, the Trade tab, then Sell all.
     expect(first(s, atStation('workshop'))!.id).toBe('sell');
@@ -117,7 +117,7 @@ describe('onboarding coaching (the first five minutes)', () => {
     expect(first(s, atStation('workshop'))!.text).toBe(`[[UNDOCK]]. ${signalling}`);
     // The HUD objective strip is one plain line (M6-TEXT-02): the reference brackets are stripped.
     expect(selectHud(content, s).objective).toBe(plainText(`[[UNDOCK]]. ${signalling}`));
-    s = must(content, s, { type: 'Undock' });
+    s = must(content, must(content, s, { type: 'Undock' }), { type: 'SkipDocking' });
     expect(first(s)!.point).toMatchObject({ kind: 'world', id: brrk.id });
     expect(first(s)!.text).toBe(signalling);
     expect(selectHud(content, s).objective).toBe(plainText(signalling));
@@ -150,7 +150,7 @@ describe('onboarding coaching (the first five minutes)', () => {
     let s = createNewGame(content);
     expect(coachPoint(content, s, ctx(), 'sell')).toMatchObject({ kind: 'world', id: dock.id });
     expect(coachPoint(content, s, ctx({ panel: 'menu', menuPage: 'main' }), 'stick')).toBeNull();
-    s = must(content, flyTo(content, s, dock.x, dock.y, dock.dockRadius - 30), { type: 'Dock', station: dock.id });
+    s = must(content, must(content, flyTo(content, s, dock.x, dock.y, dock.dockRadius - 30), { type: 'Dock', station: dock.id }), { type: 'SkipDocking' });
     expect(coachPoint(content, s, atStation('trade'), 'scan')).toBeNull();
     expect(coachPoint(content, s, atStation('trade'), 'stick')).toEqual({ kind: 'element', selectors: ['#btn-undock'], lit: false, ack: false });
   });
@@ -311,7 +311,7 @@ describe('just-in-time lessons', () => {
     // Two jobs: the journal (Menu, then Journal; tapping it is how it is learned).
     expect(Object.keys(s.missions.active).length).toBe(1);
     expect(due(s)).not.toContain('lesson.journal');
-    s = must(content, flyTo(content, s, dock.x, dock.y, dock.dockRadius - 30), { type: 'Dock', station: dock.id });
+    s = must(content, must(content, flyTo(content, s, dock.x, dock.y, dock.dockRadius - 30), { type: 'Dock', station: dock.id }), { type: 'SkipDocking' });
     expect(due(s)).toContain('lesson.contracts');
     expect(selectorsOf(selectCoach(content, s, atStation('trade')).find((c) => c.id === 'lesson.contracts'))).toEqual(['#tab-contracts']);
     expect(selectorsOf(selectCoach(content, s, atStation('contracts')).find((c) => c.id === 'lesson.contracts'))).toEqual(['button[data-accept]:not([disabled])']);
@@ -321,7 +321,7 @@ describe('just-in-time lessons', () => {
     s = out.state;
     expect(due(s)).toContain('lesson.journal');
     expect(coachPoint(content, s, ctx(), 'journal')).toBeNull(); // docked: not in flight
-    const undocked = must(content, s, { type: 'Undock' });
+    const undocked = must(content, must(content, s, { type: 'Undock' }), { type: 'SkipDocking' });
     expect(selectorsOf(selectCoach(content, undocked, ctx()).find((c) => c.id === 'lesson.journal'))).toEqual(['#btn-pause']);
     expect(selectCoach(content, undocked, ctx({ panel: 'menu', menuPage: 'main' })).find((c) => c.id === 'lesson.journal')!.point).toEqual({ kind: 'element', selectors: ['#btn-journal'], lit: false, ack: true });
     // Comms.
@@ -386,7 +386,7 @@ describe('just-in-time lessons', () => {
     let s = applyEffects(content, { ...skipped(), credits: 20_000, cargo: { 'resource.fuel-cell': 2 } }, [{ type: 'expedition', expedition: 'expedition.great-haul', action: 'offer' }], []);
     s = { ...s, sectorId: pale.id, asteroids: [], ship: { ...s.ship, x: watch.x, y: watch.y + 60, vx: 0, vy: 0 } };
     expect(due(s)).not.toContain('lesson.expedition');
-    s = must(content, s, { type: 'Dock', station: watch.id });
+    s = must(content, must(content, s, { type: 'Dock', station: watch.id }), { type: 'SkipDocking' });
     expect(due(s)).toEqual(expect.arrayContaining(['lesson.expedition', 'lesson.escrow']));
     // On the Expedition tab: LAUNCH, then the escrow card; from the Trade tab the way there is the tab.
     expect(selectorsOf(selectCoach(content, s, atStation('expedition')).find((c) => c.id === 'lesson.expedition'))).toEqual(['#btn-launch', '#expedition-body']);
@@ -425,7 +425,7 @@ describe('just-in-time lessons', () => {
     const card = (c: CoachContext, st: GameState = carrying) => selectCoach(content, st, c).find((x) => x.id === 'lesson.humstone');
     expect(card(ctx())?.point.kind).toBe('world');
     expect(card(ctx())!.text).toBe('[[HUMSTONE]] in the hold.\nIt hums when power runs through it. So does the stone in our core.');
-    const docked = must(content, flyTo(content, carrying, dock.x, dock.y, dock.dockRadius - 30), { type: 'Dock', station: dock.id });
+    const docked = must(content, must(content, flyTo(content, carrying, dock.x, dock.y, dock.dockRadius - 30), { type: 'Dock', station: dock.id }), { type: 'SkipDocking' });
     expect(selectorsOf(card(atStation('workshop'), docked))).toEqual(['#tab-trade']);
     // Dock Nine trades it, as the line says.
     expect(dock.market['resource.quartz-crystal']).toBeDefined();
@@ -493,14 +493,14 @@ describe('replaying the tutorial', () => {
     seen.push(first(s)!.id);
     s = steps(content, s, HOLD, 3 * SECOND);
     s = must(content, s, { type: 'StopMining' });
-    s = must(content, flyTo(content, s, dock.x, dock.y, dock.dockRadius - 30), { type: 'Dock', station: dock.id });
+    s = must(content, must(content, flyTo(content, s, dock.x, dock.y, dock.dockRadius - 30), { type: 'Dock', station: dock.id }), { type: 'SkipDocking' });
     seen.push(first(s, atStation('trade'))!.id);
     s = must(content, s, { type: 'SellAll', quoteVersion: s.markets[dock.id]!.version });
     seen.push(first(s, atStation('trade'))!.id);
     const out = act(s, { type: 'Undock' });
     expect(seen).toEqual(['replay.mine', 'replay.dock', 'replay.sell', 'replay.fit']);
     expect(out.events).toContainEqual({ type: 'TutorialReplayed', step: null, finished: true });
-    s = out.state;
+    s = must(content, out.state, { type: 'SkipDocking' });
     expect(s.tutorial.replay).toBeNull();
     // Coaching only: the onboarding pointer, missions and lessons are as they were (credits moved only by the sale).
     expect(s.tutorial.step).toBe(before.step);
@@ -513,7 +513,7 @@ describe('replaying the tutorial', () => {
     expect(ended.state.tutorial.replay).toBeNull();
     expect(ended.events).toEqual([{ type: 'TutorialReplayed', step: null, finished: false }]);
     // Docked: start it in flight.
-    const docked = must(content, flyTo(content, s, dock.x, dock.y, dock.dockRadius - 30), { type: 'Dock', station: dock.id });
+    const docked = must(content, must(content, flyTo(content, s, dock.x, dock.y, dock.dockRadius - 30), { type: 'Dock', station: dock.id }), { type: 'SkipDocking' });
     expect(applyCommand(content, docked, cmd({ type: 'ReplayTutorial' }))).toMatchObject({ ok: false, detail: 'Undock first: the replay starts in flight' });
   });
 });

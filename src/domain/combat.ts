@@ -1388,6 +1388,8 @@ function disableShip(content: Content, sector: SectorDef, state: GameState, even
     credits: state.credits - fee,
     cargo,
     dockedAt: station.id,
+    // A docking sequence under way ends with the tow (M7-STATION-PILOT).
+    docking: null,
     target: station.id,
     mining: { active: false, accumulator: 0 },
     ship: { ...state.ship, x: station.x, y: stationApron(station), vx: 0, vy: 0, throttle: 0 },

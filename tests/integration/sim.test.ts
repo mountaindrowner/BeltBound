@@ -364,7 +364,7 @@ describe('save schema 30: PIP’s log of hostiles fought', () => {
     expect(charted).toBe(s.flags['jackal.done'] === true ? true : undefined);
     expect(s.ship.spin).toBe(0); // v32: at rest (a v29 save never held a turn rate)
     expect(s.hangar.every((sh) => Object.keys(sh.fireModes).length === 0)).toBe(true); // v32: no mode chosen
-    expect({ ...s, schemaVersion: 29, hostileLog: undefined, fireModes: undefined, ship: { ...s.ship, spin: undefined }, hangar: s.hangar.map((sh) => ({ ...sh, fireModes: undefined })), systems: { ...s.systems, sigils: undefined, racks: undefined, pilotFire: undefined, volley: undefined, cradle: undefined }, asteroids: [], markets, flags }).toEqual({ ...raw, hostileLog: undefined, asteroids: [] });
+    expect({ ...s, docking: undefined, schemaVersion: 29, hostileLog: undefined, fireModes: undefined, ship: { ...s.ship, spin: undefined }, hangar: s.hangar.map((sh) => ({ ...sh, fireModes: undefined })), systems: { ...s.systems, sigils: undefined, racks: undefined, pilotFire: undefined, volley: undefined, cradle: undefined }, asteroids: [], markets, flags }).toEqual({ ...raw, hostileLog: undefined, asteroids: [] });
     assertInvariants(content, s);
     const back = decodeSave(encodeSave(s, 9, 2, content), content);
     expect(back.ok && back.value.state).toEqual(s);

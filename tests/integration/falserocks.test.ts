@@ -280,7 +280,7 @@ describe('Falserocks: pebble mites', () => {
     const st = content.sectors.get(content.newGame.sector)!.stations[0]!;
     let s = pilot(content.newGame.sector, st.x, st.y + st.collisionRadius + 20);
     s = { ...s, fauna: { ...s.fauna, latched: [s.tick + 200] } };
-    s = must(content, s, { type: 'Dock', station: st.id });
+    s = must(content, must(content, s, { type: 'Dock', station: st.id }), { type: 'SkipDocking' });
     const events: GameEvent[] = [];
     s = run(s, 1, events);
     expect(latchedMites(s)).toBe(0);

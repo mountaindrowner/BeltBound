@@ -7,7 +7,8 @@ import { stepContracts } from './contracts.ts';
 import { stepScanner } from './scanner.ts';
 import { stepFleet } from './fleet.ts';
 import { stepHazards } from './hazards.ts';
-import { miningBlocker, sectorOf } from './commands.ts';
+import { beginHandDock, completeDock, miningBlocker, sectorOf } from './commands.ts';
+import { finalShip, handCapture, phaseEvents, sequenceShip, sequenceTicks, stationCircles, worldBerth } from './docking.ts';
 
 /** Passive scanner range in world units. */
 export const SCANNER_RANGE = 600;
@@ -64,7 +65,10 @@ export function stepWorld(content: Content, state: GameState, input: FlightInput
 
   let next: GameState = { ...state, tick: state.tick + 1 };
 
-  if (next.dockedAt === null) {
+  // A docking or undocking sequence (M7-STATION-PILOT, src/domain/docking.ts): the autopilot flies the ship along it;
+  // the pilot's stick waits. The rest of the tick (combat, missions, colonies) runs as ever.
+  if (next.docking !== null && next.dockedAt === null) next = stepDocking(content, next, events);
+  else if (next.dockedAt === null) {
     const sector = sectorOf(content, next);
     const stats = shipStats(content, next);
     const hull = content.hulls.get(next.hullId)!;
@@ -83,7 +87,7 @@ export function stepWorld(content: Content, state: GameState, input: FlightInput
     const moved = stepShip(next.ship, helm, profile);
     // Meteoroids are not walls: they are knocked loose below (src/domain/rocks.ts). Every larger rock is.
     const fixed = [
-      ...sector.stations.map((s) => ({ x: s.x, y: s.y, radius: s.collisionRadius })),
+      ...sector.stations.flatMap(stationCircles),
       ...visibleContacts(sector, next).map((c) => ({ x: c.x, y: c.y, radius: c.collisionRadius })),
       ...sector.claimSites.map((c) => ({ x: c.x, y: c.y, radius: c.collisionRadius })),
       ...presentLandmarks(sector, next).filter((l) => l.collisionRadius > 0).map((l) => ({ x: l.x, y: l.y, radius: l.collisionRadius })),
@@ -97,6 +101,11 @@ export function stepWorld(content: Content, state: GameState, input: FlightInput
     const knocked = stepMeteoroids(next.asteroids, solid, placed, hull.collisionRadius, events);
     next = { ...next, ship: knocked.ship!, ...(knocked.asteroids === next.asteroids ? {} : { asteroids: knocked.asteroids }) };
     next = stepEdge(sector, state, next, events);
+    // Flown slowly into a berth's mouth, nose on its heading, the berth takes the ship (M7-STATION-PILOT): by hand.
+    if (next.edgeRecall === null) {
+      const caught = handCapture(content, next, sector.stations);
+      if (caught !== null) next = beginHandDock(content, next, caught.station, worldBerth(caught.station, caught.berth), events);
+    }
 
     if (next.mining.active) {
       const blocker = miningBlocker(content, next);
@@ -146,7 +155,7 @@ export function stepWorld(content: Content, state: GameState, input: FlightInput
   // Docked, a knocked meteoroid still drifts home.
   if (next.dockedAt !== null && next.asteroids.some((a) => a.loose !== undefined)) {
     const sector = sectorOf(content, next);
-    const solid = [...next.asteroids.filter((a) => a.remaining > 0 && !knocksLoose(a)), ...sector.stations.map((s) => ({ x: s.x, y: s.y, radius: s.collisionRadius }))];
+    const solid = [...next.asteroids.filter((a) => a.remaining > 0 && !knocksLoose(a)), ...sector.stations.flatMap(stationCircles)];
     next = { ...next, asteroids: stepMeteoroids(next.asteroids, solid, null, 0, events).asteroids };
   }
 
@@ -219,4 +228,23 @@ export function stepWorld(content: Content, state: GameState, input: FlightInput
   next = stepMissions(content, next, events);
   next = advanceTutorial(content, next, events);
   return { state: next, events };
+}
+
+/**
+ * One tick of a docking or undocking sequence (M7-STATION-PILOT): the ship's pose from the sequence, the part's event
+ * as it starts, and its end (docked, or the helm handed back). Nothing collides with the ship on the autopilot's path:
+ * it was laid clear of the hull, and the berth itself lies inside it.
+ */
+function stepDocking(content: Content, state: GameState, events: GameEvent[]): GameState {
+  const seq = state.docking!;
+  const k = state.tick - seq.startTick;
+  phaseEvents(seq, k, events);
+  if (k < sequenceTicks(seq)) return { ...state, ship: sequenceShip(seq, k, state.ship) };
+  if (seq.kind === 'undock') {
+    events.push({ type: 'BerthCleared', station: seq.station, berth: seq.berth.id });
+    return { ...state, docking: null, ship: finalShip(seq, state.ship) };
+  }
+  const station = sectorOf(content, state).stations.find((s) => s.id === seq.station);
+  if (station === undefined) return { ...state, docking: null };
+  return completeDock(content, { ...state, ship: finalShip(seq, state.ship) }, station, events);
 }

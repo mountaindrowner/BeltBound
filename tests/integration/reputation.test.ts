@@ -20,7 +20,7 @@ const POD = 'module.utility.boarding-pod';
 function docked(standing = 0, credits = 30_000): GameState {
   const s = must(content, openWorld(createNewGame(content)), { type: 'SkipTutorial' });
   const at = flyTo(content, s, dock.x, dock.y, dock.dockRadius - 20);
-  return must(content, { ...at, credits, reputation: standing === 0 ? {} : { [UNION]: standing } }, { type: 'Dock', station: dock.id });
+  return must(content, must(content, { ...at, credits, reputation: standing === 0 ? {} : { [UNION]: standing } }, { type: 'Dock', station: dock.id }), { type: 'SkipDocking' });
 }
 
 describe('standing bands', () => {
@@ -116,10 +116,11 @@ describe('raiders remember', () => {
   function killIt(s0: GameState): { s: GameState; events: GameEvent[] } {
     let s = steps(content, s0, HOLD, 2);
     const e = s.encounter.enemy!;
-    // Nose on it (the Kestrel's gun is a fixed forward mount) and one autocannon cycle to fire (M6-COMBAT-01).
+    // Nose on it (the Kestrel's gun is a fixed forward mount) and autocannon cycles to fire (M6-COMBAT-01).
     s = { ...s, ship: { ...s.ship, heading: Math.PI / 2 }, target: e.id, combat: { ...s.combat, firing: true }, encounter: { ...s.encounter, enemy: { ...e, x: s.ship.x + 60, y: s.ship.y, hull: 1, shield: 0 } } };
     const events: GameEvent[] = [];
-    for (let i = 0; i < 16 && !events.some((x) => x.type === 'EnemyDestroyed'); i++) s = steps(content, s, HOLD, 1, events);
+    // Until a shot lands: a shot can miss (the hit roll), so allow a few cycles; the kill is what this is about.
+    for (let i = 0; i < 90 && !events.some((x) => x.type === 'EnemyDestroyed'); i++) s = steps(content, s, HOLD, 1, events);
     expect(events.some((x) => x.type === 'EnemyDestroyed')).toBe(true);
     s = steps(content, s, HOLD, 1, events);
     return { s, events };

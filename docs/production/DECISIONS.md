@@ -1395,3 +1395,24 @@ Owner, 2026-12-10: "The World Breaker actually had better grips with the other o
 - **The stasis field is render only** (`src/render/stasis-field.ts`). It draws beams from the six emitters and an elliptical shell 2 px outside the rock, with the far half broken and dark and the near half whole when full (per `art/style/depth-and-shapes.md`). It uses four magitech violets and a pale cyan glint, in whole pixels. Under Reduce motion it is one still frame. At the hand-over it fades as the pins draw back.
 - **Gun spots follow the pixels:** the marks scaled as before (`RESIZED_MARKS`). Main-1 now sits on the spine (0,10), not the crusher, which is where the plain rule puts it on these pixels. Every id, count and kind is unchanged.
 - **Side fix:** the flight scene forgot its held-rock and drift-rock sprites after a sector restart, which left destroyed objects behind. They are now reset with the other sector objects.
+
+## 2026-12-10 — stations as ports: Dock Nine and docking as a sequence (M7-STATION-PILOT)
+
+Owner, 2026-12-10: "We do need to make stations much larger and nuanced and detailed like I had asked you to do a while ago. Complete with docking sequences, etc." Owner, 2026-12-04: "a prompt to dock → autopilot docks, or you dock by hand → the ship prepares and enters a specific entrance or docking connection. 3–5 seconds at most, skippable." System: `docs/design/stations/README.md`. These are the agent's choices. They stand unless the owner overrules them:
+
+- **A sequence is never saved, so there is no schema bump.** `GameState.docking` exists only while a sequence runs. `encodeSave` settles it first (the ship at its end, docked or free) and leaves the field out; decoding adds `docking: null`. Saves stay at schema 35, and a save made mid-sequence loads as if the pilot had pressed SKIP.
+- **SKIP ends exactly where waiting ends:** the same ship, dock state and events, as a test checks. Undocking can be skipped the same way.
+- **The autopilot has the helm:** the stick is ignored and every command but an allowlist (`ALLOWED_WHILE_DOCKING`: SKIP, selecting, firing and fire modes, choices, comms, pinning, the tutorial and the pilot's name) is refused with a line that says to tap SKIP. The hull's top speed does not cap the autopilot's own path.
+- **A hand dock needs the ship moving inward** through the mouth (slow, 3 to 45, nose within 30° of the berth's heading). Without the inward rule, a heavy just undocked from the Long Arm was caught again at once.
+- **Berths are content, per class:** hangars take S and M, a bay (the arm) takes H, an external clamp (the pier) takes C. The loader refuses a port that leaves out a class. The nearest free berth for the class is taken. Stations without berths dock at their apron through the same sequence.
+- **Dock Nine moved to (0, −300) without losing its field.** `fieldLayout` keeps the old station footprint as a fixed number, so the field generates exactly as before. Only the rocks under the new hull are lifted out after generation (4 of 437; every other id unchanged, tested). On load, an old save drops untouched lifted rocks and keeps worked ones, moved to the end of the list.
+- **Crown Watch keeps the old sprite**, frozen: the old recipe `station.union.dock-nine` is untouched, and the port is a new id `station.union.dock-nine-port`.
+- **The apron is beyond `hullReach`** (every hull circle), not the main circle, so a capital's apron is not inside the arm or the pier.
+- **The Freeport's "widest dock ring" check** compares only stations without berths, since a port's reach is set by its hull.
+- **The berth name goes on the target card's own line** ("Cleared for Bay Two") as well as the DOCK button's reason. The owner's earlier rule keeps hints out of the area under the buttons.
+- **The moored dredger makes way:** a moored NPC at the player's berth is hidden while the player uses it. Lane ships of the bay the player is using fade in only well clear of its mouth.
+- **The hangar roof is over every ship in the bay, the player's included**, so a ship flies in under it, and it is raised back over the hull whenever the scene raises the hull.
+- **Depth without scaling:** far lane traffic is shown with whole tint steps, parallax toward the view's centre and a twin drawn under the stations past half depth. No sprite is scaled, so the pixels stay crisp.
+- **A target bigger than much of the screen** lets the target card sit over its art (still clear of the HUD boxes), instead of being pushed onto the mission pill.
+- **Recipe size:** stations may be up to 544 px; every other kind keeps the 288 limit.
+- **The port's humstone is drawn by its generator** (cells in the hub), as the Ninth's is, so it carries no Magitech R5 layer. The R5 test exempts it and checks its violet separately.

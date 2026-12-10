@@ -51,7 +51,7 @@ function inFreeport(): GameState {
 
 function dockAt(s: GameState, sectorId: string): GameState {
   const st = content.sectors.get(sectorId)!.stations[0]!;
-  return must(content, { ...s, ship: { ...s.ship, x: st.x, y: st.y + st.collisionRadius + 30, vx: 0, vy: 0 } }, { type: 'Dock', station: st.id });
+  return must(content, must(content, { ...s, ship: { ...s.ship, x: st.x, y: st.y + st.collisionRadius + 30, vx: 0, vy: 0 } }, { type: 'Dock', station: st.id }), { type: 'SkipDocking' });
 }
 
 describe('the Drift system', () => {
@@ -110,7 +110,8 @@ describe('the Drift system', () => {
     const compact = content.factions.get('faction.freeport-compact')!;
     expect(compact).toMatchObject({ agenda: expect.stringMatching(/neutral/i), benefit: expect.stringMatching(/salvage brokers/i) });
     // Flexible docking: the widest dock ring in the Reach. Salvage brokers: the best price for a ship you sell.
-    const others = [...content.sectors.values()].flatMap((x) => x.stations).filter((x) => x.id !== freeport.id);
+    // (A port with berths, M7-STATION-PILOT's Dock Nine, reaches as far as its piers' mouths: a different measure.)
+    const others = [...content.sectors.values()].flatMap((x) => x.stations).filter((x) => x.id !== freeport.id && x.berths.length === 0);
     expect(freeport.dockRadius).toBeGreaterThan(Math.max(...others.map((x) => x.dockRadius)));
     expect(freeport.brokerPercent).toBeGreaterThan(Math.max(...others.map((x) => x.brokerPercent)));
     expect(freeport.hangar.filter((h) => content.hulls.get(h)!.manufacturer === 'ragline').length).toBeGreaterThanOrEqual(4);
@@ -159,7 +160,7 @@ describe('the Drift system', () => {
     s = { ...s, credits: 5000 };
     const before = s.credits;
     s = must(content, s, { type: 'Buy', resource: QUARTZ, units: 40, quoteVersion: s.markets[freeport.id]!.version });
-    s = must(content, s, { type: 'Undock' });
+    s = must(content, must(content, s, { type: 'Undock' }), { type: 'SkipDocking' });
     s = through(s, 'gate.freeport.cinder-lane');
     s = through(s, 'gate.slag.foundry');
     s = dockAt(s, FOUNDRY);

@@ -244,7 +244,7 @@ describe('in the game', () => {
     expect(s.ship.spin).not.toBe(0);
     // Back at the station's apron, still turning: docking stops it.
     const station = content.sectors.get(s.sectorId)!.stations[0]!;
-    const docked = must(content, { ...s, ship: { ...s.ship, x: station.x, y: station.y + station.dockRadius / 2 } }, { type: 'Dock', station: station.id });
+    const docked = must(content, must(content, { ...s, ship: { ...s.ship, x: station.x, y: station.y + station.dockRadius / 2 } }, { type: 'Dock', station: station.id }), { type: 'SkipDocking' });
     expect(docked.ship.spin).toBe(0);
   });
 });
@@ -269,8 +269,9 @@ describe('saves (spin required from schema 32)', () => {
     const d = decodeSave(text, content);
     if (!d.ok) throw new Error(`${d.code}: ${d.detail}`);
     expect(d.value.state.ship.spin).toBe(0);
-    const s = must(content, d.value.state, { type: 'Undock' });
-    const next = stepWorld(content, s, stick(Math.PI / 2)).state;
+    const s = must(content, must(content, d.value.state, { type: 'Undock' }), { type: 'SkipDocking' });
+    // A quarter turn to starboard of wherever the undock left the nose (M7-STATION-PILOT: it swings out of the berth).
+    const next = stepWorld(content, s, stick(s.ship.heading + Math.PI / 2)).state;
     const p = flightProfile(evaluateFit(content, s.hullId, Object.values(s.fit).map((i) => s.modules[i]!), Object.keys(s.fit), s.openedSpots ?? []));
     expect(next.ship.spin).toBeCloseTo(p.turnAcceleration * STEP_SECONDS, 9);
     assertInvariants(content, next);

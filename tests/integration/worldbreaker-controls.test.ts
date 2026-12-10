@@ -89,7 +89,7 @@ function after(s: GameState, body: Parameters<typeof cmd>[0], events: GameEvent[
 
 function docked(s: GameState): GameState {
   const st = content.sectors.get(s.sectorId)!.stations[0]!;
-  return must(content, { ...s, ship: { ...s.ship, x: st.x, y: st.y, vx: 0, vy: 0 } }, { type: 'Dock', station: st.id });
+  return must(content, must(content, { ...s, ship: { ...s.ship, x: st.x, y: st.y, vx: 0, vy: 0 } }, { type: 'Dock', station: st.id }), { type: 'SkipDocking' });
 }
 
 describe('words', () => {

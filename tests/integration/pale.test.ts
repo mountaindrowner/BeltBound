@@ -74,7 +74,7 @@ function inApproach(): GameState {
 
 function dockAt(s: GameState, sectorId: string): GameState {
   const st = station(sectorId);
-  return must(content, { ...s, ship: { ...s.ship, x: st.x, y: st.y + st.collisionRadius + 30, vx: 0, vy: 0 } }, { type: 'Dock', station: st.id });
+  return must(content, must(content, { ...s, ship: { ...s.ship, x: st.x, y: st.y + st.collisionRadius + 30, vx: 0, vy: 0 } }, { type: 'Dock', station: st.id }), { type: 'SkipDocking' });
 }
 
 /** Beside a large rock of `resource`, mining it. */
@@ -237,7 +237,7 @@ describe('Pale markets (a frontier comet outpost)', () => {
     for (const r of Object.keys(watch.market)) expect(buy(APPROACH, r)).toBeGreaterThan(sell(APPROACH, r));
     // The Trade tab sees the route once both prices are known (a market is remembered by docking there).
     let s = dockAt(through(inApproach(), 'gate.approach.kepler-lane'), HELIX);
-    s = must(content, s, { type: 'Undock' });
+    s = must(content, must(content, s, { type: 'Undock' }), { type: 'SkipDocking' });
     s = dockAt(through({ ...s, cargo: { [FUEL_CELL]: 1 } }, keplerLane.id), APPROACH);
     s = { ...s, cargo: {} };
     const row = selectTrade(content, s)!.rows.find((r) => r.resource === XENON)!;

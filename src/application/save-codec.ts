@@ -3,6 +3,7 @@ import { MAX_CLAIM_SLOTS, type Content } from '../domain/content-types.ts';
 import { burnTicks, storageCapacity, storageUsed } from '../domain/colony.ts';
 import { routeBlocker } from '../domain/trade-dock.ts';
 import { SIM_HZ } from '../domain/clock.ts';
+import { settleDocking } from '../domain/commands.ts';
 import { cargoUsed, fail, MAX_CREDITS, NO_FAUNA, NO_INDUSTRY, NO_PILOT_FIRE, ok, type AsteroidState, type GameState, type Result } from '../domain/state.ts';
 import { evaluateFit } from '../domain/stats.ts';
 import { extraSpotPrice, keptSpots, listSpotFees, shipHull, slotTakes, sortedSpots } from '../domain/extra-spots.ts';
@@ -19,7 +20,7 @@ import { sentryOf } from '../domain/vaults.ts';
 import { randomGroupBelongs } from '../domain/random-encounters.ts';
 import { MESSAGE_CATEGORIES, MESSAGE_LOG_SIZE, MESSAGE_TEXT_MAX, messageLogProblem } from '../domain/message-log.ts';
 import { knocksLoose, MAX_DRIFT, MAX_DRIFT_SPEED } from '../domain/rocks.ts';
-import { generateSectorRocks } from '../domain/new-game.ts';
+import { generateSectorRocks, liftedRocks } from '../domain/new-game.ts';
 import { defaultPilot, isPilotName } from '../domain/pilot.ts';
 import { falserockGroup, falserockPlan, MOON_ROCK } from '../domain/falserocks.ts';
 import { HOSTILE_LOG_MAX } from '../domain/hostile-log.ts';
@@ -140,7 +141,13 @@ export function checksum(text: string): string {
  * without it (tools and tests that have no content at hand) every list is written whole, which loads the same.
  */
 export function encodeSave(state: GameState, sequence: number, savedAtUtcMs: number, content?: Content): string {
-  const payload = JSON.stringify(content ? compactRocks(content, state) : { ...state, wholeRocks: [state.sectorId, ...Object.keys(state.sectorRocks)] });
+  // A docking sequence is never saved (M7-STATION-PILOT): the ship is put at its end first, as SKIP would, so the save
+  // format is unchanged and a loaded game is docked (or just out of its berth). That needs the content.
+  if (state.docking !== null && content === undefined) throw new Error('encodeSave: a save during a docking sequence needs the content to settle it');
+  const settled = state.docking === null ? state : settleDocking(content!, state, []);
+  const saved: Record<string, unknown> = { ...settled };
+  delete saved['docking'];
+  const payload = JSON.stringify(content ? compactRocks(content, saved as unknown as GameState) : { ...saved, wholeRocks: [state.sectorId, ...Object.keys(state.sectorRocks)] });
   const envelope: SnapshotEnvelope = { schemaVersion: state.schemaVersion, contentVersion: state.contentVersion, revision: sequence, savedAtUtcMs, checksum: checksum(payload), payload };
   return JSON.stringify(envelope);
 }
@@ -1234,8 +1241,49 @@ function withNewContent(content: Content, state: GameState): GameState {
   const pilot = content.pilot.portraits.includes(state.pilot.portrait) ? state.pilot : { ...state.pilot, portrait: content.pilot.defaultPortrait };
   // A hostile this build no longer has leaves PIP's log (M6-SIM-01): the log only picks the sim's opponents.
   const hostileLog = state.hostileLog.every((id) => content.enemies.has(id)) ? state.hostileLog : state.hostileLog.filter((id) => content.enemies.has(id));
-  if (markets === state.markets && flags === state.flags && memory === state.marketMemory && tutorial === state.tutorial && encounter === state.encounter && pilot === state.pilot && hostileLog === state.hostileLog) return state;
-  return { ...state, markets, flags, marketMemory: memory, tutorial, encounter, pilot, hostileLog };
+  if (markets === state.markets && flags === state.flags && memory === state.marketMemory && tutorial === state.tutorial && encounter === state.encounter && pilot === state.pilot && hostileLog === state.hostileLog) return withoutLiftedRocks(content, state);
+  return withoutLiftedRocks(content, { ...state, markets, flags, marketMemory: memory, tutorial, encounter, pilot, hostileLog });
+}
+
+/**
+ * A station rebuilt after its field (M7-STATION-PILOT: Dock Nine as a port) lifted a few generated rocks out of its
+ * approaches; every other rock kept its id. A save from before still holds them: the untouched ones go (as on a first
+ * visit now) and one the player already worked stays where it is, last in the list, so the field writes as changes
+ * again (rebuildRocks puts a rock the layout lacks last). The selection,
+ * mining and a deep scan of a rock that went are let go.
+ */
+function withoutLiftedRocks(content: Content, state: GameState): GameState {
+  const gone = new Set<string>();
+  const prune = (sectorId: string, rocks: readonly AsteroidState[]): readonly AsteroidState[] => {
+    const lifted = liftedRocks(content, sectorId);
+    if (lifted.length === 0) return rocks;
+    const byId = new Map(lifted.map((a) => [a.id, a]));
+    if (!rocks.some((a) => byId.has(a.id))) return rocks;
+    for (const a of rocks) if (sameRock(a, byId.get(a.id))) gone.add(a.id);
+    // A worked one moves to the end of the list, where the layout puts a rock it does not have (rebuildRocks).
+    return [...rocks.filter((a) => !byId.has(a.id)), ...rocks.filter((a) => byId.has(a.id) && !gone.has(a.id))];
+  };
+  const asteroids = prune(state.sectorId, state.asteroids);
+  let changed = asteroids !== state.asteroids;
+  const sectorRocks = Object.fromEntries(
+    Object.entries(state.sectorRocks).map(([id, stored]) => {
+      const rocks = prune(id, stored.asteroids);
+      if (rocks === stored.asteroids) return [id, stored];
+      changed = true;
+      return [id, { ...stored, asteroids: rocks }];
+    }),
+  );
+  if (!changed) return state;
+  const lost = state.target !== null && gone.has(state.target);
+  const deep = state.scanner.deep !== null && gone.has(state.scanner.deep.target) ? null : state.scanner.deep;
+  return {
+    ...state,
+    asteroids,
+    sectorRocks,
+    target: lost ? null : state.target,
+    mining: lost && state.mining.active ? { ...state.mining, active: false } : state.mining,
+    scanner: deep === state.scanner.deep ? state.scanner : { ...state.scanner, deep },
+  };
 }
 
 export interface DecodedSave {
@@ -1277,7 +1325,8 @@ export function decodeSave(text: string, content: Content): Result<DecodedSave> 
     migrated = expanded.value;
   }
   for (let v = version; v < SAVE_SCHEMA_VERSION; v++) migrated = migrateStep(v, migrated, envelope.data.savedAtUtcMs, content);
-  const state = withKeptSlots(content, withNewContent(content, migrated as GameState));
+  // No save holds a docking sequence (M7-STATION-PILOT: settled on save).
+  const state = withKeptSlots(content, withNewContent(content, { ...(migrated as GameState), docking: null }));
 
   const sector = content.sectors.get(state.sectorId);
   const hull = content.hulls.get(state.hullId);

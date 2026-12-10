@@ -129,7 +129,9 @@ describe('world step determinism', () => {
         for (const v of Object.values(ship)) expect(Number.isFinite(v)).toBe(true);
         expect(Math.abs(ship.x)).toBeLessThanOrEqual(sector.halfWidth);
         expect(Math.abs(ship.y)).toBeLessThanOrEqual(sector.halfHeight);
-        expect(Math.hypot(ship.vx, ship.vy)).toBeLessThanOrEqual(KESTREL_M0_PROFILE.maxSpeed + 1e-9);
+        // A docking sequence (M7-STATION-PILOT: a slow pass through a berth's capture zone starts one) flies the ship on
+        // the station's autopilot, 3 to 5 seconds whatever the hull's top speed; the cap is the pilot's own flying.
+        if (state.docking === null) expect(Math.hypot(ship.vx, ship.vy)).toBeLessThanOrEqual(KESTREL_M0_PROFILE.maxSpeed + 1e-9);
         for (const a of [...state.asteroids, ...sector.stations.map((s) => ({ x: s.x, y: s.y, radius: s.collisionRadius })), ...sector.contacts.map((k) => ({ x: k.x, y: k.y, radius: k.collisionRadius }))]) {
           expect(Math.hypot(ship.x - a.x, ship.y - a.y)).toBeGreaterThanOrEqual(a.radius + KESTREL_COLLISION_RADIUS - 1e-6);
         }

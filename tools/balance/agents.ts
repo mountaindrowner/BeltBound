@@ -284,6 +284,12 @@ export function play(content: Content, planName: string, seed: number, minutes: 
       sim.step(HOLD);
       continue;
     }
+    // Docking and undocking take a few seconds now (M7-STATION-PILOT): the agent lets the autopilot finish, as a player
+    // who does not skip would; its stick is ignored meanwhile.
+    if (sim.s.docking !== null) {
+      sim.step(HOLD);
+      continue;
+    }
     const s = sim.s;
     const stats = shipStats(content, s);
     const enemy = s.encounter.enemy;

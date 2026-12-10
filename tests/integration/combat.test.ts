@@ -152,7 +152,7 @@ describe('pirate encounter', () => {
     expect(inZone.encounter.enemy === null || inZone.encounter.enemy.mode === 'flee').toBe(true);
     // Docking with it still close: it cannot hurt the docked ship and leaves.
     s = { ...s, ship: { ...s.ship, x: dock.x, y: dock.y + 100, vx: 0, vy: 0 }, encounter: { ...s.encounter, enemy: { ...s.encounter.enemy!, x: dock.x + 120, y: dock.y + 160, mode: 'attack', cycle: CYCLE.charge } } };
-    s = must(content, s, { type: 'Dock', station: dock.id });
+    s = must(content, must(content, s, { type: 'Dock', station: dock.id }), { type: 'SkipDocking' });
     const hull = s.combat.hull;
     const events: GameEvent[] = [];
     s = steps(content, s, HOLD, 30 * SECOND, events);

@@ -102,11 +102,11 @@ describe('where phrases come from', () => {
     expect(r.value.state.credits).toBe(5000 - 400);
     expect([...known(r.value.state)].sort()).toEqual(['bargain', 'greeting', 'number', 'resource']);
     expect(applyCommand(content, r.value.state, cmd({ type: 'BuyPhrasebook' }))).toMatchObject({ ok: false, code: 'nothing-new' });
-    expect(applyCommand(content, must(content, s, { type: 'Undock' }), cmd({ type: 'BuyPhrasebook' }))).toMatchObject({ ok: false, code: 'not-docked' });
+    expect(applyCommand(content, must(content, must(content, s, { type: 'Undock' }), { type: 'SkipDocking' }), cmd({ type: 'BuyPhrasebook' }))).toMatchObject({ ok: false, code: 'not-docked' });
   });
 
   it('radio chatter near the exchange is heard once and teaches "location"', () => {
-    let s = must(content, atFoundry(), { type: 'Undock' });
+    let s = must(content, must(content, atFoundry(), { type: 'Undock' }), { type: 'SkipDocking' });
     const r = applyCommand(content, s, cmd({ type: 'ScanPulse' }));
     if (!r.ok) throw new Error(r.detail);
     expect(r.value.events).toContainEqual({ type: 'ChatterHeard', utterance: 'utterance.klykk.radio-chatter' });
@@ -118,7 +118,7 @@ describe('where phrases come from', () => {
 
   it('a maintenance log on the cold crucible teaches "technical" when salvaged', () => {
     const crucible = foundrySector.landmarks.find((l) => l.id === 'landmark.cold-crucible')!;
-    let s = must(content, atFoundry(), { type: 'Undock' });
+    let s = must(content, must(content, atFoundry(), { type: 'Undock' }), { type: 'SkipDocking' });
     s = { ...s, ship: { ...s.ship, x: crucible.x, y: crucible.y + 30, vx: 0, vy: 0 } };
     s = must(content, s, { type: 'Salvage', landmark: crucible.id });
     expect(known(s)).toContain('technical');

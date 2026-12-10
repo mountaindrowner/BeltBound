@@ -31,6 +31,8 @@ const roundTrip = (s: GameState): GameState => {
 /** A save of `s` with its payload changed after encoding (still correctly checksummed), at a given schema. */
 const forge = (s: GameState, mutate: (raw: Record<string, unknown>) => void, schemaVersion = SAVE_SCHEMA_VERSION): string => {
   const raw = JSON.parse(JSON.stringify(s)) as Record<string, unknown>;
+  // A save never holds a docking sequence (M7-STATION-PILOT): the state's `docking` is not in the save format.
+  delete raw['docking'];
   mutate(raw);
   const payload = JSON.stringify(raw);
   return JSON.stringify({ schemaVersion, contentVersion: s.contentVersion, revision: 2, savedAtUtcMs: 0, checksum: checksum(payload), payload });
@@ -42,7 +44,7 @@ function withHistory(): GameState {
   s = steps(content, s, HOLD, 90);
   s = logged(s, [{ category: 'system', text: 'Rock mined out' }, { category: 'discovery', text: 'Scanner: Tallow charted' }]);
   s = flyTo(content, s, dock.x, dock.y, dock.dockRadius - 20);
-  s = must(content, s, { type: 'Dock', station: dock.id });
+  s = must(content, must(content, s, { type: 'Dock', station: dock.id }), { type: 'SkipDocking' });
   return logged(s, [{ category: 'trade', text: 'Sold 12 for 180 Cr' }, { category: 'missions', text: 'Mission complete: The Broken Contract. 150 Cr.' }, { category: 'comms', text: 'Incoming transmission: PIP. Tap COMMS.' }, { category: 'combat', text: 'Raider down.' }]);
 }
 
@@ -130,7 +132,7 @@ describe('save schema 20: the message log', () => {
     expect(s.ship).toEqual({ ...ship, x: ship.x * 2, y: ship.y * 2, spin: 0 });
     expect(s.asteroids).toEqual(generateSectorRocks(content, s.sectorId));
     // Everything else is the v19 save as written.
-    expect({ ...s, schemaVersion: 19, messageLog: undefined, edgeRecall: undefined, pilot: undefined, ship, asteroids: raw['asteroids'], fauna: raw['fauna'], systems: { ...s.systems, strafe: undefined, sigils: undefined, racks: undefined, pilotFire: undefined, volley: undefined, cradle: undefined }, openedSpots: undefined, spotFees: undefined, hostileLog: undefined, fireModes: undefined, hangar: s.hangar.map((sh) => ({ ...sh, openedSpots: undefined, spotFees: undefined, fireModes: undefined })), markets: withoutNewListings(s.markets) }).toEqual({ ...raw, messageLog: undefined });
+    expect({ ...s, docking: undefined, schemaVersion: 19, messageLog: undefined, edgeRecall: undefined, pilot: undefined, ship, asteroids: raw['asteroids'], fauna: raw['fauna'], systems: { ...s.systems, strafe: undefined, sigils: undefined, racks: undefined, pilotFire: undefined, volley: undefined, cradle: undefined }, openedSpots: undefined, spotFees: undefined, hostileLog: undefined, fireModes: undefined, hangar: s.hangar.map((sh) => ({ ...sh, openedSpots: undefined, spotFees: undefined, fireModes: undefined })), markets: withoutNewListings(s.markets) }).toEqual({ ...raw, messageLog: undefined });
     expect(s.missions.pinned).toBe('mission.ch1.empty-rock');
     expect(s.comms.length).toBe(2);
     // It plays on, and news joins the log and is saved with it.
@@ -203,6 +205,7 @@ describe('news from events (src/application/event-news.ts)', () => {
     for (let i = 0; i < 30 * 8; i++) game.step(HOLD);
     game.reset(flyTo(content, game.state, dock.x, dock.y, dock.dockRadius - 20));
     expect(game.dispatch({ type: 'Dock', station: dock.id }).ok).toBe(true);
+    expect(game.dispatch({ type: 'SkipDocking' }).ok).toBe(true);
     expect(game.dispatch({ type: 'SellAll', quoteVersion: game.state.markets[dock.id]!.version }).ok).toBe(true);
     const log = game.state.messageLog;
     expect(log.map((m) => m.text)).toEqual(told);
