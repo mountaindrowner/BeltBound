@@ -17,7 +17,7 @@ import { execFileSync } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import type { RegistrySprite } from '../../src/render/asset-registry.ts';
-import { CRADLE_RIG, cradleRigMoves, type CradleRigPose } from '../../src/render/cradle-rig.ts';
+import { CRADLE_RIG, cradleRigMoves, holdJaw, openJaw, type CradleRigPose } from '../../src/render/cradle-rig.ts';
 import { composeLife, createLife, setLifeRig, type LifeLayer } from '../../src/render/ship-life.ts';
 import { bundledContent } from '../../src/content/bundled.ts';
 import { ASTEROID_KINDS } from '../../src/domain/sector.ts';
@@ -150,10 +150,12 @@ interface Moment {
   /** Extra rock offset (a rock drifting off ahead of the jaws). */
   readonly ahead?: number;
 }
-const open = (kind: string): CradleRigPose => ({ jaw: Math.ceil((Math.ceil(radius(kind) * 2) + 2) / 2), pin: 0, rock: null, let: false });
-const locked = (kind: string, rock = { x: 0, y: 0 }): CradleRigPose => ({ jaw: radius(kind) - CRADLE_RIG.bite, pin: CRADLE_RIG.pinTravel, rock, let: false });
+// The rig's own rules (M7-WORLDBREAKER-LOOK: the arms hold the rock in a field, they no longer bite it; that ticket's
+// tools/qa/m7-worldbreaker-look-sheet.ts also draws the field).
+const open = (kind: string): CradleRigPose => ({ jaw: openJaw(Math.ceil(radius(kind) * 2) + 2), pin: 0, field: 0, rock: null, let: false });
+const locked = (kind: string, rock = { x: 0, y: 0 }): CradleRigPose => ({ jaw: holdJaw(radius(kind)), pin: CRADLE_RIG.pinTravel, field: CRADLE_RIG.fieldFull, rock, let: false });
 const MOMENTS: readonly Moment[] = [
-  { label: 'EMPTY', pose: { jaw: 0, pin: 0, rock: null, let: false }, kind: null },
+  { label: 'EMPTY', pose: { jaw: 0, pin: 0, field: 0, rock: null, let: false }, kind: null },
   { label: 'OPEN S', pose: open('small'), kind: null },
   { label: 'OPEN M', pose: open('medium'), kind: null },
   { label: 'OPEN L', pose: open('large'), kind: null },
@@ -162,8 +164,8 @@ const MOMENTS: readonly Moment[] = [
   { label: 'HOLD L', pose: locked('large'), kind: 'large' },
   { label: 'BRAKE', pose: locked('large', { x: 0, y: -CRADLE_RIG.settleBigPx }), kind: 'large' },
   { label: 'TURN', pose: locked('large', { x: -CRADLE_RIG.lagPx, y: 0 }), kind: 'large' },
-  { label: 'HAND', pose: { jaw: radius('large') + CRADLE_RIG.handOpenPx, pin: 0, rock: { x: 0, y: -CRADLE_RIG.handPushPx }, let: false }, kind: 'large' },
-  { label: 'AWAY', pose: { jaw: 14, pin: 0, rock: { x: 0, y: -CRADLE_RIG.handPushPx }, let: true }, kind: 'large', ahead: 30 },
+  { label: 'HAND', pose: { jaw: CRADLE_RIG.handOpenPx, pin: 0, field: 0, rock: { x: 0, y: -CRADLE_RIG.handPushPx }, let: false }, kind: 'large' },
+  { label: 'AWAY', pose: { jaw: 0, pin: 0, field: 0, rock: { x: 0, y: -CRADLE_RIG.handPushPx }, let: true }, kind: 'large', ahead: 30 },
 ];
 // Only the fore half of the hull matters here: the cradle and the crusher.
 const top = 0;

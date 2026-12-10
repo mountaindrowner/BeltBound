@@ -444,3 +444,13 @@ Owner, 2026-12-10: "Yes keep going. The largest ships also need a bit more detai
 | `hull.union.titan` | 112x148 (drawn 146, was 107) | candidate | same drum with five heads, yokes, conveyor, six hoppers, eight thrusters; helical drum ridge, lattice yokes, rollers with lumped ore, lit hopper rims (no checker), vent bays; ward shard higher on the drum | owner: pending |
 | `hull.helix.specter` | 76x108 (drawn 104, unchanged) | candidate | the pilot's redraw plus nose seams, a sensor blister and hatches, layering and a grille on the sliding plate, a stern lap plate and docking point, four nozzle cells | owner: pending |
 | `life.hull.*` for the nine | re-cut | candidate | same parts, moves and signatures on the new pixels; rest pose equals the sprite, 0 cracks, no holes (the Specter's manifest unchanged) | owner: pending |
+
+## The Worldbreaker, old design back at 269 px, with a stasis field (M7-WORLDBREAKER-LOOK, 2026-12-10)
+
+Owner, 2026-12-10: "The World Breaker actually had better grips with the other one, like the large mandibles that were really just like status fields holders. [...] The new change looks too, I don't know, edgy maybe." Evidence: `docs/testing/evidence/m7-worldbreaker-look/` (old, first resize and now at 1x and 4x; the jaws strip at 1x and 3x; the field; ship-life strips and tour).
+
+| Asset | Size | State | What changed | Review |
+| --- | --- | --- | --- | --- |
+| `hull.union.worldbreaker` | 176x276 (drawn 176x269) | candidate | the 89c8b7c design scaled up: open slim segmented arms with emitter nodes on their inner faces, shoulders on rails, the crusher, the bridge with violet glass, the ore spine, four binned hold pods with radiators, the stern bar and bells; no rock in the picture | owner: pending |
+| the stasis field (`src/render/stasis-field.ts`, drawn in code) | round the held rock | candidate | beams from the six emitters to a shell round the rock, four magitech violets and a pale cyan glint, whole pixels, a travelling shimmer; one still frame under Reduce motion | owner: pending |
+| `life.hull.union.worldbreaker.*` (14 parts) | re-cut | candidate | same parts and moves on the new pixels; rest pose equals the sprite, 0 cracks, no holes, nothing comes away | owner: pending |

@@ -27,7 +27,8 @@ import { arcsContain, gunArcs } from '../domain/arc-set.ts';
 import { autoFireHostile, pilotGuns } from '../domain/aim.ts';
 import { reticleView } from '../application/aim-views.ts';
 import { selectCradle } from '../application/cradle-views.ts';
-import { cradleRigMoves, createCradleRig, CRADLE_RIG, stepCradleRig } from './cradle-rig.ts';
+import { cradleRigMoves, createCradleRig, CRADLE_RIG, stepCradleRig, type CradleRigPose } from './cradle-rig.ts';
+import { STASIS_FIELD, stasisFieldPixels } from './stasis-field.ts';
 import { aimLineDots, RETICLE_COLOURS, RETICLE_REACH, reticleRects } from './aim-reticle.ts';
 import { addChunks, bigHitOf, chunkAlpha, chunkSize, dodgeStreaks, DODGE_CUE_MS, hitstop, KILL_MARK_MS, KILL_SHAKE, killDebris, killKick, killMark, NO_HITSTOP, shotLineAlpha, stepChunks, type BigHit, type DriftChunk, type HitstopMemory } from './hit-juice.ts';
 import { lockedOn } from '../domain/dodge.ts';
@@ -513,6 +514,11 @@ export class FlightScene extends Phaser.Scene {
     this.podSprite = null;
     this.frameLights = [];
     this.lamps = [];
+    // The cradle's own objects die with the scene too (M7-WORLDBREAKER-LOOK): made again on the next held rock.
+    this.heldRock = null;
+    this.driftRock = null;
+    this.stasisField = null;
+    this.stasisKey = '';
   }
 
   /**
@@ -3448,17 +3454,46 @@ export class FlightScene extends Phaser.Scene {
       const v = CRADLE_RIG.driftPxPerS;
       this.driftRock = { x: this.heldRock.x, y: this.heldRock.y, vx: ship.vx + Math.sin(ship.heading) * v, vy: ship.vy - Math.cos(ship.heading) * v, ms: CRADLE_RIG.driftMs };
     }
-    this.cradlePose = pose.rock;
+    this.cradlePose = pose;
   }
 
-  /** The held rock's offset in the jaws this frame (null: none held). */
-  private cradlePose: { readonly x: number; readonly y: number } | null = null;
+  /** The cradle rig's pose this frame (its rock is null when none is held). */
+  private cradlePose: CradleRigPose | null = null;
+  /** The stasis field between the arms (M7-WORLDBREAKER-LOOK, src/render/stasis-field.ts), redrawn when its pixels change. */
+  private stasisField: Phaser.GameObjects.Graphics | null = null;
+  private stasisKey = '';
+  private readonly stasisPixels: number[] = [];
+
+  /** Draw the stasis field turned with the hull at (hx, hy), above the held rock and under the hull; hidden when off. */
+  private drawStasisField(hx: number, hy: number, heading: number, radius: number | null): void {
+    const pose = this.cradlePose;
+    if (radius === null || pose === null || pose.rock === null || pose.field <= 0) {
+      this.stasisField?.setVisible(false);
+      return;
+    }
+    const still = this.deps.reducedMotion();
+    const step = still ? -1 : Math.floor(this.fxClock / STASIS_FIELD.stepMs);
+    const key = `${pose.jaw},${pose.pin},${pose.field},${pose.rock.x},${pose.rock.y},${radius},${step}`;
+    this.stasisField ??= this.add.graphics();
+    const g = this.stasisField;
+    if (key !== this.stasisKey) {
+      this.stasisKey = key;
+      const n = stasisFieldPixels(pose, radius, this.fxClock, still, this.stasisPixels);
+      g.clear();
+      for (let i = 0; i < n; i++) {
+        g.fillStyle(this.stasisPixels[i * 3 + 2]!, 1);
+        g.fillRect(this.stasisPixels[i * 3]!, this.stasisPixels[i * 3 + 1]!, 1, 1);
+      }
+    }
+    g.setPosition(hx, hy).setRotation(heading).setVisible(true);
+  }
 
   /** Draw the held rock as its own sprite (its resource look, its size now) under the hull, or one drifting off. */
   private drawHeldRock(hx: number, hy: number, heading: number, shown: boolean, paused: boolean, delta: number): void {
     const { game, registry } = this.deps;
     const held = game.state.systems.cradle;
-    const at = this.cradlePose;
+    const at = this.cradlePose?.rock ?? null;
+    this.drawStasisField(hx, hy, heading, held !== null && at !== null && shown ? held.radius : null);
     if (held !== null && at !== null && shown) {
       this.driftRock = null;
       const rock: AsteroidState = { id: held.rock, kind: heldKind(held), x: 0, y: 0, radius: held.radius, resource: held.resource, initialYield: held.initialYield, remaining: held.units };
@@ -3468,6 +3503,8 @@ export class FlightScene extends Phaser.Scene {
       const off = rotateAnchor(CRADLE_RIG.rockAt[0] + at.x, CRADLE_RIG.rockAt[1] + at.y, heading);
       this.heldRock.setFrame(frame).setPosition(Math.round(hx + off.x), Math.round(hy + off.y)).setRotation(heading).setVisible(true);
       this.children.moveBelow(this.heldRock, this.ship);
+      // The field over the rock, under the hull.
+      if (this.stasisField?.visible) this.children.moveBelow(this.stasisField, this.ship);
       return;
     }
     const drift = this.driftRock;
