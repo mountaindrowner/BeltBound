@@ -10,6 +10,7 @@ Done: sound (synthesised prototype cues, music layers, mixer, measured levels); 
 
 - **Built (branch `m7-ship-scale-pilot`, STATUS 2026-12-10):** Mole 62, Specter 104, Leviathan 210 redrawn bigger with guns, mounts, collision, docks and ship life redone, and a big-ship view that widens the camera for capitals. Evidence `docs/testing/evidence/m7-ship-scale-pilot/`. Owner: look at the three (ART_REVIEW) and the view in the game.
 - Next on a yes: the other 23 at the sizes in `docs/design/ship-scale/README.md`, in batches (mediums, heavies, capitals), each the same way: redraw, add the hull to `RESIZED_MARKS`, regenerate plans, re-cut ship life, check docks. The Worldbreaker's redraw goes with its rock-capture art ticket.
+- **Built (branch `m7-ship-scale-medium`, STATUS 2026-12-10):** the nine other mediums redrawn bigger (Lantern 65, Jackal 65, Wasp 67, Shade 70, Tern 71, Sifter 72, Osprey 72, Manta 74, Mule 84), candidate; evidence `docs/testing/evidence/m7-ship-scale-medium/`. Owner: look at the nine (ART_REVIEW). Open: the Jackal's, Manta's and Osprey's joint cracks (as at HEAD).
 
 ## Worldbreaker rock capture (owner 2026-12-10, paper M7-WORLDBREAKER-01)
 

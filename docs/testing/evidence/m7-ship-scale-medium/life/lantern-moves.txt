@@ -1,0 +1,49 @@
+hull.vela.lantern: 7 parts (nozL, nozR, core, dish, finL, finR, arm), pad 2 px, 6 vents, mode shift 607 ms, settle 0.3 px
+rest pose vs atlas sprite: identical
+continuous / rest: rest
+continuous / accelerating: dish dy-1 sweep+1; finL sweep-1; finR sweep-1; arm dy-1
+continuous / braking: dish dy+1 sweep-1; finL sweep+1
+continuous / turn left: dish dx-1; finL sweep-1; finR sweep+1
+continuous / turn right: dish dx+1; finL sweep+1; finR sweep-1
+continuous / vectoring: dish dx+1 dy-1 sweep+1; finR sweep-2; arm dy-1
+continuous / strafe right: dish dx-1; puffs 1 px
+continuous / heat 70: no part answers on this ship
+continuous / heat shimmer: no part answers on this ship
+continuous / hold full: no part answers on this ship
+continuous / arcshell refill: no part answers on this ship
+continuous / target lock: no part answers on this ship
+continuous / boarding: no part answers on this ship
+continuous / damaged: dish dx+1 sweep+1; finL sweep+1
+modes / cruise: dish dy-1 sweep+1; finL sweep-1; finR sweep-1; arm dy-1 [mode cruise]
+modes / combat settle: no part answers on this ship
+modes / combat: no part answers on this ship
+modes / mining: arm dy-1 [mode mining]
+modes / scan: dish dx-1; finL sweep+1; finR sweep+1 [mode scan]
+modes / scan pulse: dish dx+1; finL sweep+1; finR sweep+1 [mode scan]
+modes / dock: dish dy+1; finL sweep-1; finR sweep-1; arm dx-1 dy+1 [mode dock]
+modes / warp: no part answers on this ship
+modes / warp unfolding: no part answers on this ship
+modes / park: no part answers on this ship
+modes / park pulse: finR sweep+1 [mode park]
+reflexes / recoil: no part answers on this ship
+reflexes / missile: no part answers on this ship
+reflexes / hit: dish dx-1
+reflexes / near miss: no part answers on this ship
+reflexes / rock shudder: dish dy+1
+reflexes / cast: no part answers on this ship
+reflexes / dodge right: rest; puffs 2 px
+reflexes / boost: nozL flare+1; nozR flare+1
+reflexes / shell breaks: dish dx-1
+puffs / strafe puffs: rest; puffs 3 px
+puffs / turn start: rest; puffs 3 px
+puffs / retro: dish dy-1 sweep+1; finL sweep-1; finR sweep-1; arm dy-1; puffs 2 px
+puffs / venting: rest; puffs 6 px
+puffs / ready click: rest; puffs 4 px
+reduce motion combat: rest
+reduce motion mining: arm dy-1
+reduce motion scan: dish dx-1; finL sweep+1; finR sweep+1
+reduce motion dock: dish dy+1; finL sweep-1; finR sweep-1; arm dx-1 dy+1
+reduce motion modes: no swing past the mark; 4 of 4 modes equal the full-motion settled frame (the rest differ by a pulse)
+reduce motion reflexes: at most 1 px
+reduce motion puffs: kept (9 pixels at most)
+cracks (hull pixels opened with hull on both sides): moments 0, tour none

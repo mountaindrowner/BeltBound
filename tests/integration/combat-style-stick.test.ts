@@ -94,7 +94,8 @@ describe('the aim stick snap rule (src/domain/aim.ts stickAim)', () => {
   });
 
   it('of two hostiles near the line, the one closer to the line wins, then the nearer, then by id', () => {
-    const two = withFoes(s0, foe(s0, 'enemy.instance.61', 120, 22), [foe(s0, 'enemy.instance.62', 140, 2)]);
+    // 61's edge (the skirmisher's radius 22 and the slack) sits just off the line; 62's is on it.
+    const two = withFoes(s0, foe(s0, 'enemy.instance.61', 120, 30), [foe(s0, 'enemy.instance.62', 140, 2)]);
     expect(stickAim(content, two, reach, 1, 0)!.snapped).toBe('enemy.instance.62');
     const tie = withFoes(s0, foe(s0, 'enemy.instance.62', 100, 0), [foe(s0, 'enemy.instance.61', 140, 0)]);
     expect(stickAim(content, tie, reach, 1, 0)!.snapped).toBe('enemy.instance.62');

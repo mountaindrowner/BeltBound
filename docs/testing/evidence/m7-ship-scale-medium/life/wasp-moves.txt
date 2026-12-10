@@ -1,0 +1,48 @@
+hull.helix.wasp: 12 parts (spike, nozL, nozR, core, mandL, mandR, bladeL, bladeR, flatL, flatR, outerL, outerR), pad 2 px, 6 vents, mode shift 300 ms, settle 0.3 px
+rest pose vs atlas sprite: identical
+continuous / rest: rest
+continuous / accelerating: spike dy-1; mandL lean-1; mandR lean+1; bladeL dy-2; bladeR dy-2; flatL dy-1; flatR dy-1; outerL dy-2; outerR dy-1
+continuous / braking: spike dy+1; mandL lean+1; mandR lean-1; bladeL lean+2; bladeR dy-1 lean-1; flatL dx-1; flatR dy-1; outerL dy+1
+continuous / turn left: nozL dx-1; nozR dx-1; bladeL dx+1; bladeR dx+1; flatL dx+1; outerL dx+1; outerR dx+1
+continuous / turn right: nozL dx+1; nozR dx+1; bladeL dx-1; bladeR dx-1; flatL dx-1; outerL dx-1; outerR dx-1
+continuous / vectoring: spike dy-1; nozL dx+1; nozR dx+1; mandL lean-1; mandR lean+1; bladeL dx-1 dy-2; bladeR dx-1 dy-2; flatL dx-1 dy-1; flatR dy-1; outerL dx-1 dy-2; outerR dx-1 dy-2
+continuous / strafe right: bladeL dx-1; bladeR dx-1; flatL dx-1; flatR dx-1; outerL dx-1; outerR dx-1
+continuous / heat 70: flatL dx-1; flatR dx+1
+continuous / heat shimmer: flatL dx-2; flatR dx+2
+continuous / hold full: no part answers on this ship
+continuous / arcshell refill: no part answers on this ship
+continuous / target lock: no part answers on this ship
+continuous / boarding: no part answers on this ship
+continuous / damaged: outerL dy+1 lean-1
+modes / cruise: spike dy-1; mandL lean-1; mandR lean+1; bladeL dy-2; bladeR dy-2; flatL dy-1; flatR dy-1; outerL dy-2; outerR dy-2 [mode cruise]
+modes / combat settle: mandL lean+1; mandR lean-1; outerL dx-2; outerR dx+2 [mode combat]
+modes / combat: mandL lean+1; mandR lean-1; outerL dx-2; outerR dx+2 [mode combat]
+modes / mining: no part answers on this ship
+modes / scan: no part answers on this ship
+modes / dock: spike dy+1; flatL dx+1; flatR dx-1; outerL dx+1; outerR dx-1 [mode dock]
+modes / warp: spike dy+1; bladeL dx+1; bladeR dx-1; outerL dx+1; outerR dx-1 [mode warp]
+modes / warp unfolding: spike dy+1; bladeL dx+1; bladeR dx-1; outerL dx+1; outerR dx-1
+modes / park: mandL lean+1; outerL dy+1 [mode park]
+modes / park pulse: mandL lean+1 [mode park]
+reflexes / recoil: no part answers on this ship
+reflexes / missile: no part answers on this ship
+reflexes / hit: no part answers on this ship
+reflexes / near miss: no part answers on this ship
+reflexes / rock shudder: mandR dy+1; bladeL dy+1
+reflexes / cast: no part answers on this ship
+reflexes / dodge right: rest; puffs 2 px
+reflexes / boost: no part answers on this ship
+reflexes / shell breaks: mandR dx-1; bladeL dx-1
+puffs / strafe puffs: rest; puffs 4 px
+puffs / turn start: rest; puffs 4 px
+puffs / retro: spike dy-1; mandL lean-1; mandR lean+1; bladeL dy-2; bladeR dy-2; flatL dy-1; flatR dy-1; outerL dy-2; outerR dy-2; puffs 2 px
+puffs / venting: rest; puffs 6 px
+puffs / ready click: rest; puffs 4 px
+reduce motion combat: mandL lean+1; mandR lean-1; outerL dx-2; outerR dx+2
+reduce motion mining: rest
+reduce motion scan: rest
+reduce motion dock: spike dy+1; flatL dx+1; flatR dx-1; outerL dx+1; outerR dx-1
+reduce motion modes: no swing past the mark; 4 of 4 modes equal the full-motion settled frame (the rest differ by a pulse)
+reduce motion reflexes: at most 1 px
+reduce motion puffs: kept (12 pixels at most)
+cracks (hull pixels opened with hull on both sides): moments 0, tour 3 frames, at most 6 px

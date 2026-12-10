@@ -1,0 +1,59 @@
+hull.pelagi.manta: 8 parts (tail, core, barbL, barbR, sipL, sipR, wingL, wingR), pad 3 px, 4 vents, mode shift 720 ms, settle 0.6 px
+rest pose vs atlas sprite: identical
+continuous / rest: rest
+continuous / accelerating: tail dy-1; barbL dy-1; barbR dy-1; sipL dy-1; sipR dy-1; wingL sweep-2; wingR sweep-2
+continuous / braking: barbL dy+1; wingL sweep+2; wingR sweep+1
+continuous / turn left: tail lean-2; barbL dx+1; barbR dx+1; wingL sweep-1; wingR sweep+1 CRACKS 2
+  HOLES: 3 (38,14 51,14 53,19) [2 beside a notch the rest pose has]
+continuous / turn right: tail lean+2; barbL dx-1; barbR dx-1; wingL sweep+1; wingR sweep-1 CRACKS 2
+  HOLES: 3 (36,14 49,14 34,19) [2 beside a notch the rest pose has]
+continuous / vectoring: tail dy-1 lean+2; barbL dx-1 dy-1; barbR dx-1 dy-1; sipL dy-1; sipR dy-1; wingL sweep-1; wingR sweep-2 CRACKS 3
+  HOLES: 1 (34,19)
+continuous / strafe right: tail lean+1
+continuous / heat 70: sipL dy+1; sipR dy+1
+continuous / heat shimmer: sipL dy+1; sipR dy+1
+continuous / hold full: tail dy+1
+continuous / arcshell refill: wingL sweep-1; wingR sweep-1
+continuous / target lock: no part answers on this ship
+continuous / boarding: no part answers on this ship
+continuous / damaged: wingL sweep+1
+modes / cruise: tail dy-1; barbL dy-1; barbR dy-1; sipL dy-1; sipR dy-1; wingL sweep-1; wingR sweep-1 [mode cruise]
+modes / combat settle: barbL dx-1; barbR dx+1; wingL dx-2 sweep-2; wingR dx+2 sweep-2 [mode combat] CRACKS 4
+  HOLES: 4 (36,14 51,14 34,19 53,19) [2 beside a notch the rest pose has]
+modes / combat: barbL dx-1; barbR dx+1; wingL dx-1 sweep-1; wingR dx+1 sweep-1 [mode combat] CRACKS 4
+  HOLES: 4 (36,14 51,14 34,19 53,19) [2 beside a notch the rest pose has]
+modes / mining: barbL dy-1; barbR dy-1; wingL sweep-1; wingR sweep-1 [mode mining]
+modes / scan: tail lean-1; barbL dy-1; barbR dy-1 [mode scan] CRACKS 4
+  HOLES: 2 (34,19 53,19)
+modes / scan pulse: tail lean-1; barbL dx-1 dy-1; barbR dy-1 [mode scan] CRACKS 5
+  COMES AWAY: 2 pieces (rest 1); HOLES: 1 (53,19)
+modes / dock: tail dy-1 lean+1; wingL sweep+1; wingR sweep+1 [mode dock]
+modes / warp: tail dy-2; barbL dx+1; barbR dx-1; sipL dy-1; sipR dy-1; wingL sweep+2; wingR sweep+2 [mode warp]
+  HOLES: 2 (38,14 49,14) [2 beside a notch the rest pose has]
+modes / warp unfolding: tail dy-1; wingR sweep+1
+modes / park: tail lean-1; sipL dy+1; sipR dy+1; wingL sweep+2; wingR sweep+1 [mode park]
+modes / park pulse: tail lean-1; sipL dy+1; sipR dy+1; wingL sweep+1; wingR sweep+1 [mode park]
+reflexes / recoil: wingL sweep+1; wingR sweep+1
+reflexes / missile: no part answers on this ship
+reflexes / hit: tail dx-1; barbL dx-1; barbR dx-1; sipL dx-1; sipR dx-1 CRACKS 2
+  HOLES: 3 (36,14 49,14 34,19) [2 beside a notch the rest pose has]
+reflexes / near miss: no part answers on this ship
+reflexes / rock shudder: tail dy+1; barbL dy+1; barbR dy+1; sipL dy+1; sipR dy+1
+reflexes / cast: no part answers on this ship
+reflexes / dodge right: rest; puffs 1 px
+reflexes / boost: sipL dy+1; sipR dy+1; wingL sweep+1; wingR sweep+1
+reflexes / shell breaks: tail dx-1; barbL dx-1; barbR dx-1; sipL dx-1; sipR dx-1; wingL sweep+1 CRACKS 2
+  HOLES: 3 (36,14 49,14 34,19) [2 beside a notch the rest pose has]
+puffs / strafe puffs: rest; puffs 2 px
+puffs / turn start: rest; puffs 2 px
+puffs / retro: tail dy-1; barbL dy-1; barbR dy-1; sipL dy-1; sipR dy-1; wingL sweep-2; wingR sweep-2; puffs 2 px
+puffs / venting: rest; puffs 4 px
+puffs / ready click: rest; puffs 2 px
+reduce motion combat: barbL dx-1; barbR dx+1; wingL dx-1 sweep-1; wingR dx+1 sweep-1
+reduce motion mining: barbL dy-1; barbR dy-1; wingL sweep-1; wingR sweep-1
+reduce motion scan: tail lean+2; barbL dy-1; barbR dy-1
+reduce motion dock: tail dy-1 lean+1; wingL sweep+1; wingR sweep+1
+reduce motion modes: no swing past the mark; 3 of 4 modes equal the full-motion settled frame (the rest differ by a pulse)
+reduce motion reflexes: at most 1 px
+reduce motion puffs: kept (6 pixels at most)
+cracks (hull pixels opened with hull on both sides): moments 28, tour 225 frames, at most 6 px

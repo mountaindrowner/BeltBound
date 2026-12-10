@@ -114,6 +114,16 @@ export const RESIZED_MARKS: Readonly<Record<string, { readonly from: number; rea
   'hull.union.mole': { from: 51, to: 62 },
   'hull.helix.specter': { from: 72, to: 104 },
   'hull.helix.leviathan': { from: 145, to: 210 },
+  // M7-SHIP-SCALE-MEDIUM: the nine other medium hulls.
+  'hull.vela.lantern': { from: 53, to: 65 },
+  'hull.ragline.jackal': { from: 53, to: 65 },
+  'hull.helix.wasp': { from: 55, to: 67 },
+  'hull.ragline.shade': { from: 57, to: 70 },
+  'hull.helix.tern': { from: 58, to: 71 },
+  'hull.ragline.sifter': { from: 59, to: 72 },
+  'hull.tessel.osprey': { from: 59, to: 72 },
+  'hull.pelagi.manta': { from: 60, to: 74 },
+  'hull.union.mule': { from: 68, to: 84 },
 };
 
 /** A hull's marks carried onto its redrawn art (unchanged for a hull that was not redrawn). */

@@ -1,0 +1,63 @@
+hull.tessel.osprey: 15 parts (sideL, sideR, wingL, wingR, sternL, sternR, sternC, core, prow, upL, upR, podL, podR, tipL, tipR), pad 2 px, 6 vents, mode shift 424 ms, settle 0.3 px
+rest pose vs atlas sprite: identical
+continuous / rest: rest
+continuous / accelerating: sideL dy-1; sideR dy-1; wingL dy-1; wingR dy-1; sternL dy-1; sternR dy-1; sternC dy-1; prow dy-1; upL dy-1; upR dy-1; podL dy-1; podR dy-1; tipL dy-1; tipR dy-1 CRACKS 10
+  HOLES: 1 (44,16)
+continuous / braking: sideL dy+1; sideR dy+1; wingL dx-1 dy+1; wingR dx+1; sternL dy+1; sternR dy+1; sternC dy+1; prow dy+1; upL dy+1; upR dy+1; podL dy+1; podR dy+1; tipL dx-1 CRACKS 30
+  COMES AWAY: 4 pieces (rest 3); HOLES: 2 (23,40 56,40)
+continuous / turn left: sideL dx+1; sideR dx+1; wingL dx+1; wingR dx+1; sternL dx-1; sternR dx-1; upL dx+1; upR dx+1; tipL dx+1; tipR dx+1 CRACKS 41
+  COMES AWAY: 4 pieces (rest 3); HOLES: 2 (13,39 68,39) [2 beside a notch the rest pose has]
+continuous / turn right: sideL dx-1; sideR dx-1; wingL dx-1; wingR dx-1; sternL dx+1; sternR dx+1; upL dx-1; upR dx-1; tipL dx-1; tipR dx-1 CRACKS 41
+  COMES AWAY: 4 pieces (rest 3); HOLES: 2 (11,39 66,39) [2 beside a notch the rest pose has]
+continuous / vectoring: sideL dx-1 dy-1; sideR dx-1 dy-1; wingL dx-1 dy-1; wingR dx-1 dy-1; sternL dx+1 dy-1; sternR dx+1 dy-1; sternC dy-1; prow dy-1; upL dx-1 dy-1; upR dx-1 dy-1; podL dy-1; podR dy-1; tipL dx-1 dy-1; tipR dx-1 dy-1 CRACKS 52
+  COMES AWAY: 4 pieces (rest 3); HOLES: 1 (44,16)
+continuous / strafe right: sideL dx-1; sideR dx-1; wingL dx-1; wingR dx-1; tipL dx-1; tipR dx-1 CRACKS 21
+  HOLES: 2 (11,39 66,39) [2 beside a notch the rest pose has]
+continuous / heat 70: no part answers on this ship
+continuous / heat shimmer: no part answers on this ship
+continuous / hold full: no part answers on this ship
+continuous / arcshell refill: no part answers on this ship
+continuous / target lock: no part answers on this ship
+continuous / boarding: no part answers on this ship
+continuous / damaged: tipL dy+1
+modes / cruise: sideL dy-1; sideR dy-1; wingL dy-1; wingR dy-1; sternL dy-1; sternR dy-1; sternC dy-1; prow dy-1; upL dy-1; upR dy-1; podL dy-1; podR dy-1; tipL dy-1; tipR dy-1 [mode cruise] CRACKS 10
+  HOLES: 1 (44,16)
+modes / combat settle: no part answers on this ship
+modes / combat: no part answers on this ship
+modes / mining: no part answers on this ship
+modes / scan: sideL dx-1; sideR dx+1; wingL dx-1; wingR dx+1; tipL dx-1; tipR dx+1 [mode scan] CRACKS 42
+  HOLES: 2 (11,39 68,39) [2 beside a notch the rest pose has]
+modes / dock: wingL dx+1; wingR dx-1; prow dy+1; podL dy-1; podR dy-1; tipL dx+1; tipR dx-1 [mode dock]
+  HOLES: 2 (13,39 66,39) [2 beside a notch the rest pose has]
+modes / warp: sideL dx+1; sideR dx-1; wingL dx+1; wingR dx-1; prow dy+1; upL dx+1; upR dx-1; tipL dx+1; tipR dx-1 [mode warp]
+  HOLES: 2 (13,39 66,39) [2 beside a notch the rest pose has]
+modes / warp unfolding: sideL dx+1; sideR dx-1; wingL dx+1; wingR dx-1; upR dx-1; tipL dx+1; tipR dx-1
+  HOLES: 2 (13,39 66,39) [2 beside a notch the rest pose has]
+modes / park: sideL dx-1; wingL dx-1; upL dx-1; podL dy+1; tipL dx-1 [mode park] CRACKS 31
+  COMES AWAY: 4 pieces (rest 3); HOLES: 1 (11,39) [1 beside a notch the rest pose has]
+modes / park pulse: sideL dx-1; wingL dx-1; prow dy-1; upL dx-1; podL dy+1; tipL dx-1 [mode park] CRACKS 41
+  COMES AWAY: 4 pieces (rest 3); HOLES: 2 (44,16 11,39) [1 beside a notch the rest pose has]
+reflexes / recoil: no part answers on this ship
+reflexes / missile: podL dy+1; podR dy+1
+reflexes / hit: sideL dx-1; sternL dx-1; sternR dx-1; upR dx-1 CRACKS 31
+reflexes / near miss: no part answers on this ship
+reflexes / rock shudder: sideL dy+1; sideR dy+1; wingL dy+1; sternR dy+1; podL dy+1 CRACKS 10
+reflexes / cast: no part answers on this ship
+reflexes / dodge right: rest; puffs 2 px
+reflexes / boost: sternL dy+1; sternR dy+1
+reflexes / shell breaks: sideL dx-1; sideR dx-1; wingL dx-1; sternR dx-1; podL dx-1 CRACKS 32
+  HOLES: 1 (55,39)
+puffs / strafe puffs: rest; puffs 4 px
+puffs / turn start: rest; puffs 4 px
+puffs / retro: sideL dy-1; sideR dy-1; wingL dy-1; wingR dy-1; sternL dy-1; sternR dy-1; sternC dy-1; prow dy-1; upL dy-1; upR dy-1; podL dy-1; podR dy-1; tipL dy-1; tipR dy-1; puffs 4 px CRACKS 10
+  HOLES: 1 (44,16)
+puffs / venting: rest; puffs 6 px
+puffs / ready click: rest; puffs 4 px
+reduce motion combat: rest
+reduce motion mining: rest
+reduce motion scan: sideL dx-1; sideR dx+1; wingL dx-1; wingR dx+1; tipL dx-1; tipR dx+1
+reduce motion dock: wingL dx+1; wingR dx-1; prow dy+1; podL dy-1; podR dy-1; tipL dx+1; tipR dx-1
+reduce motion modes: no swing past the mark; 4 of 4 modes equal the full-motion settled frame (the rest differ by a pulse)
+reduce motion reflexes: at most 1 px
+reduce motion puffs: kept (12 pixels at most)
+cracks (hull pixels opened with hull on both sides): moments 402, tour 266 frames, at most 51 px

@@ -7,8 +7,8 @@
       "sector": "sector.kepler.narrow-crossing",
       "faction": "faction.belt-union",
       "ships": [
-        { "name": "Tallyman", "sprite": "hull.union.mule", "hull": 320, "shield": 100, "collisionRadius": 26 },
-        { "name": "Long Count", "sprite": "hull.union.mule", "hull": 320, "shield": 100, "collisionRadius": 26 },
+        { "name": "Tallyman", "sprite": "hull.union.mule", "hull": 320, "shield": 100, "collisionRadius": 32 },
+        { "name": "Long Count", "sprite": "hull.union.mule", "hull": 320, "shield": 100, "collisionRadius": 32 },
         { "name": "Cradle", "sprite": "hull.union.burro", "hull": 170, "shield": 50, "collisionRadius": 17 }
       ],
       "path": [

@@ -1,0 +1,48 @@
+hull.ragline.sifter: 6 parts (neck, portEng, stbdEng, core, torch, clamp), pad 2 px, 6 vents, mode shift 520 ms, settle 0.6 px
+rest pose vs atlas sprite: identical
+continuous / rest: rest
+continuous / accelerating: neck dy-1; portEng dy-1; stbdEng dy-1; torch dy-1; clamp dy-1
+continuous / braking: neck dy+1; portEng dy+1; stbdEng dy+1; torch dy+1; clamp dy+1
+continuous / turn left: neck dx+1; clamp dx+1
+continuous / turn right: neck dx-1; clamp dx-1
+continuous / vectoring: neck dx-1 dy-1; portEng dx+1 dy-1; stbdEng dy-1; torch dy-1; clamp dx-1 dy-1
+continuous / strafe right: neck dx-2; clamp dx-2
+continuous / heat 70: portEng dx-1
+continuous / heat shimmer: portEng dx-1
+continuous / hold full: no part answers on this ship
+continuous / arcshell refill: no part answers on this ship
+continuous / target lock: no part answers on this ship
+continuous / boarding: no part answers on this ship
+continuous / damaged: portEng dy+1 lean-1
+modes / cruise: neck dy-1; portEng dy-1; stbdEng dy-1; torch dy-1; clamp dy-1 [mode cruise]
+modes / combat settle: neck dx+2; clamp dx+2 [mode combat]
+modes / combat: neck dx+1; clamp dx+1 [mode combat]
+modes / mining: neck dx+1 dy-1; torch dy-1; clamp dx+1 dy-1 [mode mining]
+modes / mining pulse: neck dx+1 dy-1; torch dy-2; clamp dx+1 dy-1 [mode mining]
+modes / scan: no part answers on this ship
+modes / dock: neck dx-1 dy+1; torch dy+1; clamp dx-1 dy+1 [mode dock]
+modes / warp: neck dx-1 dy+1; torch dy+1; clamp dx-1 dy+1 [mode warp]
+modes / warp unfolding: neck dx-1 dy+1; clamp dx-1 dy+1
+modes / park: neck dy+1; clamp dy+1 [mode park]
+reflexes / recoil: no part answers on this ship
+reflexes / missile: no part answers on this ship
+reflexes / hit: neck dx-2; portEng dx-1; clamp dx-2
+reflexes / near miss: neck dx-1; portEng dx-1; clamp dx-1
+reflexes / rock shudder: neck dy+1; portEng dy+2; clamp dy+1
+reflexes / cast: no part answers on this ship
+reflexes / dodge right: rest; puffs 2 px
+reflexes / boost: stbdEng dy+1
+reflexes / shell breaks: neck dx-2; portEng dx-1; clamp dx-2
+puffs / strafe puffs: rest; puffs 4 px
+puffs / turn start: rest; puffs 3 px
+puffs / retro: neck dy-1; portEng dy-1; stbdEng dy-1; torch dy-1; clamp dy-1; puffs 4 px
+puffs / venting: rest; puffs 6 px
+puffs / ready click: rest; puffs 4 px
+reduce motion combat: neck dx+1; clamp dx+1
+reduce motion mining: neck dx+1 dy-1; torch dy-1; clamp dx+1 dy-1
+reduce motion scan: rest
+reduce motion dock: neck dx-1 dy+1; torch dy+1; clamp dx-1 dy+1
+reduce motion modes: no swing past the mark; 4 of 4 modes equal the full-motion settled frame (the rest differ by a pulse)
+reduce motion reflexes: at most 1 px
+reduce motion puffs: kept (12 pixels at most)
+cracks (hull pixels opened with hull on both sides): moments 0, tour none
