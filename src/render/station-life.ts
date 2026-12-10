@@ -1,6 +1,7 @@
 import { FOUNDRY_KIT } from './ports/foundry-exchange.ts';
 import { CROSSING_CUSTOMS_KIT } from './ports/crossing-customs.ts';
 import { CROWN_WATCH_KIT } from './ports/crown-watch.ts';
+import { HELIX_GATE_KIT } from './ports/helix-gate.ts';
 
 /**
  * Station life (M7-STATION-PILOT): the moving parts of a station, each moving for a reason (owner, 2026-12-10: "dynamic,
@@ -122,6 +123,11 @@ export interface LampPart {
   readonly unless?: string;
   /** Only while the player's ship is docking, moored or leaving here (a window lights for you). */
   readonly forPlayer?: boolean;
+  /**
+   * A welding arc on the hull in this berth (M7-STATION-04, Helix Gate's capital slip): it works only while the player's
+   * ship is not using the berth (the moored hull is hidden then), and is dark under Reduce motion (no sparks).
+   */
+  readonly weld?: string;
 }
 
 /** A three-fingered claw (M7-STATION-02): a boom out of its mount, a hub and three jointed fingers, drawn as pixels. */
@@ -319,7 +325,7 @@ export const DOCK_NINE_KIT: StationKit = {
   ],
 };
 
-export const STATION_KITS: Readonly<Record<string, StationKit>> = Object.freeze({ [DOCK_NINE_KIT.sprite]: DOCK_NINE_KIT, [CROWN_WATCH_KIT.sprite]: CROWN_WATCH_KIT, [CROSSING_CUSTOMS_KIT.sprite]: CROSSING_CUSTOMS_KIT, [FOUNDRY_KIT.sprite]: FOUNDRY_KIT });
+export const STATION_KITS: Readonly<Record<string, StationKit>> = Object.freeze({ [DOCK_NINE_KIT.sprite]: DOCK_NINE_KIT, [CROWN_WATCH_KIT.sprite]: CROWN_WATCH_KIT, [CROSSING_CUSTOMS_KIT.sprite]: CROSSING_CUSTOMS_KIT, [FOUNDRY_KIT.sprite]: FOUNDRY_KIT, [HELIX_GATE_KIT.sprite]: HELIX_GATE_KIT });
 
 /** Every sprite a kit draws (the content check and the atlas test list them). */
 export function kitSprites(kit: StationKit): string[] {
@@ -341,7 +347,7 @@ export function kitSprites(kit: StationKit): string[] {
 
 /** Every berth a kit's parts name (a test checks each exists in content). */
 export function kitBerths(kit: StationKit): string[] {
-  const lamps = kit.lamps.flatMap((l) => (l.berth !== undefined ? [{ berth: l.berth }] : []));
+  const lamps = kit.lamps.flatMap((l) => [...(l.berth !== undefined ? [{ berth: l.berth }] : []), ...(l.weld !== undefined ? [{ berth: l.weld }] : [])]);
   return [...new Set([...kit.doors, ...kit.clamps, ...kit.chases, ...(kit.slits ?? []), ...(kit.scans ?? []), ...(kit.curtains ?? []), ...(kit.booms ?? []), ...(kit.hoses ?? []), ...(kit.claws ?? []), ...lamps].map((p) => p.berth))];
 }
 
@@ -446,10 +452,12 @@ export function radarHeading(radar: RadarPart, t: number, still: boolean): numbe
 /**
  * Whether a lamp is lit at time t (still: lit). A counting lamp blinks `count` times inside its lit share (M7-STATION-02).
  * With `cues` (M7-STATION-01): dark while its mark says so, or, for the player's lamp, while the player is not here; a
- * pattern blinks step by step.
+ * pattern blinks step by step. A welding lamp (`weld`, M7-STATION-04) is dark when still and while the player uses its berth.
  */
 export function lampLit(lamp: LampPart, t: number, still: boolean, cues?: Pick<StationCues, 'holds' | 'player'>): boolean {
   if (cues !== undefined && (!shown(lamp, cues) || (lamp.forPlayer === true && cues.player === null))) return false;
+  // A welding arc (M7-STATION-04): no sparks under Reduce motion, none on the player's own hull.
+  if (lamp.weld !== undefined && (still || cues?.player?.berth === lamp.weld)) return false;
   if (still) return true;
   const u = (((t / lamp.seconds + lamp.phase) % 1) + 1) % 1;
   if (lamp.pattern !== undefined && lamp.pattern.length > 0) return lamp.pattern[Math.min(lamp.pattern.length - 1, Math.floor(u * lamp.pattern.length))] === '1';

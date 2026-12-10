@@ -54,9 +54,10 @@ export const spriteRecipeSchema = z.strictObject({
   manufacturer: z.string().optional(),
   /**
    * Up to 288: the owner's ship scale (2026-12-10, docs/design/ship-scale/README.md) puts capitals at 210 to 280 drawn px.
-   * Stations up to 544 (M7-STATION-PILOT: Dock Nine as a port is about 520 px across at scale 1); see validateRecipe.
+   * Stations up to 640 (M7-STATION-PILOT set 544 for Dock Nine, about 520 px across at scale 1; M7-STATION-04 raised it
+   * to 640 for Helix Gate, about 608, and the Freeport's planned 640); see validateRecipe.
    */
-  size: z.tuple([z.number().int().positive().max(544), z.number().int().positive().max(544)]),
+  size: z.tuple([z.number().int().positive().max(640), z.number().int().positive().max(640)]),
   /** Pivot in pixel coordinates of this sprite's own raster. */
   pivot: z.tuple([z.number().int(), z.number().int()]),
   mirror: z.boolean(),

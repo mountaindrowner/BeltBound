@@ -1,0 +1,74 @@
+{
+  "id": "station.helix.gate-port.door",
+  "assetVersion": 1,
+  "kind": "station",
+  "approval": "candidate",
+  "description": "Helix Gate's slot door (M7-STATION-04): a gunmetal slab with a white slit and brass ends that slides north into its pocket as a ship comes to its slot. Pivot at its top-left corner. Drawn by tools/art/helix-gate-port.ts (M7-STATION-04); moves in src/render/ports/helix-gate.ts.",
+  "forward": "north",
+  "manufacturer": "helix-forge",
+  "size": [
+    3,
+    20
+  ],
+  "pivot": [
+    0,
+    0
+  ],
+  "mirror": false,
+  "outline": null,
+  "legend": {
+    "A": {
+      "ramp": "klykk-brass",
+      "tone": 3,
+      "shade": "flat"
+    },
+    "B": {
+      "ramp": "helix-gunmetal",
+      "tone": 4,
+      "shade": "flat"
+    },
+    "C": {
+      "ramp": "helix-gunmetal",
+      "tone": 3,
+      "shade": "flat"
+    },
+    "D": {
+      "ramp": "helix-gunmetal",
+      "tone": 2,
+      "shade": "flat"
+    },
+    "E": {
+      "ramp": "vela-alloy",
+      "tone": 3,
+      "shade": "flat"
+    },
+    "F": {
+      "ramp": "vela-alloy",
+      "tone": 4,
+      "shade": "flat"
+    }
+  },
+  "rows": [
+    "AAA",
+    "BCD",
+    "BCD",
+    "BCD",
+    "BED",
+    "BED",
+    "BFD",
+    "BED",
+    "BED",
+    "BFD",
+    "BED",
+    "BED",
+    "BFD",
+    "BED",
+    "BED",
+    "BFD",
+    "BCD",
+    "BCD",
+    "BCD",
+    "AAA"
+  ],
+  "anchors": []
+}

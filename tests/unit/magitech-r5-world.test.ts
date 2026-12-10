@@ -28,7 +28,7 @@ const alphaOf = (r: Raster): string => {
  * ports: Crown Watch's beacon cells and Crossing Customs' humstone bar (M7-STATION-01), and the humstones in the Foundry's
  * brass collars (M7-STATION-02), are drawn by their generators.
  */
-const PORTS = ['station.union.dock-nine-port', 'station.union.crown-watch-port', 'station.helix.crossing-customs-port', 'station.klykk.foundry-port'];
+const PORTS = ['station.union.dock-nine-port', 'station.union.crown-watch-port', 'station.helix.crossing-customs-port', 'station.klykk.foundry-port', 'station.helix.gate-port'];
 const KEPT = ['station.meridian.', 'station.sanctum.ninth', ...PORTS];
 const world = [...art.recipes.values()].filter((r) => r.kind === 'station' || r.kind === 'building' || r.kind === 'drone');
 const layered = world.filter((r) => !KEPT.some((k) => r.id.startsWith(k)));

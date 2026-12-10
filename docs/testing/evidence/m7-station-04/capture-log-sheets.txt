@@ -1,0 +1,7 @@
+scale sheet: Leviathan (C, 136x212) at Slip A (-156,-428) turned -1 quarter(s) (moored, for sale)
+scale sheet: Kestrel (S, 40x48) at Slot S3 (70,190) turned -1 quarter(s)
+scale sheet: Mule (M, 72x88) at Slot S2 (-70,134) turned 1 quarter(s)
+scale sheet: Titan (H, 112x148) at Bay N1 (102,-148) turned -1 quarter(s)
+scale sheet: Dominion (C, 192x288) at Slip B (156,-428) turned 1 quarter(s)
+sheets: old 112x112 (x2 = 224x224), port 602x610
+console errors: none
