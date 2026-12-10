@@ -679,3 +679,38 @@ describe('ship life v2 finished on the next eight, and the four medium hulls (M7
     expect(hauls).toContain('0,0');
   });
 });
+
+/** M7-SHIP-LIFE-04: the ten heavy hulls (the two hostiles fly first), each with the mode its signature move lives in. */
+const HEAVY: readonly (readonly [string, LifeModeName])[] = [
+  ['hull.ragline.chimera', 'combat'], ['hull.helix.bastion', 'combat'], ['hull.union.dredger', 'mining'], ['hull.klykk.atlas', 'dock'], ['hull.helix.specter', 'scan'],
+  ['hull.union.hammerhead', 'mining'], ['hull.glubbi.hearth', 'mining'], ['hull.vela.nomad', 'scan'], ['hull.meridian.reliquary', 'scan'], ['hull.union.titan', 'mining'],
+];
+
+describe('ship life on the heavy hulls (M7-SHIP-LIFE-04)', () => {
+  it('compiles all ten as candidates, with vents, and moves parts in each signature mode', () => {
+    for (const [id, mode] of HEAVY) {
+      const meta = registry.sprites[id]!;
+      expect(meta.approval, id).toBe('candidate');
+      const life = meta.life!;
+      expect(life.parts.length, id).toBeGreaterThanOrEqual(4);
+      expect(life.vents.length, id).toBeGreaterThan(0);
+      const { frames } = intoMode(life, mode, 2400, false);
+      expect(frames.some((f) => f.some((v) => v !== 0)), `${id} ${mode}`).toBe(true);
+    }
+  });
+
+  it('stages its heavy moves: the Bastion wall locks bow to stern, the Titan hoppers kick down the line in turn', () => {
+    const bastion = lifeOf('hull.helix.bastion');
+    const wall = intoMode(bastion, 'combat', 1600, false).frames;
+    const firstOut = (id: string): number => wall.findIndex((f) => f[partIndex(bastion, id) * 5]! !== 0);
+    expect(firstOut('tier1L')).toBeGreaterThanOrEqual(0);
+    expect(firstOut('tier1L')).toBeLessThan(firstOut('tier2L'));
+    expect(firstOut('tier2L')).toBeLessThan(firstOut('tier3L'));
+
+    const titan = lifeOf('hull.union.titan');
+    const line = intoMode(titan, 'mining', 4000, false).frames.slice(-150);
+    const dy = (f: Int8Array, id: string): number => f[partIndex(titan, id) * 5 + 1]!;
+    expect(line.some((f) => dy(f, 'hopper1L') === 1 && dy(f, 'hopper3L') === 0)).toBe(true);
+    expect(line.some((f) => dy(f, 'hopper1L') === 0 && dy(f, 'hopper3L') === 1)).toBe(true);
+  });
+});

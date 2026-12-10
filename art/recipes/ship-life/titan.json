@@ -1,0 +1,101 @@
+{
+  "note": "Titan (Union Yards strip miner) ship life, M7-SHIP-LIFE-04 (v2 vocabulary, docs/design/ship-life/motion-vocabulary.md). The miner cut into its own parts from its hull recipe: the rotary cutter drum across the bow (its cutters, both side guns and all four mining tools ride it), the six ore hoppers in three tiers either side of the conveyor spine, and the eight stern bells; the yoke arms, the conveyor spine, the ward stone, the stern block and both main mounts are the core. Signature: it is a production line. Mining, the drum runs two pixels out on its yokes to the face and the ore marches aft down the line: the fore pair of hoppers kicks a pixel aft, then the middle pair, then the stern pair, a fifth of a second apart, over and over, like buckets on a bucket line. Moves are whole pixels at full strength; y runs toward the stern. Candidate art until the owner approves it.",
+  "approval": "candidate",
+  "hull": "hull.union.titan",
+  "feel": {
+    "note": "Union Yards at its biggest: the heaviest ship in the yards. A slow, well-damped spring drawn on twos, so the drum answers late and arrives without a wobble, and the hopper tiers follow one after another down the ship. Mode shifts take over a second.",
+    "hz": 1.6,
+    "damping": 0.8,
+    "hold": 2,
+    "stick": 0.2,
+    "turnFull": 1.4,
+    "accelFull": 90,
+    "modeMs": 1100,
+    "settle": 0
+  },
+  "parts": [
+    {
+      "id": "drum",
+      "note": "The rotary cutter drum on its yokes, with its cutters, side guns and mining tools: pushes a pixel forward speeding up, swings a pixel out of a turn, knocks on a hit and two on a rock. Signature, mining: it runs two pixels out on its yokes to the face and holds there. Side puffs from its end caps.",
+      "rects": [[0, 0, 79, 16]],
+      "lagMs": 150,
+      "z": 2,
+      "pivot": [40, 17],
+      "max": 2,
+      "gap": "stretch",
+      "surge": { "dy": -1 },
+      "turn": { "dx": -1 },
+      "hit": 1,
+      "bump": 2,
+      "modes": {
+        "mining": { "dy": -2 }
+      },
+      "vents": [
+        { "at": [1, 10], "dir": "left", "size": 2 },
+        { "at": [78, 10], "dir": "right", "size": 2 }
+      ]
+    },
+    {
+      "id": "chuteL",
+      "note": "The lip where the fore port hopper meets its yoke: it rides the hopper and stretches, so the hopper never comes off its chute.",
+      "rects": [[30, 36, 31, 37]],
+      "mirror": "chuteR",
+      "with": "hopper1L",
+      "z": 1,
+      "gap": "stretch"
+    },
+    {
+      "id": "hopper1L",
+      "note": "The fore port ore hopper. Signature, mining: it kicks a pixel aft on the line's beat, first of the three. A side puff from its wall.",
+      "rects": [[14, 37, 31, 51]],
+      "mirror": "hopper1R",
+      "z": 1,
+      "pivot": [23, 44],
+      "max": 1,
+      "modes": {
+        "mining": { "pulse": { "move": { "dy": 1 }, "periodMs": 1200 } }
+      },
+      "vents": [{ "at": [15, 40], "dir": "left", "size": 1 }]
+    },
+    {
+      "id": "hopper2L",
+      "note": "The middle port ore hopper: kicks a pixel aft on the line's beat a fifth of a second after the fore one.",
+      "rects": [[14, 53, 31, 67]],
+      "mirror": "hopper2R",
+      "lagMs": 200,
+      "z": 1,
+      "pivot": [23, 60],
+      "max": 1,
+      "modes": {
+        "mining": { "pulse": { "move": { "dy": 1 }, "periodMs": 1200 } }
+      }
+    },
+    {
+      "id": "hopper3L",
+      "note": "The stern port ore hopper: kicks a pixel aft on the line's beat last of the three. A side puff from its wall.",
+      "rects": [[14, 69, 31, 83]],
+      "mirror": "hopper3R",
+      "lagMs": 400,
+      "z": 1,
+      "pivot": [23, 76],
+      "max": 1,
+      "modes": {
+        "mining": { "pulse": { "move": { "dy": 1 }, "periodMs": 1200 } }
+      },
+      "vents": [{ "at": [15, 72], "dir": "left", "size": 1 }]
+    },
+    {
+      "id": "bells",
+      "note": "The eight stern bells: their mouths open a pixel on a burn and they kick back a pixel on a boost.",
+      "rects": [[7, 101, 72, 106]],
+      "lagMs": 60,
+      "z": 1,
+      "pivot": [40, 101],
+      "max": 1,
+      "gap": "stretch",
+      "flareRows": 2,
+      "surge": { "flare": 1 },
+      "boost": { "dy": 1 }
+    }
+  ]
+}

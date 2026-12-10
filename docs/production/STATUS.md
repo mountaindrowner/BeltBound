@@ -2,6 +2,12 @@
 
 **Phase:** M4 well under way: chapters 1–5 of the campaign and six systems (Anchor, Cinder, the Drift, Kepler, Pale, Nacre) are built, with chapter 6's mechanics (fauna, the Glassmother, the Silent Vault) ready for its missions, with several claims, chapter 4's set pieces and combat depth (damage types, shields, armour, heat, subsystems, missiles, a 42-module catalogue) (M4-01, M4-02, M4-06…M4-09, M4-13); chapters 1–3 are played by touch in the e2e (M4-05, M4-10). M5 presentation done (title and story intro, PixelLab portraits for every speaker and the title key art, PixelLab music and sound effects with the synthesis as fallback, PIP's coached tutorial, living planets). M3 complete in engineering; quality passes under way (sound, game feel and a balance harness done; balance tuning awaits an owner decision). Every M3 engineering item on the masterplan list is built (two systems, salvage, boarding and capture, contracts, faction standing, active scanning, fleet orders, the language prototype). The M3 gate (masterplan: capture and recover, multiple career paths, saves at boundaries, two systems tested) needs human play, which has not happened. **All M2 engineering tickets are done**; the M2 gate (a 1–2 hour slice played by real people on real devices) is **not passed** because **no human has played any build**. The M0/M1 gates that need people and devices also remain open.
 
+## 2026-12-10 — Play build v61 (ship life 04: the ten heavy hulls; 26 sprites move)
+- Merged `m7-ship-life-04` (fe380e3) on top of `m7-ship-life-03`. Conflicts: the hull list in `tools/qa/ship-life-sheet.ts` and the new tests in `tests/unit/ship-life.test.ts` (kept both; the merge had dropped one block's closing braces, restored), the art hash file (regenerated with `art:compile -- --update-hashes`), and the docs (kept both). Both branches wrote a README §4c: the heavies are now §4d, and the references in STATUS, NEXT, DECISIONS and the evidence README follow. NEXT's ship life list is tidied: only the 6 capitals remain.
+- `npm run check` 1750/1750, `validate:repo`, `art:compile` and `npm run build` pass. The sheet tool's crack check reads 0 on the last hull run; per-hull results are in the two evidence folders.
+- Published Play v61 (artifact 99SGKqtmknEJKorZkW9kMq). 26 of 32 sprites move (25 flown hulls plus the Taproot concept); 6 capitals remain (about 27 h).
+- Not verified: nobody has played it; not on a device; no browser smoke test of the published page. Hostile heavies do not yet get the recoil, launch, heat, ward and cargo cues (NEXT, about 2 h).
+
 ## 2026-12-10 — Play build v60 (ship life 03: 16 hulls move, one signature move each)
 - Merged `m7-roster-01` (b09bd25, paper only) and `m7-ship-life-03` (edc061d); STATUS and DECISIONS conflicts kept both sides. `npm run check` 1748/1748, `validate:repo`, `art:compile` and `npm run build` pass. Pushed.
 - Published Play v60 (artifact 99SGKqtmknEJKorZkW9kMq). 16 hulls move (15 flown plus the Taproot concept); the heavy batch (M7-SHIP-LIFE-04) is still in progress.
@@ -41,6 +47,24 @@ Owner, 2026-12-10: ships must feel like "dynamic, practical, logical things ... 
 - Single-pixel notches remain in some leaning moves (listed in the evidence README; most predate this ticket). The Osprey comes apart by a seam on a stop and when parked, by design.
 - Mining, scan, dock and warp signatures (Burro, Pipit, Mule, Osprey, Mole, Sifter) are verified offline and by unit test, not in the running game; the in-game hulls flew with no fit, so no guns were drawn.
 - Hostile ships do not get the lock or boarding cues. Plumes, lamps and the signature pieces still shift with their part but do not lean with it (left for a follow-up).
+## 2026-12-10 — M7-SHIP-LIFE-04: ship life on the ten heavy hulls
+
+Owner, 2026-12-10: ships are "dynamic, practical, logical things", not "JPEGs that just are dragged"; unique ships get unique motion. Branch `m7-ship-life-04` (from `claude/optimistic-newton-c2ems9`, 0f11f8a). Art data, tests, QA tools and docs only: nothing in `src/domain` or `src/render`, no save schema change. All art candidate.
+
+- **Ten manifests** (`art/recipes/ship-life/{chimera,bastion,dredger,atlas,specter,hammerhead,hearth,nomad,reliquary,titan}.json`), in the order hostiles fly them (the Breaker's Chimera, the Helix arcshell frigate's Bastion) then by price; v2 vocabulary from the start: parts cut from each hull, the maker's feel (slow springs, long lags, big parts answering one after another), modes, 3–7 vents each, and one signature move each with its reason (`docs/design/ship-life/README.md` §4d): Chimera harpoons run out and cock in turn; Bastion shield wall locks bow to stern; Dredger cutters roll like pistons; Atlas arms ratchet the stacks to the cranes; Specter plates slide in to run silent; Hammerhead head hammers; Hearth vessels breathe with the furnace; Nomad masts open like a caliper; Reliquary slabs part and the monolith opens its seam; Titan hoppers kick aft like a bucket line. 22 hulls now move (21 flown hulls plus the Taproot concept); 10 flown hulls remain.
+- **No tears:** outward moves stretch, tucks keep a hard edge, and short stretching riders hold the joints (booms, braces, clamp jaws, pod rails, a chute lip). `tools/qa/ship-life-sheet.ts` now counts cracks (hull pixels that open with hull on both sides) per moment and per tour frame, and lists the heavy hulls.
+- **In game:** `tools/qa/m7-ship-life-04-capture.ts` flies the combat tester against the Breaker and the arcshell frigate (production build).
+
+### Verified
+- `npm run check`: 136 files, 1746/1746 tests. `npm run validate:repo` ok. `npm run build` passes (the usual chunk-size warning). `npm run art:compile -- --update-hashes` run (hashes committed); `npm run art:review` run and `art/review/portrait-candidates.png` restored.
+- `tests/unit/ship-life.test.ts` (24 tests, 2 new): the ten compile as candidates with vents and move in their signature mode; the Bastion's tiers lock bow to stern and the Titan's hoppers kick in turn. The generic tests cover every living sprite (rest pose, ownership, budget, mains on the core, guns follow their part through every mode, every mode reached with and without Reduce motion, ward extents).
+- Sheets (`docs/testing/evidence/m7-ship-life-04/`, README there): strips at 1x and 4x, moves logs, tour GIFs and a 1x contact sheet for all ten; rest pose identical to the atlas sprite, palette only, Reduce motion checks pass. Cracks: none on seven hulls; Chimera 1 px in 12 tour frames, Hammerhead 3 px in the vectoring moment, Reliquary up to 8 px that is the gap between its floating slabs widening. Viewed at 1x and 6x crack maps.
+- In game (production build, headless Chromium, 1280x720): the Breaker and the arcshell frigate attacking in their combat poses (harpoons out; armour tiers stepped out); no console errors.
+
+### Not verified
+- No phone, no human play; size, speed and character of the moves are the owner's call.
+- In the in-game bursts the player's guns did not fire, so hostile hit reflexes are seen only in the offline strips.
+- Hostiles get only speed, turn, hit, damage, cruise and combat cues: the Chimera reel's missile jerk, the Bastion's Arcshell-refill arc and heat tier, and cargo moves do not play on hostiles (listed in NEXT).
 - `npm run qa:capture` not run (lead's instruction).
 
 ## 2026-12-10 — M7-SHIP-LIFE-V2: why a ship shifts (modes, reflexes, thruster puffs)

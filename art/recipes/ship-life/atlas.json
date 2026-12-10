@@ -1,0 +1,97 @@
+{
+  "note": "Atlas (Klykk Foundries heavy hauler) ship life, M7-SHIP-LIFE-04 (v2 vocabulary, docs/design/ship-life/motion-vocabulary.md). The hauler cut into its own parts from its hull recipe: its three jointed cargo arms, each with the container stack it grips (the fore stack on its segmented neck, the two aft stacks with their engines on their diagonal arms); the hexagonal core, the centre engine, the ward stone and both main mounts are the core. Signature: it hands over its load. Docked, the three arms ratchet the stacks out to the station's cranes one after another, the fore stack two notches forward on its telescoping neck, then the port stack, then the starboard, each two notches out; leaving, they ratchet back. Moves are whole pixels at full strength; y runs toward the stern. Candidate art until the owner approves it.",
+  "approval": "candidate",
+  "hull": "hull.klykk.atlas",
+  "feel": {
+    "note": "Klykk: ratcheting a notch at a time. A firm, well-damped spring drawn on fours with a very sticky pixel, so a part holds until it is well past the next notch and then clicks over; the three arms answer a fifth of a second apart, fore, port, starboard. Mode shifts take over a second and never swing past.",
+    "hz": 2.4,
+    "damping": 0.85,
+    "hold": 4,
+    "stick": 0.4,
+    "turnFull": 1.5,
+    "accelFull": 90,
+    "modeMs": 1200,
+    "settle": 0
+  },
+  "parts": [
+    {
+      "id": "foreStack",
+      "note": "The fore container stack in its clamp (both mining tools ride it), at the end of the jointed neck. Pushes a notch forward speeding up and back slowing down and knocks on a hit. Signature, docked: it ratchets two notches forward to the station's cranes, first of the three. Mining: it pushes the tools a notch onto the rock and ratchets on a notch at a time as the rock gives. Cruise and warp: drawn in on its neck. Side and retro puffs from its frame.",
+      "rects": [[24, 1, 51, 17]],
+      "z": 2,
+      "pivot": [38, 18],
+      "max": 2,
+      "surge": { "dy": -1 },
+      "brake": { "dy": 1 },
+      "hit": 1,
+      "bump": 1,
+      "modes": {
+        "warp": { "dy": 2 },
+        "dock": { "dy": -2 },
+        "mining": { "dy": -1, "pulse": { "move": { "dy": -1 }, "periodMs": 900 } },
+        "cruise": { "dy": 1 }
+      },
+      "vents": [
+        { "at": [24, 7], "dir": "left", "size": 2 },
+        { "at": [51, 7], "dir": "right", "size": 2 },
+        { "at": [28, 1], "dir": "fore", "size": 2 }
+      ]
+    },
+    {
+      "id": "neck",
+      "note": "The fore arm's segmented neck: it rides its stack and telescopes from the core, so the stack never comes off it.",
+      "rects": [[29, 18, 46, 33]],
+      "with": "foreStack",
+      "z": 1,
+      "gap": "stretch"
+    },
+    {
+      "id": "armL",
+      "note": "The port aft arm, the steel strut from the core down to its stack: rides the stack and stretches along its move.",
+      "rects": [[17, 56, 28, 65]],
+      "ramps": ["steel"],
+      "mirror": "armR",
+      "with": "stackL",
+      "z": 1,
+      "gap": "stretch"
+    },
+    {
+      "id": "jawL",
+      "note": "The inner jaw of the port stack's clamp where the arm bites: rides the stack and stretches, so the clamp never lets go of it as the stack ratchets out.",
+      "rects": [[20, 60, 25, 67]],
+      "mirror": "jawR",
+      "with": "stackL",
+      "z": 1,
+      "gap": "stretch"
+    },
+    {
+      "id": "stackL",
+      "note": "The port aft container stack with the engine at its foot (a side gun rides it): the most mass on the ship, so it answers late, a notch at a time. Pushes a notch forward speeding up and back slowing down, swings out of a turn, sags a notch with a full hold, knocks on a hit and a rock; badly damaged it hangs off its arm. Signature, docked: it ratchets two notches out to the cranes after the fore stack, the starboard one last. Cruise and combat: drawn a notch in behind the core; warp: two. Parked: settles a notch. Side puffs fore and aft on its outer face.",
+      "rects": [[1, 60, 25, 97]],
+      "mirror": "stackR",
+      "mirrorLagMs": 200,
+      "lagMs": 200,
+      "z": 1,
+      "pivot": [13, 60],
+      "max": 2,
+      "surge": { "dy": -1 },
+      "brake": { "dy": 1 },
+      "turn": { "dx": -1 },
+      "cargo": { "dy": 1 },
+      "damage": { "dy": 1 },
+      "hit": 1,
+      "bump": 1,
+      "modes": {
+        "warp": { "dx": 2 },
+        "dock": { "dx": -2 },
+        "combat": { "dx": 1 },
+        "cruise": { "dx": 1 },
+        "park": { "dy": 1 }
+      },
+      "vents": [
+        { "at": [1, 72], "dir": "left", "size": 2 },
+        { "at": [1, 84], "dir": "left", "size": 2 }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,77 @@
+{
+  "note": "Hammerhead (Union Yards heavy driller) ship life, M7-SHIP-LIFE-04 (v2 vocabulary, docs/design/ship-life/motion-vocabulary.md). The driller cut into its own parts from its hull recipe: the hammer head (four cutters, the crusher intake with the ward stone, the side drums with both side guns), the braces that carry it, the two radiator wings, and the six-bell stern drive; the armoured spine, the stern block with its fuel tanks and both main mounts are the core. Signature: it hammers. Mining, the whole head draws back a pixel on its braces and drives two pixels into the rock and back on a steady stroke, the way a pile driver breaks stone, the braces telescoping under it. Moves are whole pixels at full strength; y runs toward the stern. Candidate art until the owner approves it.",
+  "approval": "candidate",
+  "hull": "hull.union.hammerhead",
+  "feel": {
+    "note": "Union Yards: blunt and heavy. A slow, well-damped spring drawn on twos, so the head answers late and arrives without a wobble; the radiators and the drive follow after. Mode shifts take nine tenths of a second.",
+    "hz": 2.0,
+    "damping": 0.8,
+    "hold": 2,
+    "stick": 0.2,
+    "turnFull": 1.6,
+    "accelFull": 100,
+    "modeMs": 900,
+    "settle": 0
+  },
+  "parts": [
+    {
+      "id": "head",
+      "note": "The hammer head with its cutters, crusher and side gun drums: the most mass forward of the braces. Pushes a pixel forward speeding up and settles back slowing down, swings a pixel out of a turn, knocks on a hit and two on a rock. Signature, mining: drawn back a pixel, it drives two pixels into the rock and back on a steady stroke. Cruise, warp and parked: drawn back a pixel onto its braces. Side puffs from the drum faces.",
+      "rects": [[0, 0, 71, 22]],
+      "z": 2,
+      "pivot": [36, 23],
+      "max": 2,
+      "lagMs": 120,
+      "surge": { "dy": -1 },
+      "brake": { "dy": 1 },
+      "turn": { "dx": -1 },
+      "hit": 1,
+      "bump": 2,
+      "modes": {
+        "warp": { "dy": 1 },
+        "mining": { "dy": 1, "pulse": { "move": { "dy": -2 }, "periodMs": 700 } },
+        "cruise": { "dy": 1 },
+        "park": { "dy": 1 }
+      },
+      "vents": [
+        { "at": [0, 15], "dir": "left", "size": 2 },
+        { "at": [71, 15], "dir": "right", "size": 2 }
+      ]
+    },
+    {
+      "id": "braces",
+      "note": "The braces from the spine to the head: they ride the head and telescope along its stroke, so the head never parts from the ship.",
+      "rects": [[19, 23, 52, 30]],
+      "with": "head",
+      "z": 1,
+      "gap": "stretch"
+    },
+    {
+      "id": "wingL",
+      "note": "The port radiator wing (a side gun rides it): running hot it opens a pixel outward to shed heat and knocks on a hit. A side puff from its face.",
+      "rects": [[15, 43, 26, 62]],
+      "mirror": "wingR",
+      "lagMs": 200,
+      "z": 1,
+      "pivot": [26, 52],
+      "max": 1,
+      "gap": "stretch",
+      "heat": { "dx": -1 },
+      "hit": 1,
+      "vents": [{ "at": [15, 50], "dir": "left", "size": 1 }]
+    },
+    {
+      "id": "bells",
+      "note": "The six stern bells: their mouths open a pixel on a burn and they kick back a pixel on a boost.",
+      "rects": [[12, 88, 59, 93]],
+      "lagMs": 60,
+      "z": 1,
+      "pivot": [36, 88],
+      "max": 1,
+      "gap": "stretch",
+      "flareRows": 2,
+      "surge": { "flare": 1 },
+      "boost": { "dy": 1 }
+    }
+  ]
+}

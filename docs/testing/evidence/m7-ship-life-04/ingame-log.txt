@@ -1,0 +1,27 @@
+breaker (enemy.red-wake.breaker flies hull.ragline.chimera), 12 crops:
+  0: tick 133, enemy.instance.1 (hull.ragline.chimera) 104 px off, hull 3000000, shield 220000
+  1: tick 144, enemy.instance.1 (hull.ragline.chimera) 104 px off, hull 3000000, shield 220000
+  2: tick 149, enemy.instance.1 (hull.ragline.chimera) 105 px off, hull 3000000, shield 220000
+  3: tick 155, enemy.instance.1 (hull.ragline.chimera) 106 px off, hull 3000000, shield 220000
+  4: tick 159, enemy.instance.1 (hull.ragline.chimera) 106 px off, hull 3000000, shield 220000
+  5: tick 164, enemy.instance.1 (hull.ragline.chimera) 107 px off, hull 3000000, shield 220000
+  6: tick 171, enemy.instance.1 (hull.ragline.chimera) 109 px off, hull 3000000, shield 220000
+  7: tick 175, enemy.instance.1 (hull.ragline.chimera) 110 px off, hull 3000000, shield 220000
+  8: tick 180, enemy.instance.1 (hull.ragline.chimera) 111 px off, hull 3000000, shield 220000
+  9: tick 185, enemy.instance.1 (hull.ragline.chimera) 112 px off, hull 3000000, shield 220000
+  10: tick 191, enemy.instance.1 (hull.ragline.chimera) 114 px off, hull 3000000, shield 220000
+  11: tick 197, enemy.instance.1 (hull.ragline.chimera) 116 px off, hull 3000000, shield 220000
+shield-frigate (enemy.helix.shield-frigate flies hull.helix.bastion), 12 crops:
+  0: tick 129, enemy.instance.1 (hull.helix.bastion) 119 px off, hull 520000, shield 360000
+  1: tick 139, enemy.instance.1 (hull.helix.bastion) 119 px off, hull 520000, shield 360000
+  2: tick 143, enemy.instance.1 (hull.helix.bastion) 119 px off, hull 520000, shield 360000
+  3: tick 148, enemy.instance.1 (hull.helix.bastion) 120 px off, hull 520000, shield 360000
+  4: tick 154, enemy.instance.1 (hull.helix.bastion) 122 px off, hull 520000, shield 360000
+  5: tick 160, enemy.instance.1 (hull.helix.bastion) 123 px off, hull 520000, shield 360000
+  6: tick 165, enemy.instance.1 (hull.helix.bastion) 124 px off, hull 520000, shield 360000
+  7: tick 171, enemy.instance.1 (hull.helix.bastion) 125 px off, hull 520000, shield 360000
+  8: tick 178, enemy.instance.1 (hull.helix.bastion) 127 px off, hull 520000, shield 360000
+  9: tick 184, enemy.instance.1 (hull.helix.bastion) 129 px off, hull 520000, shield 360000
+  10: tick 189, enemy.instance.1 (hull.helix.bastion) 130 px off, hull 520000, shield 360000
+  11: tick 195, enemy.instance.1 (hull.helix.bastion) 132 px off, hull 520000, shield 360000
+console errors: none

@@ -252,11 +252,89 @@ inside it): the four new hulls have no piece that comes away; the Shade nacelle'
 engine's flange were added to their parts after the check found them left behind. A few single-pixel notches remain
 where a part leans or slides (listed in the evidence README); the Osprey's seams opening on a stop and in its parked
 breath are the Tessel design.
+## 4d. The ten heavy hulls (M7-SHIP-LIFE-04, built, candidate)
+
+Written in the v2 vocabulary from the start (manifests in `art/recipes/ship-life/`): parts cut from each hull recipe,
+the maker's feel, modes, vents on the parts' own pixels, and one signature move that only that hull makes. Every main
+mount sits on the core; every gun and tool rides the part it is seated on. Heavy means heavy: slow springs, long lags,
+and big parts that answer one after another down the ship. Built in the order hostiles fly them (the Breaker, the
+Helix arcshell frigate), then by price. Evidence: `docs/testing/evidence/m7-ship-life-04/`.
+
+- **Chimera** (Ragline, Red Wake: Kade's Breaker in chapter 3). Parts: two harpoon launchers on their booms (port long,
+  starboard short), the ram spike, the cable reel, the hauled rock on its chains, the trophy hide, the offset
+  auxiliary engine. Feel: a soft, barely damped spring on twos; the short boom answers first, the long one and its reel
+  last, so the two sides never agree. Modes: the booms fold in for warp, docking and cruise; mining, the harpoons reach
+  and the reel pays out; scanning, the heads sweep like sights; parked, the rock settles. **Signature (combat): the
+  harpoons run out on their booms and cock in turn, the short starboard one first and the long port one 400 ms later,
+  the reel paying cable out in step with the port harpoon, and the ram runs out for the charge.** Why: a monster
+  hunter's weapons are its harpoons; a scrapyard boss whose two sides were built by different hands should never move
+  as one.
+- **Bastion** (Helix Forge defence frigate, the arcshell frigate in Kepler). Parts: the shield projector arc, the outer
+  edge of each of the three stepped armour tiers a side (the batteries ride them), four engine bells. Feel: stiff, fully
+  damped, on threes, a sticky pixel; no overshoot. Modes: the arc's horns sweep back for warp, docking and cruise;
+  the second tier opens a pixel as heat climbs. **Signature (combat): the shield wall locks. The tiers step out bow to
+  stern a fifth of a second apart (one pixel, then two, then two) and the projector horns rise to throw the shield.**
+  Why: a Helix shield ship goes to battle stations by the clock, plate by plate; the player reads "it is closing up"
+  before the shield takes the first shot.
+- **Dredger** (Union Works deep miner). Parts: three cutters on the forward rig, two outrigger ore hoppers, two banks of
+  three thrusters. Feel: a slow, soft spring on twos with a sticky pixel; the hoppers swing a pixel too far and clunk
+  back. Modes: mining, the hoppers brace a pixel out; parked, they settle on their struts; cargo sags them.
+  **Signature (mining): the cutters work like a bank of pistons, each driving a pixel into the rock and pounding a
+  pixel more on a 0.4 s beat, rolling port, centre, starboard.** Why: three cutters on one rig share the load in turn,
+  the way a real face cutter does, so the rig never stalls.
+- **Atlas** (Klykk heavy hauler). Parts: the fore container stack on its telescoping neck, two aft stacks with their
+  engines on steel arms and clamp jaws. Feel: a firm, well-damped spring on fours with a very sticky pixel, so every
+  move is a notch; the three arms answer a fifth of a second apart. Modes: the stacks draw in behind the core for
+  cruise, combat and warp (two notches); mining, the fore stack ratchets the tools onto the rock a notch at a time;
+  parked, the aft stacks settle a notch. **Signature (docked): the arms ratchet the stacks out to the station's cranes
+  one after another, fore two notches forward, then port, then starboard, two notches out; leaving, they ratchet
+  back.** Why: Atlas exists to hand containers over; a Klykk ratchet arm makes the handover something you can see.
+- **Specter** (Helix Forge stealth frigate). Parts: the outer flanks of the two lower plate layers (the recessed guns
+  and side nacelles on them), the centre drive. Feel: stiff, fully damped, on threes; the stern layer first and the
+  middle layer a sixth of a second after. **Signature (running silent): cruising, parked, scanning, docking and through
+  a jump the outer plates slide a pixel in over the step faces, hiding the guns and drawing in the outline; in a fight
+  they slide back out and the guns are bare.** Why: a stealth ship's job is a small signature until it chooses to
+  fight; the change of outline is the tell.
+- **Hammerhead** (Union heavy driller). Parts: the hammer head (four cutters, the crusher, the side gun drums), the
+  braces that carry it, two radiator wings, the six-bell stern drive. Feel: a slow, well-damped spring on twos. Modes:
+  the head draws back a pixel onto its braces for cruise, warp and parking; the radiator wings open a pixel as heat
+  climbs. **Signature (mining): it hammers. Drawn back a pixel, the whole head drives two pixels into the rock and back
+  on a steady 0.7 s stroke, the braces telescoping under it.** Why: the name and the shape; a pile driver breaks stone
+  that a cutter skates on.
+- **Hearth** (Glubbi furnace hauler). Parts: two intake scoops on their pipe necks, two coolant vessels beside the
+  furnace, two swept radiator fins, the stern bells. Feel: a soft, slow, lightly damped spring that eases out and
+  settles a little past. Modes: mining, the scoops reach a pixel into the stream; hot, the vessels hold swollen and the
+  fins open; a full hold bulges the vessels. **Signature (mining): it breathes with its furnace. The coolant vessels
+  swell a pixel each way and relax on the furnace's slow 1.6 s beat, port and starboard a quarter beat apart.** Why:
+  Glubbi ships swell and relax; a furnace hauler's coolant is what works hardest while it refines.
+- **Nomad** (Vela deep-range surveyor). Parts: two survey masts, two small cutters on their yokes, two long cargo pods
+  on rail clamps, four stern bells. Feel: Vela precision at a heavy size, one crisp pixel past, the pods late. Modes:
+  mining, the cutters push onto the rock; the pods slide a pixel aft on their rails under thrust and with a full hold,
+  and settle there parked. **Signature (scanning): it measures. The masts telescope a pixel out and lean apart like
+  the jaws of a caliper, then step a second pixel out and back in turn, port then starboard, taking the baseline.**
+  Why: a surveyor ranges with two sensors a known distance apart; the moving baseline is how it measures.
+- **Reliquary** (Meridian Legacy relic ship). Parts: two free-floating outer slabs (side guns on them), two inner slabs
+  standing on the ring, a loose shard, the aft monolith with its light seam. Feel: slow, soft, well damped; the free
+  pieces drift late and never snap. Modes: the outer slabs draw in close for a jump or a dock; they and the shard drift
+  a pixel out of turns and slides. **Signature (scanning): it listens with its whole body. The floating slabs part a
+  pixel and breathe a second pixel apart and back, the inner slabs lean open, the shard drifts out and the aft monolith
+  opens along its light seam.** Why: Meridian hulls are separate pieces held by a field; listening, the field loosens.
+- **Titan** (Union strip miner, the biggest in the yards). Parts: the rotary cutter drum on its yokes (its cutters,
+  side guns and four mining tools), six ore hoppers in three tiers either side of the conveyor spine, eight stern
+  bells. Feel: the slowest spring in the yards; the drum answers late. **Signature (mining): it is a production line.
+  The drum runs two pixels out on its yokes to the face, and the ore marches aft down the line: the fore hoppers kick
+  a pixel aft, then the middle, then the stern pair, a fifth of a second apart, over and over, like buckets on a bucket
+  line.** Why: the Titan is a factory; you should see the ore move through it.
+
+Cues these hulls would use that the scene does not give yet (left unwired, listed in NEXT): hostiles get only speed,
+turn, hit, damage stage, cruise and combat (attacking), so on the Breaker and the arcshell frigate the reel's missile
+jerk, gun recoil, the Arcshell refill (the Bastion arc), heat (the Bastion's middle tier) and cargo do nothing in game
+yet; on the player's hulls they all work. There is no target-lock cue for a hull to answer when it is targeted.
 
 ## 5. Audit: what each hull has today
 
 Rows marked "life" are cut into moving parts (manifests in `art/recipes/ship-life/`; the Kestrel, Needle, Manta and
-Taproot in §4, the rest in §4b and §4c); the rest still have only what follows. Today every hull gets its family's generic nozzle travel, lamp blink and 1 px recoil from
+Taproot in §4, the rest in §4b, §4c and §4d); the rest still have only what follows. Today every hull gets its family's generic nozzle travel, lamp blink and 1 px recoil from
 `art/recipes/ship-anim.json`, the plume, brake ports and scorch from `ship-fx.ts`, and an R2b signature piece from
 `ship-magic.ts`. Only four hulls have bespoke pose parts, and those are whole pre-baked pose frames.
 
@@ -277,16 +355,16 @@ Taproot in §4, the rest in §4b and §4c); the rest still have only what follow
 | Wasp | Helix | M | life: spike, mandibles, blades, flats, outer blades, nozzles (v2, M7-SHIP-LIFE-03) | seam |
 | Tern | Helix | M | life: gun heads, sponsons, flanks, thrusters (v2, M7-SHIP-LIFE-03) | seam |
 | Manta | Pelagi | M | wingtip (stretch, thrust, brake, hit, idle), tail (thrust, dock, hit, loose, idle) | spots |
-| Dredger | Union | H | none | stone |
-| Atlas | Klykk | H | none | stone |
-| Hammerhead | Union | H | none | stone |
-| Hearth | Glubbi | H | none | stone |
-| Titan | Union | H | none | stone |
-| Specter | Helix | H | none | seam |
-| Bastion | Helix | H | none | seam |
-| Nomad | Vela | H | none | seam |
-| Chimera | Ragline | H | none | stone |
-| Reliquary | Meridian | H | none | ring |
+| Dredger | Union | H | life (§4d): cutters, hoppers, thruster banks | stone |
+| Atlas | Klykk | H | life (§4d): fore stack and neck, aft stacks, arms and jaws | stone |
+| Hammerhead | Union | H | life (§4d): hammer head, braces, radiator wings, bells | stone |
+| Hearth | Glubbi | H | life (§4d): scoops and necks, coolant vessels, fins, bells | stone |
+| Titan | Union | H | life (§4d): drum, six hoppers, bells | stone |
+| Specter | Helix | H | life (§4d): lower plate flanks, drive | seam |
+| Bastion | Helix | H | life (§4d): projector arc, six armour tier edges, four bells | seam |
+| Nomad | Vela | H | life (§4d): masts, cutters, pods and rails, bells | seam |
+| Chimera | Ragline | H | life (§4d): harpoons and booms, ram, reel, rock, trophy, aux engine | stone |
+| Reliquary | Meridian | H | life (§4d): floating slabs, inner slabs, shard, aft monolith | ring |
 | Leviathan | Helix | C | none | seam |
 | Forge Ark | Union | C | none | stone |
 | Mothership | Tessel | C | none | ring |
@@ -358,6 +436,12 @@ hulls are a separate ticket; the six capitals remain.
 Suggested order: the starter ships first (Kestrel, Burro, Needle, Pipit), then one hull per maker to set its
 character, then the rest maker by maker. The 10 species concepts and enemy ships can reuse the same parts when they
 become hulls.
+
+Progress (2026-12-10): the four showcase hulls, the second eight (§4b), and the ten heavy hulls (§4d, M7-SHIP-LIFE-04,
+written in the v2 vocabulary with a signature move each) are built, all candidate. For the heavies,
+`tools/qa/ship-life-sheet.ts` now counts cracks (hull pixels that open with hull on both sides), and short stretching
+riders at joints (a boom, a brace, a clamp jaw, a chute lip) keep a moving part attached. Still to come: the remaining mediums (Mole, Sifter, Shade, Tern, in hand separately) and the
+six capitals.
 
 ## 7. Player-facing words
 

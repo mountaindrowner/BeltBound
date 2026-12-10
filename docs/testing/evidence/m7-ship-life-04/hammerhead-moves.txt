@@ -1,0 +1,46 @@
+hull.union.hammerhead: 6 parts (core, braces, wingL, wingR, bells, head), pad 2 px, 4 vents, mode shift 900 ms, settle 0 px
+rest pose vs atlas sprite: identical
+continuous / rest: rest
+continuous / accelerating: braces dy-1; bells flare+1; head dy-1
+continuous / braking: no part answers on this ship
+continuous / turn left: braces dx+1; head dx+1
+continuous / turn right: braces dx-1; head dx-1
+continuous / vectoring: braces dx-1 dy-1; bells flare+1; head dx-1 dy-1 CRACKS 3
+continuous / strafe right: rest; puffs 2 px
+continuous / heat 70: wingL dx-1; wingR dx+1
+continuous / heat shimmer: wingL dx-1; wingR dx+1
+continuous / hold full: no part answers on this ship
+continuous / arcshell refill: no part answers on this ship
+continuous / damaged: no part answers on this ship
+modes / cruise: bells flare+1 [mode cruise]
+modes / combat settle: no part answers on this ship
+modes / combat: no part answers on this ship
+modes / mining: braces dy+1; head dy+1 [mode mining]
+modes / mining pulse: braces dy-1; head dy-1 [mode mining]
+modes / scan: no part answers on this ship
+modes / dock: no part answers on this ship
+modes / warp: braces dy+1; head dy+1 [mode warp]
+modes / warp unfolding: no part answers on this ship
+modes / park: braces dy+1; head dy+1 [mode park]
+reflexes / recoil: no part answers on this ship
+reflexes / missile: no part answers on this ship
+reflexes / hit: no part answers on this ship
+reflexes / near miss: no part answers on this ship
+reflexes / rock shudder: braces dy+1; head dy+1
+reflexes / cast: no part answers on this ship
+reflexes / dodge right: rest; puffs 2 px
+reflexes / boost: no part answers on this ship
+reflexes / shell breaks: braces dx-2; head dx-2
+puffs / strafe puffs: rest; puffs 3 px
+puffs / turn start: rest; puffs 3 px
+puffs / retro: braces dy-1; bells flare+1; head dy-1
+puffs / venting: rest; puffs 4 px
+puffs / ready click: rest; puffs 4 px
+reduce motion combat: rest
+reduce motion mining: braces dy+1; head dy+1
+reduce motion scan: rest
+reduce motion dock: rest
+reduce motion modes: no swing past the mark; 4 of 4 modes equal the full-motion settled frame (the rest differ by a pulse)
+reduce motion reflexes: at most 1 px
+reduce motion puffs: kept (9 pixels at most)
+cracks (hull pixels opened with hull on both sides): moments 3, tour none

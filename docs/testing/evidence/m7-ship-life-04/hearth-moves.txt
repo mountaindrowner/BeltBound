@@ -1,0 +1,46 @@
+hull.glubbi.hearth: 10 parts (core, neckL, neckR, vesselL, vesselR, finL, finR, bells, scoopL, scoopR), pad 2 px, 6 vents, mode shift 1000 ms, settle 0.6 px
+rest pose vs atlas sprite: identical
+continuous / rest: rest
+continuous / accelerating: bells flare+1
+continuous / braking: no part answers on this ship
+continuous / turn left: neckL lean-1; scoopL lean-1
+continuous / turn right: neckL lean+1; scoopL lean+1
+continuous / vectoring: neckL lean+1; bells flare+1; scoopL lean+1
+continuous / strafe right: rest; puffs 3 px
+continuous / heat 70: vesselL flare+1; finL dx-1; finR dx+1
+continuous / heat shimmer: vesselL flare+1; vesselR flare+1; finL dx-1; finR dx+1
+continuous / hold full: vesselL flare+1; vesselR flare+1
+continuous / arcshell refill: no part answers on this ship
+continuous / damaged: no part answers on this ship
+modes / cruise: bells flare+1 [mode cruise]
+modes / combat settle: no part answers on this ship
+modes / combat: no part answers on this ship
+modes / mining: neckL dy-1; neckR dy-1; vesselL flare+1; vesselR flare+1; scoopL dy-1; scoopR dy-1 [mode mining]
+modes / mining pulse: neckL dy-1; neckR dy-1; vesselR flare+1; scoopL dy-1; scoopR dy-1 [mode mining]
+modes / scan: no part answers on this ship
+modes / dock: no part answers on this ship
+modes / warp: no part answers on this ship
+modes / warp unfolding: no part answers on this ship
+modes / park: no part answers on this ship
+reflexes / recoil: no part answers on this ship
+reflexes / missile: no part answers on this ship
+reflexes / hit: neckL dx-1; vesselL dx-1; scoopL dx-1
+reflexes / near miss: no part answers on this ship
+reflexes / rock shudder: no part answers on this ship
+reflexes / cast: no part answers on this ship
+reflexes / dodge right: rest; puffs 3 px
+reflexes / boost: bells dy+1
+reflexes / shell breaks: neckL dx-1; vesselL dx-1; scoopL dx-1
+puffs / strafe puffs: rest; puffs 4 px
+puffs / turn start: rest; puffs 4 px
+puffs / retro: bells flare+1
+puffs / venting: rest; puffs 6 px
+puffs / ready click: rest; puffs 6 px
+reduce motion combat: rest
+reduce motion mining: neckL dy-1; neckR dy-1; scoopL dy-1; scoopR dy-1
+reduce motion scan: rest
+reduce motion dock: rest
+reduce motion modes: no swing past the mark; 3 of 4 modes equal the full-motion settled frame (the rest differ by a pulse)
+reduce motion reflexes: at most 1 px
+reduce motion puffs: kept (12 pixels at most)
+cracks (hull pixels opened with hull on both sides): moments 0, tour none

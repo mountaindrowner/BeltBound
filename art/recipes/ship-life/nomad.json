@@ -1,0 +1,92 @@
+{
+  "note": "Nomad (Vela Dynamics deep-range surveyor) ship life, M7-SHIP-LIFE-04 (v2 vocabulary, docs/design/ship-life/motion-vocabulary.md). The surveyor cut into its own parts from its hull recipe: the two survey masts, the two small cutters on their yokes (a mining tool on each), the two long cargo pods with the rails that hold them, and the four stern bells; the prow, the habitat ring, the spine, the ward lens and both main mounts are the core. Signature: it measures. Scanning, the two survey masts telescope a pixel out and lean apart like the jaws of a caliper, then step out a second pixel in turn, port then starboard, taking the baseline; a jump draws them home. Moves are whole pixels at full strength; y runs toward the stern. Candidate art until the owner approves it.",
+  "approval": "candidate",
+  "hull": "hull.vela.nomad",
+  "feel": {
+    "note": "Vela Dynamics, at a heavy size: precise, a stiff spring that clicks to its pixel with one quick overshoot, but slower than the couriers, and the long pods answer late. Drawn on ones; mode shifts click over in half a second with one crisp pixel past.",
+    "hz": 4,
+    "damping": 0.5,
+    "hold": 1,
+    "stick": 0.1,
+    "turnFull": 2.0,
+    "accelFull": 140,
+    "modeMs": 500,
+    "settle": 0.7
+  },
+  "parts": [
+    {
+      "id": "mastL",
+      "note": "The port survey mast. Signature, scanning: it telescopes a pixel out and leans outward from its root like a caliper jaw, then steps a second pixel out and back to take the baseline, the starboard mast a third of a second after. Leans out of a turn; knocks on a hit.",
+      "rects": [[19, 3, 23, 20]],
+      "mirror": "mastR",
+      "mirrorLagMs": 300,
+      "lagMs": 100,
+      "z": 2,
+      "pivot": [21, 21],
+      "max": 2,
+      "gap": "stretch",
+      "turn": { "lean": 1 },
+      "hit": 1,
+      "modes": {
+        "scan": { "dy": -1, "lean": 1, "pulse": { "move": { "dy": -1 }, "periodMs": 1200 } }
+      },
+      "vents": [{ "at": [20, 7], "dir": "left", "size": 1 }]
+    },
+    {
+      "id": "cutterL",
+      "note": "The port cutter on its yoke (a mining tool rides it): mining, it pushes a pixel onto the rock; it knocks on a hit and a rock.",
+      "rects": [[13, 14, 18, 22]],
+      "mirror": "cutterR",
+      "mirrorLagMs": 120,
+      "lagMs": 60,
+      "z": 2,
+      "pivot": [16, 22],
+      "max": 1,
+      "gap": "stretch",
+      "hit": 1,
+      "bump": 1,
+      "modes": {
+        "mining": { "dy": -1 }
+      }
+    },
+    {
+      "id": "railL",
+      "note": "The port pod's rail clamp: it rides the pod and stretches, so the pod never leaves its rail.",
+      "rects": [[23, 48, 25, 49]],
+      "mirror": "railR",
+      "with": "podL",
+      "z": 1,
+      "gap": "stretch"
+    },
+    {
+      "id": "podL",
+      "note": "The long port cargo pod: the most mass aft, so it answers late. It slides a pixel back on its rail speeding up, a full hold rides it a pixel aft on the rail and it settles there parked; too heavy to knock, it shrugs off hits. A side puff from its flank.",
+      "rects": [[17, 49, 22, 82], [23, 50, 25, 82]],
+      "mirror": "podR",
+      "mirrorLagMs": 80,
+      "lagMs": 250,
+      "z": 1,
+      "pivot": [21, 66],
+      "max": 1,
+      "surge": { "dy": 1 },
+      "cargo": { "dy": 1 },
+      "modes": {
+        "park": { "dy": 1 }
+      },
+      "vents": [{ "at": [17, 60], "dir": "left", "size": 1 }]
+    },
+    {
+      "id": "bells",
+      "note": "The four stern bells: their mouths open a pixel on a burn and they kick back a pixel on a boost.",
+      "rects": [[12, 90, 47, 95]],
+      "lagMs": 40,
+      "z": 1,
+      "pivot": [30, 90],
+      "max": 1,
+      "gap": "stretch",
+      "flareRows": 2,
+      "surge": { "flare": 1 },
+      "boost": { "dy": 1 }
+    }
+  ]
+}

@@ -1,0 +1,86 @@
+{
+  "note": "Dredger (Union Works deep miner) ship life, M7-SHIP-LIFE-04 (v2 vocabulary, docs/design/ship-life/motion-vocabulary.md). The miner cut into its own parts from its hull recipe: the three heavy cutters on the forward rig, the two outrigger ore hoppers and the two banks of three thrusters; the rig, hold, stern block, ward stone and both main mounts are the core. Signature: the cutters work like pistons. Mining, each cutter drives a pixel forward and pounds a pixel more and back, port, centre, starboard in turn, so the bite rolls across the rig, while the hoppers brace out to take the ore. Moves are whole pixels at full strength; y runs toward the stern. Candidate art until the owner approves it.",
+  "approval": "candidate",
+  "hull": "hull.union.dredger",
+  "feel": {
+    "note": "Union Works, a heavy miner: a slow, soft spring drawn on twos with a sticky pixel, so the hoppers arrive late, swing a pixel too far and clunk back. Mode shifts take most of a second and swing a pixel past.",
+    "hz": 1.7,
+    "damping": 0.32,
+    "hold": 2,
+    "stick": 0.15,
+    "turnFull": 1.6,
+    "accelFull": 100,
+    "modeMs": 900,
+    "settle": 0.6
+  },
+  "parts": [
+    {
+      "id": "cutterL",
+      "note": "The port cutter on the rig (a mining tool rides it). Signature, mining: it drives a pixel forward and pounds a pixel more and back, first of the three. It rings on a rock. A retro puff from its housing.",
+      "rects": [[7, 4, 16, 13]],
+      "mirror": "cutterR",
+      "mirrorLagMs": 260,
+      "z": 1,
+      "pivot": [12, 14],
+      "max": 2,
+      "gap": "stretch",
+      "bump": 1,
+      "modes": { "mining": { "dy": -1, "pulse": { "move": { "dy": -1 }, "periodMs": 400 } } },
+      "vents": [{ "at": [11, 4], "dir": "fore", "size": 1 }]
+    },
+    {
+      "id": "cutterC",
+      "note": "The centre cutter with the stone cradle (the bow tool and the beam ride it): as the side ones, between them in the roll. A retro puff from its tip.",
+      "rects": [[27, 1, 36, 13]],
+      "lagMs": 130,
+      "z": 1,
+      "pivot": [32, 14],
+      "max": 2,
+      "gap": "stretch",
+      "bump": 1,
+      "modes": { "mining": { "dy": -1, "pulse": { "move": { "dy": -1 }, "periodMs": 400 } } },
+      "vents": [{ "at": [31, 1], "dir": "fore", "size": 1 }]
+    },
+    {
+      "id": "hopperL",
+      "note": "The port ore hopper on its three struts (the side guns ride it): heavy with ore, so it answers late. Pushes a pixel forward speeding up and back slowing down, swings out of a turn, rolls away from a slide, sags a pixel as the hold fills, knocks on a hit and a rock; badly damaged it hangs off its struts. Mining, it braces a pixel out to take the ore; parked, it settles on its struts. Side puffs fore and aft on its outer face.",
+      "rects": [[3, 24, 15, 59]],
+      "mirror": "hopperR",
+      "mirrorLagMs": 80,
+      "lagMs": 200,
+      "z": 1,
+      "pivot": [9, 42],
+      "max": 2,
+      "gap": "stretch",
+      "surge": { "dy": -1 },
+      "brake": { "dy": 1 },
+      "turn": { "dx": -1 },
+      "strafe": { "dx": -1 },
+      "cargo": { "dy": 1 },
+      "damage": { "dy": 1 },
+      "hit": 1,
+      "bump": 1,
+      "modes": {
+        "mining": { "dx": -1 },
+        "park": { "dy": 1 }
+      },
+      "vents": [
+        { "at": [3, 30], "dir": "left", "size": 2 },
+        { "at": [3, 52], "dir": "left", "size": 2 }
+      ]
+    },
+    {
+      "id": "bellsL",
+      "note": "The port bank of three thrusters: they gimbal together a pixel toward a turn under thrust (the mouths swing from the stern block) and kick back on a boost.",
+      "rects": [[6, 77, 29, 81]],
+      "mirror": "bellsR",
+      "lagMs": 40,
+      "z": 1,
+      "pivot": [17, 76],
+      "max": 1,
+      "gap": "stretch",
+      "vector": { "lean": 1 },
+      "boost": { "dy": 1 }
+    }
+  ]
+}

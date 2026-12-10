@@ -1,0 +1,92 @@
+{
+  "note": "Hearth (Glubbi Collective furnace hauler) ship life, M7-SHIP-LIFE-04 (v2 vocabulary, docs/design/ship-life/motion-vocabulary.md). The hauler cut into its own parts from its hull recipe: the two intake scoops on their pipe necks (a mining tool and a side gun on each), the two coolant vessels either side of the furnace (a gun on each), the two swept radiator fins, and the stern bells; the fore dome, the furnace, the spine and both main mounts are the core. Signature: it breathes with its furnace. Mining, the scoops reach a pixel into the stream and the coolant vessels swell a pixel each way and relax on the furnace's slow beat, port and starboard a quarter beat apart; running hot they stay swollen and the fins open. Moves are whole pixels at full strength; y runs toward the stern. Candidate art until the owner approves it.",
+  "approval": "candidate",
+  "hull": "hull.glubbi.hearth",
+  "feel": {
+    "note": "Glubbi: swelling and relaxing. A soft, slow, lightly damped spring drawn on twos with little stick, so a part eases out, swings a touch past and eases back; mode shifts take a second and settle a little past the mark.",
+    "hz": 1.4,
+    "damping": 0.45,
+    "hold": 2,
+    "stick": 0.1,
+    "turnFull": 1.6,
+    "accelFull": 100,
+    "modeMs": 1000,
+    "settle": 0.6
+  },
+  "parts": [
+    {
+      "id": "scoopL",
+      "note": "The port intake scoop (its mining tool and side gun ride it), on its pipe neck: leans out of a turn from the neck's root and knocks on a hit or a rock. Mining: it reaches a pixel forward into the stream, the starboard one a little after.",
+      "rects": [[3, 4, 21, 17]],
+      "mirror": "scoopR",
+      "mirrorLagMs": 300,
+      "lagMs": 150,
+      "z": 2,
+      "pivot": [12, 33],
+      "max": 1,
+      "gap": "stretch",
+      "turn": { "lean": 1 },
+      "hit": 1,
+      "bump": 1,
+      "modes": {
+        "mining": { "dy": -1 }
+      },
+      "vents": [{ "at": [3, 5], "dir": "left", "size": 1 }]
+    },
+    {
+      "id": "neckL",
+      "note": "The port scoop's pipe neck: rides the scoop and stretches with it, so the scoop never comes off its pipe.",
+      "rects": [[8, 18, 22, 32]],
+      "mirror": "neckR",
+      "with": "scoopL",
+      "z": 1,
+      "gap": "stretch"
+    },
+    {
+      "id": "vesselL",
+      "note": "The port coolant vessel beside the furnace (a gun rides it). Signature: mining, it swells a pixel each way and relaxes on the furnace's slow beat, the starboard one a quarter beat later; running hot it holds swollen; on a full hold it bulges. A side puff from its wall.",
+      "rects": [[5, 34, 24, 47]],
+      "mirror": "vesselR",
+      "mirrorLagMs": 400,
+      "lagMs": 200,
+      "z": 1,
+      "pivot": [15, 41],
+      "max": 2,
+      "gap": "stretch",
+      "heat": { "flare": 1 },
+      "cargo": { "flare": 1 },
+      "hit": 1,
+      "modes": {
+        "mining": { "pulse": { "move": { "flare": 1 }, "periodMs": 1600 } }
+      },
+      "vents": [{ "at": [5, 42], "dir": "left", "size": 2 }]
+    },
+    {
+      "id": "finL",
+      "note": "The port swept radiator fin (a utility mount rides it): running hot it opens a pixel outward to shed heat, and it knocks on a hit. A side puff from its edge.",
+      "rects": [[2, 51, 15, 78]],
+      "mirror": "finR",
+      "lagMs": 300,
+      "z": 1,
+      "pivot": [15, 64],
+      "max": 1,
+      "gap": "stretch",
+      "heat": { "dx": -1 },
+      "hit": 1,
+      "vents": [{ "at": [2, 56], "dir": "left", "size": 1 }]
+    },
+    {
+      "id": "bells",
+      "note": "The stern bells: their mouths open a pixel on a burn and they kick back a pixel on a boost.",
+      "rects": [[11, 86, 60, 91]],
+      "lagMs": 80,
+      "z": 1,
+      "pivot": [36, 86],
+      "max": 1,
+      "gap": "stretch",
+      "flareRows": 2,
+      "surge": { "flare": 1 },
+      "boost": { "dy": 1 }
+    }
+  ]
+}
