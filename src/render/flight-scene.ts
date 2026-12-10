@@ -69,6 +69,7 @@ import { magicLook, magicSheet } from './ship-magic.ts';
 import { ChordFx, type ChordSink } from './chord-fx.ts';
 import { rippleWard, sunseedOf } from '../domain/sigils.ts';
 import { bubbleAxes, impactSize, patternFor, rimPoint } from './shield-look.ts';
+import { hostileLifeCues, hostileLifeMemory, type HostileLifeMemory } from './hostile-life.ts';
 
 /** Pixels of sky-body rendering per frame, shared by every living body in the sector (see docs/testing/evidence/performance.md). */
 const SKY_BUDGET = 6_000;
@@ -229,6 +230,15 @@ export class FlightScene extends Phaser.Scene {
   private fx!: ShipFxLayer;
   private playerFx: ShipFx | null = null;
   private readonly hostileFx = new Map<string, DrivenFx>();
+  /**
+   * M7-SHIP-LIFE-POLISH: each hostile's ship life memory (its shield last frame, the refill hold), the hostiles that
+   * launched a missile since their last frame, and the tick each last drew a bolt leaving its gun (its recoil, once).
+   */
+  private readonly hostileLife = new Map<string, HostileLifeMemory>();
+  private readonly hostileLaunched = new Set<string>();
+  private readonly hostileBoltTick = new Map<string, number>();
+  /** QA (M7-SHIP-LIFE-POLISH): per hostile, the recoils and launches its parts took and whether it is refilling now. */
+  private readonly hostileLifeQa = new Map<string, { recoils: number; launches: number; charging: boolean }>();
   /** Magitech R3: our violet fire on convoy freighters and hired escorts, and on civilian lane traffic (no glint). */
   private readonly allyFx = new Map<string, DrivenFx>();
   private readonly escortFx = new Map<string, DrivenFx>();
@@ -467,6 +477,10 @@ export class FlightScene extends Phaser.Scene {
     this.pendingFragments = [];
     this.playerFx = null;
     this.hostileFx.clear();
+    this.hostileLife.clear();
+    this.hostileLaunched.clear();
+    this.hostileBoltTick.clear();
+    this.hostileLifeQa.clear();
     this.allyFx.clear();
     this.escortFx.clear();
     this.trafficFx = [];
@@ -1003,6 +1017,10 @@ export class FlightScene extends Phaser.Scene {
       this.hostileSprites.delete(id);
       this.hostileFx.get(id)?.fx.destroy();
       this.hostileFx.delete(id);
+      this.hostileLife.delete(id);
+      this.hostileLaunched.delete(id);
+      this.hostileBoltTick.delete(id);
+      this.hostileLifeQa.delete(id);
     }
   }
 
@@ -1036,11 +1054,47 @@ export class FlightScene extends Phaser.Scene {
       reducedMotion: this.deps.reducedMotion(),
       alpha: 1,
       hitFrom: paused ? null : hitFrom,
-      // Ship life v2: a raider on the attack has its weapons hot (M7-SHIP-LIFE-V2).
-      life: { speedShare: share, combat: enemy.mode === 'attack' },
+      // Ship life v2: a raider on the attack has its weapons hot (M7-SHIP-LIFE-V2); M7-SHIP-LIFE-POLISH: its Arcshell
+      // refilling or breaking and its missile launches too (src/render/hostile-life.ts; no heat or hold to read).
+      life: this.hostileCues(enemy, share, dead, paused, dt),
     });
     applyLook(sprite, m.fx.texture);
     if (!dead) this.engineLight(Math.round(enemy.x), Math.round(enemy.y), heading, this.deps.registry.sprites[m.fx.spriteId], share > 0.05 ? 0.35 + 0.65 * share : 0, enemy.id.length);
+  }
+
+  /** A hostile's ship life cues this frame (M7-SHIP-LIFE-POLISH), read from its state; read only. */
+  private hostileCues(enemy: EnemyState, share: number, dead: boolean, paused: boolean, dt: number): LifeCues {
+    let mem = this.hostileLife.get(enemy.id);
+    if (!mem) {
+      mem = hostileLifeMemory();
+      this.hostileLife.set(enemy.id, mem);
+    }
+    const def = this.deps.game.content.enemies.get(enemy.def);
+    const launched = this.hostileLaunched.has(enemy.id);
+    if (!paused) this.hostileLaunched.delete(enemy.id);
+    const cues = hostileLifeCues(mem, { share, attacking: enemy.mode === 'attack', shield: enemy.shield, shieldMax: (def?.shield ?? 0) * 1000, launched, dead, paused, dtMs: dt });
+    const qa = this.hostileQa(enemy.id);
+    if (cues.launch) qa.launches++;
+    qa.charging = cues.wardCharging === true;
+    return cues;
+  }
+
+  private hostileQa(id: string): { recoils: number; launches: number; charging: boolean } {
+    let qa = this.hostileLifeQa.get(id);
+    if (!qa) {
+      qa = { recoils: 0, launches: 0, charging: false };
+      this.hostileLifeQa.set(id, qa);
+    }
+    return qa;
+  }
+
+  /** QA (M7-SHIP-LIFE-POLISH): each hostile's ship life as drawn (mode, pose key) and the cues it took; read only. */
+  get hostileLives(): readonly { readonly id: string; readonly mode: string | null; readonly pose: string; readonly recoils: number; readonly launches: number; readonly charging: boolean }[] {
+    return [...this.hostileFx].flatMap(([id, m]) => {
+      const now = m.fx.lifeNow;
+      const qa = this.hostileLifeQa.get(id);
+      return now === null ? [] : [{ id, mode: now.mode, pose: now.pose, recoils: qa?.recoils ?? 0, launches: qa?.launches ?? 0, charging: qa?.charging ?? false }];
+    });
   }
 
   /** Hired escort ships in formation. Never tinted; hurt ones are marked in the overlay. */
@@ -1660,6 +1714,8 @@ export class FlightScene extends Phaser.Scene {
       if (e.type === 'ScanPulsed') this.pulseAge = 0;
       // Which rack launched each of your missiles (M7-COMBAT-HANDSON: racks launch on a press, not on a beat).
       if (e.type === 'MissileLaunched' && e.from === 'player' && e.gun !== undefined) this.missileGuns.set(e.missile, e.gun);
+      // A hostile's missile leaving: its parts take the launch on its next frame (M7-SHIP-LIFE-POLISH).
+      if (e.type === 'MissileLaunched' && e.from !== 'player') this.hostileLaunched.add(e.from);
       if (e.type === 'HostileHit') this.hostileShieldHit(e.enemy, e.shield, e.hull, e.deflected);
       if (e.type === 'MissileIntercepted') {
         const st = this.deps.game.state;
@@ -2461,6 +2517,15 @@ export class FlightScene extends Phaser.Scene {
           const bx = ex + c.ox;
           const by = ey + c.oy;
           for (const p of muzzleBlast(since, c.angle, def.boss !== null, beat * 7 + enemy.id.length, this.deps.reducedMotion(), magic)) g.fillStyle(p.colour, 1).fillRect(bx + p.x, by + p.y, p.size, p.size);
+        }
+      }
+      // A bolt leaving its gun this tick: its moving parts take the recoil once (M7-SHIP-LIFE-POLISH).
+      if (state.tick % HOSTILE_BOLT_EVERY === 0 && this.hostileBoltTick.get(enemy.id) !== state.tick) {
+        this.hostileBoltTick.set(enemy.id, state.tick);
+        const fx = this.hostileFx.get(enemy.id)?.fx;
+        if (fx) {
+          fx.fired(Math.atan2(ay - ey, ax - ex));
+          this.hostileQa(enemy.id).recoils++;
         }
       }
       for (let k = longest; k >= 0; k--) {

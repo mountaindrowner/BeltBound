@@ -1270,3 +1270,13 @@ Under the owner's rule above (every moving part has a job; unique ships get uniq
 - **No tears:** a part that moves out from the hull draws itself along its move (`stretch`); a part that tucks in uses a hard edge so the tuck shows, and a short stretching rider covers the joint where it meets the core (a boom, a brace, a clamp jaw, a pod rail, a chute lip). The cargo pods on the Nomad do not knock on a hit (a side jolt would open their seam with the spine). The sheet tool now counts such cracks per moment and per tour frame.
 - **Accepted small gaps:** the Chimera's long boom can open one pixel for a few frames between poses (12 tour frames), the Hammerhead head one diagonal row of 3 px only in the vectoring moment; the Reliquary's count (up to 8 px) is the gap between its separate floating slabs widening, which is the move.
 - **Render and art data only:** nothing in `src/domain`, no save schema change, no shared runtime change. Cues hostiles do not get (gun recoil, missile launch, heat, cargo, the Arcshell refill) are left unwired and listed in NEXT.
+
+## 2026-12-10 — ship life polish: hostile cues, leaning attachments, hole fill (M7-SHIP-LIFE-POLISH)
+
+Agent's choices, going ahead unless the owner overrules:
+
+- **Hostile cues come from what a hostile has, nothing invented:** recoil from the scene's own hostile bolt tick, launch from `MissileLaunched`, the Arcshell refill while the shield rises below full (held 400 ms so it does not flicker between recharge steps), a shell break when it falls to zero. Heat and cargo stay 0: hostiles carry neither, and faking them would move parts for no reason (the owner's rule above). Pausing freezes the refill hold and keeps a launch for later.
+- **Attachments turn in half heading steps** (64 a turn), the tilt being the part's lean over its reach; a 1 px lean on a short nacelle reads as a small tilt, not a snap of a whole heading step. The signature piece follows its seat pixel like a gun, not its part's box.
+- **Holes are filled in the compose, not in each manifest:** one general rule covers every hull, keeps the rest pose exact and needs no art change. Only gaps that open beside a leaning or sweeping part (1 to 2 px) and pinholes inside the hull are filled; plain slides keep their gap so a slide still reads as a part moving (the Osprey's seams, the Reliquary's slabs, the showcase ships' plates).
+- **The tear check's recoil and missile windows are 700 ms,** not 300: parts lag up to 400 ms and the Chimera's reel answers late.
+

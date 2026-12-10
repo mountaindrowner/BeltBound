@@ -312,8 +312,9 @@ const ROWS: readonly { readonly title: string; readonly moments: readonly Moment
   {
     title: 'reflexes',
     moments: [
-      { name: 'recoil', run: (f) => keep(f, 300, { shot: true }, 'peak') },
-      { name: 'missile', run: (f) => keep(f, 300, { events: { launch: true } }, 'peak') },
+      // M7-SHIP-LIFE-POLISH: 700 ms, not 300: a part lagging up to the 400 ms cap (the Chimera's reel) answers late.
+      { name: 'recoil', run: (f) => keep(f, 700, { shot: true }, 'peak') },
+      { name: 'missile', run: (f) => keep(f, 700, { events: { launch: true } }, 'peak') },
       { name: 'hit', run: (f) => keep(f, 300, { hit: true }, 'peak') },
       { name: 'near miss', run: (f) => keep(f, 300, { events: { flinchFrom: f.heading } }, 'peak') },
       { name: 'rock shudder', run: (f) => keep(f, 160, { events: { bumpFrom: f.heading - Math.PI / 2, bumpPower: 1 } }, 'peak') },
@@ -408,14 +409,19 @@ function tears(pose: Raster, rest: Raster): string | null {
   };
   const a = (r: Raster, x: number, y: number): boolean => x >= 0 && y >= 0 && x < r.width && y < r.height && r.data[(y * r.width + x) * 4 + 3] !== 0;
   const holes: string[] = [];
+  // M7-SHIP-LIFE-POLISH: a hole beside a notch the art already has (two or more open sides at rest) is that notch
+  // moved along with its parts, not a tear; counted apart so the two can be told.
+  let moved = 0;
   for (let y = 0; y < pose.height; y++)
     for (let x = 0; x < pose.width; x++) {
       if (a(pose, x, y) || !a(rest, x, y)) continue;
-      if ([a(pose, x - 1, y), a(pose, x + 1, y), a(pose, x, y - 1), a(pose, x, y + 1)].filter(Boolean).length >= 3) holes.push(`${x},${y}`);
+      if ([a(pose, x - 1, y), a(pose, x + 1, y), a(pose, x, y - 1), a(pose, x, y + 1)].filter(Boolean).length < 3) continue;
+      holes.push(`${x},${y}`);
+      if ([a(rest, x - 1, y), a(rest, x + 1, y), a(rest, x, y - 1), a(rest, x, y + 1)].filter(Boolean).length <= 2) moved++;
     }
   const now = pieces(pose);
   const was = pieces(rest);
-  const out = [now > was ? `COMES AWAY: ${now} pieces (rest ${was})` : '', holes.length > 0 ? `HOLES: ${holes.length} (${holes.slice(0, 4).join(' ')})` : ''].filter(Boolean);
+  const out = [now > was ? `COMES AWAY: ${now} pieces (rest ${was})` : '', holes.length > 0 ? `HOLES: ${holes.length} (${holes.slice(0, 4).join(' ')})${moved ? ` [${moved} beside a notch the rest pose has]` : ''}` : ''].filter(Boolean);
   return out.length === 0 ? null : out.join('; ');
 }
 

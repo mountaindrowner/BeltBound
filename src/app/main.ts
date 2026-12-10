@@ -778,6 +778,8 @@ async function boot(): Promise<void> {
     (window as unknown as { beltbornWorldToScreen: (x: number, y: number) => unknown }).beltbornWorldToScreen = (x, y) => scene.worldToScreen(x, y);
     // QA (M7-SHIP-LIFE-V2): the player ship's life as drawn (mode, live puffs, pose key); render only, read only.
     (window as unknown as { beltbornLife: () => unknown }).beltbornLife = () => scene.playerLife;
+    // QA (M7-SHIP-LIFE-POLISH): each hostile's ship life as drawn and the cues it took (recoils, launches, refilling).
+    (window as unknown as { beltbornHostileLife: () => unknown }).beltbornHostileLife = () => scene.hostileLives;
     // QA: the manual aim the ticks get (M7-COMBAT-ACTIVE): the reticle's world point and the groups held, or null under Auto.
     (window as unknown as { beltbornAim: () => unknown }).beltbornAim = () => game.flight.aim;
     // QA: your guns' drawn poses (M6-COMBAT-03): angle to the hull and whether each is parked at its arc's limit.

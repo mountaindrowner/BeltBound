@@ -1,0 +1,29 @@
+frigate-refill (enemy.helix.shield-frigate flies hull.helix.bastion), 12 crops:
+  shield before firing 360000, after 6 s of fire 152478
+  refilling reported after 4500 ms
+  0: tick 517, enemy.instance.1 148 px off, hull 520000, shield 157758; mode combat, pose PPPPPPPPOPOPPPPQPPPPNPPPPRPPPPNPPPPRPPPPPPPPPPPPPPPPPPPPPPPP, refilling true, recoils 33, launches 0
+  1: tick 524, enemy.instance.1 148 px off, hull 520000, shield 161118; mode combat, pose PPPPPPPPOPOPPPPQPPPPNPPPPRPPPPNPPPPRPPPPPPPPPPPPPPPPPPPPPPPP, refilling true, recoils 33, launches 0
+  2: tick 529, enemy.instance.1 148 px off, hull 520000, shield 163518; mode combat, pose PPPPPPPPOPOPPPPQPPPPNPPPPRPPPPNPPPPRPPPPPPPPPPPPPPPPPPPPPPPP, refilling true, recoils 33, launches 0
+  3: tick 533, enemy.instance.1 148 px off, hull 520000, shield 165438; mode combat, pose PPPPPPPPOPOPPPPQPPPPNPPPPRPPPPNPPPPRPPPPPPPPPPPPPPPPPPPPPPPP, refilling true, recoils 33, launches 0
+  4: tick 538, enemy.instance.1 148 px off, hull 520000, shield 167838; mode combat, pose PPPPPPPPOPOPPPPQPPPPNPPPPRPPPPNPPPPRPPPPPPPPPPPPPPPPPPPPPPPP, refilling true, recoils 33, launches 0
+  5: tick 543, enemy.instance.1 148 px off, hull 520000, shield 170238; mode combat, pose PPPPPPPPOPOPPPPQPPPPNPPPPRPPPPNPPPPRPPPPPPPPPPPPPPPPPPPPPPPP, refilling true, recoils 34, launches 0
+  6: tick 548, enemy.instance.1 148 px off, hull 520000, shield 172638; mode combat, pose PPPPPPPPOPOPPPPQPPPPNPPPPRPPPPNPPPPRPPPPPPPPPPPPPPPPPPPPPPPP, refilling true, recoils 34, launches 0
+  7: tick 553, enemy.instance.1 148 px off, hull 520000, shield 175038; mode combat, pose PPPPPPPPOPOPPPPQPPPPNPPPPRPPPPNPPPPRPPPPPPPPPPPPPPPPPPPPPPPP, refilling true, recoils 35, launches 0
+  8: tick 557, enemy.instance.1 148 px off, hull 520000, shield 176958; mode combat, pose PPPPPPPPOPOPPPPQPPPPNPPPPRPPPPNPPPPRPPPPPPPPPPPPPPPPPPPPPPPP, refilling true, recoils 36, launches 0
+  9: tick 562, enemy.instance.1 148 px off, hull 520000, shield 179358; mode combat, pose PPPPPPPPOPOPPPPQPPPPNPPPPRPPPPNPPPPRPPPPPPPPPPPPPPPPPPPPPPPP, refilling true, recoils 36, launches 0
+  10: tick 567, enemy.instance.1 148 px off, hull 520000, shield 181758; mode combat, pose PPPPPPPPOPOPPPPQPPPPNPPPPRPPPPNPPPPRPPPPPPPPPPPPPPPPPPPPPPPP, refilling true, recoils 37, launches 0
+  11: tick 572, enemy.instance.1 148 px off, hull 520000, shield 184158; mode combat, pose PPPPPPPPOPOPPPPQPPPPNPPPPRPPPPNPPPPRPPPPPPPPPPPPPPPPPPPPPPPP, refilling true, recoils 37, launches 0
+skirmisher-fire (enemy.red-wake.skirmisher flies hull.ragline.jackal), 12 crops:
+  0: tick 141, enemy.instance.1 85 px off, hull 140000, shield 40000; mode combat, pose PPPPPPOOPPPPOPPPOPPPPOPPPPQPPPPOOPPPOOPPPOOPP, refilling false, recoils 8, launches 0
+  1: tick 147, enemy.instance.1 88 px off, hull 140000, shield 40000; mode combat, pose PPPPPPOOPPPPOPPPOPPPPOPPPPPPPPPOOPPPOOPPPOOPP, refilling false, recoils 8, launches 0
+  2: tick 151, enemy.instance.1 90 px off, hull 140000, shield 40000; mode combat, pose PPPPPPOOPPPPOPPPOPPPPOPPPPPPPPPOOPPPOOPPPOOPP, refilling false, recoils 8, launches 0
+  3: tick 156, enemy.instance.1 93 px off, hull 140000, shield 40000; mode combat, pose PPPPPPOOPPPPOPPPOPPPPOPPPPPPPPPOOPPPOOPPPOOPP, refilling false, recoils 8, launches 0
+  4: tick 160, enemy.instance.1 96 px off, hull 140000, shield 40000; mode combat, pose PPPPPPOOPPPPOPPPOPPPPOPPPPPPPPPOOPPPOOPPPOOPP, refilling false, recoils 8, launches 0
+  5: tick 165, enemy.instance.1 98 px off, hull 140000, shield 40000; mode combat, pose PPPPPPOOPPPPOPPPOPPPPOPPPPPPPPPOOPPPOOPPPOOPP, refilling false, recoils 8, launches 0
+  6: tick 170, enemy.instance.1 100 px off, hull 140000, shield 40000; mode combat, pose PPPPPPOOPPPPOPPPOPPPPOPPPPPPPPPOOPPPOOPPPOOPP, refilling false, recoils 8, launches 0
+  7: tick 175, enemy.instance.1 102 px off, hull 140000, shield 40000; mode combat, pose PPPPPPOOPPPPOPPPOPPPPOPPPPPPPPPOOPPPOOPPPOOPP, refilling false, recoils 8, launches 0
+  8: tick 179, enemy.instance.1 103 px off, hull 140000, shield 40000; mode combat, pose PPPPPPOOPPPPOPPPOPPPPOPPPPPPPPPOOPPPOOPPPOOPP, refilling false, recoils 8, launches 0
+  9: tick 184, enemy.instance.1 104 px off, hull 140000, shield 40000; mode combat, pose PPPPPPOOPPPPPPPPOPPPPOPPPPPPPPPOOPPPOOPPPOOPP, refilling false, recoils 8, launches 0
+  10: tick 189, enemy.instance.1 105 px off, hull 140000, shield 40000; mode combat, pose PPPPPPOOPPPPOPPPOPPPPOPPPPPPPPPOOPPPOOPPPOOPP, refilling false, recoils 9, launches 0
+  11: tick 194, enemy.instance.1 105 px off, hull 140000, shield 40000; mode combat, pose PPPPPPOPPPPPPPPPOPPPPOPPPPQPPPPOPPPPOPPPPOPPP, refilling false, recoils 9, launches 0
+console errors: none
