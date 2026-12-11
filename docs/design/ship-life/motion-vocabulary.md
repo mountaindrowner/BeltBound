@@ -77,6 +77,7 @@ Impulses: a kick, then a spring back. They never hold.
 | **Dodge snap** (new) | The side thrusters fired at full in the last instant | A volley you dodged | A sharp one-pixel snap toward the side you slipped | About 0.15 s |
 | **Boost and strafe kick** (built and new) | The engines or the side thrusters fire hard at once | Boost from rest; a STRAFE kick | Pods or nacelles kick back (boost) or the ship snaps sideways (strafe) | About 0.3 s |
 | **Arcshell break** (new) | The field collapses all at once and its emitters slam shut | Your Arcshell runs out | A shudder, and the open vanes slam shut past closed and bounce | About 0.4 s |
+| **Bell answer** (M7-ROSTER-02-BELL, built) | A tuning fork rings when its note sounds across the room; the Quor read resonance as speech | A Quor bell struck within 1,500 of you (the domain's `BellStruck`) | Parts with a `bell` move (the Bell's tines) shiver on and off in exact 70 ms steps, six steps; Reduce motion: one pixel for a moment | About 0.4 s |
 
 ## 4. Propulsion visuals
 

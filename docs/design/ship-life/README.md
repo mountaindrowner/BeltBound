@@ -80,6 +80,10 @@ The same interaction looks different on each maker's hull because the motion is 
   that click open); **Klykk** ratcheting a notch at a time; **Glubbi** swelling and relaxing; **Tessel** panels
   shifting in a rippling sequence; **Meridian Legacy** separate floating slabs breathing a pixel apart; **Red Wake**
   plates that rattle and never quite settle; **Scavengers** bolted-on parts that move a beat late.
+- **Quor Resonance (Bell, M7-ROSTER-02-BELL, built):** exact steps on a beat, no springs: a stiff, fully damped spring
+  on twos with a sticky pixel. Mode pulses may carry a `phase` and a `duty` (a share of the period on), so a ring of
+  parts steps round one at a time; a `bell` move answers a Quor bell struck nearby (`BellStruck`), on and off in
+  70 ms steps, six steps.
 
 ## 4. The four ships
 
@@ -501,9 +505,11 @@ Taproot in §4, the rest in §4b, §4c, §4d and §4e); the rest still have only
 | Worldbreaker | Union | C | life (§4e): meteoroid, mandibles and hinges, four cargo blocks, struts, bells | stone |
 | Meridian One | Meridian | C | life (§4e): ring of ten slabs, four inner arcs, spire | ring |
 | Murmur | Morrow | S | life (§4f): listening horns and their roots, six intake lids (M7-ROSTER-02) | none: the R2 ward stone only (Morrow magic is a rule, "between looks") |
+| Bell | Quor | S | life (M7-ROSTER-02-BELL): tines, six ring crystals, prism (the tuning fork; answers a struck Quor bell) | none: the R2 ward stone only (Quor magic is the hull's own ringing crystals) |
 
-Nine more recipes are species concepts with no game hull yet: bell, bloom, cuttle, jellyjar, palisade, rookery,
-sporelight, thread and vow. The Murmur was the tenth; it is a flown hull since M7-ROSTER-02 (§4f, row above). The Chantry ship in the showcase is the Taproot concept art from
+Eight more recipes are species concepts with no game hull yet: bloom, cuttle, jellyjar, palisade, rookery,
+sporelight, thread and vow. The Murmur and the Bell were the other two; both are flown hulls since M7-ROSTER-02
+(§4f and the Quor maker line in §3, rows above). The Chantry ship in the showcase is the Taproot concept art from
 `docs/design/magitech/chantry`, snapped to the palette.
 
 ## 6. Build plan for all 31 hulls
@@ -574,7 +580,8 @@ riders at joints (a boom, a brace, a clamp jaw, a chute lip) keep a moving part 
 six capitals.
 
 Progress (M7-SHIP-LIFE-05, 2026-12-10): the six capitals are built (§4e), all candidate, so every flown hull and the
-Taproot concept move: 32 of 32 sprites (31 flown hulls plus the Taproot concept). The capitals' parts and moves are
+Taproot concept move: 32 of 32 sprites (31 flown hulls plus the Taproot concept). M7-ROSTER-02 (2026-12-11)
+adds the first roster ships, the Murmur and the Bell: 34 of 34. The capitals' parts and moves are
 written so they carry over to the bigger redraw the owner wants later.
 
 ## 7. Player-facing words

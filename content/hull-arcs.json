@@ -1932,6 +1932,57 @@
         }
       }
     },
+    "hull.quor.bell": {
+      "sprites": [
+        "hull.quor.bell"
+      ],
+      "guns": {
+        "main-1": {
+          "at": [
+            0,
+            -1
+          ],
+          "raised": true,
+          "platePx": 0,
+          "clear": [
+            {
+              "centre": 0,
+              "width": 344
+            }
+          ]
+        }
+      },
+      "mining": {
+        "mining-1": {
+          "at": [
+            -2,
+            -12
+          ],
+          "raised": true,
+          "platePx": 0,
+          "clear": [
+            {
+              "centre": -3.5,
+              "width": 349
+            }
+          ]
+        },
+        "mining-2": {
+          "at": [
+            2,
+            -12
+          ],
+          "raised": true,
+          "platePx": 0,
+          "clear": [
+            {
+              "centre": 3.5,
+              "width": 349
+            }
+          ]
+        }
+      }
+    },
     "hull.ragline.chimera": {
       "sprites": [
         "hull.ragline.chimera"

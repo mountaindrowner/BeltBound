@@ -4,7 +4,8 @@ import { selectHangar, selectWorkshop } from '../../src/application/selectors.ts
 import { bundledContent } from '../../src/content/bundled.ts';
 import { applyCommand, MAX_SHIPS } from '../../src/domain/commands.ts';
 import { createNewGame } from '../../src/domain/new-game.ts';
-import { stationApron } from '../../src/domain/world.ts';
+import { enterSector, stationApron } from '../../src/domain/world.ts';
+import type { StationDef } from '../../src/domain/content-types.ts';
 import type { GameState } from '../../src/domain/state.ts';
 import { flightProfile, shipStats } from '../../src/domain/stats.ts';
 import { buildArt } from '../../tools/art/lib/build.ts';
@@ -20,6 +21,24 @@ function docked(credits = 30_000): GameState {
   const s = flyTo(content, openWorld(createNewGame(content)), dock.x, dock.y, dock.dockRadius - 20);
   return must(content, must(content, { ...s, credits }, { type: 'Dock', station: dock.id }), { type: 'SkipDocking' });
 }
+
+/**
+ * Docked at `station` with `credits` (M7-ROSTER-02: not every hull is sold at Dock Nine; the Murmur and the Bell are
+ * sold at the Freeport only), arrived from its apron as a pilot would.
+ */
+function dockedAt(station: StationDef, credits: number): GameState {
+  if (station.id === dock.id) return docked(credits);
+  const sector = [...content.sectors.values()].find((x) => x.stations.some((st) => st.id === station.id))!;
+  const there = enterSector(content, openWorld(createNewGame(content)), sector.id, station.x, stationApron(station) + 200, 0, []);
+  const s = flyTo(content, there, station.x, stationApron(station), 20);
+  return must(content, must(content, { ...s, credits }, { type: 'Dock', station: station.id }), { type: 'SkipDocking' });
+}
+
+/** The hulls sold at the Freeport and nowhere else (M7-ROSTER-02, owner 2026-12-11). */
+const FREEPORT_ONLY = new Set(['hull.morrow.murmur', 'hull.quor.bell']);
+
+/** Every station with a hangar that sells `hull`, Dock Nine first. */
+const sellers = (hull: string): StationDef[] => [...content.sectors.values()].flatMap((x) => x.stations).filter((st) => st.hangar.includes(hull)).sort((a, b) => (a.id === dock.id ? -1 : b.id === dock.id ? 1 : 0));
 
 const inst = (s: GameState, def: string): string => Object.keys(s.modules).find((i) => s.modules[i] === def && !Object.values(s.fit).includes(i))!;
 
@@ -202,29 +221,22 @@ describe('standardized catalogue', () => {
   });
 
   it('every hull can be bought, flown out of the dock and back without breaking anything', () => {
-    const stations = [...content.sectors.values()].flatMap((sector) => sector.stations.map((station) => ({ sector: sector.id, station })));
     for (const hull of content.hulls.values()) {
       if (hull.acquisition.kind !== 'shop') continue;
-      // At Dock Nine when it sells the hull; otherwise at the first hangar that does (M7-ROSTER-02: the Murmur is sold
-      // at the Freeport only), the ship set beside it in its sector as tests/integration/chapter3-trade.test.ts does.
-      const home = dock.hangar.includes(hull.id) ? { sector: 'sector.anchor.dock-nine', station: dock } : stations.find((x) => x.station.hangar.includes(hull.id));
-      expect(home, `${hull.id} is sold at some hangar`).toBeDefined();
-      const port = home!.station;
-      let s: GameState;
-      if (port === dock) s = docked(500_000);
-      else {
-        const start = { ...openWorld(createNewGame(content)), credits: 500_000 };
-        s = { ...start, sectorId: home!.sector, asteroids: [], target: null, ship: { ...start.ship, x: port.x, y: port.y + port.dockRadius - 20, vx: 0, vy: 0, throttle: 0 } };
-        s = must(content, must(content, s, { type: 'Dock', station: port.id }), { type: 'SkipDocking' });
-      }
-      s = must(content, s, { type: 'BuyHull', hull: hull.id });
+      // Bought where it is sold, arrived at from its apron: Dock Nine sells every shop hull but the two sold at the
+      // Freeport only (owner 2026-12-11, M7-ROSTER-02: the Murmur and the Bell).
+      const at = sellers(hull.id)[0];
+      expect(at, `${hull.id} is sold somewhere`).toBeDefined();
+      if (FREEPORT_ONLY.has(hull.id)) expect(at!.id, hull.id).toBe('station.drift.freeport');
+      else expect(at!.id, hull.id).toBe(dock.id);
+      let s = must(content, dockedAt(at!, 500_000), { type: 'BuyHull', hull: hull.id });
       s = must(content, s, { type: 'SwitchShip', ship: s.hangar.at(-1)!.id });
       s = must(content, must(content, s, { type: 'Undock' }), { type: 'SkipDocking' });
       s = steps(content, s, { thrust: { x: 0, y: 1 }, brake: false }, 60);
       expect(Math.hypot(s.ship.vx, s.ship.vy), hull.id).toBeLessThanOrEqual(hull.base.speed + 1e-9);
       // Back to the apron below the port (flying at its centre would run into its arms and piers).
-      s = flyTo(content, s, port.x, stationApron(port), 20);
-      s = must(content, must(content, s, { type: 'Dock', station: port.id }), { type: 'SkipDocking' });
+      s = flyTo(content, s, at!.x, stationApron(at!), 20);
+      s = must(content, must(content, s, { type: 'Dock', station: at!.id }), { type: 'SkipDocking' });
       assertInvariants(content, s);
     }
   });

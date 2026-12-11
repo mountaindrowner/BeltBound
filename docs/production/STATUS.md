@@ -2,6 +2,33 @@
 
 **Phase:** M4 well under way: chapters 1–5 of the campaign and six systems (Anchor, Cinder, the Drift, Kepler, Pale, Nacre) are built, with chapter 6's mechanics (fauna, the Glassmother, the Silent Vault) ready for its missions, with several claims, chapter 4's set pieces and combat depth (damage types, shields, armour, heat, subsystems, missiles, a 42-module catalogue) (M4-01, M4-02, M4-06…M4-09, M4-13); chapters 1–3 are played by touch in the e2e (M4-05, M4-10). M5 presentation done (title and story intro, PixelLab portraits for every speaker and the title key art, PixelLab music and sound effects with the synthesis as fallback, PIP's coached tutorial, living planets). M3 complete in engineering; quality passes under way (sound, game feel and a balance harness done; balance tuning awaits an owner decision). Every M3 engineering item on the masterplan list is built (two systems, salvage, boarding and capture, contracts, faction standing, active scanning, fleet orders, the language prototype). The M3 gate (masterplan: capture and recover, multiple career paths, saves at boundaries, two systems tested) needs human play, which has not happened. **All M2 engineering tickets are done**; the M2 gate (a 1–2 hour slice played by real people on real devices) is **not passed** because **no human has played any build**. The M0/M1 gates that need people and devices also remain open.
 
+## 2026-12-11 — M7-ROSTER-02-BELL: the Bell, the first roster ship (branch m7-roster-bell, candidate)
+
+The Quor precision miner from the roster paper (`docs/design/roster-early-mid-2026-12.md` §2), built to the owner's decisions of 2026-12-11 (DECISIONS). All art candidate; nothing published.
+
+- **Drawing:** `hull.quor.bell` redrawn by hand (36x46): two crystal tines like a tuning fork standing free above a ring of six separate crystals on steel spokes round a faceted heart, a glowing rear prism; Quor violet ramps only; exactly symmetric. The id is kept, so the Glass Shoal bell wrecks (the Tuning Fork, the Overtone) use the new sprite (seen in game).
+- **Anchors and guns:** two mining tools side by side between the tines (hardpoint marks for new hulls, `docs/design/hardpoints/new-hulls/bell.json`), the main gun on the heart (`main-mounts.ts`), exhaust on the prism, three utility, hold 45, no side thrusters.
+- **Ship life:** `art/recipes/ship-life/bell.json`, 10 parts, Quor feel (exact steps, no springs). The tuning fork: on the beam the tines spread and shiver on a 0.4 s beat while the ring steps round one crystal at a time; before a warp the tines close to one point and the ring draws tight; a Quor bell struck within 1,500 makes the tines shiver once (`BellStruck` now reaches ship life as `bell`). New in the engine: a part's `bell` move, and optional `phase`/`duty` on mode pulses (other manifests unchanged).
+- **Own rule:** deep scans take half as long (1 s), as data on the hull (`ownRule` in `content/hulls.json`, validated in `src/content/load.ts`, counted by `deepScanTicks` in `src/domain/scanner.ts`), shown in the Workshop's advanced stats ("Resonance scanner: Deep scans take 1 s (usually 2 s)"), the hangar summary and the DEEP SCAN button from the same function. No save schema change.
+- **Content:** 11,500 Cr, hull 85, Arcshell 130, power 70, speed 140; sold at the Freeport only; shipyard plan `plan.hull.quor.bell` (light bill + 6 humstone, shipyard licence). Words: `narrative/passes/2026-12-11-bell-words.md`.
+- **Balance:** `node tools/balance/bell.ts` (`docs/testing/evidence/m7-roster-bell/balance.md`): same mining rate as the Lantern and Mole with the same tools, scans in 1 s (2 s), hold 45 (55, 90), 16 power spare (6, 1); duels as long as the Lantern's, a little more damage taken. `ttk.ts` and `run.ts` were run; neither flies the Bell (fixed loadouts; the agents stay at Dock Nine).
+
+### Verified
+
+- `npm run check`: validate:repo, typecheck, lint, validate:content and art:compile ok; its parallel test run hit only timeouts (7 tests, a different set each run, files untouched by this change among them) with the machine at load 10 to 12 on 4 cores from other sessions; `npx vitest run --no-file-parallelism`: 156 files, 2022/2022 passed. `npm run build` ok. The generated files regenerate byte for byte (STATUS commands below).
+- Regenerate after merging: `npm run art:compile`, `node tools/art/hardpoint-plan.ts --apply`, `node tools/art/main-mounts.ts --apply`, `npm run art:compile -- --update-hashes`, `node tools/art/hull-arcs.ts`, `node tools/art/hull-turning.ts`, then `node tools/art/hardpoint-plan.ts --check` and `node tools/art/main-mounts.ts --check`; `npm run art:review` for the review sheets.
+- Offline: strips at 1x and 4x, the tuning-fork strip over time, the tour GIF; rest pose identical to the sprite, palette only, Reduce motion within bounds (`bell-moves.txt`). `art:review` sheets looked at 1x and in crops.
+- In game (`node tools/qa/m7-roster-bell-capture.ts`, 1280x720 headless): mining, a 1 s deep scan, STRIKE at Glass Shoal and the tines' answer (per-frame trace), no console errors.
+
+### Merged with the Murmur (session branch at 85820cd)
+
+- Both ships kept; 33 hulls. Marks for new hulls in one folder, `docs/design/hardpoints/new-hulls/` (`bell.json` beside `murmur.json`). Ship life keeps the Murmur's `flinch` and the Bell's `bell` move and pulse `phase`/`duty` (signals 23 and 24). The Bell joins the Murmur in carrying its yard's own magic with no R2b signature piece (its stern prism seam is removed). Generated files regenerated with the tools, not hand-merged. Details in DECISIONS.
+
+### Not verified
+
+- **Warp in play:** a lane arrival never shows the tucked pose on any ship (found here, predates this ticket; likely ship life resetting an "off screen" ship on the first frame after a sector change). Offline only.
+- Phone layout of the Workshop row and hangar card; device play. Owner review of the art, words and price.
+
 ## 2026-12-11 — M7-ROSTER-02: the Murmur, a flown Morrow scout (candidate)
 
 Owner, 2026-12-11: build the Murmur, Bell and Vow first; the Murmur is sold at the Freeport only; no rule of its own; hand drawn. Branch `m7-roster-murmur` (from the session branch at 95184f8). Bell and Vow are on their own branches. No save schema change (still 35).

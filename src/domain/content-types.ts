@@ -290,7 +290,21 @@ export interface HullDef {
    * Worldbreaker today; a smaller grip, a tug's or a sifter's, would set a smaller `largest`).
    */
   readonly grip: GripDef | null;
+  /**
+   * The hull's own rule (M7-ROSTER-02-BELL; owner 2026-12-11: "at most one own rule per ship", each tested and shown in
+   * the Workshop): one small rule its job needs, read by the domain code it changes. Null = none (every hull but the
+   * Bell today).
+   */
+  readonly ownRule: HullOwnRule | null;
 }
+
+/**
+ * A hull's own rule (see `HullDef.ownRule`). One kind today:
+ * - `quick-deep-scan` (the Quor Bell, a resonance scanner): a deep scan of a rock, wreck, ruin or creature takes
+ *   `scanPermille` of the usual time (src/domain/scanner.ts `deepScanTicks`). A boss's resonant nodule keeps its own
+ *   timing (it rings on its creature's chime, not the scanner's).
+ */
+export type HullOwnRule = { readonly kind: 'quick-deep-scan'; readonly scanPermille: number };
 
 /** A rock size class by its state name: small (a meteoroid), medium (a rock), large (a boulder). */
 export type RockKind = 'small' | 'medium' | 'large';

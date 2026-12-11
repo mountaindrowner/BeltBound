@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { bundledContent } from '../../src/content/bundled.ts';
-import { applyAnchors, computePlan, formatJson, PLAN_PATH, plannedHulls, readMarks, recipePath, spotSize, UNMARKED_MINING_KEPT, type applyPlan, type ClassSizes } from '../../tools/art/hardpoint-plan.ts';
+import { applyAnchors, computePlan, formatJson, MARKS_PATH, PLAN_PATH, plannedHulls, readMarks, recipePath, spotSize, UNMARKED_MINING_KEPT, type applyPlan, type ClassSizes } from '../../tools/art/hardpoint-plan.ts';
 import { buildArt } from '../../tools/art/lib/build.ts';
 import { INTERIOR_SOLIDITY, maskOf, mirrorAxis, mountKind, nearest, noteShift, onHull, planHull, solidity, SYMMETRIC_SCORE, unionMask, type Mask, type OwnerHullMarks } from '../../tools/art/lib/hardpoint-plan.ts';
 
@@ -154,7 +154,9 @@ describe('the tracked plan, content and art agree with the marks (M6-HARDPOINTS-
   it('re-planning from the marks and the compiled sprites gives the tracked plan, content/hulls.json and the recipe anchors', { timeout: 60_000 }, () => {
     const a = built();
     expect(a.errors).toEqual([]);
-    // The owner's marks, then the agent-placed marks for new hulls (docs/design/hardpoints/new-hulls, candidate).
+    // The owner's marks for the 31 hulls of 2026-12-05 (untouched), then the agent-placed marks for hulls added since
+    // (docs/design/hardpoints/new-hulls, one file per ship, sorted by file name; candidate).
+    expect((JSON.parse(readFileSync(MARKS_PATH, 'utf8')) as { hulls: OwnerHullMarks[] }).hulls).toHaveLength(31);
     const ownerMarks = readMarks();
     const hulls = (JSON.parse(readFileSync('content/hulls.json', 'utf8')) as { hulls: Parameters<typeof applyPlan>[0] }).hulls;
     const errors: string[] = [];
@@ -168,7 +170,8 @@ describe('the tracked plan, content and art agree with the marks (M6-HARDPOINTS-
       expect(applyAnchors(recipe, p), p.hull).toBe(recipe);
     }
     // Every hull with guns was marked; the one kept-mining exception is named.
-    expect(plan.hulls).toHaveLength(32);
+    expect(plan.hulls).toHaveLength(33);
+    expect(ownerMarks.slice(31).map((m) => m.hull)).toEqual(['hull.quor.bell', 'hull.morrow.murmur']);
     expect(Object.keys(UNMARKED_MINING_KEPT)).toEqual(['hull.union.mule']);
   });
 
