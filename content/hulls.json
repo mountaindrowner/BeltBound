@@ -3538,6 +3538,60 @@
           "type": "utility"
         }
       ]
+    },
+    {
+      "id": "hull.morrow.murmur",
+      "name": "Murmur",
+      "manufacturer": "morrow-quiet-hulls",
+      "role": "common",
+      "class": "S",
+      "sprite": "hull.morrow.murmur",
+      "price": 10500,
+      "collisionRadius": 12,
+      "strafe": { "kick": 110, "cooldownSeconds": 2.5 },
+      "description": "Morrow quiet-hull scout: a dark crescent that listens with its horns. Small, quick and hard to hit. Carries almost nothing.",
+      "base": {
+        "cargo": 30,
+        "power": 48,
+        "hull": 100,
+        "shield": 90,
+        "speed": 170
+      },
+      "slots": [
+        {
+          "id": "weapon-1",
+          "type": "weapon",
+          "mount": "fixed",
+          "at": [0, -9],
+          "seat": {
+            "on": "fore",
+            "hand": "centre",
+            "plate": "tip"
+          }
+        },
+        {
+          "id": "main-1",
+          "type": "weapon",
+          "mount": "main",
+          "at": [0, 1],
+          "seat": {
+            "on": "top",
+            "hand": "centre"
+          }
+        },
+        {
+          "id": "utility-1",
+          "type": "utility"
+        },
+        {
+          "id": "utility-2",
+          "type": "utility"
+        },
+        {
+          "id": "utility-3",
+          "type": "utility"
+        }
+      ]
     }
   ]
 }

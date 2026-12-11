@@ -1,0 +1,48 @@
+hull.morrow.murmur: 11 parts (core, rootL, rootR, hornL, hornR, lid1L, lid1R, lid2L, lid2R, lid3L, lid3R), pad 2 px, 4 vents, mode shift 700 ms, settle 0 px
+rest pose vs atlas sprite: identical
+continuous / rest: rest
+continuous / accelerating: rootL dy+1; rootR dy+1; hornL dy+1; hornR dy+1
+continuous / braking: no part answers on this ship
+continuous / turn left: no part answers on this ship
+continuous / turn right: no part answers on this ship
+continuous / vectoring: rootL dy+1; rootR dy+1; hornL dy+1; hornR dy+1
+continuous / strafe right: rest; puffs 1 px
+continuous / heat 70: no part answers on this ship
+continuous / heat shimmer: no part answers on this ship
+continuous / hold full: no part answers on this ship
+continuous / arcshell refill: no part answers on this ship
+continuous / target lock: no part answers on this ship
+continuous / boarding: no part answers on this ship
+continuous / damaged: no part answers on this ship
+modes / cruise: rootL dy+2 lean+1; rootR dy+2 lean-1; hornL dy+2 lean+1; hornR dy+2 lean-1 [mode cruise]
+modes / combat settle: rootL dy+1; rootR dy+1; hornL dy+1; hornR dy+1 [mode combat]
+modes / combat: rootL dy+1; rootR dy+1; hornL dy+1; hornR dy+1 [mode combat]
+modes / mining: no part answers on this ship
+modes / scan: rootL dx-1 dy-1 lean-2; rootR dx+1 dy-1 lean+2; hornL dx-1 dy-1 lean-2; hornR dx+1 dy-1 lean+2 [mode scan]
+modes / scan pulse: rootL dx-1 dy-1; rootR dx+1 dy-1; hornL dx-1 dy-1; hornR dx+1 dy-1 [mode scan]
+modes / dock: rootL dy+2 lean+1; rootR dy+2 lean-1; hornL dy+2 lean+1; hornR dy+2 lean-1; lid1L dy+1; lid1R dy+1; lid2L dy+1; lid2R dy+1; lid3L dy+1; lid3R dy+1 [mode dock]
+modes / warp: rootL dy+2; rootR dy+2; hornL dy+2; hornR dy+2 [mode warp]
+modes / warp unfolding: no part answers on this ship
+modes / park: rootL dy+2 lean+1; rootR dy+2 lean-1; hornL dy+2 lean+1; hornR dy+2 lean-1; lid1L dy+1; lid1R dy+1; lid2L dy+1; lid2R dy+1; lid3L dy+1; lid3R dy+1 [mode park]
+reflexes / recoil: no part answers on this ship
+reflexes / missile: no part answers on this ship
+reflexes / hit: rootL dx-1; rootR dx-1; hornL dx-1; hornR dx-1
+reflexes / near miss: rootR dy+2 lean-2; hornR dy+2 lean-2
+reflexes / rock shudder: rootL dy+1; rootR dy+1; hornL dy+1; hornR dy+1
+reflexes / cast: no part answers on this ship
+reflexes / dodge right: rest; puffs 1 px
+reflexes / boost: no part answers on this ship
+reflexes / shell breaks: rootL dx-1; rootR dx-1; hornL dx-1; hornR dx-1
+puffs / strafe puffs: rest; puffs 1 px
+puffs / turn start: rest; puffs 1 px
+puffs / retro: rootL dy+1; rootR dy+1; hornL dy+1; hornR dy+1; puffs 2 px
+puffs / venting: rest; puffs 4 px
+puffs / ready click: rest; puffs 2 px
+reduce motion combat: rootL dy+1; rootR dy+1; hornL dy+1; hornR dy+1
+reduce motion mining: rest
+reduce motion scan: rootL dx-1 dy-1; rootR dx+1 dy-1; hornL dx-1 dy-1; hornR dx+1 dy-1
+reduce motion dock: rootL dy+2 lean+1; rootR dy+2 lean-1; hornL dy+2 lean+1; hornR dy+2 lean-1; lid1L dy+1; lid1R dy+1; lid2L dy+1; lid2R dy+1; lid3L dy+1; lid3R dy+1
+reduce motion modes: no swing past the mark; 3 of 4 modes equal the full-motion settled frame (the rest differ by a pulse)
+reduce motion reflexes: at most 1 px
+reduce motion puffs: kept (3 pixels at most)
+cracks (hull pixels opened with hull on both sides): moments 0, tour none
