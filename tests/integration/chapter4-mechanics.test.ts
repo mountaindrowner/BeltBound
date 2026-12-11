@@ -383,8 +383,10 @@ describe('the Crownbreaker (masterplan §9 boss roster: chapter 4 raider flagshi
     const stand = run(shipped, s, 120);
     expect(stand.events.filter((e) => e.type === 'RamHit')).toHaveLength(1);
     expect(s.combat.shield + s.combat.hull - (stand.state.combat.shield + stand.state.combat.hull)).toBeGreaterThanOrEqual(60_000);
-    // Stepping off the line during the charge: no blow.
-    const dodge = run(shipped, s, 120, (x) => (x.tick - s.tick < 90 ? { thrust: { x: 0, y: 1 }, brake: false } : HOLD));
+    // Stepping off the line during the charge: no blow. The ship is running in at it at full speed, so the pilot holds
+    // the brake for the first 20 ticks while the nose swings south off its line (ships turn about their middle,
+    // 2026-12-11: the turn itself moves the ship nowhere), then sidesteps.
+    const dodge = run(shipped, s, 120, (x) => (x.tick - s.tick < 90 ? { thrust: { x: 0, y: 1 }, brake: x.tick - s.tick < 20 } : HOLD));
     expect(dodge.events.some((e) => e.type === 'RamHit')).toBe(false);
     expect(selectTarget(shipped, { ...s, target: boss.id })!.boss!.warning).toBe('RAM RUN: get off its line now');
   });
