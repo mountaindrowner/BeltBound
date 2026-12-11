@@ -202,16 +202,29 @@ describe('standardized catalogue', () => {
   });
 
   it('every hull can be bought, flown out of the dock and back without breaking anything', () => {
+    const stations = [...content.sectors.values()].flatMap((sector) => sector.stations.map((station) => ({ sector: sector.id, station })));
     for (const hull of content.hulls.values()) {
       if (hull.acquisition.kind !== 'shop') continue;
-      let s = must(content, docked(500_000), { type: 'BuyHull', hull: hull.id });
+      // At Dock Nine when it sells the hull; otherwise at the first hangar that does (M7-ROSTER-02: the Murmur is sold
+      // at the Freeport only), the ship set beside it in its sector as tests/integration/chapter3-trade.test.ts does.
+      const home = dock.hangar.includes(hull.id) ? { sector: 'sector.anchor.dock-nine', station: dock } : stations.find((x) => x.station.hangar.includes(hull.id));
+      expect(home, `${hull.id} is sold at some hangar`).toBeDefined();
+      const port = home!.station;
+      let s: GameState;
+      if (port === dock) s = docked(500_000);
+      else {
+        const start = { ...openWorld(createNewGame(content)), credits: 500_000 };
+        s = { ...start, sectorId: home!.sector, asteroids: [], target: null, ship: { ...start.ship, x: port.x, y: port.y + port.dockRadius - 20, vx: 0, vy: 0, throttle: 0 } };
+        s = must(content, must(content, s, { type: 'Dock', station: port.id }), { type: 'SkipDocking' });
+      }
+      s = must(content, s, { type: 'BuyHull', hull: hull.id });
       s = must(content, s, { type: 'SwitchShip', ship: s.hangar.at(-1)!.id });
       s = must(content, must(content, s, { type: 'Undock' }), { type: 'SkipDocking' });
       s = steps(content, s, { thrust: { x: 0, y: 1 }, brake: false }, 60);
       expect(Math.hypot(s.ship.vx, s.ship.vy), hull.id).toBeLessThanOrEqual(hull.base.speed + 1e-9);
       // Back to the apron below the port (flying at its centre would run into its arms and piers).
-      s = flyTo(content, s, dock.x, stationApron(dock), 20);
-      s = must(content, must(content, s, { type: 'Dock', station: dock.id }), { type: 'SkipDocking' });
+      s = flyTo(content, s, port.x, stationApron(port), 20);
+      s = must(content, must(content, s, { type: 'Dock', station: port.id }), { type: 'SkipDocking' });
       assertInvariants(content, s);
     }
   });

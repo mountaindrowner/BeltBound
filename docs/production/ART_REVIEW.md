@@ -45,7 +45,7 @@ Line-up: [`art/review/fleet-candidates.png`](../../art/review/fleet-candidates.p
 | `hull.ool.jellyjar` | Ool drift-craft (Ool) | 64×90 | hanging gas sacs and ribbons | gas jars half hidden behind the gondola | pending |
 | `hull.verdant.sporelight` | Verdant Engineering (Thrum) | 72×84 | grown trunk, antler fronds, glowing seam | trunk too straight; 1-px antler tips will shimmer when rotated | pending |
 | `hull.nimbri.rookery` | Nimbri wing-yards (Nimbri) | 64×56 | spread-winged bird | dark-to-light feathers can read as flame | pending |
-| `hull.morrow.murmur` | Morrow quiet-hulls (Morrow) | 46×30 | dark crescent with two eyes | interior detail invisible at 1x by design | pending |
+| `hull.morrow.murmur` | Morrow quiet-hulls (Morrow) | 46×31 | dark crescent with two eyes | interior detail invisible at 1x by design (redrawn 2026-12-11 as a flown hull, M7-ROSTER-02 below) | pending |
 | `hull.pelagi.cuttle` | Pelagi tide-works (Pelagi) | 46×68 | mantle over rib arches, trailing arms | arms hook a little crab-like | pending |
 | `hull.varkuun.palisade` | Varkuun yards (Varkuun) | 66×80 | shield wall of scarred slabs, six eyes | rear third muddier than the front | pending |
 | `hull.eidu.thread` | Eidu pair-craft (Eidu) | 60×88 | unequal twin hulls bound by ribbons | bodies are plain rockets; thin loops dot at 1x | pending |
@@ -552,3 +552,15 @@ Paper: `docs/design/stations/station-looks-2026-12.md` §4.3 and §4.4. Drawn by
 | mooring lines, jib boom, sparks, tank bubbles, ward aperture, readout, lamps (drawn in code) | 1 to 3 px | candidate | ropes from spar tips that go taut in the lock; spar lamps lit when offered or in use; a hex ward that opens to the ship's width; the bubble, ring and orbiters at the Ninth's size | owner: pending |
 
 `station.compact.freeport` (104 px) and `station.sanctum.ninth` are unchanged; the old Freeport is used only in the old-against-new sheet, and the old Ninth shape is the source the new tower is grown from. The Freeport's body is held under the 544 px recipe ceiling; the Yoke and bollards make the port about 640 px long, as the paper asks. The Freeport reuses Dock Nine's clamp head.
+
+## The Murmur, a flown Morrow scout (M7-ROSTER-02, 2026-12-11)
+
+Paper: `docs/design/roster-early-mid-2026-12.md` §2 (Murmur). Hand drawn in `art/recipes/hulls/murmur.json` (no PixelLab, no new palette colours), its moves in `art/recipes/ship-life/murmur.json`. The concept's weak spots were the interior detail invisible at 1x and values near the backdrop: the redraw lights the upper facets and a pale lit edge along the top of each wing and horn, keeps the lower edge and crease dark, and puts two steel eye-lights either side of a blunt snout, so the crescent reads on the dark sky at 1x with the fewest light pixels of any yard (the Morrow "quiet" look). Evidence: `docs/testing/evidence/m7-roster-02/` (review sheets beside the small ships, the Lantern and the Jackal at 1x and 4x; a labelled horn timeline; the ship-life strip and tour; in-game crops of scan, cruise, near miss and parked).
+
+| Asset | Size | State | What it is | Review |
+| --- | --- | --- | --- | --- |
+| `hull.morrow.murmur` | 46x31 | candidate | low dark crescent folded along one crease; two listening horns on dark hinge roots at the wingtips; three baffled intakes a wing, each with a lid; two eye-lights at a blunt snout carrying the fixed nose gun; the main gun's deck on the spine; engines hidden under the rear lip; one violet ward stone at the stern (the R2 Arcshell stone every hull carries; no signature piece, as Morrow magic is a rule, "between looks") | owner: pending |
+| `life.hull.morrow.murmur.*` (11 parts) | moves up to 2 px | candidate | the listening horns: rise and spread on a scan pulse, then turn slowly toward each other and back; fold flat at cruise; a near miss flicks the horn on that side flat; parked or docked the intake lids close fore to aft and the horns lie down. Morrow feel: no bounce, nothing else moves, one-pixel surge, single-pixel strafe puffs. Rest pose equals the sprite; 0 cracks | owner: pending |
+
+Seen at 1x and 4x on the review sheet and in the running game (1280x720, headless Chromium). Faults found and fixed while drawing: the nose gun was planned as a turret (the snout sat outside the front 40% of the hull because the horns extend its top; snout lengthened, horns a row shorter); the ward stone fell off the hull (rear lip a row longer); the hit jolt on the horns too small to show (raised to 2). Known: the violet ward stone is the brightest spot on the hull, which the R2 rule requires (exactly one ward); the horn flick is subtle at 1x on a phone-sized screen, two pixels.
+

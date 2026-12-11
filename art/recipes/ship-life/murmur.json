@@ -1,0 +1,86 @@
+{
+  "note": "Murmur (Morrow quiet-hulls) ship life, M7-ROSTER-02 (docs/design/roster-early-mid-2026-12.md, section 2). The quiet scout cut into its own parts: the two listening horns, the dark hinge row at each horn's root (it rides its horn and stretches, so a raised horn never comes away from the wing), and the lids over the three baffled intakes on each wing. The crescent, its crease, the snout with the nose gun, the eyes, the hidden engines and the main gun's deck are the core and never move. Maker's feel: nothing moves that does not have to, and nothing bounces. Its own move, the listening horns: on a scan pulse the horns rise a pixel out of their roots and spread a pixel, then turn slowly toward each other and back while the echoes come in; at cruise they fold flat back along the hull; a near miss flicks the horn on that side flat; parked or docked the intake lids close fore to aft and the horns lie down. Moves are whole pixels at full strength, y toward the stern, authored on the port side and mirrored. Candidate art until the owner approves it.",
+  "approval": "candidate",
+  "hull": "hull.morrow.murmur",
+  "feel": {
+    "note": "Morrow quiet-hulls: a stiff, fully damped spring drawn on twos with a sticky pixel, so a part arrives at its pixel and stays there: no overshoot, no settle past the mark, no idle breath. Mode changes are slow and even, like a hand smoothing a cloth.",
+    "hz": 5,
+    "damping": 1,
+    "hold": 2,
+    "stick": 0.25,
+    "turnFull": 2.4,
+    "accelFull": 170,
+    "modeMs": 700,
+    "settle": 0
+  },
+  "parts": [
+    {
+      "id": "hornL",
+      "note": "The port listening horn (a Morrow ear): gives a pixel back under thrust, the one surge the ship makes, and jolts a pixel on a hull hit. Its own move: scanning, it rises a pixel out of its root and spreads a pixel, then turns slowly in toward the other horn and back (1.4 s) while the pulse runs; at cruise it folds flat back along the wing (a pixel down, its tip a pixel out); in a fight it lies a pixel lower to keep the outline small; through a jump, docked and parked it lies down two pixels. A near miss on this side flicks it flat (two down, tip two out) for a moment.",
+      "rects": [[0, 0, 11, 9]],
+      "mirror": "hornR",
+      "z": 2,
+      "pivot": [6, 10],
+      "max": 2,
+      "surge": { "dy": 1 },
+      "hit": 2,
+      "flinch": { "dy": 2, "lean": 2 },
+      "modes": {
+        "warp": { "dy": 2 },
+        "dock": { "dy": 2, "lean": 1 },
+        "scan": { "dx": -1, "dy": -1, "pulse": { "move": { "lean": -2 }, "periodMs": 1400 } },
+        "combat": { "dy": 1 },
+        "cruise": { "dy": 1, "lean": 1 },
+        "park": { "dy": 2, "lean": 1 }
+      }
+    },
+    {
+      "id": "rootL",
+      "note": "The dark hinge row under the port horn: rides the horn and stretches along its move, so a raised horn shows its joint and a lowered one leaves a pixel of shadow on the wing, never a hole. The Morrow side ports sit at its ends: an almost invisible puff out to the side on a STRAFE, and a single pixel forward at the start of a brake.",
+      "rects": [[0, 10, 11, 10]],
+      "with": "hornL",
+      "mirror": "rootR",
+      "z": 1,
+      "gap": "stretch",
+      "vents": [
+        { "at": [2, 10], "dir": "left", "size": 1 },
+        { "at": [10, 10], "dir": "fore", "size": 1 }
+      ]
+    },
+    {
+      "id": "lid1L",
+      "note": "The lid of the forward intake on the port wing: docked or parked it slides a pixel down over the intake and closes it, first of the three.",
+      "rects": [[2, 15, 5, 15]],
+      "mirror": "lid1R",
+      "z": 2,
+      "pivot": [4, 16],
+      "max": 1,
+      "gap": "stretch",
+      "modes": { "dock": { "dy": 1 }, "park": { "dy": 1 } }
+    },
+    {
+      "id": "lid2L",
+      "note": "The lid of the middle intake: closes the same way a beat after the forward one.",
+      "rects": [[4, 18, 7, 18]],
+      "mirror": "lid2R",
+      "z": 2,
+      "pivot": [6, 19],
+      "max": 1,
+      "lagMs": 120,
+      "gap": "stretch",
+      "modes": { "dock": { "dy": 1 }, "park": { "dy": 1 } }
+    },
+    {
+      "id": "lid3L",
+      "note": "The lid of the aft intake: closes last.",
+      "rects": [[7, 21, 10, 21]],
+      "mirror": "lid3R",
+      "z": 2,
+      "pivot": [9, 22],
+      "max": 1,
+      "lagMs": 240,
+      "gap": "stretch",
+      "modes": { "dock": { "dy": 1 }, "park": { "dy": 1 } }
+    }
+  ]
+}

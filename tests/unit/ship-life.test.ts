@@ -810,3 +810,108 @@ describe('ship life on the capital hulls (M7-SHIP-LIFE-05)', () => {
     expect(at('arcAft')).toEqual([1, 0]);
   });
 });
+
+/**
+ * M7-ROSTER-02: the Murmur (Morrow quiet-hulls scout) and its listening horns (art/recipes/ship-life/murmur.json): on a
+ * scan pulse they rise and spread, then turn toward each other and back; at cruise they fold flat; a near miss flicks the
+ * horn on that side flat; parked, the intakes close and the horns lie down. Morrow feel: nothing else moves.
+ */
+describe('ship life on the Murmur (M7-ROSTER-02)', () => {
+  const ID = 'hull.morrow.murmur';
+  const pose = (s: LifeState, life: RegistryLife, id: string): number[] => [...s.shown.subarray(partIndex(life, id) * 5, partIndex(life, id) * 5 + 5)];
+  const moving = (s: LifeState): boolean => s.shown.some((v) => v !== 0);
+
+  it('compiles as a candidate with horns, roots and intake lids, its side ports on the roots', () => {
+    const meta = registry.sprites[ID]!;
+    expect(meta.approval).toBe('candidate');
+    const life = meta.life!;
+    expect(life.parts.map((p) => p.id).sort()).toEqual(['core', 'hornL', 'hornR', 'lid1L', 'lid1R', 'lid2L', 'lid2R', 'lid3L', 'lid3R', 'rootL', 'rootR'].sort());
+    expect(life.vents.length).toBe(4);
+    // The roots ride their horns, so they take the flick too.
+    expect(life.parts.filter((p) => p.flinch).map((p) => p.id).sort()).toEqual(['hornL', 'hornR', 'rootL', 'rootR']);
+  });
+
+  it('scanning, the horns rise and spread, then turn toward each other and back, mirrored', () => {
+    const life = lifeOf(ID);
+    const { frames } = intoMode(life, 'scan', 4000, false);
+    const tail = frames.slice(-120);
+    const at = (f: Int8Array, id: string, k: number): number => f[partIndex(life, id) * 5 + k]!;
+    // Risen a pixel and spread a pixel apart the whole time.
+    for (const f of tail) {
+      expect([at(f, 'hornL', 0), at(f, 'hornL', 1)]).toEqual([-1, -1]);
+      expect([at(f, 'hornR', 0), at(f, 'hornR', 1)]).toEqual([1, -1]);
+      expect(at(f, 'hornL', 2) + at(f, 'hornR', 2)).toBe(0);
+    }
+    // The lean swings in and back with the pulse.
+    expect(new Set(tail.map((f) => at(f, 'hornL', 2))).size).toBeGreaterThan(1);
+    expect(tail.some((f) => at(f, 'hornL', 2) === 0)).toBe(true);
+    expect(tail.some((f) => at(f, 'hornL', 2) === -2)).toBe(true);
+  });
+
+  it('at cruise the horns fold flat, and parked the lids close fore to aft and the horns lie down', () => {
+    const life = lifeOf(ID);
+    const go = createLife(life);
+    fly(go, 1800, (p) => ({ throttle: 1, vy: p.vy - 2, speedShare: 0.9 }));
+    expect(lifeMode(go)).toBe('cruise');
+    expect(pose(go, life, 'hornL')[1]).toBeGreaterThan(0);
+    expect(pose(go, life, 'hornL')[2]).toBe(1);
+    expect(pose(go, life, 'hornR')[2]).toBe(-1);
+    expect(pose(go, life, 'lid1L')).toEqual([0, 0, 0, 0, 0]);
+
+    const park = createLife(life);
+    const frames: Int8Array[] = [];
+    fly(park, LIFE.parkAfterMs + 2000, () => (frames.push(park.shown.slice()), {}));
+    expect(lifeMode(park)).toBe('park');
+    for (const id of ['lid1L', 'lid2L', 'lid3L', 'lid1R', 'lid2R', 'lid3R']) expect(dyOf(park, life, id), id).toBe(1);
+    expect(dyOf(park, life, 'hornL')).toBe(2);
+    expect(dyOf(park, life, 'hornR')).toBe(2);
+    const shut = (id: string): number => frames.findIndex((f) => f[partIndex(life, id) * 5 + 1] === 1);
+    expect(shut('lid1L')).toBeGreaterThanOrEqual(0);
+    expect(shut('lid1L')).toBeLessThan(shut('lid2L'));
+    expect(shut('lid2L')).toBeLessThan(shut('lid3L'));
+  });
+
+  it('a near miss flicks only the horn on that side flat, then lets it back; one pixel at most under Reduce motion', () => {
+    const life = lifeOf(ID);
+    for (const [from, near, far] of [[0, 'hornR', 'hornL'], [Math.PI, 'hornL', 'hornR']] as const) {
+      for (const heading of [0, Math.PI / 2]) {
+        const s = createLife(life);
+        let peak = 0;
+        let other = 0;
+        fly(s, 300, (p) => {
+          peak = Math.max(peak, dyOf(s, life, near));
+          other = Math.max(other, Math.abs(dyOf(s, life, far)));
+          // Facing east, a shot passing to the south is on the starboard side.
+          return { flinchFrom: p.flinchFrom === undefined ? from + heading : null };
+        }, { ...still, heading });
+        expect(peak, `${near} from ${from} facing ${heading}`).toBe(2);
+        expect(other, `${far} from ${from} facing ${heading}`).toBeLessThanOrEqual(1);
+        fly(s, 1200, () => ({}));
+        expect(atRest(s), `${near} back`).toBe(true);
+      }
+      const r = createLife(life);
+      let most = 0;
+      let hit = 0;
+      fly(r, 600, (p) => {
+        for (const v of r.shown) most = Math.max(most, Math.abs(v));
+        hit = Math.max(hit, Math.abs(dyOf(r, life, near)));
+        return { flinchFrom: p.flinchFrom === undefined ? from : null };
+      }, { ...still, reducedMotion: true });
+      expect(most).toBeLessThanOrEqual(1);
+      expect(hit, `${near} reduced`).toBe(1);
+    }
+    // A miss dead ahead or astern passes neither side: no flick.
+    const ahead = createLife(life);
+    let flicked = 0;
+    fly(ahead, 300, (p) => ((flicked = Math.max(flicked, dyOf(ahead, life, 'hornL'), dyOf(ahead, life, 'hornR'))), { flinchFrom: p.flinchFrom === undefined ? -Math.PI / 2 : null }));
+    expect(flicked).toBeLessThan(2);
+  });
+
+  it('stays quiet: braking, turning and idling move no part', () => {
+    const life = lifeOf(ID);
+    const s = createLife(life);
+    let moved = false;
+    fly(s, 2000, (p) => ((moved ||= moving(s)), { braking: true, heading: p.heading + 0.04 }));
+    expect(moved).toBe(false);
+  });
+});

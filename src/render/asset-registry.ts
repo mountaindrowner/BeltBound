@@ -155,6 +155,11 @@ export interface RegistryLifePart {
    */
   readonly lock?: LifeMove | null;
   readonly board?: LifeMove | null;
+  /**
+   * M7-ROSTER-02: a near miss passing on this part's side of the ship (the side its hinge is on): held at full strength
+   * for a moment, then eased off (the Murmur's horn on that side flicks flat). Only on parts that make it.
+   */
+  readonly flinch?: LifeMove | null;
   /** Kicks (spring impulses) at full strength: a boost, a shot, and pixels knocked along a hull hit. */
   readonly boost: LifeMove | null;
   readonly recoil: LifeMove | null;

@@ -1,0 +1,9 @@
+{
+  "hull": "hull.morrow.murmur",
+  "name": "Murmur",
+  "cellPx": 7,
+  "note": "Agent's mark (M7-ROSTER-02, 2026-12-11), from the roster paper: one fixed gun at the nose, on the snout between the horns; the main gun is added by tools/art/main-mounts.ts. Candidate until the owner marks it.",
+  "cells": [
+    { "cx": 3, "cy": 1, "what": "gun", "at": [0, -5] }
+  ]
+}

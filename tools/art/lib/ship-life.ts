@@ -93,6 +93,8 @@ const partSchema = z.strictObject({
   // M7-SHIP-LIFE-03: a hostile locked as the target, a boarding link running (both optional, emitted only when set).
   lock: moveSchema.optional(),
   board: moveSchema.optional(),
+  // M7-ROSTER-02: a near miss on this part's side (optional, emitted only when set).
+  flinch: moveSchema.optional(),
   /** Pixels of a rock shudder (default: its hit). */
   bump: z.number().int().min(0).max(3).optional(),
   /** A flare opens only the last rows of the part (its mouth). */
@@ -183,7 +185,7 @@ interface Resolved {
 
 const FLIP: Readonly<Record<RegistryLifeVent['dir'], RegistryLifeVent['dir']>> = { left: 'right', right: 'left', fore: 'fore', aft: 'aft' };
 
-const MOVE_KEYS = ['surge', 'brake', 'turn', 'strafe', 'dock', 'damage', 'boost', 'recoil', 'vector', 'heat', 'cargo', 'ward', 'launch', 'cast', 'dodge', 'lock', 'board'] as const;
+const MOVE_KEYS = ['surge', 'brake', 'turn', 'strafe', 'dock', 'damage', 'boost', 'recoil', 'vector', 'heat', 'cargo', 'ward', 'launch', 'cast', 'dodge', 'lock', 'board', 'flinch'] as const;
 const addMove = (a: Move | undefined, b: Move | undefined): Move | undefined =>
   !a ? b : !b ? a : { dx: (a.dx ?? 0) + (b.dx ?? 0), dy: (a.dy ?? 0) + (b.dy ?? 0), lean: (a.lean ?? 0) + (b.lean ?? 0), sweep: (a.sweep ?? 0) + (b.sweep ?? 0), flare: (a.flare ?? 0) + (b.flare ?? 0) };
 
@@ -470,6 +472,8 @@ export function buildShipLife(manifests: readonly LifeManifest[], sources: reado
         // M7-SHIP-LIFE-03: written only on the parts that make these moves, so every other registry entry is unchanged.
         ...(spec.lock ? { lock: plain(spec.lock) } : {}),
         ...(spec.board ? { board: plain(spec.board) } : {}),
+        // M7-ROSTER-02: likewise only on parts that flinch from a near miss on their side.
+        ...(spec.flinch ? { flinch: plain(spec.flinch) } : {}),
       });
     });
     // A rider leans and sweeps on its lead's reach, so their rows and columns shift together.

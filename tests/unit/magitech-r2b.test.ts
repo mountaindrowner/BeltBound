@@ -26,8 +26,15 @@ const registry = art.json.get('registry.json') as AssetRegistry;
  * of the ring is an owner question).
  */
 const REMOVED = new Set(['hull.union.kestrel', 'hull.union.mole']);
+/**
+ * Alien-built hulls you fly: they keep the violet Arcshell stone (their R2 ward) and carry their own yard's magic in
+ * place of a human-style piece (docs/design/magitech/alien-magic/v2/README.md, "Already agreed and kept": "alien-built
+ * hulls you fly keep the violet Arcshell stone and swap their human-style pieces for their yard's own magic"). The
+ * Murmur's is Morrow magic, "between looks", which is a rule and not a painted piece (M7-ROSTER-02, candidate).
+ */
+const OWN_YARD_MAGIC = new Set(['hull.morrow.murmur']);
 const allHullRecipes: SpriteRecipe[] = [...content.hulls.values()].map((h) => art.recipes.get(h.id)!);
-const hullRecipes: SpriteRecipe[] = allHullRecipes.filter((r) => !REMOVED.has(r.id));
+const hullRecipes: SpriteRecipe[] = allHullRecipes.filter((r) => !REMOVED.has(r.id) && !OWN_YARD_MAGIC.has(r.id));
 const rgb = (hex: string): number => parseInt(hex.slice(1), 16);
 const rampInts = (name: string): Set<number> => new Set(palette.data.ramps[name]!.map(rgb));
 const RAMP = { violet: 'magic-violet', red: 'magic-red', green: 'magic-green' } as const;
@@ -49,9 +56,9 @@ const LOOKS = (m: RegistryMagic) => [undefined, 'ours', 'red', 'green', null].ma
 describe('Magitech R2b signature pieces', () => {
   it('compiles clean; every content hull has a signature (but the ones removed for now), and the registry carries it on hulls and their composites', () => {
     expect(art.errors).toEqual([]);
-    expect(allHullRecipes).toHaveLength(31);
-    expect(hullRecipes).toHaveLength(31 - REMOVED.size);
-    for (const id of REMOVED) {
+    expect(allHullRecipes).toHaveLength(32);
+    expect(hullRecipes).toHaveLength(32 - REMOVED.size - OWN_YARD_MAGIC.size);
+    for (const id of [...REMOVED, ...OWN_YARD_MAGIC]) {
       // Removed for now: no piece on the hull, its composites or in the registry; the rest of its magic layer stays.
       const r = art.recipes.get(id)!;
       expect(r.magitech?.signature, id).toBeUndefined();
@@ -198,7 +205,7 @@ describe('Magitech R2b signature pieces', () => {
     const kits = [...new Set([...content.modules.values()].filter((d) => d.slotType === 'weapon' && d.kit && sprites[d.kit]).map((d) => d.kit!))];
     expect(kits.length).toBeGreaterThan(5);
     for (const h of content.hulls.values()) {
-      if (REMOVED.has(h.id)) continue;
+      if (REMOVED.has(h.id) || OWN_YARD_MAGIC.has(h.id)) continue;
       const r = art.recipes.get(h.id)!;
       const m = magicOf(r);
       const cells = new Set<string>();

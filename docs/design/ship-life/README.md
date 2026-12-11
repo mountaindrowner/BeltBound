@@ -439,6 +439,27 @@ bite, clamp 1) and a release away from a dock (open 1, rock pushed 1 clear) woul
 rock; today mining and docking carry them. The Mothership's doors answer the player's missile launch; no carrier
 launches fighters.
 
+## 4f. The Murmur, a new flown hull (M7-ROSTER-02, built, candidate)
+
+The Morrow scout from the roster paper (`docs/design/roster-early-mid-2026-12.md` §2), drawn for the game and given
+life at once. Manifest: `art/recipes/ship-life/murmur.json`. Evidence: `docs/testing/evidence/m7-roster-02/`.
+
+- **Murmur** (Morrow quiet-hulls scout, S). Feel: a stiff, fully damped spring drawn on twos with a sticky pixel: no
+  bounce, no settle past the mark, no idle breath; nothing moves that does not have to. Parts: the two listening horns,
+  the dark hinge row at each horn's root (rides its horn and stretches, so a raised horn never leaves a hole), and the
+  lids over the three baffled intakes on each wing. The crescent, crease, snout and nose gun, eyes, hidden engines and
+  the main gun's deck are the core. **Signature: the listening horns.** On a scan pulse the horns rise a pixel and
+  spread a pixel, then turn slowly toward each other and back (1.4 s) while the pulse runs; at cruise they fold flat
+  along the hull (a pixel down, tips a pixel out); a near miss flicks the horn on that side flat (two down, tip two
+  out) for half a second; parked or docked the intake lids close fore to aft (0, 120, 240 ms) and the horns lie down
+  two pixels. Thrust gives the horns a one-pixel surge; braking and turning move nothing; the side ports at the horn
+  roots puff a single pixel on a STRAFE. Why: Morrow ships listen and hide; the ears are the only thing that moves.
+
+The near-miss flick is a new optional move in the manifest format (`flinch`): the scene already sends a near miss
+(`ShotMissed` on the player, with the shooter's bearing); the runtime keeps the side it passed (port or starboard, in
+the ship's frame) and plays the move only on parts whose hinge is on that side, held 180 ms then eased off over 320 ms.
+Under Reduce motion it is a one-pixel reflex for a moment, as every reflex is.
+
 ## 5. Audit: what each hull has today
 
 Rows marked "life" are cut into moving parts (manifests in `art/recipes/ship-life/`; the Kestrel, Needle, Manta and
@@ -479,9 +500,10 @@ Taproot in §4, the rest in §4b, §4c, §4d and §4e); the rest still have only
 | Dominion | Helix | C | life (§4e): twin battle hulls, telescoping braces, citadel bells | seam |
 | Worldbreaker | Union | C | life (§4e): meteoroid, mandibles and hinges, four cargo blocks, struts, bells | stone |
 | Meridian One | Meridian | C | life (§4e): ring of ten slabs, four inner arcs, spire | ring |
+| Murmur | Morrow | S | life (§4f): listening horns and their roots, six intake lids (M7-ROSTER-02) | none: the R2 ward stone only (Morrow magic is a rule, "between looks") |
 
-Ten more recipes are species concepts with no game hull yet: bell, bloom, cuttle, jellyjar, murmur, palisade, rookery,
-sporelight, thread and vow. The Chantry ship in the showcase is the Taproot concept art from
+Nine more recipes are species concepts with no game hull yet: bell, bloom, cuttle, jellyjar, palisade, rookery,
+sporelight, thread and vow. The Murmur was the tenth; it is a flown hull since M7-ROSTER-02 (§4f, row above). The Chantry ship in the showcase is the Taproot concept art from
 `docs/design/magitech/chantry`, snapped to the palette.
 
 ## 6. Build plan for all 31 hulls

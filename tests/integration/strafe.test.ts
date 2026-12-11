@@ -44,9 +44,9 @@ function underFire(s: GameState, dx = 140): GameState {
 }
 
 describe('side thrusters are a hull trait', () => {
-  it('only some hulls have them (fast Vela, Helix and Ragline light hulls and the Pelagi Manta); the Kestrel does not', () => {
+  it('only some hulls have them (fast Vela, Helix and Ragline light hulls, the Pelagi Manta and the Morrow Murmur); the Kestrel does not', () => {
     const fitted = [...content.hulls.values()].filter((h) => h.strafe !== null).map((h) => h.id);
-    expect(fitted).toEqual(['hull.vela.needle', 'hull.vela.pipit', 'hull.ragline.shade', 'hull.helix.wasp', 'hull.pelagi.manta']);
+    expect(fitted).toEqual(['hull.vela.needle', 'hull.vela.pipit', 'hull.ragline.shade', 'hull.helix.wasp', 'hull.pelagi.manta', 'hull.morrow.murmur']);
     expect(content.hulls.get(NEEDLE)!.strafe).toEqual({ kick: 110, cooldownSeconds: 2.5 });
     expect(content.hulls.get(KESTREL)!.strafe).toBeNull();
   });
