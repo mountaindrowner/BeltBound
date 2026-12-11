@@ -1,6 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { packAtlas } from '../../tools/art/lib/atlas.ts';
+import { atlasPageFile, groupAtlasPages, packAtlas, packAtlasPages } from '../../tools/art/lib/atlas.ts';
+import type { AssetRegistry } from '../../src/render/asset-registry.ts';
 import { buildArt, hashDrift } from '../../tools/art/lib/build.ts';
 import { composeLoadout } from '../../tools/art/lib/composite.ts';
 import { Raster } from '../../tools/art/lib/raster.ts';
@@ -137,18 +138,62 @@ describe('art compiler', () => {
 });
 
 describe('atlas packer', () => {
-  it('packs every frame without overlap and with padding', () => {
-    const atlas = packAtlas([...build.sprites.values()].map((s) => ({ id: s.id, raster: s.raster })));
-    expect(atlas.frames.length).toBe(build.sprites.size);
-    for (const a of atlas.frames) {
-      expect(a.x + a.w).toBeLessThanOrEqual(atlas.raster.width);
-      expect(a.y + a.h).toBeLessThanOrEqual(atlas.raster.height);
-      for (const b of atlas.frames) {
-        if (a === b) continue;
-        const apart = a.x + a.w + 2 <= b.x || b.x + b.w + 2 <= a.x || a.y + a.h + 2 <= b.y || b.y + b.h + 2 <= a.y;
-        expect(apart, `${a.id} vs ${b.id}`).toBe(true);
+  it('packs every frame on its page without overlap and with padding', () => {
+    const { pages, errors } = groupAtlasPages([...build.sprites.values()], (s) => build.recipes.get(s.id)?.atlasPage ?? 0);
+    expect(errors).toEqual([]);
+    const atlases = packAtlasPages(pages.map((list) => list.map((s) => ({ id: s.id, raster: s.raster }))));
+    expect(atlases.reduce((n, a) => n + a.frames.length, 0)).toBe(build.sprites.size);
+    for (const atlas of atlases) {
+      for (const a of atlas.frames) {
+        expect(a.x + a.w).toBeLessThanOrEqual(atlas.raster.width);
+        expect(a.y + a.h).toBeLessThanOrEqual(atlas.raster.height);
+        for (const b of atlas.frames) {
+          if (a === b) continue;
+          const apart = a.x + a.w + 2 <= b.x || b.x + b.w + 2 <= a.x || a.y + a.h + 2 <= b.y || b.y + b.h + 2 <= a.y;
+          expect(apart, `${a.id} vs ${b.id}`).toBe(true);
+        }
       }
     }
+  });
+
+  it('puts sprites on later atlas pages without moving page 0, the same way every time (M7-STATION-05)', () => {
+    // The two batch 5 ports are on page 1; everything else stays on page 0, packed exactly as one atlas of it alone.
+    const onPage = (p: number): string[] => [...build.sprites.keys()].filter((id) => (build.recipes.get(id)?.atlasPage ?? 0) === p);
+    expect(onPage(1)).toEqual(expect.arrayContaining(['station.choir.procession-watch-port', 'station.farwatch.lab-port']));
+    const page0 = packAtlas(onPage(0).map((id) => ({ id, raster: build.sprites.get(id)!.raster })));
+    const frames0 = (build.json.get('sprites.json') as { frames: Record<string, { frame: { x: number; y: number; w: number; h: number } }> }).frames;
+    expect(Object.keys(frames0).sort()).toEqual(onPage(0).sort());
+    for (const f of page0.frames) expect(frames0[f.id]!.frame).toEqual({ x: f.x, y: f.y, w: f.w, h: f.h });
+    expect(build.images.get('sprites.png')!.hash()).toBe(page0.raster.hash());
+    // Page 1's image, light data and frame table, with its hashes; the registry lists the page and each sprite on it.
+    const frames1 = (build.json.get(atlasPageFile('sprites', 1, 'json')) as { frames: Record<string, unknown>; meta: { image: string } });
+    expect(Object.keys(frames1.frames).sort()).toEqual(onPage(1).sort());
+    expect(frames1.meta.image).toBe('sprites-1.png');
+    for (const f of ['sprites-1.png', 'sprites-light-1.png']) expect(build.images.has(f), f).toBe(true);
+    for (const h of ['atlas.sprites-1', 'atlas.light-1']) expect(build.hashes[h], h).toMatch(/^[0-9a-f]{64}$/);
+    const registry = build.json.get('registry.json') as AssetRegistry;
+    expect(registry.atlas.pages?.map((p) => [p.image, p.data, p.light])).toEqual([['sprites-1.png', 'sprites-1.json', 'sprites-light-1.png']]);
+    expect(registry.atlas.pages![0]!.hash).toBe(build.hashes['atlas.sprites-1']);
+    for (const id of onPage(1)) expect(registry.sprites[id]!.atlasPage, id).toBe(1);
+    for (const id of onPage(0)) expect(registry.sprites[id]!.atlasPage, id).toBeUndefined();
+    // Deterministic: packing the same pages again gives the same frames and pixels.
+    const again = packAtlasPages([onPage(0), onPage(1)].map((ids) => ids.map((id) => ({ id, raster: build.sprites.get(id)!.raster }))));
+    expect(again[0]!.frames).toEqual(page0.frames);
+    expect(again[1]!.raster.hash()).toBe(build.images.get('sprites-1.png')!.hash());
+  });
+
+  it('groups pages in order, refuses a gap and names the page that overflows', () => {
+    const box = (w: number, h: number): Raster => {
+      const r = new Raster(w, h);
+      r.set(0, 0, [9, 9, 9, 255]);
+      return r;
+    };
+    const set = [{ id: 'a', p: 0 }, { id: 'b', p: 1 }, { id: 'c', p: 0 }];
+    expect(groupAtlasPages(set, (s) => s.p).pages.map((l) => l.map((s) => s.id))).toEqual([['a', 'c'], ['b']]);
+    expect(groupAtlasPages([{ id: 'a', p: 0 }, { id: 'b', p: 2 }], (s) => s.p).errors).toEqual(['atlas page 1 has no sprites: pages are filled in order']);
+    expect(() => packAtlasPages([[{ id: 'x', raster: box(10, 10) }], [{ id: 'y', raster: box(80, 80) }]], 2, 64)).toThrow(/atlas page 1: .*does not fit.*atlasPage/);
+    expect(atlasPageFile('sprites-light', 0, 'png')).toBe('sprites-light.png');
+    expect(atlasPageFile('sprites-light', 2, 'png')).toBe('sprites-light-2.png');
   });
 
   it('copies pixels exactly', () => {

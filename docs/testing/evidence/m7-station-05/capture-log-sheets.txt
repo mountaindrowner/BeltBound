@@ -1,0 +1,11 @@
+sheets procession: old station.choir.procession-watch 104x104 (x2 = 208x208), port body 406x539; sheet 720x640
+sheets farwatch: old station.farwatch.lab 112x112 (x2 = 224x224), port body 375x483; sheet 836x620
+scale sheet procession: Kestrel (S, 40x48) at Pier 2 (164,0) heading -1.5708
+scale sheet procession: Mule (M, 72x88) at Pier 5 (-164,0) heading 1.5708
+scale sheet procession: Titan (H, 112x148) at First in Line (-62,190) heading 0.0000
+scale sheet procession: Dominion (C, 192x288) at The Long Line (196,-380) heading 3.1416
+scale sheet farwatch: Kestrel (S, 40x48) at Cradle 1 (-56,170) heading 1.5708
+scale sheet farwatch: Mule (M, 72x88) at Cradle 4 (56,256) heading -1.5708
+scale sheet farwatch: Titan (H, 112x148) at Padded Bay (184,106) heading -1.0472
+scale sheet farwatch: Dominion (C, 192x288) at The Standoff (0,458) heading -1.5708
+console errors: none

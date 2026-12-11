@@ -2,7 +2,7 @@
 
 Ticket M7-STATION-PILOT (2026-12-10). This is the system every big station follows. Dock Nine is the first, and its numbers are given as the example. There are no per-station design files: each station's look is in `docs/design/stations/station-looks-2026-12.md`, and its own facts live in `content/sectors.json` (its berths and hull circles), its art generator and its kit (Dock Nine's in `src/render/station-life.ts`; later ports in `src/render/ports/<station>.ts`, which hold the geometry their generator draws from).
 
-Ports so far: Dock Nine (M7-STATION-PILOT); Crown Watch and Crossing Customs (M7-STATION-01, batch 1); the Foundry Exchange (M7-STATION-02); Helix Gate (M7-STATION-04).
+Ports so far: Dock Nine (M7-STATION-PILOT); Crown Watch and Crossing Customs (M7-STATION-01, batch 1); the Foundry Exchange (M7-STATION-02); the Freeport and the Ninth (M7-STATION-03); Helix Gate (M7-STATION-04); Procession Watch and Farwatch Lab (M7-STATION-05, the last batch of the paper).
 
 Owner, 2026-12-10: "We do need to make stations much larger and nuanced and detailed like I had asked you to do a while ago. Complete with docking sequences, etc." Owner, 2026-12-04: "Docking sequence: approach (stations are still to be made bigger) → a prompt to dock → autopilot docks, or you dock by hand → the ship prepares and enters a specific entrance or docking connection. 3–5 seconds at most, skippable."
 
@@ -15,6 +15,7 @@ All of the art is candidate until the owner approves it in `docs/production/ART_
 - **Union industrial look:** a habitat ring and hub, a hangar block with two roller-door bays, an arm with clamps for heavies, an external pier for capitals, a tank farm, a container yard with a crane, a mast and a radar. The humstone is drawn into the hub by the generator. The art is made by `tools/art/dock-nine-port.ts` from the berth geometry `DOCK_NINE`, with no randomness, and goes through the same recipe pipeline and style gate as every sprite (`art:compile`).
 - **Recipe size limit:** stations may be up to 640 px on a side (544 until M7-STATION-04: Helix Gate is 602x610 and the Freeport is planned at 640), while every other kind stays at 288 or less (`validateRecipe`).
 - **Atlas:** a sprite that will not fit the atlas page by shelves is packed by a skyline packer on the same 2048 page instead (`packAtlas` in `tools/art/lib/atlas.ts`); an atlas that fits by shelves keeps its layout.
+- **Atlas pages (M7-STATION-05):** the first page is full, so a new large sprite goes on a later page: set `atlasPage` in its recipe (the painter's `emit` takes it). Page 0 never moves. Each page is its own image, frame table and light data (`sprites-n.png`, `sprites-n.json`, `sprites-light-n.png`), listed in the registry's `atlas.pages`; the game joins every page into the one 'sprites' texture (`src/render/atlas-pages.ts`), so a kit names its sprites as before.
 
 ## 2. Berths per class (content data, validated)
 
@@ -106,9 +107,22 @@ Optional kit parts (the Freeport's and the Ninth's, M7-STATION-03; `src/render/p
 - **Lamps only in use or on offer:** a lamp may be dark until its berth is in use (`onlyInUse`); it also lights when the scene offers that berth to the player (`offered`, the berth `berthFor` would give, while the ship is inside the dock reach). The Freeport's spar tips work this way: the harbour office lights the spar it will give you.
 - **A sanctum as a port:** a sanctum station whose sprite is in `SANCTUM_PORTS` (`src/render/ports/ninth.ts`) draws its body, bubble, ring and orbiters at the port's size (`SanctumGeom` in `src/render/sanctum-fx.ts`; the default is the old sanctum) and places its fixture (gate frame, beams) at `fixtureAt`. Its kit runs like any port's. The sanctum's behaviour (sigils, the PIP lines, the Codex) is unchanged. The inner landing's mouth lies outside the solid bubble and its berth inside it: only the line-up is checked against the hull, so the ship passes through the gate in the enter phase.
 
+Optional kit parts (Procession Watch's and Farwatch Lab's, M7-STATION-05; `src/render/ports/procession-watch.ts` and `src/render/ports/farwatch-lab.ts`):
+
+- **Breaths:** a sac's rim swells a pixel out and back, each sac out of step (the Watch's Ool sacs trimming the hall).
+- **Ribbons:** a ribbon vane or frond that hangs from a root along a heading and ripples toward its tip (the Watch's lower sacs, the Lab's garden).
+- **Fans:** a fan of vanes at a mast's head that opens while the mast sings and folds between songs; the cyan lamp's pattern is the song, so it lights only while the fan is open.
+- **Walkers:** figures crossing a ring of windows, half each way (Nimbri in the Watch's hall).
+- **Dishes with their own aims, and listening dishes:** a dish may track its own points (the telescopes follow the comet, the living light) and a `listen` radius turns it to the player's ship when it is that close (the Lab's hydrophones).
+- **Soft clamps:** `ram: 'soft'` draws a clamp's ram as a green padded arm (the Lab's cradles; the paper: no clamps, no hazard paint).
+- **A tether berth:** a `clamp` berth held only by a line (the Watch's Long Line, the Lab's Standoff); the docking test accepts a line in place of clamps.
+
+All are still under Reduce motion. Their tests are in `tests/unit/station-parts-05.test.ts`.
+
 ## 5. Camera and depth
 
 - **Camera:** while a sequence runs, the view pulls toward the berth (half way between ship and berth) and widens. A capital at the pier is framed whole (`dockViewTarget`, `DOCK_VIEW` in `src/render/flight-camera.ts`). The view only changes size in whole steps, so pixels stay crisp.
+- **A berth's own view aim (M7-STATION-05):** a kit may give a berth a `dockCamera` offset (station-local units added to the berth point the view pulls toward; `dockCameraOffset`). The Ninth's Inner Landing aims 120 up, so the tower stays in view while you land.
 - **Depth cues for traffic far from the station:** ships far out on a lane are darker in whole tint steps, drift less against the view (parallax toward the view's centre), and past half depth they are drawn under the stations. They are never scaled, so their pixels stay crisp.
 
 ## 6. Sounds and words

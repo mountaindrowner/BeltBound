@@ -4,6 +4,8 @@ import { CROWN_WATCH_KIT } from './ports/crown-watch.ts';
 import { FREEPORT_KIT } from './ports/freeport.ts';
 import { NINTH_KIT } from './ports/ninth.ts';
 import { HELIX_GATE_KIT } from './ports/helix-gate.ts';
+import { PROCESSION_WATCH_KIT } from './ports/procession-watch.ts';
+import { FARWATCH_LAB_KIT } from './ports/farwatch-lab.ts';
 
 /**
  * Station life (M7-STATION-PILOT): the moving parts of a station, each moving for a reason (owner, 2026-12-10: "dynamic,
@@ -73,8 +75,8 @@ export interface ClampPart {
   /** How far the head sits from the mount drawn back, and the most it can reach. */
   readonly rest: number;
   readonly reach: number;
-  /** The ram's metal (M7-STATION-02: Klykk brass); steel when unset. */
-  readonly ram?: 'steel' | 'brass';
+  /** The ram's metal (M7-STATION-02: Klykk brass; M7-STATION-05: `soft`, Farwatch's padded green arm); steel when unset. */
+  readonly ram?: 'steel' | 'brass' | 'soft';
 }
 
 export interface ChasePart {
@@ -270,6 +272,13 @@ export interface StationKit {
   readonly dishes?: readonly DishPart[];
   readonly bubbles?: readonly BubblePart[];
   readonly apertures?: readonly AperturePart[];
+  /** M7-STATION-05 (Procession Watch and Farwatch Lab): more parts (see the note on them at the end of this module). */
+  readonly breaths?: readonly BreathPart[];
+  readonly ribbons?: readonly RibbonPart[];
+  readonly fans?: readonly FanPart[];
+  readonly walkers?: readonly WalkerPart[];
+  /** The docking view's aim moved off a berth (station-local units added to the berth point while a sequence runs). */
+  readonly dockCamera?: readonly { readonly berth: string; readonly offset: Offset }[];
 }
 
 /** A mooring line from a spar's tip to the nose of the hull tied up at its berth (M7-STATION-03, the Freeport). */
@@ -300,6 +309,12 @@ export interface DishPart {
   readonly at: Offset;
   /** Seconds it holds on each gate. */
   readonly seconds: number;
+  /**
+   * M7-STATION-05: its own aims (station-local) instead of the sector's gates (a telescope following the comet or the
+   * living light), and `listen`: within this range of the player's ship it turns to the ship instead (hydrophones).
+   */
+  readonly aims?: readonly Offset[];
+  readonly listen?: number;
 }
 
 /** Bubbles rising in a tank's glass (M7-STATION-03, the Freeport's Glubbi tank): inside the box, bottom to top. */
@@ -389,7 +404,17 @@ export const DOCK_NINE_KIT: StationKit = {
   ],
 };
 
-export const STATION_KITS: Readonly<Record<string, StationKit>> = Object.freeze({ [DOCK_NINE_KIT.sprite]: DOCK_NINE_KIT, [CROWN_WATCH_KIT.sprite]: CROWN_WATCH_KIT, [CROSSING_CUSTOMS_KIT.sprite]: CROSSING_CUSTOMS_KIT, [FOUNDRY_KIT.sprite]: FOUNDRY_KIT, [FREEPORT_KIT.sprite]: FREEPORT_KIT, [NINTH_KIT.sprite]: NINTH_KIT, [HELIX_GATE_KIT.sprite]: HELIX_GATE_KIT });
+export const STATION_KITS: Readonly<Record<string, StationKit>> = Object.freeze({
+  [DOCK_NINE_KIT.sprite]: DOCK_NINE_KIT,
+  [CROWN_WATCH_KIT.sprite]: CROWN_WATCH_KIT,
+  [CROSSING_CUSTOMS_KIT.sprite]: CROSSING_CUSTOMS_KIT,
+  [FOUNDRY_KIT.sprite]: FOUNDRY_KIT,
+  [FREEPORT_KIT.sprite]: FREEPORT_KIT,
+  [NINTH_KIT.sprite]: NINTH_KIT,
+  [HELIX_GATE_KIT.sprite]: HELIX_GATE_KIT,
+  [PROCESSION_WATCH_KIT.sprite]: PROCESSION_WATCH_KIT,
+  [FARWATCH_LAB_KIT.sprite]: FARWATCH_LAB_KIT,
+});
 
 /** Every sprite a kit draws (the content check and the atlas test list them). */
 export function kitSprites(kit: StationKit): string[] {
@@ -1009,4 +1034,145 @@ export function apertureWanted(ap: AperturePart, cues: StationCues): { open: num
   }
   if ((cues.approaching.get(ap.berth) ?? 0) > 0.35) return { open: ap.max, width: Math.floor(ap.max * Math.sqrt(3)), ripple: null };
   return { open: 0, width: null, ripple: null };
+}
+
+/*
+ * Parts M7-STATION-05 adds (Procession Watch and Farwatch Lab; each optional on a kit, each tested in
+ * tests/unit/station-parts-05.test.ts). All are drawn in whole pixels from palette colours, under the ships:
+ * - **Breaths:** a buoyancy sac swells by a pixel and settles, slowly, each a little out of step with the others (they
+ *   trim the hall level in the comet's outflow). Reduce motion: settled, no swell.
+ * - **Ribbons:** a ribbon vane trails from a sac and ripples (it reads the tail's direction); a garden frond sways in the
+ *   dome's air. Reduce motion: hanging straight.
+ * - **Fans:** a fan of feather vanes at a mast's head opens while the mast sings and folds between songs. Reduce
+ *   motion: open and still.
+ * - **Walkers:** small figures cross a ring of lit windows (people work here). Reduce motion: empty lit windows.
+ * - **Dishes** may keep their own aims (a telescope) or turn to the player's ship nearby (`listen`: hydrophones).
+ * - **Soft rams:** a clamp may be a padded arm (`ram: 'soft'`): it closes round a hull without a clang.
+ * - **The docking view** may aim off a berth (`dockCamera`): the Ninth's Inner Landing keeps the tower in view.
+ */
+
+/** A buoyancy sac's breathing (M7-STATION-05, Procession Watch). */
+export interface BreathPart {
+  /** The sac's centre and its drawn radius; the swell is a rim one pixel out. */
+  readonly at: Offset;
+  readonly r: number;
+  readonly seconds: number;
+  readonly phase: number;
+}
+
+/** A ribbon vane or frond (M7-STATION-05): it hangs from `from` along `dir` (radians, 0 = north, clockwise). */
+export interface RibbonPart {
+  readonly from: Offset;
+  readonly dir: number;
+  readonly length: number;
+  /** How far its tip swings to each side (whole units), and how long one ripple takes. */
+  readonly amp: number;
+  readonly seconds: number;
+  readonly phase: number;
+  /** Its colours, root to tip (palette colours). */
+  readonly colours: readonly number[];
+}
+
+/** A fan of vanes at a mast's head (M7-STATION-05, Procession Watch's feather vanes). */
+export interface FanPart {
+  readonly at: Offset;
+  readonly vanes: number;
+  readonly length: number;
+  /** The fan's half spread folded and open (radians either side of north), and its song: period and singing share. */
+  readonly folded: number;
+  readonly open: number;
+  readonly seconds: number;
+  readonly sing: number;
+  /** Each vane's colours, root to tip (palette colours). */
+  readonly colours: readonly number[];
+}
+
+/** Figures crossing a ring of windows (M7-STATION-05): `count` walkers on the ring of radius `r` about `at`. */
+export interface WalkerPart {
+  readonly at: Offset;
+  readonly r: number;
+  readonly count: number;
+  /** Seconds a walker takes round the ring. */
+  readonly seconds: number;
+  readonly colour: number;
+}
+
+/** How far a sac swells now, 0 (settled) or 1 (a pixel out): out for the first share of its breath. Still: settled. */
+export function breathSwell(b: BreathPart, t: number, still: boolean): 0 | 1 {
+  if (still) return 0;
+  const u = (((t / b.seconds + b.phase) % 1) + 1) % 1;
+  return u < 0.45 ? 1 : 0;
+}
+
+/**
+ * The points of a ribbon now (station-local whole units, root first): along its hang with a ripple that grows toward the
+ * tip. Still: straight.
+ */
+export function ribbonPoints(r: RibbonPart, t: number, still: boolean): Offset[] {
+  const ux = Math.sin(r.dir);
+  const uy = -Math.cos(r.dir);
+  const out: Offset[] = [];
+  for (let s = 0; s <= r.length; s++) {
+    const k = s / Math.max(1, r.length);
+    const side = still ? 0 : r.amp * k * Math.sin(Math.PI * 2 * (t / r.seconds + r.phase) - k * 4);
+    const p: Offset = [Math.round(r.from[0] + ux * s - uy * side) + 0, Math.round(r.from[1] + uy * s + ux * side) + 0];
+    const last = out[out.length - 1];
+    if (last === undefined || last[0] !== p[0] || last[1] !== p[1]) out.push(p);
+  }
+  return out;
+}
+
+/** Whether a fan's mast is singing at time t (the first `sing` share of each period). Still: singing (open). */
+export function fanSinging(f: FanPart, t: number, still: boolean): boolean {
+  if (still) return true;
+  const u = (((t / f.seconds) % 1) + 1) % 1;
+  return u < f.sing;
+}
+
+/** A fan's half spread now (radians): it opens over half a second as the song starts and folds as it ends. Still: open. */
+export function fanSpread(f: FanPart, t: number, still: boolean): number {
+  if (still) return f.open;
+  const k = ((t % f.seconds) + f.seconds) % f.seconds;
+  const end = f.seconds * f.sing;
+  const open = k < end ? Math.min(1, k / 0.5) * Math.min(1, (end - k) / 0.5) : 0;
+  return f.folded + (f.open - f.folded) * open;
+}
+
+/** Each vane's line (root, tip), station-local whole units, fanned symmetrically about north. */
+export function fanVanes(f: FanPart, spread: number): [Offset, Offset][] {
+  return Array.from({ length: f.vanes }, (_, i) => {
+    const a = f.vanes === 1 ? 0 : -spread + (2 * spread * i) / (f.vanes - 1);
+    // The middle vanes are a little longer: a fan, not a comb.
+    const len = f.length - Math.round(Math.abs(a) * 4);
+    // Rounded away from north the same on both sides, so the fan is an exact pixel mirror.
+    const dx = Math.sign(a) * Math.round(Math.abs(Math.sin(a) * len));
+    return [f.at, [f.at[0] + dx + 0, Math.round(f.at[1] - Math.cos(a) * len) + 0]] as [Offset, Offset];
+  });
+}
+
+/** Where the walkers are now (station-local whole units). Still: none (the windows are lit and empty). */
+export function walkerPoints(w: WalkerPart, t: number, still: boolean): Offset[] {
+  if (still) return [];
+  return Array.from({ length: w.count }, (_, i) => {
+    // Half walk one way round, half the other, each at its own pace.
+    const dir = i % 2 === 0 ? 1 : -1;
+    const a = dir * Math.PI * 2 * (t / (w.seconds * (1 + i * 0.17)) + i / w.count);
+    return [Math.round(w.at[0] + Math.cos(a) * w.r) + 0, Math.round(w.at[1] + Math.sin(a) * w.r) + 0] as Offset;
+  });
+}
+
+/**
+ * The heading a dish wants (radians, 0 = north), M7-STATION-05: a listening dish turns to the player's ship when it is
+ * within `listen`; else a dish with its own aims takes them in turn, and the others the scene's (the sector's gates).
+ * Still: north.
+ */
+export function dishWant(dish: DishPart, sceneAims: readonly Offset[], player: Offset | null, t: number, still: boolean): number {
+  if (still) return 0;
+  if (dish.listen !== undefined && player !== null && Math.hypot(player[0] - dish.at[0], player[1] - dish.at[1]) <= dish.listen) return Math.atan2(player[0] - dish.at[0], -(player[1] - dish.at[1]));
+  return dishHeading(dish, dish.aims ?? sceneAims, t, false);
+}
+
+/** Where the docking view aims for a berth of this kit: station-local units added to the berth point (none: [0, 0]). */
+export function dockCameraOffset(kit: StationKit | undefined, berth: string | null): Offset {
+  return kit?.dockCamera?.find((c) => c.berth === berth)?.offset ?? [0, 0];
 }

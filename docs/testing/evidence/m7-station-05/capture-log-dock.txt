@@ -1,0 +1,8 @@
+procession pc 0 atlas: 2 source(s), frames per source 761 + 6; registry sprites without a frame: none
+procession pc 1 approach at -660,986: line ""; actions dock(off) "DOCK" title="Fly closer"
+procession pc 2 prompt at -240,340: line "Cleared for Pier 3"; actions dock "DOCK" title="Cleared for Pier 3"
+procession pc 3 berth berth.procession-watch.pier-3; SKIP while docking: line "Docking at Pier 3"; actions skip-dock "SKIP" title="Docking at Pier 3"; toasts: last "" shown as "" (now hidden)
+procession pc 3 autopilot: phases dock:lineup > dock:enter > dock:lock > docked; 90 ticks (3.00 s of game), 3.10 s wall
+procession pc 4 docked at station.pale.procession-watch
+procession pc 5-6 undock: phases undock:release > undock:out > undock:turn > free; 63 ticks; ship at -331,376 heading 1.57
+console errors: none

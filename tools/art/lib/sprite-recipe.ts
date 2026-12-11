@@ -53,6 +53,12 @@ export const spriteRecipeSchema = z.strictObject({
   forward: z.literal('north'),
   manufacturer: z.string().optional(),
   /**
+   * The atlas page it is packed on (M7-STATION-05): unset is page 0, `sprites.png`, where every sprite before it lies;
+   * page 1 is `sprites-1.png`. The first atlas is nearly full, so new large sprites (the later ports) go on page 1 and
+   * page 0 stays exactly as it was. See tools/art/lib/build.ts.
+   */
+  atlasPage: z.number().int().min(0).max(3).optional(),
+  /**
    * Up to 288: the owner's ship scale (2026-12-10, docs/design/ship-scale/README.md) puts capitals at 210 to 280 drawn px.
    * Stations up to 640 (M7-STATION-PILOT set 544 for Dock Nine, about 520 px across at scale 1; M7-STATION-04 raised it
    * to 640 for Helix Gate, about 608, and the Freeport's planned 640); see validateRecipe.

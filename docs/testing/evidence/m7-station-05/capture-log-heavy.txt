@@ -1,0 +1,3 @@
+farwatch phone 9-heavy prompt at -115,22: line "Cleared for Padded Bay"; actions dock "DOCK" title="Cleared for Padded Bay"
+farwatch phone 9-heavy: berth berth.farwatch-lab.padded-bay (docked); phases dock:lineup > dock:enter > dock:lock > docked; 110 ticks (3.67 s of game); lock frame taken
+console errors: none

@@ -116,3 +116,40 @@ function skyline(sorted: readonly { id: string; raster: Raster }[], padding: num
   }
   return { frames, height };
 }
+
+/**
+ * Atlas pages (M7-STATION-05). The first page filled up (2025 of 2048 rows), so a recipe may put its sprite on a later
+ * page (`atlasPage`). Sprites are grouped by page in the order given; page 0 holds every sprite without a page, so its
+ * layout is exactly what one atlas of those sprites would be. Pages are filled in order: an empty page between two used
+ * ones is an error (and is kept empty so later page numbers still match).
+ */
+export function groupAtlasPages<T extends { readonly id: string }>(sprites: readonly T[], pageOf: (s: T) => number): { readonly pages: readonly (readonly T[])[]; readonly errors: readonly string[] } {
+  const pages: T[][] = [[]];
+  for (const s of sprites) (pages[pageOf(s)] ??= []).push(s);
+  const errors: string[] = [];
+  for (let p = 0; p < pages.length; p++) {
+    if (pages[p] !== undefined && (p === 0 || pages[p]!.length > 0)) continue;
+    errors.push(`atlas page ${p} has no sprites: pages are filled in order`);
+    pages[p] = [];
+  }
+  return { pages, errors };
+}
+
+/** Pack one page (deterministic, like `packAtlas`); a page that overflows names the page and the fix. */
+export function packAtlasPage(page: number, sprites: readonly { id: string; raster: Raster }[], padding = 2, maxSize = 2048): AtlasResult {
+  try {
+    return packAtlas(sprites, padding, maxSize);
+  } catch (e) {
+    throw new Error(`atlas page ${page}: ${(e as Error).message}; give the newest large sprites the next page (their recipe's atlasPage)`, { cause: e });
+  }
+}
+
+/** Pack each page as its own atlas. */
+export function packAtlasPages(pages: readonly (readonly { id: string; raster: Raster }[])[], padding = 2, maxSize = 2048): AtlasResult[] {
+  return pages.map((list, p) => packAtlasPage(p, list, padding, maxSize));
+}
+
+/** A page's file name: page 0 keeps the plain name (`sprites.png`), page n is `sprites-n.png`. */
+export function atlasPageFile(base: string, page: number, ext: string): string {
+  return page === 0 ? `${base}.${ext}` : `${base}-${page}.${ext}`;
+}

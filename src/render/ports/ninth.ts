@@ -109,5 +109,7 @@ export const NINTH_KIT: StationKit = (() => {
       { sprite: 'drone.union.hauler', pts: [[-170, 216], [-60, 220], [60, 220], [230, 216]], seconds: 18, offset: 0.6 },
     ],
     moored: { berth: W.berth, sprite: 'hull.vela.nomad' },
+    // M7-STATION-05: landing, the view aims 120 north of the berth, so the tower stays in view above the gate.
+    dockCamera: [{ berth: L.berth, offset: [0, -120] as Offset }],
   };
 })();

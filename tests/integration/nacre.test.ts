@@ -214,7 +214,7 @@ describe('Farwatch Lab and the markets (research goods, specimens, bio gear)', (
   };
 
   it('Farwatch Lab is Farwatch’s research station: dockable, a survey hangar, bio gear and the gentle gun, a specimen and buoy board', () => {
-    expect(lab).toMatchObject({ id: 'station.nacre.farwatch-lab', name: 'Farwatch Lab', faction: 'faction.farwatch', sprite: 'station.farwatch.lab' });
+    expect(lab).toMatchObject({ id: 'station.nacre.farwatch-lab', name: 'Farwatch Lab', faction: 'faction.farwatch', sprite: 'station.farwatch.lab-port' });
     expect(lab.hangar).toEqual(expect.arrayContaining(['hull.vela.lantern', 'hull.vela.nomad']));
     // Masterplan: "research scanners and bio gear".
     expect(lab.moduleShop).toEqual(expect.arrayContaining(['module.utility.survey-scanner', 'module.defence.adaptive-plating', 'module.weapon.ion-cannon-mk1', 'module.defence.thermal-sink']));

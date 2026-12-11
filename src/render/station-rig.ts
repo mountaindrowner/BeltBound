@@ -27,12 +27,17 @@ import {
   tugTargets,
   apertureWanted,
   bubblePoints,
-  dishHeading,
   inWardHex,
   jibPose,
   jibTip,
   linePose,
   seamSparks,
+  breathSwell,
+  dishWant,
+  fanSpread,
+  fanVanes,
+  ribbonPoints,
+  walkerPoints,
   type ClawPart,
   type Offset,
   type PlayerAtStation,
@@ -68,6 +73,11 @@ const RUST_LIT = 0xc96f3f;
 const SPARK = 0xffd27a;
 const GUIDE_DIM = 0x81502e;
 const GUIDE_LIT = 0xffe1a0;
+/** M7-STATION-05: Farwatch's padded arms (organic-green ramp) and a sac's swell (ool-mist). */
+const SOFT_DARK = 0x41634a;
+const SOFT = 0x6d9257;
+const SOFT_LIT = 0xa8c56a;
+const SAC_SWELL = 0xe0cbe2;
 
 /** How fast a door rolls, a clamp runs and a claw opens (share of its travel, or units, a second); tug speed. */
 const DOOR_RATE = 1.6;
@@ -132,6 +142,8 @@ export class StationRig {
   private readonly dishes: { readonly img: Phaser.GameObjects.Image; heading: number }[] = [];
   private apertures: number[] = [];
   private aims: readonly Offset[] = [];
+  /** M7-STATION-05: the player's ship, station-local, set by the scene each frame (listening dishes turn to it). */
+  near: Offset | null = null;
 
   private readonly scene: Phaser.Scene;
   private readonly sprites: Readonly<Record<string, RegistrySprite>>;
@@ -251,7 +263,7 @@ export class StationRig {
       const ux = Math.sin(c.dir);
       const uy = -Math.cos(c.dir);
       // The ram: a rod, lit on its upper-left edge, from the mount to the head (steel, or Klykk brass).
-      const [lit, mid, dark] = c.ram === 'brass' ? [BRASS_LIT, BRASS, BRASS_DARK] : [STEEL_LIT, STEEL, STEEL_DARK];
+      const [lit, mid, dark] = c.ram === 'brass' ? [BRASS_LIT, BRASS, BRASS_DARK] : c.ram === 'soft' ? [SOFT_LIT, SOFT, SOFT_DARK] : [STEEL_LIT, STEEL, STEEL_DARK];
       if (len > 0) this.rod(this.rams, clamp.x, clamp.y, clamp.x + ux * (len - 1), clamp.y + uy * (len - 1), lit, mid, dark, true);
       clamp.head.setPosition(Math.round(clamp.x + ux * len), Math.round(clamp.y + uy * len));
     });
@@ -277,6 +289,40 @@ export class StationRig {
     k.radars.forEach((r, i) => this.radars[i]!.setRotation(radarHeading(r, cues.t, cues.still)));
     this.updateMore(cues, dtSeconds);
     this.updateParts03(cues, dtSeconds);
+    this.updateParts05(cues);
+  }
+
+  /** The M7-STATION-05 parts: sacs breathing, ribbons and fronds, the feather fan and the walkers in the windows. */
+  private updateParts05(cues: StationCues): void {
+    const k = this.kit;
+    const g = this.under;
+    for (const b of k.breaths ?? []) {
+      if (breathSwell(b, cues.t, cues.still) === 0) continue;
+      // A rim one pixel out round the sac's upper-left half (the lit side swells into view; the far side is its shadow).
+      const r = b.r + 1;
+      for (let i = 0; i < Math.ceil(r * 7); i++) {
+        const a = Math.PI + (i / Math.ceil(r * 7)) * Math.PI * 1.1 - 0.15;
+        g.fillStyle(SAC_SWELL, 1).fillRect(Math.round(this.x + b.at[0] + Math.cos(a) * r), Math.round(this.y + b.at[1] + Math.sin(a) * r), 1, 1);
+      }
+    }
+    for (const rb of k.ribbons ?? []) {
+      const pts = ribbonPoints(rb, cues.t, cues.still);
+      pts.forEach(([px, py], i) => {
+        const c = rb.colours[Math.min(rb.colours.length - 1, Math.floor((i / Math.max(1, pts.length)) * rb.colours.length))]!;
+        g.fillStyle(c, 1).fillRect(this.x + px, this.y + py, 1, 1);
+      });
+    }
+    for (const f of k.fans ?? []) {
+      const spread = fanSpread(f, cues.t, cues.still);
+      for (const [[ax, ay], [bx, by]] of fanVanes(f, spread)) {
+        const len = Math.max(1, Math.round(Math.hypot(bx - ax, by - ay)));
+        for (let s = 0; s <= len; s++) {
+          const c = f.colours[Math.min(f.colours.length - 1, Math.floor((s / (len + 1)) * f.colours.length))]!;
+          g.fillStyle(c, 1).fillRect(Math.round(this.x + ax + ((bx - ax) * s) / len), Math.round(this.y + ay + ((by - ay) * s) / len), 1, 1);
+        }
+      }
+    }
+    for (const w of k.walkers ?? []) for (const [px, py] of walkerPoints(w, cues.t, cues.still)) g.fillStyle(w.colour, 1).fillRect(this.x + px, this.y + py, 1, 2);
   }
 
   /** The M7-STATION-03 parts: mooring lines, the salvage jib, dishes, tank bubbles and the ward gate's aperture. */
@@ -310,7 +356,7 @@ export class StationRig {
     });
     (k.dishes ?? []).forEach((d, i) => {
       const dish = this.dishes[i]!;
-      const want = dishHeading(d, this.aims, cues.t, cues.still);
+      const want = dishWant(d, this.aims, this.near, cues.t, cues.still);
       // Turn the short way round, eased; snapped when still.
       const diff = Math.atan2(Math.sin(want - dish.heading), Math.cos(want - dish.heading));
       dish.heading = cues.still ? want : dish.heading + diff * Math.min(1, dtSeconds * 1.5);

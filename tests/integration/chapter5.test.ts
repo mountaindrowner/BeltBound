@@ -6,6 +6,7 @@ import { bundledContent } from '../../src/content/bundled.ts';
 import { loadContent } from '../../src/content/load.ts';
 import { applyCommand, FUEL_CELL } from '../../src/domain/commands.ts';
 import type { DialogueDef } from '../../src/domain/content-types.ts';
+import { hullReach } from '../../src/domain/docking.ts';
 import { expeditionOf } from '../../src/domain/expeditions.ts';
 import { applyEffects, campaignChapter, nextObjective, objectiveStatus, openingNode } from '../../src/domain/missions.ts';
 import { createNewGame } from '../../src/domain/new-game.ts';
@@ -136,9 +137,30 @@ const free = (s: GameState): number => shipStats(content, s).cargoCapacity - use
 
 type Input = { thrust: { x: number; y: number }; brake: boolean };
 
+/**
+ * Where a pilot turns to fly round a station whose hull lies across the straight way (M7-STATION-05: Procession Watch's
+ * procession pier reaches into the old straight line from the Drift lane to the Tail gate), or null when it is clear.
+ */
+function roundStation(s: GameState, x: number, y: number): { x: number; y: number } | null {
+  for (const st of sector(s.sectorId).stations) {
+    const reach = hullReach(st) + 60;
+    const [ax, ay, bx, by] = [s.ship.x, s.ship.y, x, y];
+    const len2 = (bx - ax) ** 2 + (by - ay) ** 2;
+    const u = len2 === 0 ? 0 : Math.max(0, Math.min(1, ((st.x - ax) * (bx - ax) + (st.y - ay) * (by - ay)) / len2));
+    const [px, py] = [ax + (bx - ax) * u, ay + (by - ay) * u];
+    const d = Math.hypot(px - st.x, py - st.y);
+    if (d >= reach || Math.hypot(ax - st.x, ay - st.y) < reach || Math.hypot(bx - st.x, by - st.y) < reach) continue;
+    // Out from the station through the nearest point of the way, a little past its reach.
+    const [nx, ny] = d > 1 ? [(px - st.x) / d, (py - st.y) / d] : [-(by - ay) / Math.sqrt(len2), (bx - ax) / Math.sqrt(len2)];
+    return { x: st.x + nx * reach * 1.2, y: st.y + ny * reach * 1.2 };
+  }
+  return null;
+}
+
 /** Fly (really, collecting events) straight at a point until within `within`, braking to rest. Raiders held off. */
 function cruise(s0: GameState, x: number, y: number, within: number, events: GameEvent[] = []): GameState {
-  let s = s0;
+  const turn = roundStation(s0, x, y);
+  let s = turn ? cruise(s0, turn.x, turn.y, 60, events) : s0;
   // A pilot's way round a rock in the way: no progress for two seconds, and it slides sideways for one.
   let mark = { tick: s.tick, d: Infinity };
   let sidestep = 0;

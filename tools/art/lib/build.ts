@@ -4,7 +4,7 @@ import { z } from 'zod';
 import { createHash } from 'node:crypto';
 import type { AssetRegistry, RegistryBackgroundLayer, RegistryFont, RegistryImage, RegistrySprite } from '../../../src/render/asset-registry.ts';
 import { generateAsteroid } from './asteroid.ts';
-import { packAtlas } from './atlas.ts';
+import { atlasPageFile, groupAtlasPages, packAtlas, packAtlasPage, packAtlasPages, type AtlasResult } from './atlas.ts';
 import { generateDerelicts, generateDustTile, generateSkyBody, generateStarTile, generateStaticTile } from './background.ts';
 import { generateLanesTile, generateOrbitalWorks } from './orbital-works.ts';
 import { generateSanctumGlimpse } from './sanctum-glimpse.ts';
@@ -324,8 +324,18 @@ export function buildArt(): ArtBuild {
     for (const c of s.raster.colours()) if (!allowed.has(c)) errors.push(`${s.id}: colour ${c} is not in ${palette.data.id}`);
   }
 
-  const atlas = packAtlas([...sprites.values()].map((s) => ({ id: s.id, raster: s.raster })));
-  images.set('sprites.png', atlas.raster);
+  // Atlas pages (M7-STATION-05): the first page was nearly full (2025 of 2048 rows), so a recipe may put its sprite on a
+  // later page (`atlasPage`). Page 0 is every sprite without one, packed exactly as before, so `sprites.png`, its light
+  // data and its frames do not move; page n is `sprites-n.png` with its own light data and frame data laid out alike.
+  const pageOf = (id: string): number => recipes.get(id)?.atlasPage ?? 0;
+  const grouped = groupAtlasPages([...sprites.values()], (s) => pageOf(s.id));
+  errors.push(...grouped.errors);
+  const pageIds = grouped.pages.map((list) => list.map((s) => s.id));
+  const pageFile = atlasPageFile;
+  const pack = packAtlasPage;
+  const atlases = packAtlasPages(pageIds.map((ids) => ids.map((id) => ({ id, raster: sprites.get(id)!.raster }))));
+  const atlas = atlases[0]!;
+  atlases.forEach((a, p) => images.set(pageFile('sprites', p, 'png'), a.raster));
   // Light data laid out exactly like the atlas (M6-ART-LIGHT-01, tools/art/lib/sprite-light.ts) and the ramp table.
   const slots = paletteSlots(palette);
   const lightKind = (id: string): LightKind => {
@@ -335,11 +345,15 @@ export function buildArt(): ArtBuild {
     return kind === 'hull' || kind === 'kit' || kind === 'drone' ? 'ship' : kind === 'station' || kind === 'building' ? 'station' : kind === 'creature' ? 'creature' : 'unlit';
   };
   const lightRasters = [...sprites.values()].map((s) => ({ id: s.id, raster: spriteLight(s.raster, lightKind(s.id), slots, rockRamps.get(s.id)) }));
-  const lightAtlas = packAtlas(lightRasters);
-  if (lightAtlas.raster.width !== atlas.raster.width || lightAtlas.raster.height !== atlas.raster.height || lightAtlas.frames.some((f, i) => f.x !== atlas.frames[i]!.x || f.y !== atlas.frames[i]!.y)) errors.push('sprite light atlas does not match the sprite atlas layout');
-  images.set('sprites-light.png', lightAtlas.raster);
   // Ship life (M7-SHIP-LIFE): each living sprite cut into part layers, the light data cut alike.
   const lightById = new Map(lightRasters.map((l) => [l.id, l.raster]));
+  const sameLayout = (a: AtlasResult, b: AtlasResult): boolean => a.raster.width === b.raster.width && a.raster.height === b.raster.height && a.frames.every((f, i) => f.x === b.frames[i]!.x && f.y === b.frames[i]!.y);
+  const lightAtlases = pageIds.map((ids, p) => pack(p, ids.map((id) => ({ id, raster: lightById.get(id)! }))));
+  lightAtlases.forEach((l, p) => {
+    if (!sameLayout(l, atlases[p]!)) errors.push(`sprite light atlas${p === 0 ? '' : ` page ${p}`} does not match the sprite atlas layout`);
+    images.set(pageFile('sprites-light', p, 'png'), l.raster);
+  });
+  const lightAtlas = lightAtlases[0]!;
   const lifeManifests = readLifeManifests(join(ART_ROOT, 'recipes/ship-life'), errors);
   const lifeHulls = new Set(lifeManifests.map((m) => m.hull));
   const hullShapes = new Map([...recipes.values()].filter((r) => r.kind === 'hull').map((r) => [r.id, { size: r.size, pivot: r.pivot }] as const));
@@ -352,25 +366,34 @@ export function buildArt(): ArtBuild {
   // Experiment (M6-ART-EXP): the same light data with normal-mapped sprites' tilt from their map; only behind ?normals=1.
   const normals = readNormalMaps(errors, sprites);
   if (normals.size > 0) {
-    const normalAtlas = packAtlas(
-      lightRasters.map((l) => {
-        const map = normals.get(l.id);
-        return { id: l.id, raster: map ? spriteLightFromNormal(l.raster, map, lightKind(l.id)) : l.raster };
-      }),
-    );
-    if (normalAtlas.raster.width !== atlas.raster.width || normalAtlas.frames.some((f, i) => f.x !== atlas.frames[i]!.x || f.y !== atlas.frames[i]!.y)) errors.push('normal-map light atlas does not match the sprite atlas layout');
-    images.set('sprites-light-normal.png', normalAtlas.raster);
-    hashes['atlas.light-normal'] = normalAtlas.raster.hash();
+    pageIds.forEach((ids, p) => {
+      const normalAtlas = pack(
+        p,
+        ids.map((id) => {
+          const map = normals.get(id);
+          return { id, raster: map ? spriteLightFromNormal(lightById.get(id)!, map, lightKind(id)) : lightById.get(id)! };
+        }),
+      );
+      if (normalAtlas.raster.width !== atlases[p]!.raster.width || normalAtlas.frames.some((f, i) => f.x !== atlases[p]!.frames[i]!.x || f.y !== atlases[p]!.frames[i]!.y)) errors.push(`normal-map light atlas${p === 0 ? '' : ` page ${p}`} does not match the sprite atlas layout`);
+      images.set(pageFile('sprites-light-normal', p, 'png'), normalAtlas.raster);
+      hashes[p === 0 ? 'atlas.light-normal' : `atlas.light-normal-${p}`] = normalAtlas.raster.hash();
+    });
   }
   const ramps = rampTable(palette);
   images.set('sprites-ramps.png', ramps);
   hashes['atlas.light'] = lightAtlas.raster.hash();
   hashes['atlas.ramps'] = ramps.hash();
-  json.set('sprites.json', {
-    frames: Object.fromEntries(
-      atlas.frames.map((f) => [f.id, { frame: { x: f.x, y: f.y, w: f.w, h: f.h }, rotated: false, trimmed: false, spriteSourceSize: { x: 0, y: 0, w: f.w, h: f.h }, sourceSize: { w: f.w, h: f.h } }]),
-    ),
-    meta: { image: 'sprites.png', format: 'RGBA8888', size: { w: atlas.raster.width, h: atlas.raster.height }, scale: '1' },
+  atlases.forEach((a, p) => {
+    json.set(pageFile('sprites', p, 'json'), {
+      frames: Object.fromEntries(
+        a.frames.map((f) => [f.id, { frame: { x: f.x, y: f.y, w: f.w, h: f.h }, rotated: false, trimmed: false, spriteSourceSize: { x: 0, y: 0, w: f.w, h: f.h }, sourceSize: { w: f.w, h: f.h } }]),
+      ),
+      meta: { image: pageFile('sprites', p, 'png'), format: 'RGBA8888', size: { w: a.raster.width, h: a.raster.height }, scale: '1' },
+    });
+    if (p > 0) {
+      hashes[`atlas.sprites-${p}`] = a.raster.hash();
+      hashes[`atlas.light-${p}`] = lightAtlases[p]!.raster.hash();
+    }
   });
 
   const registrySprites: Record<string, RegistrySprite> = {};
@@ -402,6 +425,7 @@ export function buildArt(): ArtBuild {
       ...(hullMeta ? { hull: hullMeta.id, exhaustFx: hullMeta.exhaustFx ?? 'fx.exhaust.small', ...(hullMeta.manufacturer ? { manufacturer: hullMeta.manufacturer } : {}), ...(hullMeta.species ? { species: hullMeta.species } : {}), description: hullMeta.description } : {}),
       ...(pixellabSprites.has(id) ? { source: 'pixellab' as const } : {}),
       ...(clips.has(id) ? { clips: clips.get(id)! } : {}),
+      ...(pageOf(id) > 0 ? { atlasPage: pageOf(id) } : {}),
       approval: s.approval,
       hash: hashes[id],
     };
@@ -497,7 +521,11 @@ export function buildArt(): ArtBuild {
   const registry: AssetRegistry = {
     registryVersion: 1,
     palette: `${palette.data.id}@${palette.data.version}`,
-    atlas: { image: 'sprites.png', data: 'sprites.json', size: [atlas.raster.width, atlas.raster.height], hash: hashes['atlas.sprites'], light: 'sprites-light.png', ramps: 'sprites-ramps.png', ...(normals.size > 0 ? { lightNormal: 'sprites-light-normal.png' } : {}) },
+    atlas: { image: 'sprites.png', data: 'sprites.json', size: [atlas.raster.width, atlas.raster.height], hash: hashes['atlas.sprites'], light: 'sprites-light.png', ramps: 'sprites-ramps.png', ...(normals.size > 0 ? { lightNormal: 'sprites-light-normal.png' } : {}),
+      // Later pages (M7-STATION-05), each laid out with its own light data; absent while every sprite is on page 0.
+      ...(atlases.length > 1
+        ? { pages: atlases.slice(1).map((a, i) => ({ image: pageFile('sprites', i + 1, 'png'), data: pageFile('sprites', i + 1, 'json'), size: [a.raster.width, a.raster.height] as [number, number], hash: hashes[`atlas.sprites-${i + 1}`]!, light: pageFile('sprites-light', i + 1, 'png'), ...(normals.size > 0 ? { lightNormal: pageFile('sprites-light-normal', i + 1, 'png') } : {}) })) }
+        : {}) },
     poses: { image: 'poses.png', data: 'poses.json', size: [poseAtlas.raster.width, poseAtlas.raster.height], hash: hashes['atlas.poses'], light: 'poses-light.png' },
     life: { image: 'life.png', data: 'life.json', size: [lifeAtlas.raster.width, lifeAtlas.raster.height], hash: hashes['atlas.life'], light: 'life-light.png' },
     sprites: registrySprites,
