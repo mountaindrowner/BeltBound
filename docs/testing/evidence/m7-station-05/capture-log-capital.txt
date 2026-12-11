@@ -1,0 +1,5 @@
+procession phone 10-capital prompt at -454,-102: line "Cleared for The Long Line"; actions dock "DOCK" title="Cleared for The Long Line"
+procession phone 10-capital: berth berth.procession-watch.long-line (docked); phases dock:lineup > dock:enter > dock:lock > docked; 106 ticks (3.53 s of game); lock frame taken
+farwatch phone 10-capital prompt at -500,300: line "Cleared for The Standoff"; actions dock "DOCK" title="Cleared for The Standoff"
+farwatch phone 10-capital: berth berth.farwatch-lab.standoff (docked); phases dock:lineup > dock:enter > dock:lock > docked; 109 ticks (3.63 s of game); lock frame taken
+console errors: none

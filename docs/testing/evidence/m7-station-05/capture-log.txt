@@ -1,0 +1,81 @@
+procession phone 0 atlas: 2 source(s), frames per source 761 + 6; registry sprites without a frame: none
+procession phone 1 approach at -660,986: line ""; actions dock(off) "DOCK" title="Fly closer"
+procession phone 2 prompt at -240,340: line "Cleared for Pier 3"; actions dock "DOCK" title="Cleared for Pier 3"
+procession phone 3 berth berth.procession-watch.pier-3; SKIP while docking: line "Docking at Pier 3"; actions skip-dock "SKIP" title="Docking at Pier 3"; toasts: last "" shown as "" (now hidden)
+procession phone 3 autopilot: phases dock:lineup > dock:enter > dock:lock > docked; 93 ticks (3.10 s of game), 3.42 s wall
+procession phone 4 docked at station.pale.procession-watch
+procession phone 5-6 undock: phases undock:release > undock:out > undock:turn > free; 66 ticks; ship at -330,376 heading 1.57
+procession phone 7a docking dock:lineup: line "Docking at Pier 4"; actions skip-dock "SKIP" title="Docking at Pier 4"
+procession phone 7b after SKIP: docked (docked station.pale.procession-watch)
+procession phone 8a undocking undock:out: line "Leaving Pier 4"; actions skip-dock "SKIP" title="Leaving Pier 4"
+procession phone 8b after SKIP: free at -869,376
+procession phone 9-heavy prompt at -665,667: line "Cleared for First in Line"; actions dock "DOCK" title="Cleared for First in Line"
+procession phone 9-heavy: berth berth.procession-watch.first-in-line (docked); phases dock:lineup > dock:enter > dock:lock > docked; 116 ticks (3.87 s of game); lock frame taken
+procession phone 10-capital prompt at -454,-102: line "Cleared for The Long Line"; actions dock "DOCK" title="Cleared for The Long Line"
+procession phone 10-capital: berth berth.procession-watch.long-line (docked); phases dock:lineup > dock:enter > dock:lock > docked; 128 ticks (4.27 s of game); lock frame taken
+procession phone 11 hand dock (short burns along the berth's line from 60 out of Pier 2's mouth): dock/hand into berth.procession-watch.pier-2; phases free > dock:enter > dock:lock > docked; 93 ticks; ship at -436,300
+procession pc 0 atlas: 2 source(s), frames per source 761 + 6; registry sprites without a frame: none
+procession pc 1 approach at -660,986: line ""; actions dock(off) "DOCK" title="Fly closer"
+procession pc 2 prompt at -240,340: line "Cleared for Pier 3"; actions dock "DOCK" title="Cleared for Pier 3"
+procession pc 3 berth berth.procession-watch.pier-3; SKIP while docking: line "Docking at Pier 3"; actions skip-dock "SKIP" title="Docking at Pier 3"; toasts: last "" shown as "" (now hidden)
+procession pc 3 autopilot: phases dock:lineup > dock:enter > dock:lock > docked; 91 ticks (3.03 s of game), 3.08 s wall
+procession pc 4 docked at station.pale.procession-watch
+procession pc 5-6 undock: phases undock:release > undock:out > undock:turn > free; 61 ticks; ship at -331,376 heading 1.57
+procession pc 7a docking dock:lineup: line "Docking at Pier 4"; actions skip-dock "SKIP" title="Docking at Pier 4"
+procession pc 7b after SKIP: docked (docked station.pale.procession-watch)
+procession pc 8a undocking undock:out: line "Leaving Pier 4"; actions skip-dock "SKIP" title="Leaving Pier 4"
+procession pc 8b after SKIP: free at -869,376
+procession pc 9-heavy prompt at -665,667: line "Cleared for First in Line"; actions dock "DOCK" title="Cleared for First in Line"
+procession pc 9-heavy: berth berth.procession-watch.first-in-line (docked); phases dock:lineup > dock:enter > dock:lock > docked; 110 ticks (3.67 s of game); lock frame taken
+procession pc 10-capital prompt at -454,-102: line "Cleared for The Long Line"; actions dock "DOCK" title="Cleared for The Long Line"
+procession pc 10-capital: berth berth.procession-watch.long-line (docked); phases dock:lineup > dock:enter > dock:lock > docked; 106 ticks (3.53 s of game); lock frame taken
+procession pc 11 hand dock (short burns along the berth's line from 60 out of Pier 2's mouth): dock/hand into berth.procession-watch.pier-2; phases free > dock:enter > dock:lock > docked; 98 ticks; ship at -436,300
+farwatch phone 0 atlas: 2 source(s), frames per source 761 + 6; registry sprites without a frame: none
+farwatch phone 1 approach at -560,528: line ""; actions dock(off) "DOCK" title="Fly closer"
+farwatch phone 2 prompt at -240,100: line "Cleared for Cradle 4"; actions dock "DOCK" title="Cleared for Cradle 4"
+farwatch phone 3 berth berth.farwatch-lab.cradle-4; SKIP while docking: line "Docking at Cradle 4"; actions skip-dock "SKIP" title="Docking at Cradle 4"; toasts: last "" shown as "" (now hidden)
+farwatch phone 3 autopilot: phases dock:lineup > dock:enter > dock:lock > docked; 92 ticks (3.07 s of game), 3.37 s wall
+farwatch phone 4 docked at station.nacre.farwatch-lab
+farwatch phone 5-6 undock: phases undock:release > undock:out > undock:turn > free; 71 ticks; ship at -330,56 heading 1.57
+farwatch phone 7a docking dock:lineup: line "Docking at Cradle 2"; actions skip-dock "SKIP" title="Docking at Cradle 2"
+farwatch phone 7b after SKIP: docked (docked station.nacre.farwatch-lab)
+farwatch phone 8a undocking undock:out: line "Leaving Cradle 2"; actions skip-dock "SKIP" title="Leaving Cradle 2"
+farwatch phone 8b after SKIP: free at -670,56
+farwatch phone 9-heavy prompt at -115,22: line "Cleared for Padded Bay"; actions dock "DOCK" title="Cleared for Padded Bay"
+farwatch phone 9-heavy: berth berth.farwatch-lab.padded-bay (docked); phases dock:lineup > dock:enter > dock:lock > docked; 124 ticks (4.13 s of game); lock frame taken
+farwatch phone 10-capital prompt at -500,300: line "Cleared for The Standoff"; actions dock "DOCK" title="Cleared for The Standoff"
+farwatch phone 10-capital: berth berth.farwatch-lab.standoff (docked); phases dock:lineup > dock:enter > dock:lock > docked; 124 ticks (4.13 s of game); lock frame taken
+farwatch phone 11 hand dock (short burns along the berth's line from 60 out of Cradle 1's mouth): dock/hand into berth.farwatch-lab.cradle-1; phases free > dock:enter > dock:lock > docked; 100 ticks; ship at -556,-30
+farwatch pc 0 atlas: 2 source(s), frames per source 761 + 6; registry sprites without a frame: none
+farwatch pc 1 approach at -560,528: line ""; actions dock(off) "DOCK" title="Fly closer"
+farwatch pc 2 prompt at -240,100: line "Cleared for Cradle 4"; actions dock "DOCK" title="Cleared for Cradle 4"
+farwatch pc 3 berth berth.farwatch-lab.cradle-4; SKIP while docking: line "Docking at Cradle 4"; actions skip-dock "SKIP" title="Docking at Cradle 4"; toasts: last "" shown as "" (now hidden)
+farwatch pc 3 autopilot: phases dock:lineup > dock:enter > dock:lock > docked; 93 ticks (3.10 s of game), 3.17 s wall
+farwatch pc 4 docked at station.nacre.farwatch-lab
+farwatch pc 5-6 undock: phases undock:release > undock:out > undock:turn > free; 66 ticks; ship at -331,56 heading 1.57
+farwatch pc 7a docking dock:lineup: line "Docking at Cradle 2"; actions skip-dock "SKIP" title="Docking at Cradle 2"
+farwatch pc 7b after SKIP: docked (docked station.nacre.farwatch-lab)
+farwatch pc 8a undocking undock:out: line "Leaving Cradle 2"; actions skip-dock "SKIP" title="Leaving Cradle 2"
+farwatch pc 8b after SKIP: free at -669,56
+farwatch pc 9-heavy prompt at -115,22: line "Cleared for Padded Bay"; actions dock "DOCK" title="Cleared for Padded Bay"
+farwatch pc 9-heavy: berth berth.farwatch-lab.padded-bay (docked); phases dock:lineup > dock:enter > dock:lock > docked; 111 ticks (3.70 s of game); lock frame taken
+farwatch pc 10-capital prompt at -500,300: line "Cleared for The Standoff"; actions dock "DOCK" title="Cleared for The Standoff"
+farwatch pc 10-capital: berth berth.farwatch-lab.standoff (docked); phases dock:lineup > dock:enter > dock:lock > docked; 108 ticks (3.60 s of game); lock frame taken
+farwatch pc 11 hand dock (short burns along the berth's line from 60 out of Cradle 1's mouth): dock/hand into berth.farwatch-lab.cradle-1; phases free > dock:enter > dock:lock > docked; 102 ticks; ship at -556,-30
+ninth phone landing enter: the tower's foot (station centre) on screen at 422,116 of 844x390
+ninth phone landing lock: the tower's foot (station centre) on screen at 422,62 of 844x390
+ninth phone landing: phases dock:lineup > dock:enter > dock:lock > docked; 164 ticks
+ninth pc landing enter: the tower's foot (station centre) on screen at 640,201 of 1280x720
+ninth pc landing lock: the tower's foot (station centre) on screen at 640,193 of 1280x720
+ninth pc landing: phases dock:lineup > dock:enter > dock:lock > docked; 149 ticks
+sheets procession: old station.choir.procession-watch 104x104 (x2 = 208x208), port body 406x539; sheet 720x640
+sheets farwatch: old station.farwatch.lab 112x112 (x2 = 224x224), port body 375x483; sheet 836x620
+scale sheet procession: Kestrel (S, 40x48) at Pier 2 (164,0) heading -1.5708
+scale sheet procession: Mule (M, 72x88) at Pier 5 (-164,0) heading 1.5708
+scale sheet procession: Titan (H, 112x148) at First in Line (-62,190) heading 0.0000
+scale sheet procession: Dominion (C, 192x288) at The Long Line (196,-380) heading 3.1416
+scale sheet farwatch: Kestrel (S, 40x48) at Cradle 1 (-56,170) heading 1.5708
+scale sheet farwatch: Mule (M, 72x88) at Cradle 4 (56,256) heading -1.5708
+scale sheet farwatch: Titan (H, 112x148) at Padded Bay (184,106) heading -1.0472
+scale sheet farwatch: Dominion (C, 192x288) at The Standoff (0,458) heading -1.5708
+console errors: none

@@ -201,7 +201,7 @@ describe('Pale markets (a frontier comet outpost)', () => {
   };
 
   it('Procession Watch is the Choir of Routes’ comet watch: dockable, a courier and hauler hangar, a supply and chart board', () => {
-    expect(watch).toMatchObject({ id: 'station.pale.procession-watch', name: 'Procession Watch', faction: CHOIR, sprite: 'station.choir.procession-watch' });
+    expect(watch).toMatchObject({ id: 'station.pale.procession-watch', name: 'Procession Watch', faction: CHOIR, sprite: 'station.choir.procession-watch-port' });
     expect(watch.hangar).toEqual(expect.arrayContaining(['hull.vela.pipit', 'hull.union.mule']));
     expect(watch.contracts!.templates).toEqual(['contract.template.choir-supply', 'contract.template.choir-chart', 'contract.template.choir-escort-bounty']);
     let s = dockAt(inApproach(), APPROACH);

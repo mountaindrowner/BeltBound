@@ -24,7 +24,7 @@ import { VIEW_TUNING, zoomedHeight } from '../render/flight-camera.ts';
 import { DefeatCard } from '../ui/defeat-card.ts';
 import { el } from '../ui/dom.ts';
 import { Hud } from '../ui/hud.ts';
-import { setIconAtlas, setIconMagic } from '../ui/icons.ts';
+import { addIconAtlasPage, setIconAtlas, setIconMagic } from '../ui/icons.ts';
 import { installSigils } from '../ui/sigils.ts';
 import { TargetInfo } from '../ui/target-info.ts';
 import { Coach, coachPortrait } from '../ui/coach.ts';
@@ -259,6 +259,12 @@ async function boot(): Promise<void> {
   if (!atlasData.ok) throw new Error(`could not load the sprite atlas (${atlasData.status})`);
   setIconMagic(registry.sprites);
   setIconAtlas(`assets/${registry.atlas.image}`, registry.atlas.size[0], registry.atlas.size[1], ((await atlasData.json()) as { frames: Record<string, { frame: { x: number; y: number; w: number; h: number } }> }).frames);
+  // The atlas's later pages (M7-STATION-05): the later ports' sprites, drawn in the target panel like any other.
+  for (const p of registry.atlas.pages ?? []) {
+    const pageData = await fetch(`assets/${p.data}`);
+    if (!pageData.ok) throw new Error(`could not load sprite atlas page ${p.image} (${pageData.status})`);
+    addIconAtlasPage(`assets/${p.image}`, p.size[0], p.size[1], ((await pageData.json()) as { frames: Record<string, { frame: { x: number; y: number; w: number; h: number } }> }).frames);
+  }
   // Magitech R3: the job sigils menu buttons carry, as CSS masks (src/ui/sigils.ts).
   installSigils(document.documentElement);
   const hulls = reviewHulls(registry);
@@ -828,6 +834,8 @@ async function boot(): Promise<void> {
     // QA: where a world point is on screen in CSS pixels, and CSS pixels per world unit, as last drawn (the camera leads
     // the ship and widens at speed since M6-FEEL-01, so the ship is no longer always in the middle).
     (window as unknown as { beltbornWorldToScreen: (x: number, y: number) => unknown }).beltbornWorldToScreen = (x, y) => scene.worldToScreen(x, y);
+    // QA (M7-STATION-05): the sprite atlas as loaded, every page joined: sources, frames per source, sprites with no frame.
+    (window as unknown as { beltbornSprites: () => unknown }).beltbornSprites = () => scene.spriteFrames;
     // QA (M7-SHIP-LIFE-V2): the player ship's life as drawn (mode, live puffs, pose key); render only, read only.
     (window as unknown as { beltbornLife: () => unknown }).beltbornLife = () => scene.playerLife;
     // QA (M7-SHIP-LIFE-POLISH): each hostile's ship life as drawn and the cues it took (recoils, launches, refilling).

@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { joinAtlasPages, loadAtlasPages } from './atlas-pages.ts';
 import type { AssetRegistry } from './asset-registry.ts';
 import { applyLook, ShipFx, ShipFxLayer } from './ship-fx-layer.ts';
 
@@ -60,10 +61,12 @@ class ShipFxReviewScene extends Phaser.Scene {
   preload(): void {
     this.load.setPath('assets/');
     this.load.atlas('sprites', this.assets.atlas.image, this.assets.atlas.data);
+    loadAtlasPages(this.load, this.textures, this.assets, false);
     if (this.assets.poses) this.load.atlas('poses', this.assets.poses.image, this.assets.poses.data);
   }
 
   create(): void {
+    joinAtlasPages(this.textures, this.assets);
     this.cameras.main.setBackgroundColor('#080D19').setRoundPixels(true);
     const mode = this.query.get('mode') ?? 'thrust';
     const ids = (this.query.get('ships') ?? DEFAULT_SHIPS.join(',')).split(',').filter((id) => ShipFx.supports(this.assets.sprites[id]));

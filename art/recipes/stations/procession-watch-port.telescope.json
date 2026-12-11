@@ -1,0 +1,115 @@
+{
+  "id": "station.choir.procession-watch-port.telescope",
+  "assetVersion": 1,
+  "kind": "station",
+  "approval": "candidate",
+  "description": "Procession Watch's comet-watch telescope (M7-STATION-05): a frosted pale tube on a steel pivot, a cyan glint in its lens, facing north; it turns slowly to follow the comet. Pivot at its mount. Drawn by tools/art/procession-watch-port.ts (M7-STATION-05); moves in src/render/station-life.ts.",
+  "forward": "north",
+  "manufacturer": "choir-of-routes",
+  "atlasPage": 1,
+  "size": [
+    10,
+    32
+  ],
+  "pivot": [
+    5,
+    27
+  ],
+  "mirror": false,
+  "outline": {
+    "ramp": "space-navy",
+    "tone": 0
+  },
+  "legend": {
+    "A": {
+      "ramp": "meridian-pale",
+      "tone": 3,
+      "shade": "flat"
+    },
+    "B": {
+      "ramp": "space-navy",
+      "tone": 2,
+      "shade": "flat"
+    },
+    "C": {
+      "ramp": "tessel-trace",
+      "tone": 3,
+      "shade": "flat"
+    },
+    "D": {
+      "ramp": "meridian-pale",
+      "tone": 1,
+      "shade": "flat"
+    },
+    "E": {
+      "ramp": "meridian-pale",
+      "tone": 4,
+      "shade": "flat"
+    },
+    "F": {
+      "ramp": "meridian-pale",
+      "tone": 2,
+      "shade": "flat"
+    },
+    "G": {
+      "ramp": "meridian-pale",
+      "tone": 0,
+      "shade": "flat"
+    },
+    "H": {
+      "ramp": "steel",
+      "tone": 4,
+      "shade": "flat"
+    },
+    "I": {
+      "ramp": "steel",
+      "tone": 3,
+      "shade": "flat"
+    },
+    "J": {
+      "ramp": "steel",
+      "tone": 2,
+      "shade": "flat"
+    },
+    "K": {
+      "ramp": "steel",
+      "tone": 1,
+      "shade": "flat"
+    }
+  },
+  "rows": [
+    "..........",
+    ".ABCBBBBD.",
+    ".EAEFFFFD.",
+    ".AEAFFFFD.",
+    ".AAAFFFFF.",
+    "..AAAFFD..",
+    "..FFEADG..",
+    "..AEAFFD..",
+    "..AAAFFD..",
+    "..AAEFFD..",
+    "..AAAAFD..",
+    "..EEAFFD..",
+    "..AAAAFD..",
+    "..FFFDDF..",
+    "..AAAFFD..",
+    "..AAAFAF..",
+    "..AAEFAD..",
+    "..AAEFFD..",
+    "..AAAFFD..",
+    "..EAAAFD..",
+    "..FFFDDG..",
+    "..AAAAFD..",
+    "..AAAFFD..",
+    "..EAAFFD..",
+    "..AHHIJD..",
+    "..HHIIJK..",
+    "..HIIJJK..",
+    "..IIJJKK..",
+    "..JJJKKK..",
+    "..EKKKKD..",
+    "..EAAFFD..",
+    ".........."
+  ],
+  "anchors": []
+}

@@ -245,6 +245,8 @@ export interface RegistrySprite {
    * atlas frames in order, all the sprite's size and pivot. `idle` loops; `attack` loops while it attacks. Presentation only.
    */
   readonly clips?: Readonly<Record<string, readonly string[]>>;
+  /** The atlas page its frame is on (M7-STATION-05; `atlas.pages[atlasPage - 1]`); unset: page 0, `atlas.image`. */
+  readonly atlasPage?: number;
   readonly approval: 'candidate' | 'approved';
   readonly hash: string;
 }
@@ -309,6 +311,12 @@ export interface AssetRegistry {
      * (art/pixellab/normal/<sprite>.png) take their tilt from it. Used only behind the `?normals=1` flag.
      */
     readonly lightNormal?: string;
+    /**
+     * Later atlas pages (M7-STATION-05): the first page was nearly full, so newer large sprites (the later ports) are
+     * packed on these, each with its frame data and its light data laid out alike. The scene joins them into one
+     * 'sprites' texture (src/render/atlas-pages.ts); a sprite's `atlasPage` says which page holds it.
+     */
+    readonly pages?: readonly { readonly image: string; readonly data: string; readonly size: readonly [number, number]; readonly hash: string; readonly light: string; readonly lightNormal?: string }[];
   };
   /** Ship pose frames (M6-SHIP-ANIM-01), a second atlas so the sprite atlas stays as it was; `light` is its sprite-light data, laid out like it. */
   readonly poses?: { readonly image: string; readonly data: string; readonly size: readonly [number, number]; readonly hash: string; readonly light: string };

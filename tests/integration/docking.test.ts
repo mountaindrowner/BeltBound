@@ -372,11 +372,14 @@ describe('content: berths and the rebuilt field', () => {
         for (const b of st.berths) {
           // Every berth has a part that answers it: a door for a hangar, clamps otherwise (or, at the Foundry, a Klykk
           // claw for either, M7-STATION-02; at the Freeport a mooring line from its spar, at the Ninth the ward gate's
-          // aperture, M7-STATION-03), and a chase or slits to guide.
+          // aperture, M7-STATION-03; at a port with no doors, Procession Watch's open piers and Farwatch Lab's cradles,
+          // the clamps at the pier's tip or the cradle's pads, M7-STATION-05), and a chase or slits to guide.
           const claw = (kit.claws ?? []).some((c) => c.berth === b.id);
           const held = [...(kit.lines ?? []), ...(kit.apertures ?? [])].some((p) => p.berth === b.id);
-          if (b.kind === 'hangar') expect(kit.doors.some((d) => d.berth === b.id) || claw || held, b.id).toBe(true);
-          else expect(kit.clamps.some((c) => c.berth === b.id) || claw, b.id).toBe(true);
+          const open = kit.doors.length === 0 && kit.clamps.some((c) => c.berth === b.id);
+          if (b.kind === 'hangar') expect(kit.doors.some((d) => d.berth === b.id) || claw || held || open, b.id).toBe(true);
+          // A capital on a tether (Procession Watch's Long Line, Farwatch Lab's standoff, M7-STATION-05) is held by its line.
+          else expect(kit.clamps.some((c) => c.berth === b.id) || claw || held, b.id).toBe(true);
           expect(kit.chases.some((c) => c.berth === b.id) || (kit.slits ?? []).some((c) => c.berth === b.id), b.id).toBe(true);
         }
         for (const id of kitSprites(kit)) expect(art.sprites.has(id), id).toBe(true);

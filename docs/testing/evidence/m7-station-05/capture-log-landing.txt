@@ -1,0 +1,4 @@
+ninth phone landing enter: the tower's foot (station centre) on screen at 422,116 of 844x390
+ninth phone landing lock: the tower's foot (station centre) on screen at 422,112 of 844x390
+ninth phone landing: phases dock:lineup > dock:enter > dock:lock > docked; 149 ticks
+console errors: none

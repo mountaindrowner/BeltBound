@@ -1,0 +1,112 @@
+{
+  "id": "station.farwatch.lab-port.telescope",
+  "assetVersion": 1,
+  "kind": "station",
+  "approval": "candidate",
+  "description": "Farwatch Lab's observation telescope (M7-STATION-05): a white tube on a steel pivot, a teal glint in its lens, facing north; it tracks the ribbon of living light in the gas shell. Pivot at its mount. Drawn by tools/art/farwatch-lab-port.ts (M7-STATION-05); moves in src/render/station-life.ts.",
+  "forward": "north",
+  "manufacturer": "farwatch",
+  "atlasPage": 1,
+  "size": [
+    10,
+    34
+  ],
+  "pivot": [
+    5,
+    29
+  ],
+  "mirror": false,
+  "outline": {
+    "ramp": "space-navy",
+    "tone": 0
+  },
+  "legend": {
+    "A": {
+      "ramp": "vela-alloy",
+      "tone": 3,
+      "shade": "flat"
+    },
+    "B": {
+      "ramp": "space-navy",
+      "tone": 2,
+      "shade": "flat"
+    },
+    "C": {
+      "ramp": "coolant-teal",
+      "tone": 4,
+      "shade": "flat"
+    },
+    "D": {
+      "ramp": "vela-alloy",
+      "tone": 1,
+      "shade": "flat"
+    },
+    "E": {
+      "ramp": "vela-alloy",
+      "tone": 2,
+      "shade": "flat"
+    },
+    "F": {
+      "ramp": "vela-alloy",
+      "tone": 0,
+      "shade": "flat"
+    },
+    "G": {
+      "ramp": "steel",
+      "tone": 4,
+      "shade": "flat"
+    },
+    "H": {
+      "ramp": "steel",
+      "tone": 3,
+      "shade": "flat"
+    },
+    "I": {
+      "ramp": "steel",
+      "tone": 2,
+      "shade": "flat"
+    },
+    "J": {
+      "ramp": "steel",
+      "tone": 1,
+      "shade": "flat"
+    }
+  },
+  "rows": [
+    "..........",
+    ".ABCBBBBD.",
+    ".AAAEEEED.",
+    ".AAAEEEED.",
+    ".AAAEEEED.",
+    ".EEEDDDDF.",
+    "..AAAEED..",
+    "..AAAEED..",
+    "..AAAEED..",
+    "..AAAEED..",
+    "..AAAEED..",
+    "..AAAEED..",
+    "..AAAEED..",
+    "..EEEDDF..",
+    "..AAAEED..",
+    "..AAAEED..",
+    "..AAAEED..",
+    "..AAAEED..",
+    "..AAAEED..",
+    "..AAAEED..",
+    "..AAAEED..",
+    "..EEEDDF..",
+    "..AAAEED..",
+    "..AAAEED..",
+    "..AAAEED..",
+    "..AAAEED..",
+    "..AGGHID..",
+    "..GGHHIJ..",
+    "..GHHIIJ..",
+    "..HHIIJJ..",
+    "..IIIJJJ..",
+    "..AJJJJD..",
+    "..AAAEED..",
+    ".........."
+  ],
+  "anchors": []
+}

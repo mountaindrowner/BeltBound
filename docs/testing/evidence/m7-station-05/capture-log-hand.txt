@@ -1,0 +1,3 @@
+procession phone 11 hand dock (short burns along the berth's line from 60 out of Pier 3's mouth): dock/hand into berth.procession-watch.pier-3; phases free > dock:enter > dock:lock > docked; 95 ticks; ship at -436,376
+procession pc 11 hand dock (short burns along the berth's line from 60 out of Pier 3's mouth): dock/hand into berth.procession-watch.pier-3; phases free > dock:enter > dock:lock > docked; 100 ticks; ship at -436,376
+console errors: none

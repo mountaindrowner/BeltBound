@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { joinAtlasPages, loadAtlasPages, pageLights } from './atlas-pages.ts';
 import type { FlightView as GameController } from '../application/game.ts';
 import { alliesHere, bandShapes, creatureFrame, escortsHere, limbTurn, nacreMarks, scenarioMarkers, selectTarget } from '../application/selectors.ts';
 import { sporesBurning } from '../domain/fauna.ts';
@@ -64,7 +65,7 @@ import { creatureClipFrame } from './creature-clip.ts';
 import { awakeRocks, bedsHere, falserockGroup, falserockPlan, latchedMites, mimicOf, MOON_ROCK, unfurlTicks } from '../domain/falserocks.ts';
 import { glintTint, gravelLayout, riderSpots, sleeperDrift, stirShake, unfurlFrame } from './falserock-draw.ts';
 import { ENCOUNTER_PROPS, LANE_SPEED, trafficAt, trafficPlan, type TrafficPlan, type TrafficSprite } from './station-traffic.ts';
-import { STATION_KITS, markHolds, stationCues, type PlayerAtStation } from './station-life.ts';
+import { STATION_KITS, dockCameraOffset, markHolds, stationCues, type PlayerAtStation } from './station-life.ts';
 import { StationRig } from './station-rig.ts';
 import { SANCTUM_PORTS } from './ports/ninth.ts';
 import { activeFind } from '../domain/random-encounters.ts';
@@ -449,6 +450,8 @@ export class FlightScene extends Phaser.Scene {
     if (!this.textures.exists('sprites-light')) this.load.image('sprites-light', registry.atlas.light);
     if (this.deps.normalMaps && registry.atlas.lightNormal && !this.textures.exists('sprites-light-normal')) this.load.image('sprites-light-normal', registry.atlas.lightNormal);
     if (!this.textures.exists('sprites-ramps')) this.load.image('sprites-ramps', registry.atlas.ramps);
+    // The atlas's later pages (M7-STATION-05), joined into 'sprites' at create (src/render/atlas-pages.ts).
+    loadAtlasPages(this.load, this.textures, registry, this.deps.normalMaps === true);
     // Ship pose frames (M6-SHIP-ANIM-01).
     if (registry.poses && !this.textures.exists('poses')) this.load.atlas('poses', registry.poses.image, registry.poses.data);
     if (registry.poses && !this.textures.exists('poses-light')) this.load.image('poses-light', registry.poses.light);
@@ -556,6 +559,10 @@ export class FlightScene extends Phaser.Scene {
       const light = this.textures.get(lightKey).source[0]!.glTexture;
       if (atlas.glTexture && light) pipe.sources.set(atlas.glTexture, { light, size: [atlas.width, atlas.height] });
     }
+    // The atlas's later pages (M7-STATION-05), each with its own light image.
+    for (const p of pageLights(this.textures, this.deps.registry, spriteLightKey === 'sprites-light-normal')) {
+      if (p.source.glTexture && p.light.glTexture) pipe.sources.set(p.source.glTexture, { light: p.light.glTexture, size: [p.source.width, p.source.height] });
+    }
     pipe.rampTexture = this.textures.get('sprites-ramps').source[0]!.glTexture;
     pipe.noLight = this.textures.get('sprite-light.none').source[0]!.glTexture;
     pipe.owner = this;
@@ -613,6 +620,7 @@ export class FlightScene extends Phaser.Scene {
 
   create(): void {
     const { game } = this.deps;
+    joinAtlasPages(this.textures, this.deps.registry);
     this.resetSectorObjects();
     const bg = this.background();
     this.setupLighting(bg);
@@ -1535,6 +1543,8 @@ export class FlightScene extends Phaser.Scene {
       // The berth the station would give you now, in its reach and not yet docking (M7-STATION-03: the free spar's lamp).
       const offering = !mine && rig.kit.lamps.some((l) => l.onlyInUse === true) && Math.hypot(state.ship.x - station.x, state.ship.y - station.y) <= station.dockRadius;
       const cues = offering ? { ...base, offered: berthFor(this.deps.game.content, state, station)?.id ?? null } : base;
+      // Listening dishes (M7-STATION-05, Farwatch's hydrophones) turn to the ship wherever it is.
+      rig.near = [state.ship.x - station.x, state.ship.y - station.y];
       rig.update(cues, dt, player === null ? null : { ...player, heading: this.ship.rotation }, station.berths.find((b) => b.id === berth)?.kind ?? null);
     }
   }
@@ -3205,6 +3215,18 @@ export class FlightScene extends Phaser.Scene {
     return this.playerFx?.lifeNow ?? null;
   }
 
+  /**
+   * QA (M7-STATION-05): the 'sprites' texture as loaded: its sources (the atlas pages), every registry sprite it has no
+   * frame for, and how many frames sit on each source. Read only.
+   */
+  get spriteFrames(): { sources: number; missing: string[]; perSource: number[] } {
+    if (!this.textures.exists('sprites')) return { sources: 0, missing: Object.keys(this.deps.registry.sprites), perSource: [] };
+    const tex = this.textures.get('sprites');
+    const perSource = tex.source.map(() => 0);
+    for (const name of tex.getFrameNames()) perSource[tex.get(name).sourceIndex] = (perSource[tex.get(name).sourceIndex] ?? 0) + 1;
+    return { sources: tex.source.length, missing: Object.keys(this.deps.registry.sprites).filter((id) => !tex.has(id)), perSource };
+  }
+
   /** Where a world point is on screen, in CSS pixels, and how many CSS pixels one world unit takes (for coaching highlights). */
   worldToScreen(x: number, y: number): { x: number; y: number; scale: number } {
     const rect = this.game.canvas.getBoundingClientRect();
@@ -3293,7 +3315,9 @@ export class FlightScene extends Phaser.Scene {
       // The docking view (M7-STATION-PILOT): a sequence at a port centres between the ship and its berth and widens.
       const seq = state.docking;
       const port = seq !== null && seq.berth.id !== null;
-      const berthAt = port ? { x: seq.berth.x, y: seq.berth.y } : mooredAtPort ? { x: ship.x, y: ship.y } : null;
+      // A kit may aim the view off a berth (M7-STATION-05: the Ninth's Inner Landing keeps the tower in view).
+      const aim = port ? dockCameraOffset(this.stationRigs.find((r) => r.station.id === seq.station)?.rig.kit, seq.berth.id) : ([0, 0] as const);
+      const berthAt = port ? { x: seq.berth.x + aim[0], y: seq.berth.y + aim[1] } : mooredAtPort ? { x: ship.x, y: ship.y } : null;
       const length = this.shipMeta ? Math.max(this.shipMeta.size[0], this.shipMeta.size[1]) : 32;
       const want = dockViewTarget({ x, y }, berthAt, !port && mooredAtPort, length, LOGICAL_HEIGHT);
       const dt = Math.min(100, delta) / 1000;

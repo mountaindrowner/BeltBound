@@ -14,22 +14,43 @@ export interface AtlasFrame {
   readonly h: number;
 }
 
-interface Atlas {
+/** One atlas page (M7-STATION-05: the sprite atlas has a second page for the later ports). */
+interface Page {
   readonly url: string;
   readonly width: number;
   readonly height: number;
-  readonly frames: ReadonlyMap<string, AtlasFrame>;
   readonly image: HTMLImageElement;
+}
+
+/** A frame and the page it is on. */
+interface PagedFrame extends AtlasFrame {
+  readonly page: Page;
+}
+
+interface Atlas {
+  readonly frames: Map<string, PagedFrame>;
 }
 
 let atlas: Atlas | null = null;
 
-/** Set once the atlas is known (main.ts, after loading the registry and its frame table). */
-export function setIconAtlas(url: string, width: number, height: number, frames: Readonly<Record<string, { readonly frame: AtlasFrame }>>): void {
+function page(url: string, width: number, height: number): Page {
   const image = new Image();
   image.src = url;
-  atlas = { url, width, height, frames: new Map(Object.entries(frames).map(([id, f]) => [id, f.frame])), image };
+  return { url, width, height, image };
+}
+
+/** Set once the atlas is known (main.ts, after loading the registry and its frame table): its first page. */
+export function setIconAtlas(url: string, width: number, height: number, frames: Readonly<Record<string, { readonly frame: AtlasFrame }>>): void {
+  const p = page(url, width, height);
+  atlas = { frames: new Map(Object.entries(frames).map(([id, f]) => [id, { ...f.frame, page: p }])) };
   for (const node of document.querySelectorAll<HTMLElement>('[data-icon]')) paint(node);
+}
+
+/** A later page of the atlas (M7-STATION-05, registry `atlas.pages`): its sprites draw from its own image. */
+export function addIconAtlasPage(url: string, width: number, height: number, frames: Readonly<Record<string, { readonly frame: AtlasFrame }>>): void {
+  if (atlas === null) return;
+  const p = page(url, width, height);
+  for (const [id, f] of Object.entries(frames)) atlas.frames.set(id, { ...f.frame, page: p });
 }
 
 export type IconSize = 16 | 24;
@@ -50,7 +71,7 @@ function paint(node: HTMLElement): void {
   const name = node.dataset['icon'];
   const size: IconSize = node.dataset['size'] === '24' ? 24 : 16;
   const ids = iconFrameIds(name ?? '', size);
-  let f: AtlasFrame | undefined;
+  let f: PagedFrame | undefined;
   for (const id of ids) {
     f = atlas?.frames.get(id);
     if (f) break;
@@ -66,8 +87,8 @@ function paint(node: HTMLElement): void {
   node.style.width = `${f.w}px`;
   node.style.height = `${f.h}px`;
   node.style.margin = inset > 0 ? `${inset}px` : '';
-  node.style.backgroundImage = `url("${atlas.url}")`;
-  node.style.backgroundSize = `${atlas.width}px ${atlas.height}px`;
+  node.style.backgroundImage = `url("${f.page.url}")`;
+  node.style.backgroundSize = `${f.page.width}px ${f.page.height}px`;
   node.style.backgroundPosition = `-${f.x}px -${f.y}px`;
 }
 
@@ -154,11 +175,11 @@ export function drawSprite(canvas: HTMLCanvasElement, id: string, box: number, w
     const ox = Math.round((canvas.width - w) / 2);
     const oy = Math.round((canvas.height - h) / 2);
     drawMagic(ctx, id, who, 'far', ox, oy, k * dpr);
-    ctx.drawImage(atlas!.image, f.x, f.y, f.w, f.h, ox, oy, w, h);
+    ctx.drawImage(f.page.image, f.x, f.y, f.w, f.h, ox, oy, w, h);
     drawMagic(ctx, id, who, 'near', ox, oy, k * dpr);
   };
-  if (atlas.image.complete) draw();
-  else atlas.image.addEventListener('load', draw, { once: true });
+  if (f.page.image.complete) draw();
+  else f.page.image.addEventListener('load', draw, { once: true });
   return true;
 }
 
@@ -182,10 +203,10 @@ export function drawSpriteScaled(canvas: HTMLCanvasElement, id: string, w: numbe
     const ox = Math.round((canvas.width - f.w * scale) / 2);
     const oy = Math.round((canvas.height - f.h * scale) / 2);
     drawMagic(ctx, id, who, 'far', ox, oy, scale);
-    ctx.drawImage(atlas!.image, f.x, f.y, f.w, f.h, ox, oy, f.w * scale, f.h * scale);
+    ctx.drawImage(f.page.image, f.x, f.y, f.w, f.h, ox, oy, f.w * scale, f.h * scale);
     drawMagic(ctx, id, who, 'near', ox, oy, scale);
   };
-  if (atlas.image.complete) draw();
-  else atlas.image.addEventListener('load', draw, { once: true });
+  if (f.page.image.complete) draw();
+  else f.page.image.addEventListener('load', draw, { once: true });
   return true;
 }

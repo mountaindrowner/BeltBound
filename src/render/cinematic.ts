@@ -23,6 +23,8 @@ export type RegistrySceneArt = Pick<RegistryImage, 'file' | 'width' | 'height'> 
 export interface CinematicAssets {
   readonly atlas: HTMLImageElement | null;
   readonly frames: ReadonlyMap<string, AtlasFrame>;
+  /** Sprites on a later atlas page (M7-STATION-05): the page image each draws from. Others draw from `atlas`. */
+  readonly pageImages?: ReadonlyMap<string, HTMLImageElement>;
   /** Exhaust anchors (ship-local, facing north) for hulls, from the registry. */
   readonly registry: AssetRegistry;
   /** Background layer images by layer id (e.g. "bg.anchor.ring-giant"). */
@@ -65,6 +67,23 @@ export async function loadCinematicAssets(registry: AssetRegistry, base = 'asset
     }
     return loadImage(base + registry.atlas.image);
   })();
+  // The atlas's later pages (M7-STATION-05): each sprite on one draws from that page's image.
+  const pageImages = new Map<string, HTMLImageElement>();
+  const pageJobs = (registry.atlas.pages ?? []).map(async (p) => {
+    try {
+      const res = await fetch(base + p.data);
+      if (!res.ok) return;
+      const data = (await res.json()) as { frames: Record<string, { frame: AtlasFrame }> };
+      const img = await loadImage(base + p.image);
+      if (!img) return;
+      for (const [id, f] of Object.entries(data.frames)) {
+        frames.set(id, f.frame);
+        pageImages.set(id, img);
+      }
+    } catch {
+      // that page's sprites are skipped
+    }
+  });
   const layers = new Map<string, HTMLImageElement>();
   const layerJobs = Object.values(registry.backgrounds)
     .flatMap((bg) => bg.layers)
@@ -79,10 +98,10 @@ export async function loadCinematicAssets(registry: AssetRegistry, base = 'asset
     const img = await loadImage(base + s.file);
     if (img) scenes.set(id, img);
   });
-  const [atlas] = await Promise.all([atlasJob, ...layerJobs, ...sceneJobs]);
+  const [atlas] = await Promise.all([atlasJob, ...layerJobs, ...sceneJobs, ...pageJobs]);
   const portraits = Object.values(reg.portraits ?? {});
   const characters = new Set(Object.keys(reg.portraits ?? {}).map((id) => id.split('.').slice(0, 3).join('.'))).size;
-  return { atlas: atlas ?? null, frames, registry, layers, scenes, sceneInfo, portraitCount: portraits.length, portraitCharacters: characters, pixellabPortraits: portraits.filter((p) => p.source === 'pixellab').length };
+  return { atlas: atlas ?? null, frames, pageImages, registry, layers, scenes, sceneInfo, portraitCount: portraits.length, portraitCharacters: characters, pixellabPortraits: portraits.filter((p) => p.source === 'pixellab').length };
 }
 
 /** 4x4 ordered (Bayer) dither thresholds: pixel-friendly fades without blending. */
@@ -145,7 +164,7 @@ export class Painter {
   /** A sprite from the atlas centred at (cx, cy), turned clockwise by `quarter` quarter turns (sprites face north). */
   sprite(id: string, cx: number, cy: number, quarter = 0, shade = 0): AtlasFrame | null {
     const f = this.assets.frames.get(id);
-    const atlas = this.assets.atlas;
+    const atlas = this.imageOf(id);
     if (!f || !atlas) return null;
     const source: CanvasImageSource = shade > 0 ? this.shaded(id, f, shade) : atlas;
     const [sx, sy] = shade > 0 ? [0, 0] : [f.x, f.y];
@@ -163,7 +182,7 @@ export class Painter {
   spriteAt(id: string, px: number, py: number, quarter = 0, shade = 0): void {
     const f = this.assets.frames.get(id);
     const meta = this.assets.registry.sprites[id];
-    const atlas = this.assets.atlas;
+    const atlas = this.imageOf(id);
     if (!f || !atlas) return;
     const [pvx, pvy] = meta ? meta.pivot : [Math.floor(f.w / 2), Math.floor(f.h / 2)];
     const source: CanvasImageSource = shade > 0 ? this.shaded(id, f, shade) : atlas;
@@ -177,6 +196,11 @@ export class Painter {
     ctx.restore();
   }
 
+  /** The atlas page image a sprite draws from. */
+  private imageOf(id: string): HTMLImageElement | null {
+    return this.assets.pageImages?.get(id) ?? this.assets.atlas;
+  }
+
   /** A darker copy of a sprite (lights out, far away): flat navy laid over its own pixels only. */
   private shaded(id: string, f: AtlasFrame, shade: number): HTMLCanvasElement {
     const step = Math.max(1, Math.min(8, Math.round(shade * 8)));
@@ -188,7 +212,7 @@ export class Painter {
       c.height = f.h;
       const g = c.getContext('2d')!;
       g.imageSmoothingEnabled = false;
-      g.drawImage(this.assets.atlas!, f.x, f.y, f.w, f.h, 0, 0, f.w, f.h);
+      g.drawImage(this.imageOf(id)!, f.x, f.y, f.w, f.h, 0, 0, f.w, f.h);
       g.globalCompositeOperation = 'source-atop';
       g.globalAlpha = step / 10;
       g.fillStyle = '#080D19';
