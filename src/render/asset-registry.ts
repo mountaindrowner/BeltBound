@@ -156,6 +156,16 @@ export interface RegistryLifePart {
   readonly lock?: LifeMove | null;
   readonly board?: LifeMove | null;
   /**
+   * M7-ROSTER-02-BELL, only on parts that make it (absent otherwise): a Quor bell struck nearby (the domain's
+   * `BellStruck`), answered once as a shiver drawn directly, on and off in exact steps (src/render/ship-life.ts).
+   */
+  readonly bell?: LifeMove | null;
+  /**
+   * M7-ROSTER-02: a near miss passing on this part's side of the ship (the side its hinge is on): held at full strength
+   * for a moment, then eased off (the Murmur's horn on that side flicks flat). Only on parts that make it.
+   */
+  readonly flinch?: LifeMove | null;
+  /**
    * M7-ROSTER-02-VOW held move, only on parts that make it (absent otherwise): points at the threat, at full strength
    * when it is 45 degrees or more to the right of the nose (the hostile locked as the target, else the nearest attacker).
    */
@@ -184,7 +194,12 @@ export type LifeModeName = (typeof LIFE_MODES)[number];
 /** A part's pose in one mode, and an optional pulse held for the top of a wave while the mode is in (a dish turning, a breath). */
 export interface RegistryLifeModePose {
   readonly move: LifeMove;
-  readonly pulse: { readonly move: LifeMove; readonly periodMs: number } | null;
+  /**
+   * `phase` (0..1, M7-ROSTER-02-BELL) starts this part's wave that far into the period, and `duty` (0..1) holds the pulse
+   * on for that share of each period as a step instead of the top of a sine: parts with phases a step apart take turns,
+   * one at a time (the Bell's ring stepping round). Both absent: the top of a sine, from the part's lag (unchanged).
+   */
+  readonly pulse: { readonly move: LifeMove; readonly periodMs: number; readonly phase?: number; readonly duty?: number } | null;
 }
 
 /** A thruster vent on a part (M7-SHIP-LIFE-V2): sprite pixel it sits on, the way its puff blows (ship space) and its size (1 to 3 px). */

@@ -190,8 +190,8 @@ describe('every gun on every hull (the tracked content and art)', () => {
   const plate = (s: KitSeat): SeatPlate => s.plate ?? 'long';
   const footprint = (mask: Mask, q: PlanPoint) => seatFootprint(mask, q.seat.on as EdgeSeat, q.at, hand(q.seat), plate(q.seat));
 
-  it('32 hulls (the Vow joined, M7-ROSTER-02-VOW); every gun and extra spot has a seat its mount allows, in the plan and in content alike', () => {
-    expect(hulls).toHaveLength(32);
+  it('34 hulls (31, the Bell, the Murmur and the Vow, M7-ROSTER-02); every gun and extra spot has a seat its mount allows, in the plan and in content alike', () => {
+    expect(hulls).toHaveLength(34);
     let points = 0;
     for (const h of hulls) {
       const p = plan.find((x) => x.hull === h.id)!;

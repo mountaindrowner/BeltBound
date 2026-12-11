@@ -15,8 +15,8 @@ import { mimicOf } from './falserocks.ts';
  * pulse reveals signal classes within 1,500 units every 8 seconds: wrecks and
  * ruins become "signals" on the maps until charted, rich fields and hostiles
  * are pinged with a direction. A deep scan of a selected landmark or rock
- * takes 2 seconds of holding it in range and reveals wreck contents or exact
- * yield. Pings give directions, never a pixel hunt.
+ * takes 2 seconds of holding it in range (1 second in a Quor Bell, its own rule: `deepScanTicks`) and reveals wreck
+ * contents or exact yield. Pings give directions, never a pixel hunt.
  *
  * M4-17b (masterplan 6.1 "scan three organisms", 6.2 "scan resonant nodules", 6.3 "use scanner to reveal sequence"):
  * the same deep scan, focused, also reads a creature (cataloguing it for Farwatch), a resonant nodule on a boss and a
@@ -30,6 +30,17 @@ export const FOCUS_RANGE = 600;
 export const PULSE_RANGE = 1500;
 export const PULSE_COOLDOWN_TICKS = 8 * SIM_HZ;
 export const DEEP_SCAN_TICKS = 2 * SIM_HZ;
+
+/**
+ * How many ticks a deep scan takes in the ship flown now: `DEEP_SCAN_TICKS`, or less on a hull whose own rule is a
+ * quicker deep scan (M7-ROSTER-02-BELL: the Quor Bell's resonance scanner, half the time). Shared by the scan itself,
+ * the HUD's progress and the Workshop's hull card. A boss's resonant nodule keeps its own timing (`noduleResonance`).
+ */
+export function deepScanTicks(content: Content, state: Pick<GameState, 'hullId'>): number {
+  const rule = content.hulls.get(state.hullId)?.ownRule ?? null;
+  if (rule === null || rule.kind !== 'quick-deep-scan') return DEEP_SCAN_TICKS;
+  return Math.max(1, Math.ceil((DEEP_SCAN_TICKS * rule.scanPermille) / 1000));
+}
 
 export type SignalKind = 'wreck' | 'ruin' | 'ore' | 'hostile' | 'hazard';
 
@@ -126,7 +137,7 @@ export function stepScanner(content: Content, state: GameState, events: GameEven
   const resonance = noduleResonance(content, state, deep.target);
   if (resonance !== null && !resonance.ringing) return state;
   const ticks = deep.ticks + 1;
-  if (ticks < (resonance?.ticks ?? DEEP_SCAN_TICKS)) return { ...state, scanner: { ...state.scanner, deep: { ...deep, ticks } } };
+  if (ticks < (resonance?.ticks ?? deepScanTicks(content, state))) return { ...state, scanner: { ...state.scanner, deep: { ...deep, ticks } } };
   events.push({ type: 'DeepScanned', target: deep.target });
   const cleared: GameState = { ...state, scanner: { ...state.scanner, deep: null } };
   // A creature: read and catalogued (once per creature per visit; the entry once ever).

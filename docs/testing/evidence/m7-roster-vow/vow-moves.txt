@@ -34,6 +34,7 @@ reflexes / rock shudder: podL dy+1
 reflexes / cast: no part answers on this ship
 reflexes / dodge right: rest; puffs 2 px
 reflexes / boost: no part answers on this ship
+reflexes / bell struck: no part answers on this ship
 reflexes / shell breaks: neck dx-1; trident dx-1; tineL dx-1; tineR dx-1; tineC dx-1
 puffs / strafe puffs: rest; puffs 3 px
 puffs / turn start: rest; puffs 3 px

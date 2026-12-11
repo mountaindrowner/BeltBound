@@ -66,11 +66,20 @@ export const LIFE = {
   /** A STRAFE kick: held this long, then eased off over `strafeFallMs`. */
   strafeHoldMs: 160,
   strafeFallMs: 260,
+  /** M7-ROSTER-02: a near miss on a part's side: held this long, then eased off over `flinchFallMs` (a flick, not a jolt). */
+  flinchHoldMs: 180,
+  flinchFallMs: 320,
   /** A spell cast: rise, hold (two pulses), settle. */
   castRiseMs: 120,
   castHoldMs: 480,
   castFallMs: 320,
   castPulseMs: 120,
+  /**
+   * M7-ROSTER-02-BELL: a Quor bell struck nearby is answered once by the parts that carry a `bell` move: a shiver in
+   * exact steps, on and off every `bellStepMs` for `bellSteps` steps, drawn directly (no spring: a tuning fork answering).
+   */
+  bellStepMs: 70,
+  bellSteps: 6,
   /** M7-ROSTER-02-VOW: a threat this far off the nose (radians) is pointed at with the full move. */
   aimFull: Math.PI / 4,
   /** A rock shudder (and the Arcshell breaking): impulses per 60 Hz step, alternating and shrinking. */
@@ -97,8 +106,8 @@ export const PUFF = {
 } as const;
 
 /** Signal channels kept in the history ring. */
-const SIG = { surge: 0, brake: 1, turn: 2, strafe: 3, damage: 4, idle: 5, boost: 6, recoil: 7, hitX: 8, hitY: 9, wobble: 10, heat: 11, cargo: 12, ward: 13, cast: 14, launch: 15, dodge: 16, bumpX: 17, bumpY: 18, slam: 19, strafeKick: 20, lock: 21, board: 22, aim: 23 } as const;
-const NSIG = 24;
+const SIG = { surge: 0, brake: 1, turn: 2, strafe: 3, damage: 4, idle: 5, boost: 6, recoil: 7, hitX: 8, hitY: 9, wobble: 10, heat: 11, cargo: 12, ward: 13, cast: 14, launch: 15, dodge: 16, bumpX: 17, bumpY: 18, slam: 19, strafeKick: 20, lock: 21, board: 22, bell: 23, flinch: 24, aim: 25 } as const;
+const NSIG = 26;
 /** Components of a part's pose: dx, dy, lean, sweep, flare. */
 const NC = 5;
 /** Modes, by index in LIFE_MODES. */
@@ -141,6 +150,8 @@ export interface LifeCues {
    */
   readonly locked?: boolean;
   readonly boarding?: boolean;
+  /** M7-ROSTER-02-BELL, this frame: a Quor bell was struck near this ship (the domain's `BellStruck`). */
+  readonly bell?: boolean;
   /**
    * M7-ROSTER-02-VOW: the world angle toward the threat (the hostile locked as the target, else the nearest one
    * attacking), atan2(dy, dx) as the scene measures it; null or absent: no threat. Held information, like the lock.
@@ -199,6 +210,9 @@ export interface LifeState {
   readonly modePose: Float32Array;
   readonly modePulse: Float32Array;
   readonly modePeriod: Float32Array;
+  /** M7-ROSTER-02-BELL: each pulse's phase (0..1) and its step duty (0: the top of a sine). */
+  readonly modePhase: Float32Array;
+  readonly modeDuty: Float32Array;
   readonly modeW: Float32Array;
   readonly modeFrom: Float32Array;
   /** Reduce motion: a reflex's pixel per part and component, and steps it has left. */
@@ -213,6 +227,8 @@ export interface LifeState {
   puffNext: number;
   /** The ship's pivot row (sprite pixels): vents ahead of it are its nose. */
   readonly pivotY: number;
+  /** M7-ROSTER-02: the ship's pivot column (sprite pixels): a part whose hinge is left of it is on the port side. */
+  readonly pivotX: number;
   /** Bumped whenever a shown pixel changes. */
   version: number;
   acc: number;
@@ -248,7 +264,12 @@ export interface LifeState {
   dodgeKick: number;
   strafeSide: number;
   strafeAge: number;
+  /** M7-ROSTER-02: the side a near miss passed (+1 starboard) and how long ago (ms; -1: none). */
+  flinchSide: number;
+  flinchAge: number;
   castAge: number;
+  /** A struck bell's answer: real ms since it began (-1: none). */
+  bellAge: number;
   bumpX: number;
   bumpY: number;
   bumpStep: number;
@@ -282,6 +303,8 @@ export function createLife(life: RegistryLife): LifeState {
   const modePose = new Float32Array(n * NM * NC);
   const modePulse = new Float32Array(n * NM * NC);
   const modePeriod = new Float32Array(n * NM);
+  const modePhase = new Float32Array(n * NM);
+  const modeDuty = new Float32Array(n * NM);
   life.parts.forEach((p, i) => {
     p.modes.forEach((pose, m) => {
       if (!pose) return;
@@ -289,6 +312,8 @@ export function createLife(life: RegistryLife): LifeState {
       if (pose.pulse) {
         for (let k = 0; k < NC; k++) modePulse[(i * NM + m) * NC + k] = pose.pulse.move[k]!;
         modePeriod[i * NM + m] = pose.pulse.periodMs;
+        modePhase[i * NM + m] = pose.pulse.phase ?? 0;
+        modeDuty[i * NM + m] = pose.pulse.duty ?? 0;
       }
     });
   });
@@ -310,6 +335,8 @@ export function createLife(life: RegistryLife): LifeState {
     modePose,
     modePulse,
     modePeriod,
+    modePhase,
+    modeDuty,
     modeW: new Float32Array(n * NM),
     modeFrom: new Float32Array(n * NM),
     tiny: new Int8Array(n * NC),
@@ -321,6 +348,7 @@ export function createLife(life: RegistryLife): LifeState {
     puffSize: new Int8Array(PUFF.cap),
     puffNext: 0,
     pivotY: core ? core.pivot[1] : 0,
+    pivotX: core ? core.pivot[0] : 0,
     version: 0,
     acc: 0,
     clockMs: 0,
@@ -353,7 +381,10 @@ export function createLife(life: RegistryLife): LifeState {
     dodgeKick: 0,
     strafeSide: 0,
     strafeAge: -1,
+    flinchSide: 0,
+    flinchAge: -1,
     castAge: -1,
+    bellAge: -1,
     bumpX: 0,
     bumpY: 0,
     bumpStep: -1,
@@ -395,7 +426,8 @@ export function restLife(s: LifeState): void {
   s.puffAge.fill(-1);
   s.surge = s.brake = s.turn = s.strafe = s.heat = s.cargo = s.ward = s.lock = s.board = s.aim = s.accLong = s.accLat = s.rate = s.idle = 0;
   s.boostKick = s.shot = s.hitX = s.hitY = s.launchKick = s.dodgeKick = s.bumpX = s.bumpY = s.slamKick = 0;
-  s.strafeAge = s.castAge = s.bumpStep = -1;
+  s.strafeAge = s.castAge = s.bellAge = s.bumpStep = s.flinchAge = -1;
+  s.flinchSide = 0;
   s.mode = s.wish = -1;
   s.wishMs = s.foldHold = 0;
   s.cruising = false;
@@ -536,6 +568,12 @@ export function stepLife(s: LifeState, input: LifeInput): boolean {
       const a = input.flinchFrom + Math.PI / 2 - input.heading;
       s.hitX = -Math.sin(a) * 0.5;
       s.hitY = Math.cos(a) * 0.5;
+      // M7-ROSTER-02: and the side it passed, for the parts that flinch on their own side (the shooter's side, x in the ship's frame).
+      const side = Math.sin(a);
+      if (Math.abs(side) > 0.2) {
+        s.flinchSide = Math.sign(side);
+        s.flinchAge = 0;
+      }
     }
     if (input.shotAt !== null) s.shot = 1;
     if (input.boost) s.boostKick = 1;
@@ -546,6 +584,7 @@ export function stepLife(s: LifeState, input: LifeInput): boolean {
       s.strafeAge = 0;
     }
     if (input.cast) s.castAge = 0;
+    if (input.bell) s.bellAge = 0;
     if (input.bumpFrom !== undefined && input.bumpFrom !== null) {
       const a = input.bumpFrom + Math.PI / 2 - input.heading;
       const power = clamp(input.bumpPower ?? 1, 0.3, 1);
@@ -654,6 +693,14 @@ export function stepLife(s: LifeState, input: LifeInput): boolean {
       s.strafeAge = kickEnv > 0 ? t + LIFE.stepMs : -1;
     } else hist[row + SIG.strafeKick] = 0;
     hist[row + SIG.strafe] = clamp(s.strafe + (reduced ? 0 : kickEnv * s.strafeSide), -1, 1);
+    // M7-ROSTER-02: a near miss's flick, held then eased off; its sign is the side it passed. Under Reduce motion only its
+    // first step is kept, as a reflex (one pixel for a moment, see stepParts).
+    if (s.flinchAge >= 0) {
+      const t = s.flinchAge;
+      const env = t < LIFE.flinchHoldMs ? 1 : Math.max(0, 1 - (t - LIFE.flinchHoldMs) / LIFE.flinchFallMs);
+      hist[row + SIG.flinch] = reduced ? (t === 0 ? s.flinchSide : 0) : env * s.flinchSide;
+      s.flinchAge = env > 0 && !reduced ? t + LIFE.stepMs : -1;
+    } else hist[row + SIG.flinch] = 0;
     // The cast: rise, hold, settle (its two pulses are drawn directly, see stepParts).
     let cast = 0;
     if (s.castAge >= 0) {
@@ -664,6 +711,17 @@ export function stepLife(s: LifeState, input: LifeInput): boolean {
     }
     // Under Reduce motion a cast is a reflex (one pixel for a moment), not a held rise.
     hist[row + SIG.cast] = reduced ? (s.castAge === LIFE.stepMs ? 1 : 0) : cast;
+    // A struck bell's answer: on and off in exact steps (under Reduce motion one pixel for a moment, as a reflex).
+    let bell = 0;
+    if (s.bellAge >= 0) {
+      const k = Math.floor(s.bellAge / LIFE.bellStepMs);
+      if (k >= LIFE.bellSteps) s.bellAge = -1;
+      else {
+        bell = reduced ? (s.bellAge === 0 ? 1 : 0) : k % 2 === 0 ? 1 : 0;
+        s.bellAge += LIFE.stepMs;
+      }
+    }
+    hist[row + SIG.bell] = bell;
     // A part's recoil move is its answer to any of the ship's shots (the hull's own shove is src/render/muzzle-blast.ts).
     hist[row + SIG.boost] = s.boostKick;
     hist[row + SIG.recoil] = s.shot;
@@ -745,6 +803,10 @@ function stepParts(s: LifeState, reduced: boolean): void {
     addMove(target, p.board, h[row + SIG.board]!);
     addMove(target, p.aim, h[row + SIG.aim]!);
     if (!reduced) addMove(target, p.cast, h[row + SIG.cast]!);
+    // M7-ROSTER-02: a near miss on this part's side (its hinge left of the ship's pivot is port, -1).
+    const flinch = p.flinch ? h[row + SIG.flinch]! : 0;
+    const flinchHere = flinch !== 0 && Math.sign(flinch) === Math.sign(p.pivot[0] - s.pivotX) ? Math.abs(flinch) : 0;
+    if (!reduced) addMove(target, p.flinch, flinchHere);
     if (p.idle) {
       const level = h[row + SIG.idle]!;
       if (level > 0.01) {
@@ -760,6 +822,8 @@ function stepParts(s: LifeState, reduced: boolean): void {
     addMove(kick, p.damage, h[row + SIG.wobble]! * 0.8);
     addMove(kick, p.launch, h[row + SIG.launch]!);
     if (reduced) addMove(kick, p.cast, h[row + SIG.cast]!);
+    if (reduced) addMove(kick, p.bell, h[row + SIG.bell]!);
+    if (reduced) addMove(kick, p.flinch, flinchHere);
     addMove(kick, p.dodge, h[row + SIG.dodge]!);
     addMove(kick, p.strafe, h[row + SIG.strafeKick]! * 0.8);
     // The vanes slam shut past closed.
@@ -775,6 +839,7 @@ function stepParts(s: LifeState, reduced: boolean): void {
     // Directly drawn (not sprung): the radiator shimmer near the lockout and the cast's two pulses.
     if (shimmer && p.heat && h[row + SIG.heat]! > 0.5) addMove(direct, p.heat, -1);
     if (!reduced && p.cast && h[row + SIG.cast]! >= 1 && Math.floor((s.clockMs - p.lagMs) / LIFE.castPulseMs) % 2 === 1) addMove(direct, p.cast, 1);
+    if (!reduced && p.bell) addMove(direct, p.bell, h[row + SIG.bell]!);
     modeOffset(s, i, reduced, direct);
 
     let redraw = false;
@@ -855,7 +920,10 @@ function modeOffset(s: LifeState, i: number, reduced: boolean, out: Float32Array
     // The mode's pulse, while it is in.
     const period = s.modePeriod[base + m]!;
     if (!reduced && period > 0 && w > 0.5) {
-      const on = Math.sin(((s.clockMs - p.lagMs) / period) * Math.PI * 2) > 0.2 ? 1 : 0;
+      // M7-ROSTER-02-BELL: a phased step (on for `duty` of each period) when the pulse has a duty, else the top of a sine.
+      const wave = (s.clockMs - p.lagMs) / period + s.modePhase[base + m]!;
+      const duty = s.modeDuty[base + m]!;
+      const on = (duty > 0 ? wave - Math.floor(wave) < duty : Math.sin(wave * Math.PI * 2) > 0.2) ? 1 : 0;
       if (on) for (let k = 0; k < NC; k++) out[k] = out[k]! + s.modePulse[at + k]! * w;
     }
   }
@@ -1288,7 +1356,7 @@ export function lifeMountShift(s: LifeState, owner: Int16Array, size: readonly [
 
 /** The most each part can move (its max, plus a flare's split), over every channel, reflex and mode, for the ward extents. */
 export function lifeReach(p: RegistryLifePart): { readonly x: number; readonly y: number } {
-  const moves: (LifeMove | null | undefined)[] = [p.surge, p.brake, p.turn, p.strafe, p.damage, p.vector, p.heat, p.cargo, p.ward, p.lock, p.board, p.boost, p.recoil, p.launch, p.cast, p.dodge, p.idle?.move ?? null];
+  const moves: (LifeMove | null | undefined)[] = [p.surge, p.brake, p.turn, p.strafe, p.damage, p.vector, p.heat, p.cargo, p.ward, p.lock, p.board, p.bell, p.flinch, p.aim, p.boost, p.recoil, p.launch, p.cast, p.dodge, p.idle?.move ?? null];
   for (const pose of p.modes) if (pose) moves.push(pose.move, pose.pulse?.move ?? null);
   let x = 0;
   let y = 0;

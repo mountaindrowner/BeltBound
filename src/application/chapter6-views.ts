@@ -4,7 +4,7 @@ import { falserockToast } from './falserock-views.ts';
 import { catalogueCount, catalogueEntryOf, nestOfGroup, sensorsFouled, shellUp, sporesBurning, wildTrigger } from '../domain/fauna.ts';
 import { hostileById } from '../domain/hostiles.ts';
 import { agitationPermille, coreGuarded, guardingLimb, limbsBroken, limbsOut, noduleAt, noduleResonance, nodulesHere, pacifyProgress, partOf } from '../domain/parts.ts';
-import { deepScanBlocker, deepScanRange, DEEP_SCAN_TICKS } from '../domain/scanner.ts';
+import { deepScanBlocker, deepScanRange, deepScanTicks } from '../domain/scanner.ts';
 import type { EnemyState, GameEvent, GameState } from '../domain/state.ts';
 import { consoleAt, powerBlocker, sentryOf, vaultsIn } from '../domain/vaults.ts';
 
@@ -32,7 +32,7 @@ export function focusScanAction(content: Content, state: GameState, target: stri
   const deep = state.scanner.deep;
   if (deep !== null && deep.target === target) {
     const resonance = noduleResonance(content, state, target);
-    const need = resonance?.ticks ?? DEEP_SCAN_TICKS;
+    const need = resonance?.ticks ?? deepScanTicks(content, state);
     const pct = Math.floor((deep.ticks * 100) / need);
     const progress = Math.min(1, deep.ticks / need);
     if (resonance !== null && !resonance.ringing) return { kind: 'deep-scan', label: `SCAN ${pct}% · WAIT`, enabled: false, reason: 'It rings only while it chimes: hold close, the scan resumes at the next chime', progress };
@@ -42,7 +42,10 @@ export function focusScanAction(content: Content, state: GameState, target: stri
   if (blocker === 'nothing-to-learn' || blocker === 'docked' || blocker === 'no-target') return null;
   if (blocker === 'fouled') return { kind: 'deep-scan', label, enabled: false, reason: `Scanner fouled by spores: ${Math.ceil((state.systems.spores.sensorsUntilTick - state.tick) / SIM_HZ)}s` };
   if (blocker === 'out-of-range') return { kind: 'deep-scan', label, enabled: false, reason: `Get within ${deepScanRange(content, state, target)} to scan` };
-  const reason = noduleAt(content, state, target) !== null ? 'Reads only while it chimes (its telegraph)' : consoleAt(content, state, target) !== null ? '2 s · reads where its glyph falls in the sequence' : '2 s · read it for the Farwatch catalogue';
+  // The hull's own rule may make it quicker (M7-ROSTER-02-BELL): the time the scan itself counts to.
+  const ticks = deepScanTicks(content, state) / SIM_HZ;
+  const secs = `${Number.isInteger(ticks) ? ticks : ticks.toFixed(1)} s`;
+  const reason = noduleAt(content, state, target) !== null ? 'Reads only while it chimes (its telegraph)' : consoleAt(content, state, target) !== null ? `${secs} · reads where its glyph falls in the sequence` : `${secs} · read it for the Farwatch catalogue`;
   return { kind: 'deep-scan', label, enabled: true, reason };
 }
 

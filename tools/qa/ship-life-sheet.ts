@@ -73,7 +73,11 @@ const ALL_SHIPS: readonly [string, string][] = [
   ['worldbreaker', 'hull.union.worldbreaker'],
   ['dominion', 'hull.helix.dominion'],
   ['meridian-one', 'hull.meridian.meridian-one'],
-  // M7-ROSTER-02-VOW: the first new roster hull.
+  // M7-ROSTER-02-BELL: the Quor resonance miner, written in the v2 vocabulary from the start.
+  ['bell', 'hull.quor.bell'],
+  // M7-ROSTER-02: the first new roster hull, the Morrow scout (its listening horns).
+  ['murmur', 'hull.morrow.murmur'],
+  // M7-ROSTER-02-VOW: the Klykk escort (it steers with its engine arms).
   ['vow', 'hull.klykk.vow'],
 ];
 const SHIPS = ALL_SHIPS.filter(([short]) => PICK === null || PICK.has(short));
@@ -330,6 +334,8 @@ const ROWS: readonly { readonly title: string; readonly moments: readonly Moment
       { name: 'cast', run: (f) => keep(f, 700, { events: { cast: true } }, 'peak') },
       { name: 'dodge right', run: (f) => keep(f, 250, { events: { dodge: 1 } }, 'peak') },
       { name: 'boost', run: (f) => keep(f, 300, { boost: true }, 'peak') },
+      // M7-ROSTER-02-BELL: a Quor bell struck nearby (only parts with a `bell` move answer).
+      { name: 'bell struck', run: (f) => keep(f, 500, { events: { bell: true } }, 'peak') },
       { name: 'shell breaks', run: (f) => ((f.cues = { wardCharging: true }), f.fly(900, {}), (f.cues = {}), keep(f, 300, { events: { wardBroke: true } }, 'peak')) },
     ],
   },

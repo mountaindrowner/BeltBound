@@ -1800,7 +1800,9 @@
             "hull.ragline.chimera",
             "hull.vela.nomad",
             "hull.ragline.gnat",
-            "hull.union.kestrel"
+            "hull.union.kestrel",
+            "hull.morrow.murmur",
+            "hull.quor.bell"
           ],
           "brokerPercent": 35,
           "faction": "faction.freeport-compact",

@@ -3617,6 +3617,116 @@
           "type": "utility"
         }
       ]
+    },
+    {
+      "id": "hull.morrow.murmur",
+      "name": "Murmur",
+      "manufacturer": "morrow-quiet-hulls",
+      "role": "common",
+      "class": "S",
+      "sprite": "hull.morrow.murmur",
+      "price": 10500,
+      "collisionRadius": 12,
+      "strafe": { "kick": 110, "cooldownSeconds": 2.5 },
+      "description": "Morrow quiet-hull scout: a dark crescent that listens with its horns. Small, quick and hard to hit. Carries almost nothing.",
+      "base": {
+        "cargo": 30,
+        "power": 48,
+        "hull": 100,
+        "shield": 90,
+        "speed": 170
+      },
+      "slots": [
+        {
+          "id": "weapon-1",
+          "type": "weapon",
+          "mount": "fixed",
+          "at": [0, -9],
+          "seat": {
+            "on": "fore",
+            "hand": "centre",
+            "plate": "tip"
+          }
+        },
+        {
+          "id": "main-1",
+          "type": "weapon",
+          "mount": "main",
+          "at": [0, 1],
+          "seat": {
+            "on": "top",
+            "hand": "centre"
+          }
+        },
+        {
+          "id": "utility-1",
+          "type": "utility"
+        },
+        {
+          "id": "utility-2",
+          "type": "utility"
+        },
+        {
+          "id": "utility-3",
+          "type": "utility"
+        }
+      ]
+    },
+    {
+      "id": "hull.quor.bell",
+      "name": "Bell",
+      "manufacturer": "quor-resonance",
+      "role": "common",
+      "class": "S",
+      "sprite": "hull.quor.bell",
+      "price": 11500,
+      "collisionRadius": 14,
+      "description": "Quor Resonance miner: two crystal tines over a ring of crystals, held apart so they can ring. Mines well. Fights badly.",
+      "base": {
+        "cargo": 45,
+        "power": 70,
+        "hull": 85,
+        "shield": 130,
+        "speed": 140
+      },
+      "slots": [
+        {
+          "id": "main-1",
+          "type": "weapon",
+          "mount": "main",
+          "at": [0, -1],
+          "seat": {
+            "on": "top",
+            "hand": "centre"
+          }
+        },
+        {
+          "id": "mining-1",
+          "type": "mining",
+          "at": [-2, -12]
+        },
+        {
+          "id": "mining-2",
+          "type": "mining",
+          "at": [2, -12]
+        },
+        {
+          "id": "utility-1",
+          "type": "utility"
+        },
+        {
+          "id": "utility-2",
+          "type": "utility"
+        },
+        {
+          "id": "utility-3",
+          "type": "utility"
+        }
+      ],
+      "ownRule": {
+        "kind": "quick-deep-scan",
+        "scanPermille": 500
+      }
     }
   ]
 }

@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { bundledContent } from '../../src/content/bundled.ts';
-import { computePlan, formatJson, readMarks, PLAN_PATH, plannedHulls, type applyPlan } from '../../tools/art/hardpoint-plan.ts';
+import { computePlan, formatJson, PLAN_PATH, plannedHulls, readMarks, type applyPlan } from '../../tools/art/hardpoint-plan.ts';
 import { expectedHullArcs, HULL_ARCS_PATH } from '../../tools/art/hull-arcs.ts';
 import { buildArt } from '../../tools/art/lib/build.ts';
 import { expandRows, rasterizeRecipe, rasterizeShaded, recipeMagitech, validateRecipe, type SpriteRecipe } from '../../tools/art/lib/sprite-recipe.ts';
@@ -39,8 +39,8 @@ const alphaOf = (r: Raster): string => {
 describe('Magitech R2 hull layer', () => {
   it('compiles clean, and every content hull has a layer with exactly one ward stone', () => {
     expect(art.errors).toEqual([]);
-    // 31, and the Vow joined the flown roster (M7-ROSTER-02-VOW).
-    expect(hullRecipes).toHaveLength(32);
+    // 34 with the Quor Bell, the Morrow Murmur and the Klykk Vow (M7-ROSTER-02).
+    expect(hullRecipes).toHaveLength(34);
     for (const r of hullRecipes) {
       expect(r, r.id).toBeDefined();
       expect(r.magitech, r.id).toBeDefined();

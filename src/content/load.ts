@@ -168,6 +168,11 @@ const hullSchema = z.strictObject({
   strafe: z.strictObject({ kick: z.number().int().min(20).max(300), cooldownSeconds: z.number().min(0.5).max(20) }).nullable().default(null),
   /** Rock jaws (M7-WORLDBREAKER-02, src/domain/cradle.ts). Absent = none. */
   grip: gripSchema.nullable().default(null),
+  /**
+   * The hull's own rule (M7-ROSTER-02-BELL, `HullDef.ownRule`): at most one per hull (one field), and it must change
+   * something (a quicker deep scan, a quarter of the time at the quickest). Absent = none.
+   */
+  ownRule: z.discriminatedUnion('kind', [z.strictObject({ kind: z.literal('quick-deep-scan'), scanPermille: z.number().int().min(250).max(999) })]).nullable().default(null),
 });
 const weighted = z.array(z.strictObject({ resource: id('resource'), weight: z.number().int().min(1) })).min(1);
 const sectorSchema = z.strictObject({

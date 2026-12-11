@@ -89,7 +89,7 @@ const LIT_ATLASES = new Set(['sprites', 'poses']);
 const litKey = (key: string): boolean => LIT_ATLASES.has(key) || (key.startsWith('life.') && !key.endsWith('.light'));
 
 /** Ship life v2 (M7-SHIP-LIFE-V2): no events yet this frame. */
-const NO_LIFE_EVENTS: { strafe: number; fold: boolean; cast: boolean; launch: boolean; dodge: number; heatRecovered: boolean; bumpFrom: number | null; bumpPower: number; flinchFrom: number | null } = { strafe: 0, fold: false, cast: false, launch: false, dodge: 0, heatRecovered: false, bumpFrom: null, bumpPower: 0, flinchFrom: null };
+const NO_LIFE_EVENTS: { strafe: number; fold: boolean; cast: boolean; launch: boolean; dodge: number; heatRecovered: boolean; bumpFrom: number | null; bumpPower: number; flinchFrom: number | null; bell: boolean } = { strafe: 0, fold: false, cast: false, launch: false, dodge: 0, heatRecovered: false, bumpFrom: null, bumpPower: 0, flinchFrom: null, bell: false };
 /** Weapons stay hot this long after you fire (ticks, 30 Hz); a hostile on the attack this near engages you; a scan pulse holds the scan pose this long (s). */
 const LIFE_COMBAT_TICKS = 4 * 30;
 const LIFE_ENGAGED_WITHIN = 700;
@@ -98,6 +98,8 @@ const LIFE_SCAN_S = 2;
 const LIFE_CHARGE_HOLD_MS = 400;
 const LIFE_BUMP_FULL = 60;
 const LIFE_FLINCH_GAP_MS = 350;
+/** M7-ROSTER-02-BELL: a Quor bell struck this near the ship (units) is answered by the parts that carry a `bell` move. */
+const LIFE_BELL_WITHIN = 1500;
 
 
 /** Hit feedback on your own ship (M6-FEEL-01): a shield impact and hull sparks are shown at most this often (ms). */
@@ -3551,6 +3553,8 @@ export class FlightScene extends Phaser.Scene {
     else if (e.type === 'MissileLaunched' && e.from === 'player') cue.launch = true;
     else if (e.type === 'VolleyDodged') cue.dodge = e.side === 'right' ? 1 : -1;
     else if (e.type === 'HeatRecovered') cue.heatRecovered = true;
+    // M7-ROSTER-02-BELL: a Quor bell struck nearby; the Bell's tines answer it once (a hull without a `bell` move does nothing).
+    else if (e.type === 'BellStruck' && Math.hypot(e.x - state.ship.x, e.y - state.ship.y) <= LIFE_BELL_WITHIN) cue.bell = true;
     else if (e.type === 'RockBumped') {
       const rock = state.asteroids.find((a) => a.id === e.asteroid);
       const ship = state.ship;
@@ -3725,6 +3729,7 @@ export class FlightScene extends Phaser.Scene {
       aimAt: docked || threat === null ? null : Math.atan2(threat.y - ship.y, threat.x - ship.x),
       fold: !paused && ev.fold,
       cast: !paused && ev.cast,
+      bell: !paused && ev.bell,
       launch: !paused && ev.launch,
       dodge: paused ? 0 : ev.dodge,
       bumpFrom: paused ? null : ev.bumpFrom,

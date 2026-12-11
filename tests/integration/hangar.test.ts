@@ -4,7 +4,8 @@ import { selectHangar, selectWorkshop } from '../../src/application/selectors.ts
 import { bundledContent } from '../../src/content/bundled.ts';
 import { applyCommand, MAX_SHIPS } from '../../src/domain/commands.ts';
 import { createNewGame } from '../../src/domain/new-game.ts';
-import { stationApron } from '../../src/domain/world.ts';
+import { enterSector, stationApron } from '../../src/domain/world.ts';
+import type { StationDef } from '../../src/domain/content-types.ts';
 import type { GameState } from '../../src/domain/state.ts';
 import { flightProfile, shipStats } from '../../src/domain/stats.ts';
 import { buildArt } from '../../tools/art/lib/build.ts';
@@ -21,12 +22,25 @@ function docked(credits = 30_000): GameState {
   return must(content, must(content, { ...s, credits }, { type: 'Dock', station: dock.id }), { type: 'SkipDocking' });
 }
 
-/** Docked at another hangar: put beside it in its sector (as chapter3-trade's dockAt does), then dock. */
-function dockedAt(station: (typeof dock), credits: number): GameState {
-  const sector = [...content.sectors.values()].find((x) => x.stations.includes(station))!;
-  const s = { ...openWorld(createNewGame(content)), credits, sectorId: sector.id, asteroids: [], target: null, ship: { x: station.x, y: station.y + station.dockRadius - 20, vx: 0, vy: 0, heading: 0, throttle: 0, spin: 0 } };
-  return must(content, must(content, s, { type: 'Dock', station: station.id }), { type: 'SkipDocking' });
+/**
+ * Docked at `station` with `credits` (M7-ROSTER-02: not every hull is sold at Dock Nine; the Murmur and the Bell are
+ * sold at the Freeport only, the Vow at the Foundry Exchange only), arrived from its apron as a pilot would.
+ */
+function dockedAt(station: StationDef, credits: number): GameState {
+  if (station.id === dock.id) return docked(credits);
+  const sector = [...content.sectors.values()].find((x) => x.stations.some((st) => st.id === station.id))!;
+  const there = enterSector(content, openWorld(createNewGame(content)), sector.id, station.x, stationApron(station) + 200, 0, []);
+  const s = flyTo(content, there, station.x, stationApron(station), 20);
+  return must(content, must(content, { ...s, credits }, { type: 'Dock', station: station.id }), { type: 'SkipDocking' });
 }
+
+/** The hulls sold at the Freeport and nowhere else (M7-ROSTER-02, owner 2026-12-11). */
+const FREEPORT_ONLY = new Set(['hull.morrow.murmur', 'hull.quor.bell']);
+/** The hulls sold at the Foundry Exchange and nowhere else (M7-ROSTER-02-VOW, owner 2026-12-11: not at Dock Nine). */
+const FOUNDRY_ONLY = new Set(['hull.klykk.vow']);
+
+/** Every station with a hangar that sells `hull`, Dock Nine first. */
+const sellers = (hull: string): StationDef[] => [...content.sectors.values()].flatMap((x) => x.stations).filter((st) => st.hangar.includes(hull)).sort((a, b) => (a.id === dock.id ? -1 : b.id === dock.id ? 1 : 0));
 
 const inst = (s: GameState, def: string): string => Object.keys(s.modules).find((i) => s.modules[i] === def && !Object.values(s.fit).includes(i))!;
 
@@ -209,14 +223,17 @@ describe('standardized catalogue', () => {
   });
 
   it('every hull can be bought, flown out of the dock and back without breaking anything', () => {
-    const stations = [...content.sectors.values()].flatMap((x) => x.stations);
     for (const hull of content.hulls.values()) {
       if (hull.acquisition.kind !== 'shop') continue;
-      // Dock Nine sells the catalogue; a hull it does not list (the Vow, sold at the Foundry Exchange only, owner
-      // 2026-12-11) is bought, flown and docked again at the first hangar that sells it.
-      const at = dock.hangar.includes(hull.id) ? dock : stations.find((x) => x.hangar.includes(hull.id));
-      expect(at, `${hull.id} is sold at some hangar`).toBeDefined();
-      let s = must(content, at === dock ? docked(500_000) : dockedAt(at!, 500_000), { type: 'BuyHull', hull: hull.id });
+      // Bought where it is sold, arrived at from its apron: Dock Nine sells every shop hull but the two sold at the
+      // Freeport only and the one sold at the Foundry Exchange only (owner 2026-12-11, M7-ROSTER-02: the Murmur and the
+      // Bell; the Vow).
+      const at = sellers(hull.id)[0];
+      expect(at, `${hull.id} is sold somewhere`).toBeDefined();
+      if (FREEPORT_ONLY.has(hull.id)) expect(sellers(hull.id).map((x) => x.id), hull.id).toEqual(['station.drift.freeport']);
+      else if (FOUNDRY_ONLY.has(hull.id)) expect(sellers(hull.id).map((x) => x.id), hull.id).toEqual(['station.cinder.foundry-exchange']);
+      else expect(at!.id, hull.id).toBe(dock.id);
+      let s = must(content, dockedAt(at!, 500_000), { type: 'BuyHull', hull: hull.id });
       s = must(content, s, { type: 'SwitchShip', ship: s.hangar.at(-1)!.id });
       s = must(content, must(content, s, { type: 'Undock' }), { type: 'SkipDocking' });
       s = steps(content, s, { thrust: { x: 0, y: 1 }, brake: false }, 60);

@@ -1975,6 +1975,48 @@
       ]
     },
     {
+      "hull": "hull.morrow.murmur",
+      "name": "Murmur",
+      "cellPx": 7,
+      "shift": 0,
+      "axis": 0,
+      "mirrorScore": 1,
+      "symmetric": true,
+      "extent": {
+        "top": -17,
+        "bottom": 13,
+        "halfWidth": 23
+      },
+      "guns": [
+        {
+          "id": "weapon-1",
+          "what": "gun",
+          "at": [0, -9],
+          "mount": "fixed",
+          "marked": [0, -5],
+          "placed": "centre",
+          "moved": 0,
+          "solidity": 0.625,
+          "seat": {
+            "on": "fore",
+            "hand": "centre",
+            "plate": "tip"
+          },
+          "seated": {
+            "from": [0, -5],
+            "moved": 4,
+            "shift": 2.5,
+            "align": "axis"
+          }
+        }
+      ],
+      "mining": [],
+      "extras": [],
+      "remarks": [
+        "weapon-1 (fixed) seated on a forward face (axis) 2.5 px from its hardpoint 0,-5; hinge at 0,-9"
+      ]
+    },
+    {
       "hull": "hull.pelagi.manta",
       "name": "Manta",
       "cellPx": 6,
@@ -2099,6 +2141,43 @@
         "weapon-2 (starboard) seated on a forward face (centre) 11 px from its hardpoint 15,-20; hinge at 6,-27",
         "weapon-1 and weapon-2: seated with a compromise, barrel at rest crosses the hull (nothing cleaner in reach)"
       ]
+    },
+    {
+      "hull": "hull.quor.bell",
+      "name": "Bell",
+      "cellPx": 4,
+      "shift": 0,
+      "axis": 0,
+      "mirrorScore": 1,
+      "symmetric": true,
+      "extent": {
+        "top": -24,
+        "bottom": 21,
+        "halfWidth": 14
+      },
+      "guns": [],
+      "mining": [
+        {
+          "id": "mining-1",
+          "what": "mining",
+          "at": [-2, -12],
+          "marked": [-2, -12],
+          "placed": "pair",
+          "moved": 0,
+          "solidity": 0.609
+        },
+        {
+          "id": "mining-2",
+          "what": "mining",
+          "at": [2, -12],
+          "marked": [2, -12],
+          "placed": "pair",
+          "moved": 0,
+          "solidity": 0.609
+        }
+      ],
+      "extras": [],
+      "remarks": []
     },
     {
       "hull": "hull.ragline.chimera",
