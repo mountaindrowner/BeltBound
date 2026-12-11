@@ -18,7 +18,7 @@ import { bandAlert, expeditionLine, lureAction, yardView, type YardView } from '
 import { consoleTargetView, faunaLine, guardedReason, nacreMarks, noduleTargetView, organismAction, partLine, partsNote, partsNoteShort, partsTelegraph, sporesAlert, vaultLine } from './chapter6-views.ts';
 import { bioLine, falserockLine, mitesAlert, moonName } from './falserock-views.ts';
 import { nodulesHere } from '../domain/parts.ts';
-import { DEEP_SCAN_TICKS, deepScanBlocker, pulseReadyIn } from '../domain/scanner.ts';
+import { DEEP_SCAN_TICKS, deepScanBlocker, deepScanTicks, pulseReadyIn } from '../domain/scanner.ts';
 import { clauseBonusPermille, fluencyName, fluencyOf, knownPhrases, translate, type Translation } from '../domain/language.ts';
 import { assignBlocker, captainFee, commandCost, commandPoints, commandUsed, hasCaptain, laneFreeRoute, mineableIn, planJob, stationOf } from '../domain/fleet.ts';
 import { completionBlocker, dockedBoardStation, MAX_ACCEPTED } from '../domain/contracts.ts';
@@ -309,14 +309,22 @@ const SIZE_WORDS: Readonly<Record<SizeClass, string>> = {
   meteoroid: 'a small load; a bump knocks it loose and it drifts home again',
 };
 
+/** A deep scan's time in the words the buttons use: "2 s", "1 s", "1.5 s". */
+export function scanSeconds(ticks: number): string {
+  const s = ticks / SIM_HZ;
+  return `${Number.isInteger(s) ? s : s.toFixed(1)} s`;
+}
+
 /** The DEEP SCAN button for a landmark or rock, or SCANNING with progress while one runs. */
 function deepScanAction(content: Content, state: GameState, known: boolean): { secondary?: ContextAction } {
   const deep = state.scanner.deep;
-  if (deep !== null && deep.target === state.target) return { secondary: { kind: 'deep-scan', label: `SCANNING ${Math.floor((deep.ticks * 100) / DEEP_SCAN_TICKS)}%`, enabled: false, reason: 'Hold steady: deep scan in progress', progress: Math.min(1, deep.ticks / DEEP_SCAN_TICKS) } };
+  // The hull's own rule may make it quicker (M7-ROSTER-02-BELL): the same `deepScanTicks` the scan itself counts to.
+  const need = deepScanTicks(content, state);
+  if (deep !== null && deep.target === state.target) return { secondary: { kind: 'deep-scan', label: `SCANNING ${Math.floor((deep.ticks * 100) / need)}%`, enabled: false, reason: 'Hold steady: deep scan in progress', progress: Math.min(1, deep.ticks / need) } };
   if (known) return {};
   const blocker = deepScanBlocker(content, state, state.target);
   if (blocker === 'nothing-to-learn' || blocker === 'docked' || blocker === 'no-target') return {};
-  return { secondary: { kind: 'deep-scan', label: 'DEEP SCAN', enabled: blocker === null, reason: blocker === null ? '2 s · reveals contents or yield' : 'Get within 1,500 to deep scan' } };
+  return { secondary: { kind: 'deep-scan', label: 'DEEP SCAN', enabled: blocker === null, reason: blocker === null ? `${scanSeconds(need)} · reveals contents or yield` : 'Get within 1,500 to deep scan' } };
 }
 
 /** A contact's card line: "Person · Klykk · signalling", or "Persons · Eidu · ..." for a pair or crew. */
@@ -954,8 +962,21 @@ export function basicStatsAfter(before: ShipStats, after: ShipStats, hullMilli: 
   });
 }
 
+/**
+ * The hull's own rule in words (M7-ROSTER-02-BELL; owner 2026-12-11: each own rule "shown in the Workshop"), from the
+ * same `deepScanTicks` the scan itself counts to, or null for a hull without one. Words: narrative/passes/
+ * 2026-12-11-bell-words.md.
+ */
+export function ownRuleWords(content: Content, hullId: string): { readonly label: string; readonly value: string; readonly short: string } | null {
+  const rule = content.hulls.get(hullId)?.ownRule ?? null;
+  if (rule === null) return null;
+  const quick = deepScanTicks(content, { hullId });
+  const usual = DEEP_SCAN_TICKS;
+  return { label: 'Resonance scanner', value: `Deep scans take ${scanSeconds(quick)} (usually ${scanSeconds(usual)})`, short: `Deep scans in ${scanSeconds(quick)}` };
+}
+
 /** The advanced view, every number from the fit's ShipStats and the content heat rules (no rule re-derived here). */
-export function advancedStats(content: Content, stats: ShipStats): AdvancedRow[] {
+export function advancedStats(content: Content, stats: ShipStats, hullId?: string): AdvancedRow[] {
   const heat: CombatRulesDef['heat'] = content.combat.heat;
   const rows: AdvancedRow[] = [];
   const h = stats.heat;
@@ -982,6 +1003,8 @@ export function advancedStats(content: Content, stats: ShipStats): AdvancedRow[]
   if (stats.phase) rows.push({ label: 'Phase screen', value: `${stats.phase.seconds} s of evasion, ${stats.phase.cooldownSeconds} s recharge, +${stats.phase.heat} heat` });
   rows.push(...sigilRows(content, stats));
   rows.push({ label: 'Mining', value: stats.miningRateMilli === 0 ? 'No cutter' : `${(stats.miningRateMilli / 1000).toFixed(1)}/s on ordinary ore` });
+  const own = hullId === undefined ? null : ownRuleWords(content, hullId);
+  if (own !== null) rows.push({ label: own.label, value: own.value });
   rows.push({ label: 'Power', value: `${stats.powerUsed} of ${stats.powerBudget} (static draw)` });
   return rows;
 }
@@ -1033,7 +1056,7 @@ export function selectWorkshop(content: Content, state: GameState): WorkshopView
   const missing = Math.ceil((stats.hullMax * 1000 - state.combat.hull) / 1000);
   const price = repairPrice(state, station);
   const repair = missing > 0 && !sanctum ? { hull: Math.ceil(state.combat.hull / 1000), hullMax: stats.hullMax, cost: missing * price, affordableHull: price === 0 ? missing : Math.min(missing, Math.floor(state.credits / price)) } : null;
-  return { fitVersion: state.fitVersion, basic: basicStats(stats, Math.ceil(state.combat.hull / 1000)), advanced: advancedStats(content, stats), repair, stats, credits: state.credits, slots, lockedSpots, priceNote: priceNote(content, state, station), sanctum, sigilPointer: content.sigils.pointers.find((p) => p.station === station.id) ?? null };
+  return { fitVersion: state.fitVersion, basic: basicStats(stats, Math.ceil(state.combat.hull / 1000)), advanced: advancedStats(content, stats, state.hullId), repair, stats, credits: state.credits, slots, lockedSpots, priceNote: priceNote(content, state, station), sanctum, sigilPointer: content.sigils.pointers.find((p) => p.station === station.id) ?? null };
 }
 
 export interface DialogueView {
@@ -1839,7 +1862,8 @@ export function spotRefundLine(refund: { readonly credits: number; readonly spot
 function hullSummary(content: Content, hullId: string): string {
   const h = content.hulls.get(hullId)!;
   const count = (t: string): number => h.slots.filter((s) => s.type === t).length;
-  return `Hull ${h.base.hull} · Arcshell ${h.base.shield} · Speed ${h.base.speed} · Cargo ${h.base.cargo} · Power ${h.base.power} · Slots: ${count('mining')} mining, ${count('weapon')} weapon, ${count('utility')} utility${h.strafe === null ? '' : ' · Side thrusters (STRAFE)'}`;
+  const own = ownRuleWords(content, hullId);
+  return `Hull ${h.base.hull} · Arcshell ${h.base.shield} · Speed ${h.base.speed} · Cargo ${h.base.cargo} · Power ${h.base.power} · Slots: ${count('mining')} mining, ${count('weapon')} weapon, ${count('utility')} utility${h.strafe === null ? '' : ' · Side thrusters (STRAFE)'}${own === null ? '' : ` · ${own.short}`}`;
 }
 
 export function selectHangar(content: Content, state: GameState): HangarView | null {
@@ -2611,7 +2635,7 @@ export function selectShipStatus(content: Content, state: GameState): ShipStatus
     heat: heatView(content, state),
     cargo: { used: cargoUsed(state.cargo), capacity: stats.cargoCapacity },
     basic: basicStats(stats, hull),
-    advanced: advancedStats(content, stats),
+    advanced: advancedStats(content, stats, state.hullId),
     sockets: shipHull(content, state).slots.map((slot) => {
       const instance = state.fit[slot.id];
       const def = instance === undefined ? null : content.modules.get(state.modules[instance]!)!;

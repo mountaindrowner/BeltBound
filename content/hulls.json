@@ -3538,6 +3538,62 @@
           "type": "utility"
         }
       ]
+    },
+    {
+      "id": "hull.quor.bell",
+      "name": "Bell",
+      "manufacturer": "quor-resonance",
+      "role": "common",
+      "class": "S",
+      "sprite": "hull.quor.bell",
+      "price": 11500,
+      "collisionRadius": 14,
+      "description": "Quor Resonance miner: two crystal tines over a ring of crystals, held apart so they can ring. Mines well. Fights badly.",
+      "base": {
+        "cargo": 45,
+        "power": 70,
+        "hull": 85,
+        "shield": 130,
+        "speed": 140
+      },
+      "slots": [
+        {
+          "id": "main-1",
+          "type": "weapon",
+          "mount": "main",
+          "at": [0, -1],
+          "seat": {
+            "on": "top",
+            "hand": "centre"
+          }
+        },
+        {
+          "id": "mining-1",
+          "type": "mining",
+          "at": [-2, -12]
+        },
+        {
+          "id": "mining-2",
+          "type": "mining",
+          "at": [2, -12]
+        },
+        {
+          "id": "utility-1",
+          "type": "utility"
+        },
+        {
+          "id": "utility-2",
+          "type": "utility"
+        },
+        {
+          "id": "utility-3",
+          "type": "utility"
+        }
+      ],
+      "ownRule": {
+        "kind": "quick-deep-scan",
+        "scanPermille": 500
+      }
     }
   ]
 }

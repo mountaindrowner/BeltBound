@@ -1,10 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { bundledContent } from '../../src/content/bundled.ts';
-import { computePlan, formatJson, MARKS_PATH, PLAN_PATH, plannedHulls, type applyPlan } from '../../tools/art/hardpoint-plan.ts';
+import { computePlan, formatJson, PLAN_PATH, plannedHulls, readMarks, type applyPlan } from '../../tools/art/hardpoint-plan.ts';
 import { expectedHullArcs, HULL_ARCS_PATH } from '../../tools/art/hull-arcs.ts';
 import { buildArt } from '../../tools/art/lib/build.ts';
-import type { OwnerHullMarks } from '../../tools/art/lib/hardpoint-plan.ts';
 import { expandRows, rasterizeRecipe, rasterizeShaded, recipeMagitech, validateRecipe, type SpriteRecipe } from '../../tools/art/lib/sprite-recipe.ts';
 import { planPoses, renderPose, resolveParts, familyOf } from '../../tools/art/lib/ship-anim.ts';
 import { animFileSchema } from '../../tools/art/lib/anim-schema.ts';
@@ -40,7 +39,8 @@ const alphaOf = (r: Raster): string => {
 describe('Magitech R2 hull layer', () => {
   it('compiles clean, and every content hull has a layer with exactly one ward stone', () => {
     expect(art.errors).toEqual([]);
-    expect(hullRecipes).toHaveLength(31);
+    // 32 with the Quor Bell (M7-ROSTER-02-BELL).
+    expect(hullRecipes).toHaveLength(32);
     for (const r of hullRecipes) {
       expect(r, r.id).toBeDefined();
       expect(r.magitech, r.id).toBeDefined();
@@ -135,7 +135,7 @@ describe('Magitech R2 hull layer', () => {
   it('keeps content/hull-arcs.json, content/hardpoint-plan.json and content/hulls.json byte-identical to what the art gives', { timeout: 60_000 }, () => {
     const errors: string[] = [];
     expect(expectedHullArcs(errors, art)).toBe(readFileSync(HULL_ARCS_PATH, 'utf8'));
-    const marks = (JSON.parse(readFileSync(MARKS_PATH, 'utf8')) as { hulls: OwnerHullMarks[] }).hulls;
+    const marks = readMarks();
     const hulls = (JSON.parse(readFileSync('content/hulls.json', 'utf8')) as { hulls: Parameters<typeof applyPlan>[0] }).hulls;
     const sizes = (JSON.parse(readFileSync('content/combat.json', 'utf8')) as { sizes: Parameters<typeof applyPlan>[2] }).sizes;
     const plan = computePlan(marks, hulls, art.sprites, errors);

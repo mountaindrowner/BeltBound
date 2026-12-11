@@ -11,6 +11,7 @@
     { "id": "plan.hull.vela.pipit", "hull": "hull.vela.pipit", "extra": { "resource.glass": 4 }, "requires": { "flag": "licence.shipyard", "lockedText": "Light hull plans need the shipyard licence" } },
     { "id": "plan.hull.vela.needle", "hull": "hull.vela.needle", "extra": { "resource.circuit": 2 }, "requires": { "flag": "licence.shipyard", "lockedText": "Light hull plans need the shipyard licence" } },
     { "id": "plan.hull.ragline.gnat", "hull": "hull.ragline.gnat", "requires": { "flag": "licence.shipyard", "lockedText": "Light hull plans need the shipyard licence" } },
+    { "id": "plan.hull.quor.bell", "hull": "hull.quor.bell", "extra": { "resource.quartz-crystal": 6 }, "requires": { "flag": "licence.shipyard", "lockedText": "Light hull plans need the shipyard licence" } },
     { "id": "plan.hull.union.mole", "hull": "hull.union.mole", "extra": { "resource.carbon-composite": 4 } },
     { "id": "plan.hull.union.mule", "hull": "hull.union.mule", "extra": { "resource.carbon-composite": 6, "resource.alloy-plates": 4 } },
     { "id": "plan.hull.ragline.sifter", "hull": "hull.ragline.sifter", "extra": { "resource.carbon-composite": 2, "resource.circuit": 2 } },

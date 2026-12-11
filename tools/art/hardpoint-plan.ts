@@ -13,7 +13,7 @@
  *   and `at`, mining slots with `at`, `extraMounts`), and the hull recipes' `weapon-N` / `mining-N` anchors. Then run
  *   `npm run art:compile -- --update-hashes` and `node tools/art/hull-arcs.ts`.
  */
-import { readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { buildArt, REPO_ROOT } from './lib/build.ts';
 import { maskOf, noteShift, planHull, solidity, unionMask, type HullPlan, type OwnerHullMarks, type PlannedPoint } from './lib/hardpoint-plan.ts';
@@ -32,6 +32,21 @@ function readMainMounts(): MainMountFile {
 }
 
 export const MARKS_PATH = join(REPO_ROOT, 'docs/design/hardpoints/owner-marks-2026-12-05.json');
+/**
+ * Lead marks (M7-ROSTER-02-BELL): hulls that joined the game after the owner marked the 31 on 2026-12-05 are marked by
+ * the lead, one file per hull in this folder, in the same shape as an owner hull entry, so the owner's file stays
+ * exactly as sent. Candidate until the owner approves; the owner can mark the hull on the Hardpoint Grid and replace it.
+ */
+export const LEAD_MARKS_DIR = join(REPO_ROOT, 'docs/design/hardpoints/lead-marks');
+
+/** Every hull's marks: the owner's, then the lead's for hulls the owner has not marked (a hull marked twice is refused). */
+export function readMarks(): OwnerHullMarks[] {
+  const owner = (JSON.parse(readFileSync(MARKS_PATH, 'utf8')) as { hulls: OwnerHullMarks[] }).hulls;
+  const files = existsSync(LEAD_MARKS_DIR) ? readdirSync(LEAD_MARKS_DIR).filter((f) => f.endsWith('.json')).sort() : [];
+  const lead = files.map((f) => JSON.parse(readFileSync(join(LEAD_MARKS_DIR, f), 'utf8')) as OwnerHullMarks);
+  for (const m of lead) if (owner.some((o) => o.hull === m.hull)) throw new Error(`${m.hull}: marked by the owner and by the lead (${LEAD_MARKS_DIR})`);
+  return [...owner, ...lead];
+}
 export const PLAN_PATH = join(REPO_ROOT, 'content/hardpoint-plan.json');
 const HULLS_PATH = join(REPO_ROOT, 'content/hulls.json');
 
@@ -309,7 +324,7 @@ if (import.meta.main) {
   const errors: string[] = [];
   const art = buildArt();
   errors.push(...art.errors);
-  const marks = (JSON.parse(readFileSync(MARKS_PATH, 'utf8')) as { hulls: OwnerHullMarks[] }).hulls;
+  const marks = readMarks();
   const hulls = (JSON.parse(readFileSync(HULLS_PATH, 'utf8')) as { hulls: HullJson[] }).hulls;
   const sizes = (JSON.parse(readFileSync(join(REPO_ROOT, 'content/combat.json'), 'utf8')) as { sizes: ClassSizes }).sizes;
   const plan = computePlan(marks, hulls, art.sprites, errors);

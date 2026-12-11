@@ -29,7 +29,11 @@ const modePoseSchema = z.strictObject({
   lean: px.optional(),
   sweep: px.optional(),
   flare: z.number().int().min(0).max(2).optional(),
-  pulse: z.strictObject({ move: moveSchema, periodMs: z.number().int().min(300).max(8000) }).optional(),
+  /**
+   * M7-ROSTER-02-BELL: `phase` starts the wave that far into its period and `duty` holds it on for that share of each
+   * period as a step (parts a step apart take turns, one at a time); without them the top of a sine, as before.
+   */
+  pulse: z.strictObject({ move: moveSchema, periodMs: z.number().int().min(300).max(8000), phase: z.number().min(0).max(1).optional(), duty: z.number().min(0.05).max(0.95).optional() }).optional(),
 });
 type ModePose = z.infer<typeof modePoseSchema>;
 const modesSchema = z.strictObject({
@@ -93,6 +97,8 @@ const partSchema = z.strictObject({
   // M7-SHIP-LIFE-03: a hostile locked as the target, a boarding link running (both optional, emitted only when set).
   lock: moveSchema.optional(),
   board: moveSchema.optional(),
+  // M7-ROSTER-02-BELL: a Quor bell struck nearby, answered once as a shiver (optional, emitted only when set).
+  bell: moveSchema.optional(),
   /** Pixels of a rock shudder (default: its hit). */
   bump: z.number().int().min(0).max(3).optional(),
   /** A flare opens only the last rows of the part (its mouth). */
@@ -183,7 +189,7 @@ interface Resolved {
 
 const FLIP: Readonly<Record<RegistryLifeVent['dir'], RegistryLifeVent['dir']>> = { left: 'right', right: 'left', fore: 'fore', aft: 'aft' };
 
-const MOVE_KEYS = ['surge', 'brake', 'turn', 'strafe', 'dock', 'damage', 'boost', 'recoil', 'vector', 'heat', 'cargo', 'ward', 'launch', 'cast', 'dodge', 'lock', 'board'] as const;
+const MOVE_KEYS = ['surge', 'brake', 'turn', 'strafe', 'dock', 'damage', 'boost', 'recoil', 'vector', 'heat', 'cargo', 'ward', 'launch', 'cast', 'dodge', 'lock', 'board', 'bell'] as const;
 const addMove = (a: Move | undefined, b: Move | undefined): Move | undefined =>
   !a ? b : !b ? a : { dx: (a.dx ?? 0) + (b.dx ?? 0), dy: (a.dy ?? 0) + (b.dy ?? 0), lean: (a.lean ?? 0) + (b.lean ?? 0), sweep: (a.sweep ?? 0) + (b.sweep ?? 0), flare: (a.flare ?? 0) + (b.flare ?? 0) };
 
@@ -421,7 +427,8 @@ export function buildShipLife(manifests: readonly LifeManifest[], sources: reado
       const modes = LIFE_MODES.map((mode): RegistryLifeModePose | null => {
         const pose: ModePose | undefined = spec.modes?.[mode] ?? (mode === 'dock' ? spec.dock : undefined);
         if (!pose) return null;
-        return { move: plain(stripPulse(pose))!, pulse: pose.pulse ? { move: plain(pose.pulse.move)!, periodMs: pose.pulse.periodMs } : null };
+        const step = pose.pulse ? { ...(pose.pulse.phase !== undefined ? { phase: pose.pulse.phase } : {}), ...(pose.pulse.duty !== undefined ? { duty: pose.pulse.duty } : {}) } : {};
+        return { move: plain(stripPulse(pose))!, pulse: pose.pulse ? { move: plain(pose.pulse.move)!, periodMs: pose.pulse.periodMs, ...step } : null };
       });
       for (const v of p.vents) {
         const vx = v.at[0] + offset[0];
@@ -470,6 +477,7 @@ export function buildShipLife(manifests: readonly LifeManifest[], sources: reado
         // M7-SHIP-LIFE-03: written only on the parts that make these moves, so every other registry entry is unchanged.
         ...(spec.lock ? { lock: plain(spec.lock) } : {}),
         ...(spec.board ? { board: plain(spec.board) } : {}),
+        ...(spec.bell ? { bell: plain(spec.bell) } : {}),
       });
     });
     // A rider leans and sweeps on its lead's reach, so their rows and columns shift together.

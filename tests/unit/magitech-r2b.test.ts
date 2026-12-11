@@ -49,8 +49,9 @@ const LOOKS = (m: RegistryMagic) => [undefined, 'ours', 'red', 'green', null].ma
 describe('Magitech R2b signature pieces', () => {
   it('compiles clean; every content hull has a signature (but the ones removed for now), and the registry carries it on hulls and their composites', () => {
     expect(art.errors).toEqual([]);
-    expect(allHullRecipes).toHaveLength(31);
-    expect(hullRecipes).toHaveLength(31 - REMOVED.size);
+    // 32 with the Quor Bell (M7-ROSTER-02-BELL).
+    expect(allHullRecipes).toHaveLength(32);
+    expect(hullRecipes).toHaveLength(32 - REMOVED.size);
     for (const id of REMOVED) {
       // Removed for now: no piece on the hull, its composites or in the registry; the rest of its magic layer stays.
       const r = art.recipes.get(id)!;
@@ -69,7 +70,7 @@ describe('Magitech R2b signature pieces', () => {
     for (const r of hullRecipes) {
       const s = r.magitech!.signature!;
       const yard = r.id.split('.')[1]!;
-      const kind = { union: 'stone', klykk: 'stone', ragline: 'stone', glubbi: 'stone', helix: 'seam', vela: 'seam', tessel: 'ring', meridian: 'ring', pelagi: 'spots' }[yard];
+      const kind = { union: 'stone', klykk: 'stone', ragline: 'stone', glubbi: 'stone', helix: 'seam', vela: 'seam', tessel: 'ring', meridian: 'ring', pelagi: 'spots', quor: 'seam' }[yard];
       expect(s.kind, r.id).toBe(kind);
       if (s.kind === 'seam') expect(s.style, r.id).toBe(yard === 'helix' ? 'hex' : 'prism');
       if (s.kind === 'ring') expect(s.style, r.id).toBe(yard === 'tessel' ? 'tessel' : 'meridian');

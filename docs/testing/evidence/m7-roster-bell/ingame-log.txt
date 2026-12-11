@@ -1,0 +1,88 @@
+mining:
+  clicked #btn-action ("MINE")
+  0: tick 75, sector.anchor.shale-belt, mining true, deep scan none, bells struck 0, life mode mining, puffs 0, pose PPPPPQOPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP
+  1: tick 95, sector.anchor.shale-belt, mining true, deep scan none, bells struck 0, life mode mining, puffs 0, pose PPPPPPPPPPPPPPPPPPPPOQPPPPPPPPPPPPPPPPPPPPQPPPPOPP
+  2: tick 107, sector.anchor.shale-belt, mining true, deep scan none, bells struck 0, life mode mining, puffs 0, pose PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPOOPPPPPPPPPPQPPPPOPP
+  3: tick 116, sector.anchor.shale-belt, mining true, deep scan none, bells struck 0, life mode mining, puffs 0, pose PPPPPPPPPPQPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPQPPPPOPP
+  4: tick 126, sector.anchor.shale-belt, mining true, deep scan none, bells struck 0, life mode mining, puffs 0, pose PPPPPPPPPPPPPPPPPPPPOQPPPPPPPPPPPPPPPPPPPPQPPPPOPP
+  5: tick 136, sector.anchor.shale-belt, mining true, deep scan none, bells struck 0, life mode mining, puffs 0, pose PPPPPPPPPPPPPPPPPPPPPPPPPOPPPPPPPPPPPPPPPPPPPPPPPP
+  6: tick 147, sector.anchor.shale-belt, mining true, deep scan none, bells struck 0, life mode mining, puffs 0, pose PPPPPQOPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP
+  7: tick 157, sector.anchor.shale-belt, mining true, deep scan none, bells struck 0, life mode mining, puffs 0, pose PPPPPPPPPPPPPPPQQPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP
+  8: tick 163, sector.anchor.shale-belt, mining true, deep scan none, bells struck 0, life mode mining, puffs 0, pose PPPPPPPPPPPPPPPPPPPPOQPPPPPPPPPPPPPPPPPPPPQPPPPOPP
+  9: tick 179, sector.anchor.shale-belt, mining true, deep scan none, bells struck 0, life mode mining, puffs 0, pose PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPOOPPPPPPPPPPQPPPPOPP
+  10: tick 187, sector.anchor.shale-belt, mining true, deep scan none, bells struck 0, life mode mining, puffs 0, pose PPPPPPPPPPQPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPQPPPPOPP
+  11: tick 195, sector.anchor.shale-belt, mining true, deep scan none, bells struck 0, life mode mining, puffs 0, pose PPPPPPPPPPPPPPPQQPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP
+  12: tick 203, sector.anchor.shale-belt, mining true, deep scan none, bells struck 0, life mode mining, puffs 0, pose PPPPPPPPPPPPPPPPPPPPOQPPPPPPPPPPPPPPPPPPPPQPPPPOPP
+  13: tick 211, sector.anchor.shale-belt, mining true, deep scan none, bells struck 0, life mode mining, puffs 0, pose PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPOOPPPPPPPPPPQPPPPOPP
+  14: tick 217, sector.anchor.shale-belt, mining true, deep scan none, bells struck 0, life mode mining, puffs 0, pose PPPPPQOPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP
+  15: tick 222, sector.anchor.shale-belt, mining true, deep scan none, bells struck 0, life mode mining, puffs 0, pose PPPPPPPPPPQPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPQPPPPOPP
+  trace (each change of pose, 1.5 s from the click):
+    tick 49: mode -, pose PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP
+    tick 58: mode mining, pose PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP
+    tick 61: mode mining, pose PPPPPPPPPPPPPPPPPPPPPPPPPOPPPPPPPPPPPPPPPPPPPPPPPP
+    tick 67: mode mining, pose PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPOOPPPPPPPPPPQPPPPOPP
+    tick 74: mode mining, pose PPPPPQOPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP
+    tick 79: mode mining, pose PPPPPPPPPPQPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPQPPPPOPP
+    tick 85: mode mining, pose PPPPPPPPPPPPPPPQQPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP
+    tick 91: mode mining, pose PPPPPPPPPPPPPPPPPPPPOQPPPPPPPPPPPPPPPPPPPPQPPPPOPP
+scanning:
+  no click
+  0: tick 13, sector.anchor.shale-belt, mining false, deep scan 13 ticks, bells struck 0, life mode scan, puffs 0, pose PPPPPPPPPPQPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPQPPPPOPP
+  1: tick 21, sector.anchor.shale-belt, mining false, deep scan 21 ticks, bells struck 0, life mode scan, puffs 0, pose PPPPPPPPPPQPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPQPPPPOPP
+  2: tick 28, sector.anchor.shale-belt, mining false, deep scan 28 ticks, bells struck 0, life mode scan, puffs 0, pose PPPPPPPPPPPPPPPQQPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP
+  3: tick 35, sector.anchor.shale-belt, mining false, deep scan none, bells struck 0, life mode -, puffs 0, pose PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP
+  4: tick 40, sector.anchor.shale-belt, mining false, deep scan none, bells struck 0, life mode -, puffs 0, pose PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP
+  5: tick 44, sector.anchor.shale-belt, mining false, deep scan none, bells struck 0, life mode -, puffs 0, pose PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP
+  6: tick 51, sector.anchor.shale-belt, mining false, deep scan none, bells struck 0, life mode -, puffs 0, pose PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP
+  7: tick 58, sector.anchor.shale-belt, mining false, deep scan none, bells struck 0, life mode -, puffs 0, pose PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP
+  8: tick 70, sector.anchor.shale-belt, mining false, deep scan none, bells struck 0, life mode -, puffs 0, pose PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP
+  9: tick 77, sector.anchor.shale-belt, mining false, deep scan none, bells struck 0, life mode -, puffs 0, pose PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP
+  10: tick 85, sector.anchor.shale-belt, mining false, deep scan none, bells struck 0, life mode -, puffs 0, pose PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP
+  11: tick 93, sector.anchor.shale-belt, mining false, deep scan none, bells struck 0, life mode -, puffs 0, pose PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP
+  12: tick 100, sector.anchor.shale-belt, mining false, deep scan none, bells struck 0, life mode -, puffs 0, pose PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP
+  13: tick 110, sector.anchor.shale-belt, mining false, deep scan none, bells struck 0, life mode -, puffs 0, pose PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP
+  trace (each change of pose, 1.5 s from the click):
+    tick 9: mode scan, pose PPPPPQOPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP
+    tick 13: mode scan, pose PPPPPPPPPPQPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPQPPPPOPP
+    tick 25: mode scan, pose PPPPPPPPPPPPPPPQQPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP
+    tick 34: mode -, pose PPPPPPPPPPPPPPPQQPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP
+    tick 36: mode -, pose PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP
+warp:
+  clicked #btn-action ("JUMP")
+  0: tick 47, sector.cinder.foundry-exchange, mining false, deep scan none, bells struck 0, life mode -, puffs 0, pose PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP
+  1: tick 62, sector.cinder.foundry-exchange, mining false, deep scan none, bells struck 0, life mode -, puffs 0, pose PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP
+  2: tick 76, sector.cinder.foundry-exchange, mining false, deep scan none, bells struck 0, life mode -, puffs 0, pose PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP
+  3: tick 87, sector.cinder.foundry-exchange, mining false, deep scan none, bells struck 0, life mode -, puffs 0, pose PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP
+  4: tick 98, sector.cinder.foundry-exchange, mining false, deep scan none, bells struck 0, life mode -, puffs 0, pose PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP
+  5: tick 109, sector.cinder.foundry-exchange, mining false, deep scan none, bells struck 0, life mode -, puffs 0, pose PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP
+  6: tick 121, sector.cinder.foundry-exchange, mining false, deep scan none, bells struck 0, life mode -, puffs 0, pose PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP
+  7: tick 138, sector.cinder.foundry-exchange, mining false, deep scan none, bells struck 0, life mode -, puffs 0, pose PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP
+  8: tick 150, sector.cinder.foundry-exchange, mining false, deep scan none, bells struck 0, life mode -, puffs 0, pose PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP
+  9: tick 158, sector.cinder.foundry-exchange, mining false, deep scan none, bells struck 0, life mode -, puffs 0, pose PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP
+  10: tick 166, sector.cinder.foundry-exchange, mining false, deep scan none, bells struck 0, life mode -, puffs 0, pose PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP
+  11: tick 176, sector.cinder.foundry-exchange, mining false, deep scan none, bells struck 0, life mode -, puffs 0, pose PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP
+  trace (each change of pose, 1.5 s from the click):
+    tick 43: mode -, pose PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP
+bell:
+  clicked #btn-action ("STRIKE")
+  0: tick 18043, sector.drift.glass-shoal, mining false, deep scan none, bells struck 1, life mode -, puffs 0, pose PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPQPPPPOPP
+  1: tick 18052, sector.drift.glass-shoal, mining false, deep scan none, bells struck 1, life mode -, puffs 0, pose PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPQPPPPOPP
+  2: tick 18062, sector.drift.glass-shoal, mining false, deep scan none, bells struck 1, life mode -, puffs 0, pose PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP
+  3: tick 18072, sector.drift.glass-shoal, mining false, deep scan none, bells struck 1, life mode -, puffs 0, pose PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP
+  4: tick 18082, sector.drift.glass-shoal, mining false, deep scan none, bells struck 1, life mode -, puffs 0, pose PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP
+  5: tick 18090, sector.drift.glass-shoal, mining false, deep scan none, bells struck 1, life mode -, puffs 0, pose PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP
+  6: tick 18099, sector.drift.glass-shoal, mining false, deep scan none, bells struck 1, life mode -, puffs 0, pose PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP
+  7: tick 18110, sector.drift.glass-shoal, mining false, deep scan none, bells struck 1, life mode -, puffs 0, pose PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP
+  8: tick 18119, sector.drift.glass-shoal, mining false, deep scan none, bells struck 1, life mode -, puffs 0, pose PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP
+  9: tick 18124, sector.drift.glass-shoal, mining false, deep scan none, bells struck 1, life mode -, puffs 0, pose PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP
+  10: tick 18135, sector.drift.glass-shoal, mining false, deep scan none, bells struck 1, life mode -, puffs 0, pose PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP
+  11: tick 18142, sector.drift.glass-shoal, mining false, deep scan none, bells struck 1, life mode -, puffs 0, pose PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP
+  trace (each change of pose, 1.5 s from the click):
+    tick 18040: mode -, pose PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP
+    tick 18043: mode -, pose PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPQPPPPOPP
+    tick 18045: mode -, pose PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP
+    tick 18047: mode -, pose PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPQPPPPOPP
+    tick 18049: mode -, pose PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP
+    tick 18051: mode -, pose PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPQPPPPOPP
+    tick 18053: mode -, pose PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP
+console errors: none
