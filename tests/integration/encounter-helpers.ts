@@ -7,6 +7,7 @@ import { createNewGame } from '../../src/domain/new-game.ts';
 import type { GameEvent, GameState } from '../../src/domain/state.ts';
 import { shipStats } from '../../src/domain/stats.ts';
 import { stepWorld } from '../../src/domain/world-step.ts';
+import { aim } from '../../src/domain/sim.ts';
 import { openSpotQuote } from '../../src/domain/extra-spots.ts';
 import { must, openWorld } from './helpers.ts';
 
@@ -58,8 +59,8 @@ export interface FightLog {
 
 /**
  * A player who reads the telegraphs: keeps the Breaker inside their own gun range and trades fire,
- * but when it charges a heavy shot (the ram-cannon) breaks away beyond its reach until the shot is
- * spent. `smart = false` stands and fights through every telegraph. Fires throughout.
+ * but when it charges a heavy shot (the ram-cannon) breaks away beyond its reach and holds there, nose
+ * back on it, until the shot is spent. `smart = false` stands and fights through every telegraph. Fires throughout.
  */
 export function fightBoss(content: Content, start: GameState, maxTicks: number, smart = true): FightLog {
   let s = start;
@@ -80,6 +81,9 @@ export function fightBoss(content: Content, start: GameState, maxTicks: number, 
       const intent = enemyIntent(enemy, def, s.tick);
       const heavy = enemyWeapon(def, enemy).dps >= 20;
       if (smart && heavy && (intent === 'charging' || intent === 'firing') && d < theirs + 25) input = { thrust: { x: -dx / d, y: -dy / d }, brake: false };
+      // Out of its reach while the shot is still to come: hold there, nose back on it, until the shot is spent. Ships
+      // turn about their middle (2026-12-11), so turning straight back in would cost a full turn and a second break.
+      else if (smart && heavy && (intent === 'charging' || intent === 'firing')) input = aim(dx, dy);
       else if (d > mine - 12) input = { thrust: { x: dx / d, y: dy / d }, brake: false };
     } else if (s.dockedAt === null && s.encounter.scripted.length > 0) {
       // Fly into the post to start (or restart) the fight.

@@ -389,6 +389,10 @@ export function bossFight(content: Content, start: GameState, enemyId: string, m
         input = { thrust: { x: Math.cos(boss.heading) * 0.9 - (bx / bd) * 0.3, y: Math.sin(boss.heading) * 0.9 - (by / bd) * 0.3 }, brake: false };
       } else if (gun.dps >= 20 && !phase?.ram && (intent === 'charging' || intent === 'firing') && bd < gun.range + 25) {
         input = { thrust: { x: -bx / bd, y: -by / bd }, brake: false };
+      } else if (gun.dps >= 20 && !phase?.ram && (intent === 'charging' || intent === 'firing') && target === boss) {
+        // Out of its reach while the shot is still to come: hold there, nose back on it, until the shot is spent (ships
+        // turn about their middle, 2026-12-11, so turning straight back in costs a full turn and a second break).
+        input = aim(tx, ty);
       } else input = td > stats.weaponMinRange - 12 ? { thrust: { x: tx / td, y: ty / td }, brake: false } : aim(tx, ty);
     } else if (s.dockedAt === null && s.encounter.scripted.length > 0) {
       const dx = post.x - s.ship.x;
