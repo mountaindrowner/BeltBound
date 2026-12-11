@@ -77,6 +77,8 @@ const ALL_SHIPS: readonly [string, string][] = [
   ['bell', 'hull.quor.bell'],
   // M7-ROSTER-02: the first new roster hull, the Morrow scout (its listening horns).
   ['murmur', 'hull.morrow.murmur'],
+  // M7-ROSTER-02-VOW: the Klykk escort (it steers with its engine arms).
+  ['vow', 'hull.klykk.vow'],
 ];
 const SHIPS = ALL_SHIPS.filter(([short]) => PICK === null || PICK.has(short));
 if (SHIPS.length === 0) throw new Error(`no ship matches ${process.argv[4]}`);

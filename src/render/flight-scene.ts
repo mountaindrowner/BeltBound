@@ -3697,6 +3697,18 @@ export class FlightScene extends Phaser.Scene {
     // Weapons hot: you fired lately, your guns are on a target, or a hostile is on the attack near you.
     const fired = sys.pilotFire.tick > 0 && state.tick - sys.pilotFire.tick < LIFE_COMBAT_TICKS;
     const engaged = hostiles(state).some((h) => h.mode === 'attack' && Math.hypot(h.x - ship.x, h.y - ship.y) <= LIFE_ENGAGED_WITHIN);
+    // M7-ROSTER-02-VOW: the threat a part points at: the hostile locked as the target, else the nearest one attacking.
+    let threat = hostileById(state, state.target);
+    if (threat === null) {
+      let best = LIFE_ENGAGED_WITHIN;
+      for (const h of hostiles(state)) {
+        const d = Math.hypot(h.x - ship.x, h.y - ship.y);
+        if (h.mode === 'attack' && d <= best) {
+          best = d;
+          threat = h;
+        }
+      }
+    }
     const cap = this.topSpeed.cargo;
     return {
       strafeKick: paused ? 0 : ev.strafe,
@@ -3714,6 +3726,7 @@ export class FlightScene extends Phaser.Scene {
       // M7-SHIP-LIFE-03: a hostile selected as the target (the lock the reticle draws), and a boarding link running.
       locked: !docked && hostileById(state, state.target) !== null,
       boarding: !docked && state.boarding !== null,
+      aimAt: docked || threat === null ? null : Math.atan2(threat.y - ship.y, threat.x - ship.x),
       fold: !paused && ev.fold,
       cast: !paused && ev.cast,
       bell: !paused && ev.bell,

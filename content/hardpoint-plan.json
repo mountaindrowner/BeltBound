@@ -1532,6 +1532,116 @@
       "remarks": []
     },
     {
+      "hull": "hull.klykk.vow",
+      "name": "Vow",
+      "cellPx": 7,
+      "shift": 0,
+      "axis": 0,
+      "mirrorScore": 1,
+      "symmetric": true,
+      "extent": {
+        "top": -39,
+        "bottom": 38,
+        "halfWidth": 33
+      },
+      "guns": [
+        {
+          "id": "weapon-1",
+          "what": "gun",
+          "at": [0, -9],
+          "mount": "turret",
+          "marked": [0, -9],
+          "placed": "centre",
+          "moved": 0,
+          "solidity": 1,
+          "seat": {
+            "on": "top",
+            "hand": "centre"
+          },
+          "seated": {
+            "from": [0, -9],
+            "moved": 0,
+            "shift": 0,
+            "align": "axis"
+          }
+        },
+        {
+          "id": "weapon-2",
+          "what": "gun",
+          "at": [0, 9],
+          "mount": "turret",
+          "marked": [0, 9],
+          "placed": "centre",
+          "moved": 0,
+          "solidity": 1,
+          "seat": {
+            "on": "top",
+            "hand": "centre"
+          },
+          "seated": {
+            "from": [0, 9],
+            "moved": 0,
+            "shift": 0,
+            "align": "axis"
+          }
+        },
+        {
+          "id": "weapon-3",
+          "what": "gun",
+          "at": [-33, 23],
+          "mount": "port",
+          "marked": [-31, 27],
+          "placed": "pair",
+          "moved": 0,
+          "solidity": 0.625,
+          "seat": {
+            "on": "port"
+          },
+          "seated": {
+            "from": [-31, 27],
+            "moved": 4.5,
+            "shift": 3.5,
+            "align": "tip"
+          }
+        },
+        {
+          "id": "weapon-4",
+          "what": "gun",
+          "at": [33, 23],
+          "mount": "starboard",
+          "marked": [31, 27],
+          "placed": "pair",
+          "moved": 0,
+          "solidity": 0.625,
+          "seat": {
+            "on": "starboard"
+          },
+          "seated": {
+            "from": [31, 27],
+            "moved": 4.5,
+            "shift": 3.5,
+            "align": "tip"
+          }
+        }
+      ],
+      "mining": [
+        {
+          "id": "mining-1",
+          "what": "mining",
+          "at": [0, -27],
+          "marked": [0, -27],
+          "placed": "centre",
+          "moved": 0,
+          "solidity": 0.906
+        }
+      ],
+      "extras": [],
+      "remarks": [
+        "weapon-3 (port) seated on a port face (tip) 3.5 px from its hardpoint -31,27; hinge at -33,23",
+        "weapon-4 (starboard) seated on a starboard face (tip) 3.5 px from its hardpoint 31,27; hinge at 33,23"
+      ]
+    },
+    {
       "hull": "hull.meridian.meridian-one",
       "name": "Meridian One",
       "cellPx": 18,

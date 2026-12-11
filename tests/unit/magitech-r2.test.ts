@@ -39,8 +39,8 @@ const alphaOf = (r: Raster): string => {
 describe('Magitech R2 hull layer', () => {
   it('compiles clean, and every content hull has a layer with exactly one ward stone', () => {
     expect(art.errors).toEqual([]);
-    // 33 with the Quor Bell and the Morrow Murmur (M7-ROSTER-02).
-    expect(hullRecipes).toHaveLength(33);
+    // 34 with the Quor Bell, the Morrow Murmur and the Klykk Vow (M7-ROSTER-02).
+    expect(hullRecipes).toHaveLength(34);
     for (const r of hullRecipes) {
       expect(r, r.id).toBeDefined();
       expect(r.magitech, r.id).toBeDefined();

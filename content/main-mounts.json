@@ -250,6 +250,29 @@
         "main-2 (aft) at 0,27, 1 px from its target row 28: clean, in the middle section"
       ]
     },
+    "hull.klykk.vow": {
+      "spine": 0,
+      "middle": [-16, 15],
+      "mounts": [
+        {
+          "id": "weapon-2",
+          "at": [0, 9],
+          "seat": {
+            "on": "top",
+            "hand": "centre"
+          },
+          "place": "only",
+          "level": "clean",
+          "promotes": {
+            "kind": "slot",
+            "id": "weapon-2"
+          }
+        }
+      ],
+      "remarks": [
+        "main-1: the owner's gun weapon-2, a turret on the spine at 0,9, becomes the main mount in place (in the middle section)"
+      ]
+    },
     "hull.meridian.meridian-one": {
       "spine": 0,
       "middle": [-48, 50],

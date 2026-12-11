@@ -22,6 +22,7 @@
     { "id": "plan.hull.tessel.osprey", "hull": "hull.tessel.osprey", "extra": { "resource.optical-lattice": 4, "resource.circuit": 2 } },
     { "id": "plan.hull.helix.wasp", "hull": "hull.helix.wasp", "extra": { "resource.shield-coil": 1, "resource.circuit": 2 }, "requires": { "flag": "helix.permit", "lockedText": "Helix plans need a Helix trade permit" } },
     { "id": "plan.hull.helix.tern", "hull": "hull.helix.tern", "extra": { "resource.shield-coil": 2, "resource.circuit": 2 }, "requires": { "flag": "helix.permit", "lockedText": "Helix plans need a Helix trade permit" } },
+    { "id": "plan.hull.klykk.vow", "hull": "hull.klykk.vow", "extra": { "resource.alloy-plates": 4, "resource.circuit": 2 } },
     { "id": "plan.hull.union.hammerhead", "hull": "hull.union.hammerhead", "extra": { "resource.carbon-composite": 8 }, "requires": { "flag": "unlock.heavy-hulls", "lockedText": "Heavy hull plans open at the end of chapter 5" } },
     { "id": "plan.hull.pelagi.manta", "hull": "hull.pelagi.manta", "extra": { "resource.adaptive-plate": 4 }, "requires": { "flag": "blueprint.plan.hull.pelagi.manta", "lockedText": "The Manta's blueprint comes with chapter 6 (The Glassmother)" } }
   ],

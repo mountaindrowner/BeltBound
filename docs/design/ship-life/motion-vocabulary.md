@@ -43,6 +43,7 @@ These follow a value every frame. A part leans further the more of it there is, 
 | **Cargo fill** (new) | A full hold is heavy: pods and their struts sag under the load | Cargo held against the hold's size | Cargo pods sit a pixel lower; each load that lands settles them with a small bounce | Follows the hold; the bounce is about a third of a second |
 | **Low hull** (partly built) | A broken mount hangs crooked | Hull under 30% | One part (never its mirror) hangs a pixel and jerks now and then | Until repaired |
 | **Arcshell recharge** (new) | The shell's emitters have to open to draw the field back in | The Arcshell refilling after a hit | Emitter vanes, crystals or plates lift and open a pixel; they close when the shell is full | While it refills |
+| **Aim** (built, M7-ROSTER-02-VOW) | A pointing arm tracks what the ship is fighting | The hostile locked as the target, else the nearest one attacking near you; its bearing from the nose (a full lean at 45°) | The part leans toward the threat (the Vow's trident and its tines); straight ahead, it does not lean | While a threat is there; eased, held under Reduce motion |
 
 ## 2. Mode shifts ("changing shifts")
 

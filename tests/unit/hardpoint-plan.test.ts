@@ -170,8 +170,8 @@ describe('the tracked plan, content and art agree with the marks (M6-HARDPOINTS-
       expect(applyAnchors(recipe, p), p.hull).toBe(recipe);
     }
     // Every hull with guns was marked; the one kept-mining exception is named.
-    expect(plan.hulls).toHaveLength(33);
-    expect(ownerMarks.slice(31).map((m) => m.hull)).toEqual(['hull.quor.bell', 'hull.morrow.murmur']);
+    expect(plan.hulls).toHaveLength(34);
+    expect(ownerMarks.slice(31).map((m) => m.hull)).toEqual(['hull.quor.bell', 'hull.morrow.murmur', 'hull.klykk.vow']);
     expect(Object.keys(UNMARKED_MINING_KEPT)).toEqual(['hull.union.mule']);
   });
 

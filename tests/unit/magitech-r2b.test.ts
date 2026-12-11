@@ -33,6 +33,8 @@ const REMOVED = new Set(['hull.union.kestrel', 'hull.union.mole']);
  * Murmur's is Morrow magic, "between looks", which is a rule and not a painted piece (M7-ROSTER-02, candidate). The
  * Bell's is Quor magic, whole humstone that rings: its own crystal tines and ring, which answer the rock, the scan and a
  * struck bell (art/recipes/ship-life/bell.json), so it carries no human-style piece either (M7-ROSTER-02-BELL, candidate).
+ * The Vow is not here: its three cradled shards beating one, two, three are the Klykk piece the Atlas carries too, the
+ * ledger counting in threes (docs/design/magitech/alien-magic/v2/README.md, "Klykk: the ledger (Vow)"; M7-ROSTER-02-VOW).
  */
 const OWN_YARD_MAGIC = new Set(['hull.morrow.murmur', 'hull.quor.bell']);
 const allHullRecipes: SpriteRecipe[] = [...content.hulls.values()].map((h) => art.recipes.get(h.id)!);
@@ -58,9 +60,9 @@ const LOOKS = (m: RegistryMagic) => [undefined, 'ours', 'red', 'green', null].ma
 describe('Magitech R2b signature pieces', () => {
   it('compiles clean; every content hull has a signature (but the ones removed for now), and the registry carries it on hulls and their composites', () => {
     expect(art.errors).toEqual([]);
-    // 33 with the Quor Bell and the Morrow Murmur (M7-ROSTER-02).
-    expect(allHullRecipes).toHaveLength(33);
-    expect(hullRecipes).toHaveLength(33 - REMOVED.size - OWN_YARD_MAGIC.size);
+    // 34 with the Quor Bell, the Morrow Murmur and the Klykk Vow (M7-ROSTER-02; the Vow keeps its Klykk piece).
+    expect(allHullRecipes).toHaveLength(34);
+    expect(hullRecipes).toHaveLength(34 - REMOVED.size - OWN_YARD_MAGIC.size);
     for (const id of [...REMOVED, ...OWN_YARD_MAGIC]) {
       // Removed for now: no piece on the hull, its composites or in the registry; the rest of its magic layer stays.
       const r = art.recipes.get(id)!;

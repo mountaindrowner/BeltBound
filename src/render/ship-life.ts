@@ -80,6 +80,8 @@ export const LIFE = {
    */
   bellStepMs: 70,
   bellSteps: 6,
+  /** M7-ROSTER-02-VOW: a threat this far off the nose (radians) is pointed at with the full move. */
+  aimFull: Math.PI / 4,
   /** A rock shudder (and the Arcshell breaking): impulses per 60 Hz step, alternating and shrinking. */
   shudder: [1.5, 0, 0, 0, -1.1, 0, 0, 0, 0.6] as readonly number[],
   /** Reduce motion: a reflex shows as one pixel for this many steps. */
@@ -104,8 +106,8 @@ export const PUFF = {
 } as const;
 
 /** Signal channels kept in the history ring. */
-const SIG = { surge: 0, brake: 1, turn: 2, strafe: 3, damage: 4, idle: 5, boost: 6, recoil: 7, hitX: 8, hitY: 9, wobble: 10, heat: 11, cargo: 12, ward: 13, cast: 14, launch: 15, dodge: 16, bumpX: 17, bumpY: 18, slam: 19, strafeKick: 20, lock: 21, board: 22, bell: 23, flinch: 24 } as const;
-const NSIG = 25;
+const SIG = { surge: 0, brake: 1, turn: 2, strafe: 3, damage: 4, idle: 5, boost: 6, recoil: 7, hitX: 8, hitY: 9, wobble: 10, heat: 11, cargo: 12, ward: 13, cast: 14, launch: 15, dodge: 16, bumpX: 17, bumpY: 18, slam: 19, strafeKick: 20, lock: 21, board: 22, bell: 23, flinch: 24, aim: 25 } as const;
+const NSIG = 26;
 /** Components of a part's pose: dx, dy, lean, sweep, flare. */
 const NC = 5;
 /** Modes, by index in LIFE_MODES. */
@@ -150,6 +152,11 @@ export interface LifeCues {
   readonly boarding?: boolean;
   /** M7-ROSTER-02-BELL, this frame: a Quor bell was struck near this ship (the domain's `BellStruck`). */
   readonly bell?: boolean;
+  /**
+   * M7-ROSTER-02-VOW: the world angle toward the threat (the hostile locked as the target, else the nearest one
+   * attacking), atan2(dy, dx) as the scene measures it; null or absent: no threat. Held information, like the lock.
+   */
+  readonly aimAt?: number | null;
   /** This frame: a rock bump (world angle toward the rock, atan2 as `hitFrom`, and 0..1 how hard) and a near miss (world angle of the side it passed). */
   readonly bumpFrom?: number | null;
   readonly bumpPower?: number;
@@ -237,6 +244,7 @@ export interface LifeState {
   ward: number;
   lock: number;
   board: number;
+  aim: number;
   accLong: number;
   accLat: number;
   rate: number;
@@ -354,6 +362,7 @@ export function createLife(life: RegistryLife): LifeState {
     ward: 0,
     lock: 0,
     board: 0,
+    aim: 0,
     accLong: 0,
     accLat: 0,
     rate: 0,
@@ -415,7 +424,7 @@ export function restLife(s: LifeState): void {
   s.tiny.fill(0);
   s.tinyLeft.fill(0);
   s.puffAge.fill(-1);
-  s.surge = s.brake = s.turn = s.strafe = s.heat = s.cargo = s.ward = s.lock = s.board = s.accLong = s.accLat = s.rate = s.idle = 0;
+  s.surge = s.brake = s.turn = s.strafe = s.heat = s.cargo = s.ward = s.lock = s.board = s.aim = s.accLong = s.accLat = s.rate = s.idle = 0;
   s.boostKick = s.shot = s.hitX = s.hitY = s.launchKick = s.dodgeKick = s.bumpX = s.bumpY = s.slamKick = 0;
   s.strafeAge = s.castAge = s.bellAge = s.bumpStep = s.flinchAge = -1;
   s.flinchSide = 0;
@@ -535,6 +544,10 @@ export function stepLife(s: LifeState, input: LifeInput): boolean {
   s.lock = reduced ? lock : ease(s.lock, lock, dt, LIFE.wardMs);
   const board = !dead && input.boarding ? 1 : 0;
   s.board = reduced ? board : ease(s.board, board, dt, LIFE.wardMs);
+  // M7-ROSTER-02-VOW: where the threat is, off the nose (+ right), at the same pace; held under Reduce motion too.
+  const aimAt = dead || input.aimAt === undefined || input.aimAt === null ? null : input.aimAt;
+  const aim = aimAt === null ? 0 : clamp(wrap(aimAt + Math.PI / 2 - input.heading) / LIFE.aimFull, -1, 1);
+  s.aim = reduced ? aim : ease(s.aim, aim, dt, LIFE.wardMs);
   const busy = thrust > 0.08 || slowing > 0.08 || Math.abs(turnNow) > 0.08 || Math.abs(slide) > 0.15 || input.dock > 0.05 || input.mining === true || input.scanning === true || input.combat === true || input.locked === true || input.boarding === true;
   s.quietMs = busy || dead ? 0 : s.quietMs + dt;
   s.idle = reduced ? 0 : ease(s.idle, s.quietMs > LIFE.idleAfterMs ? 1 : 0, dt, s.quietMs > LIFE.idleAfterMs ? LIFE.idleRiseMs : LIFE.signalMs);
@@ -670,6 +683,7 @@ export function stepLife(s: LifeState, input: LifeInput): boolean {
     hist[row + SIG.ward] = s.ward;
     hist[row + SIG.lock] = s.lock;
     hist[row + SIG.board] = s.board;
+    hist[row + SIG.aim] = s.aim;
     // The STRAFE kick: held, then eased off; the slide adds to it.
     let kickEnv = 0;
     if (s.strafeAge >= 0) {
@@ -787,6 +801,7 @@ function stepParts(s: LifeState, reduced: boolean): void {
     addMove(target, p.ward, h[row + SIG.ward]!);
     addMove(target, p.lock, h[row + SIG.lock]!);
     addMove(target, p.board, h[row + SIG.board]!);
+    addMove(target, p.aim, h[row + SIG.aim]!);
     if (!reduced) addMove(target, p.cast, h[row + SIG.cast]!);
     // M7-ROSTER-02: a near miss on this part's side (its hinge left of the ship's pivot is port, -1).
     const flinch = p.flinch ? h[row + SIG.flinch]! : 0;
@@ -1341,7 +1356,7 @@ export function lifeMountShift(s: LifeState, owner: Int16Array, size: readonly [
 
 /** The most each part can move (its max, plus a flare's split), over every channel, reflex and mode, for the ward extents. */
 export function lifeReach(p: RegistryLifePart): { readonly x: number; readonly y: number } {
-  const moves: (LifeMove | null | undefined)[] = [p.surge, p.brake, p.turn, p.strafe, p.damage, p.vector, p.heat, p.cargo, p.ward, p.lock, p.board, p.bell, p.flinch, p.boost, p.recoil, p.launch, p.cast, p.dodge, p.idle?.move ?? null];
+  const moves: (LifeMove | null | undefined)[] = [p.surge, p.brake, p.turn, p.strafe, p.damage, p.vector, p.heat, p.cargo, p.ward, p.lock, p.board, p.bell, p.flinch, p.aim, p.boost, p.recoil, p.launch, p.cast, p.dodge, p.idle?.move ?? null];
   for (const pose of p.modes) if (pose) moves.push(pose.move, pose.pulse?.move ?? null);
   let x = 0;
   let y = 0;

@@ -165,6 +165,11 @@ export interface RegistryLifePart {
    * for a moment, then eased off (the Murmur's horn on that side flicks flat). Only on parts that make it.
    */
   readonly flinch?: LifeMove | null;
+  /**
+   * M7-ROSTER-02-VOW held move, only on parts that make it (absent otherwise): points at the threat, at full strength
+   * when it is 45 degrees or more to the right of the nose (the hostile locked as the target, else the nearest attacker).
+   */
+  readonly aim?: LifeMove | null;
   /** Kicks (spring impulses) at full strength: a boost, a shot, and pixels knocked along a hull hit. */
   readonly boost: LifeMove | null;
   readonly recoil: LifeMove | null;

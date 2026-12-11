@@ -24,7 +24,7 @@ function docked(credits = 30_000): GameState {
 
 /**
  * Docked at `station` with `credits` (M7-ROSTER-02: not every hull is sold at Dock Nine; the Murmur and the Bell are
- * sold at the Freeport only), arrived from its apron as a pilot would.
+ * sold at the Freeport only, the Vow at the Foundry Exchange only), arrived from its apron as a pilot would.
  */
 function dockedAt(station: StationDef, credits: number): GameState {
   if (station.id === dock.id) return docked(credits);
@@ -36,6 +36,8 @@ function dockedAt(station: StationDef, credits: number): GameState {
 
 /** The hulls sold at the Freeport and nowhere else (M7-ROSTER-02, owner 2026-12-11). */
 const FREEPORT_ONLY = new Set(['hull.morrow.murmur', 'hull.quor.bell']);
+/** The hulls sold at the Foundry Exchange and nowhere else (M7-ROSTER-02-VOW, owner 2026-12-11: not at Dock Nine). */
+const FOUNDRY_ONLY = new Set(['hull.klykk.vow']);
 
 /** Every station with a hangar that sells `hull`, Dock Nine first. */
 const sellers = (hull: string): StationDef[] => [...content.sectors.values()].flatMap((x) => x.stations).filter((st) => st.hangar.includes(hull)).sort((a, b) => (a.id === dock.id ? -1 : b.id === dock.id ? 1 : 0));
@@ -224,10 +226,12 @@ describe('standardized catalogue', () => {
     for (const hull of content.hulls.values()) {
       if (hull.acquisition.kind !== 'shop') continue;
       // Bought where it is sold, arrived at from its apron: Dock Nine sells every shop hull but the two sold at the
-      // Freeport only (owner 2026-12-11, M7-ROSTER-02: the Murmur and the Bell).
+      // Freeport only and the one sold at the Foundry Exchange only (owner 2026-12-11, M7-ROSTER-02: the Murmur and the
+      // Bell; the Vow).
       const at = sellers(hull.id)[0];
       expect(at, `${hull.id} is sold somewhere`).toBeDefined();
-      if (FREEPORT_ONLY.has(hull.id)) expect(at!.id, hull.id).toBe('station.drift.freeport');
+      if (FREEPORT_ONLY.has(hull.id)) expect(sellers(hull.id).map((x) => x.id), hull.id).toEqual(['station.drift.freeport']);
+      else if (FOUNDRY_ONLY.has(hull.id)) expect(sellers(hull.id).map((x) => x.id), hull.id).toEqual(['station.cinder.foundry-exchange']);
       else expect(at!.id, hull.id).toBe(dock.id);
       let s = must(content, dockedAt(at!, 500_000), { type: 'BuyHull', hull: hull.id });
       s = must(content, s, { type: 'SwitchShip', ship: s.hangar.at(-1)!.id });

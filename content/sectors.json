@@ -965,6 +965,7 @@
           ],
           "repairPricePerHull": 3,
           "hangar": [
+            "hull.klykk.vow",
             "hull.klykk.atlas",
             "hull.union.burro",
             "hull.union.mule",
