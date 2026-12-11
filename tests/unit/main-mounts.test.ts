@@ -140,8 +140,8 @@ describe('the tracked main mounts (content/hulls.json, content/main-mounts.json)
   const file = JSON.parse(readFileSync('content/main-mounts.json', 'utf8')) as { hulls: Record<string, { mounts: { id: string; at: [number, number]; promotes: { id: string } | null }[] }> };
 
   it('every hull has one main mount (S, M) or two (H, C), on top, with a full circle of fire, as main-mounts.json places them', () => {
-    // 32 with the Quor Bell (M7-ROSTER-02-BELL).
-    expect(content.hulls.size).toBe(32);
+    // 33 with the Quor Bell and the Morrow Murmur (M7-ROSTER-02).
+    expect(content.hulls.size).toBe(33);
     let two = 0;
     for (const h of content.hulls.values()) {
       const mains = h.slots.filter((s) => s.mount === 'main');

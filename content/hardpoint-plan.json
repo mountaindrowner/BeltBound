@@ -1865,6 +1865,48 @@
       ]
     },
     {
+      "hull": "hull.morrow.murmur",
+      "name": "Murmur",
+      "cellPx": 7,
+      "shift": 0,
+      "axis": 0,
+      "mirrorScore": 1,
+      "symmetric": true,
+      "extent": {
+        "top": -17,
+        "bottom": 13,
+        "halfWidth": 23
+      },
+      "guns": [
+        {
+          "id": "weapon-1",
+          "what": "gun",
+          "at": [0, -9],
+          "mount": "fixed",
+          "marked": [0, -5],
+          "placed": "centre",
+          "moved": 0,
+          "solidity": 0.625,
+          "seat": {
+            "on": "fore",
+            "hand": "centre",
+            "plate": "tip"
+          },
+          "seated": {
+            "from": [0, -5],
+            "moved": 4,
+            "shift": 2.5,
+            "align": "axis"
+          }
+        }
+      ],
+      "mining": [],
+      "extras": [],
+      "remarks": [
+        "weapon-1 (fixed) seated on a forward face (axis) 2.5 px from its hardpoint 0,-5; hinge at 0,-9"
+      ]
+    },
+    {
       "hull": "hull.pelagi.manta",
       "name": "Manta",
       "cellPx": 6,

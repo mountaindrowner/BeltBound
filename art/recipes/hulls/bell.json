@@ -17,11 +17,10 @@
     "magic": "violet",
     "glint": true,
     "clasp": "steel",
-    "note": "Quor Resonance: the ward stone is the heart crystal's core, clasped where the spokes meet; the signature is the rear prism's crystal seam, pulsing down its glowing core.",
+    "note": "Quor Resonance: the ward stone is the heart crystal's core, clasped where the spokes meet. No human-style signature piece: an alien-built hull you fly carries its own yard's magic instead (docs/design/magitech/alien-magic/v2/README.md), and the Bell's is its ringing crystals (art/recipes/ship-life/bell.json).",
     "features": [
       { "kind": "ward", "at": [16, 24], "size": 2 }
-    ],
-    "signature": { "kind": "seam", "style": "prism", "at": [17, 40], "length": 5, "dir": "v", "mirror": true }
+    ]
   },
   "legend": {
     "a": { "ramp": "quor-violet", "tone": 0, "shade": "flat" },

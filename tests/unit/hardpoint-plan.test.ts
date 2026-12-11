@@ -154,7 +154,8 @@ describe('the tracked plan, content and art agree with the marks (M6-HARDPOINTS-
   it('re-planning from the marks and the compiled sprites gives the tracked plan, content/hulls.json and the recipe anchors', { timeout: 60_000 }, () => {
     const a = built();
     expect(a.errors).toEqual([]);
-    // The owner's marks for the 31 hulls of 2026-12-05, and the lead's for hulls added since (M7-ROSTER-02-BELL).
+    // The owner's marks for the 31 hulls of 2026-12-05 (untouched), then the agent-placed marks for hulls added since
+    // (docs/design/hardpoints/new-hulls, one file per ship, sorted by file name; candidate).
     expect((JSON.parse(readFileSync(MARKS_PATH, 'utf8')) as { hulls: OwnerHullMarks[] }).hulls).toHaveLength(31);
     const ownerMarks = readMarks();
     const hulls = (JSON.parse(readFileSync('content/hulls.json', 'utf8')) as { hulls: Parameters<typeof applyPlan>[0] }).hulls;
@@ -169,8 +170,8 @@ describe('the tracked plan, content and art agree with the marks (M6-HARDPOINTS-
       expect(applyAnchors(recipe, p), p.hull).toBe(recipe);
     }
     // Every hull with guns was marked; the one kept-mining exception is named.
-    expect(plan.hulls).toHaveLength(32);
-    expect(ownerMarks.slice(31).map((m) => m.hull)).toEqual(['hull.quor.bell']);
+    expect(plan.hulls).toHaveLength(33);
+    expect(ownerMarks.slice(31).map((m) => m.hull)).toEqual(['hull.quor.bell', 'hull.morrow.murmur']);
     expect(Object.keys(UNMARKED_MINING_KEPT)).toEqual(['hull.union.mule']);
   });
 

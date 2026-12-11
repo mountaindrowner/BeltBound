@@ -1788,6 +1788,41 @@
         }
       }
     },
+    "hull.morrow.murmur": {
+      "sprites": [
+        "hull.morrow.murmur"
+      ],
+      "guns": {
+        "weapon-1": {
+          "at": [
+            0,
+            -9
+          ],
+          "raised": false,
+          "platePx": 3,
+          "clear": [
+            {
+              "centre": 0,
+              "width": 134
+            }
+          ]
+        },
+        "main-1": {
+          "at": [
+            0,
+            1
+          ],
+          "raised": true,
+          "platePx": 0,
+          "clear": [
+            {
+              "centre": 0,
+              "width": 286
+            }
+          ]
+        }
+      }
+    },
     "hull.pelagi.manta": {
       "sprites": [
         "hull.pelagi.manta"

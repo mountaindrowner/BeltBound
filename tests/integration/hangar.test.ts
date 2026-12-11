@@ -23,8 +23,8 @@ function docked(credits = 30_000): GameState {
 }
 
 /**
- * Docked at `station` with `credits` (M7-ROSTER-02-BELL: not every hull is sold at Dock Nine; the Bell is sold at the
- * Freeport only), arrived from its apron as a pilot would.
+ * Docked at `station` with `credits` (M7-ROSTER-02: not every hull is sold at Dock Nine; the Murmur and the Bell are
+ * sold at the Freeport only), arrived from its apron as a pilot would.
  */
 function dockedAt(station: StationDef, credits: number): GameState {
   if (station.id === dock.id) return docked(credits);
@@ -33,6 +33,9 @@ function dockedAt(station: StationDef, credits: number): GameState {
   const s = flyTo(content, there, station.x, stationApron(station), 20);
   return must(content, must(content, { ...s, credits }, { type: 'Dock', station: station.id }), { type: 'SkipDocking' });
 }
+
+/** The hulls sold at the Freeport and nowhere else (M7-ROSTER-02, owner 2026-12-11). */
+const FREEPORT_ONLY = new Set(['hull.morrow.murmur', 'hull.quor.bell']);
 
 /** Every station with a hangar that sells `hull`, Dock Nine first. */
 const sellers = (hull: string): StationDef[] => [...content.sectors.values()].flatMap((x) => x.stations).filter((st) => st.hangar.includes(hull)).sort((a, b) => (a.id === dock.id ? -1 : b.id === dock.id ? 1 : 0));
@@ -220,10 +223,12 @@ describe('standardized catalogue', () => {
   it('every hull can be bought, flown out of the dock and back without breaking anything', () => {
     for (const hull of content.hulls.values()) {
       if (hull.acquisition.kind !== 'shop') continue;
-      // Bought where it is sold: Dock Nine sells every shop hull but the Bell (the Freeport's, owner 2026-12-11).
+      // Bought where it is sold, arrived at from its apron: Dock Nine sells every shop hull but the two sold at the
+      // Freeport only (owner 2026-12-11, M7-ROSTER-02: the Murmur and the Bell).
       const at = sellers(hull.id)[0];
       expect(at, `${hull.id} is sold somewhere`).toBeDefined();
-      if (hull.id !== 'hull.quor.bell') expect(at!.id, hull.id).toBe(dock.id);
+      if (FREEPORT_ONLY.has(hull.id)) expect(at!.id, hull.id).toBe('station.drift.freeport');
+      else expect(at!.id, hull.id).toBe(dock.id);
       let s = must(content, dockedAt(at!, 500_000), { type: 'BuyHull', hull: hull.id });
       s = must(content, s, { type: 'SwitchShip', ship: s.hangar.at(-1)!.id });
       s = must(content, must(content, s, { type: 'Undock' }), { type: 'SkipDocking' });

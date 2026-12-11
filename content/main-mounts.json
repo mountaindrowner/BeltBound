@@ -317,6 +317,26 @@
         "main-2 (aft) at 0,-2, 13 px from its target row 11: no place where the ring fits on the hull: it overhangs the hull edge (6 ring px off the hull)"
       ]
     },
+    "hull.morrow.murmur": {
+      "spine": 0,
+      "middle": [-8, 4],
+      "mounts": [
+        {
+          "id": "main-1",
+          "at": [0, 1],
+          "seat": {
+            "on": "top",
+            "hand": "centre"
+          },
+          "place": "only",
+          "level": "clean",
+          "promotes": null
+        }
+      ],
+      "remarks": [
+        "main-1 at 0,1, 2 px from its target row -1: clean, in the middle section"
+      ]
+    },
     "hull.pelagi.manta": {
       "spine": 0,
       "middle": [-10, 20],

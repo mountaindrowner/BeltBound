@@ -33,19 +33,28 @@ function readMainMounts(): MainMountFile {
 
 export const MARKS_PATH = join(REPO_ROOT, 'docs/design/hardpoints/owner-marks-2026-12-05.json');
 /**
- * Lead marks (M7-ROSTER-02-BELL): hulls that joined the game after the owner marked the 31 on 2026-12-05 are marked by
- * the lead, one file per hull in this folder, in the same shape as an owner hull entry, so the owner's file stays
- * exactly as sent. Candidate until the owner approves; the owner can mark the hull on the Hardpoint Grid and replace it.
+ * Marks for hulls added after the owner's marking session (M7-ROSTER-02 onward; docs/design/roster-early-mid-2026-12.md):
+ * one file per hull in this folder, the same shape as one entry of the owner's marks, placed by the agent from the
+ * roster paper's slot list (for example the Murmur's "one fixed at the nose", the Bell's two mining tools between its
+ * tines). Candidate: the owner may re-mark any of them on the Hardpoint Grid page, and the owner's file stays exactly
+ * as the owner sent it.
  */
-export const LEAD_MARKS_DIR = join(REPO_ROOT, 'docs/design/hardpoints/lead-marks');
+export const NEW_HULL_MARKS_DIR = join(REPO_ROOT, 'docs/design/hardpoints/new-hulls');
 
-/** Every hull's marks: the owner's, then the lead's for hulls the owner has not marked (a hull marked twice is refused). */
+/**
+ * Every hull's marks: the owner's (2026-12-05), then the new hulls' (NEW_HULL_MARKS_DIR), sorted by file name. A hull
+ * marked twice (by the owner and in the folder, or in two files) is refused.
+ */
 export function readMarks(): OwnerHullMarks[] {
   const owner = (JSON.parse(readFileSync(MARKS_PATH, 'utf8')) as { hulls: OwnerHullMarks[] }).hulls;
-  const files = existsSync(LEAD_MARKS_DIR) ? readdirSync(LEAD_MARKS_DIR).filter((f) => f.endsWith('.json')).sort() : [];
-  const lead = files.map((f) => JSON.parse(readFileSync(join(LEAD_MARKS_DIR, f), 'utf8')) as OwnerHullMarks);
-  for (const m of lead) if (owner.some((o) => o.hull === m.hull)) throw new Error(`${m.hull}: marked by the owner and by the lead (${LEAD_MARKS_DIR})`);
-  return [...owner, ...lead];
+  const files = existsSync(NEW_HULL_MARKS_DIR) ? readdirSync(NEW_HULL_MARKS_DIR).filter((f) => f.endsWith('.json')).sort() : [];
+  const added = files.map((f) => JSON.parse(readFileSync(join(NEW_HULL_MARKS_DIR, f), 'utf8')) as OwnerHullMarks);
+  const seen = new Set(owner.map((o) => o.hull));
+  for (const m of added) {
+    if (seen.has(m.hull)) throw new Error(`${m.hull}: marked twice (owner's file and ${NEW_HULL_MARKS_DIR}, or two files there)`);
+    seen.add(m.hull);
+  }
+  return [...owner, ...added];
 }
 export const PLAN_PATH = join(REPO_ROOT, 'content/hardpoint-plan.json');
 const HULLS_PATH = join(REPO_ROOT, 'content/hulls.json');

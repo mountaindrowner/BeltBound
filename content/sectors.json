@@ -1800,6 +1800,7 @@
             "hull.vela.nomad",
             "hull.ragline.gnat",
             "hull.union.kestrel",
+            "hull.morrow.murmur",
             "hull.quor.bell"
           ],
           "brokerPercent": 35,
