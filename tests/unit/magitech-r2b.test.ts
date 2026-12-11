@@ -49,8 +49,9 @@ const LOOKS = (m: RegistryMagic) => [undefined, 'ours', 'red', 'green', null].ma
 describe('Magitech R2b signature pieces', () => {
   it('compiles clean; every content hull has a signature (but the ones removed for now), and the registry carries it on hulls and their composites', () => {
     expect(art.errors).toEqual([]);
-    expect(allHullRecipes).toHaveLength(31);
-    expect(hullRecipes).toHaveLength(31 - REMOVED.size);
+    // 31, and the Vow joined the flown roster (M7-ROSTER-02-VOW).
+    expect(allHullRecipes).toHaveLength(32);
+    expect(hullRecipes).toHaveLength(32 - REMOVED.size);
     for (const id of REMOVED) {
       // Removed for now: no piece on the hull, its composites or in the registry; the rest of its magic layer stays.
       const r = art.recipes.get(id)!;

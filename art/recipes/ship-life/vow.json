@@ -1,0 +1,267 @@
+{
+  "note": "Vow (Klykk Foundries contract escort) ship life, M7-ROSTER-02-VOW (v2 vocabulary, docs/design/ship-life/motion-vocabulary.md). The escort cut at its joints from its hull recipe: the trident (palm and wrist knuckle) on its ribbed neck, its three tines, and the two engine arms (the ribbed limb from the shoulder knuckle to the elbow knuckle) with the engine pod each holds; the hex core, the shoulder knuckles, the ward hub, the centre engine and both turrets are the core. Signature: it steers with its arms. A Vow has no nozzle that turns: to turn, both engine arms swing at the shoulder a notch at a time toward the outside of the turn, the outer arm out and the inner arm in, so the thrust sits off the centre line and the engines push the nose round; the pods keep their engines square (the elbow is a wrist), so the plumes go straight back from wherever the arms put them. Braking hard, both arms ratchet forward two notches and the retro jets fire forward out of the pods' intake cowls. In a fight the trident lifts on its neck and swings about the neck root to point at the threat; mining, its two outer tines open and close on the rock while the centre tine jabs. Moves are whole pixels at full strength; y runs toward the stern. Candidate art until the owner approves it.",
+  "approval": "candidate",
+  "hull": "hull.klykk.vow",
+  "feel": {
+    "note": "Klykk: ratcheting a notch at a time, as on the Atlas but a lighter frame. A firm, well-damped spring drawn on fours with a very sticky pixel, so a joint holds until it is well past the next notch and then clicks over. Each arm answers in its own count: the starboard arm a beat after the port one. Mode shifts take most of a second and never swing past.",
+    "hz": 3,
+    "damping": 0.85,
+    "hold": 4,
+    "stick": 0.4,
+    "turnFull": 1.6,
+    "accelFull": 110,
+    "modeMs": 900,
+    "settle": 0
+  },
+  "parts": [
+    {
+      "id": "tineL",
+      "note": "The port tine of the trident (it rides the trident; the starboard tine is its mirror, a third of a beat apart each way). Mining, it opens a notch and closes two on the rock, over and over, with the starboard tine. Idle, the three tines tick forward one after another, port, centre, starboard: the Klykk counting in threes. In a fight it opens a notch to grip.",
+      "rects": [
+        [24, 0, 29, 11]
+      ],
+      "with": "trident",
+      "gap": "stretch",
+      "z": 3,
+      "max": 2,
+      "idle": {
+        "move": {
+          "dy": -1
+        },
+        "periodMs": 2400,
+        "phase": 0.667
+      },
+      "modes": {
+        "mining": {
+          "dx": -1,
+          "pulse": {
+            "move": {
+              "dx": 2
+            },
+            "periodMs": 700
+          }
+        },
+        "combat": {
+          "dx": -1
+        }
+      }
+    },
+    {
+      "id": "tineR",
+      "note": "The starboard tine (it rides the trident): the port tine's moves mirrored, so the two outer tines open and close together on the rock; idle, it ticks last of the three.",
+      "rects": [
+        [38, 0, 43, 11]
+      ],
+      "with": "trident",
+      "gap": "stretch",
+      "z": 3,
+      "max": 2,
+      "idle": {
+        "move": {
+          "dy": -1
+        },
+        "periodMs": 2400,
+        "phase": 0
+      },
+      "modes": {
+        "mining": {
+          "dx": 1,
+          "pulse": {
+            "move": {
+              "dx": -2
+            },
+            "periodMs": 700
+          }
+        },
+        "combat": {
+          "dx": 1
+        }
+      }
+    },
+    {
+      "id": "tineC",
+      "note": "The centre tine (it rides the trident): mining, it jabs a notch into the rock as the outer tines close; idle, it ticks second of the three.",
+      "rects": [
+        [30, 0, 37, 11]
+      ],
+      "with": "trident",
+      "gap": "stretch",
+      "z": 3,
+      "max": 2,
+      "idle": {
+        "move": {
+          "dy": -1
+        },
+        "periodMs": 2400,
+        "phase": 0.333
+      },
+      "modes": {
+        "mining": {
+          "pulse": {
+            "move": {
+              "dy": -1
+            },
+            "periodMs": 700
+          }
+        }
+      }
+    },
+    {
+      "id": "neck",
+      "note": "The ribbed neck from the wrist knuckle to the core: rides the trident and stretches along its move, so the trident never comes off it as it lifts or swings.",
+      "rects": [
+        [29, 18, 38, 24]
+      ],
+      "with": "trident",
+      "z": 1,
+      "gap": "stretch"
+    },
+    {
+      "id": "trident",
+      "note": "The trident manipulator: the palm with its eye lamp and the wrist knuckle (the mining emitter and the palm stone ride it), hinged at the neck root. A notch back under thrust and forward on a brake, a knock on a hit. In a fight it lifts two notches on its neck and swings about the root to point at the threat (aim: the hostile locked as the target, else the nearest attacker). Mining, it pushes a notch onto the rock; docking and for a jump it draws a notch in. Side jets either end of the palm.",
+      "rects": [
+        [23, 12, 44, 17]
+      ],
+      "lagMs": 60,
+      "z": 2,
+      "pivot": [34, 25],
+      "max": 2,
+      "gap": "stretch",
+      "surge": {
+        "dy": 1
+      },
+      "brake": {
+        "dy": -1
+      },
+      "aim": {
+        "lean": -2
+      },
+      "hit": 1,
+      "modes": {
+        "combat": {
+          "dy": -2
+        },
+        "mining": {
+          "dy": -1
+        },
+        "dock": {
+          "dy": 1
+        },
+        "warp": {
+          "dy": 1
+        }
+      },
+      "vents": [
+        {
+          "at": [25, 13],
+          "dir": "left",
+          "size": 1
+        },
+        {
+          "at": [42, 13],
+          "dir": "right",
+          "size": 1
+        }
+      ]
+    },
+    {
+      "id": "podL",
+      "note": "The port engine pod hanging from the elbow (its side gun rides it). The pods are the steering: in a turn both ratchet toward the outside of the turn, two notches, moving the thrust off the centre line so it pushes the nose round; the engine stays square on its wrist, so the plume goes straight back. Thrusting, it trails a notch aft; braking, it ratchets two notches forward and its intake cowl becomes the retro jet. Spreads a notch in a fight, tucks a notch in at cruise and docking, two for a jump, settles a notch when parked; badly damaged it hangs off its elbow. Side jet on the outer wall, retro jet on the cowl.",
+      "rects": [
+        [0, 58, 15, 77]
+      ],
+      "mirror": "podR",
+      "mirrorLagMs": 130,
+      "z": 1,
+      "pivot": [8, 58],
+      "max": 2,
+      "gap": "stretch",
+      "surge": {
+        "dy": 1
+      },
+      "brake": {
+        "dy": -2
+      },
+      "turn": {
+        "dx": -2
+      },
+      "damage": {
+        "dy": 1
+      },
+      "hit": 2,
+      "modes": {
+        "warp": {
+          "dx": 2
+        },
+        "dock": {
+          "dx": 1
+        },
+        "cruise": {
+          "dx": 1
+        },
+        "combat": {
+          "dx": -1
+        },
+        "park": {
+          "dy": 1
+        }
+      },
+      "vents": [
+        {
+          "at": [3, 66],
+          "dir": "left",
+          "size": 2
+        },
+        {
+          "at": [6, 60],
+          "dir": "fore",
+          "size": 2
+        }
+      ]
+    },
+    {
+      "id": "armL",
+      "note": "The port engine arm: the ribbed limb from the shoulder knuckle (on the core) to the elbow knuckle, hinged at the shoulder. It swings with its pod, so the turn reads at the joint: a right turn swings the port arm out and the starboard arm in, a notch at a time. Trails aft under thrust, ratchets forward on a brake (a sweep: the elbow moves most), spreads in a fight, tucks in for a cruise, a dock and a jump.",
+      "rects": [
+        [12, 46, 13, 47],
+        [11, 48, 14, 48],
+        [10, 49, 15, 49],
+        [4, 50, 16, 57]
+      ],
+      "outline": true,
+      "mirror": "armR",
+      "mirrorLagMs": 130,
+      "z": 2,
+      "pivot": [17, 46],
+      "max": 2,
+      "gap": "stretch",
+      "surge": {
+        "sweep": 1
+      },
+      "brake": {
+        "sweep": -2
+      },
+      "turn": {
+        "lean": -2
+      },
+      "hit": 1,
+      "modes": {
+        "warp": {
+          "lean": 2
+        },
+        "dock": {
+          "lean": 1
+        },
+        "cruise": {
+          "lean": 1
+        },
+        "combat": {
+          "lean": -1
+        },
+        "park": {
+          "sweep": 1
+        }
+      }
+    }
+  ]
+}

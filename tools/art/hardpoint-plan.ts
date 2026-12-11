@@ -13,7 +13,7 @@
  *   and `at`, mining slots with `at`, `extraMounts`), and the hull recipes' `weapon-N` / `mining-N` anchors. Then run
  *   `npm run art:compile -- --update-hashes` and `node tools/art/hull-arcs.ts`.
  */
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { buildArt, REPO_ROOT } from './lib/build.ts';
 import { maskOf, noteShift, planHull, solidity, unionMask, type HullPlan, type OwnerHullMarks, type PlannedPoint } from './lib/hardpoint-plan.ts';
@@ -32,6 +32,25 @@ function readMainMounts(): MainMountFile {
 }
 
 export const MARKS_PATH = join(REPO_ROOT, 'docs/design/hardpoints/owner-marks-2026-12-05.json');
+/**
+ * Marks for hulls added after the owner's Hardpoint Grid pass (M7-ROSTER-02): one file per hull, in the owner marks'
+ * format, drafted by the hull's ticket from the roster paper's slot list (docs/design/roster-early-mid-2026-12.md), not
+ * tapped by the owner. Candidate until the owner approves; the owner's own file stays exactly as sent.
+ */
+export const NEW_HULL_MARKS_DIR = join(REPO_ROOT, 'docs/design/hardpoints/new-hull-marks');
+
+/** Every hull's marks: the owner's file, then each new hull's drafted marks (by file name). */
+export function readMarks(): OwnerHullMarks[] {
+  const owner = (JSON.parse(readFileSync(MARKS_PATH, 'utf8')) as { hulls: OwnerHullMarks[] }).hulls;
+  let files: string[];
+  try {
+    files = readdirSync(NEW_HULL_MARKS_DIR).filter((f) => f.endsWith('.json')).sort();
+  } catch {
+    // No drafted marks yet.
+    files = [];
+  }
+  return [...owner, ...files.map((f) => JSON.parse(readFileSync(join(NEW_HULL_MARKS_DIR, f), 'utf8')) as OwnerHullMarks)];
+}
 export const PLAN_PATH = join(REPO_ROOT, 'content/hardpoint-plan.json');
 const HULLS_PATH = join(REPO_ROOT, 'content/hulls.json');
 
@@ -309,7 +328,7 @@ if (import.meta.main) {
   const errors: string[] = [];
   const art = buildArt();
   errors.push(...art.errors);
-  const marks = (JSON.parse(readFileSync(MARKS_PATH, 'utf8')) as { hulls: OwnerHullMarks[] }).hulls;
+  const marks = readMarks();
   const hulls = (JSON.parse(readFileSync(HULLS_PATH, 'utf8')) as { hulls: HullJson[] }).hulls;
   const sizes = (JSON.parse(readFileSync(join(REPO_ROOT, 'content/combat.json'), 'utf8')) as { sizes: ClassSizes }).sizes;
   const plan = computePlan(marks, hulls, art.sprites, errors);

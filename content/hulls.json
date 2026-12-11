@@ -1821,6 +1821,85 @@
       ]
     },
     {
+      "id": "hull.klykk.vow",
+      "name": "Vow",
+      "manufacturer": "klykk-foundries",
+      "role": "military",
+      "class": "M",
+      "sprite": "hull.klykk.vow",
+      "price": 31000,
+      "collisionRadius": 27,
+      "description": "Klykk Foundries contract escort: a hex core on three jointed arms. It steers by swinging its engines and keeps count of every favour.",
+      "base": {
+        "cargo": 110,
+        "power": 115,
+        "hull": 300,
+        "shield": 210,
+        "speed": 128
+      },
+      "slots": [
+        {
+          "id": "mining-1",
+          "type": "mining",
+          "at": [0, -27]
+        },
+        {
+          "id": "weapon-1",
+          "type": "weapon",
+          "mount": "turret",
+          "at": [0, -9],
+          "seat": {
+            "on": "top",
+            "hand": "centre"
+          }
+        },
+        {
+          "id": "weapon-2",
+          "type": "weapon",
+          "mount": "main",
+          "at": [0, 9],
+          "seat": {
+            "on": "top",
+            "hand": "centre"
+          }
+        },
+        {
+          "id": "weapon-3",
+          "type": "weapon",
+          "mount": "port",
+          "at": [-33, 23],
+          "seat": {
+            "on": "port"
+          }
+        },
+        {
+          "id": "weapon-4",
+          "type": "weapon",
+          "mount": "starboard",
+          "at": [33, 23],
+          "seat": {
+            "on": "starboard"
+          }
+        },
+        {
+          "id": "utility-1",
+          "type": "utility"
+        },
+        {
+          "id": "utility-2",
+          "type": "utility"
+        },
+        {
+          "id": "utility-3",
+          "type": "utility"
+        },
+        {
+          "id": "utility-4",
+          "type": "utility"
+        }
+      ]
+    },
+    {
       "id": "hull.helix.specter",
       "name": "Specter",
       "manufacturer": "helix-forge",

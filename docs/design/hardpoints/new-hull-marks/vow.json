@@ -1,0 +1,13 @@
+{
+  "hull": "hull.klykk.vow",
+  "name": "Vow",
+  "cellPx": 7,
+  "note": "Drafted by M7-ROSTER-02-VOW from the roster paper's slot list (docs/design/roster-early-mid-2026-12.md: 1 tool on the trident, 4 guns: main on top, one on each engine arm, one on the core's nose plate), not tapped by the owner. Candidate until the owner approves.",
+  "cells": [
+    { "cx": 4, "cy": 1, "what": "mining", "at": [0, -27] },
+    { "cx": 4, "cy": 4, "what": "gun", "at": [0, -9] },
+    { "cx": 4, "cy": 6, "what": "gun", "at": [0, 9] },
+    { "cx": 0, "cy": 9, "what": "gun", "at": [-31, 27] },
+    { "cx": 9, "cy": 9, "what": "gun", "at": [31, 27] }
+  ]
+}

@@ -93,6 +93,12 @@ const partSchema = z.strictObject({
   // M7-SHIP-LIFE-03: a hostile locked as the target, a boarding link running (both optional, emitted only when set).
   lock: moveSchema.optional(),
   board: moveSchema.optional(),
+  /**
+   * M7-ROSTER-02-VOW: points at the threat. Held at full strength when the threat (the hostile locked as the target, else
+   * the nearest one attacking) is 45 degrees or more to the right of the nose, in proportion inside that, mirrored for
+   * one to the left; emitted only when set (the Vow's trident).
+   */
+  aim: moveSchema.optional(),
   /** Pixels of a rock shudder (default: its hit). */
   bump: z.number().int().min(0).max(3).optional(),
   /** A flare opens only the last rows of the part (its mouth). */
@@ -183,7 +189,7 @@ interface Resolved {
 
 const FLIP: Readonly<Record<RegistryLifeVent['dir'], RegistryLifeVent['dir']>> = { left: 'right', right: 'left', fore: 'fore', aft: 'aft' };
 
-const MOVE_KEYS = ['surge', 'brake', 'turn', 'strafe', 'dock', 'damage', 'boost', 'recoil', 'vector', 'heat', 'cargo', 'ward', 'launch', 'cast', 'dodge', 'lock', 'board'] as const;
+const MOVE_KEYS = ['surge', 'brake', 'turn', 'strafe', 'dock', 'damage', 'boost', 'recoil', 'vector', 'heat', 'cargo', 'ward', 'launch', 'cast', 'dodge', 'lock', 'board', 'aim'] as const;
 const addMove = (a: Move | undefined, b: Move | undefined): Move | undefined =>
   !a ? b : !b ? a : { dx: (a.dx ?? 0) + (b.dx ?? 0), dy: (a.dy ?? 0) + (b.dy ?? 0), lean: (a.lean ?? 0) + (b.lean ?? 0), sweep: (a.sweep ?? 0) + (b.sweep ?? 0), flare: (a.flare ?? 0) + (b.flare ?? 0) };
 
@@ -470,6 +476,8 @@ export function buildShipLife(manifests: readonly LifeManifest[], sources: reado
         // M7-SHIP-LIFE-03: written only on the parts that make these moves, so every other registry entry is unchanged.
         ...(spec.lock ? { lock: plain(spec.lock) } : {}),
         ...(spec.board ? { board: plain(spec.board) } : {}),
+        // M7-ROSTER-02-VOW: a threat to the right on a mirrored part is a threat to its left (signed, like a turn).
+        ...(spec.aim ? { aim: signed(spec.aim) } : {}),
       });
     });
     // A rider leans and sweeps on its lead's reach, so their rows and columns shift together.

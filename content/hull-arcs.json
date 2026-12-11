@@ -1502,6 +1502,109 @@
         }
       }
     },
+    "hull.klykk.vow": {
+      "sprites": [
+        "hull.klykk.vow"
+      ],
+      "guns": {
+        "weapon-1": {
+          "at": [
+            0,
+            -9
+          ],
+          "raised": true,
+          "platePx": 0,
+          "clear": [
+            {
+              "centre": -167.5,
+              "width": 15
+            },
+            {
+              "centre": 0,
+              "width": 280
+            },
+            {
+              "centre": 167.5,
+              "width": 15
+            }
+          ]
+        },
+        "weapon-2": {
+          "at": [
+            0,
+            9
+          ],
+          "raised": true,
+          "platePx": 0,
+          "clear": [
+            {
+              "centre": -160.5,
+              "width": 17
+            },
+            {
+              "centre": 0,
+              "width": 238
+            },
+            {
+              "centre": 160.5,
+              "width": 17
+            }
+          ]
+        },
+        "weapon-3": {
+          "at": [
+            -33,
+            23
+          ],
+          "raised": false,
+          "platePx": 3,
+          "clear": [
+            {
+              "centre": -81,
+              "width": 204
+            }
+          ]
+        },
+        "weapon-4": {
+          "at": [
+            33,
+            23
+          ],
+          "raised": false,
+          "platePx": 3,
+          "clear": [
+            {
+              "centre": 81,
+              "width": 204
+            }
+          ]
+        }
+      },
+      "mining": {
+        "mining-1": {
+          "at": [
+            0,
+            -27
+          ],
+          "raised": true,
+          "platePx": 0,
+          "clear": [
+            {
+              "centre": -170,
+              "width": 12
+            },
+            {
+              "centre": 0,
+              "width": 302
+            },
+            {
+              "centre": 170,
+              "width": 12
+            }
+          ]
+        }
+      }
+    },
     "hull.meridian.meridian-one": {
       "sprites": [
         "hull.meridian.meridian-one"

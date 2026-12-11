@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { bundledContent } from '../../src/content/bundled.ts';
-import { applyAnchors, computePlan, formatJson, MARKS_PATH, PLAN_PATH, plannedHulls, recipePath, spotSize, UNMARKED_MINING_KEPT, type applyPlan, type ClassSizes } from '../../tools/art/hardpoint-plan.ts';
+import { applyAnchors, computePlan, formatJson, readMarks, PLAN_PATH, plannedHulls, recipePath, spotSize, UNMARKED_MINING_KEPT, type applyPlan, type ClassSizes } from '../../tools/art/hardpoint-plan.ts';
 import { buildArt } from '../../tools/art/lib/build.ts';
 import { INTERIOR_SOLIDITY, maskOf, mirrorAxis, mountKind, nearest, noteShift, onHull, planHull, solidity, SYMMETRIC_SCORE, unionMask, type Mask, type OwnerHullMarks } from '../../tools/art/lib/hardpoint-plan.ts';
 
@@ -154,7 +154,7 @@ describe('the tracked plan, content and art agree with the marks (M6-HARDPOINTS-
   it('re-planning from the marks and the compiled sprites gives the tracked plan, content/hulls.json and the recipe anchors', { timeout: 60_000 }, () => {
     const a = built();
     expect(a.errors).toEqual([]);
-    const ownerMarks = (JSON.parse(readFileSync(MARKS_PATH, 'utf8')) as { hulls: OwnerHullMarks[] }).hulls;
+    const ownerMarks = readMarks();
     const hulls = (JSON.parse(readFileSync('content/hulls.json', 'utf8')) as { hulls: Parameters<typeof applyPlan>[0] }).hulls;
     const errors: string[] = [];
     const plan = computePlan(ownerMarks, hulls, a.sprites, errors);
@@ -166,8 +166,8 @@ describe('the tracked plan, content and art agree with the marks (M6-HARDPOINTS-
       const recipe = readFileSync(recipePath(p.hull), 'utf8');
       expect(applyAnchors(recipe, p), p.hull).toBe(recipe);
     }
-    // Every hull with guns was marked; the one kept-mining exception is named.
-    expect(plan.hulls).toHaveLength(31);
+    // Every hull with guns was marked (the owner's 31 and the Vow's drafted marks, M7-ROSTER-02); the one kept-mining exception is named.
+    expect(plan.hulls).toHaveLength(32);
     expect(Object.keys(UNMARKED_MINING_KEPT)).toEqual(['hull.union.mule']);
   });
 

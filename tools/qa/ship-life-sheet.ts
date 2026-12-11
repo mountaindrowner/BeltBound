@@ -73,6 +73,8 @@ const ALL_SHIPS: readonly [string, string][] = [
   ['worldbreaker', 'hull.union.worldbreaker'],
   ['dominion', 'hull.helix.dominion'],
   ['meridian-one', 'hull.meridian.meridian-one'],
+  // M7-ROSTER-02-VOW: the first new roster hull.
+  ['vow', 'hull.klykk.vow'],
 ];
 const SHIPS = ALL_SHIPS.filter(([short]) => PICK === null || PICK.has(short));
 if (SHIPS.length === 0) throw new Error(`no ship matches ${process.argv[4]}`);

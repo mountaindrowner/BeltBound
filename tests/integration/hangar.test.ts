@@ -21,6 +21,13 @@ function docked(credits = 30_000): GameState {
   return must(content, must(content, { ...s, credits }, { type: 'Dock', station: dock.id }), { type: 'SkipDocking' });
 }
 
+/** Docked at another hangar: put beside it in its sector (as chapter3-trade's dockAt does), then dock. */
+function dockedAt(station: (typeof dock), credits: number): GameState {
+  const sector = [...content.sectors.values()].find((x) => x.stations.includes(station))!;
+  const s = { ...openWorld(createNewGame(content)), credits, sectorId: sector.id, asteroids: [], target: null, ship: { x: station.x, y: station.y + station.dockRadius - 20, vx: 0, vy: 0, heading: 0, throttle: 0, spin: 0 } };
+  return must(content, must(content, s, { type: 'Dock', station: station.id }), { type: 'SkipDocking' });
+}
+
 const inst = (s: GameState, def: string): string => Object.keys(s.modules).find((i) => s.modules[i] === def && !Object.values(s.fit).includes(i))!;
 
 describe('buying ships', () => {
@@ -202,16 +209,21 @@ describe('standardized catalogue', () => {
   });
 
   it('every hull can be bought, flown out of the dock and back without breaking anything', () => {
+    const stations = [...content.sectors.values()].flatMap((x) => x.stations);
     for (const hull of content.hulls.values()) {
       if (hull.acquisition.kind !== 'shop') continue;
-      let s = must(content, docked(500_000), { type: 'BuyHull', hull: hull.id });
+      // Dock Nine sells the catalogue; a hull it does not list (the Vow, sold at the Foundry Exchange only, owner
+      // 2026-12-11) is bought, flown and docked again at the first hangar that sells it.
+      const at = dock.hangar.includes(hull.id) ? dock : stations.find((x) => x.hangar.includes(hull.id));
+      expect(at, `${hull.id} is sold at some hangar`).toBeDefined();
+      let s = must(content, at === dock ? docked(500_000) : dockedAt(at!, 500_000), { type: 'BuyHull', hull: hull.id });
       s = must(content, s, { type: 'SwitchShip', ship: s.hangar.at(-1)!.id });
       s = must(content, must(content, s, { type: 'Undock' }), { type: 'SkipDocking' });
       s = steps(content, s, { thrust: { x: 0, y: 1 }, brake: false }, 60);
       expect(Math.hypot(s.ship.vx, s.ship.vy), hull.id).toBeLessThanOrEqual(hull.base.speed + 1e-9);
       // Back to the apron below the port (flying at its centre would run into its arms and piers).
-      s = flyTo(content, s, dock.x, stationApron(dock), 20);
-      s = must(content, must(content, s, { type: 'Dock', station: dock.id }), { type: 'SkipDocking' });
+      s = flyTo(content, s, at!.x, stationApron(at!), 20);
+      s = must(content, must(content, s, { type: 'Dock', station: at!.id }), { type: 'SkipDocking' });
       assertInvariants(content, s);
     }
   });

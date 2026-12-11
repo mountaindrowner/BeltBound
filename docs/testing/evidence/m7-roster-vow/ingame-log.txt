@@ -1,0 +1,92 @@
+fly:
+  0: tick 48, hull.klykk.vow, heading 0.00, speed 128.0, target -, mining false, life mode cruise, puffs 0, pose PPPPPPQPPPQQPPPOQPPPPQPPPPPQQPPPOQPPQPPPPQPPPPQPPP
+  1: tick 50, hull.klykk.vow, heading 0.00, speed 128.0, target -, mining false, life mode cruise, puffs 0, pose PPPPPPQPPPQQPPPOQPPPPQPPPPPQQPPPOQPPQPPPPQPPPPQPPP
+  2: tick 52, hull.klykk.vow, heading 0.00, speed 128.0, target -, mining false, life mode cruise, puffs 0, pose PPPPPPQPPPQQPPPOQPPPPQPPPPPQQPPPOQPPQPPPPQPPPPQPPP
+  3: tick 54, hull.klykk.vow, heading 0.00, speed 128.0, target -, mining false, life mode cruise, puffs 0, pose PPPPPPQPPPQQPPPOQPPPPQPPPPPQQPPPOQPPQPPPPQPPPPQPPP
+  4: tick 56, hull.klykk.vow, heading 0.00, speed 128.0, target -, mining false, life mode cruise, puffs 0, pose PPPPPPQPPPQQPPPOQPPPPQPPPPPQQPPPOQPPQPPPPQPPPPQPPP
+  5: tick 58, hull.klykk.vow, heading 0.00, speed 128.0, target -, mining false, life mode cruise, puffs 0, pose PPPPPPQPPPQQPPPOQPPPPQPPPPPQQPPPOQPPQPPPPQPPPPQPPP
+  6: tick 60, hull.klykk.vow, heading 0.00, speed 128.0, target -, mining false, life mode cruise, puffs 0, pose PPPPPPQPPPQQPPPOQPPPPQPPPPPQQPPPOQPPQPPPPQPPPPQPPP
+  7: tick 61, hull.klykk.vow, heading 0.00, speed 128.0, target -, mining false, life mode cruise, puffs 0, pose PPPPPPQPPPQQPPPOQPPPPQPPPPPQQPPPOQPPQPPPPQPPPPQPPP
+  8: tick 63, hull.klykk.vow, heading 0.00, speed 128.0, target -, mining false, life mode cruise, puffs 0, pose PPPPPPQPPPQQPPPOQPPPPQPPPPPQQPPPOQPPQPPPPQPPPPQPPP
+  9: tick 65, hull.klykk.vow, heading 0.00, speed 128.0, target -, mining false, life mode cruise, puffs 0, pose PPPPPPQPPPQQPPPOQPPPPQPPPPPQQPPPOQPPQPPPPQPPPPQPPP
+  10: tick 67, hull.klykk.vow, heading 0.00, speed 128.0, target -, mining false, life mode cruise, puffs 0, pose PPPPPPQPPPQQPPPOQPPPPQPPPPPQQPPPOQPPQPPPPQPPPPQPPP
+  11: tick 69, hull.klykk.vow, heading 0.00, speed 128.0, target -, mining false, life mode cruise, puffs 0, pose PPPPPPQPPPQQPPPOQPPPPQPPPPPQQPPPOQPPQPPPPQPPPPQPPP
+turn-right:
+  0: tick 44, hull.klykk.vow, heading 0.21, speed 128.0, target -, mining false, life mode cruise, puffs 2, pose PPPPPPQPPPQQPPPOQPPPPQPPPPPQQPPPOQPPQPPPPQPPPPQPPP
+  1: tick 46, hull.klykk.vow, heading 0.44, speed 128.0, target -, mining false, life mode cruise, puffs 1, pose PPPPPPQPPPQQPPPOQPPPPQPPPPPQQPPPOQPPQPPPPQPPPPQPPP
+  2: tick 48, hull.klykk.vow, heading 0.72, speed 128.0, target -, mining false, life mode -, puffs 0, pose PPPPPPQPPPQQPPPOQPPPPQPPPPPQQPPPOQPPQPPPPQPPPPQPPP
+  3: tick 50, hull.klykk.vow, heading 1.00, speed 128.0, target -, mining false, life mode -, puffs 0, pose PPPPPPQPPPOQPPPOQPPPPQPPPPPOQPPPOQPPQPPPPQPPPPQPPP
+  4: tick 51, hull.klykk.vow, heading 1.14, speed 128.0, target -, mining false, life mode -, puffs 0, pose PPPPPPQPPPOQPPPOQPPPPQPPPPPOQPPPOQPPQPPPPQPPPPQPPP
+  5: tick 53, hull.klykk.vow, heading 1.36, speed 128.0, target -, mining false, life mode -, puffs 0, pose PPPPPPQPPPOQPPPNQPPPPQPPPPPOQPPPNQPPQPPPPQPPPPQPPP
+  6: tick 55, hull.klykk.vow, heading 1.51, speed 128.0, target -, mining false, life mode -, puffs 2, pose PPPPPPQPPPOQPPPNQPPPPQPPPPPOQPPPNQPPQPPPPQPPPPQPPP
+  7: tick 57, hull.klykk.vow, heading 1.57, speed 128.0, target -, mining false, life mode -, puffs 0, pose PPPPPPQPPPNQPPPNQPPPPQPPPPPNQPPPNQPPQPPPPQPPPPQPPP
+  8: tick 59, hull.klykk.vow, heading 1.57, speed 128.0, target -, mining false, life mode -, puffs 0, pose PPPPPPQPPPNQPPPNQPPPPQPPPPPNQPPPNQPPQPPPPQPPPPQPPP
+  9: tick 61, hull.klykk.vow, heading 1.57, speed 128.0, target -, mining false, life mode -, puffs 2, pose PPPPPPQPPPNQPPPNQPPPPQPPPPPNQPPPNQPPQPPPPQPPPPQPPP
+  10: tick 63, hull.klykk.vow, heading 1.57, speed 128.0, target -, mining false, life mode -, puffs 0, pose PPPPPPQPPPNQPPPNQPPPPQPPPPPNQPPPNQPPQPPPPQPPPPQPPP
+  11: tick 64, hull.klykk.vow, heading 1.57, speed 128.0, target -, mining false, life mode -, puffs 0, pose PPPPPPQPPPNQPPPNQPPPPQPPPPPNQPPPNQPPQPPPPQPPPPQPPP
+turn-left:
+  0: tick 44, hull.klykk.vow, heading -0.21, speed 128.0, target -, mining false, life mode cruise, puffs 2, pose PPPPPPQPPPQQPPPOQPPPPQPPPPPQQPPPOQPPQPPPPQPPPPQPPP
+  1: tick 46, hull.klykk.vow, heading -0.44, speed 128.0, target -, mining false, life mode cruise, puffs 1, pose PPPPPPQPPPQQPPPOQPPPPQPPPPPQQPPPOQPPQPPPPQPPPPQPPP
+  2: tick 48, hull.klykk.vow, heading -0.72, speed 128.0, target -, mining false, life mode -, puffs 0, pose PPPPPPQPPPQQPPPOQPPPPQPPPPPQQPPPOQPPQPPPPQPPPPQPPP
+  3: tick 50, hull.klykk.vow, heading -1.00, speed 128.0, target -, mining false, life mode -, puffs 0, pose PPPPPPQPPPRQPPPOQPPPPQPPPPPRQPPPOQPPQPPPPQPPPPQPPP
+  4: tick 51, hull.klykk.vow, heading -1.14, speed 128.0, target -, mining false, life mode -, puffs 0, pose PPPPPPQPPPRQPPPOQPPPPQPPPPPRQPPPOQPPQPPPPQPPPPQPPP
+  5: tick 53, hull.klykk.vow, heading -1.36, speed 128.0, target -, mining false, life mode -, puffs 2, pose PPPPPPQPPPRQPPPQQPPPPQPPPPPRQPPPQQPPQPPPPQPPPPQPPP
+  6: tick 55, hull.klykk.vow, heading -1.51, speed 128.0, target -, mining false, life mode -, puffs 2, pose PPPPPPQPPPRQPPPQQPPPPQPPPPPRQPPPQQPPQPPPPQPPPPQPPP
+  7: tick 57, hull.klykk.vow, heading -1.57, speed 128.0, target -, mining false, life mode -, puffs 0, pose PPPPPPQPPPRQPPPQQPPPPQPPPPPRQPPPQQPPQPPPPQPPPPQPPP
+  8: tick 59, hull.klykk.vow, heading -1.57, speed 128.0, target -, mining false, life mode -, puffs 2, pose PPPPPPQPPPRQPPPQQPPPPQPPPPPRQPPPQQPPQPPPPQPPPPQPPP
+  9: tick 61, hull.klykk.vow, heading -1.57, speed 128.0, target -, mining false, life mode -, puffs 2, pose PPPPPPQPPPRQPPPRQPPPPQPPPPPRQPPPRQPPQPPPPQPPPPQPPP
+  10: tick 62, hull.klykk.vow, heading -1.57, speed 128.0, target -, mining false, life mode -, puffs 0, pose PPPPPPQPPPRQPPPRQPPPPQPPPPPRQPPPRQPPQPPPPQPPPPQPPP
+  11: tick 64, hull.klykk.vow, heading -1.57, speed 128.0, target -, mining false, life mode -, puffs 0, pose PPPPPPQPPPRQPPPRQPPPPQPPPPPRQPPPRQPPQPPPPQPPPPQPPP
+brake:
+  0: tick 62, hull.klykk.vow, heading 0.00, speed 98.7, target -, mining false, life mode cruise, puffs 2, pose PPPPPPQPPPQQPPPOQPPPPQPPPPPQQPPPOQPPQPPPPQPPPPQPPP
+  1: tick 63, hull.klykk.vow, heading 0.00, speed 91.3, target -, mining false, life mode -, puffs 0, pose PPPPPPQPPPQOPPPOQPPPPQPPPPPQOPPPOQPPQPPPPQPPPPQPPP
+  2: tick 65, hull.klykk.vow, heading 0.00, speed 76.7, target -, mining false, life mode -, puffs 2, pose PPPPPPPPPPQOPPPOQPPPPPPPPPPQOPPPOQPPPPPPPPPPPPPPPP
+  3: tick 67, hull.klykk.vow, heading 0.00, speed 62.0, target -, mining false, life mode -, puffs 2, pose PPPPPPPPPPQOPPPOOPPPPPPPPPPQOPPPOOPPPPPPPPPPPPPPPP
+  4: tick 69, hull.klykk.vow, heading 0.00, speed 47.3, target -, mining false, life mode -, puffs 0, pose PPPPPPPPPPQNPPPOOPPPPPPPPPPQNPPPOOPPPPPPPPPPPPPPPP
+  5: tick 71, hull.klykk.vow, heading 0.00, speed 32.7, target -, mining false, life mode -, puffs 0, pose PPPPPPOPPPQNPPPOOPPPPOPPPPPQNPPPOOPPOPPPPOPPPPOPPP
+  6: tick 72, hull.klykk.vow, heading 0.00, speed 25.3, target -, mining false, life mode -, puffs 0, pose PPPPPPOPPPQNPPPOOPPPPOPPPPPQNPPPOOPPOPPPPOPPPPOPPP
+  7: tick 74, hull.klykk.vow, heading 0.00, speed 10.7, target -, mining false, life mode -, puffs 0, pose PPPPPPOPPPPNPPPONPPPPOPPPPPPNPPPONPPOPPPPOPPPPOPPP
+  8: tick 76, hull.klykk.vow, heading 0.00, speed 0.0, target -, mining false, life mode -, puffs 0, pose PPPPPPOPPPPNPPPONPPPPOPPPPPPNPPPONPPOPPPPOPPPPOPPP
+  9: tick 78, hull.klykk.vow, heading 0.00, speed 0.0, target -, mining false, life mode -, puffs 0, pose PPPPPPOPPPPNPPPPNPPPPOPPPPPPNPPPPNPPOPPPPOPPPPOPPP
+  10: tick 79, hull.klykk.vow, heading 0.00, speed 0.0, target -, mining false, life mode -, puffs 0, pose PPPPPPOPPPPNPPPPNPPPPOPPPPPPNPPPPNPPOPPPPOPPPPOPPP
+  11: tick 81, hull.klykk.vow, heading 0.00, speed 0.0, target -, mining false, life mode -, puffs 0, pose PPPPPPOPPPPNPPPPNPPPPOPPPPPPNPPPPNPPOPPPPOPPPPOPPP
+mining:
+  0: tick 40, hull.klykk.vow, heading 0.00, speed 0.0, target asteroid.000, mining true, life mode mining, puffs 0, pose PPPPPPOPPPPPPPPPPPPPPOPPPPPPPPPPPPPOOPPPQOPPPPOPPP
+  1: tick 41, hull.klykk.vow, heading 0.00, speed 0.0, target asteroid.000, mining true, life mode mining, puffs 0, pose PPPPPPOPPPPPPPPPPPPPPOPPPPPPPPPPPPPOOPPPQOPPPPOPPP
+  2: tick 43, hull.klykk.vow, heading 0.00, speed 0.0, target asteroid.000, mining true, life mode mining, puffs 0, pose PPPPPPOPPPPPPPPPPPPPPOPPPPPPPPPPPPPOOPPPQOPPPPOPPP
+  3: tick 45, hull.klykk.vow, heading 0.00, speed 0.0, target asteroid.000, mining true, life mode mining, puffs 0, pose PPPPPPOPPPPPPPPPPPPPPOPPPPPPPPPPPPPQOPPPOOPPPPNPPP
+  4: tick 47, hull.klykk.vow, heading 0.00, speed 0.0, target asteroid.000, mining true, life mode mining, puffs 0, pose PPPPPPOPPPPPPPPPPPPPPOPPPPPPPPPPPPPQOPPPOOPPPPNPPP
+  5: tick 48, hull.klykk.vow, heading 0.00, speed 0.0, target asteroid.000, mining true, life mode mining, puffs 0, pose PPPPPPOPPPPPPPPPPPPPPOPPPPPPPPPPPPPQOPPPOOPPPPNPPP
+  6: tick 50, hull.klykk.vow, heading 0.00, speed 0.0, target asteroid.000, mining true, life mode mining, puffs 0, pose PPPPPPOPPPPPPPPPPPPPPOPPPPPPPPPPPPPQOPPPOOPPPPNPPP
+  7: tick 52, hull.klykk.vow, heading 0.00, speed 0.0, target asteroid.000, mining true, life mode mining, puffs 0, pose PPPPPPOPPPPPPPPPPPPPPOPPPPPPPPPPPPPQOPPPOOPPPPNPPP
+  8: tick 54, hull.klykk.vow, heading 0.00, speed 0.0, target asteroid.000, mining true, life mode mining, puffs 0, pose PPPPPPOPPPPPPPPPPPPPPOPPPPPPPPPPPPPQOPPPOOPPPPNPPP
+  9: tick 55, hull.klykk.vow, heading 0.00, speed 0.0, target asteroid.000, mining true, life mode mining, puffs 0, pose PPPPPPOPPPPPPPPPPPPPPOPPPPPPPPPPPPPOOPPPQOPPPPOPPP
+  10: tick 57, hull.klykk.vow, heading 0.00, speed 0.0, target asteroid.000, mining true, life mode mining, puffs 0, pose PPPPPPOPPPPPPPPPPPPPPOPPPPPPPPPPPPPOOPPPQOPPPPOPPP
+  11: tick 59, hull.klykk.vow, heading 0.00, speed 0.0, target asteroid.000, mining true, life mode mining, puffs 0, pose PPPPPPOPPPPPPPPPPPPPPOPPPPPPPPPPPPPOOPPPQOPPPPOPPP
+fight-right:
+  0: tick 48, hull.klykk.vow, heading 0.00, speed 0.0, target enemy.instance.70, mining false, life mode combat, puffs 0, pose PPPPPPNNPPOPPPPQPPPPPNNPPPPOPPPPQPPONNPPQNNPPPNNPP
+  1: tick 50, hull.klykk.vow, heading 0.00, speed 0.0, target enemy.instance.70, mining false, life mode combat, puffs 0, pose PPPPPPNNPPOPPPPQPPPPPNNPPPPOPPPPQPPONNPPQNNPPPNNPP
+  2: tick 52, hull.klykk.vow, heading 0.00, speed 0.0, target enemy.instance.70, mining false, life mode combat, puffs 0, pose PPPPPPNNPPOPPPPQPPPPPNNPPPPOPPPPQPPONNPPQNNPPPNNPP
+  3: tick 54, hull.klykk.vow, heading 0.00, speed 0.0, target enemy.instance.70, mining false, life mode combat, puffs 0, pose PPPPPPNNPPOPPPPQPPPPPNNPPPPOPPPPQPPONNPPQNNPPPNNPP
+  4: tick 55, hull.klykk.vow, heading 0.00, speed 0.0, target enemy.instance.70, mining false, life mode combat, puffs 0, pose PPPPPPNNPPOPPPPQPPPPPNNPPPPOPPPPQPPONNPPQNNPPPNNPP
+  5: tick 57, hull.klykk.vow, heading 0.00, speed 0.0, target enemy.instance.70, mining false, life mode combat, puffs 0, pose PPPPPPNNPPOPPPPQPPPPPNNPPPPOPPPPQPPONNPPQNNPPPNNPP
+  6: tick 59, hull.klykk.vow, heading 0.00, speed 0.0, target enemy.instance.70, mining false, life mode combat, puffs 0, pose PPPPPPNNPPOPPPPQPPPPPNNPPPPOPPPPQPPONNPPQNNPPPNNPP
+  7: tick 61, hull.klykk.vow, heading 0.00, speed 0.0, target enemy.instance.70, mining false, life mode combat, puffs 0, pose PPPPPPNNPPOPPPPQPPPPPNNPPPPOPPPPQPPONNPPQNNPPPNNPP
+  8: tick 63, hull.klykk.vow, heading 0.00, speed 0.0, target enemy.instance.70, mining false, life mode combat, puffs 0, pose PPPPPPNNPPOPPPPQPPPPPNNPPPPOPPPPQPPONNPPQNNPPPNNPP
+  9: tick 64, hull.klykk.vow, heading 0.00, speed 0.0, target enemy.instance.70, mining false, life mode combat, puffs 0, pose PPPPPPNNPPOPPPPQPPPPPNNPPPPOPPPPQPPONNPPQNNPPPNNPP
+  10: tick 66, hull.klykk.vow, heading 0.00, speed 0.0, target enemy.instance.70, mining false, life mode combat, puffs 0, pose PPPPPPNNPPOPPPPQPPPPPNNPPPPOPPPPQPPONNPPQNNPPPNNPP
+  11: tick 68, hull.klykk.vow, heading 0.00, speed 0.0, target enemy.instance.70, mining false, life mode combat, puffs 0, pose PPPPPPNNPPOPPPPQPPPPPNNPPPPOPPPPQPPONNPPQNNPPPNNPP
+fight-left:
+  0: tick 49, hull.klykk.vow, heading 0.00, speed 0.0, target enemy.instance.70, mining false, life mode combat, puffs 0, pose PPPPPPNRPPOPPPPQPPPPPNRPPPPOPPPPQPPONRPPQNRPPPNRPP
+  1: tick 51, hull.klykk.vow, heading 0.00, speed 0.0, target enemy.instance.70, mining false, life mode combat, puffs 0, pose PPPPPPNRPPOPPPPQPPPPPNRPPPPOPPPPQPPONRPPQNRPPPNRPP
+  2: tick 53, hull.klykk.vow, heading 0.00, speed 0.0, target enemy.instance.70, mining false, life mode combat, puffs 0, pose PPPPPPNRPPOPPPPQPPPPPNRPPPPOPPPPQPPONRPPQNRPPPNRPP
+  3: tick 54, hull.klykk.vow, heading 0.00, speed 0.0, target enemy.instance.70, mining false, life mode combat, puffs 0, pose PPPPPPNRPPOPPPPQPPPPPNRPPPPOPPPPQPPONRPPQNRPPPNRPP
+  4: tick 56, hull.klykk.vow, heading 0.00, speed 0.0, target enemy.instance.70, mining false, life mode combat, puffs 0, pose PPPPPPNRPPOPPPPQPPPPPNRPPPPOPPPPQPPONRPPQNRPPPNRPP
+  5: tick 58, hull.klykk.vow, heading 0.00, speed 0.0, target enemy.instance.70, mining false, life mode combat, puffs 0, pose PPPPPPNRPPOPPPPQPPPPPNRPPPPOPPPPQPPONRPPQNRPPPNRPP
+  6: tick 60, hull.klykk.vow, heading 0.00, speed 0.0, target enemy.instance.70, mining false, life mode combat, puffs 0, pose PPPPPPNRPPOPPPPQPPPPPNRPPPPOPPPPQPPONRPPQNRPPPNRPP
+  7: tick 62, hull.klykk.vow, heading 0.00, speed 0.0, target enemy.instance.70, mining false, life mode combat, puffs 0, pose PPPPPPNRPPOPPPPQPPPPPNRPPPPOPPPPQPPONRPPQNRPPPNRPP
+  8: tick 63, hull.klykk.vow, heading 0.00, speed 0.0, target enemy.instance.70, mining false, life mode combat, puffs 0, pose PPPPPPNRPPOPPPPQPPPPPNRPPPPOPPPPQPPONRPPQNRPPPNRPP
+  9: tick 65, hull.klykk.vow, heading 0.00, speed 0.0, target enemy.instance.70, mining false, life mode combat, puffs 0, pose PPPPPPNRPPOPPPPQPPPPPNRPPPPOPPPPQPPONRPPQNRPPPNRPP
+  10: tick 67, hull.klykk.vow, heading 0.00, speed 0.0, target enemy.instance.70, mining false, life mode combat, puffs 0, pose PPPPPPNRPPOPPPPQPPPPPNRPPPPOPPPPQPPONRPPQNRPPPNRPP
+  11: tick 69, hull.klykk.vow, heading 0.00, speed 0.0, target enemy.instance.70, mining false, life mode combat, puffs 0, pose PPPPPPNRPPOPPPPQPPPPPNRPPPPOPPPPQPPONRPPQNRPPPNRPP
+console errors: none
