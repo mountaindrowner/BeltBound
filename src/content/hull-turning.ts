@@ -5,11 +5,11 @@ import type { HullDef, HullTurningDef } from '../domain/content-types.ts';
  * content/hull-turning.json (M7-FLIGHT-TURN): each hull's length nose to tail and the point it turns about, measured
  * from the compiled art by tools/art/hull-turning.ts (which `npm run validate:content` re-runs and compares). Here the
  * file is checked against the hulls: every hull has an entry, no entry names an unknown hull, and the pivot lies on
- * the hull behind its centre.
+ * the hull, at or behind its centre and within the aft half (the art's centre of mass, owner 2026-12-11).
  */
 const fileSchema = z.strictObject({
   note: z.string().min(1),
-  method: z.strictObject({ pivotShare: z.number().min(0).max(0.5) }),
+  method: z.strictObject({ pivot: z.literal('centre-of-mass') }),
   hulls: z.record(
     z.string().regex(/^hull\.[a-z0-9-]+\.[a-z0-9-]+$/),
     z.strictObject({ lengthPx: z.number().int().min(1).max(400), pivotAftPx: z.number().int().min(0).max(200) }),

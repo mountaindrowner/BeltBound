@@ -34,8 +34,8 @@ export interface FlightProfile {
    */
   readonly turnAcceleration: number;
   /**
-   * The point the ship turns about, world units behind its centre (M7-FLIGHT-TURN; owner: "really it should be turning
-   * from the back"): the nose swings round it and the tail stays put. 0 turns about the centre.
+   * The point the ship turns about, world units behind its centre: the hull's centre of mass (M7-FLIGHT-TURN; owner
+   * 2026-12-11: "it really should be the center of mass, near the center of the ship"). 0 turns about the centre.
    */
   readonly pivotAft: number;
 }
@@ -153,7 +153,7 @@ export function stepShip(ship: ShipState, rawInput: FlightInput, profile: Flight
   const most = ease * dt * (throttle > 0.05 ? 1 : TURN_RAMP.letGo);
   spin += Math.max(-most, Math.min(most, want - spin));
   const turned = heading + spin * dt;
-  // The tail stays put: the centre moves by the pivot's offset before the turn less its offset after.
+  // The pivot stays put: the centre moves by the pivot's offset before the turn less its offset after.
   const aft = profile.pivotAft;
   const shiftX = aft === 0 ? 0 : Math.sin(turned) * aft - Math.sin(heading) * aft;
   const shiftY = aft === 0 ? 0 : Math.cos(heading) * aft - Math.cos(turned) * aft;

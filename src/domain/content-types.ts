@@ -280,8 +280,8 @@ export interface HullDef {
    */
   readonly extraMounts: readonly ExtraMountDef[];
   /**
-   * How the hull turns (M7-FLIGHT-TURN; owner 2026-12-09: "really it should be turning from the back"): its length and
-   * the point it turns about, measured from the art by tools/art/hull-turning.ts into content/hull-turning.json.
+   * How the hull turns (M7-FLIGHT-TURN; owner 2026-12-11: about "the center of mass, near the center of the ship"): its
+   * length and the point it turns about, measured from the art by tools/art/hull-turning.ts into content/hull-turning.json.
    */
   readonly turning: HullTurningDef;
   /**

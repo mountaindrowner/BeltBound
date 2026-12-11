@@ -260,7 +260,7 @@ const BASE_PROFILE: Omit<FlightProfile, 'turnAcceleration' | 'pivotAft'> = Objec
 /**
  * `enginesPermille`: a knocked-out engine subsystem (masterplan "engines disabled reduce thrust 75%") scales thrust and top speed.
  * Turning (M7-FLIGHT-TURN): every hull keeps the same top turn rate; a longer hull takes longer to spin up to it and to
- * ease out of it (`turnRampSeconds`) and turns about its own stern pivot (content/hull-turning.json).
+ * ease out of it (`turnRampSeconds`) and turns about its own centre of mass (content/hull-turning.json).
  */
 export function flightProfile(stats: ShipStats, engines: { readonly speedPermille: number; readonly thrustPermille: number } | null = null): FlightProfile {
   // Faster hulls also accelerate harder, so every ship takes about the same time to reach top speed.

@@ -13,9 +13,10 @@ import { stepWorld } from '../../src/domain/world-step.ts';
 import { assertInvariants, must, openWorld, rawContent } from './helpers.ts';
 
 /**
- * M7-FLIGHT-TURN (owner 2026-12-09: "turning is too much on a dime ... really it should be turning from the back"):
- * the nose's turn rate builds and eases (`spin`, `turnAcceleration`) and the ship turns about a point near its stern
- * (`pivotAft`, measured from the art into content/hull-turning.json).
+ * M7-FLIGHT-TURN (owner 2026-12-09: "turning is too much on a dime"): the nose's turn rate builds and eases (`spin`,
+ * `turnAcceleration`). The ship turns about its centre of mass (`pivotAft`, measured from the art into
+ * content/hull-turning.json; owner 2026-12-11: turning from the back was "really wonky and wobbly", "it really should
+ * be the center of mass, near the center of the ship").
  */
 const content = bundledContent();
 const DEG = Math.PI / 180;
@@ -73,17 +74,19 @@ function ticksTo(profile: FlightProfile, target: number, start: ShipState = REST
   return Infinity;
 }
 
-describe('turning from the stern', () => {
-  it('every hull turns about a point 35-45% of its length behind the middle of its art, measured from the art', () => {
+describe('turning about the centre of mass', () => {
+  it('every hull turns about its centre of mass, near its middle, measured from the art', () => {
     for (const hull of content.hulls.values()) {
       expect(hull.turning.lengthPx, hull.id).toBeGreaterThan(0);
       expect(hull.turning.pivotAftPx * 2, hull.id).toBeLessThanOrEqual(hull.turning.lengthPx);
       expect(flightProfile(evaluateFit(content, hull.id, [])).pivotAft, hull.id).toBe(hull.turning.pivotAftPx);
+      // Near the middle of the ship: never more than a seventh of its length behind its centre (the stern pivot was 40%).
+      expect(hull.turning.pivotAftPx * 7, hull.id).toBeLessThanOrEqual(hull.turning.lengthPx);
     }
-    // The Kestrel (48 px of art, centre 3 px ahead of its middle) turns 16 px behind its centre; its tail is 21 px back.
-    expect(content.hulls.get('hull.union.kestrel')!.turning).toEqual({ lengthPx: 48, pivotAftPx: 16 });
-    expect(KESTREL.pivotAft).toBe(16);
-    expect(DOMINION.pivotAft).toBeGreaterThan(60);
+    // The Kestrel (48 px of art) turns 2 px behind its centre, where its pixels balance; the Dominion 18 of 280.
+    expect(content.hulls.get('hull.union.kestrel')!.turning).toEqual({ lengthPx: 48, pivotAftPx: 2 });
+    expect(KESTREL.pivotAft).toBe(2);
+    expect(DOMINION.pivotAft).toBe(18);
   });
 
   it('in a pure turn the pivot stays put while the nose swings round and the centre moves', () => {
@@ -96,7 +99,7 @@ describe('turning from the stern', () => {
         expect(Math.hypot(now.x - pivot.x, now.y - pivot.y)).toBeLessThan(1e-6);
       }
       expect(Math.abs(normalizeAngle(s.heading - Math.PI))).toBeLessThan(DEG);
-      // Turned 180° about the stern pivot, the centre has moved two pivot distances astern; the speed is still 0.
+      // Turned 180° about the pivot, the centre has moved two pivot distances astern; the speed is still 0.
       expect(Math.hypot(s.x - REST.x, s.y - (REST.y + 2 * p.pivotAft))).toBeLessThan(0.01);
       expect(Math.hypot(s.vx, s.vy)).toBe(0);
     }
