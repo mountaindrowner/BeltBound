@@ -64,3 +64,16 @@ Alternatives considered for Varga: "Coffee: out of order" (states the joke inste
 - Fit in the real box: berth names checked on the station card in the capture (`docs/testing/evidence/m7-station-01/`). The hails: not possible yet (not wired).
 - Voice: not rendered (not in the game; needs owner sign-off and a voice budget).
 - Owner review: pending.
+
+## Wired, 2026-12-11 (candidate)
+
+The owner said "keep going, finish it" after the lead asked whether to put the two hails in as written (suggested answer: yes, once a visit as docking starts). The lead went with the suggested answer; the owner can overrule. Wired as berth hails in `content/sectors.json` (the field the Foundry added): Banda on all four Crown Watch berths with the berth named (`{berth}` written out per berth, since the field takes no tokens), Varga's lane line on the Inspection Lane and the boom line on the Inspection Boom. Each shows as `Banda: “…”` / `Varga: “…”` in the log (102-120 characters, the field's limit is 120).
+
+Short toast forms (new, 34 characters at most):
+
+| Speaker | Short | Why |
+| --- | --- | --- |
+| Banda | Banda: Logged, dated, stapled. | the joke survives compressed; her triplet's punchline kept |
+| Varga | Varga: Hold still. Coffee: pending | her checklist voice and "pending"; no final stop to fit 34 |
+
+Diagnosis: no em dashes; jokes kept 2, added 0, cut 0. Text only: voices stay on hold until the owner signs off the words. Test: `tests/integration/station-hails.test.ts`.

@@ -1478,3 +1478,7 @@ The third batch on the Dock Nine system, from the paper (`docs/design/stations/s
 - **Mouths moved for rocks:** Outer Face West's mouth is south of its berth (avoids `asteroid.279`) and the Stern Bollards' mouth is west (avoids `asteroid.198`). Rock ids are unchanged.
 - **The sanctum stays a sanctum:** sigils, PIP's lines, the Codex and the orbiting stones are the same code (`SanctumGeom` sizes them; the old sanctums draw as before). The collar lamps are left off at the Ninth, since the gate has its own.
 - **One new hail, a draft, not wired:** the Freeport's harbour-office line is in `narrative/passes/2026-12-10-station-batch-3-words.md` for the owner. Held-Chord's shipped hail is the only line the Ninth speaks, word for word. Painted words (spar numbers, PORT/STBD, FREEPORT, APERTURE, NINTH) are candidate.
+
+## 2026-12-11 — Banda's and Varga's docking hails go in as written (candidate)
+
+Asked with the suggested answer "yes, once a visit as docking starts"; the owner replied "keep going, finish it", so the lead went with the suggested answer (owner can overrule). Wired as text on the Crown Watch and Crossing Customs berths, short forms added (`narrative/passes/2026-12-10-station-batch-1-words.md`), no voice until the words are signed off.

@@ -2666,8 +2666,8 @@
             {"x": 120, "y": 223, "r": 9}
           ],
           "berths": [
-            {"id": "berth.crossing-customs.lane", "name": "Inspection Lane", "kind": "lane", "classes": ["S", "M", "H"], "x": -20, "y": 120, "heading": 1.5708, "mouthX": -206, "mouthY": 120, "exit": {"x": 232, "y": 120}, "captureRadius": 30},
-            {"id": "berth.crossing-customs.boom", "name": "Inspection Boom", "kind": "clamp", "classes": ["C"], "x": 0, "y": 326, "heading": 1.5708, "mouthX": 0, "mouthY": 444, "captureRadius": 40}
+            {"id": "berth.crossing-customs.lane", "name": "Inspection Lane", "kind": "lane", "classes": ["S", "M", "H"], "x": -20, "y": 120, "heading": 1.5708, "mouthX": -206, "mouthY": 120, "exit": {"x": 232, "y": 120}, "captureRadius": 30, "hail": {"text": "Varga: “Crossing Customs. Hold still in the lane. Length: logged. Transponder: read. Coffee: pending.”", "short": "Varga: Hold still. Coffee: pending"}},
+            {"id": "berth.crossing-customs.boom", "name": "Inspection Boom", "kind": "clamp", "classes": ["C"], "x": 0, "y": 326, "heading": 1.5708, "mouthX": 0, "mouthY": 444, "captureRadius": 40, "hail": {"text": "Varga: “Crossing Customs. Hold still for the boom. Length: logged. Transponder: read. Coffee: pending.”", "short": "Varga: Hold still. Coffee: pending"}}
           ],
           "fieldLayout": {"x": 0, "y": 240, "r": 30},
           "market": {
@@ -3488,10 +3488,10 @@
             {"x": -112, "y": 36, "r": 22}
           ],
           "berths": [
-            {"id": "berth.crown-watch.bay-one", "name": "Bay One", "kind": "hangar", "classes": ["S", "M"], "x": -47, "y": 100, "heading": 0, "mouthX": -47, "mouthY": 214, "captureRadius": 26},
-            {"id": "berth.crown-watch.bay-two", "name": "Bay Two", "kind": "hangar", "classes": ["S", "M"], "x": 47, "y": 100, "heading": 0, "mouthX": 47, "mouthY": 214, "captureRadius": 26},
-            {"id": "berth.crown-watch.shelf-berth", "name": "Shelf Berth", "kind": "bay", "classes": ["H"], "x": 268, "y": -2, "heading": 0, "mouthX": 268, "mouthY": 128, "captureRadius": 30},
-            {"id": "berth.crown-watch.far-clamp", "name": "Far Clamp", "kind": "clamp", "classes": ["C"], "x": -140, "y": -194, "heading": -1.5708, "mouthX": -140, "mouthY": -298, "captureRadius": 40}
+            {"id": "berth.crown-watch.bay-one", "name": "Bay One", "kind": "hangar", "classes": ["S", "M"], "x": -47, "y": 100, "heading": 0, "mouthX": -47, "mouthY": 214, "captureRadius": 26, "hail": {"text": "Banda: “Crown Watch, Union claims office. Bay One. Your arrival is logged, dated and, I am pleased to say, stapled.”", "short": "Banda: Logged, dated, stapled."}},
+            {"id": "berth.crown-watch.bay-two", "name": "Bay Two", "kind": "hangar", "classes": ["S", "M"], "x": 47, "y": 100, "heading": 0, "mouthX": 47, "mouthY": 214, "captureRadius": 26, "hail": {"text": "Banda: “Crown Watch, Union claims office. Bay Two. Your arrival is logged, dated and, I am pleased to say, stapled.”", "short": "Banda: Logged, dated, stapled."}},
+            {"id": "berth.crown-watch.shelf-berth", "name": "Shelf Berth", "kind": "bay", "classes": ["H"], "x": 268, "y": -2, "heading": 0, "mouthX": 268, "mouthY": 128, "captureRadius": 30, "hail": {"text": "Banda: “Crown Watch, Union claims office. Shelf Berth. Your arrival is logged, dated and, I am pleased to say, stapled.”", "short": "Banda: Logged, dated, stapled."}},
+            {"id": "berth.crown-watch.far-clamp", "name": "Far Clamp", "kind": "clamp", "classes": ["C"], "x": -140, "y": -194, "heading": -1.5708, "mouthX": -140, "mouthY": -298, "captureRadius": 40, "hail": {"text": "Banda: “Crown Watch, Union claims office. Far Clamp. Your arrival is logged, dated and, I am pleased to say, stapled.”", "short": "Banda: Logged, dated, stapled."}}
           ],
           "fieldLayout": {"x": -2600, "y": 2000, "r": 40},
           "market": {
