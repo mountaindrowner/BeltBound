@@ -1,0 +1,64 @@
+# Canon ledger (living world)
+
+Started 2026-12-12 (M7-WORLD-01, phase A). Sources: the owner's package (`package-2026-12/`), the masterplan, DECISIONS and the game's own text (inventory of 2026-12-12). Four statuses:
+
+- **ESTABLISHED**: in the game's text, the masterplan, or an owner decision in DECISIONS.
+- **APPROVED DIRECTION**: the owner approved the idea (the package's "approved direction"); the details are still open.
+- **PROPOSED**: our candidate. Removable; it becomes canon only when the owner keeps it.
+- **OPEN**: do not settle in text or code without the owner.
+
+Knowledge tiers for anything player-facing: **public** (anyone in the Reach knows), **specialist**, **contested**, **rumour**, **author-only** (see `AUTHOR_ONLY.md`), **deliberately unknown**.
+
+## 1. Conflicts between the package and the game
+
+| # | Package says | Game says | Resolution | Status |
+| --- | --- | --- | --- | --- |
+| C1 | Meridian is ancient (thousands of years); the Reach is "newly accessible" | Masterplan: the Combine ran the Reach "decades ago". In game: "since the Combine left", a Combine science ship "met the Procession forty years ago", Helix Gate's ring "dark for forty years". But the Silent Vault is "a thousand years" shut and "older than the gates"; the Slag Fields hold "centuries" of waste. Flagged open since 2026-12-01 (`narrative/passes/2026-12-01-codex.md` item 2). | **Suggested, going ahead unless the owner overrules:** Meridian's people are ancient and long gone, but its automated works (mines, yards, tenders, beacons, maintenance minds like Archivist-7) kept running on the gate network for ages. The last of the network failed a few decades ago; the Reach went dark, and the rim reopened recently. Every existing line stays true: "forty years" dates the machines' last running, not the Combine's people. No line removed. | PROPOSED (owner to confirm) |
+| C2 | The captain has a latent, extraordinary magical affinity (0.3 supersedes 0.2) | Masterplan §1: "There is no chosen-one mythology." | 0.3 supersedes, as the owner stated. Recorded in DECISIONS 2026-12-12. Business success, skill and influence stay earned; the affinity is never a master key. The masterplan line is kept as history with a pointer here. | APPROVED DIRECTION |
+| C3 | Seven factions | Thirteen in `content/factions.json` (adds Tessel Assembly, Verdant Accord, Quiet Registry, Scavenger crews, Sanctum keepers, Meridian machines) | Keep all thirteen. The package's seven are the ones it develops; the other six keep their files and get texture later. | ESTABLISHED |
+| C4 | Opening montage of the second homeworld's history | Owner-approved intro (DECISIONS 2026-12-07): "Nine hundred pages … measured it, gauged it, attached screens. Magic is engineering now." | The existing slides stay. A montage is phase C, additive, and must keep the owner's "poetry held in disdain" voice. The world's disdain for old manuscripts is exactly why the ancient text was filed as mythology (see M3). | PROPOSED (phase C) |
+| C5 | "Do not put a numerical date in the opening" | Owner canon (DECISIONS 2026-12-07): "Ten thousand years on, magic is charted and measured like science." | Kept. It dates the charting of magic, not Meridian. No other dates are added. | ESTABLISHED |
+| C6 | Speaking portraits "use existing mouth-open and mouth-closed states" | No mouth frames exist; text shows at once (no typewriter) | New frames are needed: Mara, Brrk and PIP first (World Bible 7.3 phase C), hand edits of the existing portraits, candidate art. | PROPOSED |
+| C7 | Walla as a crowd bed | Ship-view game; no walkable interiors; all ambience loops mute when docked | No airborne crowd in vacuum. Overheard talk is text in the docked station view (the dock's own speakers), traffic is captioned radio in flight, and sound beds are hull and machinery. | PROPOSED |
+| C8 | Every new line voiced? | Rule: every dialogue line is voiced; printed boards and docking hails may be text (DECISIONS 2026-12-11, Banda and Varga hails) | Ambient channels (overheard, notices, radio captions, hails) are text first. New dialogue nodes for existing speakers need a voice render in the same change, or wait. | ESTABLISHED (rule) |
+
+## 2. Foundations
+
+| Fact | Status | Tier | Where it shows |
+| --- | --- | --- | --- |
+| Magic is real, ancient, older than Meridian; Meridian did not invent it | APPROVED DIRECTION | public (that it is old); its origin deliberately unknown | Intro slide 1 already implies it |
+| Magic is measured and engineered reliably; it is never exhausted by understanding | ESTABLISHED (DECISIONS 2026-12-07) | public | Arcshell, humstone tuning, sigils |
+| The Hydra principle: total control makes magic exceed its bounds | APPROVED DIRECTION; mechanism OPEN | author-only until Ch7 | Never stated as a rule to the player |
+| Routine engineering never randomly fails because of it | APPROVED DIRECTION | n/a | No failure mechanic is added |
+| Humans relate to magic differently from other peoples | APPROVED DIRECTION | public, contested in meaning | Small cultural details only |
+| Old poetic talk about magic is held in disdain | ESTABLISHED (DECISIONS 2026-12-07) | public | Intro slide 1; Chantry keeps ceremony words |
+| The name of the force (Mana or another) | OPEN | | No rename of humstone, sigils or Arcshell |
+
+## 3. The mystery thread
+
+| Clue | Chapter | Status | Delivery |
+| --- | --- | --- | --- |
+| M1: a humstone reading comes before the tool activates; PIP calls it calibration | 1 (Hollow-17) | PROPOSED (approved direction) | One-time PIP line plus a log record; mining and rewards unchanged |
+| M2: Cinder's own instruments saw it too, correlated with the captain | 2 (Cinder) | PROPOSED | A Klykk line or instrument record; no new mechanic |
+| M3: a Meridian artifact (the Ninth Hour) reacts to the captain; PIP finds a partial textual match in a digitised old manuscript filed as mythology | 3 (Broken Armada) | PROPOSED | Direct delivery plus a journal record. The manuscript's words are OPEN: no quotation from it is written |
+| M4+ | 4 to 8 | per Creative Directions 0.3 §8 and §9 | Phase C |
+
+Rules: each clue answers, narrows or sharpens a question; optional ambience never carries a required clue; no clue names Earth, ancestry or seeding before its gate (`AUTHOR_ONLY.md`).
+
+## 4. People, factions, cast
+
+All twelve peoples (`content/species.json`), all thirteen factions and every named character are kept. The package's cultural notes (World Bible Pass 4) are PROPOSED texture; anything that would fix biology for the Pelagi, Eidu, Tessel, Morrow, Glubbi or Varkuun waits for their own sheets. Unnamed ambient roles (dock workers, smelter crews, traffic control) are new and text-only; they never become named cast without the owner.
+
+## 5. Places
+
+| Place | Game id | Package card | Pilot |
+| --- | --- | --- | --- |
+| Dock Nine | `sector.anchor.dock-nine` | Bible 5.2 "the frontier's familiar face" | yes |
+| Hollow-17 | `sector.anchor.hollow-17` | "a small piece of the universe" | with Dock Nine (M1) |
+| Cinder | `system.cinder` (Foundry Exchange, Ember Ring, Slag Fields) | "the rhythm of productive work" | yes |
+| Broken Armada | `sector.drift.broken-armada` | "the archaeology of a starship civilization" | yes |
+| The rest | the other 13 sectors | Bible 5.2 | phase D |
+
+## 6. Gameplay-only record
+
+Ship as the RPG character (Creative Directions 0.3 §10): a design philosophy, kept apart from the story. No sentient ship, no class renames. Not part of this work.

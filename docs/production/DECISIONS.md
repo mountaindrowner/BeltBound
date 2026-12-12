@@ -1579,3 +1579,16 @@ Owner, 2026-12-11 (answers to the roster paper's questions): build Murmur, Bell 
   - Undock plays the lever's clunk instead of `ui.back`.
   - The stamp words are SOLD/SIGNED; Union ports use SOLD/FILED and the Klykk Mutual uses SETTLED/OWED.
 - **Haptics follow the sound:** a tap fires only when its sound actually plays. It is never more often than the sound and has its own rate limit. There is no native or Capacitor project and no new dependency. iPhone haptics wait for an owner-approved native app.
+
+## 2026-12-12 — The Living World Bible 2.0 is the worldbuilding direction
+
+- **Owner:** "The Living World Bible 2.0 represents our expanded worldbuilding direction. Integrate it into the existing game through additive changes. Preserve all existing characters, peoples, factions, locations, ships, missions, mechanics, artwork and player progression." Begin with Dock Nine, Cinder and the Broken Armada as three contrasting pilots, then expand through the campaign. Keep established canon, proposed additions and open questions apart. Do not silently finalize major mysteries or add unneeded gameplay systems.
+- **Package kept verbatim** in `docs/design/living-world/package-2026-12/` (five documents and their README). The ledger is `docs/design/living-world/CANON_LEDGER.md`. The hidden history is `AUTHOR_ONLY.md`, which is never shipped before its reveal.
+- **Superseded:** masterplan §1 "There is no chosen-one mythology". Creative Directions 0.3 gives the captain a latent, extraordinary magical affinity and a link to an ancient text. Wealth, skill and influence stay earned, and the affinity is never a master key. The masterplan line stays as history.
+- **Meridian's age (open since 2026-12-01; chosen without asking, the owner may overrule):** Meridian's people are ancient and long gone. Its automated works kept running on the gate network until the last of it failed a few decades ago. Every existing "forty years" and "since the Combine left" line stays true.
+- **Kept:** all thirteen factions in the game (the package develops seven); the owner-approved intro slides, the "poetry held in disdain" voice and "ten thousand years" of measured magic.
+- **Delivery in a ship-view game:**
+  - overheard talk is text in the docked station view;
+  - traffic is captioned radio in flight;
+  - sound beds are hull and machinery, with no airborne crowd in vacuum;
+  - ambient channels are text-first, and dialogue nodes stay voiced.
