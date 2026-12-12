@@ -584,7 +584,14 @@ const portraitsSchema = z.strictObject({
   speakers: z
     .array(
       z.union([
-        z.strictObject({ speaker: z.string().min(1).max(40), portrait: z.string().regex(/^portrait\.[a-z0-9-]+\.[a-z0-9-]+$/), expressions: z.array(z.string().regex(/^[a-z]+$/)).min(1).max(8), face: portraitFace }),
+        z.strictObject({
+          speaker: z.string().min(1).max(40),
+          portrait: z.string().regex(/^portrait\.[a-z0-9-]+\.[a-z0-9-]+$/),
+          expressions: z.array(z.string().regex(/^[a-z]+$/)).min(1).max(8),
+          face: portraitFace,
+          // Speaking frames (M7-WORLD-SPEAK-01): per expression, the frames of its talk cycle (art `<portrait>.<expression>.talkN`).
+          talk: z.record(z.string().regex(/^[a-z]+$/), z.array(z.enum(['talk1', 'talk2', 'talk3'])).min(1).max(3)).default({}),
+        }),
         z.strictObject({ speaker: z.string().min(1).max(40), portrait: z.null(), reason: z.string().min(1).max(160) }),
       ]),
     )
@@ -931,8 +938,12 @@ export function loadContent(raw: RawContent): Content {
     if (p.portrait !== null) {
       if (p.expressions[0] !== 'neutral') errors.push(`portraits: ${p.speaker} must list "neutral" first`);
       if (new Set(p.expressions).size !== p.expressions.length) errors.push(`portraits: ${p.speaker} lists an expression twice`);
+      for (const [e, frames] of Object.entries(p.talk)) {
+        if (!p.expressions.includes(e)) errors.push(`portraits: ${p.speaker} has talk frames for "${e}", which is not one of their expressions`);
+        if (new Set(frames).size !== frames.length) errors.push(`portraits: ${p.speaker} lists a "${e}" talk frame twice`);
+      }
     }
-    portraits.set(p.speaker, p.portrait === null ? { speaker: p.speaker, portrait: null, expressions: [], face: null, reason: p.reason } : { speaker: p.speaker, portrait: p.portrait, expressions: p.expressions, face: p.face, reason: null });
+    portraits.set(p.speaker, p.portrait === null ? { speaker: p.speaker, portrait: null, expressions: [], face: null, reason: p.reason, talk: {} } : { speaker: p.speaker, portrait: p.portrait, expressions: p.expressions, face: p.face, reason: null, talk: p.talk });
   }
   // Every voice in every conversation has a portrait entry (or an explicit "no portrait"), and an expression tag names one it has.
   for (const d of dialogues.values()) {

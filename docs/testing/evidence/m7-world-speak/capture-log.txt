@@ -1,0 +1,50 @@
+phone-mara: page 1, no voice yet (no gesture): still x1, talk2 x3, talk1 x2, talk2 x4, still x3, talk1 x3, talk2 x3, talk1 x3, still x19
+phone-mara: page 2 talking, voice voice/mara-empty-rock.brief.p2.mp3, frame talk2, marker false, img portrait.human.mara.neutral.talk2.png
+phone-mara: page 2 while its clip plays: talk2 x2, talk1 x3, still x3, talk2 x3, talk1 x2, talk2 x3, still x3, talk1 x2
+phone-mara: after the clip: frame still, marker false, img portrait.human.mara.neutral.png
+phone-mara-reduced: page 1, no voice yet (no gesture): still x38
+phone-mara-reduced: page 2 talking, voice voice/mara-empty-rock.brief.p2.mp3, frame still, marker true, img portrait.human.mara.neutral.png
+phone-mara-reduced: page 2 while its clip plays: still x21
+phone-mara-reduced: after the clip: frame still, marker false, img portrait.human.mara.neutral.png
+phone-brrk: page 1, no voice yet (no gesture): still x1, talk2 x3, talk1 x3, talk2 x3, still x3, talk1 x3, talk2 x3, talk1 x3, still x18
+phone-brrk: page 2 talking, voice voice/brrk-ember-run.hello.p2.mp3, frame talk2, marker false, img portrait.klykk.brrk.neutral.talk2.png
+phone-brrk: page 2 while its clip plays: talk2 x3, talk1 x3, still x3, talk2 x2, talk1 x3, talk2 x3, still x3, talk1 x2
+phone-brrk: after the clip: frame still, marker false, img portrait.klykk.brrk.neutral.png
+phone-brrk-reduced: page 1, no voice yet (no gesture): still x39
+phone-brrk-reduced: page 2 talking, voice voice/brrk-ember-run.hello.p2.mp3, frame still, marker true, img portrait.klykk.brrk.neutral.png
+phone-brrk-reduced: page 2 while its clip plays: still x21
+phone-brrk-reduced: after the clip: frame still, marker false, img portrait.klykk.brrk.neutral.png
+phone-pip: page 1, no voice yet (no gesture): still x1, talk2 x3, talk1 x2, talk2 x3, still x3, talk1 x3, talk2 x3, talk1 x3, still x3, talk2 x3, still x13
+phone-pip: page 2 talking, voice voice/pip-next-steps.report.p2.mp3, frame talk2, marker false, img portrait.ship-ai.pip.neutral.talk2.png
+phone-pip: page 2 while its clip plays: talk1 x2, still x3, talk2 x2, talk1 x3, talk2 x3, still x2, talk1 x3, talk2 x2
+phone-pip: after the clip: frame still, marker false, img portrait.ship-ai.pip.neutral.png
+phone-pip-reduced: page 1, no voice yet (no gesture): still x38
+phone-pip-reduced: page 2 talking, voice voice/pip-next-steps.report.p2.mp3, frame still, marker true, img portrait.ship-ai.pip.neutral.png
+phone-pip-reduced: page 2 while its clip plays: still x21
+phone-pip-reduced: after the clip: frame still, marker false, img portrait.ship-ai.pip.neutral.png
+pc-mara: page 1, no voice yet (no gesture): talk2 x4, talk1 x3, talk2 x3, still x2, talk1 x4, talk2 x2, talk1 x4, still x2, talk2 x3, still x14
+pc-mara: page 2 talking, voice voice/mara-empty-rock.brief.p2.mp3, frame talk2, marker false, img portrait.human.mara.neutral.talk2.png
+pc-mara: page 2 while its clip plays: talk2 x1, talk1 x3, still x3, talk2 x3, talk1 x2, talk2 x3, still x3, talk1 x3
+pc-mara: after the clip: frame still, marker false, img portrait.human.mara.neutral.png
+pc-mara-reduced: page 1, no voice yet (no gesture): still x39
+pc-mara-reduced: page 2 talking, voice voice/mara-empty-rock.brief.p2.mp3, frame still, marker true, img portrait.human.mara.neutral.png
+pc-mara-reduced: page 2 while its clip plays: still x20
+pc-mara-reduced: after the clip: frame still, marker false, img portrait.human.mara.neutral.png
+pc-brrk: page 1, no voice yet (no gesture): still x2, talk2 x3, talk1 x2, talk2 x4, still x2, talk1 x3, talk2 x3, talk1 x3, still x3, talk2 x3, still x12
+pc-brrk: page 2 talking, voice voice/brrk-ember-run.hello.p2.mp3, frame talk2, marker false, img portrait.klykk.brrk.neutral.talk2.png
+pc-brrk: page 2 while its clip plays: talk2 x1, talk1 x3, still x3, talk2 x3, talk1 x2, talk2 x3, still x3, talk1 x2, talk2 x1
+pc-brrk: after the clip: frame still, marker false, img portrait.klykk.brrk.neutral.png
+pc-brrk-reduced: page 1, no voice yet (no gesture): still x38
+pc-brrk-reduced: page 2 talking, voice voice/brrk-ember-run.hello.p2.mp3, frame still, marker true, img portrait.klykk.brrk.neutral.png
+pc-brrk-reduced: page 2 while its clip plays: still x21
+pc-brrk-reduced: after the clip: frame still, marker false, img portrait.klykk.brrk.neutral.png
+pc-pip: page 1, no voice yet (no gesture): still x1, talk2 x3, talk1 x3, talk2 x3, still x3, talk1 x4, talk2 x2, talk1 x4, still x2, talk2 x3, still x13
+pc-pip: page 2 talking, voice voice/pip-next-steps.report.p2.mp3, frame talk2, marker false, img portrait.ship-ai.pip.neutral.talk2.png
+pc-pip: page 2 while its clip plays: talk1 x4, still x2, talk2 x3, talk1 x2, talk2 x2, still x4, talk1 x3
+pc-pip: after the clip: frame still, marker false, img portrait.ship-ai.pip.neutral.png
+pc-pip-reduced: page 1, no voice yet (no gesture): still x38
+pc-pip-reduced: page 2 talking, voice voice/pip-next-steps.report.p2.mp3, frame still, marker true, img portrait.ship-ai.pip.neutral.png
+pc-pip-reduced: page 2 while its clip plays: still x21
+pc-pip-reduced: after the clip: frame still, marker false, img portrait.ship-ai.pip.neutral.png
+console errors: none
+checks: all passed

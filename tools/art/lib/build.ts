@@ -23,6 +23,7 @@ import { kitPartRecipes } from './kit-parts.ts';
 import { buildShipAnim } from './ship-anim.ts';
 import { signatureMagic } from './magitech.ts';
 import { buildShipLife, readLifeManifests, type LifeBuild } from './ship-life.ts';
+import { readTalkFrames, talkFrameBase, talkFrameProblems } from './talk-frames.ts';
 
 export const REPO_ROOT = resolve(import.meta.dirname, '../../..');
 export const ART_ROOT = join(REPO_ROOT, 'art');
@@ -546,12 +547,22 @@ export const PIXELLAB_CLEAN = join(ART_ROOT, 'pixellab/clean');
 
 /** What each kind of bespoke image must be: size, alpha rule, colour budget and where it is served from. */
 const BESPOKE_KINDS = {
-  portrait: { pattern: /^portrait\.[a-z0-9-]+\.[a-z0-9-]+\.[a-z]+$/, width: 96, height: 112, opaque: false, maxColours: 32, dir: 'portraits' },
+  // A speaking frame (M7-WORLD-SPEAK-01) is `<portrait>.<expression>.talkN`, checked against its base in compileBespoke.
+  portrait: { pattern: /^portrait\.[a-z0-9-]+\.[a-z0-9-]+\.[a-z]+(\.talk[1-3])?$/, width: 96, height: 112, opaque: false, maxColours: 32, dir: 'portraits' },
   scene: { pattern: /^scene\.[a-z0-9-]+\.[a-z0-9-]+(\.fg)?$/, width: 480, height: 270, opaque: true, maxColours: 64, dir: 'scenes' },
   // M6-ART-WORLD: item illustrations (item details) and the peoples' field-guide plates (the Codex).
   item: { pattern: /^item\.[a-z0-9-]+$/, width: 64, height: 64, opaque: false, maxColours: 32, dir: 'items' },
   plate: { pattern: /^plate\.[a-z0-9-]+$/, width: 128, height: 128, opaque: false, maxColours: 32, dir: 'plates' },
 } as const;
+
+/** The talk frames the hand-edit file lists (empty when it is missing or unreadable; the unit test reports that). */
+function talkFrameIds(): Set<string> {
+  try {
+    return new Set(readTalkFrames(ART_ROOT).frames.map((f) => f.id));
+  } catch {
+    return new Set();
+  }
+}
 
 /** Glyph fonts (M6-ART-WORLD): `font.<name>.ttf`, a TrueType file (magic 0x00010000), at most this many bytes. */
 const FONT = { pattern: /^font\.[a-z0-9-]+$/, maxBytes: 256 * 1024 } as const;
@@ -604,13 +615,14 @@ function compileBespoke(errors: string[], images: Map<string, Raster>, hashes: R
     hashes[id] = createHash('sha256').update(bytes).digest('hex');
     fonts[id] = { file, bytes: bytes.length, source: 'pixellab', approval: provenance?.approval ?? 'candidate', hash: hashes[id]! };
   }
+  let talkIds: Set<string> | null = null;
   for (const f of files) {
     const id = f.slice(0, -'.png'.length);
     // Creatures are atlas sprites (addBespokeCreatures), not standalone images.
     if (id.startsWith('creature.')) continue;
     const kind = id.startsWith('portrait.') ? BESPOKE_KINDS.portrait : id.startsWith('scene.') ? BESPOKE_KINDS.scene : id.startsWith('item.') ? BESPOKE_KINDS.item : id.startsWith('plate.') ? BESPOKE_KINDS.plate : null;
     if (!kind || !kind.pattern.test(id)) {
-      errors.push(`art/pixellab/clean/${f}: not a portrait.<species>.<name>.<expression>, scene.<group>.<name>, item.<name> or plate.<name> id`);
+      errors.push(`art/pixellab/clean/${f}: not a portrait.<species>.<name>.<expression>[.talkN], scene.<group>.<name>, item.<name> or plate.<name> id`);
       continue;
     }
     const raster = Raster.fromPng(readFileSync(join(PIXELLAB_CLEAN, f)));
@@ -623,6 +635,15 @@ function compileBespoke(errors: string[], images: Map<string, Raster>, hashes: R
     if (!kind.opaque && clear === 0) errors.push(`${where}: no transparent background`);
     const colours = raster.colours().size;
     if (colours > kind.maxColours) errors.push(`${where}: ${colours} colours (at most ${kind.maxColours})`);
+    // A speaking frame (M7-WORLD-SPEAK-01): a few pixels of its base portrait, in the base's own colours, and listed
+    // in art/pixellab/talk-frames.json (the hand edits it is rebuilt from).
+    const talkBase = talkFrameBase(id);
+    if (talkBase !== null) {
+      talkIds ??= talkFrameIds();
+      if (!talkIds.has(id)) errors.push(`${where}: a talk frame not listed in art/pixellab/talk-frames.json`);
+      if (!files.includes(`${talkBase}.png`)) errors.push(`${where}: no base portrait ${talkBase}.png`);
+      else errors.push(...talkFrameProblems(id, raster, Raster.fromPng(readFileSync(join(PIXELLAB_CLEAN, `${talkBase}.png`)))));
+    }
     const provenance = bespokeProvenance(id);
     if (!provenance) errors.push(`${id}: no provenance record art/provenance/${id}.md with "- Tool:" and "- Approval:" lines`);
     else if (!/pixellab/i.test(provenance.tool)) errors.push(`${id}: art/pixellab/clean holds PixelLab output only (provenance says ${provenance.tool})`);

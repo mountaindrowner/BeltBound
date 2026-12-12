@@ -608,3 +608,15 @@ The ink mark itself is CSS in the screen's own gold (`src/ui/menus.css`, "Stamp 
 Seen at 1x and 8x while drawing and in the running build at 844x390 (3 device pixels per CSS pixel), 1280x720 and
 1920x1080: `docs/testing/evidence/m7-phys-stamp/`. Known: at 1920x1080 the ink and the head keep their phone size (the
 rows do not grow there), so they read small beside the 2x icons.
+
+## Speaking portraits: Mara, Brrk and PIP (M7-WORLD-SPEAK-01, 2026-12-12)
+
+Phase C pilot of the owner's speaking-portrait spec (`docs/design/living-world/package-2026-12/BELTBORN_Narrative_Revision.md` §12; canon ledger conflict C6). Hand edits of the existing candidate portraits, no PixelLab and no generator: each frame's changed pixels are written down in `art/pixellab/talk-frames.json` and applied by `node tools/art/talk-frames.ts`; every colour is one its base portrait already uses (the compiler checks, at most 80 changed pixels). One record per frame in `art/provenance/portrait.*.talk{1,2}.md`. Review sheets: `docs/testing/evidence/m7-world-speak/talk-frames@1x.png` and `@4x.png` (one row per expression: still, talk1, talk2); in the game `docs/testing/evidence/m7-world-speak/`.
+
+| Asset | Size | State | Author's notes (not approval) | Owner decision |
+| --- | --- | --- | --- | --- |
+| `portrait.human.mara.{neutral,pleased,wary,stern}.talk{1,2}` | 96x112 | candidate | talk1 half open (the lip line darkens, a sliver of mouth under it, 12 to 14 px), talk2 open (two rows of mouth, the lower lip and its shadow one pixel lower, 24 to 30 px); face, scar, headset and palette untouched. Pleased's open mouth is narrower (it follows her half smile) | owner: pending |
+| `portrait.klykk.brrk.{neutral,pleased,suspicious,alarmed}.talk{1,2}` | 96x112 | candidate | Klykk mouthparts, no human mouth: neutral and suspicious part the mandibles (a dark gap under the mouth plate, wider on talk2; neutral's talk2 also swings the right mandible hook one pixel out); pleased and alarmed (already open) spread the hook one pixel out, then drop the mouth plate one pixel so the maw narrows. The feelers do not move. The mouth-plate drop leaves a one-pixel band of head colour above the plate that reads as a seam at 4x | owner: pending |
+| `portrait.ship-ai.pip.{neutral,pleased,thinking,alarmed}.talk{1,2}` | 96x112 | candidate | the speaker grille lights in a waveform (13 to 16 holes in PIP's brightest cyan, `#9CF7DF`; alarmed lights its tan holes orange, `#F67A47`), peak left of centre on talk1, right on talk2; the eye does not change. Small at 1x on a phone | owner: pending |
+
+Everyone else keeps a still face while talking. With Reduce motion no frame moves: three still level bars beside the speaker's name and a thin teal edge on the portrait show while the line is said.

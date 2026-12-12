@@ -10,7 +10,7 @@ import { rawContent } from '../integration/helpers.ts';
 
 type RawNode = { speaker: string; expression?: string };
 type RawDialogue = { id: string; nodes: Record<string, RawNode> };
-type RawPortraits = { speakers: ({ speaker: string; portrait: string; expressions: string[]; face: [number, number] } | { speaker: string; portrait: null; reason: string })[]; pilots: { portrait: string; expressions: string[]; face: [number, number] }[] };
+type RawPortraits = { speakers: ({ speaker: string; portrait: string; expressions: string[]; face: [number, number]; talk?: Record<string, string[]> } | { speaker: string; portrait: null; reason: string })[]; pilots: { portrait: string; expressions: string[]; face: [number, number] }[] };
 
 const dialogueFiles = readdirSync('content/dialogues').filter((f) => f.endsWith('.json')).sort();
 const dialogues = dialogueFiles.map((f) => JSON.parse(readFileSync(`content/dialogues/${f}`, 'utf8')) as RawDialogue);
@@ -44,7 +44,10 @@ describe('speaker → portrait mapping (content/portraits.json)', () => {
   });
 
   it('uses every cleaned portrait (no orphan faces)', () => {
-    const mapped = new Set([...mapping.speakers.flatMap((s) => (s.portrait === null ? [] : s.expressions.map((e) => `${s.portrait}.${e}`))), ...mapping.pilots.flatMap((p) => p.expressions.map((e) => `${p.portrait}.${e}`))]);
+    const mapped = new Set([
+      ...mapping.speakers.flatMap((s) => (s.portrait === null ? [] : s.expressions.map((e) => `${s.portrait}.${e}`))),
+      // Speaking frames (M7-WORLD-SPEAK-01) are mapped through `talk`.
+      ...mapping.speakers.flatMap((s) => (s.portrait === null ? [] : Object.entries(s.talk ?? {}).flatMap(([e, frames]) => frames.map((f) => `${s.portrait}.${e}.${f}`)))), ...mapping.pilots.flatMap((p) => p.expressions.map((e) => `${p.portrait}.${e}`))]);
     const clean = readdirSync(CLEAN).filter((f) => f.startsWith('portrait.')).map((f) => f.replace(/\.png$/, ''));
     expect(clean.filter((id) => !mapped.has(id))).toEqual([]);
   });
@@ -93,6 +96,36 @@ describe('speaker → portrait mapping (content/portraits.json)', () => {
     expect(tagged).toBeGreaterThan(10);
   });
 
+  it('maps speaking frames (M7-WORLD-SPEAK-01) for Mara, Brrk and PIP, each cleaned with a candidate provenance record', () => {
+    const talking = mapping.speakers.filter((s) => s.portrait !== null && s.talk !== undefined).map((s) => s.speaker);
+    expect(talking.sort()).toEqual(['Brrk-of-Seven', 'Mara Venn', 'PIP']);
+    for (const s of mapping.speakers) {
+      if (s.portrait === null || !s.talk) continue;
+      // Every expression of the pilot three has its cycle (half open, open).
+      expect(Object.keys(s.talk).sort(), s.speaker).toEqual([...s.expressions].sort());
+      for (const [e, frames] of Object.entries(s.talk)) {
+        expect(frames, `${s.speaker} ${e}`).toEqual(['talk1', 'talk2']);
+        for (const f of frames) {
+          const id = `${s.portrait}.${e}.${f}`;
+          expect(existsSync(`${CLEAN}/${id}.png`), id).toBe(true);
+          expect(bespokeProvenance(id)?.approval, `${id} provenance`).toBe('candidate');
+        }
+      }
+    }
+    expect(bundledContent().portraits.get('Mara Venn')!.talk['neutral']).toEqual(['talk1', 'talk2']);
+    expect(bundledContent().portraits.get('Dory Kask')!.talk).toEqual({});
+  });
+
+  it('rejects talk frames for an expression the speaker lacks, a repeated frame and a bad frame name', () => {
+    const raw = rawContent() as ReturnType<typeof rawContent> & { portraits: RawPortraits };
+    const mara = raw.portraits.speakers.find((s) => s.speaker === 'Mara Venn') as { talk: Record<string, string[]> };
+    mara.talk = { furious: ['talk1'], neutral: ['talk1', 'talk1'] };
+    expect(() => loadContent(raw)).toThrow(/Mara Venn has talk frames for "furious"[\s\S]*Mara Venn lists a "neutral" talk frame twice/);
+    const bad = rawContent() as ReturnType<typeof rawContent> & { portraits: RawPortraits };
+    (bad.portraits.speakers.find((s) => s.speaker === 'Mara Venn') as { talk: Record<string, string[]> }).talk = { neutral: ['open'] };
+    expect(() => loadContent(bad)).toThrow();
+  });
+
   it('rejects a speaker with no entry, an unknown expression, a duplicate and a bad portrait id', () => {
     const raw = rawContent() as ReturnType<typeof rawContent> & { portraits: RawPortraits };
     const ds = raw.dialogues as RawDialogue[];
@@ -117,7 +150,9 @@ describe('compiled portraits and scenes', () => {
   it('lists every cleaned portrait at 96x112 with alpha, and every scene at 480x270 opaque, as PixelLab candidates (the Ninth drawn by script)', () => {
     expect(build.errors).toEqual([]);
     const portraits = Object.entries(registry.portraits);
-    expect(portraits.length).toBe(109);
+    // 109 faces and 24 speaking frames (M7-WORLD-SPEAK-01: Mara, Brrk and PIP, two per expression).
+    expect(portraits.length).toBe(133);
+    expect(portraits.filter(([id]) => id.endsWith('.talk1') || id.endsWith('.talk2')).length).toBe(24);
     for (const [id, p] of portraits) {
       expect(p, id).toMatchObject({ file: `portraits/${id}.png`, width: 96, height: 112, source: 'pixellab', approval: 'candidate' });
       const raster = build.images.get(p.file)!;
@@ -139,11 +174,16 @@ describe('compiled portraits and scenes', () => {
 
 describe('PortraitBook', () => {
   const defs = new Map<string, PortraitDef>([
-    ['PIP', { speaker: 'PIP', portrait: 'portrait.ship-ai.pip', expressions: ['neutral', 'pleased', 'alarmed'], face: [48, 34], reason: null }],
-    ['Station', { speaker: 'Station', portrait: null, expressions: [], face: null, reason: 'a dock voice' }],
+    ['PIP', { speaker: 'PIP', portrait: 'portrait.ship-ai.pip', expressions: ['neutral', 'pleased', 'alarmed'], face: [48, 34], reason: null, talk: { neutral: ['talk1', 'talk2'], pleased: ['talk1', 'talk2'] } }],
+    ['Station', { speaker: 'Station', portrait: null, expressions: [], face: null, reason: 'a dock voice', talk: {} }],
   ]);
   const img = (file: string): RegistryImage => ({ file, width: 96, height: 112, source: 'pixellab', approval: 'candidate', hash: 'x' });
-  const book = new PortraitBook(defs, { 'portrait.ship-ai.pip.neutral': img('portraits/portrait.ship-ai.pip.neutral.png'), 'portrait.ship-ai.pip.pleased': img('portraits/portrait.ship-ai.pip.pleased.png'), 'portrait.ship-ai.pip.alarmed': img('https://example.invalid/x.png') });
+  const book = new PortraitBook(defs, {
+    'portrait.ship-ai.pip.neutral.talk1': img('portraits/portrait.ship-ai.pip.neutral.talk1.png'),
+    'portrait.ship-ai.pip.neutral.talk2': img('portraits/portrait.ship-ai.pip.neutral.talk2.png'),
+    // A talk frame of another size would jump the bust: left out.
+    'portrait.ship-ai.pip.pleased.talk1': { ...img('portraits/portrait.ship-ai.pip.pleased.talk1.png'), width: 64 },
+    'portrait.ship-ai.pip.neutral': img('portraits/portrait.ship-ai.pip.neutral.png'), 'portrait.ship-ai.pip.pleased': img('portraits/portrait.ship-ai.pip.pleased.png'), 'portrait.ship-ai.pip.alarmed': img('https://example.invalid/x.png') });
 
   it('shows the asked-for expression and falls back to neutral', () => {
     expect(book.art('PIP', 'pleased')).toMatchObject({ id: 'portrait.ship-ai.pip.pleased', src: 'assets/portraits/portrait.ship-ai.pip.pleased.png', expression: 'pleased' });
@@ -151,6 +191,17 @@ describe('PortraitBook', () => {
     expect(book.art('PIP', 'thinking')?.id).toBe('portrait.ship-ai.pip.neutral');
     // A registry path that leaves the asset directory is never loaded.
     expect(book.art('PIP', 'alarmed')?.id).toBe('portrait.ship-ai.pip.neutral');
+  });
+
+  it('lists the shown expression\'s speaking frames in cycle order, only those the build has (M7-WORLD-SPEAK-01)', () => {
+    expect(book.art('PIP')!.talk).toEqual([
+      { id: 'portrait.ship-ai.pip.neutral.talk1', src: 'assets/portraits/portrait.ship-ai.pip.neutral.talk1.png' },
+      { id: 'portrait.ship-ai.pip.neutral.talk2', src: 'assets/portraits/portrait.ship-ai.pip.neutral.talk2.png' },
+    ]);
+    // pleased's talk2 is missing and its talk1 is the wrong size: the face stays still.
+    expect(book.art('PIP', 'pleased')!.talk).toEqual([]);
+    // An expression falling back to neutral talks with neutral's frames.
+    expect(book.art('PIP', 'thinking')!.talk.map((t) => t.id)).toEqual(['portrait.ship-ai.pip.neutral.talk1', 'portrait.ship-ai.pip.neutral.talk2']);
   });
 
   it('has no face for unmapped speakers or "no portrait" voices, and says why', () => {

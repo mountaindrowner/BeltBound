@@ -18,6 +18,11 @@ export interface PortraitArt {
   /** Face centre in art pixels, for small crops. */
   readonly face: readonly [number, number];
   readonly expression: string;
+  /**
+   * The shown expression's speaking frames (M7-WORLD-SPEAK-01), in cycle order: talk1 (half open) first. Only frames
+   * the build has; empty keeps the face still while its speaker talks.
+   */
+  readonly talk: readonly { readonly id: string; readonly src: string }[];
 }
 
 /** Side of the square head crop used in lists and on the coach card, in CSS (= art) pixels. */
@@ -43,7 +48,12 @@ export class PortraitBook {
       const id = `${def.portrait}.${e}`;
       const img = this.images[id];
       if (!img || !isAssetPath(img.file)) continue;
-      return { id, src: this.base + img.file, width: img.width, height: img.height, face: def.face, expression: e };
+      const talk = (def.talk[e] ?? []).flatMap((frame) => {
+        const t = this.images[`${id}.${frame}`];
+        // A frame of another size would jump the bust; it is left out like a missing one.
+        return t && isAssetPath(t.file) && t.width === img.width && t.height === img.height ? [{ id: `${id}.${frame}`, src: this.base + t.file }] : [];
+      });
+      return { id, src: this.base + img.file, width: img.width, height: img.height, face: def.face, expression: e, talk };
     }
     return null;
   }

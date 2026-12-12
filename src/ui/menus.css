@@ -1710,6 +1710,45 @@
   background: none;
 }
 
+/* M7-WORLD-SPEAK-01: Reduce motion's speaking marker. The face does not move; three still level bars beside the
+   speaker's name, and a thin teal edge on the portrait, show while the line is being said. Nothing animates. */
+.dlg-speaking {
+  display: inline-flex;
+  flex: none;
+  align-items: flex-end;
+  gap: 2px;
+  height: 12px;
+}
+
+.dlg-speaking[hidden] {
+  display: none;
+}
+
+.dlg-speaking::before,
+.dlg-speaking::after,
+.dlg-speaking-bars {
+  content: '';
+  display: block;
+  width: 3px;
+  background: var(--teal-4);
+}
+
+.dlg-speaking::before {
+  height: 6px;
+}
+
+.dlg-speaking-bars {
+  height: 12px;
+}
+
+.dlg-speaking::after {
+  height: 8px;
+}
+
+.dlg-pic .portrait-frame.speaking {
+  box-shadow: 0 0 0 1px var(--teal-3);
+}
+
 .dialogue-frame .lines {
   display: grid;
   gap: 10px;

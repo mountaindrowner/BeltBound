@@ -12,6 +12,8 @@ import { monitorFor, MonitorScreen } from './monitor.ts';
 import { dockBackdrop, fitDockBackdrop } from './dock-backdrop.ts';
 import { IllustrationBook, speakerSpecies } from './illustrations.ts';
 import { portraitFull, type PortraitBook } from './portraits.ts';
+import { deliveryWindowMs, type VoiceState } from './speaking.ts';
+import { SpeakingPortrait } from './speaking-portrait.ts';
 import { pageNode, richText } from './rich-text.ts';
 import { frame, ico, twoPane, type TabItem } from './sheet.ts';
 import { stationBody, type StationTab } from './station.ts';
@@ -70,6 +72,11 @@ export interface MenuActions {
    * lines' first pages, M5-VOICE-03). Presentation only.
    */
   readonly speak: (voice: string | null, ahead: readonly string[]) => void;
+  /**
+   * What the voice channel is doing with a clip id (M7-WORLD-SPEAK-01): playing, still loading, or none (not asked,
+   * ended, dropped, voices off). The speaking portrait reads it; nothing else changes. Presentation only.
+   */
+  readonly voiceState: (voice: string) => VoiceState;
   /** The translator being smacked into life: its clunk (presentation only; the panel shakes itself). */
   readonly smack: () => void;
   /** The station terminal's hand controls (M7-PHYS-03-STAMP): play a control's cue (`ui.stamp`, `ui.lever`). Presentation only. */
@@ -204,6 +211,8 @@ export class Panels implements PanelHost {
   private joltUntil = 0;
   /** The ship's (or, docked, the station's) monitor around the sheet (M6-UI-CRT-01). */
   private readonly screen: MonitorScreen;
+  /** The speaker's face talking while their line is delivered (M7-WORLD-SPEAK-01): one shared timer for the panel. */
+  private readonly speech: SpeakingPortrait;
 
   constructor(game: Game, menu: MenuActions, notify: (text: string) => void, nav: NavActions, portraits: PortraitBook, sprite: (id: string) => RegistrySprite | null = () => null, art: IllustrationBook = new IllustrationBook(undefined, undefined)) {
     this.nav = nav;
@@ -214,6 +223,15 @@ export class Panels implements PanelHost {
     this.notifyFn = notify;
     this.spriteMeta = sprite;
     this.screen = new MonitorScreen(this.root);
+    this.speech = new SpeakingPortrait({
+      now: () => performance.now(),
+      voiceState: (clip) => this.menu.voiceState(clip),
+      reducedMotion: () => this.menu.reducedMotion(),
+      open: () => this.open.kind === 'dialogue' && !this.root.hidden,
+      visible: () => !document.hidden,
+    });
+    // Backgrounded, the face stops at once; back in front it picks up only if the line is still being said.
+    document.addEventListener('visibilitychange', () => this.speech.refresh());
     this.root.addEventListener('pointerdown', () => {
       this.pressing = true;
     });
@@ -591,6 +609,13 @@ export class Panels implements PanelHost {
   private endLine(): void {
     if (this.line?.timer != null) window.clearTimeout(this.line.timer);
     this.line = null;
+    this.speech.end();
+  }
+
+  /** A page of the line on screen starts being said (M7-WORLD-SPEAK-01): its speaker, its clip, its silent window. */
+  private deliver(view: NonNullable<ReturnType<typeof selectDialogue>>, page: number): void {
+    const shown = view.pages[Math.min(page, view.pages.length - 1)]!;
+    this.speech.begin({ key: `${view.dialogue}/${view.node}#${page}`, speaker: view.speaker, clip: view.pageVoices[page] ?? null, windowMs: deliveryWindowMs(pagePlainText(shown).length) });
   }
 
   /**
@@ -609,6 +634,7 @@ export class Panels implements PanelHost {
       window.setTimeout(() => this.root.classList.remove('jolt'), JOLT_MS);
     }
     this.menu.speak(view.pageVoices[0] ?? null, view.voices);
+    this.deliver(view, 0);
     if (view.fx === 'smack') this.menu.smack();
     const step = (): void => {
       const line = this.line;
@@ -619,6 +645,8 @@ export class Panels implements PanelHost {
         line.timer = null;
         const speech = this.root.querySelector<HTMLElement>('.dialogue-frame .speech');
         if (speech) this.showSpeech(speech, view, line.frame, line.page);
+        // The real words are up: a line with no clip gets its silent window from here.
+        if (line.frame >= view.glitchFrames.length) this.speech.restartWindow();
         step();
       }, GLITCH_FRAME_MS);
     };
@@ -659,6 +687,7 @@ export class Panels implements PanelHost {
     line.frame = view.glitchFrames.length;
     line.page++;
     this.menu.speak(view.pageVoices[line.page] ?? null, view.voices);
+    this.deliver(view, line.page);
     this.render();
     // Keep the keyboard where the reader was: on Continue while pages remain, else on the first reply.
     if (keyboard) this.root.querySelector<HTMLElement>('#btn-continue, .dialogue-frame [data-choice]:not([disabled])')?.focus();
@@ -702,6 +731,14 @@ export class Panels implements PanelHost {
         ),
       );
     }
+    // Pressing or keying a reply ends the line for the speaking face (M7-WORLD-SPEAK-01); the reply itself works as before.
+    const choosing = (e: Event): void => {
+      if ((e.target as Element | null)?.closest?.('[data-choice]:not([disabled])')) this.speech.choose();
+    };
+    choices.addEventListener('pointerdown', choosing);
+    choices.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') choosing(e);
+    });
     const speech = h('p', { class: lastPage ? 'speech' : 'speech more', 'aria-live': 'polite', 'data-page': String(line.page + 1), 'data-pages': String(view.pages.length) });
     // Tapping the text turns the page too (a big target; the Continue button is the visible one).
     if (!lastPage) speech.addEventListener('click', () => this.nextPage(view));
@@ -717,20 +754,26 @@ export class Panels implements PanelHost {
     } else if (this.dialogueShow === 'translate') {
       aside = h('div', { class: 'dlg-aside scroll', id: 'dialogue-translate' }, h('p', { class: 'note' }, 'Lines are shown as your translator renders them, and it reads alien lines aloud in its own voice (Settings: Voiced lines). Alien phrases you have learned, and where to find more, are in the Codex under Languages (ship menu).'));
     }
+    // Reduce motion's speaking marker beside the name (M7-WORLD-SPEAK-01): static, shown while the line is said.
+    const marker = h('span', { class: 'dlg-speaking', 'aria-hidden': 'true', title: 'Speaking', hidden: true }, h('span', { class: 'dlg-speaking-bars' }));
     const head = h(
       'header',
       { class: 'fr-head' },
-      h('div', { class: 'fr-title' }, ico('talk'), h('h2', {}, view.speaker)),
+      h('div', { class: 'fr-title' }, ico('talk'), h('h2', {}, view.speaker), marker),
       h('div', { class: 'fr-space' }),
       h('button', { type: 'button', class: 'fr-icon', id: 'btn-translate', 'aria-pressed': String(this.dialogueShow === 'translate'), 'aria-label': 'Translate', title: 'Translate', click: () => toggle('translate') }, ico('language', 24)),
       h('button', { type: 'button', class: 'fr-icon', id: 'btn-history', 'aria-pressed': String(this.dialogueShow === 'history'), 'aria-label': 'History of this conversation', title: 'History', click: () => toggle('history') }, ico('comms', 24)),
     );
-    return h(
+    const art = this.portraits.art(view.speaker, view.expression);
+    const pic = portraitFull(this.portraits, view.speaker, view.expression);
+    const sheet = h(
       'section',
       { class: 'frame dialogue-frame', 'aria-label': `Conversation with ${view.speaker}`, 'data-line': view.node },
       head,
-      h('div', { class: 'fr-body' }, h('div', { class: 'speaker' }, h('div', { class: 'dlg-pic' }, portraitFull(this.portraits, view.speaker, view.expression)), h('div', { class: 'lines scroll' }, aside, speech, choices))),
+      h('div', { class: 'fr-body' }, h('div', { class: 'speaker' }, h('div', { class: 'dlg-pic' }, pic), h('div', { class: 'lines scroll' }, aside, speech, choices))),
     );
+    this.speech.attach(art ? pic : null, art, view.speaker, marker);
+    return sheet;
   }
 }
 

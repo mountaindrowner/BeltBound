@@ -738,6 +738,11 @@ async function boot(): Promise<void> {
         audioEngine.preloadVoices(ahead.map(voiceFile));
         audioEngine.speak(voice === null ? null : voiceFile(voice));
       },
+      // The speaking portrait (M7-WORLD-SPEAK-01) asks whether a line's clip is playing, still loading, or done.
+      voiceState: (voice) => {
+        const file = voiceFile(voice);
+        return audioEngine.speaking === file ? 'playing' : audioEngine.voiceOn === file ? 'loading' : 'none';
+      },
       smack: () => audio.cue('comms.translator-smack'),
       // The monitor's opening clatter (M6-UI-CRT-01): the theme names a UI cue (content/monitors.json).
       monitorCue: (cue) => audio.cue(cue),

@@ -1655,6 +1655,12 @@ export interface PortraitDef {
   readonly face: readonly [number, number] | null;
   /** Why a speaker has no portrait (null when they have one). */
   readonly reason: string | null;
+  /**
+   * Speaking frames per expression (M7-WORLD-SPEAK-01): frame names (`talk1`-`talk3`) whose art is
+   * `<portrait>.<expression>.<frame>`. An expression not listed (or whose frames are missing from the build) stays
+   * still while its speaker talks. Presentation only.
+   */
+  readonly talk: Readonly<Record<string, readonly string[]>>;
 }
 
 /**
