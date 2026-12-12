@@ -454,6 +454,8 @@ export function targetInfo(target: TargetView): TargetInfoView {
   if (target.cradle !== undefined) lines.push({ icon: 'tow', text: target.cradle });
   // A Quor bell's scanner readout (M7-ALIEN-01): measured, and honest about what it cannot read.
   for (const l of target.chord ?? []) lines.push({ icon: 'scan', text: l });
+  // A wreck's own story (M7-WORLD-02), last: the salvage and the tow stay on top where the buttons are.
+  if (target.about !== undefined) lines.push({ icon: 'info', text: target.about });
   const codex = reading === undefined ? null : target.kind === 'creature' ? { tab: 'creatures' as const, id: reading.species } : target.kind === 'person' && reading.sentient ? { tab: 'peoples' as const, id: reading.species } : null;
   return { name: target.name, title: target.boss?.title ?? null, kind: target.kind, kindIcon: KIND_ICON[target.kind], kindLabel: kindLabel(target), sprite: target.sprite, hint, lines, codex, glyph: target.glyph ?? null };
 }

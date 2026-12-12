@@ -4,6 +4,7 @@ import { codeLabel, DEFAULT_BINDINGS, FIRE_ACTIONS, rebind, unbind, type AimMode
 import type { SoundSettings } from './panels.ts';
 import { ico, type IconName } from './sheet.ts';
 import { COMBAT_STYLES, STYLE_WORDS, styleLine, styleOption, type CombatStyle } from '../application/combat-styles.ts';
+import { CHATTER_LEVELS, CHATTER_WORDS, type ChatterLevel } from '../application/ambience.ts';
 
 /** The device settings the ship menu and the title screen share (sound, text size, mirror, motion, screen effects). */
 export interface DeviceSettings {
@@ -22,7 +23,18 @@ export interface DeviceSettings {
   readonly controls?: ControlSettings;
   /** The Haptics switch (M7-PHYS-02-HAPTICS): its own device setting, never tied to Reduce motion. */
   readonly haptics?: HapticsSettings;
+  /** Ambient chatter (M7-WORLD-02): Off, Fewer or Normal; overheard talk and radio captions, never anything required. */
+  readonly chatter?: ChatterSettings;
 }
+
+/** The Ambient chatter setting, kept in the browser's settings store by the app (never in the save). */
+export interface ChatterSettings {
+  readonly level: () => ChatterLevel;
+  readonly set: (level: ChatterLevel) => void;
+}
+
+/** The Ambient chatter row's words (narrative pass `narrative/passes/2026-12-12-dock-nine-living-words.md`). */
+export const CHATTER_ROW = 'Ambient chatter';
 
 /** The Haptics switch, kept in the browser's settings store by the app (never in the save). */
 export interface HapticsSettings {
@@ -182,6 +194,21 @@ function hapticsRow(hp: HapticsSettings, id: (inGame: string, title: string) => 
   return toggle(elId, HAPTICS_WORDS.row, 'ring', hp.on(), () => hp.toggle());
 }
 
+/** The Ambient chatter row: three choices in one segmented control, like Text size but each one tappable. */
+function chatterRow(c: ChatterSettings, id: (inGame: string, title: string) => string, rerender: () => void): HTMLElement {
+  const now = c.level();
+  return h(
+    'div',
+    { class: 'set-row' },
+    h('span', { class: 'set-name' }, ico('talk'), CHATTER_ROW),
+    h(
+      'div',
+      { class: 'seg-pick', role: 'radiogroup', 'aria-label': CHATTER_ROW, id: id('chatter', 'title-chatter') },
+      ...CHATTER_LEVELS.map((level) => h('button', { type: 'button', role: 'radio', class: level === now ? 'on' : '', 'aria-checked': String(level === now), 'data-chatter': level, click: () => { c.set(level); rerender(); } }, CHATTER_WORDS[level])),
+    ),
+  );
+}
+
 const TEXT_SIZES = ['Normal', 'Large', 'Largest'] as const;
 
 /**
@@ -212,6 +239,7 @@ export function settingsBody(s: DeviceSettings, scope: 'btn' | 'title', rerender
     slider('effects', 'Effects', 'sound'),
     slider('ambience', 'Ambience', 'sound'),
     slider('dialogue', 'Alien chatter', 'talk'),
+    ...(s.chatter ? [chatterRow(s.chatter, id, rerender)] : []),
     // M5-VOICE-01: the translator reads alien lines aloud; since M5-VOICE-03 every line is voiced. Subtitles carry every line with it off.
     toggle(id('btn-voices', 'title-voices'), 'Voiced lines', 'language', sound.voices, () => s.setSound({ ...s.sound(), voices: !s.sound().voices })),
     slider('voice', 'Voices', 'language'),

@@ -13,6 +13,7 @@ import { hullMonitorName } from './monitor.ts';
 import type { PanelHost } from './panels.ts';
 import { glyphText, itemPicture } from './art-pictures.ts';
 import { selectSim, selectSimCard, SIM_PIP, SIM_WORDS, type SimPanelView } from '../application/sim-view.ts';
+import { PORT_BOARD_WORDS, type ChatterLevel, type PortBoardView } from '../application/ambience.ts';
 import { pipClipFor, pipLines, pipVoiceBook } from '../application/pip-voice.ts';
 import type { SimResult, TrialFit } from '../domain/sim.ts';
 import { portraitFull, portraitSmall } from './portraits.ts';
@@ -722,6 +723,26 @@ function keeperPage(host: PanelHost): HTMLElement {
   return listDetail(list, detail, host.showDetail, () => host.toList());
 }
 
+const capital = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1);
+
+/**
+ * The port board (M7-WORLD-02, src/application/ambience.ts): this visit's notices and, unless Ambient chatter is off,
+ * one exchange overheard on the dock, labelled as overheard. Cards in the list column, not rows: nothing to tap, nothing
+ * that takes the focus, and the same words whether or not the player looks.
+ */
+function portBoardCards(board: PortBoardView, chatter: ChatterLevel): HTMLElement[] {
+  const out: HTMLElement[] = [listHead(PORT_BOARD_WORDS.head)];
+  if (board.notices.length === 0) out.push(note(PORT_BOARD_WORDS.empty));
+  for (const n of board.notices) out.push(h('div', { class: 'card board-notice', 'data-notice': n.id }, h('div', { class: 'board-title' }, n.title), h('div', { class: 'board-text' }, n.text), h('div', { class: 'sub' }, capital(n.by))));
+  if (board.overheard !== null && chatter !== 'off') {
+    out.push(
+      listHead(PORT_BOARD_WORDS.overheardHead),
+      h('div', { class: 'card overheard', 'data-overheard': board.overheard.id, 'aria-label': `${PORT_BOARD_WORDS.overheardNote} ${board.overheard.lines.map((l) => `${capital(l.role)}: ${l.text}`).join(' ')}` }, ...board.overheard.lines.map((l) => h('p', {}, h('b', {}, `${capital(l.role)}: `), l.text)), h('div', { class: 'sub' }, PORT_BOARD_WORDS.overheardNote)),
+    );
+  }
+  return out;
+}
+
 /**
  * The people of this sector (M5-UI-02 People tab): who they are and whether you have spoken. A conversation is
  * started in flight with TALK (the Talk command refuses while docked); Undock & go sets the course to them.
@@ -743,6 +764,8 @@ function peoplePage(host: PanelHost): HTMLElement {
     const heard = game.state.flags[`dialogue.done.${c.def!.dialogue}`] === true;
     list.push(listRow({ key: c.place.id, icon: portraitSmall(host.portraits, who, null, ''), label: c.place.name, sub: contactReadings(game.content, c.def!).map((r) => r.name).join(', '), badge: heard ? 'spoken' : 'new', badgeTone: heard ? null : 'gold', attrs: { 'data-person': c.place.id } }, focus === c.place.id, (k) => host.select(k)));
   }
+  const board = host.menu.portBoard?.() ?? null;
+  if (board !== null) list.push(...portBoardCards(board, host.menu.chatter?.level() ?? 'normal'));
   const c = contacts.find((x) => x.place.id === focus);
   let detail = detailPane({ icon: 'people', title: 'People', text: 'Contacts in this sector. Talk to them in flight: fly close and tap TALK.' });
   if (c) {

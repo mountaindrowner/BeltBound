@@ -118,7 +118,7 @@ export function selectSectorMap(content: Content, state: GameState, sectorId = s
       continue;
     }
     const stripped = state.flags[`salvaged.${l.id}`] === true;
-    places.push({ id: l.id, kind: l.kind, name: l.name, note: stripped ? 'Stripped' : l.salvage ? 'Salvage aboard' : l.description, x: l.x, y: l.y, radius: Math.max(14, l.collisionRadius) });
+    places.push({ id: l.id, kind: l.kind, name: l.name, note: stripped ? `Stripped · ${l.description}` : l.salvage ? 'Salvage aboard' : l.description, x: l.x, y: l.y, radius: Math.max(14, l.collisionRadius) });
   }
   // The pinned job's places (waypoints, the wreck to salvage, the rock to work), listed first so they are easy to find.
   missionMarkers(content, state, sectorId).forEach((m, i) => places.unshift({ id: `mission-marker.${i}`, kind: 'mission', name: m.label, note: `${content.missions.get(state.missions.pinned!)!.title} (pinned job)`, x: m.x, y: m.y, radius: 10 }));

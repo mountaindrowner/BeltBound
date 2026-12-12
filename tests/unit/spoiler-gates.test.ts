@@ -1,0 +1,146 @@
+import { readdirSync, readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import { HOLLOW_CLUE } from '../../src/application/event-news.ts';
+import { PORT_BOARD_WORDS } from '../../src/application/ambience.ts';
+import { pipLines } from '../../src/application/pip-voice.ts';
+import { bundledContent } from '../../src/content/bundled.ts';
+import { INTRO_BEATS } from '../../src/render/intro-script.ts';
+
+/**
+ * The spoiler gate (M7-WORLD-02; docs/design/living-world/AUTHOR_ONLY.md and CANON_LEDGER.md): the hidden history must
+ * not reach the player before the chapter that reveals it. This scans every shipped text the player can read (all
+ * content JSON strings, PIP's lines, the intro, the ambient words) for the author-only terms below, each with the
+ * earliest chapter it may appear in, and fails on any text that names one earlier.
+ *
+ * A text's chapter: a mission's own chapter; an ambient entry's gate (minChapter); a dialogue the earliest chapter of a
+ * mission that names it; everything else chapter 1 (the strictest, since a sector or codex line can be read at once).
+ *
+ * The term list is documented in docs/design/living-world/AMBIENCE_FORMAT.md ("Spoiler terms"). The patterns are built
+ * to miss ordinary words: "hearth" and "earthen" are not Earth, an alien people's own homeworld is not "the original
+ * homeworld", and seed trays and seed capsules are not seeded worlds. A real false positive goes into ALLOWED below
+ * with the reason; never weaken a pattern to get green.
+ */
+
+/** Never: the owner has not settled it (AUTHOR_ONLY "Still open"). */
+const OPEN = 99;
+
+interface Term {
+  readonly name: string;
+  readonly pattern: RegExp;
+  /** The earliest chapter the term may appear in. */
+  readonly chapter: number;
+}
+
+const SPOILER_TERMS: readonly Term[] = [
+  // The opening world is not Earth; Meridian was ancient humanity (Ch8 only).
+  { name: 'Earth', pattern: /\bearth(?:s|'s|ling|lings|ly|bound|born|side|-like)?\b/i, chapter: 8 },
+  { name: 'ancestry', pattern: /\bancest(?:or|ors|ral|ry|ries)\b/i, chapter: 8 },
+  { name: 'second humanity', pattern: /\bsecond\s+human(?:s|ity)?\b/i, chapter: 8 },
+  { name: 'the original homeworld', pattern: /\b(?:second|original|first|true|real|lost|old|human|humanity's)\s+home\s?worlds?\b/i, chapter: 8 },
+  { name: 'Meridian were human', pattern: /\bMeridian\b[^.!?\n]{0,60}\bhuman(?:s|ity)?\b|\bhuman(?:s|ity)?\b[^.!?\n]{0,60}\bMeridian\b/i, chapter: 8 },
+  // An ancient human text matches Meridian things (Ch3, a partial match only).
+  { name: 'ancient humans', pattern: /\bancient\s+human(?:s|ity|kind)?\b/i, chapter: 3 },
+  // Meridian seeded settlements (Ch6).
+  { name: 'seeded worlds', pattern: /\bseed(?:ed|ing|s)?\s+(?:\w+\s+){0,2}(?:worlds?|settlements?|planets?|colon(?:y|ies)|peoples?|humans?|humanity)\b|\b(?:worlds?|settlements?|planets?|colon(?:y|ies))\s+(?:\w+\s+){0,2}seeded\b/i, chapter: 6 },
+  // The cause of the collapse (Ch7): total control; the Hydra principle is never stated as a rule.
+  { name: 'total control', pattern: /\btotal\s+control\b|\bcontrol(?:led|ling)?\s+magic\s+completely\b/i, chapter: 7 },
+  { name: 'the Hydra principle', pattern: /\bhydra\b/i, chapter: 7 },
+  // The prophecy's words and nature are still open.
+  { name: 'prophecy', pattern: /\bprophe(?:cy|cies|t|ts|tic|sied|sy|sying)\b/i, chapter: OPEN },
+];
+
+/** Known, reviewed false positives: `where` (exact) and the term, with why it is not the hidden history. */
+const ALLOWED: readonly { readonly where: string; readonly term: string; readonly why: string }[] = [];
+
+interface Text {
+  readonly where: string;
+  readonly text: string;
+  readonly chapter: number;
+}
+
+const content = bundledContent();
+const read = (f: string): unknown => JSON.parse(readFileSync(`content/${f}`, 'utf8'));
+/** Keys that hold author notes or machine data, never shown. */
+const SKIP_KEYS = new Set(['note', 'notes', 'license', 'id', 'sprite', 'file', 'cue', 'speaker', 'portrait', 'next', 'key', 'flag']);
+
+function strings(o: unknown, where: string, chapter: number, out: Text[]): void {
+  if (typeof o === 'string') {
+    out.push({ where, text: o, chapter });
+    return;
+  }
+  if (Array.isArray(o)) {
+    o.forEach((v, i) => strings(v, `${where}[${i}]`, chapter, out));
+    return;
+  }
+  if (o === null || typeof o !== 'object') return;
+  for (const [k, v] of Object.entries(o)) if (!SKIP_KEYS.has(k)) strings(v, `${where}.${k}`, chapter, out);
+}
+
+/** The earliest chapter a dialogue can be heard in: the first mission that names it, else chapter 1. */
+function dialogueChapters(): Map<string, number> {
+  const out = new Map<string, number>();
+  for (const m of content.missions.values()) {
+    const named = JSON.stringify(m).match(/dialogue\.[a-z0-9.-]+/g) ?? [];
+    for (const d of named) out.set(d, Math.min(out.get(d) ?? Infinity, m.chapter));
+  }
+  return out;
+}
+
+function playerTexts(): Text[] {
+  const out: Text[] = [];
+  const dialogueChapter = dialogueChapters();
+  for (const f of readdirSync('content').filter((x) => x.endsWith('.json')).sort()) {
+    const data = read(f) as Record<string, unknown>;
+    if (f === 'missions.json') for (const m of (data as { missions: { id: string; chapter: number }[] }).missions) strings(m, `missions.json ${m.id}`, m.chapter, out);
+    else if (f === 'ambience.json') for (const e of (data as { entries: { id: string; gate?: { minChapter?: number } }[] }).entries) strings(e, `ambience.json ${e.id}`, e.gate?.minChapter ?? 1, out);
+    else strings(data, f, 1, out);
+  }
+  for (const f of readdirSync('content/dialogues').filter((x) => x.endsWith('.json')).sort()) {
+    const d = JSON.parse(readFileSync(`content/dialogues/${f}`, 'utf8')) as { id: string };
+    strings(d, `dialogues/${f}`, dialogueChapter.get(d.id) ?? 1, out);
+  }
+  for (const l of pipLines(content)) out.push({ where: `PIP ${l.id}`, text: l.text, chapter: 1 });
+  for (const b of INTRO_BEATS) out.push({ where: `intro ${b.id}`, text: `${b.kicker}\n${b.text}`, chapter: 1 });
+  for (const [k, v] of Object.entries(PORT_BOARD_WORDS)) out.push({ where: `port board ${k}`, text: v, chapter: 1 });
+  return out;
+}
+
+describe('spoiler gates', () => {
+  it('the patterns catch the hidden history and miss ordinary words', () => {
+    const hit = (s: string): string[] => SPOILER_TERMS.filter((t) => t.pattern.test(s)).map((t) => t.name);
+    expect(hit('They came from Earth.')).toEqual(['Earth']);
+    expect(hit("Earth's oceans")).toEqual(['Earth']);
+    expect(hit('our ancestors built it')).toEqual(['ancestry']);
+    expect(hit('Meridian seeded worlds across the Reach')).toEqual(['seeded worlds']);
+    expect(hit('the settlement was seeded')).toEqual(['seeded worlds']);
+    expect(hit('the second humanity')).toEqual(['second humanity']);
+    expect(hit('not our original homeworld')).toEqual(['the original homeworld']);
+    expect(hit('the Meridian were human all along')).toEqual(['Meridian were human']);
+    expect(hit('an ancient human text')).toEqual(['ancient humans']);
+    expect(hit('they wanted total control')).toEqual(['total control']);
+    expect(hit('the prophecy says')).toEqual(['prophecy']);
+    // Ordinary words stay clear.
+    for (const fine of ['A warm hearth in the galley.', 'Earthen jars of humstone dust.', 'The Klykk homeworld keeps its ledgers.', 'Seed trays. Eleven of them.', 'a seed capsule out there', 'seeds in a fruit', 'The Meridian Combine ran the gates.', 'You have control of the ship.', 'Heartwood panels', 'unearthed a pallet'])
+      expect(hit(fine), fine).toEqual([]);
+  });
+
+  it('no player-facing text names author-only history before its chapter', () => {
+    const texts = playerTexts();
+    expect(texts.length).toBeGreaterThan(3000);
+    const found: string[] = [];
+    for (const t of texts) {
+      for (const term of SPOILER_TERMS) {
+        if (t.chapter >= term.chapter || !term.pattern.test(t.text)) continue;
+        if (ALLOWED.some((a) => a.where === t.where && a.term === term.name)) continue;
+        found.push(`${t.where} (chapter ${t.chapter}): "${term.name}" before chapter ${term.chapter === OPEN ? 'OPEN' : term.chapter}`);
+      }
+    }
+    expect(found).toEqual([]);
+  });
+
+  it('the Hollow-17 clue (M1) stays a calibration reading: no history in it', () => {
+    for (const term of SPOILER_TERMS) expect(term.pattern.test(HOLLOW_CLUE.text), term.name).toBe(false);
+    expect(HOLLOW_CLUE.text).toMatch(/Calibration/);
+    expect(HOLLOW_CLUE.text).not.toMatch(/Meridian|magic|affinity|you did|captain/i);
+  });
+});

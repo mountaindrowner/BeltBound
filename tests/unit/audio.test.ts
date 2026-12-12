@@ -27,6 +27,8 @@ describe('audio manifest', () => {
     const asked = new Set([...sources.matchAll(/'((?:ui|ship|mining|combat|industry|explore|alien|faction|comms|mission|title|intro|hazard|creature|expedition|fauna|scan|vault|lab|spell|dock)\.[a-z-]+)'/g)].map((m) => m[1]!));
     // Content asks too: each monitor theme's opening cue (content/monitors.json, M6-UI-CRT-01) must exist.
     for (const t of content.monitors.themes.values()) asked.add(t.boot.cue);
+    // And each sector's signature sound pool (content/ambience.json, M7-WORLD-02).
+    for (const pool of content.ambience.sounds.values()) for (const id of pool.cues) asked.add(id);
     for (const id of asked) expect(cueIds.has(id), `${id} is asked for but not in content/audio.json`).toBe(true);
     // Chapter 6 sounds (batch M5-ART-04) ship ahead of the chapter 6 mechanics, which route them on their own
     // branch. TEMPORARY: this list must be empty once that branch is merged; an entry that is routed fails here.

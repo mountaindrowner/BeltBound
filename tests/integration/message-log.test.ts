@@ -212,9 +212,11 @@ describe('news from events (src/application/event-news.ts)', () => {
     const sold = log.find((m) => m.text.startsWith('Sold '))!;
     expect(sold).toMatchObject({ category: 'trade', station: dock.id, sector: DOCK_NINE });
     expect(sold.text).toMatch(/^Sold \d+ for [\d,]+ Cr/);
-    // Selling finishes the opening's first objective: its news is a mission's, told after the sale.
-    expect(log.map((m) => m.category)).toEqual(['trade', 'missions']);
-    expect(log[1]!.text).toMatch(/^Done: /);
+    // The berth hails first as the docking starts (M7-WORLD-02: Dock Nine traffic). Selling finishes the opening's
+    // first objective: its news is a mission's, told after the sale.
+    expect(log.map((m) => m.category)).toEqual(['system', 'trade', 'missions']);
+    expect(log[0]!.text).toMatch(/^Dock Nine traffic: /);
+    expect(log[2]!.text).toMatch(/^Done: /);
     expect(roundTrip(game.state).messageLog).toEqual(log);
     assertInvariants(content, game.state);
   });

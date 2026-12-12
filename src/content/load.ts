@@ -5,6 +5,7 @@ import { loadMonitors } from './monitors.ts';
 import { loadPilot } from './pilot.ts';
 import { loadRandomEncounters } from './random-encounters.ts';
 import { loadIllustrations } from './illustrations.ts';
+import { loadAmbience } from './ambience.ts';
 import { loadSigils, withSigilShops, withSockets } from './sigils.ts';
 import { enemyArcs, withHullArcs } from './hull-arcs.ts';
 import { withHullTurning } from './hull-turning.ts';
@@ -706,6 +707,8 @@ export interface RawContent {
   readonly hullTurning: unknown;
   /** content/sigils.json: sigil sockets by hull class and the sigils (M7-SIGILS-01; absent = no sockets). */
   readonly sigils?: unknown;
+  /** content/ambience.json: overheard talk, notices, radio and signature sounds by place (M7-WORLD-02; absent = none). */
+  readonly ambience?: unknown;
 }
 
 /** People, creatures and growths (masterplan v1.1 §3 and §10): `sentient` is the flag; `form` must agree with it. */
@@ -1469,6 +1472,7 @@ export function loadContent(raw: RawContent): Content {
   const pilot = loadPilot(raw.pilot, errors);
   const randomEncounters = loadRandomEncounters(raw.randomEncounters, sectors, systems, enemies, errors);
   const illustrations = loadIllustrations(raw.illustrations, { sectors, resources, species, languages, vaults }, errors);
+  const ambience = loadAmbience(raw.ambience, { sectors, missions, dialogues, expeditions, more: [scenarios, fauna] }, errors);
 
   // The Falserocks (M6-FAUNA-MIMIC): their gate mission and their first-meeting transmissions exist.
   const fr = fauna.falserocks;
@@ -1478,7 +1482,7 @@ export function loadContent(raw: RawContent): Content {
   }
   for (const [k, h] of hulls) hulls.set(k, withSockets(h, sigils, errors));
   if (errors.length > 0) throw new Error(`content validation failed:\n  ${errors.join('\n  ')}`);
-  return { resources, modules, hulls, sectors, dialogues, buildings, recipes, drones, enemies, contractTemplates, factions, fleet, languages, utterances, fluency, systems, systemLinks: systemsRaw.links, tutorialSteps, lessons, missions, supplies, newGame, portraits, scenarios, combat, bands, expeditions, shipyard, species, fauna, vaults, monitors, pilot, randomEncounters, illustrations, sigils };
+  return { resources, modules, hulls, sectors, dialogues, buildings, recipes, drones, enemies, contractTemplates, factions, fleet, languages, utterances, fluency, systems, systemLinks: systemsRaw.links, tutorialSteps, lessons, missions, supplies, newGame, portraits, scenarios, combat, bands, expeditions, shipyard, species, fauna, vaults, monitors, pilot, randomEncounters, illustrations, sigils, ambience };
 }
 
 const shipyardSchema = z.strictObject({

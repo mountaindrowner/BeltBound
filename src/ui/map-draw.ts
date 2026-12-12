@@ -87,7 +87,7 @@ function placeIcon(ctx: CanvasRenderingContext2D, p: Place, x: number, y: number
       break;
     case 'wreck':
     case 'ruin':
-      ctx.strokeStyle = p.note === 'Stripped' ? C.dim : C.violet;
+      ctx.strokeStyle = p.note.startsWith('Stripped') ? C.dim : C.violet;
       ctx.beginPath();
       ctx.moveTo(x - s, y - s);
       ctx.lineTo(x + s, y + s);
