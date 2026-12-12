@@ -347,6 +347,50 @@ export class Painter {
     }
   }
 
+  /**
+   * Draw something over what is already on the view through a 4x4 ordered dither mask: `amount` (0..1) of its pixels
+   * show, in the same 17 steps as `dither` (the intro's era morph, M7-INTRO-MONTAGE: the next era dissolves in over
+   * the last, paintings or live-drawn scenes alike). The drawing goes to one offscreen view-sized canvas with its own
+   * Painter (kept, so its cached drawings survive between frames), is masked there, then laid on. Returns what `draw`
+   * returns.
+   */
+  dissolve<T>(amount: number, draw: (p: Painter) => T): T {
+    const level = Math.max(0, Math.min(16, Math.round(amount * 16)));
+    const sub = this.layerPainter();
+    sub.ctx.clearRect(0, 0, sub.w, sub.h);
+    const out = draw(sub);
+    if (level === 0) return out;
+    if (level < 16) {
+      const mask = sub.pattern(level, '#000000');
+      sub.ctx.globalCompositeOperation = 'destination-in';
+      if (mask) sub.ctx.fillStyle = mask;
+      sub.ctx.fillRect(0, 0, sub.w, sub.h);
+      sub.ctx.globalCompositeOperation = 'source-over';
+    }
+    this.ctx.drawImage(sub.ctx.canvas, 0, 0);
+    return out;
+  }
+
+  private sub: Painter | null = null;
+
+  /** The offscreen Painter `dissolve` draws into, the size of this view. */
+  private layerPainter(): Painter {
+    if (!this.sub) {
+      const c = document.createElement('canvas');
+      const g = c.getContext('2d')!;
+      this.sub = new Painter(g, this.assets);
+    }
+    const c = this.sub.ctx.canvas;
+    if (c.width !== this.w || c.height !== this.h) {
+      c.width = this.w;
+      c.height = this.h;
+    }
+    this.sub.ctx.imageSmoothingEnabled = false;
+    this.sub.w = this.w;
+    this.sub.h = this.h;
+    return this.sub;
+  }
+
   /** A bespoke scene image centred in the view; true when drawn. */
   scene(id: string, dx = 0, dy = 0): boolean {
     const img = this.assets.scenes.get(id);

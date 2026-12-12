@@ -21,14 +21,17 @@ import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { chromium, type Browser, type Page } from 'playwright';
 import { Raster } from '../art/lib/raster.ts';
+import { INTRO_BEATS } from '../../src/render/intro-script.ts';
 
 const ROOT = resolve(import.meta.dirname, '../..');
 const OUT = resolve(process.argv[2] ?? join(ROOT, 'docs/testing/evidence/magitech-r2b-intro'));
 const PORT = Number(process.env['QA_PORT'] ?? 4195);
 if (!Number.isInteger(PORT) || PORT < 1024 || PORT > 65535) throw new Error(`QA_PORT must be a port number, got ${process.env['QA_PORT']}`);
 const BASE = `http://127.0.0.1:${PORT}/`;
-/** Beats with ships (0-based, as `data-intro-beat`): Meridian, rim, transit, void. */
+/** Beats with ships (0-based from slide 01; `data-intro-beat` minus FIRST): Meridian, rim, transit, void. */
 const BEATS: Readonly<Record<number, string>> = { 1: 'meridian', 2: 'rim', 3: 'transit', 4: 'void' };
+/** Where slide 01 sits: the history montage (M7-INTRO-MONTAGE) plays first and is tapped through. */
+const FIRST = INTRO_BEATS.findIndex((b) => b.id === 'scene.intro.01-reach');
 
 if (!existsSync(join(ROOT, 'dist/index.html'))) throw new Error('dist is missing; run `npm run build` first');
 mkdirSync(OUT, { recursive: true });
@@ -154,7 +157,7 @@ async function run(browser: Browser, view: View, pass: 'bespoke' | 'procedural',
       await page.waitForTimeout(150);
       continue;
     }
-    const n = Number(beat);
+    const n = Number(beat) - FIRST;
     if (n > 4) break;
     if (seen.has(beat)) {
       await page.waitForTimeout(150);
