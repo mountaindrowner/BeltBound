@@ -24,6 +24,7 @@ import { buildShipAnim } from './ship-anim.ts';
 import { signatureMagic } from './magitech.ts';
 import { buildShipLife, readLifeManifests, type LifeBuild } from './ship-life.ts';
 import { readTalkFrames, talkFrameBase, talkFrameProblems } from './talk-frames.ts';
+import { deriveMotionLayer, MOTION_LAYERS, motionLayerId, type PaintedScene } from '../../../src/render/painted-motion.ts';
 
 export const REPO_ROOT = resolve(import.meta.dirname, '../../..');
 export const ART_ROOT = join(REPO_ROOT, 'art');
@@ -518,6 +519,7 @@ export function buildArt(): ArtBuild {
   const files = new Map<string, Uint8Array>();
   const bespoke = compileBespoke(errors, images, hashes, files);
   compileScriptScenes(palette, errors, images, hashes, bespoke.scenes);
+  compilePaintedMotion(palette, errors, images, hashes, bespoke.scenes);
 
   const registry: AssetRegistry = {
     registryVersion: 1,
@@ -687,6 +689,42 @@ function compileScriptScenes(palette: Palette, errors: string[], images: Map<str
     images.set(file, raster);
     hashes[id] = raster.hash();
     scenes[id] = { file, width: raster.width, height: raster.height, source: 'script', approval: provenance?.approval ?? 'candidate', hash: hashes[id]! };
+  }
+}
+
+/** The provenance line that names the motion layers' tool, required on a painting that has motion layers. */
+const MOTION_TOOL = 'src/render/painted-motion.ts';
+
+/**
+ * Motion layers cut from the montage paintings (M7-INTRO-MONTAGE-2): derived from each compiled painting's own pixels
+ * by `deriveMotionLayer` (deterministic, no hand edits) and served beside it as `scenes/<scene>.<kind>.<name>.png`,
+ * hashed like the painting. A painting that is not compiled gets none (the intro then draws the live stand-in). Tints
+ * must be palette colours; every layer must catch some pixels; the painting's provenance must name the tool.
+ */
+function compilePaintedMotion(palette: Palette, errors: string[], images: Map<string, Raster>, hashes: Record<string, string>, scenes: Record<string, RegistryImage>): void {
+  const allowed = new Set(Object.values(palette.data.ramps).flat().map((hex) => hex.toUpperCase()));
+  for (const [scene, layers] of Object.entries(MOTION_LAYERS) as [PaintedScene, (typeof MOTION_LAYERS)[PaintedScene]][]) {
+    const base = scenes[scene];
+    const painting = base ? images.get(base.file) : undefined;
+    if (!base || !painting) continue;
+    const provenance = readFileSync(join(ART_ROOT, 'provenance', `${scene}.md`), 'utf8');
+    if (!provenance.includes(MOTION_TOOL)) errors.push(`${scene}: has motion layers, so art/provenance/${scene}.md must name ${MOTION_TOOL}`);
+    for (const layer of layers) {
+      const id = motionLayerId(scene, layer);
+      const [x, y, w, h] = layer.rect;
+      if (x < 0 || y < 0 || w < 1 || h < 1 || x + w > painting.width || y + h > painting.height) errors.push(`${id}: rectangle ${layer.rect.join(',')} is outside the painting`);
+      if (layer.kind === 'tint' && !allowed.has(layer.colour.toUpperCase())) errors.push(`${id}: colour ${layer.colour} is not in ${palette.data.id}`);
+      const derived = deriveMotionLayer(painting, layer);
+      const raster = new Raster(derived.width, derived.height);
+      raster.data.set(derived.data);
+      let shown = 0;
+      for (let yy = 0; yy < derived.height; yy++) for (let xx = layer.kind === 'cut' ? w : 0; xx < derived.width; xx++) if (raster.alpha(xx, yy) > 0) shown++;
+      if (shown < (layer.kind === 'cut' ? 4 : 1)) errors.push(`${id}: catches ${shown} pixels of the painting`);
+      const file = `scenes/${id}.png`;
+      images.set(file, raster);
+      hashes[id] = raster.hash();
+      scenes[id] = { file, width: raster.width, height: raster.height, source: base.source, approval: base.approval, hash: hashes[id]! };
+    }
   }
 }
 

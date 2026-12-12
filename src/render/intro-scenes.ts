@@ -1,6 +1,7 @@
 import type { Painter } from './cinematic.ts';
 import { drawHistory, isHistoryScene } from './intro-history.ts';
 import { drawPiece, type IntroFlier } from './intro-magic.ts';
+import { paintedMotion } from './intro-painted.ts';
 import { CALLOUT_MS, GATE_FAILS_MS, STAMP_MS } from './intro-script.ts';
 
 /**
@@ -152,16 +153,19 @@ interface Placed {
 /**
  * Per-scene framing for the bespoke images (M5-ART-01). `dy` moves the image up or down from centre (the
  * transit Kestrel is lifted clear of the text plate); `backdrop: 'dark'` frames an interior with plain dark
- * instead of the starfield. Images taller than the view drift through their overflow over the beat.
+ * instead of the starfield. Images taller than the view drift through their overflow over the beat, unless `top`
+ * holds them still with their top edge at the view's top.
  */
-const FRAMING: Readonly<Record<string, { readonly dy?: number; readonly backdrop?: 'space' | 'dark' }>> = {
+const FRAMING: Readonly<Record<string, { readonly dy?: number; readonly backdrop?: 'space' | 'dark'; readonly top?: boolean }>> = {
   'scene.intro.04-transit': { dy: -36 },
   'scene.intro.05-void': { backdrop: 'dark' },
-  // The montage (M7-INTRO-MONTAGE): no paintings yet; when they land, the homeworld scenes and the workshop are framed
-  // in plain dark (a landscape's edge never meets space), first contact by the starfield it tilts up into.
-  'scene.intro.h1-homeworld': { backdrop: 'dark' },
-  'scene.intro.h2-workshops': { backdrop: 'dark' },
-  'scene.intro.h4-neighbours': { backdrop: 'dark' },
+  // The montage paintings (M7-INTRO-MONTAGE-2): framed in plain dark (a landscape's edge never meets space) and held
+  // still, top edge up, so h1, h2 and h3 line up to the pixel through the dissolves and the tower's roof point and
+  // the chimneys stay in view; the text plate covers only fields or the bench. Their motion is the cinemagraph parts.
+  'scene.intro.h1-homeworld': { backdrop: 'dark', top: true },
+  'scene.intro.h2-workshops': { backdrop: 'dark', top: true },
+  'scene.intro.h3-contact': { backdrop: 'dark', top: true },
+  'scene.intro.h4-neighbours': { backdrop: 'dark', top: true },
 };
 
 /** Bespoke art when the pipeline has it: the image framed by the starfield (or dark), dithered edges, an optional parallax foreground. */
@@ -173,7 +177,7 @@ function bespoke(p: Painter, id: string, set: string, c: SceneClock): Placed | n
   else space(p, set, c.progress * 20, 0, c.t, c.reduced);
   // A slow vertical drift through whatever the view cannot show (none on screens taller than the art).
   const overflow = Math.max(0, img.height - p.h);
-  const pan = Math.round(lerp(overflow / 2, -overflow / 2, c.reduced ? 0.5 : c.progress));
+  const pan = framing.top ? overflow / 2 : Math.round(lerp(overflow / 2, -overflow / 2, c.reduced ? 0.5 : c.progress));
   const dy = (framing.dy ?? 0) + pan;
   p.scene(id, 0, dy);
   const x0 = Math.round((p.w - img.width) / 2);
@@ -342,11 +346,12 @@ export function drawBeat(p: Painter, id: string, c: SceneClock, chart: ReachChar
   const placed = id === 'scene.intro.06-pip' ? null : bespoke(p, id, set, c);
   if (placed) {
     paintedPiece(p, id, placed, c);
+    paintedMotion(p, id, placed, c);
     if (id === 'scene.intro.02-meridian') gateFailsOver(p, placed, c);
     if (id === 'scene.intro.04-transit') return transitCallouts(p, placed, c);
     return id === 'scene.intro.05-void' ? voidStamp(c) : [];
   }
-  // The public-history montage's live-drawn stand-ins (src/render/intro-history.ts) until owner-approved paintings exist.
+  // The public-history montage's live-drawn scenes (src/render/intro-history.ts): the fallback when a painting is missing.
   if (isHistoryScene(id)) {
     drawHistory(p, id, c);
     return [];

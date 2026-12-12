@@ -300,7 +300,8 @@ export interface RegistryBackground {
 /**
  * A bespoke image compiled from a cleaned candidate (art/pixellab/clean) rather than a recipe:
  * dialogue portraits (96x112, hard alpha) and story scenes (480x270, opaque). `file` is relative
- * to the runtime asset directory.
+ * to the runtime asset directory. Among the scenes, `<scene>.cut.<name>` and `<scene>.tint.<name>` are a montage
+ * painting's motion layers (M7-INTRO-MONTAGE-2, src/render/painted-motion.ts): smaller, cut from the painting.
  */
 export interface RegistryImage {
   readonly file: string;
