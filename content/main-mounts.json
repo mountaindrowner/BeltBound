@@ -342,11 +342,11 @@
     },
     "hull.morrow.murmur": {
       "spine": 0,
-      "middle": [-8, 4],
+      "middle": [-9, 7],
       "mounts": [
         {
           "id": "main-1",
-          "at": [0, 1],
+          "at": [0, -1],
           "seat": {
             "on": "top",
             "hand": "centre"
@@ -357,7 +357,7 @@
         }
       ],
       "remarks": [
-        "main-1 at 0,1, 2 px from its target row -1: clean, in the middle section"
+        "main-1 at 0,-1, 0 px from its target row -1: clean, in the middle section"
       ]
     },
     "hull.pelagi.manta": {

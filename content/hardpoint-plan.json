@@ -1983,27 +1983,26 @@
       "mirrorScore": 1,
       "symmetric": true,
       "extent": {
-        "top": -17,
-        "bottom": 13,
-        "halfWidth": 23
+        "top": -22,
+        "bottom": 20,
+        "halfWidth": 29
       },
       "guns": [
         {
           "id": "weapon-1",
           "what": "gun",
-          "at": [0, -9],
+          "at": [0, -18],
           "mount": "fixed",
-          "marked": [0, -5],
+          "marked": [0, -14],
           "placed": "centre",
           "moved": 0,
-          "solidity": 0.625,
+          "solidity": 0.844,
           "seat": {
             "on": "fore",
-            "hand": "centre",
-            "plate": "tip"
+            "hand": "centre"
           },
           "seated": {
-            "from": [0, -5],
+            "from": [0, -14],
             "moved": 4,
             "shift": 2.5,
             "align": "axis"
@@ -2013,7 +2012,7 @@
       "mining": [],
       "extras": [],
       "remarks": [
-        "weapon-1 (fixed) seated on a forward face (axis) 2.5 px from its hardpoint 0,-5; hinge at 0,-9"
+        "weapon-1 (fixed) seated on a forward face (axis) 2.5 px from its hardpoint 0,-14; hinge at 0,-18"
       ]
     },
     {

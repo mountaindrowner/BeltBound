@@ -2,8 +2,8 @@
   "hull": "hull.morrow.murmur",
   "name": "Murmur",
   "cellPx": 7,
-  "note": "Agent's mark (M7-ROSTER-02, 2026-12-11), from the roster paper: one fixed gun at the nose, on the snout between the horns; the main gun is added by tools/art/main-mounts.ts. Candidate until the owner marks it.",
+  "note": "Agent's mark (M7-ROSTER-02, 2026-12-11), from the roster paper: one fixed gun at the nose, on the snout between the horns; the main gun is added by tools/art/main-mounts.ts. M7-ROSTER-03 (2026-12-11): moved with the redraw (58x42, pivot 29,22) to the new snout's front, 2 px inside its tip, so it stays a fixed nose gun and the main gun stays on the keel deck. Candidate until the owner marks it.",
   "cells": [
-    { "cx": 3, "cy": 1, "what": "gun", "at": [0, -5] }
+    { "cx": 4, "cy": 1, "what": "gun", "at": [0, -14] }
   ]
 }

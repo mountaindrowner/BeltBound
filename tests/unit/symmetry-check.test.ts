@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -63,5 +64,45 @@ describe('symmetry check (M7-ROSTER-03-BELL)', () => {
     const r = checkSymmetry(rasterizeRecipe(recipe, palette), palette.data.ramps);
     expect(r.issues).toEqual([]);
     expect(r.pairs).toBeGreaterThan(600);
+  });
+});
+
+/**
+ * M7-ROSTER-03-MURMUR (owner, 2026-12-11: "the bird one, it's like not symmetrical at all"): the redrawn Murmur, lit from
+ * straight above, is an exact mirror; only the ward stone, which the Magitech layer lights from the upper-left, differs
+ * from its mirror, and by one tone. The rejected drawing (06e1acf) fails the same check.
+ */
+describe('the redrawn Murmur (M7-ROSTER-03-MURMUR)', () => {
+  const root = join(import.meta.dirname, '../..');
+  const palette = Palette.load(join(root, 'art/style/palette.json'));
+  const compile = (text: string) => rasterizeRecipe(spriteRecipeSchema.parse(JSON.parse(text)), palette);
+  const sprite = compile(readFileSync(join(root, 'art/recipes/hulls/murmur.json'), 'utf8'));
+
+  it('passes as compiled, mask and colour', () => {
+    const r = checkSymmetry(sprite, palette.data.ramps);
+    expect(r.issues).toEqual([]);
+    expect(r.pairs).toBeGreaterThan(600);
+  });
+
+  it('differs from its mirror only in the ward stone (x 27..30, y 34..38), within one tone', () => {
+    const r = checkSymmetry(sprite, palette.data.ramps, 0);
+    expect(r.issues.length).toBeLessThanOrEqual(4);
+    for (const i of r.issues) {
+      expect(i.kind).toBe('colour');
+      expect(i.x).toBeGreaterThanOrEqual(27);
+      expect(i.x).toBeLessThanOrEqual(30);
+      expect(i.y).toBeGreaterThanOrEqual(34);
+      expect(i.y).toBeLessThanOrEqual(38);
+    }
+  });
+
+  it('was not symmetric before the redraw (the rejected drawing at 06e1acf)', () => {
+    let old: string;
+    try {
+      old = execFileSync('git', ['-C', root, 'show', '06e1acf:art/recipes/hulls/murmur.json'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
+    } catch {
+      return; // a shallow checkout without that commit: nothing to compare
+    }
+    expect(checkSymmetry(compile(old), palette.data.ramps).ok).toBe(false);
   });
 });
