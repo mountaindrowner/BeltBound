@@ -3702,12 +3702,12 @@
         {
           "id": "mining-1",
           "type": "mining",
-          "at": [-2, -12]
+          "at": [-2, -15]
         },
         {
           "id": "mining-2",
           "type": "mining",
-          "at": [2, -12]
+          "at": [2, -15]
         },
         {
           "id": "utility-1",

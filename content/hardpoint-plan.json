@@ -2150,29 +2150,29 @@
       "mirrorScore": 1,
       "symmetric": true,
       "extent": {
-        "top": -24,
-        "bottom": 21,
-        "halfWidth": 14
+        "top": -26,
+        "bottom": 22,
+        "halfWidth": 24
       },
       "guns": [],
       "mining": [
         {
           "id": "mining-1",
           "what": "mining",
-          "at": [-2, -12],
-          "marked": [-2, -12],
+          "at": [-2, -15],
+          "marked": [-2, -15],
           "placed": "pair",
           "moved": 0,
-          "solidity": 0.609
+          "solidity": 0.828
         },
         {
           "id": "mining-2",
           "what": "mining",
-          "at": [2, -12],
-          "marked": [2, -12],
+          "at": [2, -15],
+          "marked": [2, -15],
           "placed": "pair",
           "moved": 0,
-          "solidity": 0.609
+          "solidity": 0.828
         }
       ],
       "extras": [],

@@ -1,146 +1,136 @@
 /**
- * node tools/art/symmetry-check.ts [recipe-or-id ...] [--steps N]
+ * node tools/art/symmetry-check.ts <recipe id | recipe.json> [more ...] [--max-step N]
  *
- * M7-ROSTER-03 (owner, 2026-12-11: "they're not symmetrical in some ways ... the bird one, it's like not symmetrical at
- * all"): checks that a hull is an exact mirror about its vertical centre line, as drawn (shaded rows, outline and the
- * Magitech layer, i.e. the sprite the game packs). Two rules:
- * - the opaque mask is an exact mirror: pixel (x, y) is opaque exactly when (w - 1 - x, y) is;
- * - each mirrored pair is the same colour, or two tones of the same palette ramp at most `steps` apart (default 1:
- *   light may make one side a step lighter on a broad face, never move, add or remove a detail).
- * It prints every failing pair and how many pairs differ by a tone, and exits 1 on any failure.
- *
- * Arguments are hull recipe paths (art/recipes/hulls/x.json) or sprite ids (hull.morrow.murmur); with none it checks the
- * Murmur. Self-contained: the check itself (`checkSymmetry`) takes plain RGBA data and a colour table, so tests can feed
- * it synthetic rasters. Read-only.
+ * Mirror-symmetry check for a sprite drawn as an exact mirror about its vertical centre line (M7-ROSTER-03-BELL; owner,
+ * 2026-12-11: "they're not symmetrical in some ways"). It compiles each recipe exactly as `art:compile` does (shaded
+ * rows, outline, Magitech layer) and checks every pixel against its mirror image (x and width - 1 - x):
+ * - **mask:** the opaque pixels are an exact mirror (both opaque or both transparent);
+ * - **colour:** each mirrored pair is the same colour, or two tones of the same palette ramp at most `--max-step`
+ *   (default 1) apart, which is the most the upper-left light may change between the two sides.
+ * An odd width's middle column is its own mirror. Prints the counts and the first failing pairs; exits 1 on a failure.
+ * Read-only. Self-contained on purpose (only the shared recipe compiler and palette are imported).
  */
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, resolve } from 'node:path';
+import { Palette } from './lib/palette.ts';
+import { rasterizeRecipe, spriteRecipeSchema } from './lib/sprite-recipe.ts';
 
-/** RGBA pixels, row-major, 4 bytes a pixel (the shape of tools/art/lib/raster.ts Raster). */
-export interface Pixels {
+export interface SymmetryImage {
   readonly width: number;
   readonly height: number;
-  readonly data: Uint8Array;
+  /** RGBA, row-major. */
+  readonly data: ArrayLike<number>;
 }
-
-/** Where a colour sits in the palette: every (ramp, tone) it appears as. */
-export type ColourTable = ReadonlyMap<number, readonly { readonly ramp: string; readonly tone: number }[]>;
 
 export interface SymmetryIssue {
   readonly kind: 'mask' | 'colour';
+  /** The left pixel of the pair and its mirror column. */
   readonly x: number;
   readonly y: number;
-  readonly mirrorX: number;
-  readonly detail: string;
+  readonly mx: number;
+  readonly left: string;
+  readonly right: string;
 }
 
 export interface SymmetryReport {
-  readonly ok: boolean;
+  /** Mirrored pairs where both pixels are opaque. */
   readonly pairs: number;
-  /** Mirrored opaque pairs that are not the same colour but are within the allowed ramp steps. */
+  readonly exact: number;
+  /** Pairs within `maxStep` tones of one ramp but not the same colour. */
   readonly stepped: number;
   readonly issues: readonly SymmetryIssue[];
+  readonly ok: boolean;
 }
 
-const rgbAt = (p: Pixels, x: number, y: number): number => {
-  const i = (y * p.width + x) * 4;
-  return (p.data[i]! << 16) | (p.data[i + 1]! << 8) | p.data[i + 2]!;
-};
-const alphaAt = (p: Pixels, x: number, y: number): number => p.data[(y * p.width + x) * 4 + 3]!;
-const hex = (c: number): string => `#${c.toString(16).padStart(6, '0').toUpperCase()}`;
+const hexAt = (d: ArrayLike<number>, i: number): string => (d[i + 3] === 0 ? 'none' : `#${[d[i]!, d[i + 1]!, d[i + 2]!].map((v) => v.toString(16).padStart(2, '0')).join('').toUpperCase()}`);
 
-/** A colour table from a palette file's `ramps` ({ name: ["#RRGGBB", ...] }). */
-export function colourTable(ramps: Readonly<Record<string, readonly string[]>>): ColourTable {
-  const out = new Map<number, { ramp: string; tone: number }[]>();
-  for (const [ramp, tones] of Object.entries(ramps)) {
-    tones.forEach((h, tone) => {
-      const c = parseInt(h.slice(1, 7), 16);
-      const list = out.get(c) ?? [];
-      list.push({ ramp, tone });
-      out.set(c, list);
+/** Every (ramp, tone) a colour appears as (a colour may sit in more than one ramp). */
+export function rampIndex(ramps: Readonly<Record<string, readonly string[]>>): Map<string, [string, number][]> {
+  const out = new Map<string, [string, number][]>();
+  for (const [name, list] of Object.entries(ramps)) {
+    list.forEach((hex, tone) => {
+      const at = out.get(hex.toUpperCase()) ?? [];
+      at.push([name, tone]);
+      out.set(hex.toUpperCase(), at);
     });
   }
   return out;
 }
 
-/** Fewest tone steps between two colours on a shared ramp, or null when they share no ramp. */
-export function rampSteps(a: number, b: number, table: ColourTable): number | null {
-  if (a === b) return 0;
-  let best: number | null = null;
-  for (const p of table.get(a) ?? []) {
-    for (const q of table.get(b) ?? []) {
-      if (p.ramp !== q.ramp) continue;
-      const d = Math.abs(p.tone - q.tone);
-      if (best === null || d < best) best = d;
-    }
-  }
-  return best;
+/** True when two colours are tones of one ramp at most `maxStep` apart. */
+function nearTones(index: ReadonlyMap<string, [string, number][]>, a: string, b: string, maxStep: number): boolean {
+  for (const [ra, ta] of index.get(a) ?? []) for (const [rb, tb] of index.get(b) ?? []) if (ra === rb && Math.abs(ta - tb) <= maxStep) return true;
+  return false;
 }
 
-/** Check mirror symmetry about the vertical centre line (column x mirrors to width - 1 - x). */
-export function checkSymmetry(p: Pixels, table: ColourTable, steps = 1): SymmetryReport {
+export function checkSymmetry(img: SymmetryImage, ramps: Readonly<Record<string, readonly string[]>>, maxStep = 1): SymmetryReport {
+  const index = rampIndex(ramps);
   const issues: SymmetryIssue[] = [];
   let pairs = 0;
+  let exact = 0;
   let stepped = 0;
-  const half = Math.ceil(p.width / 2);
-  for (let y = 0; y < p.height; y++) {
-    for (let x = 0; x < half; x++) {
-      const mx = p.width - 1 - x;
-      const a = alphaAt(p, x, y) !== 0;
-      const b = alphaAt(p, mx, y) !== 0;
-      if (a !== b) {
-        issues.push({ kind: 'mask', x, y, mirrorX: mx, detail: `opaque on the ${a ? 'left' : 'right'} only` });
+  for (let y = 0; y < img.height; y++) {
+    for (let x = 0; x < Math.floor(img.width / 2); x++) {
+      const mx = img.width - 1 - x;
+      const left = hexAt(img.data, (y * img.width + x) * 4);
+      const right = hexAt(img.data, (y * img.width + mx) * 4);
+      if ((left === 'none') !== (right === 'none')) {
+        issues.push({ kind: 'mask', x, y, mx, left, right });
         continue;
       }
-      if (!a || mx === x) continue;
+      if (left === 'none') continue;
       pairs++;
-      const ca = rgbAt(p, x, y);
-      const cb = rgbAt(p, mx, y);
-      if (ca === cb) continue;
-      const d = rampSteps(ca, cb, table);
-      if (d !== null && d <= steps) {
-        stepped++;
-        continue;
-      }
-      issues.push({ kind: 'colour', x, y, mirrorX: mx, detail: `${hex(ca)} vs ${hex(cb)}: ${d === null ? 'different ramps' : `${d} ramp steps apart`}` });
+      if (left === right) exact++;
+      else if (nearTones(index, left, right, maxStep)) stepped++;
+      else issues.push({ kind: 'colour', x, y, mx, left, right });
     }
   }
-  return { ok: issues.length === 0, pairs, stepped, issues };
+  return { pairs, exact, stepped, issues, ok: issues.length === 0 };
 }
 
-/** One line per issue, then a summary. */
-export function formatReport(name: string, r: SymmetryReport): string {
-  const lines = r.issues.slice(0, 40).map((i) => `  ${i.kind} (${i.x},${i.y}) / (${i.mirrorX},${i.y}): ${i.detail}`);
-  if (r.issues.length > 40) lines.push(`  ... and ${r.issues.length - 40} more`);
-  lines.push(`${name}: ${r.ok ? 'symmetric' : 'NOT symmetric'}; ${r.pairs} mirrored pairs, ${r.stepped} a tone apart, ${r.issues.length} failing`);
-  return lines.join('\n');
-}
-
-async function main(): Promise<void> {
-  const root = resolve(import.meta.dirname, '../..');
-  const { Palette } = await import('./lib/palette.ts');
-  const { rasterizeRecipe, spriteRecipeSchema } = await import('./lib/sprite-recipe.ts');
-  const args = process.argv.slice(2);
-  const si = args.indexOf('--steps');
-  const steps = si >= 0 ? Number(args.splice(si, 2)[1]) : 1;
-  if (!Number.isInteger(steps) || steps < 0) throw new Error('--steps takes a whole number');
-  const palettePath = join(root, 'art/style/palette.json');
-  const palette = Palette.load(palettePath);
-  const table = colourTable((JSON.parse(readFileSync(palettePath, 'utf8')) as { ramps: Record<string, string[]> }).ramps);
-  const hullDir = join(root, 'art/recipes/hulls');
-  const byId = (id: string): string => {
-    for (const f of readdirSync(hullDir)) if (f.endsWith('.json') && (JSON.parse(readFileSync(join(hullDir, f), 'utf8')) as { id: string }).id === id) return join(hullDir, f);
-    throw new Error(`no hull recipe with id ${id}`);
+function findRecipe(root: string, id: string): string | null {
+  const walk = (dir: string): string | null => {
+    for (const name of readdirSync(dir).sort()) {
+      const path = join(dir, name);
+      if (statSync(path).isDirectory()) {
+        const hit = walk(path);
+        if (hit) return hit;
+      } else if (name.endsWith('.json')) {
+        const text = readFileSync(path, 'utf8');
+        if (text.includes(`"${id}"`) && (JSON.parse(text) as { id?: string }).id === id) return path;
+      }
+    }
+    return null;
   };
-  const targets = (args.length > 0 ? args : ['hull.morrow.murmur']).map((a) => (existsSync(a) ? resolve(a) : byId(a)));
-  let failed = false;
-  for (const file of targets) {
-    const recipe = spriteRecipeSchema.parse(JSON.parse(readFileSync(file, 'utf8')));
-    const report = checkSymmetry(rasterizeRecipe(recipe, palette), table, steps);
-    console.log(formatReport(recipe.id, report));
-    failed ||= !report.ok;
-  }
-  if (failed) process.exitCode = 1;
+  return walk(root);
 }
 
-if (import.meta.main) await main();
+function main(argv: readonly string[]): number {
+  const root = resolve(import.meta.dirname, '../..');
+  const palette = Palette.load(join(root, 'art/style/palette.json'));
+  const stepAt = argv.indexOf('--max-step');
+  const maxStep = stepAt >= 0 ? Number(argv[stepAt + 1]) : 1;
+  const targets = argv.filter((a, i) => a !== '--max-step' && (stepAt < 0 || i !== stepAt + 1));
+  if (targets.length === 0) {
+    console.error('usage: node tools/art/symmetry-check.ts <recipe id | recipe.json> [...] [--max-step N]');
+    return 2;
+  }
+  let failed = false;
+  for (const target of targets) {
+    const path = target.endsWith('.json') ? resolve(target) : findRecipe(join(root, 'art/recipes'), target);
+    if (!path) {
+      console.error(`${target}: no recipe with that id under art/recipes`);
+      failed = true;
+      continue;
+    }
+    const recipe = spriteRecipeSchema.parse(JSON.parse(readFileSync(path, 'utf8')));
+    const r = checkSymmetry(rasterizeRecipe(recipe, palette), palette.data.ramps, maxStep);
+    const [w, h] = recipe.size;
+    console.log(`${recipe.id} ${w}x${h}: ${r.ok ? 'PASS' : 'FAIL'} — ${r.pairs} opaque mirrored pairs, ${r.exact} exact, ${r.stepped} within ${maxStep} tone of one ramp, ${r.issues.length} failing`);
+    for (const i of r.issues.slice(0, 12)) console.log(`  ${i.kind} at (${i.x},${i.y}) vs (${i.mx},${i.y}): ${i.left} | ${i.right}`);
+    if (!r.ok) failed = true;
+  }
+  return failed ? 1 : 0;
+}
+
+if (import.meta.filename === resolve(process.argv[1] ?? '')) process.exit(main(process.argv.slice(2)));

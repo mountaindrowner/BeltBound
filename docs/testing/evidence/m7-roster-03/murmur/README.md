@@ -23,7 +23,7 @@ The Murmur (`hull.morrow.murmur`) is redrawn by hand as a recipe (`art/recipes/h
 
 ## Symmetry
 
-`node tools/art/symmetry-check.ts` checks the compiled pixels (shaded rows, outline and the Magitech layer): the opaque mask must be an exact mirror and each mirrored pair the same colour, or two tones of one ramp at most one step apart. Result: **symmetric; 729 mirrored pairs, 4 a tone apart, 0 failing**. With `--steps 0` only the ward stone's 4 pixels differ: the compiler's Magitech layer lights every ward stone from the upper-left (its glint, its clasp). The clasp is now dark navy (`space-navy`, whose light and dark clasp tones are one step apart) so even the stone stays within a tone of its mirror. The rejected drawing fails the same check (24 failing pairs). Unit test: `tests/unit/murmur-symmetry.test.ts`.
+`node tools/art/symmetry-check.ts hull.morrow.murmur` (one shared tool with the Bell's ticket; the Bell's version was kept at the merge) checks the compiled pixels (shaded rows, outline and the Magitech layer): the opaque mask must be an exact mirror and each mirrored pair the same colour, or two tones of one ramp at most one step apart. Result: **PASS: 729 opaque mirrored pairs, 725 exact, 4 within one tone of one ramp, 0 failing**. With `--max-step 0` only the ward stone's 4 pixels differ: the compiler's Magitech layer lights every ward stone from the upper-left (its glint, its clasp). The clasp is now dark navy (`space-navy`, whose light and dark clasp tones are one step apart) so even the stone stays within a tone of its mirror. The rejected drawing fails the same check (24 failing pairs). Unit test: the Murmur cases in `tests/unit/symmetry-check.test.ts`.
 
 **Lighting exception**: the drawing is lit from straight above, not from the upper-left. One ramp step lighter on the left wing's broad faces read lopsided at 1x and 8x (`draft-1-light-top-vs-side-8x.png`, right), so per the brief the light comes from above: north-facing edges bright, rear lips and recesses dark, identical on both sides.
 
@@ -56,9 +56,10 @@ In order: `npm run art:compile`, `node tools/art/hardpoint-plan.ts --apply`, `no
 
 ## Checks
 
+- After merging the Bell (`claude/optimistic-newton-c2ems9`, d12b1cd): `npm run check` passed in full (158 files, 2043 tests) and `npm run build` passed.
 - `npm run check` (pre-merge): validate:repo, typecheck, lint, validate:content and art:compile passed; the test step had 2 timeouts (5 s) in `tests/unit/ship-life.test.ts` while two other agents loaded the machine. `npx vitest run --no-file-parallelism`: 158 files, 2042 tests passed.
 - `npm run build`: passed.
-- `node tools/art/symmetry-check.ts`: symmetric, 0 failing.
+- `node tools/art/symmetry-check.ts hull.morrow.murmur`: PASS, 0 failing.
 - `tools/qa/m7-roster-03-murmur-sheet.ts` writes the pictures here; `QA_PORT=4237 node tools/qa/m7-roster-02-capture.ts docs/testing/evidence/m7-roster-03/murmur/ingame` the in-game crops (after `npm run build`): no console errors; the hangar row, description and price 10,500 shown at the Freeport.
 - In flight the game's star light (M6-ART-LIGHT-01) moves rim pixels a ramp step toward the sector's star; that is the runtime light, not the drawing.
 
