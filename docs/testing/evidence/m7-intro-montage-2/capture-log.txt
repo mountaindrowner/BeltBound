@@ -1,0 +1,22 @@
+M7-INTRO-MONTAGE-2 capture: the montage paintings with their moving parts
+phone: h1-homeworld (canvas 563x260): 157 pixels changed in 510 ms; strip frames at 0, 510, 760, 1010, 1261, 1510 ms
+phone: h1-homeworld frame pacing: 121 frames, mean 16.7 ms, 95th 16.8 ms, worst 17.2 ms
+phone: dissolve h1 to h2, canvas 566 ms in (of 1100)
+phone: h2-workshops (canvas 563x260): 1631 pixels changed in 508 ms; strip frames at 0, 508, 758, 1008, 1258, 1508 ms
+phone: h3-contact (canvas 563x260): 868 pixels changed in 510 ms; strip frames at 0, 510, 760, 1010, 1260, 1510 ms
+phone: h4-neighbours (canvas 563x260): 528 pixels changed in 505 ms; strip frames at 0, 505, 755, 1005, 1255, 1505 ms
+phone: h4-neighbours frame pacing: 121 frames, mean 16.5 ms, 95th 16.9 ms, worst 17.1 ms
+phone: SKIP left the intro (front: handoff)
+pc: h1-homeworld (canvas 427x240): 153 pixels changed in 508 ms; strip frames at 0, 508, 758, 1008, 1258, 1508 ms
+pc: h1-homeworld frame pacing: 121 frames, mean 16.5 ms, 95th 16.8 ms, worst 17.2 ms
+pc: dissolve h1 to h2, canvas 565 ms in (of 1100)
+pc: h2-workshops (canvas 427x240): 1629 pixels changed in 506 ms; strip frames at 0, 506, 756, 1006, 1256, 1506 ms
+pc: h3-contact (canvas 427x240): 881 pixels changed in 509 ms; strip frames at 0, 509, 758, 1008, 1258, 1508 ms
+pc: h4-neighbours (canvas 427x240): 477 pixels changed in 506 ms; strip frames at 0, 506, 756, 1006, 1256, 1506 ms
+pc: h4-neighbours frame pacing: 121 frames, mean 16.5 ms, 95th 16.8 ms, worst 17.6 ms
+pc: SKIP left the intro (front: handoff)
+pc-reduce-motion: h1-homeworld: canvases 515 ms apart identical (still)
+pc-reduce-motion: h2-workshops: canvases 514 ms apart identical (still)
+pc-reduce-motion: h3-contact: canvases 515 ms apart identical (still)
+pc-reduce-motion: h4-neighbours: canvases 514 ms apart identical (still)
+console errors: none

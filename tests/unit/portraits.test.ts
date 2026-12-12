@@ -158,8 +158,13 @@ describe('compiled portraits and scenes', () => {
       const raster = build.images.get(p.file)!;
       expect(raster.hasPartialAlpha(), id).toBe(false);
     }
-    expect(Object.keys(registry.scenes).sort()).toEqual([...['crossing-customs', 'crown-watch', 'dock-nine', 'farwatch-lab', 'foundry-exchange', 'freeport', 'helix-gate', 'ninth', 'procession-watch'].map((n) => `scene.dock.${n}`), 'scene.intro.01-reach', 'scene.intro.02-meridian', 'scene.intro.03-rim', 'scene.intro.04-transit', 'scene.intro.05-void', 'scene.title.keyart']);
+    // M7-INTRO-MONTAGE-2: the montage paintings, each with its motion layers (`<id>.cut.*`, `<id>.tint.*`; checked in
+    // tests/unit/painted-motion.test.ts), which are not whole scenes.
+    const motion = (id: string): boolean => /\.(cut|tint)\./.test(id);
+    expect(Object.keys(registry.scenes).filter((id) => !motion(id)).sort()).toEqual([...['crossing-customs', 'crown-watch', 'dock-nine', 'farwatch-lab', 'foundry-exchange', 'freeport', 'helix-gate', 'ninth', 'procession-watch'].map((n) => `scene.dock.${n}`), 'scene.intro.01-reach', 'scene.intro.02-meridian', 'scene.intro.03-rim', 'scene.intro.04-transit', 'scene.intro.05-void', 'scene.intro.h1-homeworld', 'scene.intro.h2-workshops', 'scene.intro.h3-contact', 'scene.intro.h4-neighbours', 'scene.title.keyart']);
+    expect(Object.keys(registry.scenes).filter(motion).every((id) => /^scene\.intro\.h[1-4]-[a-z]+\.(cut|tint)\.[a-z-]+$/.test(id))).toBe(true);
     for (const [id, s] of Object.entries(registry.scenes)) {
+      if (motion(id)) continue;
       // M7-SANCTUM-01: the Ninth's tuning room is drawn by tools/art/lib/scene-ninth.ts.
       expect(s, id).toMatchObject({ file: `scenes/${id}.png`, width: 480, height: 270, source: id === 'scene.dock.ninth' ? 'script' : 'pixellab', approval: 'candidate' });
       const raster = build.images.get(s.file)!;

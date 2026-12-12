@@ -18,8 +18,9 @@ import { LAUNCH_MS } from './intro-script.ts';
  * (`IntroView.morph`, src/render/intro-script.ts) changes the land in place. The fair-play twist: the world is never
  * named and nothing here is real-world geography, a landmark or a historical figure; it has one moon.
  *
- * STAND-INS: these are script-drawn candidates until owner-approved paintings exist. `drawBeat` tries a bespoke image
- * under the same scene id first (and its `.fg` layer), so a painting replaces this drawing without a code change.
+ * FALLBACK: since M7-INTRO-MONTAGE-2 (2026-12-12) the owner's chosen paintings are compiled under these scene ids and
+ * `drawBeat` shows them (with their moving parts, src/render/intro-painted.ts); these script-drawn candidates are only
+ * drawn when a painting is missing.
  * Nothing here is approved art. Pixel rules: whole pixels (the Painter rounds), palette colours only (art/style/
  * palette.json; tests/unit/intro-history.test.ts checks every colour), no blending (ordered dither for gradients and
  * glows), light from the upper left, still under Reduce motion. Presentation only: nothing here reads or changes game

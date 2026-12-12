@@ -10,6 +10,8 @@ Provenance record for a PixelLab-assisted candidate (masterplan §09.1). Generat
 - Generated: 2026-12-12T05:01:46.173637+00:00 to 2026-12-12T05:15:07.683232+00:00 (sidecar `date`s, one call per take)
 - Raw results (unmodified): `art/pixellab/raw/scene.intro.h3-contact/1.png`, `art/pixellab/raw/scene.intro.h3-contact/2.png`, `art/pixellab/raw/scene.intro.h3-contact/3.png`, each with its request sidecar `<n>.json`
 - Chosen: `art/pixellab/raw/scene.intro.h3-contact/3.png`; second pick (`.alt`): `art/pixellab/raw/scene.intro.h3-contact/1.png`
+- In the game (2026-12-12, M7-INTRO-MONTAGE-2): the owner chose the alternate. `art/pixellab/clean/scene.intro.h3-contact.png` is a byte-for-byte copy of `art/pixellab/clean/intro-history/scene.intro.h3-contact.alt.png` (take 1), compiled under the live id; the pick (`intro-history/scene.intro.h3-contact.png`) stays in the subfolder as an alternative, not used
+- Motion layers: cut and tinted from the in-game picture's own pixels by `src/render/painted-motion.ts` (`deriveMotionLayer`, run by `npm run art:compile`; deterministic, no hand edits), served as `scenes/scene.intro.h3-contact.<kind>.<name>.png` and hashed with the picture
 - Cleaned: `art/pixellab/clean/intro-history/scene.intro.h3-contact.png` and `art/pixellab/clean/intro-history/scene.intro.h3-contact.alt.png` (a subfolder `npm run art:compile` does not read: not built into the game; the code side and the wiring are separate tickets)
 - Recorded by: M7-ART-02 session, 2026-12-12
 
@@ -54,5 +56,6 @@ Picked take 3 (round 3, the prompt that replaces the old town with a city of lig
 ## Review
 
 - Looked at 1× and 2× (review sheet `docs/testing/evidence/m7-art-02/review-sheet.png`; the hill scenes also in `alignment.png`) by the M7-ART-02 session, against the fair-play rule (Creative Directions 0.3 §6): one moon only, no real geography, landmark, flag or historical figure, no text or lettering noticed. Not a substitute for the owner's review. Not seen in the running intro: the files are not wired.
-- Owner decision: pending (`docs/production/ART_REVIEW.md`). Not marked approved: candidate.
+- In the running intro (M7-INTRO-MONTAGE-2, 2026-12-12): the alternate with its moving parts, phone and PC, `docs/testing/evidence/m7-intro-montage-2/` (headless Chromium, not a device).
+- Owner decision: alternates into the game as candidates, 2026-12-12 (`docs/production/ART_REVIEW.md`); the picks kept as alternatives, unused. Not marked approved: candidate.
 - Terms: the sidecars and manifest record no PixelLab terms snapshot or licence; that record is still owed (masterplan §09.1: "terms snapshot or link"). Do not assume exclusive rights.

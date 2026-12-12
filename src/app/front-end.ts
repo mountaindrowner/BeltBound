@@ -275,8 +275,8 @@ export class FrontEnd {
     const close = (): void => this.openSheet('none');
     const rerender = (): void => this.openSheet(this.sheet, true);
     const summary = host.summary();
-    // Foreground layers ("<id>.fg") belong to their scene and are not counted on their own.
-    const scenes = [...(this.assets?.sceneInfo ?? [])].filter(([id]) => !id.endsWith('.fg')).map(([, s]) => s);
+    // Foreground layers ("<id>.fg") and motion layers ("<id>.cut.*", "<id>.tint.*") belong to their scene and are not counted on their own.
+    const scenes = [...(this.assets?.sceneInfo ?? [])].filter(([id]) => !id.endsWith('.fg') && !/\.(cut|tint)\./.test(id)).map(([, s]) => s);
     const tester = host.tester;
     this.sheetEl.replaceChildren(
       sheet === 'tester' && tester

@@ -41,7 +41,10 @@ if (!existsSync(provenancePath)) {
       if (id.startsWith('atlas.')) continue;
       // Bespoke images (portraits, scenes, item art, plates) and glyph fonts carry one record each: art/provenance/<id>.md.
       if (['portrait.', 'scene.', 'item.', 'plate.', 'font.'].some((p) => id.startsWith(p))) {
-        if (!bespokeProvenance(id)) errors.push(`no provenance record art/provenance/${id}.md`);
+        // A montage painting's motion layers (M7-INTRO-MONTAGE-2, `<scene>.cut.*`/`<scene>.tint.*`) are cut from it by a
+        // tracked tool and covered by the painting's own record (art:compile checks that it names the tool).
+        const owner = /^(scene\.[a-z0-9-]+\.[a-z0-9-]+)\.(cut|tint)\.[a-z0-9-]+$/.exec(id)?.[1] ?? id;
+        if (!bespokeProvenance(owner)) errors.push(`no provenance record art/provenance/${owner}.md`);
         continue;
       }
       // Bespoke creature sprites (PixelLab, M5-ART-03) also carry one record each; a recipe-made creature falls through to the records below.
