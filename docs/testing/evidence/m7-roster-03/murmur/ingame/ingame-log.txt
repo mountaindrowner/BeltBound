@@ -1,0 +1,102 @@
+scan: (3x crop is 0)
+  0: tick 36, hull.morrow.murmur, speed 0.0, hull 100, shield 90, life mode -, puffs 0, pose PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP
+  1: tick 46, hull.morrow.murmur, speed 0.0, hull 100, shield 90, life mode scan, puffs 0, pose PPPPPONMPPQNSPPONMPPQNSPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP
+  2: tick 53, hull.morrow.murmur, speed 0.0, hull 100, shield 90, life mode scan, puffs 0, pose PPPPPONMPPQNSPPONMPPQNSPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP
+  3: tick 61, hull.morrow.murmur, speed 0.0, hull 100, shield 90, life mode scan, puffs 0, pose PPPPPONMPPQNSPPONMPPQNSPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP
+  4: tick 69, hull.morrow.murmur, speed 0.0, hull 100, shield 90, life mode scan, puffs 0, pose PPPPPONPPPQNPPPONPPPQNPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP
+  5: tick 76, hull.morrow.murmur, speed 0.0, hull 100, shield 90, life mode scan, puffs 0, pose PPPPPONPPPQNPPPONPPPQNPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP
+  6: tick 83, hull.morrow.murmur, speed 0.0, hull 100, shield 90, life mode scan, puffs 0, pose PPPPPONPPPQNPPPONPPPQNPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP
+  7: tick 90, hull.morrow.murmur, speed 0.0, hull 100, shield 90, life mode scan, puffs 0, pose PPPPPONMPPQNSPPONMPPQNSPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP
+  8: tick 96, hull.morrow.murmur, speed 0.0, hull 100, shield 90, life mode scan, puffs 0, pose PPPPPONMPPQNSPPONMPPQNSPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP
+  9: tick 102, hull.morrow.murmur, speed 0.0, hull 100, shield 90, life mode -, puffs 0, pose PPPPPOOPPPQOPPPOOPPPQOPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP
+  10: tick 108, hull.morrow.murmur, speed 0.0, hull 100, shield 90, life mode -, puffs 0, pose PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP
+  11: tick 113, hull.morrow.murmur, speed 0.0, hull 100, shield 90, life mode -, puffs 0, pose PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP
+  12: tick 121, hull.morrow.murmur, speed 0.0, hull 100, shield 90, life mode -, puffs 0, pose PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP
+  13: tick 128, hull.morrow.murmur, speed 0.0, hull 100, shield 90, life mode -, puffs 0, pose PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP
+  14: tick 132, hull.morrow.murmur, speed 0.0, hull 100, shield 90, life mode -, puffs 0, pose PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP
+  15: tick 136, hull.morrow.murmur, speed 0.0, hull 100, shield 90, life mode -, puffs 0, pose PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP
+cruise: (3x crop is 0)
+  0: tick 80, hull.morrow.murmur, speed 170.0, hull 100, shield 90, life mode cruise, puffs 0, pose PPPPPPRQPPPROPPPRQPPPROPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP
+  1: tick 89, hull.morrow.murmur, speed 170.0, hull 100, shield 90, life mode cruise, puffs 0, pose PPPPPPRQPPPROPPPRQPPPROPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP
+  2: tick 95, hull.morrow.murmur, speed 170.0, hull 100, shield 90, life mode cruise, puffs 0, pose PPPPPPRQPPPROPPPRQPPPROPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP
+  3: tick 101, hull.morrow.murmur, speed 170.0, hull 100, shield 90, life mode cruise, puffs 0, pose PPPPPPRQPPPROPPPRQPPPROPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP
+  4: tick 108, hull.morrow.murmur, speed 170.0, hull 100, shield 90, life mode cruise, puffs 0, pose PPPPPPRQPPPROPPPRQPPPROPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP
+  5: tick 115, hull.morrow.murmur, speed 170.0, hull 100, shield 90, life mode cruise, puffs 0, pose PPPPPPRQPPPROPPPRQPPPROPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP
+  6: tick 120, hull.morrow.murmur, speed 170.0, hull 100, shield 90, life mode cruise, puffs 0, pose PPPPPPRQPPPROPPPRQPPPROPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP
+  7: tick 128, hull.morrow.murmur, speed 170.0, hull 100, shield 90, life mode cruise, puffs 0, pose PPPPPPRQPPPROPPPRQPPPROPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP
+  8: tick 132, hull.morrow.murmur, speed 170.0, hull 100, shield 90, life mode cruise, puffs 0, pose PPPPPPRQPPPROPPPRQPPPROPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP
+  9: tick 139, hull.morrow.murmur, speed 170.0, hull 100, shield 90, life mode cruise, puffs 0, pose PPPPPPRQPPPROPPPRQPPPROPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP
+near-miss: (3x crop is 1)
+  0: tick 17, hull.morrow.murmur, speed 0.0, hull 100, shield 90, raider at 131,-76, life mode combat, puffs 0, pose PPPPPPQPPPPQPPPPQPPPPQPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP
+  1: tick 27, hull.morrow.murmur, speed 0.0, hull 100, shield 90, raider at 98,-82, life mode combat, puffs 0, pose PPPPPPQPPPPRNPPPQPPPPRNPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP  <- moved
+  2: tick 33, hull.morrow.murmur, speed 0.0, hull 100, shield 90, raider at 83,-86, life mode combat, puffs 0, pose PPPPPPQPPPPSMPPPQPPPPSMPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP  <- moved
+  3: tick 40, hull.morrow.murmur, speed 0.0, hull 100, shield 86, raider at 67,-92, life mode combat, puffs 0, pose PPPPPPQPPPPROPPPQPPPPROPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP  <- moved
+  4: tick 48, hull.morrow.murmur, speed 0.0, hull 100, shield 83, raider at 50,-98, life mode combat, puffs 0, pose PPPPPPQPPPPQPPPPQPPPPQPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP
+  5: tick 54, hull.morrow.murmur, speed 0.0, hull 100, shield 79, raider at 36,-102, life mode combat, puffs 0, pose PPPPPPQPPPPQPPPPQPPPPQPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP
+  6: tick 63, hull.morrow.murmur, speed 0.0, hull 100, shield 76, raider at 16,-106, life mode combat, puffs 0, pose PPPPPPQPPPPQPPPPQPPPPQPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP
+  7: tick 70, hull.morrow.murmur, speed 0.0, hull 100, shield 76, raider at 0,-106, life mode combat, puffs 0, pose PPPPPPQPPPPQPPPPQPPPPQPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP
+  8: tick 78, hull.morrow.murmur, speed 0.0, hull 100, shield 76, raider at -18,-104, life mode combat, puffs 0, pose PPPPPPQPPPPQPPPPQPPPPQPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP
+  9: tick 86, hull.morrow.murmur, speed 0.0, hull 100, shield 72, raider at -35,-100, life mode combat, puffs 0, pose PPPPPPQPPPPQPPPPQPPPPQPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP
+  10: tick 91, hull.morrow.murmur, speed 0.0, hull 100, shield 68, raider at -46,-95, life mode combat, puffs 0, pose PPPPPPQPPPPQPPPPQPPPPQPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP
+  11: tick 98, hull.morrow.murmur, speed 0.0, hull 100, shield 68, raider at -59,-87, life mode combat, puffs 0, pose PPPPPPQPPPPQPPPPQPPPPQPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP
+  12: tick 103, hull.morrow.murmur, speed 0.0, hull 100, shield 68, raider at -68,-80, life mode combat, puffs 0, pose PPPPPPQPPPPQPPPPQPPPPQPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP
+  13: tick 109, hull.morrow.murmur, speed 0.0, hull 100, shield 68, raider at -78,-71, life mode combat, puffs 0, pose PPPPPPQPPPPQPPPPQPPPPQPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP
+  14: tick 117, hull.morrow.murmur, speed 0.0, hull 100, shield 68, raider at -89,-56, life mode combat, puffs 0, pose PPPPPPQPPPPQPPPPQPPPPQPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP
+  15: tick 124, hull.morrow.murmur, speed 0.0, hull 100, shield 68, raider at -96,-42, life mode combat, puffs 0, pose PPPPPPQPPPPQPPPPQPPPPQPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP
+  16: tick 132, hull.morrow.murmur, speed 0.0, hull 100, shield 68, raider at -102,-25, life mode combat, puffs 0, pose PPPPPPQPPPPQPPPPQPPPPQPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP
+  17: tick 139, hull.morrow.murmur, speed 0.0, hull 100, shield 68, raider at -105,-10, life mode combat, puffs 0, pose PPPPPPQPPPPQPPPPQPPPPQPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP
+  18: tick 146, hull.morrow.murmur, speed 0.0, hull 100, shield 68, raider at -105,6, life mode combat, puffs 0, pose PPPPPPSRPPPQPPPPSRPPPQPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP  <- moved
+  19: tick 154, hull.morrow.murmur, speed 0.0, hull 100, shield 65, raider at -103,24, life mode combat, puffs 0, pose PPPPPPRRPPPQPPPPRRPPPQPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP  <- moved
+  20: tick 161, hull.morrow.murmur, speed 0.0, hull 100, shield 65, raider at -98,39, life mode combat, puffs 0, pose PPPPPPQPPPPQPPPPQPPPPQPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP
+  21: tick 168, hull.morrow.murmur, speed 0.0, hull 100, shield 61, raider at -91,53, life mode combat, puffs 0, pose PPPPPPQPPPPQPPPPQPPPPQPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP
+  22: tick 177, hull.morrow.murmur, speed 0.0, hull 100, shield 58, raider at -79,70, life mode combat, puffs 0, pose PPPPPPQPPPPQPPPPQPPPPQPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP
+  23: tick 185, hull.morrow.murmur, speed 0.0, hull 100, shield 54, raider at -66,82, life mode combat, puffs 0, pose PPPPPPQPPPPQPPPPQPPPPQPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP
+  24: tick 193, hull.morrow.murmur, speed 0.0, hull 100, shield 54, raider at -51,92, life mode combat, puffs 0, pose PPPPPPSSPPPQPPPPSSPPPQPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP  <- moved
+  25: tick 202, hull.morrow.murmur, speed 0.0, hull 100, shield 50, raider at -32,100, life mode combat, puffs 0, pose PPPPPPRQPPPQPPPPRQPPPQPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP  <- moved
+  26: tick 213, hull.morrow.murmur, speed 0.0, hull 100, shield 47, raider at -7,105, life mode combat, puffs 0, pose PPPPPPQPPPPQPPPPQPPPPQPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP
+  27: tick 221, hull.morrow.murmur, speed 0.0, hull 100, shield 47, raider at 11,105, life mode combat, puffs 0, pose PPPPPPQPPPPQPPPPQPPPPQPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP
+  28: tick 230, hull.morrow.murmur, speed 0.0, hull 100, shield 47, raider at 31,101, life mode combat, puffs 0, pose PPPPPPQPPPPQPPPPQPPPPQPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP
+  29: tick 238, hull.morrow.murmur, speed 0.0, hull 100, shield 47, raider at 48,94, life mode combat, puffs 0, pose PPPPPPQPPPPQPPPPQPPPPQPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP
+  30: tick 248, hull.morrow.murmur, speed 0.0, hull 100, shield 47, raider at 66,82, life mode combat, puffs 0, pose PPPPPPQPPPPQPPPPQPPPPQPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP
+  31: tick 257, hull.morrow.murmur, speed 0.0, hull 100, shield 47, raider at 81,67, life mode combat, puffs 0, pose PPPPPPQPPPPQPPPPQPPPPQPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP
+  32: tick 264, hull.morrow.murmur, speed 0.0, hull 100, shield 47, raider at 90,54, life mode combat, puffs 0, pose PPPPPPQPPPPSMPPPQPPPPSMPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP  <- moved
+  33: tick 272, hull.morrow.murmur, speed 0.0, hull 100, shield 43, raider at 98,38, life mode combat, puffs 0, pose PPPPPPQPPPPRNPPPQPPPPRNPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP  <- moved
+  34: tick 280, hull.morrow.murmur, speed 0.0, hull 100, shield 40, raider at 103,21, life mode combat, puffs 0, pose PPPPPPQPPPPQPPPPQPPPPQPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP
+  35: tick 287, hull.morrow.murmur, speed 0.0, hull 100, shield 40, raider at 105,5, life mode combat, puffs 0, pose PPPPPPQPPPPQPPPPQPPPPQPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP
+  36: tick 294, hull.morrow.murmur, speed 0.0, hull 100, shield 40, raider at 105,-11, life mode combat, puffs 0, pose PPPPPPQPPPPSMPPPQPPPPSMPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP  <- moved
+  37: tick 300, hull.morrow.murmur, speed 0.0, hull 100, shield 36, raider at 103,-24, life mode combat, puffs 0, pose PPPPPPQPPPPROPPPQPPPPROPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP  <- moved
+  38: tick 307, hull.morrow.murmur, speed 0.0, hull 100, shield 36, raider at 98,-39, life mode combat, puffs 0, pose PPPPPPQPPPPRNPPPQPPPPRNPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP  <- moved
+  39: tick 314, hull.morrow.murmur, speed 0.0, hull 100, shield 36, raider at 91,-53, life mode combat, puffs 0, pose PPPPPPQPPPPSMPPPQPPPPSMPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP  <- moved
+  40: tick 320, hull.morrow.murmur, speed 0.0, hull 100, shield 32, raider at 83,-65, life mode combat, puffs 0, pose PPPPPPQPPPPROPPPQPPPPROPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP  <- moved
+  41: tick 329, hull.morrow.murmur, speed 0.0, hull 100, shield 29, raider at 69,-80, life mode combat, puffs 0, pose PPPPPPQPPPPQPPPPQPPPPQPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP
+  42: tick 334, hull.morrow.murmur, speed 0.0, hull 100, shield 29, raider at 60,-86, life mode combat, puffs 0, pose PPPPPPQPPPPRNPPPQPPPPRNPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP  <- moved
+  43: tick 340, hull.morrow.murmur, speed 0.0, hull 100, shield 29, raider at 49,-94, life mode combat, puffs 0, pose PPPPPPQPPPPSMPPPQPPPPSMPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP  <- moved
+  44: tick 346, hull.morrow.murmur, speed 0.0, hull 100, shield 29, raider at 36,-99, life mode combat, puffs 0, pose PPPPPPQPPPPROPPPQPPPPROPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP  <- moved
+  45: tick 351, hull.morrow.murmur, speed 0.0, hull 100, shield 29, raider at 25,-102, life mode combat, puffs 0, pose PPPPPPQPPPPQPPPPQPPPPQPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP
+  46: tick 356, hull.morrow.murmur, speed 0.0, hull 100, shield 29, raider at 14,-104, life mode combat, puffs 0, pose PPPPPPQPPPPQPPPPQPPPPQPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP
+  47: tick 362, hull.morrow.murmur, speed 0.0, hull 100, shield 29, raider at 1,-105, life mode combat, puffs 0, pose PPPPPPQPPPPQPPPPQPPPPQPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP
+  48: tick 368, hull.morrow.murmur, speed 0.0, hull 100, shield 29, raider at -13,-105, life mode combat, puffs 0, pose PPPPPPQPPPPQPPPPQPPPPQPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP
+  49: tick 373, hull.morrow.murmur, speed 0.0, hull 100, shield 29, raider at -24,-103, life mode combat, puffs 0, pose PPPPPPQPPPPQPPPPQPPPPQPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP
+  50: tick 380, hull.morrow.murmur, speed 0.0, hull 100, shield 29, raider at -39,-98, life mode combat, puffs 0, pose PPPPPPQPPPPQPPPPQPPPPQPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP
+  51: tick 387, hull.morrow.murmur, speed 0.0, hull 100, shield 25, raider at -53,-91, life mode combat, puffs 0, pose PPPPPPQPPPPQPPPPQPPPPQPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP
+  52: tick 392, hull.morrow.murmur, speed 0.0, hull 100, shield 25, raider at -63,-84, life mode combat, puffs 0, pose PPPPPPQPPPPQPPPPQPPPPQPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP
+  53: tick 397, hull.morrow.murmur, speed 0.0, hull 100, shield 22, raider at -72,-77, life mode combat, puffs 0, pose PPPPPPQPPPPQPPPPQPPPPQPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP
+  54: tick 402, hull.morrow.murmur, speed 0.0, hull 100, shield 22, raider at -80,-69, life mode combat, puffs 0, pose PPPPPPQPPPPQPPPPQPPPPQPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP
+  55: tick 408, hull.morrow.murmur, speed 0.0, hull 100, shield 22, raider at -88,-58, life mode combat, puffs 0, pose PPPPPPSSPPPQPPPPSSPPPQPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP  <- moved
+  56: tick 413, hull.morrow.murmur, speed 0.0, hull 100, shield 22, raider at -94,-49, life mode combat, puffs 0, pose PPPPPPSSPPPQPPPPSSPPPQPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP  <- moved
+  57: tick 417, hull.morrow.murmur, speed 0.0, hull 100, shield 18, raider at -97,-40, life mode combat, puffs 0, pose PPPPPPRQPPPQPPPPRQPPPQPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP  <- moved
+  58: tick 422, hull.morrow.murmur, speed 0.0, hull 100, shield 18, raider at -101,-30, life mode combat, puffs 0, pose PPPPPPQPPPPQPPPPQPPPPQPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP
+  59: tick 427, hull.morrow.murmur, speed 0.0, hull 100, shield 14, raider at -104,-19, life mode combat, puffs 0, pose PPPPPPQPPPPQPPPPQPPPPQPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP
+parked: (3x crop is 0)
+  0: tick 242, hull.morrow.murmur, speed 0.0, hull 100, shield 90, life mode park, puffs 0, pose PPPPPPRQPPPROPPPRQPPPROPPPQPPPPQPPPPQPPPPQPPPPQPPPPQPPP
+  1: tick 249, hull.morrow.murmur, speed 0.0, hull 100, shield 90, life mode park, puffs 0, pose PPPPPPRQPPPROPPPRQPPPROPPPQPPPPQPPPPQPPPPQPPPPQPPPPQPPP
+  2: tick 253, hull.morrow.murmur, speed 0.0, hull 100, shield 90, life mode park, puffs 0, pose PPPPPPRQPPPROPPPRQPPPROPPPQPPPPQPPPPQPPPPQPPPPQPPPPQPPP
+  3: tick 258, hull.morrow.murmur, speed 0.0, hull 100, shield 90, life mode park, puffs 0, pose PPPPPPRQPPPROPPPRQPPPROPPPQPPPPQPPPPQPPPPQPPPPQPPPPQPPP
+  4: tick 262, hull.morrow.murmur, speed 0.0, hull 100, shield 90, life mode park, puffs 0, pose PPPPPPRQPPPROPPPRQPPPROPPPQPPPPQPPPPQPPPPQPPPPQPPPPQPPP
+  5: tick 266, hull.morrow.murmur, speed 0.0, hull 100, shield 90, life mode park, puffs 0, pose PPPPPPRQPPPROPPPRQPPPROPPPQPPPPQPPPPQPPPPQPPPPQPPPPQPPP
+  6: tick 270, hull.morrow.murmur, speed 0.0, hull 100, shield 90, life mode park, puffs 0, pose PPPPPPRQPPPROPPPRQPPPROPPPQPPPPQPPPPQPPPPQPPPPQPPPPQPPP
+  7: tick 274, hull.morrow.murmur, speed 0.0, hull 100, shield 90, life mode park, puffs 0, pose PPPPPPRQPPPROPPPRQPPPROPPPQPPPPQPPPPQPPPPQPPPPQPPPPQPPP
+  8: tick 278, hull.morrow.murmur, speed 0.0, hull 100, shield 90, life mode park, puffs 0, pose PPPPPPRQPPPROPPPRQPPPROPPPQPPPPQPPPPQPPPPQPPPPQPPPPQPPP
+  9: tick 282, hull.morrow.murmur, speed 0.0, hull 100, shield 90, life mode park, puffs 0, pose PPPPPPRQPPPROPPPRQPPPROPPPQPPPPQPPPPQPPPPQPPPPQPPPPQPPP
+hangar: Murmur row shown; description shown; price 10,500 shown
+console errors: none
