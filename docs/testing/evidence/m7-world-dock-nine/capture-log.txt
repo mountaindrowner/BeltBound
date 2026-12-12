@@ -1,0 +1,49 @@
+== phone-844x390
+PASS phone-844x390 port-board.png: two notices on the board (2)
+PASS phone-844x390 port-board.png: one overheard exchange (1)
+PASS phone-844x390 port-board.png: the board card is inside the screen width
+PASS phone-844x390 port-board.png: the board does not cover the tab bar
+  board: ["LOST A small brass favour token on a cord, near the market counter. Worth nothing to anyone else. Please hand it in at the Mutual desk. Mutual desk","SHIFT SWAP Two late shifts for one early. Sandwich included. Ask at Bay Two. A dock worker","Hauler pilot: Thanks for the hand. What do I owe you? Klykk dock hand: Nothing. I am off shift. That was a favour. Hauler pilot: Then I owe you a favour. Klykk dock hand: …Good. Now we know each other. Overheard on the dock. Nothing you need to act on."]
+PASS phone-844x390 port-board-largest-text.png: two notices on the board (2)
+PASS phone-844x390 port-board-largest-text.png: one overheard exchange (1)
+PASS phone-844x390 port-board-largest-text.png: the board card is inside the screen width
+PASS phone-844x390 port-board-largest-text.png: the board does not cover the tab bar
+  board: ["SHIFT SWAP Two late shifts for one early. Sandwich included. Ask at Bay Two. A dock worker","LOST A small brass favour token on a cord, near the market counter. Worth nothing to anyone else. Please hand it in at the Mutual desk. Mutual desk","Repair tech: I can replace it. There's a new one in the crate. Hauler pilot: Fix it. The old one still fits. Repair tech: Everything here still fits something. That's how the dock got built. Overheard on the dock. Nothing you need to act on."]
+PASS phone-844x390 port-board-chatter-off.png: two notices on the board (2)
+PASS phone-844x390 port-board-chatter-off.png: no overheard talk with chatter off (0)
+PASS phone-844x390 port-board-chatter-off.png: the board card is inside the screen width
+PASS phone-844x390 port-board-chatter-off.png: the board does not cover the tab bar
+  board: ["CLAIMS OFFICE Charts dated before the rim reopened are kept for reference only. Ask the claims office for the current sheet. Belt Union","SHIFT SWAP Two late shifts for one early. Sandwich included. Ask at Bay Two. A dock worker"]
+PASS phone-844x390: a radio caption shows in flight at Dock Nine
+  caption: DOCK NINE TRAFFIC Traffic control: Tug, hold short of the Long Arm. Tug: Holding short.
+PASS phone-844x390: the caption is inside the screen
+PASS phone-844x390: the caption is clear of #pip-bark
+PASS phone-844x390: the caption is clear of #toast
+PASS phone-844x390: the caption is clear of #btn-action
+PASS phone-844x390: the caption is clear of #objective-chip
+PASS phone-844x390: the caption names its source ("DOCK NINE TRAFFIC")
+PASS phone-844x390: the Off button sets beltborn.settings.chatter (stored off, aria-checked true)
+  settings row: 362x54 at 459,196
+PASS phone-844x390: with Ambient chatter Off no caption shows
+  toast: PIP: an early reading · logged
+PASS phone-844x390: PIP's clue toast shows after the claim
+PASS phone-844x390: the clue is in the saved message log once (1)
+== pc-1280x720
+PASS pc-1280x720 port-board.png: two notices on the board (2)
+PASS pc-1280x720 port-board.png: one overheard exchange (1)
+PASS pc-1280x720 port-board.png: the board card is inside the screen width
+PASS pc-1280x720 port-board.png: the board does not cover the tab bar
+  board: ["PORT NOTICE Keep the service lane between the Long Arm and Breakwater Pier clear. The tug does not stop for opinions. Harbour office","LOST A small brass favour token on a cord, near the market counter. Worth nothing to anyone else. Please hand it in at the Mutual desk. Mutual desk","Traffic clerk: That approach buoy's counting out loud again. Dock worker: Somebody should tell it nobody's listening. Traffic clerk: It knows. It's counting for whoever switched it on. Overheard on the dock. Nothing you need to act on."]
+PASS pc-1280x720: a radio caption shows in flight at Dock Nine
+  caption: DOCK NINE TRAFFIC Traffic control: Tug, hold short of the Long Arm. Tug: Holding short.
+PASS pc-1280x720: the caption is inside the screen
+PASS pc-1280x720: the caption is clear of #pip-bark
+PASS pc-1280x720: the caption is clear of #toast
+PASS pc-1280x720: the caption is clear of #btn-action
+PASS pc-1280x720: the caption is clear of #objective-chip
+PASS pc-1280x720: the caption names its source ("DOCK NINE TRAFFIC")
+PASS pc-1280x720: the Off button sets beltborn.settings.chatter (stored off, aria-checked true)
+  settings row: 556x54 at 679,218
+PASS pc-1280x720: with Ambient chatter Off no caption shows
+PASS no page errors (0)
+ALL PASS

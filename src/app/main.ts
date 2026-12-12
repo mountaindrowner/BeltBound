@@ -872,6 +872,12 @@ async function boot(): Promise<void> {
   // Read-only state probe for the browser play-through script. Off unless asked for; it cannot change anything.
   if (new URLSearchParams(location.search).get('e2e') === '1') {
     (window as unknown as { beltbornState: () => unknown }).beltbornState = () => game.state;
+    // QA (M7-WORLD-02): the ambient state as shown (radio memory, caption chip, this dock's board), and the radio's next
+    // opportunity brought to now so a capture need not wait a minute of play (the pick itself may still be quiet).
+    (window as unknown as { beltbornAmbience: () => unknown }).beltbornAmbience = () => ({ radio, chip: radioChip.shown, board: board?.view ?? null, chatter });
+    (window as unknown as { beltbornRadioNow: () => void }).beltbornRadioNow = () => {
+      if (radio.sector === game.state.sectorId && radio.nextTick !== null) radio = { ...radio, nextTick: game.state.tick };
+    };
     // QA (M6-SIM-01): the battle sim as the player sees it: whether a round is flying, its arena and tally, and the last card.
     (window as unknown as { beltbornSim: () => unknown }).beltbornSim = () => ({ open: game.simOpen, round: game.simRound === null ? null : { opponent: game.simRound.opponent, outcome: game.simRound.outcome, ticks: game.simRound.tally.ticks, sector: game.simRound.state.sectorId, hull: game.simRound.state.combat.hull, foes: game.simRound.foes }, report: game.simReport });
     // QA (combat tester): whether a tester fight is flying, its setup, the ship and the hostiles in its own state.

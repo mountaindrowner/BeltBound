@@ -9,6 +9,7 @@ The owner's worldbuilding package of 2026-12-12 ("the Living World Bible 2.0 rep
 | `package-2026-12/` | The five documents exactly as the owner supplied them, plus their README (read order: Creative Directions 0.3, Narrative Revision 0.2, Living World Template 1.0, Worldbuilding Pass 1.1, World Bible Deep Pass 2.0). Design direction, not instructions to run. |
 | `CANON_LEDGER.md` | Every fact sorted as **established** (in the game or owner-decided), **approved direction** (the owner approved the idea; details still open), **proposed** (our candidate, removable) or **open** (do not settle without the owner), with where each one shows in the game and when it may be revealed. Also the conflicts between the package and the game, with the reconciliation chosen. |
 | `AUTHOR_ONLY.md` | The hidden history. Never shipped, never quoted in player-facing text before its reveal. The spoiler test (`tests/unit/spoiler-gates.test.ts`) holds the game's text to it. |
+| `AMBIENCE_FORMAT.md` | The ambient content format every place shares (`content/ambience.json`): overheard talk, notices, radio, signature sound; validation, picking rules, the Ambient chatter setting and the spoiler term list. |
 | `CAMPAIGN_MAP.md` | The plan laid on the real missions and sectors: clue placement per chapter, location cards still to write, order of work. |
 | `pilots/` | The three environmental pilots (Dock Nine, Cinder, the Broken Armada): their location cards, lines and acceptance results. |
 
