@@ -1,7 +1,9 @@
 import type { AimInput } from '../domain/aim.ts';
 import { audioManifest } from '../audio/manifest.ts';
 import { arcshellCues, arcshellReading, bossCharging, cueForEventIn, ENGAGED_CUE, extraCuesForEvent, jumpCue, levelForEvent, loopLevels, MIN_GAP_MS, nextMood, playerFires, QUIET_LOOPS, rockCues, systemCues, telegraphCue, wantedMood, type ArcshellReading, type Mood } from '../audio/routing.ts';
+import { NO_LOCATION_SOUND, stepLocationSound, type LocationSoundMemory } from '../application/ambience.ts';
 import type { Content } from '../domain/content-types.ts';
+import { SeededRandom } from '../domain/random.ts';
 import type { GameEvent, GameState } from '../domain/state.ts';
 import { phaseActive, subsystemDown } from '../domain/systems.ts';
 import type { WebAudioEngine } from '../platform/audio/web-audio-engine.ts';
@@ -22,6 +24,9 @@ export class AudioDirector {
   private systemsBefore: { down: number; phase: boolean } | null = null;
   /** Last frame's Arcshell, for its power-down and return (Magitech R6). */
   private arcshellBefore: ArcshellReading | null = null;
+  /** The sector's signature sound (M7-WORLD-02): a sparse one-shot from its pool in content/ambience.json. */
+  private locationSound: LocationSoundMemory = NO_LOCATION_SOUND;
+  private readonly locationRng = new SeededRandom(90909);
   private readonly content: Content;
   private readonly engine: WebAudioEngine;
   private readonly now: () => number;
@@ -107,5 +112,10 @@ export class AudioDirector {
     this.engine.setTheme(theme.id);
     this.mood = nextMood(this.mood, wantedMood(this.content, state, state.tick - this.lastHitTick), t);
     this.engine.setMood(this.mood.mood);
+    // Quiet when paused, docked, talking or anywhere near a fight: the place sound is for open flight only.
+    const quiet = paused || state.dockedAt !== null || state.dialogue !== null || this.mood.mood === 'combat' || this.mood.mood === 'tension';
+    const place = stepLocationSound(this.locationSound, this.content, state, this.locationRng, quiet);
+    this.locationSound = place.memory;
+    if (place.cue) this.cue(place.cue.id, place.cue.level);
   }
 }

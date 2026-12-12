@@ -1384,6 +1384,60 @@
   color: var(--navy-0);
 }
 
+/* Ambient chatter (M7-WORLD-02): Off, Fewer, Normal, each a button (40px tall for a thumb). */
+.seg-pick {
+  display: flex;
+  gap: 2px;
+}
+
+.seg-pick button {
+  min-height: 40px;
+  padding: 0 9px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: transparent;
+  font-size: 0.86em;
+  color: var(--steel-3);
+}
+
+.seg-pick button.on {
+  background: var(--teal-3);
+  border-color: var(--teal-3);
+  color: var(--navy-0);
+}
+
+/* The port board on the People tab (M7-WORLD-02): printed notices, and one exchange overheard on the dock. Plain cards in
+   the list column: no buttons, nothing to focus, never over the trade controls. Text sizes follow the Text size setting. */
+.board-notice {
+  border-style: dashed;
+}
+
+.board-notice .board-title {
+  font-size: 0.86em;
+  letter-spacing: 0.08em;
+  color: var(--ochre-4);
+  text-transform: uppercase;
+}
+
+.board-notice .board-text {
+  line-height: 1.35;
+}
+
+.overheard {
+  border-color: transparent;
+  background: rgb(8 13 25 / 45%);
+}
+
+.overheard p {
+  margin: 0;
+  line-height: 1.35;
+}
+
+.overheard p b {
+  font-weight: normal;
+  color: var(--steel-3);
+}
+
 /* ---- Station: market and workshop ---- */
 .ld.market {
   grid-template-columns: minmax(200px, 1fr) minmax(200px, 1fr) minmax(0, 1.25fr);

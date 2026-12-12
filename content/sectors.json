@@ -57,10 +57,10 @@
             {"x": -170, "y": 170, "r": 26}
           ],
           "berths": [
-            {"id": "berth.dock-nine.bay-one", "name": "Bay One", "kind": "hangar", "classes": ["S", "M"], "x": -51, "y": 160, "heading": 0, "mouthX": -51, "mouthY": 272, "captureRadius": 26},
-            {"id": "berth.dock-nine.bay-two", "name": "Bay Two", "kind": "hangar", "classes": ["S", "M"], "x": 51, "y": 160, "heading": 0, "mouthX": 51, "mouthY": 272, "captureRadius": 26},
-            {"id": "berth.dock-nine.long-arm", "name": "The Long Arm", "kind": "bay", "classes": ["H"], "x": 204, "y": 36, "heading": 1.5708, "mouthX": 204, "mouthY": 152, "captureRadius": 30},
-            {"id": "berth.dock-nine.breakwater", "name": "Breakwater Pier", "kind": "clamp", "classes": ["C"], "x": -352, "y": -30, "heading": 0, "mouthX": -470, "mouthY": -30, "captureRadius": 40}
+            {"id": "berth.dock-nine.bay-one", "name": "Bay One", "kind": "hangar", "classes": ["S", "M"], "x": -51, "y": 160, "heading": 0, "mouthX": -51, "mouthY": 272, "captureRadius": 26, "hail": {"text": "Dock Nine traffic: “Bay One, door's up. The lamps on the left are the ones that work.”", "short": "Traffic: Bay One. Left lamps work."}},
+            {"id": "berth.dock-nine.bay-two", "name": "Bay Two", "kind": "hangar", "classes": ["S", "M"], "x": 51, "y": 160, "heading": 0, "mouthX": 51, "mouthY": 272, "captureRadius": 26, "hail": {"text": "Dock Nine traffic: “Bay Two. Mind the pallet on the apron. It has been there longer than I have.”", "short": "Traffic: Bay Two. Mind the pallet."}},
+            {"id": "berth.dock-nine.long-arm", "name": "The Long Arm", "kind": "bay", "classes": ["H"], "x": 204, "y": 36, "heading": 1.5708, "mouthX": 204, "mouthY": 152, "captureRadius": 30, "hail": {"text": "Dock Nine traffic: “Long Arm, heavy berth. Take it slow. The arm is older than the dock, and it knows it.”", "short": "Traffic: Long Arm. Take it slow."}},
+            {"id": "berth.dock-nine.breakwater", "name": "Breakwater Pier", "kind": "clamp", "classes": ["C"], "x": -352, "y": -30, "heading": 0, "mouthX": -470, "mouthY": -30, "captureRadius": 40, "hail": {"text": "Dock Nine traffic: “Breakwater Pier. The tug comes to you. Please do not help the tug.”", "short": "Traffic: Do not help the tug."}}
           ],
           "fieldLayout": {"x": 0, "y": -80, "r": 46},
           "market": {
@@ -450,6 +450,16 @@
           "x": -2900,
           "y": -300,
           "description": "The outer marker for the Dock Nine approach. It still counts every ship that passes, out loud, to nobody."
+        },
+        {
+          "id": "landmark.dock-nine.first-cradle",
+          "name": "Old cargo cradle",
+          "kind": "ruin",
+          "sprite": "building.union.depot",
+          "rotation": 1.2,
+          "x": 200,
+          "y": -1000,
+          "description": "Dock Nine's first cargo cradle, towed clear when the dock outgrew it. Three adapters on its jaws, one per refit; the newest is stamped Union Works. Haulers still leave pallets in it between shifts."
         }
       ]
     },

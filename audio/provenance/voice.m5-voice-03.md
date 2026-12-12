@@ -1116,6 +1116,16 @@ Whisper base.en (`tools/voice/asr-check.py`): `pipnews.chord-seam` 9.4% ("humsto
 | `pipnews.chord-first-node` | PIP | intercom | 10.74 s | 63 KB | -17.96 | -3.37 | `402e6fef7abe` (new) |
 | `pipnews.chord-seam` | PIP | intercom | 10.06 s | 60 KB | -18.13 | -2.72 | `a97ba06f9bcc` (new) |
 
+## The Hollow-17 clue (M7-WORLD-02; 1 clip new, 78 KB, 13.2 s)
+
+PIP's news line after the home claim's beacon comes on (`HOLLOW_CLUE` in `src/application/event-news.ts`; pass record `narrative/passes/2026-12-12-dock-nine-living-words.md`). Rendered offline with the same tool, model and cast as above (`node tools/voice/render.ts --stale`; Kokoro-82M ONNX, PIP's cast voice, intercom chain); no cast or pronunciation change, no network voice service.
+
+Whisper base.en (`tools/voice/asr-check.py`): `pipnews.hollow-clue` 9.4% ("core's" heard as "core is", "went" as "when"; "humstone" heard right). The `…` before "Logged" is rendered as a pause. Nobody has listened: candidate.
+
+| Clip | Speaker | Preset | Length | Size | LUFS | True peak dBTP | SHA-256 (first 12) |
+|---|---|---|---|---|---|---|---|
+| `pipnews.hollow-clue` | PIP | intercom | 13.19 s | 78 KB | -18.3 | -2.8 | `fc0c728a8197` (new) |
+
 ## Checks
 
 - Whisper base.en (ONNX, QA only; `tools/voice/asr-check.py`) transcribed a round-robin sample of 72 clips across all 22 named speakers: median word error 6.7%, mean 8.6% (11.9% counting one recogniser loop on an Auntie Ool clip whose words are there when transcribed in halves). Two Auntie Ool clips were re-rolled and her extra pitch wander removed after this check. Full transcripts: `docs/testing/evidence/m5-voice-03/asr.md`.

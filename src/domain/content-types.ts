@@ -2066,6 +2066,79 @@ export interface Content {
   readonly illustrations: IllustrationsDef;
   /** Sigil sockets and where sigils are sold (M7-SIGILS-01, content/sigils.json; absent = no sockets). The sigils themselves are modules. */
   readonly sigils: SigilRulesDef;
+  /** Ambient life by place (M7-WORLD-02, content/ambience.json; presentation only, absent = none). */
+  readonly ambience: AmbienceDef;
+}
+
+/**
+ * Ambient life (M7-WORLD-02, content/ambience.json; format in docs/design/living-world/AMBIENCE_FORMAT.md). Presentation
+ * data: the simulation never reads it, and nothing in it changes the game. Three channels of words and one of sound:
+ * - `overheard`: an exchange between unnamed people, by role ("dock worker"), on a station's port board while docked;
+ * - `notice`: printed port-board or public-address text at a station;
+ * - `radio`: captioned traffic heard in flight in a sector, from a named source ("Dock Nine traffic");
+ * - `sounds`: a sparse pool of one-shot cues heard in flight in a sector (a location's signature).
+ */
+export type AmbienceKind = 'overheard' | 'notice' | 'radio';
+/** Knowledge tiers (docs/design/living-world/CANON_LEDGER.md). Anything but `public` names the gate that reveals it. */
+export type SpoilerTier = 'public' | 'specialist' | 'contested' | 'rumour' | 'author-only';
+
+export interface AmbienceLineDef {
+  /** Who says it, as a role, never a name ("dock worker", "traffic control"). */
+  readonly role: string;
+  readonly text: string;
+}
+
+/** When an entry may be picked: every listed flag and finished mission, none of the forbidden ones, inside the chapters. */
+export interface AmbienceGateDef {
+  readonly flags: readonly string[];
+  readonly missions: readonly string[];
+  readonly notFlags: readonly string[];
+  readonly notMissions: readonly string[];
+  readonly minChapter: number;
+  /** Null: no upper chapter. */
+  readonly maxChapter: number | null;
+}
+
+/** What reveals a non-public entry: a chapter reached, a mission finished or a flag set (one of them). */
+export type AmbienceRevealDef = { readonly chapter: number } | { readonly mission: string } | { readonly flag: string };
+
+export interface AmbienceEntryDef {
+  readonly id: string;
+  readonly kind: AmbienceKind;
+  /** A station id (`overheard`, `notice`) or a sector id (`radio`). */
+  readonly location: string;
+  /** A notice's heading ("Port notice"); empty for the other kinds. */
+  readonly title: string;
+  /** A radio line's caption label ("Dock Nine traffic"); empty for the other kinds. */
+  readonly source: string;
+  /** One line for a notice; 1-4 for an exchange; 1-3 for radio. Said in order, as one exchange, never split. */
+  readonly lines: readonly AmbienceLineDef[];
+  readonly gate: AmbienceGateDef;
+  readonly spoiler: SpoilerTier;
+  /** The gate that reveals a non-public entry (null for public ones); the entry's own gate must include it. */
+  readonly reveal: AmbienceRevealDef | null;
+  /** Relative chance among the eligible entries (1-10). */
+  readonly weight: number;
+  /** Game seconds before the same entry may come again. */
+  readonly cooldownSeconds: number;
+  /** At most once per visit (a dock, or a stay in a sector). */
+  readonly oncePerVisit: boolean;
+}
+
+/** A sector's signature sound: one cue from the pool at a time, `gapSeconds` apart, at `level` of the Ambience volume. */
+export interface AmbienceSoundDef {
+  readonly sector: string;
+  readonly cues: readonly string[];
+  readonly gapSeconds: readonly [number, number];
+  readonly level: number;
+}
+
+export interface AmbienceDef {
+  readonly entries: ReadonlyMap<string, AmbienceEntryDef>;
+  /** Entries by location id, in file order. */
+  readonly byLocation: ReadonlyMap<string, readonly AmbienceEntryDef[]>;
+  /** Signature sounds by sector id. */
+  readonly sounds: ReadonlyMap<string, AmbienceSoundDef>;
 }
 
 /**

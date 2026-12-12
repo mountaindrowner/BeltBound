@@ -1,0 +1,243 @@
+{
+  "note": "M7-WORLD-02: ambient life by place (presentation only; the simulation never reads it). Format: docs/design/living-world/AMBIENCE_FORMAT.md. Words: narrative/passes/2026-12-12-dock-nine-living-words.md. Candidate text, text only (overheard talk, notices and radio captions are not voiced; DECISIONS 2026-12-11).",
+  "entries": [
+    {
+      "id": "ambience.dock-nine.late-shift",
+      "kind": "overheard",
+      "location": "station.anchor.dock-nine",
+      "lines": [
+        { "role": "dock worker", "text": "You on the late shift again?" },
+        { "role": "dock worker", "text": "Only until her exams are over." }
+      ],
+      "weight": 3,
+      "note": "World Bible DN-01, kept nearly word for word."
+    },
+    {
+      "id": "ambience.dock-nine.still-fits",
+      "kind": "overheard",
+      "location": "station.anchor.dock-nine",
+      "lines": [
+        { "role": "repair tech", "text": "I can replace it. There's a new one in the crate." },
+        { "role": "hauler pilot", "text": "Fix it. The old one still fits." },
+        { "role": "repair tech", "text": "Everything here still fits something. That's how the dock got built." }
+      ],
+      "weight": 3,
+      "note": "DN-02, reuse as history."
+    },
+    {
+      "id": "ambience.dock-nine.kettle",
+      "kind": "overheard",
+      "location": "station.anchor.dock-nine",
+      "lines": [
+        { "role": "dock worker", "text": "Is the kettle working?" },
+        { "role": "crane hand", "text": "The one by the other counter is." },
+        { "role": "dock worker", "text": "Which counter?" },
+        { "role": "crane hand", "text": "The one with the queue." }
+      ],
+      "weight": 2,
+      "note": "DN-03."
+    },
+    {
+      "id": "ambience.dock-nine.buoy-counts",
+      "kind": "overheard",
+      "location": "station.anchor.dock-nine",
+      "lines": [
+        { "role": "traffic clerk", "text": "That approach buoy's counting out loud again." },
+        { "role": "dock worker", "text": "Somebody should tell it nobody's listening." },
+        { "role": "traffic clerk", "text": "It knows. It's counting for whoever switched it on." }
+      ],
+      "weight": 2,
+      "note": "Callback to landmark.approach-buoy's description (counts every ship out loud, to nobody)."
+    },
+    {
+      "id": "ambience.dock-nine.ledger-open",
+      "kind": "overheard",
+      "location": "station.anchor.dock-nine",
+      "lines": [
+        { "role": "Klykk clerk", "text": "Brrk-of-Seven is at lunch. Leave the ledger open, please." },
+        { "role": "hauler pilot", "text": "Open? Anyone could write in it." },
+        { "role": "Klykk clerk", "text": "Yes. That is how he finds out who his friends are." }
+      ],
+      "weight": 2,
+      "note": "Klykk debt as friendship (Brrk's card: a balanced ledger, and lunch)."
+    },
+    {
+      "id": "ambience.dock-nine.off-shift",
+      "kind": "overheard",
+      "location": "station.anchor.dock-nine",
+      "lines": [
+        { "role": "hauler pilot", "text": "Thanks for the hand. What do I owe you?" },
+        { "role": "Klykk dock hand", "text": "Nothing. I am off shift. That was a favour." },
+        { "role": "hauler pilot", "text": "Then I owe you a favour." },
+        { "role": "Klykk dock hand", "text": "…Good. Now we know each other." }
+      ],
+      "weight": 2,
+      "note": "Klykk variation A (World Bible 4.1 scene pair): help as the start of a relationship."
+    },
+    {
+      "id": "ambience.dock-nine.settled",
+      "kind": "overheard",
+      "location": "station.anchor.dock-nine",
+      "lines": [
+        { "role": "Klykk trader", "text": "Paid in full. Stamped. We owe each other nothing." },
+        { "role": "hauler pilot", "text": "Doesn't that bother a Klykk?" },
+        { "role": "Klykk trader", "text": "Not this one. Some of us like our lunch without a ledger at the table." }
+      ],
+      "weight": 2,
+      "note": "Klykk variation B: a strictly settled account, by choice."
+    },
+    {
+      "id": "ambience.dock-nine.filing-went-through",
+      "kind": "overheard",
+      "location": "station.anchor.dock-nine",
+      "lines": [
+        { "role": "claims clerk", "text": "The old Hollow-17 filing finally went through." },
+        { "role": "dock worker", "text": "The crew came back?" },
+        { "role": "claims clerk", "text": "No. Somebody else did the work. The crew's still running." }
+      ],
+      "gate": { "missions": ["mission.ch1.hollow-17"], "maxChapter": 2 },
+      "weight": 3,
+      "note": "State variant: after the player's claim is registered (Ivo: the crew ran for the deep belt). Stale news after chapter 2."
+    },
+    {
+      "id": "ambience.dock-nine.drone-sales",
+      "kind": "overheard",
+      "location": "station.anchor.dock-nine",
+      "lines": [
+        { "role": "dock worker", "text": "Whose drone keeps selling on the market board?" },
+        { "role": "traffic clerk", "text": "The claim out north-east. The one nobody wanted." },
+        { "role": "dock worker", "text": "Somebody wants it now." }
+      ],
+      "gate": { "missions": ["mission.ch2.more-hands"], "minChapter": 2 },
+      "weight": 2,
+      "note": "State variant, chapter 2+: the regulars notice the player's operation in passing (Ivo: drone loads come up on the market board)."
+    },
+    {
+      "id": "ambience.dock-nine.made-a-hull",
+      "kind": "overheard",
+      "location": "station.anchor.dock-nine",
+      "lines": [
+        { "role": "hauler pilot", "text": "One of the new claims made its own hull." },
+        { "role": "crane hand", "text": "Made it? Out of what?" },
+        { "role": "hauler pilot", "text": "Rock, mostly. And paperwork." }
+      ],
+      "gate": { "missions": ["mission.ch5.rock-to-ship"] },
+      "weight": 2,
+      "note": "State variant: after the player's first made hull (either route: own yard or the Mutual's berth)."
+    },
+    {
+      "id": "ambience.dock-nine.notice.service-lane",
+      "kind": "notice",
+      "location": "station.anchor.dock-nine",
+      "title": "Port notice",
+      "lines": [{ "role": "harbour office", "text": "Keep the service lane between the Long Arm and Breakwater Pier clear. The tug does not stop for opinions." }],
+      "weight": 2,
+      "cooldownSeconds": 0,
+      "note": "DN-04, made true: the tug runs between the heavy bay and the capital pier (src/render/station-traffic.ts)."
+    },
+    {
+      "id": "ambience.dock-nine.notice.shift-swap",
+      "kind": "notice",
+      "location": "station.anchor.dock-nine",
+      "title": "Shift swap",
+      "lines": [{ "role": "a dock worker", "text": "Two late shifts for one early. Sandwich included. Ask at Bay Two." }],
+      "weight": 2,
+      "cooldownSeconds": 0,
+      "note": "Prop P01."
+    },
+    {
+      "id": "ambience.dock-nine.notice.lost-token",
+      "kind": "notice",
+      "location": "station.anchor.dock-nine",
+      "title": "Lost",
+      "lines": [{ "role": "Mutual desk", "text": "A small brass favour token on a cord, near the market counter. Worth nothing to anyone else. Please hand it in at the Mutual desk." }],
+      "weight": 2,
+      "cooldownSeconds": 0,
+      "note": "Prop P04 (non-quest). Klykk material culture: a token of a first favour, never currency (World Bible 4.1)."
+    },
+    {
+      "id": "ambience.dock-nine.notice.old-charts",
+      "kind": "notice",
+      "location": "station.anchor.dock-nine",
+      "title": "Claims office",
+      "lines": [{ "role": "Belt Union", "text": "Charts dated before the rim reopened are kept for reference only. Ask the claims office for the current sheet." }],
+      "weight": 2,
+      "cooldownSeconds": 0,
+      "note": "Transitional history: the rim reopened (intro slide 3); old charts still hang on."
+    },
+    {
+      "id": "ambience.dock-nine.notice.cinder-lane",
+      "kind": "notice",
+      "location": "station.anchor.dock-nine",
+      "title": "Lane office",
+      "lines": [{ "role": "Belt Union", "text": "Cinder Lane open to registered pilots, from the Shale Belt. One fuel cell a jump. Buy it before you queue." }],
+      "gate": { "flags": ["unlock.cinder"] },
+      "weight": 3,
+      "cooldownSeconds": 0,
+      "note": "State variant: after the Hollow-17 registration opens the lane (gate.shale.cinder-lane, 1 fuel cell)."
+    },
+    {
+      "id": "ambience.dock-nine.radio.hold-short",
+      "kind": "radio",
+      "location": "sector.anchor.dock-nine",
+      "source": "Dock Nine traffic",
+      "lines": [
+        { "role": "traffic control", "text": "Tug, hold short of the Long Arm." },
+        { "role": "tug", "text": "Holding short." }
+      ],
+      "weight": 3,
+      "note": "DN-05, on the tug the player can see working between the arm and the pier."
+    },
+    {
+      "id": "ambience.dock-nine.radio.cleared-bay-one",
+      "kind": "radio",
+      "location": "sector.anchor.dock-nine",
+      "source": "Dock Nine traffic",
+      "lines": [
+        { "role": "traffic control", "text": "Shuttle off the Shale Gate, cleared for Bay One." },
+        { "role": "shuttle", "text": "Bay One. Thanks, Nine." }
+      ],
+      "weight": 3,
+      "note": "The lane shuttles fly between the port's bays and its gates (src/render/station-traffic.ts)."
+    },
+    {
+      "id": "ambience.dock-nine.radio.nothing-wrong",
+      "kind": "radio",
+      "location": "sector.anchor.dock-nine",
+      "source": "Open channel",
+      "lines": [{ "role": "hauler crew", "text": "I'll call when we're tied up. No, nothing's wrong. …I'll call." }],
+      "weight": 2,
+      "cooldownSeconds": 1200,
+      "note": "DN-10: life beyond the captain."
+    },
+    {
+      "id": "ambience.dock-nine.radio.buoy",
+      "kind": "radio",
+      "location": "sector.anchor.dock-nine",
+      "source": "Approach buoy",
+      "lines": [{ "role": "approach buoy", "text": "Ship. Counted. Ship. Counted." }],
+      "weight": 1,
+      "cooldownSeconds": 1800,
+      "note": "landmark.approach-buoy, heard once in a long while."
+    },
+    {
+      "id": "ambience.dock-nine.radio.drone-inbound",
+      "kind": "radio",
+      "location": "sector.anchor.dock-nine",
+      "source": "Dock Nine traffic",
+      "lines": [{ "role": "traffic control", "text": "Cargo drone off the north-east claim, cleared in. Somebody's rock is paying." }],
+      "gate": { "missions": ["mission.ch2.more-hands"], "minChapter": 2 },
+      "weight": 2,
+      "note": "State variant, chapter 2+: the player's drones sell at Dock Nine (Ivo, dialogue.ivo.drone-bay)."
+    }
+  ],
+  "sounds": [
+    {
+      "sector": "sector.anchor.dock-nine",
+      "cues": ["ambient.latch", "ambient.cargo-motor", "ambient.vent-sigh"],
+      "gapSeconds": [14, 40],
+      "level": 0.55,
+      "note": "Dock Nine's signature in flight: a latch, a cargo motor, a vent sigh, conducted through the hull from the busy port. Sparse and low."
+    }
+  ]
+}

@@ -298,6 +298,11 @@ export interface TargetView {
   readonly berthLine?: string;
   /** A Quor bell's scanner readout (M7-ALIEN-01, src/application/chord-views.ts): its beat, its pitch, the standing node. */
   readonly chord?: readonly string[];
+  /**
+   * A charted wreck's own story (M7-WORLD-02): its landmark description, kept for the info panel when the detail line
+   * is busy with salvage or the tow, and still there after it is stripped. Absent where the detail already says it.
+   */
+  readonly about?: string;
   /** A vault console's glyph word and its vault (M6-ART-WORLD: drawn in the vault's relic glyphs beside the word). */
   readonly glyph?: { readonly word: string; readonly vault: string };
 }
@@ -579,6 +584,7 @@ export function selectTarget(content: Content, state: GameState): TargetView | n
       towAction = { kind: 'recover', label: tow.credits > 0 ? `TOW · ${tow.credits.toLocaleString('en-US')} Cr` : 'TOW HOME', enabled: blocker === null, reason: blocker ?? `Tow the ${hullName} to ${where}${tow.credits > 0 ? ` for ${tow.credits.toLocaleString('en-US')} Cr` : ''}` };
     }
     const charted = state.flags[`seen.${landmark.id}`] === true;
+    const about = charted && detail !== landmark.description ? { about: landmark.description } : {};
     const scan = deepScanAction(content, state, scanned && charted);
     // A Quor bell (M7-ALIEN-01): STRIKE comes first while it is not struck this visit; salvage and the scan move along.
     const strike = strikeAction(content, state, landmark.id);
@@ -586,12 +592,12 @@ export function selectTarget(content: Content, state: GameState): TargetView | n
     if (strike !== null || readout !== null) {
       const rest = [action, scan.secondary].filter((a): a is ContextAction => a !== undefined && a.kind !== 'none');
       const [main, second, third] = strike !== null ? [strike, ...rest] : [...rest];
-      return { id: landmark.id, kind: loot !== null ? 'wreck' : 'landmark', name: charted ? landmark.name : `Unknown ${landmark.kind} signal`, detail, sprite: landmark.sprite, status: [], distance: Math.max(0, Math.round(d - reach)), x: landmark.x, y: landmark.y, radius: Math.max(14, landmark.collisionRadius), action: main ?? { kind: 'none' }, ...(second ? { secondary: second } : {}), ...(third ? { tertiary: third } : {}), ...(readout !== null && charted ? { chord: readout } : {}) };
+      return { id: landmark.id, kind: loot !== null ? 'wreck' : 'landmark', name: charted ? landmark.name : `Unknown ${landmark.kind} signal`, detail, sprite: landmark.sprite, status: [], distance: Math.max(0, Math.round(d - reach)), x: landmark.x, y: landmark.y, radius: Math.max(14, landmark.collisionRadius), action: main ?? { kind: 'none' }, ...(second ? { secondary: second } : {}), ...(third ? { tertiary: third } : {}), ...(readout !== null && charted ? { chord: readout } : {}), ...about };
     }
     // The tow is the main action when there is nothing to strip; otherwise it sits beside SALVAGE.
     const main = action.kind === 'none' && towAction ? towAction : action;
     const extra = main === towAction ? {} : towAction ? (scan.secondary ? { secondary: scan.secondary, tertiary: towAction } : { secondary: towAction }) : scan;
-    return { id: landmark.id, kind: loot !== null || tow !== null ? 'wreck' : 'landmark', name: charted ? landmark.name : `Unknown ${landmark.kind} signal`, detail, sprite: landmark.sprite, status: [], distance: Math.max(0, Math.round(d - reach)), x: landmark.x, y: landmark.y, radius: Math.max(14, landmark.collisionRadius), action: main, ...(main === towAction ? scan : extra) };
+    return { id: landmark.id, kind: loot !== null || tow !== null ? 'wreck' : 'landmark', name: charted ? landmark.name : `Unknown ${landmark.kind} signal`, detail, sprite: landmark.sprite, status: [], distance: Math.max(0, Math.round(d - reach)), x: landmark.x, y: landmark.y, radius: Math.max(14, landmark.collisionRadius), action: main, ...(main === towAction ? scan : extra), ...about };
   }
 
   const site = sector.claimSites.find((s) => s.id === state.target);

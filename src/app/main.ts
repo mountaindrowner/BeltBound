@@ -44,6 +44,9 @@ import { NO_ENGAGEMENT, stepEngagement, type EngagementMemory } from '../applica
 import { barkQuiet, NO_BARKS, stepBarks, type BarkMemory } from '../application/combat-barks.ts';
 import { NO_PIP_VOICE, pipClipFor, pipLines, pipVoiceBook, stepPipVoice, type PipVoiceMemory } from '../application/pip-voice.ts';
 import { PipBark } from '../ui/pip-bark.ts';
+import { RadioCaptionChip } from '../ui/radio-caption.ts';
+import { NO_AMBIENCE, NO_RADIO, parseChatter, selectPortBoard, stepRadio, type AmbienceMemory, type ChatterLevel, type PortBoardView, type RadioMemory } from '../application/ambience.ts';
+import { SeededRandom } from '../domain/random.ts';
 import { clock, SIM_HARDEST_TOAST, SIM_PIP } from '../application/sim-view.ts';
 import pkg from '../../package.json' with { type: 'json' };
 import { audioManifest } from '../audio/manifest.ts';
@@ -78,6 +81,8 @@ const BINDINGS_KEY = 'beltborn.settings.fire-bindings';
 const STYLE_KEY = 'beltborn.settings.combat-style';
 /** The Haptics switch (M7-PHYS-02-HAPTICS): a device setting, never in the save; on unless turned off on this device. */
 const HAPTICS_KEY = 'beltborn.settings.haptics';
+/** Ambient chatter (M7-WORLD-02, src/application/ambience.ts): Off, Fewer or Normal; a device setting, never in the save. */
+const CHATTER_KEY = 'beltborn.settings.chatter';
 
 /** A device setting from the browser's store, or null (private mode, storage off). */
 function readSetting(key: string): string | null {
@@ -629,6 +634,27 @@ async function boot(): Promise<void> {
     panels.openCodex(tab, id);
   }, art);
 
+  // Ambient life (M7-WORLD-02, src/application/ambience.ts): presentation memory for this session, never saved. The port
+  // board is chosen once per dock (the first time a screen asks for it) and kept while the ship stays docked.
+  let chatter: ChatterLevel = parseChatter(readSetting(CHATTER_KEY));
+  let boardMemory: AmbienceMemory = NO_AMBIENCE;
+  let board: { readonly key: string; readonly view: PortBoardView | null } | null = null;
+  let dockVisit = 0;
+  const portBoard = (): PortBoardView | null => {
+    const st = game.state;
+    if (st.dockedAt === null) return null;
+    const key = `${st.dockedAt}#${dockVisit}`;
+    if (board?.key !== key) {
+      const picked = selectPortBoard(content, st, boardMemory, new SeededRandom(st.tick * 4 + dockVisit), chatter);
+      boardMemory = picked.memory;
+      board = { key, view: picked.board };
+    }
+    return board.view;
+  };
+  let radio: RadioMemory = NO_RADIO;
+  const radioRng = new SeededRandom(20261212);
+  const radioChip = new RadioCaptionChip();
+
   // Settings shared by the pause menu and the title screen.
   const panelsSettings: TitleSettings = {
     sound: () => sound,
@@ -696,6 +722,14 @@ async function boot(): Promise<void> {
         // session only
       }
     },
+    chatter: {
+      level: () => chatter,
+      set: (level) => {
+        chatter = level;
+        writeSetting(CHATTER_KEY, level);
+        if (level === 'off') radioChip.hide();
+      },
+    },
     haptics: {
       available: () => haptics.supported,
       on: () => hapticsOn,
@@ -743,6 +777,7 @@ async function boot(): Promise<void> {
       monitorCue: (cue) => audio.cue(cue),
       // The station terminal's stamp and Undock lever (M7-PHYS-03-STAMP): `ui.stamp`, `ui.lever` (src/audio/routing.ts).
       controlCue: (cue) => audio.cue(cue),
+      portBoard,
     },
     (text) => refused(text),
     {
@@ -807,6 +842,8 @@ async function boot(): Promise<void> {
     const panelChange = panelEffect(events);
     const mustSave = events.some((e) => SAVE_ON.has(e.type));
     const told = news.read(game.state, events, mirrored);
+    // Each dock is a new visit for the port board (M7-WORLD-02).
+    if (events.some((e) => e.type === 'Docked' || e.type === 'Undocked')) dockVisit++;
     for (const n of told) {
       // Beaten and towed (M6-FEEL-01): the card says what happened, over the station sheet; the game waits for it.
       if (n.defeat) {
@@ -819,7 +856,9 @@ async function boot(): Promise<void> {
         });
         continue;
       }
-      if (n.pip) pipNewsClip = pipClipFor(pipBook, n.text) ?? pipNewsClip;
+      // A delayed PIP line (the Hollow-17 clue) is voiced when its toast shows, not before.
+      if (n.pip && n.delayMs === undefined) pipNewsClip = pipClipFor(pipBook, n.text) ?? pipNewsClip;
+      else if (n.pip) window.setTimeout(() => (pipNewsClip = pipClipFor(pipBook, n.text) ?? pipNewsClip), n.delayMs);
       if (!n.toast) continue;
       if (n.delayMs === undefined) hud.showToast(n.text, n.ms, n.short, n.icon);
       else window.setTimeout(() => hud.showToast(n.text, n.ms, n.short, n.icon), n.delayMs);
@@ -1166,6 +1205,16 @@ async function boot(): Promise<void> {
       }
       barkEvents = [];
       pipBark.update(performance.now());
+      // Radio traffic (M7-WORLD-02): a captioned exchange now and then in a sector that has some, never over a fight, a
+      // conversation, the dock, a screen, PIP's coaching or bark, a toast or a telegraph; stale lines go with the sector.
+      if (!(front?.blocking ?? false) && !sandbox && !game.testerOpen) {
+        const busy = engagement.active || pipBark.shown || hud.toastShown || barkQuiet(game.state, { screenOpen: panels.isOpen || isPaused() || info.isOpen, coaching: coach.coaching, telegraph: bossView?.banner != null });
+        const heard = stepRadio(radio, content, game.state, radioRng, { quiet: busy, chatter });
+        radio = heard.memory;
+        if (heard.hide) radioChip.hide();
+        if (heard.show !== null) radioChip.show(heard.show);
+        radioChip.update();
+      } else radioChip.hide();
       // PIP's coaching: which cards could show is re-read a few times a second; the highlight follows every frame.
       if (liveCounter % 3 === 0 || coachRevision !== game.state.revision) {
         coachRevision = game.state.revision;

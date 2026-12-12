@@ -459,6 +459,11 @@ export class Hud {
     this.combatEdge.hidden = true;
   }
 
+  /** A toast is on screen (M7-WORLD-02: a radio caption waits for it). */
+  get toastShown(): boolean {
+    return !this.toast.hidden;
+  }
+
   get combatAlertShown(): boolean {
     return !this.combatAlertEl.hidden;
   }

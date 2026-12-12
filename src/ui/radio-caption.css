@@ -1,0 +1,55 @@
+/* A radio caption in flight (M7-WORLD-02): the source in small capitals, then each speaker's line with its role. Styled
+   like PIP's bark (pip-bark.css) in the radio's colours: ochre for the source, never teal (teal is PIP's). Placed by
+   src/ui/radio-caption.ts; never takes a tap. */
+#radio-caption {
+  position: absolute;
+  z-index: 6;
+  display: grid;
+  gap: 2px;
+  box-sizing: border-box;
+  max-width: min(calc(320px * var(--ui-k)), 46vw);
+  padding: 4px 10px 5px 8px;
+  font-size: 0.86em;
+  line-height: 1.3;
+  color: var(--steel-4);
+  background: rgb(8 13 25 / 88%);
+  border: 1px dashed var(--ochre-3);
+  box-shadow: 0 0 0 2px rgb(8 13 25 / 60%);
+  pointer-events: none;
+}
+
+#radio-caption b {
+  font-size: 0.86em;
+  font-weight: normal;
+  letter-spacing: 0.16em;
+  color: var(--ochre-4);
+}
+
+#radio-caption .rc-line {
+  display: block;
+}
+
+#radio-caption i {
+  font-style: normal;
+  color: var(--steel-3);
+}
+
+body.info-open #radio-caption {
+  visibility: hidden;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  body:not(.reduce-motion) #radio-caption.show {
+    animation: radio-caption-in 0.2s steps(4, end) both;
+  }
+}
+
+@keyframes radio-caption-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}

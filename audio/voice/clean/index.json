@@ -11566,6 +11566,23 @@
    "sha256": "d9917fc713a0fae400c6051efcda62082704d942768524c2985c2a11367f95e3"
   },
   {
+   "id": "pipnews.hollow-clue",
+   "file": "pipnews.hollow-clue.mp3",
+   "preset": "intercom",
+   "speaker": "pip",
+   "recipe": "29d509acc884119d6985e452194a404d8a73cac5b44ccd91828056a2508b9470",
+   "engines": [
+    "kokoro:am_puck*0.6+am_michael*0.4@1.02"
+   ],
+   "gainDb": 16.4,
+   "seconds": 13.185,
+   "peakDb": -2.92,
+   "lufs": -18.27,
+   "truePeakDb": -2.78,
+   "bytes": 79680,
+   "sha256": "fc0c728a8197d3cd8ca4209f410fae5b835537f45247c957eb33ca46baf869f5"
+  },
+  {
    "id": "pipnews.nacre-creature-announce",
    "file": "pipnews.nacre-creature-announce.mp3",
    "preset": "intercom",

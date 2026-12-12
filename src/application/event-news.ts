@@ -96,6 +96,17 @@ export const CALIBRATION = {
   text: 'Calibration: done.\nCore tuned to local space. Pitch: steady.\nIt was a semitone flat in transit. I did not mention it at the time.',
 } as const;
 /**
+ * PIP after the home claim's beacon comes on (M7-WORLD-02, clue M1; narrative/passes/2026-12-12-dock-nine-living-words.md).
+ * Once a save by construction: the first claim site is claimed once. A reading a second early, put down to the
+ * calibration he finished at the buoys; nothing else follows from it here (no flag, no reward, no mechanic).
+ */
+export const HOLLOW_CLUE = {
+  site: 'site.anchor.first-claim',
+  text: "Beacon is up.\nOne thing: the core's [[HUMSTONE]] went a semitone sharp about a second before the beacon came on. Readings usually wait for what they read.\nCalibration still settling, probably… Logged.",
+  short: 'PIP: an early reading · logged',
+  delayMs: 3200,
+} as const;
+/**
  * The Quor chord field (M7-ALIEN-01; narrative/passes/2026-12-07-quor-chord/words.md). PIP the first time the ship sits
  * in a node: the reading, then the reading again where a Quor would put a word. A bell struck is the instruments'
  * plain toast; the seam under the standing node is PIP's.
@@ -147,8 +158,8 @@ export class EventNews {
       out.push({ text: plainText(text), category: EVENT_CATEGORY[e.type] ?? 'system', toast: true, ...(ms === undefined ? {} : { ms }), ...(short === undefined ? {} : { short: plainText(short) }), ...(icon === undefined ? {} : { icon }), ...(delayMs === undefined ? {} : { delayMs }) });
     };
     /** The same, for a line PIP says (M6-VOICE-PIP-01: voiced as it is told). */
-    const pipSays = (e: GameEvent, text: string, ms?: number, short?: string, icon?: HudIcon): void => {
-      say(e, text, ms, short, icon);
+    const pipSays = (e: GameEvent, text: string, ms?: number, short?: string, icon?: HudIcon, delayMs?: number): void => {
+      say(e, text, ms, short, icon, delayMs);
       out[out.length - 1] = { ...out[out.length - 1]!, pip: true };
     };
     const stationName = (id: string): string => [...content.sectors.values()].flatMap((x) => x.stations).find((x) => x.id === id)?.name ?? 'the station';
@@ -179,6 +190,8 @@ export class EventNews {
       // M6-HARDPOINTS-02 (narrative/passes/2026-12-05-extra-spots.md): the ship it was opened on, and the fee.
       if (e.type === 'ExtraSpotOpened') say(e, `Extra spot open on your ${e.ship === state.activeShipId ? state.shipName : (state.hangar.find((sh) => sh.id === e.ship)?.name ?? 'ship')} (${fmt(e.credits)} Cr)`, 2600, 'Extra spot open', 'workshop');
       if (e.type === 'Claimed') say(e, state.colonies.length > 1 ? `Claim registered: claim ${state.colonies.length} of ${state.claimSlots}. This rock is yours too.` : 'Claim registered. This rock is yours.');
+      // Clue M1 (M7-WORLD-02): after the claim toast has had its moment.
+      if (e.type === 'Claimed' && e.site === HOLLOW_CLUE.site) pipSays(e, HOLLOW_CLUE.text, 7000, HOLLOW_CLUE.short, 'scan', HOLLOW_CLUE.delayMs);
       if (e.type === 'LaneJumped') say(e, `Lane transit to ${content.systems.get(e.system)!.name}… (${e.fuel} fuel cell${e.fuel === 1 ? '' : 's'} burned)`, 2600, `Lane transit · ${e.fuel} fuel`, 'gate');
       // Arriving, the sector's name shows and fades (M5-HUD-01); the message log keeps the line.
       // A berth's hail (M7-STATION-02: the Foundry's translator lines), once a visit, as the docking starts.

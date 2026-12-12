@@ -15,6 +15,8 @@ import { portraitFull, type PortraitBook } from './portraits.ts';
 import { pageNode, richText } from './rich-text.ts';
 import { frame, ico, twoPane, type TabItem } from './sheet.ts';
 import { stationBody, type StationTab } from './station.ts';
+import type { PortBoardView } from '../application/ambience.ts';
+import type { ChatterSettings } from './settings.ts';
 import { stampWords } from '../application/stamp-words.ts';
 import { cueForControl } from '../audio/routing.ts';
 import { leverPose, UNDOCK_COMMAND } from './lever-pull.ts';
@@ -74,6 +76,10 @@ export interface MenuActions {
   readonly smack: () => void;
   /** The station terminal's hand controls (M7-PHYS-03-STAMP): play a control's cue (`ui.stamp`, `ui.lever`). Presentation only. */
   readonly controlCue: (cue: string) => void;
+  /** This visit's port board (M7-WORLD-02, src/application/ambience.ts): chosen on docking, kept while docked; null when none. */
+  readonly portBoard?: () => PortBoardView | null;
+  /** Ambient chatter (M7-WORLD-02): a device setting; off hides overheard talk and radio, never anything required. */
+  readonly chatter?: ChatterSettings;
 }
 
 /** What the game's dispatch takes (a command without its id). */
