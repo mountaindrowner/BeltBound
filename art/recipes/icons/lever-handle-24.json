@@ -1,0 +1,60 @@
+{
+  "id": "icon.hud.lever-handle.24",
+  "assetVersion": 1,
+  "kind": "icon",
+  "approval": "candidate",
+  "description": "Menu art 24x24, the Undock lever's handle (M7-PHYS-03-STAMP): a red grip bar on a steel stem, drawn at the top of its slot; the menu slides it down 11 whole pixels to the bottom detent of icon.hud.lever.24. Drawn as a material mask, lit upper-left; candidate.",
+  "forward": "north",
+  "size": [
+    24,
+    24
+  ],
+  "pivot": [
+    12,
+    12
+  ],
+  "mirror": false,
+  "outline": {
+    "ramp": "space-navy",
+    "tone": 0
+  },
+  "legend": {
+    "R": {
+      "ramp": "hazard-red",
+      "tone": 3,
+      "shade": "auto"
+    },
+    "S": {
+      "ramp": "steel",
+      "tone": 3,
+      "shade": "auto"
+    }
+  },
+  "rows": [
+    "........................",
+    "........................",
+    "........................",
+    "......RRRRRRRRRRRR......",
+    "......RRRRRRRRRRRR......",
+    "......RRRRRRRRRRRR......",
+    "...........SS...........",
+    "...........SS...........",
+    "........................",
+    "........................",
+    "........................",
+    "........................",
+    "........................",
+    "........................",
+    "........................",
+    "........................",
+    "........................",
+    "........................",
+    "........................",
+    "........................",
+    "........................",
+    "........................",
+    "........................",
+    "........................"
+  ],
+  "anchors": []
+}

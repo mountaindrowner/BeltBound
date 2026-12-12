@@ -232,6 +232,29 @@
       }
     },
     {
+      "id": "ui.stamp",
+      "group": "effects",
+      "ui": true,
+      "gain": 0.36,
+      "layers": [
+        { "kind": "noise", "color": "brown", "attack": 0.001, "hold": 0.012, "release": 0.07, "gain": 0.95, "filter": { "type": "lowpass", "from": 700, "to": 160, "q": 0.9 } },
+        { "kind": "tone", "wave": "sine", "from": 150, "to": 80, "attack": 0.001, "hold": 0.015, "release": 0.08, "gain": 0.7 },
+        { "kind": "noise", "color": "white", "attack": 0.001, "hold": 0.004, "release": 0.014, "gain": 0.22, "filter": { "type": "bandpass", "from": 1800, "to": 1400, "q": 2 } }
+      ]
+    },
+    {
+      "id": "ui.lever",
+      "group": "effects",
+      "ui": true,
+      "gain": 0.4,
+      "layers": [
+        { "kind": "clicks", "count": 2, "interval": 0.026, "freq": 2100, "gain": 0.55 },
+        { "kind": "noise", "color": "brown", "start": 0.05, "attack": 0.001, "hold": 0.02, "release": 0.16, "gain": 1, "filter": { "type": "lowpass", "from": 520, "to": 110, "q": 1.1 } },
+        { "kind": "tone", "wave": "square", "from": 95, "to": 52, "start": 0.05, "attack": 0.001, "hold": 0.025, "release": 0.14, "gain": 0.45, "filter": { "type": "lowpass", "from": 700, "to": 220, "q": 0.8 } },
+        { "kind": "noise", "color": "white", "start": 0.05, "attack": 0.001, "hold": 0.006, "release": 0.03, "gain": 0.3, "filter": { "type": "bandpass", "from": 3400, "to": 2800, "q": 3 } }
+      ]
+    },
+    {
       "id": "ui.boot-crt",
       "group": "effects",
       "ui": true,

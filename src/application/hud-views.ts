@@ -20,7 +20,9 @@ export const HUD_ICONS = ['hull', 'shield', 'heat', 'cargo', 'credits', 'scan', 
   // The speed gauge (M6-FEEL-01).
   'speed',
   // Magitech R3 (ADR 0003): the ward bar's hexagon (it is the shield bar, same rule) and the ringing crystal on the heat bar.
-  'ward', 'crystal'] as const;
+  'ward', 'crystal',
+  // The station terminal's hand controls (M7-PHYS-03-STAMP): the rubber stamp, the Undock lever's housing and its handle.
+  'stamp', 'lever', 'lever-handle'] as const;
 export type HudIcon = (typeof HUD_ICONS)[number];
 
 // ---------- Objective chip ----------

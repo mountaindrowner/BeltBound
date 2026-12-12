@@ -2434,3 +2434,175 @@ dl.sim-card dd {
   flex-basis: 100%;
   margin: 0;
 }
+
+/* ---- Stamp and lever (M7-PHYS-03-STAMP, src/ui/monitor-controls.ts) ----
+ * Selling and taking a job stamp the row: a rubber stamp (icon.hud.stamp.24) drops, presses a pixel, lifts, and leaves
+ * ink in the screen's gold that stays until the page changes. Undock is a lever (icon.hud.lever.24 and its handle). All
+ * whole pixels: the head moves in steps, the ink has no rotation and no fade. Decoration only: pointer-events none,
+ * hidden from screen readers. The fall is 260 ms (src/ui/stamp-book.ts STAMP_MS); it lands at 80 ms (30.77%), presses
+ * one pixel until 120 ms (46.15%) and lifts. A redraw mid-fall restarts it with a negative delay, so it carries on. */
+.frame .inked {
+  position: relative;
+}
+
+.ink-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.ink {
+  position: absolute;
+  top: calc(10px + var(--ink-dy, 0px));
+  right: calc(44px - var(--ink-dx, 0px));
+  box-sizing: border-box;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  width: 60px;
+  height: 24px;
+  padding-top: 1px;
+  border: 2px solid var(--gold);
+  background: var(--navy-0);
+  color: var(--gold);
+  font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  text-shadow: none;
+}
+
+.ink > b {
+  font-size: 11px;
+  line-height: 11px;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+
+.ink > small {
+  font-size: 8px;
+  line-height: 8px;
+  letter-spacing: 1px;
+}
+
+/* An older press under a newer one on the same row: the screen's dim colour. */
+.ink.under {
+  border-color: var(--steel-3);
+  color: var(--steel-3);
+}
+
+/* The Sell all bar is taller than a row: the ink sits on its right, clear of the words. */
+.frame button.wide > .ink-layer .ink {
+  right: calc(8px - var(--ink-dx, 0px));
+}
+
+/* On a detail's title (single pane): beside the name. */
+.dt-head.inked > .ink-layer .ink {
+  top: 0;
+  right: calc(4px - var(--ink-dx, 0px));
+}
+
+/* A good sold to the last unit: its line stays on the manifest, stamped, until the page changes. */
+.li-receipt {
+  pointer-events: none;
+}
+
+.stamp-head {
+  position: absolute;
+  /* Drawn at 2x, so these are art pixels: centred on the 60 px ink (inside its 2 px frame), the pad's face on the
+     ink's bottom edge, so the pressed stamp covers the mark it makes. */
+  left: 2px;
+  top: -7px;
+  margin: 0 !important;
+  zoom: 2;
+  visibility: hidden;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  body:not(.reduce-motion) .ink.falling {
+    animation: ink-press 260ms linear both;
+  }
+
+  body:not(.reduce-motion) .ink.falling > .stamp-head {
+    animation: stamp-fall 260ms linear both;
+  }
+}
+
+/* Reduce motion: the ink is simply there, no head and no travel (the JS draws no head either). */
+body.reduce-motion .stamp-head {
+  display: none;
+}
+
+@keyframes ink-press {
+  0% { visibility: hidden; animation-timing-function: step-end; }
+  30.77%, 100% { visibility: visible; }
+}
+
+@keyframes stamp-fall {
+  0% { transform: translateY(-16px); visibility: visible; animation-timing-function: steps(4, end); }
+  30.77% { transform: translateY(1px); animation-timing-function: step-end; }
+  46.15% { transform: translateY(0); animation-timing-function: steps(6, end); }
+  99.9% { transform: translateY(-18px); visibility: visible; animation-timing-function: step-end; }
+  100% { transform: translateY(-18px); visibility: hidden; }
+}
+
+/* The Undock lever: the housing with its handle over it; a drag slides the handle down in whole art pixels. */
+.lever {
+  position: relative;
+  display: block;
+  line-height: 0;
+}
+
+.lever > .lever-handle {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+
+.frame .fr-bottom-item[data-lever] {
+  touch-action: none;
+}
+
+.fr-bottom-item[data-lever] .ico {
+  opacity: 1;
+}
+
+/* On the closing screen (src/ui/monitor.ts): the lever where it was, handle down. A tap's pull slams it down the slot
+   and it bounces a pixel; the screen flickers twice as it catches. Reduce motion and screen effects off: no flicker. */
+.mon-ghost-lever {
+  position: absolute;
+  line-height: 0;
+}
+
+/* The close waits on the lit screen while the lever lands (LEVER_HOLD_MS in src/ui/lever-pull.ts). */
+.mon-ghost[data-lever],
+.mon-ghost[data-lever] > i,
+body.reduce-motion .mon-ghost[data-lever] {
+  animation-delay: 120ms !important;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  body:not(.reduce-motion) .mon-ghost-lever.clunk .lever-handle {
+    animation: lever-clunk 90ms linear both;
+  }
+
+  body:not(.reduce-motion):not(.screen-fx-off) .mon-ghost[data-lever='flicker']::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--mon-bright);
+    pointer-events: none;
+    animation: lever-flicker 140ms linear both;
+  }
+}
+
+@keyframes lever-clunk {
+  0% { transform: translateY(0); animation-timing-function: steps(4, end); }
+  66% { transform: translateY(12px); animation-timing-function: step-end; }
+  100% { transform: translateY(11px); }
+}
+
+@keyframes lever-flicker {
+  0% { opacity: 0; animation-timing-function: step-end; }
+  21% { opacity: 0.22; animation-timing-function: step-end; }
+  43% { opacity: 0; animation-timing-function: step-end; }
+  64% { opacity: 0.12; animation-timing-function: step-end; }
+  86%, 100% { opacity: 0; }
+}

@@ -1,0 +1,86 @@
+== phone-844x390
+PASS phone-844x390: Sell 1 sent one Sell of one unit (ferrite 30 -> 29, credits 5000 -> 5013, commands +1)
+PASS phone-844x390: the ink sits inside the hold row
+PASS phone-844x390: three marks on the ferrite row, and the sold-out good keeps its stamped line (3, 1)
+PASS phone-844x390: Sell all ore sent one SellAll and stamped the bar (hold {"resource.ferrite-ore":27,"resource.water-ice":4} -> {}, commands +1)
+PASS phone-844x390: leaving the Market and coming back wipes the ink
+PASS phone-844x390: a refused sale (stale quote) leaves no ink on its row; only Sell all's bar is stamped ({"inks":1,"onRow":0})
+PASS phone-844x390: Accept sent one AcceptContract (accepted [] -> ["contract.offer.1"], commands +1)
+PASS phone-844x390: the job's ink sits inside its row in YOURS
+PASS phone-844x390: the lever is drawn inside the Undock button ({"left":756.65625,"top":343.5,"right":780.65625,"bottom":367.5,"width":24,"height":24} in {"left":699.328125,"top":340,"right":838,"bottom":384,"width":138.671875,"height":44})
+PASS phone-844x390: the lever is still the plain button underneath ({"role":"tab","label":"Undock","tag":"BUTTON"})
+PASS phone-844x390: tapping the lever sent Undock (dockedAt station.anchor.dock-nine -> null)
+PASS phone-844x390: dragged 11 px (before the detent) the ship is still docked
+PASS phone-844x390: dragging the lever past the detent sent one Undock (dockedAt station.anchor.dock-nine -> null, commands +1)
+PASS phone-844x390: Enter on Sell 1 sells one and stamps the row
+PASS phone-844x390: Space on the focused lever undocks
+PASS phone-844x390: Reduce motion: the ink is there at once, with no head ({"ink":true,"head":0,"moving":false})
+PASS phone-844x390: Reduce motion: the lever snaps down on the closing screen with no flicker ({"lever":"still","art":true,"clunk":false,"after":"none"})
+PASS phone-844x390: at the Foundry Exchange the Klykk stamp reads SETTLED and OWED
+phone-844x390 stamp: per-sale handler {"mean":4.9,"median":4.8,"max":7} ms; 20-sale bursts 97.8, 95.7, 96.1, 102.8 ms; sold 20, 20, 20, 20; 6 real taps 1743 ms (6 sold), 1788 ms (6 sold), 1767 ms (6 sold), 1753 ms (6 sold)
+PASS phone-844x390 stamp: every tap of the burst sold one
+PASS phone-844x390 stamp: every tap of the burst sold one
+PASS phone-844x390 stamp: every tap of the burst sold one
+PASS phone-844x390 stamp: every tap of the burst sold one
+phone-844x390 base-2b0a0cc: per-sale handler {"mean":4.08,"median":4,"max":5.4} ms; 20-sale bursts 81.6, 84.9, 79.4, 81.0 ms; sold 20, 20, 20, 20; 6 real taps 1645 ms (6 sold), 1685 ms (6 sold), 1710 ms (6 sold), 1717 ms (6 sold)
+PASS phone-844x390 base-2b0a0cc: every tap of the burst sold one
+PASS phone-844x390 base-2b0a0cc: every tap of the burst sold one
+PASS phone-844x390 base-2b0a0cc: every tap of the burst sold one
+PASS phone-844x390 base-2b0a0cc: every tap of the burst sold one
+== pc-1280x720
+PASS pc-1280x720: Sell 1 sent one Sell of one unit (ferrite 30 -> 29, credits 5000 -> 5013, commands +1)
+PASS pc-1280x720: the ink sits inside the hold row
+PASS pc-1280x720: three marks on the ferrite row, and the sold-out good keeps its stamped line (3, 1)
+PASS pc-1280x720: Sell all ore sent one SellAll and stamped the bar (hold {"resource.ferrite-ore":27,"resource.water-ice":4} -> {}, commands +1)
+PASS pc-1280x720: leaving the Market and coming back wipes the ink
+PASS pc-1280x720: a refused sale (stale quote) leaves no ink on its row; only Sell all's bar is stamped ({"inks":1,"onRow":0})
+PASS pc-1280x720: Accept sent one AcceptContract (accepted [] -> ["contract.offer.1"], commands +1)
+PASS pc-1280x720: the job's ink sits inside its row in YOURS
+PASS pc-1280x720: the lever is drawn inside the Undock button ({"left":1146.328125,"top":660,"right":1170.328125,"bottom":684,"width":24,"height":24} in {"left":1054.671875,"top":657,"right":1262,"bottom":702,"width":207.328125,"height":45})
+PASS pc-1280x720: the lever is still the plain button underneath ({"role":"tab","label":"Undock","tag":"BUTTON"})
+PASS pc-1280x720: tapping the lever sent Undock (dockedAt station.anchor.dock-nine -> null)
+PASS pc-1280x720: dragged 11 px (before the detent) the ship is still docked
+PASS pc-1280x720: dragging the lever past the detent sent one Undock (dockedAt station.anchor.dock-nine -> null, commands +1)
+PASS pc-1280x720: Enter on Sell 1 sells one and stamps the row
+PASS pc-1280x720: Space on the focused lever undocks
+PASS pc-1280x720: Reduce motion: the ink is there at once, with no head ({"ink":true,"head":0,"moving":false})
+PASS pc-1280x720: Reduce motion: the lever snaps down on the closing screen with no flicker ({"lever":"still","art":true,"clunk":false,"after":"none"})
+pc-1280x720 stamp: per-sale handler {"mean":4.87,"median":4.7,"max":8.1} ms; 20-sale bursts 96.4, 91.2, 100.6, 102.7 ms; sold 20, 20, 20, 20; 6 real taps 1481 ms (6 sold), 1416 ms (6 sold), 1466 ms (6 sold), 1451 ms (6 sold)
+PASS pc-1280x720 stamp: every tap of the burst sold one
+PASS pc-1280x720 stamp: every tap of the burst sold one
+PASS pc-1280x720 stamp: every tap of the burst sold one
+PASS pc-1280x720 stamp: every tap of the burst sold one
+pc-1280x720 base-2b0a0cc: per-sale handler {"mean":4.03,"median":3.8,"max":6.6} ms; 20-sale bursts 81.7, 77.7, 85.6, 77.7 ms; sold 20, 20, 20, 20; 6 real taps 1537 ms (6 sold), 1483 ms (6 sold), 1496 ms (6 sold), 1509 ms (6 sold)
+PASS pc-1280x720 base-2b0a0cc: every tap of the burst sold one
+PASS pc-1280x720 base-2b0a0cc: every tap of the burst sold one
+PASS pc-1280x720 base-2b0a0cc: every tap of the burst sold one
+PASS pc-1280x720 base-2b0a0cc: every tap of the burst sold one
+== pc-1920x1080
+PASS pc-1920x1080: Sell 1 sent one Sell of one unit (ferrite 30 -> 29, credits 5000 -> 5013, commands +1)
+PASS pc-1920x1080: the ink sits inside the hold row
+PASS pc-1920x1080: three marks on the ferrite row, and the sold-out good keeps its stamped line (3, 1)
+PASS pc-1920x1080: Sell all ore sent one SellAll and stamped the bar (hold {"resource.ferrite-ore":27,"resource.water-ice":4} -> {}, commands +1)
+PASS pc-1920x1080: leaving the Market and coming back wipes the ink
+PASS pc-1920x1080: a refused sale (stale quote) leaves no ink on its row; only Sell all's bar is stamped ({"inks":1,"onRow":0})
+PASS pc-1920x1080: Accept sent one AcceptContract (accepted [] -> ["contract.offer.1"], commands +1)
+PASS pc-1920x1080: the job's ink sits inside its row in YOURS
+PASS pc-1920x1080: the lever is drawn inside the Undock button ({"left":1721,"top":993,"right":1769,"bottom":1041,"width":48,"height":48} in {"left":1588,"top":990,"right":1902,"bottom":1062,"width":314,"height":72})
+PASS pc-1920x1080: the lever is still the plain button underneath ({"role":"tab","label":"Undock","tag":"BUTTON"})
+PASS pc-1920x1080: tapping the lever sent Undock (dockedAt station.anchor.dock-nine -> null)
+PASS pc-1920x1080: dragged 11 px (before the detent) the ship is still docked
+PASS pc-1920x1080: dragging the lever past the detent sent one Undock (dockedAt station.anchor.dock-nine -> null, commands +1)
+PASS pc-1920x1080: Enter on Sell 1 sells one and stamps the row
+PASS pc-1920x1080: Space on the focused lever undocks
+PASS pc-1920x1080: Reduce motion: the ink is there at once, with no head ({"ink":true,"head":0,"moving":false})
+PASS pc-1920x1080: Reduce motion: the lever snaps down on the closing screen with no flicker ({"lever":"still","art":true,"clunk":false,"after":"none"})
+pc-1920x1080 stamp: per-sale handler {"mean":4.67,"median":4.6,"max":7.1} ms; 20-sale bursts 93.4, 99.6, 90.5, 91.0 ms; sold 20, 20, 20, 20; 6 real taps 1168 ms (6 sold), 1082 ms (6 sold), 1228 ms (6 sold), 1148 ms (6 sold)
+PASS pc-1920x1080 stamp: every tap of the burst sold one
+PASS pc-1920x1080 stamp: every tap of the burst sold one
+PASS pc-1920x1080 stamp: every tap of the burst sold one
+PASS pc-1920x1080 stamp: every tap of the burst sold one
+pc-1920x1080 base-2b0a0cc: per-sale handler {"mean":3.96,"median":3.8,"max":6} ms; 20-sale bursts 78.5, 79.4, 79.8, 80.2 ms; sold 20, 20, 20, 20; 6 real taps 1199 ms (6 sold), 995 ms (6 sold), 1070 ms (6 sold), 1102 ms (6 sold)
+PASS pc-1920x1080 base-2b0a0cc: every tap of the burst sold one
+PASS pc-1920x1080 base-2b0a0cc: every tap of the burst sold one
+PASS pc-1920x1080 base-2b0a0cc: every tap of the burst sold one
+PASS pc-1920x1080 base-2b0a0cc: every tap of the burst sold one
+PASS no page errors (0)

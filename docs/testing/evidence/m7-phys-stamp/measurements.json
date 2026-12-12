@@ -1,0 +1,471 @@
+{
+  "views": [
+    {
+      "view": "phone-844x390",
+      "sellRow": {
+        "row": {
+          "left": 14,
+          "top": 140,
+          "right": 253,
+          "bottom": 184,
+          "width": 239,
+          "height": 44
+        },
+        "ink": {
+          "left": 148,
+          "top": 151,
+          "right": 208,
+          "bottom": 175,
+          "width": 60,
+          "height": 24
+        },
+        "head": null,
+        "inside": true
+      },
+      "contractRow": {
+        "row": {
+          "left": 14,
+          "top": 93,
+          "right": 297,
+          "bottom": 137,
+          "width": 283,
+          "height": 44
+        },
+        "ink": {
+          "left": 192,
+          "top": 104,
+          "right": 252,
+          "bottom": 128,
+          "width": 60,
+          "height": 24
+        },
+        "inside": true
+      },
+      "lever": {
+        "button": {
+          "left": 699.328125,
+          "top": 340,
+          "right": 838,
+          "bottom": 384,
+          "width": 138.671875,
+          "height": 44
+        },
+        "art": {
+          "left": 756.65625,
+          "top": 343.5,
+          "right": 780.65625,
+          "bottom": 367.5,
+          "width": 24,
+          "height": 24
+        },
+        "inside": true
+      },
+      "keyboard": {
+        "sellEnter": true,
+        "leverSpace": true
+      },
+      "refusedNoInk": true,
+      "wipedOnTab": true,
+      "still": {
+        "inkAtOnce": true,
+        "noHead": true,
+        "leverNoFlicker": true
+      },
+      "commands": {
+        "sell-one": "ferrite 30 -> 29, credits 5000 -> 5013, commands +1",
+        "sell-all": "hold {\"resource.ferrite-ore\":27,\"resource.water-ice\":4} -> {}, commands +1",
+        "accept": "accepted [] -> [\"contract.offer.1\"], commands +1",
+        "undock-tap": "dockedAt station.anchor.dock-nine -> null",
+        "undock-drag": "dockedAt station.anchor.dock-nine -> null, commands +1"
+      }
+    },
+    {
+      "view": "pc-1280x720",
+      "sellRow": {
+        "row": {
+          "left": 28,
+          "top": 156,
+          "right": 389.765625,
+          "bottom": 200,
+          "width": 361.765625,
+          "height": 44
+        },
+        "ink": {
+          "left": 284.765625,
+          "top": 167,
+          "right": 344.765625,
+          "bottom": 191,
+          "width": 60,
+          "height": 24
+        },
+        "head": null,
+        "inside": true
+      },
+      "contractRow": {
+        "row": {
+          "left": 28,
+          "top": 109,
+          "right": 380.1875,
+          "bottom": 153,
+          "width": 352.1875,
+          "height": 44
+        },
+        "ink": {
+          "left": 275.1875,
+          "top": 120,
+          "right": 335.1875,
+          "bottom": 144,
+          "width": 60,
+          "height": 24
+        },
+        "inside": true
+      },
+      "lever": {
+        "button": {
+          "left": 1054.671875,
+          "top": 657,
+          "right": 1262,
+          "bottom": 702,
+          "width": 207.328125,
+          "height": 45
+        },
+        "art": {
+          "left": 1146.328125,
+          "top": 660,
+          "right": 1170.328125,
+          "bottom": 684,
+          "width": 24,
+          "height": 24
+        },
+        "inside": true
+      },
+      "keyboard": {
+        "sellEnter": true,
+        "leverSpace": true
+      },
+      "refusedNoInk": true,
+      "wipedOnTab": true,
+      "still": {
+        "inkAtOnce": true,
+        "noHead": true,
+        "leverNoFlicker": true
+      },
+      "commands": {
+        "sell-one": "ferrite 30 -> 29, credits 5000 -> 5013, commands +1",
+        "sell-all": "hold {\"resource.ferrite-ore\":27,\"resource.water-ice\":4} -> {}, commands +1",
+        "accept": "accepted [] -> [\"contract.offer.1\"], commands +1",
+        "undock-tap": "dockedAt station.anchor.dock-nine -> null",
+        "undock-drag": "dockedAt station.anchor.dock-nine -> null, commands +1"
+      }
+    },
+    {
+      "view": "pc-1920x1080",
+      "sellRow": {
+        "row": {
+          "left": 28,
+          "top": 173,
+          "right": 586.6875,
+          "bottom": 217,
+          "width": 558.6875,
+          "height": 44
+        },
+        "ink": {
+          "left": 481.6875,
+          "top": 184,
+          "right": 541.6875,
+          "bottom": 208,
+          "width": 60,
+          "height": 24
+        },
+        "head": null,
+        "inside": true
+      },
+      "contractRow": {
+        "row": {
+          "left": 28,
+          "top": 126,
+          "right": 572.1875,
+          "bottom": 176,
+          "width": 544.1875,
+          "height": 50
+        },
+        "ink": {
+          "left": 467.1875,
+          "top": 137,
+          "right": 527.1875,
+          "bottom": 161,
+          "width": 60,
+          "height": 24
+        },
+        "inside": true
+      },
+      "lever": {
+        "button": {
+          "left": 1588,
+          "top": 990,
+          "right": 1902,
+          "bottom": 1062,
+          "width": 314,
+          "height": 72
+        },
+        "art": {
+          "left": 1721,
+          "top": 993,
+          "right": 1769,
+          "bottom": 1041,
+          "width": 48,
+          "height": 48
+        },
+        "inside": true
+      },
+      "keyboard": {
+        "sellEnter": true,
+        "leverSpace": true
+      },
+      "refusedNoInk": true,
+      "wipedOnTab": true,
+      "still": {
+        "inkAtOnce": true,
+        "noHead": true,
+        "leverNoFlicker": true
+      },
+      "commands": {
+        "sell-one": "ferrite 30 -> 29, credits 5000 -> 5013, commands +1",
+        "sell-all": "hold {\"resource.ferrite-ore\":27,\"resource.water-ice\":4} -> {}, commands +1",
+        "accept": "accepted [] -> [\"contract.offer.1\"], commands +1",
+        "undock-tap": "dockedAt station.anchor.dock-nine -> null",
+        "undock-drag": "dockedAt station.anchor.dock-nine -> null, commands +1"
+      }
+    }
+  ],
+  "timing": {
+    "phone-844x390": {
+      "stamp": {
+        "perTapMs": {
+          "mean": 4.9,
+          "median": 4.8,
+          "max": 7
+        },
+        "burstWallMs": [
+          97.8,
+          95.7,
+          96.1,
+          102.8
+        ],
+        "soldPerBurst": [
+          20,
+          20,
+          20,
+          20
+        ],
+        "realTaps": [
+          {
+            "wallMs": 1743,
+            "sold": 6
+          },
+          {
+            "wallMs": 1788,
+            "sold": 6
+          },
+          {
+            "wallMs": 1767,
+            "sold": 6
+          },
+          {
+            "wallMs": 1753,
+            "sold": 6
+          }
+        ]
+      },
+      "base-2b0a0cc": {
+        "perTapMs": {
+          "mean": 4.08,
+          "median": 4,
+          "max": 5.4
+        },
+        "burstWallMs": [
+          81.6,
+          84.9,
+          79.4,
+          81
+        ],
+        "soldPerBurst": [
+          20,
+          20,
+          20,
+          20
+        ],
+        "realTaps": [
+          {
+            "wallMs": 1645,
+            "sold": 6
+          },
+          {
+            "wallMs": 1685,
+            "sold": 6
+          },
+          {
+            "wallMs": 1710,
+            "sold": 6
+          },
+          {
+            "wallMs": 1717,
+            "sold": 6
+          }
+        ]
+      }
+    },
+    "pc-1280x720": {
+      "stamp": {
+        "perTapMs": {
+          "mean": 4.87,
+          "median": 4.7,
+          "max": 8.1
+        },
+        "burstWallMs": [
+          96.4,
+          91.2,
+          100.6,
+          102.7
+        ],
+        "soldPerBurst": [
+          20,
+          20,
+          20,
+          20
+        ],
+        "realTaps": [
+          {
+            "wallMs": 1481,
+            "sold": 6
+          },
+          {
+            "wallMs": 1416,
+            "sold": 6
+          },
+          {
+            "wallMs": 1466,
+            "sold": 6
+          },
+          {
+            "wallMs": 1451,
+            "sold": 6
+          }
+        ]
+      },
+      "base-2b0a0cc": {
+        "perTapMs": {
+          "mean": 4.03,
+          "median": 3.8,
+          "max": 6.6
+        },
+        "burstWallMs": [
+          81.7,
+          77.7,
+          85.6,
+          77.7
+        ],
+        "soldPerBurst": [
+          20,
+          20,
+          20,
+          20
+        ],
+        "realTaps": [
+          {
+            "wallMs": 1537,
+            "sold": 6
+          },
+          {
+            "wallMs": 1483,
+            "sold": 6
+          },
+          {
+            "wallMs": 1496,
+            "sold": 6
+          },
+          {
+            "wallMs": 1509,
+            "sold": 6
+          }
+        ]
+      }
+    },
+    "pc-1920x1080": {
+      "stamp": {
+        "perTapMs": {
+          "mean": 4.67,
+          "median": 4.6,
+          "max": 7.1
+        },
+        "burstWallMs": [
+          93.4,
+          99.6,
+          90.5,
+          91
+        ],
+        "soldPerBurst": [
+          20,
+          20,
+          20,
+          20
+        ],
+        "realTaps": [
+          {
+            "wallMs": 1168,
+            "sold": 6
+          },
+          {
+            "wallMs": 1082,
+            "sold": 6
+          },
+          {
+            "wallMs": 1228,
+            "sold": 6
+          },
+          {
+            "wallMs": 1148,
+            "sold": 6
+          }
+        ]
+      },
+      "base-2b0a0cc": {
+        "perTapMs": {
+          "mean": 3.96,
+          "median": 3.8,
+          "max": 6
+        },
+        "burstWallMs": [
+          78.5,
+          79.4,
+          79.8,
+          80.2
+        ],
+        "soldPerBurst": [
+          20,
+          20,
+          20,
+          20
+        ],
+        "realTaps": [
+          {
+            "wallMs": 1199,
+            "sold": 6
+          },
+          {
+            "wallMs": 995,
+            "sold": 6
+          },
+          {
+            "wallMs": 1070,
+            "sold": 6
+          },
+          {
+            "wallMs": 1102,
+            "sold": 6
+          }
+        ]
+      }
+    }
+  }
+}

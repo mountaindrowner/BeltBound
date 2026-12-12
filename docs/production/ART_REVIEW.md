@@ -591,3 +591,20 @@ Proposal 1 of `docs/design/interactive-physicality-2026-12.md` (owner, 2026-12-1
 | Asset | Size | State | Author's notes (not approval) | Owner decision |
 |---|---|---|---|---|
 | Rock cracks, chips and the break (every mined field rock: meteoroids, rocks, boulders, all forms and rich looks) | 1 px cracks; 2 to 4 pieces | candidate | two or three straight seams per rock (a kink at most) from the sector seed and rock id; the crack grows in from the beam's side in the rock's outline colour with a one-pixel lip of its light tone on the lower right, never over a rich rock's lode; a chip of its body colour jumps off each step; at the last unit the pieces drift apart (9 px/s), tumble one or two sixteenths of a turn (exact three-shear rotation) and crumble in 1x1 or 2x2 crumbs, outer first, in 1.1 s; Reduce motion: cracks show, a still chip, a two-step crumble in place. Worked rocks no longer darken in three tint steps (the cracks tell how empty they are); a Falserock keeps the old darkening and never cracks. Known: the pieces are drawn unlit, so for the second of the break they lose the sprite light shader's tint; the mining sigil covers the first crack pixels (they start where the beam touches); on a big rich lode much of the crack runs under the lode | owner: pending |
+
+## The station terminal's stamp and Undock lever (M7-PHYS-03-STAMP, 2026-12-12)
+
+Menu art for proposal 3 of `docs/design/interactive-physicality-2026-12.md`: a rubber stamp that drops onto a sold good
+or a taken job, and the Undock button drawn as a lever. Tracked recipes compiled by `npm run art:compile` (provenance:
+the `icon.hud.stamp.` and `icon.hud.lever` records in `art/provenance/m0-local-generation.json`, original project work).
+The ink mark itself is CSS in the screen's own gold (`src/ui/menus.css`, "Stamp and lever"), whole pixels, no rotation.
+
+| Asset | Size | State | What it is | Review |
+| --- | --- | --- | --- | --- |
+| `icon.hud.stamp.24` | 24x24, drawn at 2x | candidate | the rubber stamp from the side: an ochre knob on a neck, a wide steel mount with a brass trim line, a red rubber pad; it falls 16 art px in four steps, presses one pixel, and lifts (260 ms, landing at 80 ms) | owner: pending |
+| `icon.hud.lever.24` | 24x24 | candidate | the lever's housing: a steel plate with a dark slot and a teal mark at the bottom detent, in place of the Undock icon in the station's bottom bar | owner: pending |
+| `icon.hud.lever-handle.24` | 24x24 | candidate | the lever's red grip on a steel stem; slides 11 whole art px down the slot (dragged, or slammed down on a tap on the closing screen) | owner: pending |
+
+Seen at 1x and 8x while drawing and in the running build at 844x390 (3 device pixels per CSS pixel), 1280x720 and
+1920x1080: `docs/testing/evidence/m7-phys-stamp/`. Known: at 1920x1080 the ink and the head keep their phone size (the
+rows do not grow there), so they read small beside the 2x icons.

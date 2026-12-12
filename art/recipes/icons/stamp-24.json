@@ -1,0 +1,80 @@
+{
+  "id": "icon.hud.stamp.24",
+  "assetVersion": 1,
+  "kind": "icon",
+  "approval": "candidate",
+  "description": "Menu art 24x24, the station terminal's rubber stamp seen from the side (M7-PHYS-03-STAMP), drawn at 2x over the ink it leaves: a turned ochre knob on a neck, a wide steel mount with a brass trim line, a red rubber pad inked on its face. Drawn as a material mask, lit upper-left by the generator; candidate.",
+  "forward": "north",
+  "size": [
+    24,
+    24
+  ],
+  "pivot": [
+    12,
+    12
+  ],
+  "mirror": false,
+  "outline": {
+    "ramp": "space-navy",
+    "tone": 0
+  },
+  "legend": {
+    "K": {
+      "ramp": "industrial-ochre",
+      "tone": 3,
+      "shade": "round"
+    },
+    "N": {
+      "ramp": "industrial-ochre",
+      "tone": 2,
+      "shade": "auto"
+    },
+    "S": {
+      "ramp": "steel",
+      "tone": 3,
+      "shade": "auto"
+    },
+    "T": {
+      "ramp": "klykk-brass",
+      "tone": 3,
+      "shade": "flat"
+    },
+    "R": {
+      "ramp": "hazard-red",
+      "tone": 2,
+      "shade": "flat"
+    },
+    "P": {
+      "ramp": "hazard-red",
+      "tone": 1,
+      "shade": "flat"
+    }
+  },
+  "rows": [
+    "........................",
+    "........................",
+    "..........KKKK..........",
+    ".........KKKKKK.........",
+    ".........KKKKKK.........",
+    ".........KKKKKK.........",
+    "..........KKKK..........",
+    "...........NN...........",
+    "...........NN...........",
+    "...........NN...........",
+    "..........NNNN..........",
+    ".........NNNNNN.........",
+    "..SSSSSSSSSSSSSSSSSSSS..",
+    "..STTTTTTTTTTTTTTTTTTS..",
+    "..SSSSSSSSSSSSSSSSSSSS..",
+    "..SSSSSSSSSSSSSSSSSSSS..",
+    "...RRRRRRRRRRRRRRRRRR...",
+    "...PPPPPPPPPPPPPPPPPP...",
+    "........................",
+    "........................",
+    "........................",
+    "........................",
+    "........................",
+    "........................"
+  ],
+  "anchors": []
+}
