@@ -11,7 +11,7 @@ The owner's worldbuilding package of 2026-12-12 ("the Living World Bible 2.0 rep
 | `AUTHOR_ONLY.md` | The hidden history. Never shipped, never quoted in player-facing text before its reveal. The spoiler test (`tests/unit/spoiler-gates.test.ts`) holds the game's text to it. |
 | `AMBIENCE_FORMAT.md` | The ambient content format every place shares (`content/ambience.json`): overheard talk, notices, radio, signature sound; validation, picking rules, the Ambient chatter setting and the spoiler term list. |
 | `CAMPAIGN_MAP.md` | The plan laid on the real missions and sectors: clue placement per chapter, location cards still to write, order of work. |
-| `pilots/` | The three environmental pilots (Dock Nine, Cinder, the Broken Armada): their location cards, lines and acceptance results. |
+| `pilots/` | The three environmental pilots (Dock Nine, Cinder, the Broken Armada): their location cards, lines and acceptance results. `dock-nine.md` (M7-WORLD-02, with clue M1) and `cinder.md` (M7-WORLD-03, with clue M2) are written. |
 
 ## Order of work (World Bible 7.3)
 
