@@ -1,0 +1,36 @@
+hull.klykk.vow: 10 parts (core, neck, podL, podR, trident, armL, armR, tineL, tineR, tineC), pad 3 px
+
+STEERING - THE ARMS SWING TO THE OUTSIDE OF THE TURN ONE NOTCH AT A TIME
+  straight: rest
+  right notch 1: podL dx-1; armL lean-1
+  right notch 2: podL dx-2; armL lean-2
+  right notch 3: podL dx-2; podR dx-1; armL lean-2; armR lean-1
+  right notch 4: podL dx-2; podR dx-2; armL lean-2; armR lean-2
+  right notch 5: podL dx-3; podR dx-2; armL lean-3; armR lean-2
+  right notch 6: podL dx-3; podR dx-3; armL lean-3; armR lean-3
+  left turn held: podL dx+3; podR dx+3; armL lean+3; armR lean+3
+  straight again: rest
+
+HARD BRAKE - BOTH ARMS RATCHET FORWARD
+  full thrust: neck dy+1; podL dy+1; podR dy+1; trident dy+1; armL sweep+1; armR sweep+1; tineL dy+1; tineR dy+1; tineC dy+1
+  brake 1: neck dy+1; podR dy+1; trident dy+1; armR sweep+1; tineL dy+1; tineR dy+1; tineC dy+1
+  brake held: neck dy-1; podL dy-2; podR dy-2; trident dy-1; armL sweep-2; armR sweep-2; tineL dy-1; tineR dy-1; tineC dy-1
+  coasting: rest
+
+FIGHT - THE TRIDENT LIFTS AND POINTS AT THE THREAT - THE RED MARK
+  threat ahead: neck dy-2; podL dx-1; podR dx+1; trident dy-2; armL lean-1; armR lean+1; tineL dx-1 dy-2; tineR dx+1 dy-2; tineC dy-2
+  threat right: neck dy-2 lean-2; podL dx-1; podR dx+1; trident dy-2 lean-2; armL lean-1; armR lean+1; tineL dx-1 dy-2 lean-2; tineR dx+1 dy-2 lean-2; tineC dy-2 lean-2
+  threat left: neck dy-2 lean+2; podL dx-1; podR dx+1; trident dy-2 lean+2; armL lean-1; armR lean+1; tineL dx-1 dy-2 lean+2; tineR dx+1 dy-2 lean+2; tineC dy-2 lean+2
+  stood down: rest
+
+MINING - THE TINES OPEN AND CLOSE ON THE ROCK AND THE CENTRE TINE JABS
+  tines open: neck dy-1; trident dy-1; tineL dx-1 dy-1; tineR dx+1 dy-1; tineC dy-1
+  tines shut: neck dy-1; trident dy-1; tineL dx+1 dy-1; tineR dx-1 dy-1; tineC dy-2
+  beam off: rest
+
+IDLE - THE THREE TINES TICK IN TURN AND COUNT IN THREES
+  count 1: port: tineL dy-1
+  count 2: centre: tineC dy-1
+  count 3: starboard: tineR dy-1
+
+checks: palette and hard alpha in every frame; turn, brake and aim answered by the right parts

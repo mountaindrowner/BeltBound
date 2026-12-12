@@ -1541,7 +1541,7 @@
       "symmetric": true,
       "extent": {
         "top": -39,
-        "bottom": 38,
+        "bottom": 39,
         "halfWidth": 33
       },
       "guns": [
@@ -1588,7 +1588,7 @@
         {
           "id": "weapon-3",
           "what": "gun",
-          "at": [-33, 23],
+          "at": [-33, 27],
           "mount": "port",
           "marked": [-31, 27],
           "placed": "pair",
@@ -1599,15 +1599,15 @@
           },
           "seated": {
             "from": [-31, 27],
-            "moved": 4.5,
-            "shift": 3.5,
-            "align": "tip"
+            "moved": 2,
+            "shift": 0.7,
+            "align": "held"
           }
         },
         {
           "id": "weapon-4",
           "what": "gun",
-          "at": [33, 23],
+          "at": [33, 27],
           "mount": "starboard",
           "marked": [31, 27],
           "placed": "pair",
@@ -1618,9 +1618,9 @@
           },
           "seated": {
             "from": [31, 27],
-            "moved": 4.5,
-            "shift": 3.5,
-            "align": "tip"
+            "moved": 2,
+            "shift": 0.7,
+            "align": "held"
           }
         }
       ],
@@ -1636,10 +1636,7 @@
         }
       ],
       "extras": [],
-      "remarks": [
-        "weapon-3 (port) seated on a port face (tip) 3.5 px from its hardpoint -31,27; hinge at -33,23",
-        "weapon-4 (starboard) seated on a starboard face (tip) 3.5 px from its hardpoint 31,27; hinge at 33,23"
-      ]
+      "remarks": []
     },
     {
       "hull": "hull.meridian.meridian-one",

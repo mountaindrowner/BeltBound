@@ -1867,7 +1867,7 @@
           "id": "weapon-3",
           "type": "weapon",
           "mount": "port",
-          "at": [-33, 23],
+          "at": [-33, 27],
           "seat": {
             "on": "port"
           }
@@ -1876,7 +1876,7 @@
           "id": "weapon-4",
           "type": "weapon",
           "mount": "starboard",
-          "at": [33, 23],
+          "at": [33, 27],
           "seat": {
             "on": "starboard"
           }

@@ -47,7 +47,7 @@ describe('the Vow (M7-ROSTER-02-VOW)', () => {
     expect(resting(s)).toBe(true);
     const seen: string[] = [];
     let last = '0,0';
-    at = fly(s, 1500, { turn: 1.6 }, at, () => {
+    at = fly(s, 2500, { turn: 1.6 }, at, () => {
       const now = `${shown(s, 'podL', 0)},${shown(s, 'podR', 0)}`;
       if (now === last) return;
       // One notch at a time: one pod, one pixel.
@@ -55,13 +55,15 @@ describe('the Vow (M7-ROSTER-02-VOW)', () => {
       expect(Math.abs(shown(s, 'podL', 0) - a!) + Math.abs(shown(s, 'podR', 0) - b!), now).toBe(1);
       seen.push((last = now));
     });
-    expect(seen).toEqual(['-1,0', '-1,-1', '-2,-1', '-2,-2']);
+    // M7-ROSTER-03-VOW: three notches at full lock (two before the redraw), still one pod and one pixel at a time, the
+    // port arm leading and the starboard arm never ahead of it.
+    expect(seen).toEqual(['-1,0', '-2,0', '-2,-1', '-2,-2', '-3,-2', '-3,-3']);
     // The arms lean with their pods, and the pods only slide (so their plumes stay straight).
-    expect([shown(s, 'armL', 2), shown(s, 'armR', 2)]).toEqual([-2, -2]);
+    expect([shown(s, 'armL', 2), shown(s, 'armR', 2)]).toEqual([-3, -3]);
     expect([shown(s, 'podL', 2), shown(s, 'podR', 2), shown(s, 'podL', 1)]).toEqual([0, 0, 0]);
-    at = fly(s, 1500, { turn: -1.6 }, at);
-    expect([shown(s, 'podL', 0), shown(s, 'podR', 0), shown(s, 'armL', 2), shown(s, 'armR', 2)]).toEqual([2, 2, 2, 2]);
-    fly(s, 1500, { turn: 0 }, at);
+    at = fly(s, 2500, { turn: -1.6 }, at);
+    expect([shown(s, 'podL', 0), shown(s, 'podR', 0), shown(s, 'armL', 2), shown(s, 'armR', 2)]).toEqual([3, 3, 3, 3]);
+    fly(s, 2500, { turn: 0 }, at);
     expect(resting(s)).toBe(true);
   });
 

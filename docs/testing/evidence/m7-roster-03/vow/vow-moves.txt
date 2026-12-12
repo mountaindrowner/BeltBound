@@ -1,0 +1,57 @@
+hull.klykk.vow: 10 parts (core, neck, podL, podR, trident, armL, armR, tineL, tineR, tineC), pad 3 px, 6 vents, mode shift 900 ms, settle 0 px
+rest pose vs atlas sprite: identical
+continuous / rest: rest
+continuous / accelerating: neck dy+1; podL dy+1; podR dy+1; trident dy+1; armL sweep+1; armR sweep+1; tineL dy+1; tineR dy+1; tineC dy+1
+  HOLES: 10 (21,72 60,72 21,74 60,74) [10 beside a notch the rest pose has]
+continuous / braking: podL dy-1; podR dy-1; armL sweep-1; armR sweep-1
+  HOLES: 10 (21,70 60,70 21,72 60,72) [10 beside a notch the rest pose has]
+continuous / turn left: podL dx+3; podR dx+2; armL lean+3; armR lean+2 CRACKS 2
+continuous / turn right: podL dx-3; podR dx-2; armL lean-3; armR lean-2 CRACKS 2
+continuous / vectoring: neck dy+1; podL dx-3 dy+1; podR dx-2 dy+1; trident dy+1; armL lean-3 sweep+1; armR lean-2 sweep+1; tineL dy+1; tineR dy+1; tineC dy+1 CRACKS 1
+continuous / strafe right: rest; puffs 2 px
+continuous / heat 70: no part answers on this ship
+continuous / heat shimmer: no part answers on this ship
+continuous / hold full: no part answers on this ship
+continuous / arcshell refill: no part answers on this ship
+continuous / target lock: no part answers on this ship
+continuous / boarding: no part answers on this ship
+continuous / damaged: podL dy+1; armL sweep+1
+  HOLES: 5 (21,72 21,74 21,76 21,78) [5 beside a notch the rest pose has]
+modes / cruise: neck dy+1; podL dx+1 dy+1; podR dx-1 dy+1; trident dy+1; armL lean+1 sweep+1; armR lean-1 sweep+1; tineL dy+1; tineR dy+1; tineC dy+1 [mode cruise]
+modes / combat settle: neck dy-2; podL dx-1; podR dx+1; trident dy-2; armL lean-1; armR lean+1; tineL dx-1 dy-2; tineR dx+1 dy-2; tineC dy-2 [mode combat]
+modes / combat: neck dy-2; podL dx-1; podR dx+1; trident dy-2; armL lean-1; armR lean+1; tineL dx-1 dy-2; tineR dx+1 dy-2; tineC dy-2 [mode combat]
+modes / mining: neck dy-1; trident dy-1; tineL dx-1 dy-1; tineR dx+1 dy-1; tineC dy-1 [mode mining]
+modes / mining pulse: neck dy-1; trident dy-1; tineL dx+1 dy-1; tineR dx-1 dy-1; tineC dy-2 [mode mining]
+modes / scan: no part answers on this ship
+modes / dock: neck dy+1; podL dx+1; podR dx-1; trident dy+1; armL lean+1; armR lean-1; tineL dy+1; tineR dy+1; tineC dy+1 [mode dock]
+modes / warp: neck dy+1; podL dx+2; podR dx-2; trident dy+1; armL lean+2; armR lean-2; tineL dy+1; tineR dy+1; tineC dy+1 [mode warp]
+modes / warp unfolding: neck dy+1; podL dx+1; podR dx-1; trident dy+1; armL lean+1; armR lean-1; tineL dy+1; tineR dy+1; tineC dy+1
+modes / park: podL dy+1; podR dy+1; armL sweep+1; armR sweep+1; tineR dy-1 [mode park]
+  HOLES: 10 (21,72 60,72 21,74 60,74) [10 beside a notch the rest pose has]
+modes / park pulse: podL dy+1; podR dy+1; armL sweep+1; armR sweep+1; tineL dy-1; tineR dy-1 [mode park]
+  HOLES: 10 (21,72 60,72 21,74 60,74) [10 beside a notch the rest pose has]
+reflexes / recoil: no part answers on this ship
+reflexes / missile: no part answers on this ship
+reflexes / hit: podL dx-1; podR dx-1; armL dx-1; armR dx-1
+reflexes / near miss: no part answers on this ship
+reflexes / rock shudder: podL dy+1; armL dy+1
+  HOLES: 5 (21,72 21,74 21,76 21,78) [5 beside a notch the rest pose has]
+reflexes / cast: no part answers on this ship
+reflexes / dodge right: rest; puffs 2 px
+reflexes / boost: no part answers on this ship
+reflexes / bell struck: no part answers on this ship
+reflexes / shell breaks: neck dx-1; trident dx-1; tineL dx-1; tineR dx-1; tineC dx-1
+puffs / strafe puffs: rest; puffs 3 px
+puffs / turn start: rest; puffs 3 px
+puffs / retro: neck dy+1; podL dy+1; podR dy+1; trident dy+1; armL sweep+1; armR sweep+1; tineL dy+1; tineR dy+1; tineC dy+1; puffs 4 px
+  HOLES: 10 (21,72 60,72 21,74 60,74) [10 beside a notch the rest pose has]
+puffs / venting: rest; puffs 6 px
+puffs / ready click: rest; puffs 4 px
+reduce motion combat: neck dy-2; podL dx-1; podR dx+1; trident dy-2; armL lean-1; armR lean+1; tineL dx-1 dy-2; tineR dx+1 dy-2; tineC dy-2
+reduce motion mining: neck dy-1; trident dy-1; tineL dx-1 dy-1; tineR dx+1 dy-1; tineC dy-1
+reduce motion scan: rest
+reduce motion dock: neck dy+1; podL dx+1; podR dx-1; trident dy+1; armL lean+1; armR lean-1; tineL dy+1; tineR dy+1; tineC dy+1
+reduce motion modes: no swing past the mark; 4 of 4 modes equal the full-motion settled frame (the rest differ by a pulse)
+reduce motion reflexes: at most 1 px
+reduce motion puffs: kept (9 pixels at most)
+cracks (hull pixels opened with hull on both sides): moments 5, tour 30 frames, at most 2 px
