@@ -1601,3 +1601,10 @@ Owner: "Now let's create that intro cinematic to reflect what we want in our int
 - **"The changing of things"** is read as an in-place era change: the first three scenes share one hill and tower, and each era dissolves over the last without a cut to black.
 - **Fair play:** the world is never named; one moon; no real geography or historical figures; no Meridian, ancestry, seeding or prophecy in the new beats.
 - **PixelLab batch M7-ART-02, owner-approved ("Yes, cap 350"):** paint the four scenes, a pick and an alternate each, the three hill scenes from one composition. Balance 4,044.1 before; the batch stops before the balance would fall below 3,694.1. Candidates; code-drawn stand-ins stay as the fallback; nothing approved until the owner says so.
+
+## 2026-12-12 — Intro paintings: the alternates, with cinemagraph motion
+
+Owner, shown the M7-ART-02 sheet: "I love the right side more. I'd love it if they had moving components to them, not just fixed, but you know, parts that were moving almost like in static, like things were frozen but still moving somewhat."
+
+- The four right-hand alternates go into the intro as candidates (picks kept, unused). Nothing approved.
+- Each painting gets a few slow, subtle moving parts (glows, smoke, sparks, shimmer, twinkling lights, a small drift), drawn in code over the still painting and measured on its pixels. Reduce motion keeps them still. Lead's reading: this is for the four new paintings; the five older slides can get the same treatment later if the owner wants it.
