@@ -1,0 +1,102 @@
+{
+  "batch": "M7-ART-02",
+  "note": "PixelLab batch manifest (masterplan §09.1), written and committed before the first generation call. Owner approved batch M7-ART-02 on 2026-12-12 (DECISIONS, '2026-12-12 — The intro opens with a public-history montage; PixelLab batch M7-ART-02 (cap 350)', owner: \"Yes, cap 350\"): the four public-history montage scenes before the existing intro slides, a pick and an alternate each, the three hill scenes from one composition. GET /v2/balance is read before every call and after it; this batch's own spend is counted from each response's usage in docs/testing/evidence/m7-art-02/ledger.jsonl, and no call is sent if it could take the own spend past 350 or the account balance below 3694.1. Generation runs only from a throwaway scratch script outside the repository, never from repo scripts, npm scripts or CI; auth is injected by the environment's proxy. Raw results are kept unmodified in art/pixellab/raw/<asset-id>/ with request sidecars; cleaned picks in art/pixellab/clean/intro-history/<asset-id>.png (plus <asset-id>.alt.png): a subfolder the compiler does not read, so nothing goes into the game here (the code side and wiring are other tickets). One provenance record per asset in art/provenance/<asset-id>.md plus the summary art/provenance/pixellab-m7-art-02.md. Everything is candidate.",
+  "approval": "candidate",
+  "generationCap": 350,
+  "balanceBefore": 4044.1,
+  "stopBelow": 3694.1,
+  "fairPlay": "Creative Directions 0.3 §6 (docs/design/living-world/package-2026-12/): the world reads as an ordinary Earth-like world the viewer assumes is Earth; never named; one moon only, never two; no real-world geography, landmarks, flags or historical figures; no text or lettering. Magic is violet humstone glow and glowing violet sigils, as in the existing slides. Every take is checked for these before it can be picked.",
+  "layout": "The intro's text plate is bottom-centre, not bottom-left: it covers image rows about 203-253 across most of the width (M5 measurement at 844x390, used by M7-ART-01), and a phone's cover-fit crops roughly the top 24 rows. So each prompt keeps the bottom fifth calm and the top tenth plain, with the subject in the band between.",
+  "styleReferences": [
+    "art/pixellab/clean/scene.intro.02-meridian.png (M7-ART-01 pick, in the game, candidate): style image for h1 (art style only; style_options.color_palette false so the dusk greens and oranges can enter), as the last batch used each slide's painting",
+    "the cleaned h1 pick (art/pixellab/clean/intro-history/scene.intro.h1-homeworld.png, made in this batch): style image AND composition reference for h2 and h3, the method that held M7-ART-01's compositions almost pixel for pixel (old and new 02 and 04 compared before writing this manifest), so the three hill scenes line up for the in-place dissolve",
+    "art/pixellab/clean/scene.intro.02-meridian.png: also a design reference for h3's ring gate only (segmented ring in clamps), drawn small and far off",
+    "art/pixellab/clean/scene.intro.01-reach.png (M7-ART-01 pick, in the game, candidate): style image for h4 (the workshop interior)",
+    "art/pixellab/clean/plate.klykk.png and portrait.klykk.brrk.neutral.png (project art, candidate): subject references for the Klykk engineer in h4, nearest-neighbour 2x scratch copies (throwaway, not kept). Klykk chosen over Quor because the Quor are violet crystal and would blur with the violet humstone magic, and the Klykk run the Cinder foundry (an engineering people already in the game)"
+  ],
+  "endpoints": {
+    "scene": "POST /v2/generate-image-v2: 480x270, no_background false, target_palette max_colors 64, style_image as listed per asset (style_options color_palette false, outline/detail/shading true), reference_images as listed per asset; one image per call at this size; about 25 generations per call (M7-ART-01 receipts; the response is authoritative). generate-image-v2 has no init image; composition control is the reference image (read from the API's own openapi.json, 2026-12-12). Fallback only if the reference does not hold the hill: POST /v2/edit-images-v2 edit_with_text on the h1 pick (25 generations at this size per PixelLab's tool guide; no colour cap, so its colour count would be recorded and the take rejected if over 64); any such call is added to 'attempts' and committed before it is sent."
+  },
+  "plan": {
+    "round1": "h1 two takes and h4 two takes, same prompt each: 4 x 25 = 100",
+    "pickH1": "pick the h1 take whose composition best fits the brief (hill and tower right of centre, one moon with the creature, calm bottom band); clean it before round 2",
+    "round2": "h2 two takes and h3 two takes, each with the h1 pick as style image and composition reference: 4 x 25 = 100",
+    "round3": "rerolls on whatever is wrong (two moons, lettering, off-model Klykk, poor alignment), prompt adjusted where needed (added to 'attempts' and committed before the call): at most 6 x 25 = 150",
+    "picks": "one pick and one alternate per scene; for h2 and h3 the takes that line up best with the h1 pick (hill silhouette rows measured), a few pixels' drift accepted",
+    "estimate": "200-300 generations; hard stop at 350 own spend or a balance of 3694.1 (14 calls at most)"
+  },
+  "attempts": [],
+  "assets": [
+    {
+      "assetId": "scene.intro.h1-homeworld",
+      "category": "intro-scene",
+      "width": 480,
+      "height": 270,
+      "endpoint": "scene",
+      "styleImage": "art/pixellab/clean/scene.intro.02-meridian.png",
+      "styleUsage": "art style only: pixel density, dithering, outline and shading of this intro scene series; not its subject or colours",
+      "references": [],
+      "notes": "montage beat h1, the homeworld: dusk, a wizard's tower with a violet window on a hill right of centre, a walled town and fields below, forest, one large moon with a winged creature across it",
+      "prompt": "Original 16-bit fantasy adventure pixel art cinematic scene, true native pixel art at one pixel per pixel, crisp hard pixels, no anti-aliasing, no blur, no smooth gradients (deliberate ordered dithering instead), strong readable silhouettes, the same painterly pixel density, outlines and detail as a 16-bit space adventure intro. Magic is glowing violet humstone crystal and glowing violet sigils. An ordinary green Earth-like world at dusk, long ago. Fixed wide landscape view from a low rise. A level horizon of distant blue hills runs across the frame a little above the middle. A single big rounded grassy hill rises in the right half of the frame: its crest sits about two thirds of the way across and about one third down from the top of the frame, and ON THE CREST STANDS a tall old round stone wizard's tower with a pointed slate roof; its one high window glows bright violet with humstone light. At the foot of the hill and in the valley to its left: a small walled town of stone houses with red-brown roofs, a gatehouse and a few warm lit windows, a patchwork of green and golden fields with hedges, a winding river; dark forest along the left and on the far hills. Sky: warm orange and rose dusk glow at the horizon fading up to deep blue and violet, a few first stars. Exactly one moon: a single large pale cream moon in the upper left part of the sky (below the very top), with the dark silhouette of one winged creature like a small dragon flying across its face. Keep the top tenth of the frame plain sky and the bottom fifth calm, dark and simple (grass, field edges, shadow), with nothing important in it. Peaceful, storybook, a little mysterious. Wide cinematic composition. No second moon, no people close up. No text, no lettering, no numbers, no signs with writing, no flags, no banners, no logo, no user interface, no border, no frame."
+    },
+    {
+      "assetId": "scene.intro.h2-workshops",
+      "category": "intro-scene",
+      "width": 480,
+      "height": 270,
+      "endpoint": "scene",
+      "styleImage": "the cleaned h1 pick (art/pixellab/clean/intro-history/scene.intro.h1-homeworld.png)",
+      "styleUsage": "art style only: pixel density, dithering, outline and shading of this intro scene series; not its subject or colours",
+      "references": [
+        {
+          "file": "the cleaned h1 pick",
+          "usage": "composition and layout only: keep exactly this camera, horizon line, hill silhouette and the tower's position and size on the crest, and the moon's place; everything else changes to the later era described"
+        }
+      ],
+      "notes": "montage beat h2, the workshops: the same hill and tower, grown chimneys, pipes and gantries; a city of spires and workshops, humstone lamps, sigils on machines, an airship, smoke",
+      "prompt": "Original 16-bit fantasy adventure pixel art cinematic scene, true native pixel art at one pixel per pixel, crisp hard pixels, no anti-aliasing, no blur, no smooth gradients (deliberate ordered dithering instead), strong readable silhouettes, the same painterly pixel density, outlines and detail as a 16-bit space adventure intro. Magic is glowing violet humstone crystal and glowing violet sigils, now built into machines. The same green world many generations later, at dusk, from EXACTLY the same viewpoint as the reference: the same horizon, the same hill in the same place, and on its crest the same tower, grown: brass chimneys puffing smoke from its roof, copper and brass pipes wrapped round it, iron gantries, walkways and a crane bolted to its sides, its high window still glowing violet. Below the hill and across the valley the walled town has grown into a busy city of slender stone spires, workshops and factory halls with tall smoking chimneys, waterwheels and rail lines, streets lined with lamps glowing violet humstone light, big machines with glowing violet sigils on their sides; smoke drifting across the valley. A wooden and brass airship with propellers and a long balloon flies in the middle of the sky. Exactly one moon, the same single moon in the upper left, hazy through the smoke. Keep the top tenth of the frame plain sky and the bottom fifth calm, dark and simple (grass, field edges, shadow), with nothing important in it. Industrious, ingenious and still magical. Wide cinematic composition. No second moon, no people close up. No text, no lettering, no numbers, no signs with writing, no flags, no banners, no logo, no user interface, no border, no frame."
+    },
+    {
+      "assetId": "scene.intro.h3-contact",
+      "category": "intro-scene",
+      "width": 480,
+      "height": 270,
+      "endpoint": "scene",
+      "styleImage": "the cleaned h1 pick (art/pixellab/clean/intro-history/scene.intro.h1-homeworld.png)",
+      "styleUsage": "art style only: pixel density, dithering, outline and shading of this intro scene series; not its subject or colours",
+      "references": [
+        {
+          "file": "the cleaned h1 pick",
+          "usage": "composition and layout only: keep exactly this camera, horizon line and hill silhouette, and put the launch gantry exactly where the tower stands; everything else changes to the later era described"
+        },
+        {
+          "file": "art/pixellab/clean/scene.intro.02-meridian.png",
+          "usage": "the ring gate's design only: a ring of heavy segments held in steel clamps; draw it small and far away high in the night sky, grey stone-like segments, intact and calm, not cracked; nothing else from this picture"
+        }
+      ],
+      "notes": "montage beat h3, first contact: the same hill, a launch gantry where the tower stood, a small ship lifting on violet fire, stars above with a much larger alien ship beside an ancient segmented ring gate",
+      "prompt": "Original 16-bit fantasy and sci-fi adventure pixel art cinematic scene, true native pixel art at one pixel per pixel, crisp hard pixels, no anti-aliasing, no blur, no smooth gradients (deliberate ordered dithering instead), strong readable silhouettes, the same painterly pixel density, outlines and detail as a 16-bit space adventure intro. Magic is glowing violet humstone crystal and glowing violet sigils. The same hill from EXACTLY the same viewpoint as the reference, many more generations later, at night: the same horizon and the same hill in the same place. Where the tower stood on the crest now stands a tall steel and brass launch gantry with lit walkways, and a small stubby human rocket ship lifts off beside it on a column of bright violet humstone fire, lighting the hilltop violet; billowing smoke at its base. At the foot of the hill, the lights of the city at night. Above, the sky opens into a deep field of stars. High in the sky, far away and huge, a much larger and older alien ship, long, dark and elegant, unlike anything human, with rows of soft pale lights, waits beside an ancient ring gate: a giant ring floating among the stars, built of heavy grey stone-like segments joined by steel clamps, faint violet light in the joints, dark and calm inside. The ring is a ring, not a planet. Exactly one moon, the same single moon in the upper left. Keep the top tenth of the frame plain sky and the bottom fifth calm, dark and simple (grass, field edges, shadow), with nothing important in it. Awe, a small first step. Wide cinematic composition. No second moon, no people close up. No text, no lettering, no numbers, no signs with writing, no flags, no banners, no logo, no user interface, no border, no frame."
+    },
+    {
+      "assetId": "scene.intro.h4-neighbours",
+      "category": "intro-scene",
+      "width": 480,
+      "height": 270,
+      "endpoint": "scene",
+      "styleImage": "art/pixellab/clean/scene.intro.01-reach.png",
+      "styleUsage": "art style only: pixel density, dithering, outline and shading of this intro scene series; not its subject or colours",
+      "references": [
+        {
+          "file": "scratch ref/klykk-plate-2x.png (art/pixellab/clean/plate.klykk.png, 128x128, nearest-neighbour 2x; throwaway, not kept)",
+          "usage": "the alien engineer's species design only, full body: a Klykk, orange-brown chitin, big domed head, large eyes, mandibles, two antennae, thin jointed limbs, dark vest with paper tags; copy this look"
+        },
+        {
+          "file": "scratch ref/klykk-brrk-2x.png (art/pixellab/clean/portrait.klykk.brrk.neutral.png, 96x112, nearest-neighbour 2x; throwaway, not kept)",
+          "usage": "the alien engineer's head and face only: this Klykk face, heavy-lidded amber eyes, mandibles, antennae"
+        }
+      ],
+      "notes": "montage beat h4, the neighbours: a human wizard-engineer with an open sigil book and a glowing humstone beside a Klykk engineer with a gauge and notepad, one engine between them, warm light",
+      "prompt": "Original 16-bit sci-fi fantasy adventure pixel art cinematic scene, true native pixel art at one pixel per pixel, crisp hard pixels, no anti-aliasing, no blur, no smooth gradients (deliberate ordered dithering instead), strong readable silhouettes, the same painterly pixel density, outlines and detail as a 16-bit space adventure intro. Light from the upper left, warm amber lamplight with brass, steel grey, ochre and coolant teal accents and glowing violet humstone magic. Inside a cluttered shared workshop, warm and cosy. In the middle of the frame a big engine on a stand: a brass and steel machine with pipes and cables, a round glass chamber where a violet humstone crystal glows, dial gauges with needles, two small green screens with simple wave lines, glowing violet sigils etched on its casing. On the left, a human wizard-engineer, an older woman in a long patched coat with rolled sleeves, a leather apron and goggles pushed up on her forehead, holds an open old book whose pages glow with violet sigils in one hand and a small glowing violet humstone in the other, showing it to the engine. On the right, an alien engineer exactly like the reference: a Klykk, a tall thin orange-brown insect person with a big smooth domed head, large amber eyes with heavy lids, short mandibles, two long thin antennae and thin jointed limbs, wearing a dark work vest with paper tags, checking a gauge with a small instrument and a notepad. Both work on the same engine together, friendly. Shelves of tools and parts, hanging lamps, cables, a dusk window behind. Both figures and the engine in the upper four fifths; the bottom fifth is a plain dark workbench front and floor. Warm, clever, a little funny. Wide cinematic composition. No text, no lettering, no numbers, no signs with writing, no flags, no banners, no logo, no user interface, no border, no frame."
+    }
+  ]
+}
