@@ -1592,3 +1592,12 @@ Owner, 2026-12-11 (answers to the roster paper's questions): build Murmur, Bell 
   - traffic is captioned radio in flight;
   - sound beds are hull and machinery, with no airborne crowd in vacuum;
   - ambient channels are text-first, and dialogue nodes stay voiced.
+
+## 2026-12-12 — The intro opens with a public-history montage; PixelLab batch M7-ART-02 (cap 350)
+
+Owner: "Now let's create that intro cinematic to reflect what we want in our intro. That whole intro line and the changing of things." Lead's reading, going ahead unless the owner overrules:
+
+- **Four beats before the owner-approved slides** (Creative Directions 0.3 §6): the homeworld (kingdoms, wizards), the workshops (magic into engines), first contact (older peoples on inherited gates), the neighbours (ten thousand years of argument and shared building). The six existing beats stay word for word. Words: `narrative/passes/2026-12-12-intro-montage-words.md` (draft for owner review). Unvoiced, as decided 2026-12-07.
+- **"The changing of things"** is read as an in-place era change: the first three scenes share one hill and tower, and each era dissolves over the last without a cut to black.
+- **Fair play:** the world is never named; one moon; no real geography or historical figures; no Meridian, ancestry, seeding or prophecy in the new beats.
+- **PixelLab batch M7-ART-02, owner-approved ("Yes, cap 350"):** paint the four scenes, a pick and an alternate each, the three hill scenes from one composition. Balance 4,044.1 before; the batch stops before the balance would fall below 3,694.1. Candidates; code-drawn stand-ins stay as the fallback; nothing approved until the owner says so.
