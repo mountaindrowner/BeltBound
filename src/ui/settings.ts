@@ -20,7 +20,20 @@ export interface DeviceSettings {
   readonly toggleScreenEffects: () => void;
   /** Aim and fire controls (M7-COMBAT-ACTIVE); the Aim row on every device (M7-COMBAT-HANDSON), bindings with a mouse. */
   readonly controls?: ControlSettings;
+  /** The Haptics switch (M7-PHYS-02-HAPTICS): its own device setting, never tied to Reduce motion. */
+  readonly haptics?: HapticsSettings;
 }
+
+/** The Haptics switch, kept in the browser's settings store by the app (never in the save). */
+export interface HapticsSettings {
+  /** This device can tap at all (false: the row says so and has no switch; every iPhone browser today). */
+  readonly available: () => boolean;
+  readonly on: () => boolean;
+  readonly toggle: () => void;
+}
+
+/** The Haptics row's words (narrative pass `narrative/passes/2026-12-12-haptics-words.md`). */
+export const HAPTICS_WORDS = { row: 'Haptics', unavailable: 'Not on this device' } as const;
 
 /** The Controls section: the aim mode and the fire bindings, kept in the browser's settings store by the app. */
 export interface ControlSettings {
@@ -162,6 +175,13 @@ function styleRow(c: ControlSettings, id: (inGame: string, title: string) => str
   return h('div', { class: 'set-row' }, h('label', { class: 'set-name', for: selectId }, ico('attack'), STYLE_WORDS.row), s);
 }
 
+/** The Haptics row: the switch where the device can tap, else the row says it cannot (no dead switch). */
+function hapticsRow(hp: HapticsSettings, id: (inGame: string, title: string) => string, toggle: (elId: string, label: string, iconName: IconName, on: boolean, act: () => void) => HTMLElement): HTMLElement {
+  const elId = id('btn-haptics', 'title-haptics');
+  if (!hp.available()) return h('div', { class: 'set-row' }, h('span', { class: 'set-name' }, ico('ring'), HAPTICS_WORDS.row), h('span', { class: 'sub', id: elId }, HAPTICS_WORDS.unavailable));
+  return toggle(elId, HAPTICS_WORDS.row, 'ring', hp.on(), () => hp.toggle());
+}
+
 const TEXT_SIZES = ['Normal', 'Large', 'Largest'] as const;
 
 /**
@@ -205,6 +225,7 @@ export function settingsBody(s: DeviceSettings, scope: 'btn' | 'title', rerender
     toggle(id('btn-mirror', 'title-controls'), 'Mirror controls', 'mirror', s.isMirrored(), () => s.toggleMirror(), ['Stick right', 'Stick left']),
     toggle(id('btn-motion', 'title-motion'), 'Reduce motion', 'motion', s.reducedMotion(), () => s.toggleReducedMotion()),
     toggle(id('btn-screen-fx', 'title-screen-fx'), 'Screen effects', 'scan', s.screenEffects(), () => s.toggleScreenEffects()),
+    ...(s.haptics ? [hapticsRow(s.haptics, id, toggle)] : []),
     ...(s.controls ? controlsSection(s.controls, id, rerender) : []),
   );
 }

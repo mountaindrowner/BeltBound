@@ -1,0 +1,107 @@
+# M7-PHYS-02-HAPTICS router trace (node tools/qa/m7-phys-haptics-trace.ts)
+# Real audio and haptics directors, stubbed navigator.vibrate, scripted clock. "sound" = a cue the audio director played;
+# "VIBRATE" = a navigator.vibrate call and its pattern in ms. Every VIBRATE comes with its sound at the same clock time,
+# except the HUD tap tick (the context button has no sound of its own). The Dock command's first tick is the station
+# being selected as the target (TargetChanged plays ui.select).
+# sounds: 71, vibrate calls: 16, game state unchanged by the directors: true
+
+## dock
+   0.000 s  sound    ui.select
+   0.000 s  VIBRATE  8
+   0.000 s  sound    dock.cleared
+   1.500 s  sound    dock.door
+   3.100 s  sound    dock.clamp
+   3.100 s  VIBRATE  24
+   3.600 s  sound    ship.dock
+
+## mining
+   3.633 s  sound    mining.pickup
+   3.800 s  sound    mining.pickup
+   3.967 s  sound    mining.pickup
+   4.133 s  sound    mining.pickup
+   4.300 s  sound    mining.pickup
+   4.467 s  sound    mining.pickup
+   4.633 s  sound    mining.pickup
+   4.800 s  sound    mining.pickup
+   4.967 s  sound    mining.pickup
+   5.133 s  sound    mining.pickup
+   5.300 s  sound    mining.pickup
+   5.467 s  sound    mining.pickup
+
+## fight
+   6.133 s  sound    combat.railgun
+   6.133 s  sound    combat.enemy-fire
+   6.133 s  sound    combat.shield-hit
+   6.367 s  sound    combat.shield-hit
+   6.400 s  sound    combat.enemy-fire
+   6.467 s  sound    combat.railgun
+   6.600 s  sound    combat.shield-hit
+   6.667 s  sound    combat.enemy-fire
+   6.800 s  sound    combat.railgun
+   6.833 s  sound    combat.shield-hit
+   6.933 s  sound    combat.enemy-fire
+   7.067 s  sound    combat.shield-hit
+   7.133 s  sound    combat.hull-hit
+   7.133 s  VIBRATE  45
+   7.200 s  sound    combat.enemy-fire
+   7.367 s  sound    combat.hull-hit
+   7.467 s  sound    combat.enemy-fire
+   7.600 s  sound    combat.hull-hit
+   7.733 s  sound    combat.enemy-fire
+   7.833 s  sound    combat.hull-hit
+   8.000 s  sound    combat.enemy-fire
+   8.067 s  sound    combat.hull-hit
+   8.267 s  sound    combat.enemy-fire
+   8.300 s  sound    combat.hull-hit
+   8.533 s  sound    combat.enemy-fire
+   8.533 s  sound    combat.hull-hit
+   8.533 s  VIBRATE  45
+   8.767 s  sound    combat.hull-hit
+   8.800 s  sound    combat.enemy-fire
+   9.000 s  sound    combat.hull-hit
+   9.067 s  sound    combat.enemy-fire
+   9.233 s  sound    combat.hull-hit
+   9.333 s  sound    combat.enemy-fire
+   9.467 s  sound    combat.hull-hit
+   9.600 s  sound    combat.enemy-fire
+   9.700 s  sound    combat.hull-hit
+   9.867 s  sound    combat.enemy-fire
+   9.933 s  sound    combat.hull-hit
+   9.933 s  VIBRATE  45
+
+## menu
+  11.400 s  sound    ui.select
+  11.400 s  VIBRATE  8
+  11.700 s  sound    ui.select
+  11.700 s  VIBRATE  8
+  12.000 s  sound    ui.select
+  12.000 s  VIBRATE  8
+  12.300 s  sound    ui.select
+  12.300 s  VIBRATE  8
+  12.600 s  sound    ui.select
+  12.600 s  VIBRATE  8
+  12.900 s  sound    ui.select
+  12.900 s  VIBRATE  8
+
+## hud
+  13.530 s  VIBRATE  8
+
+## other tickets
+  15.180 s  sound    mining.seam-crack
+  15.180 s  VIBRATE  12
+  15.430 s  sound    mining.seam-crack
+  15.680 s  sound    mining.seam-crack
+  15.930 s  sound    mining.rock-break
+  15.930 s  VIBRATE  24
+  16.180 s  sound    ui.stamp
+  16.180 s  VIBRATE  24
+  16.430 s  sound    ui.lever
+  16.430 s  VIBRATE  45
+  16.680 s  sound    no.such-cue
+
+## switch off, dock again
+  18.680 s  sound    ui.select
+  18.680 s  sound    dock.cleared
+  20.180 s  sound    dock.door
+  21.780 s  sound    dock.clamp
+  22.280 s  sound    ship.dock

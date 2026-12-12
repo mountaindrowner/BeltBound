@@ -25,11 +25,14 @@ export class AudioDirector {
   private readonly content: Content;
   private readonly engine: WebAudioEngine;
   private readonly now: () => number;
+  /** Told each cue that actually plays, after its rate limit (the haptics director taps on some: M7-PHYS-02-HAPTICS). */
+  private readonly played: (id: string) => void;
 
-  constructor(content: Content, engine: WebAudioEngine, now: () => number) {
+  constructor(content: Content, engine: WebAudioEngine, now: () => number, played: (id: string) => void = () => {}) {
     this.content = content;
     this.engine = engine;
     this.now = now;
+    this.played = played;
   }
 
   cue(id: string, level = 1): void {
@@ -38,6 +41,7 @@ export class AudioDirector {
     if (t - (this.lastPlayed.get(id) ?? -Infinity) < gap) return;
     this.lastPlayed.set(id, t);
     this.engine.play(id, level);
+    this.played(id);
   }
 
   /** A fight has started (M6-COMBAT-03): the sting, once per engagement (the caller decides when). */

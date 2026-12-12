@@ -34,6 +34,9 @@ import { selectCoach, type CoachCard } from '../application/coach.ts';
 import { Panels, type SoundSettings } from '../ui/panels.ts';
 import type { TitleSettings } from '../ui/title.ts';
 import { AudioDirector } from './audio-director.ts';
+import { HapticsDirector } from './haptics-director.ts';
+import { selectHaptics } from '../platform/haptics/haptics.ts';
+import { setPressFeedback } from '../ui/press.ts';
 import { FrontEnd } from './front-end.ts';
 import { selectSaveSummary } from '../application/save-summary.ts';
 import { panelEffect } from '../application/panel-events.ts';
@@ -73,6 +76,8 @@ const AIM_KEY = 'beltborn.settings.aim-mode';
 const BINDINGS_KEY = 'beltborn.settings.fire-bindings';
 /** The combat style (M7-COMBAT-STYLES, src/application/combat-styles.ts): a device setting, never in the save. */
 const STYLE_KEY = 'beltborn.settings.combat-style';
+/** The Haptics switch (M7-PHYS-02-HAPTICS): a device setting, never in the save; on unless turned off on this device. */
+const HAPTICS_KEY = 'beltborn.settings.haptics';
 
 /** A device setting from the browser's store, or null (private mode, storage off). */
 function readSetting(key: string): string | null {
@@ -236,7 +241,14 @@ async function boot(): Promise<void> {
   const content = bundledContent();
   // Audio: created on the first touch (browsers require a gesture), suspended in the background.
   const audioEngine = new WebAudioEngine(audioManifest(), sound);
-  const audio = new AudioDirector(content, audioEngine, () => performance.now());
+  // Haptics (M7-PHYS-02-HAPTICS): the Vibration API where the browser has it (Android), else nothing (iPhone browsers).
+  // A few of the sounds also tap, on the same frame and never more often (src/app/haptics-director.ts); so do the HUD's
+  // tap buttons. Its own switch: Reduce motion does not turn it off.
+  let hapticsOn = readSetting(HAPTICS_KEY) !== '0';
+  const haptics = selectHaptics(navigator);
+  const hapticsDirector = new HapticsDirector(haptics, () => performance.now(), () => hapticsOn);
+  const audio = new AudioDirector(content, audioEngine, () => performance.now(), (id) => hapticsDirector.onSound(id));
+  setPressFeedback((e) => hapticsDirector.onPress(e));
   const unlockAudio = (): void => audioEngine.unlock();
   for (const type of ['pointerdown', 'touchstart', 'keydown'] as const) document.addEventListener(type, unlockAudio, { capture: true, passive: true });
   // Quiet feedback for navigation (tabs, menus, maps); commands make their own sounds through events.
@@ -681,6 +693,16 @@ async function boot(): Promise<void> {
       } catch {
         // session only
       }
+    },
+    haptics: {
+      available: () => haptics.supported,
+      on: () => hapticsOn,
+      toggle: () => {
+        hapticsOn = !hapticsOn;
+        writeSetting(HAPTICS_KEY, hapticsOn ? '1' : '0');
+        // Turned on: one tap, so the player feels what the switch does (nothing when turned off).
+        hapticsDirector.preview('medium');
+      },
     },
   };
   const panels = new Panels(

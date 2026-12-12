@@ -2,7 +2,7 @@ import type { SaveSummary } from '../application/save-summary.ts';
 import { TESTER_WORDS } from '../application/tester-views.ts';
 import { h } from './dom.ts';
 import type { SoundSettings } from './panels.ts';
-import { settingsBody, type ControlSettings } from './settings.ts';
+import { settingsBody, type ControlSettings, type HapticsSettings } from './settings.ts';
 import { btn, frame, ico } from './sheet.ts';
 
 /**
@@ -25,6 +25,8 @@ export interface TitleSettings {
   readonly toggleScreenEffects: () => void;
   /** Aim and fire controls (M7-COMBAT-ACTIVE, src/ui/settings.ts). */
   readonly controls?: ControlSettings;
+  /** The Haptics switch (M7-PHYS-02-HAPTICS, src/ui/settings.ts). */
+  readonly haptics?: HapticsSettings;
 }
 
 export interface TitleActions {
