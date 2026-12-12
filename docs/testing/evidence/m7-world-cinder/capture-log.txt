@@ -1,0 +1,52 @@
+== phone-844x390
+PASS phone-844x390: two notices on the Foundry's board (2)
+PASS phone-844x390: at most one overheard exchange (1)
+PASS phone-844x390: every board entry is Cinder's own (ambience.cinder.notice.calibration, ambience.cinder.notice.grade-chart, ambience.cinder.reading-first)
+PASS phone-844x390: the board card is inside the screen width
+PASS phone-844x390: the board does not cover the tab bar
+  board: ["ASSAY OFFICE Our gauges are calibrated here, by hand, every third shift, against our own weights. Please do not help. Assay office","ASSAY WALL The old grade chart stays up beside the new one. Its third column was wrong for years. Read both before you argue with a clerk. Assay office","Apprentice: The gauge is wrong again. Quor tuner: Show me the reading first. Then tell me what you think it means. Apprentice: It means the gauge is wrong. Quor tuner: That is what you think. I asked for the reading. Overheard on the dock. Nothing you need to act on."]
+PASS phone-844x390: a radio caption shows in flight at the Foundry Exchange
+  caption: EXCHANGE TRAFFIC Traffic: Hopper, rock on the claw. Hopper crew: Weighing it. Once per arm. (ambience.cinder.radio.hopper)
+PASS phone-844x390: the caption is Cinder's (ambience.cinder.radio.hopper)
+PASS phone-844x390: the caption is inside the screen
+PASS phone-844x390: the caption is clear of #pip-bark
+PASS phone-844x390: the caption is clear of #toast
+PASS phone-844x390: the caption is clear of #btn-action
+PASS phone-844x390: the caption is clear of #objective-chip
+PASS phone-844x390: Tikk's fee offered and the survey scanner chosen
+PASS phone-844x390: the farewell answered ("Klik-klik.")
+  toast 1: Tikk: the gauge read early · filed
+PASS phone-844x390: Tikk's line shows a moment after the farewell
+  toast 2: PIP: second entry · logged
+PASS phone-844x390: PIP's line follows
+PASS phone-844x390: both lines are in the saved message log once (1, 1)
+PASS phone-844x390: logged under Discovery
+PASS phone-844x390: the Ember Run completed by its own fee, the conversation closed
+  log rows: ["Hollow-17 did that too. Our core's HUMSTONE went sharp a second before the claim beacon ca","Tikk-of-Two: “One more count. Three pours this cycle, my crucible's HUMSTONE gauge read a ","Incoming transmission: Mara Venn. Tap COMMS. 0:00:00 · Foundry Exchange","Mission complete: The Ember Run. 2,000 Cr and a survey scanner or a Mk II laser. 0:00:00 ·","Survey scanner is yours. Fit it in the WORKSHOP. 0:00:00 · Foundry Exchange"]
+PASS phone-844x390: Journal > Messages lists both lines
+== pc-1280x720
+PASS pc-1280x720: two notices on the Foundry's board (2)
+PASS pc-1280x720: at most one overheard exchange (1)
+PASS pc-1280x720: every board entry is Cinder's own (ambience.cinder.notice.calibration, ambience.cinder.notice.grade-chart, ambience.cinder.reading-first)
+PASS pc-1280x720: the board card is inside the screen width
+PASS pc-1280x720: the board does not cover the tab bar
+  board: ["ASSAY OFFICE Our gauges are calibrated here, by hand, every third shift, against our own weights. Please do not help. Assay office","ASSAY WALL The old grade chart stays up beside the new one. Its third column was wrong for years. Read both before you argue with a clerk. Assay office","Apprentice: The gauge is wrong again. Quor tuner: Show me the reading first. Then tell me what you think it means. Apprentice: It means the gauge is wrong. Quor tuner: That is what you think. I asked for the reading. Overheard on the dock. Nothing you need to act on."]
+PASS pc-1280x720: a radio caption shows in flight at the Foundry Exchange
+  caption: EXCHANGE TRAFFIC Traffic: Hopper, rock on the claw. Hopper crew: Weighing it. Once per arm. (ambience.cinder.radio.hopper)
+PASS pc-1280x720: the caption is Cinder's (ambience.cinder.radio.hopper)
+PASS pc-1280x720: the caption is inside the screen
+PASS pc-1280x720: the caption is clear of #pip-bark
+PASS pc-1280x720: the caption is clear of #toast
+PASS pc-1280x720: the caption is clear of #btn-action
+PASS pc-1280x720: the caption is clear of #objective-chip
+PASS pc-1280x720: Tikk's fee offered and the survey scanner chosen
+PASS pc-1280x720: the farewell answered ("Klik-klik.")
+  toast 1: Tikk: the gauge read early · filed
+PASS pc-1280x720: Tikk's line shows a moment after the farewell
+  toast 2: PIP: second entry · logged
+PASS pc-1280x720: PIP's line follows
+PASS pc-1280x720: both lines are in the saved message log once (1, 1)
+PASS pc-1280x720: logged under Discovery
+PASS pc-1280x720: the Ember Run completed by its own fee, the conversation closed
+PASS no page errors (0)
+ALL PASS

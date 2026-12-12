@@ -1126,6 +1126,16 @@ Whisper base.en (`tools/voice/asr-check.py`): `pipnews.hollow-clue` 9.4% ("core'
 |---|---|---|---|---|---|---|---|
 | `pipnews.hollow-clue` | PIP | intercom | 13.19 s | 78 KB | -18.3 | -2.8 | `fc0c728a8197` (new) |
 
+## The Foundry clue (M7-WORLD-03; 1 clip new, 108 KB, 18.3 s)
+
+PIP's news line after Tikk-of-Two files the early reading at the close of the Ember Run (`CINDER_CLUE.pip` in `src/application/event-news.ts`; pass record `narrative/passes/2026-12-12-cinder-living-words.md`). Rendered offline with the same tool, model and cast as above (`node tools/voice/pip-lines.ts`, then `node tools/voice/render.ts --stale`; Kokoro-82M ONNX, PIP's cast voice, intercom chain); no cast or pronunciation change, no network voice service. Tikk's own line before it is text only (CANON_LEDGER C8), like the berth hails.
+
+Whisper base.en (`tools/voice/asr-check.py`): `pipnews.cinder-clue` 8% ("Tikk's gauge is Klykk" heard as "Tickscage is click", "ours" as "hours"; "humstone" heard right). The `…` before "and it saw" is rendered as a pause. Nobody has listened: candidate.
+
+| Clip | Speaker | Preset | Length | Size | LUFS | True peak dBTP | SHA-256 (first 12) |
+|---|---|---|---|---|---|---|---|
+| `pipnews.cinder-clue` | PIP | intercom | 18.33 s | 108 KB | -18.1 | -2.0 | `0cc27063674c` (new) |
+
 ## The Broken Armada clue (M7-WORLD-04; 1 clip new, 175 KB, 29.8 s)
 
 PIP's news line after the Ninth Hour wakes (`ARMADA_CLUE` in `src/application/event-news.ts`; pass record `narrative/passes/2026-12-12-armada-living-words.md`). Rendered offline with the same tool, model and cast as above (`node tools/voice/render.ts --stale`; Kokoro-82M ONNX, PIP's cast voice, intercom chain); no cast or pronunciation change, no network voice service.

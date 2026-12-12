@@ -39,7 +39,7 @@ Knowledge tiers for anything player-facing: **public** (anyone in the Reach know
 | Clue | Chapter | Status | Delivery |
 | --- | --- | --- | --- |
 | M1: a humstone reading comes before the tool activates; PIP calls it calibration | 1 (Hollow-17) | PROPOSED (approved direction) | One-time PIP line plus a log record; mining and rewards unchanged |
-| M2: Cinder's own instruments saw it too, correlated with the captain | 2 (Cinder) | PROPOSED | A Klykk line or instrument record; no new mechanic |
+| M2: Cinder's own instruments saw it too, correlated with the captain | 2 (Cinder) | PROPOSED | A Klykk line or instrument record; no new mechanic. Built (M7-WORLD-03): Tikk-of-Two's line after his Ember Run farewell, then PIP, both in the message log (`pilots/cinder.md`) |
 | M3: a Meridian artifact (the Ninth Hour) reacts to the captain; PIP finds a partial textual match in a digitised old manuscript filed as mythology | 3 (Broken Armada) | PROPOSED | Direct delivery plus a journal record. The manuscript's words are OPEN: no quotation from it is written. Candidate in the game since M7-WORLD-04: PIP when the handshake stage completes (every Kade route, once), voiced, kept in Journal > Messages (`pilots/broken-armada.md`) |
 | M4+ | 4 to 8 | per Creative Directions 0.3 §8 and §9 | Phase C |
 

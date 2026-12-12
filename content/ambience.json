@@ -1,5 +1,5 @@
 {
-  "note": "M7-WORLD-02: ambient life by place (presentation only; the simulation never reads it). Format: docs/design/living-world/AMBIENCE_FORMAT.md. Words: narrative/passes/2026-12-12-dock-nine-living-words.md. Candidate text, text only (overheard talk, notices and radio captions are not voiced; DECISIONS 2026-12-11).",
+  "note": "M7-WORLD-02: ambient life by place (presentation only; the simulation never reads it). Format: docs/design/living-world/AMBIENCE_FORMAT.md. Words: narrative/passes/2026-12-12-dock-nine-living-words.md (Dock Nine), narrative/passes/2026-12-12-cinder-living-words.md (Cinder, M7-WORLD-03). Candidate text, text only (overheard talk, notices and radio captions are not voiced; DECISIONS 2026-12-11).",
   "entries": [
     {
       "id": "ambience.dock-nine.late-shift",
@@ -298,6 +298,265 @@
       "weight": 1,
       "cooldownSeconds": 3600,
       "note": "landmark.graveyard-marker, left by the first salvage team; heard once the player has charted it. The whole message, as on the marker."
+    },
+    {
+      "id": "ambience.cinder.extra-shift",
+      "kind": "overheard",
+      "location": "station.cinder.foundry-exchange",
+      "lines": [
+        { "role": "smelter hand", "text": "Are you taking the extra shift?" },
+        { "role": "furnace operator", "text": "Not this week. My sister's coming in." },
+        { "role": "smelter hand", "text": "Then it's mine. Put it on the board." }
+      ],
+      "weight": 3,
+      "note": "M7-WORLD-03. Worldbuilding Pass 1.1 starter bank (extra shift) and World Bible CI-01 (put it on the board)."
+    },
+    {
+      "id": "ambience.cinder.batch-label",
+      "kind": "overheard",
+      "location": "station.cinder.foundry-exchange",
+      "lines": [
+        { "role": "assay clerk", "text": "Batch four came back a grade under." },
+        { "role": "furnace operator", "text": "Batch four is fine. It's the sample label that's wrong." },
+        { "role": "assay clerk", "text": "Says who?" },
+        { "role": "furnace operator", "text": "The label on batch five. It has batch four's number on it." }
+      ],
+      "weight": 3,
+      "note": "Grade dispute on the label, not the batch (Pass 1.1 Cinder operator line; CI-03). No grade mechanic implied."
+    },
+    {
+      "id": "ambience.cinder.meal-outside",
+      "kind": "overheard",
+      "location": "station.cinder.foundry-exchange",
+      "lines": [
+        { "role": "smelter hand", "text": "I'm taking my meal outside." },
+        { "role": "Klykk weigher", "text": "Outside is vacuum." },
+        { "role": "smelter hand", "text": "The other room. You know what I mean." },
+        { "role": "Klykk weigher", "text": "I do. I wanted it on the record." }
+      ],
+      "weight": 2,
+      "note": "CI-04, a mixed crew at lunch with no species lecture: the Klykk is exact, not puzzled."
+    },
+    {
+      "id": "ambience.cinder.older-furnace",
+      "kind": "overheard",
+      "location": "station.cinder.foundry-exchange",
+      "lines": [
+        { "role": "furnace operator", "text": "I trained on the older furnace." },
+        { "role": "apprentice", "text": "So did the newer furnace, apparently." }
+      ],
+      "weight": 2,
+      "note": "Pass 1.1 starter bank, kept word for word: historical reuse, gentle humour."
+    },
+    {
+      "id": "ambience.cinder.reading-first",
+      "kind": "overheard",
+      "location": "station.cinder.foundry-exchange",
+      "lines": [
+        { "role": "apprentice", "text": "The gauge is wrong again." },
+        { "role": "Quor tuner", "text": "Show me the reading first. Then tell me what you think it means." },
+        { "role": "apprentice", "text": "It means the gauge is wrong." },
+        { "role": "Quor tuner", "text": "That is what you think. I asked for the reading." }
+      ],
+      "weight": 2,
+      "note": "CI-07 (World Bible 4.1 Quor: reputation from teaching apprentices to find mistakes). A Quor believes the ring over the words (species card)."
+    },
+    {
+      "id": "ambience.cinder.old-manual",
+      "kind": "overheard",
+      "location": "station.cinder.foundry-exchange",
+      "lines": [
+        { "role": "furnace operator", "text": "The old manual's in the drawer." },
+        { "role": "apprentice", "text": "I used the new one." },
+        { "role": "furnace operator", "text": "Good. Then leave the old one in the drawer." }
+      ],
+      "weight": 2,
+      "note": "CI-05, kept nearly word for word: the old kept, not used, not thrown out."
+    },
+    {
+      "id": "ambience.cinder.bring-it-back",
+      "kind": "overheard",
+      "location": "station.cinder.foundry-exchange",
+      "lines": [
+        { "role": "Klykk pod hand", "text": "Keep the pry bar until next shift. Bring it back yourself." },
+        { "role": "hauler pilot", "text": "I can leave it at the stores desk." },
+        { "role": "Klykk pod hand", "text": "You can. Then it is a pry bar. Bring it back yourself, and it is a pry bar and a visit." }
+      ],
+      "weight": 2,
+      "note": "Klykk variation A at Cinder (World Bible 4.1): a loan as the start of a relationship. Not Dock Nine's favour scene: here the return is the point."
+    },
+    {
+      "id": "ambience.cinder.half-a-shift",
+      "kind": "overheard",
+      "location": "station.cinder.foundry-exchange",
+      "lines": [
+        { "role": "smelter hand", "text": "Forget it. You'd cover for me too." },
+        { "role": "Klykk tally clerk", "text": "I would invoice you. Here is yours. Half a shift, at the posted rate." },
+        { "role": "smelter hand", "text": "…You're serious." },
+        { "role": "Klykk tally clerk", "text": "I like you. That is why I want it settled." }
+      ],
+      "weight": 2,
+      "note": "Klykk variation B: strict settlement as respect, and dislike of the assumption that kindness carries a debt (World Bible 4.1 scene pair)."
+    },
+    {
+      "id": "ambience.cinder.drones-somewhere",
+      "kind": "overheard",
+      "location": "station.cinder.foundry-exchange",
+      "lines": [
+        { "role": "hauler pilot", "text": "Some claim in Anchor has drones hauling for it now. No pilots." },
+        { "role": "smelter hand", "text": "Do they eat?" },
+        { "role": "hauler pilot", "text": "No." },
+        { "role": "smelter hand", "text": "Then they'll never want my shift." }
+      ],
+      "gate": { "missions": ["mission.ch2.more-hands"], "minChapter": 2 },
+      "weight": 2,
+      "note": "State variant, chapter 2+: after the player's drones work (Ivo, mission.ch2.more-hands). Not about the player by name."
+    },
+    {
+      "id": "ambience.cinder.second-line",
+      "kind": "overheard",
+      "location": "station.cinder.foundry-exchange",
+      "lines": [
+        { "role": "Klykk tally clerk", "text": "Two hulls under one contractor's mark today. Two captains." },
+        { "role": "furnace operator", "text": "Same contractor?" },
+        { "role": "Klykk tally clerk", "text": "Same mark. The ledger needed a second line. I gave it one." }
+      ],
+      "gate": { "missions": ["mission.ch2.second-seat"], "minChapter": 2 },
+      "weight": 3,
+      "note": "State variant: the second captain as a milestone (Narrative Revision 0.2 Ch2), ordinary background talk only once it exists."
+    },
+    {
+      "id": "ambience.cinder.notice.maintenance",
+      "kind": "notice",
+      "location": "station.cinder.foundry-exchange",
+      "title": "Shift notice",
+      "lines": [{ "role": "crucible office", "text": "Routine maintenance follows the current shift. Gloves at the stores desk: sets of three on the top shelf, pairs on the bottom." }],
+      "weight": 2,
+      "cooldownSeconds": 0,
+      "note": "CI-06 plus prop P03 (a mixed crew's practical accommodation). Nonblocking: no service is closed."
+    },
+    {
+      "id": "ambience.cinder.notice.grade-chart",
+      "kind": "notice",
+      "location": "station.cinder.foundry-exchange",
+      "title": "Assay wall",
+      "lines": [{ "role": "assay office", "text": "The old grade chart stays up beside the new one. Its third column was wrong for years. Read both before you argue with a clerk." }],
+      "weight": 2,
+      "cooldownSeconds": 0,
+      "note": "World Bible 5.3: a retired quality diagram kept with its correction (evolving knowledge)."
+    },
+    {
+      "id": "ambience.cinder.notice.two-signs",
+      "kind": "notice",
+      "location": "station.cinder.foundry-exchange",
+      "title": "Safety",
+      "lines": [{ "role": "Klykk Mutual", "text": "Stand clear of the pour. Under it, the older sign still shows: Stand clear of the pour, the ladle, and the shift lead when the pour is late." }],
+      "weight": 2,
+      "cooldownSeconds": 0,
+      "note": "Prop P07: two versions of a safety notice; rules evolved. The furnace pours on the port's own art (FOUNDRY_KIT)."
+    },
+    {
+      "id": "ambience.cinder.notice.shift-swap",
+      "kind": "notice",
+      "location": "station.cinder.foundry-exchange",
+      "title": "Shift swap",
+      "lines": [{ "role": "a smelter hand", "text": "My early for your late, any day this cycle. Ask at the tally board. Under it, in another hand: Taken. You owe me a late. I counted." }],
+      "weight": 2,
+      "cooldownSeconds": 0,
+      "note": "Prop P01 with two hands; a human picking up Klykk counting at work."
+    },
+    {
+      "id": "ambience.cinder.notice.calibration",
+      "kind": "notice",
+      "location": "station.cinder.foundry-exchange",
+      "title": "Assay office",
+      "lines": [{ "role": "assay office", "text": "Our gauges are calibrated here, by hand, every third shift, against our own weights. Please do not help." }],
+      "weight": 1,
+      "cooldownSeconds": 0,
+      "note": "The Foundry's instruments are its own (independently calibrated): optional texture under clue M2, never the clue itself."
+    },
+    {
+      "id": "ambience.cinder.radio.batch-received",
+      "kind": "radio",
+      "location": "sector.cinder.foundry-exchange",
+      "source": "Exchange intake",
+      "lines": [
+        { "role": "intake clerk", "text": "Batch received. We'll have a grade for you after the test." },
+        { "role": "hauler crew", "text": "After the test. Copy." }
+      ],
+      "weight": 3,
+      "note": "Pass 1.1 Cinder radio, kept: no time promised (no false timer)."
+    },
+    {
+      "id": "ambience.cinder.radio.hopper",
+      "kind": "radio",
+      "location": "sector.cinder.foundry-exchange",
+      "source": "Exchange traffic",
+      "lines": [
+        { "role": "traffic", "text": "Hopper, rock on the claw." },
+        { "role": "Hopper crew", "text": "Weighing it. Once per arm." }
+      ],
+      "weight": 2,
+      "note": "The Hopper takes a whole rock (berth.foundry.hopper; its hail weighs it three times)."
+    },
+    {
+      "id": "ambience.cinder.radio.tally",
+      "kind": "radio",
+      "location": "sector.cinder.foundry-exchange",
+      "source": "Furnace deck",
+      "lines": [
+        { "role": "furnace deck", "text": "Pour's down. Mark it." },
+        { "role": "tally clerk", "text": "Marked. That makes a three." }
+      ],
+      "weight": 2,
+      "note": "The furnace pours and the tally board counts in threes on the port's art (src/render/ports/foundry-exchange.ts)."
+    },
+    {
+      "id": "ambience.cinder.radio.kitchen",
+      "kind": "radio",
+      "location": "sector.cinder.foundry-exchange",
+      "source": "Open channel",
+      "lines": [{ "role": "hauler crew", "text": "Tell the kitchen we're on the lane. …Nicely. Tell them nicely." }],
+      "weight": 1,
+      "cooldownSeconds": 1200,
+      "note": "Life beyond the captain; no time given."
+    },
+    {
+      "id": "ambience.cinder.radio.second-hull",
+      "kind": "radio",
+      "location": "sector.cinder.foundry-exchange",
+      "source": "Exchange traffic",
+      "lines": [
+        { "role": "traffic", "text": "Second hull out of Anchor, same mark as the first. Cleared for the pods." },
+        { "role": "tally clerk", "text": "Two hulls, one mark. Second line opened." }
+      ],
+      "gate": { "missions": ["mission.ch2.second-seat"], "minChapter": 2 },
+      "weight": 2,
+      "note": "State variant: after the second captain (mission.ch2.second-seat)."
+    },
+    {
+      "id": "ambience.cinder.radio.ember-heat",
+      "kind": "radio",
+      "location": "sector.cinder.ember-ring",
+      "source": "Open channel",
+      "lines": [{ "role": "miner", "text": "Copper's good out here. So's the heat. I'm leaving before either gets better." }],
+      "weight": 1,
+      "cooldownSeconds": 1800,
+      "note": "Ember Ring: rich copper beside the vents (sector description). Flavour, not a warning."
+    },
+    {
+      "id": "ambience.cinder.radio.strongboxes",
+      "kind": "radio",
+      "location": "sector.cinder.slag-fields",
+      "source": "Open channel",
+      "lines": [
+        { "role": "salvage crew", "text": "Every strongbox out here is welded shut." },
+        { "role": "salvage crew", "text": "Then why do we keep finding them?" },
+        { "role": "salvage crew", "text": "Because they're welded shut." }
+      ],
+      "weight": 1,
+      "cooldownSeconds": 1800,
+      "note": "Slag Fields: wrecks half-buried in slag (sector and landmark.pyre descriptions). Heard once in a long while."
     }
   ],
   "sounds": [
@@ -314,6 +573,13 @@
       "gapSeconds": [30, 95],
       "level": 0.4,
       "note": "The Broken Armada (M7-WORLD-04): silence first. A hull creak or a cooling tick conducted through the ship, a lone sensor ping; long gaps, no crowd, lower than Dock Nine."
+    },
+    {
+      "sector": "sector.cinder.foundry-exchange",
+      "cues": ["ambient.motor-rhythm", "ambient.conveyor", "ambient.valve", "ambient.furnace-roar"],
+      "gapSeconds": [4, 15],
+      "level": 0.5,
+      "note": "M7-WORLD-03, the Foundry's signature: a regular motor rhythm, the ore belt, a valve, the furnace kept low. First cue after 4 s; never unbroken."
     }
   ],
   "radioPace": [

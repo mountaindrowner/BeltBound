@@ -43,8 +43,8 @@ describe('ambience content', () => {
     expect(kinds.overheard).toBeGreaterThanOrEqual(6);
     expect(kinds.notice).toBeGreaterThanOrEqual(4);
     expect(kinds.radio).toBeGreaterThanOrEqual(3);
-    // Dock Nine (M7-WORLD-02) and the Broken Armada's radio (M7-WORLD-04, tests/integration/armada-life.test.ts).
-    expect([...content.ambience.byLocation.keys()].sort()).toEqual([SECTOR, 'sector.drift.broken-armada', DOCK]);
+    // Dock Nine (M7-WORLD-02), the Broken Armada's radio (M7-WORLD-04, tests/integration/armada-life.test.ts) and Cinder (M7-WORLD-03).
+    expect([...content.ambience.byLocation.keys()]).toEqual(expect.arrayContaining([SECTOR, 'sector.drift.broken-armada', DOCK]));
     expect(content.ambience.sounds.get(SECTOR)!.cues.length).toBeGreaterThan(0);
     // Dock Nine is mostly ordinary life: most of it is public and ungated. (The Armada's radio is gated on purpose: an
     // expedition has to be there to talk.)

@@ -1,6 +1,6 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { ARMADA_CLUE, HOLLOW_CLUE } from '../../src/application/event-news.ts';
+import { ARMADA_CLUE, CINDER_CLUE, HOLLOW_CLUE } from '../../src/application/event-news.ts';
 import { PORT_BOARD_WORDS } from '../../src/application/ambience.ts';
 import { pipLines } from '../../src/application/pip-voice.ts';
 import { bundledContent } from '../../src/content/bundled.ts';
@@ -112,6 +112,8 @@ function playerTexts(): Text[] {
   for (const l of pipLines(content)) out.push({ where: `PIP ${l.id}`, text: l.text, chapter: PIP_CHAPTER[l.id] ?? 1 });
   for (const b of INTRO_BEATS) out.push({ where: `intro ${b.id}`, text: `${b.kicker}\n${b.text}`, chapter: 1 });
   for (const [k, v] of Object.entries(PORT_BOARD_WORDS)) out.push({ where: `port board ${k}`, text: v, chapter: 1 });
+  // Clue M2's Klykk half is a toast, not a PIP line (M7-WORLD-03); chapter 2 at the earliest, scanned as chapter 1.
+  out.push({ where: 'Tikk CINDER_CLUE.tikk', text: CINDER_CLUE.tikk, chapter: 1 });
   return out;
 }
 
@@ -168,5 +170,16 @@ describe('spoiler gates', () => {
     for (const term of SPOILER_TERMS) expect(term.pattern.test(HOLLOW_CLUE.text), term.name).toBe(false);
     expect(HOLLOW_CLUE.text).toMatch(/Calibration/);
     expect(HOLLOW_CLUE.text).not.toMatch(/Meridian|magic|affinity|you did|captain/i);
+  });
+
+  it('the Foundry clue (M2) stays a reading near the ship: no history, no danger, no power in it', () => {
+    for (const text of [CINDER_CLUE.tikk, CINDER_CLUE.pip]) {
+      for (const term of SPOILER_TERMS) expect(term.pattern.test(text), term.name).toBe(false);
+      expect(text).not.toMatch(/Meridian|magic|affinity|you did|captain|chosen|danger|fail/i);
+    }
+    // It stands alone for a save that never heard M1: PIP says what happened at Hollow-17.
+    expect(CINDER_CLUE.pip).toMatch(/Hollow-17/);
+    expect(CINDER_CLUE.pip).toMatch(/a second before the claim beacon/);
+    expect(CINDER_CLUE.pip).toMatch(/Nothing is broken/);
   });
 });

@@ -11481,6 +11481,23 @@
    "sha256": "a97ba06f9bccfa496ff5bd800105106fe3c0aec1a1f1eb7bf5842c6b9c4883c7"
   },
   {
+   "id": "pipnews.cinder-clue",
+   "file": "pipnews.cinder-clue.mp3",
+   "preset": "intercom",
+   "speaker": "pip",
+   "recipe": "341e4b820d42e5e1c6fef56732ed4e1be11e400a0ac68a354db5c09974870bc7",
+   "engines": [
+    "kokoro:am_puck*0.6+am_michael*0.4@1.02"
+   ],
+   "gainDb": 14.31,
+   "seconds": 18.33,
+   "peakDb": -2.04,
+   "lufs": -18.09,
+   "truePeakDb": -2.04,
+   "bytes": 110496,
+   "sha256": "0cc27063674c57ee18abe89228087a02f88eaf14c4b0c1a94d402cd45a5cfbf3"
+  },
+  {
    "id": "pipnews.distress-announce",
    "file": "pipnews.distress-announce.mp3",
    "preset": "intercom",

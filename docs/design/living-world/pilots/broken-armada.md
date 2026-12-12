@@ -17,7 +17,7 @@ Format: `../AMBIENCE_FORMAT.md` (new: "A sector's radio pace"). Words, jokes and
 | Radio captions | In flight in the Armada sector, chapter 3 on, only once the expedition is on (flag `credentials.offered`): a chip with its source label, 45-120 s between chances, about three chances in four quiet (`radioPace` quietShare 3; Dock Nine keeps 1 in 2) | 5 lines: 3 salvor exchanges ("Open channel"), 1 Red Wake picket (only while Kade's crew is out and not fought), 1 Union marker recording (only after the marker is charted) |
 | Overheard talk, notices | None, on purpose: the Armada has no port and no crowd | 0 |
 | Environmental evidence | Three dead hulls, no salvage, charted by the passive scanner, read on the target details and the map | 3 landmarks |
-| Signature sound | Open flight in the Armada: hull creak, hull tick, an isolated sensor ping; one at a time, 30-95 s apart, level 0.4 (Dock Nine: 14-40 s, 1.0); stops near any fight like Dock Nine's | 3 synthesized cues |
+| Signature sound | Open flight in the Armada: hull creak, hull tick, an isolated sensor ping; one at a time, 30-95 s apart, level 0.4 (Dock Nine: 14-40 s, 0.55); stops near any fight like Dock Nine's | 3 synthesized cues |
 | Clue M3 | The Ninth Hour's handshake stage (`mission.ch3.broken-armada`, stage `handshake`): PIP, once, 4.2 s after the stage's own news, voiced, in Journal > Messages | 1 line (5 lines of text) |
 
 ### The evidence wrecks (`content/sectors.json`)
