@@ -1568,3 +1568,14 @@ Owner, 2026-12-11 (answers to the roster paper's questions): build Murmur, Bell 
   
   Each maker keeps its identity and every ship-life move. Applies to the three redraws now; whether it becomes the house style for all hulls is the owner's call.
 - **Sizes:** the Murmur and Bell may grow, staying under the Jackal's 62x68. The Vow stays about 68x78.
+
+## 2026-12-12 — Interactive physicality: the first three (owner approved)
+
+- **Owner:** "Yes! You totally understood the assignment." This approves proposals 1 to 3 of `docs/design/interactive-physicality-2026-12.md`: cracking rocks, haptics, and the stamp and lever.
+- **Chosen without asking (the owner may overrule):**
+  - Haptics are on by default where the phone supports them.
+  - Cracks are drawn by code from each rock's own pixels, with no PixelLab.
+  - Rocks that crack no longer darken in tint steps.
+  - Undock plays the lever's clunk instead of `ui.back`.
+  - The stamp words are SOLD/SIGNED; Union ports use SOLD/FILED and the Klykk Mutual uses SETTLED/OWED.
+- **Haptics follow the sound:** a tap fires only when its sound actually plays. It is never more often than the sound and has its own rate limit. There is no native or Capacitor project and no new dependency. iPhone haptics wait for an owner-approved native app.
