@@ -1,33 +1,24 @@
-symmetry-check hull.klykk.vow (art/recipes/hulls/vow.json): 68x78, 2342 opaque pixels
-  mask: exact mirror
-  colour: 1171 mirrored pairs: 1145 identical, 0 one tone step apart on one ramp, 26 Magitech crystal pairs exempt (--strict to test them), 0 mismatched
-  PASS
+hull.klykk.vow 68x78: PASS — 1171 opaque mirrored pairs, 1159 exact, 7 within 1 tone of one ramp, 5 Magitech crystal pairs exempt (--strict to test them), 0 failing
 
 --strict (Magitech crystals included):
-symmetry-check hull.klykk.vow (art/recipes/hulls/vow.json): 68x78, 2342 opaque pixels
-  mask: exact mirror
-  colour: 1171 mirrored pairs: 1159 identical, 7 one tone step apart on one ramp, 0 Magitech crystal pairs exempt, 5 mismatched
-  colour mismatch at 33,37 #7FF0FF / 34,37 #C8CEFF
-  colour mismatch at 31,38 #D4AE4C / 36,38 #6B4A22
-  colour mismatch at 31,39 #D4AE4C / 36,39 #6B4A22
-  colour mismatch at 32,39 #8FA0FF / 35,39 #3D2FA8
-  colour mismatch at 31,40 #D4AE4C / 36,40 #6B4A22
-  FAIL
+hull.klykk.vow 68x78: FAIL — 1171 opaque mirrored pairs, 1159 exact, 7 within 1 tone of one ramp, 5 failing
+  colour at (33,37) vs (34,37): #7FF0FF | #C8CEFF
+  colour at (31,38) vs (36,38): #D4AE4C | #6B4A22
+  colour at (31,39) vs (36,39): #D4AE4C | #6B4A22
+  colour at (32,39) vs (35,39): #8FA0FF | #3D2FA8
+  colour at (31,40) vs (36,40): #D4AE4C | #6B4A22
 
 old Vow at 06e1acf, for comparison:
-symmetry-check hull.klykk.vow (art/recipes/hulls/vow.json at 06e1acf): 68x78, 1968 opaque pixels
-  mask: exact mirror
-  colour: 984 mirrored pairs: 528 identical, 240 one tone step apart on one ramp, 33 Magitech crystal pairs exempt (--strict to test them), 183 mismatched
-  colour mismatch at 32,2 #D4AE4C / 35,2 #6B4A22
-  colour mismatch at 33,2 #F6E08E / 34,2 #A27A2E
-  colour mismatch at 25,3 #D4AE4C / 42,3 #6B4A22
-  colour mismatch at 26,3 #F6E08E / 41,3 #A27A2E
-  colour mismatch at 32,3 #D4AE4C / 35,3 #6B4A22
-  colour mismatch at 33,3 #F6E08E / 34,3 #A27A2E
-  colour mismatch at 26,4 #D4AE4C / 41,4 #6B4A22
-  colour mismatch at 28,4 #6B4A22 / 39,4 #D4AE4C
-  colour mismatch at 32,4 #D4AE4C / 35,4 #6B4A22
-  colour mismatch at 33,4 #F6E08E / 34,4 #A27A2E
-  colour mismatch at 26,5 #D4AE4C / 41,5 #6B4A22
-  colour mismatch at 28,5 #6B4A22 / 39,5 #D4AE4C
-  FAIL
+hull.klykk.vow 68x78: FAIL — 984 opaque mirrored pairs, 538 exact, 242 within 1 tone of one ramp, 21 Magitech crystal pairs exempt (--strict to test them), 183 failing
+  colour at (32,2) vs (35,2): #D4AE4C | #6B4A22
+  colour at (33,2) vs (34,2): #F6E08E | #A27A2E
+  colour at (25,3) vs (42,3): #D4AE4C | #6B4A22
+  colour at (26,3) vs (41,3): #F6E08E | #A27A2E
+  colour at (32,3) vs (35,3): #D4AE4C | #6B4A22
+  colour at (33,3) vs (34,3): #F6E08E | #A27A2E
+  colour at (26,4) vs (41,4): #D4AE4C | #6B4A22
+  colour at (28,4) vs (39,4): #6B4A22 | #D4AE4C
+  colour at (32,4) vs (35,4): #D4AE4C | #6B4A22
+  colour at (33,4) vs (34,4): #F6E08E | #A27A2E
+  colour at (26,5) vs (41,5): #D4AE4C | #6B4A22
+  colour at (28,5) vs (39,5): #6B4A22 | #D4AE4C

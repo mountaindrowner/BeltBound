@@ -1552,3 +1552,19 @@ Owner, 2026-12-11 (answers to the roster paper's questions): build Murmur, Bell 
 - **The hangar test names the Vow as Foundry-only.** Beside the Freeport-only Murmur and Bell, a `FOUNDRY_ONLY` set says the Vow is sold at the Foundry Exchange and nowhere else (checked), and the test still buys every shop hull where it is sold.
 - **The contacts that fly the Vow keep their collision radius** (Brrk and Tikk 20, Zekk 22) though the drawing grew from 52x58 to 68x78. Changing them moves the seeded rocks of their sectors (`new-game.ts` clears space round contacts), which old saves and fixtures depend on; left for the owner.
 - **The Vow keeps its Klykk piece (magitech R2b), it does not join `OWN_YARD_MAGIC`.** The Murmur and the Bell carry their own yard's magic in place of a human-style piece. The Klykk tradition in R2b is already its own: several shards in cradles beating one, two, three, the ledger counting in threes (alien magic v2, "Klykk: the ledger (Vow)": a Klykk hull carries humstone the way a ledger carries ink). The Atlas carries the same piece, and the Vow's was drawn with its cradle rows. The ledger's game rule (the favour) is not a painted piece, and the owner asked for no own rule for the Vow.
+
+## 2026-12-11 — Owner rejects the v71 Murmur, Bell and Vow drawings; redraw after Paul Chadeisson (M7-ROSTER-03)
+
+- **Owner:** "I don't like the designs that you have for the new ships. I feel like they're too minimal, too basic. There's not enough detailing, and they're not symmetrical in some ways. Like the black one, the bird one, it's like not symmetrical at all." Then: "I want them to seek styling after Paul Chadeisson."
+- **Diagnosis:** the silhouettes were exact mirrors, but the detail was not. The Murmur's wing vents sat on different rows on each side, and the upper-left light changed which details showed. The Murmur and Bell were small and sparse beside the Jackal and Tern, and the Vow had large flat plates.
+- **Rule for these ships, and a proposal for future hulls:** exact mirror symmetry of shape *and* detail. Light may change broad faces by at most one ramp step, and never moves, adds or removes a detail. A symmetry check (`tools/art/symmetry-check.ts`) enforces it on the redrawn hulls.
+- **Style direction:** Paul Chadeisson's design principles as inspiration, never copying any artwork of his:
+  - big, bold primary masses;
+  - large calm planes against dense, purposeful detail clusters at seams, joints and engines;
+  - tiny lights and windows as scale cues;
+  - brutalist, functional greebles;
+  - a restrained palette with one accent light;
+  - strong value structure.
+  
+  Each maker keeps its identity and every ship-life move. Applies to the three redraws now; whether it becomes the house style for all hulls is the owner's call.
+- **Sizes:** the Murmur and Bell may grow, staying under the Jackal's 62x68. The Vow stays about 68x78.

@@ -836,16 +836,16 @@ describe('ship life on the Murmur (M7-ROSTER-02)', () => {
     const { frames } = intoMode(life, 'scan', 4000, false);
     const tail = frames.slice(-120);
     const at = (f: Int8Array, id: string, k: number): number => f[partIndex(life, id) * 5 + k]!;
-    // Risen a pixel and spread a pixel apart the whole time.
+    // Risen two pixels and spread a pixel apart the whole time (M7-ROSTER-03: the rise was one pixel before the redraw).
     for (const f of tail) {
-      expect([at(f, 'hornL', 0), at(f, 'hornL', 1)]).toEqual([-1, -1]);
-      expect([at(f, 'hornR', 0), at(f, 'hornR', 1)]).toEqual([1, -1]);
+      expect([at(f, 'hornL', 0), at(f, 'hornL', 1)]).toEqual([-1, -2]);
+      expect([at(f, 'hornR', 0), at(f, 'hornR', 1)]).toEqual([1, -2]);
       expect(at(f, 'hornL', 2) + at(f, 'hornR', 2)).toBe(0);
     }
-    // The lean swings in and back with the pulse.
+    // The lean swings three pixels in and back with the pulse (two before the M7-ROSTER-03 redraw).
     expect(new Set(tail.map((f) => at(f, 'hornL', 2))).size).toBeGreaterThan(1);
     expect(tail.some((f) => at(f, 'hornL', 2) === 0)).toBe(true);
-    expect(tail.some((f) => at(f, 'hornL', 2) === -2)).toBe(true);
+    expect(tail.some((f) => at(f, 'hornL', 2) === -3)).toBe(true);
   });
 
   it('at cruise the horns fold flat, and parked the lids close fore to aft and the horns lie down', () => {
@@ -878,13 +878,17 @@ describe('ship life on the Murmur (M7-ROSTER-02)', () => {
         const s = createLife(life);
         let peak = 0;
         let other = 0;
+        let tip = 0;
         fly(s, 300, (p) => {
           peak = Math.max(peak, dyOf(s, life, near));
+          tip = Math.max(tip, Math.abs(pose(s, life, near)[2]!));
           other = Math.max(other, Math.abs(dyOf(s, life, far)));
           // Facing east, a shot passing to the south is on the starboard side.
           return { flinchFrom: p.flinchFrom === undefined ? from + heading : null };
         }, { ...still, heading });
         expect(peak, `${near} from ${from} facing ${heading}`).toBe(2);
+        // M7-ROSTER-03: the flick throws the horn's tip three pixels out (two before the redraw), to read on a phone.
+        expect(tip, `${near} tip from ${from} facing ${heading}`).toBe(3);
         expect(other, `${far} from ${from} facing ${heading}`).toBeLessThanOrEqual(1);
         fly(s, 1200, () => ({}));
         expect(atRest(s), `${near} back`).toBe(true);

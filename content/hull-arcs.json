@@ -1899,28 +1899,32 @@
         "weapon-1": {
           "at": [
             0,
-            -9
+            -18
           ],
           "raised": false,
           "platePx": 3,
           "clear": [
             {
               "centre": 0,
-              "width": 134
+              "width": 166
             }
           ]
         },
         "main-1": {
           "at": [
             0,
-            1
+            -1
           ],
           "raised": true,
           "platePx": 0,
           "clear": [
             {
               "centre": 0,
-              "width": 286
+              "width": 300
+            },
+            {
+              "centre": 180,
+              "width": 16
             }
           ]
         }
@@ -2059,28 +2063,28 @@
         "mining-1": {
           "at": [
             -2,
-            -12
+            -15
           ],
           "raised": true,
           "platePx": 0,
           "clear": [
             {
-              "centre": -3.5,
-              "width": 349
+              "centre": -3,
+              "width": 350
             }
           ]
         },
         "mining-2": {
           "at": [
             2,
-            -12
+            -15
           ],
           "raised": true,
           "platePx": 0,
           "clear": [
             {
-              "centre": 3.5,
-              "width": 349
+              "centre": 3,
+              "width": 350
             }
           ]
         }

@@ -1,17 +1,22 @@
 /**
- * node tools/art/symmetry-check.ts <sprite-id | recipe.json | image.png> [--strict]
+ * node tools/art/symmetry-check.ts <recipe id | recipe.json | image.png> [more ...] [--max-step N] [--strict]
  *
- * Mirror symmetry gate (M7-ROSTER-03; owner, 2026-12-11: "they're not symmetrical in some ways"). A ship drawn as a
- * mirror must be one about its vertical centre line (column x reflects to width - 1 - x):
- * - the opaque mask is an exact mirror (no pixel, outline included, on one side only);
- * - every mirrored pixel pair is the same colour, or the same palette ramp within one tone step (the one allowance
- *   for light: a broad face may sit one step lighter on the lit side; nothing may move, appear or vanish).
+ * Mirror-symmetry check for a sprite drawn as an exact mirror about its vertical centre line (M7-ROSTER-03-BELL and
+ * M7-ROSTER-03-VOW; owner, 2026-12-11: "they're not symmetrical in some ways"). It compiles each recipe exactly as
+ * `art:compile` does (shaded rows, outline, Magitech layer) and checks every pixel against its mirror image (x and
+ * width - 1 - x):
+ * - **mask:** the opaque pixels are an exact mirror (both opaque or both transparent);
+ * - **colour:** each mirrored pair is the same colour, or two tones of the same palette ramp at most `--max-step`
+ *   (default 1) apart, which is the most the upper-left light may change between the two sides.
+ * An odd width's middle column is its own mirror. A PNG is checked as it is.
  *
- * For a recipe (or a sprite id, found under art/recipes) the compiled sprite is checked. The Magitech layer's crystal
- * pixels (ward stone, gems) are faceted by the game-wide crystal rule, lit from the upper-left whichever side they sit
- * on (art/style/depth-and-shapes.md §3, tools/art/lib/magitech.ts), so their colours are exempt by default and
- * counted in the report; their mask is still checked. `--strict` checks them too. A PNG is checked as it is.
- * Exits 1 when the check fails. Read-only. Self-contained: only the palette and recipe readers are shared.
+ * Magitech crystals (ward stone, gems) are faceted by the game-wide crystal rule, lit from the upper-left whichever
+ * side they sit on (art/style/depth-and-shapes.md §3, tools/art/lib/magitech.ts). So, for a recipe, a pair whose
+ * colours fail only because one of its pixels is Magitech paint is counted as exempt, not failing; its mask is
+ * still checked, and `--strict` checks its colours too.
+ *
+ * Prints the counts and the first failing pairs; exits 1 on a failure. Read-only. Self-contained on purpose (only the
+ * shared recipe compiler, raster and palette are imported).
  */
 import { readdirSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
@@ -19,111 +24,90 @@ import { Palette } from './lib/palette.ts';
 import { Raster } from './lib/raster.ts';
 import { rasterizeRecipe, recipeMagitech, spriteRecipeSchema, type SpriteRecipe } from './lib/sprite-recipe.ts';
 
-/** An RGBA image, row-major, 4 bytes a pixel. */
 export interface SymmetryImage {
   readonly width: number;
   readonly height: number;
-  readonly data: Uint8Array;
+  /** RGBA, row-major. */
+  readonly data: ArrayLike<number>;
 }
 
-export interface SymmetryPair {
+export interface SymmetryIssue {
+  readonly kind: 'mask' | 'colour';
+  /** The left pixel of the pair and its mirror column. */
   readonly x: number;
   readonly y: number;
+  readonly mx: number;
   readonly left: string;
   readonly right: string;
 }
 
 export interface SymmetryReport {
-  readonly width: number;
-  readonly height: number;
-  /** Opaque pixels in the image. */
-  readonly opaque: number;
-  /** Pixels opaque on one side of the axis but not at their mirror (left-half coordinates). */
-  readonly maskMismatches: readonly { readonly x: number; readonly y: number }[];
-  /** Mirrored pairs (both opaque) compared, centre column excluded for odd widths. */
+  /** Mirrored pairs where both pixels are opaque. */
   readonly pairs: number;
-  /** Pairs of identical colour. */
   readonly exact: number;
-  /** Pairs on one ramp, one tone apart. */
-  readonly oneStep: number;
-  /** Pairs skipped by the exemption (both opaque, either exempt). */
+  /** Pairs within `maxStep` tones of one ramp but not the same colour. */
+  readonly stepped: number;
+  /** Pairs whose colours would fail but that the exemption covers (Magitech crystal paint). */
   readonly exempt: number;
-  /** Pairs that differ by more than a step, or across ramps (left-half coordinates). */
-  readonly colourMismatches: readonly SymmetryPair[];
-  readonly pass: boolean;
+  readonly issues: readonly SymmetryIssue[];
+  readonly ok: boolean;
 }
 
-/** Colour (#RRGGBB) to every ramp and tone it appears at. */
-export function rampIndex(ramps: Readonly<Record<string, readonly string[]>>): Map<string, { ramp: string; tone: number }[]> {
-  const out = new Map<string, { ramp: string; tone: number }[]>();
-  for (const [ramp, colours] of Object.entries(ramps)) {
-    colours.forEach((hex, tone) => {
-      const key = hex.toUpperCase();
-      out.set(key, [...(out.get(key) ?? []), { ramp, tone }]);
+const hexAt = (d: ArrayLike<number>, i: number): string => (d[i + 3] === 0 ? 'none' : `#${[d[i]!, d[i + 1]!, d[i + 2]!].map((v) => v.toString(16).padStart(2, '0')).join('').toUpperCase()}`);
+
+/** Every (ramp, tone) a colour appears as (a colour may sit in more than one ramp). */
+export function rampIndex(ramps: Readonly<Record<string, readonly string[]>>): Map<string, [string, number][]> {
+  const out = new Map<string, [string, number][]>();
+  for (const [name, list] of Object.entries(ramps)) {
+    list.forEach((hex, tone) => {
+      const at = out.get(hex.toUpperCase()) ?? [];
+      at.push([name, tone]);
+      out.set(hex.toUpperCase(), at);
     });
   }
   return out;
 }
 
-const hexAt = (img: SymmetryImage, x: number, y: number): string => {
-  const i = (y * img.width + x) * 4;
-  return '#' + [img.data[i]!, img.data[i + 1]!, img.data[i + 2]!].map((v) => v.toString(16).padStart(2, '0')).join('').toUpperCase();
-};
-
-/** True when two colours are the same, or the same ramp at most one tone apart. */
-export function withinOneStep(a: string, b: string, index: ReadonlyMap<string, readonly { ramp: string; tone: number }[]>): 'exact' | 'step' | false {
-  if (a === b) return 'exact';
-  const sa = index.get(a) ?? [];
-  const sb = index.get(b) ?? [];
-  for (const p of sa) for (const q of sb) if (p.ramp === q.ramp && Math.abs(p.tone - q.tone) <= 1) return 'step';
+/** True when two colours are tones of one ramp at most `maxStep` apart. */
+function nearTones(index: ReadonlyMap<string, [string, number][]>, a: string, b: string, maxStep: number): boolean {
+  for (const [ra, ta] of index.get(a) ?? []) for (const [rb, tb] of index.get(b) ?? []) if (ra === rb && Math.abs(ta - tb) <= maxStep) return true;
   return false;
 }
 
 /**
- * Checks an image for mirror symmetry about its vertical centre line. `exempt(x, y)` skips the colour test of a pair
- * when it holds for either pixel of it (the mask is always tested).
+ * Checks an image for mirror symmetry about its vertical centre line. `exempt(x, y)`, when given, excuses a pair's
+ * colour failure if it holds for either pixel of the pair; the mask is always checked.
  */
-export function checkSymmetry(img: SymmetryImage, ramps: Readonly<Record<string, readonly string[]>>, exempt: (x: number, y: number) => boolean = () => false): SymmetryReport {
+export function checkSymmetry(img: SymmetryImage, ramps: Readonly<Record<string, readonly string[]>>, maxStep = 1, exempt: ((x: number, y: number) => boolean) | null = null): SymmetryReport {
   const index = rampIndex(ramps);
-  const { width: w, height: h } = img;
-  const alpha = (x: number, y: number): boolean => img.data[(y * w + x) * 4 + 3]! !== 0;
-  const maskMismatches: { x: number; y: number }[] = [];
-  const colourMismatches: SymmetryPair[] = [];
-  let opaque = 0;
+  const issues: SymmetryIssue[] = [];
   let pairs = 0;
   let exact = 0;
-  let oneStep = 0;
-  let skipped = 0;
-  for (let y = 0; y < h; y++) {
-    for (let x = 0; x < w; x++) if (alpha(x, y)) opaque++;
-    for (let x = 0; x < Math.floor(w / 2); x++) {
-      const m = w - 1 - x;
-      const a = alpha(x, y);
-      const b = alpha(m, y);
-      if (a !== b) {
-        maskMismatches.push({ x, y });
+  let stepped = 0;
+  let excused = 0;
+  for (let y = 0; y < img.height; y++) {
+    for (let x = 0; x < Math.floor(img.width / 2); x++) {
+      const mx = img.width - 1 - x;
+      const left = hexAt(img.data, (y * img.width + x) * 4);
+      const right = hexAt(img.data, (y * img.width + mx) * 4);
+      if ((left === 'none') !== (right === 'none')) {
+        issues.push({ kind: 'mask', x, y, mx, left, right });
         continue;
       }
-      if (!a) continue;
+      if (left === 'none') continue;
       pairs++;
-      if (exempt(x, y) || exempt(m, y)) {
-        skipped++;
-        continue;
-      }
-      const left = hexAt(img, x, y);
-      const right = hexAt(img, m, y);
-      const same = withinOneStep(left, right, index);
-      if (same === 'exact') exact++;
-      else if (same === 'step') oneStep++;
-      else colourMismatches.push({ x, y, left, right });
+      if (left === right) exact++;
+      else if (nearTones(index, left, right, maxStep)) stepped++;
+      else if (exempt && (exempt(x, y) || exempt(mx, y))) excused++;
+      else issues.push({ kind: 'colour', x, y, mx, left, right });
     }
   }
-  return { width: w, height: h, opaque, maskMismatches, pairs, exact, oneStep, exempt: skipped, colourMismatches, pass: maskMismatches.length === 0 && colourMismatches.length === 0 };
+  return { pairs, exact, stepped, exempt: excused, issues, ok: issues.length === 0 };
 }
 
 /** Finds a sprite recipe by id under `root` (art/recipes), or null. */
 export function findRecipe(root: string, id: string): string | null {
-  for (const entry of readdirSync(root, { withFileTypes: true, recursive: true })) {
+  for (const entry of readdirSync(root, { withFileTypes: true, recursive: true }).sort((a, b) => join(a.parentPath, a.name).localeCompare(join(b.parentPath, b.name)))) {
     if (!entry.isFile() || !entry.name.endsWith('.json')) continue;
     const path = join(entry.parentPath, entry.name);
     try {
@@ -136,45 +120,50 @@ export function findRecipe(root: string, id: string): string | null {
   return null;
 }
 
-/** The compiled sprite of a recipe and the cells its Magitech layer paints. */
+/** The compiled sprite of a recipe and the pixels (y * width + x) its Magitech layer paints. */
 export function recipeImage(recipe: SpriteRecipe, palette: Palette): { image: Raster; magitech: Set<number> } {
   return { image: rasterizeRecipe(recipe, palette), magitech: new Set(recipeMagitech(recipe, palette).paint.keys()) };
 }
 
 function main(argv: readonly string[]): number {
   const root = resolve(import.meta.dirname, '../..');
-  const target = argv.find((a) => !a.startsWith('--'));
+  const palette = Palette.load(join(root, 'art/style/palette.json'));
+  const stepAt = argv.indexOf('--max-step');
+  const maxStep = stepAt >= 0 ? Number(argv[stepAt + 1]) : 1;
   const strict = argv.includes('--strict');
-  if (!target) {
-    console.error('usage: node tools/art/symmetry-check.ts <sprite-id | recipe.json | image.png> [--strict]');
+  const targets = argv.filter((a, i) => !a.startsWith('--') && (stepAt < 0 || i !== stepAt + 1));
+  if (targets.length === 0 || !Number.isInteger(maxStep) || maxStep < 0) {
+    console.error('usage: node tools/art/symmetry-check.ts <recipe id | recipe.json | image.png> [...] [--max-step N] [--strict]');
     return 2;
   }
-  const palette = Palette.load(join(root, 'art/style/palette.json'));
-  let image: SymmetryImage;
-  let exempt: (x: number, y: number) => boolean = () => false;
-  let label = target;
-  if (target.endsWith('.png')) {
-    image = Raster.fromPng(readFileSync(target));
-  } else {
-    const path = target.endsWith('.json') ? target : findRecipe(join(root, 'art/recipes'), target);
-    if (!path) {
-      console.error(`symmetry-check: no recipe with id ${target} under art/recipes`);
-      return 2;
+  let failed = false;
+  for (const target of targets) {
+    let image: SymmetryImage;
+    let label: string;
+    let exempt: ((x: number, y: number) => boolean) | null = null;
+    if (target.endsWith('.png')) {
+      image = Raster.fromPng(readFileSync(target));
+      label = target;
+    } else {
+      const path = target.endsWith('.json') ? resolve(target) : findRecipe(join(root, 'art/recipes'), target);
+      if (!path) {
+        console.error(`${target}: no recipe with that id under art/recipes`);
+        failed = true;
+        continue;
+      }
+      const recipe = spriteRecipeSchema.parse(JSON.parse(readFileSync(path, 'utf8')));
+      const built = recipeImage(recipe, palette);
+      image = built.image;
+      label = recipe.id;
+      if (!strict) exempt = (x, y) => built.magitech.has(y * built.image.width + x);
     }
-    const recipe = spriteRecipeSchema.parse(JSON.parse(readFileSync(path, 'utf8')));
-    const built = recipeImage(recipe, palette);
-    image = built.image;
-    label = `${recipe.id} (${path.replace(root + '/', '')})`;
-    if (!strict) exempt = (x, y) => built.magitech.has(y * image.width + x);
+    const r = checkSymmetry(image, palette.data.ramps, maxStep, exempt);
+    const excused = r.exempt > 0 ? `, ${r.exempt} Magitech crystal pairs exempt (--strict to test them)` : '';
+    console.log(`${label} ${image.width}x${image.height}: ${r.ok ? 'PASS' : 'FAIL'} — ${r.pairs} opaque mirrored pairs, ${r.exact} exact, ${r.stepped} within ${maxStep} tone of one ramp${excused}, ${r.issues.length} failing`);
+    for (const i of r.issues.slice(0, 12)) console.log(`  ${i.kind} at (${i.x},${i.y}) vs (${i.mx},${i.y}): ${i.left} | ${i.right}`);
+    if (!r.ok) failed = true;
   }
-  const r = checkSymmetry(image, palette.data.ramps, exempt);
-  console.log(`symmetry-check ${label}: ${r.width}x${r.height}, ${r.opaque} opaque pixels`);
-  console.log(`  mask: ${r.maskMismatches.length === 0 ? 'exact mirror' : `${r.maskMismatches.length} pixels without a mirror`}`);
-  console.log(`  colour: ${r.pairs} mirrored pairs: ${r.exact} identical, ${r.oneStep} one tone step apart on one ramp, ${r.exempt} Magitech crystal pairs exempt${strict ? '' : ' (--strict to test them)'}, ${r.colourMismatches.length} mismatched`);
-  for (const p of r.maskMismatches.slice(0, 12)) console.log(`  mask mismatch at ${p.x},${p.y} / ${r.width - 1 - p.x},${p.y}`);
-  for (const p of r.colourMismatches.slice(0, 12)) console.log(`  colour mismatch at ${p.x},${p.y} ${p.left} / ${r.width - 1 - p.x},${p.y} ${p.right}`);
-  console.log(`  ${r.pass ? 'PASS' : 'FAIL'}`);
-  return r.pass ? 0 : 1;
+  return failed ? 1 : 0;
 }
 
 if (import.meta.main) process.exit(main(process.argv.slice(2)));

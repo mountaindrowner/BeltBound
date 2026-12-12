@@ -3641,18 +3641,17 @@
           "id": "weapon-1",
           "type": "weapon",
           "mount": "fixed",
-          "at": [0, -9],
+          "at": [0, -18],
           "seat": {
             "on": "fore",
-            "hand": "centre",
-            "plate": "tip"
+            "hand": "centre"
           }
         },
         {
           "id": "main-1",
           "type": "weapon",
           "mount": "main",
-          "at": [0, 1],
+          "at": [0, -1],
           "seat": {
             "on": "top",
             "hand": "centre"
@@ -3703,12 +3702,12 @@
         {
           "id": "mining-1",
           "type": "mining",
-          "at": [-2, -12]
+          "at": [-2, -15]
         },
         {
           "id": "mining-2",
           "type": "mining",
-          "at": [2, -12]
+          "at": [2, -15]
         },
         {
           "id": "utility-1",

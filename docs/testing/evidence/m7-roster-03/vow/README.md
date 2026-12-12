@@ -54,14 +54,15 @@ The size and silhouette are kept: a pointy-top hex core, a trident on a ribbed n
 ## Symmetry
 
 - **The rule.** The hull is drawn as its port half, and every pixel is written to its mirror (column x to 67 - x).
-- **The check.** `node tools/art/symmetry-check.ts hull.klykk.vow` passes:
-  - the mask is an exact mirror;
-  - all 1,145 compared pixel pairs are identical (0 one step apart, 0 mismatched).
-- **The test.** `tests/unit/symmetry-check.test.ts` covers the tool and runs it on the Vow.
-- **The old Vow fails.** At 06e1acf, 183 pairs mismatched and 240 more were one step apart.
-- **The crystal exemption.** The check exempts 26 pairs, by default: the Magitech ward stone and the shoulder gems.
-  - They are faceted by the game-wide crystal rule (`tools/art/lib/magitech.ts`), which lights them from the upper-left whichever side they sit on.
-  - Their mask is still checked. With `--strict`, 5 crystal and clasp pairs are reported, and nothing else.
+- **The check.** `node tools/art/symmetry-check.ts hull.klykk.vow` passes: `hull.klykk.vow 68x78: PASS — 1171 opaque mirrored pairs, 1159 exact, 7 within 1 tone of one ramp, 5 Magitech crystal pairs exempt (--strict to test them), 0 failing`.
+  - The mask is an exact mirror.
+  - Every pair outside the Magitech crystals is identical. The 7 one-tone pairs and the 5 exempt pairs are all in the ward stone and its clasp.
+- **One tool, one test.** The Bell, the Murmur and the Vow were redrawn at the same time, and each wrote a check. At the merge the Bell's tool was kept, and this branch folded in three things: the crystal exemption (and `--strict`), PNG input, and a recipe finder that skips files that are not recipes. `tests/unit/symmetry-check.test.ts` holds the Bell's and the Murmur's cases, plus the exemption, colours on two ramps, and the Vow.
+- **The old Vow fails.** At 06e1acf, 183 pairs failed and 242 more were one tone apart.
+- **The crystal exemption.** By default a pair is exempt only when its colours fail and one of its pixels is Magitech crystal paint (the ward stone and the shoulder gems).
+  - The crystals are faceted by the game-wide crystal rule (`tools/art/lib/magitech.ts`), which lights them from the upper-left whichever side they sit on.
+  - Their mask is still checked. With `--strict`, those 5 pairs fail, and nothing else does.
+  - The Bell and the Murmur have no exempt pair, so their results are the same with or without `--strict`.
 - **A fix the check found.** It caught one outline pixel, between the arm's top collar and the frame, that took a brass outline on one side and a gunmetal outline on the other. The outline colour comes from whichever neighbour the scan finds first. That pixel is now drawn, so it no longer depends on the scan order.
 
 **Lighting exception:** the hull is lit from straight above, not from the upper-left. The allowed variant, with the starboard broad faces one ramp step darker, read lopsided at 1x: the core's starboard half went dark while the trident and pods stayed even (`vow-light-trial-*.png`). So the value structure runs top to bottom instead:
@@ -114,8 +115,8 @@ Principles only. No artwork of his was copied, traced or used as input. A web se
 
 ## Checks
 
-- **`npm run check`** passed (validate:repo, typecheck, lint, validate:content, art:compile, and 158 test files with 2,041 tests).
-- **`npm run build`** passed.
+- **`npm run check`** passed (validate:repo, typecheck, lint, validate:content, art:compile, and 158 test files with 2,041 tests). After merging the Bell and Murmur redraws (afe1d1b) and regenerating, it passed again with 2,046 tests.
+- **`npm run build`** passed, before and after the merge.
 - **`node tools/art/symmetry-check.ts hull.klykk.vow`** passed (`symmetry-check.txt`).
 - **`tests/unit/ship-life-vow.test.ts`** (8 tests) and **`tests/unit/symmetry-check.test.ts`** passed.
 - **The ship-life sheet.** `node tools/qa/ship-life-sheet.ts docs/testing/evidence/m7-roster-03/vow - vow` gives `vow-strip-*.png` and `vow-moves.txt`. The rest pose matches the atlas sprite. The crack count is at most 2 px in any frame (5 px over all the moments, 30 tour frames). The only holes are the 5 to 10 px it marks "beside a notch the rest pose has" (the centre engine's bell ribs).
