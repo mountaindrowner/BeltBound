@@ -6,6 +6,7 @@ import type { GameEvent, GameState } from '../domain/state.ts';
 import { shipStats } from '../domain/stats.ts';
 import { hostileById, hostiles } from '../domain/hostiles.ts';
 import { pilotGuns, type AimInput } from '../domain/aim.ts';
+import { rockBreakEvents } from '../render/rock-break.ts';
 
 /**
  * What the game should sound like, decided from events and state only. Pure:
@@ -312,6 +313,28 @@ export const ROCK_SALE_CUE = 'mining.rock-sale';
 
 export const KILL_BOOM_CUE = 'combat.kill-boom';
 
+/** M7-PHYS-01-ROCKS: a soft crack at each crack step of a rock you mine, a deeper break when it splits at the end. */
+export const SEAM_CRACK_CUE = 'mining.seam-crack';
+export const ROCK_BREAK_CUE = 'mining.rock-break';
+
+/**
+ * The rock sounds of one batch of events (M7-PHYS-01-ROCKS): the same crack steps and breaks the flight scene draws
+ * (`rockBreakEvents` in src/render/rock-break.ts), so the sound lands on the frame the crack grows. Your beam only:
+ * drones work silently (the colony is not a soundtrack); the Worldbreaker's held rock keeps its own chip and crack
+ * (`mining.rock-chip`, `mining.rock-crack`); a Falserock never cracks like ore. A break sounds once, without the crack
+ * step that reached it. Spaced by MIN_GAP_MS.
+ */
+export function rockCues(content: Content, state: GameState, events: readonly GameEvent[]): readonly string[] {
+  let crack = false;
+  let broke = false;
+  for (const r of rockBreakEvents(content, state, events)) {
+    if (r.by !== 'ship') continue;
+    if (r.kind === 'break') broke = true;
+    else crack = true;
+  }
+  return broke ? [ROCK_BREAK_CUE] : crack ? [SEAM_CRACK_CUE] : [];
+}
+
 export function jumpCue(events: readonly GameEvent[]): string | null {
   if (!events.some((e) => e.type === 'SectorChanged')) return null;
   return events.some((e) => e.type === 'LaneJumped') ? null : 'ship.jump';
@@ -358,6 +381,9 @@ export const MIN_GAP_MS: Readonly<Record<string, number>> = {
   'combat.arcshell-up': 1500,
   // M7-WORLDBREAKER-03: a hit on the held rock every tick a gun connects: one crack now and then, not a rattle.
   'mining.rock-chip': 250,
+  // M7-PHYS-01-ROCKS: a fast cutter can step a small rock's crack on consecutive ticks: one soft crack now and then.
+  'mining.seam-crack': 220,
+  'mining.rock-break': 300,
 };
 
 /** The Arcshell's power-down (Magitech R6; owner: "a power-down sound when the shield is gone") and its return. */

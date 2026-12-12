@@ -79,6 +79,7 @@ import { ChordFx, type ChordSink } from './chord-fx.ts';
 import { rippleWard, sunseedOf } from '../domain/sigils.ts';
 import { bubbleAxes, impactSize, patternFor, rimPoint } from './shield-look.ts';
 import { hostileLifeCues, hostileLifeMemory, type HostileLifeMemory } from './hostile-life.ts';
+import { BreakPool, ChipPool, crackable, crackIndex, crackLength, crackOrder, crackStage, drawCrack, rockBreakEvents, rockFrame, rockTones, seamHash, seamLayout, type PixelSink, type RockBreakEvent, type RockFrame, type RockTones, type SeamLayout } from './rock-break.ts';
 
 /** Pixels of sky-body rendering per frame, shared by every living body in the sector (see docs/testing/evidence/performance.md). */
 const SKY_BUDGET = 6_000;
@@ -206,6 +207,18 @@ interface LivingSky {
   readonly texture: Phaser.Textures.Texture;
   /** The body's pixel buffer as bytes, uploaded straight to the GPU (no 2D canvas in between). */
   readonly bytes: Uint8Array;
+}
+
+/** A worked rock's crack (M7-PHYS-01-ROCKS, src/render/rock-break.ts): made once, when it first cracks. */
+interface RockCrack {
+  readonly frame: RockFrame;
+  readonly layout: SeamLayout;
+  readonly order: Int16Array;
+  readonly index: Int16Array;
+  readonly tones: RockTones;
+  readonly hash: number;
+  /** Crack pixels showing now. */
+  visible: number;
 }
 
 interface Fragment {
@@ -349,6 +362,18 @@ export class FlightScene extends Phaser.Scene {
   private overlay!: Phaser.GameObjects.Graphics;
   private fragments: Fragment[] = [];
   private pendingFragments: { x: number; y: number }[] = [];
+  /**
+   * Rocks that crack and break (M7-PHYS-01-ROCKS): each worked rock's crack, sprite frames decoded once (kept across
+   * sectors), the pooled breaks and chips, their own clock (ms, stopped while paused), and counters for QA.
+   */
+  private rockFx!: Phaser.GameObjects.Graphics;
+  private readonly cracks = new Map<string, RockCrack>();
+  private readonly rockFrames = new Map<string, RockFrame | null>();
+  private readonly breaks = new BreakPool();
+  private readonly chips = new ChipPool();
+  private rockClock = 0;
+  private readonly rockSeen = { steps: 0, breaks: 0, piecesPeak: 0, lastPieces: 0 };
+  private readonly rockSink: PixelSink = { fill: (c, x, y, w, h) => void this.rockFx.fillStyle(c, 1).fillRect(x, y, w, h) };
   private frameCount = 0;
   private colonySprites: Phaser.GameObjects.Image[] = [];
   private colonyKey = '';
@@ -508,6 +533,9 @@ export class FlightScene extends Phaser.Scene {
     this.dockRing = null;
     this.fragments = [];
     this.pendingFragments = [];
+    this.cracks.clear();
+    this.breaks.clear();
+    this.chips.clear();
     this.playerFx = null;
     this.hostileFx.clear();
     this.hostileLife.clear();
@@ -728,6 +756,8 @@ export class FlightScene extends Phaser.Scene {
     this.conjures.clear();
     this.hostileConjures.clear();
     this.overlay = this.add.graphics();
+    // Cracks, breaking pieces and chips (M7-PHYS-01-ROCKS): kept just over the rocks (syncRocks), under the ship.
+    this.rockFx = this.add.graphics();
     // Magitech R3: the lane ships (they come first) burn violet with their maker's wake, no prism glint; berths and drones
     // idle. Made once the effects layer and the overlay exist.
     this.trafficFx = this.trafficSprites.map((sprite, i) => (sprite !== null && i < this.traffic.lanes.length ? this.drivenFx(placed[i]!.sprite, sprite, 'civilian', placed[i]!.x, placed[i]!.y, game.state.tick) : null));
@@ -856,18 +886,125 @@ export class FlightScene extends Phaser.Scene {
         sprite = this.add.image(a.x, a.y, 'sprites', rockLook(game.content, game.state.sectorId, a).sprite);
         this.rocks.set(a.id, sprite);
       }
-      // Worked rocks darken in three visible stages as they empty.
-      const left = a.remaining / a.initialYield;
-      sprite.setTint(left > 0.66 ? 0xffffff : left > 0.33 ? 0xd0d0d8 : 0xa0a0b0);
+      // A worked rock cracks along its seams as it empties (M7-PHYS-01-ROCKS): the cracks tell how much is left. A
+      // rock that never cracks (a Falserock: its crust splitting means it is waking) darkens in three steps as before.
+      if (crackable(game.content, game.state, a)) {
+        sprite.setTint(0xffffff);
+        const stage = crackStage(a.remaining, a.initialYield, a.kind);
+        const crack = stage > 0 ? this.crackOf(a, sprite) : this.cracks.get(a.id);
+        if (crack) crack.visible = crackLength(crack.order.length / 2, stage, a.kind);
+      } else {
+        this.cracks.delete(a.id);
+        const left = a.remaining / a.initialYield;
+        sprite.setTint(left > 0.66 ? 0xffffff : left > 0.33 ? 0xd0d0d8 : 0xa0a0b0);
+      }
     }
     for (const [id, sprite] of this.rocks) {
       if (alive.has(id)) continue;
       sprite.destroy();
       this.rocks.delete(id);
+      this.cracks.delete(id);
     }
+    // The cracks go just over the topmost rock, so the ship and everything raised below pass over them.
+    let top: Phaser.GameObjects.Image | null = null;
+    for (const sprite of this.rocks.values()) if (top === null || this.children.getIndex(sprite) > this.children.getIndex(top)) top = sprite;
+    if (top !== null) this.children.moveAbove(this.rockFx as Phaser.GameObjects.GameObject, top as Phaser.GameObjects.GameObject);
     this.raiseShip();
     this.children.bringToTop(this.fx.graphics);
     this.children.bringToTop(this.overlay);
+  }
+
+  /** A rock sprite's frame, decoded once (and, for a rich look, its plain twin, so the lode is known); null if unreadable. */
+  private rockFrameOf(id: string): RockFrame | null {
+    if (this.rockFrames.has(id)) return this.rockFrames.get(id)!;
+    const read = (name: string): Uint8ClampedArray | null => {
+      if (!this.textures.get('sprites').has(name)) return null;
+      const f = this.textures.getFrame('sprites', name);
+      const source = f.source.image as HTMLImageElement | HTMLCanvasElement;
+      const canvas = document.createElement('canvas');
+      canvas.width = f.cutWidth;
+      canvas.height = f.cutHeight;
+      const ctx = canvas.getContext('2d', { willReadFrequently: true });
+      if (!ctx) return null;
+      ctx.drawImage(source, f.cutX, f.cutY, f.cutWidth, f.cutHeight, 0, 0, f.cutWidth, f.cutHeight);
+      return ctx.getImageData(0, 0, f.cutWidth, f.cutHeight).data;
+    };
+    let out: RockFrame | null;
+    try {
+      const f = this.textures.getFrame('sprites', id);
+      const rgba = read(id);
+      const plain = id.endsWith('-rich') ? read(id.slice(0, -'-rich'.length)) : null;
+      out = rgba === null || !f ? null : rockFrame(f.cutWidth, f.cutHeight, rgba, plain);
+    } catch {
+      out = null;
+    }
+    this.rockFrames.set(id, out);
+    return out;
+  }
+
+  /**
+   * A worked rock's crack, made the first time it cracks: seams from the sector seed and the rock id, growing in from
+   * the side the beam touches (where the ship is now, if it is mining this rock).
+   */
+  private crackOf(rock: AsteroidState, sprite: Phaser.GameObjects.Image): RockCrack | null {
+    const had = this.cracks.get(rock.id);
+    if (had) return had;
+    const frame = this.rockFrameOf(sprite.frame.name);
+    if (frame === null) return null;
+    const { game } = this.deps;
+    const seed = game.content.sectors.get(game.state.sectorId)!.seed;
+    const layout = seamLayout(seed, rock.id, rock.kind, frame);
+    const ship = game.state.ship;
+    const touch = game.state.target === rock.id ? Math.atan2(ship.y - sprite.y, ship.x - sprite.x) - sprite.rotation : null;
+    const order = crackOrder(layout, frame, touch);
+    const crack: RockCrack = { frame, layout, order, index: crackIndex(order, frame), tones: rockTones(frame), hash: seamHash(seed, rock.id), visible: 0 };
+    this.cracks.set(rock.id, crack);
+    return crack;
+  }
+
+  /** A crack step (a chip jumps off its tip) or the break (the rock splits along its seams), as the sound plays. */
+  private rockBroke(e: RockBreakEvent): void {
+    const { game } = this.deps;
+    const rock = game.state.asteroids.find((a) => a.id === e.rock);
+    const sprite = this.rocks.get(e.rock);
+    if (!rock || !sprite) return;
+    const crack = this.crackOf(rock, sprite);
+    if (crack === null) return;
+    const still = this.deps.reducedMotion();
+    const left = Math.round(sprite.x - crack.frame.w / 2);
+    const top = Math.round(sprite.y - crack.frame.h / 2);
+    if (e.kind === 'break') {
+      const { pieces } = this.breaks.start(this.rockClock, crack.frame, crack.layout, crack.index, crack.hash, left, top, still);
+      this.rockSeen.breaks++;
+      this.rockSeen.lastPieces = pieces;
+      this.rockSeen.piecesPeak = Math.max(this.rockSeen.piecesPeak, this.breaks.pieces(this.rockClock));
+      return;
+    }
+    crack.visible = crackLength(crack.order.length / 2, e.stage, rock.kind);
+    this.rockSeen.steps++;
+    const tip = Math.max(0, crack.visible - 1);
+    const tx = crack.order[tip * 2] ?? crack.layout.hubX;
+    const ty = crack.order[tip * 2 + 1] ?? crack.layout.hubY;
+    // Thrown away from the rock's middle, past the tip.
+    this.chips.spawn(this.rockClock, left + tx, top + ty, tx - crack.layout.hubX || 1, ty - crack.layout.hubY || -1, crack.tones.chip, crack.tones.crack, rock.kind === 'small' ? 1 : 2, still);
+  }
+
+  /** Draw the cracks on the rocks in view, the breaks and the chips (M7-PHYS-01-ROCKS); frozen while paused. */
+  private drawRocks(delta: number): void {
+    if (!this.deps.isPaused()) this.rockClock += delta;
+    this.rockFx.clear();
+    const view = this.cameras.main.worldView;
+    for (const [id, crack] of this.cracks) {
+      if (crack.visible <= 0) continue;
+      const sprite = this.rocks.get(id);
+      if (!sprite || !sprite.visible) continue;
+      const left = Math.round(sprite.x - crack.frame.w / 2);
+      const top = Math.round(sprite.y - crack.frame.h / 2);
+      if (left > view.right || top > view.bottom || left + crack.frame.w < view.x || top + crack.frame.h < view.y) continue;
+      drawCrack(this.rockSink, crack.frame, crack.order, crack.index, crack.visible, crack.tones, left, top, sprite.rotation);
+    }
+    this.breaks.draw(this.rockClock, this.rockSink);
+    this.chips.draw(this.rockClock, this.rockSink);
   }
 
   /**
@@ -1879,6 +2016,8 @@ export class FlightScene extends Phaser.Scene {
       if (e.type === 'BellStruck') this.chord.strike(e.x, e.y, this.fxClock);
       if (e.type === 'SeamShown') rocksChanged = true;
     }
+    // Rocks crack a step at a time and break at the last unit (M7-PHYS-01-ROCKS), before a broken rock's sprite goes.
+    for (const r of rockBreakEvents(this.deps.game.content, this.deps.game.state, events)) this.rockBroke(r);
     if (rocksChanged) this.syncRocks();
     this.syncColony();
     // A big hit holds the frame after the one that shows it (render only: the simulation keeps stepping).
@@ -1920,8 +2059,9 @@ export class FlightScene extends Phaser.Scene {
   }
 
   /** QA (M7-COMBAT-FEEL): the juice counters and what is on screen now. */
-  get juice(): { hitstops: number; frozenFrames: number; kills: number; killMarks: number; dodges: number; chunksPeak: number; chunksNow: number; marksNow: number; dodgeCuesNow: number; frozen: boolean } {
-    return { ...this.juiceSeen, chunksNow: this.chunks.length, marksNow: this.killMarks.length, dodgeCuesNow: this.dodgeCues.length, frozen: this.freezeLeft > 0 };
+  get juice(): { hitstops: number; frozenFrames: number; kills: number; killMarks: number; dodges: number; chunksPeak: number; chunksNow: number; marksNow: number; dodgeCuesNow: number; frozen: boolean; rocks: { steps: number; breaks: number; piecesPeak: number; lastPieces: number; cracked: number; breaksNow: number; piecesNow: number; chipsNow: number } } {
+    const rocks = { ...this.rockSeen, cracked: [...this.cracks.values()].filter((c) => c.visible > 0).length, breaksNow: this.breaks.active(this.rockClock), piecesNow: this.breaks.pieces(this.rockClock), chipsNow: this.chips.count(this.rockClock) };
+    return { ...this.juiceSeen, chunksNow: this.chunks.length, marksNow: this.killMarks.length, dodgeCuesNow: this.dodgeCues.length, frozen: this.freezeLeft > 0, rocks };
   }
 
   /**
@@ -3485,6 +3625,7 @@ export class FlightScene extends Phaser.Scene {
     else this.dust.clear();
     this.syncLooseRocks();
     this.syncFalserocks(sx, sy, heading);
+    this.drawRocks(delta);
     this.syncTraffic(state.tick + alpha);
     this.syncDrones();
     this.syncHostiles();
