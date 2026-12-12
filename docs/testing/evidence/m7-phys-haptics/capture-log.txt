@@ -1,0 +1,13 @@
+# M7-PHYS-02-HAPTICS browser capture (node tools/qa/m7-phys-haptics-capture.ts), 2026-12-12T01:16:36.101Z
+# Headless Chromium, 844x390 touch, navigator.vibrate stubbed to record calls. Not device verification.
+ok   1. Settings shows the Haptics switch, on by default: {"text":"Haptics On","checked":"true","visible":true}
+     2. three menu tabs tapped: navigator.vibrate calls [8,8,8]
+ok   2. each menu tab tap asks for one 8 ms selection tick
+ok   3. switched off: {"text":"Haptics Off","checked":"false","visible":true}, calls []
+ok   3. switched back on: one medium tap, calls [24]
+ok   4. stored on this device as beltborn.settings.haptics = "0"
+ok   4. after a reload the switch is still off: {"text":"Haptics Off","checked":"false","visible":true}
+ok   4. menu tabs tapped with Haptics off: calls []
+ok   5. without the Vibration API: {"text":"Haptics Not on this device","checked":null,"visible":true} (navigator.vibrate is a function: false)
+ok   5. no sideways scroll at 844x390 (overflow 0 px)
+ok   no page errors

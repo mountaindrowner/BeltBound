@@ -8,6 +8,14 @@ export interface PressHandlers {
   readonly holdEnd?: () => void;
 }
 
+/** Every router event, for presentation only (the haptics director's tick on a tap, M7-PHYS-02-HAPTICS). */
+let feedback: ((e: PressEvent) => void) | null = null;
+
+/** Set (or clear, null) the one listener told of every HUD button event. It never changes what the button does. */
+export function setPressFeedback(listener: ((e: PressEvent) => void) | null): void {
+  feedback = listener;
+}
+
 /**
  * The DOM side of the HUD's button router (M7-COMBAT-HANDSON): each bound button answers its own pointer events, by
  * pointer id, so a finger on the stick never stops another finger pressing FIRE or an ability (the iPhone bug: `click`
@@ -72,6 +80,7 @@ export class PressButtons {
 
   private emit(events: readonly PressEvent[]): void {
     for (const e of events) {
+      feedback?.(e);
       const h = this.handlers.get(e.control);
       if (e.type === 'press') h?.press?.();
       else if (e.type === 'tap') h?.tap?.();
