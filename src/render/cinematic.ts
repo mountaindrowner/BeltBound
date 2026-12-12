@@ -1,5 +1,6 @@
 import type { AssetRegistry, RegistryImage } from './asset-registry.ts';
 import { coverFit, type CoverFit } from './cover-fit.ts';
+import { filmFit, type FilmFit } from './film-fit.ts';
 
 /**
  * Canvas 2D presentation for the title screen and the story intro (ticket
@@ -400,11 +401,19 @@ export class Painter {
   }
 }
 
-/** A full-screen pixel canvas that keeps an integer scale through resizes and rotations. */
+/**
+ * A full-screen pixel canvas that keeps an integer scale through resizes and rotations. It covers the screen
+ * (`coverFit`, centred), or, while `film` is asked for and the screen allows it, shows the story intro's film frame
+ * (`filmFit`, M7-INTRO-LAYOUT): the canvas pinned to the screen's top-left at the scale that shows a whole painting
+ * above the text band.
+ */
 export class PixelCanvas {
   readonly canvas: HTMLCanvasElement;
   readonly painter: Painter;
   fit: CoverFit;
+  /** The film fit in use, or null (cover fit: not asked for, or the screen is too short for it). */
+  film: FilmFit | null = null;
+  private filmWanted = false;
 
   constructor(canvas: HTMLCanvasElement, assets: CinematicAssets) {
     this.canvas = canvas;
@@ -414,12 +423,24 @@ export class PixelCanvas {
     this.resize();
   }
 
+  /** Ask for the film frame (true) or the cover fit (false); refits only when that changes. */
+  setFilm(on: boolean): void {
+    if (on === this.filmWanted) return;
+    this.filmWanted = on;
+    this.resize();
+  }
+
   resize(): void {
-    this.fit = coverFit(window.innerWidth, window.innerHeight, window.devicePixelRatio || 1);
+    const dpr = window.devicePixelRatio || 1;
+    this.film = this.filmWanted ? filmFit(window.innerWidth, window.innerHeight, dpr) : null;
+    this.fit = this.film ?? coverFit(window.innerWidth, window.innerHeight, dpr);
     if (this.canvas.width !== this.fit.width) this.canvas.width = this.fit.width;
     if (this.canvas.height !== this.fit.height) this.canvas.height = this.fit.height;
     this.canvas.style.width = `${this.fit.cssWidth}px`;
     this.canvas.style.height = `${this.fit.cssHeight}px`;
+    // The film frame is pinned top-left (whole device pixels; the overflow of under one art pixel goes off the right
+    // and bottom); the cover fit is centred by the stylesheet.
+    this.canvas.classList.toggle('film', this.film !== null);
     this.painter.ctx.imageSmoothingEnabled = false;
     this.painter.w = this.fit.width;
     this.painter.h = this.fit.height;
@@ -429,5 +450,11 @@ export class PixelCanvas {
   toCss(x: number, y: number): { x: number; y: number } {
     const k = this.fit.cssWidth / this.fit.width;
     return { x: x * k, y: y * k };
+  }
+
+  /** The canvas box's top-left on screen, CSS px from the viewport's top-left. */
+  origin(): { left: number; top: number } {
+    if (this.film) return { left: 0, top: 0 };
+    return { left: (window.innerWidth - this.fit.cssWidth) / 2, top: (window.innerHeight - this.fit.cssHeight) / 2 };
   }
 }

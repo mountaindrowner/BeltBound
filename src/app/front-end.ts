@@ -55,6 +55,11 @@ type Purpose = 'new' | 'replay';
 const BOOT_BEAT_MS = 1900;
 const HANDOFF_REVEAL_MS = 1200;
 const HANDOFF_PLATE_MS = 4200;
+/** The film plate's gaps (CSS px) below the picture and above the screen's bottom edge (M7-INTRO-LAYOUT). */
+const FILM_GAP_TOP = 4;
+const FILM_GAP_BOTTOM = 6;
+/** The film plate's type shrinks to fit the band down to this share of the player's text size, never below. */
+const PLATE_FLOOR = 0.75;
 const TITLE_FADE_MS = 650;
 const PIP_BOOT_LINES = ['MAIN BUS ········ OFFLINE', 'EMERGENCY POWER ······ ON', 'NAV ASSIST ········ PIP'];
 
@@ -109,6 +114,8 @@ export class FrontEnd {
   private handoffScene: 'pip' | 'title' = 'pip';
   /** Focus follows the menu only for keyboard players (no focus rings after a touch). */
   private keyboard = false;
+  /** The screen and type size the film plate's type was last fitted for (M7-INTRO-LAYOUT). */
+  private filmKey = '';
 
   constructor(stage: HTMLElement) {
     this.canvasEl = h('canvas', { id: 'front-canvas', 'aria-hidden': 'true' });
@@ -222,6 +229,93 @@ export class FrontEnd {
     this.pilotEl.hidden = mode !== 'pilot';
     if (mode !== 'pilot') this.root.classList.remove('kb-open');
     if (mode !== 'menu') this.openSheet('none', true);
+    this.frame();
+  }
+
+  // ------------------------------------------------------------ the film frame (M7-INTRO-LAYOUT)
+
+  /** True for an intro beat that shows a painting (the montage and slides 01 to 05, when their art is loaded). */
+  private paintedBeat(index: number): boolean {
+    const beat = INTRO_BEATS[index];
+    return index < INTRO_BEATS.length - 1 && beat !== undefined && (this.assets?.scenes.has(beat.id) ?? false);
+  }
+
+  /**
+   * A painted beat shows its whole painting above the text band (`filmFit`); everything else (the title, the PIP
+   * hand-off, the live-drawn fallbacks, screens too short for the band) keeps the cover fit with the plate over the
+   * scene. Called on every mode change, beat change and resize.
+   */
+  private frame(): void {
+    this.pixel?.setFilm(this.mode === 'intro' && this.shownBeat >= 0 && this.paintedBeat(this.shownBeat));
+    this.fitPlate();
+  }
+
+  /**
+   * The plate in the band under the picture: as wide as the band allows (at least the picture, at most 1100 px), its
+   * type fitted once per screen so the longest painted beat fits the band, from the player's text size down to three
+   * quarters of it (so the text-size setting still counts). What still does not fit (the largest text size on a short
+   * phone) lifts the plate over the bottom of the picture rather than off the screen.
+   */
+  private fitPlate(): void {
+    const film = this.mode === 'intro' ? (this.pixel?.film ?? null) : null;
+    this.introEl.classList.toggle('film', film !== null);
+    if (!film) {
+      this.plate.style.removeProperty('top');
+      for (const k of ['top', 'left', 'right']) this.pips.style.removeProperty(k);
+      return;
+    }
+    const s = this.introEl.style;
+    s.setProperty('--film-pic-w', `${film.pictureCss.width}px`);
+    s.setProperty('--film-band-top', `${film.band.top}px`);
+    const room = film.band.height - FILM_GAP_TOP - FILM_GAP_BOTTOM;
+    const base = parseFloat(getComputedStyle(this.introEl).fontSize) || 14;
+    const key = `${window.innerWidth}x${window.innerHeight}@${window.devicePixelRatio || 1}/${base}`;
+    // Measured only while the plate is laid out (a hidden plate measures nothing).
+    if (key !== this.filmKey && !this.plate.hidden) {
+      this.filmKey = key;
+      this.fitFilmType(base, room);
+    }
+    const top = Math.round(Math.max(0, Math.min(film.band.top + FILM_GAP_TOP, window.innerHeight - FILM_GAP_BOTTOM - this.plate.offsetHeight)));
+    this.plate.style.top = `${top}px`;
+    // The progress dashes move off the picture's top-left corner onto the plate's kicker row, at its right end.
+    const box = this.plate.getBoundingClientRect();
+    const css = getComputedStyle(this.plate);
+    const inset = (parseFloat(css.borderRightWidth) || 0) + (parseFloat(css.paddingRight) || 0);
+    const kickerMid = (parseFloat(css.borderTopWidth) || 0) + this.kicker.offsetTop + this.kicker.offsetHeight / 2;
+    this.pips.style.left = 'auto';
+    this.pips.style.right = `${Math.round(window.innerWidth - box.right + inset)}px`;
+    this.pips.style.top = `${Math.round(top + kickerMid - this.pips.offsetHeight / 2)}px`;
+  }
+
+  /** The largest type (half-pixel steps, from `base` to three quarters of it) at which every painted beat's plate fits `room`. */
+  private fitFilmType(base: number, room: number): void {
+    const s = this.introEl.style;
+    const floor = PLATE_FLOOR * base;
+    // Line height eases from 1.45 at the full size to 1.25 at the floor.
+    const set = (font: number): void => {
+      const k = (font - floor) / (base - floor);
+      s.setProperty('--film-font', `${font}px`);
+      s.setProperty('--film-lh', (1.25 + 0.2 * Math.max(0, Math.min(1, k))).toFixed(3));
+    };
+    const keep = [this.kicker.textContent, this.typed.textContent, this.rest.textContent] as const;
+    const painted = INTRO_BEATS.filter((_, i) => this.paintedBeat(i));
+    let chosen = floor;
+    for (let font = base; font >= floor - 1e-6; font -= 0.5) {
+      set(font);
+      let tallest = 0;
+      for (const beat of painted) {
+        this.kicker.textContent = beat.kicker;
+        this.typed.textContent = '';
+        this.rest.textContent = beat.text;
+        tallest = Math.max(tallest, this.plate.offsetHeight);
+      }
+      if (tallest <= room) {
+        chosen = font;
+        break;
+      }
+    }
+    set(chosen);
+    [this.kicker.textContent, this.typed.textContent, this.rest.textContent] = keep;
   }
 
   private endBoot(): void {
@@ -551,6 +645,7 @@ export class FrontEnd {
 
   private layout(): void {
     this.pixel?.resize();
+    this.frame();
     const dpr = window.devicePixelRatio || 1;
     // M6-UI-PC: a larger wordmark on a PC screen, kept inside the title column (whole pixels, rounded down there).
     const pc = window.matchMedia?.(PC_XL).matches ? 470 : window.matchMedia?.(PC_LARGE).matches ? 400 : 0;
@@ -609,10 +704,12 @@ export class FrontEnd {
       // The montage's era morph (M7-INTRO-MONTAGE): the last era stays under while this one dissolves in over it.
       const morph = view.morph;
       let callouts: Callout[];
+      // In the film frame both eras are placed by the same fit, so the dissolve lines up to the pixel as before.
+      const film = this.pixel?.film?.picture;
       if (morph) {
-        drawBeat(p, INTRO_BEATS[morph.from]!.id, { t: morph.fromElapsed / 1000, progress: 1, reduced }, this.chart);
-        callouts = p.dissolve(morph.amount, (q) => drawBeat(q, beat.id, clock, this.chart));
-      } else callouts = drawBeat(p, beat.id, clock, this.chart);
+        drawBeat(p, INTRO_BEATS[morph.from]!.id, { t: morph.fromElapsed / 1000, progress: 1, reduced }, this.chart, film);
+        callouts = p.dissolve(morph.amount, (q) => drawBeat(q, beat.id, clock, this.chart, film));
+      } else callouts = drawBeat(p, beat.id, clock, this.chart, film);
       if (view.cover > 0) p.dither(view.cover, '#080D19');
       this.showBeatText(view.beat, view.chars);
       this.place(callouts);
@@ -681,6 +778,10 @@ export class FrontEnd {
     this.callouts.replaceChildren();
     this.stamp.hidden = true;
     this.bootLines.replaceChildren();
+    // The plate holds the whole line from the start (the untyped rest invisible), so it is measured and framed now.
+    this.typed.textContent = '';
+    this.rest.textContent = beat.text;
+    this.frame();
   }
 
   private showBeatText(index: number, chars: number): void {
@@ -704,8 +805,7 @@ export class FrontEnd {
     const pixel = this.pixel;
     if (!pixel) return;
     this.stamp.hidden = !callouts.some((c) => c.id === 'stamp');
-    const left = (window.innerWidth - pixel.fit.cssWidth) / 2;
-    const top = (window.innerHeight - pixel.fit.cssHeight) / 2;
+    const { left, top } = pixel.origin();
     const seen = new Set<string>();
     for (const c of callouts) {
       if (c.id === 'stamp') continue;

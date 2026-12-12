@@ -125,7 +125,7 @@ function scroll(p: Painter, at: PaintedAt, scene: PaintedScene, name: string, of
 }
 
 /** Humstone sparks drifting up from (x, y) and fading violet to dark. */
-function sparks(p: Painter, x: number, y: number, t: number, count: number, seed: number): void {
+function sparks(p: Painter, x: number, y: number, t: number, count: number, seed: number, top: number): void {
   for (let i = 0; i < count; i++) {
     const period = 2.4 + hash(seed + i * 7) * 1.6;
     const age = ((t + hash(seed + i * 13) * period) % period) / period;
@@ -133,18 +133,22 @@ function sparks(p: Painter, x: number, y: number, t: number, count: number, seed
     const side = hash(seed + i * 3) > 0.5 ? 1 : -1;
     const px = Math.round(x + side * (2 + age * 6) + Math.sin(age * 6 + i) * 1.2);
     const py = Math.round(y - age * 18);
+    // Nothing above the painting's top edge (M7-INTRO-LAYOUT: in the film frame the margin above it is the dark field).
+    if (py < top) continue;
     p.rect(px, py, 1, 1, age < 0.35 ? VIOLET[2] : age < 0.7 ? VIOLET[1] : VIOLET[0]);
   }
 }
 
 /** Smoke puffs leaving a chimney top: each rises, drifts with the wind, grows and thins in dither steps. */
-function smoke(p: Painter, x: number, y: number, t: number, wind: number, seed: number): void {
+function smoke(p: Painter, x: number, y: number, t: number, wind: number, seed: number, top: number): void {
   for (let i = 0; i < 3; i++) {
     const period = 4.2 + hash(seed + i) * 1.2;
     const age = ((t + (i / 3) * period) % period) / period;
     const cx = x + wind * age * 9 + Math.sin(age * 4 + seed) * 1.2;
     const cy = y - 2 - age * 15;
     const r = 1 + Math.round(age * 3);
+    // A puff that would rise past the painting's top edge has gone (in the film frame the margin above is the dark field).
+    if (Math.round(cy) - r < top) continue;
     p.ditherDisc(cx, cy, r, 0.55 * (1 - age), age < 0.4 ? SMOKE[2] : age < 0.75 ? SMOKE[1] : SMOKE[0]);
   }
 }
@@ -170,7 +174,7 @@ function homeworld(p: Painter, at: PaintedAt, t: number): void {
   // The river's cream light runs downstream: the mask slides one pixel along at a time.
   tint(p, at, s, 'river', 0.3, Math.floor(t * 5), Math.floor(t * 1.25));
   tint(p, at, s, 'window', 0.08 + 0.42 * wave(t, 3.4));
-  sparks(p, at.x + MOTION_ANCHORS.window.x + 4, at.y + MOTION_ANCHORS.window.y - 4, t, 5, 11);
+  sparks(p, at.x + MOTION_ANCHORS.window.x + 4, at.y + MOTION_ANCHORS.window.y - 4, t, 5, 11, at.y);
   // The dragon hangs on the air: a pixel up and down, a pixel along, on two slow clocks.
   cut(p, at, s, 'dragon', Math.round(Math.sin(t * 0.55) * 1.2), Math.round(Math.sin(t * 1.7)));
 }
@@ -179,9 +183,9 @@ function workshops(p: Painter, at: PaintedAt, t: number): void {
   const s = 'scene.intro.h2-workshops';
   tint(p, at, s, 'lamps', 0.45 * wave(t, 2.8));
   tint(p, at, s, 'window', 0.08 + 0.42 * wave(t, 3.4));
-  sparks(p, at.x + MOTION_ANCHORS.window.x + 4, at.y + MOTION_ANCHORS.window.y - 4, t, 4, 11);
+  sparks(p, at.x + MOTION_ANCHORS.window.x + 4, at.y + MOTION_ANCHORS.window.y - 4, t, 4, 11, at.y);
   // The painted plumes lean right off the tower and left off the city chimney; the puffs follow them.
-  MOTION_ANCHORS.chimneys.forEach(([x, y], i) => smoke(p, at.x + x, at.y + y, t + i * 1.3, i === 3 ? -1 : 1, 40 + i));
+  MOTION_ANCHORS.chimneys.forEach(([x, y], i) => smoke(p, at.x + x, at.y + y, t + i * 1.3, i === 3 ? -1 : 1, 40 + i, at.y));
   // The airship idles on the wind: up to two pixels along, one up or down.
   const dx = Math.round(Math.sin(t * 0.5) * 2);
   const dy = Math.round(Math.sin(t * 0.9 + 1));

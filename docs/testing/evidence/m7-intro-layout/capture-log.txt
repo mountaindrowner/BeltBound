@@ -1,0 +1,61 @@
+M7-INTRO-LAYOUT capture: the whole painting above, the text plate in the band below
+phone-844x390 (dpr 2): scale 1 CSS px per art pixel (2 device px), picture 480x270 at (182, 10), band 110 px from y 280
+phone-844x390: h1-homeworld: canvas film=true; plate 800x81 at y 284..365 (screen 390); gap below picture 4.0 px; text 12.75px/17.391px; dashes on the plate
+phone-844x390: dissolve h1 to h2 captured about 0.5 s into 1.1 s
+phone-844x390: h2-workshops: canvas film=true; plate 800x81 at y 284..365 (screen 390); gap below picture 4.0 px; text 12.75px/17.391px; dashes on the plate
+phone-844x390: h3-contact: canvas film=true; plate 800x81 at y 284..365 (screen 390); gap below picture 4.0 px; text 12.75px/17.391px; dashes on the plate
+phone-844x390: h4-neighbours: canvas film=true; plate 800x98 at y 284..382 (screen 390); gap below picture 4.0 px; text 12.75px/17.391px; dashes on the plate
+phone-844x390: 01-reach: canvas film=true; plate 800x98 at y 284..382 (screen 390); gap below picture 4.0 px; text 12.75px/17.391px; dashes on the plate
+phone-844x390: 02-meridian: canvas film=true; plate 800x81 at y 284..365 (screen 390); gap below picture 4.0 px; text 12.75px/17.391px; dashes on the plate
+phone-844x390: 03-rim: canvas film=true; plate 800x64 at y 284..348 (screen 390); gap below picture 4.0 px; text 12.75px/17.391px; dashes on the plate
+phone-844x390: 04-transit: canvas film=true; plate 800x64 at y 284..348 (screen 390); gap below picture 4.0 px; text 12.75px/17.391px; dashes on the plate
+phone-844x390: 04-transit call-outs: kestrel at (372, 138), painting anchor (372, 138), off by 0.0 px; transponder at (222, 160), painting anchor (222, 160), off by 0.0 px; pip at (514, 160), painting anchor (514, 160), off by 0.0 px
+phone-844x390: 05-void: canvas film=true; plate 800x46 at y 284..330 (screen 390); gap below picture 4.0 px; text 12.75px/17.391px; dashes on the plate
+phone-844x390: 06-pip: canvas film=false (expected false: the hand-off keeps the cover fit)
+phone-844x390: SKIP left the intro (front: handoff)
+phone-740x360 (dpr 2): scale 1 CSS px per art pixel (2 device px), picture 480x270 at (130, 0), band 90 px from y 270
+phone-740x360: h1-homeworld: canvas film=true; plate 696x65 at y 274..339 (screen 360); gap below picture 4.0 px; text 10.71px/13.3875px; dashes on the plate
+phone-740x360: dissolve h1 to h2 captured about 0.5 s into 1.1 s
+phone-740x360: h2-workshops: canvas film=true; plate 696x65 at y 274..339 (screen 360); gap below picture 4.0 px; text 10.71px/13.3875px; dashes on the plate
+phone-740x360: h3-contact: canvas film=true; plate 696x65 at y 274..339 (screen 360); gap below picture 4.0 px; text 10.71px/13.3875px; dashes on the plate
+phone-740x360: h4-neighbours: canvas film=true; plate 696x79 at y 274..353 (screen 360); gap below picture 4.0 px; text 10.71px/13.3875px; dashes on the plate
+phone-740x360: 01-reach: canvas film=true; plate 696x79 at y 274..353 (screen 360); gap below picture 4.0 px; text 10.71px/13.3875px; dashes on the plate
+phone-740x360: 02-meridian: canvas film=true; plate 696x65 at y 274..339 (screen 360); gap below picture 4.0 px; text 10.71px/13.3875px; dashes on the plate
+phone-740x360: 03-rim: canvas film=true; plate 696x52 at y 274..326 (screen 360); gap below picture 4.0 px; text 10.71px/13.3875px; dashes on the plate
+phone-740x360: 04-transit: canvas film=true; plate 696x52 at y 274..326 (screen 360); gap below picture 4.0 px; text 10.71px/13.3875px; dashes on the plate
+phone-740x360: 04-transit call-outs: kestrel at (320, 128), painting anchor (320, 128), off by 0.0 px; transponder at (170, 150), painting anchor (170, 150), off by 0.0 px; pip at (462, 150), painting anchor (462, 150), off by 0.0 px
+phone-740x360: 05-void: canvas film=true; plate 696x39 at y 274..313 (screen 360); gap below picture 4.0 px; text 10.71px/13.3875px; dashes on the plate
+phone-740x360: 06-pip: canvas film=false (expected false: the hand-off keeps the cover fit)
+phone-740x360: SKIP left the intro (front: handoff)
+pc-1280x720 (dpr 1): scale 2 CSS px per art pixel (2 device px), picture 960x540 at (160, 16), band 164 px from y 556
+pc-1280x720: h1-homeworld: canvas film=true; plate 960x108 at y 560..668 (screen 720); gap below picture 4.0 px; text 16.422px/23.8119px; dashes on the plate
+pc-1280x720: dissolve h1 to h2 captured about 0.5 s into 1.1 s
+pc-1280x720: h2-workshops: canvas film=true; plate 960x108 at y 560..668 (screen 720); gap below picture 4.0 px; text 16.422px/23.8119px; dashes on the plate
+pc-1280x720: h3-contact: canvas film=true; plate 960x108 at y 560..668 (screen 720); gap below picture 4.0 px; text 16.422px/23.8119px; dashes on the plate
+pc-1280x720: h4-neighbours: canvas film=true; plate 960x132 at y 560..692 (screen 720); gap below picture 4.0 px; text 16.422px/23.8119px; dashes on the plate
+pc-1280x720: 01-reach: canvas film=true; plate 960x132 at y 560..692 (screen 720); gap below picture 4.0 px; text 16.422px/23.8119px; dashes on the plate
+pc-1280x720: 02-meridian: canvas film=true; plate 960x108 at y 560..668 (screen 720); gap below picture 4.0 px; text 16.422px/23.8119px; dashes on the plate
+pc-1280x720: 03-rim: canvas film=true; plate 960x85 at y 560..645 (screen 720); gap below picture 4.0 px; text 16.422px/23.8119px; dashes on the plate
+pc-1280x720: 04-transit: canvas film=true; plate 960x85 at y 560..645 (screen 720); gap below picture 4.0 px; text 16.422px/23.8119px; dashes on the plate
+pc-1280x720: 04-transit call-outs: kestrel at (540, 272), painting anchor (540, 272), off by 0.0 px; transponder at (240, 316), painting anchor (240, 316), off by 0.0 px; pip at (824, 316), painting anchor (824, 316), off by 0.0 px
+pc-1280x720: 05-void: canvas film=true; plate 960x61 at y 560..621 (screen 720); gap below picture 4.0 px; text 16.422px/23.8119px; dashes on the plate
+pc-1280x720: 06-pip: canvas film=false (expected false: the hand-off keeps the cover fit)
+pc-1280x720: SKIP left the intro (front: handoff)
+pc-1920x1080 (dpr 1): scale 3 CSS px per art pixel (3 device px), picture 1440x810 at (240, 15), band 255 px from y 825
+pc-1920x1080: h1-homeworld: canvas film=true; plate 1100x135 at y 829..964 (screen 1080); gap below picture 4.0 px; text 20.706px/30.0237px; dashes on the plate
+pc-1920x1080: dissolve h1 to h2 captured about 0.5 s into 1.1 s
+pc-1920x1080: h2-workshops: canvas film=true; plate 1100x135 at y 829..964 (screen 1080); gap below picture 4.0 px; text 20.706px/30.0237px; dashes on the plate
+pc-1920x1080: h3-contact: canvas film=true; plate 1100x165 at y 829..994 (screen 1080); gap below picture 4.0 px; text 20.706px/30.0237px; dashes on the plate
+pc-1920x1080: h4-neighbours: canvas film=true; plate 1100x165 at y 829..994 (screen 1080); gap below picture 4.0 px; text 20.706px/30.0237px; dashes on the plate
+pc-1920x1080: 01-reach: canvas film=true; plate 1100x165 at y 829..994 (screen 1080); gap below picture 4.0 px; text 20.706px/30.0237px; dashes on the plate
+pc-1920x1080: 02-meridian: canvas film=true; plate 1100x135 at y 829..964 (screen 1080); gap below picture 4.0 px; text 20.706px/30.0237px; dashes on the plate
+pc-1920x1080: 03-rim: canvas film=true; plate 1100x105 at y 829..934 (screen 1080); gap below picture 4.0 px; text 20.706px/30.0237px; dashes on the plate
+pc-1920x1080: 04-transit: canvas film=true; plate 1100x105 at y 829..934 (screen 1080); gap below picture 4.0 px; text 20.706px/30.0237px; dashes on the plate
+pc-1920x1080: 04-transit call-outs: kestrel at (810, 399), painting anchor (810, 399), off by 0.0 px; transponder at (360, 465), painting anchor (360, 465), off by 0.0 px; pip at (1236, 465), painting anchor (1236, 465), off by 0.0 px
+pc-1920x1080: 05-void: canvas film=true; plate 1100x75 at y 829..904 (screen 1080); gap below picture 4.0 px; text 20.706px/30.0237px; dashes on the plate
+pc-1920x1080: 06-pip: canvas film=false (expected false: the hand-off keeps the cover fit)
+pc-1920x1080: SKIP left the intro (front: handoff)
+largest-phone-844x390-h4-neighbours (text size largest): canvas film=true; plate 800x101 at y 283..384 (screen 390); gap below picture 3.0 px; text 13.923px/17.4037px; dashes on the plate
+largest-phone-740x360-h4-neighbours (text size largest): canvas film=true; plate 696x118 at y 236..354 (screen 360); gap below picture -34.0 px OVERLAP; text 13.923px/17.4037px; dashes on the plate
+short-640x320-h4-neighbours: no film fit (cover); plate 163..304 of 320, canvas film=false
+console errors: none

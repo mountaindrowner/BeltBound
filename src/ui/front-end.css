@@ -35,6 +35,13 @@
   image-rendering: pixelated;
 }
 
+/* The story intro's film frame (M7-INTRO-LAYOUT): the canvas pinned to the top-left in whole device pixels. */
+#front-canvas.film {
+  left: 0;
+  top: 0;
+  transform: none;
+}
+
 /* ---- Boot beat ---- */
 #front-boot {
   position: absolute;
@@ -249,6 +256,30 @@
   border-top-color: var(--navy-3);
   background: rgb(8 13 25 / 84%);
   opacity: 0;
+}
+
+/* The film frame (M7-INTRO-LAYOUT; src/render/film-fit.ts): the whole painting above, the plate in the band below it,
+   as wide as the band allows (at least the picture's width, at most 1100 px). front-end.ts sets its top and fits its
+   type (--film-font, --film-lh) so the longest painted beat fits the band. */
+#intro.film #intro-plate {
+  bottom: auto;
+  top: calc(var(--film-band-top, 0px) + 4px);
+  width: min(calc(100% - 2 * var(--pad-l)), max(var(--film-pic-w, 0px), 800px), 1100px);
+  padding: 0.45em 0.95em 0.55em;
+  font-size: var(--film-font, 1em);
+}
+
+#intro.film .intro-kicker {
+  margin-bottom: 0.25em;
+}
+
+#intro.film .intro-text {
+  line-height: var(--film-lh, 1.45);
+}
+
+/* The progress dashes ride on the plate's kicker row (front-end.ts places them), above the plate. */
+#intro.film #intro-pips {
+  z-index: 1;
 }
 
 #intro-plate.show {

@@ -5,7 +5,8 @@ Bounded tasks in priority order. The phase order above these tickets is in `docs
 ## Story intro (owner 2026-12-12): history montage built, candidate
 
 - **Built (M7-INTRO-MONTAGE and -2, STATUS 2026-12-12):** four history beats before the approved slides (homeworld, workshops, first contact, neighbours), the hill scenes changing in place by dissolve, the owner's chosen M7-ART-02 alternates with cinemagraph motion; code-drawn scenes as the fallback. Play v75. Owner: watch the intro in Play and read the words (`narrative/passes/2026-12-12-intro-montage-words.md`).
-- **Open:** on phones h4's five-line text covers the book and lower screen; the h3 rocket's flame moves but the rocket does not climb; the crane hook and the Klykk's antennae do not move yet; the five older slides could get the same motion if the owner wants; 75 generations of the M7-ART-02 cap unspent.
+- **Built (M7-INTRO-LAYOUT, STATUS 2026-12-12, branch `m7-intro-layout`):** the whole painting above, the text plate in a band below it, on phones and PC (screens under 330 px tall keep the old overlap). Owner: watch the intro on the phone once merged.
+- **Open:** the h3 rocket's flame moves but the rocket does not climb; the crane hook and the Klykk's antennae do not move yet; the five older slides could get the same motion if the owner wants; 75 generations of the M7-ART-02 cap unspent.
 
 ## Living world (owner 2026-12-12, Living World Bible 2.0): three pilots built, candidate
 

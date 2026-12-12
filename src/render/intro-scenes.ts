@@ -168,20 +168,31 @@ const FRAMING: Readonly<Record<string, { readonly dy?: number; readonly backdrop
   'scene.intro.h4-neighbours': { backdrop: 'dark', top: true },
 };
 
+/**
+ * The story intro's film frame (M7-INTRO-LAYOUT, `filmFit` in src/render/film-fit.ts): where the picture's top-left goes
+ * in the view, in logical pixels, when the whole painting is shown above the text band. Without one, the painting is
+ * centred in the view and framed by `FRAMING` (the cover fit, where the plate lies over its lower part).
+ */
+export interface FilmFrame {
+  readonly x: number;
+  readonly y: number;
+}
+
 /** Bespoke art when the pipeline has it: the image framed by the starfield (or dark), dithered edges, an optional parallax foreground. */
-function bespoke(p: Painter, id: string, set: string, c: SceneClock): Placed | null {
+function bespoke(p: Painter, id: string, set: string, c: SceneClock, film?: FilmFrame): Placed | null {
   const img = p.assets.scenes.get(id);
   if (!img) return null;
   const framing = FRAMING[id] ?? {};
   if (framing.backdrop === 'dark') p.fill(NAVY0);
   else space(p, set, c.progress * 20, 0, c.t, c.reduced);
-  // A slow vertical drift through whatever the view cannot show (none on screens taller than the art).
+  // In the film frame the picture sits whole where the fit put it (no lift, no drift: the plate is below it). Otherwise
+  // a slow vertical drift through whatever the view cannot show (none on screens taller than the art).
   const overflow = Math.max(0, img.height - p.h);
   const pan = framing.top ? overflow / 2 : Math.round(lerp(overflow / 2, -overflow / 2, c.reduced ? 0.5 : c.progress));
   const dy = (framing.dy ?? 0) + pan;
-  p.scene(id, 0, dy);
-  const x0 = Math.round((p.w - img.width) / 2);
-  const y0 = Math.round((p.h - img.height) / 2 + dy);
+  const x0 = film ? Math.round(film.x) : Math.round((p.w - img.width) / 2);
+  const y0 = film ? Math.round(film.y) : Math.round((p.h - img.height) / 2 + dy);
+  p.ctx.drawImage(img, x0, y0);
   // Blend every image edge that falls inside the view into the surrounding field, in four dither steps.
   for (let k = 0; k < 4; k++) {
     const a = 0.75 - k * 0.2;
@@ -191,7 +202,7 @@ function bespoke(p: Painter, id: string, set: string, c: SceneClock): Placed | n
     if (y0 + img.height < p.h) p.dither(a, NAVY0, x0, y0 + img.height - (k + 1) * 2, img.width, 2);
   }
   const fg = p.assets.scenes.get(`${id}.fg`);
-  if (fg) p.ctx.drawImage(fg, Math.round((p.w - fg.width) / 2 + lerp(8, -8, c.progress)), Math.round((p.h - fg.height) / 2 + dy));
+  if (fg) p.ctx.drawImage(fg, Math.round(x0 + (img.width - fg.width) / 2 + lerp(8, -8, c.progress)), Math.round(y0 + (img.height - fg.height) / 2));
   return { x: x0, y: y0, w: img.width, h: img.height };
 }
 
@@ -341,9 +352,14 @@ function leftShade(p: Painter): void {
 
 // ---------------------------------------------------------------- the story
 
-export function drawBeat(p: Painter, id: string, c: SceneClock, chart: ReachChart): Callout[] {
+/**
+ * One beat of the story. `film` places a painting in the film frame (M7-INTRO-LAYOUT); its overlays (moving parts, the
+ * gate failure, the transit call-outs) follow the painting wherever it is placed. The live-drawn fallbacks and the PIP
+ * hand-off fill the view as before.
+ */
+export function drawBeat(p: Painter, id: string, c: SceneClock, chart: ReachChart, film?: FilmFrame): Callout[] {
   const set = { 'scene.intro.h3-contact': 'hollow', 'scene.intro.01-reach': 'hollow', 'scene.intro.02-meridian': 'armada', 'scene.intro.03-rim': 'shale', 'scene.intro.04-transit': 'anchor', 'scene.intro.05-void': 'anchor' }[id] ?? 'anchor';
-  const placed = id === 'scene.intro.06-pip' ? null : bespoke(p, id, set, c);
+  const placed = id === 'scene.intro.06-pip' ? null : bespoke(p, id, set, c, film);
   if (placed) {
     paintedPiece(p, id, placed, c);
     paintedMotion(p, id, placed, c);
