@@ -1,0 +1,90 @@
+{
+  "asset": "scene.intro.h3-contact",
+  "batch": "M7-ART-02",
+  "date": "2026-12-12T05:07:22.949722+00:00",
+  "tool": "PixelLab REST API",
+  "endpoint": "https://api.pixellab.ai/v2/generate-image-v2",
+  "request": {
+    "description": "Original 16-bit fantasy and sci-fi adventure pixel art cinematic scene, true native pixel art at one pixel per pixel, crisp hard pixels, no anti-aliasing, no blur, no smooth gradients (deliberate ordered dithering instead), strong readable silhouettes, the same painterly pixel density, outlines and detail as a 16-bit space adventure intro. Magic is glowing violet humstone crystal and glowing violet sigils. The same hill from EXACTLY the same viewpoint as the reference, many more generations later, at night: the same horizon and the same hill in the same place. Where the tower stood on the crest now stands a tall steel and brass launch gantry with lit walkways, and a small stubby human rocket ship lifts off beside it on a column of bright violet humstone fire, lighting the hilltop violet; billowing smoke at its base. At the foot of the hill, the lights of the city at night. Above, the sky opens into a deep field of stars. High in the sky, far away and huge, a much larger and older alien ship, long, dark and elegant, unlike anything human, with rows of soft pale lights, waits beside an ancient ring gate: a giant ring floating among the stars, built of heavy grey stone-like segments joined by steel clamps, faint violet light in the joints, dark and calm inside. The ring is a ring, not a planet. Exactly one moon, the same single moon in the upper left. Keep the top tenth of the frame plain sky and the bottom fifth calm, dark and simple (grass, field edges, shadow), with nothing important in it. Awe, a small first step. Wide cinematic composition. No second moon, no people close up. No text, no lettering, no numbers, no signs with writing, no flags, no banners, no logo, no user interface, no border, no frame.",
+    "image_size": {
+      "width": 480,
+      "height": 270
+    },
+    "no_background": false,
+    "target_palette": {
+      "max_colors": 64
+    },
+    "style_image": {
+      "image": {
+        "file": "art/pixellab/clean/intro-history/scene.intro.h1-homeworld.png"
+      },
+      "size": {
+        "width": 480,
+        "height": 270
+      },
+      "usage_description": "art style only: pixel density, dithering, outline and shading of this intro scene series; not its subject or colours"
+    },
+    "style_options": {
+      "color_palette": false,
+      "outline": true,
+      "detail": true,
+      "shading": true
+    },
+    "reference_images": [
+      {
+        "image": {
+          "file": "art/pixellab/clean/intro-history/scene.intro.h1-homeworld.png"
+        },
+        "size": {
+          "width": 480,
+          "height": 270
+        },
+        "usage_description": "composition and layout only: keep exactly this camera, horizon line and hill silhouette, and put the launch gantry exactly where the tower stands; everything else changes to the later era described"
+      },
+      {
+        "image": {
+          "file": "art/pixellab/clean/scene.intro.02-meridian.png"
+        },
+        "size": {
+          "width": 480,
+          "height": 270
+        },
+        "usage_description": "the ring gate's design only: a ring of heavy segments held in steel clamps; draw it small and far away high in the night sky, grey stone-like segments, intact and calm, not cracked; nothing else from this picture"
+      }
+    ]
+  },
+  "note": "round 2, manifest prompt (second take for an alternative); the h1 pick as style image and composition reference, slide 02 for the ring gate's design",
+  "candidateIndex": 0,
+  "candidatesInCall": 1,
+  "backgroundJobId": "217faf4e-43bc-4948-be39-78add69ceb3e",
+  "usage": {
+    "type": "generations",
+    "generations": 25.0
+  },
+  "chargeSource": "billing_usage of the job",
+  "quantized": null,
+  "sha256": "e21a9fe9acd37de858853478d81a6fe4e4f09ceef20272fa5287b3052cf0316d",
+  "responseMeta": {
+    "seed": 505093661,
+    "type": "message_done",
+    "action": "Touching up pixels",
+    "progress": 0.85,
+    "billing_usage": {
+      "usd": 0.0,
+      "type": "generations",
+      "generations": 25
+    },
+    "generation_id": "a8c15407-c153-4d8f-a7d5-1cdb8910f257",
+    "usage_cost_usd": 0.15,
+    "billing_charged": true,
+    "style_reference": "user style image",
+    "style_selection": null,
+    "style_reference_path": null,
+    "generation_started_at": "2026-12-12T05:07:29.871984+00:00",
+    "original_image_n_colors": 2793,
+    "quantized_image_n_colors": 64
+  },
+  "balanceBefore": 3869.1000000000104,
+  "balanceAfter": 3844.1000000000104,
+  "approval": "candidate"
+}

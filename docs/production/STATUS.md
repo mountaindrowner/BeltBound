@@ -2,6 +2,40 @@
 
 **Phase:** M4 well under way: chapters 1–5 of the campaign and six systems (Anchor, Cinder, the Drift, Kepler, Pale, Nacre) are built, with chapter 6's mechanics (fauna, the Glassmother, the Silent Vault) ready for its missions, with several claims, chapter 4's set pieces and combat depth (damage types, shields, armour, heat, subsystems, missiles, a 42-module catalogue) (M4-01, M4-02, M4-06…M4-09, M4-13); chapters 1–3 are played by touch in the e2e (M4-05, M4-10). M5 presentation done (title and story intro, PixelLab portraits for every speaker and the title key art, PixelLab music and sound effects with the synthesis as fallback, PIP's coached tutorial, living planets). M3 complete in engineering; quality passes under way (sound, game feel and a balance harness done; balance tuning awaits an owner decision). Every M3 engineering item on the masterplan list is built (two systems, salvage, boarding and capture, contracts, faction standing, active scanning, fleet orders, the language prototype). The M3 gate (masterplan: capture and recover, multiple career paths, saves at boundaries, two systems tested) needs human play, which has not happened. **All M2 engineering tickets are done**; the M2 gate (a 1–2 hour slice played by real people on real devices) is **not passed** because **no human has played any build**. The M0/M1 gates that need people and devices also remain open.
 
+## 2026-12-12 — PixelLab batch M7-ART-02: the intro's public-history montage, four scenes (candidate, not wired)
+
+Owner-approved, cap 350 (DECISIONS 2026-12-12). Spent 275 in 11 calls, 25 generations each. Balance 4044.1 before, 3769.1 after. The stop line of 3694.1 was never near.
+
+- **What the four scenes show.** A pick and an alternate each, in `art/pixellab/clean/intro-history/`:
+  - **h1 homeworld:** a stone wizard's tower with a violet window on a hill, a walled town, fields and forest at dusk, one moon with a small dragon across it.
+  - **h2 workshops:** the same hill and tower grown chimneys, pipes and gantries above a city of spires and factories, with violet lamps, sigils on an engine, an airship and smoke.
+  - **h3 contact:** the same hill as a launch site: a rocket on violet fire where the tower stood, a city of lights, and a long alien ship beside a segmented ring gate.
+  - **h4 neighbours:** a human wizard-engineer with a sigil book and a humstone beside a Klykk engineer at one engine, warm light.
+- **How h2 and h3 were made.** Both used the h1 pick as style image and composition reference. Against h1, the global shift is 0,0 and the median drift is 0 px on the traced hill and ridge. The h3 rocket rises inside the old tower's footprint.
+- **Rerolls (3, each committed to the manifest before its call):**
+  - an aligned h1 alternate, because take 2 came back letterboxed;
+  - a stronger h2 city;
+  - an h3 that drops the medieval town and puts the ship beside the gate.
+- **Records:** manifest committed before the first call. Ledger `docs/testing/evidence/m7-art-02/ledger.jsonl`. Provenance per asset and `art/provenance/pixellab-m7-art-02.md`. ART_REVIEW rows: candidate, pending.
+
+### Verified
+- Balance read before and after every call. The ledger sums to the receipts (275).
+- Picks are byte-identical to their raw takes: 480×270, opaque, 64 colours.
+- Every take checked for the fair-play rule: one moon, no lettering, flags or real places noticed. The Klykk is on model.
+- `npm run validate:repo` passes. `npm run build` passes.
+- `npm run check`: everything before the tests passes (typecheck, lint, content validation, art compile). The tests ran 2165 of 2168. Three timed out on a loaded machine (load average 8 on 4 cores): docking line-up, ship-life rest pose and the R2 hull layer.
+  - The same three files pass, 84 of 84, when given a longer timeout as a diagnosis only. The check itself was not changed.
+  - This batch touches no `src/`, `content/`, test or recipe file.
+- Evidence: `review-sheet.png` (2×), `alignment.png`, `notes.md` in `docs/testing/evidence/m7-art-02/`.
+
+### Not verified
+- Not in the game: wiring and the code side are other tickets, and nothing was seen in the running intro or the dissolve.
+- PixelLab terms are still not recorded.
+- Weak points:
+  - h1's spire tip and h2's chimneys touch the top edge, so a phone clips them;
+  - the h3 gate is about the moon's size beside it;
+  - the h3 alt's alien ship is small.
+
 ## 2026-12-12 — M7-WORLD-01: the Living World Bible 2.0, first three pilots; Play build v74 (candidate)
 
 Owner, 2026-12-12: integrate the five-document Living World package additively, piloting Dock Nine, Cinder and the Broken Armada first. The package is kept verbatim in `docs/design/living-world/package-2026-12/`; what is canon, proposed and open is in `docs/design/living-world/CANON_LEDGER.md` (conflicts C1 to C8 with the choice made); the hidden timeline and reveal gates are in `AUTHOR_ONLY.md`; the chapter map on the real missions is `CAMPAIGN_MAP.md`; DECISIONS 2026-12-12 records the direction. No new gameplay system, no rule or save change (schema still 35).
