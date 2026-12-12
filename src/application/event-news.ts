@@ -107,6 +107,25 @@ export const HOLLOW_CLUE = {
   delayMs: 3200,
 } as const;
 /**
+ * Clue M2 (M7-WORLD-03; narrative/passes/2026-12-12-cinder-living-words.md, CANON_LEDGER §3): the Foundry's own gauges,
+ * calibrated by Klykk hands, logged the same early humstone reading as Hollow-17's, and only with the player's ship in
+ * the lane. Tikk-of-Two files it as the Ember Run closes, after his farewell (`bye`, reached once a save: after
+ * `ember.paid` his conversation opens on `after`), and PIP ties it to Hollow-17 in words that stand alone for a save
+ * that never heard M1. Nothing follows from it (no flag, no reward, no mechanic); both lines go into the saved log.
+ * Tikk's line is text, like the berth hails (CANON_LEDGER C8); PIP's is voiced (`pipnews.cinder-clue`).
+ */
+export const CINDER_CLUE = {
+  dialogue: 'dialogue.tikk.ember-run',
+  node: 'bye',
+  speaker: 'Tikk-of-Two',
+  tikk: "One more count.\nThree pours this cycle, my crucible's [[HUMSTONE]] gauge read a second before the metal moved. All three times, your ship was in my lane. The other pours: on time.\nI have filed it under favours. The stone owes me an explanation.",
+  tikkShort: 'Tikk: the gauge read early · filed',
+  tikkDelayMs: 1200,
+  pip: "Hollow-17 did that too. Our core's [[HUMSTONE]] went sharp a second before the claim beacon came on. I called it calibration.\nTikk's gauge is Klykk, calibrated by hand. Nothing to do with ours… and it saw the same second. Near us.\nNothing is broken. I checked. Second entry, logged.",
+  pipShort: 'PIP: second entry · logged',
+  pipDelayMs: 5600,
+} as const;
+/**
  * The Quor chord field (M7-ALIEN-01; narrative/passes/2026-12-07-quor-chord/words.md). PIP the first time the ship sits
  * in a node: the reading, then the reading again where a Quor would put a word. A bell struck is the instruments'
  * plain toast; the seam under the standing node is PIP's.
@@ -192,6 +211,12 @@ export class EventNews {
       if (e.type === 'Claimed') say(e, state.colonies.length > 1 ? `Claim registered: claim ${state.colonies.length} of ${state.claimSlots}. This rock is yours too.` : 'Claim registered. This rock is yours.');
       // Clue M1 (M7-WORLD-02): after the claim toast has had its moment.
       if (e.type === 'Claimed' && e.site === HOLLOW_CLUE.site) pipSays(e, HOLLOW_CLUE.text, 7000, HOLLOW_CLUE.short, 'scan', HOLLOW_CLUE.delayMs);
+      // Clue M2 (M7-WORLD-03): as Tikk's farewell closes the Ember Run, the first time only (the node pays out once).
+      if (e.type === 'ChoiceResolved' && e.dialogue === CINDER_CLUE.dialogue && e.node === CINDER_CLUE.node && this.before?.resolvedChoices[`${e.dialogue}/${e.node}`] === undefined) {
+        say(e, `${CINDER_CLUE.speaker}: “${CINDER_CLUE.tikk}”`, 6000, CINDER_CLUE.tikkShort, 'talk', CINDER_CLUE.tikkDelayMs);
+        pipSays(e, CINDER_CLUE.pip, 7000, CINDER_CLUE.pipShort, 'scan', CINDER_CLUE.pipDelayMs);
+        for (let i = out.length - 2; i < out.length; i++) out[i] = { ...out[i]!, category: 'discovery' };
+      }
       if (e.type === 'LaneJumped') say(e, `Lane transit to ${content.systems.get(e.system)!.name}… (${e.fuel} fuel cell${e.fuel === 1 ? '' : 's'} burned)`, 2600, `Lane transit · ${e.fuel} fuel`, 'gate');
       // Arriving, the sector's name shows and fades (M5-HUD-01); the message log keeps the line.
       // A berth's hail (M7-STATION-02: the Foundry's translator lines), once a visit, as the docking starts.

@@ -1186,6 +1186,26 @@
               "resource.copper-ore": 10
             }
           }
+        },
+        {
+          "id": "landmark.foundry.old-grade-board",
+          "name": "Old grade board",
+          "kind": "ruin",
+          "sprite": "building.union.solar-array",
+          "rotation": 0.3,
+          "x": 900,
+          "y": -700,
+          "description": "The exchange's first grade board, unbolted when the tally board went up. One column was painted wrong and corrected in red, the old marks left showing. Apprentices are still sent out to read it."
+        },
+        {
+          "id": "landmark.foundry.assay-mast",
+          "name": "Old assay mast",
+          "kind": "ruin",
+          "sprite": "station.farwatch.buoy",
+          "rotation": 2.2,
+          "x": -2200,
+          "y": 250,
+          "description": "An assay mast from before the gauges: a Quor tuning fork that graded ore by its ring. A digital gauge was bolted on beside it later. Both still read every passing hauler, and the clerks log both."
         }
       ],
       "chatter": {

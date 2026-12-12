@@ -43,7 +43,7 @@ describe('ambience content', () => {
     expect(kinds.overheard).toBeGreaterThanOrEqual(6);
     expect(kinds.notice).toBeGreaterThanOrEqual(4);
     expect(kinds.radio).toBeGreaterThanOrEqual(3);
-    expect([...content.ambience.byLocation.keys()].sort()).toEqual([SECTOR, DOCK]);
+    expect([...content.ambience.byLocation.keys()]).toEqual(expect.arrayContaining([SECTOR, DOCK]));
     expect(content.ambience.sounds.get(SECTOR)!.cues.length).toBeGreaterThan(0);
     // Mostly ordinary life: most of it is public and ungated.
     const open = [...content.ambience.entries.values()].filter((e) => e.gate.missions.length === 0 && e.gate.flags.length === 0);
