@@ -2059,28 +2059,28 @@
         "mining-1": {
           "at": [
             -2,
-            -12
+            -15
           ],
           "raised": true,
           "platePx": 0,
           "clear": [
             {
-              "centre": -3.5,
-              "width": 349
+              "centre": -3,
+              "width": 350
             }
           ]
         },
         "mining-2": {
           "at": [
             2,
-            -12
+            -15
           ],
           "raised": true,
           "platePx": 0,
           "clear": [
             {
-              "centre": 3.5,
-              "width": 349
+              "centre": 3,
+              "width": 350
             }
           ]
         }

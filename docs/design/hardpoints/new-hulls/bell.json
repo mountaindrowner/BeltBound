@@ -2,9 +2,9 @@
   "hull": "hull.quor.bell",
   "name": "Bell",
   "cellPx": 4,
-  "note": "Agent's marks (M7-ROSTER-02-BELL, 2026-12-11), candidate: the roster paper's two mining tools side by side between the tines, at the tines' root. No side guns and no extra spots (one gun only, the main gun on top, placed by tools/art/main-mounts.ts). The owner can mark the Bell on the Hardpoint Grid and replace this file.",
+  "note": "Agent's marks (M7-ROSTER-02-BELL, 2026-12-11; moved for the M7-ROSTER-03-BELL redraw, 48x48), candidate: the roster paper's two mining tools side by side between the tines, on the twin turret rings over the crew pod. No side guns and no extra spots (one gun only, the main gun on top, placed by tools/art/main-mounts.ts). The owner can mark the Bell on the Hardpoint Grid and replace this file.",
   "cells": [
-    { "cx": 4, "cy": 3, "what": "mining", "at": [-2, -12] },
-    { "cx": 5, "cy": 3, "what": "mining", "at": [2, -12] }
+    { "cx": 5, "cy": 2, "what": "mining", "at": [-2, -15] },
+    { "cx": 6, "cy": 2, "what": "mining", "at": [2, -15] }
   ]
 }

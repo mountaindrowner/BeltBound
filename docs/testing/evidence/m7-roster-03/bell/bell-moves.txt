@@ -1,0 +1,56 @@
+hull.quor.bell: 10 parts (core, ringNNE, ringE, ringSSE, ringSSW, ringW, ringNNW, prism, tineL, tineR), pad 3 px, 4 vents, mode shift 280 ms, settle 0 px
+rest pose vs atlas sprite: identical
+continuous / rest: rest
+continuous / accelerating: prism dy+1
+continuous / braking: no part answers on this ship
+continuous / turn left: tineL lean-1; tineR lean-1
+continuous / turn right: tineL lean+1; tineR lean+1
+continuous / vectoring: prism dy+1; tineL lean+1; tineR lean+1
+continuous / strafe right: rest; puffs 1 px
+continuous / heat 70: no part answers on this ship
+continuous / heat shimmer: no part answers on this ship
+continuous / hold full: no part answers on this ship
+continuous / arcshell refill: no part answers on this ship
+continuous / target lock: no part answers on this ship
+continuous / boarding: no part answers on this ship
+continuous / damaged: no part answers on this ship
+modes / cruise: prism dy+1; tineL lean-1; tineR lean+1 [mode cruise]
+modes / combat settle: no part answers on this ship
+modes / combat: no part answers on this ship
+modes / mining: ringW dx-1 [mode mining] CRACKS 5
+  HOLES: 2 (10,31 10,35)
+modes / mining pulse: ringNNW dx-1 dy-1; tineL lean+1; tineR lean-1 [mode mining] CRACKS 3
+  HOLES: 2 (13,21 12,22)
+modes / scan: ringSSE dx+1 dy+1 [mode scan] CRACKS 3
+  HOLES: 2 (49,42 48,43)
+modes / scan pulse: ringSSW dx-1 dy+1; tineL lean+1; tineR lean-1 [mode scan] CRACKS 3
+  HOLES: 2 (12,42 13,43)
+modes / dock: tineL lean-1; tineR lean+1 [mode dock]
+modes / warp: ringNNE dx-1 dy+1; ringE dx-1; ringSSE dx-1 dy-1; ringSSW dx+1 dy-1; ringW dx+1; ringNNW dx+1 dy+1; tineL lean-3; tineR lean+3 [mode warp] CRACKS 30
+  HOLES: 12 (12,20 49,20 11,21 50,21)
+modes / warp unfolding: ringNNE dx-1 dy+1; ringE dx-1; ringSSE dx-1 dy-1; ringSSW dx+1 dy-1; ringW dx+1; ringNNW dx+1 dy+1; tineL lean-1; tineR lean+1 CRACKS 30
+  HOLES: 12 (12,20 49,20 11,21 50,21)
+modes / park: tineL lean-1; tineR lean+1 [mode park]
+reflexes / recoil: no part answers on this ship
+reflexes / missile: no part answers on this ship
+reflexes / hit: no part answers on this ship
+reflexes / near miss: no part answers on this ship
+reflexes / rock shudder: no part answers on this ship
+reflexes / cast: no part answers on this ship
+reflexes / dodge right: rest; puffs 1 px
+reflexes / boost: no part answers on this ship
+reflexes / bell struck: tineL lean+1; tineR lean-1
+reflexes / shell breaks: no part answers on this ship
+puffs / strafe puffs: rest; puffs 2 px
+puffs / turn start: rest; puffs 2 px
+puffs / retro: prism dy+1; tineL lean-1; tineR lean+1; puffs 2 px
+puffs / venting: rest; puffs 4 px
+puffs / ready click: rest; puffs 2 px
+reduce motion combat: rest
+reduce motion mining: tineL lean+1; tineR lean-1
+reduce motion scan: tineL lean+1; tineR lean-1
+reduce motion dock: tineL lean-1; tineR lean+1
+reduce motion modes: no swing past the mark; 2 of 4 modes equal the full-motion settled frame (the rest differ by a pulse)
+reduce motion reflexes: at most 1 px
+reduce motion puffs: kept (6 pixels at most)
+cracks (hull pixels opened with hull on both sides): moments 74, tour 153 frames, at most 30 px

@@ -383,7 +383,7 @@
     },
     "hull.quor.bell": {
       "spine": 0,
-      "middle": [-10, 7],
+      "middle": [-12, 8],
       "mounts": [
         {
           "id": "main-1",
@@ -398,8 +398,7 @@
         }
       ],
       "remarks": [
-        "main-1 at 0,-1, 0 px from its target row -1: clean, in the middle section",
-        "main-1: its ring covers 20 px of the ward stone (no cleaner place in reach)"
+        "main-1 at 0,-1, 0 px from its target row -1: clean, in the middle section"
       ]
     },
     "hull.ragline.chimera": {
