@@ -4702,6 +4702,27 @@
           "gain": 0.35
         }
       ]
+    },
+    {
+      "id": "mining.seam-crack",
+      "group": "effects",
+      "gain": 0.2,
+      "layers": [
+        { "kind": "noise", "color": "white", "start": 0, "attack": 0.001, "hold": 0.006, "release": 0.045, "gain": 0.7, "filter": { "type": "bandpass", "from": 3400, "to": 2200, "q": 3.2 } },
+        { "kind": "tone", "wave": "triangle", "from": 640, "to": 380, "start": 0, "attack": 0.001, "hold": 0.004, "release": 0.05, "gain": 0.35 },
+        { "kind": "clicks", "count": 2, "interval": 0.03, "freq": 2600, "start": 0.02, "gain": 0.22 }
+      ]
+    },
+    {
+      "id": "mining.rock-break",
+      "group": "effects",
+      "gain": 0.42,
+      "layers": [
+        { "kind": "noise", "color": "white", "start": 0, "attack": 0.001, "hold": 0.015, "release": 0.12, "gain": 0.6, "filter": { "type": "bandpass", "from": 1800, "to": 500, "q": 1.6 } },
+        { "kind": "tone", "wave": "sine", "from": 130, "to": 52, "start": 0, "attack": 0.002, "hold": 0.06, "release": 0.32, "gain": 0.85 },
+        { "kind": "noise", "color": "brown", "start": 0.04, "attack": 0.015, "hold": 0.12, "release": 0.35, "gain": 0.55, "filter": { "type": "lowpass", "from": 1100, "to": 260, "q": 1 } },
+        { "kind": "clicks", "count": 4, "interval": 0.06, "freq": 1300, "start": 0.1, "gain": 0.25 }
+      ]
     }
   ],
   "loops": [

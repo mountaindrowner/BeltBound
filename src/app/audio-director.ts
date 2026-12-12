@@ -1,6 +1,6 @@
 import type { AimInput } from '../domain/aim.ts';
 import { audioManifest } from '../audio/manifest.ts';
-import { arcshellCues, arcshellReading, bossCharging, cueForEventIn, ENGAGED_CUE, extraCuesForEvent, jumpCue, levelForEvent, loopLevels, MIN_GAP_MS, nextMood, playerFires, QUIET_LOOPS, systemCues, telegraphCue, wantedMood, type ArcshellReading, type Mood } from '../audio/routing.ts';
+import { arcshellCues, arcshellReading, bossCharging, cueForEventIn, ENGAGED_CUE, extraCuesForEvent, jumpCue, levelForEvent, loopLevels, MIN_GAP_MS, nextMood, playerFires, QUIET_LOOPS, rockCues, systemCues, telegraphCue, wantedMood, type ArcshellReading, type Mood } from '../audio/routing.ts';
 import type { Content } from '../domain/content-types.ts';
 import type { GameEvent, GameState } from '../domain/state.ts';
 import { phaseActive, subsystemDown } from '../domain/systems.ts';
@@ -58,6 +58,8 @@ export class AudioDirector {
       if (id) this.cue(id, levelForEvent(e));
       for (const extra of extraCuesForEvent(e)) this.cue(extra);
     }
+    // Rocks crack along their seams and break at the end (M7-PHYS-01-ROCKS), on the frame the scene draws it.
+    for (const id of rockCues(this.content, state, events)) this.cue(id);
   }
 
   /**
