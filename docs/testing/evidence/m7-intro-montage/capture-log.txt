@@ -1,0 +1,27 @@
+M7-INTRO-MONTAGE capture, 10 beats, timeline 92.8 s untouched
+phone: 1-h1-homeworld (canvas 563x260)
+phone: 2-dissolve-h1-h2: canvases 306 ms and 606 ms into the morph (of 1100), then a screenshot
+phone: 3-h2-workshops (canvas 563x260)
+phone: 4-dissolve-h2-h3: canvases 307 ms and 607 ms into the morph (of 1100), then a screenshot
+phone: 5-h3-contact-launch (canvas 563x260)
+phone: 6-h3-contact-stars (canvas 563x260)
+phone: 7-h4-neighbours (canvas 563x260)
+phone: 8-handover-fade
+phone: 9-handover-reach
+phone: 10-01-reach
+phone: SKIP left the intro (front: handoff)
+pc: 1-h1-homeworld (canvas 427x240)
+pc: 2-dissolve-h1-h2: canvases 307 ms and 607 ms into the morph (of 1100), then a screenshot
+pc: 3-h2-workshops (canvas 427x240)
+pc: 4-dissolve-h2-h3: canvases 308 ms and 608 ms into the morph (of 1100), then a screenshot
+pc: 5-h3-contact-launch (canvas 427x240)
+pc: 6-h3-contact-stars (canvas 427x240)
+pc: 7-h4-neighbours (canvas 427x240)
+pc: 8-handover-fade
+pc: 9-handover-reach
+pc: 10-01-reach
+pc: SKIP left the intro (front: handoff)
+pc-reduce-motion: h2 canvases 106 ms and 706 ms after the cut are identical (hard cut, no dissolve, no drift)
+pc-reduce-motion: h3 contact still captured
+untouched run (pc): 92.5 s from the first beat to the end of the intro (timeline says 92.8 s; the page clock caps a slow frame at 100 ms)
+console errors: none

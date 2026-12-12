@@ -30,6 +30,7 @@ import { stepWorld } from '../../src/domain/world-step.ts';
 import { createNewGame } from '../../src/domain/new-game.ts';
 import { shipStats } from '../../src/domain/stats.ts';
 import { defenceLine } from '../../src/application/selectors.ts';
+import { INTRO_BEATS } from '../../src/render/intro-script.ts';
 import type { GameState } from '../../src/domain/state.ts';
 
 const ROOT = resolve(import.meta.dirname, '../..');
@@ -3108,7 +3109,8 @@ try {
       await page.waitForTimeout(200);
     }
     const watched = Math.round((Date.now() - watchStart) / 1000);
-    check(seen.join() === '0,1,2,3,4,5', `intro: expected six beats in order, saw ${seen.join() || 'none'}`);
+    const allBeats = INTRO_BEATS.map((_, i) => String(i)).join();
+    check(seen.join() === allBeats, `intro: expected ${INTRO_BEATS.length} beats in order, saw ${seen.join() || 'none'}`);
     // PIP's boot sequence (M6-PILOT-01): the self-check, the pilot record (a face, the default name), then "Let's fly."
     const pilotStep = (p: Page, step: string): Promise<unknown> => p.waitForFunction((x) => document.body.dataset['pilotStep'] === x, step, { timeout: 10_000 });
     check((await front(page)) === 'pilot', `intro: a new game should go from the story into PIP's boot sequence (front end: ${await front(page)})`);
@@ -3180,7 +3182,7 @@ try {
     check(s.pilot.name === content.pilot.defaultName && s.pilot.portrait === content.pilot.defaultPortrait, 'pilot: Skip should start the game with the default pilot');
     await frontIs(second.page, 'off');
     check(second.errors.length === 0, `title/intro console errors: ${second.errors.join(' | ')}`);
-    log.push(`title and intro: boot → title (audio off, game asleep) → first tap (audio on) → menu, settings, credits → New game → all six beats watched untouched in ${watched} s → PIP's self-check, a face, the default name, "Let's fly." → 900 Cr on "move" with that pilot; a save → Continue (summary checked) → pause → Title screen → New game over it → tap, tap, Skip → fresh game (${Math.round((Date.now() - sectionStart) / 1000)} s)`);
+    log.push(`title and intro: boot → title (audio off, game asleep) → first tap (audio on) → menu, settings, credits → New game → all ${INTRO_BEATS.length} beats watched untouched in ${watched} s → PIP's self-check, a face, the default name, "Let's fly." → 900 Cr on "move" with that pilot; a save → Continue (summary checked) → pause → Title screen → New game over it → tap, tap, Skip → fresh game (${Math.round((Date.now() - sectionStart) / 1000)} s)`);
     await fresh.close();
   }
 

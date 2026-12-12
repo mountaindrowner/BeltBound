@@ -605,7 +605,14 @@ export class FrontEnd {
       const view = introView(s, this.clock, reduced);
       const beat = INTRO_BEATS[view.beat]!;
       if (view.beat !== this.shownBeat) this.enterBeat(view.beat);
-      const callouts = drawBeat(p, beat.id, { t: view.elapsed / 1000, progress: view.progress, reduced }, this.chart);
+      const clock = { t: view.elapsed / 1000, progress: view.progress, reduced };
+      // The montage's era morph (M7-INTRO-MONTAGE): the last era stays under while this one dissolves in over it.
+      const morph = view.morph;
+      let callouts: Callout[];
+      if (morph) {
+        drawBeat(p, INTRO_BEATS[morph.from]!.id, { t: morph.fromElapsed / 1000, progress: 1, reduced }, this.chart);
+        callouts = p.dissolve(morph.amount, (q) => drawBeat(q, beat.id, clock, this.chart));
+      } else callouts = drawBeat(p, beat.id, clock, this.chart);
       if (view.cover > 0) p.dither(view.cover, '#080D19');
       this.showBeatText(view.beat, view.chars);
       this.place(callouts);

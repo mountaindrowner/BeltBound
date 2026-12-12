@@ -1,4 +1,5 @@
 import type { Painter } from './cinematic.ts';
+import { drawHistory, isHistoryScene } from './intro-history.ts';
 import { drawPiece, type IntroFlier } from './intro-magic.ts';
 import { CALLOUT_MS, GATE_FAILS_MS, STAMP_MS } from './intro-script.ts';
 
@@ -156,6 +157,11 @@ interface Placed {
 const FRAMING: Readonly<Record<string, { readonly dy?: number; readonly backdrop?: 'space' | 'dark' }>> = {
   'scene.intro.04-transit': { dy: -36 },
   'scene.intro.05-void': { backdrop: 'dark' },
+  // The montage (M7-INTRO-MONTAGE): no paintings yet; when they land, the homeworld scenes and the workshop are framed
+  // in plain dark (a landscape's edge never meets space), first contact by the starfield it tilts up into.
+  'scene.intro.h1-homeworld': { backdrop: 'dark' },
+  'scene.intro.h2-workshops': { backdrop: 'dark' },
+  'scene.intro.h4-neighbours': { backdrop: 'dark' },
 };
 
 /** Bespoke art when the pipeline has it: the image framed by the starfield (or dark), dithered edges, an optional parallax foreground. */
@@ -332,13 +338,18 @@ function leftShade(p: Painter): void {
 // ---------------------------------------------------------------- the story
 
 export function drawBeat(p: Painter, id: string, c: SceneClock, chart: ReachChart): Callout[] {
-  const set = { 'scene.intro.01-reach': 'hollow', 'scene.intro.02-meridian': 'armada', 'scene.intro.03-rim': 'shale', 'scene.intro.04-transit': 'anchor', 'scene.intro.05-void': 'anchor' }[id] ?? 'anchor';
+  const set = { 'scene.intro.h3-contact': 'hollow', 'scene.intro.01-reach': 'hollow', 'scene.intro.02-meridian': 'armada', 'scene.intro.03-rim': 'shale', 'scene.intro.04-transit': 'anchor', 'scene.intro.05-void': 'anchor' }[id] ?? 'anchor';
   const placed = id === 'scene.intro.06-pip' ? null : bespoke(p, id, set, c);
   if (placed) {
     paintedPiece(p, id, placed, c);
     if (id === 'scene.intro.02-meridian') gateFailsOver(p, placed, c);
     if (id === 'scene.intro.04-transit') return transitCallouts(p, placed, c);
     return id === 'scene.intro.05-void' ? voidStamp(c) : [];
+  }
+  // The public-history montage's live-drawn stand-ins (src/render/intro-history.ts) until owner-approved paintings exist.
+  if (isHistoryScene(id)) {
+    drawHistory(p, id, c);
+    return [];
   }
   switch (id) {
     case 'scene.intro.01-reach':

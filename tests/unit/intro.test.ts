@@ -4,11 +4,31 @@ import { formatAgo, formatPlayTime, selectSaveSummary } from '../../src/applicat
 import { bundledContent } from '../../src/content/bundled.ts';
 import { createNewGame } from '../../src/domain/new-game.ts';
 import { coverFit } from '../../src/render/cover-fit.ts';
-import { BOOT_MS, FADE_IN_MS, FADE_OUT_MS, GATE_FAILS_MS, INTRO_BEATS, TYPE_CPS, beatMs, introSkip, introTap, introTick, introView, readMs, startIntro, textStartMs, totalMs, typeMs, type IntroState } from '../../src/render/intro-script.ts';
+import { BOOT_MS, CALLOUT_MS, FADE_IN_MS, FADE_OUT_MS, GATE_FAILS_MS, INTRO_BEATS, LAUNCH_MS, MORPH_MS, STAMP_MS, TYPE_CPS, beatMs, introSkip, introTap, introTick, introView, morphsOut, readMs, startIntro, textStartMs, totalMs, typeMs, type IntroBeat, type IntroState } from '../../src/render/intro-script.ts';
 import { drawWordmark, WORDMARK_H, WORDMARK_W } from '../../src/render/wordmark.ts';
 import { audioManifest } from '../../src/audio/manifest.ts';
 
 const content = bundledContent();
+
+/** The six beats the owner approved (M5-INTRO-01, M7-WORDS-02, M7-WORDS-03), word for word: the montage must not touch them. */
+const APPROVED: readonly IntroBeat[] = [
+  { id: 'scene.intro.01-reach', kicker: 'The Vesper Reach', text: 'The manuscripts say the Weave of all magic is older than the stars, wiser than kings, and… it goes on like that. Nine hundred pages.\nThen someone really smart measured it, gauged it, attached screens.\nMagic is engineering now.', speaker: null, mood: 'calm', cue: 'intro.whoosh', cueAt: 0 },
+  { id: 'scene.intro.02-meridian', kicker: 'The Meridian Combine', text: "The Meridian Combine ran eight systems' gates on humstone, tuned to the percent.\nThen the gates failed, and the Combine with them.\nNobody has a table for that.", speaker: null, mood: 'calm', cue: 'intro.fail', cueAt: GATE_FAILS_MS },
+  { id: 'scene.intro.03-rim', kicker: 'The rim', text: 'Now the rim is open again: claims for the taking, salvage crews, factions with plans, and things that drift in from deep space.', speaker: null, mood: 'tension', cue: 'intro.whoosh', cueAt: 0 },
+  { id: 'scene.intro.04-transit', kicker: 'Calloway Survey & Freight', text: 'You signed with Calloway Survey & Freight. They gave you a worn Kestrel survey-miner, a dormant claim transponder and a navigation assistant called PIP.', speaker: null, mood: 'explore', cue: 'intro.signal', cueAt: 2600 },
+  { id: 'scene.intro.05-void', kicker: 'In transit', text: 'Calloway folded while you were in transit. The contract is void. The ship is yours.', speaker: null, mood: 'calm', cue: 'intro.stamp', cueAt: STAMP_MS },
+  { id: 'scene.intro.06-pip', kicker: 'Dock Nine · exterior', text: 'Emergency power. Hello. I am PIP.', speaker: 'PIP', mood: 'calm', cue: 'intro.power', cueAt: 500 },
+];
+
+/** The public-history montage (M7-INTRO-MONTAGE; Creative Directions 0.3 §6), words as given. */
+const MONTAGE: readonly { id: string; kicker: string; text: string; mood: string; morph: boolean }[] = [
+  { id: 'scene.intro.h1-homeworld', kicker: 'The homeworld', text: 'A green world, a long time ago.\nKingdoms. Wizards in towers. Things in the forests with opinions.\nMagic was everywhere, and nobody agreed on what it was.', mood: 'calm', morph: false },
+  { id: 'scene.intro.h2-workshops', kicker: 'The workshops', text: 'Then people started writing it down.\nWizards took apprentices, apprentices took patents, and the towers grew chimneys.\nThe stones that hummed went into engines.', mood: 'explore', morph: true },
+  { id: 'scene.intro.h3-contact', kicker: 'First contact', text: 'The first ship made it to the next star and found the neighbours already there.\nOlder peoples in older ships, running on gates and stones somebody else had left behind.\nThey were very polite about it.', mood: 'explore', morph: true },
+  { id: 'scene.intro.h4-neighbours', kicker: 'The neighbours', text: "The neighbours had instruments for magic. Humans had a habit of talking to it, and sometimes it answered.\nEach side thought the other's method was faintly embarrassing.\nThey argued about it for ten thousand years, and built everything together anyway.", mood: 'calm', morph: false },
+];
+
+const at = (id: string): number => INTRO_BEATS.findIndex((b) => b.id === id);
 
 /** Run the timeline with nobody touching it, in 16 ms frames, until it ends; returns the time each beat started. */
 function watch(from: IntroState, start: number): { starts: number[]; end: number } {
@@ -25,9 +45,35 @@ function watch(from: IntroState, start: number): { starts: number[]; end: number
 }
 
 describe('story intro script', () => {
-  it('tells the six beats the art is made for, in order, short and in the masterplan story', () => {
-    expect(INTRO_BEATS.map((b) => b.id)).toEqual(['scene.intro.01-reach', 'scene.intro.02-meridian', 'scene.intro.03-rim', 'scene.intro.04-transit', 'scene.intro.05-void', 'scene.intro.06-pip']);
-    for (const b of INTRO_BEATS) {
+  it('opens with the four-beat history montage, then the six approved beats unchanged, word for word', () => {
+    expect(INTRO_BEATS.map((b) => b.id)).toEqual([...MONTAGE.map((m) => m.id), ...APPROVED.map((b) => b.id)]);
+    // The approved beats are the same objects field for field (no morph, no reading cap, nothing added).
+    expect(INTRO_BEATS.slice(MONTAGE.length)).toStrictEqual(APPROVED);
+    MONTAGE.forEach((m, i) => {
+      const b = INTRO_BEATS[i]!;
+      expect({ id: b.id, kicker: b.kicker, text: b.text, mood: b.mood, morph: b.morph === true }).toEqual(m);
+      expect(b.speaker).toBeNull();
+      // One page each: 50 words or fewer, three lines.
+      expect(b.text.split(/\s+/).length, b.id).toBeLessThanOrEqual(50);
+      expect(b.text.split('\n'), b.id).toHaveLength(3);
+    });
+    // The timing constants the approved beats and their scenes are tuned to are unchanged.
+    expect({ TYPE_CPS, FADE_IN_MS, FADE_OUT_MS, BOOT_MS, GATE_FAILS_MS, STAMP_MS, CALLOUT_MS }).toEqual({ TYPE_CPS: 42, FADE_IN_MS: 700, FADE_OUT_MS: 450, BOOT_MS: 1600, GATE_FAILS_MS: 3800, STAMP_MS: 1900, CALLOUT_MS: [1200, 2600, 4000] });
+  });
+
+  it('the montage keeps the fair-play twist: no spoiler words, no dates, no em dashes in any beat', () => {
+    // The world shown is never named; nothing about ancestry, seeding, a prophecy or the Combine before its own slide.
+    for (const b of INTRO_BEATS.slice(0, MONTAGE.length)) {
+      const words = `${b.kicker}\n${b.text}`;
+      expect(words, b.id).not.toMatch(/\bearth|\bancest|\bseed|\bprophe|\bmeridian|\bcombine\b|\bweave\b/i);
+      // Only the owner's "ten thousand years" (canon ledger C5); no numerical date.
+      expect(words, b.id).not.toMatch(/\d/);
+    }
+    for (const b of INTRO_BEATS) expect(`${b.kicker} ${b.text}`, b.id).not.toMatch(/[—–]/);
+  });
+
+  it('tells the six beats the art is made for, short and in the masterplan story', () => {
+    for (const b of INTRO_BEATS.slice(MONTAGE.length)) {
       // One to three lines on a phone plate. Slide 01 may run to four (owner, 2026-12-07, DECISIONS "fewer questions;
       // passing lines, slide 1…": a fourth line so the opening can scoff at the manuscripts properly).
       expect(b.text.length, b.id).toBeLessThanOrEqual(b.id === 'scene.intro.01-reach' ? 240 : 160);
@@ -45,13 +91,14 @@ describe('story intro script', () => {
   });
 
   it('the gates fail on screen a second or so after slide 02 says so, and before its last line has typed (M7-WORDS-02)', () => {
-    const meridian = INTRO_BEATS[1]!;
-    const said = textStartMs(1) + ((meridian.text.indexOf('gates failed') + 'gates failed'.length) / TYPE_CPS) * 1000;
+    const m = at('scene.intro.02-meridian');
+    const meridian = INTRO_BEATS[m]!;
+    const said = textStartMs(m) + ((meridian.text.indexOf('gates failed') + 'gates failed'.length) / TYPE_CPS) * 1000;
     expect(meridian.cue).toBe('intro.fail');
     expect(meridian.cueAt).toBe(GATE_FAILS_MS);
     expect(GATE_FAILS_MS - said).toBeGreaterThanOrEqual(500);
     expect(GATE_FAILS_MS - said).toBeLessThanOrEqual(1500);
-    expect(GATE_FAILS_MS).toBeLessThan(textStartMs(1) + typeMs(meridian));
+    expect(GATE_FAILS_MS).toBeLessThan(textStartMs(m) + typeMs(meridian));
     // Every slide is one page: 50 words or fewer, no em dashes.
     for (const b of INTRO_BEATS) {
       expect(b.text.split(/\s+/).length, b.id).toBeLessThanOrEqual(50);
@@ -59,7 +106,7 @@ describe('story intro script', () => {
     }
   });
 
-  it('runs about a minute untouched, each beat long enough to read and none dragging', () => {
+  it('runs about a minute and a half untouched (60 to 95 s), each beat long enough to read and none dragging', () => {
     for (let i = 0; i < INTRO_BEATS.length; i++) {
       expect(readMs(INTRO_BEATS[i]!)).toBeGreaterThanOrEqual(3000);
       expect(beatMs(i)).toBeLessThanOrEqual(15_000);
@@ -67,8 +114,11 @@ describe('story intro script', () => {
     }
     expect(textStartMs(INTRO_BEATS.length - 1)).toBe(FADE_IN_MS + BOOT_MS);
     const total = totalMs();
-    expect(total).toBeGreaterThan(40_000);
-    expect(total).toBeLessThan(75_000);
+    expect(total).toBeGreaterThan(60_000);
+    expect(total).toBeLessThan(95_000);
+    // The approved beats alone still take what they took before the montage (55.2 s with their fades).
+    const approved = INTRO_BEATS.slice(MONTAGE.length).reduce((sum, _, i) => sum + beatMs(i + MONTAGE.length) + FADE_OUT_MS, 0);
+    expect(approved).toBe(55_172);
     const { starts, end } = watch(startIntro(1000), 1000);
     expect(starts).toHaveLength(INTRO_BEATS.length);
     // The untouched run ends within a frame or two of the computed length.
@@ -78,21 +128,23 @@ describe('story intro script', () => {
   });
 
   it('a tap finishes the typing first, the next tap moves on; taps while fading are ignored', () => {
-    let s = startIntro(0);
-    const midTyping = textStartMs(0) + 300;
-    expect(introView(s, midTyping, false).chars).toBeLessThan(INTRO_BEATS[0]!.text.length);
+    // From the Vesper Reach slide into the Meridian slide (a fade through black, not a morph).
+    const r = at('scene.intro.01-reach');
+    let s: IntroState = { beat: r, startedAt: 0, typedAt: null, leavingAt: null, done: false, skipped: false };
+    const midTyping = textStartMs(r) + 300;
+    expect(introView(s, midTyping, false).chars).toBeLessThan(INTRO_BEATS[r]!.text.length);
     s = introTap(s, midTyping);
     expect(s.typedAt).toBe(midTyping);
     expect(s.leavingAt).toBeNull();
-    expect(introView(s, midTyping, false).chars).toBe(INTRO_BEATS[0]!.text.length);
+    expect(introView(s, midTyping, false).chars).toBe(INTRO_BEATS[r]!.text.length);
     s = introTap(s, midTyping + 100);
     expect(s.leavingAt).toBe(midTyping + 100);
     expect(introTap(s, midTyping + 150)).toBe(s);
     expect(introView(s, midTyping + 100 + FADE_OUT_MS / 2, false).cover).toBeCloseTo(0.5, 1);
     s = introTick(s, midTyping + 100 + FADE_OUT_MS);
-    expect(s.beat).toBe(1);
+    expect(s.beat).toBe(r + 1);
     expect(s.startedAt).toBe(midTyping + 100 + FADE_OUT_MS);
-    expect(introView(s, s.startedAt, false)).toMatchObject({ chars: 0, cover: 1 });
+    expect(introView(s, s.startedAt, false)).toMatchObject({ chars: 0, cover: 1, morph: null });
   });
 
   it('a finished line holds for its reading time, then moves on by itself', () => {
@@ -116,6 +168,89 @@ describe('story intro script', () => {
     expect(s.leavingAt).toBe(20);
     s = introTick(s, 20 + FADE_OUT_MS);
     expect(s).toMatchObject({ done: true, skipped: false, beat: INTRO_BEATS.length - 1 });
+  });
+
+  it('the changing of things: h1 to h2 to h3 dissolve in place, never through black; h3 to h4 and h4 to the Reach fade', () => {
+    expect(INTRO_BEATS.map((_, i) => morphsOut(i))).toEqual([true, true, false, false, false, false, false, false, false, false]);
+    expect(MORPH_MS).toBeGreaterThanOrEqual(300);
+    expect(MORPH_MS).toBeLessThanOrEqual(1200);
+    // h1 runs out by itself: it never covers to black as it leaves.
+    let s = startIntro(0);
+    const leave = beatMs(0);
+    s = introTick(s, leave);
+    expect(s.leavingAt).toBe(leave);
+    for (const k of [0, 0.25, 0.5, 0.99]) expect(introView(s, leave + FADE_OUT_MS * k, false).cover).toBe(0);
+    s = introTick(s, leave + FADE_OUT_MS);
+    expect(s.beat).toBe(1);
+    // h2 comes in over it: no cover, a dissolve from 0 to 1 over MORPH_MS with h1 under it at the end of its move.
+    const start = s.startedAt;
+    const v0 = introView(s, start, false);
+    expect(v0.cover).toBe(0);
+    expect(v0.morph).toEqual({ from: 0, fromElapsed: beatMs(0) + FADE_OUT_MS, amount: 0 });
+    let last = -1;
+    for (let t = 0; t < MORPH_MS; t += 50) {
+      const v = introView(s, start + t, false);
+      expect(v.cover).toBe(0);
+      expect(v.morph!.amount).toBeGreaterThan(last);
+      expect(v.morph!.from).toBe(0);
+      last = v.morph!.amount;
+    }
+    expect(introView(s, start + MORPH_MS / 2, false).morph!.amount).toBeCloseTo(0.5, 5);
+    expect(introView(s, start + MORPH_MS, false).morph).toBeNull();
+    // The line types under the dissolve as on any beat.
+    expect(introView(s, start + MORPH_MS, false).chars).toBeGreaterThan(0);
+    // h2 to h3 the same way.
+    s = introTick(introTap(introTap(s, start + 2000), start + 2001), start + 2001 + FADE_OUT_MS);
+    expect(s.beat).toBe(2);
+    expect(introView(s, s.startedAt + 10, false)).toMatchObject({ cover: 0, morph: { from: 1 } });
+    // h3 to h4 fades through black, and h4 fades in.
+    s = introTap(introTap(s, s.startedAt + 2000), s.startedAt + 2001);
+    expect(introView(s, s.leavingAt! + FADE_OUT_MS / 2, false).cover).toBeCloseTo(0.5, 1);
+    s = introTick(s, s.leavingAt! + FADE_OUT_MS);
+    expect(s.beat).toBe(3);
+    expect(introView(s, s.startedAt, false)).toMatchObject({ cover: 1, morph: null });
+    // h4 to the Reach: a fade out, then the Reach fades in.
+    s = introTap(introTap(s, s.startedAt + 2000), s.startedAt + 2001);
+    expect(introView(s, s.leavingAt! + FADE_OUT_MS / 2, false).cover).toBeCloseTo(0.5, 1);
+    s = introTick(s, s.leavingAt! + FADE_OUT_MS);
+    expect(INTRO_BEATS[s.beat]!.id).toBe('scene.intro.01-reach');
+    expect(introView(s, s.startedAt, false)).toMatchObject({ cover: 1, morph: null });
+  });
+
+  it('Reduce motion makes the morphs hard cuts: no dissolve, no black, the camera still', () => {
+    let s = introTick(introTap(introTap(startIntro(0), 10), 20), 20 + FADE_OUT_MS);
+    expect(s.beat).toBe(1);
+    for (const t of [0, MORPH_MS / 2, MORPH_MS]) expect(introView(s, s.startedAt + t, true)).toMatchObject({ cover: 0, morph: null, progress: 0.5 });
+    s = introTick(introTap(introTap(s, s.startedAt + 10), s.startedAt + 20), s.startedAt + 20 + FADE_OUT_MS);
+    expect(introView(s, s.startedAt, true)).toMatchObject({ beat: 2, cover: 0, morph: null });
+  });
+
+  it('tap and skip keep working in the middle of a morph', () => {
+    let s = introTick(introTap(introTap(startIntro(0), 10), 20), 20 + FADE_OUT_MS);
+    const mid = s.startedAt + MORPH_MS / 2;
+    const before = introView(s, mid, false);
+    // A tap finishes the typing; the dissolve runs on by the clock.
+    s = introTap(s, mid);
+    expect(s.typedAt).toBe(mid);
+    expect(introView(s, mid, false)).toMatchObject({ chars: INTRO_BEATS[1]!.text.length, morph: before.morph });
+    // The next tap starts h2 leaving even mid-dissolve; h3 then comes in over h2.
+    s = introTap(s, mid + 50);
+    expect(s.leavingAt).toBe(mid + 50);
+    expect(introView(s, mid + 60, false).cover).toBe(0);
+    s = introTick(s, mid + 50 + FADE_OUT_MS);
+    expect(introView(s, s.startedAt, false).morph).toMatchObject({ from: 1, amount: 0 });
+    // Skip ends it at once.
+    const skipped = introSkip(s);
+    expect(skipped).toMatchObject({ done: true, skipped: true });
+    expect(introTick(skipped, s.startedAt + 100)).toBe(skipped);
+  });
+
+  it('first contact launches after its dissolve, and each montage cue plays on its beat', () => {
+    const h3 = INTRO_BEATS[at('scene.intro.h3-contact')]!;
+    expect(h3.cue).toBe('intro.launch');
+    expect(h3.cueAt).toBe(LAUNCH_MS);
+    expect(LAUNCH_MS).toBeGreaterThan(MORPH_MS);
+    for (const b of INTRO_BEATS.slice(0, MONTAGE.length)) if (b.cue) expect(b.cueAt, b.id).toBeLessThan(textStartMs(0) + typeMs(b));
   });
 
   it('Reduce motion holds the camera still (cuts, not pans); otherwise the camera moves through the beat', () => {

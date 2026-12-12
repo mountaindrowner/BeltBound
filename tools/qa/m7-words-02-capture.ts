@@ -250,13 +250,16 @@ async function intro(browser: Browser, view: View, log: string[], errors: string
   await page.waitForFunction(() => document.body.dataset['front'] === 'menu', undefined, { timeout: 10_000 });
   await page.locator('#title-new').click();
   await page.waitForFunction(() => document.body.dataset['front'] === 'intro', undefined, { timeout: 10_000 });
-  for (const beat of [0, 1]) {
+  // Slides counted from 01 (the history montage, M7-INTRO-MONTAGE, plays first; up to about 40 s untouched).
+  const first = INTRO_BEATS.findIndex((b) => b.id === 'scene.intro.01-reach');
+  for (const slide of [0, 1]) {
+    const beat = first + slide;
     const text = INTRO_BEATS[beat]!.text;
-    await page.waitForFunction((b) => document.body.dataset['introBeat'] === String(b), beat, { timeout: 20_000 });
+    await page.waitForFunction((b) => document.body.dataset['introBeat'] === String(b), beat, { timeout: 60_000 });
     // Typed out: the plate's typed part holds the whole line (the gate has failed on slide 02 by then).
-    await page.waitForFunction((n) => (document.querySelector('#intro-plate .intro-text')?.textContent ?? '').length >= n && (document.querySelector('.intro-rest')?.textContent ?? 'x') === '', text.length, { timeout: 15_000 }).catch(() => log.push(`${view.name}-intro-0${beat + 1}: the line did not finish typing in 15 s`));
+    await page.waitForFunction((n) => (document.querySelector('#intro-plate .intro-text')?.textContent ?? '').length >= n && (document.querySelector('.intro-rest')?.textContent ?? 'x') === '', text.length, { timeout: 15_000 }).catch(() => log.push(`${view.name}-intro-0${slide + 1}: the line did not finish typing in 15 s`));
     await page.waitForTimeout(400);
-    const prefix = `${view.name}-intro-0${beat + 1}`;
+    const prefix = `${view.name}-intro-0${slide + 1}`;
     writeFileSync(join(OUT, `${prefix}.png`), await page.screenshot());
     const png = await cropOf(page, view, '#intro-plate');
     if (png !== null) writeFileSync(join(OUT, `${prefix}-crop1.png`), png);
