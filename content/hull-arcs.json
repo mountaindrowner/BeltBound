@@ -1554,28 +1554,28 @@
         "weapon-3": {
           "at": [
             -33,
-            23
+            27
           ],
           "raised": false,
           "platePx": 3,
           "clear": [
             {
-              "centre": -81,
-              "width": 204
+              "centre": -88,
+              "width": 188
             }
           ]
         },
         "weapon-4": {
           "at": [
             33,
-            23
+            27
           ],
           "raised": false,
           "platePx": 3,
           "clear": [
             {
-              "centre": 81,
-              "width": 204
+              "centre": 88,
+              "width": 188
             }
           ]
         }

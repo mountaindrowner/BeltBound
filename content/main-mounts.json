@@ -252,7 +252,7 @@
     },
     "hull.klykk.vow": {
       "spine": 0,
-      "middle": [-16, 15],
+      "middle": [-16, 16],
       "mounts": [
         {
           "id": "weapon-2",

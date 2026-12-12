@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { Palette } from '../../tools/art/lib/palette.ts';
 import { rasterizeRecipe, spriteRecipeSchema } from '../../tools/art/lib/sprite-recipe.ts';
-import { checkSymmetry, type SymmetryImage } from '../../tools/art/symmetry-check.ts';
+import { checkSymmetry, findRecipe, recipeImage, type SymmetryImage } from '../../tools/art/symmetry-check.ts';
 
 // M7-ROSTER-03-BELL: the mirror-symmetry check (tools/art/symmetry-check.ts). Mask is an exact mirror; each mirrored
 // pair is the same colour or one tone apart on one ramp (the upper-left light), never more, never another ramp.
@@ -104,5 +104,46 @@ describe('the redrawn Murmur (M7-ROSTER-03-MURMUR)', () => {
       return; // a shallow checkout without that commit: nothing to compare
     }
     expect(checkSymmetry(compile(old), palette.data.ramps).ok).toBe(false);
+  });
+});
+
+/**
+ * M7-ROSTER-03-VOW (owner, 2026-12-11: "not symmetrical in some ways"): the Magitech exemption, colours on more than
+ * one ramp, and the redrawn Vow. The Vow's ward stone and shoulder gems are faceted by the game-wide crystal rule (lit
+ * from the upper-left whichever side they sit on), so their colour failures are exempt by default; their mask is not.
+ */
+describe('the Magitech exemption and the redrawn Vow (M7-ROSTER-03-VOW)', () => {
+  it('excuses a colour failure where exempt, counts it, and still fails the mask there', () => {
+    const img = image(['g3g2g2g2g2g1', 'g2g2g2g2g2..']);
+    const r = checkSymmetry(img, RAMPS, 1, (x) => x === 0);
+    expect(r.exempt).toBe(1);
+    expect(r.issues).toEqual([{ kind: 'mask', x: 0, y: 1, mx: 5, left: '#808080', right: 'none' }]);
+    // A pair that would pass anyway is not counted as exempt.
+    expect(checkSymmetry(image(['g2g2']), RAMPS, 1, () => true).exempt).toBe(0);
+  });
+
+  it('compares a colour by every ramp it sits on', () => {
+    const shared = { a: ['#000001', '#000002'], b: ['#000002', '#000003'] };
+    const px = (hex: string) => [parseInt(hex.slice(1, 3), 16), parseInt(hex.slice(3, 5), 16), parseInt(hex.slice(5, 7), 16), 255];
+    const pair = (l: string, r: string): SymmetryImage => ({ width: 2, height: 1, data: [...px(l), ...px(r)] });
+    expect(checkSymmetry(pair('#000002', '#000003'), shared).stepped).toBe(1);
+    expect(checkSymmetry(pair('#000001', '#000003'), shared).ok).toBe(false);
+    expect(checkSymmetry(pair('#123456', '#123457'), shared).ok).toBe(false);
+  });
+
+  it('passes the Vow as compiled, the crystals the only exemption; strict, only crystal pixels fail', () => {
+    const root = join(import.meta.dirname, '../..');
+    const palette = Palette.load(join(root, 'art/style/palette.json'));
+    const path = findRecipe(join(root, 'art/recipes'), 'hull.klykk.vow');
+    expect(path).not.toBeNull();
+    const { image: sprite, magitech } = recipeImage(spriteRecipeSchema.parse(JSON.parse(readFileSync(path!, 'utf8'))), palette);
+    const crystal = (x: number, y: number) => magitech.has(y * sprite.width + x);
+    const r = checkSymmetry(sprite, palette.data.ramps, 1, crystal);
+    expect(r.issues).toEqual([]);
+    expect(r.pairs).toBeGreaterThan(1000);
+    expect(r.exempt).toBeLessThan(10);
+    const strict = checkSymmetry(sprite, palette.data.ramps);
+    expect(strict.issues.length).toBe(r.exempt);
+    for (const i of strict.issues) expect(i.kind === 'colour' && (crystal(i.x, i.y) || crystal(i.mx, i.y))).toBe(true);
   });
 });

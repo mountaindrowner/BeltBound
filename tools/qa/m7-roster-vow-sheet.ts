@@ -168,7 +168,7 @@ const log: string[] = [`${ID}: ${meta.life.parts.length} parts (${meta.life.part
   frames.push(frame(f, 'straight'));
   const pose = (): string => ['podL', 'podR'].map((id) => f.life.shown[partIndex(id) * NC]).join(',');
   let last = pose();
-  for (let t = 0; t < 1500 && frames.length < 5; t += DT) {
+  for (let t = 0; t < 2500 && frames.length < 7; t += DT) {
     f.fly(DT, { throttle: 0.6, turn: 1.6 });
     if (pose() !== last) {
       last = pose();
@@ -258,8 +258,9 @@ const at = (fr: Frame, id: string, k: number): number => fr.shown[partIndex(id) 
 const steer = rows[0]!.frames;
 const held = steer[steer.length - 3]!;
 const left = steer[steer.length - 2]!;
-if (!(at(held, 'podL', 0) === -2 && at(held, 'podR', 0) === -2)) problems.push('a held right turn does not move both pods two notches to the left (the outside of the turn)');
-if (!(at(left, 'podL', 0) === 2 && at(left, 'podR', 0) === 2)) problems.push('a held left turn does not move both pods two notches to the right');
+// M7-ROSTER-03-VOW: three notches at full lock (two before the redraw).
+if (!(at(held, 'podL', 0) === -3 && at(held, 'podR', 0) === -3)) problems.push('a held right turn does not move both pods three notches to the left (the outside of the turn)');
+if (!(at(left, 'podL', 0) === 3 && at(left, 'podR', 0) === 3)) problems.push('a held left turn does not move both pods three notches to the right');
 if (!(at(held, 'armL', 2) < 0 && at(held, 'armR', 2) < 0)) problems.push('a right turn does not swing both arms');
 for (let i = 2; i < steer.length - 2; i++) {
   const step = ['podL', 'podR'].reduce((n, id) => n + Math.abs(at(steer[i]!, id, 0) - at(steer[i - 1]!, id, 0)), 0);
