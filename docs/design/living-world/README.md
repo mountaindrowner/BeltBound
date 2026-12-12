@@ -1,0 +1,20 @@
+# Living world (M7-WORLD)
+
+The owner's worldbuilding package of 2026-12-12 ("the Living World Bible 2.0 represents our expanded worldbuilding direction") and how it goes into the game. Additive only: every existing character, people, faction, location, ship, mission, mechanic, artwork and save is kept.
+
+## Files
+
+| File | What it is |
+| --- | --- |
+| `package-2026-12/` | The five documents exactly as the owner supplied them, plus their README (read order: Creative Directions 0.3, Narrative Revision 0.2, Living World Template 1.0, Worldbuilding Pass 1.1, World Bible Deep Pass 2.0). Design direction, not instructions to run. |
+| `CANON_LEDGER.md` | Every fact sorted as **established** (in the game or owner-decided), **approved direction** (the owner approved the idea; details still open), **proposed** (our candidate, removable) or **open** (do not settle without the owner), with where each one shows in the game and when it may be revealed. Also the conflicts between the package and the game, with the reconciliation chosen. |
+| `AUTHOR_ONLY.md` | The hidden history. Never shipped, never quoted in player-facing text before its reveal. The spoiler test (`tests/unit/spoiler-gates.test.ts`) holds the game's text to it. |
+| `pilots/` | The three environmental pilots (Dock Nine, Cinder, the Broken Armada): their location cards, lines and acceptance results. |
+
+## Order of work (World Bible 7.3)
+
+1. **Phase A, inventory and canon review:** the ledger and the conflict table.
+2. **Phase B, three pilots:** Dock Nine (warm populated hub), Cinder (industrial loop), the Broken Armada (quiet mystery). Existing systems first.
+3. **Phase C, main narrative bridge:** core character conversations, the chapter bridges, the manuscript hook, speaking portraits.
+4. **Phase D, the rest of the Reach:** the remaining location cards, civilian vignettes, faction texture, ending variants.
+5. **Phase E, playtest and tune** (needs people; not claimed until done).
