@@ -1,5 +1,5 @@
 {
-  "note": "Bell (Quor Resonance) ship life, M7-ROSTER-02-BELL, written in the v2 vocabulary from the start. The Quor resonance miner cut into its own parts: the two crystal tines (a tuning fork, mirrored), the six crystals of the ring (each its own part, so the ring can step round one crystal at a time) and the rear prism; the heart crystal, its ward stone and the steel spokes are the core (the main gun sits on the heart, on the core). Quor feel: exact steps on a beat, no springs. Signature, the tuning fork: with the beam on the tines spread a pixel and shiver on a steady beat while the ring steps round one crystal at a time; before a warp or a Fold the tines close into one point and the ring draws tight; when a Quor bell is struck nearby the tines shiver once in answer. Why: a fork has to be free to ring, and you damp it by pressing the tines together; the Quor read resonance as speech, so their ship answers another bell the way a tuning fork does across a room. Candidate art until the owner approves it.",
+  "note": "Bell (Quor Resonance) ship life, M7-ROSTER-02-BELL, written in the v2 vocabulary from the start; re-cut for the M7-ROSTER-03-BELL redraw (48x48, an exact mirror), same moves. The Quor resonance miner cut into its own parts: the two crystal tines (a tuning fork, mirrored), the six crystals of the ring (each its own part, so the ring can step round one crystal at a time) and the rear prism; the heart crystal, the steel resonance frame, the crystals' steel cradles, the spokes, the ward stone and its twin are the core (the main gun sits on the heart, on the core). Quor feel: exact steps on a beat, no springs. Signature, the tuning fork: with the beam on the tines spread a pixel and shiver on a steady beat while the ring steps round one crystal at a time; before a warp or a Fold the tines close into one point and the ring draws tight; when a Quor bell is struck nearby the tines shiver once in answer. Why: a fork has to be free to ring, and you damp it by pressing the tines together; the Quor read resonance as speech, so their ship answers another bell the way a tuning fork does across a room. Candidate art until the owner approves it.",
   "approval": "candidate",
   "hull": "hull.quor.bell",
   "feel": {
@@ -16,12 +16,12 @@
   "parts": [
     {
       "id": "tineL",
-      "note": "The port tine, hinged at its root above the ring (its mirror tineR moves exactly with it). Turns are one clean pixel step to the outside of the turn; a hit knocks it a pixel. Mining, the signature: the tips spread a pixel and shiver back and forth on a steady 0.4 s beat. Scanning, the same on a slower beat. Warp and Fold: the tines close three pixels until their tips meet in one point (a fork damped by pressing the tines together, so nothing rings through the jump). Docking, cruising and parked, the tips draw in a pixel (quiet). A Quor bell struck nearby: they shiver once in answer.",
-      "rects": [[11, 1, 15, 11], [12, 12, 14, 12]],
+      "note": "The port tine, hinged at its steel socket on the frame (the shaft clamped twice, the tip bent in toward the other tine) (its mirror tineR moves exactly with it). Turns are one clean pixel step to the outside of the turn; a hit knocks it a pixel. Mining, the signature: the tips spread a pixel and shiver back and forth on a steady 0.4 s beat. Scanning, the same on a slower beat. Warp and Fold: the tines close three pixels until their bent-in tips meet in one point on the axis (a fork damped by pressing the tines together, so nothing rings through the jump). Docking, cruising and parked, the tips draw in a pixel (quiet). A Quor bell struck nearby: they shiver once in answer.",
+      "rects": [[12, 1, 20, 8], [12, 9, 19, 11], [14, 12, 17, 13]],
       "outline": true,
       "mirror": "tineR",
       "z": 2,
-      "pivot": [13, 13],
+      "pivot": [16, 14],
       "max": 3,
       "turn": { "lean": 1 },
       "hit": 1,
@@ -38,10 +38,10 @@
     {
       "id": "ringNNE",
       "note": "The ring's upper starboard crystal. Mining and scanning, the ring steps round clockwise one crystal at a time: this one steps a pixel out first, then the east crystal, and so on round (a step each, 0.2 s mining, 0.4 s scanning). Warp and Fold: it draws a pixel in (the ring draws tight). A side jet and a retro jet on it.",
-      "rects": [[19, 12, 28, 17], [25, 18, 28, 19]],
+      "rects": [[40, 12, 44, 16]],
       "ramps": ["quor-violet"],
       "z": 1,
-      "pivot": [22, 16],
+      "pivot": [43, 14],
       "max": 1,
       "hit": 1,
       "modes": {
@@ -49,15 +49,15 @@
         "mining": { "pulse": { "move": { "dx": 1, "dy": -1 }, "periodMs": 1200, "phase": 0, "duty": 0.16 } },
         "scan": { "pulse": { "move": { "dx": 1, "dy": -1 }, "periodMs": 2400, "phase": 0, "duty": 0.16 } }
       },
-      "vents": [{ "at": [25, 14], "dir": "fore", "size": 1 }]
+      "vents": [{ "at": [42, 12], "dir": "fore", "size": 1 }]
     },
     {
       "id": "ringE",
       "note": "The ring's starboard crystal: second in the ring's step round; draws a pixel in for a warp. A side jet.",
-      "rects": [[27, 20, 31, 30]],
+      "rects": [[44, 21, 46, 31]],
       "ramps": ["quor-violet"],
       "z": 1,
-      "pivot": [29, 25],
+      "pivot": [46, 26],
       "max": 1,
       "hit": 1,
       "modes": {
@@ -65,15 +65,15 @@
         "mining": { "pulse": { "move": { "dx": 1 }, "periodMs": 1200, "phase": 0.8333, "duty": 0.16 } },
         "scan": { "pulse": { "move": { "dx": 1 }, "periodMs": 2400, "phase": 0.8333, "duty": 0.16 } }
       },
-      "vents": [{ "at": [30, 25], "dir": "right", "size": 2 }]
+      "vents": [{ "at": [45, 26], "dir": "right", "size": 2 }]
     },
     {
       "id": "ringSSE",
       "note": "The ring's lower starboard crystal: third in the step round; draws a pixel in for a warp.",
-      "rects": [[21, 31, 28, 38], [19, 34, 20, 37]],
+      "rects": [[40, 34, 44, 38]],
       "ramps": ["quor-violet"],
       "z": 1,
-      "pivot": [23, 34],
+      "pivot": [43, 36],
       "max": 1,
       "hit": 1,
       "modes": {
@@ -85,10 +85,10 @@
     {
       "id": "ringSSW",
       "note": "The ring's lower port crystal: fourth in the step round; draws a pixel in for a warp.",
-      "rects": [[7, 31, 14, 38], [15, 34, 16, 37]],
+      "rects": [[3, 34, 7, 38]],
       "ramps": ["quor-violet"],
       "z": 1,
-      "pivot": [12, 34],
+      "pivot": [5, 36],
       "max": 1,
       "hit": 1,
       "modes": {
@@ -100,10 +100,10 @@
     {
       "id": "ringW",
       "note": "The ring's port crystal: fifth in the step round; draws a pixel in for a warp. A side jet.",
-      "rects": [[4, 20, 8, 30]],
+      "rects": [[1, 21, 3, 31]],
       "ramps": ["quor-violet"],
       "z": 1,
-      "pivot": [6, 25],
+      "pivot": [2, 26],
       "max": 1,
       "hit": 1,
       "modes": {
@@ -111,15 +111,15 @@
         "mining": { "pulse": { "move": { "dx": -1 }, "periodMs": 1200, "phase": 0.3333, "duty": 0.16 } },
         "scan": { "pulse": { "move": { "dx": -1 }, "periodMs": 2400, "phase": 0.3333, "duty": 0.16 } }
       },
-      "vents": [{ "at": [5, 25], "dir": "left", "size": 2 }]
+      "vents": [{ "at": [2, 26], "dir": "left", "size": 2 }]
     },
     {
       "id": "ringNNW",
-      "note": "The ring's upper port crystal, under the port tine: last in the step round; draws a pixel in for a warp. A retro jet.",
-      "rects": [[7, 12, 16, 17], [7, 18, 10, 19]],
+      "note": "The ring's upper port crystal, on the frame's upper port chamfer: last in the step round; draws a pixel in for a warp. A retro jet.",
+      "rects": [[3, 12, 7, 16]],
       "ramps": ["quor-violet"],
       "z": 1,
-      "pivot": [12, 16],
+      "pivot": [5, 14],
       "max": 1,
       "hit": 1,
       "modes": {
@@ -127,15 +127,15 @@
         "mining": { "pulse": { "move": { "dx": -1, "dy": -1 }, "periodMs": 1200, "phase": 0.1667, "duty": 0.16 } },
         "scan": { "pulse": { "move": { "dx": -1, "dy": -1 }, "periodMs": 2400, "phase": 0.1667, "duty": 0.16 } }
       },
-      "vents": [{ "at": [10, 14], "dir": "fore", "size": 1 }]
+      "vents": [{ "at": [5, 12], "dir": "fore", "size": 1 }]
     },
     {
       "id": "prism",
       "note": "The glowing rear prism (the exhaust's anchor, the signature seam's crystal): no machinery, so on a burn it does not swing; its lit core runs a step longer (the prism stretches a pixel aft, its glow with it), and a boost does the same at once.",
-      "rects": [[14, 38, 21, 45]],
+      "rects": [[20, 41, 27, 46]],
       "ramps": ["quor-violet"],
       "z": 1,
-      "pivot": [18, 38],
+      "pivot": [24, 41],
       "max": 1,
       "gap": "stretch",
       "surge": { "dy": 1 },
