@@ -1,0 +1,58 @@
+== phone-844x390
+  card: Service tender Carry the One
+PASS phone-844x390: the target card names the tender
+  tender on screen: {"at":{"x":648,"y":155,"scale":1.3333333333333333},"missing":false,"view":{"w":844,"h":390}}
+PASS phone-844x390: the tender's sprite frame is in the atlas
+PASS phone-844x390: the tender is inside the view
+  details: PAUSED Service tender Carry the One Signal A Tessel-built service tender, panel still lit. Drive, power, seals: every reading green, every one matching your scan. Beside them, the navigation fix reads "Arrived". It has not moved. DEEP SCAN: 2 s · reveals contents or yield
+PASS phone-844x390: the target details show the tender's story in full
+PASS phone-844x390: no radio in the Armada before the gate-key expedition
+PASS phone-844x390: an expedition caption shows in flight in the Armada
+  caption: OPEN CHANNEL Salvager: Tool racks still full on this one. Someone went to work here once.
+PASS phone-844x390: the caption is inside the screen
+PASS phone-844x390: the caption is clear of #pip-bark
+PASS phone-844x390: the caption is clear of #toast
+PASS phone-844x390: the caption is clear of #btn-action
+PASS phone-844x390: the caption is clear of #objective-chip
+PASS phone-844x390: the caption names an Armada source ("OPEN CHANNEL")
+  toast: PIP: the tender answered first · logged
+PASS phone-844x390: PIP's clue toast shows after the tender wakes
+PASS phone-844x390: the clue is in the saved message log once (1)
+PASS phone-844x390: Journal > Messages shows the clue in full
+== pc-1280x720
+  card: Service tender Carry the One
+PASS pc-1280x720: the target card names the tender
+  tender on screen: {"at":{"x":980,"y":300,"scale":2},"missing":false,"view":{"w":1280,"h":720}}
+PASS pc-1280x720: the tender's sprite frame is in the atlas
+PASS pc-1280x720: the tender is inside the view
+  details: PAUSED Service tender Carry the One Signal A Tessel-built service tender, panel still lit. Drive, power, seals: every reading green, every one matching your scan. Beside them, the navigation fix reads "Arrived". It has not moved. DEEP SCAN: 2 s · reveals contents or yield
+PASS pc-1280x720: the target details show the tender's story in full
+PASS pc-1280x720: no radio in the Armada before the gate-key expedition
+PASS pc-1280x720: an expedition caption shows in flight in the Armada
+  caption: OPEN CHANNEL Salvager: Tool racks still full on this one. Someone went to work here once.
+PASS pc-1280x720: the caption is inside the screen
+PASS pc-1280x720: the caption is clear of #pip-bark
+PASS pc-1280x720: the caption is clear of #toast
+PASS pc-1280x720: the caption is clear of #btn-action
+PASS pc-1280x720: the caption is clear of #objective-chip
+PASS pc-1280x720: the caption names an Armada source ("OPEN CHANNEL")
+  toast: PIP: the tender answered first · logged
+PASS pc-1280x720: PIP's clue toast shows after the tender wakes
+PASS pc-1280x720: the clue is in the saved message log once (1)
+PASS pc-1280x720: Journal > Messages shows the clue in full
+== sound
+  ambient.hull-creak: 1.75 s, peak -27.1 dB, rms -39.4 dB
+PASS ambient.hull-creak rendered, two seconds at most
+  ambient.hull-tick: 0.93 s, peak -35.2 dB, rms -50.6 dB
+PASS ambient.hull-tick rendered, two seconds at most
+  ambient.sensor-ping: 1.47 s, peak -34.0 dB, rms -47.3 dB
+PASS ambient.sensor-ping rendered, two seconds at most
+  ambient.latch: 0.60 s, peak -19.1 dB, rms -35.2 dB
+PASS ambient.latch rendered, two seconds at most
+  ambient.cargo-motor: 1.55 s, peak -26.1 dB, rms -37.1 dB
+PASS ambient.cargo-motor rendered, two seconds at most
+  ambient.vent-sigh: 1.23 s, peak -28.1 dB, rms -44.8 dB
+PASS ambient.vent-sigh rendered, two seconds at most
+PASS the Armada cues peak lower than Dock Nine's
+PASS no page errors (0)
+ALL PASS

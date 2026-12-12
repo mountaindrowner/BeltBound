@@ -11413,6 +11413,23 @@
    "sha256": "e5a2bc0d95001ac8a30d08513b6a3188cbae656c9c65f24e2244ecfeefce3568"
   },
   {
+   "id": "pipnews.armada-clue",
+   "file": "pipnews.armada-clue.mp3",
+   "preset": "intercom",
+   "speaker": "pip",
+   "recipe": "6538bf83a72cdf82f5584c1aa7256a94d3320557bc02c9d87b07841495d605cf",
+   "engines": [
+    "kokoro:am_puck*0.6+am_michael*0.4@1.02"
+   ],
+   "gainDb": 16.33,
+   "seconds": 29.79,
+   "peakDb": -2.69,
+   "lufs": -18.24,
+   "truePeakDb": -2.69,
+   "bytes": 179328,
+   "sha256": "1ffb7efb5b8ab8d38a71982683fc806234f51a6d701c4b4c2b914ce806fc2fb2"
+  },
+  {
    "id": "pipnews.calibration-done",
    "file": "pipnews.calibration-done.mp3",
    "preset": "intercom",

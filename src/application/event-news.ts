@@ -107,6 +107,20 @@ export const HOLLOW_CLUE = {
   delayMs: 3200,
 } as const;
 /**
+ * PIP after the Ninth Hour wakes (M7-WORLD-04, clue M3; narrative/passes/2026-12-12-armada-living-words.md): the tender
+ * answered before it was asked, and his archive holds a partial match in a digitised manuscript filed as mythology. The
+ * manuscript's words, author and age stay open: nothing of it is quoted. Rides on the `handshake` stage of the Broken
+ * Armada completing, which every one of Kade's three routes passes through exactly once (no flag, no reward, no
+ * mechanic). Told after the mission's own news (Sorrel's call), so it comes last in the log and on screen.
+ */
+export const ARMADA_CLUE = {
+  mission: 'mission.ch3.broken-armada',
+  stage: 'handshake',
+  text: "Handshake logged. The Ninth Hour is awake.\nOne thing. Its answer is stamped before our scan reached it. Before it had read a single seal. The answer first, then the question… like our core at the home rock.\nI compared its signal with my archive. I have found a partial textual match. I would prefer a better explanation.\nA digitised manuscript, filed under mythology. Older than the archive's dates for spaceflight.\nThe part that matches is accurate. I dislike the implications of that sentence.",
+  short: 'PIP: the tender answered first · logged',
+  delayMs: 4200,
+} as const;
+/**
  * The Quor chord field (M7-ALIEN-01; narrative/passes/2026-12-07-quor-chord/words.md). PIP the first time the ship sits
  * in a node: the reading, then the reading again where a Quor would put a word. A bell struck is the instruments'
  * plain toast; the seam under the standing node is PIP's.
@@ -383,6 +397,10 @@ export class EventNews {
     } else if (objective && objective.type === 'ObjectiveCompleted') {
       const o = content.missions.get(objective.mission)!.stages.flatMap((x) => x.objectives).find((x) => x.id === objective.objective);
       if (o) say(objective, `Done: ${o.text}`, 2200, `Done · ${o.short ?? 'objective'}`, 'objective');
+    }
+    // Clue M3 (M7-WORLD-04): after Sorrel's call is announced, once a save (the stage completes once on any route).
+    if (events.some((e) => e.type === 'MissionStageCompleted' && e.mission === ARMADA_CLUE.mission && e.stage === ARMADA_CLUE.stage)) {
+      out.push({ text: plainText(ARMADA_CLUE.text), category: 'discovery', toast: true, ms: 8000, short: ARMADA_CLUE.short, icon: 'scan', delayMs: ARMADA_CLUE.delayMs, pip: true });
     }
     this.before = state;
     return out;

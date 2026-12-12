@@ -43,11 +43,16 @@ describe('ambience content', () => {
     expect(kinds.overheard).toBeGreaterThanOrEqual(6);
     expect(kinds.notice).toBeGreaterThanOrEqual(4);
     expect(kinds.radio).toBeGreaterThanOrEqual(3);
-    expect([...content.ambience.byLocation.keys()].sort()).toEqual([SECTOR, DOCK]);
+    // Dock Nine (M7-WORLD-02) and the Broken Armada's radio (M7-WORLD-04, tests/integration/armada-life.test.ts).
+    expect([...content.ambience.byLocation.keys()].sort()).toEqual([SECTOR, 'sector.drift.broken-armada', DOCK]);
     expect(content.ambience.sounds.get(SECTOR)!.cues.length).toBeGreaterThan(0);
-    // Mostly ordinary life: most of it is public and ungated.
-    const open = [...content.ambience.entries.values()].filter((e) => e.gate.missions.length === 0 && e.gate.flags.length === 0);
-    expect(open.length / content.ambience.entries.size).toBeGreaterThan(0.6);
+    // Dock Nine is mostly ordinary life: most of it is public and ungated. (The Armada's radio is gated on purpose: an
+    // expedition has to be there to talk.)
+    const dockNine = [...content.ambience.entries.values()].filter((e) => e.location === SECTOR || e.location === DOCK);
+    const open = dockNine.filter((e) => e.gate.missions.length === 0 && e.gate.flags.length === 0);
+    expect(open.length / dockNine.length).toBeGreaterThan(0.6);
+    // Dock Nine keeps the default radio pace.
+    expect(content.ambience.radioQuiet.has(SECTOR)).toBe(false);
     expect(loadWith(null)).toBe('');
   });
 
@@ -77,6 +82,20 @@ describe('ambience content', () => {
     expect(loadWith(overheard({ gate: { flags: ['seen.landmark.patience', 'unlock.cinder'], missions: ['mission.ch1.hollow-17'] } }))).toBe('');
     expect(loadWith(null, [{ sector: 'sector.nowhere', cues: ['ambient.latch'], gapSeconds: [10, 20], level: 0.5 }])).toMatch(/unknown sector\.nowhere/);
     expect(loadWith(null, [{ sector: SECTOR, cues: ['ambient.latch'], gapSeconds: [30, 20], level: 0.5 }])).toMatch(/gapSeconds/);
+    // A radio pace (M7-WORLD-04) names a real sector with radio lines, once, and a share in range.
+    const paced = (radioPace: RawEntry[]): string => {
+      try {
+        loadContent({ ...raw, ambience: { ...file, radioPace } });
+        return '';
+      } catch (e) {
+        return String(e);
+      }
+    };
+    expect(paced([{ sector: 'sector.nowhere', quietShare: 2 }])).toMatch(/unknown sector\.nowhere/);
+    expect(paced([{ sector: 'sector.anchor.shale-belt', quietShare: 2 }])).toMatch(/no radio lines to pace/);
+    expect(paced([{ sector: SECTOR, quietShare: 2 }, { sector: SECTOR, quietShare: 3 }])).toMatch(/paced twice/);
+    expect(paced([{ sector: SECTOR, quietShare: 0 }])).toMatch(/quietShare/);
+    expect(paced([{ sector: SECTOR, quietShare: 2 }])).toBe('');
   });
 });
 

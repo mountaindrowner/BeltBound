@@ -77,10 +77,18 @@ const soundSchema = z.strictObject({
   note: z.string().max(240).optional(),
 });
 
+/** A sector's radio pace (M7-WORLD-04): how much silence competes at each radio opportunity (default 1, about half). */
+const paceSchema = z.strictObject({
+  sector: z.string().regex(/^sector\.[a-z0-9]+([.-][a-z0-9]+)*$/),
+  quietShare: z.number().int().min(1).max(9),
+  note: z.string().max(240).optional(),
+});
+
 const ambienceSchema = z.strictObject({
   note: z.string().optional(),
   entries: z.array(entrySchema).default([]),
   sounds: z.array(soundSchema).default([]),
+  radioPace: z.array(paceSchema).default([]),
 });
 
 /** Flags the simulation sets itself (src/domain), outside any content effect. */
@@ -136,7 +144,7 @@ function flagProblem(key: string, known: ReadonlySet<string>, ctx: AmbienceConte
 
 /** Throws nothing: every problem goes into `errors` (the loader throws once with all of them). */
 export function loadAmbience(raw: unknown, ctx: AmbienceContext, errors: string[]): AmbienceDef {
-  const empty: AmbienceDef = { entries: new Map(), byLocation: new Map(), sounds: new Map() };
+  const empty: AmbienceDef = { entries: new Map(), byLocation: new Map(), sounds: new Map(), radioQuiet: new Map() };
   if (raw === undefined) return empty;
   const parsed = ambienceSchema.safeParse(raw);
   if (!parsed.success) {
@@ -190,5 +198,12 @@ export function loadAmbience(raw: unknown, ctx: AmbienceContext, errors: string[
     if (new Set(s.cues).size !== s.cues.length) errors.push(`ambience sounds: ${s.sector} names a cue twice`);
     sounds.set(s.sector, { sector: s.sector, cues: s.cues, gapSeconds: s.gapSeconds, level: s.level });
   }
-  return { entries, byLocation, sounds };
+  const radioQuiet = new Map<string, number>();
+  for (const p of parsed.data.radioPace) {
+    if (!ctx.sectors.has(p.sector)) errors.push(`ambience radioPace: unknown ${p.sector}`);
+    if (radioQuiet.has(p.sector)) errors.push(`ambience radioPace: ${p.sector} is paced twice`);
+    if (![...entries.values()].some((e) => e.kind === 'radio' && e.location === p.sector)) errors.push(`ambience radioPace: ${p.sector} has no radio lines to pace`);
+    radioQuiet.set(p.sector, p.quietShare);
+  }
+  return { entries, byLocation, sounds, radioQuiet };
 }

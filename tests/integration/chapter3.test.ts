@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import { ARMADA_CLUE, EventNews } from '../../src/application/event-news.ts';
 import { missionMarkers } from '../../src/application/navigation.ts';
+import { plainText } from '../../src/application/text-layout.ts';
 import { decodeSave, encodeSave } from '../../src/application/save-codec.ts';
 import { selectDialogue, selectHud, selectJournal, selectTarget, selectTrade, selectTransmissionLog } from '../../src/application/selectors.ts';
 import { bundledContent } from '../../src/content/bundled.ts';
@@ -302,7 +304,9 @@ describe('chapter 3.1, Freeport Passage', () => {
     expect(r.value.events).toContainEqual({ type: 'MissionRouteTaken', mission: PASSAGE, stage: 'passage', route: 'freeport' });
     s = say(r.value.state, 'bye');
     expect(s.cargo['resource.boarding-charge']).toBe(charges + 2);
-    for (const l of content.sectors.get(BROKEN)!.landmarks) expect(s.flags[`seen.${l.id}`]).toBe(true);
+    // "Every hull out there worth the fuel": the Armada's evidence wrecks (M7-WORLD-04) hold no salvage and are not in
+    // her manifest; they are found by flying past them.
+    for (const l of content.sectors.get(BROKEN)!.landmarks) expect(s.flags[`seen.${l.id}`]).toBe(l.id.startsWith('landmark.armada.') ? undefined : true);
     expect(s.flags['freeport.unpapered']).toBe(true);
     expect(s.flags['freeport.registered']).toBeUndefined();
     s = readComms(s);
@@ -537,10 +541,28 @@ function seals(): GameState {
 }
 
 /** Deep scan the Ninth Hour from where the ship is (within 1,500), selecting it as the sector chart does. */
-function handshake(state: GameState): GameState {
+function handshake(state: GameState, events?: GameEvent[]): GameState {
   let s = must(content, state, { type: 'SelectTarget', target: ninthHour.id });
   s = must(content, s, { type: 'StartDeepScan' });
-  return steps(content, s, HOLD, 3 * SECOND);
+  return steps(content, s, HOLD, 3 * SECOND, events);
+}
+
+/**
+ * Clue M3 (M7-WORLD-04): PIP's line after the Ninth Hour wakes, as the game tells it from these events. Told once, after
+ * Sorrel's call is announced, and logged; a second scan of the tender afterwards tells nothing.
+ */
+function expectArmadaClue(s: GameState, events: readonly GameEvent[]): void {
+  const told = new EventNews(content).read(s, events, false);
+  const clue = told.filter((n) => n.text === plainText(ARMADA_CLUE.text));
+  expect(clue).toHaveLength(1);
+  expect(clue[0]).toMatchObject({ pip: true, toast: true, category: 'discovery', delayMs: ARMADA_CLUE.delayMs });
+  expect(told.at(-1)).toBe(clue[0]);
+  expect(told.some((n) => n.text.startsWith('Incoming transmission: '))).toBe(true);
+  // Later ticks in the Armada with the tender still targeted tell nothing more: the stage has completed.
+  const later: GameEvent[] = [];
+  const on = steps(content, must(content, s, { type: 'SelectTarget', target: ninthHour.id }), HOLD, 5 * SECOND, later);
+  expect(on.missions.active[ARMADA]!.stage).toBe(3);
+  expect(new EventNews(content).read(on, later, false).some((n) => n.pip === true)).toBe(false);
 }
 
 /** Back to the Freeport and file with Sorrel: the reward choice completes 3.3. */
@@ -621,9 +643,11 @@ describe('chapter 3.3, Broken Armada', () => {
     s = readComms(s);
     expect(nextObjective(content, s, ARMADA)!.id).toBe('handshake');
     s = at(s, ninthHour.x - 900, ninthHour.y + 400);
-    s = handshake(s);
+    const woke: GameEvent[] = [];
+    s = handshake(s, woke);
     expect(s.missions.active[ARMADA]!.stage).toBe(3);
     expect(s.comms).toEqual(['dialogue.sorrel.handshake']);
+    expectArmadaClue(s, woke);
     const filed = file(s, 'sifter');
     expect(filed.s.hangar.some((sh) => sh.hullId === 'hull.ragline.sifter' && sh.station === freeport.id)).toBe(true);
     chapterExit(filed.s, credits + bounty, filed.events);
@@ -650,7 +674,9 @@ describe('chapter 3.3, Broken Armada', () => {
     s = readComms(s);
     const credits = s.credits;
     s = at(s, ninthHour.x - 1000, ninthHour.y + 500);
-    s = handshake(s);
+    const woke: GameEvent[] = [];
+    s = handshake(s, woke);
+    expectArmadaClue(s, woke);
     const modules = Object.values(s.modules).filter((m) => m === 'module.weapon.pulse-laser-mk1').length;
     const filed = file(s, 'guns');
     expect(Object.values(filed.s.modules).filter((m) => m === 'module.weapon.pulse-laser-mk1')).toHaveLength(modules + 2);
@@ -680,6 +706,7 @@ describe('chapter 3.3, Broken Armada', () => {
     expect(s.missions.active[ARMADA]!.stage).toBe(3);
     expect(s.comms).toEqual(['dialogue.kade.bypassed', 'dialogue.sorrel.handshake']);
     expect(s.flags['kade.bypassed']).toBe(true);
+    expectArmadaClue(s, events);
     expect(s.credits).toBe(before);
     s = readComms(s);
     expect(s.resolvedChoices['dialogue.kade.bypassed/call']).toBeDefined();

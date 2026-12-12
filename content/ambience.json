@@ -229,6 +229,75 @@
       "gate": { "missions": ["mission.ch2.more-hands"], "minChapter": 2 },
       "weight": 2,
       "note": "State variant, chapter 2+: the player's drones sell at Dock Nine (Ivo, dialogue.ivo.drone-bay)."
+    },
+    {
+      "id": "ambience.armada.radio.still-counting",
+      "kind": "radio",
+      "location": "sector.drift.broken-armada",
+      "source": "Open channel",
+      "lines": [
+        { "role": "salvager", "text": "There's another hull behind that one." },
+        { "role": "salvage boss", "text": "How many?" },
+        { "role": "salvager", "text": "Still counting." }
+      ],
+      "gate": { "flags": ["credentials.offered"], "minChapter": 3 },
+      "weight": 2,
+      "cooldownSeconds": 2700,
+      "note": "Pass 1.1 starter bank (Broken Armada, crew). Other salvors came when word of the gate keys got out (credentials.offered, the expedition is on)."
+    },
+    {
+      "id": "ambience.armada.radio.gap",
+      "kind": "radio",
+      "location": "sector.drift.broken-armada",
+      "source": "Open channel",
+      "lines": [
+        { "role": "salvager", "text": "There's a gap between those two hulls." },
+        { "role": "salvage boss", "text": "Confirmed. I'm not going through it yet." }
+      ],
+      "gate": { "flags": ["credentials.offered"], "minChapter": 3 },
+      "weight": 1,
+      "cooldownSeconds": 3000,
+      "note": "BA-02, adapted: another crew, not an instruction to the player."
+    },
+    {
+      "id": "ambience.armada.radio.tool-racks",
+      "kind": "radio",
+      "location": "sector.drift.broken-armada",
+      "source": "Open channel",
+      "lines": [
+        { "role": "salvager", "text": "Tool racks still full on this one. Someone went to work here once." }
+      ],
+      "gate": { "flags": ["credentials.offered"], "minChapter": 3 },
+      "weight": 1,
+      "cooldownSeconds": 3600,
+      "note": "BA-04, moved from a crew member to another salvor: an observation that is not PIP's."
+    },
+    {
+      "id": "ambience.armada.radio.picket",
+      "kind": "radio",
+      "location": "sector.drift.broken-armada",
+      "source": "Red Wake channel",
+      "lines": [
+        { "role": "Red Wake picket", "text": "North picket. Nothing moving." },
+        { "role": "Red Wake officer", "text": "Log it anyway. The captain wants the count." }
+      ],
+      "gate": { "flags": ["armada.kade"], "notFlags": ["kade.fight"], "minChapter": 3 },
+      "weight": 1,
+      "cooldownSeconds": 3000,
+      "note": "Kade's people, only while his contact is in the sector (appearsWith armada.kade, leavesWith kade.fight). He keeps a ledger of everything."
+    },
+    {
+      "id": "ambience.armada.radio.marker",
+      "kind": "radio",
+      "location": "sector.drift.broken-armada",
+      "source": "Union marker",
+      "lines": [
+        { "role": "recording", "text": "Do not." }
+      ],
+      "gate": { "flags": ["seen.landmark.graveyard-marker"], "minChapter": 3 },
+      "weight": 1,
+      "cooldownSeconds": 3600,
+      "note": "landmark.graveyard-marker, left by the first salvage team; heard once the player has charted it. The whole message, as on the marker."
     }
   ],
   "sounds": [
@@ -238,6 +307,16 @@
       "gapSeconds": [14, 40],
       "level": 0.55,
       "note": "Dock Nine's signature in flight: a latch, a cargo motor, a vent sigh, conducted through the hull from the busy port. Sparse and low."
+    },
+    {
+      "sector": "sector.drift.broken-armada",
+      "cues": ["ambient.hull-creak", "ambient.hull-tick", "ambient.sensor-ping"],
+      "gapSeconds": [30, 95],
+      "level": 0.4,
+      "note": "The Broken Armada (M7-WORLD-04): silence first. A hull creak or a cooling tick conducted through the ship, a lone sensor ping; long gaps, no crowd, lower than Dock Nine."
     }
+  ],
+  "radioPace": [
+    { "sector": "sector.drift.broken-armada", "quietShare": 3, "note": "Silence first: three quarters of the radio opportunities stay quiet (Dock Nine keeps the default, about half)." }
   ]
 }

@@ -2145,6 +2145,11 @@ export interface AmbienceDef {
   readonly byLocation: ReadonlyMap<string, readonly AmbienceEntryDef[]>;
   /** Signature sounds by sector id. */
   readonly sounds: ReadonlyMap<string, AmbienceSoundDef>;
+  /**
+   * A sector's radio pace (M7-WORLD-04, `radioPace`): silence's share at each radio opportunity, against the eligible
+   * lines' weights summed. Absent: the default (1, about half quiet). A quiet place (the Broken Armada) sets more.
+   */
+  readonly radioQuiet: ReadonlyMap<string, number>;
 }
 
 /**

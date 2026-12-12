@@ -1126,6 +1126,16 @@ Whisper base.en (`tools/voice/asr-check.py`): `pipnews.hollow-clue` 9.4% ("core'
 |---|---|---|---|---|---|---|---|
 | `pipnews.hollow-clue` | PIP | intercom | 13.19 s | 78 KB | -18.3 | -2.8 | `fc0c728a8197` (new) |
 
+## The Broken Armada clue (M7-WORLD-04; 1 clip new, 175 KB, 29.8 s)
+
+PIP's news line after the Ninth Hour wakes (`ARMADA_CLUE` in `src/application/event-news.ts`; pass record `narrative/passes/2026-12-12-armada-living-words.md`). Rendered offline with the same tool, model and cast as above (`node tools/voice/render.ts --stale`; Kokoro-82M ONNX, PIP's cast voice, intercom chain); no cast or pronunciation change, no network voice service.
+
+Whisper base.en (`tools/voice/asr-check.py`): `pipnews.armada-clue` 4.8% ("digitised" heard as "digitized", "spaceflight" as "space flight"; every other word heard). The `…` before "like our core" is rendered as a pause. Nobody has listened: candidate.
+
+| Clip | Speaker | Preset | Length | Size | LUFS | True peak dBTP | SHA-256 (first 12) |
+|---|---|---|---|---|---|---|---|
+| `pipnews.armada-clue` | PIP | intercom | 29.79 s | 175 KB | -18.24 | -2.69 | `1ffb7efb5b8a` (new) |
+
 ## Checks
 
 - Whisper base.en (ONNX, QA only; `tools/voice/asr-check.py`) transcribed a round-robin sample of 72 clips across all 22 named speakers: median word error 6.7%, mean 8.6% (11.9% counting one recogniser loop on an Auntie Ool clip whose words are there when transcribed in halves). Two Auntie Ool clips were re-rolled and her extra pitch wander removed after this check. Full transcripts: `docs/testing/evidence/m5-voice-03/asr.md`.

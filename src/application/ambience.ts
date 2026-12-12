@@ -187,6 +187,10 @@ export const RADIO_FIRST_SECONDS: readonly [number, number] = [25, 60];
 export const RADIO_RETRY_SECONDS = 12;
 /** Silence's share at each opportunity, against the eligible lines' weights summed (1: quiet about half the time). */
 export const RADIO_QUIET_SHARE = 1;
+/** A sector's own share (content/ambience.json `radioPace`, M7-WORLD-04: the Broken Armada is mostly quiet), else the default. */
+export function radioQuietShare(content: Content, sector: string): number {
+  return content.ambience.radioQuiet.get(sector) ?? RADIO_QUIET_SHARE;
+}
 
 export interface RadioCaption {
   readonly id: string;
@@ -252,7 +256,7 @@ export function stepRadio(memory: RadioMemory, content: Content, state: GameStat
   if (tick < m.nextTick! || m.showing !== null) return { memory: m, show: null, hide };
   if (ctx.quiet) return { memory: { ...m, nextTick: tick + RADIO_RETRY_SECONDS * SIM_HZ }, show: null, hide };
   const weights = eligibleAmbience(content, state, here, 'radio', m.ambience, tick).reduce((n, e) => n + e.weight, 0);
-  const picked = pickAmbience(content, state, here, 'radio', m.ambience, tick, rng, RADIO_QUIET_SHARE * weights);
+  const picked = pickAmbience(content, state, here, 'radio', m.ambience, tick, rng, radioQuietShare(content, here) * weights);
   m = { ...m, ambience: picked.memory, nextTick: tick + between(rng, gaps) };
   if (picked.entry === null) return { memory: m, show: null, hide };
   const caption: RadioCaption = { id: picked.entry.id, source: picked.entry.source, lines: picked.entry.lines, ms: captionMs(picked.entry.lines) };

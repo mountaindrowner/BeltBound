@@ -1,6 +1,6 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { HOLLOW_CLUE } from '../../src/application/event-news.ts';
+import { ARMADA_CLUE, HOLLOW_CLUE } from '../../src/application/event-news.ts';
 import { PORT_BOARD_WORDS } from '../../src/application/ambience.ts';
 import { pipLines } from '../../src/application/pip-voice.ts';
 import { bundledContent } from '../../src/content/bundled.ts';
@@ -40,6 +40,8 @@ const SPOILER_TERMS: readonly Term[] = [
   { name: 'Meridian were human', pattern: /\bMeridian\b[^.!?\n]{0,60}\bhuman(?:s|ity)?\b|\bhuman(?:s|ity)?\b[^.!?\n]{0,60}\bMeridian\b/i, chapter: 8 },
   // An ancient human text matches Meridian things (Ch3, a partial match only).
   { name: 'ancient humans', pattern: /\bancient\s+human(?:s|ity|kind)?\b/i, chapter: 3 },
+  // The digitised manuscript (M7-WORLD-04): from chapter 3, and then only in the Armada clue M3 (checked below).
+  { name: 'manuscript', pattern: /\bmanuscripts?\b/i, chapter: 3 },
   // Meridian seeded settlements (Ch6).
   { name: 'seeded worlds', pattern: /\bseed(?:ed|ing|s)?\s+(?:\w+\s+){0,2}(?:worlds?|settlements?|planets?|colon(?:y|ies)|peoples?|humans?|humanity)\b|\b(?:worlds?|settlements?|planets?|colon(?:y|ies))\s+(?:\w+\s+){0,2}seeded\b/i, chapter: 6 },
   // The cause of the collapse (Ch7): total control; the Hydra principle is never stated as a rule.
@@ -50,7 +52,13 @@ const SPOILER_TERMS: readonly Term[] = [
 ];
 
 /** Known, reviewed false positives: `where` (exact) and the term, with why it is not the hidden history. */
-const ALLOWED: readonly { readonly where: string; readonly term: string; readonly why: string }[] = [];
+const ALLOWED: readonly { readonly where: string; readonly term: string; readonly why: string }[] = [
+  {
+    where: 'intro scene.intro.01-reach',
+    term: 'manuscript',
+    why: "The owner's intro (DECISIONS 2026-12-07): the old poetic texts about magic in general, held in disdain. It names no match with anything Meridian; it is why the archive files M3's manuscript as mythology.",
+  },
+];
 
 interface Text {
   readonly where: string;
@@ -59,6 +67,8 @@ interface Text {
 }
 
 const content = bundledContent();
+/** The one PIP line that rides on a chapter 3 moment (clue M3, the Ninth Hour's handshake stage); every other PIP line is chapter 1. */
+const PIP_CHAPTER: Readonly<Record<string, number>> = { 'pipnews.armada-clue': content.missions.get(ARMADA_CLUE.mission)!.chapter };
 const read = (f: string): unknown => JSON.parse(readFileSync(`content/${f}`, 'utf8'));
 /** Keys that hold author notes or machine data, never shown. */
 const SKIP_KEYS = new Set(['note', 'notes', 'license', 'id', 'sprite', 'file', 'cue', 'speaker', 'portrait', 'next', 'key', 'flag']);
@@ -99,7 +109,7 @@ function playerTexts(): Text[] {
     const d = JSON.parse(readFileSync(`content/dialogues/${f}`, 'utf8')) as { id: string };
     strings(d, `dialogues/${f}`, dialogueChapter.get(d.id) ?? 1, out);
   }
-  for (const l of pipLines(content)) out.push({ where: `PIP ${l.id}`, text: l.text, chapter: 1 });
+  for (const l of pipLines(content)) out.push({ where: `PIP ${l.id}`, text: l.text, chapter: PIP_CHAPTER[l.id] ?? 1 });
   for (const b of INTRO_BEATS) out.push({ where: `intro ${b.id}`, text: `${b.kicker}\n${b.text}`, chapter: 1 });
   for (const [k, v] of Object.entries(PORT_BOARD_WORDS)) out.push({ where: `port board ${k}`, text: v, chapter: 1 });
   return out;
@@ -119,6 +129,7 @@ describe('spoiler gates', () => {
     expect(hit('an ancient human text')).toEqual(['ancient humans']);
     expect(hit('they wanted total control')).toEqual(['total control']);
     expect(hit('the prophecy says')).toEqual(['prophecy']);
+    expect(hit('A digitised manuscript.')).toEqual(['manuscript']);
     // Ordinary words stay clear.
     for (const fine of ['A warm hearth in the galley.', 'Earthen jars of humstone dust.', 'The Klykk homeworld keeps its ledgers.', 'Seed trays. Eleven of them.', 'a seed capsule out there', 'seeds in a fruit', 'The Meridian Combine ran the gates.', 'You have control of the ship.', 'Heartwood panels', 'unearthed a pallet'])
       expect(hit(fine), fine).toEqual([]);
@@ -136,6 +147,21 @@ describe('spoiler gates', () => {
       }
     }
     expect(found).toEqual([]);
+  });
+
+  it('"manuscript" from chapter 3 appears only in the Armada clue (M3); the prophecy stays unnamed', () => {
+    const manuscript = SPOILER_TERMS.find((t) => t.name === 'manuscript')!;
+    const naming = playerTexts().filter((t) => manuscript.pattern.test(t.text) && !ALLOWED.some((a) => a.where === t.where && a.term === manuscript.name));
+    expect(naming.map((t) => t.where)).toEqual(['PIP pipnews.armada-clue']);
+    expect(naming[0]!.chapter).toBe(3);
+  });
+
+  it('the Armada clue (M3) is a partial match, not a reveal: no quotation, author, age in years or ancestry', () => {
+    for (const term of SPOILER_TERMS) if (term.name !== 'manuscript') expect(term.pattern.test(ARMADA_CLUE.text), term.name).toBe(false);
+    expect(ARMADA_CLUE.text).toMatch(/partial textual match/);
+    expect(ARMADA_CLUE.text).toMatch(/mythology/);
+    // Its words are open (AUTHOR_ONLY "Still open"): nothing is quoted from it, nobody is named as writing it, no date.
+    expect(ARMADA_CLUE.text).not.toMatch(/["“”]|\bwr(?:ote|itten|iter)\b|\bauthor\b|\b\d+\s*(?:years?|centur)|\bhuman|\bmagic|\bchosen\b|\bpoem|\bverse/i);
   });
 
   it('the Hollow-17 clue (M1) stays a calibration reading: no history in it', () => {

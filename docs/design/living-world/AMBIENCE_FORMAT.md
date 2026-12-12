@@ -51,6 +51,17 @@ One pool per sector: 1-8 cues named `ambient.<name>` that exist in `content/audi
 level within the Ambience volume. One cue at a time, only in open flight: never docked, paused, in a conversation or
 near a fight (`AudioDirector.onFrame`). A sector without a pool is silent.
 
+## A sector's radio pace (M7-WORLD-04)
+
+```json
+{ "sector": "sector.drift.broken-armada", "quietShare": 3 }
+```
+
+Optional, top-level `radioPace`: silence's share at each radio opportunity in that sector, against the eligible lines'
+weights summed (1-9; default 1, quiet about half the time). The Broken Armada sets 3 (three quarters quiet): a quiet
+place keeps its silence without fewer opportunities or different timers. The loader refuses an unknown sector, a sector
+paced twice, or a sector with no radio lines to pace.
+
 ## Validation (the loader refuses, naming the entry)
 
 Duplicate ids; a place that does not exist or does not fit the kind; line counts and lengths per kind; em or en dashes,
@@ -105,6 +116,7 @@ a mission's own; an ambient entry's `minChapter`; a dialogue's earliest mission;
 | Seeded worlds | "seeded worlds / settlements / planets / colonies / peoples", "worlds ... seeded" (seed trays and capsules are fine) | 6 |
 | Total control | "total control", "control(led) magic completely" | 7 |
 | The Hydra principle | "hydra" | 7 |
+| Manuscript | "manuscript(s)" (the intro's owner-approved general line is a reviewed exception) | 3, and then only in the Armada clue M3 (`ARMADA_CLUE`; a test holds every other text to it) |
 | Prophecy | "prophecy", "prophet", "prophesied"... | never until the owner settles it (OPEN) |
 
 A reviewed false positive goes into the test's `ALLOWED` list with the reason; a pattern is never weakened to get green.
