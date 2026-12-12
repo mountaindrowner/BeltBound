@@ -2,6 +2,11 @@
 
 Bounded tasks in priority order. The phase order above these tickets is in `docs/production/ROADMAP.md` (stocktake 2026-11-30).
 
+## Story intro (owner 2026-12-12): history montage built, candidate
+
+- **Built (M7-INTRO-MONTAGE and -2, STATUS 2026-12-12):** four history beats before the approved slides (homeworld, workshops, first contact, neighbours), the hill scenes changing in place by dissolve, the owner's chosen M7-ART-02 alternates with cinemagraph motion; code-drawn scenes as the fallback. Play v75. Owner: watch the intro in Play and read the words (`narrative/passes/2026-12-12-intro-montage-words.md`).
+- **Open:** on phones h4's five-line text covers the book and lower screen; the h3 rocket's flame moves but the rocket does not climb; the crane hook and the Klykk's antennae do not move yet; the five older slides could get the same motion if the owner wants; 75 generations of the M7-ART-02 cap unspent.
+
 ## Living world (owner 2026-12-12, Living World Bible 2.0): three pilots built, candidate
 
 - **Built (M7-WORLD-01 to 04 and SPEAK, STATUS 2026-12-12):** the shared ambience system, Dock Nine, Cinder and the Broken Armada pilots, clues M1 to M3, speaking portraits for Mara, Brrk and PIP. Owner: play Dock Nine, the Foundry Exchange and the Armada in Play v74 and read the port board and radio; look at `docs/testing/evidence/m7-world-speak/talk-frames@4x.png`.
