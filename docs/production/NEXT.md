@@ -2,6 +2,13 @@
 
 Bounded tasks in priority order. The phase order above these tickets is in `docs/production/ROADMAP.md` (stocktake 2026-11-30).
 
+## Living world (owner 2026-12-12, Living World Bible 2.0): three pilots built, candidate
+
+- **Built (M7-WORLD-01 to 04 and SPEAK, STATUS 2026-12-12):** the shared ambience system, Dock Nine, Cinder and the Broken Armada pilots, clues M1 to M3, speaking portraits for Mara, Brrk and PIP. Owner: play Dock Nine, the Foundry Exchange and the Armada in Play v74 and read the port board and radio; look at `docs/testing/evidence/m7-world-speak/talk-frames@4x.png`.
+- **Next (phase D, one ticket per group):** location cards and lines for the Freeport, the Ninth and Glass Shoal; Crossing Customs and Helix Gate; Ore Crown and Crown Watch; Pale and Procession Watch; Farwatch, the Nursery and the Silent Vault; Shale Belt, Ember Ring and the Slag Fields' depth. Wire the drafted station hails as text on the same board and radio.
+- **Next (phase C):** talk frames for the remaining voiced cast (Kade, Ivo, Sorrel, Tikk, Quill first); clues for chapters 4 to 6 per `docs/design/living-world/CAMPAIGN_MAP.md`. Chapters 7 and 8 wait for the owner.
+- **Open, lead chose (owner may overrule):** Meridian's age (C1: the people are ancient, the automated works ran until the gates failed decades ago); ambient lines stay text-only; old saves past the home claim skip M1; Tikk's clue line stays text until his next voice batch; Brrk moves mandibles only; the evidence wrecks get no close-up art.
+
 ## Quality passes ("triple A standards", owner 2026-11-28)
 
 Done: sound (synthesised prototype cues, music layers, mixer, measured levels); game feel (shake, flashes, explosions, HUD pulses, Reduce motion). Done: balance harness and findings (`docs/balance/FINDINGS.md`); accessibility (text size, ore legend) and a frame-time baseline in the busiest scenes (`docs/testing/evidence/performance.md`). Next once the owner decides the retune: apply it and rerun `npm run balance`; then device performance runs (needs phones).
