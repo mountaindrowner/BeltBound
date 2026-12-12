@@ -1,6 +1,8 @@
 import type { Content, MonitorThemeDef } from '../domain/content-types.ts';
 import type { GameState } from '../domain/state.ts';
 import { h } from './dom.ts';
+import { LEVER_HOLD_MS, LEVER_TRAVEL_PX } from './lever-pull.ts';
+import { leverDown } from './monitor-controls.ts';
 import './monitor.css';
 
 /**
@@ -15,7 +17,8 @@ import './monitor.css';
  * Every effect is CSS (src/ui/menus.css, "Monitor"): the glass, scanlines, flicker and the boot overlay sit in one
  * persistent layer above the sheet with `pointer-events: none`, so the sheet is usable from its first frame while the
  * boot plays, and nothing runs per frame in JS (one timer ends the boot or the close). The close plays on a blank
- * "ghost" of the screen outside #panel, which carries no ids, data attributes or text, so nothing can find or tap it.
+ * "ghost" of the screen outside #panel, which carries no ids or text, so nothing can find or tap it (after an undock by the
+ * lever it shows only the lever's art, handle down, where the lever was; M7-PHYS-03-STAMP).
  * `body[data-monitor-fx]` is "boot" or "close" while either plays (the QA harness waits for it before a picture).
  */
 
@@ -92,6 +95,11 @@ export class MonitorScreen {
   private shown: MonitorThemeDef | null = null;
   private bootTimer: number | null = null;
   private closeTimer: number | null = null;
+  /**
+   * The Undock lever just caught (M7-PHYS-03-STAMP): where its art was, how it is drawn, and whether it already
+   * travelled under the finger. The close that follows draws it down in place on the ghost, with a flicker.
+   */
+  private lever: { readonly at: DOMRect; readonly zoom: number; readonly flicker: boolean; readonly clunk: boolean } | null = null;
 
   constructor(root: HTMLElement) {
     this.root = root;
@@ -125,9 +133,44 @@ export class MonitorScreen {
     applyTheme(this.ghost, t);
     Object.assign(this.ghost.style, { left: `${r.left - stage.left}px`, top: `${r.top - stage.top}px`, width: `${r.width}px`, height: `${r.height}px` });
     this.ghost.dataset['close'] = t.close.style;
+    const held = this.placeLever(r) ? LEVER_HOLD_MS : 0;
     this.ghost.hidden = false;
     document.body.dataset['monitorFx'] = 'close';
-    this.closeTimer = window.setTimeout(() => this.endClose(), t.close.ms);
+    this.closeTimer = window.setTimeout(() => this.endClose(), t.close.ms + held);
+  }
+
+  /**
+   * The Undock lever caught (M7-PHYS-03-STAMP): `at` is its art's box, `zoom` its art scale (2 on a large PC screen),
+   * `flicker` false under Reduce motion or with screen effects off, `clunk` false when a drag already brought it down.
+   * Used by the next close only; `clearLever` drops it when the undock was refused.
+   */
+  leverCaught(at: DOMRect, zoom: number, flicker: boolean, clunk: boolean): void {
+    this.lever = { at, zoom, flicker, clunk };
+  }
+
+  clearLever(): void {
+    this.lever = null;
+  }
+
+  /**
+   * The caught lever, handle down, at its place on the ghost (`frame` is the sheet's box, which the ghost covers); true
+   * when there is one, and the close then waits LEVER_HOLD_MS on the lit screen so the clunk is seen (menus.css).
+   */
+  private placeLever(frame: DOMRect): boolean {
+    this.ghost.querySelector(':scope > .mon-ghost-lever')?.remove();
+    delete this.ghost.dataset['lever'];
+    const lever = this.lever;
+    this.lever = null;
+    if (lever === null) return false;
+    const border = getComputedStyle(this.ghost);
+    const art = leverDown(LEVER_TRAVEL_PX);
+    if (lever.zoom !== 1) art.style.zoom = String(lever.zoom);
+    const node = h('span', { class: lever.clunk ? 'mon-ghost-lever clunk' : 'mon-ghost-lever' }, art);
+    node.style.left = `${Math.round(lever.at.left - frame.left - parseFloat(border.borderLeftWidth))}px`;
+    node.style.top = `${Math.round(lever.at.top - frame.top - parseFloat(border.borderTopWidth))}px`;
+    this.ghost.append(node);
+    this.ghost.dataset['lever'] = lever.flicker ? 'flicker' : 'still';
+    return true;
   }
 
   /**
@@ -170,6 +213,8 @@ export class MonitorScreen {
     this.closeTimer = null;
     this.ghost.hidden = true;
     delete this.ghost.dataset['close'];
+    delete this.ghost.dataset['lever'];
+    this.ghost.querySelector(':scope > .mon-ghost-lever')?.remove();
     if (document.body.dataset['monitorFx'] === 'close') delete document.body.dataset['monitorFx'];
   }
 }

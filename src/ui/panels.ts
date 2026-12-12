@@ -15,6 +15,11 @@ import { portraitFull, type PortraitBook } from './portraits.ts';
 import { pageNode, richText } from './rich-text.ts';
 import { frame, ico, twoPane, type TabItem } from './sheet.ts';
 import { stationBody, type StationTab } from './station.ts';
+import { stampWords } from '../application/stamp-words.ts';
+import { cueForControl } from '../audio/routing.ts';
+import { leverPose, UNDOCK_COMMAND } from './lever-pull.ts';
+import { fitLever, inkOn } from './monitor-controls.ts';
+import { stampCommand, stampCueDelay, StampBook, type StampedCommand } from './stamp-book.ts';
 
 /** A command's result as the panels read it. */
 export interface CommandResultLike {
@@ -67,7 +72,12 @@ export interface MenuActions {
   readonly speak: (voice: string | null, ahead: readonly string[]) => void;
   /** The translator being smacked into life: its clunk (presentation only; the panel shakes itself). */
   readonly smack: () => void;
+  /** The station terminal's hand controls (M7-PHYS-03-STAMP): play a control's cue (`ui.stamp`, `ui.lever`). Presentation only. */
+  readonly controlCue: (cue: string) => void;
 }
+
+/** What the game's dispatch takes (a command without its id). */
+type CommandBody = Parameters<Game['dispatch']>[0];
 
 /** Where the menu system is (M5-UI-02): the ship menu hub, a station's or colony's bottom-nav screens, or a conversation. */
 export type Open =
@@ -110,6 +120,16 @@ export interface PanelHost {
   sprite(id: string): RegistrySprite | null;
   /** The Workshop's last fit, for its Undo (cleared on leaving the Workshop). */
   lastFit: { readonly slot: string; readonly previous: string | null; readonly fitted: string } | null;
+  /** The rubber stamp's ink on this page (M7-PHYS-03-STAMP), wiped when the page changes. */
+  readonly stamps: StampBook;
+  /**
+   * A stamped button (M7-PHYS-03-STAMP): send its command, exactly as the plain button did; `then` sees the result (as
+   * the old code did between dispatch and report); the row is inked and the stamp thunks only if it went through; then
+   * the result is reported and the page redrawn like `run`.
+   */
+  stamp<C extends CommandBody>(s: StampedCommand<C>, then?: (result: CommandResultLike) => void): void;
+  /** Draw a row's ink (if it has any) on `el`, returned. */
+  ink<T extends HTMLElement>(el: T, key: string): T;
 }
 
 /** How long each warm-up frame of a glitching translator line shows before the next (M5-VOICE-01). */
@@ -161,6 +181,9 @@ export class Panels implements PanelHost {
   showDetail = false;
   readonly mem = new Map<string, string>();
   lastFit: PanelHost['lastFit'] = null;
+  readonly stamps = new StampBook();
+  /** The system's Reduce motion, asked once (M7-PHYS-03-STAMP). */
+  private reduceQuery: MediaQueryList | null = null;
   private pressing = false;
   private afterRender: (() => void)[] = [];
   /** The hub's last tab (masterplan §06.2: restore position when returning). */
@@ -360,6 +383,45 @@ export class Panels implements PanelHost {
     this.sync();
   }
 
+  stamp<C extends CommandBody>(s: StampedCommand<C>, then?: (result: CommandResultLike) => void): void {
+    const still = this.still();
+    const { result, mark } = stampCommand(this.stamps, s, (c) => this.game.dispatch(c), (kind) => stampWords(this.game.content, this.game.state, kind), performance.now());
+    then?.(result);
+    if (mark !== null) {
+      const cue = cueForControl('stamp');
+      const delay = stampCueDelay(still);
+      if (delay === 0) this.menu.controlCue(cue);
+      else window.setTimeout(() => this.menu.controlCue(cue), delay);
+    }
+    this.run(result);
+  }
+
+  ink<T extends HTMLElement>(el: T, key: string): T {
+    const marks = this.stamps.on(key);
+    return marks.length === 0 ? el : inkOn(el, marks, performance.now(), this.still());
+  }
+
+  /** Reduce motion: the game's setting or the system's. */
+  private still(): boolean {
+    this.reduceQuery ??= window.matchMedia('(prefers-reduced-motion: reduce)');
+    return this.menu.reducedMotion() || this.reduceQuery.matches;
+  }
+
+  /**
+   * The Undock lever caught (M7-PHYS-03-STAMP): it clunks, the next close draws it down where it was and flickers the
+   * screen, and the same Undock as the plain button is sent. A refusal leaves the lever up and says why, as before.
+   */
+  private pullLever(button: HTMLElement): void {
+    const art = button.querySelector<HTMLElement>('.lever');
+    const box = art?.getBoundingClientRect();
+    const pose = leverPose(this.still() || document.body.classList.contains('screen-fx-off'));
+    if (box && box.width > 0) this.screen.leverCaught(box, Math.max(1, Math.round(box.width / 24)), pose.flicker, button.dataset['lever'] !== 'down' && !this.still());
+    this.menu.controlCue(cueForControl('lever'));
+    const result = this.game.dispatch(UNDOCK_COMMAND);
+    this.run(result);
+    this.screen.clearLever();
+  }
+
   rerender(): void {
     this.render();
   }
@@ -411,6 +473,8 @@ export class Panels implements PanelHost {
   }
 
   private render(): void {
+    // The stamp's ink lasts while this page is on screen (M7-PHYS-03-STAMP).
+    this.stamps.enter(JSON.stringify(this.open));
     const scrolls = [...this.root.querySelectorAll('.ld-list, .ld-detail, .scroll')].map((n) => n.scrollTop);
     this.screen.beforeRender(this.open.kind !== 'none');
     // Everything but the monitor's glass layer, which stays put so its animations run on through redraws.
@@ -474,7 +538,8 @@ export class Panels implements PanelHost {
     const expeditions = selectExpeditions(game.content, game.state).length > 0;
     const sanctum = this.dockedSanctum();
     const bottom: TabItem[] = stationTabs(sanctum, contracts, expeditions).map((t) => ({ id: t.id, icon: t.icon, label: t.label, selected: tab === t.tab, onClick: () => this.go({ kind: 'station', tab: t.tab }) }));
-    bottom.push({ id: 'btn-undock', icon: 'undock', label: 'Undock', selected: false, onClick: () => this.run(game.dispatch({ type: 'Undock' })) });
+    // Undock is a lever (M7-PHYS-03-STAMP): the same button, tap or keyboard as before; it can also be dragged down.
+    bottom.push({ id: 'btn-undock', icon: 'undock', label: 'Undock', selected: false, onClick: () => this.pullLever(sheet.querySelector<HTMLElement>('#btn-undock')!) });
     const page = stationBody(this, tab);
     const sheet = frame({
       label: sanctum ? 'Sigil sanctum' : 'Station',
@@ -486,6 +551,8 @@ export class Panels implements PanelHost {
       body: page.body,
       className: `station-frame st-${tab}`,
     });
+    const undock = sheet.querySelector<HTMLButtonElement>('#btn-undock');
+    if (undock) fitLever(undock, () => this.pullLever(undock));
     // The station's own interior behind the screen's body (M6-ART-WORLD), under a scrim; none when the art is missing.
     const backdrop = this.art.backdrop(game.state.dockedAt);
     const body = sheet.querySelector<HTMLElement>('.fr-body');

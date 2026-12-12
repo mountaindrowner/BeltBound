@@ -1,0 +1,90 @@
+{
+  "id": "icon.hud.lever.24",
+  "assetVersion": 1,
+  "kind": "icon",
+  "approval": "candidate",
+  "description": "Menu art 24x24, the Undock lever's housing (M7-PHYS-03-STAMP): a steel plate with a dark slot down its middle and a teal mark at the bottom detent; the handle is its own sprite (icon.hud.lever-handle.24) that slides down the slot. Drawn as a material mask, lit upper-left; candidate.",
+  "forward": "north",
+  "size": [
+    24,
+    24
+  ],
+  "pivot": [
+    12,
+    12
+  ],
+  "mirror": false,
+  "outline": {
+    "ramp": "space-navy",
+    "tone": 0
+  },
+  "legend": {
+    "H": {
+      "ramp": "steel",
+      "tone": 3,
+      "shade": "flat"
+    },
+    "A": {
+      "ramp": "steel",
+      "tone": 2,
+      "shade": "flat"
+    },
+    "B": {
+      "ramp": "steel",
+      "tone": 1,
+      "shade": "flat"
+    },
+    "C": {
+      "ramp": "steel",
+      "tone": 0,
+      "shade": "flat"
+    },
+    "L": {
+      "ramp": "space-navy",
+      "tone": 0,
+      "shade": "flat"
+    },
+    "D": {
+      "ramp": "space-navy",
+      "tone": 1,
+      "shade": "flat"
+    },
+    "M": {
+      "ramp": "space-navy",
+      "tone": 2,
+      "shade": "flat"
+    },
+    "G": {
+      "ramp": "coolant-teal",
+      "tone": 3,
+      "shade": "flat"
+    }
+  },
+  "rows": [
+    "........................",
+    "........................",
+    ".......HHHHHHHHHH.......",
+    ".......HAABBBBAAC.......",
+    ".......HA......AC.......",
+    ".......HB.LLLL.BC.......",
+    ".......HB.LDDM.BC.......",
+    ".......HB.LDDM.BC.......",
+    ".......HB.LDDM.BC.......",
+    ".......HB.LDDM.BC.......",
+    ".......HB.LDDM.BC.......",
+    ".......HB.LDDM.BC.......",
+    ".......HB.LDDM.BC.......",
+    ".......HB.LDDM.BC.......",
+    ".......HB.LDDM.BC.......",
+    ".......HB.LDDM.BC.......",
+    ".......HB.LDDM.BC.......",
+    ".......HB.LMMM.BC.......",
+    ".......HB.GGGG.BC.......",
+    ".......HA......AC.......",
+    ".......HAABBBBAAC.......",
+    ".......CCCCCCCCCC.......",
+    "........................",
+    "........................"
+  ],
+  "anchors": []
+}

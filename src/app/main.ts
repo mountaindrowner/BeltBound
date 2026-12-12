@@ -245,7 +245,9 @@ async function boot(): Promise<void> {
     (e) => {
       const target = e.target instanceof Element ? e.target.closest('button') : null;
       if (!target || target.disabled) return;
-      if (target.matches('[id$="-back"], #btn-resume, #btn-undock')) audio.cue('ui.back');
+      // Undock is a lever with its own clunk (M7-PHYS-03-STAMP, played by the panel).
+      if (target.id === 'btn-undock') return;
+      if (target.matches('[id$="-back"], #btn-resume')) audio.cue('ui.back');
       else if (target.matches('[role="tab"], #top-buttons button, #btn-standing, #btn-codex, #btn-sound, #btn-mute, [data-jobs], [data-target], [data-course], #btn-new-game')) audio.cue('ui.select');
     },
     { capture: true },
@@ -717,6 +719,8 @@ async function boot(): Promise<void> {
       smack: () => audio.cue('comms.translator-smack'),
       // The monitor's opening clatter (M6-UI-CRT-01): the theme names a UI cue (content/monitors.json).
       monitorCue: (cue) => audio.cue(cue),
+      // The station terminal's stamp and Undock lever (M7-PHYS-03-STAMP): `ui.stamp`, `ui.lever` (src/audio/routing.ts).
+      controlCue: (cue) => audio.cue(cue),
     },
     (text) => refused(text),
     {

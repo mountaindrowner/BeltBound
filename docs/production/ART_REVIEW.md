@@ -583,3 +583,20 @@ Paper: `docs/design/roster-early-mid-2026-12.md` §2 (Vow). Hand drawn (no Pixel
 | `life.hull.klykk.vow.*` (10 parts) | moves up to 3 px | candidate | steers with its arms: a turn swings both engine arms and pods to the outside of the turn a notch at a time (port arm first), now three notches at full lock (M7-ROSTER-03-VOW; two before) with no smear and no joint parting (the pods slide without stretching and their arm's end moves with them; the crack check finds at most 2 px in a held turn, the elbow's notch carried along, against 4 before); badly damaged a pod hangs a notch off its elbow with its arm sagging too, and a hit or rock scrape jolts arm and pod together; a hard brake ratchets both arms forward; in a fight the trident lifts and points at the threat (the `aim` cue); mining, the tines open and close and the centre tine jabs; idle, the tines tick in threes. Re-cut for the redraw | owner: pending |
 
 Seen at 1x and 4x while drawing and in the evidence. Known: the main gun (on `weapon-2`, at the core's centre) covers the lower half of the ward socket in game, as main guns sit on every hull's core; the ring does not cover the ward stone (`tools/art/main-mounts.ts`). After the M7-ROSTER-03-VOW redraw the crack check in `tools/qa/ship-life-sheet.ts` finds at most 2 px in any frame (5 px over all the moments, in the turns and vectoring): the small notches beside the elbow and the heat fins, carried along with the pod onto pixels that were hull at rest. No joint parts. The contacts that fly the Vow keep their collision radius (20 and 22) though the drawing grew (the hull's own is now 27).
+
+## The station terminal's stamp and Undock lever (M7-PHYS-03-STAMP, 2026-12-12)
+
+Menu art for proposal 3 of `docs/design/interactive-physicality-2026-12.md`: a rubber stamp that drops onto a sold good
+or a taken job, and the Undock button drawn as a lever. Tracked recipes compiled by `npm run art:compile` (provenance:
+the `icon.hud.stamp.` and `icon.hud.lever` records in `art/provenance/m0-local-generation.json`, original project work).
+The ink mark itself is CSS in the screen's own gold (`src/ui/menus.css`, "Stamp and lever"), whole pixels, no rotation.
+
+| Asset | Size | State | What it is | Review |
+| --- | --- | --- | --- | --- |
+| `icon.hud.stamp.24` | 24x24, drawn at 2x | candidate | the rubber stamp from the side: an ochre knob on a neck, a wide steel mount with a brass trim line, a red rubber pad; it falls 16 art px in four steps, presses one pixel, and lifts (260 ms, landing at 80 ms) | owner: pending |
+| `icon.hud.lever.24` | 24x24 | candidate | the lever's housing: a steel plate with a dark slot and a teal mark at the bottom detent, in place of the Undock icon in the station's bottom bar | owner: pending |
+| `icon.hud.lever-handle.24` | 24x24 | candidate | the lever's red grip on a steel stem; slides 11 whole art px down the slot (dragged, or slammed down on a tap on the closing screen) | owner: pending |
+
+Seen at 1x and 8x while drawing and in the running build at 844x390 (3 device pixels per CSS pixel), 1280x720 and
+1920x1080: `docs/testing/evidence/m7-phys-stamp/`. Known: at 1920x1080 the ink and the head keep their phone size (the
+rows do not grow there), so they read small beside the 2x icons.

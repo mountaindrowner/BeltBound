@@ -18,6 +18,7 @@ import type { SimResult, TrialFit } from '../domain/sim.ts';
 import { portraitFull, portraitSmall } from './portraits.ts';
 import { btn, confirmBtn, detailPane, facts, ico, listDetail, listHead, listRow, note, picBox, segmented, twoPane, type Fact, type IconName } from './sheet.ts';
 import { markSigil, sigilForModule } from './sigils.ts';
+import { acceptStamp, contractRow, SELL_ALL_ROW, sellAllStamp, sellRow, sellStamp } from './stamp-book.ts';
 
 /**
  * The station screens on the bottom-nav frame (M5-UI-02): Market, Workshop, Hangar, Jobs, Expedition (where
@@ -28,6 +29,16 @@ import { markSigil, sigilForModule } from './sigils.ts';
 export type StationTab = 'trade' | 'workshop' | 'hangar' | 'contracts' | 'expedition' | 'people';
 
 const fmt = (n: number): string => n.toLocaleString('en-US');
+
+/**
+ * Where the detail replaces the list (a narrow screen, or the Largest text size), the stamp lands on the detail's title
+ * instead, so it is seen; side by side, the list row carries it alone (M7-PHYS-03-STAMP).
+ */
+function inkTitle(host: PanelHost, detail: HTMLElement, key: string): void {
+  if (twoPane()) return;
+  const head = detail.querySelector<HTMLElement>('.dt-head');
+  if (head) host.ink(head, key);
+}
 /** 'union-works' -> 'Union Works' */
 const maker = (id: string): string => id.split('-').map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
 
@@ -66,7 +77,8 @@ function marketPage(host: PanelHost): { body: HTMLElement; chips?: HTMLElement[]
   const focus = host.pick(keys);
   const hold: HTMLElement[] = [
     listHead(`YOUR HOLD ${cargo.used}/${cargo.capacity}`),
-    btn(view.sellEverythingUnits === 0 ? 'Nothing to sell' : `Sell all ore: ${view.sellEverythingUnits} for ${fmt(view.sellEverythingTotal)} Cr`, 'credits', () => host.run(game.dispatch({ type: 'SellAll', quoteVersion: view.quoteVersion })), { id: 'btn-sell-all', class: 'primary wide', disabled: view.sellEverythingUnits === 0 }),
+    // Selling stamps the manifest (M7-PHYS-03-STAMP): the same command, the ink only when it went through.
+    host.ink(btn(view.sellEverythingUnits === 0 ? 'Nothing to sell' : `Sell all ore: ${view.sellEverythingUnits} for ${fmt(view.sellEverythingTotal)} Cr`, 'credits', () => host.stamp(sellAllStamp(view.quoteVersion)), { id: 'btn-sell-all', class: 'primary wide', disabled: view.sellEverythingUnits === 0 }), SELL_ALL_ROW),
   ];
   // A rock in the jaws (M7-WORLDBREAKER-03): sold whole at this market's own Sell quote, its core's goods to the hold.
   const rock = rockSaleView(game.content, game.state);
@@ -82,7 +94,15 @@ function marketPage(host: PanelHost): { body: HTMLElement; chips?: HTMLElement[]
   if (cargo.items.length === 0) hold.push(note('The hold is empty.'));
   for (const i of cargo.items) {
     const r = rowOf(i.resource);
-    hold.push(listRow({ key: `sell:${i.resource}`, icon: i.icon as IconName, label: i.name, badge: String(i.units), lock: i.protected, dim: r === undefined, attrs: { 'data-hold': i.resource } }, focus === `sell:${i.resource}`, (k) => host.select(k)));
+    hold.push(host.ink(listRow({ key: `sell:${i.resource}`, icon: i.icon as IconName, label: i.name, badge: String(i.units), lock: i.protected, dim: r === undefined, attrs: { 'data-hold': i.resource } }, focus === `sell:${i.resource}`, (k) => host.select(k)), sellRow(i.resource)));
+  }
+  // A good sold to the last unit leaves its stamped line on the manifest until the page changes (decoration only: not a
+  // button, and hidden from screen readers, so the list reads exactly as before; the credits and hold say what changed).
+  for (const key of host.stamps.keys()) {
+    const resource = key.startsWith('sell:') ? key.slice('sell:'.length) : null;
+    if (resource === null || cargo.items.some((i) => i.resource === resource)) continue;
+    const name = game.content.resources.get(resource)?.name ?? resource;
+    hold.push(host.ink(h('div', { class: 'li dim li-receipt', 'aria-hidden': 'true', 'data-receipt': resource }, ico(resourceIcon(resource) as IconName), h('span', { class: 'grow' }, h('span', { class: 'li-label' }, name))), key));
   }
   const goods: HTMLElement[] = [listHead('FOR SALE')];
   for (const r of view.rows) goods.push(listRow({ key: `buy:${r.resource}`, icon: resourceIcon(r.resource) as IconName, label: r.name, sub: `stock ${r.stock}`, badge: `${fmt(r.unitBuy)} Cr`, attrs: { 'data-goods': r.resource } }, focus === `buy:${r.resource}`, (k) => host.select(k)));
@@ -107,8 +127,8 @@ function marketPage(host: PanelHost): { body: HTMLElement; chips?: HTMLElement[]
         body.push(segmented('Quantity', [{ key: 'one', text: '1', disabled: held < 1, attrs: { 'data-qty': 'one' } }, { key: 'all', text: `All ${held}`, attrs: { 'data-qty': 'all' } }], qty, (k) => { host.mem.set('market.sell', k); host.rerender(); }));
         action =
           qty === 'one'
-            ? btn(`Sell 1 · +${fmt(r.unitSell)}`, 'credits', () => host.run(game.dispatch({ type: 'Sell', resource, units: 1, quoteVersion: view.quoteVersion })), { 'data-sell-one': resource, disabled: held === 0 }, true)
-            : btn(held === 0 ? 'Sell' : `Sell ${held} · +${fmt(r.sellAllTotal)}`, 'credits', () => host.run(game.dispatch({ type: 'Sell', resource, units: held, quoteVersion: view.quoteVersion })), { 'data-sell': resource, disabled: held === 0 }, true);
+            ? btn(`Sell 1 · +${fmt(r.unitSell)}`, 'credits', () => host.stamp(sellStamp(resource, 1, view.quoteVersion)), { 'data-sell-one': resource, disabled: held === 0 }, true)
+            : btn(held === 0 ? 'Sell' : `Sell ${held} · +${fmt(r.sellAllTotal)}`, 'credits', () => host.stamp(sellStamp(resource, held, view.quoteVersion)), { 'data-sell': resource, disabled: held === 0 }, true);
       }
       const protectedNote = game.content.resources.get(resource)!.protected ? [{ icon: 'lock' as const, text: 'Protected: Sell all never takes it' }] : [];
       detail = detailPane({
@@ -119,6 +139,7 @@ function marketPage(host: PanelHost): { body: HTMLElement; chips?: HTMLElement[]
         body: [...body, facts([...protectedNote, ...known])],
         actions: [action],
       });
+      inkTitle(host, detail, sellRow(resource));
     } else if (r) {
       const qty = host.mem.get('market.buy') === 'fill' ? 'fill' : 'batch';
       const action =
@@ -606,7 +627,7 @@ function jobsPage(host: PanelHost): HTMLElement {
   }
   list.push(listHead(`YOURS ${view.accepted.length}`));
   if (view.accepted.length === 0) list.push(note('None yet. Take one from the board; they never expire.'));
-  for (const c of view.accepted) list.push(listRow({ key: `c:${c.id}`, icon: 'jobs', label: c.title, sub: c.progress, badge: c.blocked === null ? 'ready' : fmt(c.reward), badgeTone: c.blocked === null ? 'good' : null, attrs: { 'data-contract': c.id } }, focus === `c:${c.id}`, (k) => host.select(k)));
+  for (const c of view.accepted) list.push(host.ink(listRow({ key: `c:${c.id}`, icon: 'jobs', label: c.title, sub: c.progress, badge: c.blocked === null ? 'ready' : fmt(c.reward), badgeTone: c.blocked === null ? 'good' : null, attrs: { 'data-contract': c.id } }, focus === `c:${c.id}`, (k) => host.select(k)), contractRow(c.id)));
   list.push(h('div', { class: 'li-head' }, h('span', {}, `${view.station.toUpperCase()} BOARD · ${view.band} (${view.standing > 0 ? '+' : ''}${view.standing})`), view.amends === null ? null : btn(`Make amends · −${fmt(view.amends)}`, 'faction', () => host.run(game.dispatch({ type: 'MakeAmends' })), { id: 'btn-amends', disabled: view.amends > game.state.credits })));
   if (view.refusal) list.push(note(view.refusal, 'warn'));
   if (view.clause) list.push(note(view.clause, view.clause.startsWith('Favour clause') ? 'good' : ''));
@@ -622,9 +643,11 @@ function jobsPage(host: PanelHost): HTMLElement {
       btn(`Hand in · +${fmt(yours.reward)}`, 'credits', () => host.run(game.dispatch({ type: 'CompleteContract', contract: yours.id })), { 'data-complete': yours.id, disabled: yours.blocked !== null }, true),
       confirmBtn('Abandon', 'Confirm abandon', { 'data-abandon': yours.id }, () => host.run(game.dispatch({ type: 'AbandonContract', contract: yours.id })), 'close'),
     ]);
+    inkTitle(host, detail, contractRow(yours.id));
   } else if (offer) {
     detail = contract(offer, false, [
-      btn('Accept', 'objective', () => { const r = game.dispatch({ type: 'AcceptContract', contract: offer.id }); if (r.ok) host.setFocus(`c:${offer.id}`); host.run(r); }, { 'data-accept': offer.id, disabled: offer.blocked !== null }, true),
+      // Taking a job stamps it (M7-PHYS-03-STAMP): the same command; the ink follows the job to YOURS.
+      btn('Accept', 'objective', () => host.stamp(acceptStamp(offer.id), (r) => { if (r.ok) host.setFocus(`c:${offer.id}`); }), { 'data-accept': offer.id, disabled: offer.blocked !== null }, true),
       btn('Decline', 'close', () => host.run(game.dispatch({ type: 'DeclineContract', contract: offer.id })), { 'data-decline': offer.id }),
     ]);
   }

@@ -312,6 +312,24 @@ export const ROCK_SALE_CUE = 'mining.rock-sale';
 
 export const KILL_BOOM_CUE = 'combat.kill-boom';
 
+/**
+ * The station terminal's hand controls (M7-PHYS-03-STAMP, docs/design/interactive-physicality-2026-12.md §5 proposal 3):
+ * the rubber stamp's thunk as it lands on a sold good or a taken contract, and the Undock lever's heavy clunk as it
+ * catches. The panel plays them itself (src/ui/panels.ts), not from an event: a stamp lands only when its command went
+ * through, and the lever clunks on the pull. The ids are fixed: the haptics router keys on them. The event's own cue
+ * (`Sold`, `ContractAccepted`: the confirm; `Undocked`: the engines) still plays with them.
+ */
+export const STAMP_CUE = 'ui.stamp';
+export const LEVER_CUE = 'ui.lever';
+
+/** A physical control on the monitor. */
+export type MonitorControl = 'stamp' | 'lever';
+
+/** The cue a monitor control plays. */
+export function cueForControl(control: MonitorControl): string {
+  return control === 'stamp' ? STAMP_CUE : LEVER_CUE;
+}
+
 export function jumpCue(events: readonly GameEvent[]): string | null {
   if (!events.some((e) => e.type === 'SectorChanged')) return null;
   return events.some((e) => e.type === 'LaneJumped') ? null : 'ship.jump';
@@ -337,6 +355,9 @@ export const MIN_GAP_MS: Readonly<Record<string, number>> = {
   'combat.engaged': 2000,
   'industry.drone': 400,
   'ui.select': 60,
+  // A burst of fast sales stamps as fast as the finger: one thunk per landing, never two on one frame.
+  'ui.stamp': 50,
+  'ui.lever': 200,
   // Hostile hits arrive every tick a gun connects: an occasional shimmer or ricochet, not a buzz.
   'combat.shield-resist': 650,
   'combat.deflect': 450,
