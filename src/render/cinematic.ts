@@ -414,6 +414,8 @@ export class PixelCanvas {
   /** The film fit in use, or null (cover fit: not asked for, or the screen is too short for it). */
   film: FilmFit | null = null;
   private filmWanted = false;
+  /** The band the intro's text plate needs below the picture (CSS px; 0 = the default band). */
+  private filmBand = 0;
 
   constructor(canvas: HTMLCanvasElement, assets: CinematicAssets) {
     this.canvas = canvas;
@@ -424,6 +426,14 @@ export class PixelCanvas {
   }
 
   /** Ask for the film frame (true) or the cover fit (false); refits only when that changes. */
+  /** Ask for a taller band below the picture (the plate's measured height); refits only when it changes. */
+  setFilmBand(px: number): void {
+    const want = Math.max(0, Math.ceil(px));
+    if (want === this.filmBand) return;
+    this.filmBand = want;
+    if (this.filmWanted) this.resize();
+  }
+
   setFilm(on: boolean): void {
     if (on === this.filmWanted) return;
     this.filmWanted = on;
@@ -432,7 +442,7 @@ export class PixelCanvas {
 
   resize(): void {
     const dpr = window.devicePixelRatio || 1;
-    this.film = this.filmWanted ? filmFit(window.innerWidth, window.innerHeight, dpr) : null;
+    this.film = this.filmWanted ? filmFit(window.innerWidth, window.innerHeight, dpr, this.filmBand || undefined) : null;
     this.fit = this.film ?? coverFit(window.innerWidth, window.innerHeight, dpr);
     if (this.canvas.width !== this.fit.width) this.canvas.width = this.fit.width;
     if (this.canvas.height !== this.fit.height) this.canvas.height = this.fit.height;

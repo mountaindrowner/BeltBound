@@ -37,7 +37,11 @@ export interface FilmFit extends CoverFit {
  * browser bars). With a whole-number ratio this is the largest
  * whole CSS scale s (k = s x dpr): 1280x720 gives s = 2 (picture 960x540), 844x390 and 740x360 give s = 1.
  */
-export function filmFit(cssWidth: number, cssHeight: number, dpr: number): FilmFit | null {
+export function filmFit(cssWidth: number, cssHeight: number, dpr: number, bandMin: number = FILM_BAND_MIN): FilmFit | null {
+  // `bandMin`: the band the text plate needs (CSS px); the caller raises it when the player's text does not fit the
+  // default band, so the picture shrinks instead of the plate covering it (owner, 2026-12-13, iPhone screenshot).
+  const band = Math.max(FILM_BAND_MIN, bandMin);
+  const floor = Math.max(FILM_BAND_FLOOR, bandMin);
   const devW = Math.max(1, Math.floor(cssWidth * dpr));
   const devH = Math.max(1, Math.floor(cssHeight * dpr));
   // Owner, 2026-12-13, on a real phone: "It's still covering the whole image." A phone's landscape view loses height to
@@ -45,8 +49,8 @@ export function filmFit(cssWidth: number, cssHeight: number, dpr: number): FilmF
   // shrink below one CSS pixel per art pixel rather than fall back to the plate covering it. The ideal scale fills the
   // width or the height above the band; a whole number of device pixels is used when it gives at least 3/4 of that
   // size (crisp), otherwise the ideal itself (nearest-neighbour, very slightly uneven pixels, but never covered).
-  const ideal = Math.min(devW / FILM_ART.w, (devH - FILM_BAND_MIN * dpr) / FILM_ART.h);
-  const floorBand = (devH - FILM_BAND_FLOOR * dpr) / FILM_ART.h;
+  const ideal = Math.min(devW / FILM_ART.w, (devH - band * dpr) / FILM_ART.h);
+  const floorBand = (devH - floor * dpr) / FILM_ART.h;
   let k: number;
   if (ideal > 0 && Math.floor(ideal) >= 1 && Math.floor(ideal) >= ideal * 0.75) k = Math.floor(ideal);
   else if (ideal >= 0.25) k = Math.floor(ideal * 100) / 100;
@@ -60,8 +64,8 @@ export function filmFit(cssWidth: number, cssHeight: number, dpr: number): FilmF
   // In portrait the spare height is large: lift the picture and plate together towards the middle instead.
   const marginCss =
     cssHeight > cssWidth
-      ? Math.max(0, Math.min(leftover / 3, (leftover - 2 * FILM_BAND_MIN) / 2))
-      : Math.max(0, Math.min(FILM_MARGIN_MAX, (leftover - FILM_BAND_MIN) / 3));
+      ? Math.max(0, Math.min(leftover / 3, (leftover - 2 * band) / 2))
+      : Math.max(0, Math.min(FILM_MARGIN_MAX, (leftover - band) / 3));
   const x = Math.max(0, Math.floor((devW - FILM_ART.w * k) / (2 * k)));
   const y = Math.round(marginCss / css);
   const bandTop = (y + FILM_ART.h) * css;

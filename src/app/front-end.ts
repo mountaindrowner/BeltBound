@@ -257,7 +257,7 @@ export class FrontEnd {
    * phone) lifts the plate over the bottom of the picture rather than off the screen.
    */
   private fitPlate(): void {
-    const film = this.mode === 'intro' ? (this.pixel?.film ?? null) : null;
+    let film = this.mode === 'intro' ? (this.pixel?.film ?? null) : null;
     this.introEl.classList.toggle('film', film !== null);
     if (!film) {
       this.plate.style.removeProperty('top');
@@ -265,16 +265,26 @@ export class FrontEnd {
       return;
     }
     const s = this.introEl.style;
-    s.setProperty('--film-pic-w', `${film.pictureCss.width}px`);
-    s.setProperty('--film-band-top', `${film.band.top}px`);
-    const room = film.band.height - FILM_GAP_TOP - FILM_GAP_BOTTOM;
+    const gaps = FILM_GAP_TOP + FILM_GAP_BOTTOM;
     const base = parseFloat(getComputedStyle(this.introEl).fontSize) || 14;
     const key = `${window.innerWidth}x${window.innerHeight}@${window.devicePixelRatio || 1}/${base}`;
-    // Measured only while the plate is laid out (a hidden plate measures nothing).
-    if (key !== this.filmKey && !this.plate.hidden) {
+    // Measured only while the plate is laid out (a hidden plate measures nothing). Owner, 2026-12-13 (iPhone): the
+    // plate must never cover the picture. When the player's text does not fit the default band even at the smallest
+    // type, the band grows to the plate's height and the picture shrinks above it.
+    if (key !== this.filmKey && !this.plate.hidden && this.pixel) {
       this.filmKey = key;
-      this.fitFilmType(base, room);
+      this.pixel.setFilmBand(0);
+      const plain = this.pixel.film;
+      if (plain) {
+        s.setProperty('--film-pic-w', `${plain.pictureCss.width}px`);
+        const room = plain.band.height - gaps;
+        const need = this.fitFilmType(base, room);
+        if (need > room) this.pixel.setFilmBand(need + gaps);
+      }
+      film = this.pixel.film ?? film;
     }
+    s.setProperty('--film-pic-w', `${film.pictureCss.width}px`);
+    s.setProperty('--film-band-top', `${film.band.top}px`);
     const top = Math.round(Math.max(0, Math.min(film.band.top + FILM_GAP_TOP, window.innerHeight - FILM_GAP_BOTTOM - this.plate.offsetHeight)));
     this.plate.style.top = `${top}px`;
     // The progress dashes move off the picture's top-left corner onto the plate's kicker row, at its right end.
@@ -288,7 +298,7 @@ export class FrontEnd {
   }
 
   /** The largest type (half-pixel steps, from `base` to three quarters of it) at which every painted beat's plate fits `room`. */
-  private fitFilmType(base: number, room: number): void {
+  private fitFilmType(base: number, room: number): number {
     const s = this.introEl.style;
     const floor = PLATE_FLOOR * base;
     // Line height eases from 1.45 at the full size to 1.25 at the floor.
@@ -300,6 +310,7 @@ export class FrontEnd {
     const keep = [this.kicker.textContent, this.typed.textContent, this.rest.textContent] as const;
     const painted = INTRO_BEATS.filter((_, i) => this.paintedBeat(i));
     let chosen = floor;
+    let need = 0;
     for (let font = base; font >= floor - 1e-6; font -= 0.5) {
       set(font);
       let tallest = 0;
@@ -309,6 +320,7 @@ export class FrontEnd {
         this.rest.textContent = beat.text;
         tallest = Math.max(tallest, this.plate.offsetHeight);
       }
+      need = tallest;
       if (tallest <= room) {
         chosen = font;
         break;
@@ -316,6 +328,7 @@ export class FrontEnd {
     }
     set(chosen);
     [this.kicker.textContent, this.typed.textContent, this.rest.textContent] = keep;
+    return need;
   }
 
   private endBoot(): void {
