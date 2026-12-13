@@ -260,13 +260,15 @@
 
 /* The film frame (M7-INTRO-LAYOUT; src/render/film-fit.ts): the whole painting above, the plate in the band below it,
    as wide as the band allows (at least the picture's width, at most 1100 px). front-end.ts sets its top and fits its
-   type (--film-font, --film-lh) so the longest painted beat fits the band. */
+   type (--film-font, --film-lh) so the longest caption fits the band. */
 #intro.film #intro-plate {
   bottom: auto;
   top: calc(var(--film-band-top, 0px) + 4px);
   width: min(calc(100% - 2 * var(--pad-l)), max(var(--film-pic-w, 0px), 800px), 1100px);
   padding: 0.45em 0.95em 0.55em;
   font-size: var(--film-font, 1em);
+  /* One box size for every caption (owner, 2026-12-13): the tallest caption's height, measured in front-end.ts. */
+  min-height: var(--film-plate-h, 0px);
 }
 
 #intro.film .intro-kicker {

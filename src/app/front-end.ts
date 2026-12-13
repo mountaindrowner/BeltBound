@@ -4,7 +4,7 @@ import type { AssetRegistry } from '../render/asset-registry.ts';
 import { loadCinematicAssets, PixelCanvas, type CinematicAssets } from '../render/cinematic.ts';
 import { drawBeat, drawTitle, type Callout, type ReachChart } from '../render/intro-scenes.ts';
 import { afterStory, pilotNext, type PilotAction, type PilotStep } from '../render/pilot-script.ts';
-import { BOOT_MS, FADE_IN_MS, INTRO_BEATS, introSkip, introTap, introTick, introView, startIntro, textStartMs, type IntroState } from '../render/intro-script.ts';
+import { BOOT_MS, FADE_IN_MS, INTRO_BEATS, captionsOf, introSkip, introTap, introTick, introView, startIntro, textStartMs, type IntroState } from '../render/intro-script.ts';
 import { drawWordmark, WORDMARK_H, WORDMARK_W } from '../render/wordmark.ts';
 import { h } from '../ui/dom.ts';
 import { PC_LARGE, PC_XL } from '../ui/sheet.ts';
@@ -107,6 +107,7 @@ export class FrontEnd {
   private purpose: Purpose = 'new';
   private shownBeat = -1;
   private shownChars = -1;
+  private shownCaption = -1;
   private cuePlayed = -1;
   private chirped = -1;
   private handoffPlate = true;
@@ -252,9 +253,9 @@ export class FrontEnd {
 
   /**
    * The plate in the band under the picture: as wide as the band allows (at least the picture, at most 1100 px), its
-   * type fitted once per screen so the longest painted beat fits the band, from the player's text size down to three
-   * quarters of it (so the text-size setting still counts). What still does not fit (the largest text size on a short
-   * phone) lifts the plate over the bottom of the picture rather than off the screen.
+   * type fitted once per screen so the longest caption of a painted beat fits the band, from the player's text size
+   * down to three quarters of it (so the text-size setting still counts). What still does not fit grows the band, and
+   * the picture shrinks above it: the plate never covers the picture.
    */
   private fitPlate(): void {
     let film = this.mode === 'intro' ? (this.pixel?.film ?? null) : null;
@@ -278,8 +279,8 @@ export class FrontEnd {
       if (plain) {
         s.setProperty('--film-pic-w', `${plain.pictureCss.width}px`);
         const room = plain.band.height - gaps;
-        const need = this.fitFilmType(base, room);
-        if (need > room) this.pixel.setFilmBand(need + gaps);
+        // The band is the plate's own height: taller than the default grows it, shorter centres picture and plate.
+        this.pixel.setFilmBand(this.fitFilmType(base, room) + gaps);
       }
       film = this.pixel.film ?? film;
     }
@@ -297,7 +298,10 @@ export class FrontEnd {
     this.pips.style.top = `${Math.round(top + kickerMid - this.pips.offsetHeight / 2)}px`;
   }
 
-  /** The largest type (half-pixel steps, from `base` to three quarters of it) at which every painted beat's plate fits `room`. */
+  /**
+   * The largest type (half-pixel steps, from `base` to three quarters of it) at which every caption of every painted
+   * beat fits `room`. The plate is then held at the tallest caption's height, so the box keeps one size throughout.
+   */
   private fitFilmType(base: number, room: number): number {
     const s = this.introEl.style;
     const floor = PLATE_FLOOR * base;
@@ -309,6 +313,7 @@ export class FrontEnd {
     };
     const keep = [this.kicker.textContent, this.typed.textContent, this.rest.textContent] as const;
     const painted = INTRO_BEATS.filter((_, i) => this.paintedBeat(i));
+    s.removeProperty('--film-plate-h');
     let chosen = floor;
     let need = 0;
     for (let font = base; font >= floor - 1e-6; font -= 0.5) {
@@ -317,8 +322,10 @@ export class FrontEnd {
       for (const beat of painted) {
         this.kicker.textContent = beat.kicker;
         this.typed.textContent = '';
-        this.rest.textContent = beat.text;
-        tallest = Math.max(tallest, this.plate.offsetHeight);
+        for (const caption of captionsOf(beat.text)) {
+          this.rest.textContent = caption;
+          tallest = Math.max(tallest, this.plate.offsetHeight);
+        }
       }
       need = tallest;
       if (tallest <= room) {
@@ -327,6 +334,7 @@ export class FrontEnd {
       }
     }
     set(chosen);
+    s.setProperty('--film-plate-h', `${need}px`);
     [this.kicker.textContent, this.typed.textContent, this.rest.textContent] = keep;
     return need;
   }
@@ -477,7 +485,8 @@ export class FrontEnd {
     // Skipped: the default pilot (the Ship tab's Pilot card can change it later).
     // The hand-off: PIP's first line stays on screen as the game appears under it.
     const last = INTRO_BEATS.length - 1;
-    this.showBeatText(last, INTRO_BEATS[last]!.text.length);
+    const lastCaptions = captionsOf(INTRO_BEATS[last]!.text);
+    this.showBeatText(last, lastCaptions.length - 1, lastCaptions[lastCaptions.length - 1]!.length);
     this.bootLines.replaceChildren();
     this.callouts.replaceChildren();
     this.stamp.hidden = true;
@@ -724,7 +733,7 @@ export class FrontEnd {
         callouts = p.dissolve(morph.amount, (q) => drawBeat(q, beat.id, clock, this.chart, film));
       } else callouts = drawBeat(p, beat.id, clock, this.chart, film);
       if (view.cover > 0) p.dither(view.cover, '#080D19');
-      this.showBeatText(view.beat, view.chars);
+      this.showBeatText(view.beat, view.caption, view.chars);
       this.place(callouts);
       if (beat.cue && this.cuePlayed !== view.beat && view.elapsed >= beat.cueAt) {
         this.cuePlayed = view.beat;
@@ -781,6 +790,7 @@ export class FrontEnd {
   private enterBeat(index: number): void {
     this.shownBeat = index;
     this.shownChars = -1;
+    this.shownCaption = 0;
     const beat = INTRO_BEATS[index]!;
     this.host?.audio.frontEnd('story', beat.mood);
     this.kicker.textContent = beat.speaker ?? beat.kicker;
@@ -791,17 +801,19 @@ export class FrontEnd {
     this.callouts.replaceChildren();
     this.stamp.hidden = true;
     this.bootLines.replaceChildren();
-    // The plate holds the whole line from the start (the untyped rest invisible), so it is measured and framed now.
+    // The plate holds the whole caption from the start (the untyped rest invisible), so it is measured and framed now.
     this.typed.textContent = '';
-    this.rest.textContent = beat.text;
+    this.rest.textContent = captionsOf(beat.text)[0]!;
     this.frame();
   }
 
-  private showBeatText(index: number, chars: number): void {
+  /** One caption at a time (owner, 2026-12-13: "limited size text boxes with less text"), typed into its own space. */
+  private showBeatText(index: number, caption: number, chars: number): void {
     if (index !== this.shownBeat) this.enterBeat(index);
-    if (chars === this.shownChars) return;
+    if (chars === this.shownChars && caption === this.shownCaption) return;
     this.shownChars = chars;
-    const text = INTRO_BEATS[index]!.text;
+    this.shownCaption = caption;
+    const text = captionsOf(INTRO_BEATS[index]!.text)[caption] ?? '';
     this.typed.textContent = text.slice(0, chars);
     this.rest.textContent = text.slice(chars);
     this.plate.classList.toggle('show', chars > 0 || index < INTRO_BEATS.length - 1);

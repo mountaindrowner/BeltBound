@@ -425,8 +425,7 @@ export class PixelCanvas {
     this.resize();
   }
 
-  /** Ask for the film frame (true) or the cover fit (false); refits only when that changes. */
-  /** Ask for a taller band below the picture (the plate's measured height); refits only when it changes. */
+  /** Set the band below the picture to the plate's measured height (0: the default band); refits only when it changes. */
   setFilmBand(px: number): void {
     const want = Math.max(0, Math.ceil(px));
     if (want === this.filmBand) return;
@@ -434,6 +433,7 @@ export class PixelCanvas {
     if (this.filmWanted) this.resize();
   }
 
+  /** Ask for the film frame (true) or the cover fit (false); refits only when that changes. */
   setFilm(on: boolean): void {
     if (on === this.filmWanted) return;
     this.filmWanted = on;

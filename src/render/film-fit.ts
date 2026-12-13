@@ -37,11 +37,13 @@ export interface FilmFit extends CoverFit {
  * browser bars). With a whole-number ratio this is the largest
  * whole CSS scale s (k = s x dpr): 1280x720 gives s = 2 (picture 960x540), 844x390 and 740x360 give s = 1.
  */
-export function filmFit(cssWidth: number, cssHeight: number, dpr: number, bandMin: number = FILM_BAND_MIN): FilmFit | null {
-  // `bandMin`: the band the text plate needs (CSS px); the caller raises it when the player's text does not fit the
-  // default band, so the picture shrinks instead of the plate covering it (owner, 2026-12-13, iPhone screenshot).
-  const band = Math.max(FILM_BAND_MIN, bandMin);
-  const floor = Math.max(FILM_BAND_FLOOR, bandMin);
+export function filmFit(cssWidth: number, cssHeight: number, dpr: number, bandMin?: number): FilmFit | null {
+  // `bandMin`: the band the text plate needs (CSS px), measured by the caller. A plate taller than the default band
+  // makes the picture shrink instead of the plate covering it (owner, 2026-12-13, iPhone screenshot); a shorter one
+  // (the one-caption plate, owner 2026-12-13: "limited size text boxes") lets the picture and plate sit centred together.
+  const measured = bandMin !== undefined;
+  const band = measured ? Math.max(40, bandMin) : FILM_BAND_MIN;
+  const floor = Math.max(FILM_BAND_FLOOR, band);
   const devW = Math.max(1, Math.floor(cssWidth * dpr));
   const devH = Math.max(1, Math.floor(cssHeight * dpr));
   // Owner, 2026-12-13, on a real phone: "It's still covering the whole image." A phone's landscape view loses height to
@@ -65,7 +67,9 @@ export function filmFit(cssWidth: number, cssHeight: number, dpr: number, bandMi
   const marginCss =
     cssHeight > cssWidth
       ? Math.max(0, Math.min(leftover / 3, (leftover - 2 * band) / 2))
-      : Math.max(0, Math.min(FILM_MARGIN_MAX, (leftover - band) / 3));
+      : measured
+        ? Math.max(0, (leftover - band) / 2)
+        : Math.max(0, Math.min(FILM_MARGIN_MAX, (leftover - band) / 3));
   const x = Math.max(0, Math.floor((devW - FILM_ART.w * k) / (2 * k)));
   const y = Math.round(marginCss / css);
   const bandTop = (y + FILM_ART.h) * css;

@@ -1608,3 +1608,8 @@ Owner, shown the M7-ART-02 sheet: "I love the right side more. I'd love it if th
 
 - The four right-hand alternates go into the intro as candidates (picks kept, unused). Nothing approved.
 - Each painting gets a few slow, subtle moving parts (glows, smoke, sparks, shimmer, twinkling lights, a small drift), drawn in code over the still painting and measured on its pixels. Reduce motion keeps them still. Lead's reading: this is for the four new paintings; the five older slides can get the same treatment later if the owner wants it.
+
+## 2026-12-13 — Intro text as subtitles: one caption at a time in a fixed box
+- Owner: "How can we improve this / Maybe limited size text boxes with less text?"
+- Chosen: one caption on screen at a time in a box of one fixed size, rather than cutting words. The house rule (lay long text out instead of cutting it) still holds, and the box now shows less text at once. Lines over 16 words split at sentence ends or a colon; no beat text changed.
+- Owner may overrule: if fewer words overall are wanted, the longest montage beats (first contact, the neighbours) are the ones to trim, through a narrative-writing pass.
