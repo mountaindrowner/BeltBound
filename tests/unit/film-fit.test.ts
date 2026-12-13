@@ -49,16 +49,31 @@ describe('filmFit', () => {
     }
   });
 
-  it('frames short screens with the floor band, and gives up (the cover fit) below it or in portrait', () => {
+  it('frames short screens with the floor band', () => {
     const tight = filmFit(640, 340, 1)!;
-    expect(tight.cssScale).toBe(1);
-    expect(tight.band.height).toBe(70);
+    expect(tight.cssScale).toBeLessThanOrEqual(1);
     expect(tight.band.height).toBeGreaterThanOrEqual(FILM_BAND_FLOOR);
-    expect(filmFit(640, 330, 1)).not.toBeNull();
-    expect(filmFit(640, 329, 1)).toBeNull();
-    expect(filmFit(640, 320, 2)).toBeNull();
-    expect(filmFit(390, 844, 3)).toBeNull();
-    expect(filmFit(479, 400, 1)).toBeNull();
+  });
+
+  // Owner, 2026-12-13, on a real phone: "It's still covering the whole image." Browser bars leave a landscape phone
+  // under 330 CSS px tall, and portrait is narrower than the picture: the picture shrinks, the plate never covers it.
+  it('never falls back to covering the picture on real phone views (browser bars, portrait, small screens)', () => {
+    for (const [w, h, dpr] of [[844, 300, 3], [844, 280, 3], [800, 300, 2.625], [640, 320, 2], [640, 329, 1], [740, 260, 2], [390, 844, 3], [412, 915, 2.625], [360, 640, 2], [479, 400, 1], [568, 250, 2]] as const) {
+      const at = `${w}x${h}@${dpr}`;
+      const f = filmFit(w, h, dpr);
+      expect(f, at).not.toBeNull();
+      expect(f!.pictureCss.left, at).toBeGreaterThanOrEqual(0);
+      expect(f!.pictureCss.left + f!.pictureCss.width, at).toBeLessThanOrEqual(w + 1e-6);
+      expect(f!.band.top, at).toBeGreaterThanOrEqual(f!.pictureCss.top + f!.pictureCss.height - 1e-6);
+      expect(f!.band.height, at).toBeGreaterThanOrEqual(FILM_BAND_FLOOR);
+      // Never smaller than it must be: the picture fills the width or the height above the band to at least 3/4.
+      const ideal = Math.min(w / FILM_ART.w, (h - 90) / FILM_ART.h);
+      expect(f!.cssScale, at).toBeGreaterThanOrEqual(ideal * 0.75 - 1e-6);
+    }
+    // A phone in portrait gets its picture across the width, lifted towards the middle.
+    const portrait = filmFit(390, 844, 3)!;
+    expect(portrait.pictureCss.width).toBeGreaterThan(300);
+    expect(portrait.pictureCss.top).toBeGreaterThan(100);
   });
 
   it('always shows the whole picture on screen, centred, in whole logical pixels, with the canvas covering the screen', () => {

@@ -33,29 +33,36 @@ export interface FilmFit extends CoverFit {
  * The film fit for a screen of `cssWidth` x `cssHeight` CSS px at `dpr` device pixels per CSS pixel. The scale `k`
  * (device pixels per art pixel) is the largest whole number, at least the device pixel ratio rounded (about one CSS
  * pixel per art pixel), with 480k across the screen and 270k plus `FILM_BAND_MIN` CSS px down it; failing that, the
- * smallest such scale with `FILM_BAND_FLOOR`; failing that, `null`. With a whole-number ratio this is the largest
+ * smallest such scale with `FILM_BAND_FLOOR`; below one CSS pixel per art pixel when the screen needs it (phones with
+ * browser bars). With a whole-number ratio this is the largest
  * whole CSS scale s (k = s x dpr): 1280x720 gives s = 2 (picture 960x540), 844x390 and 740x360 give s = 1.
  */
 export function filmFit(cssWidth: number, cssHeight: number, dpr: number): FilmFit | null {
   const devW = Math.max(1, Math.floor(cssWidth * dpr));
   const devH = Math.max(1, Math.floor(cssHeight * dpr));
-  const kMin = Math.max(1, Math.round(dpr));
-  const kMax = Math.floor(devW / FILM_ART.w);
-  let k = 0;
-  for (let s = kMax; s >= kMin; s--)
-    if (FILM_ART.h * s + FILM_BAND_MIN * dpr <= devH) {
-      k = s;
-      break;
-    }
-  if (k === 0 && kMax >= kMin && FILM_ART.h * kMin + FILM_BAND_FLOOR * dpr <= devH) k = kMin;
-  if (k === 0) return null;
+  // Owner, 2026-12-13, on a real phone: "It's still covering the whole image." A phone's landscape view loses height to
+  // the browser bars (often under 330 CSS px) and a portrait view is narrower than the picture, so the picture may now
+  // shrink below one CSS pixel per art pixel rather than fall back to the plate covering it. The ideal scale fills the
+  // width or the height above the band; a whole number of device pixels is used when it gives at least 3/4 of that
+  // size (crisp), otherwise the ideal itself (nearest-neighbour, very slightly uneven pixels, but never covered).
+  const ideal = Math.min(devW / FILM_ART.w, (devH - FILM_BAND_MIN * dpr) / FILM_ART.h);
+  const floorBand = (devH - FILM_BAND_FLOOR * dpr) / FILM_ART.h;
+  let k: number;
+  if (ideal > 0 && Math.floor(ideal) >= 1 && Math.floor(ideal) >= ideal * 0.75) k = Math.floor(ideal);
+  else if (ideal >= 0.25) k = Math.floor(ideal * 100) / 100;
+  else if (Math.min(devW / FILM_ART.w, floorBand) >= 0.25) k = Math.floor(Math.min(devW / FILM_ART.w, floorBand) * 100) / 100;
+  else return null;
   const css = k / dpr;
   const width = Math.ceil(devW / k);
   const height = Math.ceil(devH / k);
   // The picture is centred across in whole logical pixels, and sits a small margin from the top (none on a tight band).
   const leftover = cssHeight - FILM_ART.h * css;
-  const marginCss = Math.max(0, Math.min(FILM_MARGIN_MAX, (leftover - FILM_BAND_MIN) / 3));
-  const x = Math.floor((devW - FILM_ART.w * k) / (2 * k));
+  // In portrait the spare height is large: lift the picture and plate together towards the middle instead.
+  const marginCss =
+    cssHeight > cssWidth
+      ? Math.max(0, Math.min(leftover / 3, (leftover - 2 * FILM_BAND_MIN) / 2))
+      : Math.max(0, Math.min(FILM_MARGIN_MAX, (leftover - FILM_BAND_MIN) / 3));
+  const x = Math.max(0, Math.floor((devW - FILM_ART.w * k) / (2 * k)));
   const y = Math.round(marginCss / css);
   const bandTop = (y + FILM_ART.h) * css;
   return {
