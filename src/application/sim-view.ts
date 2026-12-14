@@ -150,13 +150,14 @@ export function sinceLast(now: SimResult, before: SimResult | null): string | nu
 }
 
 /**
- * Accuracy with no rolled shots: a gun that fires shots (src/domain/combat.ts: cadence over one tick, not a missile)
- * never fired, or every gun is a beam or a missile rack, which land without a roll.
+ * Accuracy with no rolled shots: a gun that fires shots (src/domain/combat.ts: every gun but a missile rack; the plasma
+ * lance too since M7-COMBAT-PROJECTILES, one bolt a beat) never fired, or every gun is a missile rack, which lands
+ * without a roll.
  */
 function noShots(content: Content, result: SimResult): string {
   const weapons = result.guns.map((g) => content.modules.get(g.module)?.effects.weapon);
-  if (weapons.some((w) => w !== undefined && w.missile === null && w.cadenceTicks > 1)) return 'No shots fired';
-  return weapons.some((w) => w?.missile != null) ? 'Beams and missiles: no shots to miss' : 'Beams only: no shots to miss';
+  if (weapons.some((w) => w !== undefined && w.missile === null)) return 'No shots fired';
+  return 'Missiles only: no shots to miss';
 }
 
 /** The card for a finished round, with Buy & fit for a trial module when the Workshop offers it here. */

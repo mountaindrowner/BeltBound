@@ -59,7 +59,7 @@ export interface GunBearing {
 export function gunBearings(content: Content, stats: ShipStats, ship: { readonly x: number; readonly y: number; readonly heading: number }, tx: number, ty: number, distance: number): GunBearing[] {
   void content;
   const bearing = relativeBearing(ship.heading, ship.x, ship.y, tx, ty);
-  return stats.weapons.map((w) => ({ weapon: w, mount: w.mount, inRange: distance <= w.def.range, inArc: arcsContain(w.arcs, bearing), aim: aimWithin(w.arcs, bearing) }));
+  return stats.weapons.map((w) => ({ weapon: w, mount: w.mount, inRange: distance <= w.reach, inArc: arcsContain(w.arcs, bearing), aim: aimWithin(w.arcs, bearing) }));
 }
 
 /** The guns that can fire on the target now: in reach and in arc (slot order). */

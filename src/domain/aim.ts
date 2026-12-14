@@ -260,12 +260,12 @@ export function manualGuns(content: Content, state: Pick<GameState, 'ship' | 'en
     const mode = gunFireMode(state.fireModes, weapon, mainArmed);
     if (mode === 'auto') {
       const bears = auto !== null && arcsContain(weapon.arcs, autoBearing);
-      const target = auto !== null && autoDistance <= weapon.def.range ? auto : null;
+      const target = auto !== null && autoDistance <= weapon.reach ? auto : null;
       return { weapon, index, group, mode, held: false, bears, target, firing: flying && bears && target !== null };
     }
     const held = aim.held.includes(group);
     const bears = arcsContain(weapon.arcs, bearing);
-    const target = aimed !== null && distance <= weapon.def.range ? aimed : null;
+    const target = aimed !== null && distance <= weapon.reach ? aimed : null;
     const firing = held && bears && flying && (weapon.def.missile === null || target !== null);
     return { weapon, index, group, mode, held, bears, target, firing };
   });

@@ -1,0 +1,129 @@
+scene battery: guns weapon-1 autocannon, weapon-4 pulse-laser, weapon-5 ion-cannon, main-1 railgun; bearing on the lead at 150: autocannon, pulse-laser, ion-cannon, railgun
+scene lance: guns weapon-1 plasma-lance, weapon-4 autocannon; bearing on the lead at 140: plasma-lance, autocannon
+scene long: guns main-1 railgun; bearing on the lead at 330: railgun
+scene hostile: guns weapon-1 autocannon; bearing on the lead at 130: autocannon
+phone-battery: Aim set to "All automatic"
+phone-battery: loaded at tick 10, firing true, target enemy.instance.80, aim null, docked null, dialogue none
+phone-battery-0.png: tick 11, shots ion-cannon 12->108 t1/18
+phone-battery-1.png: tick 18, shots ion-cannon 12->108 t8/18; pulse-laser 12->110 t5/12; autocannon 36->110 t3/10
+phone-battery-2.png: tick 24, shots ion-cannon 12->108 t14/18; pulse-laser 12->110 t11/12; autocannon 36->110 t9/10
+phone-battery-3.png: tick 30, shots autocannon (miss right) 36->131 t0/12
+phone-battery-4.png: tick 37, shots autocannon (miss right) 36->131 t7/12; pulse-laser (miss right) 12->125 t4/14; ion-cannon (miss left) 12->123 t3/20
+phone-battery-5.png: tick 44, shots autocannon (miss, past) 36->131 t14/12; pulse-laser (miss right) 12->125 t11/14; ion-cannon (miss left) 12->123 t10/20; railgun 5->102 t5/8
+phone-battery-6.png: tick 51, shots autocannon (miss, past) 36->131 t21/12; pulse-laser (miss, past) 12->125 t18/14; ion-cannon (miss left) 12->123 t17/20; autocannon 36->100 t6/9
+phone-battery-7.png: tick 62, shots ion-cannon (miss, past) 12->123 t28/20; pulse-laser 12->97 t9/11; ion-cannon 12->94 t4/16; autocannon 36->96 t2/8
+phone-battery-8.png: tick 75, shots pulse-laser 12->108 t2/12; autocannon (miss left) 36->130 t0/13
+phone-battery-9.png: tick 86, shots autocannon (miss left) 36->130 t11/13; ion-cannon 12->115 t4/19
+phone-battery-10.png: tick 100, shots autocannon (miss, past) 36->130 t25/13; ion-cannon 12->115 t18/19
+phone-battery-11.png: tick 113, shots ion-cannon (miss, past) 12->115 t31/19
+phone-battery: end tick 552, lead gone, ship hull 190/170 shield
+phone-lance: Aim set to "All automatic"
+phone-lance: loaded at tick 8, firing true, target enemy.instance.80, aim null, docked null, dialogue none
+phone-lance-0.png: tick 9, shots autocannon 12->105 t1/14; plasma-lance 36->105 t0/12
+phone-lance-1.png: tick 16, shots autocannon 12->105 t8/14; plasma-lance 36->105 t7/12
+phone-lance-2.png: tick 23, shots plasma-lance (miss right) 36->129 t5/16; autocannon (miss right) 12->123 t0/17
+phone-lance-3.png: tick 28, shots plasma-lance (miss right) 36->129 t10/16; autocannon (miss right) 12->123 t5/17; plasma-lance 36->99 t1/11
+phone-lance-4.png: tick 34, shots plasma-lance (miss, past) 36->129 t16/16; autocannon (miss right) 12->123 t11/17; plasma-lance 36->99 t7/11
+phone-lance-5.png: tick 41, shots plasma-lance (miss, past) 36->129 t23/16; autocannon (miss, past) 12->123 t18/17; plasma-lance 36->97 t5/11; autocannon 12->96 t3/13
+phone-lance-6.png: tick 47, shots plasma-lance (miss, past) 36->129 t29/16; autocannon (miss, past) 12->123 t24/17; autocannon 12->96 t9/13; plasma-lance 36->95 t2/11
+phone-lance-7.png: tick 56, shots autocannon 12->93 t3/13; plasma-lance 36->94 t2/10
+phone-lance-8.png: tick 69, shots plasma-lance 36->92 t6/10; autocannon (miss right) 12->114 t1/15
+phone-lance-9.png: tick 81, shots autocannon (miss right) 12->114 t13/15; plasma-lance 36->91 t9/10; plasma-lance 36->90 t0/10
+phone-lance-10.png: tick 94, shots autocannon (miss, past) 12->114 t26/15; autocannon 12->99 t11/13; plasma-lance (miss left) 36->123 t4/16
+phone-lance-11.png: tick 109, shots autocannon (miss, past) 12->99 t26/13; plasma-lance (miss, past) 36->123 t19/16
+phone-lance: end tick 554, lead gone, ship hull 190/170 shield
+phone-long: Aim set to "All automatic"
+phone-long: loaded at tick 15, firing true, target enemy.instance.80, aim null, docked null, dialogue none
+phone-long-0.png: tick 17, shots none
+phone-long-1.png: tick 26, shots none
+phone-long-2.png: tick 34, shots none
+phone-long-3.png: tick 42, shots none
+phone-long-4.png: tick 51, shots none
+phone-long-5.png: tick 59, shots none
+phone-long-6.png: tick 67, shots railgun 5->251 t7/20
+phone-long-7.png: tick 75, shots railgun 5->251 t15/20
+phone-long-8.png: tick 83, shots none
+phone-long-9.png: tick 92, shots none
+phone-long-10.png: tick 100, shots none
+phone-long-11.png: tick 109, shots none
+phone-long: end tick 117, lead 72 hull at 247, ship hull 190/170 shield
+phone-hostile: Aim set to "All automatic"
+phone-hostile: loaded at tick 17, firing true, target enemy.instance.80, aim null, docked null, dialogue none
+phone-hostile-0.png: tick 19, shots autocannon 36->89 t4/9
+phone-hostile-1.png: tick 27, shots skirmisher 113->22 t0/14
+phone-hostile-2.png: tick 36, shots skirmisher 113->22 t9/14; autocannon (miss right) 36->121 t6/13; skirmisher 111->22 t0/14
+phone-hostile-3.png: tick 44, shots autocannon (miss, past) 36->121 t14/13; skirmisher 111->22 t8/14
+phone-hostile-4.png: tick 53, shots autocannon (miss, past) 36->121 t23/13; skirmisher 110->22 t8/14; autocannon 36->90 t8/12
+phone-hostile-5.png: tick 62, shots skirmisher (miss right) 109->28 t8/17; autocannon 36->90 t2/13
+phone-hostile-6.png: tick 72, shots skirmisher (miss, past) 109->28 t18/17; autocannon 36->90 t12/13; skirmisher 109->22 t9/14; skirmisher 109->22 t0/14
+phone-hostile-7.png: tick 82, shots skirmisher (miss, past) 109->28 t28/17; skirmisher 109->22 t10/14; skirmisher (miss left) 109->28 t1/17
+phone-hostile-8.png: tick 92, shots skirmisher (miss left) 109->28 t11/17; skirmisher 109->22 t2/14
+phone-hostile-9.png: tick 101, shots skirmisher (miss, past) 109->28 t20/17; skirmisher 109->22 t11/14
+phone-hostile-10.png: tick 111, shots skirmisher (miss, past) 109->28 t30/17
+phone-hostile-11.png: tick 120, shots none
+phone-hostile-miss.png: tick 285, a autocannon miss (right) 3 ticks past the hull; shots skirmisher (miss right) 108->28 t15/17; autocannon (miss, past) 36->100 t15/12; skirmisher 108->22 t6/13; autocannon 36->85 t0/8
+phone-hostile: end tick 292, lead 68 hull at 105, ship hull 190/120 shield
+pc-battery: Aim set to "All automatic"
+pc-battery: loaded at tick 12, firing true, target enemy.instance.80, aim null, docked null, dialogue none
+pc-battery-0.png: tick 14, shots ion-cannon 12->108 t4/18; pulse-laser 12->110 t1/12
+pc-battery-1.png: tick 20, shots ion-cannon 12->108 t10/18; pulse-laser 12->110 t7/12; autocannon 36->110 t5/10
+pc-battery-2.png: tick 27, shots ion-cannon 12->108 t17/18
+pc-battery-3.png: tick 34, shots autocannon (miss right) 36->131 t4/12; pulse-laser (miss right) 12->125 t1/14; ion-cannon (miss left) 12->123 t0/20
+pc-battery-4.png: tick 41, shots autocannon (miss right) 36->131 t11/12; pulse-laser (miss right) 12->125 t8/14; ion-cannon (miss left) 12->123 t7/20; railgun 5->102 t2/8
+pc-battery-5.png: tick 48, shots autocannon (miss, past) 36->131 t18/12; pulse-laser (miss, past) 12->125 t15/14; ion-cannon (miss left) 12->123 t14/20; autocannon 36->100 t3/9
+pc-battery-6.png: tick 54, shots autocannon (miss, past) 36->131 t24/12; pulse-laser (miss, past) 12->125 t21/14; ion-cannon (miss, past) 12->123 t20/20; pulse-laser 12->97 t1/11
+pc-battery-7.png: tick 62, shots ion-cannon (miss, past) 12->123 t28/20; pulse-laser 12->97 t9/11; ion-cannon 12->94 t4/16; autocannon 36->96 t2/8
+pc-battery-8.png: tick 70, shots ion-cannon (miss, past) 12->123 t36/20; ion-cannon 12->94 t12/16
+pc-battery-9.png: tick 78, shots pulse-laser 12->108 t5/12; autocannon (miss left) 36->130 t3/13
+pc-battery-10.png: tick 84, shots pulse-laser 12->108 t11/12; autocannon (miss left) 36->130 t9/13; ion-cannon 12->115 t2/19
+pc-battery-11.png: tick 92, shots autocannon (miss, past) 36->130 t17/13; ion-cannon 12->115 t10/19
+pc-battery-miss.png: tick 105, a ion-cannon miss (flown on) 4 ticks past the hull; shots ion-cannon (miss, past) 12->115 t23/19
+pc-battery: end tick 109, lead gone, ship hull 190/170 shield
+pc-lance: Aim set to "All automatic"
+pc-lance: loaded at tick 14, firing true, target enemy.instance.80, aim null, docked null, dialogue none
+pc-lance-0.png: tick 15, shots autocannon 12->105 t7/14; plasma-lance 36->105 t6/12
+pc-lance-1.png: tick 22, shots plasma-lance (miss right) 36->129 t4/16
+pc-lance-2.png: tick 29, shots plasma-lance (miss right) 36->129 t11/16; autocannon (miss right) 12->123 t6/17; plasma-lance 36->99 t2/11
+pc-lance-3.png: tick 36, shots plasma-lance (miss, past) 36->129 t18/16; autocannon (miss right) 12->123 t13/17; plasma-lance 36->99 t9/11; plasma-lance 36->97 t0/11
+pc-lance-4.png: tick 43, shots plasma-lance (miss, past) 36->129 t25/16; autocannon (miss, past) 12->123 t20/17; plasma-lance 36->97 t7/11; autocannon 12->96 t5/13
+pc-lance-5.png: tick 50, shots plasma-lance (miss, past) 36->129 t32/16; autocannon (miss, past) 12->123 t27/17; autocannon 12->96 t12/13; plasma-lance 36->95 t5/11
+pc-lance-6.png: tick 57, shots autocannon 12->93 t4/13; plasma-lance 36->94 t3/10
+pc-lance-7.png: tick 64, shots autocannon 12->93 t11/13; plasma-lance 36->92 t1/10
+pc-lance-8.png: tick 71, shots plasma-lance 36->92 t8/10; autocannon (miss right) 12->114 t3/15
+pc-lance-9.png: tick 79, shots autocannon (miss right) 12->114 t11/15; plasma-lance 36->91 t7/10
+pc-lance-10.png: tick 86, shots autocannon (miss, past) 12->114 t18/15; plasma-lance 36->90 t5/10; autocannon 12->99 t3/13
+pc-lance-11.png: tick 93, shots autocannon (miss, past) 12->114 t25/15; autocannon 12->99 t10/13; plasma-lance (miss left) 36->123 t3/16
+pc-lance-miss.png: tick 101, a autocannon miss (flown on) 5 ticks past the hull; shots autocannon (miss, past) 12->99 t18/13; plasma-lance (miss left) 36->123 t11/16
+pc-lance: end tick 106, lead gone, ship hull 190/170 shield
+pc-long: Aim set to "All automatic"
+pc-long: loaded at tick 11, firing true, target enemy.instance.80, aim null, docked null, dialogue none
+pc-long-0.png: tick 12, shots none
+pc-long-1.png: tick 19, shots none
+pc-long-2.png: tick 26, shots none
+pc-long-3.png: tick 34, shots none
+pc-long-4.png: tick 41, shots none
+pc-long-5.png: tick 48, shots none
+pc-long-6.png: tick 56, shots none
+pc-long-7.png: tick 64, shots railgun 5->251 t4/20
+pc-long-8.png: tick 72, shots railgun 5->251 t12/20
+pc-long-9.png: tick 79, shots railgun 5->251 t19/20
+pc-long-10.png: tick 88, shots none
+pc-long-11.png: tick 95, shots none
+pc-long: end tick 102, lead 72 hull at 258, ship hull 190/170 shield
+pc-hostile: Aim set to "All automatic"
+pc-hostile: loaded at tick 13, firing true, target enemy.instance.80, aim null, docked null, dialogue none
+pc-hostile-0.png: tick 15, shots autocannon 36->89 t0/9
+pc-hostile-1.png: tick 22, shots autocannon 36->89 t7/9
+pc-hostile-2.png: tick 30, shots skirmisher 113->22 t3/14; autocannon (miss right) 36->121 t0/13
+pc-hostile-3.png: tick 37, shots skirmisher 113->22 t10/14; autocannon (miss right) 36->121 t7/13; skirmisher 111->22 t1/14
+pc-hostile-4.png: tick 43, shots autocannon (miss, past) 36->121 t13/13; skirmisher 111->22 t7/14
+pc-hostile-5.png: tick 51, shots autocannon (miss, past) 36->121 t21/13; skirmisher 110->22 t6/14; autocannon 36->90 t6/12
+pc-hostile-6.png: tick 60, shots skirmisher (miss right) 109->28 t6/17; autocannon 36->90 t0/13
+pc-hostile-7.png: tick 67, shots skirmisher (miss right) 109->28 t13/17; autocannon 36->90 t7/13; skirmisher 109->22 t4/14
+pc-hostile-8.png: tick 75, shots skirmisher (miss, past) 109->28 t21/17; skirmisher 109->22 t12/14; skirmisher 109->22 t3/14
+pc-hostile-9.png: tick 82, shots skirmisher (miss, past) 109->28 t28/17; skirmisher 109->22 t10/14; skirmisher (miss left) 109->28 t1/17
+pc-hostile-10.png: tick 90, shots skirmisher (miss left) 109->28 t9/17; skirmisher 109->22 t0/14
+pc-hostile-11.png: tick 98, shots skirmisher (miss, past) 109->28 t17/17; skirmisher 109->22 t8/14
+pc-hostile-miss.png: tick 285, a autocannon miss (right) 3 ticks past the hull; shots skirmisher (miss right) 108->28 t15/17; autocannon (miss, past) 36->100 t15/12; skirmisher 108->22 t6/13; autocannon 36->85 t0/8
+pc-hostile: end tick 289, lead 68 hull at 105, ship hull 190/123 shield
+page errors: none

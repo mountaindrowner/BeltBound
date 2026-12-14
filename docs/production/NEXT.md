@@ -143,6 +143,13 @@ Done: sound (synthesised prototype cues, music layers, mixer, measured levels); 
 - The voiced raider lesson still says "Your guns fire on their own in range." A replacement ("Raider! Tap it, then hold [[FIRE]] to shoot.") waits for the owner's yes and a voice re-render (`narrative/passes/2026-12-09-hands-on-words.md`).
 - Not checked: a real phone (iOS Safari's own gestures), sound, the FIRE button's turret square at 1:1.
 
+## M7-COMBAT-PROJECTILES: slower, visible shots that fly far (owner 2026-12-13)
+
+- **Built, candidate (branch `m7-combat-projectiles`, STATUS 2026-12-13):** every gun shot flies in the simulation at its own speed, lands when it gets there, flies on to 1.4x its range when it misses, and loses damage past its range (40% at the reach). Save schema 36. Owner: fight a raider in the combat tester on the phone and say if the shots are slow and visible enough, and if 40% at the edge feels right.
+- **Lead chose (owner may overrule):** hostiles open fire only inside their range (their shots fly on and lose damage if you break away), so the bosses' "get beyond 150/170" telegraphs stay true; your guns fire out to their reach. Damage is set when the shot is fired.
+- **Open:** the target card and reticle do not show the falloff share yet (UI ticket); the lance blob and the ion orb read alike at a glance; a miss passing beside a large sprite (the Jackal-shaped skirmisher) can graze its claws; the long-range rail shot can pass under the target card on a phone. `tools/balance/ttk.ts` pilots back straight out of heavy telegraphs; the boss test pilots now break across near the arena edge.
+- **Found, not fixed:** a scripted boss that breaks off because you went past its leash stays in flee mode if you come back inside it before it leaves, and then never fires while you shoot it (`stepCombat`, the flee-to-approach rule needs `def.patrol`). Older than this ticket.
+
 ## M7 combat polish follow-ups (2026-12-08)
 
 - The Kestrel has no signature magic piece: the owner removed the stone between the prongs ("too big, jammed in between"). It needs a smaller replacement piece later that fits the gap without touching the forks (owner review).

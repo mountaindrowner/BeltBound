@@ -246,8 +246,9 @@ describe('the application hosts a round as a second state (src/application/game.
     expect(rejected.filter((c) => c === 'sim-open')).toHaveLength(4);
     expect(game.dispatch({ type: 'SetFiring', firing: true }).ok).toBe(true);
     expect(game.flight.state.combat.firing).toBe(true);
-    for (let t = 0; t < 60; t++) game.step(HOLD);
-    expect(game.flight.state.tick).toBe(60);
+    // (One second: the gnat is inside the guns' reach from the start, M7-COMBAT-PROJECTILES, and falls in about 1.5 s.)
+    for (let t = 0; t < 30; t++) game.step(HOLD);
+    expect(game.flight.state.tick).toBe(30);
     expect(game.state).toBe(real);
     expect(realEvents).toEqual([]);
     expect(flown.length).toBeGreaterThan(0);
@@ -315,14 +316,15 @@ describe('the Workshop’s words and lesson (src/application/sim-view.ts)', () =
     expect(SIM_PIP.hardest.startsWith(SIM_HARDEST_TOAST)).toBe(true);
     const a = { outcome: 'beaten', seconds: 40, shieldTaken: 30, hullTaken: 10, dps: 20 } as SimResult;
     expect(sinceLast(a, null)).toBeNull();
-    // No rolled shots: a gun that fires shots stayed quiet, or the guns are beams (and missiles).
+    // No rolled shots: a gun that fires shots stayed quiet, or the guns are missile racks (the plasma lance fires
+    // rolled bolts since M7-COMBAT-PROJECTILES).
     const quiet = { ...a, accuracy: null, guns: [{ slot: 'weapon-1', module: AC, damage: 0 }, { slot: 'weapon-2', module: PL, damage: 0 }], shieldMax: 1, hullMax: 1, peakHeatPercent: 0, lockedSeconds: 0, powerUsed: 0, powerBudget: 1, capSeconds: 180, trial: {}, opponent: { tier: 'basic', enemies: [GNAT], boss: false, capSeconds: 180, key: 'k' } } as SimResult;
     const accuracy = (r: SimResult): string | undefined => selectSimCard(content, docked([GNAT]), r, null).facts.find((f) => f.label === 'Accuracy')?.value;
     expect(accuracy(quiet)).toBe('No shots fired');
     const lance = { slot: 'weapon-2', module: 'module.weapon.plasma-lance-mk1', damage: 0 };
     expect(content.modules.get(lance.module)!.effects.weapon!.cadenceTicks).toBe(1);
-    expect(accuracy({ ...quiet, guns: [lance] })).toBe('Beams only: no shots to miss');
-    expect(accuracy({ ...quiet, guns: [lance, { slot: 'weapon-1', module: MISSILES, damage: 0 }] })).toBe('Beams and missiles: no shots to miss');
+    expect(accuracy({ ...quiet, guns: [lance] })).toBe('No shots fired');
+    expect(accuracy({ ...quiet, guns: [{ slot: 'weapon-1', module: MISSILES, damage: 0 }] })).toBe('Missiles only: no shots to miss');
     expect(sinceLast({ ...a, seconds: 28, shieldTaken: 10, dps: 26 }, a)).toBe('12 s faster · 20 less damage taken · DPS +6');
     expect(sinceLast({ ...a, outcome: 'timeout' }, a)).toBe('not beaten this time · same damage taken · DPS +0');
   });
@@ -350,8 +352,8 @@ describe('save schema 30: PIP’s log of hostiles fought', () => {
     const d = decodeSave(text, content);
     if (!d.ok) throw new Error(`${d.code}: ${d.detail}`);
     const s = d.value.state;
-    expect(SAVE_SCHEMA_VERSION).toBe(35);
-    expect(s.schemaVersion).toBe(35);
+    expect(SAVE_SCHEMA_VERSION).toBe(36);
+    expect(s.schemaVersion).toBe(36);
     // The Maw fought into its second phase (missions first), then Kade's Breaker beaten (a conversation's choice). The
     // marked Jackal was stood down, never met; ordinary raiders were never recorded by kind and start from the next fight.
     expect(s.hostileLog).toEqual(['enemy.creature.comet-maw', BREAKER]);
@@ -364,7 +366,7 @@ describe('save schema 30: PIP’s log of hostiles fought', () => {
     expect(charted).toBe(s.flags['jackal.done'] === true ? true : undefined);
     expect(s.ship.spin).toBe(0); // v32: at rest (a v29 save never held a turn rate)
     expect(s.hangar.every((sh) => Object.keys(sh.fireModes).length === 0)).toBe(true); // v32: no mode chosen
-    expect({ ...s, docking: undefined, schemaVersion: 29, hostileLog: undefined, fireModes: undefined, ship: { ...s.ship, spin: undefined }, hangar: s.hangar.map((sh) => ({ ...sh, fireModes: undefined })), systems: { ...s.systems, sigils: undefined, racks: undefined, pilotFire: undefined, volley: undefined, cradle: undefined }, asteroids: [], markets, flags }).toEqual({ ...raw, hostileLog: undefined, asteroids: [] });
+    expect({ ...s, docking: undefined, schemaVersion: 29, hostileLog: undefined, fireModes: undefined, ship: { ...s.ship, spin: undefined }, hangar: s.hangar.map((sh) => ({ ...sh, fireModes: undefined })), systems: { ...s.systems, sigils: undefined, racks: undefined, pilotFire: undefined, volley: undefined, cradle: undefined, shots: undefined, nextShot: undefined }, asteroids: [], markets, flags }).toEqual({ ...raw, hostileLog: undefined, asteroids: [] });
     assertInvariants(content, s);
     const back = decodeSave(encodeSave(s, 9, 2, content), content);
     expect(back.ok && back.value.state).toEqual(s);

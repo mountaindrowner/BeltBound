@@ -38,5 +38,6 @@
     "main": { "name": "Main gun", "arcs": [{ "centre": 0, "width": 360 }], "cap": [{ "centre": 0, "width": 360 }], "tracks": true },
     "broadside": { "name": "Broadside", "arcs": [{ "centre": -90, "width": 120 }, { "centre": 90, "width": 120 }], "tracks": true },
     "omni": { "name": "All round", "arcs": [{ "centre": 0, "width": 360 }], "tracks": false }
-  }
+  },
+  "projectiles": { "note": "M7-COMBAT-PROJECTILES (src/domain/shots.ts): every gun shot flies at its gun's shotSpeed (content/modules.json; hostile guns without one at hostileSpeed) and lands when it arrives; a gun fires out to reachPermille of its range, at full damage to its range and falling in a straight line to falloffFloorPermille at the reach; a miss flies on to the reach.", "reachPermille": 1400, "falloffFloorPermille": 400, "hostileSpeed": 200 }
 }

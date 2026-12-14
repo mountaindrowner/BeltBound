@@ -70,7 +70,17 @@ function volley(s0: GameState, held: number, sides: VolleySide[] = ['left', 'rig
   s = must(content, s, { type: 'ReleaseCharge', point: null });
   const before = s.encounter.enemy!.hull + s.encounter.enemy!.shield;
   const out = fly(s, 1);
-  return { ...out, dealt: before - (out.state.encounter.enemy!.hull + out.state.encounter.enemy!.shield) };
+  // M7-COMBAT-PROJECTILES: the volley's rounds land when they get there; fly on until the last of them has.
+  const rounds = new Set(out.state.systems.shots.filter((x) => x.from === 'player' && x.firedTick === out.state.tick).map((x) => x.id));
+  let state = out.state;
+  const events = [...out.events];
+  for (let i = 0; i < 90 && state.systems.shots.some((x) => rounds.has(x.id) && !x.passed); i++) {
+    const next = fly(state, 1);
+    state = next.state;
+    events.push(...next.events);
+  }
+  // (`state` is the tick after the release, as before; `dealt` counts the rounds once they are all in.)
+  return { state: out.state, events, dealt: before - (state.encounter.enemy!.hull + state.encounter.enemy!.shield) };
 }
 
 describe('the volley piece (src/domain/volley.ts)', () => {

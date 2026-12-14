@@ -194,7 +194,8 @@ describe('the colony keeps working while you are away', () => {
     s = steps(content, s, HOLD, 2);
     s = { ...s, combat: { ...s.combat, hull: 100, shield: 0 }, encounter: { ...s.encounter, enemy: { ...s.encounter.enemy!, mode: 'attack', cycle: 21, x: s.ship.x + 60, y: s.ship.y } } };
     const events: GameEvent[] = [];
-    s = steps(content, s, HOLD, 5, events);
+    // (M7-COMBAT-PROJECTILES: and the time for its shot to get there.)
+    s = steps(content, s, HOLD, 25, events);
     expect(s.sectorId).toBe(DOCK);
     expect(s.dockedAt).toBe('station.anchor.dock-nine');
     expect(events.some((e) => e.type === 'ShipDisabled')).toBe(true);

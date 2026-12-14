@@ -57,15 +57,15 @@ describe('save schema 24: rock fields saved as changes', () => {
     expect(rocksOf(raw).filter((a) => a.remaining === 0).length).toBeGreaterThan(20);
     expect(rocksOf(raw).filter((a) => a.loose !== undefined)).toHaveLength(1);
     const s = load(text);
-    expect(SAVE_SCHEMA_VERSION).toBe(35);
-    expect(s.schemaVersion).toBe(35);
+    expect(SAVE_SCHEMA_VERSION).toBe(36);
+    expect(s.schemaVersion).toBe(36);
     // Nothing moves: the whole state, every rock list included, is the v23 save as written, but for the few untouched
     // rocks Dock Nine's rebuild as a port lifted out of its approaches (the worked ones go last in the list).
     expect(liftedRocks(content, 'sector.anchor.dock-nine').length).toBeGreaterThan(0);
     expect(rocksOf(raw).some((a) => liftedRocks(content, 'sector.anchor.dock-nine').some((l) => l.id === a.id && !sameRock(a, l)))).toBe(true);
     // (v25 added the Falserocks to `fauna`, checked in falserocks.test.ts; v26 the side thrusters, in strafe.test.ts; v28 the opened extra spots, in extra-spots.test.ts.)
     expect(s.ship.spin).toBe(0); // v32: at rest (a v23 save never held a turn rate)
-    expect({ ...s, docking: undefined, schemaVersion: 23, ship: { ...s.ship, spin: undefined }, fauna: (raw as Record<string, unknown>)['fauna'], systems: { ...s.systems, strafe: undefined, sigils: undefined, racks: undefined, pilotFire: undefined, volley: undefined, cradle: undefined }, openedSpots: undefined, spotFees: undefined, hostileLog: undefined, fireModes: undefined, hangar: s.hangar.map((sh) => ({ ...sh, openedSpots: undefined, spotFees: undefined, fireModes: undefined })), markets: withoutNewListings(s.markets) }).toEqual(rebuiltRaw(raw));
+    expect({ ...s, docking: undefined, schemaVersion: 23, ship: { ...s.ship, spin: undefined }, fauna: (raw as Record<string, unknown>)['fauna'], systems: { ...s.systems, strafe: undefined, sigils: undefined, racks: undefined, pilotFire: undefined, volley: undefined, cradle: undefined, shots: undefined, nextShot: undefined }, openedSpots: undefined, spotFees: undefined, hostileLog: undefined, fireModes: undefined, hangar: s.hangar.map((sh) => ({ ...sh, openedSpots: undefined, spotFees: undefined, fireModes: undefined })), markets: withoutNewListings(s.markets) }).toEqual(rebuiltRaw(raw));
     assertInvariants(content, s);
     // Written again it is a fraction of the size, and loads back to the same state.
     const again = encodeSave(s, 9, 1, content);

@@ -20,6 +20,7 @@ import { sentryOf } from '../domain/vaults.ts';
 import { randomGroupBelongs } from '../domain/random-encounters.ts';
 import { MESSAGE_CATEGORIES, MESSAGE_LOG_SIZE, MESSAGE_TEXT_MAX, messageLogProblem } from '../domain/message-log.ts';
 import { knocksLoose, MAX_DRIFT, MAX_DRIFT_SPEED } from '../domain/rocks.ts';
+import { MAX_SHOTS } from '../domain/shots.ts';
 import { generateSectorRocks, liftedRocks } from '../domain/new-game.ts';
 import { defaultPilot, isPilotName } from '../domain/pilot.ts';
 import { falserockGroup, falserockPlan, MOON_ROCK } from '../domain/falserocks.ts';
@@ -109,11 +110,16 @@ import { fitsJaws } from '../domain/cradle.ts';
  *      (a copy of its facts: id, sector, size, ore, radius, first yield, units when caught, now and knocked off, a sealed
  *      core taken with it, the cutters running and their accumulator, the tick it was caught) or null. Required in 35.
  *      The v34 to v35 migration is the only filler: the jaws empty (no save before 35 could hold a rock).
+ * 36 = shots in flight (M7-COMBAT-PROJECTILES, src/domain/shots.ts): `systems.shots`, every gun shot in the air in the
+ *      sector (both sides: who fired it at what, its gun and look, where it left and is aimed, where its target was,
+ *      its speed, the ticks it was fired, arrives and is gone, hit or the way it misses, whether it has passed, and the
+ *      damage and profile it lands with), and `systems.nextShot`, the next shot's serial. Required in 36. The v35 to v36
+ *      migration is the only filler: nothing in flight (a v35 save resolved every shot as it was fired), serial 1.
  * A new state field bumps the schema, with a migration and a fixture (.claude/rules/domain.md); no more fields inside a
  * version without a bump.
  * Every shipped version keeps a migration and a fixture in tests/fixtures.
  */
-export const SAVE_SCHEMA_VERSION = 35;
+export const SAVE_SCHEMA_VERSION = 36;
 
 /** On-disk wrapper (masterplan §05.3). The checksum catches corruption, not tampering. */
 export interface SnapshotEnvelope {
@@ -635,7 +641,43 @@ const cradleSchema = z
     grabbedTick: q,
   })
   .refine((c) => c.units + c.chipped <= c.captured && c.captured <= c.initialYield, 'a held rock holds more than it was caught with');
-const stateSchema = z.strictObject({ ...stateV34Shape, schemaVersion: z.literal(35), systems: z.strictObject({ ...stateV34Shape.systems.shape, cradle: cradleSchema.nullable() }) });
+const stateV35Shape = { ...stateV34Shape, schemaVersion: z.literal(35), systems: z.strictObject({ ...stateV34Shape.systems.shape, cradle: cradleSchema.nullable() }) };
+const stateV35Schema = z.strictObject(stateV35Shape);
+/**
+ * Schema 36 (M7-COMBAT-PROJECTILES): a gun shot in flight (src/domain/shots.ts `ShotState`). Fired before it arrives, gone
+ * no sooner; a hit that has not landed has no pass and has not passed; a miss that has not passed knows its way past.
+ * Content and tick checks (its look, fired no later than now, serials below `nextShot`) are in `decodeSave`.
+ */
+const shotSchema = z
+  .strictObject({
+    id: z.string().regex(/^shot\.[1-9][0-9]{0,15}$/),
+    from: z.string().min(1).max(120),
+    target: z.string().max(120),
+    gun: z.number().int().min(0).max(63),
+    weapon: z.string().min(1).max(120),
+    x: finite,
+    y: finite,
+    ax: finite,
+    ay: finite,
+    tx: finite,
+    ty: finite,
+    speed: z.number().int().min(1).max(2000),
+    firedTick: q,
+    arriveTick: q,
+    endTick: q,
+    hit: z.boolean(),
+    pass: z.enum(['left', 'right', 'over', 'under']).nullable(),
+    passed: z.boolean(),
+    damage: z.number().int().min(0).max(10_000_000),
+    type: damageTypeSchema,
+    hullPermille: z.number().int().min(0).max(5000),
+    shieldPermille: z.number().int().min(0).max(5000),
+    disablePermille: z.number().int().min(0).max(5000),
+  })
+  .refine((x) => x.firedTick < x.arriveTick && x.arriveTick <= x.endTick, 'a shot arrives after it is fired and is gone no sooner')
+  .refine((x) => !x.hit || (x.pass === null && !x.passed), 'a hit in flight has no way past and has not passed')
+  .refine((x) => x.hit || x.passed || x.pass !== null, 'a miss in flight knows its way past');
+const stateSchema = z.strictObject({ ...stateV35Shape, schemaVersion: z.literal(36), systems: z.strictObject({ ...stateV35Shape.systems.shape, shots: z.array(shotSchema).max(MAX_SHOTS), nextShot: z.number().int().min(1).max(Number.MAX_SAFE_INTEGER) }) });
 
 /**
  * Deterministic migrations, oldest first. Each takes a validated older payload
@@ -758,7 +800,7 @@ function migrateV13toV14(v13: z.infer<typeof stateV13Schema>, content: Content):
   // The lesson rules read today's state shape: the one colony is shown to them as a one-element list.
   const colonies = v13.colony === null ? [] : [{ ...v13.colony, id: 'colony.1', buildings: v13.colony.buildings.map((b) => ({ ...b, route: null, yard: null })) }];
   // (The chapter 5 lessons read expeditions and the industry state, which v13 saves never had.)
-  const lessons = lessonsAlreadyLearned(content, { ...(v13 as unknown as GameState), schemaVersion: 35, openedSpots: [], spotFees: {}, hostileLog: [], colonies, tutorial, expeditions: [], industry: NO_INDUSTRY, fauna: NO_FAUNA, vaults: [], messageLog: [], edgeRecall: null, pilot: defaultPilot(content.pilot) });
+  const lessons = lessonsAlreadyLearned(content, { ...(v13 as unknown as GameState), schemaVersion: 36, openedSpots: [], spotFees: {}, hostileLog: [], colonies, tutorial, expeditions: [], industry: NO_INDUSTRY, fauna: NO_FAUNA, vaults: [], messageLog: [], edgeRecall: null, pilot: defaultPilot(content.pilot) });
   return { ...v13, schemaVersion: 14, tutorial: { ...tutorial, lessons } };
 }
 
@@ -1052,9 +1094,14 @@ function migrateV33toV34(v33: z.infer<typeof stateV33Schema>, content: Content):
   };
 }
 
-function migrateV34toV35(v34: z.infer<typeof stateV34Schema>): z.infer<typeof stateSchema> {
+function migrateV34toV35(v34: z.infer<typeof stateV34Schema>): z.infer<typeof stateV35Schema> {
   // v35 (M7-WORLDBREAKER-02): the cradle. No save before 35 could hold a rock: the jaws are empty. The only filler.
   return { ...v34, schemaVersion: 35, systems: { ...v34.systems, cradle: null } };
+}
+
+function migrateV35toV36(v35: z.infer<typeof stateV35Schema>): z.infer<typeof stateSchema> {
+  // v36 (M7-COMBAT-PROJECTILES): shots in flight. A v35 build resolved every shot as it was fired: nothing is in the air. The only filler.
+  return { ...v35, schemaVersion: 36, systems: { ...v35.systems, shots: [], nextShot: 1 } };
 }
 
 /**
@@ -1140,7 +1187,7 @@ function expandRocks(content: Content, saved: z.infer<typeof stateSchema>): Resu
   });
 }
 
-const SCHEMAS = { 1: stateV1Schema, 2: stateV2Schema, 3: stateV3Schema, 4: stateV4Schema, 5: stateV5Schema, 6: stateV6Schema, 7: stateV7Schema, 8: stateV8Schema, 9: stateV9Schema, 10: stateV10Schema, 11: stateV11Schema, 12: stateV12Schema, 13: stateV13Schema, 14: stateV14Schema, 15: stateV15Schema, 16: stateV16Schema, 17: stateV17Schema, 18: stateV18Schema, 19: stateV19Schema, 20: stateV20Schema, 21: stateV21Schema, 22: stateV22Schema, 23: stateV23Schema, 24: stateV24Schema, 25: stateV25Schema, 26: stateV26Schema, 27: stateV27Schema, 28: stateV28Schema, 29: stateV29Schema, 30: stateV30Schema, 31: stateV31Schema, 32: stateV32Schema, 33: stateV33Schema, 34: stateV34Schema, 35: stateSchema } as const;
+const SCHEMAS = { 1: stateV1Schema, 2: stateV2Schema, 3: stateV3Schema, 4: stateV4Schema, 5: stateV5Schema, 6: stateV6Schema, 7: stateV7Schema, 8: stateV8Schema, 9: stateV9Schema, 10: stateV10Schema, 11: stateV11Schema, 12: stateV12Schema, 13: stateV13Schema, 14: stateV14Schema, 15: stateV15Schema, 16: stateV16Schema, 17: stateV17Schema, 18: stateV18Schema, 19: stateV19Schema, 20: stateV20Schema, 21: stateV21Schema, 22: stateV22Schema, 23: stateV23Schema, 24: stateV24Schema, 25: stateV25Schema, 26: stateV26Schema, 27: stateV27Schema, 28: stateV28Schema, 29: stateV29Schema, 30: stateV30Schema, 31: stateV31Schema, 32: stateV32Schema, 33: stateV33Schema, 34: stateV34Schema, 35: stateV35Schema, 36: stateSchema } as const;
 
 /** One migration step from version `from` to `from + 1`. The input has been validated against its own version's schema. */
 function migrateStep(from: number, s: unknown, savedAtUtcMs: number, content: Content): unknown {
@@ -1179,6 +1226,7 @@ function migrateStep(from: number, s: unknown, savedAtUtcMs: number, content: Co
     case 32: return migrateV32toV33(s as z.infer<typeof stateV32Schema>);
     case 33: return migrateV33toV34(s as z.infer<typeof stateV33Schema>, content);
     case 34: return migrateV34toV35(s as z.infer<typeof stateV34Schema>);
+    case 35: return migrateV35toV36(s as z.infer<typeof stateV35Schema>);
     default: throw new Error(`no migration from save schema ${from}`);
   }
 }
@@ -1346,6 +1394,14 @@ export function decodeSave(text: string, content: Content): Result<DecodedSave> 
     if (!content.resources.has(held.resource) || (held.core !== null && !content.resources.has(held.core.resource)) || !content.sectors.has(held.sector)) return fail('unknown-content', 'the rock in the jaws names unknown content');
     if (hull.grip === null || !fitsJaws(held.kind, hull.grip.largest)) return fail('invalid', 'a rock is held by a hull without jaws for it');
     if (held.grabbedTick > state.tick) return fail('invalid', 'a rock was caught in the future');
+  }
+  // Shots in flight (schema 36): fired no later than now, each serial once and below the next, a look this build knows.
+  const shots = state.systems.shots;
+  if (new Set(shots.map((x) => x.id)).size !== shots.length) return fail('invalid', 'a shot is in flight twice');
+  for (const x of shots) {
+    if (x.firedTick > state.tick) return fail('invalid', 'a shot was fired in the future');
+    if (Number(x.id.slice('shot.'.length)) >= state.systems.nextShot) return fail('invalid', 'a shot serial is past the next one');
+    if (!content.modules.has(x.weapon) && !content.enemies.has(x.weapon)) return fail('unknown-content', `a shot in flight names unknown gun ${x.weapon}`);
   }
   // The volley (schema 33): a charge cannot have begun after the save's own tick.
   if (state.systems.volley.chargeTick !== null && state.systems.volley.chargeTick > state.tick) return fail('invalid', 'a charge began in the future');

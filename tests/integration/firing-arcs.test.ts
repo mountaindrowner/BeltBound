@@ -12,7 +12,8 @@ import type { EnemyState, GameEvent, GameState } from '../../src/domain/state.ts
 import { flightProfile, shipStats } from '../../src/domain/stats.ts';
 import { enterSector } from '../../src/domain/world.ts';
 import { stepWorld } from '../../src/domain/world-step.ts';
-import { boltsInFlight, flightTicks, hostileGunAnchor, muzzleOffset, SIDE_LOOKS } from '../../src/render/weapon-fx.ts';
+import { hostileGunAnchor, muzzleOffset, SIDE_LOOKS } from '../../src/render/weapon-fx.ts';
+import { flightTicksOf } from '../../src/domain/shots.ts';
 import { must, openWorld, rawContent } from './helpers.ts';
 
 /**
@@ -70,6 +71,8 @@ function fire(s: GameState, ticks: number, input: typeof HOLD | typeof STEER_NOR
 }
 
 const hits = (events: readonly GameEvent[]): number => events.filter((e) => e.type === 'HostileHit').length;
+/** Shots fired in the first `ticks` that landed, given time to get there (M7-COMBAT-PROJECTILES: hits land on arrival). */
+const landedWithin = (s: GameState, ticks: number, input: typeof HOLD | typeof STEER_NORTH | typeof AIM_WEST): number => fire(s, ticks + 20, input).events.filter((e) => e.type === 'ShotLanded' && e.shooter === 'player' && e.tick <= s.tick + ticks).length;
 
 describe('firing arcs (M6-COMBAT-01)', () => {
   it('each mount covers its own arc: fixed a narrow cone off the nose, a side its own flank, a turret all round', () => {
@@ -133,15 +136,14 @@ describe('firing arcs (M6-COMBAT-01)', () => {
     expect(playerFires(content, abeam)).toEqual([]);
     // Ahead of it (north), the same gun fires within one cycle, a shot of its cadence's weight.
     const ahead = withTarget(pilot(content, 'hull.union.kestrel', { 'weapon-1': AC }), 0, -100);
-    const shot = fire(ahead, 15, STEER_NORTH);
-    expect(hits(shot.events)).toBe(1);
+    expect(landedWithin(ahead, 15, STEER_NORTH)).toBe(1);
     expect(selectTarget(content, ahead)!.action).toMatchObject({ kind: 'cease', reason: 'Your guns are firing' });
     expect(playerFires(content, ahead)).toEqual([{ cue: 'combat.autocannon', perSecond: 2, slot: 'weapon-1', level: 1 }]);
     // Well off the nose to starboard, where nothing of the hull is in the way, it swings round and fires (the owner,
     // 2026-12-05: guns swivel wherever they do not cross the ship); dead astern it never does.
     const wide = withTarget(pilot(content, 'hull.union.kestrel', { 'weapon-1': AC }), 100, -40);
     expect(playerGunsOn(content, wide, shipStats(content, wide), wide.encounter.enemy!).map((w) => w.slot)).toEqual(['weapon-1']);
-    expect(hits(fire(wide, 15, STEER_NORTH).events)).toBe(1);
+    expect(landedWithin(wide, 15, STEER_NORTH)).toBe(1);
     const astern = withTarget(pilot(content, 'hull.union.kestrel', { 'weapon-1': AC }), 0, 100);
     expect(playerGunsOn(content, astern, shipStats(content, astern), astern.encounter.enemy!)).toEqual([]);
   });
@@ -312,12 +314,10 @@ describe('shots that say whose they are (M6-COMBAT-01, presentation rules)', () 
     expect([ours.flashShape, theirs.flashShape]).toEqual(['cross', 'star']);
   });
 
-  it('bolts fly from the muzzle to the target over their flight, one per shot fired', () => {
-    // Fired 0 and 4 ticks ago with an 8-tick flight: one just leaving, one half way.
-    expect(boltsInFlight((k) => k === 0 || k === 4, 8)).toEqual([0.5, 0]);
-    expect(boltsInFlight(() => false, 8)).toEqual([]);
-    expect(flightTicks(150, 450)).toBe(10);
-    expect(flightTicks(1, 450)).toBe(1);
+  it('shots fly from the muzzle to the target over their flight (simulated since M7-COMBAT-PROJECTILES)', () => {
+    // 150 units at 450 units a second is 10 ticks at 30 Hz; never less than one.
+    expect(flightTicksOf(150, 450)).toBe(10);
+    expect(flightTicksOf(1, 450)).toBe(1);
     // The muzzle: the mount turned with the hull, then the barrel along the gun's own angle.
     const m = muzzleOffset(5, -18, 0, 0, 6);
     expect([m.x, m.y]).toEqual([5, -24]);

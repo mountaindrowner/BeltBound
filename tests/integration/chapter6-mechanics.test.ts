@@ -237,8 +237,9 @@ describe('Nacre fauna: wildlife at nests', () => {
     const def = content.enemies.get(CRAWLER)!;
     const base = run(content, pilot(content, -1800, -980, { 'weapon-1': PL }), 2).state;
     const facingNorth = (x: GameState): GameState => ({ ...x, encounter: { ...x.encounter, wing: x.encounter.wing.map((e) => (e.group === 'nest:nest.test.floor' ? { ...e, x: -1800, y: -1100, heading: 0, mode: 'attack' as const, provokedTick: x.tick } : e)) } });
-    // A second of fire: at least one pulse-laser shot (cadence 20 ticks since M6-COMBAT-01).
-    const volley = (x: number, y: number, fit: Record<string, string>, ticks = SECOND): { body: number; cracked: boolean } => {
+    // A second of fire: at least one pulse-laser shot (cadence 20 ticks since M6-COMBAT-01), and half a second more for
+    // it to get there (M7-COMBAT-PROJECTILES).
+    const volley = (x: number, y: number, fit: Record<string, string>, ticks = SECOND + 15): { body: number; cracked: boolean } => {
       let s = run(content, pilot(content, x, y, fit), 1).state;
       s = facingNorth(s);
       const crawler = inNest(s, 'nest.test.floor')[0]!;
@@ -813,7 +814,7 @@ describe('save schema 19', () => {
     if (!d.ok) throw new Error(d.detail);
     const s = d.value.state;
     expect(s.schemaVersion).toBe(SAVE_SCHEMA_VERSION);
-    expect(SAVE_SCHEMA_VERSION).toBe(35);
+    expect(SAVE_SCHEMA_VERSION).toBe(36);
     expect(s.edgeRecall).toBeNull();
     expect(s.messageLog).toEqual([]);
     expect(s.fauna).toEqual(NO_FAUNA);

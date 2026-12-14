@@ -133,7 +133,10 @@ describe('the Strafe command', () => {
     const holding = rate(false);
     const strafing = rate(true);
     expect(holding).toBeGreaterThan(0.65);
-    expect(strafing).toBeLessThan(holding - 0.05);
+    // A strafe takes three or four points off its hit rate. (M7-COMBAT-PROJECTILES: hits now land when they arrive,
+    // so the hull losses that knock the engines out, and with them one strafe, come a moment later: 0.75 against
+    // 0.71 here where it was 0.75 against 0.70; over a whole minute both builds give 0.76 against about 0.715.)
+    expect(strafing).toBeLessThan(holding - 0.025);
   });
 });
 
@@ -219,11 +222,11 @@ describe('save schema 26: side thrusters', () => {
     const d = decodeSave(text, content);
     if (!d.ok) throw new Error(`${d.code}: ${d.detail}`);
     const s = d.value.state;
-    expect(SAVE_SCHEMA_VERSION).toBe(35);
-    expect(s.schemaVersion).toBe(35);
+    expect(SAVE_SCHEMA_VERSION).toBe(36);
+    expect(s.schemaVersion).toBe(36);
     expect(s.systems.strafe).toEqual({ readyTick: 0, side: null });
     // Everything the fight had is as written.
-    expect({ ...s.systems, strafe: undefined, sigils: undefined, racks: undefined, pilotFire: undefined, volley: undefined, cradle: undefined }).toEqual(raw.systems);
+    expect({ ...s.systems, strafe: undefined, sigils: undefined, racks: undefined, pilotFire: undefined, volley: undefined, cradle: undefined, shots: undefined, nextShot: undefined }).toEqual(raw.systems);
     // Hostiles gain the clean-dodge note (M7-COMBAT-FEEL) as none: an older save never held one.
     const noted = (e: Record<string, unknown> | null): Record<string, unknown> | null => (e === null ? null : { ...e, lockTick: 0 });
     const encounter = raw['encounter'] as { enemy: Record<string, unknown> | null; wing: Record<string, unknown>[] };

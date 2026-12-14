@@ -58,6 +58,24 @@ export interface FightLog {
 }
 
 /**
+ * Straight away from the boss for a heavy telegraph; but near the arena's edge (its post's radius plus the leash), across
+ * the boss's line toward the middle instead. A pilot backing out of every charge walks the fight out of the arena, and a
+ * scripted boss past its leash breaks off (M7-COMBAT-PROJECTILES: the fight is fought where it was posted).
+ */
+function breakAway(s: GameState, post: { readonly x: number; readonly y: number; readonly radius: number }, bx: number, by: number, bd: number): FlightInput {
+  const px = s.ship.x - post.x;
+  const py = s.ship.y - post.y;
+  const pd = Math.hypot(px, py) || 1;
+  let ax = -bx / bd;
+  let ay = -by / bd;
+  if (pd > post.radius + LEASH_MARGIN - 250 && ax * px + ay * py > 0) {
+    const sign = -ay * px + ax * py > 0 ? -1 : 1;
+    [ax, ay] = [-ay * sign, ax * sign];
+  }
+  return { thrust: { x: ax, y: ay }, brake: false };
+}
+
+/**
  * A player who reads the telegraphs: keeps the Breaker inside their own gun range and trades fire,
  * but when it charges a heavy shot (the ram-cannon) breaks away beyond its reach and holds there, nose
  * back on it, until the shot is spent. `smart = false` stands and fights through every telegraph. Fires throughout.
@@ -80,7 +98,7 @@ export function fightBoss(content: Content, start: GameState, maxTicks: number, 
       const theirs = enemyWeapon(def, enemy).range;
       const intent = enemyIntent(enemy, def, s.tick);
       const heavy = enemyWeapon(def, enemy).dps >= 20;
-      if (smart && heavy && (intent === 'charging' || intent === 'firing') && d < theirs + 25) input = { thrust: { x: -dx / d, y: -dy / d }, brake: false };
+      if (smart && heavy && (intent === 'charging' || intent === 'firing') && d < theirs + 25) input = breakAway(s, s.encounter.scripted[0] ?? { x: enemy.x, y: enemy.y, radius: Infinity }, dx, dy, d);
       // Out of its reach while the shot is still to come: hold there, nose back on it, until the shot is spent. Ships
       // turn about their middle (2026-12-11), so turning straight back in would cost a full turn and a second break.
       else if (smart && heavy && (intent === 'charging' || intent === 'firing')) input = aim(dx, dy);
@@ -154,7 +172,7 @@ export function fightFlagship(content: Content, start: GameState, maxTicks: numb
         // Across its line (its heading is the line it will drive down), and a little away from it.
         input = { thrust: { x: Math.cos(boss.heading) * 0.9 - (bx / bd) * 0.3, y: Math.sin(boss.heading) * 0.9 - (by / bd) * 0.3 }, brake: false };
       } else if (gun.dps >= 20 && !phase?.ram && (intent === 'charging' || intent === 'firing') && bd < gun.range + 25) {
-        input = { thrust: { x: -bx / bd, y: -by / bd }, brake: false };
+        input = breakAway(s, post, bx, by, bd);
       } else if (td > stats.weaponMinRange - 12) input = { thrust: { x: tx / td, y: ty / td }, brake: false };
     } else if (s.dockedAt === null && s.encounter.scripted.length > 0) {
       const dx = post.x - s.ship.x;

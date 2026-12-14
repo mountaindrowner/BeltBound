@@ -343,10 +343,12 @@ describe('heat: the shared 0-100 budget (masterplan §8, §9)', () => {
     // Locked for at least the lock time, and it resumed below the resume mark.
     expect(s.tick - lockedAt).toBeGreaterThanOrEqual(tough.combat.heat.lockSeconds * SECOND);
     expect(s.systems.heat).toBeLessThan(tough.combat.heat.resumeBelow * 1000);
-    // While locked, the guns did nothing: no hits on the target between the lock and the recovery.
+    // While locked, the guns did nothing: no shot fired between the lock and the recovery (M7-COMBAT-PROJECTILES: shots
+    // fired before the lock still land as they arrive).
     const lockIndex = events.findIndex((e) => e.type === 'Overheated');
     const recoverIndex = events.findIndex((e) => e.type === 'HeatRecovered');
-    expect(events.slice(lockIndex + 1, recoverIndex).some((e) => e.type === 'HostileHit')).toBe(false);
+    const locked = events.slice(lockIndex + 1, recoverIndex);
+    expect(locked.some((e) => (e.type === 'ShotLanded' || e.type === 'ShotMissed') && e.shooter === 'player' && e.tick > lockedAt)).toBe(false);
   });
 
   it('one gun on a small hull never overheats; a thermal sink raises cooling; the Workshop states the sustained share', () => {

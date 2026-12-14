@@ -457,9 +457,9 @@ describe('the Comet Maw', () => {
     // Through whole plates only a sliver reaches the hull.
     expect(maw.hull * 1000 - e.hull).toBeLessThan(e.generator / 4);
     // Shatter them: the meter at strength, one more hit (M6-COMBAT-01: the pilot turns the Kestrel's fixed gun onto it,
-    // then one autocannon cycle; a second is enough).
+    // then one autocannon cycle; a second is enough, and another for the shot to get there, M7-COMBAT-PROJECTILES).
     const nearly = engaged(shipped, { generator: maw.boss!.phases[0]!.plates!.strength * 1000 - 1 });
-    const broke = run(shipped, must(shipped, nearly, { type: 'SetFiring', firing: true }), 30, aimAtTarget);
+    const broke = run(shipped, must(shipped, nearly, { type: 'SetFiring', firing: true }), 60, aimAtTarget);
     const event = broke.events.find((x) => x.type === 'PlatesBroken');
     expect(event).toMatchObject({ type: 'PlatesBroken', shed: 'resource.comet-specimen', units: 4 });
     expect(broke.state.cargo['resource.comet-specimen']).toBe(4);

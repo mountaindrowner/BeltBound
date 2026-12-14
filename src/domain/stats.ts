@@ -5,6 +5,7 @@ import { SIM_HZ } from './clock.ts';
 import { turnRampSeconds, type FlightProfile } from './flight.ts';
 import type { GameState } from './state.ts';
 import { hullOf, slotTakes } from './extra-spots.ts';
+import { gunReach } from './shots.ts';
 
 /** One fitted gun: the slot it sits in (its mount and art anchor), its module and its profile. */
 export interface FittedWeapon {
@@ -15,6 +16,11 @@ export interface FittedWeapon {
   readonly mount: HullMountKind;
   /** Where it can fire (M6-COMBAT-05): its hardpoint's arcs, its mount's cap inside what the hull clears (src/domain/arcs.ts). */
   readonly arcs: readonly ArcDef[];
+  /**
+   * How far it fires (M7-COMBAT-PROJECTILES, src/domain/shots.ts `gunReach`): past its full-damage `def.range` to its
+   * reach, its damage falling off on the way; a missile rack's reach is its range.
+   */
+  readonly reach: number;
 }
 
 /** A socketed sigil (M7-SIGILS-01): the socket it sits in, its module and what it does. */
@@ -146,7 +152,7 @@ export function evaluateFit(content: Content, hullId: string, fittedModuleIds: r
       const slot = slots[i] ?? `weapon-${weapons.length + 1}`;
       const hardpoint = hull.slots.find((x) => x.id === slot);
       const mount = hardpoint?.mount ?? 'fixed';
-      weapons.push({ slot, module: id, def: e.weapon, mount, arcs: hardpoint?.arcs ?? rules.mounts[mount].arcs });
+      weapons.push({ slot, module: id, def: e.weapon, mount, arcs: hardpoint?.arcs ?? rules.mounts[mount].arcs, reach: gunReach(rules, e.weapon) });
     }
     pod += e.boarding ?? 0;
     if (e.miningRateMilli) miningHeat += e.heatPerSecond ?? 0;

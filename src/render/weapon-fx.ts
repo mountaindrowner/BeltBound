@@ -87,28 +87,11 @@ export function shotScale(who: Shooter, heavy: boolean, boss = false): ShotScale
 /** A hostile bolt's hot core (hazard-red 4): the same for every hostile gun, so "theirs" is one look. */
 export const HOSTILE_CORE = 0xffd6a8;
 /**
- * How often a hostile's continuous fire is drawn as a bolt (ticks), and how fast those bolts fly (px/s). The beat is
- * the simulation's (a broadside's missiles leave the gun of that beat, src/domain/arcs.ts `hostileHardpoint`).
+ * How often a hostile's continuous fire puts out a shot (ticks): the simulation's beat (a broadside's missiles leave
+ * the gun of that beat, src/domain/arcs.ts `hostileHardpoint`). How fast shots fly is the simulation's since
+ * M7-COMBAT-PROJECTILES (content `shotSpeed`, `projectiles.hostileSpeed`; drawn by src/render/projectiles.ts).
  */
 export const HOSTILE_BOLT_EVERY = HOSTILE_GUN_BEAT;
-export const HOSTILE_BOLT_SPEED = 330;
-
-/**
- * Where bolts fired on earlier ticks are along their flight now: for each tick `k` back (0 = this tick) on which the
- * gun fired, its share of the way from muzzle to target (0 at the muzzle, 1 on arrival). `fired(k)` says whether the
- * gun fired `k` ticks ago; bolts take `flightTicks` to arrive (at least one). Oldest first.
- */
-export function boltsInFlight(fired: (ticksAgo: number) => boolean, flightTicks: number): number[] {
-  const f = Math.max(1, Math.round(flightTicks));
-  const out: number[] = [];
-  for (let k = f; k >= 0; k--) if (fired(k)) out.push(k / f);
-  return out;
-}
-
-/** Ticks a bolt at `speed` px/s takes to cross `distance` px (30 ticks a second), at least one. */
-export function flightTicks(distance: number, speed: number): number {
-  return Math.max(1, Math.round((distance / Math.max(1, speed)) * 30));
-}
 
 /** A gun's barrel length on its kit (pivot to the tip), or a stub when the gun has no kit drawn. */
 export function barrelLength(kit: Pick<RegistrySprite, 'pivot'> | undefined): number {
@@ -186,8 +169,9 @@ export function hostileGunAnchor(meta: Pick<RegistrySprite, 'anchors' | 'pivot'>
 
 /**
  * A missed shot, drawn passing by (M6-COMBAT-04; owner: "misses are shown by shots passing by and zooming past, either
- * to the left or right above or below"). The simulation decides the miss when the shot is fired (a ShotMissed event
- * with its pass, src/domain/accuracy.ts `missPass`); this is only where the bolt goes:
+ * to the left or right above or below"). The simulation decides the miss when the shot is fired (src/domain/accuracy.ts
+ * `missPass`) and, since M7-COMBAT-PROJECTILES, flies the shot past itself (src/domain/shots.ts `aimShot`, drawn by
+ * src/render/projectiles.ts); these helpers are the same geometry for a drawn line:
  *
  * - **left / right**: aimed `clearance` pixels beside the target (its signature plus a gap), across the line of fire,
  *   and on past it: no spark, no shield ring;

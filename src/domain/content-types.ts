@@ -83,6 +83,12 @@ export interface WeaponDef {
   readonly accuracyPermille: number;
   /** Homing missiles in flight that point defence can shoot down; null = it hits as it fires. */
   readonly missile: { readonly speed: number; readonly lifeSeconds: number } | null;
+  /**
+   * How fast its shots fly, units a second (M7-COMBAT-PROJECTILES: every gun's shot is a projectile in the simulation,
+   * src/domain/shots.ts). Every gun module states it; a hostile gun without one flies at content/combat.json
+   * `projectiles.hostileSpeed`. Missile racks fly their missiles instead (`missile.speed`).
+   */
+  readonly shotSpeed?: number | undefined;
 }
 
 /** Shield generator effect (a shield booster): extra capacity, and faster or earlier recharge. */
@@ -1010,6 +1016,21 @@ export interface CombatRulesDef {
   readonly editions: Readonly<Record<Exclude<EditionId, 'standard'>, EditionRuleDef>>;
   /** Firing arcs by mount kind (M6-COMBAT-01): a gun fires only at a target inside one of its mount's arcs. */
   readonly mounts: Readonly<Record<MountKind, MountRuleDef>>;
+  /** Shots in flight, reach and damage falloff (M7-COMBAT-PROJECTILES, src/domain/shots.ts). */
+  readonly projectiles: ProjectileRulesDef;
+}
+
+/**
+ * Projectiles (M7-COMBAT-PROJECTILES; owner, 2026-12-13: "projectiles should have longer more obvious framerates and not
+ * fly to fast, thy should all travel far and lose damage the farther it is near the edges"). A gun's `range` is its
+ * full-damage range; it may fire out to `reachPermille` of it (its reach), its damage falling in a straight line from
+ * full at `range` to `falloffFloorPermille` at the reach. Every shot flies at its gun's `shotSpeed` (hostile guns
+ * without one at `hostileSpeed`) and lands when it arrives; a miss flies on to the reach.
+ */
+export interface ProjectileRulesDef {
+  readonly reachPermille: number;
+  readonly falloffFloorPermille: number;
+  readonly hostileSpeed: number;
 }
 
 /**

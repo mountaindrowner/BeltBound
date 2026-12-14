@@ -272,6 +272,48 @@ export interface MissileState {
   readonly spores: { readonly dps: number; readonly seconds: number; readonly sensorSeconds: number } | null;
 }
 
+/**
+ * A gun's shot in flight (M7-COMBAT-PROJECTILES, src/domain/shots.ts; schema 36). Its hit or miss and its damage were
+ * decided when it was fired (the same roll as before, src/domain/accuracy.ts); it lands, or passes its target, on
+ * `arriveTick`, and a miss (or a hit whose target has gone) flies on in a straight line to its gun's reach, gone on
+ * `endTick`. It flies from (x, y) toward (ax, ay) at `speed` units a second: for a hit, the near edge of where the target
+ * will be (led by its velocity when fired); for a miss, the point it passes beside, over or under the target.
+ * (tx, ty) is where the target was when it was fired, so a renderer can keep a hit on a target that turns away.
+ */
+export interface ShotState {
+  readonly id: string;
+  /** `player` or the hostile's id. */
+  readonly from: string;
+  /** `player` or the hostile's id. */
+  readonly target: string;
+  /** The player's gun by fitting index; 0 for a hostile's one gun. */
+  readonly gun: number;
+  /** What fired it, for its look: the player's gun module id, or the hostile's enemy id. */
+  readonly weapon: string;
+  readonly x: number;
+  readonly y: number;
+  readonly ax: number;
+  readonly ay: number;
+  readonly tx: number;
+  readonly ty: number;
+  readonly speed: number;
+  readonly firedTick: number;
+  readonly arriveTick: number;
+  readonly endTick: number;
+  /** Rolled a hit and not yet landed. False for a miss, and for a hit whose target was gone when it arrived. */
+  readonly hit: boolean;
+  /** A miss: the way it goes past (drawn only). Null for a hit, and for a hit flying on past a target that is gone. */
+  readonly pass: 'left' | 'right' | 'over' | 'under' | null;
+  /** It has reached its target's distance (a miss's ShotMissed is out); it only flies on now. */
+  readonly passed: boolean;
+  /** Damage it lands, milli-points before the target's resistances (falloff and heat already in), and the gun's multipliers and type. */
+  readonly damage: number;
+  readonly type: DamageType;
+  readonly hullPermille: number;
+  readonly shieldPermille: number;
+  readonly disablePermille: number;
+}
+
 /** Spores on the hull (schema 19): burning until `untilTick` (milli-points a tick, shields first), the scanner fouled until `sensorsUntilTick`. */
 export interface SporesState {
   readonly untilTick: number;
@@ -301,6 +343,9 @@ export interface ShipSystemsState {
   readonly strafe: { readonly readyTick: number; readonly side: 'left' | 'right' | null };
   readonly missiles: readonly MissileState[];
   readonly nextMissile: number;
+  /** Gun shots in flight in the sector, both sides (M7-COMBAT-PROJECTILES, schema 36; a v35 save has none), and the next shot's serial. */
+  readonly shots: readonly ShotState[];
+  readonly nextShot: number;
   /** Spores burning on the hull and fouling the scanner (schema 19). */
   readonly spores: SporesState;
   /** Sigils (schema 31, M7-SIGILS-01): spell cooldowns, the shield hold, Fold's and Ripple ward's windows, spells in flight. */
@@ -700,7 +745,7 @@ export interface PilotState {
 }
 
 export interface GameState {
-  readonly schemaVersion: 35;
+  readonly schemaVersion: 36;
   readonly contentVersion: string;
   /** Bumped by every accepted command; used to order saves. */
   readonly revision: number;
@@ -886,6 +931,10 @@ export type GameEvent =
   | { readonly type: 'PatrolHailed'; readonly enemy: string; readonly def: string; readonly warning: boolean }
   /** You fired on a patrol that was not engaging: it fights now, and its faction marks you down. */
   | { readonly type: 'PatrolProvoked'; readonly enemy: string; readonly faction: string }
+  /**
+   * Your ship took a hit: what the shields took and what reached the hull. A hostile gun's shot pushes it when it arrives
+   * (M7-COMBAT-PROJECTILES, src/domain/shots.ts), one per shot; missiles, rams and spores when they hit.
+   */
   | { readonly type: 'ShipHit'; readonly shield: number; readonly hull: number }
   | { readonly type: 'ShipDisabled'; readonly station: string; readonly fee: number; readonly lost: Readonly<Record<string, number>> }
   | { readonly type: 'FiringChanged'; readonly firing: boolean }
@@ -1002,6 +1051,11 @@ export type GameEvent =
    * into its shield and hull this tick, in milli-points. Absent on missiles, escorts and turrets.
    */
   /** `spell` (M7-SIGILS-01): the hit was a spell's (Arc chain, Sunseed), for the battle sim's count. */
+  /**
+   * Your gun shots' HostileHit is pushed when they arrive (M7-COMBAT-PROJECTILES, src/domain/shots.ts): one a tick per
+   * hostile for every shot of yours landing on it that tick, `guns` by the gun that fired each. Missiles, spells,
+   * escorts and turrets push theirs when they hit, as before.
+   */
   | { readonly type: 'HostileHit'; readonly enemy: string; readonly shield: number; readonly hull: number; readonly deflected: number; readonly damageType: DamageType; readonly guns?: readonly number[]; readonly spell?: true }
   | { readonly type: 'PhaseActivated'; readonly untilTick: number }
   /** Incoming fire passed through the phase screen. */
@@ -1009,9 +1063,16 @@ export type GameEvent =
   /**
    * A shot that missed (M6-COMBAT-04): fired on `tick` by `shooter` (`player` or a hostile's id) with its gun `gun` (the
    * player's fitting index; 0 for a hostile's one gun) at `target`; `pass` is the way the renderer draws it going by.
+   * Since M7-COMBAT-PROJECTILES (src/domain/shots.ts) it is pushed when the shot passes the target (its `arriveTick`),
+   * not when it is fired; `tick` is still the tick it was fired on. Not pushed if the target is gone by then.
    */
   | { readonly type: 'ShotMissed'; readonly shooter: string; readonly target: string; readonly gun: number; readonly tick: number; readonly pass: 'left' | 'right' | 'over' | 'under' }
-  /** A rolled shot that hit (M6-COMBAT-04): the counterpart of ShotMissed, for hit rates (the damage itself is ShipHit or HostileHit). */
+  /**
+   * A rolled shot that hit (M6-COMBAT-04): the counterpart of ShotMissed, for hit rates (the damage itself is ShipHit or
+   * HostileHit). Since M7-COMBAT-PROJECTILES it is pushed when the shot arrives, on the same tick as its ShipHit or
+   * HostileHit and just before it; `tick` is still the tick it was fired on. A hit whose target is gone by then
+   * (destroyed, jumped, docked) flies on with no event.
+   */
   | { readonly type: 'ShotLanded'; readonly shooter: string; readonly target: string; readonly gun: number; readonly tick: number }
   /**
    * A clean dodge through a hostile's charge telegraph (M7-COMBAT-FEEL, src/domain/dodge.ts): the ship crossed the line
@@ -1143,7 +1204,7 @@ export type GameEvent =
 export type ScenarioKind = 'convoy' | 'defence' | 'run';
 
 /** Fresh systems: cool, every subsystem working, nothing in flight. */
-export const QUIET_SYSTEMS: ShipSystemsState = Object.freeze({ heat: 0, overheatedTick: null, heatedTick: 0, subsystems: Object.freeze({ engines: 0, weapons: 0, shields: 0 }), hullLoss: 0, nextSubsystem: 0, adaptive: Object.freeze({ type: null, permille: 0 }), phase: Object.freeze({ untilTick: 0, readyTick: 0 }), strafe: Object.freeze({ readyTick: 0, side: null }), missiles: Object.freeze([]) as readonly MissileState[], nextMissile: 1, spores: Object.freeze({ untilTick: 0, sensorsUntilTick: 0, milliPerTick: 0 }), sigils: NO_SIGILS_STATE, racks: Object.freeze({}), pilotFire: NO_PILOT_FIRE, volley: NO_VOLLEY, cradle: null });
+export const QUIET_SYSTEMS: ShipSystemsState = Object.freeze({ heat: 0, overheatedTick: null, heatedTick: 0, subsystems: Object.freeze({ engines: 0, weapons: 0, shields: 0 }), hullLoss: 0, nextSubsystem: 0, adaptive: Object.freeze({ type: null, permille: 0 }), phase: Object.freeze({ untilTick: 0, readyTick: 0 }), strafe: Object.freeze({ readyTick: 0, side: null }), missiles: Object.freeze([]) as readonly MissileState[], nextMissile: 1, shots: Object.freeze([]) as readonly ShotState[], nextShot: 1, spores: Object.freeze({ untilTick: 0, sensorsUntilTick: 0, milliPerTick: 0 }), sigils: NO_SIGILS_STATE, racks: Object.freeze({}), pilotFire: NO_PILOT_FIRE, volley: NO_VOLLEY, cradle: null });
 export type ScenarioOutcome = 'arrived' | 'lost' | 'held' | 'fell' | 'escaped' | 'caught';
 
 export function cargoUsed(cargo: Readonly<Record<string, number>>): number {

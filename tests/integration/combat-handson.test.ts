@@ -73,7 +73,8 @@ function run(s: GameState, ticks: number, input: (x: GameState) => FlightInput):
 }
 
 const aimAt = (x: number, y: number, held: readonly WeaponGroup[]): FlightInput => ({ ...HOLD, aim: { x, y, held } });
-const shotsBy = (events: readonly GameEvent[], gun: number): number => events.filter((e) => (e.type === 'ShotLanded' || e.type === 'ShotMissed') && e.shooter === 'player' && e.gun === gun).length;
+/** Shots by one gun (fired from tick `since` on: M7-COMBAT-PROJECTILES, a shot reports when it lands, stamped with the tick it left). */
+const shotsBy = (events: readonly GameEvent[], gun: number, since = 0): number => events.filter((e) => (e.type === 'ShotLanded' || e.type === 'ShotMissed') && e.shooter === 'player' && e.gun === gun && e.tick >= since).length;
 const selected = (s: GameState): GameState => ({ ...s, target: s.encounter.enemy!.id });
 const launches = (events: readonly GameEvent[]): GameEvent[] => events.filter((e) => e.type === 'MissileLaunched' && e.from === 'player');
 
@@ -104,7 +105,7 @@ describe('hands-on: the turrets follow the pilot (src/domain/aim.ts)', () => {
     expect(turretTicks.length).toBeGreaterThan(0);
     expect(Math.max(...turretTicks)).toBeLessThanOrEqual(lastShot + TURRET_FOLLOW_TICKS);
     expect(Math.max(...turretTicks)).toBeGreaterThan(lastShot + TURRET_FOLLOW_TICKS - 2 * SECOND);
-    expect(shotsBy(after.events, right)).toBe(0);
+    expect(shotsBy(after.events, right, fired.state.tick + 1)).toBe(0);
     expect(turretsFollow(after.state, e.id)).toBe(false);
     assertInvariants(content, after.state);
   });
@@ -304,6 +305,10 @@ describe('hands-on: saves (required from schema 32)', () => {
     // Sealed as an older schema: the volley (schema 33) was not written yet.
     if (version !== undefined && version < 33) delete (payload['systems'] as Record<string, unknown>)['volley'];
     if (version !== undefined && version < 35) delete (payload['systems'] as Record<string, unknown>)['cradle'];
+    if (version !== undefined && version < 36) {
+      delete (payload['systems'] as Record<string, unknown>)['shots'];
+      delete (payload['systems'] as Record<string, unknown>)['nextShot'];
+    }
     const text = JSON.stringify(payload);
     return JSON.stringify({ ...envelope, schemaVersion: version ?? envelope.schemaVersion, payload: text, checksum: checksum(text) });
   };
@@ -321,7 +326,7 @@ describe('hands-on: saves (required from schema 32)', () => {
     const without = (p: Record<string, unknown>): void => { delete systemsOf(p)['racks']; delete systemsOf(p)['pilotFire']; };
     const old = decodeSave(reseal(s, without, 31), content);
     if (!old.ok) throw new Error(old.detail);
-    expect(old.value.state.schemaVersion).toBe(35);
+    expect(old.value.state.schemaVersion).toBe(36);
     expect(old.value.state.systems.racks).toEqual({});
     expect(old.value.state.systems.pilotFire).toEqual(NO_PILOT_FIRE);
     assertInvariants(content, old.value.state);

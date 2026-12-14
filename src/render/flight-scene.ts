@@ -10,7 +10,9 @@ import { FixedStepAccumulator } from '../domain/clock.ts';
 import { machineStatus, powerReport, wantsPower } from '../domain/colony.ts';
 import { shieldCover, turretShots } from '../domain/defence.ts';
 import { LINK_TICKS } from '../domain/boarding.ts';
-import { enemyIntent, GUN_STAGGER, gunsLive, isDisabled, wallUp } from '../domain/combat.ts';
+import { enemyIntent, GUN_STAGGER, gunsLive, hostileLaunchPoint, isDisabled, playerLaunchPoint, wallUp } from '../domain/combat.ts';
+import { shotOn } from '../domain/shots.ts';
+import { hostileShotLook, SHOT_EASE_TICKS, shotFrame, shotHead, shotPixels, type ShotLook } from './projectiles.ts';
 import { firesOn } from '../domain/damage.ts';
 import { isOverheated, phaseActive } from '../domain/systems.ts';
 import { bossPhase, enemyRhythm, enemyWeapon } from '../domain/encounters.ts';
@@ -19,8 +21,8 @@ import { aimPoint, defenceCentre, RUN_LOCK_FULL } from '../domain/scenarios.ts';
 import type { MissPass } from '../domain/accuracy.ts';
 import { cargoUsed, type AsteroidState, type EnemyState } from '../domain/state.ts';
 import { kitPlacements, seatedKit, tracerStyle, weaponMounts, type KitPart, type SeatedKit } from './weapon-mounts.ts';
-import { boltsInFlight, flightTicks, HOSTILE_BOLT_EVERY, HOSTILE_BOLT_SPEED, HOSTILE_CORE, hostileGunAnchor, MAGIC_SHOT_LOOKS, missileDrawPoint, missileLaunchTick, missKey, missLift, missLine, muzzleOffset, shotScale, type ShotSide, type SideLook } from './weapon-fx.ts';
-import { drawBeam, drawBolt, drawBoltShadow, drawFlash, drawMissile } from './weapon-draw.ts';
+import { HOSTILE_BOLT_EVERY, HOSTILE_CORE, hostileGunAnchor, MAGIC_SHOT_LOOKS, missileDrawPoint, missileLaunchTick, missKey, muzzleOffset, shotScale, SIDE_LOOKS } from './weapon-fx.ts';
+import { drawBolt, drawBoltShadow, drawFlash, drawMissile } from './weapon-draw.ts';
 import { gunBearings, hardpointOffset, HOSTILE_GUN_BEAT, hostileBears, hostileHardpoint, miningEmitters, relativeBearing, slotHardpoint } from '../domain/arcs.ts';
 import { aimSteps, cutterHead, easeWithin, EDGE_TICK_RIM, edgeTickColour, GUN_PARKED_TINT, gunPose, quantizeAim, recoilPixels } from './gun-pose.ts';
 import { brackets, firingMarks, lockNotches, notchesShown, snapFor, type Segment } from './lock-reticle.ts';
@@ -282,6 +284,8 @@ export class FlightScene extends Phaser.Scene {
   private driftRock: { x: number; y: number; vx: number; vy: number; ms: number } | null = null;
   /** Real time for engine flicker; it stops while paused. */
   private fxClock = 0;
+  /** How far between the last two ticks this frame is drawn (0..1): where shots in flight are drawn (M7-COMBAT-PROJECTILES). */
+  private shotAlpha = 1;
   /**
    * Snap-on module kits on the player's hull (M4-13), rebuilt when the fit changes. A gun's kit knows its slot and
    * mount: on a tracking mount (side, turret) it swivels toward the target (`angle`, relative to the hull, eased);
@@ -2189,9 +2193,11 @@ export class FlightScene extends Phaser.Scene {
    * The player's guns (M6-COMBAT-01): each fitted gun in reach and inside its mount's arc (the domain's `gunBearings`)
    * fires on its own cadence (`firesOn` with the combat step's stagger), from its muzzle (the kit's barrel tip on its
    * slot's anchor, turned as the kit is drawn), in the "ours" look: teal-edged dashes with a solid trail, teal-edged
-   * beams, a pale muzzle cross. Bolts fly at the style's speed; the hit itself landed when the shot was fired.
+   * beams, a pale muzzle cross. Since M7-COMBAT-PROJECTILES every shot in flight (both sides) is drawn from the
+   * simulation first (`drawShots`), and this draws the guns' muzzle effects.
    */
   private drawPlayerGuns(g: Phaser.GameObjects.Graphics, sx: number, sy: number, heading: number): void {
+    this.drawShots(g, sx, sy, heading);
     const { game } = this.deps;
     const state = game.state;
     const stats = shipStats(game.content, state);
@@ -2255,85 +2261,104 @@ export class FlightScene extends Phaser.Scene {
   }
 
   /**
-   * One player gun's fire this frame, from its muzzle toward (toX, toY): the point its shots land on `aimed`, or, with no
-   * hostile (manual aim into open space), the reticle, the shot running on past it to the gun's range with no spark.
+   * One player gun's fire this frame, at its muzzle: the conjure, the flash and light on the ticks a shot leaves (on its
+   * cadence, a lance on its beat, src/domain/shots.ts `shotOn`), and a cannon's blast. The shots themselves fly in the
+   * simulation and are drawn from it (`drawShots`, M7-COMBAT-PROJECTILES); this draws nothing in flight.
    */
   private drawGunFire(g: Phaser.GameObjects.Graphics, w: FittedWeapon, i: number, mount: { readonly x: number; readonly y: number }, sx: number, sy: number, heading: number, aimed: EnemyState | null, toX: number, toY: number): void {
     const state = this.deps.game.state;
-    const radius = aimed === null ? 0 : this.deps.game.content.enemies.get(aimed.def)!.collisionRadius;
-    const cx = Math.round(aimed?.x ?? toX);
-    const cy = Math.round(aimed?.y ?? toY);
     const style = tracerStyle(w.module);
     const muzzle = this.playerMuzzle(w.slot, mount, heading);
     const mx = sx + Math.round(muzzle.x);
     const my = sy + Math.round(muzzle.y);
-    // Into open space: on through the reticle to the gun's range.
-    const run = Math.hypot(toX - mx, toY - my) || 1;
-    const tx = Math.round(aimed === null ? mx + ((toX - mx) / run) * w.def.range : toX);
-    const ty = Math.round(aimed === null ? my + ((toY - my) / run) * w.def.range : toY);
-    const fired = (ticksAgo: number): boolean => firesOn(w.def, state.tick - ticksAgo, i * GUN_STAGGER);
+    const tx = Math.round(aimed?.x ?? toX);
+    const ty = Math.round(aimed?.y ?? toY);
+    const fired = (ticksAgo: number): boolean => (w.def.missile !== null ? firesOn(w.def, state.tick - ticksAgo, i * GUN_STAGGER) : shotOn(w.def, state.tick - ticksAgo, i * GUN_STAGGER));
     // Your own fire, a little bigger and brighter than anything shot at you (M6-COMBAT-03, src/render/weapon-fx.ts `shotScale`).
     const scale = shotScale('player', w.def.cadenceTicks >= 30 || style.kind === 'missile');
     // Magitech R1: every gun but a missile pod conjures its pyramid on the muzzle while it fires (drawConjures).
     if (style.kind !== 'missile') this.markConjure(w.slot, mount, fired(0));
-    if (style.kind === 'missile') {
-      // Its missiles are drawn in flight; the launch flashes at the pod.
-      if (fired(0) || fired(1)) {
-        drawFlash(g, 'ours', mx, my, scale.flash, true);
-        this.light(mx, my, scale.light, 0.8);
-      }
-      return;
-    }
-    if (style.kind === 'lance') {
-      // A continuous beam while it fires (the late, fast gun): flickering width, teal edges.
-      const flicker = this.deps.reducedMotion() ? 0 : this.frameCount % 4 < 2 ? 1 : 0;
-      drawBeam(g, 'ours', mx, my, tx, ty, style.colour, style.core, 3 + flicker, 1, true);
-      this.light(mx, my, scale.light, 0.65);
-      this.light(tx, ty, 26, 0.6);
-      if (this.frameCount % 6 < 3) drawFlash(g, 'ours', mx, my, scale.flash, true);
-      return;
-    }
-    if (style.kind === 'rail' || style.beam) {
-      // A rail's streak or a pulse the whole way on each shot, fading over a few ticks.
-      const since = [0, 1, 2, 3].find((k) => fired(k));
-      if (since === undefined) return;
-      // A miss streaks past the hull (M6-COMBAT-04): the beam drawn to beside it and on, with no spark.
-      const missed = this.misses.get(missKey('player', i, state.tick - since));
-      if (missed !== undefined) {
-        const line = missLine(mx, my, cx, cy, missed.pass, radius + 6, this.deps.reducedMotion());
-        drawBeam(missed.pass === 'under' ? this.underShots : g, 'ours', mx, my, line.x1, line.y1, style.colour, style.core, style.kind === 'rail' ? (since === 0 ? 3 : 2) : style.width + 2, 1 - since * 0.22, since <= 1);
-        if (since <= 1) {
-          drawFlash(g, 'ours', mx, my, scale.flash, true);
-          this.light(mx, my, scale.light, 0.8);
-        }
-        return;
-      }
-      drawBeam(g, 'ours', mx, my, tx, ty, style.colour, style.core, style.kind === 'rail' ? (since === 0 ? 3 : 2) : style.width + 2, 1 - since * 0.22, since <= 1);
-      if (since <= 1) {
-        drawFlash(g, 'ours', mx, my, scale.flash, true);
-        this.light(mx, my, scale.light, 0.8);
-      }
-      if (since === 0 && aimed !== null) g.fillStyle(0xffffff, 1).fillRect(tx - 1, ty - 1, 3, 3);
-      if (style.kind === 'rail') this.drawBlast(g, w, i, mx, my, heading, tx, ty);
-      return;
-    }
-    // Bolts in flight: one per shot fired, muzzle to target; a miss flies on past it (M6-COMBAT-04).
-    const flight = flightTicks(Math.hypot(tx - mx, ty - my), style.speed);
-    for (const progress of boltsInFlight((k) => fired(k) && !this.misses.has(missKey('player', i, state.tick - k)), flight)) {
-      // A cannon round is a heavy slug (M6-COMBAT-05): a hot square head on the dash.
-      drawBolt(g, 'ours', mx, my, tx, ty, progress, style.core, style.length + scale.boltBonus, true, true);
-      // Arrived: a spark on the target (into open space, none).
-      if (progress >= 1 && aimed !== null) g.fillStyle(0xffffff, 1).fillRect(tx - 1 + ((state.tick * 3 + i * 5) % 5) - 2, ty - 1 + ((state.tick * 7 + i * 3) % 5) - 2, 2, 2);
-    }
-    for (let k = Math.ceil(flight * 1.8) + 2; k >= 0; k--) {
-      const missed = fired(k) ? this.misses.get(missKey('player', i, state.tick - k)) : undefined;
-      if (missed !== undefined) this.drawMissedBolt(g, 'ours', mx, my, cx, cy, k, style.speed, missed.pass, radius + 6, style.core, style.length + scale.boltBonus, true);
-    }
     if (fired(0) || fired(1)) {
       drawFlash(g, 'ours', mx, my, scale.flash, true);
       this.light(mx, my, scale.light, 0.8);
     }
-    this.drawBlast(g, w, i, mx, my, heading, tx, ty);
+    if (style.kind !== 'missile') this.drawBlast(g, w, i, mx, my, heading, tx, ty);
+  }
+
+  /**
+   * Every gun shot in flight (M7-COMBAT-PROJECTILES, src/render/projectiles.ts), both sides, from the simulation's own
+   * record of it, where it is this frame between ticks: a hit flying onto its target (vanishing on it as it lands), a
+   * miss passing beside, over or under and flying on to its gun's reach, fading. Ours in each gun's own look, a little
+   * bigger and brighter (`shotScale`); theirs the coral (or a faction's magic) diamond with a broken trail. A shot
+   * leaving its gun eases from the drawn barrel tip onto its line, and flashes at the muzzle as it leaves.
+   */
+  private drawShots(g: Phaser.GameObjects.Graphics, sx: number, sy: number, heading: number): void {
+    const { game } = this.deps;
+    const state = game.state;
+    const shots = state.systems.shots;
+    if (shots.length === 0) return;
+    const still = this.deps.reducedMotion();
+    const t = state.tick - 1 + this.shotAlpha;
+    const stats = shipStats(game.content, state);
+    const playerRadius = game.content.hulls.get(state.hullId)?.collisionRadius ?? 14;
+    const mounts = weaponMounts(this.shipMeta, stats.weapons.map((w) => w.slot));
+    for (const shot of shots) {
+      const ours = shot.from === 'player';
+      let live: { x: number; y: number; radius: number } | null = null;
+      if (shot.hit) {
+        if (shot.target === 'player') live = { x: sx, y: sy, radius: playerRadius };
+        else {
+          const e = hostileById(state, shot.target);
+          if (e !== null) live = { x: Math.round(e.x), y: Math.round(e.y), radius: game.content.enemies.get(e.def)?.collisionRadius ?? 10 };
+        }
+      }
+      // The drawn muzzle less the hardpoint the simulation fired from, while the shooter is still there to ask.
+      let ease: { x: number; y: number } | null = null;
+      let look: ShotLook;
+      if (ours) {
+        const w = stats.weapons[shot.gun];
+        const style = tracerStyle(shot.weapon);
+        const scale = shotScale('player', (w?.def.cadenceTicks ?? 0) >= 30);
+        look = { kind: style.shot, colour: style.colour, core: style.core, trail: style.trail + scale.boltBonus * 2, side: SIDE_LOOKS.ours, rimmed: scale.rimmed };
+        if (w !== undefined && t - shot.firedTick < SHOT_EASE_TICKS) {
+          const muzzle = this.playerMuzzle(w.slot, mounts[shot.gun]!, heading);
+          const at = playerLaunchPoint(game.content, state, w.slot);
+          ease = { x: sx + muzzle.x - at.x, y: sy + muzzle.y - at.y };
+        }
+      } else {
+        const def = game.content.enemies.get(shot.weapon);
+        const magic = def === undefined ? null : hostileMagic(def.faction);
+        const side = magic === null ? SIDE_LOOKS.theirs : MAGIC_SHOT_LOOKS[magic];
+        look = hostileShotLook(side, magic === null ? HOSTILE_CORE : MAGIC_SHOT_LOOKS[magic].core, def?.boss != null ? 18 : 14);
+        const e = hostileById(state, shot.from);
+        if (e !== null && def !== undefined && t - shot.firedTick < SHOT_EASE_TICKS) {
+          const bearing = relativeBearing(e.heading, e.x, e.y, shot.tx, shot.ty);
+          const muzzle = this.hostileMuzzle(e, def, bearing, Math.floor(shot.firedTick / HOSTILE_BOLT_EVERY));
+          const at = hostileLaunchPoint(game.content, def, e, shot.tx, shot.ty, shot.firedTick);
+          ease = { x: Math.round(e.x) + Math.round(muzzle.x) - at.x, y: Math.round(e.y) + Math.round(muzzle.y) - at.y };
+        }
+      }
+      const head = shotHead(shot, t, live, ease);
+      if (head === null) continue;
+      const frames = look.kind === 'orb' ? 4 : 2;
+      const frame = shotFrame(this.fxClock, frames, still, Number(shot.id.slice(5)) % frames);
+      const target = head.layer === 'under' ? this.underShots : g;
+      const hx = Math.round(head.x);
+      const hy = Math.round(head.y - head.lift);
+      if (head.lift > 1) drawBoltShadow(g, Math.round(head.x - head.ux * 6), Math.round(head.y - head.uy * 6), Math.round(head.x), Math.round(head.y), 1, 1);
+      for (const p of shotPixels(look, hx, hy, head.ux, head.uy, head.flown, frame, head.alpha)) target.fillStyle(p.colour, p.alpha).fillRect(p.x, p.y, p.w, p.h);
+      // Leaving the gun: a flash at the muzzle (yours is drawn at the gun by drawGunFire) and a short-lived light.
+      const age = t - shot.firedTick;
+      if (!ours && age < 2) {
+        const def = game.content.enemies.get(shot.weapon);
+        const scale = shotScale('hostile', false, def?.boss != null);
+        const x0 = Math.round(shot.x + (ease?.x ?? 0));
+        const y0 = Math.round(shot.y + (ease?.y ?? 0));
+        drawFlash(g, 'theirs', x0, y0, scale.flash, false, look.side);
+        this.light(x0, y0, scale.light, 0.7);
+      }
+      if (look.kind === 'blob' || look.kind === 'orb') this.light(hx, hy, look.kind === 'blob' ? 22 : 16, 0.5 * head.alpha);
+    }
   }
 
   /** A player gun fired on the selected hostile this frame (`shot`: on the tick a round leaves): its conjure grows. */
@@ -2391,24 +2416,6 @@ export class FlightScene extends Phaser.Scene {
       const seat = conjureSeat(Math.round(enemy.x) + c.ox, Math.round(enemy.y) + c.oy, c.angle, CONJURE.hostileSize + CONJURE.pulse);
       drawConjure(this.plotOverlay, seat.x, seat.y, size, -ax, ay, c.kind, shot, false);
     }
-  }
-
-  /**
-   * One missed bolt `k` ticks after it was fired (M6-COMBAT-04, src/render/weapon-fx.ts `missLine`): beside the target
-   * and on past it with no spark; lifted with its shadow when it passes over; beneath the hull sprites when it passes
-   * under. Nothing once it has flown its run.
-   */
-  private drawMissedBolt(g: Phaser.GameObjects.Graphics, side: ShotSide, mx: number, my: number, tx: number, ty: number, k: number, speed: number, pass: MissPass, clearance: number, core: number, length: number, rimmed: boolean, look?: SideLook): void {
-    const line = missLine(mx, my, tx, ty, pass, clearance, this.deps.reducedMotion());
-    const run = flightTicks(Math.hypot(line.x1 - mx, line.y1 - my), speed);
-    if (k > run) return;
-    const progress = k / run;
-    if (line.layer === 'under') drawBolt(this.underShots, side, mx, my, line.x1, line.y1, progress, core, length, rimmed, false, look);
-    else if (line.layer === 'over') {
-      const lift = missLift(progress, line.passAt, 6);
-      if (lift > 1) drawBoltShadow(g, mx, my, line.x1, line.y1, progress, 1);
-      drawBolt(g, side, mx, my - lift, line.x1, line.y1 - lift, progress, core, length + Math.floor(lift / 3), rimmed, false, look);
-    } else drawBolt(g, side, mx, my, line.x1, line.y1, progress, core, length, rimmed, false, look);
   }
 
   /**
@@ -2772,59 +2779,36 @@ export class FlightScene extends Phaser.Scene {
     // M6-COMBAT-01: only while its guns bear (the combat rule), from its own gun anchors, in the hostile look: coral-edged
     // diamonds with a broken trail (src/render/weapon-fx.ts). Its continuous fire is drawn as a bolt every few ticks.
     if (intent === 'firing' && !phase?.ram && gun.missile === null && da <= gun.range + (point?.radius ?? 0) && state.dockedAt === null && hostileBears(game.content.combat, def, enemy, ax, ay)) {
+      // Its shots in flight are the simulation's (M7-COMBAT-PROJECTILES), drawn with everyone's by drawShots, muzzle
+      // flash included; here its conjure, its blast and its recoil, on the ticks a shot leaves (src/domain/shots.ts `shotOn`).
       const bearing = relativeBearing(enemy.heading, enemy.x, enemy.y, ax, ay);
-      const flight = flightTicks(da, HOSTILE_BOLT_SPEED);
-      // At you with your shield up: the bolts that land stop on your bubble (M6-SHIELD-01).
-      const land = enemy.aim === null ? this.shotLands('player', ex, ey) : null;
-      // A shot at you that missed flies on past (M6-COMBAT-04): beside your hull, over it or under it.
-      const clearance = (game.content.hulls.get(state.hullId)?.collisionRadius ?? 14) + 6;
-      const longest = point === null ? Math.ceil(flight * 1.8) + 2 : flight;
+      const leftAgo = [0, 1, 2, 3, 4, 5, 6].find((k) => shotOn(gun, state.tick - k));
       // Magitech R1: Red Wake and scavenger fire in their magic (same diamond and broken trail), conjured on the muzzle.
       const magic = hostileMagic(def.faction);
-      const look = magic === null ? undefined : MAGIC_SHOT_LOOKS[magic];
-      const core = look?.core ?? HOSTILE_CORE;
       if (magic !== null) {
         const beat = Math.floor(state.tick / HOSTILE_BOLT_EVERY);
         const muzzle = this.hostileMuzzle(enemy, def, bearing, beat);
         const c = this.hostileConjures.get(enemy.id) ?? { level: 0, firing: false, shot: false, ox: 0, oy: 0, angle: 0, kind: magic };
         c.firing = true;
-        c.shot ||= state.tick % HOSTILE_BOLT_EVERY <= 1;
+        c.shot ||= leftAgo !== undefined && leftAgo <= 1;
         c.ox = Math.round(muzzle.x);
         c.oy = Math.round(muzzle.y);
         c.angle = Math.atan2(ax - (ex + c.ox), -(ay - (ey + c.oy)));
         this.hostileConjures.set(enemy.id, c);
-        // Magitech R3: its cannon blast in its own magic (red or green, no prism) for the few ticks after each bolt leaves.
-        const since = state.tick % HOSTILE_BOLT_EVERY;
-        if (since < blastTicks(def.boss !== null)) {
+        // Magitech R3: its cannon blast in its own magic (red or green, no prism) for the few ticks after each shot leaves.
+        if (leftAgo !== undefined && leftAgo < blastTicks(def.boss !== null)) {
           const bx = ex + c.ox;
           const by = ey + c.oy;
-          for (const p of muzzleBlast(since, c.angle, def.boss !== null, beat * 7 + enemy.id.length, this.deps.reducedMotion(), magic)) g.fillStyle(p.colour, 1).fillRect(bx + p.x, by + p.y, p.size, p.size);
+          for (const p of muzzleBlast(leftAgo, c.angle, def.boss !== null, Math.floor((state.tick - leftAgo) / HOSTILE_BOLT_EVERY) * 7 + enemy.id.length, this.deps.reducedMotion(), magic)) g.fillStyle(p.colour, 1).fillRect(bx + p.x, by + p.y, p.size, p.size);
         }
       }
-      // A bolt leaving its gun this tick: its moving parts take the recoil once (M7-SHIP-LIFE-POLISH).
-      if (state.tick % HOSTILE_BOLT_EVERY === 0 && this.hostileBoltTick.get(enemy.id) !== state.tick) {
+      // A shot leaving its gun this tick: its moving parts take the recoil once (M7-SHIP-LIFE-POLISH).
+      if (leftAgo === 0 && this.hostileBoltTick.get(enemy.id) !== state.tick) {
         this.hostileBoltTick.set(enemy.id, state.tick);
         const fx = this.hostileFx.get(enemy.id)?.fx;
         if (fx) {
           fx.fired(Math.atan2(ay - ey, ax - ex));
           this.hostileQa(enemy.id).recoils++;
-        }
-      }
-      for (let k = longest; k >= 0; k--) {
-        const t = state.tick - k;
-        if (t % HOSTILE_BOLT_EVERY !== 0) continue;
-        const missed = point === null ? this.misses.get(missKey(enemy.id, 0, t)) : undefined;
-        if (k > flight && missed === undefined) continue;
-        // From the tip of the gun kit on that anchor (turned as it is drawn), else the anchor itself.
-        const muzzle = this.hostileMuzzle(enemy, def, bearing, Math.floor(t / HOSTILE_BOLT_EVERY));
-        const mx = ex + Math.round(muzzle.x);
-        const my = ey + Math.round(muzzle.y);
-        if (missed !== undefined) this.drawMissedBolt(g, 'theirs', mx, my, Math.round(ax), Math.round(ay), k, HOSTILE_BOLT_SPEED, missed.pass, clearance, core, 4, false, look);
-        else drawBolt(g, 'theirs', mx, my, Math.round(land?.x ?? ax), Math.round(land?.y ?? ay), k / flight, core, 4, false, false, look);
-        if (k <= 1) {
-          const scale = shotScale('hostile', false, def.boss !== null);
-          drawFlash(g, 'theirs', mx, my, scale.flash, false, look);
-          this.light(mx, my, scale.light, 0.7);
         }
       }
     }
@@ -3636,6 +3620,7 @@ export class FlightScene extends Phaser.Scene {
     this.syncAllies();
     this.syncEscorts();
     this.drawChord(x, y, alpha);
+    this.shotAlpha = alpha;
     this.drawOverlay(sx, sy, heading, delta);
     if (state.dockedAt === null) this.engineLight(sx, sy, heading, this.shipMeta, ship.throttle, 0);
     this.publishLights();

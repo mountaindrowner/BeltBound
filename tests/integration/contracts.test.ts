@@ -148,7 +148,8 @@ describe('completing contracts', () => {
       let t: GameState = { ...x, ship: { ...x.ship, heading: Math.PI / 2 }, encounter: { ...x.encounter, enemy: e }, target: e.id, combat: { ...x.combat, firing: true } };
       const events: GameEvent[] = [];
       // The pilot keeps the nose on it as it moves (turning is fully manual, M6-COMBAT-01b).
-      for (let i = 0; i < 16 && !events.some((ev) => ev.type === 'EnemyDestroyed'); i++) t = steps(content, t, aimAtTarget(t), 1, events);
+      // (M7-COMBAT-PROJECTILES: and the time for the shot to get there.)
+      for (let i = 0; i < 40 && !events.some((ev) => ev.type === 'EnemyDestroyed'); i++) t = steps(content, t, aimAtTarget(t), 1, events);
       expect(events.some((ev) => ev.type === 'EnemyDestroyed')).toBe(true);
       return t;
     };

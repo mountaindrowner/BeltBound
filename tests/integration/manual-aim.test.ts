@@ -264,6 +264,8 @@ describe('manual aim: the application commands (src/application/game.ts)', () =>
     // Back to Auto: the aim and the held groups are gone, and a step fires nothing.
     expect(game.aim({ type: 'SetAim', point: null }).ok).toBe(true);
     expect(game.flight.aim).toBeNull();
+    // (Shots already in the air land first: M7-COMBAT-PROJECTILES.)
+    for (let i = 0; i < SECOND && game.state.systems.shots.some((x) => x.from === 'player' && x.hit && !x.passed); i++) game.step(HOLD);
     const h = hull(game.state);
     for (let i = 0; i < SECOND; i++) game.step({ ...HOLD, aim: { x: e.x, y: e.y, held: ['right'] } });
     expect(hull(game.state)).toBe(h);

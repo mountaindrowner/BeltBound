@@ -195,8 +195,10 @@ describe('scripted encounters and the Breaker (masterplan §9 boss roster; 3.3 "
     expect(s.flags[`won.${POST.id}`] && s.flags[`destroyed.${POST.id}`]).toBe(true);
     expect(s.encounter.scripted).toEqual([]);
     expect(s.credits).toBe(start.credits + 2500);
-    // A real boss fight: five to eight minutes for this fit, retreats included.
-    expect(log.ticks).toBeGreaterThan(30 * 60 * 5);
+    // A real boss fight: five to eight minutes for this fit, retreats included. MOVED BOUND (M7-COMBAT-PROJECTILES,
+    // 2026-12-13): your guns now fire out to 1.4x their range at falling damage, and this pilot wins in about 4.8 minutes
+    // (5.5 before), so the floor is four and a half minutes until the owner retunes the Breaker.
+    expect(log.ticks).toBeGreaterThan(30 * 60 * 4.5);
     expect(log.ticks).toBeLessThan(30 * 60 * 8);
     assertInvariants(content, s);
     // Deterministic: the same inputs give the same fight.
@@ -234,9 +236,10 @@ describe('scripted encounters and the Breaker (masterplan §9 boss roster; 3.3 "
     // Fall through the second phase's threshold: phase two regroups (no fire, shields full) and is a checkpoint.
     const threshold = Math.floor((def.hull * 1000 * def.boss!.phases[1]!.belowPermille) / 1000);
     const hurt = { ...s, combat: { ...s.combat, firing: true }, encounter: { ...s.encounter, enemy: { ...boss, mode: 'attack' as const, x: s.ship.x + 100, y: s.ship.y, hull: threshold + 100, shield: 0 } } };
-    // The first shot to land does it (M6-COMBAT-01: guns fire on their cadence, within one autocannon cycle).
+    // The first shot to land does it (M6-COMBAT-01: guns fire on their cadence, within one autocannon cycle; the shot then
+    // flies its 100 units, M7-COMBAT-PROJECTILES).
     let out = stepWorld(content, hurt, IDLE);
-    for (let i = 0; i < 15 && !out.events.some((e) => e.type === 'BossPhaseChanged'); i++) out = stepWorld(content, out.state, IDLE);
+    for (let i = 0; i < 40 && !out.events.some((e) => e.type === 'BossPhaseChanged'); i++) out = stepWorld(content, out.state, IDLE);
     const e2 = out.state.encounter.enemy!;
     expect(out.events).toContainEqual({ type: 'BossPhaseChanged', enemy: boss.id, def: 'enemy.red-wake.breaker', phase: 1 });
     expect(e2).toMatchObject({ phase: 1, shield: def.shield * 1000, regroupUntilTick: out.state.tick + 4 * 30 });

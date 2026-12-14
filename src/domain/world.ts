@@ -87,6 +87,8 @@ export function enterSector(content: Content, state: GameState, to: string, x: n
     target: null,
     mining: { active: false, accumulator: 0 },
     combat: { ...state.combat, firing: false },
+    // Shots in flight stay behind in the old sector (M7-COMBAT-PROJECTILES): none follows a ship through a gate.
+    systems: { ...state.systems, shots: [] },
     encounter: { ...state.encounter, enemy: null, wing: [] },
     boarding: null,
     scanner: { ...state.scanner, deep: null, knownRocks: [], organisms: [] },

@@ -351,8 +351,11 @@ describe('hits from ahead land on the rock', () => {
       s = { ...s, ship: { ...s.ship, heading } };
       s = { ...s, encounter: { ...s.encounter, enemy: postDuel(s, skirmisher, 'enemy.instance.1', 200) } };
       const events: GameEvent[] = [];
-      // Until the first hit lands, on the rock or on the ship.
+      // Until the first hit lands, on the rock or on the ship. The nose kept on it (or the tail, `heading` off east by a
+      // half turn): it fires from further out and as it moves (M7-COMBAT-PROJECTILES), so it need not stay east.
       for (let i = 0; i < 600 && !events.some((e) => e.type === 'RockChipped' || e.type === 'ShipHit'); i++) {
+        const e = s.encounter.enemy!;
+        s = { ...s, ship: { ...s.ship, heading: Math.atan2(e.x - s.ship.x, -(e.y - s.ship.y)) + heading - Math.PI / 2 } };
         const r = stepWorld(content, s, HOLD);
         s = r.state;
         events.push(...r.events);
@@ -649,14 +652,14 @@ describe('save schema 35: the cradle', () => {
   };
 
   it('the schema is 35', () => {
-    expect(SAVE_SCHEMA_VERSION).toBe(35);
+    expect(SAVE_SCHEMA_VERSION).toBe(36);
   });
 
   it('a v34 save loads with empty jaws, and the Worldbreaker in it can grab its boulder', () => {
     const text = readFileSync(FIXTURE, 'utf8').trim();
     expect((JSON.parse(text) as { schemaVersion: number }).schemaVersion).toBe(34);
     const s = load(text);
-    expect(s.schemaVersion).toBe(35);
+    expect(s.schemaVersion).toBe(36);
     expect(s.systems.cradle).toBeNull();
     expect(s.hullId).toBe(WB);
     assertInvariants(content, s);

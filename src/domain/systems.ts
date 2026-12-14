@@ -55,12 +55,12 @@ export function stepHeat(content: Content, state: GameState, stats: ShipStats, e
     const sigilsQuiet = g.casts.length === 0 && g.holdUntilTick === 0 && g.foldUntilTick === 0 && g.wardUntilTick === 0;
     // Sigils (M7-SIGILS-01): nothing left in flight, no window running; cooldowns keep counting.
     const sigils = sigilsQuiet ? g : { ...g, casts: [], holdUntilTick: 0, foldUntilTick: 0, wardUntilTick: 0 };
-    const docked: ShipSystemsState = { ...sys, heat: 0, overheatedTick: null, subsystems: { engines: 0, weapons: 0, shields: 0 }, hullLoss: 0, adaptive: { type: null, permille: 0 }, missiles: [], spores: { untilTick: 0, sensorsUntilTick: 0, milliPerTick: 0 }, sigils };
+    const docked: ShipSystemsState = { ...sys, heat: 0, overheatedTick: null, subsystems: { engines: 0, weapons: 0, shields: 0 }, hullLoss: 0, adaptive: { type: null, permille: 0 }, missiles: [], shots: [], spores: { untilTick: 0, sensorsUntilTick: 0, milliPerTick: 0 }, sigils };
     if (sys.overheatedTick !== null) events.push({ type: 'HeatRecovered' });
     // Spores are washed off in the dock (M4-17b).
     const spored = sys.spores.untilTick !== 0 || sys.spores.sensorsUntilTick !== 0;
     if (spored) events.push({ type: 'SporesCleared', reason: 'docked' });
-    const same = !spored && sigilsQuiet && sys.heat === 0 && sys.overheatedTick === null && sys.hullLoss === 0 && sys.missiles.length === 0 && sys.adaptive.type === null && sys.subsystems.engines === 0 && sys.subsystems.weapons === 0 && sys.subsystems.shields === 0;
+    const same = !spored && sigilsQuiet && sys.heat === 0 && sys.overheatedTick === null && sys.hullLoss === 0 && sys.missiles.length === 0 && sys.shots.length === 0 && sys.adaptive.type === null && sys.subsystems.engines === 0 && sys.subsystems.weapons === 0 && sys.subsystems.shields === 0;
     return same ? state : { ...state, systems: docked };
   }
   if (state.mining.active && sys.overheatedTick === null) sys = addHeat(sys, heatPerTick(stats.heat.mining), state.tick);

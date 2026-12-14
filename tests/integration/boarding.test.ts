@@ -92,7 +92,9 @@ describe('disable meter', () => {
     const hits: GameEvent[] = [];
     const later = steps(content, s, HOLD, 10 * 30, hits);
     expect(enemyOf(later)).toMatchObject(before);
-    expect(hits.some((x) => x.type === 'ShipHit')).toBe(false);
+    // (M7-COMBAT-PROJECTILES: a shot it fired before it went dark may still land; none leaves its guns after.)
+    expect(hits.some((x) => x.type === 'ShotLanded' && x.target === 'player' && x.tick > s.tick)).toBe(false);
+    expect(later.systems.shots.some((x) => x.from === e.id && x.firedTick > s.tick)).toBe(false);
     // Then the engines come back.
     const back = steps(content, s, HOLD, DISABLE_TICKS + 30);
     expect(back.encounter.enemy === null || !isDisabled(enemyOf(back), back.tick)).toBe(true);

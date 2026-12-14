@@ -96,7 +96,8 @@ describe('a fight flown under Let go to shoot (the app loop, in the domain)', ()
       s = out.state;
       if (lead !== null && s.encounter.enemy !== null) s = { ...s, encounter: { ...s.encounter, enemy: { ...s.encounter.enemy, x: lead.x, y: lead.y } } };
       events.push(...out.events);
-      if (out.events.some((e) => (e.type === 'ShotLanded' || e.type === 'ShotMissed') && e.shooter === 'player')) firedAt.push(t);
+      // A round leaving a gun this tick (M7-COMBAT-PROJECTILES: it lands later, when it gets there).
+      if (s.systems.shots.some((x) => x.from === 'player' && x.firedTick === s.tick)) firedAt.push(t);
     }
     return { events, firedAt };
   }

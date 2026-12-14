@@ -49,6 +49,8 @@ function foe(s: GameState, id: string, dx: number, dy: number): EnemyState {
 
 const withFoes = (s: GameState, lead: EnemyState | null, wing: EnemyState[] = []): GameState => ({ ...s, encounter: { ...s.encounter, enemy: lead, wing, nextEnemy: 70 } });
 const shotsBy = (events: readonly GameEvent[], gun: number): number => events.filter((e) => (e.type === 'ShotLanded' || e.type === 'ShotMissed') && e.shooter === 'player' && e.gun === gun).length;
+/** Rounds a gun put out in a run: landed or gone by, and still on their way (M7-COMBAT-PROJECTILES: shots fly). */
+const firedBy = (out: { state: GameState; events: readonly GameEvent[] }, gun: number): number => shotsBy(out.events, gun) + out.state.systems.shots.filter((x) => x.from === 'player' && x.gun === gun && out.state.tick < x.arriveTick).length;
 
 /** Steps with every hostile pinned in place, so the geometry holds. */
 function run(s: GameState, ticks: number, input: (x: GameState) => FlightInput): { state: GameState; events: GameEvent[] } {
@@ -137,7 +139,7 @@ describe('a drag aims the guns that can bear (the same aim input as the PC mouse
     expect(STICK_BURST_TICKS).toBe(18);
     const s = withFoes(s0, foe(s0, 'enemy.instance.61', 0, -120));
     const out = run(s, STICK_BURST_TICKS, () => ({ ...HOLD, aim: { x: s.ship.x, y: s.ship.y - 120, held: [...HANDS_ON_GROUPS] } }));
-    expect(shotsBy(out.events, index('weapon-1'))).toBeGreaterThan(0);
+    expect(firedBy(out, index('weapon-1'))).toBeGreaterThan(0);
   });
 });
 

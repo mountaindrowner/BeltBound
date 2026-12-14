@@ -394,7 +394,8 @@ describe('Helix security (masterplan §9: patrol corvette, shield frigate)', () 
     s = must(content, s, { type: 'SetFiring', firing: true });
     const events: GameEvent[] = [];
     const credits = s.credits;
-    s = steps(content, s, HOLD, 16, events);
+    // (M7-COMBAT-PROJECTILES: and the time for the shot to catch it; it is pulling away.)
+    s = steps(content, s, HOLD, 45, events);
     expect(events.find((e) => e.type === 'EnemyDestroyed')).toMatchObject({ bounty: 0 });
     expect(s.credits).toBe(credits);
     expect(s.reputation[HELIX]).toBe(-72);

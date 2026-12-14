@@ -65,8 +65,15 @@ const weaponSchema = z.strictObject({
    * rule's floor and ceiling are checked against content/combat.json after parsing.
    */
   accuracyPermille: z.number().int().min(100).max(1000).optional(),
+  /**
+   * How fast its shots fly, units a second (M7-COMBAT-PROJECTILES, src/domain/shots.ts). Every gun module states it
+   * (checked after parsing); a hostile gun may leave it out and fly at content/combat.json `projectiles.hostileSpeed`.
+   * A missile rack never does: its missiles fly at `missile.speed`.
+   */
+  shotSpeed: z.number().int().min(60).max(1000).optional(),
 })
   .superRefine((w, ctx) => {
+    if (w.missile !== null && w.shotSpeed !== undefined) ctx.addIssue({ code: 'custom', path: ['shotSpeed'], message: 'a missile rack flies its missiles (missile.speed), not shots' });
     if (w.missile === null && w.accuracyPermille === undefined) ctx.addIssue({ code: 'custom', path: ['accuracyPermille'], message: 'every gun states its accuracy (accuracyPermille, M6-COMBAT-04)' });
     if (w.missile !== null && w.accuracyPermille !== undefined) ctx.addIssue({ code: 'custom', path: ['accuracyPermille'], message: 'a missile rack homes and has no accuracy' });
   })
@@ -131,6 +138,8 @@ const combatSchema = z.strictObject({
   sizes: z.strictObject({ S: z.array(z.enum(['S', 'M', 'L'])).min(1), M: z.array(z.enum(['S', 'M', 'L'])).min(1), H: z.array(z.enum(['S', 'M', 'L'])).min(1), C: z.array(z.enum(['S', 'M', 'L'])).min(1) }),
   editions: z.strictObject({ efficient: editionRuleSchema, heavy: editionRuleSchema, precision: editionRuleSchema }),
   mounts: z.strictObject({ fixed: mountRuleSchema, port: mountRuleSchema, starboard: mountRuleSchema, turret: mountRuleSchema, main: mountRuleSchema, broadside: mountRuleSchema, omni: mountRuleSchema }),
+  /** Shots in flight (M7-COMBAT-PROJECTILES, src/domain/shots.ts): the reach past a gun's range, the damage left at the reach, the hostile shot speed. */
+  projectiles: z.strictObject({ note: z.string().optional(), reachPermille: z.number().int().min(1000).max(3000), falloffFloorPermille: z.number().int().min(0).max(1000), hostileSpeed: z.number().int().min(60).max(1000) }),
 });
 /** What a held rock of one size does to the flight (M7-WORLDBREAKER-02): permille of top speed and of the turn rate. */
 const gripCarry = z.strictObject({ speedPermille: z.number().int().min(100).max(1000), turnPermille: z.number().int().min(100).max(1000) });
@@ -1007,6 +1016,8 @@ export function loadContent(raw: RawContent): Content {
   // Every gun's accuracy inside the rule's floor and ceiling (M6-COMBAT-04); a missile rack is 1000 and never rolled.
   const aimOk = (w: WeaponDef): boolean => w.missile !== null || (w.accuracyPermille >= combat.accuracy.floorPermille && w.accuracyPermille <= combat.accuracy.ceilingPermille);
   for (const e of enemies.values()) for (const w of [e.weapon, ...(e.boss?.phases.map((p) => p.weapon) ?? [])]) if (!aimOk(w)) errors.push(`${e.id}: accuracy ${w.accuracyPermille} outside ${combat.accuracy.floorPermille}-${combat.accuracy.ceilingPermille}`);
+  // Every gun module states its shot speed (M7-COMBAT-PROJECTILES); hostile guns may fly at the rule's hostile speed.
+  for (const m of modules.values()) if (m.effects.weapon && m.effects.weapon.missile === null && m.effects.weapon.shotSpeed === undefined) errors.push(`${m.id}: every gun states its shotSpeed (M7-COMBAT-PROJECTILES)`);
   for (const m of modules.values()) if (m.effects.weapon && !aimOk(m.effects.weapon)) errors.push(`${m.id}: accuracy ${m.effects.weapon.accuracyPermille} outside ${combat.accuracy.floorPermille}-${combat.accuracy.ceilingPermille}`);
   for (const e of enemies.values()) if (e.mount.kind === 'omni' && !e.creature && !e.construct) errors.push(`${e.id}: only a creature or a construct fires all round (omni); a ship's guns need a mount with arcs`);
   const allStationDefs = [...sectors.values()].flatMap((x) => x.stations);

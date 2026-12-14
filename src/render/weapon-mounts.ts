@@ -30,43 +30,51 @@ export function weaponMounts(meta: Pick<RegistrySprite, 'anchors' | 'pivot'>, sl
 }
 
 /**
- * How a gun's fire looks: palette colours and a bolt length. Shots leave on the gun's own cadence (the combat rule,
- * `firesOn`); bolts fly at `speed` px/s; beams pulse for a few ticks per shot (a continuous lance burns while it fires).
- * Whose shot it is (ours or theirs) is drawn on top by src/render/weapon-fx.ts.
+ * How a gun's shot is drawn in flight (M7-COMBAT-PROJECTILES, src/render/projectiles.ts): an autocannon's hot `slug`, a
+ * pulse laser's travelling `pulse`, an ion cannon's crackling `orb`, a railgun's `rail` slug and streak, a plasma lance's
+ * glowing `blob`. How fast it flies is the simulation's (content/modules.json `shotSpeed`), not the look's.
+ */
+export type ProjectileKind = 'slug' | 'pulse' | 'orb' | 'rail' | 'blob';
+
+/**
+ * How a gun's fire looks: palette colours, its projectile and the trail it drags. Shots leave on the gun's own cadence
+ * (the combat rule, src/domain/shots.ts `shotOn`; a lance on its beat) and are drawn from the simulation's shots in
+ * flight. Whose shot it is (ours or theirs) is drawn on top by src/render/weapon-fx.ts.
  */
 export interface TracerStyle {
   readonly colour: number;
   readonly core: number;
-  readonly length: number;
-  readonly width: number;
-  /** Bolt speed on screen, px per second. */
-  readonly speed: number;
-  /** Continuous beam (lasers) instead of travelling bolts. */
+  /** Its projectile in flight. */
+  readonly shot: ProjectileKind;
+  /** Its trail, px (the player's own draw it a few px longer, `shotScale`). */
+  readonly trail: number;
+  /** An energy gun (pulse laser, lance): no cannon blast at the muzzle (src/render/muzzle-blast.ts). */
   readonly beam: boolean;
-  /** Drawn some other way: a rail's streak on each slug, missiles as their own sprites. */
+  /** Drawn some other way: missiles as their own sprites; a rail and a lance keep their names for the muzzle effects. */
   readonly kind?: 'rail' | 'missile' | 'lance';
 }
 
 const STYLES: Readonly<Record<string, TracerStyle>> = {
   // Autocannon: heavy rounds, two a second (M6-COMBAT-01: bigger, slower shots read better than a stream); violet-white
-  // tracers since the Magitech retrofit R1 (amber before).
-  'module.weapon.autocannon-mk1': { colour: MAGIC_VIOLET[4], core: MAGIC_VIOLET[5], length: 7, width: 1, speed: 480, beam: false },
-  // Pulse laser: a pulse the whole way, three every two seconds; violet with a white core (Magitech R1; pale teal before).
-  'module.weapon.pulse-laser-mk1': { colour: MAGIC_VIOLET[2], core: MAGIC_VIOLET[5], length: 0, width: 1, speed: 0, beam: true },
-  // Ion cannon: slow violet bolts that crackle.
-  'module.weapon.ion-cannon-mk1': { colour: 0x8770c1, core: 0xf1d9ff, length: 9, width: 2, speed: 330, beam: false },
-  // Railgun: a white-violet streak the whole way on each slug, fading over a few frames.
-  'module.weapon.railgun-mk1': { colour: 0xbba5e5, core: 0xffffff, length: 0, width: 1, speed: 0, beam: false, kind: 'rail' },
+  // tracers since the Magitech retrofit R1 (amber before). In flight a hot slug with a long trail and a flickering tip.
+  'module.weapon.autocannon-mk1': { colour: MAGIC_VIOLET[4], core: MAGIC_VIOLET[5], shot: 'slug', trail: 18, beam: false },
+  // Pulse laser: three pulses every two seconds; violet with a white core (Magitech R1; pale teal before). Since
+  // M7-COMBAT-PROJECTILES a travelling pulse, no longer a beam the whole way.
+  'module.weapon.pulse-laser-mk1': { colour: MAGIC_VIOLET[2], core: MAGIC_VIOLET[5], shot: 'pulse', trail: 22, beam: true },
+  // Ion cannon: a slow violet orb that crackles.
+  'module.weapon.ion-cannon-mk1': { colour: 0x8770c1, core: 0xf1d9ff, shot: 'orb', trail: 14, beam: false },
+  // Railgun: the fastest shot, a small white slug dragging a long white-violet streak.
+  'module.weapon.railgun-mk1': { colour: 0xbba5e5, core: 0xffffff, shot: 'rail', trail: 40, beam: false, kind: 'rail' },
   // Missile rack: the missiles are drawn as themselves (src/domain missiles in flight).
-  'module.weapon.missile-rack-mk1': { colour: 0xef8269, core: 0xffd6a8, length: 0, width: 1, speed: 0, beam: false, kind: 'missile' },
-  // Plasma lance: a thick beam with a white-hot core that flickers, burning while it fires (the late, fast gun); deep
-  // violet since the Magitech retrofit R1 (orange before), so it stays the heaviest beam beside the pulse laser.
-  'module.weapon.plasma-lance-mk1': { colour: MAGIC_VIOLET[1], core: MAGIC_VIOLET[5], length: 0, width: 2, speed: 0, beam: true, kind: 'lance' },
+  'module.weapon.missile-rack-mk1': { colour: 0xef8269, core: 0xffd6a8, shot: 'slug', trail: 0, beam: false, kind: 'missile' },
+  // Plasma lance: deep violet with a white-hot core (Magitech R1; orange before), the heaviest energy gun. Since
+  // M7-COMBAT-PROJECTILES it throws glowing blobs on a beat instead of burning a continuous beam.
+  'module.weapon.plasma-lance-mk1': { colour: MAGIC_VIOLET[1], core: MAGIC_VIOLET[5], shot: 'blob', trail: 14, beam: true, kind: 'lance' },
 };
 
 /** A gun's look: its own, or its standard edition's (editions share the gun's art and fire). */
 export function tracerStyle(module: string): TracerStyle {
-  return STYLES[module] ?? STYLES[module.replace(/\.(efficient|heavy|precision)$/, '')] ?? { colour: 0xffe1a0, core: 0xffffff, length: 6, width: 1, speed: 450, beam: false };
+  return STYLES[module] ?? STYLES[module.replace(/\.(efficient|heavy|precision)$/, '')] ?? { colour: 0xffe1a0, core: 0xffffff, shot: 'slug', trail: 14, beam: false };
 }
 
 /** A snap-on kit placed on a hull: which kit, at which pixel offset from the pivot (ship facing north). */

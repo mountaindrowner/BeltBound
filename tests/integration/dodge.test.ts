@@ -238,6 +238,11 @@ describe('in the fight', () => {
       // Sealed as an older schema: the volley (schema 33) was not written yet.
       if (version !== undefined && version < 33) delete (payload as unknown as { systems: Record<string, unknown> }).systems['volley'];
       if (version !== undefined && version < 35) delete (payload as unknown as { systems: Record<string, unknown> }).systems['cradle'];
+      // Shots in flight (schema 36) were not written yet either.
+      if (version !== undefined && version < 36) {
+        delete (payload as unknown as { systems: Record<string, unknown> }).systems['shots'];
+        delete (payload as unknown as { systems: Record<string, unknown> }).systems['nextShot'];
+      }
       const text = JSON.stringify(payload);
       return JSON.stringify({ ...envelope, schemaVersion: version ?? envelope.schemaVersion, payload: text, checksum: checksum(text) });
     };

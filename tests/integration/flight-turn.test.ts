@@ -262,6 +262,10 @@ describe('saves (spin required from schema 32)', () => {
     // Sealed as an older schema: the volley (schema 33) was not written yet.
     if (version !== undefined && version < 33) delete (payload['systems'] as Record<string, unknown>)['volley'];
     if (version !== undefined && version < 35) delete (payload['systems'] as Record<string, unknown>)['cradle'];
+    if (version !== undefined && version < 36) {
+      delete (payload['systems'] as Record<string, unknown>)['shots'];
+      delete (payload['systems'] as Record<string, unknown>)['nextShot'];
+    }
     const text = JSON.stringify(payload);
     return JSON.stringify({ ...envelope, schemaVersion: version ?? envelope.schemaVersion, payload: text, checksum: checksum(text) });
   };
