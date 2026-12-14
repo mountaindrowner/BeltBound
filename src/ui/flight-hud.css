@@ -1224,6 +1224,40 @@ body.info-open #coach-layer {
   background: var(--red-3);
 }
 
+/* Each hit's size (M7-COMBAT-OOMPH): the bar drops at once; a pale chip from where it stood drains a moment later. */
+#target-bar > i.chip,
+#target-shield-bar > i.chip {
+  background: var(--steel-4);
+}
+
+#target-card.hostile #target-bar > i.chip {
+  background: var(--red-4);
+}
+
+/* The target's shield: a thin line over the hull bar, teal (a hostile's shield line) or violet on an ally. */
+#target-shield-bar {
+  grid-column: 1;
+  width: calc(84px * var(--hk));
+  height: 3px;
+  margin-bottom: -2px;
+}
+
+#target-shield-fill {
+  background: var(--teal-3);
+}
+
+#target-shield-bar > i.chip {
+  background: var(--teal-4);
+}
+
+#target-card.ally #target-shield-fill {
+  background: var(--magic-3);
+}
+
+#target-card.ally #target-shield-bar > i.chip {
+  background: var(--magic-5);
+}
+
 #target-status {
   grid-column: 1;
   display: flex;

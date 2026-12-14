@@ -78,6 +78,12 @@ Done: sound (synthesised prototype cues, music layers, mixer, measured levels); 
 - **Built, candidate (branch `m7-combat-oomph-audio`, STATUS 2026-12-13):** a synthesised fire voice per gun family and edition, an impact and surface layer on every hit (sized by the hit's share), a groan at low hull, heavier hits on you, voice limits and level variation. Owner: listen to `docs/testing/evidence/m7-combat-oomph-audio/listen.html` (fire per gun and edition, impacts, the bursts) and say which guns sound wrong; then play a fight in the tester on a phone.
 - **Open:** a charged volley's release still plays the generic shot cue (could use the fire voice with a bigger tail); hostile gun fire is one cue for every hostile (hostiles could get the family voices at a lower level); `combat.near-miss` has no offline render. Check the impacts again once the slower real projectiles land (same events, later in time).
 
+## M7-COMBAT-OOMPH: hits that feel like they matter (owner 2026-12-13)
+
+- **Built, candidate (branch `m7-combat-oomph-hits`, STATUS 2026-12-13):** the visual half: hull flash and stagger, each gun's own impact, hurt hulls smoking, sparking and burning, damage numbers (Settings > Damage numbers), chip bars, the edge band and scaled shake for hits on you, hitstop by hit size. Owner: play a fight with each gun (the combat tester) and say whether the white flash on big hits is too much and whether the numbers should stay on by default.
+- To merge with the sound half and with M7-COMBAT-PROJECTILES (that branch owns the shot drawing in `flight-scene.ts`; this one only touches the hit handling, `syncHostiles`, the bars and its own helpers), then recheck the captures once shots travel.
+- Not checked: a phone (touch, frame cost), the ion hit's small number on armour (ion does little hull damage by design, so its impact stays small).
+
 ## M7-COMBAT-ACTIVE: active combat (owner 2026-12-08, "combat's just not exciting")
 
 - **Built, candidate (branch `m7-combat-active`, STATUS 2026-12-08):** manual aim on PC (mouse reticle, guns fire by group toward it only inside their arcs, rebindable in Settings > Controls). Auto stays the default. Owner: try Manual in Settings > Controls and say whether it should become the PC default.

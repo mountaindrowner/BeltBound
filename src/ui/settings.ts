@@ -25,7 +25,18 @@ export interface DeviceSettings {
   readonly haptics?: HapticsSettings;
   /** Ambient chatter (M7-WORLD-02): Off, Fewer or Normal; overheard talk and radio captions, never anything required. */
   readonly chatter?: ChatterSettings;
+  /** Damage numbers over hits (M7-COMBAT-OOMPH): on unless turned off on this device. */
+  readonly damageNumbers?: DamageNumberSettings;
 }
+
+/** The Damage numbers switch, kept in the browser's settings store by the app (never in the save). */
+export interface DamageNumberSettings {
+  readonly on: () => boolean;
+  readonly toggle: () => void;
+}
+
+/** The Damage numbers row's words (the owner's own words, 2026-12-13). */
+export const DAMAGE_NUMBERS_ROW = 'Damage numbers';
 
 /** The Ambient chatter setting, kept in the browser's settings store by the app (never in the save). */
 export interface ChatterSettings {
@@ -253,6 +264,7 @@ export function settingsBody(s: DeviceSettings, scope: 'btn' | 'title', rerender
     toggle(id('btn-mirror', 'title-controls'), 'Mirror controls', 'mirror', s.isMirrored(), () => s.toggleMirror(), ['Stick right', 'Stick left']),
     toggle(id('btn-motion', 'title-motion'), 'Reduce motion', 'motion', s.reducedMotion(), () => s.toggleReducedMotion()),
     toggle(id('btn-screen-fx', 'title-screen-fx'), 'Screen effects', 'scan', s.screenEffects(), () => s.toggleScreenEffects()),
+    ...(s.damageNumbers ? [toggle(id('btn-damage-numbers', 'title-damage-numbers'), DAMAGE_NUMBERS_ROW, 'attack', s.damageNumbers.on(), () => s.damageNumbers!.toggle())] : []),
     ...(s.haptics ? [hapticsRow(s.haptics, id, toggle)] : []),
     ...(s.controls ? controlsSection(s.controls, id, rerender) : []),
   );
