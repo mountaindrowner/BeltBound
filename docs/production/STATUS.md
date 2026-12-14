@@ -30,6 +30,41 @@ Owner: "lets work on the combat oomph factor, i want it to feel more meaningful 
 - **Verified:** `tests/unit/hit-feel.test.ts` (17 tests: shares and tiers, each gun's impact distinct, palette-only whole-pixel drawing for every gun, flash and stagger limits, numbers merge and cap, chip, shake and edge band, hit sources, scaled hitstop, pool caps, Reduce motion and the numbers switch). Headless Chromium (production build, combat tester, keyboard and mouse) at 844x390@2 and 1280x720: each gun on two Red Wake skirmishers, a worn corvette, hits on you, no console errors; evidence `docs/testing/evidence/m7-combat-oomph-hits/` (`tools/qa/m7-combat-oomph-hits-capture.ts`; best to look at: `sheet-phone.png` one row per gun, `hits-pc-railgun-3x.png` the white flash and a gold crit, `full-phone-plasma.png` the target card's chip, `hurt-pc-3x.png` a burning corvette). Frame cost in a busy fight (five guns on four skirmishers): our hit-feel drawing averaged 0.08 ms a frame at 844x390@2 and 0.07 ms at 1280x720 (single-frame peaks 5.3 and 6.6 ms, cause not pinned: a garbage-collection pause or the loaded machine), particles peaked at 125 of 260 with none dropped, numbers at 3; the whole scene update was p50 3.8 / p95 13.2 / p99 17.7 ms (phone size) and 3.8 / 10.0 / 14.5 ms (PC) in headless Chromium on a shared, loaded machine (frame interval p50 23 ms, so not a 60 Hz measure, and no same-fight run without the hit feel to compare). `npm run check`: typecheck, lint, content, art and 2197 of 2223 tests passed in the full run on a heavily loaded machine (load average 13 to 17); the 26 failures were all timeouts in 9 files untouched by this ticket (chapter 2 and 5, docking, the Ninth, random encounters, Magitech R2, ship FX, ship life, sprite light), and all 188 tests in those files pass when rerun alone. `npm run build` passed.
 - **Not verified:** no human has played it; not on a phone or by touch; the frame cost on a phone (headless numbers on a loaded machine only); no GIF (no encoder in the project; frame strips instead). All candidate.
 
+## 2026-12-13 — M7-AI-FLIGHT: hostile ships fly like a player; side thrusters only with the equipment (candidate)
+
+Owner: "Also ai ships shouldnt be able to strafe unless they have special equipment to do so, they should fly like a player would". Branch `m7-ai-flight`. **Candidate: no human has played it.**
+
+- **The flight.** Every hostile that flies a hull now moves with your own flight step and that hull's handling (turn rate and ramp, thrust and brake along the nose, momentum), at its own top speed. It only drifts sideways. Code: `src/domain/hostile-flight.ts`; rules in DECISIONS 2026-12-13.
+  - Fixed guns (skirmisher, gnat, runner, patrol corvette) make attack runs: nose on to fire, break off past you, come about. Sit on one's tail and it turns to fight.
+  - Turrets and broadsides (missile raider, shield frigate, Breaker, Crownbreaker) circle with the nose leading.
+  - The Breaker's ram lines up, then drives down its nose.
+- **Side thrusters only with the equipment.** Only the Red Wake runner (Shade hull) can kick sideways: your kick and cooldown, only when your charged volley is about to go, your nose is on it, or it breaks off a run. An enemy can be given its own `strafe` in `content/enemies.json`; none is.
+- **Exempt:** creatures and fauna, the Glassmother and its limbs, Meridian beacons and sentries keep their own movement. Colony turrets and scripted structures do not move.
+- **Save schema 36:** each hostile's velocity, spin, throttle and thruster cooldown. Older saves load with every hostile at rest (fixture `save-v35-…-mid-fight.json`).
+- **Look:** thrust shows when it accelerates, turn puffs when it turns, side puffs only on a real kick (`src/render/hostile-life.ts`, `hostileEngines` in `src/render/flight-scene.ts`).
+
+### Verified
+- New tests: `tests/unit/hostile-flight.test.ts` (19), `tests/integration/hostile-flight.test.ts` (24: each of the 8 flown enemies reaches and engages a still and a circling Kestrel and never fires off its arc; fixed guns make 3 or more passes; no sideways growth without thrusters; the runner kicks at most once per cooldown; the rocks; determinism; exemptions; content validation), `tests/integration/save-v36.test.ts` (5: the v35 fixture and every older fixture load at rest; bad flight fields refused).
+- `npm run check`: everything before the tests passes (repo, typecheck, lint, content, art compile). The tests ran 2250 of 2254. Four timed out on a loaded machine (load average 8–10 on 4 cores): the docking line-up, the R2 hull layer and two ship-life tests, all in files this change does not touch. Run alone with a longer timeout, as a diagnosis only (the check was not changed), those three files pass 84 of 84.
+- `npm run build` passes.
+- Boss and scripted fights: all seven targeted tests pass (Breaker phases, Kade's fight, Crownbreaker shield wall, losing is never final, the toll fight). The scripted Breaker fight takes 5.8 min (5.5 before; the test's bounds are 5 to 8).
+- Boss time to kill, minutes, before → after (`tools/balance/ttk.ts`, `docs/testing/evidence/m7-ai-flight/ttk-{before,after}.md`):
+  - **Breaker:** ch3 Jackal AC 5.7 → 5.9; AC+ION 3.7 → 5.1; AC+PL 2.4 → 3.1; AC+PL+spot PL 2.1 → 2.3; Shade AC+PL+PL 2.3 → 3.0; with sink and shield 2.4 → 3.1, 1.6 → 1.9, 1.8 → 2.2.
+  - **Crownbreaker:** RAIL+PL 2.7 → 3.4 (now 1 retreat); +spot MSL 2.4 → 2.8 (1 retreat); Shade 3.0 → 2.9. The autocannon fits are not beaten, as before.
+  - The comet-maw and the Glassmother (exempt) are unchanged.
+- Duels (pilot holds): kill times are within half a second in nearly every cell. You take less damage from fixed-gun ships, which now make passes. For example, ch1 Kestrel AC: runner −36% → −27%, patrol corvette −94% → −74%. The ch2 Kestrel AC+shield beats the corvette in 41.5 s (28.0 before).
+- 24 seeds × 90 min (`node tools/balance/run.ts 24 90`; `balance-24x90-{before,after}.md`): the economy is the same to within 0.1%. The hunter kills faster (skirmisher 9.5 → 6 s, runner 9.5 → 6.1 s, gnat 2.1 → 2.4 s); the colonist's kill times are unchanged.
+- `tests/integration/dodge.test.ts` passes (one setup tick moved; DECISIONS).
+- Browser (`tools/qa/m7-ai-flight-capture.ts`, combat tester, unarmed Kestrel, 16 s per foe): the old builds' foes slide in perfect circles. The new ones fly attack runs, and the Sifter circles nose-first. Closest passes: skirmisher 53, gnat 42, runner 64, Sifter 109. No page errors. Evidence `docs/testing/evidence/m7-ai-flight/`; best: `trails-before-after.png`, `after-runner-4s.png`.
+
+### Not verified
+- No human play, no phone. The bosses, the patrol corvette and the shield frigate were not captured in the browser, only in the sim tests and the tables.
+- The full `npm run balance` (100 seeds) was not rerun.
+- The balance harness's strafing pilot now loses to the Sifter (Needle AC+AC). It chases at full throttle without braking, and the two circle just outside its gun range. The holding pilot still wins in 6.8 s.
+- Why the shield frigate lands fewer shots on a strafing pilot (about 70% before, 17–39% now) is not found.
+- Why the hunter agent kills faster is not looked into.
+- Not merged with `m7-combat-projectiles`, which may also take save schema 36.
+
 ## 2026-12-13 — Play build v79 uploaded to the owner's itch.io page
 
 Owner: "give me the itch" then "cant you upload?". The v79 build (the Play page's packed copy: voices and sound effects bundled, 459 files, 91.6 MiB, `beltborn.html` renamed `index.html`) was pushed with butler v15.32.0 (official itch.io download) to `mountaindrowner/beltbound`, channel `html`, version `0.27.0-play79`: upload #21402659, build #2703833, state completed, listed first. The owner's earlier upload (`beltborn-0.27.0-p1-itch.zip`, 2026-12-05) is untouched.

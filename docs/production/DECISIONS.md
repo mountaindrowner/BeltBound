@@ -1638,3 +1638,27 @@ Owner: "lets work on the combat oomph factor, i want it to feel more meaningful 
 - **Hitstop scaled**: none for tiny and small hits, 1 frame medium, 2 big, 3 crit, 4 for a quarter or more; at least 2 for a railgun or a plasma lance's first burn after quiet; one hold per 350 ms and at most 6 held frames a second. A big hit also kicks the view one pixel along the shot on the frame that shows it. Both off under Reduce motion and with Screen effects off.
 - **Budget**: one fixed pool of 260 particles (reused; a full pool drops new ones), 8 numbers, 2 edge bands.
 - **"Damage numbers"** is the owner's own wording, used as the row label without a narrative pass.
+
+## 2026-12-13 — M7-AI-FLIGHT: hostile ships fly like a player; side thrusters only with the equipment
+- Owner: "Also ai ships shouldnt be able to strafe unless they have special equipment to do so, they should fly like a player would".
+- **The rule.** A hostile that flies a hull (its sprite is a hull's) is moved by the player's own flight step (`stepShip`) with that hull's turn rate, turn ramp, thrust and brake, at the hostile's own top speed (`hullProfile`). Its pilot chooses only a heading, a throttle and the brake each tick. Thrust and brake act along the nose; it moves sideways only by drifting. Code: `src/domain/hostile-flight.ts`.
+- **What it flies.**
+  - Closing: nose on the target, leading a moving target by at most 1 s.
+  - Swinging guns (turret, broadside, side): a circle at 70% of gun range with the nose leading, as before but with momentum.
+  - A fixed forward gun: attack runs. Nose on to fire (within 12°), break off at about a third of gun range (never closer than both hulls plus 25), extend, come about. If you sit on its tail (it flies away but the gap opens slower than 45% of its top speed), it comes about and fights rather than extending forever.
+  - A ram (the Breaker's second phase): lines up braking during the charge, then drives down its nose.
+  - Fleeing: nose away. Disabled: held still where it was knocked out, as before, so a boarding prize does not drift off.
+- **Side thrusters.** Only a hostile whose hull has `strafe`, or whose definition gives it its own `strafe` (new, validated: kick 20–300, cooldown 0.5–20 s, refused on creatures and constructs), can kick sideways. It uses the player's kick and cooldown, and only for a reason: your charged volley is about to go, your nose is on it while you fire, or it slips aside as it breaks off a run. Never continuously.
+  - **Today that is only the Red Wake runner (Shade hull, kick 110, 2.5 s).** No enemy sets its own `strafe`.
+- **Exempt (keep their own movement), with the reason:**
+  - The comet-maw, the Glassmother and its limbs, and all fauna (shardling, spore-ray, armored crawler, lurker, pebble-mite, false moon): living things, not ships; they have no hull and no thrusters to obey.
+  - Meridian beacons and sentries: constructs anchored to the vault, which hold or orbit their post by design.
+  - Colony turrets (`src/domain/defence.ts`) and scripted structures: buildings and fixed targets, not hostiles that move.
+- **Lead's choices (the owner may overrule):**
+  - Pilot numbers in `PILOT` (`src/domain/hostile-flight.ts`): ring 70% of gun range, lead at most 1 s (2 s or more fills the chapter 4.3 pacifist run's lock), break at 35% of gun range plus 0.4 s of closing speed, nose cone 12°.
+  - The orbit ring stays undamped. A damped pull held the Breaker tighter on the player, and the scripted Breaker fight then ran to its 12-minute cap with 5 retreats (5.8 min undamped).
+  - Save schema 36 adds each hostile's velocity, spin, throttle and thruster state. Older saves load with every hostile at rest.
+  - `tests/integration/dodge.test.ts`: the Kestrel case now waits from the lock 2 ticks before, not 1. The raider flies nose-on and no longer slides, so its line no longer swings across the Kestrel in the one tick the old test relied on.
+  - `tests/integration/combat.test.ts` (towed when disabled): the skirmisher is placed nose-on 100 east, not 60 east facing wherever it spawned. A fixed gun inside its break distance breaks off instead of firing; the test is about the tow.
+  - `tests/integration/worldbreaker-cradle.test.ts` (hits from ahead chip the held rock): every landed hit is checked against where the raider fired from (inside the jaws' cone: the rock; outside: the ship), and both must happen. Before, the test took the first hit and assumed it came from where the raider started; with attack runs the first hit can come after a pass.
+  - `tests/integration/strafe.test.ts`: "strafing misses more" became "strafing lands fewer hits over a minute". The old miss-ratio test was knife-edge in the base build too (0.75 vs 0.70); the new one measures what the strafe is for.

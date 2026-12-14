@@ -332,6 +332,8 @@ const enemySchema = z.strictObject({
   collisionRadius: z.number().positive(),
   weapon: weaponSchema,
   mount: z.strictObject({ kind: mountKind, turnDegreesPerSecond: z.number().int().min(10).max(720) }),
+  /** Side thrusters of its own (M7-AI-FLIGHT): a strafe kick even on a hull without them; null = its hull's, if any. */
+  strafe: z.strictObject({ kick: z.number().int().min(20).max(300), cooldownSeconds: z.number().min(0.5).max(20) }).nullable().default(null),
   bounty: quantity,
   captureHull: id('hull').nullable().default(null),
   security: z.number().int().min(0).max(500),
@@ -1008,6 +1010,7 @@ export function loadContent(raw: RawContent): Content {
   const aimOk = (w: WeaponDef): boolean => w.missile !== null || (w.accuracyPermille >= combat.accuracy.floorPermille && w.accuracyPermille <= combat.accuracy.ceilingPermille);
   for (const e of enemies.values()) for (const w of [e.weapon, ...(e.boss?.phases.map((p) => p.weapon) ?? [])]) if (!aimOk(w)) errors.push(`${e.id}: accuracy ${w.accuracyPermille} outside ${combat.accuracy.floorPermille}-${combat.accuracy.ceilingPermille}`);
   for (const m of modules.values()) if (m.effects.weapon && !aimOk(m.effects.weapon)) errors.push(`${m.id}: accuracy ${m.effects.weapon.accuracyPermille} outside ${combat.accuracy.floorPermille}-${combat.accuracy.ceilingPermille}`);
+  for (const e of enemies.values()) if (e.strafe !== null && (e.creature || e.construct)) errors.push(`${e.id}: side thrusters (strafe) are for ships; a creature or a construct keeps its own movement`);
   for (const e of enemies.values()) if (e.mount.kind === 'omni' && !e.creature && !e.construct) errors.push(`${e.id}: only a creature or a construct fires all round (omni); a ship's guns need a mount with arcs`);
   const allStationDefs = [...sectors.values()].flatMap((x) => x.stations);
   for (const x of expeditions.values()) {

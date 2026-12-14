@@ -5,7 +5,7 @@ import { bundledContent } from '../../src/content/bundled.ts';
 import type { FlightInput } from '../../src/domain/flight.ts';
 import { freshEnemy } from '../../src/domain/hostiles.ts';
 import { createNewGame, generateSectorRocks, liftedRocks } from '../../src/domain/new-game.ts';
-import type { GameState, MissileState } from '../../src/domain/state.ts';
+import { HOSTILE_AT_REST, type GameState, type MissileState } from '../../src/domain/state.ts';
 import { stepWorld } from '../../src/domain/world-step.ts';
 import { assertInvariants, withoutNewListings } from './helpers.ts';
 
@@ -118,14 +118,15 @@ describe('save schema 22: the v21 world moved into the doubled sectors', () => {
     if (!d.ok) throw new Error(`${d.code}: ${d.detail}`);
     const s = d.value.state;
     expect(s.schemaVersion).toBe(SAVE_SCHEMA_VERSION);
-    expect(SAVE_SCHEMA_VERSION).toBe(35);
+    expect(SAVE_SCHEMA_VERSION).toBe(36);
     // The ship: the same place in the doubled corridor, its speed and heading kept (and v32's turn rate, 0: at rest).
     expect(s.ship).toEqual({ ...raw.ship, x: raw.ship.x * 2, y: raw.ship.y * 2, spin: 0 });
     const dx = raw.ship.x;
     const dy = raw.ship.y;
     // The fight round it moved with it: the raiders and the freighters keep their offsets from the ship.
-    // (Each gains the clean-dodge note as none, M7-COMBAT-FEEL: a v21 save never held one.)
-    expect(s.encounter.wing).toEqual(raw.encounter.wing.map((e) => ({ ...e, x: e.x + dx, y: e.y + dy, lockTick: 0 })));
+    // (Each gains the clean-dodge note as none, M7-COMBAT-FEEL, and its flight state at rest, M7-AI-FLIGHT: a v21 save
+    // never held either.)
+    expect(s.encounter.wing).toEqual(raw.encounter.wing.map((e) => ({ ...e, x: e.x + dx, y: e.y + dy, lockTick: 0, ...HOSTILE_AT_REST })));
     expect(s.scenarios.convoys).toEqual(raw.scenarios.convoys.map((c) => ({ ...c, ships: c.ships.map((sh) => ({ ...sh, x: sh.x + dx, y: sh.y + dy })) })));
     // The marked Jackal's post in the Glass Shoal is at its place in the doubled Shoal; its engagement radius is a range.
     expect(s.encounter.scripted).toEqual(raw.encounter.scripted.map((e) => ({ ...e, x: e.x * 2, y: e.y * 2 })));
@@ -172,7 +173,7 @@ describe('save schema 22: the v21 world moved into the doubled sectors', () => {
       mining: { active: true, accumulator: 300 },
       scanner: { ...fresh.scanner, deep: { target: rock.id, ticks: 10 }, knownRocks: [rock.id] },
       systems: { ...fresh.systems, missiles: [missile], nextMissile: 2, strafe: undefined, sigils: undefined, racks: undefined, pilotFire: undefined, volley: undefined, cradle: undefined }, // v26 added the side thrusters, v31 the sigils
-      encounter: { ...fresh.encounter, enemy: { ...raider, lockTick: undefined }, nextEnemy: 2 }, // M7-COMBAT-FEEL added lockTick
+      encounter: { ...fresh.encounter, enemy: { ...raider, lockTick: undefined, vx: undefined, vy: undefined, spin: undefined, throttle: undefined, strafe: undefined }, nextEnemy: 2 }, // M7-COMBAT-FEEL added lockTick; v36 the hostile's flight state
     } as unknown as Record<string, unknown>;
     const d = decodeSave(envelope(v21, 21), content);
     if (!d.ok) throw new Error(`${d.code}: ${d.detail}`);

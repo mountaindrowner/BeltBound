@@ -187,7 +187,8 @@ describe('defeat and recovery', () => {
   it('a disabled ship is towed to Dock Nine: hull at 30%, a capped fee, a tenth of raw cargo lost, processed goods kept', () => {
     let s = withPirate();
     s = { ...s, credits: 5000, cargo: { 'resource.ferrite-ore': 25, 'resource.ferrite-plates': 9 }, combat: { ...s.combat, hull: 200, shield: 0 } };
-    s = { ...s, encounter: { ...s.encounter, enemy: { ...s.encounter.enemy!, mode: 'attack', cycle: CYCLE.charge, x: s.ship.x + 60, y: s.ship.y } } };
+    // Nose-on from 100 east (M7-AI-FLIGHT: a fixed gun fires only with its nose on the target, and breaks off inside 61).
+    s = { ...s, encounter: { ...s.encounter, enemy: { ...s.encounter.enemy!, mode: 'attack', cycle: CYCLE.charge, x: s.ship.x + 100, y: s.ship.y, heading: -Math.PI / 2, vx: 0, vy: 0 } } };
     const events: GameEvent[] = [];
     // (M6-COMBAT-04: its gun fires one shot a beat and a shot can miss: step until one lands.)
     const untilDown = (x: GameState, into: GameEvent[]): GameState => {
@@ -214,7 +215,7 @@ describe('defeat and recovery', () => {
     expect(applyCommand(content, fixed, cmd({ type: 'Repair' }))).toMatchObject({ ok: false, code: 'no-damage' });
     // A broke player still gets towed, with a fee of zero.
     let broke = withPirate();
-    broke = { ...broke, credits: 0, combat: { ...broke.combat, hull: 100, shield: 0 }, encounter: { ...broke.encounter, enemy: { ...broke.encounter.enemy!, mode: 'attack', cycle: CYCLE.charge, x: broke.ship.x + 60, y: broke.ship.y } } };
+    broke = { ...broke, credits: 0, combat: { ...broke.combat, hull: 100, shield: 0 }, encounter: { ...broke.encounter, enemy: { ...broke.encounter.enemy!, mode: 'attack', cycle: CYCLE.charge, x: broke.ship.x + 100, y: broke.ship.y, heading: -Math.PI / 2, vx: 0, vy: 0 } } };
     const ev2: GameEvent[] = [];
     broke = untilDown(broke, ev2);
     expect(ev2.find((e) => e.type === 'ShipDisabled')).toMatchObject({ fee: 0 });

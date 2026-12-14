@@ -4,7 +4,7 @@ import { burnTicks, storageCapacity, storageUsed } from '../domain/colony.ts';
 import { routeBlocker } from '../domain/trade-dock.ts';
 import { SIM_HZ } from '../domain/clock.ts';
 import { settleDocking } from '../domain/commands.ts';
-import { cargoUsed, fail, MAX_CREDITS, NO_FAUNA, NO_INDUSTRY, NO_PILOT_FIRE, ok, type AsteroidState, type GameState, type Result } from '../domain/state.ts';
+import { cargoUsed, fail, HOSTILE_AT_REST, MAX_CREDITS, NO_FAUNA, NO_INDUSTRY, NO_PILOT_FIRE, ok, type AsteroidState, type GameState, type Result } from '../domain/state.ts';
 import { evaluateFit } from '../domain/stats.ts';
 import { extraSpotPrice, keptSpots, listSpotFees, shipHull, slotTakes, sortedSpots } from '../domain/extra-spots.ts';
 import { keptFireModes, NO_FIRE_MODES, type FireModes } from '../domain/fire-modes.ts';
@@ -109,11 +109,14 @@ import { fitsJaws } from '../domain/cradle.ts';
  *      (a copy of its facts: id, sector, size, ore, radius, first yield, units when caught, now and knocked off, a sealed
  *      core taken with it, the cutters running and their accumulator, the tick it was caught) or null. Required in 35.
  *      The v34 to v35 migration is the only filler: the jaws empty (no save before 35 could hold a rock).
+ * 36 = hostiles fly like a player (M7-AI-FLIGHT, src/domain/hostile-flight.ts): every hostile keeps `vx`, `vy` (u/s),
+ *      `spin` (rad/s), `throttle` (the share of thrust applied, 0 to 1) and `strafe` (its side thrusters' ready tick and
+ *      last side). Required in 36. The v35 to v36 migration is the only filler: at rest, thrusters ready (`HOSTILE_AT_REST`).
  * A new state field bumps the schema, with a migration and a fixture (.claude/rules/domain.md); no more fields inside a
  * version without a bump.
  * Every shipped version keeps a migration and a fixture in tests/fixtures.
  */
-export const SAVE_SCHEMA_VERSION = 35;
+export const SAVE_SCHEMA_VERSION = 36;
 
 /** On-disk wrapper (masterplan §05.3). The checksum catches corruption, not tampering. */
 export interface SnapshotEnvelope {
@@ -635,7 +638,26 @@ const cradleSchema = z
     grabbedTick: q,
   })
   .refine((c) => c.units + c.chipped <= c.captured && c.captured <= c.initialYield, 'a held rock holds more than it was caught with');
-const stateSchema = z.strictObject({ ...stateV34Shape, schemaVersion: z.literal(35), systems: z.strictObject({ ...stateV34Shape.systems.shape, cradle: cradleSchema.nullable() }) });
+const stateV35Shape = { ...stateV34Shape, schemaVersion: z.literal(35), systems: z.strictObject({ ...stateV34Shape.systems.shape, cradle: cradleSchema.nullable() }) };
+const stateV35Schema = z.strictObject(stateV35Shape);
+/**
+ * Schema 36 (M7-AI-FLIGHT, src/domain/hostile-flight.ts): every hostile's flight, required: velocity (u/s), turn rate
+ * (rad/s), the share of thrust it applied, and its side thrusters (ready tick, last kick's side). Bounded so a broken
+ * save cannot fling a ship across the sector: speed under 2,000 u/s, turn rate under 20 rad/s, thrust 0 to 1.
+ */
+const enemyV36Schema = z.strictObject({
+  ...enemyV32Schema.shape,
+  vx: finite.refine((n) => Math.abs(n) < 2000, 'too fast'),
+  vy: finite.refine((n) => Math.abs(n) < 2000, 'too fast'),
+  spin: finite.refine((n) => Math.abs(n) < 20, 'turning too fast'),
+  throttle: z.number().min(0).max(1),
+  strafe: z.strictObject({ readyTick: q, side: z.enum(['left', 'right']).nullable() }),
+});
+const stateSchema = z.strictObject({
+  ...stateV35Shape,
+  schemaVersion: z.literal(36),
+  encounter: z.strictObject({ ...stateV35Shape.encounter.shape, enemy: enemyV36Schema.nullable(), wing: z.array(enemyV36Schema).max(MAX_WING) }),
+});
 
 /**
  * Deterministic migrations, oldest first. Each takes a validated older payload
@@ -758,7 +780,7 @@ function migrateV13toV14(v13: z.infer<typeof stateV13Schema>, content: Content):
   // The lesson rules read today's state shape: the one colony is shown to them as a one-element list.
   const colonies = v13.colony === null ? [] : [{ ...v13.colony, id: 'colony.1', buildings: v13.colony.buildings.map((b) => ({ ...b, route: null, yard: null })) }];
   // (The chapter 5 lessons read expeditions and the industry state, which v13 saves never had.)
-  const lessons = lessonsAlreadyLearned(content, { ...(v13 as unknown as GameState), schemaVersion: 35, openedSpots: [], spotFees: {}, hostileLog: [], colonies, tutorial, expeditions: [], industry: NO_INDUSTRY, fauna: NO_FAUNA, vaults: [], messageLog: [], edgeRecall: null, pilot: defaultPilot(content.pilot) });
+  const lessons = lessonsAlreadyLearned(content, { ...(v13 as unknown as GameState), schemaVersion: 36, openedSpots: [], spotFees: {}, hostileLog: [], colonies, tutorial, expeditions: [], industry: NO_INDUSTRY, fauna: NO_FAUNA, vaults: [], messageLog: [], edgeRecall: null, pilot: defaultPilot(content.pilot) });
   return { ...v13, schemaVersion: 14, tutorial: { ...tutorial, lessons } };
 }
 
@@ -1052,9 +1074,16 @@ function migrateV33toV34(v33: z.infer<typeof stateV33Schema>, content: Content):
   };
 }
 
-function migrateV34toV35(v34: z.infer<typeof stateV34Schema>): z.infer<typeof stateSchema> {
+function migrateV34toV35(v34: z.infer<typeof stateV34Schema>): z.infer<typeof stateV35Schema> {
   // v35 (M7-WORLDBREAKER-02): the cradle. No save before 35 could hold a rock: the jaws are empty. The only filler.
   return { ...v34, schemaVersion: 35, systems: { ...v34.systems, cradle: null } };
+}
+
+function migrateV35toV36(v35: z.infer<typeof stateV35Schema>): z.infer<typeof stateSchema> {
+  // v36 (M7-AI-FLIGHT): hostiles keep their flight. A hostile saved before it kept no velocity: it comes back at rest,
+  // not turning, with no thrust and its side thrusters ready (`HOSTILE_AT_REST`), and flies on from there. The only filler.
+  const fill = (e: z.infer<typeof enemyV32Schema>): z.infer<typeof enemyV36Schema> => ({ ...e, ...HOSTILE_AT_REST, strafe: { ...HOSTILE_AT_REST.strafe } });
+  return { ...v35, schemaVersion: 36, encounter: { ...v35.encounter, enemy: v35.encounter.enemy === null ? null : fill(v35.encounter.enemy), wing: v35.encounter.wing.map(fill) } };
 }
 
 /**
@@ -1140,7 +1169,7 @@ function expandRocks(content: Content, saved: z.infer<typeof stateSchema>): Resu
   });
 }
 
-const SCHEMAS = { 1: stateV1Schema, 2: stateV2Schema, 3: stateV3Schema, 4: stateV4Schema, 5: stateV5Schema, 6: stateV6Schema, 7: stateV7Schema, 8: stateV8Schema, 9: stateV9Schema, 10: stateV10Schema, 11: stateV11Schema, 12: stateV12Schema, 13: stateV13Schema, 14: stateV14Schema, 15: stateV15Schema, 16: stateV16Schema, 17: stateV17Schema, 18: stateV18Schema, 19: stateV19Schema, 20: stateV20Schema, 21: stateV21Schema, 22: stateV22Schema, 23: stateV23Schema, 24: stateV24Schema, 25: stateV25Schema, 26: stateV26Schema, 27: stateV27Schema, 28: stateV28Schema, 29: stateV29Schema, 30: stateV30Schema, 31: stateV31Schema, 32: stateV32Schema, 33: stateV33Schema, 34: stateV34Schema, 35: stateSchema } as const;
+const SCHEMAS = { 1: stateV1Schema, 2: stateV2Schema, 3: stateV3Schema, 4: stateV4Schema, 5: stateV5Schema, 6: stateV6Schema, 7: stateV7Schema, 8: stateV8Schema, 9: stateV9Schema, 10: stateV10Schema, 11: stateV11Schema, 12: stateV12Schema, 13: stateV13Schema, 14: stateV14Schema, 15: stateV15Schema, 16: stateV16Schema, 17: stateV17Schema, 18: stateV18Schema, 19: stateV19Schema, 20: stateV20Schema, 21: stateV21Schema, 22: stateV22Schema, 23: stateV23Schema, 24: stateV24Schema, 25: stateV25Schema, 26: stateV26Schema, 27: stateV27Schema, 28: stateV28Schema, 29: stateV29Schema, 30: stateV30Schema, 31: stateV31Schema, 32: stateV32Schema, 33: stateV33Schema, 34: stateV34Schema, 35: stateV35Schema, 36: stateSchema } as const;
 
 /** One migration step from version `from` to `from + 1`. The input has been validated against its own version's schema. */
 function migrateStep(from: number, s: unknown, savedAtUtcMs: number, content: Content): unknown {
@@ -1179,6 +1208,7 @@ function migrateStep(from: number, s: unknown, savedAtUtcMs: number, content: Co
     case 32: return migrateV32toV33(s as z.infer<typeof stateV32Schema>);
     case 33: return migrateV33toV34(s as z.infer<typeof stateV33Schema>, content);
     case 34: return migrateV34toV35(s as z.infer<typeof stateV34Schema>);
+    case 35: return migrateV35toV36(s as z.infer<typeof stateV35Schema>);
     default: throw new Error(`no migration from save schema ${from}`);
   }
 }
@@ -1686,6 +1716,8 @@ function checkHostilesAndScenarios(content: Content, state: GameState): string |
     if (shell !== null && e.generator >= shell.strength * 1000) return 'an arcwall generator meter past its strength';
     if (e.mode === 'idle' && def.wildlife === null && !def.construct && !def.creature) return 'a ship at rest that is not a creature or a construct';
     if (e.generatorDownUntilTick > state.tick + 60 * SIM_HZ || e.rammedTick > state.tick || e.lockTick > state.tick || e.provokedTick > state.tick) return 'enemy timers are inconsistent';
+    // Side thrusters (M7-AI-FLIGHT): recharging no longer than the slowest cooldown content allows, and only on a ship.
+    if (e.strafe.readyTick > state.tick + 20 * SIM_HZ || ((def.creature || def.construct) && (e.strafe.side !== null || e.strafe.readyTick > 0))) return 'enemy side thrusters are inconsistent';
     if (Object.values(e.subsystems).some((until) => until > state.tick + 60 * SIM_HZ) || e.hullLoss > def.hull * 1000) return 'enemy subsystem damage is inconsistent';
   }
   const sys = state.systems;
