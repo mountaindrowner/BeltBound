@@ -716,8 +716,16 @@ export interface EnemyDef {
   readonly speed: number;
   readonly collisionRadius: number;
   readonly weapon: WeaponDef;
-  /** Where its guns sit and how fast it turns to bring them to bear (M6-COMBAT-01). */
+  /**
+   * Where its guns sit (M6-COMBAT-01). Its `turnDegreesPerSecond` turns a hostile that does not fly a hull (a creature,
+   * a construct); a hostile flying a hull turns at that hull's rate, as the player's ship would (M7-AI-FLIGHT).
+   */
   readonly mount: EnemyMountDef;
+  /**
+   * Side thrusters of its own (M7-AI-FLIGHT, src/domain/hostile-flight.ts): a hostile may strafe only with these or with
+   * its hull's (`HullDef.strafe`); null = its hull's, and a hostile whose hull has none cannot strafe.
+   */
+  readonly strafe: StrafeDef | null;
   /**
    * Where its guns can fire (M6-COMBAT-05): its mount kind's cap, inside the bearings its hull's gun hardpoints clear
    * (the hull whose art it flies, content/hull-arcs.json); the cap alone for a creature or a construct.

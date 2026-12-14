@@ -1,6 +1,6 @@
 import type { Content, EnemyDef, SectorDef } from './content-types.ts';
 import { resolveCollisions } from './sector.ts';
-import { ENEMY_SYSTEMS, type EnemyState, type GameEvent, type GameState } from './state.ts';
+import { ENEMY_SYSTEMS, HOSTILE_AT_REST, type EnemyState, type GameEvent, type GameState } from './state.ts';
 import { presentLandmarks, visibleContacts } from './world.ts';
 
 /**
@@ -39,11 +39,11 @@ export function obstaclesOf(sector: SectorDef, state: GameState): { x: number; y
 }
 
 /** The fields a lead-slot enemy carries at rest beside its position, hull and rhythm (no group, aim, generator or ram yet). */
-export const ENEMY_EXTRAS = { group: null, provokedTick: 0, aim: null, generator: 0, generatorDownUntilTick: 0, rammedTick: 0, lockTick: 0, ...ENEMY_SYSTEMS } as const;
+export const ENEMY_EXTRAS = { group: null, provokedTick: 0, aim: null, generator: 0, generatorDownUntilTick: 0, rammedTick: 0, lockTick: 0, ...ENEMY_SYSTEMS, ...HOSTILE_AT_REST } as const;
 
 /** A fresh enemy record of `def` at (x, y): full hull and shield, closing in. */
 export function freshEnemy(def: EnemyDef, id: string, x: number, y: number, heading: number, encounter: string | null, group: string | null, aim: string | null): EnemyState {
-  return { id, def: def.id, x, y, heading, hull: def.hull * 1000, shield: def.shield * 1000, lastHitTick: 0, mode: 'approach', cycle: 0, disable: 0, disabledUntilTick: 0, phase: 0, regroupUntilTick: 0, encounter, group, provokedTick: 0, aim, generator: 0, generatorDownUntilTick: 0, rammedTick: 0, lockTick: 0, ...ENEMY_SYSTEMS };
+  return { id, def: def.id, x, y, heading, hull: def.hull * 1000, shield: def.shield * 1000, lastHitTick: 0, mode: 'approach', cycle: 0, disable: 0, disabledUntilTick: 0, phase: 0, regroupUntilTick: 0, encounter, group, provokedTick: 0, aim, generator: 0, generatorDownUntilTick: 0, rammedTick: 0, lockTick: 0, ...ENEMY_SYSTEMS, ...HOSTILE_AT_REST };
 }
 
 /**

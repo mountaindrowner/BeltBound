@@ -263,10 +263,19 @@ const BASE_PROFILE: Omit<FlightProfile, 'turnAcceleration' | 'pivotAft'> = Objec
  * ease out of it (`turnRampSeconds`) and turns about its own centre of mass (content/hull-turning.json).
  */
 export function flightProfile(stats: ShipStats, engines: { readonly speedPermille: number; readonly thrustPermille: number } | null = null): FlightProfile {
-  // Faster hulls also accelerate harder, so every ship takes about the same time to reach top speed.
-  const k = stats.maxSpeed / BASE_PROFILE.maxSpeed;
   const speed = engines === null ? 1 : engines.speedPermille / 1000;
   const thrust = engines === null ? 1 : engines.thrustPermille / 1000;
-  const turnAcceleration = BASE_PROFILE.turnRate / turnRampSeconds(stats.turning.lengthPx);
-  return { ...BASE_PROFILE, maxSpeed: BASE_PROFILE.maxSpeed * k * speed, acceleration: BASE_PROFILE.acceleration * k * thrust, turnAcceleration, pivotAft: stats.turning.pivotAftPx };
+  return hullProfile(stats.turning, stats.maxSpeed, speed, thrust);
+}
+
+/**
+ * The handling of a hull flown at `maxSpeed` (`speed` and `thrust` scale top speed and thrust, as a knocked-out engine
+ * does). The player's ship (`flightProfile`) and every hostile flying a hull (M7-AI-FLIGHT, src/domain/hostile-flight.ts)
+ * share it, so a raider flying a Jackal turns, thrusts and brakes as your Jackal would at the raider's own top speed.
+ */
+export function hullProfile(turning: HullTurningDef, maxSpeed: number, speed = 1, thrust = 1): FlightProfile {
+  // Faster hulls also accelerate harder, so every ship takes about the same time to reach top speed.
+  const k = maxSpeed / BASE_PROFILE.maxSpeed;
+  const turnAcceleration = BASE_PROFILE.turnRate / turnRampSeconds(turning.lengthPx);
+  return { ...BASE_PROFILE, maxSpeed: BASE_PROFILE.maxSpeed * k * speed, acceleration: BASE_PROFILE.acceleration * k * thrust, turnAcceleration, pivotAft: turning.pivotAftPx };
 }

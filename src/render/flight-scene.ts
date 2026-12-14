@@ -78,7 +78,8 @@ import { magicLook, magicSheet } from './ship-magic.ts';
 import { ChordFx, type ChordSink } from './chord-fx.ts';
 import { rippleWard, sunseedOf } from '../domain/sigils.ts';
 import { bubbleAxes, impactSize, patternFor, rimPoint } from './shield-look.ts';
-import { hostileLifeCues, hostileLifeMemory, type HostileLifeMemory } from './hostile-life.ts';
+import { hostileDrive, hostileLifeCues, hostileLifeMemory, type HostileLifeMemory } from './hostile-life.ts';
+import { fliesLikeAShip } from '../domain/hostile-flight.ts';
 import { BreakPool, ChipPool, crackable, crackIndex, crackLength, crackOrder, crackStage, drawCrack, rockBreakEvents, rockFrame, rockTones, seamHash, seamLayout, type PixelSink, type RockBreakEvent, type RockFrame, type RockTones, type SeamLayout } from './rock-break.ts';
 
 /** Pixels of sky-body rendering per frame, shared by every living body in the sector (see docs/testing/evidence/performance.md). */
@@ -1231,20 +1232,23 @@ export class FlightScene extends Phaser.Scene {
    * ship moves: speed as a share of its top speed burns the plume; a hard surge from slow flares it (boost); a hard
    * slow-down opens its brake ports. Disabled ships go dark and shed debris; damage follows its hull share.
    */
-  private hostileEngines(enemy: EnemyState, def: { readonly speed: number; readonly hull: number }, m: DrivenFx, heading: number, sprite: Phaser.GameObjects.Image, hitFrom: number | null): void {
+  private hostileEngines(enemy: EnemyState, def: EnemyDef, m: DrivenFx, heading: number, sprite: Phaser.GameObjects.Image, hitFrom: number | null): void {
     const state = this.deps.game.state;
     const paused = this.deps.isPaused();
     const dt = paused ? 0 : this.game.loop.delta;
     // A slow floor and a fast ceiling that drift back toward the current share: a surge or a slow-down stands out against them.
     const { share, surge, braking } = this.readDrive(m, enemy.x, enemy.y, state.tick, def.speed, dt, STEP_SECONDS);
     const dead = isDisabled(enemy, state.tick);
+    // M7-AI-FLIGHT: a hostile flying a hull keeps its thrust and velocity; its plume and parts read those (hostile-life.ts).
+    const drive = hostileDrive(fliesLikeAShip(this.deps.game.content, def), enemy, { share, vx: m.vx, vy: m.vy });
     m.fx.update({
       x: Math.round(enemy.x),
       y: Math.round(enemy.y),
       heading,
-      vx: m.vx,
-      vy: m.vy,
-      throttle: share > 0.05 ? 0.35 + 0.65 * share : 0,
+      rawHeading: enemy.heading,
+      vx: drive.vx,
+      vy: drive.vy,
+      throttle: drive.throttle,
       share,
       braking,
       surge,
@@ -1261,7 +1265,7 @@ export class FlightScene extends Phaser.Scene {
       life: this.hostileCues(enemy, share, dead, paused, dt),
     });
     applyLook(sprite, m.fx.texture);
-    if (!dead) this.engineLight(Math.round(enemy.x), Math.round(enemy.y), heading, this.deps.registry.sprites[m.fx.spriteId], share > 0.05 ? 0.35 + 0.65 * share : 0, enemy.id.length);
+    if (!dead) this.engineLight(Math.round(enemy.x), Math.round(enemy.y), heading, this.deps.registry.sprites[m.fx.spriteId], drive.throttle, enemy.id.length);
   }
 
   /** A hostile's ship life cues this frame (M7-SHIP-LIFE-POLISH), read from its state; read only. */
@@ -1274,7 +1278,7 @@ export class FlightScene extends Phaser.Scene {
     const def = this.deps.game.content.enemies.get(enemy.def);
     const launched = this.hostileLaunched.has(enemy.id);
     if (!paused) this.hostileLaunched.delete(enemy.id);
-    const cues = hostileLifeCues(mem, { share, attacking: enemy.mode === 'attack', shield: enemy.shield, shieldMax: (def?.shield ?? 0) * 1000, launched, dead, paused, dtMs: dt });
+    const cues = hostileLifeCues(mem, { share, attacking: enemy.mode === 'attack', shield: enemy.shield, shieldMax: (def?.shield ?? 0) * 1000, launched, dead, paused, dtMs: dt, strafeReadyTick: enemy.strafe.readyTick, strafeSide: enemy.strafe.side });
     const qa = this.hostileQa(enemy.id);
     if (cues.launch) qa.launches++;
     qa.charging = cues.wardCharging === true;

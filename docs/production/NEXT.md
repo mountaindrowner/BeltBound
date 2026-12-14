@@ -73,6 +73,16 @@ Done: sound (synthesised prototype cues, music layers, mixer, measured levels); 
 - Expressions not yet on any line: Held-Chord listening/approving/displeased, the broker's four, the priest's four, Mox's four (no lines use them yet).
 - Slide 01 on a landscape phone: while the long first line is on screen the text plate covers the lower half of the humstone crystal (PC shows all of it). Left as is; a framing lift would show the bench's bottom edge against stars.
 
+## M7-AI-FLIGHT: hostiles fly like a player (owner 2026-12-13)
+
+- **Built, candidate (branch `m7-ai-flight`, STATUS 2026-12-13):** every hostile ship flies by heading and thrust with its hull's handling; only the Red Wake runner (Shade hull) has side thrusters. Owner: fight a skirmisher, a runner and the Breaker in the combat tester and say whether the attack runs feel right. The numbers are in `PILOT`, `src/domain/hostile-flight.ts`.
+- **Merge:** the projectiles branch (`m7-combat-projectiles`) may also take save schema 36. Whichever merges second moves to 37 with its own migration and fixture.
+- **Open:**
+  - The balance harness's strafing pilot (`tools/balance/ttk.ts`) chases at full throttle and never brakes. Against the Sifter it now circles just outside its own gun range and loses (Needle AC+AC); the holding pilot still wins in 6.8 s. Teach that pilot to brake once it is near, as a player would, then rerun the strafing table.
+  - The shield frigate lands fewer shots on a strafing pilot than before (about 70% to 17–39%); the cause is not found.
+  - The full 100-seed `npm run balance` was not rerun (a 24-seed run was compared instead).
+  - A hostile's own `strafe` in `content/enemies.json` is supported but no enemy uses it. Fitting a module that grants side thrusters to a hostile would be a later ticket.
+
 ## M7-COMBAT-ACTIVE: active combat (owner 2026-12-08, "combat's just not exciting")
 
 - **Built, candidate (branch `m7-combat-active`, STATUS 2026-12-08):** manual aim on PC (mouse reticle, guns fire by group toward it only inside their arcs, rebindable in Settings > Controls). Auto stays the default. Owner: try Manual in Settings > Controls and say whether it should become the PC default.
