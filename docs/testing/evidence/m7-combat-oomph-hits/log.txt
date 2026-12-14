@@ -1,0 +1,255 @@
+M7-COMBAT-OOMPH hit feel capture, 2026-12-14T01:15:16.740Z
+
+== phone 844x390 @2
+  phone-autocannon: hull.helix.wasp, module.weapon.autocannon-mk1 + module.weapon.autocannon-mk1
+  phone-autocannon: fitted {"weapon-1":"module.weapon.autocannon-mk1","weapon-4":"module.weapon.autocannon-mk1"}, modes {"weapon-1":"auto"}
+  phone-autocannon: impacts {"autocannon":7,"ricochet":3}, flashes 2, staggers 3, ricochets 3, hitstops 6 (6 frames), kills 0, particles peak 17, numbers peak 2, dropped 0
+    0: +0 ms: particles 9, numbers ["shield:40","hull:36"], foe hull 104477 shield 0
+    1: +33 ms: particles 6, numbers ["shield:40","hull:36"], foe hull 104477 shield 0
+    2: +66 ms: particles 4, numbers ["shield:40","hull:36"], foe hull 104477 shield 0
+    3: +99 ms: particles 3, numbers ["hull:36"], foe hull 104477 shield 0
+    4: +132 ms: particles 3, numbers ["hull:36"], foe hull 104477 shield 0
+    5: +165 ms: particles 2, numbers ["hull:36"], foe hull 104477 shield 0
+    6: +198 ms: particles 2, numbers ["hull:36"], foe hull 104477 shield 0
+    7: +231 ms: particles 2, numbers ["hull:36"], foe hull 104477 shield 0
+    8: +264 ms: particles 2, numbers ["hull:36"], foe hull 104477 shield 0
+    9: +297 ms: particles 2, numbers ["hull:36"], foe hull 104477 shield 0
+    10: +330 ms: particles 1, numbers ["hull:36"], foe hull 104477 shield 0
+    11: +363 ms: particles 1, numbers ["hull:36"], foe hull 104477 shield 0
+    12: +396 ms: particles 1, numbers ["hull:36"], foe hull 104477 shield 0
+    13: +429 ms: particles 1, numbers ["hull:36"], foe hull 104477 shield 0
+    14: +462 ms: particles 1, numbers ["hull:36"], foe hull 104477 shield 0
+    15: +495 ms: particles 1, numbers [], foe hull 104477 shield 0
+  phone-pulse: hull.helix.wasp, module.weapon.pulse-laser-mk1 + module.weapon.pulse-laser-mk1
+  phone-pulse: fitted {"weapon-1":"module.weapon.pulse-laser-mk1","weapon-4":"module.weapon.pulse-laser-mk1"}, modes {"weapon-1":"auto"}
+  phone-pulse: impacts {"pulse":6,"ricochet":4}, flashes 2, staggers 4, ricochets 4, hitstops 5 (9 frames), kills 0, particles peak 15, numbers peak 2, dropped 0
+    0: +0 ms: particles 4, numbers ["shield:40","hull:24"], foe hull 115575 shield 0
+    1: +33 ms: particles 3, numbers ["shield:40","hull:24"], foe hull 115575 shield 0
+    2: +66 ms: particles 3, numbers ["shield:40","hull:24"], foe hull 115575 shield 0
+    3: +99 ms: particles 3, numbers ["shield:40","hull:24"], foe hull 115575 shield 0
+    4: +132 ms: particles 10, numbers ["shield:40","hull:37"], foe hull 102719 shield 0
+    5: +165 ms: particles 10, numbers ["shield:40","hull:37"], foe hull 102719 shield 0
+    6: +198 ms: particles 10, numbers ["shield:40","hull:37"], foe hull 102719 shield 0
+    7: +231 ms: particles 10, numbers ["shield:40","hull:37"], foe hull 102719 shield 0
+    8: +264 ms: particles 8, numbers ["hull:37"], foe hull 102719 shield 0
+    9: +297 ms: particles 8, numbers ["hull:37"], foe hull 102719 shield 0
+    10: +330 ms: particles 6, numbers ["hull:37"], foe hull 102719 shield 0
+    11: +363 ms: particles 14, numbers ["hull:50"], foe hull 89863 shield 0
+    12: +396 ms: particles 14, numbers ["hull:50"], foe hull 89863 shield 0
+    13: +429 ms: particles 14, numbers ["hull:50"], foe hull 89863 shield 0
+    14: +462 ms: particles 13, numbers ["hull:50"], foe hull 89863 shield 0
+    15: +495 ms: particles 13, numbers ["hull:50"], foe hull 89863 shield 0
+  phone-ion: hull.helix.wasp, module.weapon.ion-cannon-mk1 + module.weapon.ion-cannon-mk1
+  phone-ion: fitted {"weapon-1":"module.weapon.ion-cannon-mk1","weapon-4":"module.weapon.ion-cannon-mk1"}, modes {"weapon-1":"auto"}
+  phone-ion: impacts {"ion":9,"ricochet":6}, flashes 4, staggers 6, ricochets 6, hitstops 3 (3 frames), kills 0, particles peak 14, numbers peak 2, dropped 0
+    0: +0 ms: particles 7, numbers ["hull:4"], foe hull 119170 shield 0
+    1: +33 ms: particles 4, numbers ["hull:4"], foe hull 119170 shield 0
+    2: +66 ms: particles 4, numbers ["hull:4"], foe hull 119170 shield 0
+    3: +99 ms: particles 3, numbers ["hull:4"], foe hull 119170 shield 0
+    4: +132 ms: particles 2, numbers ["hull:4"], foe hull 119170 shield 0
+    5: +165 ms: particles 2, numbers ["hull:4"], foe hull 119170 shield 0
+    6: +198 ms: particles 1, numbers ["hull:4"], foe hull 119170 shield 0
+    7: +231 ms: particles 1, numbers ["hull:4"], foe hull 119170 shield 0
+    8: +264 ms: particles 1, numbers ["hull:4"], foe hull 119170 shield 0
+    9: +297 ms: particles 1, numbers ["hull:4"], foe hull 119170 shield 0
+    10: +330 ms: particles 1, numbers ["hull:4"], foe hull 119170 shield 0
+    11: +363 ms: particles 0, numbers ["hull:4"], foe hull 119170 shield 0
+    12: +396 ms: particles 0, numbers ["hull:4"], foe hull 119170 shield 0
+    13: +429 ms: particles 0, numbers ["hull:4"], foe hull 119170 shield 0
+    14: +462 ms: particles 0, numbers ["hull:4"], foe hull 119170 shield 0
+    15: +495 ms: particles 0, numbers ["hull:4"], foe hull 119170 shield 0
+  phone-railgun: hull.helix.wasp, module.weapon.railgun-mk1 + module.weapon.railgun-mk1
+  phone-railgun: fitted {"weapon-1":"module.weapon.railgun-mk1","weapon-4":"module.weapon.railgun-mk1"}, modes {"weapon-1":"auto"}
+  phone-railgun: impacts {"rail":1,"ricochet":1}, flashes 1, staggers 1, ricochets 1, hitstops 1 (4 frames), kills 0, particles peak 21, numbers peak 2, dropped 0
+    0: +0 ms: particles 16, numbers ["shield:40","hull:19!"], foe hull 140000 shield 40000
+    1: +33 ms: particles 10, numbers ["shield:40","hull:19!"], foe hull 140000 shield 40000
+    2: +66 ms: particles 8, numbers ["shield:40","hull:19!"], foe hull 140000 shield 40000
+    3: +99 ms: particles 2, numbers ["shield:40","hull:19!"], foe hull 140000 shield 40000
+    4: +132 ms: particles 1, numbers ["shield:40","hull:19!"], foe hull 140000 shield 40000
+    5: +165 ms: particles 1, numbers ["shield:40","hull:19!"], foe hull 121005 shield 0
+    6: +198 ms: particles 1, numbers ["shield:40","hull:19!"], foe hull 121005 shield 0
+    7: +231 ms: particles 1, numbers ["shield:40","hull:19!"], foe hull 121005 shield 0
+    8: +264 ms: particles 1, numbers ["shield:40","hull:19!"], foe hull 121005 shield 0
+    9: +297 ms: particles 1, numbers ["shield:40","hull:19!"], foe hull 121005 shield 0
+    10: +330 ms: particles 1, numbers ["shield:40","hull:19!"], foe hull 121005 shield 0
+    11: +363 ms: particles 1, numbers ["shield:40","hull:19!"], foe hull 121005 shield 0
+    12: +396 ms: particles 1, numbers ["shield:40","hull:19!"], foe hull 121005 shield 0
+    13: +429 ms: particles 1, numbers ["shield:40","hull:19!"], foe hull 121005 shield 0
+    14: +462 ms: particles 1, numbers ["shield:40","hull:19!"], foe hull 121005 shield 0
+    15: +495 ms: particles 1, numbers ["shield:40","hull:19!"], foe hull 121005 shield 0
+  phone-missile: hull.helix.wasp, module.weapon.missile-rack-mk1 + module.weapon.missile-rack-mk1
+  phone-missile: fitted {"weapon-1":"module.weapon.missile-rack-mk1","weapon-4":"module.weapon.missile-rack-mk1"}, modes {"weapon-1":"auto","weapon-4":"auto"}
+  phone-missile: impacts {"missile":4,"ricochet":3}, flashes 2, staggers 3, ricochets 3, hitstops 3 (9 frames), kills 0, particles peak 39, numbers peak 2, dropped 0
+    0: +0 ms: particles 25, numbers ["hull:68!"], foe hull 55130 shield 0
+    1: +33 ms: particles 17, numbers ["hull:68!"], foe hull 55130 shield 0
+    2: +66 ms: particles 12, numbers ["hull:68!"], foe hull 55130 shield 0
+    3: +99 ms: particles 8, numbers ["hull:68!"], foe hull 55130 shield 0
+    4: +132 ms: particles 7, numbers ["hull:68!"], foe hull 55130 shield 0
+    5: +165 ms: particles 7, numbers ["hull:68!"], foe hull 55130 shield 0
+    6: +198 ms: particles 7, numbers ["hull:68!"], foe hull 55130 shield 0
+    7: +231 ms: particles 7, numbers ["hull:68!"], foe hull 55130 shield 0
+    8: +264 ms: particles 6, numbers ["hull:68!"], foe hull 55130 shield 0
+    9: +297 ms: particles 3, numbers ["hull:68!"], foe hull 55130 shield 0
+    10: +330 ms: particles 1, numbers [], foe hull 55130 shield 0
+    11: +363 ms: particles 1, numbers [], foe hull 55130 shield 0
+    12: +396 ms: particles 0, numbers [], foe hull 55130 shield 0
+    13: +429 ms: particles 0, numbers [], foe hull 55130 shield 0
+    14: +462 ms: particles 0, numbers [], foe hull 55130 shield 0
+    15: +495 ms: particles 0, numbers [], foe hull 55130 shield 0
+  phone-plasma: hull.helix.bastion, module.weapon.plasma-lance-mk1 + module.weapon.plasma-lance-mk1
+  phone-plasma: fitted {"weapon-1":"module.weapon.plasma-lance-mk1","weapon-4":"module.weapon.plasma-lance-mk1"}, modes {"weapon-4":"auto"}
+  phone-plasma: impacts {"plasma":91,"ricochet":36}, flashes 4, staggers 36, ricochets 36, hitstops 0 (0 frames), kills 0, particles peak 117, numbers peak 2, dropped 0
+    0: +0 ms: particles 89, numbers ["shield:40","hull:29"], foe hull 111195 shield 0
+    1: +33 ms: particles 104, numbers ["shield:40","hull:36"], foe hull 104121 shield 0
+    2: +66 ms: particles 105, numbers ["shield:40","hull:41"], foe hull 99405 shield 0
+    3: +99 ms: particles 93, numbers ["shield:40","hull:43"], foe hull 97047 shield 0
+    4: +132 ms: particles 100, numbers ["hull:48"], foe hull 91887 shield 0
+    5: +165 ms: particles 91, numbers ["hull:51"], foe hull 89307 shield 0
+    6: +198 ms: particles 94, numbers ["hull:53"], foe hull 86727 shield 0
+    7: +231 ms: particles 95, numbers ["hull:56"], foe hull 84147 shield 0
+    8: +264 ms: particles 96, numbers ["hull:58"], foe hull 81567 shield 0
+    9: +297 ms: particles 97, numbers ["hull:61"], foe hull 78987 shield 0
+    10: +330 ms: particles 95, numbers ["hull:64"], foe hull 76407 shield 0
+    11: +363 ms: particles 97, numbers ["hull:66"], foe hull 73827 shield 0
+    12: +396 ms: particles 96, numbers ["hull:69"], foe hull 71247 shield 0
+    13: +429 ms: particles 92, numbers ["hull:71"], foe hull 68667 shield 0
+    14: +462 ms: particles 93, numbers ["hull:74"], foe hull 66087 shield 0
+    15: +495 ms: particles 92, numbers ["hull:76"], foe hull 63507 shield 0
+  sheet rows: autocannon, pulse, ion, railgun, missile, plasma
+  phone-hurt: hull.helix.wasp, module.weapon.autocannon-mk1 + module.weapon.autocannon-mk1
+  phone-hurt: fitted {"weapon-1":"module.weapon.autocannon-mk1","weapon-4":"module.weapon.autocannon-mk1"}, modes {"weapon-1":"auto"}
+  phone-hurt: corvette hull 11% then 2%; burning per frame [1,1,1,1,1,1,1,1,1,1], sparking per frame [1,1,1,1,1,1,1,1,1,1]
+  phone-you: hull.helix.wasp, module.weapon.autocannon-mk1
+  phone-you: fitted {"weapon-1":"module.weapon.autocannon-mk1"}, modes {"weapon-1":"auto"}
+  phone-you: edge flashes 4, frames caught 3
+  phone-busy: hull.helix.bastion, module.weapon.autocannon-mk1 + module.weapon.railgun-mk1 + module.weapon.missile-rack-mk1 + module.weapon.ion-cannon-mk1 + module.weapon.plasma-lance-mk1
+  phone-busy: fitted {"main-1":"module.weapon.ion-cannon-mk1","weapon-1":"module.weapon.autocannon-mk1","weapon-2":"module.weapon.plasma-lance-mk1","weapon-4":"module.weapon.railgun-mk1","weapon-5":"module.weapon.missile-rack-mk1"}, modes {"weapon-5":"auto","main-1":"auto"}
+  phone-busy: 485 frames; scene update ms p50 3.80 p95 13.20 p99 17.70 max 88.60; interval p50 23.3 p95 41.7; hit feel drawing mean 0.078 ms, peak 5.30 ms; particles peak 125 (cap 260), dropped 0, numbers peak 3; impacts {"plasma":190,"missile":4,"ricochet":138,"ion":7,"autocannon":12,"rail":3}
+
+== pc 1280x720 @1
+  pc-autocannon: hull.helix.wasp, module.weapon.autocannon-mk1 + module.weapon.autocannon-mk1
+  pc-autocannon: fitted {"weapon-1":"module.weapon.autocannon-mk1","weapon-4":"module.weapon.autocannon-mk1"}, modes {"weapon-1":"auto"}
+  pc-autocannon: impacts {"autocannon":7,"ricochet":3}, flashes 2, staggers 3, ricochets 3, hitstops 6 (6 frames), kills 0, particles peak 16, numbers peak 2, dropped 0
+    0: +0 ms: particles 14, numbers ["shield:40","hull:36"], foe hull 104477 shield 0
+    1: +33 ms: particles 9, numbers ["shield:40","hull:36"], foe hull 104477 shield 0
+    2: +66 ms: particles 7, numbers ["shield:40","hull:36"], foe hull 104477 shield 0
+    3: +99 ms: particles 4, numbers ["shield:40","hull:36"], foe hull 104477 shield 0
+    4: +132 ms: particles 3, numbers ["hull:36"], foe hull 104477 shield 0
+    5: +165 ms: particles 3, numbers ["hull:36"], foe hull 104477 shield 0
+    6: +198 ms: particles 2, numbers ["hull:36"], foe hull 104477 shield 0
+    7: +231 ms: particles 2, numbers ["hull:36"], foe hull 104477 shield 0
+    8: +264 ms: particles 2, numbers ["hull:36"], foe hull 104477 shield 0
+    9: +297 ms: particles 2, numbers ["hull:36"], foe hull 104477 shield 0
+    10: +330 ms: particles 2, numbers ["hull:36"], foe hull 104477 shield 0
+    11: +363 ms: particles 2, numbers ["hull:36"], foe hull 104477 shield 0
+    12: +396 ms: particles 1, numbers ["hull:36"], foe hull 104477 shield 0
+    13: +429 ms: particles 1, numbers ["hull:36"], foe hull 104477 shield 0
+    14: +462 ms: particles 1, numbers ["hull:36"], foe hull 104477 shield 0
+    15: +495 ms: particles 1, numbers ["hull:36"], foe hull 104477 shield 0
+  pc-pulse: hull.helix.wasp, module.weapon.pulse-laser-mk1 + module.weapon.pulse-laser-mk1
+  pc-pulse: fitted {"weapon-1":"module.weapon.pulse-laser-mk1","weapon-4":"module.weapon.pulse-laser-mk1"}, modes {"weapon-1":"auto"}
+  pc-pulse: impacts {"pulse":6,"ricochet":4}, flashes 2, staggers 4, ricochets 4, hitstops 5 (9 frames), kills 0, particles peak 15, numbers peak 2, dropped 0
+    0: +0 ms: particles 4, numbers ["shield:40","hull:24"], foe hull 115575 shield 0
+    1: +33 ms: particles 4, numbers ["shield:40","hull:24"], foe hull 115575 shield 0
+    2: +66 ms: particles 3, numbers ["shield:40","hull:24"], foe hull 115575 shield 0
+    3: +99 ms: particles 3, numbers ["shield:40","hull:24"], foe hull 115575 shield 0
+    4: +132 ms: particles 11, numbers ["shield:40","hull:37"], foe hull 102719 shield 0
+    5: +165 ms: particles 10, numbers ["shield:40","hull:37"], foe hull 102719 shield 0
+    6: +198 ms: particles 10, numbers ["shield:40","hull:37"], foe hull 102719 shield 0
+    7: +231 ms: particles 10, numbers ["shield:40","hull:37"], foe hull 102719 shield 0
+    8: +264 ms: particles 8, numbers ["hull:37"], foe hull 102719 shield 0
+    9: +297 ms: particles 8, numbers ["hull:37"], foe hull 102719 shield 0
+    10: +330 ms: particles 6, numbers ["hull:37"], foe hull 102719 shield 0
+    11: +363 ms: particles 15, numbers ["hull:50"], foe hull 89863 shield 0
+    12: +396 ms: particles 15, numbers ["hull:50"], foe hull 89863 shield 0
+    13: +429 ms: particles 14, numbers ["hull:50"], foe hull 89863 shield 0
+    14: +462 ms: particles 13, numbers ["hull:50"], foe hull 89863 shield 0
+    15: +495 ms: particles 12, numbers ["hull:50"], foe hull 89863 shield 0
+  pc-ion: hull.helix.wasp, module.weapon.ion-cannon-mk1 + module.weapon.ion-cannon-mk1
+  pc-ion: fitted {"weapon-1":"module.weapon.ion-cannon-mk1","weapon-4":"module.weapon.ion-cannon-mk1"}, modes {"weapon-1":"auto"}
+  pc-ion: impacts {"ion":6,"ricochet":3}, flashes 2, staggers 3, ricochets 3, hitstops 3 (3 frames), kills 0, particles peak 14, numbers peak 2, dropped 0
+    0: +0 ms: particles 7, numbers ["shield:40","hull:7"], foe hull 133350 shield 0
+    1: +33 ms: particles 5, numbers ["hull:7"], foe hull 133350 shield 0
+    2: +66 ms: particles 3, numbers ["hull:7"], foe hull 133350 shield 0
+    3: +99 ms: particles 12, numbers ["hull:10"], foe hull 129805 shield 0
+    4: +132 ms: particles 12, numbers ["hull:10"], foe hull 129805 shield 0
+    5: +165 ms: particles 10, numbers ["hull:10"], foe hull 129805 shield 0
+    6: +198 ms: particles 7, numbers ["hull:10"], foe hull 129805 shield 0
+    7: +231 ms: particles 7, numbers ["hull:10"], foe hull 129805 shield 0
+    8: +264 ms: particles 5, numbers ["hull:10"], foe hull 129805 shield 0
+    9: +297 ms: particles 4, numbers ["hull:10"], foe hull 129805 shield 0
+    10: +330 ms: particles 3, numbers ["hull:10"], foe hull 129805 shield 0
+    11: +363 ms: particles 2, numbers ["hull:10"], foe hull 129805 shield 0
+    12: +396 ms: particles 2, numbers ["hull:10"], foe hull 129805 shield 0
+    13: +429 ms: particles 1, numbers ["hull:10"], foe hull 129805 shield 0
+    14: +462 ms: particles 1, numbers ["hull:10"], foe hull 129805 shield 0
+    15: +495 ms: particles 1, numbers ["hull:10"], foe hull 129805 shield 0
+  pc-railgun: hull.helix.wasp, module.weapon.railgun-mk1 + module.weapon.railgun-mk1
+  pc-railgun: fitted {"weapon-1":"module.weapon.railgun-mk1","weapon-4":"module.weapon.railgun-mk1"}, modes {"weapon-1":"auto"}
+  pc-railgun: impacts {"rail":4,"ricochet":4}, flashes 3, staggers 4, ricochets 4, hitstops 3 (12 frames), kills 1, particles peak 33, numbers peak 2, dropped 0
+    0: +0 ms: particles 21, numbers ["shield:40","hull:19!"], foe hull 121005 shield 0
+    1: +33 ms: particles 21, numbers ["shield:40","hull:19!"], foe hull 121005 shield 0
+    2: +66 ms: particles 17, numbers ["shield:40","hull:19!"], foe hull 121005 shield 0
+    3: +99 ms: particles 15, numbers ["shield:40","hull:19!"], foe hull 121005 shield 0
+    4: +132 ms: particles 9, numbers ["shield:40","hull:19!"], foe hull 121005 shield 0
+    5: +165 ms: particles 6, numbers ["shield:40","hull:19!"], foe hull 121005 shield 0
+    6: +198 ms: particles 4, numbers ["shield:40","hull:19!"], foe hull 121005 shield 0
+    7: +231 ms: particles 4, numbers ["shield:40","hull:19!"], foe hull 121005 shield 0
+    8: +264 ms: particles 4, numbers ["shield:40","hull:19!"], foe hull 121005 shield 0
+    9: +297 ms: particles 1, numbers ["shield:40","hull:19!"], foe hull 121005 shield 0
+    10: +330 ms: particles 1, numbers ["shield:40","hull:19!"], foe hull 121005 shield 0
+    11: +363 ms: particles 1, numbers ["shield:40","hull:19!"], foe hull 121005 shield 0
+    12: +396 ms: particles 1, numbers ["shield:40","hull:19!"], foe hull 121005 shield 0
+    13: +429 ms: particles 1, numbers ["shield:40","hull:19!"], foe hull 121005 shield 0
+    14: +462 ms: particles 1, numbers ["shield:40","hull:19!"], foe hull 121005 shield 0
+    15: +495 ms: particles 0, numbers ["shield:40","hull:19!"], foe hull 121005 shield 0
+  pc-missile: hull.helix.wasp, module.weapon.missile-rack-mk1 + module.weapon.missile-rack-mk1
+  pc-missile: fitted {"weapon-1":"module.weapon.missile-rack-mk1","weapon-4":"module.weapon.missile-rack-mk1"}, modes {"weapon-1":"auto","weapon-4":"auto"}
+  pc-missile: impacts {"missile":4,"ricochet":3}, flashes 2, staggers 3, ricochets 3, hitstops 2 (6 frames), kills 0, particles peak 38, numbers peak 2, dropped 0
+    0: +0 ms: particles 19, numbers ["hull:34!"], foe hull 89285 shield 0
+    1: +33 ms: particles 18, numbers ["hull:34!"], foe hull 89285 shield 0
+    2: +66 ms: particles 36, numbers ["hull:68!"], foe hull 55130 shield 0
+    3: +99 ms: particles 32, numbers ["hull:68!"], foe hull 55130 shield 0
+    4: +132 ms: particles 29, numbers ["hull:68!"], foe hull 55130 shield 0
+    5: +165 ms: particles 27, numbers ["hull:68!"], foe hull 55130 shield 0
+    6: +198 ms: particles 24, numbers ["hull:68!"], foe hull 55130 shield 0
+    7: +231 ms: particles 21, numbers ["hull:68!"], foe hull 55130 shield 0
+    8: +264 ms: particles 19, numbers ["hull:68!"], foe hull 55130 shield 0
+    9: +297 ms: particles 17, numbers ["hull:68!"], foe hull 55130 shield 0
+    10: +330 ms: particles 13, numbers ["hull:68!"], foe hull 55130 shield 0
+    11: +363 ms: particles 13, numbers ["hull:68!"], foe hull 55130 shield 0
+    12: +396 ms: particles 13, numbers ["hull:68!"], foe hull 55130 shield 0
+    13: +429 ms: particles 11, numbers ["hull:68!"], foe hull 55130 shield 0
+    14: +462 ms: particles 10, numbers ["hull:68!"], foe hull 55130 shield 0
+    15: +495 ms: particles 10, numbers ["hull:68!"], foe hull 55130 shield 0
+  pc-plasma: hull.helix.bastion, module.weapon.plasma-lance-mk1 + module.weapon.plasma-lance-mk1
+  pc-plasma: fitted {"weapon-1":"module.weapon.plasma-lance-mk1","weapon-4":"module.weapon.plasma-lance-mk1"}, modes {"weapon-4":"auto"}
+  pc-plasma: impacts {"plasma":69,"ricochet":22}, flashes 2, staggers 20, ricochets 22, hitstops 0 (0 frames), kills 0, particles peak 115, numbers peak 2, dropped 0
+    0: +0 ms: particles 81, numbers ["shield:40","hull:13"], foe hull 127446 shield 0
+    1: +33 ms: particles 87, numbers ["shield:40","hull:15"], foe hull 125088 shield 0
+    2: +66 ms: particles 87, numbers ["shield:40","hull:17"], foe hull 122730 shield 0
+    3: +99 ms: particles 93, numbers ["shield:40","hull:20"], foe hull 120372 shield 0
+    4: +132 ms: particles 94, numbers ["shield:40","hull:22"], foe hull 118014 shield 0
+    5: +165 ms: particles 95, numbers ["shield:40","hull:24"], foe hull 115656 shield 0
+    6: +198 ms: particles 85, numbers ["shield:40","hull:24"], foe hull 115656 shield 0
+    7: +231 ms: particles 91, numbers ["shield:40","hull:27"], foe hull 113298 shield 0
+    8: +264 ms: particles 92, numbers ["shield:40","hull:29"], foe hull 110940 shield 0
+    9: +297 ms: particles 94, numbers ["shield:40","hull:31"], foe hull 108582 shield 0
+    10: +330 ms: particles 94, numbers ["shield:40","hull:34"], foe hull 106224 shield 0
+    11: +363 ms: particles 97, numbers ["shield:40","hull:36"], foe hull 103866 shield 0
+    12: +396 ms: particles 107, numbers ["shield:40","hull:41"], foe hull 99150 shield 0
+    13: +429 ms: particles 106, numbers ["shield:40","hull:43"], foe hull 96792 shield 0
+    14: +462 ms: particles 109, numbers ["shield:40","hull:46"], foe hull 94212 shield 0
+    15: +495 ms: particles 108, numbers ["shield:40","hull:48"], foe hull 91632 shield 0
+  sheet rows: autocannon, pulse, ion, railgun, missile, plasma
+  pc-hurt: hull.helix.wasp, module.weapon.autocannon-mk1 + module.weapon.autocannon-mk1
+  pc-hurt: fitted {"weapon-1":"module.weapon.autocannon-mk1","weapon-4":"module.weapon.autocannon-mk1"}, modes {"weapon-1":"auto"}
+  pc-hurt: corvette hull 11% then 2%; burning per frame [1,1,1,1,1,1,1,1,1,1], sparking per frame [1,1,1,1,1,1,1,1,1,1]
+  pc-you: hull.helix.wasp, module.weapon.autocannon-mk1
+  pc-you: fitted {"weapon-1":"module.weapon.autocannon-mk1"}, modes {"weapon-1":"auto"}
+  pc-you: edge flashes 4, frames caught 3
+  pc-busy: hull.helix.bastion, module.weapon.autocannon-mk1 + module.weapon.railgun-mk1 + module.weapon.missile-rack-mk1 + module.weapon.ion-cannon-mk1 + module.weapon.plasma-lance-mk1
+  pc-busy: fitted {"main-1":"module.weapon.ion-cannon-mk1","weapon-1":"module.weapon.autocannon-mk1","weapon-2":"module.weapon.plasma-lance-mk1","weapon-4":"module.weapon.railgun-mk1","weapon-5":"module.weapon.missile-rack-mk1"}, modes {"weapon-5":"auto","main-1":"auto"}
+  pc-busy: 579 frames; scene update ms p50 3.80 p95 10.00 p99 14.50 max 116.10; interval p50 23.3 p95 33.3; hit feel drawing mean 0.067 ms, peak 6.60 ms; particles peak 110 (cap 260), dropped 0, numbers peak 2; impacts {"plasma":82,"missile":2,"ricochet":55,"ion":1,"autocannon":4,"rail":2}
+
+console errors: none

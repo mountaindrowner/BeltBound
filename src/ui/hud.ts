@@ -9,6 +9,7 @@ import type { Rect } from '../render/edge-markers.ts';
 import { el } from './dom.ts';
 import { chipCandidates, placeChip, placeTargetCard, type Circle } from './hud-layout.ts';
 import { icon, setIcon } from './icons.ts';
+import { NO_CHIP, stepChip, type ChipBar } from '../render/hit-feel.ts';
 import './flight-hud.css';
 
 /**
@@ -139,6 +140,15 @@ export class Hud {
   private readonly cardName = el('target-name');
   private readonly cardBar = el('target-bar');
   private readonly cardFill = el('target-fill');
+  /**
+   * Each hit's size on the target chip (M7-COMBAT-OOMPH): the hull bar and a thin shield line drop at once and a pale
+   * chip drains from where they stood a moment later (src/render/hit-feel.ts `stepChip`). Built here, not in the page.
+   */
+  private readonly cardChip = Object.assign(document.createElement('i'), { className: 'chip' });
+  private readonly cardShieldBar = Object.assign(document.createElement('span'), { className: 'bar', id: 'target-shield-bar' });
+  private readonly cardShieldChip = Object.assign(document.createElement('i'), { className: 'chip' });
+  private readonly cardShieldFill = Object.assign(document.createElement('i'), { id: 'target-shield-fill' });
+  private cardChips: { hull: ChipBar; shield: ChipBar } = { hull: NO_CHIP, shield: NO_CHIP };
   private readonly cardStatus = el('target-status');
   private readonly cardRange = el('target-range');
   private readonly targetDetail = el('target-detail');
@@ -187,6 +197,10 @@ export class Hud {
   private bossAt = -MEASURE_EVERY;
 
   constructor(callbacks: HudCallbacks, reviewMode: boolean) {
+    this.cardBar.insertBefore(this.cardChip, this.cardFill);
+    this.cardShieldBar.setAttribute('aria-hidden', 'true');
+    this.cardShieldBar.append(this.cardShieldChip, this.cardShieldFill);
+    this.cardBar.before(this.cardShieldBar);
     // The context buttons: a tap (down and up on it, by its own pointer), or a hold while hands-on FIRE is on it.
     for (const [slot, button] of Object.entries(this.acts) as [ActionSlotId, HTMLButtonElement][])
       this.press.bind(button, `act-${slot}`, () => (this.isFire(button) && this.fireStyle !== 'letgo' ? 'hold' : 'tap'), { tap: () => callbacks.onAction(slot), holdStart: () => callbacks.onFireHold(true), holdEnd: () => callbacks.onFireHold(false) });
@@ -735,14 +749,27 @@ export class Hud {
     const was = this.card.dataset['target'] ?? '';
     this.card.hidden = target === null || bossTargeted;
     this.card.dataset['target'] = target?.id ?? '';
-    if (was !== (target?.id ?? '')) this.chipSize = null;
+    if (was !== (target?.id ?? '')) {
+      this.chipSize = null;
+      this.cardChips = { hull: NO_CHIP, shield: NO_CHIP };
+    }
     if (target) {
       setIcon(this.cardIcon, KIND_ICON[target.kind]);
       setText(this.cardName, target.name);
       this.card.classList.toggle('hostile', target.hostile === true);
       this.card.classList.toggle('ally', target.ally === true);
       this.cardBar.hidden = target.bars === undefined;
-      if (target.bars) this.cardFill.style.width = `${Math.round((target.bars.hull * 100) / Math.max(1, target.bars.hullMax))}%`;
+      this.cardShieldBar.hidden = target.bars === undefined || target.bars.shieldMax <= 0;
+      if (target.bars) {
+        const now = performance.now();
+        const still = document.body.classList.contains('reduce-motion');
+        this.cardChips.hull = stepChip(this.cardChips.hull, target.bars.hull / Math.max(1, target.bars.hullMax), now, still);
+        chipBar(this.cardFill, this.cardChip, this.cardChips.hull);
+        if (target.bars.shieldMax > 0) {
+          this.cardChips.shield = stepChip(this.cardChips.shield, target.bars.shield / target.bars.shieldMax, now, still);
+          chipBar(this.cardShieldFill, this.cardShieldChip, this.cardChips.shield);
+        }
+      }
       const statusKey = target.status.join(',');
       if (this.cardStatus.dataset['key'] !== statusKey) {
         this.cardStatus.dataset['key'] = statusKey;
@@ -949,4 +976,16 @@ export class Hud {
     fatal.textContent = message;
     fatal.hidden = false;
   }
+}
+
+/** A bar's fill and its chip (M7-COMBAT-OOMPH): the fill to the value, the chip from there up to where it stood. */
+function chipBar(fill: HTMLElement, chip: HTMLElement, bar: ChipBar): void {
+  const v = Math.round(bar.value * 100);
+  const c = Math.max(v, Math.round(bar.chip * 100));
+  const width = `${v}%`;
+  if (fill.style.width !== width) fill.style.width = width;
+  const left = `${v}%`;
+  const span = `${c - v}%`;
+  if (chip.style.left !== left) chip.style.left = left;
+  if (chip.style.width !== span) chip.style.width = span;
 }
