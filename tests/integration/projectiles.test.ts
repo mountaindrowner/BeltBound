@@ -19,7 +19,7 @@ import { assertInvariants, must, openWorld } from './helpers.ts';
  * there: ShotLanded then HostileHit or ShipHit on arrival, ShotMissed as a miss goes by. A miss, or a hit whose target is
  * gone, flies on to its gun's reach. Your guns fire out to 1.4 times their full-damage range, losing damage past it;
  * a hostile opens fire inside its range, its shot losing damage if it meets you farther out. Shots in flight are saved
- * (schema 36).
+ * (schema 37, on top of M7-AI-FLIGHT's 36).
  */
 
 const content = bundledContent();
@@ -31,6 +31,7 @@ const LANCE = 'module.weapon.plasma-lance-mk1';
 const KESTREL = 'hull.union.kestrel';
 const HOLD = { thrust: { x: 0, y: 0 }, brake: true } as const;
 const V35 = 'tests/fixtures/save-v35-jackal-trading-fire-with-skirmisher.json';
+const V36 = 'tests/fixtures/save-v36-jackal-trading-fire-with-skirmisher.json';
 
 /** A pilot in open Shale space flying a Kestrel with `fit`, heading north, raids off. */
 function pilot(c: Content, fit: Readonly<Record<string, string>> = { 'weapon-1': AC }): GameState {
@@ -217,31 +218,32 @@ describe('reach and falloff in a fight', () => {
   });
 });
 
-describe('shots in the air are saved (schema 36)', () => {
+describe('shots in the air are saved (schema 37)', () => {
   it('a save mid-flight round-trips exactly and plays on identically', () => {
     const { state } = firstShot(ahead(pilot(content), 150, true), 'player');
     expect(state.systems.shots.length).toBeGreaterThan(0);
-    expect(SAVE_SCHEMA_VERSION).toBe(36);
+    expect(SAVE_SCHEMA_VERSION).toBe(37);
     const d = decodeSave(encodeSave(state, 1, 0, content), content);
     if (!d.ok) throw new Error(d.detail);
     expect(d.value.state).toEqual(state);
     expect(run(d.value.state, 120).state).toEqual(run(state, 120).state);
   });
 
-  it('a v35 save (a Jackal trading fire with a skirmisher) loads with nothing in the air and plays on, firing shots that fly', () => {
-    const text = readFileSync(V35, 'utf8');
-    expect(JSON.parse(text).schemaVersion).toBe(35);
+  it.each([[V36, 36], [V35, 35]])('a save from the build before (%s) loads with nothing in the air and plays on, firing shots that fly', (file, version) => {
+    // The v36 fixture was written by the schema 36 build (M7-AI-FLIGHT, before shots flew); the v35 one comes through both migrations.
+    const text = readFileSync(file, 'utf8');
+    expect(JSON.parse(text).schemaVersion).toBe(version);
     const d = decodeSave(text, content);
     if (!d.ok) throw new Error(d.detail);
     const s = d.value.state;
-    expect(s.schemaVersion).toBe(36);
+    expect(s.schemaVersion).toBe(37);
     expect([s.systems.shots, s.systems.nextShot]).toEqual([[], 1]);
     expect(s.encounter.enemy?.def).toBe(SKIRMISHER);
     const out = run(s, 90);
     expect(out.state.systems.nextShot).toBeGreaterThan(1);
     expect(out.events.some((e) => e.type === 'ShotLanded' || e.type === 'ShotMissed')).toBe(true);
     assertInvariants(content, out.state);
-    // Written again, it is a v36 save that reads back the same.
+    // Written again, it is a v37 save that reads back the same.
     const again = decodeSave(encodeSave(out.state, 2, 0, content), content);
     if (!again.ok) throw new Error(again.detail);
     expect(again.value.state).toEqual(out.state);

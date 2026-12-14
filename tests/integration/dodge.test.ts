@@ -9,11 +9,11 @@ import { cleanDodge, DODGE, dodgeable, dodgeWindow, lockedOn, lockNote, noteCode
 import type { FlightInput } from '../../src/domain/flight.ts';
 import { freshEnemy } from '../../src/domain/hostiles.ts';
 import { createNewGame } from '../../src/domain/new-game.ts';
-import type { GameEvent, GameState } from '../../src/domain/state.ts';
+import { HOSTILE_AT_REST, type GameEvent, type GameState } from '../../src/domain/state.ts';
 import { shipStats } from '../../src/domain/stats.ts';
 import { enterSector } from '../../src/domain/world.ts';
 import { stepWorld } from '../../src/domain/world-step.ts';
-import { assertInvariants, cmd, must, openWorld } from './helpers.ts';
+import { assertInvariants, cmd, must, openWorld, withoutHostileFlight } from './helpers.ts';
 
 /**
  * Dodge through the telegraph (M7-COMBAT-FEEL, src/domain/dodge.ts): a hostile locks for the last 0.4 s of its 0.7 s
@@ -198,7 +198,9 @@ describe('in the fight', () => {
       return events;
     };
     expect(run(0).some((e) => e.type === 'VolleyDodged')).toBe(true);
-    expect(run(W.lock - 1).some((e) => e.type === 'VolleyDodged')).toBe(true);
+    // A push from just before the lock still dodges. (M7-AI-FLIGHT: two ticks before it, not one. The raider now flies
+    // its attack run nose on instead of sliding sideways, so the line no longer swings across the Kestrel for it.)
+    expect(run(W.lock - 2).some((e) => e.type === 'VolleyDodged')).toBe(true);
     expect(run(W.lock + 3).some((e) => e.type === 'VolleyDodged')).toBe(false);
   });
 
@@ -238,8 +240,10 @@ describe('in the fight', () => {
       // Sealed as an older schema: the volley (schema 33) was not written yet.
       if (version !== undefined && version < 33) delete (payload as unknown as { systems: Record<string, unknown> }).systems['volley'];
       if (version !== undefined && version < 35) delete (payload as unknown as { systems: Record<string, unknown> }).systems['cradle'];
-      // Shots in flight (schema 36) were not written yet either.
-      if (version !== undefined && version < 36) {
+      // Sealed as an older schema: the hostiles' flight state (schema 36) was not written yet.
+      if (version !== undefined && version < 36) withoutHostileFlight(payload as unknown as Record<string, unknown>);
+      // Shots in flight (schema 37) were not written yet either.
+      if (version !== undefined && version < 37) {
         delete (payload as unknown as { systems: Record<string, unknown> }).systems['shots'];
         delete (payload as unknown as { systems: Record<string, unknown> }).systems['nextShot'];
       }
@@ -252,7 +256,8 @@ describe('in the fight', () => {
     const old = decodeSave(resealed(undefined, 31), content);
     if (!old.ok) throw new Error(old.detail);
     expect(lead(old.value.state).lockTick).toBe(0);
-    expect({ ...lead(old.value.state), lockTick: lead(s).lockTick }).toEqual(lead(s));
+    // Everything else as written; the hostile's flight state (schema 36) starts at rest.
+    expect({ ...lead(old.value.state), lockTick: lead(s).lockTick }).toEqual({ ...lead(s), ...HOSTILE_AT_REST });
     // With no note, that charge's volley is not dodged: it plays as it did before the dodge existed.
     const t = must(content, old.value.state, { type: 'Strafe', side: 'left' });
     const events: GameEvent[] = [];

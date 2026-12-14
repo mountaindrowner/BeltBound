@@ -183,3 +183,15 @@ export function withoutNewListings<T>(markets: T): T {
   const NEW_STATIONS = ['station.drift.ninth'];
   return Object.fromEntries(Object.entries(markets as Record<string, { stock: Record<string, number> }>).filter(([id]) => !NEW_STATIONS.includes(id)).map(([id, m]) => [id, { ...m, stock: Object.fromEntries(Object.entries(m.stock).filter(([r]) => !NEW.includes(r))) }])) as T;
 }
+
+/**
+ * Takes the schema-36 hostile flight state (velocity, spin, throttle, side thrusters) off every hostile in a save
+ * payload, so a test can seal the payload as a save written before M7-AI-FLIGHT.
+ */
+export function withoutHostileFlight(payload: Record<string, unknown>): void {
+  const encounter = payload['encounter'] as { enemy: Record<string, unknown> | null; wing: Record<string, unknown>[] } | undefined;
+  for (const e of [encounter?.enemy ?? null, ...(encounter?.wing ?? [])]) {
+    if (e === null) continue;
+    for (const key of ['vx', 'vy', 'spin', 'throttle', 'strafe']) Reflect.deleteProperty(e, key);
+  }
+}

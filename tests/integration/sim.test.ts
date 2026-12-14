@@ -352,8 +352,8 @@ describe('save schema 30: PIP’s log of hostiles fought', () => {
     const d = decodeSave(text, content);
     if (!d.ok) throw new Error(`${d.code}: ${d.detail}`);
     const s = d.value.state;
-    expect(SAVE_SCHEMA_VERSION).toBe(36);
-    expect(s.schemaVersion).toBe(36);
+    expect(SAVE_SCHEMA_VERSION).toBe(37);
+    expect(s.schemaVersion).toBe(37);
     // The Maw fought into its second phase (missions first), then Kade's Breaker beaten (a conversation's choice). The
     // marked Jackal was stood down, never met; ordinary raiders were never recorded by kind and start from the next fight.
     expect(s.hostileLog).toEqual(['enemy.creature.comet-maw', BREAKER]);

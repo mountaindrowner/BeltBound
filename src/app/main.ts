@@ -83,6 +83,8 @@ const STYLE_KEY = 'beltborn.settings.combat-style';
 const HAPTICS_KEY = 'beltborn.settings.haptics';
 /** Ambient chatter (M7-WORLD-02, src/application/ambience.ts): Off, Fewer or Normal; a device setting, never in the save. */
 const CHATTER_KEY = 'beltborn.settings.chatter';
+/** Damage numbers over hits (M7-COMBAT-OOMPH): a device setting, never in the save; on unless turned off on this device. */
+const DAMAGE_NUMBERS_KEY = 'beltborn.settings.damage-numbers';
 
 /** A device setting from the browser's store, or null (private mode, storage off). */
 function readSetting(key: string): string | null {
@@ -250,6 +252,7 @@ async function boot(): Promise<void> {
   // A few of the sounds also tap, on the same frame and never more often (src/app/haptics-director.ts); so do the HUD's
   // tap buttons. Its own switch: Reduce motion does not turn it off.
   let hapticsOn = readSetting(HAPTICS_KEY) !== '0';
+  let damageNumbers = readSetting(DAMAGE_NUMBERS_KEY) !== '0';
   const haptics = selectHaptics(navigator);
   const hapticsDirector = new HapticsDirector(haptics, () => performance.now(), () => hapticsOn);
   const audio = new AudioDirector(content, audioEngine, () => performance.now(), (id) => hapticsDirector.onSound(id));
@@ -730,6 +733,13 @@ async function boot(): Promise<void> {
         if (level === 'off') radioChip.hide();
       },
     },
+    damageNumbers: {
+      on: () => damageNumbers,
+      toggle: () => {
+        damageNumbers = !damageNumbers;
+        writeSetting(DAMAGE_NUMBERS_KEY, damageNumbers ? '1' : '0');
+      },
+    },
     haptics: {
       available: () => haptics.supported,
       on: () => hapticsOn,
@@ -1091,6 +1101,7 @@ async function boot(): Promise<void> {
     waypoint: () => waypoint(),
     reducedMotion: () => reducedMotion,
     screenEffects: () => screenEffects,
+    damageNumbers: () => damageNumbers,
     hudBoxes,
     // Experiment (M6-ART-EXP): normal-mapped sprite lighting, only with ?normals=1; the default look is unchanged.
     normalMaps: new URLSearchParams(location.search).get('normals') === '1',

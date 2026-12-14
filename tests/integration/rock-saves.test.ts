@@ -57,8 +57,8 @@ describe('save schema 24: rock fields saved as changes', () => {
     expect(rocksOf(raw).filter((a) => a.remaining === 0).length).toBeGreaterThan(20);
     expect(rocksOf(raw).filter((a) => a.loose !== undefined)).toHaveLength(1);
     const s = load(text);
-    expect(SAVE_SCHEMA_VERSION).toBe(36);
-    expect(s.schemaVersion).toBe(36);
+    expect(SAVE_SCHEMA_VERSION).toBe(37);
+    expect(s.schemaVersion).toBe(37);
     // Nothing moves: the whole state, every rock list included, is the v23 save as written, but for the few untouched
     // rocks Dock Nine's rebuild as a port lifted out of its approaches (the worked ones go last in the list).
     expect(liftedRocks(content, 'sector.anchor.dock-nine').length).toBeGreaterThan(0);

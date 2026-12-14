@@ -9,7 +9,7 @@ import { applyCommand } from '../../src/domain/commands.ts';
 import { freshEnemy } from '../../src/domain/hostiles.ts';
 import { createNewGame } from '../../src/domain/new-game.ts';
 import { arcFirstTarget, foldDistance, spellBlocker } from '../../src/domain/sigils.ts';
-import type { EnemyState, GameEvent, GameState, MissileState } from '../../src/domain/state.ts';
+import { HOSTILE_AT_REST, type EnemyState, type GameEvent, type GameState, type MissileState } from '../../src/domain/state.ts';
 import { shipStats, slotBlocker } from '../../src/domain/stats.ts';
 import { evading } from '../../src/domain/systems.ts';
 import { simCommand, simResult, startSimRound, stepSimRound } from '../../src/domain/sim.ts';
@@ -371,14 +371,15 @@ describe('save schema 31: sigils', () => {
     const d = decodeSave(text, content);
     if (!d.ok) throw new Error(`${d.code}: ${d.detail}`);
     const s = d.value.state;
-    expect(SAVE_SCHEMA_VERSION).toBe(36);
-    expect(s.schemaVersion).toBe(36);
+    expect(SAVE_SCHEMA_VERSION).toBe(37);
+    expect(s.schemaVersion).toBe(37);
     expect(s.systems.sigils).toEqual({ ready: {}, holdUntilTick: 0, foldUntilTick: 0, wardUntilTick: 0, casts: [], nextCast: 1 });
     expect(Object.keys(s.fit).some((x) => x.startsWith('sigil-'))).toBe(false);
     // Everything the fight had is as written.
     expect({ ...s.systems, sigils: undefined, racks: undefined, pilotFire: undefined, volley: undefined, cradle: undefined, shots: undefined, nextShot: undefined }).toEqual(raw.systems);
-    // Hostiles gain the clean-dodge note (M7-COMBAT-FEEL) as none: an older save never held one.
-    const noted = (e: Record<string, unknown> | null): Record<string, unknown> | null => (e === null ? null : { ...e, lockTick: 0 });
+    // Hostiles gain the clean-dodge note (M7-COMBAT-FEEL) as none and their flight state (M7-AI-FLIGHT) at rest: an older
+    // save never held either.
+    const noted = (e: Record<string, unknown> | null): Record<string, unknown> | null => (e === null ? null : { ...e, lockTick: 0, ...HOSTILE_AT_REST });
     const encounter = raw['encounter'] as { enemy: Record<string, unknown> | null; wing: Record<string, unknown>[] };
     // The ship gains v32's turn rate as 0, at rest: a v30 save never held one.
     const want: Record<string, unknown> = { ...raw, ship: { ...(raw['ship'] as Record<string, unknown>), spin: 0 }, encounter: { ...encounter, enemy: noted(encounter.enemy), wing: encounter.wing.map(noted) } };

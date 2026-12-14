@@ -88,7 +88,8 @@ describe('combat-depth sounds (M4-13 events)', () => {
     expect(cueForEvent({ type: 'MissileHit', missile: 'm', target: 'player', shield: 0, hull: 10, x: 0, y: 0 })).toBeNull();
     expect(cueForEvent({ type: 'HostileHit', enemy: 'e', shield: 5, hull: 0, deflected: 0, damageType: 'energy' })).toBe('combat.shield-resist');
     expect(cueForEvent({ type: 'HostileHit', enemy: 'e', shield: 0, hull: 3, deflected: 4, damageType: 'kinetic' })).toBe('combat.deflect');
-    expect(cueForEvent({ type: 'HostileHit', enemy: 'e', shield: 0, hull: 3, deflected: 0, damageType: 'kinetic' })).toBeNull();
+    // M7-COMBAT-OOMPH: a clean hull hit is heard now (it was drawn, not heard): the bare hull's clank.
+    expect(cueForEvent({ type: 'HostileHit', enemy: 'e', shield: 0, hull: 3, deflected: 0, damageType: 'kinetic' })).toBe('combat.hull-clank');
     expect(cueForEvent({ type: 'Overheated' })).toBe('combat.overheat');
     expect(cueForEvent({ type: 'HeatRecovered' })).toBe('combat.cooldown');
     expect(cueForEvent({ type: 'PhaseActivated', untilTick: 10 })).toBe('combat.phase-on');

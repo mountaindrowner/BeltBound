@@ -1,0 +1,6 @@
+M7-AI-FLIGHT capture, label after, http://127.0.0.1:5292/
+enemy.red-wake.skirmisher: 160 samples over ticks 4..553; distance min 53, max 499
+enemy.scavenger.gnat: 160 samples over ticks 6..558; distance min 42, max 496
+enemy.red-wake.runner: 160 samples over ticks 6..555; distance min 64, max 496
+enemy.red-wake.missile-raider: 160 samples over ticks 7..556; distance min 109, max 496
+page errors: none

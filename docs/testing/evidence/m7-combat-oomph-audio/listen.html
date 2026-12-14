@@ -1,0 +1,608 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Combat oomph clips</title>
+<style>
+  :root { --bg: #f6f5fa; --fg: #1c1a26; --muted: #5d5a6e; --card: #ffffff; --line: #d9d5e8; --accent: #b4462f; --accent-fg: #ffffff; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #14121c; --fg: #ece9f7; --muted: #a29fb5; --card: #1e1b2a; --line: #332e47; --accent: #ff8a66; --accent-fg: #14121c; } }
+  :root[data-theme="dark"] { --bg: #14121c; --fg: #ece9f7; --muted: #a29fb5; --card: #1e1b2a; --line: #332e47; --accent: #ff8a66; --accent-fg: #14121c; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.5 system-ui, sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 24px 16px 48px; }
+  h1 { font-size: 1.5rem; margin: 0 0 4px; }
+  h2 { font-size: 1.2rem; margin: 28px 0 4px; }
+  h3 { font-size: 1rem; margin: 0 0 4px; }
+  p { margin: 0 0 8px; }
+  .lede { color: var(--muted); margin-bottom: 14px; }
+  section { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 12px 16px; margin: 0 0 10px; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 6px 0 8px; }
+  button { font: inherit; padding: 8px 18px; border-radius: 8px; border: 1px solid var(--line); background: transparent; color: var(--fg); cursor: pointer; min-width: 96px; }
+  button.after { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+  button.playing { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .none { color: var(--muted); font-size: 0.9rem; }
+  .num { color: var(--muted); font-size: 0.85rem; }
+  code { font-size: 0.85em; overflow-wrap: anywhere; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Combat oomph: weapon sounds and hits (M7-COMBAT-OOMPH)</h1>
+  <p class="lede">Candidate, unheard by a person: rendered offline from the game's own numbers (synthesised voices, the recorded shots as shipped, the humstone shimmer). Each gun has its own fire voice and its own impact; every hit on a hostile is heard and scales with its size; hits on you carry what fired them. Levels at full sliders before the limiter; the engine's small per-play pitch variation is left out. Headphones or a phone speaker both help.</p>
+  <h2>Fire</h2>
+  <p class="lede">Each gun firing at its own cadence. Before: the recorded shot with its M6-COMBAT-05 low end and the humstone shimmer, the same for every edition. After: the recorded shot with the gun's own fire voice, louder or softer by edition.</p>
+    <section>
+      <h3>Autocannon, Standard</h3>
+      <p>3 shots, 2.00 a second (<code>combat.fire-autocannon</code> at level 1.00).</p>
+      <div class="row">
+        <button data-src="fire-autocannon-standard.before.mp3">Before</button>
+        <button data-src="fire-autocannon-standard.after.mp3" class="after">After</button>
+      </div>
+      <p class="num">RMS before -24 dB, after -24.9 dB; peak after -1.7 dBFS before the limiter.</p>
+    </section>
+    <section>
+      <h3>Autocannon, Heavy-Duty</h3>
+      <p>3 shots, 2.00 a second (<code>combat.fire-autocannon-heavy</code> at level 1.22).</p>
+      <div class="row">
+        <button data-src="fire-autocannon-standard.before.mp3">Before</button>
+        <button data-src="fire-autocannon-heavy.after.mp3" class="after">After</button>
+      </div>
+      <p class="num">RMS before -24 dB, after -20.1 dB; peak after 0 dBFS before the limiter.</p>
+    </section>
+    <section>
+      <h3>Autocannon, Precision</h3>
+      <p>3 shots, 2.73 a second (<code>combat.fire-autocannon-precision</code> at level 1.00).</p>
+      <div class="row">
+        <button data-src="fire-autocannon-precision.before.mp3">Before</button>
+        <button data-src="fire-autocannon-precision.after.mp3" class="after">After</button>
+      </div>
+      <p class="num">RMS before -23.4 dB, after -23.6 dB; peak after -0.3 dBFS before the limiter.</p>
+    </section>
+    <section>
+      <h3>Autocannon, Efficient</h3>
+      <p>3 shots, 2.00 a second (<code>combat.fire-autocannon-efficient</code> at level 0.72).</p>
+      <div class="row">
+        <button data-src="fire-autocannon-standard.before.mp3">Before</button>
+        <button data-src="fire-autocannon-efficient.after.mp3" class="after">After</button>
+      </div>
+      <p class="num">RMS before -24 dB, after -27.9 dB; peak after -4.6 dBFS before the limiter.</p>
+    </section>
+    <section>
+      <h3>Pulse laser, Standard</h3>
+      <p>3 shots, 1.50 a second (<code>combat.fire-pulse</code> at level 1.00).</p>
+      <div class="row">
+        <button data-src="fire-pulse-standard.before.mp3">Before</button>
+        <button data-src="fire-pulse-standard.after.mp3" class="after">After</button>
+      </div>
+      <p class="num">RMS before -27.3 dB, after -26.7 dB; peak after -4.7 dBFS before the limiter.</p>
+    </section>
+    <section>
+      <h3>Pulse laser, Heavy-Duty</h3>
+      <p>3 shots, 1.50 a second (<code>combat.fire-pulse-heavy</code> at level 1.22).</p>
+      <div class="row">
+        <button data-src="fire-pulse-standard.before.mp3">Before</button>
+        <button data-src="fire-pulse-heavy.after.mp3" class="after">After</button>
+      </div>
+      <p class="num">RMS before -27.3 dB, after -24.1 dB; peak after -2.5 dBFS before the limiter.</p>
+    </section>
+    <section>
+      <h3>Pulse laser, Precision</h3>
+      <p>3 shots, 2.14 a second (<code>combat.fire-pulse-precision</code> at level 1.00).</p>
+      <div class="row">
+        <button data-src="fire-pulse-precision.before.mp3">Before</button>
+        <button data-src="fire-pulse-precision.after.mp3" class="after">After</button>
+      </div>
+      <p class="num">RMS before -26.4 dB, after -26 dB; peak after -3.3 dBFS before the limiter.</p>
+    </section>
+    <section>
+      <h3>Pulse laser, Efficient</h3>
+      <p>3 shots, 1.50 a second (<code>combat.fire-pulse-efficient</code> at level 0.72).</p>
+      <div class="row">
+        <button data-src="fire-pulse-standard.before.mp3">Before</button>
+        <button data-src="fire-pulse-efficient.after.mp3" class="after">After</button>
+      </div>
+      <p class="num">RMS before -27.3 dB, after -29.8 dB; peak after -7.2 dBFS before the limiter.</p>
+    </section>
+    <section>
+      <h3>Ion cannon, Standard</h3>
+      <p>3 shots, 1.25 a second (<code>combat.fire-ion</code> at level 1.00).</p>
+      <div class="row">
+        <button data-src="fire-ion-standard.before.mp3">Before</button>
+        <button data-src="fire-ion-standard.after.mp3" class="after">After</button>
+      </div>
+      <p class="num">RMS before -25.6 dB, after -26.4 dB; peak after -4.7 dBFS before the limiter.</p>
+    </section>
+    <section>
+      <h3>Ion cannon, Heavy-Duty</h3>
+      <p>3 shots, 1.25 a second (<code>combat.fire-ion-heavy</code> at level 1.22).</p>
+      <div class="row">
+        <button data-src="fire-ion-standard.before.mp3">Before</button>
+        <button data-src="fire-ion-heavy.after.mp3" class="after">After</button>
+      </div>
+      <p class="num">RMS before -25.6 dB, after -23.4 dB; peak after -3.2 dBFS before the limiter.</p>
+    </section>
+    <section>
+      <h3>Ion cannon, Precision</h3>
+      <p>3 shots, 1.76 a second (<code>combat.fire-ion-precision</code> at level 1.00).</p>
+      <div class="row">
+        <button data-src="fire-ion-precision.before.mp3">Before</button>
+        <button data-src="fire-ion-precision.after.mp3" class="after">After</button>
+      </div>
+      <p class="num">RMS before -24.7 dB, after -25.9 dB; peak after -2.8 dBFS before the limiter.</p>
+    </section>
+    <section>
+      <h3>Ion cannon, Efficient</h3>
+      <p>3 shots, 1.25 a second (<code>combat.fire-ion-efficient</code> at level 0.72).</p>
+      <div class="row">
+        <button data-src="fire-ion-standard.before.mp3">Before</button>
+        <button data-src="fire-ion-efficient.after.mp3" class="after">After</button>
+      </div>
+      <p class="num">RMS before -25.6 dB, after -28 dB; peak after -7.6 dBFS before the limiter.</p>
+    </section>
+    <section>
+      <h3>Railgun, Standard</h3>
+      <p>3 shots, 0.83 a second (<code>combat.fire-railgun</code> at level 1.00).</p>
+      <div class="row">
+        <button data-src="fire-railgun-standard.before.mp3">Before</button>
+        <button data-src="fire-railgun-standard.after.mp3" class="after">After</button>
+      </div>
+      <p class="num">RMS before -24.7 dB, after -24 dB; peak after -3.9 dBFS before the limiter.</p>
+    </section>
+    <section>
+      <h3>Railgun, Heavy-Duty</h3>
+      <p>3 shots, 0.83 a second (<code>combat.fire-railgun-heavy</code> at level 1.22).</p>
+      <div class="row">
+        <button data-src="fire-railgun-standard.before.mp3">Before</button>
+        <button data-src="fire-railgun-heavy.after.mp3" class="after">After</button>
+      </div>
+      <p class="num">RMS before -24.7 dB, after -18.8 dB; peak after -1.8 dBFS before the limiter.</p>
+    </section>
+    <section>
+      <h3>Railgun, Precision</h3>
+      <p>3 shots, 0.83 a second (<code>combat.fire-railgun-precision</code> at level 1.00).</p>
+      <div class="row">
+        <button data-src="fire-railgun-precision.before.mp3">Before</button>
+        <button data-src="fire-railgun-precision.after.mp3" class="after">After</button>
+      </div>
+      <p class="num">RMS before -24.7 dB, after -24.6 dB; peak after -0.9 dBFS before the limiter.</p>
+    </section>
+    <section>
+      <h3>Railgun, Efficient</h3>
+      <p>3 shots, 0.83 a second (<code>combat.fire-railgun-efficient</code> at level 0.72).</p>
+      <div class="row">
+        <button data-src="fire-railgun-standard.before.mp3">Before</button>
+        <button data-src="fire-railgun-efficient.after.mp3" class="after">After</button>
+      </div>
+      <p class="num">RMS before -24.7 dB, after -27.2 dB; peak after -7 dBFS before the limiter.</p>
+    </section>
+    <section>
+      <h3>Missile rack, Standard</h3>
+      <p>2 shots, 1.00 a second (<code>combat.fire-missile</code> at level 1.80).</p>
+      <div class="row">
+        <button data-src="fire-missile-standard.before.mp3">Before</button>
+        <button data-src="fire-missile-standard.after.mp3" class="after">After</button>
+      </div>
+      <p class="num">RMS before -27.9 dB, after -23.9 dB; peak after -7 dBFS before the limiter.</p>
+    </section>
+    <section>
+      <h3>Missile rack, Heavy-Duty</h3>
+      <p>2 shots, 1.00 a second (<code>combat.fire-missile-heavy</code> at level 2.20).</p>
+      <div class="row">
+        <button data-src="fire-missile-standard.before.mp3">Before</button>
+        <button data-src="fire-missile-heavy.after.mp3" class="after">After</button>
+      </div>
+      <p class="num">RMS before -27.9 dB, after -21.5 dB; peak after -5 dBFS before the limiter.</p>
+    </section>
+    <section>
+      <h3>Missile rack, Precision</h3>
+      <p>2 shots, 1.00 a second (<code>combat.fire-missile-precision</code> at level 1.80).</p>
+      <div class="row">
+        <button data-src="fire-missile-precision.before.mp3">Before</button>
+        <button data-src="fire-missile-precision.after.mp3" class="after">After</button>
+      </div>
+      <p class="num">RMS before -27.9 dB, after -24.2 dB; peak after -5.6 dBFS before the limiter.</p>
+    </section>
+    <section>
+      <h3>Missile rack, Efficient</h3>
+      <p>2 shots, 1.00 a second (<code>combat.fire-missile-efficient</code> at level 1.30).</p>
+      <div class="row">
+        <button data-src="fire-missile-standard.before.mp3">Before</button>
+        <button data-src="fire-missile-efficient.after.mp3" class="after">After</button>
+      </div>
+      <p class="num">RMS before -27.9 dB, after -27.8 dB; peak after -10.6 dBFS before the limiter.</p>
+    </section>
+    <section>
+      <h3>Plasma lance, Standard</h3>
+      <p>6 shots, 6.00 a second (<code>combat.fire-plasma</code> at level 1.00).</p>
+      <div class="row">
+        <button data-src="fire-plasma-standard.before.mp3">Before</button>
+        <button data-src="fire-plasma-standard.after.mp3" class="after">After</button>
+      </div>
+      <p class="num">RMS before -22.5 dB, after -22.5 dB; peak after -6.6 dBFS before the limiter.</p>
+    </section>
+    <section>
+      <h3>Plasma lance, Heavy-Duty</h3>
+      <p>6 shots, 6.00 a second (<code>combat.fire-plasma-heavy</code> at level 1.22).</p>
+      <div class="row">
+        <button data-src="fire-plasma-standard.before.mp3">Before</button>
+        <button data-src="fire-plasma-heavy.after.mp3" class="after">After</button>
+      </div>
+      <p class="num">RMS before -22.5 dB, after -19.3 dB; peak after -5.3 dBFS before the limiter.</p>
+    </section>
+    <section>
+      <h3>Plasma lance, Precision</h3>
+      <p>6 shots, 6.00 a second (<code>combat.fire-plasma-precision</code> at level 1.00).</p>
+      <div class="row">
+        <button data-src="fire-plasma-precision.before.mp3">Before</button>
+        <button data-src="fire-plasma-precision.after.mp3" class="after">After</button>
+      </div>
+      <p class="num">RMS before -22.5 dB, after -22.7 dB; peak after -6.8 dBFS before the limiter.</p>
+    </section>
+    <section>
+      <h3>Plasma lance, Efficient</h3>
+      <p>6 shots, 6.00 a second (<code>combat.fire-plasma-efficient</code> at level 0.72).</p>
+      <div class="row">
+        <button data-src="fire-plasma-standard.before.mp3">Before</button>
+        <button data-src="fire-plasma-efficient.after.mp3" class="after">After</button>
+      </div>
+      <p class="num">RMS before -22.5 dB, after -25.3 dB; peak after -9.5 dBFS before the limiter.</p>
+    </section>
+  <h2>Impacts on a hostile</h2>
+  <p class="lede">One hit from each gun on a Helix shield frigate (880 shield and hull). Before: the shield shimmer, the ricochet, or nothing for a hull hit. After: the surface (the shimmer, the ricochet, the bare hull's clank) with the gun's own impact, light for a small hit, full for a solid one, and the crunch under a big one.</p>
+    <section>
+      <h3>Autocannon: shield</h3>
+      <p>on its shield (5% of shield and hull). After plays <code>combat.shield-resist</code> with <code>combat.impact-autocannon</code> 0.59.</p>
+      <div class="row">
+        <button data-src="impact-autocannon-shield.before.mp3">Before</button>
+        <button data-src="impact-autocannon-shield.after.mp3" class="after">After</button>
+      </div>
+      <p class="num">RMS before -38.1 dB, after -34 dB; peak after -13.8 dBFS before the limiter.</p>
+    </section>
+    <section>
+      <h3>Autocannon: armour</h3>
+      <p>turned by armour. After plays <code>combat.deflect</code> with <code>combat.impact-autocannon-light</code> 0.56.</p>
+      <div class="row">
+        <button data-src="impact-autocannon-armour.before.mp3">Before</button>
+        <button data-src="impact-autocannon-armour.after.mp3" class="after">After</button>
+      </div>
+      <p class="num">RMS before -38.6 dB, after -36.5 dB; peak after -15.3 dBFS before the limiter.</p>
+    </section>
+    <section>
+      <h3>Autocannon: hull small</h3>
+      <p>a small hull hit (1.5%: a tick). After plays <code>combat.hull-clank</code> with <code>combat.impact-autocannon-light</code> 0.70.</p>
+      <div class="row">
+        <span class="none">Before: nothing played</span>
+        <button data-src="impact-autocannon-hull-small.after.mp3" class="after">After</button>
+      </div>
+      <p class="num">RMS after -32.5 dB; peak after -8.2 dBFS before the limiter.</p>
+    </section>
+    <section>
+      <h3>Autocannon: hull big</h3>
+      <p>a big hull hit (20%: hit-juice's crit, the crunch). After plays <code>combat.hull-clank</code> with <code>combat.impact-autocannon</code> 1.00, <code>combat.impact-crunch</code> 1.00.</p>
+      <div class="row">
+        <span class="none">Before: nothing played</span>
+        <button data-src="impact-autocannon-hull-big.after.mp3" class="after">After</button>
+      </div>
+      <p class="num">RMS after -23.5 dB; peak after -3.9 dBFS before the limiter.</p>
+    </section>
+    <section>
+      <h3>Pulse laser: shield</h3>
+      <p>on its shield (5% of shield and hull). After plays <code>combat.shield-resist</code> with <code>combat.impact-pulse</code> 0.59.</p>
+      <div class="row">
+        <button data-src="impact-pulse-shield.before.mp3">Before</button>
+        <button data-src="impact-pulse-shield.after.mp3" class="after">After</button>
+      </div>
+      <p class="num">RMS before -38.1 dB, after -34.7 dB; peak after -13 dBFS before the limiter.</p>
+    </section>
+    <section>
+      <h3>Pulse laser: armour</h3>
+      <p>turned by armour. After plays <code>combat.deflect</code> with <code>combat.impact-pulse-light</code> 0.56.</p>
+      <div class="row">
+        <button data-src="impact-pulse-armour.before.mp3">Before</button>
+        <button data-src="impact-pulse-armour.after.mp3" class="after">After</button>
+      </div>
+      <p class="num">RMS before -38.6 dB, after -36.5 dB; peak after -14.4 dBFS before the limiter.</p>
+    </section>
+    <section>
+      <h3>Pulse laser: hull small</h3>
+      <p>a small hull hit (1.5%: a tick). After plays <code>combat.hull-clank</code> with <code>combat.impact-pulse-light</code> 0.70.</p>
+      <div class="row">
+        <span class="none">Before: nothing played</span>
+        <button data-src="impact-pulse-hull-small.after.mp3" class="after">After</button>
+      </div>
+      <p class="num">RMS after -33.2 dB; peak after -8.4 dBFS before the limiter.</p>
+    </section>
+    <section>
+      <h3>Pulse laser: hull big</h3>
+      <p>a big hull hit (20%: hit-juice's crit, the crunch). After plays <code>combat.hull-clank</code> with <code>combat.impact-pulse</code> 1.00, <code>combat.impact-crunch</code> 1.00.</p>
+      <div class="row">
+        <span class="none">Before: nothing played</span>
+        <button data-src="impact-pulse-hull-big.after.mp3" class="after">After</button>
+      </div>
+      <p class="num">RMS after -23.4 dB; peak after -4.8 dBFS before the limiter.</p>
+    </section>
+    <section>
+      <h3>Ion cannon: shield</h3>
+      <p>on its shield (5% of shield and hull). After plays <code>combat.shield-resist</code> with <code>combat.impact-ion</code> 0.59.</p>
+      <div class="row">
+        <button data-src="impact-ion-shield.before.mp3">Before</button>
+        <button data-src="impact-ion-shield.after.mp3" class="after">After</button>
+      </div>
+      <p class="num">RMS before -38.1 dB, after -36.3 dB; peak after -11.6 dBFS before the limiter.</p>
+    </section>
+    <section>
+      <h3>Ion cannon: armour</h3>
+      <p>turned by armour. After plays <code>combat.deflect</code> with <code>combat.impact-ion-light</code> 0.56.</p>
+      <div class="row">
+        <button data-src="impact-ion-armour.before.mp3">Before</button>
+        <button data-src="impact-ion-armour.after.mp3" class="after">After</button>
+      </div>
+      <p class="num">RMS before -38.6 dB, after -37.2 dB; peak after -12.1 dBFS before the limiter.</p>
+    </section>
+    <section>
+      <h3>Ion cannon: hull small</h3>
+      <p>a small hull hit (1.5%: a tick). After plays <code>combat.hull-clank</code> with <code>combat.impact-ion-light</code> 0.70.</p>
+      <div class="row">
+        <span class="none">Before: nothing played</span>
+        <button data-src="impact-ion-hull-small.after.mp3" class="after">After</button>
+      </div>
+      <p class="num">RMS after -33.3 dB; peak after -6.4 dBFS before the limiter.</p>
+    </section>
+    <section>
+      <h3>Ion cannon: hull big</h3>
+      <p>a big hull hit (20%: hit-juice's crit, the crunch). After plays <code>combat.hull-clank</code> with <code>combat.impact-ion</code> 1.00, <code>combat.impact-crunch</code> 1.00.</p>
+      <div class="row">
+        <span class="none">Before: nothing played</span>
+        <button data-src="impact-ion-hull-big.after.mp3" class="after">After</button>
+      </div>
+      <p class="num">RMS after -23.7 dB; peak after -2.4 dBFS before the limiter.</p>
+    </section>
+    <section>
+      <h3>Railgun: shield</h3>
+      <p>on its shield (5% of shield and hull). After plays <code>combat.shield-resist</code> with <code>combat.impact-railgun</code> 0.59.</p>
+      <div class="row">
+        <button data-src="impact-railgun-shield.before.mp3">Before</button>
+        <button data-src="impact-railgun-shield.after.mp3" class="after">After</button>
+      </div>
+      <p class="num">RMS before -38.1 dB, after -32.3 dB; peak after -13 dBFS before the limiter.</p>
+    </section>
+    <section>
+      <h3>Railgun: armour</h3>
+      <p>turned by armour. After plays <code>combat.deflect</code> with <code>combat.impact-railgun-light</code> 0.56.</p>
+      <div class="row">
+        <button data-src="impact-railgun-armour.before.mp3">Before</button>
+        <button data-src="impact-railgun-armour.after.mp3" class="after">After</button>
+      </div>
+      <p class="num">RMS before -38.6 dB, after -36.1 dB; peak after -15.3 dBFS before the limiter.</p>
+    </section>
+    <section>
+      <h3>Railgun: hull small</h3>
+      <p>a small hull hit (1.5%: a tick). After plays <code>combat.hull-clank</code> with <code>combat.impact-railgun</code> 0.85.</p>
+      <div class="row">
+        <span class="none">Before: nothing played</span>
+        <button data-src="impact-railgun-hull-small.after.mp3" class="after">After</button>
+      </div>
+      <p class="num">RMS after -28.7 dB; peak after -7.3 dBFS before the limiter.</p>
+    </section>
+    <section>
+      <h3>Railgun: hull big</h3>
+      <p>a big hull hit (20%: hit-juice's crit, the crunch). After plays <code>combat.hull-clank</code> with <code>combat.impact-railgun</code> 1.00, <code>combat.impact-crunch</code> 1.00.</p>
+      <div class="row">
+        <span class="none">Before: nothing played</span>
+        <button data-src="impact-railgun-hull-big.after.mp3" class="after">After</button>
+      </div>
+      <p class="num">RMS after -22.6 dB; peak after -4.1 dBFS before the limiter.</p>
+    </section>
+    <section>
+      <h3>Missile rack: shield</h3>
+      <p>on its shield (5% of shield and hull). After plays <code>combat.shield-resist</code> with <code>combat.impact-missile</code> 0.59.</p>
+      <div class="row">
+        <button data-src="impact-missile-shield.before.mp3">Before</button>
+        <button data-src="impact-missile-shield.after.mp3" class="after">After</button>
+      </div>
+      <p class="num">RMS before -29.6 dB, after -27.1 dB; peak after -10 dBFS before the limiter.</p>
+    </section>
+    <section>
+      <h3>Missile rack: armour</h3>
+      <p>turned by armour. After plays <code>combat.deflect</code> with <code>combat.impact-missile-light</code> 0.56.</p>
+      <div class="row">
+        <button data-src="impact-missile-armour.before.mp3">Before</button>
+        <button data-src="impact-missile-armour.after.mp3" class="after">After</button>
+      </div>
+      <p class="num">RMS before -29.8 dB, after -29.2 dB; peak after -13.9 dBFS before the limiter.</p>
+    </section>
+    <section>
+      <h3>Missile rack: hull small</h3>
+      <p>a small hull hit (1.5%: a tick). After plays <code>combat.hull-clank</code> with <code>combat.impact-missile</code> 0.85.</p>
+      <div class="row">
+        <button data-src="impact-missile-hull-small.before.mp3">Before</button>
+        <button data-src="impact-missile-hull-small.after.mp3" class="after">After</button>
+      </div>
+      <p class="num">RMS before -30.4 dB, after -25.5 dB; peak after -7.7 dBFS before the limiter.</p>
+    </section>
+    <section>
+      <h3>Missile rack: hull big</h3>
+      <p>a big hull hit (20%: hit-juice's crit, the crunch). After plays <code>combat.hull-clank</code> with <code>combat.impact-missile</code> 1.00, <code>combat.impact-crunch</code> 1.00.</p>
+      <div class="row">
+        <button data-src="impact-missile-hull-big.before.mp3">Before</button>
+        <button data-src="impact-missile-hull-big.after.mp3" class="after">After</button>
+      </div>
+      <p class="num">RMS before -30.4 dB, after -21.6 dB; peak after -3.5 dBFS before the limiter.</p>
+    </section>
+    <section>
+      <h3>Plasma lance: shield</h3>
+      <p>on its shield (5% of shield and hull). After plays <code>combat.shield-resist</code> with <code>combat.impact-plasma</code> 0.59.</p>
+      <div class="row">
+        <button data-src="impact-plasma-shield.before.mp3">Before</button>
+        <button data-src="impact-plasma-shield.after.mp3" class="after">After</button>
+      </div>
+      <p class="num">RMS before -38.1 dB, after -35.4 dB; peak after -15.2 dBFS before the limiter.</p>
+    </section>
+    <section>
+      <h3>Plasma lance: armour</h3>
+      <p>turned by armour. After plays <code>combat.deflect</code> with <code>combat.impact-plasma-light</code> 0.56.</p>
+      <div class="row">
+        <button data-src="impact-plasma-armour.before.mp3">Before</button>
+        <button data-src="impact-plasma-armour.after.mp3" class="after">After</button>
+      </div>
+      <p class="num">RMS before -38.6 dB, after -37.1 dB; peak after -16.3 dBFS before the limiter.</p>
+    </section>
+    <section>
+      <h3>Plasma lance: hull small</h3>
+      <p>a small hull hit (1.5%: a tick). After plays <code>combat.hull-clank</code> with <code>combat.impact-plasma-light</code> 0.70.</p>
+      <div class="row">
+        <span class="none">Before: nothing played</span>
+        <button data-src="impact-plasma-hull-small.after.mp3" class="after">After</button>
+      </div>
+      <p class="num">RMS after -33.7 dB; peak after -8.6 dBFS before the limiter.</p>
+    </section>
+    <section>
+      <h3>Plasma lance: hull big</h3>
+      <p>a big hull hit (20%: hit-juice's crit, the crunch). After plays <code>combat.hull-clank</code> with <code>combat.impact-plasma</code> 1.00, <code>combat.impact-crunch</code> 1.00.</p>
+      <div class="row">
+        <span class="none">Before: nothing played</span>
+        <button data-src="impact-plasma-hull-big.after.mp3" class="after">After</button>
+      </div>
+      <p class="num">RMS after -23.7 dB; peak after -4.8 dBFS before the limiter.</p>
+    </section>
+    <section>
+      <h3>Beaten low: the groan</h3>
+      <p>An autocannon hit that takes the frigate from 30% to 20% of its hull: the clank, the impact and the frame's groan (once per hostile).</p>
+      <div class="row">
+        <span class="none">Before: nothing played</span>
+        <button data-src="impact-groan.after.mp3" class="after">After</button>
+      </div>
+      <p class="num">RMS after -25.2 dB; peak after -7.7 dBFS before the limiter.</p>
+    </section>
+  <h2>Hits you take</h2>
+  <p class="lede">Before: the hostile's shot with the hull or Arcshell hit sound. After: a layer by what fired it, louder and lower as the hit grows, and the heavy layer for a big hit.</p>
+    <section>
+      <h3>A round on your hull, small (2%)</h3>
+      <p>After adds <code>combat.incoming-kinetic</code> 0.55.</p>
+      <div class="row">
+        <button data-src="incoming-kinetic-small.before.mp3">Before</button>
+        <button data-src="incoming-kinetic-small.after.mp3" class="after">After</button>
+      </div>
+      <p class="num">RMS before -35.6 dB, after -33.1 dB; peak after -12.9 dBFS before the limiter.</p>
+    </section>
+    <section>
+      <h3>A round on your hull, big (15%)</h3>
+      <p>After adds <code>combat.incoming-kinetic</code> 1.00, <code>combat.incoming-heavy</code> 1.00.</p>
+      <div class="row">
+        <button data-src="incoming-kinetic-big.before.mp3">Before</button>
+        <button data-src="incoming-kinetic-big.after.mp3" class="after">After</button>
+      </div>
+      <p class="num">RMS before -35.6 dB, after -23.3 dB; peak after -5.8 dBFS before the limiter.</p>
+    </section>
+    <section>
+      <h3>A beam on your hull, small (2%)</h3>
+      <p>After adds <code>combat.incoming-energy</code> 0.55.</p>
+      <div class="row">
+        <button data-src="incoming-energy-small.before.mp3">Before</button>
+        <button data-src="incoming-energy-small.after.mp3" class="after">After</button>
+      </div>
+      <p class="num">RMS before -35.6 dB, after -33.1 dB; peak after -14 dBFS before the limiter.</p>
+    </section>
+    <section>
+      <h3>A beam on your hull, big (15%)</h3>
+      <p>After adds <code>combat.incoming-energy</code> 1.00, <code>combat.incoming-heavy</code> 1.00.</p>
+      <div class="row">
+        <button data-src="incoming-energy-big.before.mp3">Before</button>
+        <button data-src="incoming-energy-big.after.mp3" class="after">After</button>
+      </div>
+      <p class="num">RMS before -35.6 dB, after -23.6 dB; peak after -5.7 dBFS before the limiter.</p>
+    </section>
+    <section>
+      <h3>A warhead on your hull (15%)</h3>
+      <p>After adds <code>combat.incoming-blast</code> 1.00, <code>combat.incoming-heavy</code> 1.00.</p>
+      <div class="row">
+        <button data-src="incoming-blast-big.before.mp3">Before</button>
+        <button data-src="incoming-blast-big.after.mp3" class="after">After</button>
+      </div>
+      <p class="num">RMS before -35.6 dB, after -20.5 dB; peak after -5.5 dBFS before the limiter.</p>
+    </section>
+    <section>
+      <h3>A round on your Arcshell (6%)</h3>
+      <p>After adds <code>combat.incoming-kinetic</code> 0.36.</p>
+      <div class="row">
+        <button data-src="incoming-shield-solid.before.mp3">Before</button>
+        <button data-src="incoming-shield-solid.after.mp3" class="after">After</button>
+      </div>
+      <p class="num">RMS before -37.7 dB, after -35.9 dB; peak after -16.6 dBFS before the limiter.</p>
+    </section>
+  <h2>Bursts</h2>
+  <p class="lede">Four seconds of a real fight (after three unheard seconds while the pilot closes in) in the combat tester: a Wasp (a Hammerhead for the plasma lance, which the Wasp cannot mount) with the gun on every weapon mount its power allows, firing on a Helix shield frigate 200 m off, which fires back. After: through the game's own AudioDirector (every hit heard, gaps, voice limits, level variation). Before: the same events through the rules as they were.</p>
+    <section>
+      <h3>Autocannon burst</h3>
+      <p>Wasp, 6 guns; 9 hits on the frigate in 4 s; 67 sounds played after.</p>
+      <div class="row">
+        <button data-src="burst-autocannon.before.mp3">Before</button>
+        <button data-src="burst-autocannon.after.mp3" class="after">After</button>
+      </div>
+      <p class="num">RMS before -19.7 dB, after -20.1 dB; peak after 1.6 dBFS before the limiter.</p>
+    </section>
+    <section>
+      <h3>Pulse laser burst</h3>
+      <p>Wasp, 6 guns; 12 hits on the frigate in 4 s; 71 sounds played after.</p>
+      <div class="row">
+        <button data-src="burst-pulse.before.mp3">Before</button>
+        <button data-src="burst-pulse.after.mp3" class="after">After</button>
+      </div>
+      <p class="num">RMS before -18.7 dB, after -18.5 dB; peak after 2.5 dBFS before the limiter.</p>
+    </section>
+    <section>
+      <h3>Ion cannon burst</h3>
+      <p>Wasp, 5 guns; 6 hits on the frigate in 4 s; 62 sounds played after.</p>
+      <div class="row">
+        <button data-src="burst-ion.before.mp3">Before</button>
+        <button data-src="burst-ion.after.mp3" class="after">After</button>
+      </div>
+      <p class="num">RMS before -17.5 dB, after -17.5 dB; peak after 1.3 dBFS before the limiter.</p>
+    </section>
+    <section>
+      <h3>Railgun burst</h3>
+      <p>Wasp, 3 guns; 3 hits on the frigate in 4 s; 34 sounds played after.</p>
+      <div class="row">
+        <button data-src="burst-railgun.before.mp3">Before</button>
+        <button data-src="burst-railgun.after.mp3" class="after">After</button>
+      </div>
+      <p class="num">RMS before -23.4 dB, after -23 dB; peak after -0.4 dBFS before the limiter.</p>
+    </section>
+    <section>
+      <h3>Missile rack burst</h3>
+      <p>Wasp, 4 guns; 9 hits on the frigate in 4 s; 47 sounds played after.</p>
+      <div class="row">
+        <button data-src="burst-missile.before.mp3">Before</button>
+        <button data-src="burst-missile.after.mp3" class="after">After</button>
+      </div>
+      <p class="num">RMS before -25.2 dB, after -22.6 dB; peak after -5.4 dBFS before the limiter.</p>
+    </section>
+    <section>
+      <h3>Plasma lance burst</h3>
+      <p>Dredger, 2 guns; 120 hits on the frigate in 4 s; 161 sounds played after.</p>
+      <div class="row">
+        <button data-src="burst-plasma.before.mp3">Before</button>
+        <button data-src="burst-plasma.after.mp3" class="after">After</button>
+      </div>
+      <p class="num">RMS before -17.3 dB, after -17.4 dB; peak after -2.9 dBFS before the limiter.</p>
+    </section>
+</main>
+<script>
+  let current = null;
+  let currentButton = null;
+  for (const b of document.querySelectorAll('button[data-src]')) {
+    b.addEventListener('click', () => {
+      if (current) { current.pause(); current.currentTime = 0; }
+      if (currentButton) currentButton.classList.remove('playing');
+      if (currentButton === b) { current = null; currentButton = null; return; }
+      current = new Audio(b.dataset.src);
+      currentButton = b;
+      b.classList.add('playing');
+      current.addEventListener('ended', () => { b.classList.remove('playing'); if (currentButton === b) { current = null; currentButton = null; } });
+      void current.play();
+    });
+  }
+</script>
+</body>
+</html>

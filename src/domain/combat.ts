@@ -14,12 +14,13 @@ import { shieldCover, turretShots } from './defence.ts';
 import { groupKey, hostileById, hostiles, launchWing, obstaclesOf, withdrawGroup, withdrawWing } from './hostiles.ts';
 import { aimPoint, chooseAim, hitAim, scenarioActiveHere } from './scenarios.ts';
 import { enterSector, stationApron } from './world.ts';
-import { ENEMY_SYSTEMS, NO_PILOT_FIRE, NO_VOLLEY, type VolleyState, type CombatState, type EnemyState, type GameEvent, type GameState, type MissileState, type ShipSystemsState, type ShotState } from './state.ts';
+import { ENEMY_SYSTEMS, HOSTILE_AT_REST, NO_PILOT_FIRE, NO_VOLLEY, type VolleyState, type CombatState, type EnemyState, type GameEvent, type GameState, type MissileState, type ShipSystemsState, type ShotState } from './state.ts';
 import { shipStats, type FittedWeapon, type ShipStats } from './stats.ts';
 import { aimedHostile, autoMayFire, handsOnHostile, manualGuns, notePilotFire, type AimInput } from './aim.ts';
 import { missileRacks, rackLeft, rackReady, RESTOCKED, spendRack } from './missile-racks.ts';
 import { arcsContain } from './arc-set.ts';
 import { stepDodge, volleyDodged } from './dodge.ts';
+import { fliesLikeAShip, hostileFlightTick, type FlightOrders } from './hostile-flight.ts';
 import { CHARGE, chargeHeatPerTick, chargeHeld, volleyGuns, volleyRound, withRefill } from './volley.ts';
 import { refreshBoardOnDock } from './contracts.ts';
 import { changeReputation, KILL_REPUTATION, nextRaidTick } from './reputation.ts';
@@ -136,14 +137,14 @@ function spawnEnemy(sector: SectorDef, state: GameState, def: EnemyDef): EnemySt
     def.collisionRadius,
     { halfWidth: sector.halfWidth, halfHeight: sector.halfHeight, asteroids: obstaclesOf(sector, state) },
   );
-  return { id: `enemy.instance.${state.encounter.nextEnemy}`, def: def.id, x: placed.x, y: placed.y, heading: Math.atan2(-dx, dy) + 0, hull: def.hull * 1000, shield: def.shield * 1000, lastHitTick: 0, mode: 'approach', cycle: 0, disable: 0, disabledUntilTick: 0, phase: 0, regroupUntilTick: 0, encounter: null, group: null, provokedTick: 0, aim: null, generator: 0, generatorDownUntilTick: 0, rammedTick: 0, lockTick: 0, ...ENEMY_SYSTEMS };
+  return { id: `enemy.instance.${state.encounter.nextEnemy}`, def: def.id, x: placed.x, y: placed.y, heading: Math.atan2(-dx, dy) + 0, hull: def.hull * 1000, shield: def.shield * 1000, lastHitTick: 0, mode: 'approach', cycle: 0, disable: 0, disabledUntilTick: 0, phase: 0, regroupUntilTick: 0, encounter: null, group: null, provokedTick: 0, aim: null, generator: 0, generatorDownUntilTick: 0, rammedTick: 0, lockTick: 0, ...ENEMY_SYSTEMS, ...HOSTILE_AT_REST };
 }
 
 function moveEnemy(sector: SectorDef, state: GameState, def: EnemyDef, e: EnemyState, vx: number, vy: number, lockHeading = false): EnemyState {
   // Hostiles may follow a ship into the wilds band (M6-WORLD-01): it is no hiding place from a raider's guns.
   const moved = resolveCollisions({ x: e.x + vx / SIM_HZ, y: e.y + vy / SIM_HZ, vx, vy, heading: e.heading, throttle: 0 }, def.collisionRadius, { ...edgeBounds(sector), asteroids: obstaclesOf(sector, state) });
   const heading = !lockHeading && Math.hypot(vx, vy) > 1 ? Math.atan2(vx, -vy) + 0 : e.heading;
-  return { ...e, x: moved.x, y: moved.y, heading };
+  return { ...e, x: moved.x, y: moved.y, heading, vx: moved.vx, vy: moved.vy };
 }
 
 /** Selecting the newcomer makes FIRE one tap away, unless that would cut off mining or a deep scan. */
@@ -882,12 +883,10 @@ function stepVolley(content: Content, state: GameState, stats: ShipStats, events
     events.push({ type: 'PatrolProvoked', enemy: aimed.id, faction: def.faction });
     s = changeReputation(s, def.faction, def.patrol.provokedReputation, events);
   }
-  // Its motion across the line, taken at its full speed (the volley fires before it moves this tick): a dodging
-  // hostile is as hard to hit with one big round as with steady fire.
-  const speed = isDisabled(aimed, tick) || aimed.mode !== 'attack' ? 0 : hostileSpeed(content, def, aimed, tick);
-  const ux = distance === 0 ? 0 : (ship.x - aimed.x) / distance;
-  const uy = distance === 0 ? 0 : (ship.y - aimed.y) / distance;
-  const target = { x: aimed.x, y: aimed.y, vx: -uy * speed, vy: ux * speed, radius: def.collisionRadius };
+  // Its motion as it flies (M7-AI-FLIGHT keeps each hostile's velocity; the volley fires before it moves this tick):
+  // the rounds are led by it and judged against it, as steady fire is (M7-COMBAT-PROJECTILES).
+  const drifting = isDisabled(aimed, tick);
+  const target = { x: aimed.x, y: aimed.y, vx: drifting ? 0 : aimed.vx, vy: drifting ? 0 : aimed.vy, radius: def.collisionRadius };
   const output = heatOutputPermille(rules, s.systems);
   const e: EnemyState = { ...aimed, lastHitTick: tick, provokedTick: tick };
   // Each round rolled as it is fired and put into the air (M7-COMBAT-PROJECTILES): it lands in `stepShots` when it arrives.
@@ -1055,7 +1054,13 @@ export function stepCombat(content: Content, state: GameState, events: GameEvent
     let cycle = enemy.cycle;
     let lockHeading = false;
     const ram = phaseNow?.ram ?? null;
-    if (disabled) {
+    // A hostile flying a hull flies like a player, by heading, thrust and momentum (M7-AI-FLIGHT, src/domain/hostile-flight.ts).
+    const piloted = fliesLikeAShip(content, def);
+    if (piloted) {
+      vx = 0;
+      vy = 0;
+      cycle = disabled || mode === 'flee' ? cycle : mode === 'approach' || isRegrouping(enemy, s.tick) ? 0 : (cycle + 1) % rhythm.total;
+    } else if (disabled) {
       vx = 0;
       vy = 0;
     } else if (mode === 'approach') {
@@ -1100,7 +1105,11 @@ export function stepCombat(content: Content, state: GameState, events: GameEvent
       vy = -uy * speed;
     }
     if (isRegrouping(enemy, s.tick) && ram !== null) cycle = 0;
-    enemy = moveEnemy(sector, s, def, { ...enemy, mode, cycle }, vx, vy, lockHeading);
+    if (piloted) {
+      const orders: FlightOrders = { mode: disabled ? 'drift' : mode === 'attack' || mode === 'flee' ? mode : 'approach', tx: s.ship.x, ty: s.ship.y, tvx: s.ship.vx, tvy: s.ship.vy, targetRadius: content.hulls.get(s.hullId)?.collisionRadius ?? 0, top: speedNow, fleeTop: (speedNow * def.fleeSpeedPercent) / 100, range: weaponNow.range, ram, cycle: enemy.cycle, rhythm, regrouping: isRegrouping(enemy, s.tick) };
+      enemy = hostileFlightTick(content, sector, s, def, { ...enemy, mode, cycle }, orders, true, subsystemDown(enemy.subsystems, 'engines', s.tick));
+      ({ vx, vy } = enemy);
+    } else enemy = moveEnemy(sector, s, def, { ...enemy, mode, cycle }, vx, vy, lockHeading);
     enemy = generatorTick(def, enemy, s.tick, events);
     // No recharge while disabled, while a knocked-out generator is down, or while its shield subsystem is out.
     if (!disabled && enemy.generatorDownUntilTick === 0) enemy = hostileRecharge(content, def, enemy, s.tick);
@@ -1282,6 +1291,7 @@ function stepWing(content: Content, sector: SectorDef, stats: ShipStats, state: 
     let vy = 0;
     let cycle = enemy.cycle;
     let lockHeading = false;
+    let flew = false;
     if (part !== null) {
       // A limb rides on its body; a beacon holds its place. Neither moves nor fires on its own.
       const at = partPlace(content, s, enemy);
@@ -1329,7 +1339,15 @@ function stepWing(content: Content, sector: SectorDef, stats: ShipStats, state: 
         if (mode === 'approach' && dist <= weapon.range * 0.85) mode = 'attack';
         if (mode === 'attack' && dist > weapon.range * 1.4) mode = 'approach';
       }
-      if (disabled) {
+      if (fliesLikeAShip(content, def)) {
+        // Flown like a player (M7-AI-FLIGHT, src/domain/hostile-flight.ts): it flies at what it aims at, or away from you.
+        cycle = disabled || mode === 'flee' ? cycle : mode === 'approach' ? 0 : (cycle + 1) % rhythm.total;
+        const fleeing = !disabled && mode === 'flee';
+        const orders: FlightOrders = { mode: disabled ? 'drift' : mode === 'attack' || mode === 'flee' ? mode : 'approach', tx: fleeing ? s.ship.x : tx, ty: fleeing ? s.ship.y : ty, tvx: point === null ? s.ship.vx : 0, tvy: point === null ? s.ship.vy : 0, targetRadius: point?.radius ?? content.hulls.get(s.hullId)?.collisionRadius ?? 0, top: speed, fleeTop: (speed * def.fleeSpeedPercent) / 100, range: weapon.range, ram: null, cycle: enemy.cycle, rhythm, regrouping: false };
+        enemy = hostileFlightTick(content, sector, s, def, { ...enemy, mode, cycle, aim }, orders, aim === null, subsystemDown(enemy.subsystems, 'engines', s.tick));
+        ({ vx, vy } = enemy);
+        flew = true;
+      } else if (disabled) {
         // Dark: it drifts.
       } else if (mode === 'approach') {
         vx = ux * speed;
@@ -1352,7 +1370,7 @@ function stepWing(content: Content, sector: SectorDef, stats: ShipStats, state: 
         vy = (-(s.ship.y - enemy.y) / away) * flee;
       }
     }
-    enemy = anchored ? { ...enemy, mode, cycle, aim } : moveEnemy(sector, s, def, { ...enemy, mode, cycle, aim }, vx, vy, lockHeading);
+    enemy = anchored || flew ? { ...enemy, mode, cycle, aim } : moveEnemy(sector, s, def, { ...enemy, mode, cycle, aim }, vx, vy, lockHeading);
     if (!disabled) enemy = hostileRecharge(content, def, enemy, s.tick);
     // Going for you: its charge telegraph can be dodged (src/domain/dodge.ts).
     if (aim === null && mode === 'attack') enemy = stepDodge(content, s, def, enemy, rhythm, !disabled && enemy.hull > 0 && s.dockedAt === null && s.dialogue === null && !subsystemDown(enemy.subsystems, 'weapons', s.tick), events);

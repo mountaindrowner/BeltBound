@@ -20,7 +20,7 @@ import { shipStats } from '../../src/domain/stats.ts';
 import { defaultSetup, NO_CHEATS, startTester, stepTester, testerBlocker } from '../../src/domain/tester.ts';
 import { enterSector } from '../../src/domain/world.ts';
 import { stepWorld } from '../../src/domain/world-step.ts';
-import { assertInvariants, cmd, flyTo, must, openWorld } from './helpers.ts';
+import { assertInvariants, cmd, flyTo, must, openWorld, withoutHostileFlight } from './helpers.ts';
 
 /**
  * Fire modes (M7-COMBAT-FIREMODES; owner 2026-12-08: "Yea we need a separation of automatic firing weapons and manually
@@ -336,7 +336,9 @@ describe('fire modes: saves (required from schema 32)', () => {
     // Sealed as an older schema: the volley (schema 33) was not written yet.
     if (version !== undefined && version < 33) delete (payload['systems'] as Record<string, unknown>)['volley'];
     if (version !== undefined && version < 35) delete (payload['systems'] as Record<string, unknown>)['cradle'];
-    if (version !== undefined && version < 36) {
+    // Sealed as an older schema: the hostiles' flight state (schema 36) was not written yet.
+    if (version !== undefined && version < 36) withoutHostileFlight(payload);
+    if (version !== undefined && version < 37) {
       delete (payload['systems'] as Record<string, unknown>)['shots'];
       delete (payload['systems'] as Record<string, unknown>)['nextShot'];
     }

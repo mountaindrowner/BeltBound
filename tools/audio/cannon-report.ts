@@ -7,13 +7,15 @@
  * out: peaks are reported before it). Loudness is RMS over the shot's first 300 ms; the low band is the RMS of the
  * signal band-passed 40–120 Hz (two second-order high-passes at 40 Hz and two low-passes at 120 Hz). Also reports a
  * hostile shot with its hit, the M6-COMBAT-03 comparison. Offline; reads audio/pixellab/clean and content/audio.json.
+ * Since M7-COMBAT-OOMPH the low end is part of each gun's fire voice (src/audio/weapon-voice.ts, a cue of its own played
+ * with the shot): "after" is the shot with its standard fire voice.
  */
 import { execFileSync } from 'node:child_process';
 import { writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { audioManifest } from '../../src/audio/manifest.ts';
-import { renderCannonBody, variantSeed } from '../../src/audio/cannon-body.ts';
-import { shotLevel, weaponCue } from '../../src/audio/routing.ts';
+import { bodySeed, renderBody } from '../../src/audio/body-voice.ts';
+import { fireVoiceCue, shotLevel, weaponCue } from '../../src/audio/routing.ts';
 
 const ROOT = resolve(import.meta.dirname, '../..');
 const RATE = 44100;
@@ -77,11 +79,13 @@ for (const gun of guns) {
   const level = shotLevel('player', id);
   const sample = { data: decode(c.sample!.file), gain: c.sample!.gain * level };
   const before = mix(sample);
-  const body = c.body ? { data: renderCannonBody(c.body.family, RATE, variantSeed(c.body.family, 0)), gain: c.body.gain * level } : null;
+  const voice = fireVoiceCue(gun);
+  const def = c.body ?? (voice === null ? undefined : manifest.cues.find((x) => x.id === voice)?.body);
+  const body = def ? { data: renderBody(def.family, RATE, bodySeed(def.family, 0)), gain: def.gain * level } : null;
   const after = body ? mix(sample, body) : before;
   const alone = body ? mix(body) : null;
   rows.push({
-    gun, cue: id, family: c.body?.family ?? null,
+    gun, cue: id, family: def?.family ?? null,
     before: { rmsDb: db(rms(before)), lowDb: db(rms(band(before))), peakDb: db(peak(before)) },
     after: { rmsDb: db(rms(after)), lowDb: db(rms(band(after))), peakDb: db(peak(after)) },
     bodyAlone: alone ? { rmsDb: db(rms(alone)), lowDb: db(rms(band(alone))) } : null,

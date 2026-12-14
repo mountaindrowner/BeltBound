@@ -138,7 +138,8 @@ describe('firing arcs (M6-COMBAT-01)', () => {
     const ahead = withTarget(pilot(content, 'hull.union.kestrel', { 'weapon-1': AC }), 0, -100);
     expect(landedWithin(ahead, 15, STEER_NORTH)).toBe(1);
     expect(selectTarget(content, ahead)!.action).toMatchObject({ kind: 'cease', reason: 'Your guns are firing' });
-    expect(playerFires(content, ahead)).toEqual([{ cue: 'combat.autocannon', perSecond: 2, slot: 'weapon-1', level: 1 }]);
+    // M7-COMBAT-OOMPH: with the gun's own fire voice.
+    expect(playerFires(content, ahead)).toEqual([{ cue: 'combat.autocannon', perSecond: 2, slot: 'weapon-1', level: 1, voice: 'combat.fire-autocannon' }]);
     // Well off the nose to starboard, where nothing of the hull is in the way, it swings round and fires (the owner,
     // 2026-12-05: guns swivel wherever they do not cross the ship); dead astern it never does.
     const wide = withTarget(pilot(content, 'hull.union.kestrel', { 'weapon-1': AC }), 100, -40);
@@ -225,13 +226,14 @@ describe('firing arcs (M6-COMBAT-01)', () => {
     const raided = { ...s, encounter: { ...s.encounter, enemy: away, nextEnemy: 71 } };
     const first = stepWorld(content, raided, HOLD);
     expect(first.events.some((e) => e.type === 'ShipHit')).toBe(false);
-    // It turns at its own rate (150°/s, 5° a tick) toward you while it circles…
+    // It comes round as a ship turns (M7-AI-FLIGHT): this close it extends a moment, then turns back in at its hull's
+    // turn rate, never more than a player's 4.2 rad/s (0.14 rad a tick)…
     const turnedBy = Math.abs(first.state.encounter.enemy!.heading - Math.PI / 2);
-    expect(turnedBy).toBeCloseTo(5 * DEG, 5);
+    expect(turnedBy).toBeLessThanOrEqual(4.2 / 30 + 1e-9);
     // …and once its nose is on you, it hits.
     let x = first.state;
     let hit = false;
-    for (let i = 0; i < 60 && !hit; i++) {
+    for (let i = 0; i < 90 && !hit; i++) {
       const out = stepWorld(content, x, HOLD);
       x = out.state;
       hit = out.events.some((e) => e.type === 'ShipHit');

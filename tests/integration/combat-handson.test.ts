@@ -18,7 +18,7 @@ import { shipStats } from '../../src/domain/stats.ts';
 import { lessonCondition } from '../../src/domain/tutorial.ts';
 import { enterSector } from '../../src/domain/world.ts';
 import { stepWorld } from '../../src/domain/world-step.ts';
-import { assertInvariants, cmd, must, openWorld } from './helpers.ts';
+import { assertInvariants, cmd, must, openWorld, withoutHostileFlight } from './helpers.ts';
 
 /**
  * Hands-on combat (M7-COMBAT-HANDSON; owner, 2026-12-09: "the game is too much auto fire ... main guns should be able to
@@ -305,7 +305,9 @@ describe('hands-on: saves (required from schema 32)', () => {
     // Sealed as an older schema: the volley (schema 33) was not written yet.
     if (version !== undefined && version < 33) delete (payload['systems'] as Record<string, unknown>)['volley'];
     if (version !== undefined && version < 35) delete (payload['systems'] as Record<string, unknown>)['cradle'];
-    if (version !== undefined && version < 36) {
+    // Sealed as an older schema: the hostiles' flight state (schema 36) was not written yet.
+    if (version !== undefined && version < 36) withoutHostileFlight(payload);
+    if (version !== undefined && version < 37) {
       delete (payload['systems'] as Record<string, unknown>)['shots'];
       delete (payload['systems'] as Record<string, unknown>)['nextShot'];
     }
@@ -326,7 +328,7 @@ describe('hands-on: saves (required from schema 32)', () => {
     const without = (p: Record<string, unknown>): void => { delete systemsOf(p)['racks']; delete systemsOf(p)['pilotFire']; };
     const old = decodeSave(reseal(s, without, 31), content);
     if (!old.ok) throw new Error(old.detail);
-    expect(old.value.state.schemaVersion).toBe(36);
+    expect(old.value.state.schemaVersion).toBe(37);
     expect(old.value.state.systems.racks).toEqual({});
     expect(old.value.state.systems.pilotFire).toEqual(NO_PILOT_FIRE);
     assertInvariants(content, old.value.state);

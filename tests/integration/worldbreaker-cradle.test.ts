@@ -346,30 +346,40 @@ describe('hits from ahead land on the rock', () => {
     const s0 = worldbreaker(SHALE);
     const rock = lonely(s0, 'large')[0]!;
     const skirmisher = content.enemies.get('enemy.red-wake.skirmisher')!;
-    const fight = (heading: number): { s: GameState; events: GameEvent[] } => {
+    const cone = content.hulls.get(s0.hullId)!.grip!.aheadDegrees;
+    // Every hit that lands, and whether the raider fired it from inside the jaws' cone (M7-AI-FLIGHT: it flies attack
+    // runs now, so its hits come from wherever its passes take it, not only from where it started).
+    const fight = (heading: number, until: 'RockChipped' | 'ShipHit'): { s: GameState; hits: { ahead: boolean; type: string }[] } => {
       let s = held(s0, rock);
       s = { ...s, ship: { ...s.ship, heading } };
       s = { ...s, encounter: { ...s.encounter, enemy: postDuel(s, skirmisher, 'enemy.instance.1', 200) } };
-      const events: GameEvent[] = [];
-      // Until the first hit lands, on the rock or on the ship. The nose kept on it (or the tail, `heading` off east by a
-      // half turn): it fires from further out and as it moves (M7-COMBAT-PROJECTILES), so it need not stay east.
-      for (let i = 0; i < 600 && !events.some((e) => e.type === 'RockChipped' || e.type === 'ShipHit'); i++) {
+      const hits: { ahead: boolean; type: string }[] = [];
+      // M7-COMBAT-PROJECTILES: a shot lands when it gets there and comes from where it left the raider's gun, so a hit is
+      // judged by that point (the shot named by its ShotLanded); a ram, by where the raider is.
+      for (let i = 0; i < 1800 && !hits.some((h) => h.type === until); i++) {
         const e = s.encounter.enemy!;
-        s = { ...s, ship: { ...s.ship, heading: Math.atan2(e.x - s.ship.x, -(e.y - s.ship.y)) + heading - Math.PI / 2 } };
+        const ahead = aheadOf(s.ship, e.x, e.y, cone);
         const r = stepWorld(content, s, HOLD);
+        let from: boolean | null = null;
+        for (const ev of r.events) {
+          if (ev.type === 'ShotLanded' && ev.target === 'player') {
+            const shot = s.systems.shots.find((x) => x.target === 'player' && x.from === ev.shooter && x.firedTick === ev.tick);
+            from = shot === undefined ? null : aheadOf(s.ship, shot.x, shot.y, cone);
+          }
+          if (ev.type === 'RockChipped' || ev.type === 'ShipHit') hits.push({ ahead: from ?? ahead, type: ev.type });
+        }
         s = r.state;
-        events.push(...r.events);
       }
-      return { s, events };
+      return { s, hits };
     };
-    // postDuel puts it east of the ship: facing east the rock is between them.
-    const facing = fight(Math.PI / 2);
-    expect(facing.events.some((e) => e.type === 'RockChipped')).toBe(true);
-    expect(facing.events.some((e) => e.type === 'ShipHit')).toBe(false);
-    expect(facing.s.systems.cradle!.units).toBeLessThan(rock.initialYield);
-    const away = fight(-Math.PI / 2);
-    expect(away.events.some((e) => e.type === 'ShipHit')).toBe(true);
-    expect(away.events.some((e) => e.type === 'RockChipped')).toBe(false);
+    // postDuel puts it east of the ship: facing east the rock is between them; facing west it starts behind.
+    for (const [heading, until] of [[Math.PI / 2, 'RockChipped'], [-Math.PI / 2, 'ShipHit']] as const) {
+      const { s, hits } = fight(heading, until);
+      expect(hits.some((h) => h.type === until)).toBe(true);
+      // From ahead it lands on the rock and never on the shield; from behind the ship takes it.
+      for (const h of hits) expect(h.type).toBe(h.ahead ? 'RockChipped' : 'ShipHit');
+      if (until === 'RockChipped') expect(s.systems.cradle!.units).toBeLessThan(rock.initialYield);
+    }
   });
 
   it('aheadOf: the cone either side of the nose', () => {
@@ -651,15 +661,15 @@ describe('save schema 35: the cradle', () => {
     return JSON.stringify({ ...envelope, payload: body, checksum: checksum(body) });
   };
 
-  it('the schema is 35', () => {
-    expect(SAVE_SCHEMA_VERSION).toBe(36);
+  it('the schema is past 35 (36: hostile flight; 37: shots in flight)', () => {
+    expect(SAVE_SCHEMA_VERSION).toBe(37);
   });
 
   it('a v34 save loads with empty jaws, and the Worldbreaker in it can grab its boulder', () => {
     const text = readFileSync(FIXTURE, 'utf8').trim();
     expect((JSON.parse(text) as { schemaVersion: number }).schemaVersion).toBe(34);
     const s = load(text);
-    expect(s.schemaVersion).toBe(36);
+    expect(s.schemaVersion).toBe(37);
     expect(s.systems.cradle).toBeNull();
     expect(s.hullId).toBe(WB);
     assertInvariants(content, s);

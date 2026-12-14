@@ -618,10 +618,6 @@
       "sample": {
         "file": "combat.autocannon.mp3",
         "gain": 0.327
-      },
-      "body": {
-        "family": "autocannon",
-        "gain": 0.55
       }
     },
     {
@@ -650,10 +646,6 @@
       "sample": {
         "file": "combat.pulse-laser.mp3",
         "gain": 0.378
-      },
-      "body": {
-        "family": "pulse",
-        "gain": 0.3
       }
     },
     {
@@ -694,10 +686,6 @@
       "sample": {
         "file": "combat.ion.mp3",
         "gain": 0.368
-      },
-      "body": {
-        "family": "ion",
-        "gain": 0.4
       }
     },
     {
@@ -2038,10 +2026,6 @@
       "sample": {
         "file": "combat.railgun.mp3",
         "gain": 0.502
-      },
-      "body": {
-        "family": "railgun",
-        "gain": 0.5
       }
     },
     {
@@ -2087,10 +2071,6 @@
       "sample": {
         "file": "combat.plasma.mp3",
         "gain": 0.43
-      },
-      "body": {
-        "family": "plasma",
-        "gain": 0.35
       }
     },
     {
@@ -2581,6 +2561,49 @@
         }
       ]
     },
+    { "id": "combat.fire-autocannon", "group": "effects", "gain": 1, "layers": [], "body": { "family": "fire-autocannon", "gain": 1.1 } },
+    { "id": "combat.fire-autocannon-heavy", "group": "effects", "gain": 1, "layers": [], "body": { "family": "fire-autocannon-heavy", "gain": 1.1 } },
+    { "id": "combat.fire-autocannon-precision", "group": "effects", "gain": 1, "layers": [], "body": { "family": "fire-autocannon-precision", "gain": 1.38 } },
+    { "id": "combat.fire-autocannon-efficient", "group": "effects", "gain": 1, "layers": [], "body": { "family": "fire-autocannon-efficient", "gain": 1.1 } },
+    { "id": "combat.fire-pulse", "group": "effects", "gain": 1, "layers": [], "body": { "family": "fire-pulse", "gain": 0.8 } },
+    { "id": "combat.fire-pulse-heavy", "group": "effects", "gain": 1, "layers": [], "body": { "family": "fire-pulse-heavy", "gain": 0.8 } },
+    { "id": "combat.fire-pulse-precision", "group": "effects", "gain": 1, "layers": [], "body": { "family": "fire-pulse-precision", "gain": 1.0 } },
+    { "id": "combat.fire-pulse-efficient", "group": "effects", "gain": 1, "layers": [], "body": { "family": "fire-pulse-efficient", "gain": 0.8 } },
+    { "id": "combat.fire-ion", "group": "effects", "gain": 1, "layers": [], "body": { "family": "fire-ion", "gain": 0.8 } },
+    { "id": "combat.fire-ion-heavy", "group": "effects", "gain": 1, "layers": [], "body": { "family": "fire-ion-heavy", "gain": 0.8 } },
+    { "id": "combat.fire-ion-precision", "group": "effects", "gain": 1, "layers": [], "body": { "family": "fire-ion-precision", "gain": 1.0 } },
+    { "id": "combat.fire-ion-efficient", "group": "effects", "gain": 1, "layers": [], "body": { "family": "fire-ion-efficient", "gain": 0.8 } },
+    { "id": "combat.fire-railgun", "group": "effects", "gain": 1, "layers": [], "body": { "family": "fire-railgun", "gain": 0.85 } },
+    { "id": "combat.fire-railgun-heavy", "group": "effects", "gain": 1, "layers": [], "body": { "family": "fire-railgun-heavy", "gain": 0.85 } },
+    { "id": "combat.fire-railgun-precision", "group": "effects", "gain": 1, "layers": [], "body": { "family": "fire-railgun-precision", "gain": 1.25 } },
+    { "id": "combat.fire-railgun-efficient", "group": "effects", "gain": 1, "layers": [], "body": { "family": "fire-railgun-efficient", "gain": 0.85 } },
+    { "id": "combat.fire-missile", "group": "effects", "gain": 1, "layers": [], "body": { "family": "fire-missile", "gain": 0.45 } },
+    { "id": "combat.fire-missile-heavy", "group": "effects", "gain": 1, "layers": [], "body": { "family": "fire-missile-heavy", "gain": 0.45 } },
+    { "id": "combat.fire-missile-precision", "group": "effects", "gain": 1, "layers": [], "body": { "family": "fire-missile-precision", "gain": 0.56 } },
+    { "id": "combat.fire-missile-efficient", "group": "effects", "gain": 1, "layers": [], "body": { "family": "fire-missile-efficient", "gain": 0.45 } },
+    { "id": "combat.fire-plasma", "group": "effects", "gain": 1, "layers": [], "body": { "family": "fire-plasma", "gain": 0.5 } },
+    { "id": "combat.fire-plasma-heavy", "group": "effects", "gain": 1, "layers": [], "body": { "family": "fire-plasma-heavy", "gain": 0.5 } },
+    { "id": "combat.fire-plasma-precision", "group": "effects", "gain": 1, "layers": [], "body": { "family": "fire-plasma-precision", "gain": 0.62 } },
+    { "id": "combat.fire-plasma-efficient", "group": "effects", "gain": 1, "layers": [], "body": { "family": "fire-plasma-efficient", "gain": 0.5 } },
+    { "id": "combat.impact-autocannon", "group": "effects", "gain": 1, "layers": [], "body": { "family": "impact-autocannon", "gain": 0.5 } },
+    { "id": "combat.impact-autocannon-light", "group": "effects", "gain": 1, "layers": [], "body": { "family": "impact-autocannon-light", "gain": 0.45 } },
+    { "id": "combat.impact-pulse", "group": "effects", "gain": 1, "layers": [], "body": { "family": "impact-pulse", "gain": 0.55 } },
+    { "id": "combat.impact-pulse-light", "group": "effects", "gain": 1, "layers": [], "body": { "family": "impact-pulse-light", "gain": 0.5 } },
+    { "id": "combat.impact-ion", "group": "effects", "gain": 1, "layers": [], "body": { "family": "impact-ion", "gain": 0.65 } },
+    { "id": "combat.impact-ion-light", "group": "effects", "gain": 1, "layers": [], "body": { "family": "impact-ion-light", "gain": 0.65 } },
+    { "id": "combat.impact-railgun", "group": "effects", "gain": 1, "layers": [], "body": { "family": "impact-railgun", "gain": 0.55 } },
+    { "id": "combat.impact-railgun-light", "group": "effects", "gain": 1, "layers": [], "body": { "family": "impact-railgun-light", "gain": 0.45 } },
+    { "id": "combat.impact-missile", "group": "effects", "gain": 1, "layers": [], "body": { "family": "impact-missile", "gain": 0.5 } },
+    { "id": "combat.impact-missile-light", "group": "effects", "gain": 1, "layers": [], "body": { "family": "impact-missile-light", "gain": 0.4 } },
+    { "id": "combat.impact-plasma", "group": "effects", "gain": 1, "layers": [], "body": { "family": "impact-plasma", "gain": 0.42 } },
+    { "id": "combat.impact-plasma-light", "group": "effects", "gain": 1, "layers": [], "body": { "family": "impact-plasma-light", "gain": 0.4 } },
+    { "id": "combat.impact-crunch", "group": "effects", "gain": 1, "layers": [], "body": { "family": "impact-crunch", "gain": 0.55 } },
+    { "id": "combat.hull-clank", "group": "effects", "gain": 1, "layers": [], "body": { "family": "hull-clank", "gain": 0.35 } },
+    { "id": "combat.hull-groan", "group": "effects", "gain": 1, "layers": [], "body": { "family": "hull-groan", "gain": 0.45 } },
+    { "id": "combat.incoming-kinetic", "group": "effects", "gain": 1, "layers": [], "body": { "family": "incoming-kinetic", "gain": 0.38 } },
+    { "id": "combat.incoming-energy", "group": "effects", "gain": 1, "layers": [], "body": { "family": "incoming-energy", "gain": 0.36 } },
+    { "id": "combat.incoming-blast", "group": "effects", "gain": 1, "layers": [], "body": { "family": "incoming-blast", "gain": 0.4 } },
+    { "id": "combat.incoming-heavy", "group": "effects", "gain": 1, "layers": [], "body": { "family": "incoming-heavy", "gain": 0.5 } },
     {
       "id": "ship.strafe",
       "group": "effects",

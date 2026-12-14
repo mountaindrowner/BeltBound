@@ -33,7 +33,9 @@ import { selectCradle } from '../application/cradle-views.ts';
 import { cradleRigMoves, createCradleRig, CRADLE_RIG, stepCradleRig, type CradleRigPose } from './cradle-rig.ts';
 import { STASIS_FIELD, stasisFieldPixels } from './stasis-field.ts';
 import { aimLineDots, RETICLE_COLOURS, RETICLE_REACH, reticleRects } from './aim-reticle.ts';
-import { addChunks, bigHitOf, chunkAlpha, chunkSize, dodgeStreaks, DODGE_CUE_MS, hitstop, KILL_MARK_MS, KILL_SHAKE, killDebris, killKick, killMark, NO_HITSTOP, shotLineAlpha, stepChunks, type BigHit, type DriftChunk, type HitstopMemory } from './hit-juice.ts';
+import { feelPool, feelStop, hitKick, hitParts, hitShake, hitShare, NO_FEEL_STOP, playerShare, shipHitSources, type FeelStopMemory, type ShipHitSource } from './hit-feel.ts';
+import { HitFeelFx, type FeelCounters, type FeelSink, type HostileDraw } from './hit-feel-fx.ts';
+import { addChunks, bigHitOf, chunkAlpha, chunkSize, dodgeStreaks, DODGE_CUE_MS, KILL_MARK_MS, KILL_SHAKE, killDebris, killKick, killMark, shotLineAlpha, stepChunks, type BigHit, type DriftChunk } from './hit-juice.ts';
 import { lockedOn } from '../domain/dodge.ts';
 import type { ArcDef, EnemyDef, MountKind, StationDef } from '../domain/content-types.ts';
 import { berthFor, dockingPhase } from '../domain/docking.ts';
@@ -80,7 +82,8 @@ import { magicLook, magicSheet } from './ship-magic.ts';
 import { ChordFx, type ChordSink } from './chord-fx.ts';
 import { rippleWard, sunseedOf } from '../domain/sigils.ts';
 import { bubbleAxes, impactSize, patternFor, rimPoint } from './shield-look.ts';
-import { hostileLifeCues, hostileLifeMemory, type HostileLifeMemory } from './hostile-life.ts';
+import { hostileDrive, hostileLifeCues, hostileLifeMemory, type HostileLifeMemory } from './hostile-life.ts';
+import { fliesLikeAShip } from '../domain/hostile-flight.ts';
 import { BreakPool, ChipPool, crackable, crackIndex, crackLength, crackOrder, crackStage, drawCrack, rockBreakEvents, rockFrame, rockTones, seamHash, seamLayout, type PixelSink, type RockBreakEvent, type RockFrame, type RockTones, type SeamLayout } from './rock-break.ts';
 
 /** Pixels of sky-body rendering per frame, shared by every living body in the sector (see docs/testing/evidence/performance.md). */
@@ -179,6 +182,8 @@ export interface FlightSceneDeps {
    * point. Absent or false: no line.
    */
   readonly aimLine?: () => boolean;
+  /** Damage numbers over hits (M7-COMBAT-OOMPH, a device setting). On when absent. */
+  readonly damageNumbers?: () => boolean;
 }
 
 /** One piece of an explosion: drifts, spins and fades. Render-only. */
@@ -383,7 +388,7 @@ export class FlightScene extends Phaser.Scene {
   private colonyKey = '';
   private readonly droneSprites = new Map<string, Phaser.GameObjects.Image>();
   /** Every hostile ship (the lead slot and the wing), by enemy id: its sprite, hit flash and last hull seen. */
-  private readonly hostileSprites = new Map<string, { sprite: Phaser.GameObjects.Image; flash: number; lastHull: number; kits: { sprite: Phaser.GameObjects.Image; base: Phaser.GameObjects.Image | null; ax: number; ay: number; gun: boolean; barrel: number; lateral: number; rotation: number }[] }>();
+  private readonly hostileSprites = new Map<string, { sprite: Phaser.GameObjects.Image; def: string; flash: number; lastHull: number; kits: { sprite: Phaser.GameObjects.Image; base: Phaser.GameObjects.Image | null; ax: number; ay: number; gun: boolean; barrel: number; lateral: number; rotation: number }[] }>();
   /** Allied freighters by id, and when each last took fire (frame count) for its shield ring. */
   private readonly allySprites = new Map<string, Phaser.GameObjects.Image>();
   /** Hired escort ships (M4-15b), drawn where the expedition's formation puts them. */
@@ -399,7 +404,6 @@ export class FlightScene extends Phaser.Scene {
    * armed after the frame that shows the hit), kill chunks drifting, your killing shot's marks, the kill's kick and
    * the clean dodge's streaks. Counters for the QA probe.
    */
-  private hitstopMemory: HitstopMemory = NO_HITSTOP;
   private freezePending = 0;
   private freezeLeft = 0;
   private chunks: DriftChunk[] = [];
@@ -407,6 +411,21 @@ export class FlightScene extends Phaser.Scene {
   private killKickAt: { at: number; angle: number } | null = null;
   private dodgeCues: { at: number; side: 'left' | 'right' }[] = [];
   private juiceSeen = { hitstops: 0, frozenFrames: 0, kills: 0, killMarks: 0, dodges: 0, chunksPeak: 0 };
+  /**
+   * Hit feel (M7-COMBAT-OOMPH, src/render/hit-feel.ts and hit-feel-fx.ts), render memory only: each hit's flash,
+   * stagger, impact and number, the hurt hulls' sparks and fires, the edge flash of a hit on you, the scaled hitstop's
+   * memory and a big hit's one-pixel kick.
+   */
+  private readonly hitFeel = new HitFeelFx();
+  private feelStopMemory: FeelStopMemory = NO_FEEL_STOP;
+  private feelKickAt: { at: number; angle: number; share: number } | null = null;
+  private readonly hostileMissileFrom = new Map<string, string>();
+  private readonly feelSink: FeelSink = {
+    fill: (c, a, x, y, w, h) => void this.overlay.fillStyle(c, a).fillRect(x, y, w, h),
+    line: (c, a, x0, y0, x1, y1) => void this.overlay.lineStyle(1, c, a).lineBetween(x0, y0, x1, y1),
+    ring: (c, a, x, y, r) => void this.overlay.lineStyle(1, c, a).strokeCircle(x, y, r),
+    disc: (c, a, x, y, r) => void this.overlay.fillStyle(c, a).fillCircle(x, y, r),
+  };
   /** Camera shake: amplitude in pixels and time left in ms (feedback only, never gameplay). */
   private shakeAmp = 0;
   private shakeLeft = 0;
@@ -531,6 +550,8 @@ export class FlightScene extends Phaser.Scene {
     this.killMarks = [];
     this.killKickAt = null;
     this.dodgeCues = [];
+    this.hitFeel.reset();
+    this.feelKickAt = null;
     this.dockHoldLeft = 0;
     this.pendingHitFrom = null;
     this.dockSeen = false;
@@ -1152,7 +1173,7 @@ export class FlightScene extends Phaser.Scene {
           const sprite = seated.gun === null && base !== null ? base : image(part);
           return [{ sprite, base: sprite === base ? null : base, ax: a.x, ay: a.y, gun: seated.gun !== null && /^weapon-\d+$/.test(a.id), barrel: seated.barrel, lateral: seated.lateral, rotation: 0 }];
         });
-        entry = { sprite, flash: 0, lastHull: enemy.hull, kits };
+        entry = { sprite, def: enemy.def, flash: 0, lastHull: enemy.hull, kits };
         this.hostileSprites.set(enemy.id, entry);
         // Its engines and damage looks, by its own hull's profile (M6-SHIP-FX-01); creatures and stations have none.
         // Magitech R1: Red Wake fire burns red, scavengers' green, each with its broken wake; any other faction keeps its own fire.
@@ -1183,7 +1204,11 @@ export class FlightScene extends Phaser.Scene {
       const motion = this.hostileFx.get(enemy.id);
       const struck = enemy.hull < entry.lastHull;
       if (motion) this.hostileEngines(enemy, def, motion, eh, entry.sprite, struck ? Math.atan2(game.state.ship.y - enemy.y, game.state.ship.x - enemy.x) : null);
-      const knock = motion?.fx.offset ?? { x: 0, y: 0 };
+      // M7-COMBAT-OOMPH: a hit staggers the drawn hull 1 to 3 px along the shot by its share, easing back (render only;
+      // the simulated ship never moves). While it shows, it takes the place of the 1 px knock-back above.
+      const felt = this.hitFeel.look(enemy.id, this.deps.reducedMotion());
+      const shoved = felt.dx !== 0 || felt.dy !== 0 ? { x: felt.dx, y: felt.dy } : null;
+      const knock = shoved ?? motion?.fx.offset ?? { x: 0, y: 0 };
       if (knock.x !== 0 || knock.y !== 0) entry.sprite.setPosition(Math.round(enemy.x) + knock.x, Math.round(enemy.y) + knock.y);
       for (const k of entry.kits) {
         const moved = motion?.fx.mountShift(k.ax, k.ay) ?? { dx: 0, dy: 0 };
@@ -1205,12 +1230,12 @@ export class FlightScene extends Phaser.Scene {
           k.base?.clearTint();
         }
       }
-      // A hull hit flashes it briefly; engines and guns down turn it dark (flat palette shades).
-      if (enemy.hull < entry.lastHull && entry.flash <= 0) entry.flash = 60;
+      // A hull hit flashes it: a pale or white silhouette for one or two drawn frames by the hit's share, at most three
+      // a second, none under Reduce motion (M7-COMBAT-OOMPH, src/render/hit-feel.ts `hullFlash`; a shield hit lights the
+      // bubble instead). Engines and guns down turn it dark (flat palette shades).
       entry.lastHull = enemy.hull;
-      entry.flash = Math.max(0, entry.flash - this.game.loop.delta);
       if (isDisabled(enemy, game.state.tick)) entry.sprite.setTint(0x6c7a93);
-      else if (entry.flash > 30 && !this.deps.reducedMotion()) entry.sprite.setTintFill(0xffe1a0);
+      else if (felt.flash !== null) entry.sprite.setTintFill(felt.flash);
       else entry.sprite.clearTint();
     }
     for (const [id, entry] of this.hostileSprites) {
@@ -1221,6 +1246,7 @@ export class FlightScene extends Phaser.Scene {
         k.base?.destroy();
       }
       this.hostileSprites.delete(id);
+      this.hitFeel.forget(id);
       this.hostileFx.get(id)?.fx.destroy();
       this.hostileFx.delete(id);
       this.hostileLife.delete(id);
@@ -1235,20 +1261,23 @@ export class FlightScene extends Phaser.Scene {
    * ship moves: speed as a share of its top speed burns the plume; a hard surge from slow flares it (boost); a hard
    * slow-down opens its brake ports. Disabled ships go dark and shed debris; damage follows its hull share.
    */
-  private hostileEngines(enemy: EnemyState, def: { readonly speed: number; readonly hull: number }, m: DrivenFx, heading: number, sprite: Phaser.GameObjects.Image, hitFrom: number | null): void {
+  private hostileEngines(enemy: EnemyState, def: EnemyDef, m: DrivenFx, heading: number, sprite: Phaser.GameObjects.Image, hitFrom: number | null): void {
     const state = this.deps.game.state;
     const paused = this.deps.isPaused();
     const dt = paused ? 0 : this.game.loop.delta;
     // A slow floor and a fast ceiling that drift back toward the current share: a surge or a slow-down stands out against them.
     const { share, surge, braking } = this.readDrive(m, enemy.x, enemy.y, state.tick, def.speed, dt, STEP_SECONDS);
     const dead = isDisabled(enemy, state.tick);
+    // M7-AI-FLIGHT: a hostile flying a hull keeps its thrust and velocity; its plume and parts read those (hostile-life.ts).
+    const drive = hostileDrive(fliesLikeAShip(this.deps.game.content, def), enemy, { share, vx: m.vx, vy: m.vy });
     m.fx.update({
       x: Math.round(enemy.x),
       y: Math.round(enemy.y),
       heading,
-      vx: m.vx,
-      vy: m.vy,
-      throttle: share > 0.05 ? 0.35 + 0.65 * share : 0,
+      rawHeading: enemy.heading,
+      vx: drive.vx,
+      vy: drive.vy,
+      throttle: drive.throttle,
       share,
       braking,
       surge,
@@ -1265,7 +1294,7 @@ export class FlightScene extends Phaser.Scene {
       life: this.hostileCues(enemy, share, dead, paused, dt),
     });
     applyLook(sprite, m.fx.texture);
-    if (!dead) this.engineLight(Math.round(enemy.x), Math.round(enemy.y), heading, this.deps.registry.sprites[m.fx.spriteId], share > 0.05 ? 0.35 + 0.65 * share : 0, enemy.id.length);
+    if (!dead) this.engineLight(Math.round(enemy.x), Math.round(enemy.y), heading, this.deps.registry.sprites[m.fx.spriteId], drive.throttle, enemy.id.length);
   }
 
   /** A hostile's ship life cues this frame (M7-SHIP-LIFE-POLISH), read from its state; read only. */
@@ -1278,7 +1307,7 @@ export class FlightScene extends Phaser.Scene {
     const def = this.deps.game.content.enemies.get(enemy.def);
     const launched = this.hostileLaunched.has(enemy.id);
     if (!paused) this.hostileLaunched.delete(enemy.id);
-    const cues = hostileLifeCues(mem, { share, attacking: enemy.mode === 'attack', shield: enemy.shield, shieldMax: (def?.shield ?? 0) * 1000, launched, dead, paused, dtMs: dt });
+    const cues = hostileLifeCues(mem, { share, attacking: enemy.mode === 'attack', shield: enemy.shield, shieldMax: (def?.shield ?? 0) * 1000, launched, dead, paused, dtMs: dt, strafeReadyTick: enemy.strafe.readyTick, strafeSide: enemy.strafe.side });
     const qa = this.hostileQa(enemy.id);
     if (cues.launch) qa.launches++;
     qa.charging = cues.wardCharging === true;
@@ -1904,10 +1933,21 @@ export class FlightScene extends Phaser.Scene {
     // Hostiles your guns, missiles or spells hit in this batch: a kill among them was your shot (M7-COMBAT-FEEL).
     const yourHits = new Set<string>();
     let big: BigHit | null = null;
+    // Hit feel (M7-COMBAT-OOMPH): the batch's biggest hit share and its shot's direction (the scaled hitstop and the
+    // kick), the hostiles a missile struck (a HostileHit with no guns after one is that missile's), and where each hit
+    // on you came from.
+    let felt = { share: 0, angle: 0 };
+    const missiled = new Set<string>();
+    for (const e of events) if (e.type === 'MissileHit' && e.target !== 'player') missiled.add(e.target);
+    const shipHitFrom = shipHitSources(events);
+    let guns: readonly string[] | null = null;
     for (const e of events) {
       if (e.type === 'HostileHit') {
         yourHits.add(e.enemy);
         big = this.bigHit(e) ?? big;
+        if (e.guns !== undefined && guns === null) guns = shipStats(this.deps.game.content, this.deps.game.state).weapons.map((w) => w.module);
+        const hit = this.feltHit(e, missiled.has(e.enemy), guns ?? []);
+        if (hit !== null && hit.share > felt.share) felt = hit;
       }
       if (e.type === 'LimbBroken' || (e.type === 'SubsystemDown' && e.ship !== 'player')) big = 'part';
       if (e.type === 'VolleyDodged') {
@@ -1968,7 +2008,7 @@ export class FlightScene extends Phaser.Scene {
       if (e.type === 'StructureHit') this.structureHitFrame = this.frameCount;
       if (e.type === 'RamHit') this.shake(4, 420);
       if (e.type === 'GeneratorDown' || e.type === 'EscortsLaunched') this.shake(1.5, 200);
-      if (e.type === 'ShipHit') this.shipHit(e.shield, e.hull);
+      if (e.type === 'ShipHit') this.shipHit(e.shield, e.hull, shipHitFrom.get(e) ?? null);
       if (e.type === 'ShotMissed') this.misses.set(missKey(e.shooter, e.gun, e.tick), { pass: e.pass, tick: e.tick });
       if (e.type === 'Strafed') this.strafePuff(e.side);
       if (e.type === 'ArcChained') this.spells.arc(e.cast, e.links);
@@ -1998,14 +2038,20 @@ export class FlightScene extends Phaser.Scene {
       // Which rack launched each of your missiles (M7-COMBAT-HANDSON: racks launch on a press, not on a beat).
       if (e.type === 'MissileLaunched' && e.from === 'player' && e.gun !== undefined) this.missileGuns.set(e.missile, e.gun);
       // A hostile's missile leaving: its parts take the launch on its next frame (M7-SHIP-LIFE-POLISH).
-      if (e.type === 'MissileLaunched' && e.from !== 'player') this.hostileLaunched.add(e.from);
+      if (e.type === 'MissileLaunched' && e.from !== 'player') {
+        this.hostileLaunched.add(e.from);
+        // Who launched it, so its hit on you flashes the edge toward the launcher (M7-COMBAT-OOMPH); the oldest go.
+        this.hostileMissileFrom.set(e.missile, e.from);
+        if (this.hostileMissileFrom.size > 48) this.hostileMissileFrom.delete(this.hostileMissileFrom.keys().next().value!);
+      }
       if (e.type === 'HostileHit') this.hostileShieldHit(e.enemy, e.shield, e.hull, e.deflected);
       if (e.type === 'MissileIntercepted') {
         const st = this.deps.game.state;
         const by = e.by === 'player' ? st.ship : hostileById(st, e.by);
         this.pops.push({ x: e.x, y: e.y, age: 0, colour: 0xffe1a0, from: by ? { x: by.x, y: by.y } : null });
       }
-      if (e.type === 'MissileHit') this.pops.push({ x: e.x, y: e.y, age: 0, colour: 0xef8269, from: null });
+      // A missile striking a hostile draws its blast ring and debris through hit feel (M7-COMBAT-OOMPH); on you, the pop.
+      if (e.type === 'MissileHit' && e.target === 'player') this.pops.push({ x: e.x, y: e.y, age: 0, colour: 0xef8269, from: null });
       if (e.type === 'VolleyFired' && e.guns.length > 0) this.volleyFx(e.guns, e.kind, e.target, e.x, e.y);
       if (e.type === 'Overheated' || e.type === 'SubsystemDown') this.shake(1, 140);
       if (e.type === 'OreExtracted') {
@@ -2024,9 +2070,13 @@ export class FlightScene extends Phaser.Scene {
     for (const r of rockBreakEvents(this.deps.game.content, this.deps.game.state, events)) this.rockBroke(r);
     if (rocksChanged) this.syncRocks();
     this.syncColony();
-    // A big hit holds the frame after the one that shows it (render only: the simulation keeps stepping).
-    const stop = hitstop(this.hitstopMemory, big, performance.now(), { reducedMotion: this.deps.reducedMotion(), screenEffects: this.deps.screenEffects?.() ?? true });
-    this.hitstopMemory = stop.memory;
+    // A big hit holds the frame after the one that shows it (render only: the simulation keeps stepping). Scaled by the
+    // biggest hit's share since M7-COMBAT-OOMPH (src/render/hit-feel.ts `feelStop`): none for small hits, 1 to 4 frames.
+    const settings = { reducedMotion: this.deps.reducedMotion(), screenEffects: this.deps.screenEffects?.() ?? true };
+    const stop = feelStop(this.feelStopMemory, big, felt.share, performance.now(), settings);
+    this.feelStopMemory = stop.memory;
+    const kick = hitKick(0, felt.angle, felt.share, settings.reducedMotion, settings.screenEffects);
+    if (kick.x !== 0 || kick.y !== 0) this.feelKickAt = { at: performance.now(), angle: felt.angle, share: felt.share };
     if (stop.frames > 0) {
       this.freezePending = Math.max(this.freezePending, stop.frames);
       this.juiceSeen.hitstops++;
@@ -2038,9 +2088,35 @@ export class FlightScene extends Phaser.Scene {
     const { game } = this.deps;
     const enemy = hostileById(game.state, e.enemy);
     const def = enemy === null ? undefined : game.content.enemies.get(enemy.def);
-    const full = def === undefined ? 0 : (def.hull + def.shield) * 1000;
+    const full = def === undefined ? 0 : feelPool((def.hull + def.shield) * 1000);
     const modules = shipStats(game.content, game.state).weapons.map((w) => w.module);
     return bigHitOf(e.guns, modules, e.shield + e.hull, full);
+  }
+
+  /**
+   * A hit on a hostile, felt (M7-COMBAT-OOMPH, src/render/hit-feel-fx.ts): its flash and stagger, an impact per gun at
+   * the side facing the shot, a ricochet off armour and its numbers. Read from the hostile as drawn (a killing shot's
+   * hostile is gone from the state by now, so its last drawn place and kind are used). Returns the hit's share and the
+   * shot's direction, or null when the hostile was never drawn.
+   */
+  private feltHit(e: Extract<GameEvent, { type: 'HostileHit' }>, missile: boolean, modules: readonly string[]): { share: number; angle: number } | null {
+    const { game } = this.deps;
+    const live = hostileById(game.state, e.enemy);
+    const drawn = this.hostileSprites.get(e.enemy);
+    const def = game.content.enemies.get(live?.def ?? drawn?.def ?? '');
+    if (!def || (!live && !drawn)) return null;
+    const x = live?.x ?? drawn!.sprite.x;
+    const y = live?.y ?? drawn!.sprite.y;
+    const full = (def.hull + def.shield) * 1000;
+    const dealt = e.shield + e.hull;
+    const ship = game.state.ship;
+    const angle = Math.atan2(y - ship.y, x - ship.x);
+    const size = this.deps.registry.sprites[def.sprite]?.size ?? [def.collisionRadius * 2, def.collisionRadius * 2];
+    const radius = Math.max(4, Math.min(def.collisionRadius, Math.ceil(Math.max(size[0], size[1]) / 2) - 3));
+    const share = hitShare(dealt, full);
+    const parts = hitParts(e.guns, modules, e.spell === true ? 'spell' : missile ? 'missile' : 'other', dealt, full);
+    this.hitFeel.hostileHit({ id: e.enemy, x, y, radius, angle, parts, shield: e.shield, hull: e.hull, deflected: e.deflected, share }, this.deps.reducedMotion(), this.deps.damageNumbers?.() ?? true);
+    return { share, angle };
   }
 
   /**
@@ -2063,9 +2139,10 @@ export class FlightScene extends Phaser.Scene {
   }
 
   /** QA (M7-COMBAT-FEEL): the juice counters and what is on screen now. */
-  get juice(): { hitstops: number; frozenFrames: number; kills: number; killMarks: number; dodges: number; chunksPeak: number; chunksNow: number; marksNow: number; dodgeCuesNow: number; frozen: boolean; rocks: { steps: number; breaks: number; piecesPeak: number; lastPieces: number; cracked: number; breaksNow: number; piecesNow: number; chipsNow: number } } {
+  get juice(): { hitstops: number; frozenFrames: number; kills: number; killMarks: number; dodges: number; chunksPeak: number; chunksNow: number; marksNow: number; dodgeCuesNow: number; frozen: boolean; rocks: { steps: number; breaks: number; piecesPeak: number; lastPieces: number; cracked: number; breaksNow: number; piecesNow: number; chipsNow: number }; feel: FeelCounters & { particlesNow: number; numbersNow: number; numbersShown: readonly { target: string; kind: string; text: string; crit: boolean }[] } } {
     const rocks = { ...this.rockSeen, cracked: [...this.cracks.values()].filter((c) => c.visible > 0).length, breaksNow: this.breaks.active(this.rockClock), piecesNow: this.breaks.pieces(this.rockClock), chipsNow: this.chips.count(this.rockClock) };
-    return { ...this.juiceSeen, chunksNow: this.chunks.length, marksNow: this.killMarks.length, dodgeCuesNow: this.dodgeCues.length, frozen: this.freezeLeft > 0, rocks };
+    const feel = { ...this.hitFeel.seen, impacts: { ...this.hitFeel.seen.impacts }, particlesNow: this.hitFeel.particleCount, numbersNow: this.hitFeel.numberCount, numbersShown: this.hitFeel.numbersShown };
+    return { ...this.juiceSeen, chunksNow: this.chunks.length, marksNow: this.killMarks.length, dodgeCuesNow: this.dodgeCues.length, frozen: this.freezeLeft > 0, rocks, feel };
   }
 
   /**
@@ -2119,15 +2196,25 @@ export class FlightScene extends Phaser.Scene {
    * from, with the flash and a small shake (those two are off with Reduce motion), and plating, if fitted, glints and
    * turns sparks aside.
    */
-  private shipHit(shield: number, hull: number): void {
+  private shipHit(shield: number, hull: number, from: ShipHitSource | null): void {
     const state = this.deps.game.state;
     if (state.dockedAt !== null) return;
     const now = performance.now();
     const ship = state.ship;
+    // Where it came from (M7-COMBAT-OOMPH): the hostile that launched the missile or whose shot landed, else the nearest.
+    const by = from?.missile !== undefined ? this.hostileMissileFrom.get(from.missile) : from?.shooter;
+    const shooter = by === undefined ? null : hostileById(state, by);
     const foe = hostiles(state)
       .map((h) => ({ h, d: Math.hypot(h.x - ship.x, h.y - ship.y) }))
       .sort((a, b) => a.d - b.d)[0];
-    const toward = foe ? Math.atan2(foe.h.y - ship.y, foe.h.x - ship.x) : null;
+    const src = shooter ? { x: shooter.x, y: shooter.y } : foe ? { x: foe.h.x, y: foe.h.y } : null;
+    const toward = src !== null && (src.x !== ship.x || src.y !== ship.y) ? Math.atan2(src.y - ship.y, src.x - ship.x) : null;
+    // Its size against your whole shield and hull: the edge flash toward the shooter and the shake scale with it.
+    this.speedShare();
+    const share = playerShare(shield + hull, this.topSpeed.hullMax * 1000, this.topSpeed.shieldMax * 1000);
+    if (toward !== null && shield + hull > 0) this.hitFeel.playerHit(toward, share, hull > 0);
+    const shake = hitShake(share, hull > 0, this.deps.screenEffects?.() ?? true);
+    if (shake !== null && hull <= 0) this.shake(shake.amp, shake.ms);
     if (shield > 0 && now - this.lastShieldPulseAt >= SHIELD_PULSE_GAP_MS) {
       this.lastShieldPulseAt = now;
       const stats = shipStats(this.deps.game.content, state);
@@ -2140,7 +2227,7 @@ export class FlightScene extends Phaser.Scene {
       this.lastHullSparkAt = now;
       // The hull's own jolt (M6-SHIP-ANIM-01): a pixel of knock-back away from the shooter and its parts' hit pose.
       this.pendingHitFrom = toward ?? (this.frameCount % 8) * (Math.PI / 4);
-      this.shake(1.5, 120);
+      if (shake !== null) this.shake(shake.amp, shake.ms);
       this.shipFlashLeft = 90;
       this.hullSparks(toward);
     }
@@ -2182,10 +2269,21 @@ export class FlightScene extends Phaser.Scene {
    * A small two-pixel health bar: hull in its colour over a dark back, shield as a line above it (`ward`: violet on an
    * ally's since Magitech R3, matching the HUD's ward bar; a hostile wing's keeps its teal line).
    */
-  private bar(g: Phaser.GameObjects.Graphics, x: number, y: number, w: number, hull: number, shield: number | null, colour: number, ward = 0x74c5b3): void {
+  private bar(g: Phaser.GameObjects.Graphics, x: number, y: number, w: number, hull: number, shield: number | null, colour: number, ward = 0x74c5b3, chip?: { readonly hull: number; readonly shield: number | null }): void {
     g.fillStyle(0x080d19, 0.85).fillRect(x - 1, y - 1, w + 2, shield === null ? 4 : 6);
-    g.fillStyle(colour, 1).fillRect(x, y + (shield === null ? 0 : 2), Math.max(0, Math.round(w * hull)), 2);
-    if (shield !== null) g.fillStyle(ward, 1).fillRect(x, y, Math.max(0, Math.round(w * shield)), 1);
+    const hw = Math.max(0, Math.round(w * hull));
+    // The chip (M7-COMBAT-OOMPH): the pale run between the bar now and where it stood before the last hits.
+    if (chip !== undefined) {
+      const cw = Math.max(hw, Math.round(w * chip.hull));
+      if (cw > hw) g.fillStyle(0xffd6a8, 1).fillRect(x + hw, y + (shield === null ? 0 : 2), cw - hw, 2);
+    }
+    g.fillStyle(colour, 1).fillRect(x, y + (shield === null ? 0 : 2), hw, 2);
+    if (shield !== null) {
+      const sw = Math.max(0, Math.round(w * shield));
+      const cw = chip?.shield == null ? sw : Math.max(sw, Math.round(w * chip.shield));
+      if (cw > sw) g.fillStyle(0xc2f1da, 1).fillRect(x + sw, y, cw - sw, 1);
+      g.fillStyle(ward, 1).fillRect(x, y, sw, 1);
+    }
   }
 
   /** One hostile's telegraphs, fire and phase mechanics (lead or wing). */
@@ -2813,7 +2911,13 @@ export class FlightScene extends Phaser.Scene {
       }
     }
     // Wing ships wear a small hull bar so a wave can be read at a glance.
-    if (enemy.group !== null) this.bar(g, ex - 8, ey - def.collisionRadius - 8, 16, enemy.hull / (def.hull * 1000), def.shield > 0 ? enemy.shield / (def.shield * 1000) : null, 0xef8269);
+    if (enemy.group !== null) {
+      // Each hit's size reads on the bar (M7-COMBAT-OOMPH): it drops at once and a pale chip drains after a moment.
+      const still = this.deps.reducedMotion();
+      const hullChip = this.hitFeel.chip(`${enemy.id}:hull`, enemy.hull / (def.hull * 1000), still).chip;
+      const shieldChip = def.shield > 0 ? this.hitFeel.chip(`${enemy.id}:shield`, enemy.shield / (def.shield * 1000), still).chip : null;
+      this.bar(g, ex - 8, ey - def.collisionRadius - 8, 16, enemy.hull / (def.hull * 1000), def.shield > 0 ? enemy.shield / (def.shield * 1000) : null, 0xef8269, undefined, { hull: hullChip, shield: shieldChip });
+    }
   }
 
   /**
@@ -3283,6 +3387,33 @@ export class FlightScene extends Phaser.Scene {
     }
   }
 
+  /**
+   * Hit feel (M7-COMBAT-OOMPH, src/render/hit-feel-fx.ts): the hurt hulls' sparks and fires (from their compiled
+   * embers and leaks) and every impact particle, the clinging ones following their hostile as drawn.
+   */
+  private drawHitFeel(delta: number): void {
+    const { game } = this.deps;
+    const still = this.deps.reducedMotion();
+    const paused = this.deps.isPaused();
+    const hurt: HostileDraw[] = [];
+    for (const enemy of hostiles(game.state)) {
+      const entry = this.hostileSprites.get(enemy.id);
+      const def = game.content.enemies.get(enemy.def);
+      if (!entry || !def || def.hull <= 0) continue;
+      const share = enemy.hull / (def.hull * 1000);
+      if (share >= 0.6) continue;
+      const meta = this.deps.registry.sprites[def.sprite];
+      const dmg = meta?.damage;
+      const points = dmg ? [...dmg.embers, ...dmg.leaks.map((l) => [l[0], l[1]] as const)] : [];
+      hurt.push({ id: enemy.id, x: entry.sprite.x, y: entry.sprite.y, heading: entry.sprite.rotation, radius: def.collisionRadius, hullShare: share, points, ownSmoke: this.hostileFx.has(enemy.id) });
+    }
+    this.hitFeel.drawDamage(this.feelSink, hurt, paused ? 0 : delta, still);
+    this.hitFeel.drawParticles(this.feelSink, (id) => {
+      const e = this.hostileSprites.get(id);
+      return e === undefined ? null : { x: e.sprite.x, y: e.sprite.y };
+    }, still);
+  }
+
   /** A pirate breaks up: a flash, a ring, hull plates flying apart, embers and smoke. */
   private explode(x: number, y: number): void {
     this.bursts.push({ x, y, age: 0 });
@@ -3391,6 +3522,8 @@ export class FlightScene extends Phaser.Scene {
       return;
     }
     this.frameCount++;
+    // Hit feel's clock runs only on drawn frames (a held frame holds its effects too) and stops while paused.
+    this.hitFeel.advance(this.deps.isPaused() ? 0 : delta);
     this.syncShipSprite();
     this.syncKits();
 
@@ -3589,6 +3722,13 @@ export class FlightScene extends Phaser.Scene {
       if (k.x !== 0 || k.y !== 0) cam.setScroll(cam.scrollX + k.x, cam.scrollY + k.y);
       if (since > 200) this.killKickAt = null;
     }
+    // A big hit's kick (M7-COMBAT-OOMPH): the view a pixel along the shot on the frame that shows it (a hitstop then
+    // holds that frame); off under Reduce motion and with Screen effects off (src/render/hit-feel.ts `hitKick`).
+    if (this.feelKickAt !== null) {
+      const k = hitKick(0, this.feelKickAt.angle, this.feelKickAt.share, this.deps.reducedMotion(), this.deps.screenEffects?.() ?? true);
+      if (k.x !== 0 || k.y !== 0) cam.setScroll(cam.scrollX + k.x, cam.scrollY + k.y);
+      this.feelKickAt = null;
+    }
     // Hit flashes in palette colours (none with reduced motion).
     this.shipFlashLeft = Math.max(0, this.shipFlashLeft - delta);
     if (this.shipFlashLeft > 0 && !this.deps.reducedMotion()) this.ship.setTint(0xef8269);
@@ -3624,6 +3764,8 @@ export class FlightScene extends Phaser.Scene {
     this.drawOverlay(sx, sy, heading, delta);
     if (state.dockedAt === null) this.engineLight(sx, sy, heading, this.shipMeta, ship.throttle, 0);
     this.publishLights();
+    // Hit flashes count down in drawn frames.
+    this.hitFeel.frameDrawn();
     // Arm the hold for the frames after this one, which shows the hit.
     if (this.freezePending > 0) {
       this.freezeLeft = this.freezePending;
@@ -4112,6 +4254,9 @@ export class FlightScene extends Phaser.Scene {
       return true;
     });
     this.drawJuice(g, sx, sy, delta);
+    const feelStart = performance.now();
+    this.drawHitFeel(delta);
+    let feelMs = performance.now() - feelStart;
     if (this.dockRing) {
       this.dockRing.age += delta / 500;
       if (this.dockRing.age >= 1) this.dockRing = null;
@@ -4287,6 +4432,18 @@ export class FlightScene extends Phaser.Scene {
         }
       }
     }
+
+    // Hit feel's numbers and the edge flash of hits on you, over everything else in the world (M7-COMBAT-OOMPH).
+    const topStart = performance.now();
+    const still = this.deps.reducedMotion();
+    this.hitFeel.drawNumbers(this.feelSink, (id) => {
+      const e = this.hostileSprites.get(id);
+      const def = e === undefined ? undefined : this.deps.game.content.enemies.get(e.def);
+      return e === undefined ? null : { x: e.sprite.x, y: e.sprite.y, radius: def?.collisionRadius ?? 8 };
+    }, still);
+    this.hitFeel.drawEdges(this.feelSink, cam.scrollX, cam.scrollY, cam.width, cam.height, still);
+    feelMs += performance.now() - topStart;
+    this.hitFeel.noteDraw(feelMs);
 
     // Ore fragments drift from the rock into the hold.
     for (const p of this.pendingFragments.splice(0)) {

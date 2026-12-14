@@ -11,7 +11,7 @@ import { strafeSideFor } from '../../src/domain/flight.ts';
 import { strafeBlocker } from '../../src/domain/systems.ts';
 import { freshEnemy } from '../../src/domain/hostiles.ts';
 import { createNewGame } from '../../src/domain/new-game.ts';
-import type { GameEvent, GameState } from '../../src/domain/state.ts';
+import { HOSTILE_AT_REST, type GameEvent, type GameState } from '../../src/domain/state.ts';
 import { shipStats } from '../../src/domain/stats.ts';
 import { enterSector } from '../../src/domain/world.ts';
 import { stepWorld } from '../../src/domain/world-step.ts';
@@ -110,9 +110,9 @@ describe('the Strafe command', () => {
     expect(strafeSideFor({ x: Number.NaN, y: 0 }, 0)).toBeNull();
   });
 
-  it('a strafe as the raider opens fire makes it miss more (its hit rate over a minute falls)', () => {
+  it('a strafe as the raider opens fire makes it land fewer hits over a minute: it misses more or cannot bring its nose to bear', () => {
     const def = content.enemies.get('enemy.red-wake.skirmisher')!;
-    const rate = (strafing: boolean): number => {
+    const tally = (strafing: boolean): { landed: number; rate: number } => {
       let s = underFire(flying(), 160);
       let landed = 0;
       let missed = 0;
@@ -125,18 +125,20 @@ describe('the Strafe command', () => {
           if (e.type === 'ShotLanded' && e.target === 'player') landed++;
           if (e.type === 'ShotMissed' && e.target === 'player') missed++;
         }
-        if (s.combat.hull < 20_000 || s.dockedAt !== null) break;
+        if (s.dockedAt !== null) break;
+        // The whole minute is measured: the Needle is patched up before it would be disabled.
+        if (s.combat.hull < 20_000) s = { ...s, combat: { ...s.combat, hull: shipStats(content, s).hullMax * 1000 } };
       }
       expect(landed + missed).toBeGreaterThan(10);
-      return landed / (landed + missed);
+      return { landed, rate: landed / (landed + missed) };
     };
-    const holding = rate(false);
-    const strafing = rate(true);
-    expect(holding).toBeGreaterThan(0.65);
-    // A strafe takes three or four points off its hit rate. (M7-COMBAT-PROJECTILES: hits now land when they arrive,
-    // so the hull losses that knock the engines out, and with them one strafe, come a moment later: 0.75 against
-    // 0.71 here where it was 0.75 against 0.70; over a whole minute both builds give 0.76 against about 0.715.)
-    expect(strafing).toBeLessThan(holding - 0.025);
+    const holding = tally(false);
+    const strafing = tally(true);
+    expect(holding.rate).toBeGreaterThan(0.65);
+    // M7-AI-FLIGHT: the raider flies its attack runs nose on, so a kick across its nose costs it shots it cannot bear as
+    // well as shots it misses. (Before, it slid round you on a circle and only missed more; the hit rate was the measure.)
+    expect(strafing.landed, `holding ${JSON.stringify(holding)}, strafing ${JSON.stringify(strafing)}`).toBeLessThan(holding.landed * 0.85);
+    expect(strafing.rate).toBeLessThan(holding.rate);
   });
 });
 
@@ -222,13 +224,14 @@ describe('save schema 26: side thrusters', () => {
     const d = decodeSave(text, content);
     if (!d.ok) throw new Error(`${d.code}: ${d.detail}`);
     const s = d.value.state;
-    expect(SAVE_SCHEMA_VERSION).toBe(36);
-    expect(s.schemaVersion).toBe(36);
+    expect(SAVE_SCHEMA_VERSION).toBe(37);
+    expect(s.schemaVersion).toBe(37);
     expect(s.systems.strafe).toEqual({ readyTick: 0, side: null });
     // Everything the fight had is as written.
     expect({ ...s.systems, strafe: undefined, sigils: undefined, racks: undefined, pilotFire: undefined, volley: undefined, cradle: undefined, shots: undefined, nextShot: undefined }).toEqual(raw.systems);
-    // Hostiles gain the clean-dodge note (M7-COMBAT-FEEL) as none: an older save never held one.
-    const noted = (e: Record<string, unknown> | null): Record<string, unknown> | null => (e === null ? null : { ...e, lockTick: 0 });
+    // Hostiles gain the clean-dodge note (M7-COMBAT-FEEL) as none and their flight state (M7-AI-FLIGHT) at rest: an older
+    // save never held either.
+    const noted = (e: Record<string, unknown> | null): Record<string, unknown> | null => (e === null ? null : { ...e, lockTick: 0, ...HOSTILE_AT_REST });
     const encounter = raw['encounter'] as { enemy: Record<string, unknown> | null; wing: Record<string, unknown>[] };
     // The ship gains v32's turn rate as 0, at rest: a v25 save never held one.
     const want: Record<string, unknown> = { ...raw, ship: { ...(raw['ship'] as Record<string, unknown>), spin: 0 }, encounter: { ...encounter, enemy: noted(encounter.enemy), wing: encounter.wing.map(noted) } };

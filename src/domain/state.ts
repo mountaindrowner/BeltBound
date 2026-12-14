@@ -243,6 +243,23 @@ export interface EnemyState {
   /** Hull lost since its last subsystem was knocked out, milli-points; and which subsystem goes next. */
   readonly hullLoss: number;
   readonly nextSubsystem: number;
+  /**
+   * Its flight (M7-AI-FLIGHT, src/domain/hostile-flight.ts; save schema 36): velocity (u/s), turn rate (rad/s, clockwise
+   * positive) and the share of thrust applied last tick, as the player's ship keeps them. A hostile flying a hull moves
+   * by them like a player would; a creature or a construct records the velocity it moved at, with no spin or thrust.
+   */
+  readonly vx: number;
+  readonly vy: number;
+  readonly spin: number;
+  readonly throttle: number;
+  /** Its side thrusters, the player's `systems.strafe` shape: the tick they are ready again and the last kick's side (null = never). */
+  readonly strafe: HostileStrafeState;
+}
+
+/** A hostile's side thrusters (M7-AI-FLIGHT): ready again at `readyTick`; `side` of its last kick, null before any. */
+export interface HostileStrafeState {
+  readonly readyTick: number;
+  readonly side: 'left' | 'right' | null;
 }
 
 /** Each subsystem's outage: down until this tick (0, or a tick already past, = working). */
@@ -273,7 +290,7 @@ export interface MissileState {
 }
 
 /**
- * A gun's shot in flight (M7-COMBAT-PROJECTILES, src/domain/shots.ts; schema 36). Its hit or miss and its damage were
+ * A gun's shot in flight (M7-COMBAT-PROJECTILES, src/domain/shots.ts; schema 37). Its hit or miss and its damage were
  * decided when it was fired (the same roll as before, src/domain/accuracy.ts); it lands, or passes its target, on
  * `arriveTick`, and a miss (or a hit whose target has gone) flies on in a straight line to its gun's reach, gone on
  * `endTick`. It flies from (x, y) toward (ax, ay) at `speed` units a second: for a hit, the near edge of where the target
@@ -343,7 +360,7 @@ export interface ShipSystemsState {
   readonly strafe: { readonly readyTick: number; readonly side: 'left' | 'right' | null };
   readonly missiles: readonly MissileState[];
   readonly nextMissile: number;
-  /** Gun shots in flight in the sector, both sides (M7-COMBAT-PROJECTILES, schema 36; a v35 save has none), and the next shot's serial. */
+  /** Gun shots in flight in the sector, both sides (M7-COMBAT-PROJECTILES, schema 37; a v36 save has none), and the next shot's serial. */
   readonly shots: readonly ShotState[];
   readonly nextShot: number;
   /** Spores burning on the hull and fouling the scanner (schema 19). */
@@ -745,7 +762,7 @@ export interface PilotState {
 }
 
 export interface GameState {
-  readonly schemaVersion: 36;
+  readonly schemaVersion: 37;
   readonly contentVersion: string;
   /** Bumped by every accepted command; used to order saves. */
   readonly revision: number;
@@ -1219,6 +1236,9 @@ export function isQuantity(n: unknown): n is number {
 
 /** The subsystem fields every fresh hostile starts with: all working, no hull lost yet. */
 export const ENEMY_SYSTEMS = Object.freeze({ subsystems: Object.freeze({ engines: 0, weapons: 0, shields: 0 }), hullLoss: 0, nextSubsystem: 0 });
+
+/** A hostile at rest (M7-AI-FLIGHT): still, not turning, no thrust, side thrusters ready and never fired. */
+export const HOSTILE_AT_REST = Object.freeze({ vx: 0, vy: 0, spin: 0, throttle: 0, strafe: Object.freeze({ readyTick: 0, side: null }) as HostileStrafeState });
 
 /** No shipyard work yet: no jobs, no vouchers, nothing built. */
 export const NO_INDUSTRY: IndustryState = Object.freeze({ nextJob: 1, vouchers: Object.freeze([]) as readonly VoucherState[], vouchersSeen: Object.freeze([]) as readonly string[], built: 0, restored: 0 });

@@ -73,6 +73,27 @@ Done: sound (synthesised prototype cues, music layers, mixer, measured levels); 
 - Expressions not yet on any line: Held-Chord listening/approving/displeased, the broker's four, the priest's four, Mox's four (no lines use them yet).
 - Slide 01 on a landscape phone: while the long first line is on screen the text plate covers the lower half of the humstone crystal (PC shows all of it). Left as is; a framing lift would show the bench's bottom edge against stars.
 
+## M7-COMBAT-OOMPH audio: gun voices and hit sounds (owner 2026-12-13)
+
+- **Built, candidate (branch `m7-combat-oomph-audio`, STATUS 2026-12-13):** a synthesised fire voice per gun family and edition, an impact and surface layer on every hit (sized by the hit's share), a groan at low hull, heavier hits on you, voice limits and level variation. Owner: listen to `docs/testing/evidence/m7-combat-oomph-audio/listen.html` (fire per gun and edition, impacts, the bursts) and say which guns sound wrong; then play a fight in the tester on a phone.
+- **Open:** a charged volley's release still plays the generic shot cue (could use the fire voice with a bigger tail); hostile gun fire is one cue for every hostile (hostiles could get the family voices at a lower level); `combat.near-miss` has no offline render. Check the impacts again once the slower real projectiles land (same events, later in time).
+
+## M7-COMBAT-OOMPH: hits that feel like they matter (owner 2026-12-13)
+
+- **Built, candidate (branch `m7-combat-oomph-hits`, STATUS 2026-12-13):** the visual half: hull flash and stagger, each gun's own impact, hurt hulls smoking, sparking and burning, damage numbers (Settings > Damage numbers), chip bars, the edge band and scaled shake for hits on you, hitstop by hit size. Owner: play a fight with each gun (the combat tester) and say whether the white flash on big hits is too much and whether the numbers should stay on by default.
+- To merge with the sound half and with M7-COMBAT-PROJECTILES (that branch owns the shot drawing in `flight-scene.ts`; this one only touches the hit handling, `syncHostiles`, the bars and its own helpers), then recheck the captures once shots travel.
+- Not checked: a phone (touch, frame cost), the ion hit's small number on armour (ion does little hull damage by design, so its impact stays small).
+
+## M7-AI-FLIGHT: hostiles fly like a player (owner 2026-12-13)
+
+- **Built, candidate (branch `m7-ai-flight`, STATUS 2026-12-13):** every hostile ship flies by heading and thrust with its hull's handling; only the Red Wake runner (Shade hull) has side thrusters. Owner: fight a skirmisher, a runner and the Breaker in the combat tester and say whether the attack runs feel right. The numbers are in `PILOT`, `src/domain/hostile-flight.ts`.
+- **Merge:** the projectiles branch (`m7-combat-projectiles`) may also take save schema 36. Whichever merges second moves to 37 with its own migration and fixture.
+- **Open:**
+  - The balance harness's strafing pilot (`tools/balance/ttk.ts`) chases at full throttle and never brakes. Against the Sifter it now circles just outside its own gun range and loses (Needle AC+AC); the holding pilot still wins in 6.8 s. Teach that pilot to brake once it is near, as a player would, then rerun the strafing table.
+  - The shield frigate lands fewer shots on a strafing pilot than before (about 70% to 17–39%); the cause is not found.
+  - The full 100-seed `npm run balance` was not rerun (a 24-seed run was compared instead).
+  - A hostile's own `strafe` in `content/enemies.json` is supported but no enemy uses it. Fitting a module that grants side thrusters to a hostile would be a later ticket.
+
 ## M7-COMBAT-ACTIVE: active combat (owner 2026-12-08, "combat's just not exciting")
 
 - **Built, candidate (branch `m7-combat-active`, STATUS 2026-12-08):** manual aim on PC (mouse reticle, guns fire by group toward it only inside their arcs, rebindable in Settings > Controls). Auto stays the default. Owner: try Manual in Settings > Controls and say whether it should become the PC default.
@@ -145,7 +166,7 @@ Done: sound (synthesised prototype cues, music layers, mixer, measured levels); 
 
 ## M7-COMBAT-PROJECTILES: slower, visible shots that fly far (owner 2026-12-13)
 
-- **Built, candidate (branch `m7-combat-projectiles`, STATUS 2026-12-13):** every gun shot flies in the simulation at its own speed, lands when it gets there, flies on to 1.4x its range when it misses, and loses damage past its range (40% at the reach). Save schema 36. Owner: fight a raider in the combat tester on the phone and say if the shots are slow and visible enough, and if 40% at the edge feels right.
+- **Built, candidate (branch `m7-combat-projectiles`, STATUS 2026-12-13):** every gun shot flies in the simulation at its own speed, lands when it gets there, flies on to 1.4x its range when it misses, and loses damage past its range (40% at the reach). Save schema 37. Owner: fight a raider in the combat tester on the phone and say if the shots are slow and visible enough, and if 40% at the edge feels right.
 - **Lead chose (owner may overrule):** hostiles open fire only inside their range (their shots fly on and lose damage if you break away), so the bosses' "get beyond 150/170" telegraphs stay true; your guns fire out to their reach. Damage is set when the shot is fired.
 - **Open:** the target card and reticle do not show the falloff share yet (UI ticket); the lance blob and the ion orb read alike at a glance; a miss passing beside a large sprite (the Jackal-shaped skirmisher) can graze its claws; the long-range rail shot can pass under the target card on a phone. `tools/balance/ttk.ts` pilots back straight out of heavy telegraphs; the boss test pilots now break across near the arena edge.
 - **Found, not fixed:** a scripted boss that breaks off because you went past its leash stays in flee mode if you come back inside it before it leaves, and then never fires while you shoot it (`stepCombat`, the flee-to-approach rule needs `def.patrol`). Older than this ticket.

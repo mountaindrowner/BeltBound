@@ -10,7 +10,7 @@ import { SeededRandom } from '../../src/domain/random.ts';
 import type { GameState } from '../../src/domain/state.ts';
 import { evaluateFit, flightProfile } from '../../src/domain/stats.ts';
 import { stepWorld } from '../../src/domain/world-step.ts';
-import { assertInvariants, must, openWorld, rawContent } from './helpers.ts';
+import { assertInvariants, must, openWorld, rawContent, withoutHostileFlight } from './helpers.ts';
 
 /**
  * M7-FLIGHT-TURN (owner 2026-12-09: "turning is too much on a dime"): the nose's turn rate builds and eases (`spin`,
@@ -262,7 +262,9 @@ describe('saves (spin required from schema 32)', () => {
     // Sealed as an older schema: the volley (schema 33) was not written yet.
     if (version !== undefined && version < 33) delete (payload['systems'] as Record<string, unknown>)['volley'];
     if (version !== undefined && version < 35) delete (payload['systems'] as Record<string, unknown>)['cradle'];
-    if (version !== undefined && version < 36) {
+    // Sealed as an older schema: the hostiles' flight state (schema 36) was not written yet.
+    if (version !== undefined && version < 36) withoutHostileFlight(payload);
+    if (version !== undefined && version < 37) {
       delete (payload['systems'] as Record<string, unknown>)['shots'];
       delete (payload['systems'] as Record<string, unknown>)['nextShot'];
     }

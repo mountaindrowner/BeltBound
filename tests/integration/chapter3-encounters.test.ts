@@ -195,10 +195,9 @@ describe('scripted encounters and the Breaker (masterplan §9 boss roster; 3.3 "
     expect(s.flags[`won.${POST.id}`] && s.flags[`destroyed.${POST.id}`]).toBe(true);
     expect(s.encounter.scripted).toEqual([]);
     expect(s.credits).toBe(start.credits + 2500);
-    // A real boss fight: five to eight minutes for this fit, retreats included. MOVED BOUND (M7-COMBAT-PROJECTILES,
-    // 2026-12-13): your guns now fire out to 1.4x their range at falling damage, and this pilot wins in about 4.8 minutes
-    // (5.5 before), so the floor is four and a half minutes until the owner retunes the Breaker.
-    expect(log.ticks).toBeGreaterThan(30 * 60 * 4.5);
+    // A real boss fight: five to eight minutes for this fit, retreats included (about 5.4 with M7-AI-FLIGHT and
+    // M7-COMBAT-PROJECTILES; 5.9 before the projectiles).
+    expect(log.ticks).toBeGreaterThan(30 * 60 * 5);
     expect(log.ticks).toBeLessThan(30 * 60 * 8);
     assertInvariants(content, s);
     // Deterministic: the same inputs give the same fight.
