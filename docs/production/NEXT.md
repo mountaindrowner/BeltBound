@@ -73,6 +73,11 @@ Done: sound (synthesised prototype cues, music layers, mixer, measured levels); 
 - Expressions not yet on any line: Held-Chord listening/approving/displeased, the broker's four, the priest's four, Mox's four (no lines use them yet).
 - Slide 01 on a landscape phone: while the long first line is on screen the text plate covers the lower half of the humstone crystal (PC shows all of it). Left as is; a framing lift would show the bench's bottom edge against stars.
 
+## M7-COMBAT-OOMPH audio: gun voices and hit sounds (owner 2026-12-13)
+
+- **Built, candidate (branch `m7-combat-oomph-audio`, STATUS 2026-12-13):** a synthesised fire voice per gun family and edition, an impact and surface layer on every hit (sized by the hit's share), a groan at low hull, heavier hits on you, voice limits and level variation. Owner: listen to `docs/testing/evidence/m7-combat-oomph-audio/listen.html` (fire per gun and edition, impacts, the bursts) and say which guns sound wrong; then play a fight in the tester on a phone.
+- **Open:** a charged volley's release still plays the generic shot cue (could use the fire voice with a bigger tail); hostile gun fire is one cue for every hostile (hostiles could get the family voices at a lower level); `combat.near-miss` has no offline render. Check the impacts again once the slower real projectiles land (same events, later in time).
+
 ## M7-COMBAT-ACTIVE: active combat (owner 2026-12-08, "combat's just not exciting")
 
 - **Built, candidate (branch `m7-combat-active`, STATUS 2026-12-08):** manual aim on PC (mouse reticle, guns fire by group toward it only inside their arcs, rebindable in Settings > Controls). Auto stays the default. Owner: try Manual in Settings > Controls and say whether it should become the PC default.

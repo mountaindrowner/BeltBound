@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import raw from '../../content/audio.json' with { type: 'json' };
+import { BODY_VOICES, bodyMs, type BodyVoice } from './body-voice.ts';
 import { SHIMMER_MAX_GAIN, SHIMMER_VOICES, shimmerSeconds } from './shimmer.ts';
 
 /**
@@ -29,10 +30,11 @@ const sample = z.strictObject({ file: sampleFile, gain: z.number().min(0).max(2)
 /** A looping sample: play to `loopEnd`, jump back to `loopStart` (seconds in the file). */
 const loopSample = z.strictObject({ file: sampleFile, gain: z.number().min(0).max(2), loopStart: z.number().min(0), loopEnd: z.number().positive() }).refine((s) => s.loopEnd - s.loopStart >= 0.5, 'a loop body must be at least 0.5 s');
 /**
- * A synthesised low end played with the cue, sample or not (M6-COMBAT-05, src/audio/cannon-body.ts): the player's gun
- * shots get a sub thump, a body and a crack by weapon family, at `gain` in the cue's group.
+ * A rendered voice played with the cue, sample or not (src/audio/body-voice.ts), at `gain` in the cue's group: a gun's
+ * synthesised low end by family (M6-COMBAT-05, src/audio/cannon-body.ts), or since M7-COMBAT-OOMPH a gun's fire voice
+ * per edition, an impact, or a hit you take (src/audio/weapon-voice.ts). A cue may be its voice alone.
  */
-const body = z.strictObject({ family: z.enum(['autocannon', 'railgun', 'plasma', 'pulse', 'ion']), gain: z.number().min(0).max(2) });
+const body = z.strictObject({ family: z.enum(BODY_VOICES as unknown as readonly [BodyVoice, ...BodyVoice[]]), gain: z.number().min(0).max(2) });
 /**
  * The humstone shimmer played with the cue, sample or not (Magitech R6, src/audio/shimmer.ts): a light glassy layer
  * under the player's magic, at `gain` in the cue's group. A cue may be the shimmer alone (no layers, no sample).
@@ -40,7 +42,7 @@ const body = z.strictObject({ family: z.enum(['autocannon', 'railgun', 'plasma',
 const shimmer = z.strictObject({ voice: z.enum(SHIMMER_VOICES), gain: z.number().min(0).max(SHIMMER_MAX_GAIN) });
 const cue = z
   .strictObject({ id: z.string().regex(/^[a-z]+\.[a-z-]+$/), group: z.enum(['effects', 'ambience', 'dialogue']), ui: z.boolean().default(false), gain: z.number().min(0).max(1), layers: z.array(layer).max(6), sample: sample.optional(), body: body.optional(), shimmer: shimmer.optional() })
-  .refine((c) => c.layers.length > 0 || c.shimmer !== undefined, 'a cue needs synthesis layers or a shimmer');
+  .refine((c) => c.layers.length > 0 || c.shimmer !== undefined || c.body !== undefined, 'a cue needs synthesis layers or a shimmer (or a rendered voice)');
 /** A continuous shimmer (the engine at speed, the mining beam): its group and its level at full. */
 const shimmerLoop = z.strictObject({ group: z.enum(['effects', 'ambience']), gain: z.number().min(0).max(SHIMMER_MAX_GAIN) });
 const loopFilter = z.strictObject({ type: z.enum(['lowpass', 'highpass', 'bandpass']), freq: z.number().positive(), q: z.number().positive() });
@@ -113,5 +115,5 @@ export function audioManifest(): AudioManifest {
 
 /** Length of a one-shot cue in seconds. */
 export function cueDuration(c: CueDef): number {
-  return Math.max(0, ...c.layers.map((l) => (l.kind === 'clicks' ? l.start + l.count * l.interval + 0.03 : l.start + l.attack + l.hold + l.release)), c.shimmer ? shimmerSeconds(c.shimmer.voice) : 0);
+  return Math.max(0, ...c.layers.map((l) => (l.kind === 'clicks' ? l.start + l.count * l.interval + 0.03 : l.start + l.attack + l.hold + l.release)), c.shimmer ? shimmerSeconds(c.shimmer.voice) : 0, c.body ? bodyMs(c.body.family) / 1000 : 0);
 }

@@ -7,6 +7,9 @@ import { shipStats } from '../domain/stats.ts';
 import { hostileById, hostiles } from '../domain/hostiles.ts';
 import { pilotGuns, type AimInput } from '../domain/aim.ts';
 import { rockBreakEvents } from '../render/rock-break.ts';
+import { HITSTOP } from '../render/hit-juice.ts';
+import type { DamageType } from '../domain/content-types.ts';
+import type { Edition, WeaponFamily } from './weapon-voice.ts';
 
 /**
  * What the game should sound like, decided from events and state only. Pure:
@@ -165,8 +168,9 @@ export function cueForEvent(e: GameEvent): string | null {
     case 'MissileLaunched': return 'combat.missile-launch'; // M7-COMBAT-HANDSON: your racks launch on a press, so each launch sounds
     case 'MissileIntercepted': return 'combat.point-defence';
     case 'MissileHit': return e.target === 'player' ? null : 'combat.missile-hit'; // a hit on you is a ShipHit
-    // Hits on a hostile: its shield shimmering (it resists) or armour turning the shot; a clean hull hit stays drawn, not heard.
-    case 'HostileHit': return e.shield > 0 ? 'combat.shield-resist' : e.deflected > 0 ? 'combat.deflect' : null;
+    // Hits on a hostile, the surface they land on: its shield shimmering (it resists), armour turning the shot, or since
+    // M7-COMBAT-OOMPH the bare hull's clank (it was drawn, not heard). The gun's own impact is layered on by `combatLayers`.
+    case 'HostileHit': return e.shield > 0 ? 'combat.shield-resist' : e.deflected > 0 ? 'combat.deflect' : 'combat.hull-clank';
     case 'PhaseActivated': return 'combat.phase-on';
     case 'PhaseEvaded': return null;
     // M4-15b chapter 5 mechanics, with the M5-ART-03 batch's cues: a band's telegraph and its ice hitting you; the Maw
@@ -293,8 +297,10 @@ export function cueForEventIn(content: Content, state: GameState, e: GameEvent):
   if (e.type === 'BossPhaseChanged' && content.enemies.get(e.def)?.creature) return GLASS.has(e.def) ? 'creature.glass-chime' : 'creature.maw-crack';
   if (e.type === 'HostileHit') {
     const enemy = hostileById(state, e.enemy);
-    // The Maw's hit sound is its own; glass and fauna use the ordinary shimmer and ricochet.
+    // The Maw's hit sound is its own; glass and fauna use the ordinary shimmer and ricochet, but no plate clank (they
+    // are not metal: the gun's impact alone is heard on them).
     if (enemy !== null && enemy.def === 'enemy.creature.comet-maw') return 'creature.maw-hit';
+    if (e.shield === 0 && e.deflected === 0 && organic(content, enemy?.def ?? null)) return null;
   }
   return cueForEvent(e);
 }
@@ -381,9 +387,32 @@ export const MIN_GAP_MS: Readonly<Record<string, number>> = {
   // A burst of fast sales stamps as fast as the finger: one thunk per landing, never two on one frame.
   'ui.stamp': 50,
   'ui.lever': 200,
-  // Hostile hits arrive every tick a gun connects: an occasional shimmer or ricochet, not a buzz.
-  'combat.shield-resist': 650,
-  'combat.deflect': 450,
+  // Hostile hits arrive every tick a gun connects: the surface they land on, spaced so a plasma lance's burn is a
+  // run of hits, not a buzz (M7-COMBAT-OOMPH: every hit heard; was 650 and 450 ms when only some hits sounded).
+  'combat.shield-resist': 300,
+  'combat.deflect': 250,
+  'combat.hull-clank': 130,
+  // M7-COMBAT-OOMPH impacts: a gun's own hit, at most about seven a second each (a plasma lance's beat); the heavy forms
+  // and the crunch a little further apart; the groan only guards a double call (it plays once per hostile anyway).
+  'combat.impact-autocannon': 140,
+  'combat.impact-autocannon-light': 120,
+  'combat.impact-pulse': 140,
+  'combat.impact-pulse-light': 120,
+  'combat.impact-ion': 140,
+  'combat.impact-ion-light': 120,
+  'combat.impact-railgun': 200,
+  'combat.impact-railgun-light': 140,
+  'combat.impact-missile': 160,
+  'combat.impact-missile-light': 140,
+  'combat.impact-plasma': 150,
+  'combat.impact-plasma-light': 130,
+  'combat.impact-crunch': 220,
+  'combat.hull-groan': 600,
+  // Hits you take: the type layer at the pace of the hit sounds it sits on; the heavy one a little further apart.
+  'combat.incoming-kinetic': 220,
+  'combat.incoming-energy': 220,
+  'combat.incoming-blast': 220,
+  'combat.incoming-heavy': 350,
   'combat.point-defence': 200,
   'combat.missile-hit': 150,
   'combat.subsystem-down': 400,
@@ -406,6 +435,51 @@ export const MIN_GAP_MS: Readonly<Record<string, number>> = {
   'mining.seam-crack': 220,
   'mining.rock-break': 300,
 };
+
+/**
+ * Voices of one cue allowed to overlap (M7-COMBAT-OOMPH mix discipline): rapid fire with several guns must not stack a
+ * cue into mush. A play over the limit is dropped (the newest never cuts an older one short). Cues not listed have no
+ * limit beyond their gap. `VOICE_LIFE_MS` is how long a play counts as sounding.
+ */
+export const MAX_VOICES: Readonly<Record<string, number>> = {
+  'combat.shield-resist': 2,
+  'combat.deflect': 2,
+  'combat.hull-clank': 2,
+  'combat.impact-autocannon': 2,
+  'combat.impact-autocannon-light': 2,
+  'combat.impact-pulse': 2,
+  'combat.impact-pulse-light': 2,
+  'combat.impact-ion': 2,
+  'combat.impact-ion-light': 2,
+  'combat.impact-railgun': 2,
+  'combat.impact-railgun-light': 2,
+  'combat.impact-missile': 2,
+  'combat.impact-missile-light': 2,
+  'combat.impact-plasma': 2,
+  'combat.impact-plasma-light': 2,
+  'combat.impact-crunch': 1,
+  'combat.hull-groan': 1,
+  'combat.incoming-kinetic': 2,
+  'combat.incoming-energy': 2,
+  'combat.incoming-blast': 2,
+  'combat.incoming-heavy': 1,
+};
+export const VOICE_LIFE_MS = 300;
+
+/**
+ * Whether a play of a cue may start now, given when its earlier plays started (ms): fewer than `max` still sounding
+ * (started within `lifeMs`). Pure; returns the start times to keep, with this one added when it plays.
+ */
+export function admitVoice(starts: readonly number[], now: number, max: number | undefined, lifeMs = VOICE_LIFE_MS): { readonly admit: boolean; readonly starts: readonly number[] } {
+  const live = starts.filter((t) => now - t < lifeMs && now >= t);
+  if (max !== undefined && live.length >= max) return { admit: false, starts: live };
+  return { admit: true, starts: [...live, now] };
+}
+
+/** A little level variation per play (M7-COMBAT-OOMPH): ±8% from a uniform draw in 0..1, so repeats do not machine-gun. */
+export function levelJitter(draw: number): number {
+  return Number.isFinite(draw) ? 0.92 + 0.16 * Math.max(0, Math.min(1, draw)) : 1;
+}
 
 /** The Arcshell's power-down (Magitech R6; owner: "a power-down sound when the shield is gone") and its return. */
 export const ARCSHELL_DOWN_CUE = 'combat.arcshell-down';
@@ -546,8 +620,57 @@ const WEAPON_CUE: Readonly<Record<string, WeaponFire>> = {
 
 /** Each gun's audible cadence: its module's own, or a default for a gun without one. */
 export function weaponCue(module: string): WeaponFire {
-  // An edition sounds like its standard gun.
-  return WEAPON_CUE[module] ?? WEAPON_CUE[module.replace(/\.(efficient|heavy|precision)$/, '')] ?? { cue: 'combat.autocannon', perSecond: 6 };
+  // An edition plays its standard gun's recorded shot (and its own fire voice: `fireVoiceCue`).
+  return WEAPON_CUE[module] ?? WEAPON_CUE[baseModule(module)] ?? { cue: 'combat.autocannon', perSecond: 6 };
+}
+
+const EDITION_RE = /\.(efficient|heavy|precision)$/;
+const baseModule = (module: string): string => module.replace(EDITION_RE, '');
+
+/** A gun module's edition (M7-COMBAT-OOMPH): the suffix content/modules.json editions carry, else standard. */
+export function editionOf(module: string): Edition {
+  const m = EDITION_RE.exec(module);
+  return m ? (m[1] as Edition) : 'standard';
+}
+
+/** The weapon family of a gun module (its editions included), or null for a module that is not one of the six guns. */
+export function weaponFamily(module: string): WeaponFamily | null {
+  return WEAPON_FAMILY[baseModule(module)] ?? null;
+}
+
+const WEAPON_FAMILY: Readonly<Record<string, WeaponFamily>> = {
+  'module.weapon.autocannon-mk1': 'autocannon',
+  'module.weapon.pulse-laser-mk1': 'pulse',
+  'module.weapon.ion-cannon-mk1': 'ion',
+  'module.weapon.railgun-mk1': 'railgun',
+  'module.weapon.missile-rack-mk1': 'missile',
+  'module.weapon.plasma-lance-mk1': 'plasma',
+};
+
+/**
+ * Each gun's own fire voice by edition (M7-COMBAT-OOMPH, src/audio/weapon-voice.ts), played with its recorded shot: the
+ * character that tells the guns apart by ear. Editions are the same gun played differently (Heavy-Duty deeper with more
+ * body, Precision tighter and brighter, Efficient lighter and softer); `EDITION_LEVEL` sets how loud each plays.
+ */
+const FIRE_VOICE: Readonly<Record<WeaponFamily, Readonly<Record<Edition, string>>>> = {
+  autocannon: { standard: 'combat.fire-autocannon', heavy: 'combat.fire-autocannon-heavy', precision: 'combat.fire-autocannon-precision', efficient: 'combat.fire-autocannon-efficient' },
+  pulse: { standard: 'combat.fire-pulse', heavy: 'combat.fire-pulse-heavy', precision: 'combat.fire-pulse-precision', efficient: 'combat.fire-pulse-efficient' },
+  ion: { standard: 'combat.fire-ion', heavy: 'combat.fire-ion-heavy', precision: 'combat.fire-ion-precision', efficient: 'combat.fire-ion-efficient' },
+  railgun: { standard: 'combat.fire-railgun', heavy: 'combat.fire-railgun-heavy', precision: 'combat.fire-railgun-precision', efficient: 'combat.fire-railgun-efficient' },
+  missile: { standard: 'combat.fire-missile', heavy: 'combat.fire-missile-heavy', precision: 'combat.fire-missile-precision', efficient: 'combat.fire-missile-efficient' },
+  plasma: { standard: 'combat.fire-plasma', heavy: 'combat.fire-plasma-heavy', precision: 'combat.fire-plasma-precision', efficient: 'combat.fire-plasma-efficient' },
+};
+
+/**
+ * How loud an edition plays its gun (the whole shot: recorded take, fire voice and shimmer): Heavy-Duty +1.7 dB,
+ * Precision as loud as the standard (its difference is in the tone), Efficient -2.9 dB.
+ */
+export const EDITION_LEVEL: Readonly<Record<Edition, number>> = { standard: 1, heavy: 1.22, precision: 1, efficient: 0.72 };
+
+/** The fire voice cue of a gun module, or null for a module that is not one of the six guns. */
+export function fireVoiceCue(module: string): string | null {
+  const family = weaponFamily(module);
+  return family === null ? null : FIRE_VOICE[family][editionOf(module)];
 }
 
 /**
@@ -555,7 +678,7 @@ export function weaponCue(module: string): WeaponFire {
  * mount's arc: the combat rule), by slot, with its cue and cadence: a gun that fires shots sounds at its own cadence
  * (a Precision edition faster), a beam at its cue's beat. The director keeps one cadence clock per slot.
  */
-export function playerFires(content: Content, state: GameState, aim: AimInput | null = null): readonly (WeaponFire & { readonly slot: string; readonly level: number })[] {
+export function playerFires(content: Content, state: GameState, aim: AimInput | null = null): readonly (WeaponFire & { readonly slot: string; readonly level: number; readonly voice: string | null })[] {
   // Manual aim (src/domain/aim.ts): every gun firing toward the reticle sounds, on a hostile or into open space, and
   // every Auto gun firing on its own (M7-COMBAT-FIREMODES).
   const enemy = hostileById(state, state.target);
@@ -565,7 +688,8 @@ export function playerFires(content: Content, state: GameState, aim: AimInput | 
   // A rack sounds with its launch (`MissileLaunched`), not on a cadence clock (M7-COMBAT-HANDSON).
   return firing.filter((w) => w.def.missile === null).map((w) => {
     const cue = weaponCue(w.module);
-    return { cue: cue.cue, perSecond: w.def.cadenceTicks > 1 ? Math.round((SIM_HZ * 100) / w.def.cadenceTicks) / 100 : cue.perSecond, slot: w.slot, level: shotLevel('player', cue.cue) };
+    // M7-COMBAT-OOMPH: with its fire voice, at its edition's level.
+    return { cue: cue.cue, perSecond: w.def.cadenceTicks > 1 ? Math.round((SIM_HZ * 100) / w.def.cadenceTicks) / 100 : cue.perSecond, slot: w.slot, level: shotLevel('player', cue.cue) * EDITION_LEVEL[editionOf(w.module)], voice: fireVoiceCue(w.module) };
   });
 }
 
@@ -573,6 +697,198 @@ export function playerFires(content: Content, state: GameState, aim: AimInput | 
 export function playerFire(content: Content, state: GameState): WeaponFire | null {
   const first = playerFires(content, state)[0];
   return first ? { cue: first.cue, perSecond: first.perSecond } : null;
+}
+
+/**
+ * M7-COMBAT-OOMPH (owner 2026-12-13: "i want it to feel more meaningful with each hit, and each weapon to have unique
+ * appropriate sound effects"): the layers this frame's events add over their own cues. Sound only: decided from events
+ * and state, never written back.
+ *
+ * - **Your hits on a hostile** are all heard: the surface the event's own cue plays (`cueForEvent`: shield, armour or
+ *   the bare hull's clank) and the gun's own impact (`IMPACT_CUE`), light for a small hit and full for a solid one; a
+ *   big hit (`HIT_TIER.heavyPermille` of the hostile's full shield and hull in one go: hit-juice's crit) adds the crunch;
+ *   a hit that takes a ship under a quarter of its hull adds its groan, once.
+ * - **Hits on you** add a layer by what fired it (a round, a beam, a warhead), louder and lower as they grow, and a
+ *   heavy layer for a big one.
+ * - **Your missile racks** add their fire voice to the launch.
+ *
+ * Mix discipline: at most two gun impacts per frame (the biggest; the second softer), one crunch, one groan; each cue
+ * spaced by MIN_GAP_MS and capped by MAX_VOICES in the director, which also varies each play's level a little.
+ */
+export interface Layer {
+  readonly cue: string;
+  readonly level: number;
+}
+
+const IMPACT_CUE: Readonly<Record<WeaponFamily, { readonly full: string; readonly light: string }>> = {
+  autocannon: { full: 'combat.impact-autocannon', light: 'combat.impact-autocannon-light' },
+  pulse: { full: 'combat.impact-pulse', light: 'combat.impact-pulse-light' },
+  ion: { full: 'combat.impact-ion', light: 'combat.impact-ion-light' },
+  railgun: { full: 'combat.impact-railgun', light: 'combat.impact-railgun-light' },
+  missile: { full: 'combat.impact-missile', light: 'combat.impact-missile-light' },
+  plasma: { full: 'combat.impact-plasma', light: 'combat.impact-plasma-light' },
+};
+
+export const IMPACT_CRUNCH_CUE = 'combat.impact-crunch';
+export const HULL_CLANK_CUE = 'combat.hull-clank';
+export const HULL_GROAN_CUE = 'combat.hull-groan';
+
+/** What hit you, by sound: a round, a beam (ion included) or a warhead. */
+export type IncomingKind = 'kinetic' | 'energy' | 'blast';
+const INCOMING_CUE: Readonly<Record<IncomingKind, string>> = { kinetic: 'combat.incoming-kinetic', energy: 'combat.incoming-energy', blast: 'combat.incoming-blast' };
+export const INCOMING_HEAVY_CUE = 'combat.incoming-heavy';
+const INCOMING_OF: Readonly<Record<DamageType, IncomingKind>> = { kinetic: 'kinetic', energy: 'energy', ion: 'energy', explosive: 'blast' };
+
+/** How big a hit is, by its share (permille) of the target's full shield and hull. */
+export type HitTier = 'tick' | 'solid' | 'heavy';
+export const HIT_TIER = {
+  /** Your hit on a hostile: under this a tick (the light impact), from it a solid hit. */
+  solidPermille: 30,
+  /** From this a big hit (the crunch): the share src/render/hit-juice.ts draws as a crit. */
+  heavyPermille: HITSTOP.critShare,
+  /** A ship taken under this share of its hull groans, once. */
+  lowHullPermille: 250,
+  /** A hit on you: from these shares of your full Arcshell and hull a solid and a big hit. */
+  incomingSolidPermille: 40,
+  incomingHeavyPermille: 100,
+} as const;
+export const TIER_LEVEL: Readonly<Record<HitTier, number>> = { tick: 0.7, solid: 0.85, heavy: 1 };
+/** A slug or a warhead is never a tick, even on a boss: they land as solid hits at least. */
+const TIER_FLOOR: Partial<Record<WeaponFamily, HitTier>> = { railgun: 'solid', missile: 'solid' };
+/** A spell's hit sounds like the gun of its damage type. */
+const SPELL_FAMILY: Readonly<Record<DamageType, WeaponFamily>> = { kinetic: 'autocannon', energy: 'pulse', ion: 'ion', explosive: 'missile' };
+
+/** The tier of a hit dealing `dealt` of a target's `full` (milli-points); an unknown target (gone, or no def) is solid. */
+export function hitTier(dealt: number, full: number, family: WeaponFamily | null = null, heavyPermille: number = HIT_TIER.heavyPermille, solidPermille: number = HIT_TIER.solidPermille): HitTier {
+  const share = Number.isFinite(dealt) && Number.isFinite(full) && full > 0 ? (Math.max(0, dealt) * 1000) / full : null;
+  const tier: HitTier = share === null ? 'solid' : share >= heavyPermille ? 'heavy' : share >= solidPermille ? 'solid' : 'tick';
+  const floor = family === null ? undefined : TIER_FLOOR[family];
+  return floor === 'solid' && tier === 'tick' ? 'solid' : tier;
+}
+
+/** A creature or fauna (not plate): no clank, no groan. */
+function organic(content: Content, def: string | null): boolean {
+  if (def === null) return false;
+  return Boolean(content.enemies.get(def)?.creature) || def.startsWith('enemy.fauna.') || def.startsWith('enemy.creature.');
+}
+
+type HostileHitEvent = Extract<GameEvent, { type: 'HostileHit' }>;
+
+/**
+ * The guns behind one hit, biggest share first: by what each fitted gun put in (the event's `guns`, by fitting index,
+ * as src/render/hit-juice.ts reads it); a hit that did no shield or hull damage (armour turned it) by the guns that
+ * landed a shot on it this frame; a spell by its damage type; a hit with no guns (a missile's own) the rack's.
+ */
+export function hitFamilies(e: HostileHitEvent, modules: readonly string[], landed: readonly number[] = []): readonly { readonly family: WeaponFamily; readonly dealt: number }[] {
+  if (e.spell) return [{ family: SPELL_FAMILY[e.damageType], dealt: e.shield + e.hull }];
+  if (e.guns === undefined) return [{ family: 'missile', dealt: e.shield + e.hull }];
+  const by = new Map<WeaponFamily, number>();
+  e.guns.forEach((dealt, i) => {
+    const family = weaponFamily(modules[i] ?? '');
+    if (family !== null && dealt > 0) by.set(family, (by.get(family) ?? 0) + dealt);
+  });
+  if (by.size === 0) {
+    for (const i of landed) {
+      const family = weaponFamily(modules[i] ?? '');
+      if (family !== null) by.set(family, by.get(family) ?? 0);
+    }
+  }
+  if (by.size === 0) return [{ family: SPELL_FAMILY[e.damageType], dealt: e.shield + e.hull }];
+  return [...by].map(([family, dealt]) => ({ family, dealt })).sort((a, b) => b.dealt - a.dealt);
+}
+
+/** At most this many gun impacts in one frame; the second plays at `SECOND_IMPACT` of its level. */
+export const MAX_IMPACTS_PER_FRAME = 2;
+export const SECOND_IMPACT = 0.75;
+
+/** The layers this frame's events add (see above). Pure. */
+export function combatLayers(content: Content, state: GameState, events: readonly GameEvent[]): readonly Layer[] {
+  const out: Layer[] = [];
+  const hits = events.filter((e): e is HostileHitEvent => e.type === 'HostileHit');
+  if (hits.length > 0) out.push(...hostileHitLayers(content, state, events, hits));
+  out.push(...incomingLayers(content, state, events));
+  for (const e of events) {
+    if (e.type !== 'MissileLaunched' || e.from !== 'player') continue;
+    const module = e.gun === undefined ? null : (shipStats(content, state).weapons[e.gun]?.module ?? null);
+    const voice = fireVoiceCue(module ?? 'module.weapon.missile-rack-mk1') ?? 'combat.fire-missile';
+    out.push({ cue: voice, level: EDITION_LEVEL[module === null ? 'standard' : editionOf(module)] });
+  }
+  return out;
+}
+
+function hostileHitLayers(content: Content, state: GameState, events: readonly GameEvent[], hits: readonly HostileHitEvent[]): readonly Layer[] {
+  const modules = shipStats(content, state).weapons.map((w) => w.module);
+  const landed = new Map<string, number[]>();
+  for (const e of events) if (e.type === 'ShotLanded' && e.shooter === 'player') landed.set(e.target, [...(landed.get(e.target) ?? []), e.gun]);
+  const hullTaken = new Map<string, number>();
+  for (const e of hits) hullTaken.set(e.enemy, (hullTaken.get(e.enemy) ?? 0) + e.hull);
+  const impacts: { cue: string; level: number; dealt: number }[] = [];
+  let crunch = false;
+  let clank = false;
+  let groan = false;
+  for (const e of hits) {
+    const enemy = hostileById(state, e.enemy);
+    const def = enemy === null ? undefined : content.enemies.get(enemy.def);
+    const metal = !organic(content, enemy?.def ?? null);
+    const full = def === undefined ? 0 : (def.hull + def.shield) * 1000;
+    const families = hitFamilies(e, modules, landed.get(e.enemy));
+    // Armour that turned the whole shot: a light impact under the ricochet. A shield that caught it: softer.
+    const turned = e.shield === 0 && e.hull === 0;
+    const tier: HitTier = turned ? 'tick' : hitTier(e.shield + e.hull, full, families[0]!.family);
+    const surface = e.hull > 0 ? 1 : e.shield > 0 ? 0.7 : 0.8;
+    families.slice(0, MAX_IMPACTS_PER_FRAME).forEach((f, k) => {
+      impacts.push({ cue: IMPACT_CUE[f.family][tier === 'tick' ? 'light' : 'full'], level: TIER_LEVEL[tier] * surface * (k === 0 ? 1 : SECOND_IMPACT), dealt: f.dealt });
+    });
+    if (tier === 'heavy' && e.hull > 0) crunch = true;
+    // Through the shield or past the armour onto plate: the clank as well as the event's own surface.
+    if (metal && e.hull > 0 && (e.shield > 0 || e.deflected > 0)) clank = true;
+    if (metal && enemy !== null && def !== undefined && enemy.hull > 0) {
+      const max = def.hull * 1000;
+      const before = enemy.hull + (hullTaken.get(e.enemy) ?? 0);
+      if (before * 1000 >= max * HIT_TIER.lowHullPermille && enemy.hull * 1000 < max * HIT_TIER.lowHullPermille) groan = true;
+    }
+  }
+  // The biggest impacts first; one play per cue (the louder); then the frame's cap.
+  const byCue = new Map<string, { cue: string; level: number; dealt: number }>();
+  for (const i of impacts.sort((a, b) => b.dealt - a.dealt || b.level - a.level)) if (!byCue.has(i.cue)) byCue.set(i.cue, i);
+  const out: Layer[] = [...byCue.values()].slice(0, MAX_IMPACTS_PER_FRAME).map((i, k) => ({ cue: i.cue, level: k === 0 ? i.level : Math.min(i.level, TIER_LEVEL.solid * SECOND_IMPACT) }));
+  if (crunch) out.push({ cue: IMPACT_CRUNCH_CUE, level: 1 });
+  if (clank) out.push({ cue: HULL_CLANK_CUE, level: 0.8 });
+  if (groan) out.push({ cue: HULL_GROAN_CUE, level: 1 });
+  return out;
+}
+
+/** What fired the hit you took this frame, by sound, or null (a hazard, spores, band ice: their own cues tell it). */
+export function incomingKind(content: Content, state: GameState, events: readonly GameEvent[]): IncomingKind | null {
+  for (const e of events) {
+    if (e.type === 'MissileHit' && e.target === 'player') return 'blast';
+    if (e.type === 'RamHit') return 'kinetic';
+  }
+  for (const e of events) {
+    if (e.type !== 'ShotLanded' || e.target !== 'player') continue;
+    const enemy = hostileById(state, e.shooter);
+    const def = enemy === null ? undefined : content.enemies.get(enemy.def);
+    if (def) return INCOMING_OF[def.weapon.type];
+  }
+  return null;
+}
+
+/**
+ * Hits on you (M7-COMBAT-OOMPH): the biggest this frame adds a layer by what fired it, scaled by its share of your full
+ * Arcshell and hull (softer when the Arcshell took it all), and a big one the heavy layer, louder on the hull.
+ */
+function incomingLayers(content: Content, state: GameState, events: readonly GameEvent[]): readonly Layer[] {
+  let biggest: Extract<GameEvent, { type: 'ShipHit' }> | null = null;
+  for (const e of events) if (e.type === 'ShipHit' && (biggest === null || e.shield + e.hull > biggest.shield + biggest.hull)) biggest = e;
+  if (biggest === null) return [];
+  const stats = shipStats(content, state);
+  const tier = hitTier(biggest.shield + biggest.hull, (stats.shieldMax + stats.hullMax) * 1000, null, HIT_TIER.incomingHeavyPermille, HIT_TIER.incomingSolidPermille);
+  const level = { tick: 0.55, solid: 0.8, heavy: 1 }[tier];
+  const out: Layer[] = [];
+  const kind = incomingKind(content, state, events);
+  if (kind !== null) out.push({ cue: INCOMING_CUE[kind], level: level * (biggest.hull > 0 ? 1 : 0.45) });
+  if (tier === 'heavy') out.push({ cue: INCOMING_HEAVY_CUE, level: biggest.hull > 0 ? 1 : 0.6 });
+  return out;
 }
 
 /**

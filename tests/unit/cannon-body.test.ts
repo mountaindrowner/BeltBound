@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { audioManifest } from '../../src/audio/manifest.ts';
-import { weaponCue } from '../../src/audio/routing.ts';
+import { fireVoiceCue, weaponCue } from '../../src/audio/routing.ts';
 import { bodyGate, CANNON_FAMILIES, CANNON_RECIPES, CANNON_VARIANTS, jittered, JITTER, MAX_TAIL_MS, nextVariant, renderCannonBody, variantSeed } from '../../src/audio/cannon-body.ts';
 
 /**
@@ -81,17 +81,20 @@ describe('cannon bodies (M6-COMBAT-05)', () => {
     expect(seen.size).toBe(CANNON_VARIANTS);
   });
 
-  it('every player gun with a shot sample has a body of its own family; hostile and non-gun cues have none', () => {
+  it('every player gun has its low end in its own fire voice; the recorded shot, hostile and non-gun cues have none', () => {
+    // M7-COMBAT-OOMPH folded each family's low end into the gun's fire voice (src/audio/weapon-voice.ts), a cue of its own
+    // played with the recorded shot, so a shot has one low end, not two. Before, the shot cue carried the body itself.
     const manifest = audioManifest();
-    const family: Record<string, string> = { 'combat.autocannon': 'autocannon', 'combat.pulse-laser': 'pulse', 'combat.ion': 'ion', 'combat.railgun': 'railgun', 'combat.plasma': 'plasma' };
     for (const gun of ['module.weapon.autocannon-mk1', 'module.weapon.pulse-laser-mk1', 'module.weapon.ion-cannon-mk1', 'module.weapon.railgun-mk1', 'module.weapon.plasma-lance-mk1']) {
-      const cue = manifest.cues.find((c) => c.id === weaponCue(gun).cue)!;
-      expect(cue.body?.family, gun).toBe(family[cue.id]);
-      expect(cue.body!.gain).toBeGreaterThan(0);
+      expect(manifest.cues.find((c) => c.id === weaponCue(gun).cue)!.body, gun).toBeUndefined();
+      const voice = manifest.cues.find((c) => c.id === fireVoiceCue(gun))!;
+      expect(voice.body?.family, gun).toMatch(/^fire-/);
+      expect(voice.body!.gain).toBeGreaterThan(0);
     }
-    const bodied = manifest.cues.filter((c) => c.body).map((c) => c.id).sort();
-    // Arc chain (R6) kept the ion shot it borrowed, body and all, as its own cue `spell.arc`.
-    expect(bodied).toEqual([...Object.keys(family), 'spell.arc'].sort());
+    // Only the Arc chain (R6) still plays a cannon family: it kept the ion shot it borrowed, body and all, as `spell.arc`.
+    const cannon = manifest.cues.filter((c) => c.body && (CANNON_FAMILIES as readonly string[]).includes(c.body.family)).map((c) => c.id);
+    expect(cannon).toEqual(['spell.arc']);
     expect(manifest.cues.find((c) => c.id === 'spell.arc')!.body?.family).toBe('ion');
+    for (const id of ['combat.enemy-fire', 'combat.missile-launch', 'combat.hull-hit', 'combat.shield-hit', 'combat.explosion']) expect(manifest.cues.find((c) => c.id === id)!.body, id).toBeUndefined();
   });
 });
