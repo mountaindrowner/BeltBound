@@ -136,7 +136,8 @@ describe('firing arcs (M6-COMBAT-01)', () => {
     const shot = fire(ahead, 15, STEER_NORTH);
     expect(hits(shot.events)).toBe(1);
     expect(selectTarget(content, ahead)!.action).toMatchObject({ kind: 'cease', reason: 'Your guns are firing' });
-    expect(playerFires(content, ahead)).toEqual([{ cue: 'combat.autocannon', perSecond: 2, slot: 'weapon-1', level: 1 }]);
+    // M7-COMBAT-OOMPH: with the gun's own fire voice.
+    expect(playerFires(content, ahead)).toEqual([{ cue: 'combat.autocannon', perSecond: 2, slot: 'weapon-1', level: 1, voice: 'combat.fire-autocannon' }]);
     // Well off the nose to starboard, where nothing of the hull is in the way, it swings round and fires (the owner,
     // 2026-12-05: guns swivel wherever they do not cross the ship); dead astern it never does.
     const wide = withTarget(pilot(content, 'hull.union.kestrel', { 'weapon-1': AC }), 100, -40);

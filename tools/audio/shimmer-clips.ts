@@ -17,7 +17,8 @@ import { mkdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { audioManifest } from '../../src/audio/manifest.ts';
 import type { CueDef, LoopSampleDef } from '../../src/audio/manifest.ts';
-import { bodyGate, nextVariant, renderCannonBody, variantSeed } from '../../src/audio/cannon-body.ts';
+import { bodyGate, nextVariant } from '../../src/audio/cannon-body.ts';
+import { bodySeed, bodyVariants, renderBody } from '../../src/audio/body-voice.ts';
 import { engineShimmer, shotLevel, weaponCue } from '../../src/audio/routing.ts';
 import { renderShimmer, renderShimmerLoop, shimmerGate } from '../../src/audio/shimmer.ts';
 
@@ -70,8 +71,8 @@ function playCue(t: Track, id: string, atSeconds: number, withShimmer: boolean, 
   if (c.body) {
     const gate = bodyGate((atSeconds - plays.bodyAt) * 1000);
     if (gate > 0) {
-      const variant = nextVariant(plays.bodyVariant, plays.bodyShots);
-      t.add(renderCannonBody(c.body.family, RATE, variantSeed(c.body.family, variant)), c.body.gain * level * gate * g, atSeconds + 0.005);
+      const variant = nextVariant(plays.bodyVariant, plays.bodyShots, bodyVariants(c.body.family));
+      t.add(renderBody(c.body.family, RATE, bodySeed(c.body.family, variant)), c.body.gain * level * gate * g, atSeconds + 0.005);
       plays.bodyAt = atSeconds;
       plays.bodyVariant = variant;
       plays.bodyShots++;

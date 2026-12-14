@@ -6,7 +6,8 @@ import { FADE_SECONDS, layerGains } from '../../audio/routing.ts';
 import { effectFiles, loopPosition, mapPosition, takeFor, takeLevel, themeTakes, wantedTake, type Take } from '../../audio/samples.ts';
 import { loopSource, playSample, seamCheck, startSampleLoop } from '../../audio/sample-voice.ts';
 import { playCue, playVoice, startLoop, type LoopHandle } from '../../audio/synth.ts';
-import { bodyGate, CANNON_VARIANTS, nextVariant, renderCannonBody, variantSeed, type CannonFamily } from '../../audio/cannon-body.ts';
+import { bodyGate, nextVariant } from '../../audio/cannon-body.ts';
+import { bodySeed, bodyVariants, renderBody, type BodyVoice } from '../../audio/body-voice.ts';
 import { renderShimmer, renderShimmerLoop, SHIMMER_LOOP_SECONDS, SHIMMER_LOOPS, SHIMMER_VOICES, shimmerGate, shimmerVariants, type ShimmerLoop, type ShimmerVoice } from '../../audio/shimmer.ts';
 import { SampleBank } from './sample-bank.ts';
 
@@ -205,30 +206,35 @@ export class WebAudioEngine {
     this.master.gain.setTargetAtTime(this.settings.muted ? 0 : 0.9, now, 0.05);
   }
 
-  /** Rendered low-end variants per gun family (M6-COMBAT-05), made on first use in this context. */
-  private readonly bodies = new Map<CannonFamily, AudioBuffer[]>();
+  /**
+   * Rendered voices (src/audio/body-voice.ts: a gun's low end since M6-COMBAT-05; fire, impact and incoming voices since
+   * M7-COMBAT-OOMPH), every variant, made once in this context (see warmShimmers, or on first use).
+   */
+  private readonly bodies = new Map<BodyVoice, AudioBuffer[]>();
   /** Per cue: when its body last played (context seconds), which variant, and how many shots so far. */
   private readonly bodyLast = new Map<string, { at: number; variant: number; shots: number }>();
 
-  /** A gun shot's synthesised low end under its sample (src/audio/cannon-body.ts): a seeded variant, thinned in rapid fire. */
-  private playBody(cueId: string, family: CannonFamily, gain: number): void {
+  /** A voice's rendered variants in this context (made once). */
+  private bodySet(voice: BodyVoice): AudioBuffer[] {
+    const ctx = this.ctx!;
+    let set = this.bodies.get(voice);
+    if (!set) {
+      set = Array.from({ length: bodyVariants(voice) }, (_, n) => toBuffer(ctx, renderBody(voice, ctx.sampleRate, bodySeed(voice, n))));
+      this.bodies.set(voice, set);
+    }
+    return set;
+  }
+
+  /** A cue's rendered voice (a gun's low end, fire voice or an impact): a seeded variant, thinned in rapid fire. */
+  private playBody(cueId: string, voice: BodyVoice, gain: number): void {
     if (!this.ctx || !this.groups) return;
     const ctx = this.ctx;
     const now = ctx.currentTime;
     const last = this.bodyLast.get(cueId) ?? { at: -Infinity, variant: 0, shots: 0 };
     const gate = bodyGate((now - last.at) * 1000);
     if (gate <= 0) return;
-    let set = this.bodies.get(family);
-    if (!set) {
-      set = Array.from({ length: CANNON_VARIANTS }, (_, n) => {
-        const data = renderCannonBody(family, ctx.sampleRate, variantSeed(family, n));
-        const buf = ctx.createBuffer(1, data.length, ctx.sampleRate);
-        buf.copyToChannel(data, 0);
-        return buf;
-      });
-      this.bodies.set(family, set);
-    }
-    const variant = nextVariant(last.variant, last.shots);
+    const set = this.bodySet(voice);
+    const variant = nextVariant(last.variant, last.shots, set.length);
     this.bodyLast.set(cueId, { at: now, variant, shots: last.shots + 1 });
     playSample(ctx, this.groups.effects, set[variant]!, gain * gate, now + 0.005);
   }
@@ -244,7 +250,9 @@ export class WebAudioEngine {
    * level the game already wants for it.
    */
   private warmShimmers(): void {
-    const jobs: (() => void)[] = [...SHIMMER_LOOPS.map((which) => () => this.startShimmerLoop(which)), ...SHIMMER_VOICES.map((voice) => () => void this.shimmerSet(voice))];
+    // The rendered voices the manifest plays (gun shots, impacts, hits taken) after the shimmers, so a fight's first hit never waits for one.
+    const voices = [...new Set(this.manifest.cues.flatMap((c) => (c.body ? [c.body.family] : [])))];
+    const jobs: (() => void)[] = [...SHIMMER_LOOPS.map((which) => () => this.startShimmerLoop(which)), ...SHIMMER_VOICES.map((voice) => () => void this.shimmerSet(voice)), ...voices.map((voice) => () => void this.bodySet(voice))];
     const next = (): void => {
       const job = jobs.shift();
       if (!job || !this.ctx) return;
@@ -716,8 +724,8 @@ export async function renderAll(manifest: AudioManifest, wantWav: boolean): Prom
       keep(`${cue.id}.shimmer`, cue.group, await s.startRendering());
     }
     if (cue.body) {
-      // The gun's low end (M6-COMBAT-05), its first variant, through the same chain.
-      const data = renderCannonBody(cue.body.family, rate, variantSeed(cue.body.family, 0));
+      // The cue's rendered voice (a gun's low end, fire voice, impact or hit taken), its first variant, through the same chain.
+      const data = renderBody(cue.body.family, rate, bodySeed(cue.body.family, 0));
       const b = new OfflineAudioContext(1, data.length + Math.ceil(0.05 * rate), rate);
       const buf = b.createBuffer(1, data.length, rate);
       buf.copyToChannel(data, 0);

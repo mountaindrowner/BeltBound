@@ -124,8 +124,9 @@ export function bodyGate(sinceMs: number): number {
   return 0.5 + ((sinceMs - 120) / 120) * 0.5;
 }
 
-/** Which variant plays next: a seeded walk that never repeats the previous one. */
-export function nextVariant(previous: number, shot: number): number {
-  const step = 1 + Math.floor(new SeededRandom(0xb0d7 + shot).nextFloat() * (CANNON_VARIANTS - 1));
-  return (previous + step) % CANNON_VARIANTS;
+/** Which variant plays next, of `count`: a seeded walk that never repeats the previous one. */
+export function nextVariant(previous: number, shot: number, count = CANNON_VARIANTS): number {
+  if (count <= 1) return 0;
+  const step = 1 + Math.floor(new SeededRandom(0xb0d7 + shot).nextFloat() * (count - 1));
+  return (previous + step) % count;
 }

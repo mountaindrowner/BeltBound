@@ -1,6 +1,6 @@
 import type { AimInput } from '../domain/aim.ts';
 import { audioManifest } from '../audio/manifest.ts';
-import { arcshellCues, arcshellReading, bossCharging, cueForEventIn, ENGAGED_CUE, extraCuesForEvent, jumpCue, levelForEvent, loopLevels, MIN_GAP_MS, nextMood, playerFires, QUIET_LOOPS, rockCues, systemCues, telegraphCue, wantedMood, type ArcshellReading, type Mood } from '../audio/routing.ts';
+import { admitVoice, arcshellCues, arcshellReading, bossCharging, combatLayers, cueForEventIn, ENGAGED_CUE, extraCuesForEvent, jumpCue, levelForEvent, levelJitter, loopLevels, MAX_VOICES, MIN_GAP_MS, nextMood, playerFires, QUIET_LOOPS, rockCues, systemCues, telegraphCue, wantedMood, type ArcshellReading, type Mood } from '../audio/routing.ts';
 import { NO_LOCATION_SOUND, stepLocationSound, type LocationSoundMemory } from '../application/ambience.ts';
 import type { Content } from '../domain/content-types.ts';
 import { SeededRandom } from '../domain/random.ts';
@@ -15,6 +15,10 @@ import type { WebAudioEngine } from '../platform/audio/web-audio-engine.ts';
  */
 export class AudioDirector {
   private readonly lastPlayed = new Map<string, number>();
+  /** When each voice-limited cue's recent plays started (M7-COMBAT-OOMPH `MAX_VOICES`). */
+  private readonly voiceStarts = new Map<string, readonly number[]>();
+  /** The small level variation of gun shots and hit layers (M7-COMBAT-OOMPH): seeded, never `Math.random`. */
+  private readonly jitterRng = new SeededRandom(51515);
   private mood: { mood: Mood; pending: Mood | null; since: number } = { mood: 'explore', pending: null, since: 0 };
   private lastHitTick = -1_000_000;
   /** Each gun's next audible shot, by slot: every fitted weapon keeps its own cadence. */
@@ -44,6 +48,9 @@ export class AudioDirector {
     const t = this.now();
     const gap = MIN_GAP_MS[id] ?? 30;
     if (t - (this.lastPlayed.get(id) ?? -Infinity) < gap) return;
+    const voices = admitVoice(this.voiceStarts.get(id) ?? [], t, MAX_VOICES[id]);
+    if (!voices.admit) return;
+    if (MAX_VOICES[id] !== undefined) this.voiceStarts.set(id, voices.starts);
     this.lastPlayed.set(id, t);
     this.engine.play(id, level);
     this.played(id);
@@ -64,9 +71,13 @@ export class AudioDirector {
         this.cue('combat.enemy-fire');
       }
       const id = cueForEventIn(this.content, state, e);
-      if (id) this.cue(id, levelForEvent(e));
+      // A hit's surface (M7-COMBAT-OOMPH) varies a little play by play, like the layers over it.
+      if (id) this.cue(id, levelForEvent(e) * (e.type === 'HostileHit' ? levelJitter(this.jitterRng.nextFloat()) : 1));
       for (const extra of extraCuesForEvent(e)) this.cue(extra);
     }
+    // M7-COMBAT-OOMPH: every hit on a hostile heard by the gun that made it and its size, the hits you take by what fired
+    // them, your racks' launch voice; each play a little louder or softer than the last.
+    for (const layer of combatLayers(this.content, state, events)) this.cue(layer.cue, layer.level * levelJitter(this.jitterRng.nextFloat()));
     // Rocks crack along their seams and break at the end (M7-PHYS-01-ROCKS), on the frame the scene draws it.
     for (const id of rockCues(this.content, state, events)) this.cue(id);
   }
@@ -104,7 +115,10 @@ export class AudioDirector {
     this.arcshellBefore = arcshellNow;
     for (const fire of paused ? [] : playerFires(this.content, state, aim)) {
       if (t < (this.nextShotAt.get(fire.slot) ?? 0)) continue;
-      this.engine.play(fire.cue, fire.level);
+      // The recorded shot and, since M7-COMBAT-OOMPH, the gun's own fire voice, together and a little varied per shot.
+      const level = fire.level * levelJitter(this.jitterRng.nextFloat());
+      this.engine.play(fire.cue, level);
+      if (fire.voice) this.engine.play(fire.voice, level);
       this.nextShotAt.set(fire.slot, t + 1000 / fire.perSecond);
     }
     const system = this.content.sectors.get(state.sectorId)!.system;
