@@ -12,6 +12,7 @@ The owner's worldbuilding package of 2026-12-12 ("the Living World Bible 2.0 rep
 | `AMBIENCE_FORMAT.md` | The ambient content format every place shares (`content/ambience.json`): overheard talk, notices, radio, signature sound; validation, picking rules, the Ambient chatter setting and the spoiler term list. |
 | `CAMPAIGN_MAP.md` | The plan laid on the real missions and sectors: clue placement per chapter, location cards still to write, order of work. |
 | `pilots/` | The three environmental pilots (Dock Nine, Cinder, the Broken Armada): their location cards, lines and acceptance results. `dock-nine.md` (M7-WORLD-02, with clue M1), `cinder.md` (M7-WORLD-03, with clue M2) and `broken-armada.md` (M7-WORLD-04, with clue M3) are written. |
+| `places/` | Phase D location cards, one per place, on the pilots' format. Kepler (M7-WORLD-06): `narrow-crossing.md`, `helix-gate.md`, `ore-crown.md` (with clue M4). Other batches add their own. |
 
 ## Order of work (World Bible 7.3)
 

@@ -1,7 +1,7 @@
 import type { Content } from '../domain/content-types.ts';
 import { INTRO_BEATS } from '../render/intro-script.ts';
 import { fillBark, PIP_BARKS, type BarkMoment } from './combat-barks.ts';
-import { ARMADA_CLUE, CALIBRATION, CHORD_NEWS, CINDER_CLUE, EDGE_RECALL, EDGE_WARNING, HOLLOW_CLUE, TUTORIAL_REPLAY_DONE } from './event-news.ts';
+import { ARMADA_CLUE, CALIBRATION, CHORD_NEWS, CINDER_CLUE, CROWN_CLUE, EDGE_RECALL, EDGE_WARNING, HOLLOW_CLUE, TUTORIAL_REPLAY_DONE } from './event-news.ts';
 import { SIM_PIP } from './sim-view.ts';
 import { withControlSide, CONTROL_SIDE_PLACEHOLDER } from './selectors.ts';
 import { plainText } from './text-layout.ts';
@@ -126,6 +126,9 @@ export function pipLines(content: Content): readonly PipLine[] {
   add('pipnews.cinder-clue', 'news', 'src/application/event-news.ts CINDER_CLUE.pip', CINDER_CLUE.pip);
   // Clue M3 at the Ninth Hour (M7-WORLD-04).
   add('pipnews.armada-clue', 'news', 'src/application/event-news.ts ARMADA_CLUE.text', ARMADA_CLUE.text);
+  // Clue M4 at Ore Crown (M7-WORLD-06): read at the survey camp, or from Banda's copy as the deed is registered.
+  add('pipnews.crown-clue', 'news', 'src/application/event-news.ts CROWN_CLUE.camp', CROWN_CLUE.camp);
+  add('pipnews.crown-clue-file', 'news', 'src/application/event-news.ts CROWN_CLUE.file', CROWN_CLUE.file);
   // The Quor chord field (M7-ALIEN-01): the first node, and the seam under the standing node.
   add('pipnews.chord-first-node', 'news', 'src/application/event-news.ts CHORD_NEWS.firstNode', CHORD_NEWS.firstNode);
   add('pipnews.chord-seam', 'news', 'src/application/event-news.ts CHORD_NEWS.seam', CHORD_NEWS.seam);

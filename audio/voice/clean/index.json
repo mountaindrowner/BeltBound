@@ -11498,6 +11498,40 @@
    "sha256": "0cc27063674c57ee18abe89228087a02f88eaf14c4b0c1a94d402cd45a5cfbf3"
   },
   {
+   "id": "pipnews.crown-clue",
+   "file": "pipnews.crown-clue.mp3",
+   "preset": "intercom",
+   "speaker": "pip",
+   "recipe": "52eace18d28d020aacbe3a42155fa409d0a329cee58c414715cba897775adf37",
+   "engines": [
+    "kokoro:am_puck*0.6+am_michael*0.4@1.02"
+   ],
+   "gainDb": 13.23,
+   "seconds": 26.99,
+   "peakDb": -2.1,
+   "lufs": -17.94,
+   "truePeakDb": -2.06,
+   "bytes": 162480,
+   "sha256": "d0003969d0f46aeac267c5a877f9a81cdfdea34f4097fc2660b656104a16b2cb"
+  },
+  {
+   "id": "pipnews.crown-clue-file",
+   "file": "pipnews.crown-clue-file.mp3",
+   "preset": "intercom",
+   "speaker": "pip",
+   "recipe": "c309ec7e95a82a6ad92d878a90792c6d779f9a8f2c1e9ffb3e05b028ab3cc62a",
+   "engines": [
+    "kokoro:am_puck*0.6+am_michael*0.4@1.02"
+   ],
+   "gainDb": 17.88,
+   "seconds": 27.515,
+   "peakDb": -2.25,
+   "lufs": -18.15,
+   "truePeakDb": -2.19,
+   "bytes": 165648,
+   "sha256": "d002f26b08cc87376467cb4ec2eaeda6f4521329a6318f67db894ec644730aa9"
+  },
+  {
    "id": "pipnews.distress-announce",
    "file": "pipnews.distress-announce.mp3",
    "preset": "intercom",

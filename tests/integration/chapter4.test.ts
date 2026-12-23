@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
+import { CROWN_CLUE, EventNews } from '../../src/application/event-news.ts';
 import { missionMarkers } from '../../src/application/navigation.ts';
 import { decodeSave, encodeSave } from '../../src/application/save-codec.ts';
+import { plainText } from '../../src/application/text-layout.ts';
 import { selectDialogue, selectHud, selectJournal, selectTarget, selectTransmissionLog } from '../../src/application/selectors.ts';
 import { bundledContent } from '../../src/content/bundled.ts';
 import { loadContent } from '../../src/content/load.ts';
@@ -258,6 +260,10 @@ function register(state: GameState): { s: GameState; events: GameEvent[] } {
   const r = applyCommand(content, s, cmd({ type: 'ResolveChoice', dialogue: 'dialogue.banda.crown-watch', node: 'register', choice: 'register' }));
   if (!r.ok) throw new Error(r.detail);
   expect(r.value.events).toContainEqual({ type: 'MissionCompleted', mission: DISPUTE });
+  // Clue M4 (M7-WORLD-06): from Banda's copy of the camp log, unless the camp itself was recovered during 4.1.
+  const clue = new EventNews(content).read(r.value.state, r.value.events, false).filter((n) => n.short === CROWN_CLUE.short);
+  if (s.flags[`salvaged.${CROWN_CLUE.landmark}`] === true) expect(clue).toEqual([]);
+  else expect(clue.map((n) => [n.text, n.pip, n.category, n.delayMs])).toEqual([[plainText(CROWN_CLUE.file), true, 'discovery', CROWN_CLUE.fileDelayMs]]);
   expect(r.value.events).toContainEqual({ type: 'ClaimSlotsRaised', slots: 2 });
   s = say(r.value.state, 'bye');
   expect(s.credits).toBe(credits + 6000);
@@ -368,7 +374,13 @@ describe('chapter 4.1, Ore Crown Dispute', () => {
     const camp = landmark(CROWN, 'landmark.surveyors-camp');
     s = at(s, camp.x - camp.collisionRadius - 100, camp.y);
     s = flyTo(content, s, camp.x, camp.y, camp.collisionRadius + 50);
-    s = must(content, s, { type: 'Salvage', landmark: camp.id });
+    const salvaged = applyCommand(content, s, cmd({ type: 'Salvage', landmark: camp.id }));
+    if (!salvaged.ok) throw new Error(salvaged.detail);
+    s = salvaged.value.state;
+    // Clue M4 where the log is recovered, after the objective's own news; registration then says nothing more.
+    const told = new EventNews(content).read(s, salvaged.value.events, false);
+    expect(told.filter((n) => n.short === CROWN_CLUE.short).map((n) => n.text)).toEqual([plainText(CROWN_CLUE.camp)]);
+    expect(told.at(-1)!.text).toBe(plainText(CROWN_CLUE.camp));
     expect(nextObjective(content, s, DISPUTE)!.id).toBe('ruling');
     const klykk = s.reputation[KLYKK] ?? 0;
     s = talk(s, zekk, ['swear', 'swear']);

@@ -1699,3 +1699,16 @@ Owner approved "combat cleanup" (2026-12-23): the open items of M7-COMBAT-OOMPH 
 - **Volley release** (`volleyLayers`, `volley-<family>` voices in `src/audio/weapon-voice.ts`): the lead gun (heaviest family first: railgun, plasma, missile, autocannon, ion, pulse) plays its recorded shot and its release voice, a second family its own at the second-impact level; an early volley at 0.85. The release voice is the fire voice at Heavy-Duty pitch and weight plus a 320 ms tail (sub drop and brown rumble after the shot's peak; a hull ring for the autocannon, railgun and rack), capped at the 800 ms voice limit; one at a time, 300 ms apart. A tap plays the gun's fire voice. `VolleyFired` no longer maps to a cue.
 - **Near miss:** rendered offline by a port of `src/audio/synth.ts` in `tools/audio/polish-clips.ts` (RBJ biquads for the Web Audio filters), so it is an approximation of the browser's render.
 - **Test expectation changed (not weakened):** the M7-COMBAT-OOMPH "one cue per rendered voice" count now excludes the `combat.hostile-*` cues, which replay existing voices and are checked in `tests/unit/combat-polish-audio.test.ts`.
+
+## 2026-12-23 — M7-WORLD-06 (Kepler batch): Kepler's living world and clue M4
+
+Owner approved "living world phase D, the rest of the Reach in batches, plus the chapter 4 to 6 clues" (2026-12-23). This batch: Narrow Crossing and Crossing Customs, Helix Gate, Ore Crown and Crown Watch, and clue M4. Lead's choices, built; the owner may overrule:
+
+- **M4's place:** the old survey camp (`landmark.surveyors-camp`), salvaged while 4.1 is under way; PIP reads its work log. **Fallback:** the `register` stage of 4.1 (every route passes it once), from the copy in Banda's deed file, when the camp was not salvaged. Once a save, derived from the existing `salvaged.` flag and 4.1 being active; no new state, save schema stays 37.
+- **M4's words:** three plans for the same Meridian ring (the Gate of Record): the Union's public works, Helix's licensed network, the defunct third filer's salvage; then Helix asks for the Ninth Hour handshake log's timestamps (the "factions take notice, sparingly" beat, once). Voiced with the local Kokoro pipeline as M1 to M3 (two clips, one per reading).
+- **Helix Gate's drafted board hails wired as text** on all twelve berths, the draft's words with a "Berth board: " label; a printed board is never voiced.
+- **Kade's costly agreement:** no scene changed. The existing scenes already have Kade keep his word on every route; the world notices it after `crown.secure` (a Crown Watch exchange, a Helix Security radio line).
+- **No new landmarks** in Kepler (18 already charted); no new art, no PixelLab, no paid service.
+- **Narrow Crossing's radio is paced quieter** (`radioPace` 2: two thirds of chances silent); Helix Gate and Ore Crown keep the default.
+- **Test changed (not weakened):** `tests/unit/ambience.test.ts` asserted Crown Watch has no board; Crown Watch now has one, so the same "no board where a station has no ambience" check runs on Crown Watch with its entries taken out of the content.
+

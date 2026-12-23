@@ -1146,6 +1146,17 @@ Whisper base.en (`tools/voice/asr-check.py`): `pipnews.armada-clue` 4.8% ("digit
 |---|---|---|---|---|---|---|---|
 | `pipnews.armada-clue` | PIP | intercom | 29.79 s | 175 KB | -18.24 | -2.69 | `1ffb7efb5b8a` (new) |
 
+## The Ore Crown clue (M7-WORLD-06; 2 clips new, 321 KB, 54.5 s)
+
+PIP's news line for clue M4, in its two readings: at the old survey camp during 4.1 (`CROWN_CLUE.camp`), or from Banda's copy as the deed is registered (`CROWN_CLUE.file`), in `src/application/event-news.ts`; pass record `narrative/passes/2026-12-23-world-06-words.md`. Rendered offline with the same tool, model and cast as above (`node tools/voice/pip-lines.ts`, then `node tools/voice/render.ts --stale`; Kokoro-82M ONNX, PIP's cast voice, intercom chain); no cast or pronunciation change, no network voice service. A first, longer draft rendered past the 30 s clip limit and was cut down before these clips (same lines, fewer words).
+
+Whisper base.en (`tools/voice/asr-check.py`): `pipnews.crown-clue` 11.1% ("Gate of Record" heard once as "gate of rekta", "Helix Gate" as "keg's gate", "three plans" as "for the plans", "our" as "a"); `pipnews.crown-clue-file` 7.3% ("Banda's deed" heard as "Bandazdeed", "covers" as "come in"). The `…` after "Separately" is rendered as a pause. Nobody has listened: candidate.
+
+| Clip | Speaker | Preset | Length | Size | LUFS | True peak dBTP | SHA-256 (first 12) |
+|---|---|---|---|---|---|---|---|
+| `pipnews.crown-clue` | PIP | intercom | 26.99 s | 159 KB | -17.9 | -2.1 | `d0003969d0f4` (new) |
+| `pipnews.crown-clue-file` | PIP | intercom | 27.52 s | 162 KB | -18.1 | -2.2 | `d002f26b08cc` (new) |
+
 ## Checks
 
 - Whisper base.en (ONNX, QA only; `tools/voice/asr-check.py`) transcribed a round-robin sample of 72 clips across all 22 named speakers: median word error 6.7%, mean 8.6% (11.9% counting one recogniser loop on an Auntie Ool clip whose words are there when transcribed in halves). Two Auntie Ool clips were re-rolled and her extra pitch wander removed after this check. Full transcripts: `docs/testing/evidence/m5-voice-03/asr.md`.

@@ -226,7 +226,9 @@ describe('the port board', () => {
     expect(talk.fewer).toBeLessThan(150);
     expect(talk.fewer).toBeGreaterThan(50);
     expect(selectPortBoard(content, at(10), NO_AMBIENCE, new SeededRandom(1), 'normal').board).toBeNull();
-    expect(selectPortBoard(content, docked(10, { dockedAt: 'station.kepler.crown-watch' }), NO_AMBIENCE, new SeededRandom(1), 'normal').board).toBeNull();
+    // A station with no ambience of its own: Crown Watch with its entries (M7-WORLD-06) taken out of the content.
+    const bare = loadContent({ ...raw, ambience: { ...file, entries: file.entries.filter((e) => e['location'] !== 'station.kepler.crown-watch') } });
+    expect(selectPortBoard(bare, docked(10, { dockedAt: 'station.kepler.crown-watch' }), NO_AMBIENCE, new SeededRandom(1), 'normal').board).toBeNull();
   });
 });
 

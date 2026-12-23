@@ -2,6 +2,34 @@
 
 **Phase:** M4 well under way: chapters 1–5 of the campaign and six systems (Anchor, Cinder, the Drift, Kepler, Pale, Nacre) are built, with chapter 6's mechanics (fauna, the Glassmother, the Silent Vault) ready for its missions, with several claims, chapter 4's set pieces and combat depth (damage types, shields, armour, heat, subsystems, missiles, a 42-module catalogue) (M4-01, M4-02, M4-06…M4-09, M4-13); chapters 1–3 are played by touch in the e2e (M4-05, M4-10). M5 presentation done (title and story intro, PixelLab portraits for every speaker and the title key art, PixelLab music and sound effects with the synthesis as fallback, PIP's coached tutorial, living planets). M3 complete in engineering; quality passes under way (sound, game feel and a balance harness done; balance tuning awaits an owner decision). Every M3 engineering item on the masterplan list is built (two systems, salvage, boarding and capture, contracts, faction standing, active scanning, fleet orders, the language prototype). The M3 gate (masterplan: capture and recover, multiple career paths, saves at boundaries, two systems tested) needs human play, which has not happened. **All M2 engineering tickets are done**; the M2 gate (a 1–2 hour slice played by real people on real devices) is **not passed** because **no human has played any build**. The M0/M1 gates that need people and devices also remain open.
 
+## 2026-12-23 — M7-WORLD-06 (Kepler batch): Narrow Crossing, Helix Gate and Ore Crown come alive; clue M4 (candidate)
+
+Owner approved "living world phase D, the rest of the Reach in batches, plus the chapter 4 to 6 clues" (2026-12-23). This is the Kepler and chapter 4 batch. Branch `m7-world-06` from the session branch (75861c0); not merged, no Play build. Additive only: no mission, objective, reward, economy, route, encounter or save change (the save schema stays 37). Decisions in DECISIONS 2026-12-23.
+
+- **Three places, on the pilots' system** (cards in `docs/design/living-world/places/`, words in `narrative/passes/2026-12-23-world-06-words.md`). All lines are chapter 4 and on, public, text only:
+  - **Crossing Customs and Narrow Crossing:** 4 notices, 8 overheard exchanges, 5 radio lines. Heirloom sigils filed as household enchantment, the old form on a bigger screen, a toll pylon still billing a convoy of nine. The radio is paced quieter than a hub. Variants: the ceasefire route's amendment, the convoy stamp during the supply contract, the pickets gone after the Crown.
+  - **Helix Gate:** the drafted berth board hails wired as text on all twelve berths (the M7-STATION-04 draft's words, with a "Berth board: " label), plus 4 notices, 5 exchanges and 5 radio lines. Variants: the Gate of Record "dark, and writing" after the Armada; questions about the Leviathan and scheduled Crown traffic after the Crown.
+  - **Crown Watch and Ore Crown:** 7 notices, 10 exchanges, 5 radio lines that follow the chapter: layered claim stamps and empty shelves during the dispute, settled stamps and "so who is hiring?" after registration, full shelves after the supply line, Kade's toll on the commons, then "He keeps his word. Even the expensive ones." on every route. No scene was changed.
+  - **Sound:** a pool per sector, nine new synthesized cues (Customs sparse, Helix Gate the busiest, Ore Crown the sparest: the Crown's three-note ring and a beacon pip).
+  - **No new landmarks** (Kepler charts 18 already).
+- **Clue M4** (`CROWN_CLUE`, PROPOSED in the canon ledger). PIP reads the old survey camp's work log: three plans for the same Meridian ring (the Union's public works, Helix's licensed network, a defunct company's salvage), "One ring. Three plans. None carried out." Then Helix asks for the Ninth Hour handshake log's timestamps.
+  - **Where:** salvaging the camp while 4.1 is under way (optional on three routes, part of the arbiter's).
+  - **Fallback:** if the camp was not salvaged, registering the deed (every route passes it once) reads it from the copy in Banda's file.
+  - **Once a save,** worked out from the state alone. In the message log (Discovery).
+  - **Voiced:** offline with the repo's local Kokoro pipeline, as M1 to M3. Two clips, 27.0 and 27.5 s; Whisper word error 11.1% and 7.3%.
+- **Evidence:** `docs/testing/evidence/m7-world-06/` (`node tools/qa/m7-world-06-capture.ts`, phone 844x390 and PC 1280x720). The Helix Gate hail toast while docking at Slot S5 and the board docked, an Ore Crown radio caption, the M4 toast and the clue in Journal > Messages; the nine cues as WAVs. Every capture check passed, with no page errors; the screenshots were looked at.
+
+### Verified
+- New `tests/integration/kepler-life.test.ts` (11): one contiguous block, counts per place, gates per variant, boards that only show their own station over many visits and states, radio per sector and the Crossing's quieter pace, the pools, every Helix Gate hail once a visit. For M4: the camp reading, the fallback, once a save across save and load, nothing for other landmarks, stages or missions, and the clips present. `tests/integration/chapter4.test.ts` now checks M4 on every 4.1 route (fallback on work, buy and standing; the camp on the arbiter's).
+- Tests changed, none weakened. `tests/unit/ambience.test.ts`: the "no board without ambience" check now runs on Crown Watch with its entries taken out. `tests/integration/helix-gate-port.test.ts`: `hail: null` became the exact wired hail per berth. `tests/unit/pip-voice.test.ts`: the news count gains the two M4 lines. The spoiler test is unchanged and passes.
+- `npm run build` passed.
+- `npm run check`: repo, typecheck, lint, content and art compile passed. Tests: 2354 of 2368 passed under heavy machine load (load average about 15 on 4 cores, other agents running). One failure was real (the Helix Gate port test's `hail: null`), fixed and passing (14 of 14). The other 13 were timeouts in 11 files: chapter 2's recon route, chapter 5 (2), docking, hangar, random encounters, rock saves, art pipeline, magitech r2, rock break, ship fx and ship life (2). Those 11 files rerun alone, one at a time: 223 of 223 passed.
+
+### Not verified
+- No human play, listening or phone. Nobody has listened to the M4 clips or the nine cues.
+- All words are candidate until the owner reads them; the Helix Gate hails were wired before his sign-off, as the task put existing drafts first.
+- Edge: an old save that salvaged the camp on an earlier build and has not yet registered the deed never hears M4 (like M2's old-save edge).
+
 ## 2026-12-23 — Combat cleanup merged (M7-COMBAT-FIXES and M7-COMBAT-POLISH); Play build v81, on itch
 
 - Merged both cleanup branches on the session branch (fixes fast-forwarded; `m7-combat-polish-2` merged, doc conflicts kept both sides).
