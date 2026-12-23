@@ -1,0 +1,73 @@
+== phone-844x390
+PASS phone-844x390: DOCK offered beside Dock Nine (DOCK)
+PASS phone-844x390: no scene before 8.3 completes
+PASS phone-844x390: docking completed 8.3 and the scene opened on MissionCompleted
+PASS phone-844x390: the scene opens on the first rock
+PASS phone-844x390: the rock card draws the rock, the beacon and the five buildings (7 sprites)
+PASS phone-844x390: PIP's line shows over the rock
+PASS phone-844x390: the rock card fits the screen
+PASS phone-844x390: with motion on, the sky drifts and the rock bobs (fn-drift, fn-bob)
+PASS phone-844x390: Next shows the fleet
+  fleet: Kestrel, Long Promise, Old Faithful, Second Opinion, Pin
+PASS phone-844x390: five ships, the flown one first, then the capital
+PASS phone-844x390: the fleet card fits the screen
+PASS phone-844x390: Next shows the numbers
+PASS phone-844x390: Back to the Reach has the default focus (finale-back)
+PASS phone-844x390: Skip gives way to Back to the Reach on the numbers
+  numbers: Credits: 184,250 Cr | Ships: 5 (1 capital) | Claims: 1 (1 built on) | Buildings: 5 | Missions: 20 | Places charted: 25 | Codex entries: 36
+PASS phone-844x390: the numbers come from the save
+PASS phone-844x390: the numbers card fits the screen
+PASS phone-844x390: Hear Mara plays her retrospective
+PASS phone-844x390: her first line is the opening
+PASS phone-844x390: Mara's card fits the screen
+PASS phone-844x390: Next moves to her next line for this save (crown-hold)
+PASS phone-844x390: Skip leaves Mara for the numbers
+PASS phone-844x390: the state is the same before and after every tap in the scene
+PASS phone-844x390: Back to the Reach closes the scene
+PASS phone-844x390: the game runs on, docked at Dock Nine (tick 189 to 225)
+PASS phone-844x390: no Story tab in the Journal before 8.3
+PASS phone-844x390: Reduce motion is on
+PASS phone-844x390: the Journal has a Story tab after 8.3
+PASS phone-844x390: Watch again replays the scene
+PASS phone-844x390: under Reduce motion nothing animates
+PASS phone-844x390: Back to the Reach returns to the Journal
+PASS phone-844x390: the replay changed nothing
+PASS phone-844x390: no page errors
+  missing voice clips for the test lines (expected until T6 renders them): none requested
+== pc-1280x720
+PASS pc-1280x720: DOCK offered beside Dock Nine (DOCK)
+PASS pc-1280x720: no scene before 8.3 completes
+PASS pc-1280x720: docking completed 8.3 and the scene opened on MissionCompleted
+PASS pc-1280x720: the scene opens on the first rock
+PASS pc-1280x720: the rock card draws the rock, the beacon and the five buildings (7 sprites)
+PASS pc-1280x720: PIP's line shows over the rock
+PASS pc-1280x720: the rock card fits the screen
+PASS pc-1280x720: with motion on, the sky drifts and the rock bobs (fn-drift, fn-bob)
+PASS pc-1280x720: Next shows the fleet
+  fleet: Kestrel, Long Promise, Old Faithful, Second Opinion, Pin
+PASS pc-1280x720: five ships, the flown one first, then the capital
+PASS pc-1280x720: the fleet card fits the screen
+PASS pc-1280x720: Next shows the numbers
+PASS pc-1280x720: Back to the Reach has the default focus (finale-back)
+PASS pc-1280x720: Skip gives way to Back to the Reach on the numbers
+  numbers: Credits: 184,250 Cr | Ships: 5 (1 capital) | Claims: 1 (1 built on) | Buildings: 5 | Missions: 20 | Places charted: 25 | Codex entries: 36
+PASS pc-1280x720: the numbers come from the save
+PASS pc-1280x720: the numbers card fits the screen
+PASS pc-1280x720: Hear Mara plays her retrospective
+PASS pc-1280x720: her first line is the opening
+PASS pc-1280x720: Mara's card fits the screen
+PASS pc-1280x720: Next moves to her next line for this save (crown-hold)
+PASS pc-1280x720: Skip leaves Mara for the numbers
+PASS pc-1280x720: the state is the same before and after every tap in the scene
+PASS pc-1280x720: Back to the Reach closes the scene
+PASS pc-1280x720: the game runs on, docked at Dock Nine (tick 191 to 229)
+PASS pc-1280x720: no Story tab in the Journal before 8.3
+PASS pc-1280x720: Reduce motion is on
+PASS pc-1280x720: the Journal has a Story tab after 8.3
+PASS pc-1280x720: Watch again replays the scene
+PASS pc-1280x720: under Reduce motion nothing animates
+PASS pc-1280x720: Back to the Reach returns to the Journal
+PASS pc-1280x720: the replay changed nothing
+PASS pc-1280x720: no page errors
+  missing voice clips for the test lines (expected until T6 renders them): none requested
+ALL PASS

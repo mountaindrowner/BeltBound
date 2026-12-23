@@ -9,6 +9,7 @@ import { plainText } from '../application/text-layout.ts';
 import { h } from './dom.ts';
 import { drawSprite, drawSpriteScaled, hasSprite, type PictureMagic } from './icons.ts';
 import { drawReach, drawSector, drawSystem, ROCK_COLOUR } from './map-draw.ts';
+import { finaleStoryPage, finaleStoryTab } from './finale.ts';
 import type { Open, PanelHost } from './panels.ts';
 import { pilotEditor, pilotFace } from './pilot.ts';
 import { glyphText, itemPicture, platePicture } from './art-pictures.ts';
@@ -51,6 +52,8 @@ export function hubTabs(host: PanelHost, o: HubOpen): TabItem[] {
       { id: 'btn-lessons', icon: 'lesson', label: 'Lessons', selected: o.sub === 'lessons', onClick: sub('lessons') },
       { id: 'btn-messages', icon: 'comms', label: 'Comms', selected: o.sub === 'comms', onClick: sub('comms'), aria: comms > 0 ? `Comms (${comms})` : 'Comms' },
       { id: 'journal-tab-messages', icon: 'journal', label: 'Messages', selected: o.sub === 'messages', onClick: sub('messages'), aria: messages > 0 ? `Messages (${messages})` : 'Messages' },
+      // Story (M8-FINALE-UI): the final scene to watch again, once 8.3 is complete.
+      ...[finaleStoryTab(host, o)].filter((t): t is TabItem => t !== null),
     ];
   }
   if (o.tab === 'map') {
@@ -76,7 +79,7 @@ export function hubTabs(host: PanelHost, o: HubOpen): TabItem[] {
 export function hubBody(host: PanelHost, o: HubOpen): { body: HTMLElement; chips?: HTMLElement[] } {
   switch (o.tab) {
     case 'journal':
-      return { body: o.sub === 'lessons' ? lessonsPage(host) : o.sub === 'comms' ? commsPage(host) : o.sub === 'messages' ? messagesPage(host) : journalPage(host) };
+      return { body: o.sub === 'lessons' ? lessonsPage(host) : o.sub === 'comms' ? commsPage(host) : o.sub === 'messages' ? messagesPage(host) : o.sub === 'story' ? finaleStoryPage(host) : journalPage(host) };
     case 'map':
       return { body: mapPage(host, o.sub as 'sector' | 'system' | 'reach') };
     case 'ship':

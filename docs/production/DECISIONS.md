@@ -1830,3 +1830,25 @@ Owner, 2026-12-23: "keep going, finish it". The plan is `docs/design/campaign-ch
   1. the collapse cause in chapter 7 and the ancestry proof in chapter 8, as written (yes);
   2. Archivist-7 code-drawn with a local voice and a card first (yes);
   3. the endings' sizes (yes, tune after a play).
+
+## 2026-12-23 — M8-FINALE-UI (T5): the final scene (agent's choices, owner may overrule)
+
+Owner, 2026-12-23: "keep going, finish it". Ticket T5 of `docs/design/campaign-ch7-8-2026-12.md` (§4.3). Choices where the plan was silent:
+
+| # | Choice | Alternative |
+|---|---|---|
+| F1 | Three cards (rock, fleet, numbers); the first two move on after 8 s or on Next; the numbers wait. Hear Mara and Back to the Reach sit on the numbers, Back to the Reach with the default focus | one long scrolling page; a timed reel with no waiting card |
+| F2 | Skip goes to the numbers (and out of Mara), not straight back to the game, so the player always sees Back to the Reach and the choice to hear Mara; Escape skips, then closes | Skip closes the scene at once |
+| F3 | Reduce motion keeps the same steps and timings and only stops the drift, bob, slide and fade | no auto-advance under Reduce motion |
+| F4 | `finaleStats` takes the game content as well as the state (`finaleStats(content, state)`): capitals need the hull classes and codex entries need the catalogue | read everything from the state alone (not possible) |
+| F5 | Codex entries counted: creatures scanned, peoples met, rocks read, ships known; languages and factions are always listed, so they are not counted. Places charted: every `seen.*` flag. Colonies: claims with a building standing | count the codex tabs as shown; count only landmarks |
+| F6 | The fleet row draws every ship at the same whole device-pixel scale, so sizes compare (a capital dwarfs a Kestrel); it scrolls sideways when long | each ship scaled to its own box (would need fractional scaling) |
+| F7 | `content/finale.json` also holds PIP's line over the rock and the ending sentences (all null now), so every word of the scene comes from content; the UI keeps only its button and heading labels | words in code |
+| F8 | Retrospective conditions are `requires` (all set) and `unless` (none set), drawn only from the slot's flags in the plan's table; the opening and closing take none and both must exist once any line does; voice ids must be exactly `finale.mara-<id>` | free flag conditions (a typo would hide a line) |
+| F9 | The ending is read from the `ending.*` flags in `src/application/finale.ts` (`finaleEnding`) until T1's `endingOf` (`src/domain/endings.ts`) merges; T6 switches it | wait for T1 |
+| F10 | The replay entry is a Journal tab, Story, shown only once 8.3 is complete, with one row and Watch again; the overlay is reached through a module hook set by `installFinale` (no new field on the menu settings) | a row in Missions' DONE list; a new menu action through `src/ui/panels.ts` |
+| F11 | Mara's portrait is still in the retrospective (her talk frames are not cycled) | the speaking portrait from the dialogue panel |
+| F12 | The capture swaps in a stand-in 8.3 and test words in the browser only (Vite dev server, routed modules); the test words are the plan's quoted lines (PIP's, Mara's opening and closing) and lines that say they are tests | wait for T6 to capture |
+
+Placeholder labels (narrative-writing skill, UI chrome, no em dashes): Next, Skip, Hear Mara, Back to the Reach, The fleet, Story, Watch again; stat labels Credits, Ships, Claims, Buildings, Missions, Places charted, Codex entries. No dialogue, PIP or Mara words were written.
+
