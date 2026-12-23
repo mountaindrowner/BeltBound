@@ -1816,3 +1816,42 @@ Owner, 2026-12-23: "keep going, finish it". The plan is `docs/design/campaign-ch
   1. the collapse cause in chapter 7 and the ancestry proof in chapter 8, as written (yes);
   2. Archivist-7 code-drawn with a local voice and a card first (yes);
   3. the endings' sizes (yes, tune after a play).
+
+## 2026-12-23 — M8-WORDS: the words for chapters 7 and 8 (T4), departures from the plan
+
+Owner, 2026-12-23: "keep going, finish it". Words in `narrative/passes/2026-12-23-campaign-ch7-8-words.md`, candidate;
+the Archivist-7 card in `narrative/style/character-voices.md` goes to the owner before any of its lines are wired.
+Taken where the plan was silent or could not be built as written; the owner can overrule any.
+
+- **Two new flags for T6** (plan §5.1 allows a ticket to add an id if it records it and tells the lead):
+  - `war.pledged`, set by each of the four pledge choices beside `pledge.<side>`;
+  - `siege.standoff-over`, set by the 7.3 `standoff` stage's own effects.
+  
+  Why: the loader allows 8 entries a dialogue, one flag each and no negation. Without them Zekk's dialogue needs 14
+  entries and Ivo's 10. Neither changes an objective, reward or route.
+- **Entries over the plan's estimate:** Zekk's and Ivo's dialogues use all 8; the decision dialogue has four layout and
+  four choose nodes with identical text, because the license choice adds +10 with the pledged side and a requirement
+  cannot be negated. Each node keeps its own clip id; T6 may render one take and copy it.
+- **Mara's retrospective has 10 slots, not "5–7 lines":** the plan's combined slots (the war: `pledge.*` and
+  `siege.by-*`; the Heart: `guardian.*` and `affinity.*`) cannot be one line each with one flag per line, so each is
+  split. The owner can drop the two added slots to get back to the plan's 8.
+- **Proposed ids:** `GUARDIAN_NEWS` (`pipnews.heart-guardian`), PIP's "same words on both routes" as the Guardian's
+  stage closes (plan §2.5 named no constant); `finale.pip-first-asteroid` for PIP's finale line; relay phase ids
+  `pulse` and `second-pulse`; objective ids where the plan named none.
+- **Words fitted to the data:** the war chest's coils are "arc coils" (`resource.shield-coil` is named Arc coil on
+  screen); module rewards are "in your locker" (`giveModule`); 7.2's parts grant lands "in your colony's storage where
+  there was room and your hold where there was not" (`giveStorage`).
+- **Spoiler reading:** the spoiler test reads contact dialogues, any dialogue no mission names, and `content/finale.json`
+  as chapter 1, and ambience at its `minChapter`. So the council, the decision, the Archive's and Quill's contact
+  dialogues and the finale name no term from the list, even after their reveal points; every ambience entry carries a
+  `minChapter`; the history words are in the M8 transmission, HEART_CLUE, the ending transmissions and one epilogue
+  line. "Manuscript" appears nowhere (the test keeps it to clue M3): "the old text from the Armada". "Hydra" nowhere.
+  T6 registers HEART_CLUE and ARCHIVE_CLUE in the test at their reveal points.
+- **Clue lines at 50 words or fewer** (30 s of voice), stricter than the built clues.
+- **Ambience:** one radio pace and one sound pool per sector, so the Charter Ring shares the Siege Line's (quietShare 2)
+  and Gatewatch shares the Broken Gate's (quietShare 3); no hall-murmur cue (pools play only in open flight); the plan's
+  two picket lines merged into one caption to leave room for one line per standoff route; the Broken Gate's lines say
+  "heading held", not "pointing home", before reveal point M8.
+- **Not filled here, left to their tickets:** the Worldbreaker's and Meridian One's hull texts (T6), wing names (T2;
+  suggestions in the pass), Archivist-7's voice cast entry (T6, after the card is kept), the Homecoming choice in Mara's
+  homecoming dialogue (T7).
