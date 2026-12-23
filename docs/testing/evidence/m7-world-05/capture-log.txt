@@ -1,0 +1,92 @@
+== phone-844x390
+PASS phone-844x390: two notices on the Freeport's board (2)
+PASS phone-844x390: at most one overheard exchange (1)
+PASS phone-844x390: every board entry is the Freeport's own (ambience.freeport.notice.spar-four, ambience.freeport.notice.hoarding, ambience.freeport.torpedoes)
+PASS phone-844x390: the board card is inside the screen width
+PASS phone-844x390: the board does not cover the tab bar
+  board: ["HARBOUR NOTICE Spar 4 is not a berth. It has never been a berth. The harbour office cannot clear you for it, however nicely you ask. Harbour office","BROKERS' DESK The hoarding in the lane still flashes berth prices. They are nine years old. The board in here is current, and it shows the brokers' cut before you sign. Brokers' desk","Broker: Vess Nine bought another antique torpedo. Broker's runner: What does she do with them? Broker: Nobody knows. She keeps them where her gun used to be. Overheard on the dock. Nothing you need to act on."]
+PASS phone-844x390: the action button offers DOCK in reach of the Freeport (DOCK)
+  toast: Sorrel: Mind the Klykk pod.
+PASS phone-844x390: Sorrel's hail shows as the docking starts
+  logged: Sorrel: “Harbour office. Spar 11 is free. Mind the Klykk pod; it is newer than the chart.”
+PASS phone-844x390: the whole hail is in the saved log once, its berth named (1)
+PASS phone-844x390: a radio caption shows in flight in sector.anchor.shale-belt
+  caption: OPEN CHANNEL Hauler pilot: Passed the old Grindstone. Still nose to the same rock. Co-pilot: Twenty years on one rock. Hauler pilot: I've had shorter jobs. (ambience.shale-belt.radio.grindstone)
+PASS phone-844x390: the caption is the sector's own (ambience.shale-belt.radio.grindstone)
+PASS phone-844x390: the caption is inside the screen
+PASS phone-844x390: the caption is clear of #pip-bark
+PASS phone-844x390: the caption is clear of #toast
+PASS phone-844x390: the caption is clear of #btn-action
+PASS phone-844x390: the caption is clear of #objective-chip
+PASS phone-844x390: a radio caption shows in flight in sector.drift.glass-shoal
+  caption: OPEN CHANNEL Hauler pilot: The limping Jackal's stopped going round the Shoal. Co-pilot: Somebody took it? Hauler pilot: Somebody took it. Just the glare now. (ambience.glass-shoal.radio.quiet-again)
+PASS phone-844x390: the caption is the sector's own (ambience.glass-shoal.radio.quiet-again)
+PASS phone-844x390: the caption is inside the screen
+PASS phone-844x390: the caption is clear of #pip-bark
+PASS phone-844x390: the caption is clear of #toast
+PASS phone-844x390: the caption is clear of #btn-action
+PASS phone-844x390: the caption is clear of #objective-chip
+== pc-1280x720
+PASS pc-1280x720: two notices on the Freeport's board (2)
+PASS pc-1280x720: at most one overheard exchange (1)
+PASS pc-1280x720: every board entry is the Freeport's own (ambience.freeport.notice.ring-works, ambience.freeport.notice.hoarding, ambience.freeport.impound-cousin)
+PASS pc-1280x720: the board card is inside the screen width
+PASS pc-1280x720: the board does not cover the tab bar
+  board: ["RING WORKS New section going in by the scaffold. It was a Vela crew deck. It is a corridor now. The doors still say \"Crew only\". Everybody is crew now. Ring riggers","BROKERS' DESK The hoarding in the lane still flashes berth prices. They are nine years old. The board in here is current, and it shows the brokers' cut before you sign. Brokers' desk","Salvor: My cousin's ship is on impound row again. Deckhand: Same chain? Salvor: Same chain. He calls it his berth now. Overheard on the dock. Nothing you need to act on."]
+PASS pc-1280x720: the action button offers DOCK in reach of the Freeport (DOCK)
+  toast: Sorrel: Mind the Klykk pod.
+PASS pc-1280x720: Sorrel's hail shows as the docking starts
+  logged: Sorrel: “Harbour office. Spar 11 is free. Mind the Klykk pod; it is newer than the chart.”
+PASS pc-1280x720: the whole hail is in the saved log once, its berth named (1)
+PASS pc-1280x720: a radio caption shows in flight in sector.anchor.shale-belt
+  caption: OPEN CHANNEL Hauler pilot: Passed the old Grindstone. Still nose to the same rock. Co-pilot: Twenty years on one rock. Hauler pilot: I've had shorter jobs. (ambience.shale-belt.radio.grindstone)
+PASS pc-1280x720: the caption is the sector's own (ambience.shale-belt.radio.grindstone)
+PASS pc-1280x720: the caption is inside the screen
+PASS pc-1280x720: the caption is clear of #pip-bark
+PASS pc-1280x720: the caption is clear of #toast
+PASS pc-1280x720: the caption is clear of #btn-action
+PASS pc-1280x720: the caption is clear of #objective-chip
+PASS pc-1280x720: a radio caption shows in flight in sector.drift.glass-shoal
+  caption: OPEN CHANNEL Hauler pilot: The limping Jackal's stopped going round the Shoal. Co-pilot: Somebody took it? Hauler pilot: Somebody took it. Just the glare now. (ambience.glass-shoal.radio.quiet-again)
+PASS pc-1280x720: the caption is the sector's own (ambience.glass-shoal.radio.quiet-again)
+PASS pc-1280x720: the caption is inside the screen
+PASS pc-1280x720: the caption is clear of #pip-bark
+PASS pc-1280x720: the caption is clear of #toast
+PASS pc-1280x720: the caption is clear of #btn-action
+PASS pc-1280x720: the caption is clear of #objective-chip
+== sound
+  ambient.grit-patter: 0.85 s, peak -36.4 dB, rms -53.7 dB
+PASS ambient.grit-patter rendered, two seconds at most, not silent
+  ambient.rock-knock: 0.92 s, peak -26.9 dB, rms -41.8 dB
+PASS ambient.rock-knock rendered, two seconds at most, not silent
+  ambient.far-grind: 1.80 s, peak -32.8 dB, rms -44.7 dB
+PASS ambient.far-grind rendered, two seconds at most, not silent
+  ambient.vent-breath: 1.80 s, peak -29.2 dB, rms -45.0 dB
+PASS ambient.vent-breath rendered, two seconds at most, not silent
+  ambient.heat-tick: 0.86 s, peak -38.5 dB, rms -59.1 dB
+PASS ambient.heat-tick rendered, two seconds at most, not silent
+  ambient.beacon-click: 1.29 s, peak -39.0 dB, rms -65.3 dB
+PASS ambient.beacon-click rendered, two seconds at most, not silent
+  ambient.slag-crackle: 0.95 s, peak -40.3 dB, rms -57.4 dB
+PASS ambient.slag-crackle rendered, two seconds at most, not silent
+  ambient.slag-slide: 1.80 s, peak -36.2 dB, rms -51.2 dB
+PASS ambient.slag-slide rendered, two seconds at most, not silent
+  ambient.heap-settle: 1.08 s, peak -24.8 dB, rms -40.3 dB
+PASS ambient.heap-settle rendered, two seconds at most, not silent
+  ambient.chain-clank: 0.53 s, peak -36.3 dB, rms -53.9 dB
+PASS ambient.chain-clank rendered, two seconds at most, not silent
+  ambient.line-creak: 0.85 s, peak -33.6 dB, rms -45.1 dB
+PASS ambient.line-creak rendered, two seconds at most, not silent
+  ambient.weld-buzz: 0.76 s, peak -31.9 dB, rms -43.3 dB
+PASS ambient.weld-buzz rendered, two seconds at most, not silent
+  ambient.lamp-relay: 0.86 s, peak -38.4 dB, rms -44.5 dB
+PASS ambient.lamp-relay rendered, two seconds at most, not silent
+  ambient.crystal-hum: 2.00 s, peak -33.7 dB, rms -44.8 dB
+PASS ambient.crystal-hum rendered, two seconds at most, not silent
+  ambient.crystal-chime: 1.52 s, peak -37.3 dB, rms -52.0 dB
+PASS ambient.crystal-chime rendered, two seconds at most, not silent
+  ambient.static-wash: 1.40 s, peak -39.6 dB, rms -54.5 dB
+PASS ambient.static-wash rendered, two seconds at most, not silent
+PASS the Glass Shoal's cues peak lower than the Freeport's (-33.7 < -31.9 dB)
+PASS no page errors (0)
+ALL PASS
