@@ -117,6 +117,16 @@ export function gateOpen(gate: GateDef, flags: GateFlags): boolean {
   return gate.requires === null || flags[gate.requires.flag] === true;
 }
 
+/** True while a building with `travelPerk` stands at one of your claims (M8-ENGINE: the gate relay). */
+export function travelPerkStands(content: Content, state: Pick<GameState, 'colonies'>): boolean {
+  return state.colonies.some((c) => c.buildings.some((b) => content.buildings.get(b.def)?.travelPerk === true));
+}
+
+/** Fuel cells a jump through `gate` burns now: its lane's fuel, or none while a travel perk stands (the Jump rule). */
+export function laneFuel(content: Content, state: Pick<GameState, 'colonies'>, gate: Pick<GateDef, 'fuel'>): number {
+  return gate.fuel > 0 && travelPerkStands(content, state) ? 0 : gate.fuel;
+}
+
 /** What a trip costs: jumps first, then lane fuel. */
 type RouteCost = readonly [jumps: number, fuel: number];
 const cheaper = (a: RouteCost, b: RouteCost): boolean => a[0] < b[0] || (a[0] === b[0] && a[1] < b[1]);

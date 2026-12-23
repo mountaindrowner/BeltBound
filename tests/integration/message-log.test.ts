@@ -123,7 +123,7 @@ describe('save schema 20: the message log', () => {
     if (!d.ok) throw new Error(d.detail);
     const s = d.value.state;
     expect(s.schemaVersion).toBe(SAVE_SCHEMA_VERSION);
-    expect(SAVE_SCHEMA_VERSION).toBe(37);
+    expect(SAVE_SCHEMA_VERSION).toBe(38);
     expect(s.edgeRecall).toBeNull();
     expect(s.messageLog).toEqual([]);
     // v22 doubled Dock Nine (M6-WORLD-SCALE): the ship is at the same place in it; its rocks are the doubled field.
@@ -131,8 +131,9 @@ describe('save schema 20: the message log', () => {
     const ship = raw['ship'] as GameState['ship'];
     expect(s.ship).toEqual({ ...ship, x: ship.x * 2, y: ship.y * 2, spin: 0 });
     expect(s.asteroids).toEqual(generateSectorRocks(content, s.sectorId));
-    // Everything else is the v19 save as written.
-    expect({ ...s, docking: undefined, schemaVersion: 19, messageLog: undefined, edgeRecall: undefined, pilot: undefined, ship, asteroids: raw['asteroids'], fauna: raw['fauna'], systems: { ...s.systems, strafe: undefined, sigils: undefined, racks: undefined, pilotFire: undefined, volley: undefined, cradle: undefined, shots: undefined, nextShot: undefined }, openedSpots: undefined, spotFees: undefined, hostileLog: undefined, fireModes: undefined, hangar: s.hangar.map((sh) => ({ ...sh, openedSpots: undefined, spotFees: undefined, fireModes: undefined })), markets: withoutNewListings(s.markets) }).toEqual({ ...raw, messageLog: undefined });
+    // Everything else is the v19 save as written (schema 38 adds no allied wing: `alliedWing` null).
+    expect(s.alliedWing).toBeNull();
+    expect({ ...s, docking: undefined, schemaVersion: 19, messageLog: undefined, edgeRecall: undefined, pilot: undefined, alliedWing: undefined, ship, asteroids: raw['asteroids'], fauna: raw['fauna'], systems: { ...s.systems, strafe: undefined, sigils: undefined, racks: undefined, pilotFire: undefined, volley: undefined, cradle: undefined, shots: undefined, nextShot: undefined }, openedSpots: undefined, spotFees: undefined, hostileLog: undefined, fireModes: undefined, hangar: s.hangar.map((sh) => ({ ...sh, openedSpots: undefined, spotFees: undefined, fireModes: undefined })), markets: withoutNewListings(s.markets) }).toEqual({ ...raw, messageLog: undefined });
     expect(s.missions.pinned).toBe('mission.ch1.empty-rock');
     expect(s.comms.length).toBe(2);
     // It plays on, and news joins the log and is saved with it.

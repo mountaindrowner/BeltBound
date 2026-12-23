@@ -1,8 +1,8 @@
 import { SIM_HZ } from '../domain/clock.ts';
 import { bandAt, bandAxes, bandStatus, bandsIn } from '../domain/bands.ts';
 import { powerReport } from '../domain/colony.ts';
-import type { Content } from '../domain/content-types.ts';
-import { activeEscort, dismissBlocker, escrowOf, hireBlocker, launchBlocker, launchesFrom, manifestLines, onExpedition, type ManifestLine } from '../domain/expeditions.ts';
+import type { BandKind, Content } from '../domain/content-types.ts';
+import { activeEscort, alliedWingOf, dismissBlocker, escrowOf, hireBlocker, launchBlocker, launchesFrom, manifestLines, onExpedition, type ManifestLine } from '../domain/expeditions.ts';
 import { lurableHere, lureBlocker } from '../domain/lure.ts';
 import { glassFrame } from './chapter6-views.ts';
 import { buildQuote, inYard, jobTicks, restoreQuote, yardStation, type YardQuote } from '../domain/shipyard.ts';
@@ -30,10 +30,10 @@ export function bandAlert(content: Content, state: GameState): string | null {
   if (state.dockedAt !== null) return null;
   const sector = content.sectors.get(state.sectorId);
   if (!sector) return null;
-  const inside = bandAt(content, state.sectorId, state.tick, state.ship.x, state.ship.y);
+  const inside = bandAt(content, state.sectorId, state.tick, state.ship.x, state.ship.y, state.flags);
   if (inside !== null) return `IN THE ${inside.name.toUpperCase()}: get to a lane`;
   let best: { text: string; seconds: number } | null = null;
-  for (const band of bandsIn(content, state.sectorId)) {
+  for (const band of bandsIn(content, state.sectorId, state.flags)) {
     const st = bandStatus(band, sector, state.tick);
     if (st.phase === 'incoming') {
       const text = `${band.name.toUpperCase()} FROM ${st.from.replace('the ', '').toUpperCase()} ${Math.ceil(st.seconds)}s · lanes marked`;
@@ -59,7 +59,7 @@ export function bandAlert(content: Content, state: GameState): string | null {
 export interface BandShape {
   readonly id: string;
   readonly name: string;
-  readonly kind: 'ice' | 'debris';
+  readonly kind: BandKind;
   readonly phase: 'incoming' | 'sweeping' | 'idle';
   readonly seconds: number;
   /** Corner quads of the strip pieces (sweeping) or of its entry line (incoming); four points each. */
@@ -74,7 +74,7 @@ export interface BandShape {
 export function bandShapes(content: Content, state: GameState, sectorId = state.sectorId): readonly BandShape[] {
   const sector = content.sectors.get(sectorId);
   if (!sector) return [];
-  return bandsIn(content, sectorId).map((band): BandShape => {
+  return bandsIn(content, sectorId, state.flags).map((band): BandShape => {
     const st = bandStatus(band, sector, state.tick);
     const a = bandAxes(band.heading);
     const pt = (u: number, v: number): { x: number; y: number } => ({ x: a.dx * u + a.nx * v, y: a.dy * u + a.ny * v });
@@ -182,11 +182,14 @@ export function selectExpeditions(content: Content, state: GameState): readonly 
   return out;
 }
 
-/** Escort ships to draw, with their sprite and how hurt they are. */
+/** Escort ships to draw (hired escorts, then the allied wing's, M8-ENGINE), with their sprite and how hurt they are. */
 export function escortsHere(content: Content, state: GameState): readonly { readonly id: string; readonly x: number; readonly y: number; readonly heading: number; readonly sprite: string; readonly hullPercent: number }[] {
-  const active = state.dockedAt === null ? activeEscort(content, state) : null;
-  if (active === null) return [];
-  return active.escort.ships.map((sh) => ({ id: sh.id, x: sh.x, y: sh.y, heading: sh.heading, sprite: active.offer.sprite, hullPercent: Math.round((sh.hull * 100) / (active.offer.hull * 1000)) }));
+  if (state.dockedAt !== null) return [];
+  const active = activeEscort(content, state);
+  const allied = alliedWingOf(content, state);
+  const hired = active === null ? [] : active.escort.ships.map((sh) => ({ id: sh.id, x: sh.x, y: sh.y, heading: sh.heading, sprite: active.offer.sprite, hullPercent: Math.round((sh.hull * 100) / (active.offer.hull * 1000)) }));
+  const wing = allied === null ? [] : allied.wing.ships.map((sh) => ({ id: sh.id, x: sh.x, y: sh.y, heading: sh.heading, sprite: allied.def.sprite, hullPercent: Math.round((sh.hull * 100) / (allied.def.hull * 1000)) }));
+  return [...hired, ...wing];
 }
 
 // ---------- The Maw ----------

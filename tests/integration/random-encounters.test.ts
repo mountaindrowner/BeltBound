@@ -62,10 +62,10 @@ function run(s0: GameState, n: number, events: GameEvent[] = [], input: (s: Game
 describe('random encounters: the table (content/random-encounters.json)', () => {
   it('loads, and every built sector has something that can happen there', () => {
     expect(rules.encounters.size).toBeGreaterThanOrEqual(4);
-    for (const sec of content.sectors.values()) expect(entriesFor(content, sec).length, sec.id).toBeGreaterThan(0);
+    for (const sec of content.sectors.values()) expect(entriesFor(content, sec, { flags: {} }).length, sec.id).toBeGreaterThan(0);
     // Raiders keep to the frontier; Nacre sends creatures, never raiders.
     for (const sec of content.sectors.values()) {
-      const kinds = entriesFor(content, sec).map((e) => e.kind);
+      const kinds = entriesFor(content, sec, { flags: {} }).map((e) => e.kind);
       // A sigil sanctum is not a port (M7-SANCTUM-01): the Glass Shoal stays frontier, raiders and all.
       if (portsOf(sec).length > 0) expect(kinds).not.toContain('raiders');
       if (sec.system === 'system.nacre') expect(kinds).not.toContain('raiders');

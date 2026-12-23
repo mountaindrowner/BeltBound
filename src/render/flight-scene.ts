@@ -1368,7 +1368,9 @@ export class FlightScene extends Phaser.Scene {
    * Moving hazard bands (M4-15b): while incoming, a dashed entry line with chevrons pointing the way it will sweep;
    * while sweeping, the strip itself (palette ice or debris, a flecked fill and a hard leading edge) in pieces with
    * the safe lanes left open; the lanes' edges are dotted while a band is incoming or sweeping. Reduce motion keeps
-   * the flecks and chevrons still (the band still moves: that is the game).
+   * the flecks and chevrons still (the band still moves: that is the game). An energy arc (M8-ENGINE) sweeps the same way
+   * but is drawn as a crackling line down its middle, with faint jagged edges, over a thin glow (the jag holds still
+   * under Reduce motion).
    */
   private drawBands(g: Phaser.GameObjects.Graphics): void {
     const { game } = this.deps;
@@ -1376,8 +1378,9 @@ export class FlightScene extends Phaser.Scene {
     for (const band of bandShapes(game.content, game.state)) {
       if (band.phase === 'idle') continue;
       const ice = band.kind === 'ice';
-      const edge = ice ? 0xa9d6e0 : 0x927862;
-      const fill = ice ? 0x6ba3b8 : 0x6a5650;
+      const arc = band.kind === 'arc';
+      const edge = arc ? 0xc9b8ff : ice ? 0xa9d6e0 : 0x927862;
+      const fill = arc ? 0x5a4a9a : ice ? 0x6ba3b8 : 0x6a5650;
       // Lanes: dotted corridors (shape, not colour: a lane is two parallel dotted lines).
       for (const lane of band.lanes) {
         for (const side of [lane.a, lane.b]) this.dottedLine(g, side[0].x, side[0].y, side[1].x, side[1].y, 0x74c5b3, 0.7, 14);
@@ -1401,6 +1404,10 @@ export class FlightScene extends Phaser.Scene {
             g.lineBetween(cx + nx * 10 - band.dx * 8, cy + ny * 10 - band.dy * 8, cx, cy);
           }
         }
+        continue;
+      }
+      if (arc) {
+        for (const p of band.pieces) this.crackle(g, p, edge, fill, still);
         continue;
       }
       for (const p of band.pieces) {
@@ -1427,6 +1434,36 @@ export class FlightScene extends Phaser.Scene {
         }
       }
     }
+  }
+
+  /**
+   * One piece of a sweeping energy arc (M8-ENGINE): a thin glow over the strip, then a bright zigzag along its middle and
+   * two dim ones at its edges, re-jagged every few frames (fixed under Reduce motion). Shape, not colour: a jagged line.
+   */
+  private crackle(g: Phaser.GameObjects.Graphics, p: readonly { readonly x: number; readonly y: number }[], edge: number, fill: number, still: boolean): void {
+    g.fillStyle(fill, 0.22).fillPoints(p.map((q) => new Phaser.Geom.Point(q.x, q.y)), true);
+    const seed = still ? 0 : Math.floor(this.frameCount / 4);
+    const zig = (ax: number, ay: number, bx: number, by: number, amp: number, width: number, alpha: number, salt: number): void => {
+      const len = Math.hypot(bx - ax, by - ay);
+      const steps = Math.max(2, Math.floor(len / 24));
+      const nx = -(by - ay) / (len || 1);
+      const ny = (bx - ax) / (len || 1);
+      g.lineStyle(width, edge, alpha).beginPath().moveTo(ax, ay);
+      for (let i = 1; i < steps; i++) {
+        const t = i / steps;
+        const jag = ((((i * 7919 + seed * 104729 + salt * 31) % 97) / 97) * 2 - 1) * amp;
+        g.lineTo(Math.round(ax + (bx - ax) * t + nx * jag), Math.round(ay + (by - ay) * t + ny * jag));
+      }
+      g.lineTo(bx, by).strokePath();
+    };
+    // p[0]..p[3] run along the trailing edge, p[1]..p[2] the leading edge: the middle runs between their midpoints.
+    const mid = (a: { x: number; y: number }, b: { x: number; y: number }) => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
+    const m0 = mid(p[0]!, p[1]!);
+    const m1 = mid(p[3]!, p[2]!);
+    const depth = Math.hypot(p[1]!.x - p[0]!.x, p[1]!.y - p[0]!.y);
+    zig(m0.x, m0.y, m1.x, m1.y, Math.min(18, depth / 3), 2, 0.95, 1);
+    zig(p[1]!.x, p[1]!.y, p[2]!.x, p[2]!.y, 6, 1, 0.5, 2);
+    zig(p[0]!.x, p[0]!.y, p[3]!.x, p[3]!.y, 6, 1, 0.3, 3);
   }
 
   /**

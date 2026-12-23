@@ -87,7 +87,7 @@ export function cueForEvent(e: GameEvent): string | null {
     case 'Discovered': return 'explore.discovery';
     case 'Salvaged': return 'explore.salvage';
     // Random encounters (M6-WORLD-02): a hostile one sounds through its ships' EnemySpawned; the call and a find get the comms cue.
-    case 'RandomEncounter': return e.kind === 'distress' || e.kind === 'salvage' ? 'comms.open' : null;
+    case 'RandomEncounter': return e.kind === 'distress' || e.kind === 'salvage' || e.kind === 'checkpoint' ? 'comms.open' : null;
     case 'RandomEncounterCleared': return e.credits > 0 ? 'ui.reward' : null;
     case 'RandomFindTaken': return 'explore.salvage';
     case 'ContractAccepted': return 'ui.confirm';
@@ -197,6 +197,10 @@ export function cueForEvent(e: GameEvent): string | null {
     case 'CoolantVented': return 'combat.cooldown';
     case 'EscortHired': return 'ui.confirm';
     case 'EscortLost': return 'combat.explosion';
+    // The allied wing (M8-ENGINE): a ship lost sounds like an escort's; joining and leaving are told in words.
+    case 'WingShipLost': return 'combat.explosion';
+    case 'WingJoined': return null;
+    case 'WingLeft': return null;
     case 'EscortHit': return null; // drawn, not heard
     case 'EscortCovered': return null;
     case 'EscrowSettled': return e.reason === 'delivered' ? 'ui.reward' : e.reason === 'wiped-out' ? 'faction.worse' : 'ui.confirm';

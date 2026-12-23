@@ -1,4 +1,4 @@
-import type { Content } from '../domain/content-types.ts';
+import type { Content, RandomEncounterKind } from '../domain/content-types.ts';
 import { LINK_TICKS } from '../domain/boarding.ts';
 import { SIM_HZ } from '../domain/clock.ts';
 import { homeStation } from '../domain/combat.ts';
@@ -253,8 +253,8 @@ export const CHORD_NEWS = {
   seamShort: 'Humstone seam at the standing node',
 } as const;
 /** The HUD's few words for a random encounter starting. */
-const RANDOM_SHORT: Readonly<Record<string, string>> = { raiders: 'Raiders closing', distress: 'Distress call', salvage: 'Cargo pod marked', creature: 'Something alive, closing' };
-const RANDOM_ICON: Readonly<Record<string, HudIcon>> = { raiders: 'warn', distress: 'comms', salvage: 'salvage', creature: 'creature' };
+const RANDOM_SHORT: Readonly<Record<RandomEncounterKind, string>> = { raiders: 'Raiders closing', distress: 'Distress call', salvage: 'Cargo pod marked', creature: 'Something alive, closing', machine: 'Old machine waking', checkpoint: 'Coalition checkpoint' };
+const RANDOM_ICON: Readonly<Record<RandomEncounterKind, HudIcon>> = { raiders: 'warn', distress: 'comms', salvage: 'salvage', creature: 'creature', machine: 'warn', checkpoint: 'comms' };
 const BANDS = ['allied', 'trusted', 'neutral', 'restricted', 'hostile'];
 const fmt = (n: number): string => n.toLocaleString('en-US');
 

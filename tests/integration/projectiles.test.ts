@@ -222,7 +222,7 @@ describe('shots in the air are saved (schema 37)', () => {
   it('a save mid-flight round-trips exactly and plays on identically', () => {
     const { state } = firstShot(ahead(pilot(content), 150, true), 'player');
     expect(state.systems.shots.length).toBeGreaterThan(0);
-    expect(SAVE_SCHEMA_VERSION).toBe(37);
+    expect(SAVE_SCHEMA_VERSION).toBe(38);
     const d = decodeSave(encodeSave(state, 1, 0, content), content);
     if (!d.ok) throw new Error(d.detail);
     expect(d.value.state).toEqual(state);
@@ -236,7 +236,7 @@ describe('shots in the air are saved (schema 37)', () => {
     const d = decodeSave(text, content);
     if (!d.ok) throw new Error(d.detail);
     const s = d.value.state;
-    expect(s.schemaVersion).toBe(37);
+    expect(s.schemaVersion).toBe(38);
     expect([s.systems.shots, s.systems.nextShot]).toEqual([[], 1]);
     expect(s.encounter.enemy?.def).toBe(SKIRMISHER);
     const out = run(s, 90);

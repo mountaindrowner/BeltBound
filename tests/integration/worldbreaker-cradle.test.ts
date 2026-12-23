@@ -661,15 +661,15 @@ describe('save schema 35: the cradle', () => {
     return JSON.stringify({ ...envelope, payload: body, checksum: checksum(body) });
   };
 
-  it('the schema is past 35 (36: hostile flight; 37: shots in flight)', () => {
-    expect(SAVE_SCHEMA_VERSION).toBe(37);
+  it('the schema is past 35 (36: hostile flight; 37: shots in flight; 38: the allied wing)', () => {
+    expect(SAVE_SCHEMA_VERSION).toBe(38);
   });
 
   it('a v34 save loads with empty jaws, and the Worldbreaker in it can grab its boulder', () => {
     const text = readFileSync(FIXTURE, 'utf8').trim();
     expect((JSON.parse(text) as { schemaVersion: number }).schemaVersion).toBe(34);
     const s = load(text);
-    expect(s.schemaVersion).toBe(37);
+    expect(s.schemaVersion).toBe(38);
     expect(s.systems.cradle).toBeNull();
     expect(s.hullId).toBe(WB);
     assertInvariants(content, s);

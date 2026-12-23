@@ -1,5 +1,6 @@
 import { SIM_HZ } from './clock.ts';
 import type { Content, SectorDef, StationDef } from './content-types.ts';
+import { raidIntervalPermille } from './endings.ts';
 import type { GameEvent, GameState } from './state.ts';
 
 /**
@@ -82,7 +83,10 @@ export function raidIntervalTicks(content: Content, state: GameState, sector: Se
   const threat = sector.threat;
   if (!threat) return baseTicks;
   const hunted = threat.enemies.some((e) => bandOf(standingWith(state, content.enemies.get(e)!.faction)) === 'hostile');
-  return hunted ? Math.floor((baseTicks * 3) / 4) : baseTicks;
+  const ticks = hunted ? Math.floor((baseTicks * 3) / 4) : baseTicks;
+  // The ending (M8-ENGINE, src/domain/endings.ts): sealed, raids come slower in Nacre and Terminus. 1,000 otherwise: unchanged.
+  const slow = raidIntervalPermille(state, sector.system);
+  return slow === 1000 ? ticks : Math.floor((ticks * slow) / 1000);
 }
 
 /** Credits to pay this station's owner to bring a restricted or hostile standing back to neutral (-24); null when not needed. */

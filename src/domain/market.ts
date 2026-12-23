@@ -28,10 +28,13 @@ export function unitSellPrice(resource: ResourceDef, target: number, stock: numb
   return Math.max(1, Math.floor((resource.referencePrice * scarcityPermille(target, stock)) / 1000));
 }
 
-/** Credits the station charges for one unit when it holds `stock`. */
-export function unitBuyPrice(resource: ResourceDef, target: number, stock: number): number {
-  // reference / 0.88 * scarcity * 1.12
-  return Math.ceil((resource.referencePrice * scarcityPermille(target, stock) * 112) / (1000 * 88));
+/**
+ * Credits the station charges for one unit when it holds `stock`, at `markupPermille` over the base (1,120 = the
+ * masterplan's 1.12; an ending can lower it, src/domain/endings.ts `buyMarkupPermille`).
+ */
+export function unitBuyPrice(resource: ResourceDef, target: number, stock: number, markupPermille = 1120): number {
+  // reference / 0.88 * scarcity * markup (at 1,120 exactly the old reference * scarcity * 112 / 88, to the credit)
+  return Math.ceil((resource.referencePrice * scarcityPermille(target, stock) * markupPermille) / (1000 * 880));
 }
 
 export interface Quote {
@@ -50,13 +53,13 @@ export function quoteSell(resource: ResourceDef, entry: MarketEntry, units: numb
   return { units, total, stockAfter: stock };
 }
 
-/** Quote buying up to `units`; limited by station stock. */
-export function quoteBuy(resource: ResourceDef, entry: MarketEntry, units: number): Quote {
+/** Quote buying up to `units` at `markupPermille` (see `unitBuyPrice`); limited by station stock. */
+export function quoteBuy(resource: ResourceDef, entry: MarketEntry, units: number, markupPermille = 1120): Quote {
   let total = 0;
   let stock = entry.stock;
   let bought = 0;
   while (bought < units && stock > 0) {
-    total += unitBuyPrice(resource, entry.target, stock);
+    total += unitBuyPrice(resource, entry.target, stock, markupPermille);
     stock -= 1;
     bought += 1;
   }

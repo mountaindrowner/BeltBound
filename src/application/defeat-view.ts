@@ -64,7 +64,7 @@ export function defeatCause(content: Content, before: GameState | null): DefeatC
   const sector = content.sectors.get(before.sectorId);
   const vent = sector?.hazards.find((hz) => Math.hypot(hz.x - ship.x, hz.y - ship.y) <= hz.radius);
   if (vent) return { kind: 'vent', name: vent.name };
-  const band = bandAt(content, before.sectorId, before.tick, ship.x, ship.y);
+  const band = bandAt(content, before.sectorId, before.tick, ship.x, ship.y, before.flags);
   if (band) return { kind: 'band', name: band.name };
   if (sporesBurning(before)) return { kind: 'spores' };
   return { kind: 'unknown' };

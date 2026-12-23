@@ -12,7 +12,7 @@ import { addUnits, buildBlocker, buildingCost, claimBlocker, colonyAt, storageCa
 import { routeBlocker } from './trade-dock.ts';
 import type { ClaimSiteDef, Content, LandmarkDef, SectorDef, StationDef } from './content-types.ts';
 import { droneBuyBlocker } from './drones.ts';
-import { arrivalAt, enterSector, gateOpen, presentLandmarks, visibleContacts } from './world.ts';
+import { arrivalAt, enterSector, gateOpen, laneFuel, presentLandmarks, visibleContacts } from './world.ts';
 import { applyEffects, choiceBlocker, openingNode, stepMissions } from './missions.ts';
 import { cargoUsed, fail, isQuantity, NO_PILOT_FIRE, NO_VOLLEY, type VolleySide, type ColonyState, type DroneTask, type FleetOrder, MAX_CREDITS, ok, type GameEvent, type GameState, type Result, type StoredShip, type TradeOrder } from './state.ts';
 import { evaluateFit, shipStats, slotBlocker } from './stats.ts';
@@ -28,7 +28,7 @@ import { driftSide, sideKick } from './flight.ts';
 import { hostileById, withdrawWing } from './hostiles.ts';
 import { convoyOfAlly } from './scenarios.ts';
 import { advanceTutorial, firstReplayStep, isLearned, lastTutorialStep, replayBlocker } from './tutorial.ts';
-import { dismissBlocker, dismissEscort, hireBlocker, hireEscort, launchBlocker, launchExpedition, noteExpeditionEvents } from './expeditions.ts';
+import { dismissBlocker, dismissEscort, hireBlocker, hireEscort, launchBlocker, launchExpedition, noteExpeditionEvents, noteWingEvents } from './expeditions.ts';
 import { buildQuote, cancelJob, inYard, queueJob, restoreQuote } from './shipyard.ts';
 import { lureBlocker, lureOf } from './lure.ts';
 import { sensorsFouled } from './fauna.ts';
@@ -242,7 +242,7 @@ export function applyCommand(content: Content, state: GameState, command: Comman
     processedCommands: [...state.processedCommands, command.id].slice(-PROCESSED_LIMIT),
   };
   const withExpeditions = noteExpeditionEvents(content, committed, events);
-  const withMissions = stepMissions(content, withExpeditions, events);
+  const withMissions = noteWingEvents(content, stepMissions(content, withExpeditions, events), events);
   const withTutorial = advanceTutorial(content, withMissions, events);
   return ok({ state: withTutorial, events, duplicate: false });
 }
@@ -839,11 +839,13 @@ function execute(content: Content, state: GameState, command: Command): Exec {
       if (Math.hypot(state.ship.x - gate.x, state.ship.y - gate.y) > JUMP_RANGE) return fail('out-of-range', 'fly into the gate ring');
       if (!gateOpen(gate, state.flags)) return fail('gate-locked', gate.requires!.lockedText);
       const fuel = state.cargo[FUEL_CELL] ?? 0;
-      if (gate.fuel > fuel) return fail('no-fuel', `the lane needs ${gate.fuel} fuel cell${gate.fuel === 1 ? '' : 's'}: buy them at a station`);
+      // A travel perk (M8-ENGINE: a gate relay standing at a claim) makes the lane free; it is still a lane transit.
+      const burn = laneFuel(content, state, gate);
+      if (burn > fuel) return fail('no-fuel', `the lane needs ${burn} fuel cell${burn === 1 ? '' : 's'}: buy them at a station`);
       const at = arrivalAt(content, gate.to.sector, gate.to.gate);
       const events: GameEvent[] = [];
-      const fuelled = gate.fuel > 0 ? { ...state, cargo: addUnits(state.cargo, { [FUEL_CELL]: gate.fuel }, -1) } : state;
-      if (gate.fuel > 0) events.push({ type: 'LaneJumped', gate: gate.id, fuel: gate.fuel, system: content.sectors.get(gate.to.sector)!.system });
+      const fuelled = burn > 0 ? { ...state, cargo: addUnits(state.cargo, { [FUEL_CELL]: burn }, -1) } : state;
+      if (gate.fuel > 0) events.push({ type: 'LaneJumped', gate: gate.id, fuel: burn, system: content.sectors.get(gate.to.sector)!.system });
       const next = enterSector(content, fuelled, gate.to.sector, at.x, at.y, at.heading, events);
       return done(next, ...events);
     }

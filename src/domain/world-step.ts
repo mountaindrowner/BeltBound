@@ -24,7 +24,7 @@ import { advanceTutorial } from './tutorial.ts';
 import { heatOutputPermille, isOverheated, subsystemDown } from './systems.ts';
 import { stepMissions } from './missions.ts';
 import { bandSlowPermille, stepBands } from './bands.ts';
-import { noteExpeditionEvents, stepExpeditions } from './expeditions.ts';
+import { noteExpeditionEvents, noteWingEvents, stepAlliedWing, stepExpeditions } from './expeditions.ts';
 import { stepYards } from './shipyard.ts';
 import { presentLandmarks, visibleContacts } from './world.ts';
 import { stepNests } from './fauna.ts';
@@ -194,6 +194,8 @@ export function stepWorld(content: Content, state: GameState, input: FlightInput
   next = stepRandomEncounters(content, next, engaged, events, combatFrom);
   // Expeditions after combat: this tick's covered fire, overheat and losses are in (src/domain/expeditions.ts).
   next = stepExpeditions(content, next, events);
+  // The allied wing likewise (M8-ENGINE): this tick's covered fire and band burns are in.
+  next = stepAlliedWing(content, next, events);
   // Set pieces after combat (this tick's hits and kills are in) and before missions (an outcome counts at once).
   next = stepScenarios(content, next, events);
   next = stepContracts(content, next, events, engaged === null ? null : (content.enemies.get(engaged.def)?.faction ?? null));
@@ -226,6 +228,8 @@ export function stepWorld(content: Content, state: GameState, input: FlightInput
 
   next = noteExpeditionEvents(content, next, events);
   next = stepMissions(content, next, events);
+  // The allied wing leaves with its mission, or outside its system (M8-ENGINE).
+  next = noteWingEvents(content, next, events);
   next = advanceTutorial(content, next, events);
   return { state: next, events };
 }

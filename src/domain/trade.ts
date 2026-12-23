@@ -1,4 +1,5 @@
 import type { Content, StationDef } from './content-types.ts';
+import { buyMarkupPermille } from './endings.ts';
 import { quoteBuy, quoteSell } from './market.ts';
 import { stationBand, standingWith } from './reputation.ts';
 import type { GameState, MarketMemory } from './state.ts';
@@ -59,11 +60,11 @@ export function tradeSellQuote(content: Content, state: GameState, station: Stat
   return { units: q.units, gross: q.total, fee, total: q.total - fee, stockAfter: q.stockAfter };
 }
 
-/** Buying up to `units` here (limited by stock), against the live stock or a remembered one. */
+/** Buying up to `units` here (limited by stock), against the live stock or a remembered one, at the ending's markup (src/domain/endings.ts). */
 export function tradeBuyQuote(content: Content, state: GameState, station: StationDef, resource: string, units: number, stock = state.markets[station.id]?.stock[resource] ?? 0): TradeQuote {
   const def = content.resources.get(resource)!;
   const entry = station.market[resource]!;
-  const q = quoteBuy(def, { target: entry.target, stock }, units);
+  const q = quoteBuy(def, { target: entry.target, stock }, units, buyMarkupPermille(state));
   const fee = feeOn(q.total, brokerage(state, station).permille);
   return { units: q.units, gross: q.total, fee, total: q.total + fee, stockAfter: q.stockAfter };
 }

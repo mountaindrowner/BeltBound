@@ -247,6 +247,8 @@ describe('in the fight', () => {
         delete (payload as unknown as { systems: Record<string, unknown> }).systems['shots'];
         delete (payload as unknown as { systems: Record<string, unknown> }).systems['nextShot'];
       }
+      // The allied wing (schema 38) was not written yet either.
+      if (version !== undefined && version < 38) delete (payload as unknown as Record<string, unknown>)['alliedWing'];
       const text = JSON.stringify(payload);
       return JSON.stringify({ ...envelope, schemaVersion: version ?? envelope.schemaVersion, payload: text, checksum: checksum(text) });
     };
