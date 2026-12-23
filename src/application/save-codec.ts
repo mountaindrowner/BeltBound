@@ -118,11 +118,14 @@ import { fitsJaws } from '../domain/cradle.ts';
  *      its speed, the ticks it was fired, arrives and is gone, hit or the way it misses, whether it has passed, and the
  *      damage and profile it lands with), and `systems.nextShot`, the next shot's serial. Required in 37. The v36 to v37
  *      migration is the only filler: nothing in flight (a v36 save resolved every shot as it was fired), serial 1.
+ * 38 = the allied wing (M8-ENGINE, src/domain/expeditions.ts): `alliedWing`, the wing flying with you (its content id,
+ *      the ships afloat in the escort ship model, ships lost, the tick it joined) or null. Required in 38. The v37 to
+ *      v38 migration is the only filler: no wing (none existed before 38).
  * A new state field bumps the schema, with a migration and a fixture (.claude/rules/domain.md); no more fields inside a
  * version without a bump.
  * Every shipped version keeps a migration and a fixture in tests/fixtures.
  */
-export const SAVE_SCHEMA_VERSION = 37;
+export const SAVE_SCHEMA_VERSION = 38;
 
 /** On-disk wrapper (masterplan §05.3). The checksum catches corruption, not tampering. */
 export interface SnapshotEnvelope {
@@ -699,7 +702,18 @@ const shotSchema = z
   .refine((x) => x.firedTick < x.arriveTick && x.arriveTick <= x.endTick, 'a shot arrives after it is fired and is gone no sooner')
   .refine((x) => !x.hit || (x.pass === null && !x.passed), 'a hit in flight has no way past and has not passed')
   .refine((x) => x.hit || x.passed || x.pass !== null, 'a miss in flight knows its way past');
-const stateSchema = z.strictObject({ ...stateV36Shape, schemaVersion: z.literal(37), systems: z.strictObject({ ...stateV36Shape.systems.shape, shots: z.array(shotSchema).max(MAX_SHOTS), nextShot: z.number().int().min(1).max(Number.MAX_SAFE_INTEGER) }) });
+const stateV37Shape = { ...stateV36Shape, schemaVersion: z.literal(37), systems: z.strictObject({ ...stateV36Shape.systems.shape, shots: z.array(shotSchema).max(MAX_SHOTS), nextShot: z.number().int().min(1).max(Number.MAX_SAFE_INTEGER) }) };
+const stateV37Schema = z.strictObject(stateV37Shape);
+/**
+ * Schema 38 (M8-ENGINE): the allied wing flying with you, or null. At most four ships afloat, lost and afloat no more
+ * than four together, each a wing ship of its own wing. Content checks (a wing this build knows, ships within its hull
+ * and shield, joined no later than now) are in `decodeSave`.
+ */
+const alliedWingSchema = z
+  .strictObject({ wing: z.string().min(1).max(120), ships: z.array(escortShipSchema).min(1).max(4), lost: z.number().int().min(0).max(3), joinedTick: q })
+  .refine((w) => w.ships.length + w.lost <= 4, 'a wing has at most four ships')
+  .refine((w) => w.ships.every((sh) => sh.id.startsWith(`${w.wing}.ship-`)) && new Set(w.ships.map((sh) => sh.id)).size === w.ships.length, 'wing ships are its own, each once');
+const stateSchema = z.strictObject({ ...stateV37Shape, schemaVersion: z.literal(38), alliedWing: alliedWingSchema.nullable() });
 
 /**
  * Deterministic migrations, oldest first. Each takes a validated older payload
@@ -822,7 +836,7 @@ function migrateV13toV14(v13: z.infer<typeof stateV13Schema>, content: Content):
   // The lesson rules read today's state shape: the one colony is shown to them as a one-element list.
   const colonies = v13.colony === null ? [] : [{ ...v13.colony, id: 'colony.1', buildings: v13.colony.buildings.map((b) => ({ ...b, route: null, yard: null })) }];
   // (The chapter 5 lessons read expeditions and the industry state, which v13 saves never had.)
-  const lessons = lessonsAlreadyLearned(content, { ...(v13 as unknown as GameState), schemaVersion: 37, openedSpots: [], spotFees: {}, hostileLog: [], colonies, tutorial, expeditions: [], industry: NO_INDUSTRY, fauna: NO_FAUNA, vaults: [], messageLog: [], edgeRecall: null, pilot: defaultPilot(content.pilot) });
+  const lessons = lessonsAlreadyLearned(content, { ...(v13 as unknown as GameState), schemaVersion: 38, openedSpots: [], spotFees: {}, hostileLog: [], colonies, tutorial, expeditions: [], alliedWing: null, industry: NO_INDUSTRY, fauna: NO_FAUNA, vaults: [], messageLog: [], edgeRecall: null, pilot: defaultPilot(content.pilot) });
   return { ...v13, schemaVersion: 14, tutorial: { ...tutorial, lessons } };
 }
 
@@ -1128,9 +1142,14 @@ function migrateV35toV36(v35: z.infer<typeof stateV35Schema>): z.infer<typeof st
   return { ...v35, schemaVersion: 36, encounter: { ...v35.encounter, enemy: v35.encounter.enemy === null ? null : fill(v35.encounter.enemy), wing: v35.encounter.wing.map(fill) } };
 }
 
-function migrateV36toV37(v36: z.infer<typeof stateV36Schema>): z.infer<typeof stateSchema> {
+function migrateV36toV37(v36: z.infer<typeof stateV36Schema>): z.infer<typeof stateV37Schema> {
   // v37 (M7-COMBAT-PROJECTILES): shots in flight. A v36 build resolved every shot as it was fired: nothing is in the air. The only filler.
   return { ...v36, schemaVersion: 37, systems: { ...v36.systems, shots: [], nextShot: 1 } };
+}
+
+function migrateV37toV38(v37: z.infer<typeof stateV37Schema>): z.infer<typeof stateSchema> {
+  // v38 (M8-ENGINE): the allied wing. No build before 38 had one: nobody flies with you. The only filler.
+  return { ...v37, schemaVersion: 38, alliedWing: null };
 }
 
 /**
@@ -1216,7 +1235,7 @@ function expandRocks(content: Content, saved: z.infer<typeof stateSchema>): Resu
   });
 }
 
-const SCHEMAS = { 1: stateV1Schema, 2: stateV2Schema, 3: stateV3Schema, 4: stateV4Schema, 5: stateV5Schema, 6: stateV6Schema, 7: stateV7Schema, 8: stateV8Schema, 9: stateV9Schema, 10: stateV10Schema, 11: stateV11Schema, 12: stateV12Schema, 13: stateV13Schema, 14: stateV14Schema, 15: stateV15Schema, 16: stateV16Schema, 17: stateV17Schema, 18: stateV18Schema, 19: stateV19Schema, 20: stateV20Schema, 21: stateV21Schema, 22: stateV22Schema, 23: stateV23Schema, 24: stateV24Schema, 25: stateV25Schema, 26: stateV26Schema, 27: stateV27Schema, 28: stateV28Schema, 29: stateV29Schema, 30: stateV30Schema, 31: stateV31Schema, 32: stateV32Schema, 33: stateV33Schema, 34: stateV34Schema, 35: stateV35Schema, 36: stateV36Schema, 37: stateSchema } as const;
+const SCHEMAS = { 1: stateV1Schema, 2: stateV2Schema, 3: stateV3Schema, 4: stateV4Schema, 5: stateV5Schema, 6: stateV6Schema, 7: stateV7Schema, 8: stateV8Schema, 9: stateV9Schema, 10: stateV10Schema, 11: stateV11Schema, 12: stateV12Schema, 13: stateV13Schema, 14: stateV14Schema, 15: stateV15Schema, 16: stateV16Schema, 17: stateV17Schema, 18: stateV18Schema, 19: stateV19Schema, 20: stateV20Schema, 21: stateV21Schema, 22: stateV22Schema, 23: stateV23Schema, 24: stateV24Schema, 25: stateV25Schema, 26: stateV26Schema, 27: stateV27Schema, 28: stateV28Schema, 29: stateV29Schema, 30: stateV30Schema, 31: stateV31Schema, 32: stateV32Schema, 33: stateV33Schema, 34: stateV34Schema, 35: stateV35Schema, 36: stateV36Schema, 37: stateV37Schema, 38: stateSchema } as const;
 
 /** One migration step from version `from` to `from + 1`. The input has been validated against its own version's schema. */
 function migrateStep(from: number, s: unknown, savedAtUtcMs: number, content: Content): unknown {
@@ -1257,6 +1276,7 @@ function migrateStep(from: number, s: unknown, savedAtUtcMs: number, content: Co
     case 34: return migrateV34toV35(s as z.infer<typeof stateV34Schema>);
     case 35: return migrateV35toV36(s as z.infer<typeof stateV35Schema>);
     case 36: return migrateV36toV37(s as z.infer<typeof stateV36Schema>);
+    case 37: return migrateV37toV38(s as z.infer<typeof stateV37Schema>);
     default: throw new Error(`no migration from save schema ${from}`);
   }
 }
@@ -1666,6 +1686,15 @@ function checkExpeditionsAndYards(content: Content, state: GameState): string | 
     }
   }
   if (state.expeditions.filter((e) => e.escort !== null).length > 1) return 'two escorts fly at once';
+  // The allied wing (schema 38): a wing this build knows, its ship count, ships within its hull and shield, joined no later than now.
+  const wing = state.alliedWing;
+  if (wing !== null) {
+    const def = content.wings.get(wing.wing);
+    if (!def) return `unknown wing ${wing.wing}`;
+    if (wing.ships.length + wing.lost > def.ships) return 'an allied wing counts more ships than it has';
+    for (const sh of wing.ships) if (sh.hull === 0 || sh.hull > def.hull * 1000 || sh.shield > def.shield * 1000) return 'an allied wing ship is out of range';
+    if (wing.joinedTick > state.tick) return 'an allied wing joined in the future';
+  }
   const jobIds = new Set<string>();
   for (const colony of state.colonies) {
     for (const b of colony.buildings) {

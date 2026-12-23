@@ -1,9 +1,9 @@
 import { SIM_HZ } from './clock.ts';
 import { addUnits } from './colony.ts';
-import type { Content, EscortOfferDef, ExpeditionDef, ManifestItemDef } from './content-types.ts';
+import type { Content, EscortOfferDef, ExpeditionDef, ManifestItemDef, WingDef, WingGunDef } from './content-types.ts';
 import { bandAt, bandBurn } from './bands.ts';
 import { applyEffects } from './missions.ts';
-import { cargoUsed, MAX_CREDITS, type EscortShipState, type EscortState, type ExpeditionState, type GameEvent, type GameState } from './state.ts';
+import { cargoUsed, MAX_CREDITS, type AlliedWingState, type EscortShipState, type EscortState, type ExpeditionState, type GameEvent, type GameState } from './state.ts';
 import { shipStats } from './stats.ts';
 import { mountFacing, mountTurn } from './arcs.ts';
 import { hostileById } from './hostiles.ts';
@@ -30,6 +30,11 @@ import { engages } from './patrols.ts';
  *   goods from the hold at a haul station (arrival). Dismissed before arrival, towed home, or the expedition
  *   recalled: every credit still in escrow comes back. Escrow is never lost unfairly.
  * - **Coolant** aboard vents an overheat at once while you are in its sectors (masterplan "cooling").
+ * - **An allied wing** (M8-ENGINE; masterplan 7.3 "allies provide the minimum required strength") flies with you on
+ *   the same rules as an escort (formation, guns inside their arcs, a share of the fire meant for you, bands burn
+ *   it, shields recharge) with no escrow. A `wing` effect brings it (join) or sends it off (leave). It also leaves
+ *   when its mission completes or when you are outside its system. A ship lost is gone; the last one lost, the wing
+ *   is gone (no `WingLeft`) and its contact can send it again.
  */
 
 /** At most this much of the fire aimed at you goes to the escort wing, however many ships fly. */
@@ -242,27 +247,153 @@ const ESCORT_TURN_REACH = 1.5;
  * its mount's arcs onto it (a fixed gun's nose on it; a turret keeps the formation's heading unless the quarry sits in
  * its blind arc), as hostiles do (src/domain/arcs.ts `mountFacing`); otherwise it comes back to the formation heading.
  */
-export function escortHeading(content: Content, offer: EscortOfferDef, ship: { readonly x: number; readonly y: number; readonly heading: number }, formation: number, quarry: { readonly x: number; readonly y: number; readonly radius: number } | null): number {
+export function escortHeading(content: Content, offer: Pick<WingGunDef, 'range' | 'mount'>, ship: { readonly x: number; readonly y: number; readonly heading: number }, formation: number, quarry: { readonly x: number; readonly y: number; readonly radius: number } | null): number {
   const near = quarry !== null && Math.hypot(quarry.x - ship.x, quarry.y - ship.y) <= offer.range * ESCORT_TURN_REACH + quarry.radius;
   const desired = near ? mountFacing(content.combat, offer.mount.kind, ship, formation, quarry.x, quarry.y) : formation;
   return mountTurn(offer.mount.turnDegreesPerSecond, ship.heading, desired);
 }
 
-/** Share of a hostile hit the escort wing takes instead of you, permille (0 with no escort or while docked). */
-export function escortCoverPermille(content: Content, state: GameState): number {
-  if (state.dockedAt !== null) return 0;
-  const active = activeEscort(content, state);
-  if (active === null) return 0;
-  return Math.min(ESCORT_COVER_CAP, active.escort.ships.length * active.offer.coverPermille);
+/**
+ * Every wing flying with you, for combat (guns and cover): the hired escort first, then the allied wing (M8-ENGINE).
+ * Each is its ships with the definition its guns and cover are read from.
+ */
+export function flyingWings(content: Content, state: GameState): readonly { readonly ships: readonly EscortShipState[]; readonly gun: WingGunDef }[] {
+  const out: { ships: readonly EscortShipState[]; gun: WingGunDef }[] = [];
+  const escort = activeEscort(content, state);
+  if (escort !== null) out.push({ ships: escort.escort.ships, gun: escort.offer });
+  const allied = alliedWingOf(content, state);
+  if (allied !== null) out.push({ ships: allied.wing.ships, gun: allied.def });
+  return out;
 }
 
-/** The escort ship that takes covered fire: the one with the most hull left (the first on a tie). */
+/** Share of a hostile hit the escort and allied wings take instead of you, permille (0 with none or while docked; capped at 600 together). */
+export function escortCoverPermille(content: Content, state: GameState): number {
+  if (state.dockedAt !== null) return 0;
+  let cover = 0;
+  for (const w of flyingWings(content, state)) cover += w.ships.length * w.gun.coverPermille;
+  return Math.min(ESCORT_COVER_CAP, cover);
+}
+
+/** The escort or allied wing ship that takes covered fire: the one with the most hull left (the first on a tie, escorts first). */
 export function coveringShip(content: Content, state: GameState): string | null {
-  const active = activeEscort(content, state);
-  if (active === null) return null;
   let best: EscortShipState | null = null;
-  for (const sh of active.escort.ships) if (best === null || sh.hull + sh.shield > best.hull + best.shield) best = sh;
+  for (const w of flyingWings(content, state)) for (const sh of w.ships) if (best === null || sh.hull + sh.shield > best.hull + best.shield) best = sh;
   return best?.id ?? null;
+}
+
+// ---------- The allied wing (M8-ENGINE) ----------
+
+export const wingShipId = (wing: string, n: number): string => `${wing}.ship-${n}`;
+
+/** The allied wing flying with you and its definition, or null (none, or one this build no longer has). */
+export function alliedWingOf(content: Content, state: GameState): { readonly wing: AlliedWingState; readonly def: WingDef } | null {
+  const wing = state.alliedWing;
+  if (wing === null || wing.ships.length === 0) return null;
+  const def = content.wings.get(wing.wing);
+  return def === undefined ? null : { wing, def };
+}
+
+/**
+ * Where allied wing ship `i` of `n` flies: a wider arrowhead behind any hired escort's (src/domain/expeditions.ts
+ * `formationSlot`), so the two never share a place.
+ */
+export function wingSlot(state: Pick<GameState, 'ship'>, i: number, n: number): { x: number; y: number; heading: number } {
+  const side = n === 1 ? 0 : i % 2 === 0 ? -1 : 1;
+  const rank = Math.floor(i / 2) + 1;
+  const back = 110 + rank * 60;
+  const across = side * (60 + rank * 40);
+  const h = state.ship.heading;
+  const x = state.ship.x - Math.sin(h) * back + Math.cos(h) * across;
+  const y = state.ship.y + Math.cos(h) * back + Math.sin(h) * across;
+  return { x, y, heading: h };
+}
+
+/** A `wing` join effect: the wing's ships take their places (a different wing flying leaves first; the same one: nothing). */
+export function joinWing(content: Content, state: GameState, id: string, events: GameEvent[]): GameState {
+  const def = content.wings.get(id);
+  if (def === undefined || state.alliedWing?.wing === id) return state;
+  const s = state.alliedWing !== null ? leaveWing(state, 'effect', events) : state;
+  const ships: EscortShipState[] = Array.from({ length: def.ships }, (_, i) => ({ id: wingShipId(id, i + 1), ...wingSlot(s, i, def.ships), hull: def.hull * 1000, shield: def.shield * 1000, lastHitTick: 0 }));
+  events.push({ type: 'WingJoined', wing: id });
+  return { ...s, alliedWing: { wing: id, ships, lost: 0, joinedTick: s.tick } };
+}
+
+/** The allied wing goes (a `wing` leave effect, outside its system, or its mission complete). */
+export function leaveWing(state: GameState, reason: 'effect' | 'sector' | 'mission', events: GameEvent[]): GameState {
+  if (state.alliedWing === null) return state;
+  events.push({ type: 'WingLeft', wing: state.alliedWing.wing, reason });
+  return { ...state, alliedWing: null };
+}
+
+/** A `wing` effect: join, or leave if that wing is the one flying. */
+export function wingEffect(content: Content, state: GameState, id: string, action: 'join' | 'leave', events: GameEvent[]): GameState {
+  if (action === 'join') return joinWing(content, state, id, events);
+  return state.alliedWing?.wing === id ? leaveWing(state, 'effect', events) : state;
+}
+
+/**
+ * After a command's or a tick's missions (src/domain/commands.ts, world-step.ts): the allied wing leaves when its
+ * mission completed in this step, or when you are outside its system (a jump out, a tow home, or a save loaded
+ * elsewhere: it leaves cleanly on the first step). One this build no longer has goes without a word.
+ */
+export function noteWingEvents(content: Content, state: GameState, events: GameEvent[]): GameState {
+  const wing = state.alliedWing;
+  if (wing === null) return state;
+  const def = content.wings.get(wing.wing);
+  if (def === undefined) return { ...state, alliedWing: null };
+  if (def.mission !== null && events.some((e) => e.type === 'MissionCompleted' && e.mission === def.mission)) return leaveWing(state, 'mission', events);
+  if (content.sectors.get(state.sectorId)?.system !== def.system) return leaveWing(state, 'sector', events);
+  return state;
+}
+
+/**
+ * One tick of the allied wing, after combat (as an escort's): each ship takes its place in formation, covered fire
+ * and bands burn it, shields recharge after 5 s untouched, and it turns to bring its guns to bear. A ship at no hull is
+ * lost (`WingShipLost`); the last one lost, the wing is gone.
+ */
+export function stepAlliedWing(content: Content, state: GameState, events: GameEvent[]): GameState {
+  const flying = alliedWingOf(content, state);
+  if (flying === null) return state;
+  const { wing, def } = flying;
+  const covered = new Map<string, number>();
+  for (const x of events) if (x.type === 'EscortCovered') covered.set(x.ship, (covered.get(x.ship) ?? 0) + x.damage);
+  const quarry = escortQuarry(content, state);
+  let lost = wing.lost;
+  const ships: EscortShipState[] = [];
+  wing.ships.forEach((ship, i) => {
+    const slot = wingSlot(state, i, wing.ships.length);
+    const hit = burnShip(content, state, def, ship, slot, covered.get(ship.id) ?? 0, events);
+    if (hit.hull <= 0) {
+      lost += 1;
+      events.push({ type: 'WingShipLost', wing: wing.wing, ship: ship.id });
+      return;
+    }
+    const heading = state.dockedAt === null ? escortHeading(content, def, { x: slot.x, y: slot.y, heading: ship.heading }, slot.heading, quarry) : slot.heading;
+    ships.push({ ...ship, x: slot.x, y: slot.y, heading, ...hit });
+  });
+  if (ships.length === 0) return { ...state, alliedWing: null };
+  return { ...state, alliedWing: { ...wing, ships, lost } };
+}
+
+/** One tick of damage and recharge for a wing ship at its slot: covered fire and any band there; shields back after 5 s untouched. */
+function burnShip(content: Content, state: GameState, gun: Pick<WingGunDef, 'shield'>, ship: EscortShipState, slot: { readonly x: number; readonly y: number }, covered: number, events: GameEvent[]): { hull: number; shield: number; lastHitTick: number } {
+  let { hull, shield, lastHitTick } = ship;
+  let burn = covered;
+  if (state.dockedAt === null) {
+    const band = bandAt(content, state.sectorId, state.tick, slot.x, slot.y, state.flags);
+    if (band !== null) burn += bandBurn(band);
+  }
+  if (burn > 0) {
+    const fromShield = Math.min(shield, burn);
+    shield -= fromShield;
+    hull = Math.max(0, hull - (burn - fromShield));
+    lastHitTick = state.tick;
+    if (state.tick % 10 === 0 || hull === 0) events.push({ type: 'EscortHit', ship: ship.id, shield: fromShield, hull: burn - fromShield });
+  } else if (state.tick - lastHitTick >= ESCORT_RECHARGE_DELAY) {
+    // Masterplan §9: shields regenerate at 4% of max per second after 5 seconds without incoming damage.
+    shield = Math.min(gun.shield * 1000, shield + Math.ceil((gun.shield * 1000 * 40) / 1000 / SIM_HZ));
+  }
+  return { hull, shield, lastHitTick };
 }
 
 // ---------- Deliveries, settlement and tows (after every command and tick) ----------
@@ -375,22 +506,7 @@ function stepEscort(content: Content, state: GameState, e: ExpeditionState, even
   const ships: EscortShipState[] = [];
   escort.ships.forEach((ship, i) => {
     const slot = formationSlot(s, i, escort.ships.length);
-    let { hull, shield, lastHitTick } = ship;
-    let burn = covered.get(ship.id) ?? 0;
-    if (s.dockedAt === null) {
-      const band = bandAt(content, s.sectorId, s.tick, slot.x, slot.y);
-      if (band !== null) burn += bandBurn(band);
-    }
-    if (burn > 0) {
-      const fromShield = Math.min(shield, burn);
-      shield -= fromShield;
-      hull = Math.max(0, hull - (burn - fromShield));
-      lastHitTick = s.tick;
-      if (s.tick % 10 === 0 || hull === 0) events.push({ type: 'EscortHit', ship: ship.id, shield: fromShield, hull: burn - fromShield });
-    } else if (s.tick - lastHitTick >= ESCORT_RECHARGE_DELAY) {
-      // Masterplan §9: shields regenerate at 4% of max per second after 5 seconds without incoming damage.
-      shield = Math.min(offer.shield * 1000, shield + Math.ceil((offer.shield * 1000 * 40) / 1000 / SIM_HZ));
-    }
+    const { hull, shield, lastHitTick } = burnShip(content, s, offer, ship, slot, covered.get(ship.id) ?? 0, events);
     if (hull <= 0) {
       const refund = Math.min(offer.escrowPerShip, escrow, MAX_CREDITS - s.credits);
       escrow -= Math.min(offer.escrowPerShip, escrow);

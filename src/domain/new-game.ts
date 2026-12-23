@@ -35,7 +35,7 @@ export function createNewGame(content: Content): GameState {
   const active = Object.fromEntries(opening.map((m) => [m.id, { stage: 0, counts: {}, done: [], missed: [], startedTick: 0 }]));
 
   return {
-    schemaVersion: 37,
+    schemaVersion: 38,
     contentVersion: def.contentVersion,
     revision: 0,
     tick: 0,
@@ -82,6 +82,7 @@ export function createNewGame(content: Content): GameState {
     comms: [],
     supplies: {},
     expeditions: [],
+    alliedWing: null,
     industry: NO_INDUSTRY,
     fauna: NO_FAUNA,
     vaults: [],

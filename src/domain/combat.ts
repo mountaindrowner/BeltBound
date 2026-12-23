@@ -27,7 +27,7 @@ import { changeReputation, KILL_REPUTATION, nextRaidTick } from './reputation.ts
 import { notePrices } from './trade.ts';
 import { engages, hailOf, provoked } from './patrols.ts';
 import { portsOf } from './sanctum.ts';
-import { activeEscort, coveringShip, escortCoverPermille } from './expeditions.ts';
+import { coveringShip, escortCoverPermille, flyingWings } from './expeditions.ts';
 import { addUnits } from './colony.ts';
 import { facing, nestOfGroup, shellUp, sporeHit, stepSpores, takeSpoils, wildKilled, wildMove, NO_SPORES } from './fauna.ts';
 import { falserockHome, falserockKilled, falserockMove } from './falserocks.ts';
@@ -327,25 +327,27 @@ function scoopShed(content: Content, state: GameState, events: GameEvent[], from
  * whose guns bear (inside its mount's arcs at its heading, src/domain/arcs.ts) fires continuously at the offer's
  * damage type, through the same shields, walls, plates and armour as your guns.
  * They engage what you have selected, and the lead hostile while it is attacking; never a patrol that is not.
+ * An allied wing (M8-ENGINE) fires after the hired escort, on the same rules, with its own guns.
  */
 function escortVolley(content: Content, state: GameState, def: EnemyDef, enemy: EnemyState, events: GameEvent[]): { enemy: EnemyState; struck: boolean } {
-  const active = state.dockedAt === null ? activeEscort(content, state) : null;
-  if (active === null || enemy.hull <= 0 || (def.patrol !== null && !engages(def, enemy, state))) return { enemy, struck: false };
+  const wings = state.dockedAt === null ? flyingWings(content, state) : [];
+  if (wings.length === 0 || enemy.hull <= 0 || (def.patrol !== null && !engages(def, enemy, state))) return { enemy, struck: false };
   if (state.target !== enemy.id && enemy.mode !== 'attack') return { enemy, struck: false };
-  const { offer, escort } = active;
-  const weapon = { type: offer.damageType, hullPermille: 1000, shieldPermille: 1000, disablePermille: 0 } as const;
-  const tally: Tally = { shield: 0, hull: 0, deflected: 0, type: offer.damageType };
   let e = enemy;
   let struck = false;
   const disabledAtStart = isDisabled(enemy, state.tick);
-  const base = Math.max(1, Math.floor((offer.dps * 1000) / SIM_HZ));
-  for (const ship of escort.ships) {
-    if (e.hull <= 0) break;
-    if (Math.hypot(ship.x - e.x, ship.y - e.y) > offer.range + def.collisionRadius) continue;
-    // Its guns fire only inside their mount's arcs (M6-FIX-02); the ship turns to bring them to bear (stepEscort).
-    if (!bearingInArc(content.combat, offer.mount.kind, relativeBearing(ship.heading, ship.x, ship.y, e.x, e.y))) continue;
-    e = strikeHostile(content, def, e, base, weapon, state.tick, disabledAtStart, tally, events, ship, false).enemy;
-    struck = true;
+  for (const { ships, gun } of wings) {
+    const weapon = { type: gun.damageType, hullPermille: 1000, shieldPermille: 1000, disablePermille: 0 } as const;
+    const tally: Tally = { shield: 0, hull: 0, deflected: 0, type: gun.damageType };
+    const base = Math.max(1, Math.floor((gun.dps * 1000) / SIM_HZ));
+    for (const ship of ships) {
+      if (e.hull <= 0) break;
+      if (Math.hypot(ship.x - e.x, ship.y - e.y) > gun.range + def.collisionRadius) continue;
+      // Its guns fire only inside their mount's arcs (M6-FIX-02); the ship turns to bring them to bear (stepEscort).
+      if (!bearingInArc(content.combat, gun.mount.kind, relativeBearing(ship.heading, ship.x, ship.y, e.x, e.y))) continue;
+      e = strikeHostile(content, def, e, base, weapon, state.tick, disabledAtStart, tally, events, ship, false).enemy;
+      struck = true;
+    }
   }
   if (struck) e = { ...e, lastHitTick: state.tick };
   return { enemy: e, struck };

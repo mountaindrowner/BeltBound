@@ -5,6 +5,7 @@ import { quoteSell } from './market.ts';
 import { brokerage, restrictedBlocker, tradeBuyQuote, tradeSellQuote } from './trade.ts';
 import { unitBuyPrice, unitSellPrice } from './market.ts';
 import { campaignChapter } from './missions.ts';
+import { buyMarkupPermille } from './endings.ts';
 import { MAX_CREDITS, type FleetOrder, type GameEvent, type GameState, type StoredShip } from './state.ts';
 import { evaluateFit, type ShipStats } from './stats.ts';
 import { gateRoute } from './world.ts';
@@ -30,10 +31,20 @@ import { gateRoute } from './world.ts';
  * at home), outbound, unloading (selling at the far end), returning.
  */
 
-/** Command points grow with the campaign chapter (masterplan: 1 in chapter one, 3 in chapter two, ...). */
+/**
+ * Command points grow with the campaign chapter (masterplan: 1 in chapter one, 3 in chapter two, ...), plus what every
+ * standing building with `commandPoints` adds (M8-ENGINE: the command center).
+ */
 export function commandPoints(content: Content, state: GameState): number {
   const table = content.fleet.commandPointsByChapter;
-  return table[Math.min(campaignChapter(content, state), table.length) - 1]!;
+  return table[Math.min(campaignChapter(content, state), table.length) - 1]! + buildingCommandPoints(content, state);
+}
+
+/** Command points added by buildings standing at your claims (M8-ENGINE). */
+export function buildingCommandPoints(content: Content, state: GameState): number {
+  let n = 0;
+  for (const c of state.colonies) for (const b of c.buildings) n += content.buildings.get(b.def)?.commandPoints ?? 0;
+  return n;
 }
 
 export function commandCost(content: Content, hullId: string): number {
@@ -127,10 +138,11 @@ function planTrade(content: Content, state: GameState, ship: StoredShip, order: 
   const farStock = state.markets[far.station.id]?.stock[order.resource] ?? 0;
   const feeHere = brokerage(state, station).permille;
   const feeThere = brokerage(state, far.station).permille;
+  const markup = buyMarkupPermille(state);
   let units = 0;
   let spent = 0;
   while (units < stats.cargoCapacity && units < homeStock) {
-    const cost = unitBuyPrice(resource, homeEntry.target, homeStock - units);
+    const cost = unitBuyPrice(resource, homeEntry.target, homeStock - units, markup);
     const fetch = unitSellPrice(resource, farEntry.target, farStock + units);
     if (fetch * (1000 - feeThere) <= cost * (1000 + feeHere)) break;
     if (spent + Math.ceil((cost * (1000 + feeHere)) / 1000) > state.credits) break;
@@ -144,7 +156,7 @@ function planTrade(content: Content, state: GameState, ship: StoredShip, order: 
   const plan: JobPlan = { ...base, unitsPerTrip: buy.units, creditsPerTrip: sale, costPerTrip: buy.total, blocked: null };
   if (buy.units === 0) {
     if (homeStock === 0) return { ...plan, blocked: `${station.name} has none to sell` };
-    const first = unitBuyPrice(resource, homeEntry.target, homeStock);
+    const first = unitBuyPrice(resource, homeEntry.target, homeStock, markup);
     const fetch = unitSellPrice(resource, farEntry.target, farStock);
     if (fetch * (1000 - feeThere) <= first * (1000 + feeHere)) return { ...plan, blocked: `No margin now: ${resource.name.toLowerCase()} costs ${first.toLocaleString('en-US')} Cr here and fetches ${fetch.toLocaleString('en-US')} Cr at ${far.station.name}` };
     return { ...plan, blocked: 'Not enough credits for a load' };

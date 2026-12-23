@@ -29,7 +29,7 @@ import { contactReadings, enemyReading, organismReading, type SpeciesReading } f
 import type { ContactDef, Content, ConvoyDef, DialogueDef, Effect, HullRole, ModuleDef, ObjectiveDef, StationDef, TutorialStepDef } from '../domain/content-types.ts';
 import { berthFor, hullReach, stationCircles } from '../domain/docking.ts';
 import { choiceBlocker, nextObjective, objectiveStatus } from '../domain/missions.ts';
-import { gateRoute, presentLandmarks, rocksIn, sectorOfSite, visibleContacts } from '../domain/world.ts';
+import { gateRoute, laneFuel, presentLandmarks, rocksIn, sectorOfSite, visibleContacts } from '../domain/world.ts';
 import { cargoUsed, type BuildingState, type ColonyState, type ContractState, type DroneTask, type FleetOrder, type GameState, type StoredShip, type TradeOrder } from '../domain/state.ts';
 import { evaluateFit, shipStats, slotBlocker, sustainedShare, type ShipStats } from '../domain/stats.ts';
 import { shipHull, slotTakes, spotQuotes } from '../domain/extra-spots.ts';
@@ -558,14 +558,17 @@ export function selectTarget(content: Content, state: GameState): TargetView | n
     const dest = content.sectors.get(gate.to.sector)!;
     const inRange = d <= JUMP_RANGE;
     const fuel = state.cargo[FUEL_CELL] ?? 0;
+    // A lane's fuel, or none while a travel perk stands (the Jump command's rule, M8-ENGINE).
+    const burn = laneFuel(content, state, gate);
     const lane = gate.fuel > 0;
     const system = content.systems.get(dest.system)!.name;
-    const detail = lane ? `Lane to ${system}: ${dest.name}${isVisited(content, state, dest.id) ? '' : ' · uncharted'} · ${gate.fuel} fuel cell (you carry ${fuel})` : `Jump gate to ${dest.name}${isVisited(content, state, dest.id) ? '' : ' · uncharted'}`;
+    const cost = burn > 0 ? `${burn} fuel cell (you carry ${fuel})` : 'free while a gate relay stands';
+    const detail = lane ? `Lane to ${system}: ${dest.name}${isVisited(content, state, dest.id) ? '' : ' · uncharted'} · ${cost}` : `Jump gate to ${dest.name}${isVisited(content, state, dest.id) ? '' : ' · uncharted'}`;
     const locked = gate.requires !== null && !state.flags[gate.requires.flag];
-    const reason = locked ? gate.requires!.lockedText : lane && fuel < gate.fuel ? `Needs ${gate.fuel} fuel cell: buy at a station` : inRange ? 'In the ring' : 'Fly into the ring';
+    const reason = locked ? gate.requires!.lockedText : lane && fuel < burn ? `Needs ${burn} fuel cell: buy at a station` : inRange ? 'In the ring' : 'Fly into the ring';
     return {
       id: gate.id, kind: 'gate', name: gate.name, detail: locked ? `${detail} · closed` : detail, sprite: 'station.union.jump-gate', status: [], distance: Math.max(0, Math.round(d - JUMP_RANGE)), x: gate.x, y: gate.y, radius: 24,
-      action: { kind: 'jump', label: lane ? `JUMP · ${gate.fuel} FUEL` : 'JUMP', enabled: !locked && inRange && fuel >= gate.fuel, reason },
+      action: { kind: 'jump', label: burn > 0 ? `JUMP · ${burn} FUEL` : 'JUMP', enabled: !locked && inRange && fuel >= burn, reason },
     };
   }
 
@@ -714,7 +717,7 @@ function lanesBetween(content: Content, state: GameState, from: string, to: stri
   let lanes = 0;
   for (const g of route) {
     const gate = content.sectors.get(at)!.gates.find((x) => x.id === g)!;
-    if (gate.fuel > 0) lanes += gate.fuel;
+    lanes += laneFuel(content, state, gate);
     at = gate.to.sector;
   }
   return lanes;

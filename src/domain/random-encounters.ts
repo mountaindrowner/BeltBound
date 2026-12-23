@@ -3,6 +3,7 @@ import { addUnits } from './colony.ts';
 import { takeSelection } from './combat.ts';
 import type { Content, RandomEncounterDef, RandomLineupDef, SectorDef } from './content-types.ts';
 import { edgeZone } from './edge.ts';
+import { encounterWeightPermille } from './endings.ts';
 import { LEASH_MARGIN } from './encounters.ts';
 import { groupKey, isRandomGroup, launchWing } from './hostiles.ts';
 import { campaignChapter } from './missions.ts';
@@ -36,6 +37,10 @@ import { shipStats } from './stats.ts';
  * - **A salvage find** drifts at a point of the sector picked from the seed for its window's `findSeconds`. Flying
  *   into it takes it aboard (hold first, the rest paid at reference price); the one flag `random.found.<window>`
  *   remembers that, and replaces the previous one, so the flags never grow.
+ * - **Machines** (M8-ENGINE) are a hostile kind like raiders, sending old Meridian constructs. **A checkpoint** sends
+ *   nobody hostile and leaves nothing to take: it is announced to a pilot out in space (not in a fight) and that is all.
+ * - **Gated and weighted by the story** (M8-ENGINE): an entry with `requires` can happen only while its flag is set, and
+ *   the campaign's ending scales the weights (src/domain/endings.ts `encounterWeightPermille`; with no ending, none).
  */
 
 /** FNV-1a over the text: a stable seed that does not touch any random stream the game keeps. */
@@ -81,20 +86,27 @@ export function scheduledTick(content: Content, state: Pick<GameState, 'rng'>, k
   return here.fires && !rolled(content, seed, k - 1).fires ? here.at : null;
 }
 
-/** The entries that can happen in this sector. */
-export function entriesFor(content: Content, sector: SectorDef): RandomEncounterDef[] {
-  return [...content.randomEncounters.encounters.values()].filter((e) => e.systems.includes(sector.system) && (!e.frontierOnly || portsOf(sector).length === 0));
+/** The entries that can happen in this sector now (an entry that `requires` a flag only while it is set). */
+export function entriesFor(content: Content, sector: SectorDef, state: Pick<GameState, 'flags'>): RandomEncounterDef[] {
+  return [...content.randomEncounters.encounters.values()].filter((e) => e.systems.includes(sector.system) && (!e.frontierOnly || portsOf(sector).length === 0) && (e.requires === null || state.flags[e.requires] === true));
+}
+
+/** An entry's weight now: its listed weight scaled by the ending (at least 1; with no ending, exactly the listed weight). */
+export function entryWeight(state: Pick<GameState, 'flags'>, entry: RandomEncounterDef): number {
+  const permille = encounterWeightPermille(state, entry);
+  return permille === 1000 ? entry.weight : Math.max(1, Math.floor((entry.weight * permille) / 1000));
 }
 
 /** Window `k`'s entry in this sector, by weight, from the seed. */
-export function entryFor(content: Content, state: Pick<GameState, 'rng'>, k: number, sector: SectorDef): RandomEncounterDef | null {
-  const list = entriesFor(content, sector);
+export function entryFor(content: Content, state: Pick<GameState, 'rng' | 'flags'>, k: number, sector: SectorDef): RandomEncounterDef | null {
+  const list = entriesFor(content, sector, state);
   if (list.length === 0) return null;
   const rng = new SeededRandom(hash(`${seedOf(state)}|entry|${k}|${sector.id}`));
-  let roll = rng.nextInt(list.reduce((n, e) => n + e.weight, 0));
-  for (const e of list) {
-    if (roll < e.weight) return e;
-    roll -= e.weight;
+  const weights = list.map((e) => entryWeight(state, e));
+  let roll = rng.nextInt(weights.reduce((n, w) => n + w, 0));
+  for (let i = 0; i < list.length; i++) {
+    if (roll < weights[i]!) return list[i]!;
+    roll -= weights[i]!;
   }
   return list[0]!;
 }
@@ -241,6 +253,13 @@ function startEncounter(content: Content, state: GameState, k: number, events: G
     const find = activeFind(content, state);
     if (find === null || state.dockedAt !== null) return state;
     events.push({ type: 'RandomEncounter', encounter: entry.id, kind: entry.kind, tier, x: find.x, y: find.y });
+    return state;
+  }
+  if (entry.kind === 'checkpoint') {
+    // A coalition checkpoint hails a pilot out in space after the onboarding, not in a fight or a conversation; nothing else happens.
+    const quiet = hostileQuietReason(content, state);
+    if (quiet === 'tutorial' || quiet === 'docked' || quiet === 'dialogue' || quiet === 'busy') return state;
+    events.push({ type: 'RandomEncounter', encounter: entry.id, kind: entry.kind, tier, x: Math.round(state.ship.x), y: Math.round(state.ship.y) });
     return state;
   }
   if (hostileQuietReason(content, state) !== null) return state;

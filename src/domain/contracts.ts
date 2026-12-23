@@ -1,5 +1,6 @@
 import { SIM_HZ } from './clock.ts';
 import type { Content, ContractTemplateDef, Range, StationDef } from './content-types.ts';
+import { contractPayPermille } from './endings.ts';
 import { SeededRandom } from './random.ts';
 import { boardBonus } from './reputation.ts';
 import type { ContractBoardState, ContractState, ContractTerms, GameEvent, GameState } from './state.ts';
@@ -49,8 +50,19 @@ function sameJob(a: ContractTerms, b: ContractTerms): boolean {
   return false;
 }
 
-/** Terms for one offer, or null if this template has nothing sensible to offer right now. */
+/**
+ * Terms for one offer, or null if this template has nothing sensible to offer right now (or is not offered: its
+ * `requires` flag is unset). The pay is the ending's share of the terms' (src/domain/endings.ts `contractPayPermille`),
+ * fixed when the offer is made: an offer already on a board keeps its terms.
+ */
 function makeTerms(content: Content, state: GameState, station: StationDef, template: ContractTemplateDef, rng: SeededRandom, taken: readonly ContractTerms[]): { terms: ContractTerms; reward: number } | null {
+  if (template.requires !== null && state.flags[template.requires] !== true) return null;
+  const made = baseTerms(content, state, station, template, rng, taken);
+  const pay = contractPayPermille(state);
+  return made === null || pay === 1000 ? made : { terms: made.terms, reward: roundTo((made.reward * pay) / 1000, 10) };
+}
+
+function baseTerms(content: Content, state: GameState, station: StationDef, template: ContractTemplateDef, rng: SeededRandom, taken: readonly ContractTerms[]): { terms: ContractTerms; reward: number } | null {
   const home = [...content.sectors.values()].find((s) => s.stations.some((st) => st.id === station.id))!;
   const systemSectors = content.systems.get(home.system)?.sectors.map((x) => content.sectors.get(x.sector)!) ?? [home];
   if (template.kind === 'deliver') {

@@ -268,6 +268,8 @@ describe('saves (spin required from schema 32)', () => {
       delete (payload['systems'] as Record<string, unknown>)['shots'];
       delete (payload['systems'] as Record<string, unknown>)['nextShot'];
     }
+    // The allied wing (schema 38) was not written yet either.
+    if (version !== undefined && version < 38) delete payload['alliedWing'];
     const text = JSON.stringify(payload);
     return JSON.stringify({ ...envelope, schemaVersion: version ?? envelope.schemaVersion, payload: text, checksum: checksum(text) });
   };

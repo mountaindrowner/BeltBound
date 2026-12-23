@@ -7,9 +7,13 @@ import type { EnemyDef, RandomEncounterDef, RandomEncountersDef, SectorDef, Syst
  * a patrol; creatures only for a creature, people only for raiders and a trader in trouble) and no find; a salvage
  * entry has a find and no lineups; every system with sectors can have something happen; the lines are non-empty,
  * without em dashes, and use only their kind's tokens; a window is long enough to hold the cooldown.
+ * M8-ENGINE: a `machine` entry is hostile and sends only constructs (old Meridian machines; clearing them may pay
+ * nothing, as with creatures); a `checkpoint` has no lineups, no find and no `done` line. `requires` names a flag the
+ * entry waits for; such an entry does not count toward a system having something that can happen.
  */
 
 const id = (prefix: string): z.ZodString => z.string().regex(new RegExp(`^${prefix}\\.[a-z0-9]+([.-][a-z0-9]+)*$`));
+const flagKey = z.string().regex(/^[a-z0-9.-]+$/).max(120);
 const line = z.string().min(1).max(200);
 const MAX_LINEUP = 4;
 
@@ -31,10 +35,11 @@ const schema = z.strictObject({
   encounters: z.array(
     z.strictObject({
       id: id('encounter.random'),
-      kind: z.enum(['raiders', 'distress', 'salvage', 'creature']),
+      kind: z.enum(['raiders', 'distress', 'salvage', 'creature', 'machine', 'checkpoint']),
       weight: z.number().int().min(1).max(100),
       systems: z.array(id('system')).min(1).max(12),
       frontierOnly: z.boolean().default(false),
+      requires: flagKey.nullable().default(null),
       lineups: z.array(z.strictObject({ minTier: z.number().int().min(1).max(7), enemies: z.array(id('enemy')).min(1).max(MAX_LINEUP), reward: z.number().int().min(0).max(100_000) })).max(7).default([]),
       find: z.strictObject({ credits: z.number().int().min(0).max(100_000), fieldUnits: z.number().int().min(0).max(50) }).nullable().default(null),
       announce: line,
@@ -65,8 +70,12 @@ export function loadRandomEncounters(raw: unknown, sectors: ReadonlyMap<string, 
     if (encounters.has(e.id)) errors.push(`${where}: duplicate ${e.id}`);
     for (const s of e.systems) if (!systems.has(s)) errors.push(`${e.id}: unknown ${s}`);
     if (new Set(e.systems).size !== e.systems.length) errors.push(`${e.id}: a system is listed twice`);
-    const hostile = e.kind !== 'salvage';
-    if (hostile) {
+    const hostile = e.kind !== 'salvage' && e.kind !== 'checkpoint';
+    if (e.kind === 'checkpoint') {
+      if (e.lineups.length > 0) errors.push(`${e.id}: a checkpoint sends nobody hostile (no lineups)`);
+      if (e.find !== null) errors.push(`${e.id}: only salvage has a find`);
+      if (e.done !== null) errors.push(`${e.id}: a checkpoint has nothing to clear or take (done must be null)`);
+    } else if (hostile) {
       if (e.lineups.length === 0) errors.push(`${e.id}: a ${e.kind} encounter needs at least one lineup`);
       if (e.find !== null) errors.push(`${e.id}: only salvage has a find`);
       e.lineups.forEach((l, i) => {
@@ -75,11 +84,12 @@ export function loadRandomEncounters(raw: unknown, sectors: ReadonlyMap<string, 
         for (const en of l.enemies) {
           const def = enemies.get(en);
           if (!def) errors.push(`${e.id}: unknown ${en}`);
-          else if (def.boss !== null || def.patrol !== null || def.construct) errors.push(`${e.id}: ${en} is a boss, a patrol or a construct; random encounters send ordinary ships`);
+          else if (def.boss !== null || def.patrol !== null || (def.construct && e.kind !== 'machine')) errors.push(`${e.id}: ${en} is a boss, a patrol or a construct; random encounters send ordinary ships (constructs only in a machine encounter)`);
+          else if (e.kind === 'machine' && !def.construct) errors.push(`${e.id}: ${en} is not a construct; a machine encounter sends only old machines`);
           else if ((e.kind === 'creature') !== def.creature) errors.push(`${e.id}: ${en} ${def.creature ? 'is a creature; only a creature encounter sends one' : 'is not a creature'}`);
         }
       });
-      if (e.kind !== 'creature' && e.lineups.some((l) => l.reward === 0)) errors.push(`${e.id}: clearing raiders pays (wing kills pay no bounty)`);
+      if (e.kind !== 'creature' && e.kind !== 'machine' && e.lineups.some((l) => l.reward === 0)) errors.push(`${e.id}: clearing raiders pays (wing kills pay no bounty)`);
     } else {
       if (e.lineups.length > 0) errors.push(`${e.id}: salvage has no lineups`);
       if (e.find === null) errors.push(`${e.id}: salvage needs a find`);
@@ -97,7 +107,7 @@ export function loadRandomEncounters(raw: unknown, sectors: ReadonlyMap<string, 
   for (const sys of systems.values()) {
     if (sys.sectors.length === 0 || p.encounters.length === 0) continue;
     const secs = sys.sectors.map((x) => sectors.get(x.sector)).filter((x): x is SectorDef => x !== undefined);
-    const covered = secs.every((sec) => p.encounters.some((e) => e.systems.includes(sys.id) && (!e.frontierOnly || sec.stations.every((st) => st.kind === 'sanctum'))));
+    const covered = secs.every((sec) => p.encounters.some((e) => e.requires === null && e.systems.includes(sys.id) && (!e.frontierOnly || sec.stations.every((st) => st.kind === 'sanctum'))));
     if (!covered) errors.push(`${where}: a sector of ${sys.id} has no entry that can happen there`);
   }
   return { ...p, encounters };

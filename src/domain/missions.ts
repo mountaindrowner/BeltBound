@@ -9,7 +9,7 @@ import { cargoUsed, MAX_CREDITS, type ColonyState, type GameEvent, type GameStat
 import { shipStats } from './stats.ts';
 import { SIM_HZ } from './clock.ts';
 import { armDefence, armRun, reformConvoy, scenarioFlag, startConvoy, stopConvoy, stopDefence, stopRun } from './scenarios.ts';
-import { completeExpedition, expeditionOf, offerExpedition, stopExpedition } from './expeditions.ts';
+import { completeExpedition, expeditionOf, offerExpedition, stopExpedition, wingEffect } from './expeditions.ts';
 import { contractHull, contractQuote, grantVoucher } from './shipyard.ts';
 import { catalogueCount, recordCatalogue } from './fauna.ts';
 import { beaconFlag, limbFlag, noduleFlag } from './parts.ts';
@@ -189,6 +189,9 @@ export function applyEffects(content: Content, state: GameState, effects: readon
         break;
       case 'expedition':
         s = effect.action === 'offer' ? offerExpedition(content, s, effect.expedition, events) : effect.action === 'complete' ? completeExpedition(s, effect.expedition, events) : stopExpedition(s, effect.expedition, events);
+        break;
+      case 'wing':
+        s = wingEffect(content, s, effect.wing, effect.action, events);
         break;
       case 'voucher':
         s = grantVoucher(s, { id: effect.id, hull: effect.hull, hullClass: effect.hullClass, partsPermille: effect.partsPermille, assemblyPermille: effect.assemblyPermille, text: effect.text }, events);

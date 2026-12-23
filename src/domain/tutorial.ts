@@ -235,7 +235,7 @@ export function lessonCondition(content: Content, state: GameState, condition: L
     case 'expedition-launched':
       return state.expeditions.some((e) => e.launchedTick !== null) || happened((e) => e.type === 'ExpeditionLaunched');
     case 'band-incoming':
-      return flying && bandsIn(content, state.sectorId).some((b) => bandStatus(b, sector, state.tick).phase !== 'idle');
+      return flying && bandsIn(content, state.sectorId, state.flags).some((b) => bandStatus(b, sector, state.tick).phase !== 'idle');
     case 'escort-offered':
       return state.expeditions.some((e) => e.status !== 'complete' && e.escort === null && content.expeditions.get(e.id)!.escorts.length > 0 && launchesFrom(content.expeditions.get(e.id)!, state.dockedAt));
     case 'escort-hired':

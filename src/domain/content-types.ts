@@ -601,11 +601,12 @@ export interface FactionDef {
 }
 
 /** A repeatable contract pattern (masterplan v1.0 "Repeatable contract system"). Briefs use {resource} {units} {station} {sector} {landmark} {count}. */
+/** `requires` (M8-ENGINE): a flag the template is offered only while it is set; null = always. */
 export type ContractTemplateDef =
-  | { readonly id: string; readonly kind: 'deliver'; readonly name: string; readonly brief: string; readonly resources: readonly string[]; readonly units: Range; readonly payPermille: Range; readonly reputation: number }
+  | { readonly id: string; readonly kind: 'deliver'; readonly name: string; readonly brief: string; readonly resources: readonly string[]; readonly units: Range; readonly payPermille: Range; readonly reputation: number; readonly requires: string | null }
   /** `targets`: the factions whose ships count (none listed: any ship not the issuer's own). */
-  | { readonly id: string; readonly kind: 'bounty'; readonly name: string; readonly brief: string; readonly count: Range; readonly payPerTarget: Range; readonly reputation: number; readonly targets: readonly string[] }
-  | { readonly id: string; readonly kind: 'survey'; readonly name: string; readonly brief: string; readonly pay: Range; readonly reputation: number };
+  | { readonly id: string; readonly kind: 'bounty'; readonly name: string; readonly brief: string; readonly count: Range; readonly payPerTarget: Range; readonly reputation: number; readonly targets: readonly string[]; readonly requires: string | null }
+  | { readonly id: string; readonly kind: 'survey'; readonly name: string; readonly brief: string; readonly pay: Range; readonly reputation: number; readonly requires: string | null };
 
 export interface ContactDef {
   readonly id: string;
@@ -662,6 +663,10 @@ export interface BuildingDef {
    * station that serves the colony (src/domain/shipyard.ts).
    */
   readonly shipyard: { readonly queue: number } | null;
+  /** Command points this building adds to the fleet's cap while it stands (M8-ENGINE; the command center). 0 = none. */
+  readonly commandPoints: number;
+  /** While one stands, lane jumps cost no fuel cell (M8-ENGINE; the gate relay). */
+  readonly travelPerk: boolean;
 }
 
 /** A content lock: a flag that opens something, and what to say until it is set. */
@@ -1407,6 +1412,8 @@ export type Effect =
    * recalled: its clock stops, its haul progress is kept and any escort escrow is refunded).
    */
   | { readonly type: 'expedition'; readonly expedition: string; readonly action: 'offer' | 'complete' | 'stop' }
+  /** An allied wing joins you (it flies with you, src/domain/expeditions.ts) or leaves (M8-ENGINE). */
+  | { readonly type: 'wing'; readonly wing: string; readonly action: 'join' | 'leave' }
   /**
    * A build voucher (masterplan 5.2 "Hammerhead fabrication voucher covering 30% base parts", 5.3 "starter medium
    * build support grant"): the next shipyard build of `hull` (or of any hull of `hullClass`) has `partsPermille` of
@@ -1838,11 +1845,15 @@ export interface RunDef {
  * `warnSeconds` before it enters. Inside it ships burn (shields, then hull) and are slowed; its `lanes` are safe
  * openings along its length (corridors parallel to its travel, `at` world units from the sector centre across
  * the band), so a way through always exists. Pure geometry of the tick: src/domain/bands.ts.
+ * An `arc` (M8-ENGINE) is an energy arc drawn as a crackling line; it follows the same sweep rules.
  */
+export type BandKind = 'ice' | 'debris' | 'arc';
 export interface BandDef {
   readonly id: string;
   readonly name: string;
-  readonly kind: 'ice' | 'debris';
+  readonly kind: BandKind;
+  /** While this flag is set the band is quiet: it never sweeps, warns or burns (M8-ENGINE); null = always live. */
+  readonly quietWith: string | null;
   /** The system it belongs to: while that system has no sectors yet the band is dormant (see content/expeditions.json). */
   readonly system: string;
   readonly sector: string;
@@ -1888,6 +1899,36 @@ export interface EscortOfferDef {
   readonly mount: EnemyMountDef;
   readonly description: string;
 }
+
+/**
+ * An allied wing (M8-ENGINE; masterplan 7.3 "allies provide the minimum required strength"): ships that join you by an
+ * effect (`wing` join) and fly with you as hired escorts do (formation, guns inside their mount's arcs, a share of the
+ * fire meant for you), with no escrow. They leave on a `wing` leave effect, when `mission` completes, or when you are
+ * outside `system`. Kept in content/expeditions.json's `wings` list.
+ */
+export interface WingDef {
+  readonly id: string;
+  readonly name: string;
+  readonly faction: string;
+  readonly sprite: string;
+  /** The system it flies in: anywhere else it leaves (reason `sector`). */
+  readonly system: string;
+  /** It leaves when this mission completes (reason `mission`); null = only by effect or system. */
+  readonly mission: string | null;
+  readonly ships: number;
+  readonly dps: number;
+  readonly range: number;
+  readonly damageType: DamageType;
+  /** Share of hostile fire at you each wing ship takes instead, permille (all wings and escorts together capped at 600). */
+  readonly coverPermille: number;
+  readonly hull: number;
+  readonly shield: number;
+  readonly collisionRadius: number;
+  readonly mount: EnemyMountDef;
+}
+
+/** What a flying wing's guns and cover are read from: an escort offer or an allied wing. */
+export type WingGunDef = Pick<EscortOfferDef, 'dps' | 'range' | 'damageType' | 'coverPermille' | 'hull' | 'shield' | 'mount' | 'sprite'>;
 
 /**
  * An expedition (masterplan 5.1–5.2): offered by an effect, inspected and launched from a station, then its clock
@@ -2083,6 +2124,8 @@ export interface Content {
   /** Moving hazard bands and expeditions (content/expeditions.json). Dormant entries (a system not built yet) are left out. */
   readonly bands: ReadonlyMap<string, BandDef>;
   readonly expeditions: ReadonlyMap<string, ExpeditionDef>;
+  /** Allied wings (content/expeditions.json `wings`, M8-ENGINE). */
+  readonly wings: ReadonlyMap<string, WingDef>;
   /** Hull build plans and restoration (content/shipyard.json). */
   readonly shipyard: ShipyardDef;
   /** People, creatures and living growths (content/species.json): the sentient/non-sentient distinction. */
@@ -2207,8 +2250,12 @@ export interface GlyphFontDef {
   readonly vault: string | null;
 }
 
-/** What a random encounter is (M6-WORLD-02): a raid, a trader in trouble, a salvage find or a wild creature. */
-export type RandomEncounterKind = 'raiders' | 'distress' | 'salvage' | 'creature';
+/**
+ * What a random encounter is (M6-WORLD-02): a raid, a trader in trouble, a salvage find or a wild creature; an old
+ * Meridian machine waking (`machine`, M8-ENGINE: sends constructs) or a coalition checkpoint hailing you
+ * (`checkpoint`, M8-ENGINE: nobody hostile, nothing to take; it is announced and that is all).
+ */
+export type RandomEncounterKind = 'raiders' | 'distress' | 'salvage' | 'creature' | 'machine' | 'checkpoint';
 
 /** Who turns up for a player of at least `minTier` strength, and what clearing them pays (wing kills pay no bounty). */
 export interface RandomLineupDef {
@@ -2225,6 +2272,8 @@ export interface RandomEncounterDef {
   readonly systems: readonly string[];
   /** Only in sectors without a station (the frontier). */
   readonly frontierOnly: boolean;
+  /** Only while this flag is set (M8-ENGINE); null = always. */
+  readonly requires: string | null;
   /** Hostile kinds: one lineup per strength tier, the strongest that fits is sent; none fits, nothing comes. */
   readonly lineups: readonly RandomLineupDef[];
   /** Salvage: credits, and units of the sector's commonest field resource. */

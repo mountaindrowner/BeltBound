@@ -941,16 +941,16 @@ for telling, once per save, Journal > Messages, PIP voiced with Kokoro ≤30 s):
 | Contract | Exact shape |
 |---|---|
 | Effect `wing` | `{ type: 'wing', wing: id('wing'), action: 'join' \| 'leave' }` |
-| Content `wings` | in `content/expeditions.json`: `wings: [{ id: id('wing'), name ≤40, faction, sprite, ships 1–4, dps, coverPermille, hull, shield, collisionRadius, mount (arcs, not omni) }]` |
+| Content `wings` | in `content/expeditions.json`: `wings: [{ id: id('wing'), name ≤40, faction, sprite, system: id('system'), mission: id('mission') \| null, ships 1–4, dps 1–100, range 60–800, damageType (default kinetic), coverPermille 0–300, hull 1–5000, shield 0–5000, collisionRadius ≤80, mount (arcs, not omni) }]` (as built in T1: `range` and `damageType` because the guns fire through the escort code, which needs both; `system` and `mission` so the engine knows when the wing leaves for `'sector'` and for `'mission'`; at most 16 wings) |
 | State | `GameState.alliedWing: { wing: string; ships: readonly EscortShipState[]; lost: number; joinedTick: number } \| null` |
 | Save | schema 38; migration v37 → v38 adds `alliedWing: null`; fixture `tests/fixtures/save-v37-chapter-six-done-at-farwatch.json` |
-| Events | `WingJoined { wing }`, `WingLeft { wing, reason: 'effect' \| 'sector' \| 'mission' }`, `WingShipLost { wing, ship }` |
-| Band kind | `'arc'` beside `'ice'` and `'debris'` (an arc is drawn as a crackling line; same sweep rules); optional `quietWith: flagKey \| null` on any band |
-| Random encounter kinds | add `'machine'` (HUD "Old machine waking", icon `warn`) and `'checkpoint'` (HUD "Coalition checkpoint", icon `comms`); optional `requires: flagKey \| null` on entries |
+| Events | `WingJoined { wing }`, `WingLeft { wing, reason: 'effect' \| 'sector' \| 'mission' }`, `WingShipLost { wing, ship }` (as built: the wing leaves for `'sector'` on the first step outside its `system`, for `'mission'` when its `mission` completes; a `leave` naming a wing that is not flying does nothing; joining another wing sends the first off with `'effect'`; a wing wiped out is simply gone, no `WingLeft`; wing ship ids are `<wing>.ship-<n>`) |
+| Band kind | `'arc'` beside `'ice'` and `'debris'` (an arc is drawn as a crackling line; same sweep rules); optional `quietWith: flagKey \| null` on any band (as built in T1: a band keeps one fixed heading, so "heading rotates" in §2.8 is authored by T6 as two or three arc bands with different headings and offsets; while `quietWith` is set the band gives no warning, sweep, burn or slow) |
+| Random encounter kinds | add `'machine'` (HUD "Old machine waking", icon `warn`) and `'checkpoint'` (HUD "Coalition checkpoint", icon `comms`); optional `requires: flagKey \| null` on entries (as built: a machine entry is hostile and sends only constructs, and may pay 0; a checkpoint has no lineups, no find and `done: null`, and only announces at the ship; an entry with `requires` does not count toward a system's coverage) |
 | Contract templates | optional `requires: flagKey \| null` (a template is offered only while its flag is set) |
-| Buildings | optional `commandPoints: int 0–12` (added to the command point cap while built) and `travelPerk: boolean` (lane jumps cost no fuel cell while one stands) |
+| Buildings | optional `commandPoints: int 0–12` (added to the command point cap while built) and `travelPerk: boolean` (lane jumps cost no fuel cell while one stands; as built, the jump still emits `LaneJumped` with `fuel: 0`) |
 | Endings module | `src/domain/endings.ts`: `endingOf(state): 'open' \| 'license' \| 'seal' \| null`; `buyMarkupPermille(state)`; `contractPayPermille(state)`; `encounterWeightPermille(state, entry)`; `raidIntervalPermille(state, system)` (numbers in §4.2) |
-| Market | `unitBuyPrice(resource, target, stock, markupPermille = 1120)`; `quoteBuy(resource, entry, units, markupPermille = 1120)`; all callers through `src/application/selectors.ts` and the buy command pass `buyMarkupPermille(state)` |
+| Market | `unitBuyPrice(resource, target, stock, markupPermille = 1120)`; `quoteBuy(resource, entry, units, markupPermille = 1120)`; all callers through `src/application/selectors.ts` and the buy command pass `buyMarkupPermille(state)` (as built: the one shared buy path, `src/domain/trade.ts` `tradeBuyQuote`, passes it, so selectors, the Buy command, trade docks and fleet orders agree; `src/domain/fleet.ts` passes it to its own `unitBuyPrice` calls) |
 
 ### 5.2 How the ids were checked against the real formats
 

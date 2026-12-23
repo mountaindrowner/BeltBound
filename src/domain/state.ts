@@ -117,6 +117,17 @@ export interface EscortState {
   readonly hiredTick: number;
 }
 
+/**
+ * An allied wing flying with you (M8-ENGINE, schema 38; src/domain/expeditions.ts): its content id, the ships still
+ * afloat (the escort ship model, no escrow), how many were lost and the tick it joined.
+ */
+export interface AlliedWingState {
+  readonly wing: string;
+  readonly ships: readonly EscortShipState[];
+  readonly lost: number;
+  readonly joinedTick: number;
+}
+
 /** An expedition offered, under way or complete (src/domain/expeditions.ts). */
 export interface ExpeditionState {
   readonly id: string;
@@ -762,7 +773,7 @@ export interface PilotState {
 }
 
 export interface GameState {
-  readonly schemaVersion: 37;
+  readonly schemaVersion: 38;
   readonly contentVersion: string;
   /** Bumped by every accepted command; used to order saves. */
   readonly revision: number;
@@ -845,6 +856,8 @@ export interface GameState {
 
   /** Expeditions offered or under way, in the order offered (schema 18). */
   readonly expeditions: readonly ExpeditionState[];
+  /** The allied wing flying with you, or null (M8-ENGINE, schema 38; a v37 save has none). */
+  readonly alliedWing: AlliedWingState | null;
   /** Shipyard bookkeeping: job serials, vouchers, hulls built and restored (schema 18). */
   readonly industry: IndustryState;
   /** Nest losses (schema 19). */
@@ -1161,6 +1174,12 @@ export type GameEvent =
   /** An escort ship went down: its share of the escrow comes back to you at once. */
   | { readonly type: 'EscortLost'; readonly expedition: string; readonly ship: string; readonly refund: number }
   | { readonly type: 'EscortHit'; readonly ship: string; readonly shield: number; readonly hull: number }
+  /** An allied wing joined you (M8-ENGINE). */
+  | { readonly type: 'WingJoined'; readonly wing: string }
+  /** The allied wing left: a `wing` leave effect, outside its system, or its mission complete. */
+  | { readonly type: 'WingLeft'; readonly wing: string; readonly reason: 'effect' | 'sector' | 'mission' }
+  /** One of the allied wing's ships went down (the last one gone, the wing is gone; its contact can send it again). */
+  | { readonly type: 'WingShipLost'; readonly wing: string; readonly ship: string }
   /** Hostile fire an escort ship took instead of you (milli-points before its own shields). */
   | { readonly type: 'EscortCovered'; readonly ship: string; readonly damage: number }
   /** Escrow paid to the escorts on arrival (`paid`), and any returned to you (`refunded`). */

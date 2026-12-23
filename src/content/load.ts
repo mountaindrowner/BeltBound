@@ -14,7 +14,7 @@ import { pageCount } from '../application/text-layout.ts';
 import { berthProblems } from '../domain/docking.ts';
 import { insideNet } from '../domain/edge.ts';
 import { ASTEROID_KINDS } from '../domain/sector.ts';
-import { COACH_TARGETS, LESSON_CONDITIONS, MAX_CLAIM_SLOTS, type BandDef, type ExpeditionDef, type HullBillDef, type HullClass, type HullPlanDef, type ShipyardDef, type CombatRulesDef, type TypeTable, type BuildingDef, type Content, type Effect, type LessonDef, type MissionDef, type PortraitDef, type SupplyDef, type ContractTemplateDef, type FactionDef, type FleetDef, type FluencyRank, type LanguageDef, type UtteranceDef, type DroneDef, type EnemyDef, type ConvoyDef, type DefenceDef, type RunDef, type ScenariosDef, type SystemDef, type DialogueDef, type HullDef, type ModuleDef, type RecipeDef, type ResourceDef, type SectorDef, type SpeciesDef, type StationDef, type TutorialStepDef, type WeaponDef } from '../domain/content-types.ts';
+import { COACH_TARGETS, LESSON_CONDITIONS, MAX_CLAIM_SLOTS, type BandDef, type ExpeditionDef, type WingDef, type HullBillDef, type HullClass, type HullPlanDef, type ShipyardDef, type CombatRulesDef, type TypeTable, type BuildingDef, type Content, type Effect, type LessonDef, type MissionDef, type PortraitDef, type SupplyDef, type ContractTemplateDef, type FactionDef, type FleetDef, type FluencyRank, type LanguageDef, type UtteranceDef, type DroneDef, type EnemyDef, type ConvoyDef, type DefenceDef, type RunDef, type ScenariosDef, type SystemDef, type DialogueDef, type HullDef, type ModuleDef, type RecipeDef, type ResourceDef, type SectorDef, type SpeciesDef, type StationDef, type TutorialStepDef, type WeaponDef } from '../domain/content-types.ts';
 
 /**
  * Parse and cross-check raw content JSON. Used at boot, by tests and by
@@ -330,6 +330,10 @@ const buildingSchema = z.strictObject({
   shield: z.strictObject({ radius: z.number().positive().max(800), reductionPermille: z.number().int().min(1).max(750) }).nullable().default(null),
   trade: z.strictObject({ cargo: z.number().int().min(1).max(500), loadSeconds: z.number().int().min(0).max(120), sameSector: z.number().int().min(1).max(600), perGate: z.number().int().min(1).max(600) }).nullable().default(null),
   shipyard: z.strictObject({ queue: z.number().int().min(1).max(6) }).nullable().default(null),
+  /** M8-ENGINE: command points added to the fleet's cap while it stands (the command center). */
+  commandPoints: z.number().int().min(0).max(12).default(0),
+  /** M8-ENGINE: while one stands, lane jumps cost no fuel cell (the gate relay). */
+  travelPerk: z.boolean().default(false),
 });
 const enemySchema = z.strictObject({
   id: id('enemy'),
@@ -492,6 +496,7 @@ const effectSchema = z.discriminatedUnion('type', [
   z.strictObject({ type: z.literal('defence'), defence: id('defence'), action: z.enum(['arm', 'stop']) }),
   z.strictObject({ type: z.literal('evasion'), run: id('run'), action: z.enum(['arm', 'stop']) }),
   z.strictObject({ type: z.literal('expedition'), expedition: id('expedition'), action: z.enum(['offer', 'complete', 'stop']) }),
+  z.strictObject({ type: z.literal('wing'), wing: id('wing'), action: z.enum(['join', 'leave']) }),
   z.strictObject({ type: z.literal('voucher'), id: id('voucher'), hull: id('hull').nullable().default(null), hullClass: z.enum(['S', 'M', 'H', 'C']).nullable().default(null), partsPermille: z.number().int().min(0).max(1000), assemblyPermille: z.number().int().min(0).max(1000).default(0), text: z.string().min(1).max(120) }),
   z.strictObject({ type: z.literal('blueprint'), plan: z.string().regex(/^[a-z0-9]+([.-][a-z0-9]+)*$/) }),
   z.strictObject({ type: z.literal('contractHull'), plan: id('plan'), station: id('station'), feePermille: z.number().int().min(0).max(5000) }),
@@ -730,7 +735,8 @@ const speciesSchema = z.strictObject({
 });
 
 const range = z.tuple([z.number().int().min(1), z.number().int().min(1)]).refine(([a, b]) => a <= b, 'range must be [min, max]');
-const contractBase = { id: id('contract'), name: z.string().min(1).max(40), brief: z.string().min(1).max(240), reputation: z.number().int().min(0).max(25) };
+/** `requires` (M8-ENGINE): the template is offered only while this flag is set. */
+const contractBase = { id: id('contract'), name: z.string().min(1).max(40), brief: z.string().min(1).max(240), reputation: z.number().int().min(0).max(25), requires: flagKey.nullable().default(null) };
 const contractSchema = z.discriminatedUnion('kind', [
   z.strictObject({ ...contractBase, kind: z.literal('deliver'), resources: z.array(id('resource')).min(1), units: range, payPermille: range }),
   z.strictObject({ ...contractBase, kind: z.literal('bounty'), count: range, payPerTarget: range, targets: z.array(id('faction')).max(6).default([]) }),
@@ -931,6 +937,7 @@ export function loadContent(raw: RawContent): Content {
   const expeditionsRaw = loadExpeditions(raw.expeditions, sectors, systems, resources, factions, hulls, errors);
   const bands = expeditionsRaw.bands;
   const expeditions = expeditionsRaw.expeditions;
+  const wings = expeditionsRaw.wings;
   for (const b of buildings.values()) if (b.shipyard !== null && b.power >= 0) errors.push(`${b.id}: a shipyard draws power`);
   const fauna = loadFauna(raw.fauna, enemies, sectors, systems, errors, resources, newGameSchema.safeParse(raw.newGame).data?.sector ?? '');
   const vaults = loadVaults(raw.vaults, enemies, sectors, systems, errors);
@@ -1258,6 +1265,7 @@ export function loadContent(raw: RawContent): Content {
       if (e.type === 'defence' && !scenarios.defences.has(e.defence)) errors.push(`${where}: names unknown ${e.defence}`);
       if (e.type === 'evasion' && !scenarios.runs.has(e.run)) errors.push(`${where}: names unknown ${e.run}`);
       if (e.type === 'expedition' && !expeditions.has(e.expedition)) errors.push(`${where}: names unknown ${e.expedition}`);
+      if (e.type === 'wing' && !wings.has(e.wing)) errors.push(`${where}: names unknown ${e.wing}`);
       if (e.type === 'vault') {
         if (!vaults.has(e.vault)) errors.push(`${where}: names unknown ${e.vault}`);
         if (e.action === 'arm') vaultArms.add(e.vault);
@@ -1496,8 +1504,10 @@ export function loadContent(raw: RawContent): Content {
     for (const t of [fr.lurker.transmission, fr.mites.transmission, ...(fr.moon ? [fr.moon.transmission] : [])]) if (!dialogues.has(t)) errors.push(`fauna falserocks: unknown ${t}`);
   }
   for (const [k, h] of hulls) hulls.set(k, withSockets(h, sigils, errors));
+  // Allied wings (M8-ENGINE): the mission a wing ends with must exist.
+  for (const w of wings.values()) if (w.mission !== null && !missions.has(w.mission)) errors.push(`${w.id}: leaves with unknown ${w.mission}`);
   if (errors.length > 0) throw new Error(`content validation failed:\n  ${errors.join('\n  ')}`);
-  return { resources, modules, hulls, sectors, dialogues, buildings, recipes, drones, enemies, contractTemplates, factions, fleet, languages, utterances, fluency, systems, systemLinks: systemsRaw.links, tutorialSteps, lessons, missions, supplies, newGame, portraits, scenarios, combat, bands, expeditions, shipyard, species, fauna, vaults, monitors, pilot, randomEncounters, illustrations, sigils, ambience };
+  return { resources, modules, hulls, sectors, dialogues, buildings, recipes, drones, enemies, contractTemplates, factions, fleet, languages, utterances, fluency, systems, systemLinks: systemsRaw.links, tutorialSteps, lessons, missions, supplies, newGame, portraits, scenarios, combat, bands, expeditions, wings, shipyard, species, fauna, vaults, monitors, pilot, randomEncounters, illustrations, sigils, ambience };
 }
 
 const shipyardSchema = z.strictObject({
@@ -1579,7 +1589,9 @@ const expeditionsSchema = z.strictObject({
     z.strictObject({
       id: id('band'),
       name: z.string().min(1).max(40),
-      kind: z.enum(['ice', 'debris']),
+      kind: z.enum(['ice', 'debris', 'arc']),
+      /** M8-ENGINE: quiet (no sweep, warning or burn) while this flag is set. */
+      quietWith: flagKey.nullable().default(null),
       system: id('system'),
       sector: id('sector'),
       heading: z.number().min(-7).max(7),
@@ -1641,6 +1653,26 @@ const expeditionsSchema = z.strictObject({
       description: z.string().min(1).max(320),
     }),
   ).default([]),
+  /** Allied wings (M8-ENGINE): the escort format without escrow, plus the system they fly in and the mission that ends them. */
+  wings: z.array(
+    z.strictObject({
+      id: id('wing'),
+      name: z.string().min(1).max(40),
+      faction: id('faction'),
+      sprite: z.string().min(1),
+      system: id('system'),
+      mission: id('mission').nullable().default(null),
+      ships: z.number().int().min(1).max(4),
+      dps: z.number().int().min(1).max(100),
+      range: z.number().int().min(60).max(800),
+      damageType: z.enum(['kinetic', 'energy', 'ion', 'explosive']).default('kinetic'),
+      coverPermille: z.number().int().min(0).max(300),
+      hull: z.number().int().min(1).max(5000),
+      shield: z.number().int().min(0).max(5000),
+      collisionRadius: z.number().positive().max(80),
+      mount: z.strictObject({ kind: mountKind, turnDegreesPerSecond: z.number().int().min(10).max(720) }),
+    }),
+  ).max(16).default([]),
 });
 
 /**
@@ -1649,11 +1681,14 @@ const expeditionsSchema = z.strictObject({
  * is **dormant**: everything else in it is checked, but its sector references wait, and it is left out of the
  * loaded content (it can do nothing: no one can fly there). Once the system has any sectors, every sector it names
  * must exist and belong to it, and the entry is live. Other content cannot point at a dormant entry.
+ * Allied wings (M8-ENGINE) are always live: they name no sector. Their faction and system must exist, and their guns
+ * sit on a mount with arcs, as an escort's do (the mission they end with is checked once missions are loaded).
  */
-function loadExpeditions(raw: unknown, sectors: ReadonlyMap<string, SectorDef>, systems: ReadonlyMap<string, SystemDef>, resources: ReadonlyMap<string, ResourceDef>, factions: ReadonlyMap<string, FactionDef>, hulls: ReadonlyMap<string, HullDef>, errors: string[]): { bands: Map<string, BandDef>; expeditions: Map<string, ExpeditionDef> } {
+function loadExpeditions(raw: unknown, sectors: ReadonlyMap<string, SectorDef>, systems: ReadonlyMap<string, SystemDef>, resources: ReadonlyMap<string, ResourceDef>, factions: ReadonlyMap<string, FactionDef>, hulls: ReadonlyMap<string, HullDef>, errors: string[]): { bands: Map<string, BandDef>; expeditions: Map<string, ExpeditionDef>; wings: Map<string, WingDef> } {
   const bands = new Map<string, BandDef>();
   const expeditions = new Map<string, ExpeditionDef>();
-  if (raw === undefined) return { bands, expeditions };
+  const wings = new Map<string, WingDef>();
+  if (raw === undefined) return { bands, expeditions, wings };
   const parsed = expeditionsSchema.parse(raw);
   const live = (where: string, system: string, named: readonly string[]): boolean => {
     const sys = systems.get(system);
@@ -1708,7 +1743,16 @@ function loadExpeditions(raw: unknown, sectors: ReadonlyMap<string, SectorDef>, 
     if (!live(x.id, x.system, x.sectors)) continue;
     expeditions.set(x.id, x);
   }
-  return { bands, expeditions };
+  for (const w of parsed.wings as WingDef[]) {
+    if (wings.has(w.id) || seen.has(w.id)) errors.push(`duplicate wing id ${w.id}`);
+    seen.add(w.id);
+    if (!factions.has(w.faction)) errors.push(`${w.id}: unknown ${w.faction}`);
+    if (!systems.has(w.system)) errors.push(`${w.id}: unknown ${w.system}`);
+    // Wing ships are crewed ships: their guns sit on a mount with arcs, never all round (as escorts, M6-FIX-02).
+    if (w.mount.kind === 'omni') errors.push(`${w.id}: a wing's guns need a mount with arcs, not omni`);
+    wings.set(w.id, w);
+  }
+  return { bands, expeditions, wings };
 }
 
 /** The combat tables hold together, and only weapons, shields and armour have editions. */

@@ -16,6 +16,10 @@ import type { GameEvent, GameState } from './state.ts';
  * speed and thrust. Each band has safe **lanes**: openings along its length, fixed corridors parallel to its travel,
  * so a pilot who reads the map can always fly through or wait in one (content validation guarantees a lane wide
  * enough for the largest hull). A docked ship is never touched. Losing the hull here is an ordinary loss (tow).
+ *
+ * M8-ENGINE: an `arc` band (the Heart Chamber's energy arcs) follows exactly these rules; only its drawing differs (a
+ * crackling line). A band with `quietWith` is quiet while that flag is set: left out of its sector's bands entirely
+ * (no warning, no sweep, no burn, nothing drawn). Callers pass the state's flags; without them every band is live.
  */
 
 export type BandPhase = 'incoming' | 'sweeping' | 'idle';
@@ -75,10 +79,16 @@ export function bandStatus(band: BandDef, sector: Pick<SectorDef, 'halfWidth' | 
   return { band, phase: 'idle', seconds: (period - t) / SIM_HZ, position: start, along, across, from };
 }
 
-/** Bands of a sector (content keeps them by id; dormant ones were never loaded). */
-export function bandsIn(content: Content, sectorId: string): readonly BandDef[] {
+/** Flags as the bands read them (a band's `quietWith`). */
+export type BandFlags = Readonly<Record<string, true | undefined>>;
+
+/** A band is quiet (does nothing) while its `quietWith` flag is set. */
+export const bandQuiet = (band: Pick<BandDef, 'quietWith'>, flags: BandFlags | undefined): boolean => band.quietWith !== null && flags?.[band.quietWith] === true;
+
+/** The live bands of a sector (content keeps them by id; dormant ones were never loaded; quiet ones are left out). */
+export function bandsIn(content: Content, sectorId: string, flags?: BandFlags): readonly BandDef[] {
   const out: BandDef[] = [];
-  for (const b of content.bands.values()) if (b.sector === sectorId) out.push(b);
+  for (const b of content.bands.values()) if (b.sector === sectorId && !bandQuiet(b, flags)) out.push(b);
   return out;
 }
 
@@ -90,10 +100,10 @@ export function inLane(band: BandDef, x: number, y: number): boolean {
 }
 
 /** The sweeping band of this sector covering (x, y) outside its lanes, or null. */
-export function bandAt(content: Content, sectorId: string, tick: number, x: number, y: number): BandDef | null {
+export function bandAt(content: Content, sectorId: string, tick: number, x: number, y: number, flags?: BandFlags): BandDef | null {
   const sector = content.sectors.get(sectorId);
   if (!sector) return null;
-  for (const band of bandsIn(content, sectorId)) {
+  for (const band of bandsIn(content, sectorId, flags)) {
     const st = bandStatus(band, sector, tick);
     if (st.phase !== 'sweeping') continue;
     const a = bandAxes(band.heading);
@@ -104,9 +114,9 @@ export function bandAt(content: Content, sectorId: string, tick: number, x: numb
 }
 
 /** Speed and thrust factor (permille) for a ship at (x, y) now: 1000 outside every band. */
-export function bandSlowPermille(content: Content, state: Pick<GameState, 'sectorId' | 'tick' | 'dockedAt'>, x: number, y: number): number {
+export function bandSlowPermille(content: Content, state: Pick<GameState, 'sectorId' | 'tick' | 'dockedAt' | 'flags'>, x: number, y: number): number {
   if (state.dockedAt !== null) return 1000;
-  const band = bandAt(content, state.sectorId, state.tick, x, y);
+  const band = bandAt(content, state.sectorId, state.tick, x, y, state.flags);
   return band === null ? 1000 : 1000 - band.slowPermille;
 }
 
@@ -120,7 +130,7 @@ export const bandBurn = (band: BandDef): number => Math.max(1, Math.floor((band.
  * `before` is the state at the start of the tick.
  */
 export function stepBands(content: Content, before: GameState, state: GameState, events: GameEvent[]): GameState {
-  const bands = bandsIn(content, state.sectorId);
+  const bands = bandsIn(content, state.sectorId, state.flags);
   if (bands.length === 0) return state;
   const sector = content.sectors.get(state.sectorId)!;
   let s = state;
@@ -132,9 +142,9 @@ export function stepBands(content: Content, before: GameState, state: GameState,
     if (st.phase === 'idle' && bandStatus(band, sector, s.tick - 1).phase === 'sweeping' && !arrived) events.push({ type: 'BandCleared', band: band.id });
   }
   if (s.dockedAt === null) {
-    const band = bandAt(content, s.sectorId, s.tick, s.ship.x, s.ship.y);
+    const band = bandAt(content, s.sectorId, s.tick, s.ship.x, s.ship.y, s.flags);
     if (band !== null) {
-      const was = before.sectorId === s.sectorId && before.dockedAt === null ? bandAt(content, before.sectorId, before.tick, before.ship.x, before.ship.y) : null;
+      const was = before.sectorId === s.sectorId && before.dockedAt === null ? bandAt(content, before.sectorId, before.tick, before.ship.x, before.ship.y, before.flags) : null;
       if (was?.id !== band.id) events.push({ type: 'BandEntered', band: band.id });
       let burn = bandBurn(band);
       let { shield, hull } = s.combat;
@@ -151,7 +161,7 @@ export function stepBands(content: Content, before: GameState, state: GameState,
     const def = content.enemies.get(enemy.def);
     const phase = def?.boss?.phases[Math.min(enemy.phase, def.boss.phases.length - 1)] ?? null;
     if (def && phase?.plates?.feedsOnBands) {
-      const band = bandAt(content, s.sectorId, s.tick, enemy.x, enemy.y);
+      const band = bandAt(content, s.sectorId, s.tick, enemy.x, enemy.y, s.flags);
       const cracked = enemy.generatorDownUntilTick > s.tick || enemy.generator > 0;
       if (band !== null && cracked) {
         // Said once when it matters (shattered plates, or a good crack undone), not every tick the meter twitches.
