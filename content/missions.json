@@ -1063,6 +1063,295 @@
         { "type": "reputation", "faction": "faction.farwatch", "amount": 5 }
       ],
       "rewardText": "10,000 Cr and Farwatch's thanks (standing)"
+    },
+    {
+      "id": "mission.ch7.vote-of-captains",
+      "chapter": 7,
+      "code": "7.1",
+      "title": "The Vote of Captains",
+      "giver": "Zekk-of-Nine",
+      "summary": "Four fleets want the last Meridian gate, parked at the Siege Line an arm's length apart. The Klykk Mutual has called a vote of captains at the Charter Ring, with Zekk-of-Nine in the chair. Hear the claims, pledge to one side and pay into its war chest.",
+      "primary": true,
+      "start": "auto",
+      "requires": { "missions": ["mission.ch6.silent-vault"], "flags": ["unlock.red-meridian"] },
+      "minutes": [25, 40],
+      "startEffects": [
+        { "type": "flag", "key": "meridian.charter" },
+        { "type": "transmission", "dialogue": "dialogue.zekk.vote-call" }
+      ],
+      "stages": [
+        {
+          "id": "arrive",
+          "text": "Reach the Charter Ring",
+          "objectives": [
+            { "id": "dock", "kind": "dock", "station": "station.red-meridian.charter-ring", "text": "Dock at the Charter Ring (Red Meridian: the lane on the east side of Ore Crown)", "short": "Dock at the Charter Ring" }
+          ]
+        },
+        {
+          "id": "vote",
+          "text": "Hear the vote of captains",
+          "objectives": [
+            { "id": "hear", "kind": "flag", "key": "war.vote-heard", "at": "contact.zekk-charter", "text": "Hear the four claims at Zekk-of-Nine's chair (Charter Ring)", "short": "Hear the vote" }
+          ]
+        },
+        {
+          "id": "pledge",
+          "text": "Pledge to a side and pay its war chest",
+          "routes": [
+            { "id": "union", "text": "The Union: Ivo at the Long Slip; the chest goes to Crown Watch", "short": "Union", "effects": [] },
+            { "id": "helix", "text": "Helix: Director Rook's war table; the chest goes to Helix Gate", "short": "Helix", "effects": [] },
+            { "id": "red-wake", "text": "The Red Wake: Kade at the Den; the chest stays at the Den", "short": "Red Wake", "effects": [] },
+            { "id": "charter", "text": "The charter: Sorrel at the Ring's harbour desk; the chest stays at the Ring", "short": "Charter", "effects": [] }
+          ],
+          "objectives": [
+            { "id": "union-pledge", "kind": "flag", "key": "pledge.union", "at": "contact.ivo-slip", "route": "union", "text": "Pledge to the Union with Ivo Serrat at the Long Slip (hand over 8 arc coils)", "short": "Pledge with Ivo" },
+            { "id": "union-chest", "kind": "sell", "resource": "resource.alloy-plates", "units": 40, "station": "station.kepler.crown-watch", "via": "any", "route": "union", "text": "Sell 40 alloy plates at Crown Watch for the Union's war chest", "short": "Pay the Union chest" },
+            { "id": "helix-pledge", "kind": "flag", "key": "pledge.helix", "at": "contact.rook-war-table", "route": "helix", "text": "Pledge to Helix at Director Rook's war table (hand over 8 arc coils)", "short": "Pledge with Rook" },
+            { "id": "helix-chest", "kind": "sell", "resource": "resource.alloy-plates", "units": 40, "station": "station.kepler.helix-gate", "via": "any", "route": "helix", "text": "Sell 40 alloy plates at Helix Gate for Helix's war chest", "short": "Pay the Helix chest" },
+            { "id": "red-wake-pledge", "kind": "flag", "key": "pledge.red-wake", "at": "contact.kade-den", "route": "red-wake", "text": "Pledge to the Red Wake with Captain Kade at the Den (hand over 8 arc coils)", "short": "Pledge with Kade" },
+            { "id": "red-wake-chest", "kind": "sell", "resource": "resource.alloy-plates", "units": 40, "station": "station.red-meridian.den", "via": "any", "route": "red-wake", "text": "Sell 40 alloy plates at the Den for the Red Wake's war chest", "short": "Pay the Wake chest" },
+            { "id": "charter-pledge", "kind": "flag", "key": "pledge.charter", "at": "contact.sorrel-charter", "route": "charter", "text": "Pledge to the charter with Sorrel Vane at the Ring's harbour desk (8 arc coils)", "short": "Pledge with Sorrel" },
+            { "id": "charter-chest", "kind": "sell", "resource": "resource.alloy-plates", "units": 40, "station": "station.red-meridian.charter-ring", "via": "any", "route": "charter", "text": "Sell 40 alloy plates at the Charter Ring for the charter's war chest", "short": "Pay the charter chest" }
+          ]
+        },
+        {
+          "id": "charter",
+          "text": "File your pledge",
+          "objectives": [
+            { "id": "file", "kind": "flag", "key": "war.pledge-filed", "at": "contact.zekk-charter", "text": "File your pledge with Zekk-of-Nine at the Charter Ring", "short": "File with Zekk" }
+          ]
+        }
+      ],
+      "rewards": [
+        { "type": "credits", "amount": 20000 },
+        { "type": "blueprint", "plan": "plan.building.command-center" },
+        { "type": "claimSlots", "slots": 3 },
+        { "type": "flag", "key": "deed.forge-shelf" },
+        { "type": "transmission", "dialogue": "dialogue.pip.chapter-seven-one" }
+      ],
+      "rewardText": "20,000 Cr, the command center plan and a third claim: the tungsten shelf in the Forge Graveyard"
+    },
+    {
+      "id": "mission.ch7.shipwrights-promise",
+      "chapter": 7,
+      "code": "7.2",
+      "title": "Shipwright's Promise",
+      "giver": "Ivo Serrat",
+      "summary": "Every side wants capitals for this war, and Ivo Serrat has a berth to build them at the Long Slip. Choose a Forge Ark, Leviathan, Mothership or Worldbreaker. Then get it: build it, haul its sections, buy it in shares, or tow a wreck home and restore it.",
+      "primary": true,
+      "start": "auto",
+      "requires": { "missions": ["mission.ch7.vote-of-captains"], "flags": [] },
+      "minutes": [40, 70],
+      "startEffects": [
+        { "type": "flag", "key": "capital.offered" }
+      ],
+      "stages": [
+        {
+          "id": "choose",
+          "text": "Choose your capital",
+          "objectives": [
+            { "id": "choose", "kind": "flag", "key": "capital.chosen", "at": "contact.ivo-slip", "text": "Choose a capital plan with Ivo Serrat at the Long Slip (Charter Ring)", "short": "Choose with Ivo" }
+          ]
+        },
+        {
+          "id": "promise",
+          "text": "Get the hull",
+          "routes": [
+            { "id": "build", "text": "Build it at your own shipyard; the voucher pays most of it", "short": "Build", "effects": [] },
+            { "id": "sections", "text": "Haul 30 capital sections from Helix Gate to the Long Slip", "short": "Sections", "effects": [] },
+            { "id": "shares", "text": "Buy all twelve shares in a contracted hull from Brrk-of-Seven", "short": "Shares", "effects": [] },
+            { "id": "derelict", "text": "Tow a capital wreck out of the Forge Graveyard and restore it", "short": "Derelict", "effects": [] }
+          ],
+          "objectives": [
+            { "id": "build", "kind": "manufacture", "hullClass": "C", "via": "build", "count": 1, "route": "build", "text": "Build your capital at a shipyard on any claim (the voucher pays 60% of the parts)", "short": "Build your capital" },
+            { "id": "sections-buy", "kind": "buy", "resource": "resource.capital-section", "units": 30, "station": "station.kepler.helix-gate", "route": "sections", "text": "Buy 30 capital sections at Helix Gate", "short": "Buy 30 sections" },
+            { "id": "sections-land", "kind": "flag", "key": "capital.sections-landed", "at": "contact.ivo-slip", "route": "sections", "text": "Bring the 30 sections to Ivo at the Long Slip (Charter Ring)", "short": "Land them with Ivo" },
+            { "id": "shares", "kind": "flag", "key": "capital.shares-bought", "at": "contact.brrk-shares", "route": "shares", "text": "Buy all twelve shares from Brrk-of-Seven at the Charter Ring (14,400 Cr)", "short": "Buy Brrk's shares" },
+            { "id": "derelict-tow", "kind": "acquire", "via": "recover", "count": 1, "route": "derelict", "text": "Tow a capital wreck from the Forge Graveyard to the Charter Ring (4,000 Cr)", "short": "Tow a wreck" },
+            { "id": "derelict-restore", "kind": "manufacture", "hullClass": "C", "via": "restore", "count": 1, "route": "derelict", "text": "Restore the wreck at a shipyard", "short": "Restore the wreck" }
+          ]
+        },
+        {
+          "id": "commission",
+          "text": "Take command",
+          "objectives": [
+            { "id": "order", "kind": "fleetJob", "order": null, "count": 1, "text": "Give any ship a fleet order from the Hangar (your capital is the obvious choice)", "short": "Give a fleet order" },
+            { "id": "command-center", "kind": "build", "building": "building.industry.command-center", "count": 1, "optional": true, "text": "Build a command center on a claim to command more ships", "short": "Build a command center" }
+          ]
+        }
+      ],
+      "rewards": [
+        { "type": "credits", "amount": 22000 },
+        { "type": "giveStorage", "resource": "resource.alloy-plates", "units": 40, "site": null },
+        { "type": "giveStorage", "resource": "resource.power-core", "units": 6, "site": null },
+        { "type": "transmission", "dialogue": "dialogue.pip.chapter-seven-two" }
+      ],
+      "rewardText": "22,000 Cr and the command center's materials; your capital is yours"
+    },
+    {
+      "id": "mission.ch7.siege-line",
+      "chapter": 7,
+      "code": "7.3",
+      "title": "The Siege Line",
+      "giver": "Zekk-of-Nine",
+      "summary": "The war of claims has started without the vote. Muster with your side, disable the line relay that holds the last lane shut, get Lantern Row clear of the fleets, and end the flagship standoff: by fighting, by sabotage or at Inspector Varga's truce table.",
+      "primary": true,
+      "start": "auto",
+      "requires": { "missions": ["mission.ch7.shipwrights-promise"], "flags": [] },
+      "minutes": [45, 75],
+      "startEffects": [
+        { "type": "flag", "key": "siege.begun" },
+        { "type": "vault", "vault": "vault.red-meridian.line-relay", "action": "arm" },
+        { "type": "encounter", "id": "encounter.line-relay", "enemy": "enemy.red-wake.line-relay", "sector": "sector.red-meridian.siege-line", "x": 1400, "y": -300, "radius": 600, "hullPermille": 1000 },
+        { "type": "transmission", "dialogue": "dialogue.zekk.siege-call" }
+      ],
+      "stages": [
+        {
+          "id": "muster",
+          "text": "Muster with your side",
+          "objectives": [
+            { "id": "muster", "kind": "flag", "key": "siege.mustered", "at": null, "text": "Muster with the side you pledged to; they send a wing to fly with you", "short": "Muster your wing" }
+          ]
+        },
+        {
+          "id": "relay",
+          "text": "Disable the line relay",
+          "routes": [
+            {
+              "id": "strike",
+              "text": "Strike: destroy the relay; Red Wake pickets guard it",
+              "short": "Strike",
+              "effects": [
+                { "type": "vault", "vault": "vault.red-meridian.line-relay", "action": "stop" },
+                { "type": "flag", "key": "siege.relay-by-strike" }
+              ]
+            },
+            {
+              "id": "sabotage",
+              "text": "Sabotage: wake its two junction buoys in order",
+              "short": "Sabotage",
+              "effects": [
+                { "type": "standDown", "encounter": "encounter.line-relay" },
+                { "type": "flag", "key": "siege.relay-by-sabotage" }
+              ]
+            },
+            {
+              "id": "log",
+              "text": "Log: salvage its loose log drive near Lantern Row",
+              "short": "Log",
+              "effects": [
+                { "type": "standDown", "encounter": "encounter.line-relay" },
+                { "type": "vault", "vault": "vault.red-meridian.line-relay", "action": "stop" },
+                { "type": "flag", "key": "siege.relay-by-log" }
+              ]
+            }
+          ],
+          "objectives": [
+            { "id": "strike", "kind": "encounter", "encounter": "encounter.line-relay", "outcome": "destroyed", "route": "strike", "text": "Destroy Line Relay Ninety, in the middle of the line, and clear its pickets", "short": "Destroy the relay" },
+            { "id": "sabotage", "kind": "vault", "vault": "vault.red-meridian.line-relay", "route": "sabotage", "text": "Wake the relay's two junction buoys in order (scan each; about 1,500 out)", "short": "Wake the buoys" },
+            { "id": "log", "kind": "salvage", "landmark": "landmark.siege-line.relay-log", "route": "log", "text": "Salvage the relay's log drive, drifting near Lantern Row (south)", "short": "Salvage the log drive" }
+          ],
+          "effects": [
+            { "type": "flag", "key": "relay.read" },
+            { "type": "transmission", "dialogue": "dialogue.pip.relay-log" }
+          ]
+        },
+        {
+          "id": "civilians",
+          "text": "Get Lantern Row clear",
+          "routes": [
+            { "id": "convoy", "text": "Escort Dory's convoy to the Charter Ring", "short": "Convoy", "effects": [] },
+            {
+              "id": "evacuate",
+              "text": "Fly Lantern Row's three lifepods to the Charter Ring",
+              "short": "Evacuate",
+              "effects": [
+                { "type": "convoy", "convoy": "convoy.red-meridian.lantern-convoy", "action": "stop" }
+              ]
+            }
+          ],
+          "objectives": [
+            { "id": "convoy", "kind": "convoy", "convoy": "convoy.red-meridian.lantern-convoy", "outcome": "arrived", "minSurvivors": 2, "route": "convoy", "text": "Escort Dory Kask's convoy from Lantern Row to the Charter Ring (keep two alive)", "short": "Escort the convoy" },
+            { "id": "pod-a", "kind": "rescue", "landmark": "landmark.lantern-row.pod-a", "route": "evacuate", "text": "Fly a lifepod from south of Lantern Row to the Charter Ring (1 of 3)", "short": "Rescue lifepod 1" },
+            { "id": "pod-b", "kind": "rescue", "landmark": "landmark.lantern-row.pod-b", "route": "evacuate", "text": "Fly a lifepod from south of Lantern Row to the Charter Ring (2 of 3)", "short": "Rescue lifepod 2" },
+            { "id": "pod-c", "kind": "rescue", "landmark": "landmark.lantern-row.pod-c", "route": "evacuate", "text": "Fly a lifepod from south of Lantern Row to the Charter Ring (3 of 3)", "short": "Rescue lifepod 3" }
+          ],
+          "effects": [
+            { "type": "flag", "key": "siege.civilians-safe" },
+            { "type": "evasion", "run": "run.red-meridian.array-run", "action": "arm" },
+            { "type": "transmission", "dialogue": "dialogue.war.standoff-brief" }
+          ]
+        },
+        {
+          "id": "standoff",
+          "text": "End the flagship standoff",
+          "routes": [
+            {
+              "id": "fight",
+              "text": "Fight: beat the enemy flagship with your wing",
+              "short": "Fight",
+              "effects": [
+                { "type": "flag", "key": "siege.by-fight" },
+                { "type": "evasion", "run": "run.red-meridian.array-run", "action": "stop" },
+                { "type": "wing", "wing": "wing.union.claim-guard", "action": "leave" },
+                { "type": "wing", "wing": "wing.helix.lance", "action": "leave" },
+                { "type": "wing", "wing": "wing.red-wake.prize-crews", "action": "leave" },
+                { "type": "wing", "wing": "wing.charter.free-captains", "action": "leave" }
+              ]
+            },
+            {
+              "id": "sabotage",
+              "text": "Sabotage: blind its command array on a stealth run",
+              "short": "Sabotage",
+              "effects": [
+                { "type": "standDown", "encounter": "encounter.siege-flagship" },
+                { "type": "flag", "key": "siege.by-sabotage" },
+                { "type": "wing", "wing": "wing.union.claim-guard", "action": "leave" },
+                { "type": "wing", "wing": "wing.helix.lance", "action": "leave" },
+                { "type": "wing", "wing": "wing.red-wake.prize-crews", "action": "leave" },
+                { "type": "wing", "wing": "wing.charter.free-captains", "action": "leave" }
+              ]
+            },
+            {
+              "id": "truce",
+              "text": "Truce: supply Lantern Row and file Varga's evidence",
+              "short": "Truce",
+              "effects": [
+                { "type": "standDown", "encounter": "encounter.siege-flagship" },
+                { "type": "evasion", "run": "run.red-meridian.array-run", "action": "stop" },
+                { "type": "flag", "key": "siege.by-truce" },
+                { "type": "wing", "wing": "wing.union.claim-guard", "action": "leave" },
+                { "type": "wing", "wing": "wing.helix.lance", "action": "leave" },
+                { "type": "wing", "wing": "wing.red-wake.prize-crews", "action": "leave" },
+                { "type": "wing", "wing": "wing.charter.free-captains", "action": "leave" }
+              ]
+            }
+          ],
+          "objectives": [
+            { "id": "fight", "kind": "encounter", "encounter": "encounter.siege-flagship", "outcome": "won", "route": "fight", "text": "Beat the enemy flagship in the standoff clearing (east of the relay)", "short": "Beat the flagship" },
+            { "id": "array", "kind": "evade", "run": "run.red-meridian.array-run", "outcome": "escaped", "route": "sabotage", "text": "Run the flank to the flagship's command array unseen (south-east)", "short": "Run the array" },
+            { "id": "supply", "kind": "sell", "resource": "resource.power-core", "units": 6, "station": "station.red-meridian.charter-ring", "via": "any", "route": "truce", "text": "Sell 6 power cores at the Charter Ring, marked for Lantern Row", "short": "Supply Lantern Row" },
+            { "id": "evidence", "kind": "flag", "key": "siege.evidence-filed", "at": "contact.varga-truce", "route": "truce", "text": "File the relay's log as evidence with Inspector Varga (Charter Ring)", "short": "File the evidence" }
+          ],
+          "effects": [
+            { "type": "flag", "key": "siege.standoff-over" }
+          ]
+        },
+        {
+          "id": "debrief",
+          "text": "Report to the Charter Ring",
+          "objectives": [
+            { "id": "report", "kind": "flag", "key": "siege.debrief", "at": "contact.zekk-charter", "text": "Report to Zekk-of-Nine at the Charter Ring", "short": "Report to Zekk" }
+          ]
+        }
+      ],
+      "rewards": [
+        { "type": "credits", "amount": 30000 },
+        { "type": "flag", "key": "unlock.terminus" },
+        { "type": "flag", "key": "unlock.late-manufacturers" },
+        { "type": "transmission", "dialogue": "dialogue.pip.chapter-seven" }
+      ],
+      "rewardText": "30,000 Cr, the final gate's coordinates (Terminus) and the late shipyards' capitals at the Charter Ring"
     }
   ]
 }

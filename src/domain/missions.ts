@@ -199,6 +199,9 @@ export function applyEffects(content: Content, state: GameState, effects: readon
       case 'contractHull':
         s = contractHull(content, s, effect.plan, effect.station, effect.feePermille, events);
         break;
+      case 'spendVoucher':
+        if (s.industry.vouchers.some((v) => v.id === effect.voucher)) s = { ...s, industry: { ...s.industry, vouchers: s.industry.vouchers.filter((v) => v.id !== effect.voucher) } };
+        break;
       case 'vault':
         s = effect.action === 'arm' ? armVault(content, s, effect.vault, events) : stopVault(s, effect.vault, events);
         break;

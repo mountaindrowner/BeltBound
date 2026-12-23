@@ -845,7 +845,7 @@ export interface GameState {
   readonly flags: Readonly<Record<string, true>>;
   readonly reputation: Readonly<Record<string, number>>;
   readonly dialogue: { readonly id: string; readonly node: string } | null;
-  /** "<dialogue>/<node>" -> chosen choice id. A node's effects apply at most once, ever. */
+  /** "<dialogue>/<node>" -> chosen choice id: the one that paid, or the last without effects (src/domain/commands.ts ResolveChoice). */
   readonly resolvedChoices: Readonly<Record<string, string>>;
   readonly tutorial: TutorialState;
   readonly missions: MissionsState;

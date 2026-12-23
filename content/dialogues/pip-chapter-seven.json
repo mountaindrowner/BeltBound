@@ -1,0 +1,25 @@
+{
+  "id": "dialogue.pip.chapter-seven",
+  "start": "note",
+  "nodes": {
+    "note": {
+      "voice": ["pip-chapter-seven.note", "pip-chapter-seven.note.p2"],
+      "speaker": "PIP",
+      "expression": "neutral",
+      "text": "The Siege Line: logged. 30,000 Cr.\nTerminus is in your registry: the final gate's coordinates. The lane opens from the east side of the Siege Line, and from the Silent Vault.\nThe Charter Ring's hangar now sells the late shipyards' capitals.\n\nThe war of claims is over. Nobody won it. Everybody signed something.",
+      "choices": [
+        {"id": "ok", "text": "Thanks, PIP.", "next": null, "effects": []},
+        {"id": "good", "text": "Was that a good chapter, PIP?", "next": "good", "effects": []}
+      ]
+    },
+    "good": {
+      "voice": "pip-chapter-seven.good",
+      "speaker": "PIP",
+      "expression": "pleased",
+      "text": "You ended a war, and fired only where it helped.\nYou got a street of people out from between two fleets.\nYou read a log that says the people before us were certain too.\nI am keeping this one. I am keeping the log as well. Separately.",
+      "choices": [
+        {"id": "ok", "text": "Keep them both.", "next": null, "effects": []}
+      ]
+    }
+  }
+}

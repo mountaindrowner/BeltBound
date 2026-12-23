@@ -1394,7 +1394,7 @@
       "name": "Siege Ark",
       "faction": "faction.red-wake",
       "sprite": "hull.union.forge-ark",
-      "hull": 5600,
+      "hull": 12000,
       "shield": 400,
       "speed": 56,
       "collisionRadius": 80,

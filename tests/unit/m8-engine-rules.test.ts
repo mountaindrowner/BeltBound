@@ -220,8 +220,12 @@ describe('contract template requires', () => {
     for (const sec of raw.sectors.sectors) for (const st of sec.stations) if (st.id === STATION) st.contracts!.templates = [TEMPLATE];
   });
 
-  it('a template that requires a flag makes no offers until it is set; shipped templates require nothing', () => {
-    expect([...shipped.contractTemplates.values()].every((t) => t.requires === null)).toBe(true);
+  it('a template that requires a flag makes no offers until it is set; only the two Red Meridian templates require one', () => {
+    // M8-CAMPAIGN-CH7: the Charter Ring's and the Den's boards open with the chapter 7 vote (`meridian.charter`).
+    expect([...shipped.contractTemplates.values()].filter((t) => t.requires !== null).map((t) => [t.id, t.requires])).toEqual([
+      ['contract.template.charter-war-supply', 'meridian.charter'],
+      ['contract.template.den-salvage', 'meridian.charter'],
+    ]);
     expect(content.contractTemplates.get(TEMPLATE)!.requires).toBe('test.charter');
     const docked = (flags: Record<string, true>): GameState => {
       let s = openWorld(createNewGame(content));
@@ -254,8 +258,8 @@ const withColony = (s: GameState, defs: readonly string[]): GameState => {
 describe('building commandPoints and travelPerk', () => {
   const content = variant(withBuildings);
 
-  it('load with defaults of 0 and false; every shipped building has neither; out-of-range values are refused', () => {
-    expect([...shipped.buildings.values()].every((b) => b.commandPoints === 0 && b.travelPerk === false)).toBe(true);
+  it('load with defaults of 0 and false; only the shipped command centre has points (6, M8-CAMPAIGN-CH7), none a travel perk; out-of-range values are refused', () => {
+    expect([...shipped.buildings.values()].filter((b) => b.commandPoints !== 0 || b.travelPerk).map((b) => [b.id, b.commandPoints, b.travelPerk])).toEqual([['building.industry.command-center', 6, false]]);
     expect(content.buildings.get(CENTER)).toMatchObject({ commandPoints: 4, travelPerk: false });
     expect(content.buildings.get(RELAY)).toMatchObject({ commandPoints: 0, travelPerk: true });
     expect(refused((raw) => { withBuildings(raw); raw.buildings.buildings.at(-2)!['commandPoints'] = 13; })).not.toBe('loaded');

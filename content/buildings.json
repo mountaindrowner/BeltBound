@@ -284,7 +284,8 @@
       "storage": 0,
       "machine": null,
       "drones": 0,
-      "description": "A command deck round a plot table, with a long-range mast: where a fleet is run from the claim. Draws 15 power.",
+      "commandPoints": 6,
+      "description": "A command deck round a plot table, with a long-range mast: where a fleet is run from the claim. Adds 6 command points while it stands: room for one more capital. Draws 15 power.",
       "requires": {
         "flag": "blueprint.plan.building.command-center",
         "lockedText": "Needs the command centre plan (the Charter Ring's pledge, chapter 7.1)"

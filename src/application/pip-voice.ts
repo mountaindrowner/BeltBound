@@ -1,7 +1,7 @@
 import type { Content } from '../domain/content-types.ts';
 import { INTRO_BEATS } from '../render/intro-script.ts';
 import { fillBark, PIP_BARKS, type BarkMoment } from './combat-barks.ts';
-import { ARMADA_CLUE, CALIBRATION, CHORD_NEWS, CINDER_CLUE, CROWN_CLUE, EDGE_RECALL, EDGE_WARNING, FIRST_SHIP_KEPT, HOLLOW_CLUE, NACRE_CLUE, PALE_CLUE, TUTORIAL_REPLAY_DONE } from './event-news.ts';
+import { ARMADA_CLUE, CALIBRATION, CHORD_NEWS, CINDER_CLUE, CROWN_CLUE, EDGE_RECALL, EDGE_WARNING, FIRST_SHIP_KEPT, HOLLOW_CLUE, NACRE_CLUE, PALE_CLUE, RELAY_CLUE, TUTORIAL_REPLAY_DONE } from './event-news.ts';
 import { SIM_PIP } from './sim-view.ts';
 import { withControlSide, CONTROL_SIDE_PLACEHOLDER } from './selectors.ts';
 import { plainText } from './text-layout.ts';
@@ -136,6 +136,7 @@ export function pipLines(content: Content): readonly PipLine[] {
   // Clue M6 in Nacre (M7-WORLD-08): the Glassmother's note (either route) and the Heart's register. Quill's part is text.
   add('pipnews.nacre-glass', 'news', 'src/application/event-news.ts NACRE_CLUE.glass.text', NACRE_CLUE.glass.text);
   add('pipnews.nacre-heart', 'news', 'src/application/event-news.ts NACRE_CLUE.heart.text', NACRE_CLUE.heart.text);
+  add('pipnews.relay-log', 'news', 'src/application/event-news.ts RELAY_CLUE.text', RELAY_CLUE.text);
   // The Quor chord field (M7-ALIEN-01): the first node, and the seam under the standing node.
   add('pipnews.chord-first-node', 'news', 'src/application/event-news.ts CHORD_NEWS.firstNode', CHORD_NEWS.firstNode);
   add('pipnews.chord-seam', 'news', 'src/application/event-news.ts CHORD_NEWS.seam', CHORD_NEWS.seam);

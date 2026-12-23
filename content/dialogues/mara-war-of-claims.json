@@ -1,0 +1,37 @@
+{
+  "id": "dialogue.mara.war-of-claims",
+  "start": "brief",
+  "entries": [
+    {"flag": "siege.begun", "node": "siege"}
+  ],
+  "nodes": {
+    "brief": {
+      "voice": ["mara-war-of-claims.brief", "mara-war-of-claims.brief.p2"],
+      "speaker": "Mara Venn",
+      "expression": "neutral",
+      "text": "Venn. Saw your capital on Ivo's board, Kestrel. Big. Expensive. Very you.\nYou have people counting on you now. That's different from having ships.\n\nA capital takes orders like any ship in your fleet: open the [[HANGAR]], pick it, give it a job.\nAnd the command center plan Zekk paid you with lets you run more ships at once. Build it on a claim.",
+      "choices": [
+        {"id": "bye", "text": "Understood.", "next": null, "effects": []},
+        {"id": "side", "text": "Whose side are you on?", "next": "side", "effects": []}
+      ]
+    },
+    "side": {
+      "voice": "mara-war-of-claims.side",
+      "speaker": "Mara Venn",
+      "expression": "wary",
+      "text": "Mine. I don't pledge. I haul for whoever pays on time, and this week that's all four.\nWhen it's over, I'd like there to still be a Reach to haul in. That's my side.",
+      "choices": [
+        {"id": "bye", "text": "Good side.", "next": null, "effects": []}
+      ]
+    },
+    "siege": {
+      "voice": "mara-war-of-claims.siege",
+      "speaker": "Mara Venn",
+      "expression": "neutral",
+      "text": "Venn. Your side's mustering, and I'm hauling soup to Lantern Row because somebody has to.\nIf you want a second opinion: Dory Kask's on the Row. Three haulers, no escort.",
+      "choices": [
+        {"id": "bye", "text": "I'll find her.", "next": null, "effects": []}
+      ]
+    }
+  }
+}

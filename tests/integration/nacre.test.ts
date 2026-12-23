@@ -159,9 +159,12 @@ describe('the Nacre system', () => {
     raw.sectors.sectors.find((s) => s.id === APPROACH)!.gates = raw.sectors.sectors.find((s) => s.id === APPROACH)!.gates.filter((g) => g.id !== lane.id);
     const sys = (raw as unknown as { systems: { systems: { id: string; sectors: unknown[] }[] } }).systems.systems.find((s) => s.id === NACRE)!;
     sys.sectors = [];
-    // Chapter 6's missions are set in Nacre (its contacts, probe, Glassmother and vault), so they go with it.
-    const missions = (raw as unknown as { missions: { missions: { chapter: number }[] } }).missions;
+    // Chapter 6's missions are set in Nacre (its contacts, probe, Glassmother and vault), so they go with it, and with them
+    // 7.1's need for the Silent Vault (M8-CAMPAIGN-CH7; chapter 7 itself is in Red Meridian).
+    const missions = (raw as unknown as { missions: { missions: { id: string; chapter: number; requires: { missions: string[] } }[] } }).missions;
     missions.missions = missions.missions.filter((m) => m.chapter !== 6);
+    const vote = missions.missions.find((m) => m.id === 'mission.ch7.vote-of-captains')!;
+    vote.requires.missions = vote.requires.missions.filter((m) => !m.startsWith('mission.ch6.'));
     // So does Nacre's ambient life (M7-WORLD-08): its entries, sound pools and radio pace all live in Nacre.
     const ambience = (raw as unknown as { ambience: { entries: { location: string }[]; sounds: { sector: string }[]; radioPace: { sector: string }[] } }).ambience;
     const inNacre = (id: string): boolean => id.startsWith('sector.nacre.') || id.startsWith('station.nacre.');

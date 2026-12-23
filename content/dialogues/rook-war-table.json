@@ -1,0 +1,90 @@
+{
+  "id": "dialogue.rook.war-table",
+  "start": "meet",
+  "entries": [
+    {"flag": "unlock.terminus", "node": "after-war"},
+    {"flag": "relay.read", "node": "siege-read"},
+    {"flag": "siege.begun", "node": "siege"},
+    {"flag": "pledge.helix", "node": "pledged-here"},
+    {"flag": "war.pledged", "node": "pledged-other"}
+  ],
+  "nodes": {
+    "meet": {
+      "voice": ["rook-war-table.meet", "rook-war-table.meet.p2"],
+      "speaker": "Director Sable Rook",
+      "expression": "wry",
+      "text": "Director Rook. The war table: a map, a kettle Ivo has not yet noticed is missing, and a plan.\nHelix wants the Heart for one reason. A gate that fails kills whoever is in it. Someone must answer for that, and keep answering.\n\nPledge to the Consortium and Helix flies with you. The chest is 40 [[ALLOY PLATES]] sold at Helix Gate, and 8 [[ARC COILS]] here.",
+      "choices": [
+        {"id": "pledge", "text": "I pledge to Helix. (8 arc coils)", "next": "pledged-now", "effects": [{"type": "takeCargo", "resource": "resource.shield-coil", "units": 8}, {"type": "flag", "key": "pledge.helix"}, {"type": "flag", "key": "war.pledged"}, {"type": "reputation", "faction": "faction.helix-consortium", "amount": 15}], "requires": [{"type": "cargo", "resource": "resource.shield-coil", "units": 8}]},
+        {"id": "answer", "text": "Answer to whom?", "next": "answer", "effects": []},
+        {"id": "bye", "text": "I'm still listening.", "next": null, "effects": []}
+      ]
+    },
+    "answer": {
+      "voice": "rook-war-table.answer",
+      "speaker": "Director Sable Rook",
+      "expression": "cold",
+      "text": "To the people who use the lane. In writing, with a complaints desk and a director who signs.\nI signed the Kepler directive. I will sign this one too. That is what answering means: my name on the failure, if it fails.",
+      "choices": [
+        {"id": "back", "text": "And the pledge?", "next": "meet", "effects": []},
+        {"id": "bye", "text": "Noted.", "next": null, "effects": []}
+      ]
+    },
+    "pledged-now": {
+      "voice": "rook-war-table.pledged-now",
+      "speaker": "Director Sable Rook",
+      "expression": "pleased",
+      "text": "Noted, and countersigned. Sell the 40 [[ALLOY PLATES]] at Helix Gate and the chest is paid. Then file with Zekk.\nThe Consortium's welcome pack is a form. I have filled it in for you.",
+      "choices": [
+        {"id": "bye", "text": "Thank you, Director.", "next": null, "effects": []}
+      ]
+    },
+    "pledged-here": {
+      "voice": "rook-war-table.pledged-here",
+      "speaker": "Director Sable Rook",
+      "expression": "neutral",
+      "text": "Director Rook. Your chest goes to Helix Gate: 40 [[ALLOY PLATES]], on the market there. Then Zekk files the pledge.\nI do not chase captains. I send them reminders. This is one.",
+      "choices": [
+        {"id": "bye", "text": "Reminded.", "next": null, "effects": []}
+      ]
+    },
+    "pledged-other": {
+      "voice": "rook-war-table.pledged-other",
+      "speaker": "Director Sable Rook",
+      "expression": "cold",
+      "text": "Director Rook. You pledged elsewhere. Helix takes note, and nothing else; the Mutual made sure of that.\nWhen your side needs a gate it can trust, my door is the one with the queue.",
+      "choices": [
+        {"id": "bye", "text": "I'll remember the queue.", "next": null, "effects": []}
+      ]
+    },
+    "siege": {
+      "voice": "rook-war-table.siege",
+      "speaker": "Director Sable Rook",
+      "expression": "cold",
+      "text": "Director Rook. Three Bastions are waiting on Helix Gate's orders, which means mine.\nIf you pledged with Helix, the lance flies with you. Lose it and come back. I keep spares.",
+      "choices": [
+        {"id": "muster", "text": "Send the lance.", "next": null, "repeatable": true, "effects": [{"type": "flag", "key": "siege.mustered"}, {"type": "wing", "wing": "wing.helix.lance", "action": "join"}], "requires": [{"type": "flag", "key": "pledge.helix", "text": "Only for a Helix pledge: muster with your own side"}]},
+        {"id": "bye", "text": "Not now.", "next": null, "effects": []}
+      ]
+    },
+    "siege-read": {
+      "voice": ["rook-war-table.siege-read", "rook-war-table.siege-read.p2"],
+      "speaker": "Director Sable Rook",
+      "expression": "neutral",
+      "text": "Director Rook. I have read the relay's log. Every revision, signed by people who were sure.\nIf we cannot explain how it failed, we cannot promise it will be safe.\n\nI have written that down. I may need it later, against myself.\nThe lance is still yours, if you pledged for it.",
+      "choices": [
+        {"id": "muster", "text": "Send the lance.", "next": null, "repeatable": true, "effects": [{"type": "flag", "key": "siege.mustered"}, {"type": "wing", "wing": "wing.helix.lance", "action": "join"}], "requires": [{"type": "flag", "key": "pledge.helix", "text": "Only for a Helix pledge: muster with your own side"}]},
+        {"id": "bye", "text": "Keep that note.", "next": null, "effects": []}
+      ]
+    },
+    "after-war": {
+      "voice": "rook-war-table.after-war",
+      "speaker": "Director Sable Rook",
+      "expression": "wry",
+      "text": "Director Rook. Helix's position on the Heart has not changed: someone must answer for it. My position on you has. You end things.\nThe board would like to hire you. I told them you would invoice.",
+      "choices": [
+        {"id": "bye", "text": "I would.", "next": null, "effects": []}
+      ]
+    }
+  }
+}

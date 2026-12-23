@@ -142,5 +142,75 @@
       ],
       "description": "Haul 800 units of the comet's ice, xenon and specimens to market over as many trips as it takes (or 36,000 Cr of reference value in rarer goods), by hold, trade dock or fleet. No clock runs until you launch; it runs only while you are out in Pale."
     }
+  ],
+  "wings": [
+    {
+      "id": "wing.union.claim-guard",
+      "name": "Union claim guard",
+      "faction": "faction.belt-union",
+      "sprite": "hull.union.hammerhead",
+      "system": "system.red-meridian",
+      "mission": "mission.ch7.siege-line",
+      "ships": 4,
+      "dps": 10,
+      "range": 300,
+      "damageType": "kinetic",
+      "coverPermille": 150,
+      "hull": 900,
+      "shield": 200,
+      "collisionRadius": 40,
+      "mount": { "kind": "turret", "turnDegreesPerSecond": 90 }
+    },
+    {
+      "id": "wing.helix.lance",
+      "name": "Helix lance",
+      "faction": "faction.helix-consortium",
+      "sprite": "hull.helix.bastion",
+      "system": "system.red-meridian",
+      "mission": "mission.ch7.siege-line",
+      "ships": 3,
+      "dps": 10,
+      "range": 320,
+      "damageType": "energy",
+      "coverPermille": 170,
+      "hull": 1000,
+      "shield": 400,
+      "collisionRadius": 36,
+      "mount": { "kind": "turret", "turnDegreesPerSecond": 90 }
+    },
+    {
+      "id": "wing.red-wake.prize-crews",
+      "name": "Red Wake prize crews",
+      "faction": "faction.red-wake",
+      "sprite": "hull.ragline.chimera",
+      "system": "system.red-meridian",
+      "mission": "mission.ch7.siege-line",
+      "ships": 4,
+      "dps": 11,
+      "range": 260,
+      "damageType": "explosive",
+      "coverPermille": 120,
+      "hull": 800,
+      "shield": 150,
+      "collisionRadius": 38,
+      "mount": { "kind": "fixed", "turnDegreesPerSecond": 140 }
+    },
+    {
+      "id": "wing.charter.free-captains",
+      "name": "Charter free captains",
+      "faction": "faction.freeport-compact",
+      "sprite": "hull.vela.nomad",
+      "system": "system.red-meridian",
+      "mission": "mission.ch7.siege-line",
+      "ships": 4,
+      "dps": 8,
+      "range": 300,
+      "damageType": "kinetic",
+      "coverPermille": 140,
+      "hull": 850,
+      "shield": 250,
+      "collisionRadius": 34,
+      "mount": { "kind": "turret", "turnDegreesPerSecond": 100 }
+    }
   ]
 }

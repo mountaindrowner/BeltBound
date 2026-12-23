@@ -1,0 +1,25 @@
+{
+  "id": "dialogue.zekk.vote-call",
+  "start": "call",
+  "nodes": {
+    "call": {
+      "voice": ["zekk-vote-call.call", "zekk-vote-call.call.p2"],
+      "speaker": "Zekk-of-Nine",
+      "expression": "pleased",
+      "text": "Zekk-of-Nine, arbiter of the Mutual, on every open channel in the Reach, and several that are closed.\nThe Silent Vault's chart is out. Everyone with a ship has read it.\n\nFour fleets want the last gate. They are parked at the Siege Line, an arm's length apart.\nThe Mutual has called a vote of captains at the Charter Ring. I chair it, because nobody trusts anyone else to count.",
+      "choices": [
+        {"id": "ok", "text": "On my way.", "next": null, "effects": []},
+        {"id": "why", "text": "Why do they want me there?", "next": "why", "effects": []}
+      ]
+    },
+    "why": {
+      "voice": "zekk-vote-call.why",
+      "speaker": "Zekk-of-Nine",
+      "expression": "neutral",
+      "text": "Because you opened the Vault, and a vote of captains counts ships, and you have several.\nAlso, a captain with no flag yet is the most beautiful thing at any vote. Every side wants to owe you first.\nRed Meridian's lane is on the east side of Ore Crown.",
+      "choices": [
+        {"id": "ok", "text": "On my way.", "next": null, "effects": []}
+      ]
+    }
+  }
+}

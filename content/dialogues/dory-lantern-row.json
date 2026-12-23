@@ -1,0 +1,48 @@
+{
+  "id": "dialogue.dory.lantern-row",
+  "start": "meet",
+  "repeat": "again",
+  "nodes": {
+    "meet": {
+      "voice": ["dory-lantern-row.meet", "dory-lantern-row.meet.p2", "dory-lantern-row.meet.p3"],
+      "speaker": "Dory Kask",
+      "expression": "wry",
+      "text": "Dory Kask, on the Good Enough, which these days is a lifeboat for a whole street.\n\nWe met on the vent rim at Cinder. I came out here for some quiet. I picked a habitat between two fleets.\n\nLantern Row has three haulers ready to run for the Charter Ring. They need an escort. Or, if the fleets get closer, three lifepods to fly in one by one.",
+      "choices": [
+        {"id": "convoy", "text": "Form up. I'll escort you.", "next": "convoy", "effects": [{"type": "convoy", "convoy": "convoy.red-meridian.lantern-convoy", "action": "start"}]},
+        {"id": "pods", "text": "Where are the lifepods?", "next": "pods", "effects": []},
+        {"id": "bye", "text": "Hold tight, Dory.", "next": null, "effects": []}
+      ]
+    },
+    "convoy": {
+      "voice": "dory-lantern-row.convoy",
+      "speaker": "Dory Kask",
+      "expression": "relieved",
+      "text": "Two Mules and a Glubbi Hearth, and the Hearth has the soup.\nWe go when you go. Keep two of us alive to the Ring and nobody on Lantern Row will ever charge you for a meal again.",
+      "choices": [
+        {"id": "go", "text": "Moving out.", "next": null, "effects": []}
+      ]
+    },
+    "pods": {
+      "voice": "dory-lantern-row.pods",
+      "speaker": "Dory Kask",
+      "expression": "neutral",
+      "text": "Scattered south of the Row, where the last pickets pushed them. One person in each, and plenty of patience.\nPick one up and fly it to the Charter Ring. Three pods, three trips. They're light. They complain a lot.",
+      "choices": [
+        {"id": "convoy", "text": "I'd rather escort the convoy.", "next": "convoy", "effects": [{"type": "convoy", "convoy": "convoy.red-meridian.lantern-convoy", "action": "start"}]},
+        {"id": "bye", "text": "Three trips.", "next": null, "effects": []}
+      ]
+    },
+    "again": {
+      "voice": "dory-lantern-row.again",
+      "speaker": "Dory Kask",
+      "expression": "wry",
+      "text": "Dory again. If the convoy's gone wrong, we can form up again; the Row has more haulers than sense.\nOr fly the pods in. Either way, we're still here. Not going anywhere, literally.",
+      "choices": [
+        {"id": "convoy", "text": "Form up again.", "next": "convoy", "effects": [{"type": "convoy", "convoy": "convoy.red-meridian.lantern-convoy", "action": "start"}]},
+        {"id": "pods", "text": "Where are the lifepods?", "next": "pods", "effects": []},
+        {"id": "bye", "text": "Hold tight.", "next": null, "effects": []}
+      ]
+    }
+  }
+}

@@ -31,7 +31,8 @@
         "system.cinder",
         "system.drift",
         "system.kepler",
-        "system.pale"
+        "system.pale",
+        "system.red-meridian"
       ],
       "frontierOnly": true,
       "lineups": [
@@ -73,7 +74,8 @@
         "system.cinder",
         "system.drift",
         "system.kepler",
-        "system.pale"
+        "system.pale",
+        "system.red-meridian"
       ],
       "frontierOnly": false,
       "lineups": [

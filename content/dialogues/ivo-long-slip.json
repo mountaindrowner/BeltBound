@@ -1,0 +1,166 @@
+{
+  "id": "dialogue.ivo.long-slip",
+  "start": "meet",
+  "entries": [
+    {"flag": "unlock.terminus", "node": "after-war"},
+    {"flag": "siege.begun", "node": "siege"},
+    {"flag": "capital.sections-landed", "node": "landed"},
+    {"flag": "capital.forge-ark", "node": "promise-forge-ark"},
+    {"flag": "capital.leviathan", "node": "promise-leviathan"},
+    {"flag": "capital.mothership", "node": "promise-mothership"},
+    {"flag": "capital.worldbreaker", "node": "promise-worldbreaker"},
+    {"flag": "war.pledged", "node": "pledged"}
+  ],
+  "nodes": {
+    "meet": {
+      "voice": ["ivo-long-slip.meet", "ivo-long-slip.meet.p2"],
+      "speaker": "Ivo Serrat",
+      "expression": "pleased",
+      "text": "Ivo. Welcome to the Long Slip, the only capital berth this side of Helix Gate, and the only one with a kettle.\nThe Union's case is simple. Miners and haulers reopened this frontier. When the Heart's lanes open, they shouldn't be paying rent on them.\n\nPledge with us and the Union flies with you. The chest is 40 [[ALLOY PLATES]] sold at Crown Watch, and 8 [[ARC COILS]] to me, now.",
+      "choices": [
+        {"id": "pledge", "text": "I pledge to the Union. (8 arc coils)", "next": "pledge-union", "effects": [{"type": "takeCargo", "resource": "resource.shield-coil", "units": 8}, {"type": "flag", "key": "pledge.union"}, {"type": "flag", "key": "war.pledged"}, {"type": "reputation", "faction": "faction.belt-union", "amount": 15}], "requires": [{"type": "cargo", "resource": "resource.shield-coil", "units": 8}]},
+        {"id": "slip", "text": "What's the Long Slip?", "next": "slip", "effects": []},
+        {"id": "bye", "text": "I'm still listening.", "next": null, "effects": []}
+      ]
+    },
+    "slip": {
+      "voice": "ivo-long-slip.slip",
+      "speaker": "Ivo Serrat",
+      "expression": "neutral",
+      "text": "A capital berth the Mutual leases to the Union, by the hour, at Klykk rates.\nEvery side wants capitals for this war. I can build them, if somebody commits.\nCome back when the vote's done. I'll have an offer.",
+      "choices": [
+        {"id": "back", "text": "And the Union's case?", "next": "meet", "effects": []},
+        {"id": "bye", "text": "I'll come back.", "next": null, "effects": []}
+      ]
+    },
+    "pledge-union": {
+      "voice": "ivo-long-slip.pledge-union",
+      "speaker": "Ivo Serrat",
+      "expression": "pleased",
+      "text": "Done. You're Union, for the duration, which in a war is either very short or very long.\nSell the 40 [[ALLOY PLATES]] at Crown Watch and the chest is paid. Then file with Zekk. He'll want it in triplicate. He'll accept it once.",
+      "choices": [
+        {"id": "bye", "text": "Crown Watch, then Zekk.", "next": null, "effects": []}
+      ]
+    },
+    "pledged": {
+      "voice": "ivo-long-slip.pledged",
+      "speaker": "Ivo Serrat",
+      "expression": "neutral",
+      "text": "Ivo. Pledged, I hear. Union or not, the Long Slip builds for paying customers, and the Union never holds a grudge longer than a shift.",
+      "choices": [
+        {"id": "capital", "text": "About that capital.", "next": "offer", "effects": [], "requires": [{"type": "flag", "key": "capital.offered", "text": "Finish the vote first: Ivo makes his offer after it"}]},
+        {"id": "bye", "text": "Just saying hello.", "next": null, "effects": []}
+      ]
+    },
+    "offer": {
+      "voice": "ivo-long-slip.offer",
+      "speaker": "Ivo Serrat",
+      "expression": "pleased",
+      "text": "Here's the promise. The Union backs one capital for a pledged captain, whatever the side.\nLong Slip capital promise: sixty per cent of the parts and all the assembly.\nFour plans on my board. Two that work, two that fight.",
+      "choices": [
+        {"id": "works", "text": "Show me the ones that work.", "next": "pick-works", "effects": []},
+        {"id": "fights", "text": "Show me the ones that fight.", "next": "pick-fights", "effects": []},
+        {"id": "later", "text": "I'll think about it.", "next": null, "effects": []}
+      ]
+    },
+    "pick-works": {
+      "voice": "ivo-long-slip.pick-works",
+      "speaker": "Ivo Serrat",
+      "expression": "neutral",
+      "text": "The Forge Ark: refinery towers, smelters and a fabrication bay on a flying deck. Your industry, wherever you park it.\nThe Worldbreaker: an excavation capital. It picks up asteroids and takes them apart. Loudly.",
+      "choices": [
+        {"id": "forge-ark", "text": "The Forge Ark.", "next": "promise-forge-ark", "effects": [{"type": "blueprint", "plan": "plan.hull.union.forge-ark"}, {"type": "voucher", "id": "voucher.capital-promise", "hull": null, "hullClass": "C", "partsPermille": 600, "assemblyPermille": 1000, "text": "Long Slip capital promise: 60% of the parts and all the assembly"}, {"type": "flag", "key": "capital.forge-ark"}, {"type": "flag", "key": "capital.chosen"}]},
+        {"id": "worldbreaker", "text": "The Worldbreaker.", "next": "promise-worldbreaker", "effects": [{"type": "blueprint", "plan": "plan.hull.union.worldbreaker"}, {"type": "voucher", "id": "voucher.capital-promise", "hull": null, "hullClass": "C", "partsPermille": 600, "assemblyPermille": 1000, "text": "Long Slip capital promise: 60% of the parts and all the assembly"}, {"type": "flag", "key": "capital.worldbreaker"}, {"type": "flag", "key": "capital.chosen"}]},
+        {"id": "back", "text": "Show me the others.", "next": "pick-fights", "effects": []}
+      ]
+    },
+    "pick-fights": {
+      "voice": "ivo-long-slip.pick-fights",
+      "speaker": "Ivo Serrat",
+      "expression": "neutral",
+      "text": "The Leviathan: a Helix battlecruiser, eight gun mounts on stepped decks. Every side will want to borrow it.\nThe Mothership: a Tessel carrier with rows of launch bays. You don't fight. Your drones do.",
+      "choices": [
+        {"id": "leviathan", "text": "The Leviathan.", "next": "promise-leviathan", "effects": [{"type": "blueprint", "plan": "plan.hull.helix.leviathan"}, {"type": "voucher", "id": "voucher.capital-promise", "hull": null, "hullClass": "C", "partsPermille": 600, "assemblyPermille": 1000, "text": "Long Slip capital promise: 60% of the parts and all the assembly"}, {"type": "flag", "key": "capital.leviathan"}, {"type": "flag", "key": "capital.chosen"}]},
+        {"id": "mothership", "text": "The Mothership.", "next": "promise-mothership", "effects": [{"type": "blueprint", "plan": "plan.hull.tessel.mothership"}, {"type": "voucher", "id": "voucher.capital-promise", "hull": null, "hullClass": "C", "partsPermille": 600, "assemblyPermille": 1000, "text": "Long Slip capital promise: 60% of the parts and all the assembly"}, {"type": "flag", "key": "capital.mothership"}, {"type": "flag", "key": "capital.chosen"}]},
+        {"id": "back", "text": "Show me the others.", "next": "pick-works", "effects": []}
+      ]
+    },
+    "promise-forge-ark": {
+      "voice": ["ivo-long-slip.promise-forge-ark", "ivo-long-slip.promise-forge-ark.p2"],
+      "speaker": "Ivo Serrat",
+      "expression": "neutral",
+      "text": "Ivo. Your Forge Ark, four ways.\nBuild it at your own [[SHIPYARD]]: the voucher pays sixty per cent of the parts and all the assembly.\nOr haul 30 [[CAPITAL SECTIONS]] from Helix Gate to me, and the Long Slip does the rest.\n\nOr buy shares in a contracted one from Brrk-of-Seven, here at the Ring.\nOr tow a wreck out of the Forge Graveyard and restore it. Vess Nine knows which is which. That way the voucher stays unspent, for later.",
+      "choices": [
+        {"id": "sections", "text": "I have the 30 sections.", "next": "landed", "effects": [{"type": "takeCargo", "resource": "resource.capital-section", "units": 30}, {"type": "giveHull", "hull": "hull.union.forge-ark", "station": "station.red-meridian.charter-ring", "price": 0}, {"type": "spendVoucher", "voucher": "voucher.capital-promise"}, {"type": "flag", "key": "capital.sections-landed"}], "requires": [{"type": "cargo", "resource": "resource.capital-section", "units": 30}, {"type": "berth"}]},
+        {"id": "bye", "text": "Working on it.", "next": null, "effects": []}
+      ]
+    },
+    "promise-leviathan": {
+      "voice": ["ivo-long-slip.promise-leviathan", "ivo-long-slip.promise-leviathan.p2"],
+      "speaker": "Ivo Serrat",
+      "expression": "neutral",
+      "text": "Ivo. Your Leviathan, four ways.\nBuild it at your own [[SHIPYARD]]: the voucher pays sixty per cent of the parts and all the assembly.\nOr haul 30 [[CAPITAL SECTIONS]] from Helix Gate to me, and the Long Slip does the rest.\n\nOr buy shares in a contracted one from Brrk-of-Seven, here at the Ring.\nOr tow a wreck out of the Forge Graveyard and restore it. Vess Nine knows which is which. That way the voucher stays unspent, for later.",
+      "choices": [
+        {"id": "sections", "text": "I have the 30 sections.", "next": "landed", "effects": [{"type": "takeCargo", "resource": "resource.capital-section", "units": 30}, {"type": "giveHull", "hull": "hull.helix.leviathan", "station": "station.red-meridian.charter-ring", "price": 0}, {"type": "spendVoucher", "voucher": "voucher.capital-promise"}, {"type": "flag", "key": "capital.sections-landed"}], "requires": [{"type": "cargo", "resource": "resource.capital-section", "units": 30}, {"type": "berth"}]},
+        {"id": "bye", "text": "Working on it.", "next": null, "effects": []}
+      ]
+    },
+    "promise-mothership": {
+      "voice": ["ivo-long-slip.promise-mothership", "ivo-long-slip.promise-mothership.p2"],
+      "speaker": "Ivo Serrat",
+      "expression": "neutral",
+      "text": "Ivo. Your Mothership, four ways.\nBuild it at your own [[SHIPYARD]]: the voucher pays sixty per cent of the parts and all the assembly.\nOr haul 30 [[CAPITAL SECTIONS]] from Helix Gate to me, and the Long Slip does the rest.\n\nOr buy shares in a contracted one from Brrk-of-Seven, here at the Ring.\nOr tow a wreck out of the Forge Graveyard and restore it. Vess Nine knows which is which. That way the voucher stays unspent, for later.",
+      "choices": [
+        {"id": "sections", "text": "I have the 30 sections.", "next": "landed", "effects": [{"type": "takeCargo", "resource": "resource.capital-section", "units": 30}, {"type": "giveHull", "hull": "hull.tessel.mothership", "station": "station.red-meridian.charter-ring", "price": 0}, {"type": "spendVoucher", "voucher": "voucher.capital-promise"}, {"type": "flag", "key": "capital.sections-landed"}], "requires": [{"type": "cargo", "resource": "resource.capital-section", "units": 30}, {"type": "berth"}]},
+        {"id": "bye", "text": "Working on it.", "next": null, "effects": []}
+      ]
+    },
+    "promise-worldbreaker": {
+      "voice": ["ivo-long-slip.promise-worldbreaker", "ivo-long-slip.promise-worldbreaker.p2"],
+      "speaker": "Ivo Serrat",
+      "expression": "neutral",
+      "text": "Ivo. Your Worldbreaker, four ways.\nBuild it at your own [[SHIPYARD]]: the voucher pays sixty per cent of the parts and all the assembly.\nOr haul 30 [[CAPITAL SECTIONS]] from Helix Gate to me, and the Long Slip does the rest.\n\nOr buy shares in a contracted one from Brrk-of-Seven, here at the Ring.\nOr tow a wreck out of the Forge Graveyard and restore it. Vess Nine knows which is which. That way the voucher stays unspent, for later.",
+      "choices": [
+        {"id": "sections", "text": "I have the 30 sections.", "next": "landed", "effects": [{"type": "takeCargo", "resource": "resource.capital-section", "units": 30}, {"type": "giveHull", "hull": "hull.union.worldbreaker", "station": "station.red-meridian.charter-ring", "price": 0}, {"type": "spendVoucher", "voucher": "voucher.capital-promise"}, {"type": "flag", "key": "capital.sections-landed"}], "requires": [{"type": "cargo", "resource": "resource.capital-section", "units": 30}, {"type": "berth"}]},
+        {"id": "bye", "text": "Working on it.", "next": null, "effects": []}
+      ]
+    },
+    "landed": {
+      "voice": "ivo-long-slip.landed",
+      "speaker": "Ivo Serrat",
+      "expression": "pleased",
+      "text": "Thirty sections, one plan, one very loud berth. The Long Slip is assembling your capital now.\nIt goes into your [[HANGAR]] here at the Ring when it's done.\nTwenty years I've built hulls out of other people's parts. This is the biggest.",
+      "choices": [
+        {"id": "bye", "text": "Thanks, Ivo.", "next": null, "effects": []}
+      ]
+    },
+    "siege": {
+      "voice": "ivo-long-slip.siege",
+      "speaker": "Ivo Serrat",
+      "expression": "stern",
+      "text": "Ivo. The Union has four Hammerheads fuelled, and a claim-guard crew that's been waiting all week to be useful.\nIf you pledged with us, say the word and they fly with you. If the wing gets knocked about, come back. I'll send it out again.",
+      "choices": [
+        {"id": "muster", "text": "Send the claim guard.", "next": "mustered", "repeatable": true, "effects": [{"type": "flag", "key": "siege.mustered"}, {"type": "wing", "wing": "wing.union.claim-guard", "action": "join"}], "requires": [{"type": "flag", "key": "pledge.union", "text": "Only for a Union pledge: muster with your own side"}]},
+        {"id": "bye", "text": "Not now.", "next": null, "effects": []}
+      ]
+    },
+    "mustered": {
+      "voice": "ivo-long-slip.mustered",
+      "speaker": "Ivo Serrat",
+      "expression": "neutral",
+      "text": "They're on your wing. Bring them home, or at least bring the hulls home. I'll fix what's left.",
+      "choices": [
+        {"id": "bye", "text": "I'll bring them home.", "next": null, "effects": []}
+      ]
+    },
+    "after-war": {
+      "voice": "ivo-long-slip.after-war",
+      "speaker": "Ivo Serrat",
+      "expression": "pleased",
+      "text": "Ivo. The war's over, more or less, and the Long Slip has capital orders from all four sides. Nobody wants to be the side without one next time.\nBuild another and bring it here. I'll give you the Union rate. It's the same rate. I'll say it nicer.",
+      "choices": [
+        {"id": "bye", "text": "Say it nicer, then.", "next": null, "effects": []}
+      ]
+    }
+  }
+}

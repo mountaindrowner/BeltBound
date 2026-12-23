@@ -3251,10 +3251,10 @@
       "sprite": "hull.union.worldbreaker",
       "price": 325000,
       "collisionRadius": 58,
-      "description": "Union Works excavation capital, built to take asteroids apart. Assembled from the Heart schematic.",
+      "description": "Union Works excavation capital, built to take asteroids apart. It picks one up, and the asteroid comes out in pieces. Loudly.",
       "acquisition": {
         "kind": "story",
-        "how": "assembled from the Meridian Heart schematic in the campaign (not in this build)"
+        "how": "Ivo Serrat's capital promise at the Long Slip (chapter 7.2): built from its plan, or the Open Hand wreck restored"
       },
       "base": {
         "cargo": 1800,

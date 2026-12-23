@@ -1,0 +1,25 @@
+{
+  "id": "dialogue.pip.chapter-seven-one",
+  "start": "note",
+  "nodes": {
+    "note": {
+      "voice": ["pip-chapter-seven-one.note", "pip-chapter-seven-one.note.p2"],
+      "speaker": "PIP",
+      "expression": "neutral",
+      "text": "The vote of captains: logged. 20,000 Cr.\nThe command center plan is in your registry. A third claim is on your charter: the tungsten shelf in the Forge Graveyard, south-east of the Siege Line.\n\nYour pledge is filed with the Mutual. I filed a copy with myself.",
+      "choices": [
+        {"id": "ok", "text": "Thanks, PIP.", "next": null, "effects": []},
+        {"id": "good", "text": "Was that a good vote, PIP?", "next": "good", "effects": []}
+      ]
+    },
+    "good": {
+      "voice": "pip-chapter-seven-one.good",
+      "speaker": "PIP",
+      "expression": "pleased",
+      "text": "You listened to four speeches without leaving. Statistically, that is the hardest part of any vote.\nThen you picked a side and paid for it.\nI am keeping this one.",
+      "choices": [
+        {"id": "ok", "text": "Keep it.", "next": null, "effects": []}
+      ]
+    }
+  }
+}

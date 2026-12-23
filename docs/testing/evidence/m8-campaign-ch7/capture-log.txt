@@ -1,0 +1,116 @@
+== phone-844x390
+PASS phone-844x390 71-arrive.png: 7.1 under way
+  71-arrive.png: objective 
+PASS phone-844x390 71-vote.png: TALK offered beside contact.zekk-charter
+PASS phone-844x390 71-vote.png: dialogue.zekk.charter-ring opens on open (dialogue.zekk.charter-ring/open)
+PASS phone-844x390 71-vote.png: the "hear" choice is there and open
+PASS phone-844x390 71-vote.png: the conversation is inside the screen
+  71-vote.png: Zekk-of-Nine The vote is sitting now. Hear the claims. Then pledge your hold to one of them. Hear the vote. How does a vote of captains work? Later, Zekk.
+PASS phone-844x390 71-pledge.png: TALK offered beside contact.ivo-slip
+PASS phone-844x390 71-pledge.png: dialogue.ivo.long-slip opens on meet (dialogue.ivo.long-slip/meet)
+PASS phone-844x390 71-pledge.png: the "pledge" choice is there and open
+PASS phone-844x390 71-pledge.png: the conversation is inside the screen
+  71-pledge.png: Ivo Serrat Pledge with us and the Union flies with you. The chest is 40 ALLOY PLATES sold at Crown Watch, and 8 ARC COILS to me, now. I pledge to the Union. (8 arc coils) What's the Long Slip? I'm still listening.
+PASS phone-844x390 71-file.png: TALK offered beside contact.zekk-charter
+PASS phone-844x390 71-file.png: dialogue.zekk.charter-ring opens on file (dialogue.zekk.charter-ring/file)
+PASS phone-844x390 71-file.png: the "file" choice is there and open
+PASS phone-844x390 71-file.png: the conversation is inside the screen
+  71-file.png: Zekk-of-Nine [klik-vek]. A pledge. I will file it, on all three arms. A filed pledge binds. The Mutual holds your deed to the tungsten shelf until your side's war chest lands at its port. File my pledge. Where does the war chest go?
+PASS phone-844x390 72-offer.png: TALK offered beside contact.ivo-slip
+PASS phone-844x390 72-offer.png: dialogue.ivo.long-slip opens on pledged (dialogue.ivo.long-slip/pledged)
+PASS phone-844x390 72-offer.png: the "capital" choice is there and open
+PASS phone-844x390 72-offer.png: the conversation is inside the screen
+  72-offer.png: Ivo Serrat Ivo. Pledged, I hear. Union or not, the Long Slip builds for paying customers, and the Union never holds a grudge longer than a shift. About that capital. Just saying hello.
+PASS phone-844x390 72-shares.png: TALK offered beside contact.brrk-shares
+PASS phone-844x390 72-shares.png: dialogue.brrk.capital-shares opens on shares-mothership (dialogue.brrk.capital-shares/shares-mothership)
+PASS phone-844x390 72-shares.png: the "buy" choice is there and open
+PASS phone-844x390 72-shares.png: the conversation is inside the screen
+  72-shares.png: Brrk-of-Seven Before you ask: each share is one deck. You own all the decks. Nobody else owns any decks. I checked twice, on two arms. The third arm is for the sandwich. Buy all twelve. (14,400 Cr) Not today, Brrk.
+PASS phone-844x390 73-muster.png: TALK offered beside contact.rook-war-table
+PASS phone-844x390 73-muster.png: dialogue.rook.war-table opens on siege (dialogue.rook.war-table/siege)
+PASS phone-844x390 73-muster.png: the "muster" choice is there and open
+PASS phone-844x390 73-muster.png: the conversation is inside the screen
+  73-muster.png: Director Sable Rook Director Rook. Three Bastions are waiting on Helix Gate's orders, which means mine. If you pledged with Helix, the lance flies with you. Lose it and come back. I keep spares. Send the lance. Not now.
+PASS phone-844x390 73-truce.png: TALK offered beside contact.varga-truce
+PASS phone-844x390 73-truce.png: dialogue.varga.truce-table opens on evidence-drive (dialogue.varga.truce-table/evidence-drive)
+PASS phone-844x390 73-truce.png: the "enter" choice is there and open
+PASS phone-844x390 73-truce.png: the conversation is inside the screen
+  73-truce.png: Inspector Ilse Varga Transponder: read. The relay's own log drive, salvaged near Lantern Row. Seal intact. The best evidence is the kind that fell off the thing it describes. Enter it? Enter the drive as evidence. Not yet.
+PASS phone-844x390 73-debrief.png: TALK offered beside contact.zekk-charter
+PASS phone-844x390 73-debrief.png: dialogue.zekk.charter-ring opens on debrief (dialogue.zekk.charter-ring/debrief)
+PASS phone-844x390 73-debrief.png: the "report" choice is there and open
+PASS phone-844x390 73-debrief.png: the conversation is inside the screen
+  73-debrief.png: Zekk-of-Nine Report, captain. The Mutual pays for the end of a war in coordinates. Reporting.
+PASS phone-844x390 72-hangar.png: the Hangar lists the Mothership
+PASS phone-844x390 73-relay.png: the lance flies with you
+PASS phone-844x390 73-relay.png: the line relay is armed or engaged
+  73-relay.png: objective 
+PASS phone-844x390: SALVAGE offered at the relay's log
+PASS phone-844x390: clue M7 is in the saved message log once (1)
+  toast: PIP: tightened, every time · logged
+PASS phone-844x390: PIP's clue toast shows after the log is read
+PASS phone-844x390: Journal > Messages shows clue M7 in full
+PASS phone-844x390 73-convoy.png: Dory's convoy is under way
+  73-convoy.png: objective 
+PASS phone-844x390 73-standoff.png: the Aegis holds the flagship post (Union pledge)
+PASS phone-844x390 73-standoff.png: the claim guard flies with you
+  73-standoff.png: objective 
+== pc-1280x720
+PASS pc-1280x720 71-arrive.png: 7.1 under way
+  71-arrive.png: objective 
+PASS pc-1280x720 71-vote.png: TALK offered beside contact.zekk-charter
+PASS pc-1280x720 71-vote.png: dialogue.zekk.charter-ring opens on open (dialogue.zekk.charter-ring/open)
+PASS pc-1280x720 71-vote.png: the "hear" choice is there and open
+PASS pc-1280x720 71-vote.png: the conversation is inside the screen
+  71-vote.png: Zekk-of-Nine The vote is sitting now. Hear the claims. Then pledge your hold to one of them. Hear the vote. How does a vote of captains work? Later, Zekk.
+PASS pc-1280x720 71-pledge.png: TALK offered beside contact.ivo-slip
+PASS pc-1280x720 71-pledge.png: dialogue.ivo.long-slip opens on meet (dialogue.ivo.long-slip/meet)
+PASS pc-1280x720 71-pledge.png: the "pledge" choice is there and open
+PASS pc-1280x720 71-pledge.png: the conversation is inside the screen
+  71-pledge.png: Ivo Serrat Pledge with us and the Union flies with you. The chest is 40 ALLOY PLATES sold at Crown Watch, and 8 ARC COILS to me, now. I pledge to the Union. (8 arc coils) What's the Long Slip? I'm still listening.
+PASS pc-1280x720 71-file.png: TALK offered beside contact.zekk-charter
+PASS pc-1280x720 71-file.png: dialogue.zekk.charter-ring opens on file (dialogue.zekk.charter-ring/file)
+PASS pc-1280x720 71-file.png: the "file" choice is there and open
+PASS pc-1280x720 71-file.png: the conversation is inside the screen
+  71-file.png: Zekk-of-Nine [klik-vek]. A pledge. I will file it, on all three arms. A filed pledge binds. The Mutual holds your deed to the tungsten shelf until your side's war chest lands at its port. File my pledge. Where does the war chest go?
+PASS pc-1280x720 72-offer.png: TALK offered beside contact.ivo-slip
+PASS pc-1280x720 72-offer.png: dialogue.ivo.long-slip opens on pledged (dialogue.ivo.long-slip/pledged)
+PASS pc-1280x720 72-offer.png: the "capital" choice is there and open
+PASS pc-1280x720 72-offer.png: the conversation is inside the screen
+  72-offer.png: Ivo Serrat Ivo. Pledged, I hear. Union or not, the Long Slip builds for paying customers, and the Union never holds a grudge longer than a shift. About that capital. Just saying hello.
+PASS pc-1280x720 72-shares.png: TALK offered beside contact.brrk-shares
+PASS pc-1280x720 72-shares.png: dialogue.brrk.capital-shares opens on shares-mothership (dialogue.brrk.capital-shares/shares-mothership)
+PASS pc-1280x720 72-shares.png: the "buy" choice is there and open
+PASS pc-1280x720 72-shares.png: the conversation is inside the screen
+  72-shares.png: Brrk-of-Seven Before you ask: each share is one deck. You own all the decks. Nobody else owns any decks. I checked twice, on two arms. The third arm is for the sandwich. Buy all twelve. (14,400 Cr) Not today, Brrk.
+PASS pc-1280x720 73-muster.png: TALK offered beside contact.rook-war-table
+PASS pc-1280x720 73-muster.png: dialogue.rook.war-table opens on siege (dialogue.rook.war-table/siege)
+PASS pc-1280x720 73-muster.png: the "muster" choice is there and open
+PASS pc-1280x720 73-muster.png: the conversation is inside the screen
+  73-muster.png: Director Sable Rook Director Rook. Three Bastions are waiting on Helix Gate's orders, which means mine. If you pledged with Helix, the lance flies with you. Lose it and come back. I keep spares. Send the lance. Not now.
+PASS pc-1280x720 73-truce.png: TALK offered beside contact.varga-truce
+PASS pc-1280x720 73-truce.png: dialogue.varga.truce-table opens on evidence-drive (dialogue.varga.truce-table/evidence-drive)
+PASS pc-1280x720 73-truce.png: the "enter" choice is there and open
+PASS pc-1280x720 73-truce.png: the conversation is inside the screen
+  73-truce.png: Inspector Ilse Varga Transponder: read. The relay's own log drive, salvaged near Lantern Row. Seal intact. The best evidence is the kind that fell off the thing it describes. Enter it? Enter the drive as evidence. Not yet.
+PASS pc-1280x720 73-debrief.png: TALK offered beside contact.zekk-charter
+PASS pc-1280x720 73-debrief.png: dialogue.zekk.charter-ring opens on debrief (dialogue.zekk.charter-ring/debrief)
+PASS pc-1280x720 73-debrief.png: the "report" choice is there and open
+PASS pc-1280x720 73-debrief.png: the conversation is inside the screen
+  73-debrief.png: Zekk-of-Nine Report, captain. The Mutual pays for the end of a war in coordinates. Reporting.
+PASS pc-1280x720 72-hangar.png: the Hangar lists the Mothership
+PASS pc-1280x720 73-relay.png: the lance flies with you
+PASS pc-1280x720 73-relay.png: the line relay is armed or engaged
+  73-relay.png: objective 
+PASS pc-1280x720: SALVAGE offered at the relay's log
+PASS pc-1280x720: clue M7 is in the saved message log once (1)
+  toast: PIP: tightened, every time · logged
+PASS pc-1280x720: PIP's clue toast shows after the log is read
+PASS pc-1280x720: Journal > Messages shows clue M7 in full
+PASS pc-1280x720 73-convoy.png: Dory's convoy is under way
+  73-convoy.png: objective 
+PASS pc-1280x720 73-standoff.png: the Aegis holds the flagship post (Union pledge)
+PASS pc-1280x720 73-standoff.png: the claim guard flies with you
+  73-standoff.png: objective 
+PASS no page errors (0)
+ALL PASS

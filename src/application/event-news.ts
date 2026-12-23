@@ -240,6 +240,20 @@ export const NACRE_CLUE = {
   },
 } as const;
 /**
+ * Clue M7 (M8-CAMPAIGN-CH7; narrative/passes/2026-12-23-campaign-ch7-8-words.md, plan §1.5 reveal point M7): PIP reads
+ * the line relay's log as the Siege Line's relay stage closes, on every route (strike, sabotage, log), so it is told once
+ * a save. The transmission `dialogue.pip.relay-log` is where the log opens; this is the log itself, so its toast and
+ * voice wait longer than that conversation takes to read (about 40 s). Logged at once; no flag, no reward. Voiced
+ * (`pipnews.relay-log`).
+ */
+export const RELAY_CLUE = {
+  mission: 'mission.ch7.siege-line',
+  stage: 'relay',
+  text: "The relay's log, as it opened:\nConstraint. Deviation. Constraint. Wider deviation. Four constraints at once.\nThen: gate failure. Gate failure. Gate failure.\nEvery entry signed. Every signer certain.\nThey tightened it every time. Every time, more of the outside moved.",
+  short: 'PIP: tightened, every time · logged',
+  delayMs: 40_000,
+} as const;
+/**
  * The Quor chord field (M7-ALIEN-01; narrative/passes/2026-12-07-quor-chord/words.md). PIP the first time the ship sits
  * in a node: the reading, then the reading again where a Quor would put a word. A bell struck is the instruments'
  * plain toast; the seam under the standing node is PIP's.
@@ -565,6 +579,7 @@ export class EventNews {
     if (stageDone(NACRE_CLUE.quill)) {
       out.push({ text: plainText(`${NACRE_CLUE.quill.speaker}: “${NACRE_CLUE.quill.text}”`), category: 'discovery', toast: true, ms: 8000, short: NACRE_CLUE.quill.short, icon: 'talk', delayMs: NACRE_CLUE.quill.delayMs });
     }
+    if (stageDone(RELAY_CLUE)) out.push({ text: plainText(RELAY_CLUE.text), category: 'discovery', toast: true, ms: 8000, short: RELAY_CLUE.short, icon: 'scan', delayMs: RELAY_CLUE.delayMs, pip: true });
     this.before = state;
     return out;
   }

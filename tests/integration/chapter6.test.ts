@@ -745,11 +745,12 @@ describe('chapter 6.3, Silent Vault', () => {
     expect(s.missions.completed.slice(-3)).toEqual([DISTRESS, GLASS, VAULT]);
     expect(s.dialogue!.node).toBe('after');
     s = say(s, 'bye');
-    // Chapter 6 done, Farwatch's false-moon contract (6.4, M6-FAUNA-MIMIC) calls too.
-    expect(s.comms).toEqual(['dialogue.pip.chapter-six', 'dialogue.quill.false-moon-call']);
-    // Nothing waits beyond chapter 6 yet but Farwatch's side contract: no primary mission starts, nothing pays twice.
+    // Chapter 6 done, Farwatch's false-moon contract (6.4, M6-FAUNA-MIMIC) calls too, and chapter 7 opens with Zekk's call
+    // to the vote of captains (7.1, M8-CAMPAIGN-CH7).
+    expect(s.comms).toEqual(['dialogue.pip.chapter-six', 'dialogue.quill.false-moon-call', 'dialogue.zekk.vote-call']);
+    // Farwatch's side contract and 7.1 are under way; nothing pays twice.
     const after = steps(content, calm(s), HOLD, 5 * SECOND);
-    expect(Object.keys(after.missions.active)).toEqual(['mission.ch6.false-moon']);
+    expect(Object.keys(after.missions.active)).toEqual(['mission.ch6.false-moon', 'mission.ch7.vote-of-captains']);
     expect(after.credits).toBe(s.credits);
     const pip = content.dialogues.get('dialogue.pip.chapter-six')!.nodes['note']!.text;
     expect(pip).toMatch(/Red Meridian's lane beacons are still dark and no capital yard has opened in the Reach yet/);
