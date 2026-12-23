@@ -1,4 +1,4 @@
-import { DEN, DEN_HULL, harbourBerth, polar } from '../../src/render/ports/den.ts';
+import { DEN, DEN_HULL, harbourBerth } from '../../src/render/ports/den.ts';
 import { FLAT, hash, norm3, Painter, stencil, stencilWidth, type Emit } from './lib/port-paint.ts';
 
 /**

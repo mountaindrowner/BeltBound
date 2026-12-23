@@ -103,6 +103,9 @@ describe('Magitech R2 hull layer', () => {
       // The Crownbreaker flies a captured Helix Leviathan, a sprite shared with the Helix hull sold to the player: it
       // keeps the Helix look without glints (an owner question in the R2 README).
       else if (id === 'hull.helix.leviathan') expect([m.magic, m.glint], id).toEqual(['violet', false]);
+      // The Siege Ark is a stolen Union Forge Ark (M8-WORLD-RED, campaign paper §2.8), the sprite sold to the player as a
+      // Union capital: it keeps the Union Works look, violet with its glints.
+      else if (id === 'hull.union.forge-ark') expect([m.magic, m.glint], id).toEqual(['violet', true]);
       else {
         expect(m.magic, id).toBe(kind);
         expect(m.glint, id).toBe(false);

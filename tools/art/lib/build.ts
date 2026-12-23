@@ -232,6 +232,8 @@ export interface ArtBuild {
   readonly hashes: Readonly<Record<string, string>>;
   /** Ship life part layers (M7-SHIP-LIFE): registry blocks, part frames and manifests (empty before the sprites compile). */
   readonly life: LifeBuild;
+  /** The atlas page each sprite is packed on: its recipe's `atlasPage`, or its rock family's (M8-WORLD-RED), else 0. */
+  readonly pageOf: (id: string) => number;
   readonly errors: readonly string[];
 }
 
@@ -294,7 +296,7 @@ export function buildArt(): ArtBuild {
   const images = new Map<string, Raster>();
   const json = new Map<string, unknown>();
   const hashes: Record<string, string> = {};
-  if (errors.length > 0) return { palette, recipes, sprites, loadoutIds: [], images, json, files: new Map(), hashes, life: NO_LIFE, errors };
+  if (errors.length > 0) return { palette, recipes, sprites, loadoutIds: [], images, json, files: new Map(), hashes, life: NO_LIFE, pageOf: (id) => recipes.get(id)?.atlasPage ?? 0, errors };
 
   const add = (s: CompiledSprite, state: 'candidate' | 'approved'): void => {
     if (sprites.has(s.id)) errors.push(`duplicate sprite id ${s.id}`);
@@ -545,7 +547,7 @@ export function buildArt(): ArtBuild {
   };
   json.set('registry.json', registry);
 
-  return { palette, recipes, sprites, loadoutIds: loadouts.map((l) => l.id), images, json, files, hashes, life, errors };
+  return { palette, recipes, sprites, loadoutIds: loadouts.map((l) => l.id), images, json, files, hashes, life, pageOf, errors };
 }
 
 /** Cleaned PixelLab candidates (owner-approved batches only; never generated here). Raw results stay in art/pixellab/raw. */

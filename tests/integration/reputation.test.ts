@@ -148,7 +148,8 @@ describe('raiders remember', () => {
     const rows = selectStandings(content, s);
     expect(rows.map((r) => r.name)).toEqual(['Belt Union', 'Klykk Mutual', 'Red Wake', 'Scavenger crews']);
     expect(rows[0]).toMatchObject({ bandName: 'Trusted', effects: ['Prices -5% at their stations; one more job on their boards'] });
-    expect(rows[2]!.effects).toEqual(['Their raiders hunt you: raids come a quarter sooner']);
+    // The Red Wake keep the Den in Red Meridian (M8-WORLD-RED), so their prices show too.
+    expect(rows[2]!.effects).toEqual(['Prices +25% at their stations; they offer you no work', 'Their raiders hunt you: raids come a quarter sooner']);
     // Klykk Mutual runs the Foundry Exchange in Cinder.
     expect(rows[1]!.effects).toEqual(['Standard prices at their stations']);
   });

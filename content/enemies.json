@@ -1396,7 +1396,7 @@
       "sprite": "hull.union.forge-ark",
       "hull": 5600,
       "shield": 400,
-      "speed": 50,
+      "speed": 56,
       "collisionRadius": 80,
       "weapon": {
         "dps": 7,
@@ -1437,7 +1437,7 @@
             "speedPercent": 100,
             "rhythm": {
               "charge": 60,
-              "fire": 30,
+              "fire": 45,
               "reposition": 45
             },
             "telegraph": "ENGINES FLARE: it rams next; side-step",
@@ -1521,7 +1521,7 @@
       "sprite": "hull.helix.dominion",
       "hull": 6000,
       "shield": 1200,
-      "speed": 46,
+      "speed": 54,
       "collisionRadius": 100,
       "weapon": {
         "dps": 8,
@@ -1559,7 +1559,7 @@
               "type": "energy",
               "accuracyPermille": 800
             },
-            "speedPercent": 80,
+            "speedPercent": 100,
             "rhythm": {
               "charge": 30,
               "fire": 60,
@@ -1652,7 +1652,7 @@
         "shieldPermille": 1000,
         "disablePermille": 0,
         "type": "kinetic",
-        "accuracyPermille": 750
+        "accuracyPermille": 800
       },
       "mount": {
         "kind": "omni",
@@ -1679,7 +1679,7 @@
               "shieldPermille": 1000,
               "disablePermille": 0,
               "type": "kinetic",
-              "accuracyPermille": 750
+              "accuracyPermille": 800
             },
             "speedPercent": 100,
             "rhythm": {
@@ -1706,7 +1706,7 @@
               "shieldPermille": 1000,
               "disablePermille": 0,
               "type": "kinetic",
-              "accuracyPermille": 750
+              "accuracyPermille": 800
             },
             "speedPercent": 100,
             "rhythm": {

@@ -1,0 +1,46 @@
+phone atlas: 2 source(s), frames per source 768 + 32; registry sprites without a frame: none
+phone sector-siege-start: in sector.red-meridian.siege-line at -5300,600
+phone sector-siege-charter-ring: in sector.red-meridian.siege-line at -1760,1060
+phone sector-siege-relay: in sector.red-meridian.siege-line at 1550,-260
+phone sector-siege-relay-buoy: in sector.red-meridian.siege-line at 1520,1230
+phone sector-siege-lantern-row: in sector.red-meridian.siege-line at -200,3450
+phone sector-siege-standoff: in sector.red-meridian.siege-line at 3800,800
+phone sector-den-start: in sector.red-meridian.red-wake-den at -4400,2500
+phone sector-den-harbour: in sector.red-meridian.red-wake-den at 1200,200
+phone sector-den-prize-row: in sector.red-meridian.red-wake-den at 600,-2900
+phone sector-graveyard-start: in sector.red-meridian.forge-graveyard at -5800,-2600
+phone sector-graveyard-final-word: in sector.red-meridian.forge-graveyard at -300,-2520
+phone sector-graveyard-open-hand: in sector.red-meridian.forge-graveyard at 5180,300
+phone sector-graveyard-shelf: in sector.red-meridian.forge-graveyard at 3400,2820
+phone charter-ring S (hull.union.kestrel) from -1992,204: berth berth.charter-ring.berth-1 (want berth.charter-ring.berth-1); docked at station.red-meridian.charter-ring; phases dock:lineup > dock:enter > dock:lock > docked; 3.07 s of game; enter frame taken, lock frame taken
+phone charter-ring M (hull.union.mule) from -1992,204: berth berth.charter-ring.berth-1 (want berth.charter-ring.berth-1); docked at station.red-meridian.charter-ring; phases dock:lineup > dock:enter > dock:lock > docked; 3.10 s of game; enter frame taken, lock frame taken
+phone charter-ring H (hull.union.titan) from -1406,257: berth berth.charter-ring.muster-bay (want berth.charter-ring.muster-bay); docked at station.red-meridian.charter-ring; phases dock:lineup > dock:enter > dock:lock > docked; 3.67 s of game; enter frame taken, lock frame taken
+phone charter-ring C (hull.helix.dominion) from -1800,980: berth berth.charter-ring.long-slip (want berth.charter-ring.long-slip); docked at station.red-meridian.charter-ring; phases dock:lineup > dock:enter > dock:lock > docked; 3.70 s of game; enter frame taken, lock frame taken
+phone den S (hull.union.kestrel) from 1086,-58: berth berth.den.berth-1 (want berth.den.berth-1); docked at station.red-meridian.den; phases dock:lineup > dock:enter > dock:lock > docked; 3.53 s of game; enter frame taken, lock frame taken
+phone den M (hull.union.mule) from 1086,-58: berth berth.den.berth-1 (want berth.den.berth-1); docked at station.red-meridian.den; phases dock:lineup > dock:enter > dock:lock > docked; 3.53 s of game; enter frame taken, lock frame taken
+phone den H (hull.union.titan) from 911,-689: berth berth.den.lookout (want berth.den.lookout); docked at station.red-meridian.den; phases dock:lineup > dock:enter > dock:lock > docked; 3.67 s of game; enter frame taken, lock frame taken
+phone den C (hull.helix.dominion) from 1200,136: berth berth.den.jaws (want berth.den.jaws); docked at station.red-meridian.den; phases dock:lineup > dock:enter > dock:lock > docked; 3.63 s of game; enter frame taken, lock frame taken
+pc atlas: 2 source(s), frames per source 768 + 32; registry sprites without a frame: none
+pc sector-siege-start: in sector.red-meridian.siege-line at -5300,600
+pc sector-siege-charter-ring: in sector.red-meridian.siege-line at -1760,1060
+pc sector-siege-relay: in sector.red-meridian.siege-line at 1550,-260
+pc sector-siege-relay-buoy: in sector.red-meridian.siege-line at 1520,1230
+pc sector-siege-lantern-row: in sector.red-meridian.siege-line at -200,3450
+pc sector-siege-standoff: in sector.red-meridian.siege-line at 3800,800
+pc sector-den-start: in sector.red-meridian.red-wake-den at -4400,2500
+pc sector-den-harbour: in sector.red-meridian.red-wake-den at 1200,200
+pc sector-den-prize-row: in sector.red-meridian.red-wake-den at 600,-2900
+pc sector-graveyard-start: in sector.red-meridian.forge-graveyard at -5800,-2600
+pc sector-graveyard-final-word: in sector.red-meridian.forge-graveyard at -300,-2520
+pc sector-graveyard-open-hand: in sector.red-meridian.forge-graveyard at 5180,300
+pc sector-graveyard-shelf: in sector.red-meridian.forge-graveyard at 3400,2820
+pc charter-ring S (hull.union.kestrel) from -1992,204: berth berth.charter-ring.berth-1 (want berth.charter-ring.berth-1); docked at station.red-meridian.charter-ring; phases free > dock:lineup > dock:enter > dock:lock > docked; 3.17 s of game; enter frame taken, lock frame taken
+pc charter-ring M (hull.union.mule) from -1992,204: berth berth.charter-ring.berth-1 (want berth.charter-ring.berth-1); docked at station.red-meridian.charter-ring; phases dock:lineup > dock:enter > dock:lock > docked; 3.13 s of game; enter frame taken, lock frame taken
+pc charter-ring H (hull.union.titan) from -1406,257: berth berth.charter-ring.muster-bay (want berth.charter-ring.muster-bay); docked at station.red-meridian.charter-ring; phases dock:lineup > dock:enter > dock:lock > docked; 3.70 s of game; enter frame taken, lock frame taken
+pc charter-ring C (hull.helix.dominion) from -1800,980: berth berth.charter-ring.long-slip (want berth.charter-ring.long-slip); docked at station.red-meridian.charter-ring; phases dock:lineup > dock:enter > dock:lock > docked; 3.70 s of game; enter frame taken, lock frame taken
+pc den S (hull.union.kestrel) from 1086,-58: berth berth.den.berth-1 (want berth.den.berth-1); docked at station.red-meridian.den; phases dock:lineup > dock:enter > dock:lock > docked; 3.57 s of game; enter frame taken, lock frame taken
+pc den M (hull.union.mule) from 1086,-58: berth berth.den.berth-1 (want berth.den.berth-1); docked at station.red-meridian.den; phases dock:lineup > dock:enter > dock:lock > docked; 3.57 s of game; enter frame taken, lock frame taken
+pc den H (hull.union.titan) from 911,-689: berth berth.den.lookout (want berth.den.lookout); docked at station.red-meridian.den; phases dock:lineup > dock:enter > dock:lock > docked; 3.70 s of game; enter frame taken, lock frame taken
+pc den C (hull.helix.dominion) from 1200,136: berth berth.den.jaws (want berth.den.jaws); docked at station.red-meridian.den; phases dock:lineup > dock:enter > dock:lock > docked; 3.67 s of game; enter frame taken, lock frame taken
+console errors: none
+dock reach past the hull: Charter Ring 130.09171223923022, Den 172.30066994865848

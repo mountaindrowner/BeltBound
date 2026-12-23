@@ -1,14 +1,14 @@
 {
   "id": "background.red-meridian.red-wake-den",
   "approval": "candidate",
-  "description": "Red Meridian, the Den: a smoky rust-brown sky, a small dull red sun high on the right half hidden in dust, a junkyard of broken masts and aerials across the bottom left and a far stripped hull frame high on the left.",
+  "description": "Red Meridian, the Den: a smoky rust-brown sky, the Meridian, a vast dull red sun, high on the right behind the dust, a junkyard of broken masts and aerials across the bottom left and a far stripped hull frame high on the left.",
   "light": { "azimuth": -30, "strength": 0.7 },
   "backdropColour": { "ramp": "ragline-rust", "tone": 0 },
   "layers": [
     { "id": "bg.den.stars-far", "generator": "stars", "seed": 8801, "size": 256, "count": 90, "bright": 3, "parallax": 0.03 },
     { "id": "bg.den.dust", "generator": "dust", "seed": 8803, "size": 512, "accent": "ragline-rust", "base": "belt-rock", "parallax": 0.07 },
     { "id": "bg.den.stars-near", "generator": "stars", "seed": 8806, "size": 256, "count": 22, "bright": 5, "parallax": 0.14 },
-    { "id": "bg.den.sun", "generator": "sun", "seed": 8802, "radius": 6, "parallax": 0.015, "screenAnchor": [0.84, 0.12], "ramp": "hazard-red", "corona": 2.4, "spikes": 1.4, "spin": 0.4 },
+    { "id": "bg.den.sun", "generator": "sun", "seed": 8802, "radius": 84, "parallax": 0.015, "screenAnchor": [0.92, 0.06], "crop": [-151, -50, 211, 201], "ramp": "hazard-red", "corona": 1.8, "spikes": 0, "spin": 1 },
     { "id": "bg.den.frame", "generator": "derelicts", "seed": 8804, "kind": "arches", "width": 100, "height": 36, "ramp": "belt-rock", "parallax": 0.03, "screenAnchor": [0.22, 0.2] },
     { "id": "bg.den.junk", "generator": "derelicts", "seed": 8805, "kind": "antennae", "width": 260, "height": 70, "ramp": "ragline-rust", "parallax": 0.05, "screenAnchor": [0.3, 0.9] }
   ]

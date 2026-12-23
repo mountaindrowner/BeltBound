@@ -6792,6 +6792,44 @@
                 "weight": 1
               }
             ]
+          },
+          {
+            "id": "cluster.siege.north-scree",
+            "name": "North scree",
+            "x": 5400,
+            "y": -2900,
+            "radius": 700,
+            "count": 30,
+            "yieldPercent": 100,
+            "resources": [
+              {
+                "resource": "resource.ferrite-ore",
+                "weight": 2
+              },
+              {
+                "resource": "resource.tungsten-ore",
+                "weight": 1
+              }
+            ]
+          },
+          {
+            "id": "cluster.siege.south-drift",
+            "name": "South drift",
+            "x": -5200,
+            "y": 3200,
+            "radius": 700,
+            "count": 30,
+            "yieldPercent": 100,
+            "resources": [
+              {
+                "resource": "resource.nickel-ore",
+                "weight": 2
+              },
+              {
+                "resource": "resource.ferrite-ore",
+                "weight": 1
+              }
+            ]
           }
         ],
         "clearings": [
@@ -7303,6 +7341,44 @@
                 "weight": 1
               }
             ]
+          },
+          {
+            "id": "cluster.den.south-tailings",
+            "name": "South tailings",
+            "x": -1000,
+            "y": 3000,
+            "radius": 700,
+            "count": 30,
+            "yieldPercent": 100,
+            "resources": [
+              {
+                "resource": "resource.carbon-ore",
+                "weight": 2
+              },
+              {
+                "resource": "resource.ferrite-ore",
+                "weight": 1
+              }
+            ]
+          },
+          {
+            "id": "cluster.den.scrap-drift",
+            "name": "Scrap drift",
+            "x": 4700,
+            "y": -3000,
+            "radius": 700,
+            "count": 30,
+            "yieldPercent": 100,
+            "resources": [
+              {
+                "resource": "resource.ferrite-ore",
+                "weight": 2
+              },
+              {
+                "resource": "resource.tungsten-ore",
+                "weight": 1
+              }
+            ]
           }
         ],
         "clearings": [
@@ -7494,6 +7570,120 @@
               },
               {
                 "resource": "resource.ferrite-ore",
+                "weight": 1
+              }
+            ]
+          },
+          {
+            "id": "cluster.graveyard.keel-scrap",
+            "name": "Keel scrap",
+            "x": -6200,
+            "y": 3600,
+            "radius": 900,
+            "count": 34,
+            "yieldPercent": 100,
+            "resources": [
+              {
+                "resource": "resource.ferrite-ore",
+                "weight": 2
+              },
+              {
+                "resource": "resource.tungsten-ore",
+                "weight": 1
+              }
+            ]
+          },
+          {
+            "id": "cluster.graveyard.far-cradles",
+            "name": "Far cradles",
+            "x": 6200,
+            "y": -3600,
+            "radius": 900,
+            "count": 34,
+            "yieldPercent": 100,
+            "resources": [
+              {
+                "resource": "resource.tungsten-ore",
+                "weight": 2
+              },
+              {
+                "resource": "resource.ferrite-ore",
+                "weight": 1
+              }
+            ]
+          },
+          {
+            "id": "cluster.graveyard.range-spoil",
+            "name": "Range spoil",
+            "x": -2900,
+            "y": -3600,
+            "radius": 900,
+            "count": 34,
+            "yieldPercent": 100,
+            "resources": [
+              {
+                "resource": "resource.ferrite-ore",
+                "weight": 2
+              },
+              {
+                "resource": "resource.copper-ore",
+                "weight": 1
+              }
+            ]
+          },
+          {
+            "id": "cluster.graveyard.copper-tail",
+            "name": "Copper tail",
+            "x": -1600,
+            "y": 3600,
+            "radius": 900,
+            "count": 34,
+            "yieldPercent": 100,
+            "resources": [
+              {
+                "resource": "resource.copper-ore",
+                "weight": 2
+              },
+              {
+                "resource": "resource.ferrite-ore",
+                "weight": 1
+              }
+            ]
+          },
+          {
+            "id": "cluster.graveyard.west-slag",
+            "name": "West slag",
+            "x": -6200,
+            "y": 0,
+            "radius": 900,
+            "count": 34,
+            "yieldPercent": 100,
+            "resources": [
+              {
+                "resource": "resource.ferrite-ore",
+                "weight": 2
+              },
+              {
+                "resource": "resource.tungsten-ore",
+                "weight": 1
+              }
+            ]
+          },
+          {
+            "id": "cluster.graveyard.east-slag",
+            "name": "East slag",
+            "x": 6200,
+            "y": 3600,
+            "radius": 900,
+            "count": 34,
+            "yieldPercent": 100,
+            "resources": [
+              {
+                "resource": "resource.tungsten-ore",
+                "weight": 2
+              },
+              {
+                "resource": "resource.copper-ore",
                 "weight": 1
               }
             ]

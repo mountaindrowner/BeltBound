@@ -41,8 +41,9 @@ describe('content', () => {
     // chapter 5's mechanics (M4-15b) add comet specimens and the seven intermediates of the ship-building chain (wire, composite,
     // lattice, circuits, cores, chassis, coils); Nacre (M4-17a) and chapter 6 (M4-17b) add biomass, chitin, relic fragments,
     // bio-gel, adaptive plates, relic cores, research samples and the Farwatch probe (quest cargo).
-    // M6-FAUNA-MIMIC: lure ore, from a glintback's gut.
-    expect(content.resources.size).toBe(32);
+    // M6-FAUNA-MIMIC: lure ore, from a glintback's gut. Red Meridian (M8-WORLD-RED): tungsten ore, armour tiles, capital
+    // sections and the Lantern Row lifepod (quest cargo).
+    expect(content.resources.size).toBe(36);
     // M4-13: 18 standard modules, and three editions each of the six guns, the shield booster and the armour tile.
     // M7-SIGILS-01: the four sigils load as modules.
     expect(content.modules.size).toBe(18 + 8 * 3 + 4);

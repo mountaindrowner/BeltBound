@@ -178,9 +178,11 @@ export function openWorld(state: GameState): GameState {
  * loaded save with the file leave those listings out of the comparison and check everything else.
  */
 export function withoutNewListings<T>(markets: T): T {
-  const NEW = ['resource.lure-ore'];
-  // Stations added since (their empty markets are filled in on load): the Ninth, a sigil sanctum (M7-SANCTUM-01).
-  const NEW_STATIONS = ['station.drift.ninth'];
+  // Helix Gate's capital sections came with Red Meridian (M8-WORLD-RED).
+  const NEW = ['resource.lure-ore', 'resource.capital-section'];
+  // Stations added since (their empty markets are filled in on load): the Ninth, a sigil sanctum (M7-SANCTUM-01); the
+  // Charter Ring and the Den (M8-WORLD-RED).
+  const NEW_STATIONS = ['station.drift.ninth', 'station.red-meridian.charter-ring', 'station.red-meridian.den'];
   return Object.fromEntries(Object.entries(markets as Record<string, { stock: Record<string, number> }>).filter(([id]) => !NEW_STATIONS.includes(id)).map(([id, m]) => [id, { ...m, stock: Object.fromEntries(Object.entries(m.stock).filter(([r]) => !NEW.includes(r))) }])) as T;
 }
 
