@@ -98,7 +98,9 @@ describe('phase D, Nacre: the words', () => {
     const mine = ids.filter((id) => PLACES.some((p) => id.startsWith(p.prefix)));
     const first = ids.indexOf(mine[0]!);
     expect(ids.slice(first, first + mine.length)).toEqual(mine);
-    expect(ids[first - 1]).toBe('ambience.glass-shoal.radio.quiet-again');
+    // Appended at the end, after the other phase D batches merged before it (M7-WORLD-05 to -07): Nacre's block closes the list.
+    expect(first + mine.length).toBe(ids.length);
+    expect(ids.indexOf('ambience.glass-shoal.radio.quiet-again')).toBeLessThan(first);
   });
 });
 
