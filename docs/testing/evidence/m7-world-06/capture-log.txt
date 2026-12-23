@@ -1,0 +1,61 @@
+== phone-844x390
+  hail: "Berth board: Slot S5. Docking is free. Everything past the door has a price." shown as "Board: past the door, a price" (berth berth.helix-gate.slot-s5)
+PASS phone-844x390: the berth board hails with its own berth's line
+PASS phone-844x390: the hail toast is on screen
+PASS phone-844x390: the hail is in the saved message log once
+  board: ["STANDARDS OFFICE Every plate sold at this exchange matches every other plate sold here. If yours does not, bring it to this office. Bring the other plate too. Helix Standards","NORTH WINDOWS The Gate of Record can be seen from the north windows. The ring is not for sale. Enquiries about the ring are welcome. Gate concierge","Pilot: Can I see the restricted list? Broker: Do you hold a permit? Pilot: No. Broker: Then it is very short. Overheard on the dock. Nothing you need to act on."]
+PASS phone-844x390: Helix Gate's board shows two of its notices and one of its exchanges
+PASS phone-844x390: a Kepler caption shows in flight at Ore Crown
+  caption: MINERS' CHANNEL Miner: Anyone got coolant to spare? Hauler: Not since the shelves went empty. Miner: That was three years ago.
+PASS phone-844x390: the caption is inside the screen
+PASS phone-844x390: the caption is clear of #pip-bark
+PASS phone-844x390: the caption is clear of #toast
+PASS phone-844x390: the caption is clear of #btn-action
+PASS phone-844x390: the caption is clear of #objective-chip
+PASS phone-844x390: the caption names an Ore Crown source ("miners' channel")
+  toast: PIP: three plans for one ring · logged
+PASS phone-844x390: PIP's clue toast shows after the camp is salvaged
+PASS phone-844x390: the clue is in the saved message log once (1)
+PASS phone-844x390: Journal > Messages shows the clue in full
+== pc-1280x720
+  hail: "Berth board: Slot S5. Docking is free. Everything past the door has a price." shown as "Board: past the door, a price" (berth berth.helix-gate.slot-s5)
+PASS pc-1280x720: the berth board hails with its own berth's line
+PASS pc-1280x720: the hail toast is on screen
+PASS pc-1280x720: the hail is in the saved message log once
+  board: ["FINANCE OFFICE Ask about terms before you need them. The miner parked by the approach asked afterwards. Its terms are on its hull, in full. Helix Consortium","STANDARDS OFFICE Every plate sold at this exchange matches every other plate sold here. If yours does not, bring it to this office. Bring the other plate too. Helix Standards","Helix inspector: This plate is a micron thin. Union hauler: Nobody can see a micron. Helix inspector: I can. They pay me to. Overheard on the dock. Nothing you need to act on."]
+PASS pc-1280x720: Helix Gate's board shows two of its notices and one of its exchanges
+PASS pc-1280x720: a Kepler caption shows in flight at Ore Crown
+  caption: MINERS' CHANNEL Miner: Anyone got coolant to spare? Hauler: Not since the shelves went empty. Miner: That was three years ago.
+PASS pc-1280x720: the caption is inside the screen
+PASS pc-1280x720: the caption is clear of #pip-bark
+PASS pc-1280x720: the caption is clear of #toast
+PASS pc-1280x720: the caption is clear of #btn-action
+PASS pc-1280x720: the caption is clear of #objective-chip
+PASS pc-1280x720: the caption names an Ore Crown source ("miners' channel")
+  toast: PIP: three plans for one ring · logged
+PASS pc-1280x720: PIP's clue toast shows after the camp is salvaged
+PASS pc-1280x720: the clue is in the saved message log once (1)
+PASS pc-1280x720: Journal > Messages shows the clue in full
+== sound
+  ambient.queue-tone: 1.01 s, peak -30.2 dB, rms -41.1 dB
+PASS ambient.queue-tone rendered, two seconds at most, no clipping
+  ambient.scan-sweep: 1.25 s, peak -32.3 dB, rms -41.6 dB
+PASS ambient.scan-sweep rendered, two seconds at most, no clipping
+  ambient.toll-chirp: 0.73 s, peak -33.2 dB, rms -45.0 dB
+PASS ambient.toll-chirp rendered, two seconds at most, no clipping
+  ambient.exchange-chime: 1.45 s, peak -30.2 dB, rms -43.3 dB
+PASS ambient.exchange-chime rendered, two seconds at most, no clipping
+  ambient.mirror-servo: 1.40 s, peak -29.3 dB, rms -39.6 dB
+PASS ambient.mirror-servo rendered, two seconds at most, no clipping
+  ambient.weld-crackle: 0.77 s, peak -27.9 dB, rms -40.4 dB
+PASS ambient.weld-crackle rendered, two seconds at most, no clipping
+  ambient.door-slide: 0.98 s, peak -31.9 dB, rms -44.9 dB
+PASS ambient.door-slide rendered, two seconds at most, no clipping
+  ambient.crown-ring: 1.77 s, peak -30.8 dB, rms -44.2 dB
+PASS ambient.crown-ring rendered, two seconds at most, no clipping
+  ambient.beacon-pip: 0.95 s, peak -33.3 dB, rms -46.2 dB
+PASS ambient.beacon-pip rendered, two seconds at most, no clipping
+  ambient.latch: 0.60 s, peak -19.1 dB, rms -35.2 dB
+PASS ambient.latch rendered, two seconds at most, no clipping
+PASS no page errors (0)
+ALL PASS

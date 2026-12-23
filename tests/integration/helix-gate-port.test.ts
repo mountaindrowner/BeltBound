@@ -112,13 +112,15 @@ function hullRoom(hullId: string, x: number, y: number, heading: number): number
 
 describe('Helix Gate as a port: content and geometry', () => {
   it('is drawn at 1x as the port, its twelve berths where its picture puts them, and exactly symmetric', () => {
+    // The berth board's drafted hails (narrative/passes/2026-12-10-station-batch-4-words.md), wired as text in M7-WORLD-06.
+    const board = (name: string, turn: string, short: string) => ({ text: `Berth board: ${name}. Docking is free. ${turn}`, short });
     expect(hg.sprite).toBe(HELIX_GATE.sprite);
     expect(hg.scale).toBe(1);
     expect(hg.berths).toHaveLength(12);
     expect([...new Set(hg.berths.flatMap((b) => b.classes))].sort()).toEqual(['C', 'H', 'M', 'S']);
-    for (const b of HELIX_GATE.slots) expect(berth(b.berth)).toMatchObject({ name: b.name, kind: 'hangar', classes: ['S', 'M'], takesRock: false, hail: null, exit: null, ...gatePose(b, 'slot'), heading: expect.closeTo(gatePose(b, 'slot').heading, 4) });
-    for (const b of HELIX_GATE.bays) expect(berth(b.berth)).toMatchObject({ name: b.name, kind: 'bay', classes: ['H'], takesRock: false, hail: null, x: gatePose(b, 'bay').x, y: b.y, mouthX: gatePose(b, 'bay').mouthX });
-    for (const s of HELIX_GATE.slips) expect(berth(s.berth)).toMatchObject({ name: s.name, kind: 'clamp', classes: ['C'], takesRock: false, hail: null, x: slipPose(s.side).x, y: slipPose(s.side).y, mouthY: slipPose(s.side).mouthY });
+    for (const b of HELIX_GATE.slots) expect(berth(b.berth)).toMatchObject({ name: b.name, kind: 'hangar', classes: ['S', 'M'], takesRock: false, hail: board(b.name, 'Everything past the door has a price.', 'Board: past the door, a price'), exit: null, ...gatePose(b, 'slot'), heading: expect.closeTo(gatePose(b, 'slot').heading, 4) });
+    for (const b of HELIX_GATE.bays) expect(berth(b.berth)).toMatchObject({ name: b.name, kind: 'bay', classes: ['H'], takesRock: false, hail: board(b.name, 'Everything past the clamp has a price.', 'Board: past the clamp, a price'), x: gatePose(b, 'bay').x, y: b.y, mouthX: gatePose(b, 'bay').mouthX });
+    for (const s of HELIX_GATE.slips) expect(berth(s.berth)).toMatchObject({ name: s.name, kind: 'clamp', classes: ['C'], takesRock: false, hail: s.name === 'Slip A' ? board('Slip A', 'Welding resumes when you leave.', 'Board: welding resumes on leaving') : board(s.name, 'The capital beside you is not.', 'Board: the capital is not free'), x: slipPose(s.side).x, y: slipPose(s.side).y, mouthY: slipPose(s.side).mouthY });
     // Mirror pairs: every berth and every hull circle has its twin across the spine.
     for (const b of hg.berths) expect(hg.berths.some((o) => o.x === -b.x && o.y === b.y && o.mouthX === -b.mouthX && Math.abs(o.heading + b.heading) < 1e-9 && o.kind === b.kind), b.id).toBe(true);
     for (const c of hg.hull) expect(hg.hull.some((o) => o.x === -c.x && o.y === c.y && o.r === c.r)).toBe(true);

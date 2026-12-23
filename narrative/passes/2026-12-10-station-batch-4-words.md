@@ -73,3 +73,12 @@ Alternatives considered:
 - Fit in the real box: berth names checked on the station card in the evidence (`docs/testing/evidence/m7-station-04/`). The hails: not possible yet (not wired).
 - Voice: none (a printed board).
 - Owner review: pending.
+
+## Wired (M7-WORLD-06, 2026-12-23)
+
+The four board lines are now on Helix Gate's twelve berths in `content/sectors.json` as text hails (shown once a visit
+on docking, kept in the message log), with `{berth}` filled in per berth and the label "Berth board: " in front so the
+log names the board as the speaker, like the other hails. Words otherwise unchanged. Toasts: "Board: past the door, a
+price", "Board: past the clamp, a price", "Board: the capital is not free", "Board: welding resumes on leaving". No
+voice (a printed board). Pass record and tests: `narrative/passes/2026-12-23-world-06-words.md`,
+`tests/integration/kepler-life.test.ts`. Owner review: still pending.

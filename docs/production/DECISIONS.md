@@ -1724,3 +1724,15 @@ Owner approved "phase D" (2026-12-23), the rest of the Reach in batches. Lead's 
 - **The Glass Shoal's hum is pitched at 432 Hz**, the pitch painted on the Ninth's beam, so the Shoal and the sanctum sound like one place. Its level was lowered until its loudest render (-33.7 dB peak) sat under the Freeport's loudest (-31.9 dB).
 - **State variants never name the player**: Dory rescued or claimed, the kiln and the Kettle emptied, the Cinder and Drift lanes open, papers or Vess's column, the handshake caught then the lane filed, the Jackal towed or taken, a prize Jackal at the Freeport.
 - **A test's stand-in moved.** `tests/unit/ambience.test.ts` used the Shale Belt as the sector with no ambient life; it now builds that silent sector itself (the Shale Belt with its entries and pool removed). The assertions are the same.
+## 2026-12-23 — M7-WORLD-06 (Kepler batch): Kepler's living world and clue M4
+
+Owner approved "living world phase D, the rest of the Reach in batches, plus the chapter 4 to 6 clues" (2026-12-23). This batch: Narrow Crossing and Crossing Customs, Helix Gate, Ore Crown and Crown Watch, and clue M4. Lead's choices, built; the owner may overrule:
+
+- **M4's place:** the old survey camp (`landmark.surveyors-camp`), salvaged while 4.1 is under way; PIP reads its work log. **Fallback:** the `register` stage of 4.1 (every route passes it once), from the copy in Banda's deed file, when the camp was not salvaged. Once a save, derived from the existing `salvaged.` flag and 4.1 being active; no new state, save schema stays 37.
+- **M4's words:** three plans for the same Meridian ring (the Gate of Record): the Union's public works, Helix's licensed network, the defunct third filer's salvage; then Helix asks for the Ninth Hour handshake log's timestamps (the "factions take notice, sparingly" beat, once). Voiced with the local Kokoro pipeline as M1 to M3 (two clips, one per reading).
+- **Helix Gate's drafted board hails wired as text** on all twelve berths, the draft's words with a "Berth board: " label; a printed board is never voiced.
+- **Kade's costly agreement:** no scene changed. The existing scenes already have Kade keep his word on every route; the world notices it after `crown.secure` (a Crown Watch exchange, a Helix Security radio line).
+- **No new landmarks** in Kepler (18 already charted); no new art, no PixelLab, no paid service.
+- **Narrow Crossing's radio is paced quieter** (`radioPace` 2: two thirds of chances silent); Helix Gate and Ore Crown keep the default.
+- **Test changed (not weakened):** `tests/unit/ambience.test.ts` asserted Crown Watch has no board; Crown Watch now has one, so the same "no board where a station has no ambience" check runs on Crown Watch with its entries taken out of the content.
+

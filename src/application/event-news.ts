@@ -140,6 +140,30 @@ export const CINDER_CLUE = {
   pipDelayMs: 5600,
 } as const;
 /**
+ * Clue M4 (M7-WORLD-06; narrative/passes/2026-12-23-world-06-words.md, CANON_LEDGER §3, PROPOSED): recovered records show
+ * three plans for Meridian works (the Union's public works, Helix's licensed network, a defunct company's salvage), the
+ * same three on one ring, planting the ending; and one faction takes notice of the captain's way with Meridian devices
+ * (Helix asks for the Ninth Hour's timestamps), once and sparingly. PIP reads the old survey camp's work log, the only
+ * real record anyone made on the Crown (Pell Achterberg, Zekk-of-Nine).
+ *
+ * Once a save, from the state alone (no flag, no save field): the log is told where the player recovers it, if they
+ * salvage the camp while 4.1 is under way (optional on three routes, required by the arbiter's); otherwise, as the
+ * fallback, when the deed is registered (the `register` stage, which every route passes once), from the copy in the
+ * Crown's file that Banda sends with it. The two exclude each other by `salvaged.landmark.surveyors-camp`: set before
+ * registration means the camp line was told, unset at registration means it was not (and it can no longer be: 4.1 is
+ * over). Nothing follows from it (no reward, no mechanic); told after the batch's own news, into the saved log.
+ */
+export const CROWN_CLUE = {
+  mission: 'mission.ch4.ore-crown-dispute',
+  stage: 'register',
+  landmark: 'landmark.surveyors-camp',
+  camp: "The camp's work log is aboard. Forty hours, mostly about the ringing.\nIn the back, three sets of survey orders. All three cover the Gate of Record, the Meridian ring at Helix Gate.\nUnion: public works. Any pilot may pass.\nHelix: a licensed network. Tolls to the holder.\nThe surveyor's own company, long gone: salvage. By the ton.\nOne ring. Three plans. None carried out.\nSeparately… Helix has asked for our Ninth Hour handshake log. Only the page with the timestamps.",
+  campDelayMs: 3400,
+  file: "Banda's deed file holds a copy of the old survey camp's work log.\nIn the back, three sets of survey orders. All three cover the Gate of Record, the Meridian ring at Helix Gate.\nUnion: public works. Any pilot may pass.\nHelix: a licensed network. Tolls to the holder.\nThe surveyor's own company, long gone: salvage. By the ton.\nOne ring. Three plans. None carried out.\nSeparately… Helix has asked for our Ninth Hour handshake log. Only the page with the timestamps.",
+  fileDelayMs: 5400,
+  short: 'PIP: three plans for one ring · logged',
+} as const;
+/**
  * The Quor chord field (M7-ALIEN-01; narrative/passes/2026-12-07-quor-chord/words.md). PIP the first time the ship sits
  * in a node: the reading, then the reading again where a Quor would put a word. A bell struck is the instruments'
  * plain toast; the seam under the standing node is PIP's.
@@ -426,6 +450,12 @@ export class EventNews {
     // Clue M3 (M7-WORLD-04): after Sorrel's call is announced, once a save (the stage completes once on any route).
     if (events.some((e) => e.type === 'MissionStageCompleted' && e.mission === ARMADA_CLUE.mission && e.stage === ARMADA_CLUE.stage)) {
       out.push({ text: plainText(ARMADA_CLUE.text), category: 'discovery', toast: true, ms: 8000, short: ARMADA_CLUE.short, icon: 'scan', delayMs: ARMADA_CLUE.delayMs, pip: true });
+    }
+    // Clue M4 (M7-WORLD-06), once a save: at the camp while 4.1 is under way, else at registration (the fallback).
+    const camp = events.some((e) => e.type === 'Salvaged' && e.landmark === CROWN_CLUE.landmark) && state.missions.active[CROWN_CLUE.mission] !== undefined;
+    const registered = events.some((e) => e.type === 'MissionStageCompleted' && e.mission === CROWN_CLUE.mission && e.stage === CROWN_CLUE.stage) && state.flags[`salvaged.${CROWN_CLUE.landmark}`] !== true;
+    if (camp || registered) {
+      out.push({ text: plainText(camp ? CROWN_CLUE.camp : CROWN_CLUE.file), category: 'discovery', toast: true, ms: 8000, short: CROWN_CLUE.short, icon: 'scan', delayMs: camp ? CROWN_CLUE.campDelayMs : CROWN_CLUE.fileDelayMs, pip: true });
     }
     this.before = state;
     return out;

@@ -1107,6 +1107,723 @@
       "weight": 1,
       "cooldownSeconds": 3600,
       "note": "State variant: the marked Jackal taken by boarding or terms (jackal.done; the tow route has its own line)."
+    },
+    {
+      "id": "ambience.crossing.heirloom",
+      "kind": "overheard",
+      "location": "station.kepler.crossing-customs",
+      "lines": [
+        { "role": "traveller", "text": "It's a family heirloom. It isn't for sale." },
+        { "role": "customs clerk", "text": "Then it goes on the personal form. Does it still work?" },
+        { "role": "traveller", "text": "It keeps the tea warm." },
+        { "role": "customs clerk", "text": "Personal form, page two. Household enchantment." }
+      ],
+      "gate": { "minChapter": 4 },
+      "weight": 3,
+      "note": "M7-WORLD-06. World Bible CU-01 and Pass 1.1's customs line: an inherited sigil and a classification question. No seizure, no fee: the clerk only finds the box."
+    },
+    {
+      "id": "ambience.crossing.new-form",
+      "kind": "overheard",
+      "location": "station.kepler.crossing-customs",
+      "lines": [
+        { "role": "customs clerk", "text": "The new form finally fits on the screen." },
+        { "role": "senior clerk", "text": "That's progress." },
+        { "role": "customs clerk", "text": "It's the old form. They bought a bigger screen." }
+      ],
+      "gate": { "minChapter": 4 },
+      "weight": 2,
+      "note": "CU-02, with a turn: accumulated law (an old form kept, the hardware changed round it)."
+    },
+    {
+      "id": "ambience.crossing.declaration",
+      "kind": "overheard",
+      "location": "station.kepler.crossing-customs",
+      "lines": [
+        { "role": "hauler pilot", "text": "Can I change my declaration?" },
+        { "role": "customs clerk", "text": "To what?" },
+        { "role": "hauler pilot", "text": "To what's in the hold." },
+        { "role": "customs clerk", "text": "That's the usual reason." }
+      ],
+      "gate": { "minChapter": 4 },
+      "weight": 2,
+      "note": "World Bible Customs walla: visitors correcting declarations. Routine, not a crime."
+    },
+    {
+      "id": "ambience.crossing.shift-end",
+      "kind": "overheard",
+      "location": "station.kepler.crossing-customs",
+      "lines": [
+        { "role": "customs officer", "text": "Last ship of my shift." },
+        { "role": "relief officer", "text": "There's another one in the lane." },
+        { "role": "customs officer", "text": "Then that's the first ship of yours." }
+      ],
+      "gate": { "minChapter": 4 },
+      "weight": 2,
+      "note": "World Bible Customs walla: a shift ending. The Inspection Lane is the station's real berth."
+    },
+    {
+      "id": "ambience.crossing.aunt",
+      "kind": "overheard",
+      "location": "station.kepler.crossing-customs",
+      "lines": [
+        { "role": "traveller", "text": "It's not a pet. It's my aunt's." },
+        { "role": "inspection clerk", "text": "That wasn't the question." }
+      ],
+      "gate": { "minChapter": 4 },
+      "weight": 2,
+      "note": "Pass 1.1 customs line, kept word for word. No species rule implied."
+    },
+    {
+      "id": "ambience.crossing.unusual",
+      "kind": "overheard",
+      "location": "station.kepler.crossing-customs",
+      "lines": [
+        { "role": "trainee inspector", "text": "Is this one prohibited?" },
+        { "role": "senior inspector", "text": "It's unusual." },
+        { "role": "trainee inspector", "text": "Is that a box?" },
+        { "role": "senior inspector", "text": "A different box. Next to the first one." }
+      ],
+      "gate": { "minChapter": 4 },
+      "weight": 2,
+      "note": "CU-03 moved to unnamed inspectors (Varga keeps her own lines): old categories that do not fit strange magic, handled calmly."
+    },
+    {
+      "id": "ambience.crossing.signed",
+      "kind": "overheard",
+      "location": "station.kepler.crossing-customs",
+      "lines": [
+        { "role": "customs clerk", "text": "The inspector signed an amendment today. Against her own directive." },
+        { "role": "customs officer", "text": "Against herself?" },
+        { "role": "customs clerk", "text": "In the right box. In ink." }
+      ],
+      "gate": { "flags": ["crown.by-ceasefire"], "minChapter": 4 },
+      "weight": 3,
+      "note": "State variant: after the hearing (ceasefire route), when Varga's convoy file closes (her own node 'closed' opens on the same flag)."
+    },
+    {
+      "id": "ambience.crossing.convoy-stamp",
+      "kind": "overheard",
+      "location": "station.kepler.crossing-customs",
+      "lines": [
+        { "role": "lane officer", "text": "The Union's paying for a convoy again." },
+        { "role": "customs clerk", "text": "First time in three years." },
+        { "role": "lane officer", "text": "Then find the convoy stamp. It's at the back of the drawer." }
+      ],
+      "gate": { "flags": ["supply.contract"], "notFlags": ["supply.delivered"], "minChapter": 4 },
+      "weight": 2,
+      "note": "State variant: while the Union's supply contract is open (4.2). True on every route: the contract exists whoever does the flying."
+    },
+    {
+      "id": "ambience.crossing.notice.desk",
+      "kind": "notice",
+      "location": "station.kepler.crossing-customs",
+      "title": "Desk notice",
+      "lines": [
+        { "role": "Crossing Customs", "text": "Have your declaration ready before you reach the desk. If it has changed since you wrote it, write it again. The desk can tell." }
+      ],
+      "gate": { "minChapter": 4 },
+      "weight": 2,
+      "cooldownSeconds": 0,
+      "note": "CU-04 as a printed notice, not a PA: no new required action (docking and trade never ask for a declaration)."
+    },
+    {
+      "id": "ambience.crossing.notice.sigil-forms",
+      "kind": "notice",
+      "location": "station.kepler.crossing-customs",
+      "title": "Forms",
+      "lines": [
+        { "role": "Helix Customs", "text": "Inherited sigils now have their own addendum, form P, page two. The old form is still accepted. It lists your grandmother's ring under livestock." }
+      ],
+      "gate": { "minChapter": 4 },
+      "weight": 2,
+      "cooldownSeconds": 0,
+      "note": "An old form with a newer addendum (World Bible Customs purpose); the heirloom sigil forms of CAMPAIGN_MAP ch4. Flavour only."
+    },
+    {
+      "id": "ambience.crossing.notice.coffee",
+      "kind": "notice",
+      "location": "station.kepler.crossing-customs",
+      "title": "Staff notice",
+      "lines": [
+        { "role": "customs staff", "text": "The staff coffee machine has failed its own inspection. Twice. It remains in service, pending a third." }
+      ],
+      "gate": { "minChapter": 4 },
+      "weight": 1,
+      "cooldownSeconds": 0,
+      "note": "The coffee machine's fault lamp blinks in the port art; Varga's shipped line 'only one of them works'. 'Pending' is the post's word."
+    },
+    {
+      "id": "ambience.crossing.notice.amendment",
+      "kind": "notice",
+      "location": "station.kepler.crossing-customs",
+      "title": "Amendment",
+      "lines": [
+        { "role": "Crossing Customs", "text": "Convoy file amended. Cause: rock, and a corridor directive from this post. Corridor closures will be posted on this board in advance, by order of the inspector." }
+      ],
+      "gate": { "flags": ["crown.by-ceasefire"], "minChapter": 4 },
+      "weight": 3,
+      "cooldownSeconds": 0,
+      "note": "State variant after the hearing: the outcome-specific notice the World Bible asks for, no loss to the player. Varga's 'closed' node says the same."
+    },
+    {
+      "id": "ambience.crossing.radio.corvette",
+      "kind": "radio",
+      "location": "sector.kepler.narrow-crossing",
+      "source": "Helix Security",
+      "lines": [
+        { "role": "Helix corvette", "text": "Transponder read. Logged. Have a pleasant crossing." },
+        { "role": "freighter pilot", "text": "Is that pleasant, or logged?" },
+        { "role": "Helix corvette", "text": "Both are logged." }
+      ],
+      "gate": { "minChapter": 4 },
+      "weight": 3,
+      "cooldownSeconds": 900,
+      "note": "Corvettes that read every transponder before they say hello (sector description). Not the player's patrol hail."
+    },
+    {
+      "id": "ambience.crossing.radio.lane",
+      "kind": "radio",
+      "location": "sector.kepler.narrow-crossing",
+      "source": "Customs traffic",
+      "lines": [
+        { "role": "lane control", "text": "Inspection Lane is clear. Next in line, hold at the mouth." },
+        { "role": "hauler crew", "text": "Holding at the mouth." }
+      ],
+      "gate": { "minChapter": 4 },
+      "weight": 2,
+      "cooldownSeconds": 900,
+      "note": "Ordered lanes and measured tones (World Bible Customs qualia). Plain on purpose: not every line jokes."
+    },
+    {
+      "id": "ambience.crossing.radio.pylon",
+      "kind": "radio",
+      "location": "sector.kepler.narrow-crossing",
+      "source": "Open channel",
+      "lines": [
+        { "role": "toll pylon", "text": "Toll outstanding. Convoy of nine. Present payment at the next pylon." },
+        { "role": "hauler crew", "text": "It's been asking that since my mother flew this corridor." }
+      ],
+      "gate": { "minChapter": 4 },
+      "weight": 1,
+      "cooldownSeconds": 1800,
+      "note": "landmark.toll-pylon: Helix never switched the pylons off; they still bill a convoy that no longer exists. History in an old machine, no explanation."
+    },
+    {
+      "id": "ambience.crossing.radio.north-wall",
+      "kind": "radio",
+      "location": "sector.kepler.narrow-crossing",
+      "source": "Helix Security",
+      "lines": [
+        { "role": "sensor watch", "text": "Unregistered contact, north wall." },
+        { "role": "Helix corvette", "text": "Rock." },
+        { "role": "sensor watch", "text": "Log the rock." }
+      ],
+      "gate": { "minChapter": 4 },
+      "weight": 2,
+      "cooldownSeconds": 1200,
+      "note": "Red Wake runners use the walls for cover (threat note); here it is a rock. Flavour, not a warning."
+    },
+    {
+      "id": "ambience.crossing.radio.pickets-gone",
+      "kind": "radio",
+      "location": "sector.kepler.narrow-crossing",
+      "source": "Helix Security",
+      "lines": [
+        { "role": "Helix corvette", "text": "Wake pickets are off the Crown corridor." },
+        { "role": "sensor watch", "text": "All of them?" },
+        { "role": "Helix corvette", "text": "All of them. Their captain called them in." }
+      ],
+      "gate": { "flags": ["crown.secure"], "minChapter": 4 },
+      "weight": 2,
+      "cooldownSeconds": 1800,
+      "note": "State variant after the Crownbreaker's answer (every route): Kade keeps the agreement his own scenes already keep (no toll, he leaves)."
+    },
+    {
+      "id": "ambience.helix-gate.micron",
+      "kind": "overheard",
+      "location": "station.kepler.helix-gate",
+      "lines": [
+        { "role": "Helix inspector", "text": "This plate is a micron thin." },
+        { "role": "Union hauler", "text": "Nobody can see a micron." },
+        { "role": "Helix inspector", "text": "I can. They pay me to." }
+      ],
+      "gate": { "minChapter": 4 },
+      "weight": 3,
+      "note": "Helix standards (Rook: 'every alloy plate the same plate, to the micron'); Union and Helix rub along at the counter."
+    },
+    {
+      "id": "ambience.helix-gate.restricted",
+      "kind": "overheard",
+      "location": "station.kepler.helix-gate",
+      "lines": [
+        { "role": "pilot", "text": "Can I see the restricted list?" },
+        { "role": "broker", "text": "Do you hold a permit?" },
+        { "role": "pilot", "text": "No." },
+        { "role": "broker", "text": "Then it is very short." }
+      ],
+      "gate": { "minChapter": 4 },
+      "weight": 2,
+      "note": "The restricted list and its permit (content: Helix Gate restricted; Rook: 'Our restricted list is short')."
+    },
+    {
+      "id": "ambience.helix-gate.discount",
+      "kind": "overheard",
+      "location": "station.kepler.helix-gate",
+      "lines": [
+        { "role": "trainee broker", "text": "A customer asked for a discount." },
+        { "role": "senior broker", "text": "What did you tell her?" },
+        { "role": "trainee broker", "text": "That the price is listed." },
+        { "role": "senior broker", "text": "Good. Now list the discount separately. At a price." }
+      ],
+      "gate": { "minChapter": 4 },
+      "weight": 2,
+      "note": "Everything for sale at the listed price (sector description). Brokers, not Rook: no corporate vocabulary borrowed from her card."
+    },
+    {
+      "id": "ambience.helix-gate.ring-log",
+      "kind": "overheard",
+      "location": "station.kepler.helix-gate",
+      "lines": [
+        { "role": "records clerk", "text": "The Gate of Record wrote a line in its log." },
+        { "role": "trader", "text": "It's been dark for forty years." },
+        { "role": "records clerk", "text": "Dark, and writing. Acquisitions wants a copy." }
+      ],
+      "gate": { "missions": ["mission.ch3.broken-armada"], "minChapter": 4 },
+      "weight": 2,
+      "note": "After the Ninth Hour's handshake (landmark.gate-of-record: 'in its log now'). Helix takes notice, once, in passing; texture under clue M4, never the clue."
+    },
+    {
+      "id": "ambience.helix-gate.leviathan",
+      "kind": "overheard",
+      "location": "station.kepler.helix-gate",
+      "lines": [
+        { "role": "sales clerk", "text": "Everyone's asking about the Leviathan in Slip A." },
+        { "role": "yard foreman", "text": "Since the Crown?" },
+        { "role": "sales clerk", "text": "Since the Crown. They all want to know if it rams." },
+        { "role": "yard foreman", "text": "Tell them the warranty says no." }
+      ],
+      "gate": { "flags": ["crown.secure"], "minChapter": 4 },
+      "weight": 3,
+      "note": "State variant after the Crownbreaker (every route). The Leviathan for sale lies in Slip A (port kit); Rook: 'Ours come without rams'."
+    },
+    {
+      "id": "ambience.helix-gate.notice.standards",
+      "kind": "notice",
+      "location": "station.kepler.helix-gate",
+      "title": "Standards office",
+      "lines": [
+        { "role": "Helix Standards", "text": "Every plate sold at this exchange matches every other plate sold here. If yours does not, bring it to this office. Bring the other plate too." }
+      ],
+      "gate": { "minChapter": 4 },
+      "weight": 2,
+      "cooldownSeconds": 0,
+      "note": "Helix sets the standards (factions); a standard as a promise with a part number."
+    },
+    {
+      "id": "ambience.helix-gate.notice.terms",
+      "kind": "notice",
+      "location": "station.kepler.helix-gate",
+      "title": "Finance office",
+      "lines": [
+        { "role": "Helix Consortium", "text": "Ask about terms before you need them. The miner parked by the approach asked afterwards. Its terms are on its hull, in full." }
+      ],
+      "gate": { "minChapter": 4 },
+      "weight": 2,
+      "cooldownSeconds": 0,
+      "note": "landmark.returned-goods: a repossessed miner parked where every docking captain can see it, its finance terms painted on the hull."
+    },
+    {
+      "id": "ambience.helix-gate.notice.north-windows",
+      "kind": "notice",
+      "location": "station.kepler.helix-gate",
+      "title": "North windows",
+      "lines": [
+        { "role": "Gate concierge", "text": "The Gate of Record can be seen from the north windows. The ring is not for sale. Enquiries about the ring are welcome." }
+      ],
+      "gate": { "minChapter": 4 },
+      "weight": 2,
+      "cooldownSeconds": 0,
+      "note": "The ring the Consortium named itself after, north-west of the exchange. Plants a licensed plan for Meridian works (M4) without saying so."
+    },
+    {
+      "id": "ambience.helix-gate.notice.floor",
+      "kind": "notice",
+      "location": "station.kepler.helix-gate",
+      "title": "Exchange floor",
+      "lines": [
+        { "role": "Gate concierge", "text": "Visitors are welcome on the exchange floor. Samples may be inspected with the eyes. Inspection by hand is a purchase." }
+      ],
+      "gate": { "minChapter": 4 },
+      "weight": 1,
+      "cooldownSeconds": 0,
+      "note": "Polite, exact and selling: the register of the berth board (station batch 4 words)."
+    },
+    {
+      "id": "ambience.helix-gate.radio.ledger",
+      "kind": "radio",
+      "location": "sector.kepler.helix-gate",
+      "source": "Open channel",
+      "lines": [
+        { "role": "hauler pilot", "text": "First time at the Gate. Is the planet supposed to be beige?" },
+        { "role": "Gate traffic", "text": "Ledger is listed as beige." }
+      ],
+      "gate": { "minChapter": 4 },
+      "weight": 2,
+      "cooldownSeconds": 1500,
+      "note": "The ring giant Ledger, beige (Rook's 'view' node; the sector's beige light)."
+    },
+    {
+      "id": "ambience.helix-gate.radio.slip-arcs",
+      "kind": "radio",
+      "location": "sector.kepler.helix-gate",
+      "source": "Helix yard",
+      "lines": [
+        { "role": "yard control", "text": "Slip A, arcs on." },
+        { "role": "welding crew", "text": "Mind the paint on that hull. It's ours until somebody pays." }
+      ],
+      "gate": { "minChapter": 4 },
+      "weight": 2,
+      "cooldownSeconds": 900,
+      "note": "The welders work the Leviathan for sale in Slip A (port kit; the arcs stop while you take the slip)."
+    },
+    {
+      "id": "ambience.helix-gate.radio.array-nine",
+      "kind": "radio",
+      "location": "sector.kepler.helix-gate",
+      "source": "Helix yard",
+      "lines": [
+        { "role": "array crew", "text": "Array Nine is facing the wrong way again." },
+        { "role": "yard control", "text": "It's retired. It can face where it likes." }
+      ],
+      "gate": { "minChapter": 4 },
+      "weight": 1,
+      "cooldownSeconds": 1500,
+      "note": "landmark.array-nine, retired on the same day as Array Seven and filed under a different form."
+    },
+    {
+      "id": "ambience.helix-gate.radio.door",
+      "kind": "radio",
+      "location": "sector.kepler.helix-gate",
+      "source": "Gate traffic",
+      "lines": [
+        { "role": "Gate traffic", "text": "Slot S5, your door is opening. Please wait for it to finish." },
+        { "role": "courier pilot", "text": "How long does it take?" },
+        { "role": "Gate traffic", "text": "The listed time." }
+      ],
+      "gate": { "minChapter": 4 },
+      "weight": 3,
+      "cooldownSeconds": 900,
+      "note": "Slots have doors that open as you arrive (station batch 4). Another pilot's slot; the player's own docking is untouched."
+    },
+    {
+      "id": "ambience.helix-gate.radio.crown-traffic",
+      "kind": "radio",
+      "location": "sector.kepler.helix-gate",
+      "source": "Gate traffic",
+      "lines": [
+        { "role": "Gate traffic", "text": "Ore Crown gate, scheduled traffic resumes." },
+        { "role": "hauler pilot", "text": "Scheduled. Nobody's said that about the Crown in years." }
+      ],
+      "gate": { "flags": ["crown.secure"], "minChapter": 4 },
+      "weight": 2,
+      "cooldownSeconds": 1800,
+      "note": "State variant after the Crownbreaker's answer: an outcome everyone shares, whatever the route."
+    },
+    {
+      "id": "ambience.crown.next-contract",
+      "kind": "overheard",
+      "location": "station.kepler.crown-watch",
+      "lines": [
+        { "role": "miner", "text": "Who signs the next contract?" },
+        { "role": "dock hand", "text": "Ask the registry." },
+        { "role": "miner", "text": "I did." }
+      ],
+      "gate": { "notFlags": ["deed.registered"], "minChapter": 4 },
+      "weight": 3,
+      "note": "World Bible CW-01 word for word: the active dispute, no outcome invented. Gone once the deed is registered."
+    },
+    {
+      "id": "ambience.crown.my-brother",
+      "kind": "overheard",
+      "location": "station.kepler.crown-watch",
+      "lines": [
+        { "role": "station cook", "text": "Union beacon or Helix marker?" },
+        { "role": "resident", "text": "I don't care who painted the beacon. My brother works out there." }
+      ],
+      "gate": { "notFlags": ["deed.registered"], "minChapter": 4 },
+      "weight": 2,
+      "note": "CW-02 and Pass 1.1's 'whose stamp' line: a civilian stake in the dispute (both beacons are real landmarks north of the rock)."
+    },
+    {
+      "id": "ambience.crown.which-stamp",
+      "kind": "overheard",
+      "location": "station.kepler.crown-watch",
+      "lines": [
+        { "role": "claims clerk", "text": "Which stamp goes on top?" },
+        { "role": "senior clerk", "text": "Whichever was filed first." },
+        { "role": "claims clerk", "text": "That's Helix's." },
+        { "role": "senior clerk", "text": "Then ours goes on top of theirs. Neatly." }
+      ],
+      "gate": { "notFlags": ["deed.registered"], "minChapter": 4 },
+      "weight": 2,
+      "note": "Layered claim stamps (CAMPAIGN_MAP ch4; World Bible prop: multiple claim stamps, Crown Watch, ch4 active). Helix filed a day before the Union."
+    },
+    {
+      "id": "ambience.crown.kids-supplies",
+      "kind": "overheard",
+      "location": "station.kepler.crown-watch",
+      "lines": [
+        { "role": "miner", "text": "If the route stays open, I can send the kids' supplies next week." },
+        { "role": "hauler", "text": "It'll stay open." },
+        { "role": "miner", "text": "You said that last week." }
+      ],
+      "gate": { "minChapter": 4 },
+      "weight": 2,
+      "note": "Pass 1.1's Crown Watch line (stakes beyond factions), with a reply."
+    },
+    {
+      "id": "ambience.crown.empty-shelves",
+      "kind": "overheard",
+      "location": "station.kepler.crown-watch",
+      "lines": [
+        { "role": "miner", "text": "Any plate in?" },
+        { "role": "stores clerk", "text": "Three years and counting." },
+        { "role": "miner", "text": "Counting what?" },
+        { "role": "stores clerk", "text": "Days. There's no plate to count." }
+      ],
+      "gate": { "notFlags": ["supply.delivered"], "minChapter": 4 },
+      "weight": 2,
+      "note": "Crown Watch's shelves empty for three years (4.2 summary). Gone once the supply line lands."
+    },
+    {
+      "id": "ambience.crown.rings",
+      "kind": "overheard",
+      "location": "station.kepler.crown-watch",
+      "lines": [
+        { "role": "miner", "text": "Ping the Crown with a scanner and it rings. Three notes." },
+        { "role": "older miner", "text": "Everyone knows that." },
+        { "role": "miner", "text": "Everyone in this room. Helix's survey thinks they found it." }
+      ],
+      "gate": { "minChapter": 4 },
+      "weight": 1,
+      "note": "Pell Achterberg's discovery (the north face rings at three pitches), as local knowledge he has not published yet."
+    },
+    {
+      "id": "ambience.crown.old-beacons",
+      "kind": "overheard",
+      "location": "station.kepler.crown-watch",
+      "lines": [
+        { "role": "dock hand", "text": "The old beacons are still up." },
+        { "role": "miner", "text": "They'll argue about who has to take them down." }
+      ],
+      "gate": { "flags": ["deed.registered"], "minChapter": 4 },
+      "weight": 2,
+      "note": "Pass 1.1 Crown Watch line, plural: the Union beacon and the Helix marker stay in the sector after the deed (landmarks unchanged)."
+    },
+    {
+      "id": "ambience.crown.no-wait",
+      "kind": "overheard",
+      "location": "station.kepler.crown-watch",
+      "lines": [
+        { "role": "miner", "text": "Bought plate today. I asked how long the wait was, out of habit." },
+        { "role": "dock hand", "text": "And?" },
+        { "role": "miner", "text": "She said none. She looked very happy about it." }
+      ],
+      "gate": { "flags": ["supply.delivered"], "minChapter": 4 },
+      "weight": 3,
+      "note": "State variant after the supply line: Banda's own words ('bought plate without asking me how long the wait was') from the miner's side."
+    },
+    {
+      "id": "ambience.crown.tenth",
+      "kind": "overheard",
+      "location": "station.kepler.crown-watch",
+      "lines": [
+        { "role": "miner", "text": "That ship on the commons wants a tenth of every ton." },
+        { "role": "older miner", "text": "A tenth of what? Nobody's dug a ton." },
+        { "role": "miner", "text": "It says it can wait." }
+      ],
+      "gate": { "flags": ["kepler.kade"], "notFlags": ["crown.secure"], "minChapter": 4 },
+      "weight": 3,
+      "note": "State variant while the Crownbreaker sits on the commons (4.3 under way, not answered). Kade's toll: a tenth of every ton."
+    },
+    {
+      "id": "ambience.crown.kept-word",
+      "kind": "overheard",
+      "location": "station.kepler.crown-watch",
+      "lines": [
+        { "role": "miner", "text": "Kade's off the commons." },
+        { "role": "dock hand", "text": "And no toll. Not from him, not from his crews." },
+        { "role": "miner", "text": "A tenth of every ton, and he's letting it go." },
+        { "role": "dock hand", "text": "He keeps his word. Even the expensive ones." }
+      ],
+      "gate": { "flags": ["crown.secure"], "minChapter": 4 },
+      "weight": 3,
+      "note": "Kade keeps a costly agreement: every route's existing scene already has him drop the toll and leave (deal, claim-held, lifeboat call). Remembered here, scenes unchanged."
+    },
+    {
+      "id": "ambience.crown.notice.stamps",
+      "kind": "notice",
+      "location": "station.kepler.crown-watch",
+      "title": "Claims board",
+      "lines": [
+        { "role": "Union claims office", "text": "Notice of claim, Ore Crown, K-114. Stamped Union. Stamped Helix, dated a day earlier, on top. Stamped Union again, on top of that. Status: disputed." }
+      ],
+      "gate": { "notFlags": ["deed.registered"], "minChapter": 4 },
+      "weight": 3,
+      "cooldownSeconds": 0,
+      "note": "World Bible P14: a document showing an unresolved claim, not a winner. Filing K-114 (Banda; painted on the beacon mast)."
+    },
+    {
+      "id": "ambience.crown.notice.stamps-settled",
+      "kind": "notice",
+      "location": "station.kepler.crown-watch",
+      "title": "Claims board",
+      "lines": [
+        { "role": "Union claims office", "text": "K-114, Ore Crown: registered. The last stamp says so. The other stamps are still on the notice. Nobody wants to be the one to take them off." }
+      ],
+      "gate": { "flags": ["deed.registered"], "minChapter": 4 },
+      "weight": 3,
+      "cooldownSeconds": 0,
+      "note": "State variant after registration: the old layers kept (history as sediment), no outcome beyond the real one."
+    },
+    {
+      "id": "ambience.crown.notice.stores-empty",
+      "kind": "notice",
+      "location": "station.kepler.crown-watch",
+      "title": "Stores",
+      "lines": [
+        { "role": "Crown Watch stores", "text": "Plate and fuel shelves: empty. Yes, still. Ask anyway; we write down who asked. The list is longer than the shelves." }
+      ],
+      "gate": { "notFlags": ["supply.delivered"], "minChapter": 4 },
+      "weight": 2,
+      "cooldownSeconds": 0,
+      "note": "A civilian supply board (World Bible Crown Watch purpose): the world beyond the fight. Gone when 4.2 lands the plate."
+    },
+    {
+      "id": "ambience.crown.notice.stores-full",
+      "kind": "notice",
+      "location": "station.kepler.crown-watch",
+      "title": "Stores",
+      "lines": [
+        { "role": "Crown Watch stores", "text": "Plate and fuel on the shelves again. Please buy some. The clerk keeps counting them, and the queue waits while he does." }
+      ],
+      "gate": { "flags": ["supply.delivered"], "minChapter": 4 },
+      "weight": 2,
+      "cooldownSeconds": 0,
+      "note": "State variant after the supply line (Banda counted the hundred twice)."
+    },
+    {
+      "id": "ambience.crown.notice.crew-list",
+      "kind": "notice",
+      "location": "station.kepler.crown-watch",
+      "title": "Work board",
+      "lines": [
+        { "role": "Crown miners", "text": "Crews wanted for the Crown, the day anyone is allowed to dig it. Leave your name. Some of the names on this list are eleven years old." }
+      ],
+      "gate": { "notFlags": ["deed.registered"], "minChapter": 4 },
+      "weight": 2,
+      "cooldownSeconds": 0,
+      "note": "Workers' stakes (CAMPAIGN_MAP ch4): the eleven-year dispute as a list of names."
+    },
+    {
+      "id": "ambience.crown.notice.crew-list-after",
+      "kind": "notice",
+      "location": "station.kepler.crown-watch",
+      "title": "Work board",
+      "lines": [
+        { "role": "Crown miners", "text": "The old crew list is still up. Under it, in pen: the deed is registered. Under that, in another pen: so who is hiring?" }
+      ],
+      "gate": { "flags": ["deed.registered"], "minChapter": 4 },
+      "weight": 2,
+      "cooldownSeconds": 0,
+      "note": "State variant after registration: staking the Crown stays the player's choice (PIP's second-claim call), so nobody here says who digs."
+    },
+    {
+      "id": "ambience.crown.notice.beacon-duty",
+      "kind": "notice",
+      "location": "station.kepler.crown-watch",
+      "title": "Duty list",
+      "lines": [
+        { "role": "Union claims office", "text": "Filing beacon: one volunteer a shift to check the lamp. A beacon dark for a full day is a Helix lapse filing. Nobody wants to explain that to the office." }
+      ],
+      "gate": { "notFlags": ["deed.registered"], "minChapter": 4 },
+      "weight": 1,
+      "cooldownSeconds": 0,
+      "note": "Banda: 'If it goes dark for a full day, Helix files a lapse.' The Union keeps it lit by rota."
+    },
+    {
+      "id": "ambience.crown.radio.two-beacons",
+      "kind": "radio",
+      "location": "sector.kepler.ore-crown",
+      "source": "Open channel",
+      "lines": [
+        { "role": "Union beacon", "text": "Union filing, K-114. Ore Crown, entire." },
+        { "role": "Helix marker", "text": "Helix filing. One day earlier." }
+      ],
+      "gate": { "notFlags": ["deed.registered"], "minChapter": 4 },
+      "weight": 2,
+      "cooldownSeconds": 1200,
+      "note": "landmark.union-stake and landmark.helix-stake broadcast their filing numbers, one a day older. Two machines arguing on one channel."
+    },
+    {
+      "id": "ambience.crown.radio.coolant",
+      "kind": "radio",
+      "location": "sector.kepler.ore-crown",
+      "source": "Miners' channel",
+      "lines": [
+        { "role": "miner", "text": "Anyone got coolant to spare?" },
+        { "role": "hauler", "text": "Not since the shelves went empty." },
+        { "role": "miner", "text": "That was three years ago." }
+      ],
+      "gate": { "notFlags": ["supply.delivered"], "minChapter": 4 },
+      "weight": 2,
+      "cooldownSeconds": 1200,
+      "note": "Empty shelves (4.2) from the miners' side. No direction to any salvage: optional ambience carries nothing required."
+    },
+    {
+      "id": "ambience.crown.radio.picket",
+      "kind": "radio",
+      "location": "sector.kepler.ore-crown",
+      "source": "Red Wake channel",
+      "lines": [
+        { "role": "Red Wake picket", "text": "Hauler past the commons. Union paint." },
+        { "role": "Red Wake officer", "text": "Write it down. We collect later." }
+      ],
+      "gate": { "flags": ["kepler.kade"], "notFlags": ["crown.secure"], "minChapter": 4 },
+      "weight": 2,
+      "cooldownSeconds": 1500,
+      "note": "Banda: three Wake pickets at the edge of the commons, counting what goes past. Only while the Crownbreaker is there."
+    },
+    {
+      "id": "ambience.crown.radio.drill",
+      "kind": "radio",
+      "location": "sector.kepler.ore-crown",
+      "source": "Miners' channel",
+      "lines": [
+        { "role": "miner", "text": "Deed's registered." },
+        { "role": "hauler", "text": "Then somebody's going to dig." },
+        { "role": "old miner", "text": "Good. My drill's been in its box for eleven years." }
+      ],
+      "gate": { "flags": ["deed.registered"], "minChapter": 4 },
+      "weight": 2,
+      "cooldownSeconds": 1800,
+      "note": "State variant after registration: workers' stakes, without saying who digs."
+    },
+    {
+      "id": "ambience.crown.radio.kettle",
+      "kind": "radio",
+      "location": "sector.kepler.ore-crown",
+      "source": "Miners' channel",
+      "lines": [
+        { "role": "miner", "text": "Anyone heading out to Customs?" },
+        { "role": "hauler", "text": "Depends. Who's asking?" },
+        { "role": "miner", "text": "My mother. She wants her kettle back." }
+      ],
+      "gate": { "minChapter": 4 },
+      "weight": 1,
+      "cooldownSeconds": 1800,
+      "note": "Small stakes and family on the frontier (house voice: a sandwich, a fee). Crossing Customs is one gate away."
     }
   ],
   "sounds": [
@@ -1165,10 +1882,32 @@
       "gapSeconds": [25, 80],
       "level": 0.35,
       "note": "M7-WORLD-05, the Glass Shoal: quiet. Humstone humming at 432 Hz (the Ninth's pitch) with a slow beat, a high chime, the red nebula's static; long gaps, the lowest level."
+    },
+    {
+      "sector": "sector.kepler.narrow-crossing",
+      "cues": ["ambient.queue-tone", "ambient.scan-sweep", "ambient.toll-chirp"],
+      "gapSeconds": [18, 50],
+      "level": 0.45,
+      "note": "M7-WORLD-06, Narrow Crossing: ordered lines and measured notification tones (World Bible Customs qualia), the lane's scan, a toll pylon still billing. Sparse; quieter than Freeport talk."
+    },
+    {
+      "sector": "sector.kepler.helix-gate",
+      "cues": ["ambient.exchange-chime", "ambient.mirror-servo", "ambient.weld-crackle", "ambient.door-slide"],
+      "gapSeconds": [10, 28],
+      "level": 0.5,
+      "note": "M7-WORLD-06, Helix Gate: the busiest of the three. A polished exchange chime, a mirror array slewing, the yard's arcs in Slip A, a slot door; never unbroken."
+    },
+    {
+      "sector": "sector.kepler.ore-crown",
+      "cues": ["ambient.crown-ring", "ambient.beacon-pip"],
+      "gapSeconds": [25, 70],
+      "level": 0.45,
+      "note": "M7-WORLD-06, Ore Crown: the Crown rings at three pitches (Pell Achterberg) and a filing beacon pips its number. Quiet: a rock nobody has dug."
     }
   ],
   "radioPace": [
     { "sector": "sector.drift.broken-armada", "quietShare": 3, "note": "Silence first: three quarters of the radio opportunities stay quiet (Dock Nine keeps the default, about half)." },
-    { "sector": "sector.drift.glass-shoal", "quietShare": 3, "note": "M7-WORLD-05: the Glass Shoal keeps its quiet like the Armada, three radio chances in four silent." }
+    { "sector": "sector.drift.glass-shoal", "quietShare": 3, "note": "M7-WORLD-05: the Glass Shoal keeps its quiet like the Armada, three radio chances in four silent." },
+    { "sector": "sector.kepler.narrow-crossing", "quietShare": 2, "note": "M7-WORLD-06: the Crossing is ordered and measured, less talk than a hub; two thirds of radio chances stay quiet. Helix Gate and Ore Crown keep the default." }
   ]
 }
