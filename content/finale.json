@@ -1,0 +1,13 @@
+{
+  "note": "The final scene's words (M8-FINALE-UI, docs/design/campaign-ch7-8-2026-12.md §4.3; loaded by src/content/finale.ts). `firstRock.site` is the claim whose rock opens the scene; `firstRock.pip` is PIP's one line over it ({ text, voice } or null). `endings` gives the sentence for the ending chosen (null: the numbers show no ending line). `retrospective` is Mara's list: each line has an `id`, a `slot` (opening, crown, first-ship, glassmother, war, heart, ending, closing), optional `requires` (every flag set) and `unless` (no flag set) drawn only from that slot's flags, `text` and `voice` (exactly `finale.mara-<id>`). Lines are picked in slot order, the first match per slot in file order. Opening and closing lines take no condition. The words arrive with M8-CAMPAIGN-BUILD (T6) from the words pass (T4); until then this file is empty and the scene shows the rock, the fleet and the numbers without them.",
+  "firstRock": {
+    "site": "site.anchor.first-claim",
+    "pip": null
+  },
+  "endings": {
+    "open": null,
+    "license": null,
+    "seal": null
+  },
+  "retrospective": []
+}

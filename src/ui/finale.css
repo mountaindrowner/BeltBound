@@ -1,0 +1,379 @@
+/* The final scene (M8-FINALE-UI): a full-screen overlay over the game, one card at a time. Palette tokens come from
+   hud.css; buttons are the game's own (hud.css `button`, `button.primary`). Mobile first (844x390 landscape phone),
+   then PC. Under Reduce motion (`.still`, or the body's `reduce-motion`) every card is a still. */
+
+#finale {
+  position: absolute;
+  inset: 0;
+  z-index: 35;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  overflow: hidden;
+  color: var(--steel-4);
+  background: var(--navy-0);
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: manipulation;
+  --pad-t: max(8px, env(safe-area-inset-top));
+  --pad-r: max(14px, env(safe-area-inset-right));
+  --pad-b: max(10px, env(safe-area-inset-bottom));
+  --pad-l: max(14px, env(safe-area-inset-left));
+}
+
+#finale[hidden] {
+  display: none;
+}
+
+/* The sky behind every card: the first rock's sector, tile layers drifting slowly. */
+.fn-sky {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.fn-tile {
+  position: absolute;
+  inset: 0;
+  background-repeat: repeat;
+  image-rendering: pixelated;
+}
+
+.fn-landmark {
+  position: absolute;
+  image-rendering: pixelated;
+}
+
+/* A dark veil over the sky on the cards that carry words (the rock card keeps the sky clear). */
+#finale::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgb(8 13 25 / 72%);
+  pointer-events: none;
+}
+
+#finale[data-card='rock']::after {
+  background: linear-gradient(to bottom, rgb(8 13 25 / 0%) 55%, rgb(8 13 25 / 70%) 100%);
+}
+
+.fn-top,
+.fn-body {
+  position: relative;
+  z-index: 1;
+}
+
+.fn-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+  padding: var(--pad-t) var(--pad-r) 0 var(--pad-l);
+}
+
+.fn-pips {
+  display: flex;
+  gap: 6px;
+}
+
+.fn-pips i {
+  width: 8px;
+  height: 8px;
+  border: 1px solid var(--navy-3);
+  background: var(--navy-1);
+}
+
+.fn-pips i.on {
+  border-color: var(--ochre-3);
+  background: var(--ochre-3);
+}
+
+.fn-skip {
+  min-width: 76px;
+  background: rgb(8 13 25 / 70%);
+  border-color: var(--navy-3);
+  color: var(--steel-3);
+  letter-spacing: 0.14em;
+}
+
+.fn-skip[hidden] {
+  display: none;
+}
+
+.fn-body {
+  display: grid;
+  min-height: 0;
+  padding: 4px var(--pad-r) var(--pad-b) var(--pad-l);
+}
+
+.fn-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 0;
+}
+
+.fn-place,
+.fn-speaker {
+  margin: 0;
+  font-size: 1em;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ochre-4);
+  text-align: center;
+}
+
+.fn-next {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  min-width: 88px;
+  background: rgb(8 13 25 / 80%);
+  letter-spacing: 0.12em;
+}
+
+/* 1. The first rock: its own sprite and the buildings on their sockets, whole device pixels per art pixel. */
+.fn-rock-art {
+  position: relative;
+  flex: none;
+}
+
+.fn-sprite {
+  position: absolute;
+  image-rendering: pixelated;
+}
+
+.fn-caption {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+  max-width: min(560px, calc(100% - 110px));
+  margin: 0;
+  padding: 8px 12px;
+  background: rgb(8 13 25 / 86%);
+  border: 2px solid var(--navy-2);
+  border-top-color: var(--navy-3);
+  line-height: 1.35;
+}
+
+.fn-caption b {
+  flex: none;
+  color: var(--teal-3);
+  letter-spacing: 0.1em;
+}
+
+/* 2. The fleet: ships small in a row, the flown one first, at their true sizes to each other. */
+.fn-ships {
+  display: flex;
+  align-items: flex-end;
+  gap: 18px;
+  max-width: 100%;
+  margin: 0;
+  padding: 4px 4px 8px;
+  overflow-x: auto;
+  list-style: none;
+  justify-content: safe center;
+}
+
+.fn-ship {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  flex: none;
+  max-width: 140px;
+  font-size: 0.82em;
+  text-align: center;
+}
+
+.fn-ship-pic {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.fn-ship-art {
+  image-rendering: pixelated;
+}
+
+.fn-ship b {
+  max-width: 140px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--steel-4);
+}
+
+.fn-ship span {
+  color: var(--steel-3);
+}
+
+.fn-ship.flown b {
+  color: var(--ochre-4);
+}
+
+.fn-ship.capital span {
+  color: var(--teal-3);
+}
+
+/* 3. The numbers, the ending, Hear Mara and Back to the Reach. */
+.fn-numbers {
+  gap: 10px;
+}
+
+.fn-stats {
+  display: grid;
+  grid-template-columns: repeat(2, auto minmax(0, auto));
+  gap: 4px 14px;
+  margin: 0;
+  padding: 10px 14px;
+  background: rgb(12 19 36 / 90%);
+  border: 1px solid var(--navy-3);
+}
+
+.fn-stats dt {
+  color: var(--steel-3);
+}
+
+.fn-stats dd {
+  margin: 0;
+  font-weight: bold;
+  color: var(--steel-4);
+  text-align: right;
+}
+
+.fn-ending {
+  max-width: 560px;
+  margin: 0;
+  text-align: center;
+  color: var(--teal-4);
+}
+
+.fn-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+
+.fn-actions button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* 4. Mara's retrospective: her face and the line, one at a time. */
+.fn-mara {
+  flex-direction: row;
+  gap: 16px;
+}
+
+.fn-words {
+  display: grid;
+  gap: 8px;
+  max-width: 520px;
+}
+
+.fn-mara .fn-speaker {
+  text-align: left;
+}
+
+.fn-line {
+  margin: 0;
+  font-size: 1.08em;
+  line-height: 1.45;
+}
+
+.fn-count {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--steel-3);
+}
+
+.fn-count .fn-next {
+  position: static;
+}
+
+/* A short landscape phone: the numbers in three columns so they fit beside nothing else. */
+@media (max-height: 430px) {
+  .fn-stats {
+    grid-template-columns: repeat(3, auto minmax(0, auto));
+    font-size: 0.92em;
+  }
+
+  .fn-numbers {
+    gap: 6px;
+  }
+}
+
+/* PC: the portrait at 2x where the type is larger. */
+@media (min-width: 1200px) and (min-height: 700px) {
+  .fn-mara .portrait-frame {
+    width: 192px;
+    height: 224px;
+  }
+
+  .fn-mara .portrait-img {
+    width: 192px;
+    height: 224px;
+  }
+}
+
+/* Motion (never under Reduce motion): the sky drifts a pixel at a time, the rock bobs, ships come in one by one, cards
+   step in. */
+@media (prefers-reduced-motion: no-preference) {
+  body:not(.reduce-motion) #finale:not(.still) .fn-tile {
+    animation-name: fn-drift;
+    animation-timing-function: steps(var(--steps));
+    animation-iteration-count: infinite;
+  }
+
+  body:not(.reduce-motion) #finale:not(.still) .fn-rock-art {
+    animation: fn-bob 4s steps(2, jump-none) infinite alternate;
+  }
+
+  body:not(.reduce-motion) #finale:not(.still) .fn-fleet .fn-ship {
+    animation: fn-in 0.4s steps(4) both;
+    animation-delay: calc(var(--i) * 0.18s);
+  }
+
+  body:not(.reduce-motion) #finale:not(.still) .fn-card.fn-enter {
+    animation: fn-in 0.36s steps(4) both;
+  }
+}
+
+@keyframes fn-drift {
+  from {
+    background-position: 0 0;
+  }
+
+  to {
+    background-position: calc(-1 * var(--tile)) 0;
+  }
+}
+
+@keyframes fn-bob {
+  from {
+    transform: translateY(0);
+  }
+
+  to {
+    transform: translateY(-2px);
+  }
+}
+
+@keyframes fn-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}

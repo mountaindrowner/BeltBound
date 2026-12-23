@@ -22,6 +22,7 @@ import { toViewRects, type Rect } from '../render/edge-markers.ts';
 import { fitView } from '../render/pixel-math.ts';
 import { VIEW_TUNING, zoomedHeight } from '../render/flight-camera.ts';
 import { DefeatCard } from '../ui/defeat-card.ts';
+import { installFinale } from '../ui/finale.ts';
 import { el } from '../ui/dom.ts';
 import { Hud } from '../ui/hud.ts';
 import { addIconAtlasPage, setIconAtlas, setIconMagic } from '../ui/icons.ts';
@@ -627,6 +628,19 @@ async function boot(): Promise<void> {
     input.cancelAll();
   };
   const defeat = new DefeatCard();
+  // The final scene (M8-FINALE-UI, src/ui/finale.ts): over everything when 8.3 completes and from Journal > Story; it
+  // reads the state and changes nothing, and the game waits under it.
+  const finale = installFinale({
+    game,
+    content,
+    backgrounds: registry.backgrounds,
+    spriteSize: (id) => registry.sprites[id]?.size ?? null,
+    portraits,
+    reducedMotion: () => reducedMotion,
+    speak: (clip) => audioEngine.speak(clip === null ? null : voiceFile(clip)),
+    voiceState: (clip) => (audioEngine.speaking === voiceFile(clip) ? 'playing' : audioEngine.voiceOn === voiceFile(clip) ? 'loading' : 'none'),
+    onChange: () => input.cancelAll(),
+  });
   /** When the shield and hull bars last rang for a hit (real ms; M6-FEEL-01). */
   const hitRungAt = { hull: -Infinity, shield: -Infinity };
   const info = new TargetInfo(portraits, () => closeInfo(), (tab, id) => {
@@ -879,6 +893,7 @@ async function boot(): Promise<void> {
       else window.setTimeout(() => hud.showToast(n.text, n.ms, n.short, n.icon), n.delayMs);
     }
     game.logMessages(newsDrafts(told));
+    finale.onEvents(events);
     if (panelChange === 'reopen') input.cancelAll();
     if (panelChange !== 'none') panels.sync();
     if (mustSave) save();
@@ -973,7 +988,7 @@ async function boot(): Promise<void> {
   // A phone held upright shows "Rotate your device" over the game (index.html #rotate-hint): the game waits under it
   // rather than flying on unseen (M6-COMBAT-03: no screen leaves you being shot unaware).
   const rotateHint = window.matchMedia('(orientation: portrait) and (max-width: 600px)');
-  const isPaused = (): boolean => menuPaused || infoPaused || defeatPaused || document.hidden || rotateHint.matches || (front?.blocking ?? false);
+  const isPaused = (): boolean => menuPaused || infoPaused || defeatPaused || finale.overlay.isOpen || document.hidden || rotateHint.matches || (front?.blocking ?? false);
   /** Once per engagement: the combat-start alert's memory (presentation only, never saved; M6-COMBAT-03). */
   let engagement: EngagementMemory = NO_ENGAGEMENT;
   const pipBark = new PipBark();
