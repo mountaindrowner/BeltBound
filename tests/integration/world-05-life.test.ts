@@ -292,7 +292,7 @@ describe('phase D batch 1: inspectable landmarks', () => {
       for (const g of sector.gates) expect(Math.hypot(g.x - lm.x, g.y - lm.y), `${l.id} to ${g.id}`).toBeGreaterThan(900);
       for (const h of sector.hazards) expect(Math.hypot(h.x - lm.x, h.y - lm.y) - h.radius, `${l.id} to ${h.id}`).toBeGreaterThan(900);
       const s0 = { ...fresh(), sectorId: l.sector };
-      const s1 = { ...s0, ship: { ...s0.ship, x: lm.x, y: lm.y + 300 }, flags: { ...s0.flags, [`seen.${l.id}`]: true } };
+      const s1 = { ...s0, ship: { ...s0.ship, x: lm.x, y: lm.y + 300 }, flags: { ...s0.flags, [`seen.${l.id}`]: true as const } };
       const view = selectTarget(content, must(content, s1, { type: 'SelectTarget', target: l.id }))!;
       expect(view.name).toBe(l.name);
       expect(view.detail).toBe(lm.description);
