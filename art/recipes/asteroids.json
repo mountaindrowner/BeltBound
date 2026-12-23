@@ -43,7 +43,11 @@
     { "id": "asteroid.ferrite.pebble-c", "seed": 4139, "size": 14, "vertices": 7, "facets": 4, "craters": 1, "oreFlecks": 1, "ramp": "belt-rock", "fleckRamp": "industrial-ochre" },
     { "id": "asteroid.ferrite.moonlet", "seed": 5101, "size": 128, "vertices": 18, "facets": 44, "craters": 14, "oreFlecks": 9, "ramp": "belt-rock", "fleckRamp": "industrial-ochre", "cracks": 2 },
     { "id": "asteroid.home.claim", "seed": 9001, "size": 116, "vertices": 16, "facets": 46, "craters": 12, "oreFlecks": 14, "ramp": "belt-rock", "fleckRamp": "industrial-ochre" },
-    { "id": "asteroid.crown.claim", "seed": 9117, "size": 128, "vertices": 19, "facets": 56, "craters": 9, "oreFlecks": 10, "ramp": "varkuun-slate", "fleckRamp": "eidu-ribbon", "veins": 9 }
+    { "id": "asteroid.crown.claim", "seed": 9117, "size": 128, "vertices": 19, "facets": 56, "craters": 9, "oreFlecks": 10, "ramp": "varkuun-slate", "fleckRamp": "eidu-ribbon", "veins": 9 },
+    { "id": "asteroid.tungsten.small", "seed": 1711, "size": 22, "vertices": 8, "facets": 8, "craters": 1, "oreFlecks": 1, "ramp": "helix-gunmetal", "fleckRamp": "vela-alloy", "seams": 1, "atlasPage": 1 },
+    { "id": "asteroid.tungsten.medium", "seed": 2819, "size": 38, "vertices": 10, "facets": 14, "craters": 2, "oreFlecks": 2, "ramp": "helix-gunmetal", "fleckRamp": "vela-alloy", "seams": 2, "atlasPage": 1 },
+    { "id": "asteroid.tungsten.large", "seed": 3929, "size": 62, "vertices": 12, "facets": 24, "craters": 3, "oreFlecks": 3, "ramp": "helix-gunmetal", "fleckRamp": "vela-alloy", "seams": 3, "atlasPage": 1 },
+    { "id": "asteroid.forge.claim", "seed": 9203, "size": 128, "vertices": 17, "facets": 52, "craters": 10, "oreFlecks": 10, "ramp": "helix-gunmetal", "fleckRamp": "vela-alloy", "seams": 6, "cracks": 2, "atlasPage": 1 }
   ],
   "looks": {
     "note": "The look grammar (M6-WORLD-01, docs/design/world-edges-and-rocks.md). Colour ramp and signature mark say the resource; size says the class (boulder, rock, meteoroid); a bright lode says rich. The two extra forms per family (-b, -c) are variety only and never change what a rock means.",
@@ -66,7 +70,8 @@
       "asteroid.xenon": ["slab", "capped"],
       "asteroid.reef": ["slab", "rubble"],
       "asteroid.husk": ["slab", "rubble"],
-      "asteroid.relic": ["fractured", "rubble"]
+      "asteroid.relic": ["fractured", "rubble"],
+      "asteroid.tungsten": ["slab", "fractured"]
     }
   }
 }

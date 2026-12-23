@@ -952,6 +952,32 @@ for telling, once per save, Journal > Messages, PIP voiced with Kokoro ≤30 s):
 | Endings module | `src/domain/endings.ts`: `endingOf(state): 'open' \| 'license' \| 'seal' \| null`; `buyMarkupPermille(state)`; `contractPayPermille(state)`; `encounterWeightPermille(state, entry)`; `raidIntervalPermille(state, system)` (numbers in §4.2) |
 | Market | `unitBuyPrice(resource, target, stock, markupPermille = 1120)`; `quoteBuy(resource, entry, units, markupPermille = 1120)`; all callers through `src/application/selectors.ts` and the buy command pass `buyMarkupPermille(state)` (as built: the one shared buy path, `src/domain/trade.ts` `tradeBuyQuote`, passes it, so selectors, the Buy command, trade docks and fleet orders agree; `src/domain/fleet.ts` passes it to its own `unitBuyPrice` calls) |
 
+**What T2 changed or added when it was built (M8-WORLD-RED, 2026-12-23; DECISIONS 2026-12-23 "M8-WORLD-RED"):**
+
+- `gate.siege.terminus-lane` is **not built yet**: the loader refuses a gate whose far gate does not exist, and
+  `gate.broken.meridian-lane` is T3's. Whoever merges T3 adds both halves (Siege Line 6000, -400, fuel 1, requires
+  `unlock.terminus`, the locked text above).
+- `plan.hull.meridian.meridian-one` carries `extra: { resource.relic-core: 7 }` (6,650 of the class's 6,854 cap).
+  Exotic matter and phase matrices are T3's resources; after T3 merges, a fairer mix is relic core 3, phase matrix 1,
+  exotic matter 12 (6,710).
+- Siege Ark: `forge-broadside` has no plates (the loader keeps plates for creatures): a heavy broadside phase.
+  `scuttle-crews` launches 2 `enemy.red-wake.missile-raider` (one escort entry a phase, and a breaker is a boss, which
+  the loader refuses as an escort).
+- Aegis: `battle-hulls` has no escorts (every Helix ship is a patrol, which the loader refuses as an escort): a heavy
+  energy broadside, telegraph "BATTERIES RUN OUT: broadside next; get off its beam", banner "BROADSIDE · OFF ITS BEAM".
+- Vaults gain an optional `look: { seal, sealOpen, console }` (default the Meridian sprites). The relay vault draws
+  `station.siege-relay` as its seal and `station.farwatch.buoy` as its junction buoys.
+- New ids: `asteroid.tungsten` (family, page 1), `asteroid.forge.claim` (the shelf's rock), `station.red-meridian.den.jaw`
+  (the Den's clamp), `icon.res.tungsten-ore.16`, `icon.res.armour-tile.16`, `icon.res.capital-section.16`,
+  `icon.res.lantern-pod.16`; clearings `clearing.siege.charter-waters`, `clearing.siege.relay-ground`,
+  `clearing.den.harbour`; berths `berth.charter-ring.berth-1` to `-4`, `berth.charter-ring.muster-bay`,
+  `berth.charter-ring.long-slip`, `berth.den.berth-1` to `-4`, `berth.den.lookout`, `berth.den.jaws`.
+- Added filler clusters for the beacon-net coverage rule: `cluster.siege.north-scree`, `cluster.siege.south-drift`,
+  `cluster.den.south-tailings`, `cluster.den.scrap-drift`, `cluster.graveyard.keel-scrap`, `cluster.graveyard.far-cradles`,
+  `cluster.graveyard.range-spoil`, `cluster.graveyard.copper-tail`, `cluster.graveyard.west-slag`, `cluster.graveyard.east-slag`.
+- `system.red-meridian` is already on `encounter.random.salvage` (the loader needs every built system covered); T6
+  adds it to the raiders and distress entries as planned.
+
 ### 5.2 How the ids were checked against the real formats
 
 - **Id patterns** (`id(prefix)` = `^prefix\.[a-z0-9]+([.-][a-z0-9]+)*$`) hold for every id above, including the new

@@ -139,7 +139,7 @@ describe('art compiler', () => {
 
 describe('atlas packer', () => {
   it('packs every frame on its page without overlap and with padding', () => {
-    const { pages, errors } = groupAtlasPages([...build.sprites.values()], (s) => build.recipes.get(s.id)?.atlasPage ?? 0);
+    const { pages, errors } = groupAtlasPages([...build.sprites.values()], (s) => build.pageOf(s.id));
     expect(errors).toEqual([]);
     const atlases = packAtlasPages(pages.map((list) => list.map((s) => ({ id: s.id, raster: s.raster }))));
     expect(atlases.reduce((n, a) => n + a.frames.length, 0)).toBe(build.sprites.size);
@@ -158,8 +158,10 @@ describe('atlas packer', () => {
 
   it('puts sprites on later atlas pages without moving page 0, the same way every time (M7-STATION-05)', () => {
     // The two batch 5 ports are on page 1; everything else stays on page 0, packed exactly as one atlas of it alone.
-    const onPage = (p: number): string[] => [...build.sprites.keys()].filter((id) => (build.recipes.get(id)?.atlasPage ?? 0) === p);
+    const onPage = (p: number): string[] => [...build.sprites.keys()].filter((id) => build.pageOf(id) === p);
     expect(onPage(1)).toEqual(expect.arrayContaining(['station.choir.procession-watch-port', 'station.farwatch.lab-port']));
+    // A rock family can name a page too (M8-WORLD-RED): its forms and rich versions all go there.
+    expect(onPage(1)).toEqual(expect.arrayContaining(['asteroid.tungsten.large', 'asteroid.tungsten.small-c-rich', 'asteroid.forge.claim']));
     const page0 = packAtlas(onPage(0).map((id) => ({ id, raster: build.sprites.get(id)!.raster })));
     const frames0 = (build.json.get('sprites.json') as { frames: Record<string, { frame: { x: number; y: number; w: number; h: number } }> }).frames;
     expect(Object.keys(frames0).sort()).toEqual(onPage(0).sort());

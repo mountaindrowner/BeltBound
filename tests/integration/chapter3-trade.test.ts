@@ -13,6 +13,9 @@ import type { GameEvent, GameState } from '../../src/domain/state.ts';
 import { brokerage, tradeBuyQuote, tradeSellQuote } from '../../src/domain/trade.ts';
 import { assertInvariants, cmd, must, openWorld, rawContent, steps } from './helpers.ts';
 
+// Red Meridian's armour tiles (M8-WORLD-RED) are a smelter recipe under the same licence.
+const ARMOUR_TILE_ROW = { id: 'recipe.armour-tile', label: 'Armour tiles: 2 tungsten ore + 2 alloy plates → 2 armour tiles in 35s', locked: 'Needs a smelter licence' };
+
 const content = bundledContent();
 const DOCK = 'station.anchor.dock-nine';
 const FOUNDRY = 'station.cinder.foundry-exchange';
@@ -283,7 +286,7 @@ describe('licences (masterplan 3.3: smelter and chemical licences)', () => {
     const stopped = must(content, unlicensed, { type: 'SetRecipe', building: smelter!.id, recipe: null });
     const r = applyCommand(content, stopped, cmd({ type: 'SetRecipe', building: smelter!.id, recipe: 'recipe.alloy-plates' }));
     expect(r.ok ? null : [r.code, r.detail]).toEqual(['licence-locked', 'Needs a smelter licence']);
-    expect(selectColony(content, stopped)!.buildings.find((b) => b.id === smelter!.id)!.recipes).toEqual([{ id: 'recipe.alloy-plates', label: 'Alloy plates: 3 nickel ore + 2 ferrite plates → 3 alloy plates in 25s', locked: 'Needs a smelter licence' }]);
+    expect(selectColony(content, stopped)!.buildings.find((b) => b.id === smelter!.id)!.recipes).toEqual([{ id: 'recipe.alloy-plates', label: 'Alloy plates: 3 nickel ore + 2 ferrite plates → 3 alloy plates in 25s', locked: 'Needs a smelter licence' }, ARMOUR_TILE_ROW]);
   });
 
   it('content refuses a malformed licence', () => {

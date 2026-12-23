@@ -963,11 +963,12 @@ describe('content validation for set pieces and phase mechanics', () => {
   };
 
   it('refuses set pieces that send bosses, stray outside their sector, or spring past their path', () => {
-    expect(broken((r) => (r.scenarios.convoys[1]!.ambushes = [{ enemies: [CROWNBREAKER], atWaypoint: 0, distance: 300 }]))).toMatch(/is a boss or a patrol/);
-    expect(broken((r) => (r.scenarios.convoys[1]!.path = [{ x: -1500, y: 1200 }, { x: 99_999, y: 0 }]))).toMatch(/outside sector\.anchor\.shale-belt/);
-    expect(broken((r) => (r.scenarios.convoys[1]!.ambushes = [{ enemies: [SKIRMISHER], atWaypoint: 2, distance: 300 }]))).toMatch(/past the path's last leg/);
-    expect(broken((r) => (r.scenarios.defences[1]!.site = 'site.kepler.ore-crown'))).toMatch(/is not in sector\.anchor\.dock-nine/);
-    expect(broken((r) => (r.scenarios.runs[1]!.interceptors = [{ enemy: 'enemy.nope', delaySeconds: 1, from: { x: 0, y: 0 } }]))).toMatch(/unknown enemy\.nope/);
+    // The test set pieces are pushed last by `variant` (Red Meridian's convoy and run, M8-WORLD-RED, sit before them).
+    expect(broken((r) => (r.scenarios.convoys.at(-1)!.ambushes = [{ enemies: [CROWNBREAKER], atWaypoint: 0, distance: 300 }]))).toMatch(/is a boss or a patrol/);
+    expect(broken((r) => (r.scenarios.convoys.at(-1)!.path = [{ x: -1500, y: 1200 }, { x: 99_999, y: 0 }]))).toMatch(/outside sector\.anchor\.shale-belt/);
+    expect(broken((r) => (r.scenarios.convoys.at(-1)!.ambushes = [{ enemies: [SKIRMISHER], atWaypoint: 2, distance: 300 }]))).toMatch(/past the path's last leg/);
+    expect(broken((r) => (r.scenarios.defences.at(-1)!.site = 'site.kepler.ore-crown'))).toMatch(/is not in sector\.anchor\.dock-nine/);
+    expect(broken((r) => (r.scenarios.runs.at(-1)!.interceptors = [{ enemy: 'enemy.nope', delaySeconds: 1, from: { x: 0, y: 0 } }]))).toMatch(/unknown enemy\.nope/);
   });
 
   it('refuses objectives and effects that name set pieces nothing starts, and phase mechanics that make no sense', () => {

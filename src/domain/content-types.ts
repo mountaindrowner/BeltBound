@@ -973,6 +973,8 @@ export interface VaultDef {
   readonly sentries: readonly { readonly enemy: string; readonly x: number; readonly y: number }[];
   readonly surgeDamage: number;
   readonly description: string;
+  /** The sprites of the seal (shut and open) and of each console (M8-WORLD-RED; a Meridian vault's by default). */
+  readonly look: { readonly seal: string; readonly sealOpen: string; readonly console: string };
 }
 
 export interface EnemyDefenceDef {

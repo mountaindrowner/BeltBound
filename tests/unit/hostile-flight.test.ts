@@ -29,7 +29,8 @@ const along = (e: Pick<EnemyState, 'vx' | 'vy' | 'heading'>): number => e.vx * M
 describe('who flies like a ship', () => {
   it('every hostile with a hull under it flies; creatures, fauna and constructs keep their own movement', () => {
     const flown = [...content.enemies.values()].filter((d) => fliesLikeAShip(content, d)).map((d) => d.id).sort();
-    expect(flown).toEqual(['enemy.helix.patrol-corvette', 'enemy.helix.shield-frigate', 'enemy.red-wake.breaker', 'enemy.red-wake.crownbreaker', 'enemy.red-wake.missile-raider', 'enemy.red-wake.runner', 'enemy.red-wake.skirmisher', 'enemy.scavenger.gnat']);
+    // Red Meridian's flagships (M8-WORLD-RED) fly hulls: the Aegis a Helix Dominion, the Siege Ark a Union Forge Ark.
+    expect(flown).toEqual(['enemy.helix.aegis', 'enemy.helix.patrol-corvette', 'enemy.helix.shield-frigate', 'enemy.red-wake.breaker', 'enemy.red-wake.crownbreaker', 'enemy.red-wake.missile-raider', 'enemy.red-wake.runner', 'enemy.red-wake.siege-ark', 'enemy.red-wake.skirmisher', 'enemy.scavenger.gnat']);
     for (const d of content.enemies.values()) {
       if (d.creature || d.construct) expect(fliesLikeAShip(content, d), d.id).toBe(false);
       else expect(flownHull(content, d)!.sprite, d.id).toBe(d.sprite);

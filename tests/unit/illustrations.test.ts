@@ -17,9 +17,13 @@ type RawIll = { dockBackdrops: { station: string; scene: string }[]; items: { re
 
 describe('content/illustrations.json', () => {
   it('gives every station a dock backdrop, every resource an illustration and every people a plate (PIP is a ship, not a people to draw)', () => {
+    // Chapter 7's painted art waits for an owner budget (docs/design/campaign-ch7-8-2026-12.md §3.4, optional items):
+    // these stations dock without a backdrop and these goods show their plain icon, exactly these and no others.
+    const UNPAINTED_STATIONS = ['station.red-meridian.charter-ring', 'station.red-meridian.den'];
+    const UNPAINTED_GOODS = ['resource.tungsten-ore', 'resource.armour-tile', 'resource.capital-section', 'resource.lantern-pod'];
     const stations = [...content.sectors.values()].flatMap((s) => s.stations.map((st) => st.id));
-    expect(stations.filter((s) => !ill.dockBackdrops.has(s))).toEqual([]);
-    expect([...content.resources.keys()].filter((r) => !ill.items.has(r))).toEqual([]);
+    expect(stations.filter((s) => !ill.dockBackdrops.has(s))).toEqual(UNPAINTED_STATIONS);
+    expect([...content.resources.keys()].filter((r) => !ill.items.has(r))).toEqual(UNPAINTED_GOODS);
     const peoples = [...content.species.values()].filter((s) => s.form === 'people' && s.id !== 'species.ship-ai').map((s) => s.id);
     expect(peoples.filter((s) => !ill.plates.has(s))).toEqual([]);
     expect(ill.plates.size).toBe(12);

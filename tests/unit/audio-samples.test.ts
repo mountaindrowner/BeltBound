@@ -181,9 +181,17 @@ describe('sample files', () => {
 
   it('every open system (Kepler and its chapter 4 sectors included) plays a recorded theme with a combat take for its fights and its boss', () => {
     const content = bundledContent();
+    // Chapters 7 and 8 (docs/design/campaign-ch7-8-2026-12.md D22): Red Meridian's theme is the sequencer's until the
+    // owner budgets recorded takes. It has a theme of its own, and no samples it does not have.
+    const SEQUENCER = ['system.red-meridian'];
     for (const s of content.systems.values()) {
       if (s.sectors.length === 0) continue;
       const theme = manifest.music.find((t) => t.use === 'region' && t.system === s.id);
+      if (SEQUENCER.includes(s.id)) {
+        expect(theme, s.id).toBeDefined();
+        expect(theme!.samples, s.id).toBeUndefined();
+        continue;
+      }
       expect(theme?.samples, s.id).toBeDefined();
       // A boss fight is the combat mood (the director has no separate boss state): it plays the combat take.
       expect(takeFor('combat', (t) => theme!.samples![t] !== undefined), s.id).toBe('combat');

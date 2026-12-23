@@ -5,7 +5,7 @@ import { bundledContent } from '../../src/content/bundled.ts';
 import { applyCommand } from '../../src/domain/commands.ts';
 import type { GameState } from '../../src/domain/state.ts';
 import { stepWorld } from '../../src/domain/world-step.ts';
-import { assertInvariants, cmd } from '../integration/helpers.ts';
+import { assertInvariants, cmd, withoutNewListings } from '../integration/helpers.ts';
 
 /**
  * Save schema 38 (M8-ENGINE): the allied wing (`alliedWing`, src/domain/expeditions.ts). The v37 to v38 migration adds
@@ -52,7 +52,8 @@ describe('save schema 38: the allied wing', () => {
     // (Rocks are saved as changes since schema 24: the field's rocks are rebuilt on load, checked in rock-saves.test.ts.)
     const rebuilt = ['asteroids', 'sectorRocks', 'docking'];
     const rest = (x: Record<string, unknown>): Record<string, unknown> => Object.fromEntries(Object.entries(x).filter(([k]) => !rebuilt.includes(k)));
-    expect(rest({ ...s, schemaVersion: 37, alliedWing: undefined })).toEqual(rest({ ...raw, alliedWing: undefined }));
+    // Goods and stations this build newly lists (Red Meridian, M8-WORLD-RED) join the loaded markets: left out here.
+    expect(rest({ ...s, schemaVersion: 37, alliedWing: undefined, markets: withoutNewListings(s.markets) })).toEqual(rest({ ...raw, alliedWing: undefined, markets: withoutNewListings(raw['markets']) }));
     expect(load(encodeSave(s, 1, 0, content)).sectorRocks).toEqual(s.sectorRocks);
     expect(s.missions.completed).toEqual(expect.arrayContaining(['mission.ch6.farwatch-distress', 'mission.ch6.glassmother', 'mission.ch6.silent-vault']));
     assertInvariants(content, s);

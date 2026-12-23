@@ -24,6 +24,8 @@ const BEFORE: Record<string, [number, number]> = {
   'sector.kepler.narrow-crossing': [3600, 1500], 'sector.kepler.helix-gate': [2400, 1600], 'sector.kepler.ore-crown': [2800, 2000],
   'sector.pale.comet-approach': [2800, 1800], 'sector.pale.tail-field': [3600, 2000], 'sector.pale.deep-core': [3000, 2200],
   'sector.nacre.farwatch': [2800, 1800], 'sector.nacre.nursery': [3400, 2200], 'sector.nacre.silent-vault': [3000, 2200],
+  // Built after the doubling at the doubled scale (M8-WORLD-RED): half their sizes, as Pale's and Nacre's are.
+  'sector.red-meridian.siege-line': [3200, 2000], 'sector.red-meridian.red-wake-den': [2800, 1900], 'sector.red-meridian.forge-graveyard': [3600, 2200],
 };
 
 const payloadOf = (text: string): Record<string, unknown> => JSON.parse((JSON.parse(text) as { payload: string }).payload) as Record<string, unknown>;

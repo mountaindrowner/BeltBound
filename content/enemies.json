@@ -1388,6 +1388,349 @@
           "energy": 250
         }
       }
+    },
+    {
+      "id": "enemy.red-wake.siege-ark",
+      "name": "Siege Ark",
+      "faction": "faction.red-wake",
+      "sprite": "hull.union.forge-ark",
+      "hull": 5600,
+      "shield": 400,
+      "speed": 56,
+      "collisionRadius": 80,
+      "weapon": {
+        "dps": 7,
+        "range": 240,
+        "hullPermille": 1000,
+        "shieldPermille": 1000,
+        "disablePermille": 0,
+        "type": "kinetic",
+        "accuracyPermille": 800
+      },
+      "mount": {
+        "kind": "broadside",
+        "turnDegreesPerSecond": 30
+      },
+      "bounty": 9000,
+      "fleeBelowPercent": 0,
+      "fleeSpeedPercent": 100,
+      "description": "A Union Forge Ark the Red Wake took off its slip and plated for a siege. The forge inside still works. It heats the guns now.",
+      "captureHull": "hull.union.forge-ark",
+      "security": 500,
+      "surrender": null,
+      "boss": {
+        "title": "Red Wake siege platform",
+        "phases": [
+          {
+            "id": "ram-line",
+            "name": "Ram line",
+            "belowPermille": 1000,
+            "weapon": {
+              "dps": 7,
+              "range": 240,
+              "hullPermille": 1000,
+              "shieldPermille": 1000,
+              "disablePermille": 0,
+              "type": "kinetic",
+              "accuracyPermille": 800
+            },
+            "speedPercent": 100,
+            "rhythm": {
+              "charge": 60,
+              "fire": 45,
+              "reposition": 45
+            },
+            "telegraph": "ENGINES FLARE: it rams next; side-step",
+            "banner": "RAM · SIDE-STEP",
+            "regroupSeconds": 0,
+            "ram": {
+              "speedPercent": 340,
+              "damage": 70
+            }
+          },
+          {
+            "id": "forge-broadside",
+            "name": "Forge broadside",
+            "belowPermille": 650,
+            "weapon": {
+              "dps": 14,
+              "range": 280,
+              "hullPermille": 1100,
+              "shieldPermille": 900,
+              "disablePermille": 0,
+              "type": "kinetic",
+              "accuracyPermille": 800
+            },
+            "speedPercent": 80,
+            "rhythm": {
+              "charge": 30,
+              "fire": 66,
+              "reposition": 30
+            },
+            "telegraph": "FORGE GLOW: broadside next; get behind it",
+            "banner": "BROADSIDE · GET BEHIND",
+            "regroupSeconds": 4
+          },
+          {
+            "id": "scuttle-crews",
+            "name": "Scuttle crews",
+            "belowPermille": 300,
+            "weapon": {
+              "dps": 8,
+              "range": 240,
+              "hullPermille": 1000,
+              "shieldPermille": 1000,
+              "disablePermille": 0,
+              "type": "kinetic",
+              "accuracyPermille": 800
+            },
+            "speedPercent": 100,
+            "rhythm": {
+              "charge": 24,
+              "fire": 60,
+              "reposition": 30
+            },
+            "telegraph": "HATCHES OPEN: boarding crews next; break the escorts",
+            "banner": "CREWS · BREAK ESCORTS",
+            "regroupSeconds": 4,
+            "escorts": {
+              "enemy": "enemy.red-wake.missile-raider",
+              "count": 2
+            }
+          }
+        ]
+      },
+      "defence": {
+        "armourPermille": 200,
+        "shieldResist": {
+          "energy": 150
+        },
+        "hullResist": {
+          "kinetic": 150
+        },
+        "pointDefence": {
+          "range": 120,
+          "everyTicks": 18
+        }
+      }
+    },
+    {
+      "id": "enemy.helix.aegis",
+      "name": "Aegis",
+      "faction": "faction.helix-consortium",
+      "sprite": "hull.helix.dominion",
+      "hull": 6000,
+      "shield": 1200,
+      "speed": 54,
+      "collisionRadius": 100,
+      "weapon": {
+        "dps": 8,
+        "range": 260,
+        "hullPermille": 1000,
+        "shieldPermille": 1000,
+        "disablePermille": 0,
+        "type": "energy",
+        "accuracyPermille": 800
+      },
+      "mount": {
+        "kind": "broadside",
+        "turnDegreesPerSecond": 28
+      },
+      "bounty": 0,
+      "fleeBelowPercent": 0,
+      "fleeSpeedPercent": 100,
+      "description": "The Helix Consortium's dreadnought, a Dominion with a shield generator the size of a station. It does not chase. It waits for you to come into its line.",
+      "captureHull": "hull.helix.dominion",
+      "security": 500,
+      "surrender": null,
+      "boss": {
+        "title": "Helix dreadnought",
+        "phases": [
+          {
+            "id": "shield-wall",
+            "name": "Shield wall",
+            "belowPermille": 1000,
+            "weapon": {
+              "dps": 8,
+              "range": 260,
+              "hullPermille": 1000,
+              "shieldPermille": 1000,
+              "disablePermille": 0,
+              "type": "energy",
+              "accuracyPermille": 800
+            },
+            "speedPercent": 100,
+            "rhythm": {
+              "charge": 30,
+              "fire": 60,
+              "reposition": 30
+            },
+            "telegraph": "WALL CHARGING: hit the generator",
+            "banner": "WALL · HIT GENERATOR",
+            "regroupSeconds": 0,
+            "shieldWall": {
+              "strength": 600,
+              "downSeconds": 15,
+              "passPermille": 200
+            }
+          },
+          {
+            "id": "battle-hulls",
+            "name": "Battle hulls out",
+            "belowPermille": 650,
+            "weapon": {
+              "dps": 16,
+              "range": 280,
+              "hullPermille": 1000,
+              "shieldPermille": 1100,
+              "disablePermille": 0,
+              "type": "energy",
+              "accuracyPermille": 800
+            },
+            "speedPercent": 90,
+            "rhythm": {
+              "charge": 30,
+              "fire": 60,
+              "reposition": 30
+            },
+            "telegraph": "BATTERIES RUN OUT: broadside next; get off its beam",
+            "banner": "BROADSIDE · OFF ITS BEAM",
+            "regroupSeconds": 4
+          },
+          {
+            "id": "citadel-lance",
+            "name": "Citadel lance",
+            "belowPermille": 300,
+            "weapon": {
+              "dps": 26,
+              "range": 420,
+              "hullPermille": 1300,
+              "shieldPermille": 1000,
+              "disablePermille": 0,
+              "type": "energy",
+              "accuracyPermille": 800
+            },
+            "speedPercent": 70,
+            "rhythm": {
+              "charge": 75,
+              "fire": 15,
+              "reposition": 45
+            },
+            "telegraph": "CITADEL LOCKS: lance next; leave its line",
+            "banner": "LANCE · LEAVE LINE",
+            "regroupSeconds": 5
+          }
+        ]
+      },
+      "defence": {
+        "armourPermille": 250,
+        "shieldResist": {
+          "energy": 250
+        },
+        "hullResist": {
+          "kinetic": 100
+        },
+        "pointDefence": {
+          "range": 140,
+          "everyTicks": 15
+        }
+      }
+    },
+    {
+      "id": "enemy.red-wake.line-relay",
+      "name": "Line Relay Ninety",
+      "faction": "faction.red-wake",
+      "sprite": "station.siege-relay",
+      "hull": 2400,
+      "shield": 600,
+      "speed": 1,
+      "collisionRadius": 30,
+      "weapon": {
+        "dps": 1,
+        "range": 20,
+        "hullPermille": 1000,
+        "shieldPermille": 1000,
+        "disablePermille": 0,
+        "type": "kinetic",
+        "accuracyPermille": 800
+      },
+      "mount": {
+        "kind": "omni",
+        "turnDegreesPerSecond": 30
+      },
+      "bounty": 0,
+      "captureHull": null,
+      "security": 0,
+      "fleeBelowPercent": 0,
+      "fleeSpeedPercent": 100,
+      "description": "The Siege Line's old Union signal relay, now calling the Red Wake's pickets. It has no gun. It does not need one while the pickets come when it calls.",
+      "construct": true,
+      "boss": {
+        "title": "Siege Line relay",
+        "phases": [
+          {
+            "id": "first-pickets",
+            "name": "First pickets",
+            "belowPermille": 1000,
+            "weapon": {
+              "dps": 1,
+              "range": 20,
+              "hullPermille": 1000,
+              "shieldPermille": 1000,
+              "disablePermille": 0,
+              "type": "kinetic",
+              "accuracyPermille": 800
+            },
+            "speedPercent": 100,
+            "rhythm": {
+              "charge": 30,
+              "fire": 6,
+              "reposition": 60
+            },
+            "telegraph": "RELAY PULSES: pickets launch",
+            "banner": "PICKETS · CLEAR THEM",
+            "regroupSeconds": 0,
+            "escorts": {
+              "enemy": "enemy.red-wake.skirmisher",
+              "count": 2
+            }
+          },
+          {
+            "id": "second-pickets",
+            "name": "Second pickets",
+            "belowPermille": 500,
+            "weapon": {
+              "dps": 1,
+              "range": 20,
+              "hullPermille": 1000,
+              "shieldPermille": 1000,
+              "disablePermille": 0,
+              "type": "kinetic",
+              "accuracyPermille": 800
+            },
+            "speedPercent": 100,
+            "rhythm": {
+              "charge": 30,
+              "fire": 6,
+              "reposition": 60
+            },
+            "telegraph": "RELAY PULSES: pickets launch",
+            "banner": "PICKETS · CLEAR THEM",
+            "regroupSeconds": 4,
+            "escorts": {
+              "enemy": "enemy.red-wake.skirmisher",
+              "count": 2
+            }
+          }
+        ]
+      },
+      "defence": {
+        "armourPermille": 300,
+        "shieldResist": {
+          "energy": 200
+        },
+        "hullResist": {}
+      }
     }
   ]
 }

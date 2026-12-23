@@ -360,8 +360,15 @@ describe('save schema 30: PIP’s log of hostiles fought', () => {
     // Nothing else changes. (On disk a rock list is a list of changes to the generated field, schema 24, so the rocks are
     // compared as loaded, against the same save's rocks loaded again below.)
     // The Ninth (M7-SANCTUM-01) is added on load: its empty market, and the flag mission 3.2's reward now gives.
-    const { 'station.drift.ninth': ninthMarket, ...markets } = s.markets;
+    const { 'station.drift.ninth': ninthMarket, 'station.red-meridian.charter-ring': charterMarket, 'station.red-meridian.den': denMarket, ...loadedMarkets } = s.markets;
     expect(ninthMarket).toEqual({ version: 1, stock: {} });
+    // Red Meridian (M8-WORLD-RED): the Charter Ring's and the Den's markets, and Helix Gate's capital sections, join at their
+    // listed stock.
+    expect([charterMarket?.version, denMarket?.version]).toEqual([1, 1]);
+    const helixGate = loadedMarkets['station.kepler.helix-gate']!;
+    expect(helixGate.stock['resource.capital-section']).toBe(40);
+    const helixStock = Object.fromEntries(Object.entries(helixGate.stock).filter(([r]) => r !== 'resource.capital-section'));
+    const markets = { ...loadedMarkets, 'station.kepler.helix-gate': { ...helixGate, stock: helixStock } };
     const { 'seen.station.drift.ninth': charted, ...flags } = s.flags;
     expect(charted).toBe(s.flags['jackal.done'] === true ? true : undefined);
     expect(s.ship.spin).toBe(0); // v32: at rest (a v29 save never held a turn rate)

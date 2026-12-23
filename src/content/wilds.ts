@@ -101,6 +101,11 @@ const vaultsSchema = z.strictObject({
       sentries: z.array(z.strictObject({ enemy: id('enemy'), x: z.number(), y: z.number() })).max(6).default([]),
       surgeDamage: z.number().int().min(0).max(300),
       description: z.string().min(1).max(240),
+      // M8-WORLD-RED: what the seal and the consoles look like; a Meridian vault's by default. Line Relay Ninety is a
+      // relay with two junction buoys, not a Meridian seal.
+      look: z
+        .strictObject({ seal: z.string().min(1), sealOpen: z.string().min(1), console: z.string().min(1) })
+        .default({ seal: 'station.meridian.vault-seal', sealOpen: 'station.meridian.vault-seal.open', console: 'station.meridian.vault-console' }),
     }),
   ).default([]),
 });

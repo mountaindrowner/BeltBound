@@ -1,0 +1,15 @@
+{
+  "id": "background.red-meridian.siege-line",
+  "approval": "candidate",
+  "description": "Red Meridian, the Siege Line: the Meridian, a vast orange-red sun, rising out of the bottom left corner, rust-red dust over a dark sky, the rib arches of old siege wrecks along the bottom right and a picket line of relay masts high on the right.",
+  "light": { "azimuth": -160, "strength": 0.9 },
+  "backdropColour": { "ramp": "space-navy", "tone": 0 },
+  "layers": [
+    { "id": "bg.siege.stars-far", "generator": "stars", "seed": 8701, "size": 256, "count": 150, "bright": 4, "parallax": 0.03 },
+    { "id": "bg.siege.dust", "generator": "dust", "seed": 8703, "size": 512, "accent": "hazard-red", "parallax": 0.07 },
+    { "id": "bg.siege.stars-near", "generator": "stars", "seed": 8706, "size": 256, "count": 30, "bright": 7, "parallax": 0.14 },
+    { "id": "bg.siege.sun", "generator": "sun", "seed": 8702, "radius": 84, "parallax": 0.015, "screenAnchor": [0.04, 1.06], "crop": [-60, -151, 211, 201], "ramp": "industrial-ochre", "corona": 1.8, "spikes": 0, "spin": 1.2 },
+    { "id": "bg.siege.masts", "generator": "derelicts", "seed": 8704, "kind": "antennae", "width": 140, "height": 40, "ramp": "ragline-rust", "parallax": 0.03, "screenAnchor": [0.78, 0.18] },
+    { "id": "bg.siege.wrecks", "generator": "derelicts", "seed": 8705, "kind": "arches", "width": 240, "height": 80, "ramp": "ragline-rust", "parallax": 0.05, "screenAnchor": [0.7, 0.88] }
+  ]
+}

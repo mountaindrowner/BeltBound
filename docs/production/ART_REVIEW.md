@@ -527,6 +527,27 @@ Paper: `docs/design/stations/station-looks-2026-12.md` §4.6. Drawn by the track
 
 Seen at 1x and in 3x crops while drawing, and in the evidence: faults found and fixed were slits outside the core, turret barrels past the hull, a notch in the gantry rail, busy truss braces and an empty summit. Known: the turrets are drawn still (the paper's "track flagged ships" is not built; there is no flag for it); the mirror arrays do not turn (glints only), since a turning array would need a rotating layer the size of the array.
 
+## Red Meridian: the Charter Ring, the Den and the Siege Line's things (M8-WORLD-RED, 2026-12-23)
+
+Paper: `docs/design/campaign-ch7-8-2026-12.md` §3.2 and §3.4. Recipe-built and code-drawn only (no PixelLab). The ports are drawn by `tools/art/charter-ring-port.ts` and `tools/art/den-port.ts` from the geometry in `src/render/ports/charter-ring.ts` and `src/render/ports/den.ts` through the shared painter; the relay, its drive and the lifepod by `tools/art/red-meridian-structures.ts`. Big sprites, the tungsten rocks and the claim rock are on the atlas's second page. Evidence: `docs/testing/evidence/m8-world-red/` (each sector and both ports at 844x390 and 1280x720, docking at each class).
+
+| Asset | Size | State | What it is | Review |
+| --- | --- | --- | --- | --- |
+| `station.red-meridian.charter-ring` | 464x620, scale 1 | candidate | the Klykk Mutual's hall ring: a brass ring on six spokes round a hexagonal hall with the counting table and its humstone counting stone; CHARTER on the north; four pledge masts with pennants (Union ochre, Helix teal, Red Wake red, charter white); the pier west with four numbered berths and beams; the Muster Bay pad on the ring; Ivo's Long Slip south between two rails, LONG SLIP stencilled down the west rail | owner: pending |
+| `station.red-meridian.den` | 458x485, scale 1 | candidate | the Red Wake's hollowed rock: a round keep with two horns curling south round a harbour; rust scrap plates riveted on, a red chevron, a prize humstone; HOUSE RULES over the harbour head; four numbered berths, the Lookout pad, jaw mounts and hazard bands on the horn tips; a mast with a red flag | owner: pending |
+| `station.red-meridian.den.jaw` | 13x9 | candidate | a scrap jaw that closes on a moored ship | owner: pending |
+| `station.siege-relay` | 64x64 | candidate | Line Relay Ninety (also the line relay enemy and the relay vault's seal): four steel arms with dishes off a rust drum with a red band, 90 stencilled, a humstone lens | owner: pending |
+| `station.siege-relay-drive` | 18x20 | candidate | the relay's log drive: a ribbed gunmetal case, an amber eye, a cut cable | owner: pending |
+| `station.lantern-pod` | 14x23 | candidate | a Lantern Row lifepod: an ochre capsule, a white hatch ring, its red lantern lit | owner: pending |
+| `building.union.command-center` | 22x16 | candidate | the command centre: an octagonal deck round a plot table (a humstone cell), a mast and aerials, a hazard skirt | owner: pending |
+| `asteroid.tungsten` (small 22, medium 38, large 62; forms, rich) | | candidate | tungsten: dark gunmetal with silver seams | owner: pending |
+| `asteroid.forge.claim` | 128 | candidate | the tungsten shelf's claim rock | owner: pending |
+| `background.red-meridian.siege-line`, `.red-wake-den`, `.forge-graveyard` | | candidate | stars, dust, far derelict silhouettes and the Meridian itself, a vast red sun cropped where it leaves the screen (bottom left in the Siege Line, top right in the Den, bottom right in the Graveyard); navy, rust and rock backdrops. In the Den on a phone the sun sits partly under the minimap | owner: pending |
+| `icon.res.tungsten-ore.16`, `icon.res.armour-tile.16`, `icon.res.capital-section.16`, `icon.res.lantern-pod.16` | 16x16 | candidate | goods icons, hand-authored | owner: pending |
+| pier, bay and slip clamps (reuse `station.klykk.foundry-port.clamp`), the slip's Forge Ark (reuses `hull.union.forge-ark`), the Lookout's Chimera, chases, tally lamps, mast lamps, welding arcs, the HOUSE RULES lamp, work craft (drawn in code or reused) | | candidate | the tally board counts in threes in the four sides' colours; the Den's horn lamps blink out of step | owner: pending |
+
+Seen at 1x, 4x and 8x while drawing and in the evidence. Faults found and fixed: the Den first drawn as strings of beads with salt-and-pepper noise (now a smooth rock with plateaus), HOUSE RULES unreadable with wear, the relay's lamps and number floating off it, a pale lantern, spokes short of the hall, the Muster Bay on top of a mast, tungsten that read as ice (now gunmetal). Not painted (owner budget, §3.4): dock backdrops for both ports and item art for the four goods; each falls back as planned.
+
 ## Procession Watch and Farwatch Lab as ports (M7-STATION-05, 2026-12-10)
 
 Paper: `docs/design/stations/station-looks-2026-12.md` §4.8 and §4.9. Drawn by the tracked generators `tools/art/procession-watch-port.ts` and `tools/art/farwatch-lab-port.ts` from the geometry in `src/render/ports/procession-watch.ts` and `src/render/ports/farwatch-lab.ts`, through the shared port painter (`tools/art/lib/port-paint.ts`). Both are on the sprite atlas's second page (`sprites-1.png`). Evidence: `docs/testing/evidence/m7-station-05/` (old against new at 1x and 2x; a Kestrel, a Mule, a Titan and a Dominion at their berths; both ports in the running game).

@@ -328,8 +328,9 @@ describe('Helix security (masterplan §9: patrol corvette, shield frigate)', () 
     expect(frigate.shield).toBeGreaterThan(Math.max(...[...content.enemies.values()].filter((e) => e.faction !== HELIX && e.boss === null).map((e) => e.shield)));
     expect(frigate.speed).toBeLessThan(corvette.speed);
     expect(frigate.fleeBelowPercent).toBe(0);
-    // They patrol Kepler and nowhere else; the corridor has Red Wake runners too.
-    for (const s of content.sectors.values()) for (const e of s.threat?.enemies ?? []) if (content.enemies.get(e)!.faction === HELIX) expect(s.system).toBe(KEPLER);
+    // They patrol Kepler and, from chapter 7, Red Meridian's Siege Line (the corvette checks papers on the front,
+    // docs/design/campaign-ch7-8-2026-12.md §3.2), and nowhere else; the corridor has Red Wake runners too.
+    for (const s of content.sectors.values()) for (const e of s.threat?.enemies ?? []) if (content.enemies.get(e)!.faction === HELIX) expect(s.system === KEPLER || (s.id === 'sector.red-meridian.siege-line' && e === CORVETTE), `${s.id} ${e}`).toBe(true);
     expect(content.sectors.get(CROSSING)!.threat!.enemies).toEqual(expect.arrayContaining([CORVETTE, 'enemy.helix.shield-frigate', 'enemy.red-wake.runner']));
   });
 

@@ -1906,3 +1906,36 @@ Taken where the plan was silent or could not be built as written; the owner can 
 - **Not filled here, left to their tickets:** the Worldbreaker's and Meridian One's hull texts (T6), wing names (T2;
   suggestions in the pass), Archivist-7's voice cast entry (T6, after the card is kept), the Homecoming choice in Mara's
   homecoming dialogue (T7).
+## 2026-12-23 — M8-WORLD-RED: Red Meridian's world and art, T2 of the chapter 7 and 8 plan (agent's choices, owner may overrule)
+
+Owner, 2026-12-23: "keep going, finish it" (relayed by the lead). Branch `m8-world-red` from the session branch (a60475c). Plan: `docs/design/campaign-ch7-8-2026-12.md` §3.1, §3.2, §3.4, §3.5, §5.1; what changed from §5.1 is listed there under "What T2 changed".
+
+| Topic | Choice | Why |
+|---|---|---|
+| `gate.siege.terminus-lane` | not built; both halves go in when T3 merges | the loader refuses a gate whose far gate is missing |
+| Meridian One plan extras | relic core 7 (6,650 Cr of the 6,854 cap) | exotic matter and phase matrices are T3's; the listed mix also broke the 20% cap. Revisit after T3 |
+| Siege Ark `forge-broadside` | a heavy broadside, no plates | the loader keeps plates for creatures |
+| Siege Ark `scuttle-crews` | escorts 2 missile raiders | one escort entry a phase, and a breaker is a boss |
+| Aegis `battle-hulls` | a heavy energy broadside, no escorts; telegraph and banner reworded to match | every Helix ship is a patrol, and the loader refuses a patrol as an escort |
+| Line relay | a static construct (speed 1, omni, 1 dps, no capture), 2 phases each launching 2 skirmishers | §2.8; the loader needs a weapon, so the relay's is the floor |
+| The relay vault's look | a new optional `look` on vaults (seal, open seal, console sprites; default the Meridian ones), drawn by `syncNacre` | the relay vault must look like a Union relay and its buoys, not a Meridian seal |
+| Den "weapons salvage" | no new good: circuits, power cores and shield coils wanted far past their stock (target 240/120/100 against stock 10/4/4) | the plan names no salvage resource; adding one would widen T2 |
+| Random encounters | `system.red-meridian` added to `encounter.random.salvage` (one line in an existing entry) | the loader needs every built system to have an entry; the salvage entry's PIP lines already exist, so no new words. T6 adds raiders and distress as planned |
+| Clearings | `clearing.siege.charter-waters` (1,000), `clearing.siege.relay-ground` (1,700, the vault's radius), `clearing.den.harbour` (950) | rocks otherwise sit on the port approaches and the relay's ground |
+| Ore Crown | the new gate at (5300, -1500) moves no rock in any existing sector | checked by test against the content before the change |
+| Charter Ring geometry | four pier berths west, the Muster Bay on the ring at bearing 340, the Long Slip south between Ivo's rails; dock reach 600 | widest hull (113) past the hull reach (470) |
+| Den geometry | four harbour berths at x ±38 and ±114 (moved in from ±43 and ±129 so a Mule turning out of Berth 1 clears the horn), the Lookout at bearing 225, the Jaws across the harbour mouth; dock reach 560 | the turn out of the outer berths touched the horn |
+| Atlas | the new big sprites, the tungsten rocks and the claim rock go on page 1; asteroid entries gained `atlasPage` | page 0 is full |
+| Painted art | no dock backdrops for the Charter Ring and the Den, no item art for the four new goods; `tests/unit/illustrations.test.ts` lists exactly these as unpainted | §3.4's optional owner-budget items; PixelLab not used |
+| Goods icons | four hand-authored 16x16 goods icons | the item list's plain icon is the fallback, and every good needs one |
+| Music | `music.red-meridian` is a sequencer theme (no samples); `tests/unit/audio-samples.test.ts` now expects it without samples | D22 |
+| Helix patrols | `enemy.helix.patrol-corvette` is in the Siege Line's threat; `tests/integration/kepler.test.ts` allows exactly that | §3.2 |
+| A dormant system for the band test | `tests/integration/chapter5-mechanics.test.ts` uses Terminus (Red Meridian now has sectors) | when T3 builds Terminus no dormant system is left; that test then needs a made-up system |
+| Filler clusters | `cluster.siege.north-scree`, `cluster.siege.south-drift`; `cluster.den.south-tailings`, `cluster.den.scrap-drift`; `cluster.graveyard.keel-scrap`, `.far-cradles`, `.range-spoil`, `.copper-tail`, `.west-slag`, `.east-slag` (30 to 34 plain rocks each) | the world rule that no point of a beacon net lies more than 2,800 from an authored place (`tests/integration/world-scale.test.ts`); the paper's places left the corners empty (up to 4,020) |
+| Boss speeds | Siege Ark speed 56 (was 50 in the draft) and its ram run 45 ticks (was 30); Aegis speed 54 and its shield-wall phase at full speed (was 80%) | every hostile flying a hull must reach and engage a Kestrel flying a wide circle (`tests/integration/hostile-flight.test.ts`); both were slower than the Kestrel's circle |
+| A ram opening | the hostile-flight test counts rams for a boss whose first phase is a ram (the Siege Ark must land more than one), shots for everyone else | a ram phase fires no guns by design; the test asked every flown hostile to shoot in its first phase |
+| The line relay's accuracy | 80%, as every boss | `tests/unit/accuracy.test.ts` |
+| The Siege Ark's look | the stolen Forge Ark keeps its Union Works violet and glints; `tests/unit/magitech-r2.test.ts` names it beside the Crownbreaker's stolen Leviathan | the paper reuses `hull.union.forge-ark` |
+| The suns | each sector's sun is now its massive sky body (radius 84 to 110, cropped where it leaves the screen) | every sector needs a sky body at least 160 px across (`tests/unit/sky-body.test.ts`); the paper names sun, derelicts and dust only, so the sun grew instead of adding a planet |
+| Atlas page lookup | the art build now returns `pageOf` (a recipe's page, else its rock family's); `tests/unit/art-pipeline.test.ts` uses it and checks the tungsten rocks are on page 1 | the test read recipe pages only and so put the new rocks on a full page 0 |
+| Tests amended for the new content (none weakened) | resource count 36; the open systems list and Red Wake's price effect; the smelter's second recipe; the new stations' markets in four old-save migration tests (`withoutNewListings`, `sim.test.ts`); the set-piece validation test edits its own pushed entries (`at(-1)`), not index 1; three sectors in the world-scale size table | each was an exact list or count that new content changes |

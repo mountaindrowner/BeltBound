@@ -63,6 +63,50 @@
       ],
       "surgeDamage": 40,
       "description": "A sealed Meridian vault: three consoles must be woken in the right order to open the seal. Each console's glyph, read by a deep scan, says where it falls."
+    },
+    {
+      "id": "vault.red-meridian.line-relay",
+      "name": "Line Relay Ninety",
+      "system": "system.red-meridian",
+      "sector": "sector.red-meridian.siege-line",
+      "x": 1400,
+      "y": -300,
+      "radius": 1700,
+      "door": {
+        "name": "Line Relay Ninety",
+        "x": 1400,
+        "y": -300,
+        "radius": 40
+      },
+      "consoles": [
+        {
+          "id": "north",
+          "name": "North junction buoy",
+          "glyph": "Second",
+          "x": 1400,
+          "y": -1800
+        },
+        {
+          "id": "south",
+          "name": "South junction buoy",
+          "glyph": "First",
+          "x": 1400,
+          "y": 1200
+        }
+      ],
+      "sequence": [
+        "south",
+        "north"
+      ],
+      "reach": 150,
+      "sentries": [],
+      "surgeDamage": 30,
+      "description": "The Siege Line's old Union relay and its two junction buoys, 1,500 out to the north and south. Power the buoys in the line's old order and the relay opens its log.",
+      "look": {
+        "seal": "station.siege-relay",
+        "sealOpen": "station.siege-relay",
+        "console": "station.farwatch.buoy"
+      }
     }
   ]
 }

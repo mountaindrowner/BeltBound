@@ -49,7 +49,7 @@ function stick(kind: 'still' | 'circling', s: GameState): FlightInput {
   return { thrust: { x: Math.cos(a) * (speed < 60 ? 1 : 0.06), y: Math.sin(a) * (speed < 60 ? 1 : 0.06) }, brake: false };
 }
 
-interface Fight { readonly closest: number; readonly shots: number; readonly passes: number; readonly sweep: number; readonly offArc: number; readonly states: EnemyState[]; readonly end: GameState }
+interface Fight { readonly closest: number; readonly shots: number; readonly rams: number; readonly passes: number; readonly sweep: number; readonly offArc: number; readonly states: EnemyState[]; readonly end: GameState }
 
 /** Fly `seconds` against it, the ship kept whole (this measures the hostile, not who wins). */
 function fight(s0: GameState, kind: 'still' | 'circling', seconds: number): Fight {
@@ -58,6 +58,7 @@ function fight(s0: GameState, kind: 'still' | 'circling', seconds: number): Figh
   const def = content.enemies.get(s.encounter.enemy!.def)!;
   let closest = Infinity;
   let shots = 0;
+  let rams = 0;
   let passes = 0;
   let offArc = 0;
   let sweep = 0;
@@ -80,6 +81,7 @@ function fight(s0: GameState, kind: 'still' | 'circling', seconds: number): Figh
     // or its missiles launched at you (the Sifter's rack).
     const fired = out.state.systems.shots.filter((x) => x.from === e.id && x.target === 'player' && x.firedTick === firedTick).length + events.filter((x) => x.type === 'MissileLaunched' && x.from === e.id).length;
     shots += fired;
+    rams += events.filter((x) => x.type === 'RamHit' && x.enemy === e.id).length;
     if (fired > 0 && !hostileBears(content.combat, def, e, s.ship.x, s.ship.y)) offArc++;
     const bearing = Math.atan2(e.x - s.ship.x, -(e.y - s.ship.y));
     if (lastBearing !== null) {
@@ -110,7 +112,7 @@ function fight(s0: GameState, kind: 'still' | 'circling', seconds: number): Figh
       }
     }
   }
-  return { closest, shots, passes, sweep: Math.abs(sweep), offArc, states, end: s };
+  return { closest, shots, rams, passes, sweep: Math.abs(sweep), offArc, states, end: s };
 }
 
 describe('every hostile flying a hull reaches you and engages', () => {
@@ -119,7 +121,10 @@ describe('every hostile flying a hull reaches you and engages', () => {
       it(`${def.id} against a ${kind === 'still' ? 'still' : 'circling'} Kestrel: inside its gun range, firing, never off its arc`, () => {
         const f = fight(withHostile(arena(), def), kind, 40);
         expect(f.closest).toBeLessThan(def.weapon.range);
-        expect(f.shots).toBeGreaterThan(5);
+        // A boss that opens with a ram (the Siege Ark's ram line, M8-WORLD-RED) engages by ramming: its guns wait for
+        // its next phase, so it must land rams instead.
+        if (def.boss?.phases[0]?.ram) expect(f.rams).toBeGreaterThan(1);
+        else expect(f.shots).toBeGreaterThan(5);
         // Every shot it fired left with you inside its mount's arc of its real heading.
         expect(f.offArc).toBe(0);
       });
