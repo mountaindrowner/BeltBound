@@ -137,12 +137,32 @@ import resources from '../../content/resources.json' with { type: 'json' };
 import sectors from '../../content/sectors.json' with { type: 'json' };
 import tutorial from '../../content/tutorial.json' with { type: 'json' };
 import ambience from '../../content/ambience.json' with { type: 'json' };
+// Chapter 8, The Meridian Heart (M8-CAMPAIGN T6b): the finale's missions, the council, the decision and the endings.
+import auntieOolGatewatchCall from '../../content/dialogues/auntie-ool-gatewatch-call.json' with { type: 'json' };
+import auntieOolGatewatch from '../../content/dialogues/auntie-ool-gatewatch.json' with { type: 'json' };
+import rillGateBeacons from '../../content/dialogues/rill-gate-beacons.json' with { type: 'json' };
+import archivistArchive from '../../content/dialogues/archivist-archive.json' with { type: 'json' };
+import quillFieldDesk from '../../content/dialogues/quill-field-desk.json' with { type: 'json' };
+import pipRingAlive from '../../content/dialogues/pip-ring-alive.json' with { type: 'json' };
+import pipChapterEightOne from '../../content/dialogues/pip-chapter-eight-one.json' with { type: 'json' };
+import prismHeartCall from '../../content/dialogues/prism-under-rain-heart-call.json' with { type: 'json' };
+import prismHeart from '../../content/dialogues/prism-under-rain-heart.json' with { type: 'json' };
+import archivistHeartRecord from '../../content/dialogues/archivist-heart-record.json' with { type: 'json' };
+import pipChapterEightTwo from '../../content/dialogues/pip-chapter-eight-two.json' with { type: 'json' };
+import reachCouncil from '../../content/dialogues/reach-council.json' with { type: 'json' };
+import pipHeartDecision from '../../content/dialogues/pip-heart-decision.json' with { type: 'json' };
+import pipEndingOpen from '../../content/dialogues/pip-ending-open.json' with { type: 'json' };
+import pipEndingLicense from '../../content/dialogues/pip-ending-license.json' with { type: 'json' };
+import pipEndingSeal from '../../content/dialogues/pip-ending-seal.json' with { type: 'json' };
+import maraHomecoming from '../../content/dialogues/mara-homecoming.json' with { type: 'json' };
 import type { Content } from '../domain/content-types.ts';
 import { loadContent } from './load.ts';
+
+const CHAPTER_EIGHT = [auntieOolGatewatchCall, auntieOolGatewatch, rillGateBeacons, archivistArchive, quillFieldDesk, pipRingAlive, pipChapterEightOne, prismHeartCall, prismHeart, archivistHeartRecord, pipChapterEightTwo, reachCouncil, pipHeartDecision, pipEndingOpen, pipEndingLicense, pipEndingSeal, maraHomecoming];
 
 /** The content shipped inside the app bundle, validated on first use. */
 let cached: Content | null = null;
 export function bundledContent(): Content {
-  cached ??= loadContent({ resources, modules, hulls, sectors, dialogues: [brrk, pipNext, maraHail, maraJob, ivoHollow, ivoRegistered, ivoDroneBay, ivoDronesWorking, brrkEmber, tikkEmber, doryStranded, maraSeat, maraShipment, sorrelHarbour, vessBroker, kadeArmada, maraDriftLane, sorrelBooks, maraDriftHail, maraNoCaptain, maraPrize, kadeFirstCall, sorrelCredentials, kadeShareCall, kadeAfterBreaker, kadeBypassed, pipHandshake, sorrelHandshake, pipLicences, rookHelixGate, vargaCheckpoint, bandaCrownWatch, ivoOreCrown, achterbergSurvey, zekkArbiter, ivoKeplerCall, rookCall, bandaBought, pipSecondClaim, ivoSupplyCall, bandaSupplied, kadeCrownCall, kadeCrownbreaker, kadeAfterCrownbreaker, kadeClaimHeld, kadeHearing, maraCrownbreaker, rookPermit, pipChapterFour, auntieOolWatch, rillBeacon, nimTaveTail, rillCometNews, ivoPaleCall, nimTaveCoreTagged, auntieOolRouteCall, pipComet, zekkCometClaims, nimTaveMawSighting, kadeTailCall, maraRivalHauler, maraTimeCall, maraHaulDone, rookCometPatent, brrkHaulLedger, zekkShares, pipThousandTons, ivoYardCall, pipFirstHull, ivoFirstHull, pipChapterFive, rillHaulSong, quillLab, tuesdayGarden, inkNursery, prismVault, quillDistress, pipFarwatch, quillGlassCall, quillGlassAfter, pipGlassmother, quillVaultCall, pipVaultHeart, pipChapterSix, pipGlintback, pipPebbleMites, pipFalseMoon, quillFalseMoonCall, quillFalseMoonReport, zekkVoteCall, zekkCharterRing, ivoLongSlip, rookWarTable, sorrelCharter, kadeDen, brrkCapitalShares, vessGraveyard, maraWarOfClaims, pipChapterSevenOne, pipChapterSevenTwo, zekkSiegeCall, doryLanternRow, vargaTruceTable, pipRelayLog, warStandoffBrief, pipChapterSeven], buildings, recipes, drones, enemies, contracts, factions, fleet, languages, systems, tutorial, missions, supplies, newGame, portraits, scenarios, combat, expeditions, shipyard, species, fauna, vaults, monitors, pilot, randomEncounters, illustrations, hullArcs, hullTurning, sigils, ambience });
+  cached ??= loadContent({ resources, modules, hulls, sectors, dialogues: [brrk, pipNext, maraHail, maraJob, ivoHollow, ivoRegistered, ivoDroneBay, ivoDronesWorking, brrkEmber, tikkEmber, doryStranded, maraSeat, maraShipment, sorrelHarbour, vessBroker, kadeArmada, maraDriftLane, sorrelBooks, maraDriftHail, maraNoCaptain, maraPrize, kadeFirstCall, sorrelCredentials, kadeShareCall, kadeAfterBreaker, kadeBypassed, pipHandshake, sorrelHandshake, pipLicences, rookHelixGate, vargaCheckpoint, bandaCrownWatch, ivoOreCrown, achterbergSurvey, zekkArbiter, ivoKeplerCall, rookCall, bandaBought, pipSecondClaim, ivoSupplyCall, bandaSupplied, kadeCrownCall, kadeCrownbreaker, kadeAfterCrownbreaker, kadeClaimHeld, kadeHearing, maraCrownbreaker, rookPermit, pipChapterFour, auntieOolWatch, rillBeacon, nimTaveTail, rillCometNews, ivoPaleCall, nimTaveCoreTagged, auntieOolRouteCall, pipComet, zekkCometClaims, nimTaveMawSighting, kadeTailCall, maraRivalHauler, maraTimeCall, maraHaulDone, rookCometPatent, brrkHaulLedger, zekkShares, pipThousandTons, ivoYardCall, pipFirstHull, ivoFirstHull, pipChapterFive, rillHaulSong, quillLab, tuesdayGarden, inkNursery, prismVault, quillDistress, pipFarwatch, quillGlassCall, quillGlassAfter, pipGlassmother, quillVaultCall, pipVaultHeart, pipChapterSix, pipGlintback, pipPebbleMites, pipFalseMoon, quillFalseMoonCall, quillFalseMoonReport, zekkVoteCall, zekkCharterRing, ivoLongSlip, rookWarTable, sorrelCharter, kadeDen, brrkCapitalShares, vessGraveyard, maraWarOfClaims, pipChapterSevenOne, pipChapterSevenTwo, zekkSiegeCall, doryLanternRow, vargaTruceTable, pipRelayLog, warStandoffBrief, pipChapterSeven, ...CHAPTER_EIGHT], buildings, recipes, drones, enemies, contracts, factions, fleet, languages, systems, tutorial, missions, supplies, newGame, portraits, scenarios, combat, expeditions, shipyard, species, fauna, vaults, monitors, pilot, randomEncounters, illustrations, hullArcs, hullTurning, sigils, ambience });
   return cached;
 }

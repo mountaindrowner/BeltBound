@@ -47,15 +47,17 @@ const FIXTURE = {
     { id: 'crown-fight', slot: 'crown', requires: ['crown.by-fight'], text: 'Crown by fight.', voice: 'finale.mara-crown-fight' },
     { id: 'crown-hold', slot: 'crown', requires: ['crown.by-hold'], text: 'Crown by hold.', voice: 'finale.mara-crown-hold' },
     { id: 'crown-ceasefire', slot: 'crown', requires: ['crown.by-ceasefire'], text: 'Crown by ceasefire.', voice: 'finale.mara-crown-ceasefire' },
+    { id: 'ship-kept-sold', slot: 'first-ship', requires: ['yard.first-kept', 'yard.first-sold'], text: 'First ship kept, another sold.', voice: 'finale.mara-ship-kept-sold' },
     { id: 'ship-kept', slot: 'first-ship', requires: ['yard.first-kept'], text: 'First ship kept.', voice: 'finale.mara-ship-kept' },
     { id: 'ship-sold', slot: 'first-ship', requires: ['yard.first-sold'], text: 'First ship sold.', voice: 'finale.mara-ship-sold' },
     { id: 'glass-calmed', slot: 'glassmother', requires: ['glass.calmed'], text: 'Glassmother calmed.', voice: 'finale.mara-glass-calmed' },
     { id: 'glass-hunted', slot: 'glassmother', requires: ['glass.hunted'], text: 'Glassmother hunted.', voice: 'finale.mara-glass-hunted' },
-    { id: 'war-union-truce', slot: 'war', requires: ['pledge.union', 'siege.by-truce'], text: 'Union, truce.', voice: 'finale.mara-war-union-truce' },
     { id: 'war-union', slot: 'war', requires: ['pledge.union'], text: 'Union, any way.', voice: 'finale.mara-war-union' },
     { id: 'war-other', slot: 'war', unless: ['pledge.union'], text: 'Another side.', voice: 'finale.mara-war-other' },
-    { id: 'heart-calm-open', slot: 'heart', requires: ['guardian.calmed', 'affinity.opened'], text: 'Calmed, opened.', voice: 'finale.mara-heart-calm-open' },
+    { id: 'end-truce', slot: 'war-end', requires: ['siege.by-truce'], text: 'The line ended by truce.', voice: 'finale.mara-end-truce' },
+    { id: 'heart-calmed', slot: 'heart', requires: ['guardian.calmed'], text: 'Calmed.', voice: 'finale.mara-heart-calmed' },
     { id: 'heart-hunted', slot: 'heart', requires: ['guardian.hunted'], text: 'Hunted.', voice: 'finale.mara-heart-hunted' },
+    { id: 'affinity-opened', slot: 'affinity', requires: ['affinity.opened'], text: 'The relay read the ship.', voice: 'finale.mara-affinity-opened' },
     { id: 'ending-open', slot: 'ending', requires: ['ending.open'], text: 'Open ending.', voice: 'finale.mara-ending-open' },
     { id: 'ending-license', slot: 'ending', requires: ['ending.license'], text: 'Licence ending.', voice: 'finale.mara-ending-license' },
     { id: 'ending-seal', slot: 'ending', requires: ['ending.seal'], text: 'Seal ending.', voice: 'finale.mara-ending-seal' },
@@ -123,24 +125,35 @@ describe('retrospectiveLines', () => {
     const s = createNewGame(content);
     expect(ids(withFlags(s, []))).toEqual(['opening', 'war-other', 'closing']);
     expect(ids(withFlags(s, ['crown.by-fight', 'yard.first-sold', 'glass.hunted', 'pledge.helix', 'siege.by-fight', 'guardian.hunted', 'ending.seal']))).toEqual(['opening', 'crown-fight', 'ship-sold', 'glass-hunted', 'war-other', 'heart-hunted', 'ending-seal', 'closing']);
+    expect(ids(withFlags(s, ['crown.by-ceasefire', 'pledge.union', 'siege.by-truce', 'guardian.calmed', 'affinity.opened', 'ending.license']))).toEqual(['opening', 'crown-ceasefire', 'war-union', 'end-truce', 'heart-calmed', 'affinity-opened', 'ending-license', 'closing']);
+    expect(ids(withFlags(s, ['pledge.union', 'siege.by-sabotage', 'guardian.calmed', 'affinity.withheld', 'yard.first-kept']))).toEqual(['opening', 'ship-kept', 'war-union', 'heart-calmed', 'closing']);
     // The more specific line comes first in the file and wins; without its second flag, the general one plays.
-    expect(ids(withFlags(s, ['crown.by-ceasefire', 'pledge.union', 'siege.by-truce', 'guardian.calmed', 'affinity.opened', 'ending.license']))).toEqual(['opening', 'crown-ceasefire', 'war-union-truce', 'heart-calm-open', 'ending-license', 'closing']);
-    expect(ids(withFlags(s, ['pledge.union', 'siege.by-sabotage', 'guardian.calmed', 'affinity.withheld', 'yard.first-kept']))).toEqual(['opening', 'ship-kept', 'war-union', 'closing']);
+    expect(ids(withFlags(s, ['yard.first-kept', 'yard.first-sold']))).toEqual(['opening', 'ship-kept-sold', 'war-other', 'closing']);
   });
 
   it('gives each line its clip, finale.mara-<line id>', () => {
     for (const l of retrospectiveLines(finale, lateState())) expect(l.voice).toBe(`finale.mara-${l.id}`);
   });
 
-  it('is empty with the shipped (empty) file, and the scene still has its cards', () => {
+  it('ships the words pass\'s finale (M8-CAMPAIGN T6b): PIP over the rock, a sentence per ending, Mara\'s ten slots', () => {
     const shipped = loadFinale(JSON.parse(readFileSync('content/finale.json', 'utf8')), content);
-    expect(shipped.retrospective).toEqual([]);
+    expect(shipped.firstRock.pip).toEqual({ text: 'This is where you started. It is still yours.', voice: 'finale.pip-first-asteroid' });
+    expect(shipped.endings).toEqual({ open: "You opened the Reach. Everyone reads the Heart's record.", license: 'You put the Heart under a coalition charter.', seal: "You sealed the Heart's control layer and kept every gate open." });
+    // 23 lines: one opening and closing, and one line for each flag of every other slot.
+    expect(shipped.retrospective).toHaveLength(23);
+    for (const slot of RETRO_SLOTS) {
+      const lines = shipped.retrospective.filter((l) => l.slot === slot);
+      if (slot === 'opening' || slot === 'closing') expect(lines.map((l) => l.requires), slot).toEqual([[]]);
+      else expect(lines.map((l) => l.requires).sort(), slot).toEqual(SLOT_FLAGS[slot].map((f) => [f]).sort());
+    }
+    // A full save hears all ten slots; a save that set none of the flags hears the opening and closing only.
+    const full = ['crown.by-hold', 'yard.first-kept', 'glass.calmed', 'pledge.charter', 'siege.by-truce', 'guardian.calmed', 'affinity.opened', 'ending.license'];
+    expect(retrospectiveLines(shipped, withFlags(createNewGame(content), full)).map((l) => l.slot)).toEqual([...RETRO_SLOTS]);
+    expect(retrospectiveLines(shipped, withFlags(createNewGame(content), [])).map((l) => l.id)).toEqual(['opening', 'closing']);
     const view = finaleView(content, shipped, lateState());
-    expect(view.retrospective).toEqual([]);
-    expect(view.rock).not.toBeNull();
-    expect(view.ending).toBeNull();
+    expect(view.ending).toBe("You opened the Reach. Everyone reads the Heart's record.");
     expect(finaleFrame(startFinale(false), view).card).toBe('rock');
-    expect(finaleFrame(finaleSkip(startFinale(false)), view).hearMara).toBe(false);
+    expect(finaleFrame(finaleSkip(startFinale(false)), view).hearMara).toBe(true);
   });
 });
 
@@ -150,10 +163,12 @@ describe('content/finale.json loader', () => {
     expect(() => loadFinale(patch(copy) ?? copy, content)).toThrow(message);
   };
 
-  it('keeps the slots and flags of the plan table', () => {
-    expect(RETRO_SLOTS).toEqual(['opening', 'crown', 'first-ship', 'glassmother', 'war', 'heart', 'ending', 'closing']);
-    expect(SLOT_FLAGS.war).toContain('siege.by-truce');
-    expect(SLOT_FLAGS.heart).toEqual(['guardian.calmed', 'guardian.hunted', 'affinity.opened', 'affinity.withheld']);
+  it('keeps the slots and flags of the plan table, each combined slot split in two (M8-WORDS)', () => {
+    expect(RETRO_SLOTS).toEqual(['opening', 'crown', 'first-ship', 'glassmother', 'war', 'war-end', 'heart', 'affinity', 'ending', 'closing']);
+    expect(SLOT_FLAGS.war).toEqual(['pledge.union', 'pledge.helix', 'pledge.red-wake', 'pledge.charter']);
+    expect(SLOT_FLAGS['war-end']).toEqual(['siege.by-fight', 'siege.by-sabotage', 'siege.by-truce']);
+    expect(SLOT_FLAGS.heart).toEqual(['guardian.calmed', 'guardian.hunted']);
+    expect(SLOT_FLAGS.affinity).toEqual(['affinity.opened', 'affinity.withheld']);
   });
 
   it('refuses bad lines', () => {

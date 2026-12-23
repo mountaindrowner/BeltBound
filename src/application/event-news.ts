@@ -254,6 +254,44 @@ export const RELAY_CLUE = {
   delayMs: 40_000,
 } as const;
 /**
+ * Chapter 8 (M8-CAMPAIGN T6b; narrative/passes/2026-12-23-campaign-ch7-8-words.md, plan §1.4 and §1.5): PIP's three
+ * lines on the way to the Heart, each on an act every route passes exactly once, so each is told once a save. Nothing
+ * follows from any of them (no flag, no reward, no mechanic); all three go into the saved log, voiced.
+ * - `archive` (`pipnews.archive-register`): as 8.1's `archive` stage closes (Archivist-7 authenticates the register).
+ *   The seeding in plain words, and no ancestry word: the reveal point is 8.2's (`heart.provenance`).
+ * - `guardian` (`pipnews.heart-guardian`, M8-WORDS' GUARDIAN_NEWS): as 8.2's `guardian` stage closes, the same words on
+ *   the hunt and the calm route. Not a clue; it says only what happened.
+ * - `heart` (`pipnews.heart-record`, clue M8): after `dialogue.archivist.heart-record` closes for the first time (the
+ *   transmission 8.2's `stabilize` stage sends), so the clue follows the record it sums up. That conversation closes
+ *   once a save: once heard it replays as text from the log, never as a conversation.
+ */
+export const HEART_CLUES = {
+  archive: {
+    mission: 'mission.ch8.broken-gate',
+    stage: 'archive',
+    text: "Archive: register authenticated. Index plate four.\nThe Meridian ran a settlement programme. Numbered lines, each one a world they seeded and established.\nOne line still stops at candidate world…\nThe Archivist would not guess. I am not guessing either. I am, however, wondering.",
+    short: 'PIP: a settlement programme · logged',
+    delayMs: 4200,
+  },
+  guardian: {
+    mission: 'mission.ch8.heart-chamber',
+    stage: 'guardian',
+    text: "Guardian: quiet. Logged.\nOne thing. When we came into the chamber, it stopped. Every vane. One second, as the Glassmother did.\nI have the second on record. I do not have a reason.",
+    short: 'PIP: it stopped for us · logged',
+    delayMs: 8600,
+  },
+  heart: {
+    dialogue: 'dialogue.archivist.heart-record',
+    text: "Heart: stable. Records: open.\nFour sources, one account. The Meridian were human. Our home world was settled from outside; the origin is entered as Earth.\nThe records are consistent. Our previous chronology is not.\nI have kept the old chronology. Beside the new.",
+    short: 'PIP: four sources, one account · logged',
+    delayMs: 1200,
+  },
+} as const;
+/** The plan's names for the three (§5.1): ARCHIVE_CLUE, GUARDIAN_NEWS and HEART_CLUE. */
+export const ARCHIVE_CLUE = HEART_CLUES.archive;
+export const GUARDIAN_NEWS = HEART_CLUES.guardian;
+export const HEART_CLUE = HEART_CLUES.heart;
+/**
  * The Quor chord field (M7-ALIEN-01; narrative/passes/2026-12-07-quor-chord/words.md). PIP the first time the ship sits
  * in a node: the reading, then the reading again where a Quor would put a word. A bell struck is the instruments'
  * plain toast; the seam under the standing node is PIP's.
@@ -580,6 +618,13 @@ export class EventNews {
       out.push({ text: plainText(`${NACRE_CLUE.quill.speaker}: “${NACRE_CLUE.quill.text}”`), category: 'discovery', toast: true, ms: 8000, short: NACRE_CLUE.quill.short, icon: 'talk', delayMs: NACRE_CLUE.quill.delayMs });
     }
     if (stageDone(RELAY_CLUE)) out.push({ text: plainText(RELAY_CLUE.text), category: 'discovery', toast: true, ms: 8000, short: RELAY_CLUE.short, icon: 'scan', delayMs: RELAY_CLUE.delayMs, pip: true });
+    // Chapter 8 (M8-CAMPAIGN T6b): the Archive's register and the Guardian on their stages; the Heart's record after it closes.
+    for (const p of [ARCHIVE_CLUE, GUARDIAN_NEWS]) {
+      if (stageDone(p)) out.push({ text: plainText(p.text), category: 'discovery', toast: true, ms: 8000, short: p.short, icon: 'scan', delayMs: p.delayMs, pip: true });
+    }
+    if (events.some((e) => e.type === 'DialogueClosed' && e.dialogue === HEART_CLUE.dialogue) && this.before?.flags[`dialogue.done.${HEART_CLUE.dialogue}`] !== true) {
+      out.push({ text: plainText(HEART_CLUE.text), category: 'discovery', toast: true, ms: 8000, short: HEART_CLUE.short, icon: 'scan', delayMs: HEART_CLUE.delayMs, pip: true });
+    }
     this.before = state;
     return out;
   }

@@ -140,9 +140,11 @@ describe('the picker', () => {
     const after = 1000 + late.cooldownSeconds * SIM_HZ;
     expect(ambienceBlocker(content, docked(after), late, m, after)).toBe('recent');
     // Lines from elsewhere do not push it out; newer talk at the same place does (at most half the pool, at most RECENT_SIZE).
+    // The pool is the talk whose gates are open now: a line still waiting for its chapter is not counted (M8-CAMPAIGN T6b).
     for (let i = 0; i < RECENT_SIZE; i++) m = rememberHeard(m, `ambience.dock-nine.radio.test-${i}`, after);
     expect(ambienceBlocker(content, docked(after), late, m, after)).toBe('recent');
-    const talk = (content.ambience.byLocation.get(DOCK) ?? []).filter((e) => e.kind === 'overheard' && e.id !== late.id);
+    const talk = (content.ambience.byLocation.get(DOCK) ?? []).filter((e) => e.kind === 'overheard' && e.id !== late.id && ambienceGateOpen(content, docked(after), e));
+    expect((content.ambience.byLocation.get(DOCK) ?? []).some((e) => e.kind === 'overheard' && !ambienceGateOpen(content, docked(after), e))).toBe(true);
     const ring = Math.min(RECENT_SIZE, Math.floor((talk.length + 1) / 2));
     for (const e of talk.slice(0, ring - 1)) m = rememberHeard(m, e.id, after);
     expect(ambienceBlocker(content, docked(after), late, m, after)).toBe('recent');

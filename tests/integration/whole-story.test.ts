@@ -1,0 +1,284 @@
+import { readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import { finaleOpensOn, finaleReplayAvailable, finaleView, retrospectiveLines } from '../../src/application/finale.ts';
+import { encodeSave, SAVE_SCHEMA_VERSION } from '../../src/application/save-codec.ts';
+import { bundledContent } from '../../src/content/bundled.ts';
+import { bundledFinale } from '../../src/content/finale.ts';
+import { endingOf } from '../../src/domain/endings.ts';
+import type { GameEvent, GameState } from '../../src/domain/state.ts';
+import { assertInvariants, must, steps } from './helpers.ts';
+import {
+  act, at, buy, chosen, commission, CORE, debriefed, dock, DOCK_NINE, evacuated, expectCiviliansSafe, expectRelayRead, FUEL, go, HOLD, landmark, load, mustered,
+  PLATES, PLEDGE, powered, PROMISE, readComms, RING, run, scanLandmark, sell, SIEGE, SIEGE_M, soothe, stabilised, stageOf, started, talk, through, toward, V37, VOTE, voteHeard,
+} from './campaign-helpers.ts';
+
+/**
+ * The whole story's last two chapters in one save (M8-CAMPAIGN merge; docs/design/campaign-ch7-8-2026-12.md §5.1):
+ * the v37 save that closed chapter 6 at Farwatch, migrated to schema 38 by the normal load path, played through 7.1,
+ * 7.2, 7.3, 8.1, 8.2 and 8.3 to an ending and home to the finale, by commands and fixed ticks only (the conventions of
+ * campaign-helpers.ts: long hauls inside a sector put the ship at rest, the fight pilot repairs after a retreat, raiders
+ * are held off). The route: the charter pledge, Brrk's shares for a Mothership, the relay's log, the pods, the truce
+ * (chapter 7 without a shot); a Helix Bastion bought at the Ring for chapter 8's Guardian (the save's Jackal cannot
+ * calm it) and fitted from the Jackal's modules and two shops; Auntie Ool's relay rented; the Guardian calmed; the
+ * Heart stabilised; the council heard at Zekk's chair (his choice sends it); the licence (and, from the same moment,
+ * the open Reach).
+ *
+ * Every mission's credits arrive when it completes, the invariants hold at every chapter's turn, and the save
+ * round-trips after 7.3, after 8.2, at the decision and at the end. chapter7.test.ts, chapter8.test.ts and endings.test.ts cover the other routes.
+ */
+
+const content = bundledContent();
+const finale = bundledFinale(content);
+const GATE_M = 'mission.ch8.broken-gate';
+const HEART_M = 'mission.ch8.heart-chamber';
+const FUTURE_M = 'mission.ch8.future-of-the-reach';
+const BROKEN = 'sector.terminus.broken-gate';
+const ARCHIVE = 'sector.terminus.archive';
+const HEART = 'sector.terminus.heart-chamber';
+const RELIC_CORE = 'resource.relic-core';
+const MATRIX = 'resource.phase-matrix';
+const CIRCUIT = 'resource.circuit';
+const ION = 'module.weapon.ion-cannon-mk1';
+const AUTOCANNON = 'module.weapon.autocannon-mk1';
+const RAILGUN = 'module.weapon.railgun-mk1';
+const SINK = 'module.defence.thermal-sink';
+const SHIELD = 'module.defence.shield-booster';
+const ARMOUR = 'module.defence.armour-tile';
+const BASTION = 'hull.helix.bastion';
+
+/** Fit an owned, unfitted module of a kind to a slot of the flown ship (docked). */
+function install(s: GameState, slot: string, module: string): GameState {
+  const instance = Object.entries(s.modules).find(([i, d]) => d === module && !Object.values(s.fit).includes(i) && !s.hangar.some((h) => Object.values(h.fit).includes(i)))?.[0];
+  if (instance === undefined) throw new Error(`no spare ${module}`);
+  return must(content, s, { type: 'Install', slot, instance, expectedFitVersion: s.fitVersion });
+}
+
+/**
+ * Chapter 8's Guardian is balanced for a heavy hull (tests/unit/heart-guardian-fight.test.ts: a Specter); the save's
+ * Jackal cannot calm it. At the Charter Ring, after 7.3's pay: the Jackal's modules taken out, a Helix Bastion bought
+ * from the Ring's hangar and flown, and the calm fit put together from the Jackal's guns and defences, the save's spare
+ * ion cannon and the Ring's shop (an autocannon and a shield booster); the second ion cannon is Gatewatch's.
+ */
+function refitted(s0: GameState, events: GameEvent[]): GameState {
+  let s = s0;
+  expect(s.dockedAt).toBe(RING);
+  for (const slot of Object.keys(s.fit)) s = must(content, s, { type: 'Uninstall', slot, expectedFitVersion: s.fitVersion });
+  const bought = act(s, { type: 'BuyHull', hull: BASTION });
+  events.push(...bought.events);
+  s = bought.state;
+  const bastion = s.hangar.find((h) => h.hullId === BASTION)!;
+  s = must(content, s, { type: 'SwitchShip', ship: bastion.id });
+  expect(s.hullId).toBe(BASTION);
+  for (const m of [AUTOCANNON, SHIELD]) s = must(content, s, { type: 'BuyModule', module: m });
+  for (const [slot, m] of [['weapon-1', ION], ['weapon-3', AUTOCANNON], ['weapon-4', AUTOCANNON], ['utility-1', SINK], ['utility-2', SHIELD], ['utility-3', ARMOUR], ['utility-4', SHIELD]] as const) s = install(s, slot, m);
+  // The railgun stays in the hold's locker (owned, unfitted).
+  expect(Object.values(s.modules)).toContain(RAILGUN);
+  return s;
+}
+
+/** The credits a mission's rewards pay. */
+const pays = (mission: string): number => content.missions.get(mission)!.rewards.reduce((n, e) => n + (e.type === 'credits' ? e.amount : 0), 0);
+
+/** The step that completes a mission: it completes once, there, and its credits arrive with it. */
+function completes(s0: GameState, mission: string, step: (s: GameState, events: GameEvent[]) => GameState, events: GameEvent[], slack = 0): GameState {
+  const before = s0.credits;
+  const mine: GameEvent[] = [];
+  const s = step(s0, mine);
+  events.push(...mine);
+  expect(mine.filter((e) => e.type === 'MissionCompleted' && e.mission === mission), mission).toHaveLength(1);
+  expect(s.missions.completed).toContain(mission);
+  // What the step itself spent (7.2's commission buys the Ring's cutting laser and hires a captain) is added back, and
+  // what the commissioned capital's fleet order earned meanwhile (its sales) taken off.
+  const spent = mine.reduce((n, e) => n + (e.type === 'ModuleBought' || e.type === 'CaptainHired' ? e.credits : e.type === 'FleetSold' ? -e.credits : 0), 0);
+  expect(s.credits - before + spent, `${mission} pays`).toBeGreaterThanOrEqual(pays(mission) - slack);
+  expect(s.credits - before + spent, `${mission} pays`).toBeLessThanOrEqual(pays(mission));
+  assertInvariants(content, s);
+  return s;
+}
+
+/** The save holds it all. */
+function roundTrips(s: GameState): void {
+  expect(load(encodeSave(s, 7, 1_800_000_000_000, content))).toEqual(s);
+}
+
+/** Fuel cells topped up to ten at the docked station. */
+function fuelled(s: GameState): GameState {
+  const have = s.cargo[FUEL] ?? 0;
+  return have >= 10 ? s : buy(s, FUEL, 10 - have);
+}
+
+/** Chapter 7 on the charter route, without a shot: 7.1's pledge filed (its credits), 7.2 by Brrk's shares, 7.3 by the log, the pods and the truce. */
+function chapterSeven(events: GameEvent[]): GameState {
+  let s = voteHeard(events, started());
+  // 7.1: the charter pledge with Sorrel at the Ring, the chest's 40 plates sold there, the pledge filed with Zekk.
+  s = talk(s, PLEDGE.charter.contact, PLEDGE.charter.pledge, events);
+  expect(s.flags['pledge.charter']).toBe(true);
+  s = dock(s, RING);
+  s = sell(s, PLATES, 40, events);
+  expect(stageOf(s, VOTE)).toBe('charter');
+  s = completes(s, VOTE, (x, e) => steps(content, talk(x, 'contact.zekk-charter', ['file', 'bye'], e), HOLD, 1, e), events);
+  s = readComms(s);
+  // 7.2: a Mothership, twelve shares bought from Brrk; a fleet order.
+  s = chosen(s, 'mothership');
+  s = steps(content, talk(s, 'contact.brrk-shares', ['buy', 'bye'], events), HOLD, 1, events);
+  s = completes(s, PROMISE, (x, e) => commission(x, e), events);
+  s = readComms(s);
+  // 7.3: the free captains mustered; the relay's log salvaged; the pods flown in; the truce at Varga's table.
+  s = mustered(s, 'charter', events);
+  const drive = landmark(SIEGE, 'landmark.siege-line.relay-log');
+  const salvage = act(at(s, drive.x, drive.y + 60), { type: 'Salvage', landmark: drive.id });
+  events.push(...salvage.events);
+  s = expectRelayRead(steps(content, salvage.state, HOLD, 1, events), events, 'log');
+  s = expectCiviliansSafe(evacuated(s, events), 'charter', events, 'evacuate');
+  s = dock(s);
+  s = sell(buy(s, CORE, 6), CORE, 6, events);
+  s = steps(content, talk(s, 'contact.varga-truce', ['enter', 'bye'], events), HOLD, 1, events);
+  // The debrief checks 7.3's contract (30,000 Cr, the Terminus lane, the late shipyards), the invariants and a round trip.
+  s = debriefed(s, 'truce', events);
+  expect(s.missions.completed).toEqual(expect.arrayContaining([VOTE, PROMISE, SIEGE_M]));
+  return s;
+}
+
+/** 8.1 the rent way: Gatewatch, the masts, Rill's beacons, the register, the parts, Auntie Ool's relay, the ring. */
+function brokenGate(s0: GameState, events: GameEvent[]): GameState {
+  // 7.3's completion opens the lane and starts 8.1: Auntie Ool's call.
+  let s = steps(content, s0, HOLD, 2, events);
+  expect(stageOf(s, GATE_M)).toBe('arrive');
+  s = readComms(s, { 'dialogue.auntie-ool.gatewatch-call': ['why', 'ok'] });
+  s = refitted(fuelled(dock(s, RING)), events);
+  s = go(s, BROKEN, events);
+  s = dock(s);
+  expect(stageOf(s, GATE_M)).toBe('survey');
+  s = buy(fuelled(s), CIRCUIT, 6);
+  for (const m of ['mast-north', 'mast-east', 'mast-south']) s = scanLandmark(s, `landmark.broken-gate.${m}`);
+  s = run(talk(s, 'contact.rill-gate', ['give', 'bye'], events), 2, () => HOLD, () => false, events);
+  expect(stageOf(s, GATE_M)).toBe('archive');
+  s = go(s, ARCHIVE, events);
+  s = run(talk(s, 'contact.archivist-7', ['register', 'ok'], events), 2, () => HOLD, () => false, events);
+  expect(s.flags['archive.authenticated']).toBe(true);
+  expect(stageOf(s, GATE_M)).toBe('supplies');
+  s = dock(go(s, BROKEN, events));
+  s = run(buy(buy(s, RELIC_CORE, 3), MATRIX, 2), 2, () => HOLD, () => false, events);
+  expect(stageOf(s, GATE_M)).toBe('relay');
+  const credits = s.credits;
+  s = run(talk(s, 'contact.auntie-ool-gate', ['rent', 'bye'], events), 2, () => HOLD, () => false, events);
+  expect(s.credits).toBe(credits - 12_000);
+  expect(stageOf(s, GATE_M)).toBe('gate');
+  const ring = landmark(BROKEN, 'landmark.broken-gate.ring');
+  s = completes(s, GATE_M, (x, e) => run(at(x, ring.x - 700, ring.y), 60 * 30, (y) => toward(y, ring.x, ring.y), (y) => y.missions.completed.includes(GATE_M), e), events);
+  expect(s.flags['unlock.heart-chamber']).toBe(true);
+  expect(Object.values(s.modules)).toContain('module.mining.exotic-cutter');
+  expect(stageOf(s, HEART_M)).toBe('power');
+  return readComms(s, { 'dialogue.prism-under-rain.heart-call': ['what', 'ok'] });
+}
+
+/** 8.2 the calm way: the consoles in glyph order, the Guardian calmed, the Archive's caches, the Heart stabilised; the record read. */
+function heartChamber(s0: GameState, events: GameEvent[]): GameState {
+  // The second ion cannon of the calm fit, from Gatewatch's shop.
+  let s = fuelled(dock(s0));
+  s = install(must(content, s, { type: 'BuyModule', module: ION }), 'weapon-2', ION);
+  expect(Object.values(s.fit).map((i) => s.modules[i]).sort()).toEqual([AUTOCANNON, AUTOCANNON, ION, ION, ARMOUR, SHIELD, SHIELD, SINK].sort());
+  s = through(s, 'gate.broken.heart', events);
+  s = talk(s, 'contact.prism-heart', ['guardian', 'bye'], events);
+  s = powered(s, events);
+  expect(stageOf(s, HEART_M)).toBe('guardian');
+  const fight: GameEvent[] = [];
+  s = soothe(s, fight);
+  events.push(...fight);
+  expect(fight).toContainEqual(expect.objectContaining({ type: 'EncounterResolved', encounter: 'encounter.heart-guardian', outcome: 'pacified' }));
+  expect(fight.filter((e) => e.type === 'LimbBroken')).toHaveLength(0);
+  s = run(s, 2, () => HOLD, () => false, events);
+  for (const f of ['guardian.calmed', 'guardian.over']) expect(s.flags[f], f).toBe(true);
+  // The stabilise phase needs two phase matrices aboard: the calm's own reward (the Guardian's `pacify.reward`, three)
+  // covers it, so the supply stage closes at once and no Archive cache is needed (chapter8.test.ts takes the caches).
+  expect(s.cargo[MATRIX]).toBe(3);
+  expect(stageOf(s, HEART_M)).toBe('stabilize');
+  const matrices = s.cargo[MATRIX]!;
+  s = completes(s, HEART_M, (x, e) => stabilised(x, e), events);
+  expect(s.flags['heart.provenance']).toBe(true);
+  expect(s.cargo[MATRIX] ?? 0).toBe(matrices - 2);
+  expect(stageOf(s, FUTURE_M)).toBe('council');
+  return readComms(s, { 'dialogue.archivist.heart-record': ['listen', 'listen', 'listen', 'listen', 'listen', 'earth', 'ok'] });
+}
+
+/** 8.3 to the decision: the council heard at Zekk's chair (his choice sends it), then Archivist-7 at the Heart. */
+function council(s0: GameState, events: GameEvent[]): GameState {
+  let s = dock(go(s0, SIEGE, events), RING);
+  s = fuelled(s);
+  s = talk(s, 'contact.zekk-charter', ['hear'], events);
+  expect(s.comms).toContain('dialogue.reach.council');
+  s = run(readComms(s), 2, () => HOLD, () => false, events);
+  expect(s.flags['reach.council-heard']).toBe(true);
+  expect(stageOf(s, FUTURE_M)).toBe('decide');
+  // Zekk again: the council once more, as often as asked (`again` is repeatable), and nothing else changes.
+  const again = readComms(talk(s, 'contact.zekk-charter', ['again'], events));
+  expect(again.flags).toEqual(s.flags);
+  expect(again.credits).toBe(s.credits);
+  return go(s, HEART, events);
+}
+
+/** The decision with Archivist-7 under the charter pledge, then home to Dock Nine: 8.3 complete, the finale. */
+function endsWith(s0: GameState, ending: 'open' | 'license' | 'seal', events: GameEvent[]): GameState {
+  let s = talk(s0, 'contact.archivist-7-heart', ['pip', ending, 'ok'], events);
+  s = run(s, 2, () => HOLD, () => false, events);
+  expect(endingOf(s)).toBe(ending);
+  expect(Object.keys(s.flags).filter((k) => k.startsWith('ending.'))).toEqual([`ending.${ending}`]);
+  expect(stageOf(s, FUTURE_M)).toBe('return');
+  s = readComms(s);
+  // Home: lanes to Anchor, fuel bought on the way at the Ring.
+  s = fuelled(dock(go(s, SIEGE, events), RING));
+  s = readComms(go(s, DOCK_NINE, events));
+  const home: GameEvent[] = [];
+  s = completes(s, FUTURE_M, (x, e) => steps(content, dock(x, undefined, e), HOLD, 2, e), home, 1000);
+  events.push(...home);
+  expect(finaleOpensOn(home)).toBe(true);
+  expect(finaleReplayAvailable(s)).toBe(true);
+  return s;
+}
+
+describe('the whole story: the chapter six save through chapters 7 and 8 to an ending', () => {
+  it('v37 save (schema 38 on load) -> 7.1 -> 7.2 -> 7.3 -> 8.1 -> 8.2 -> 8.3 -> the licence and home: the finale reads that ending; the open Reach from the same decision', { timeout: 180_000 }, () => {
+    const loaded = load(readFileSync(V37, 'utf8').trim());
+    expect(JSON.parse(readFileSync(V37, 'utf8')).schemaVersion).toBe(37);
+    expect(loaded.schemaVersion).toBe(SAVE_SCHEMA_VERSION);
+    expect(SAVE_SCHEMA_VERSION).toBe(38);
+    assertInvariants(content, loaded);
+
+    const events: GameEvent[] = [];
+    let s = chapterSeven(events);
+    // No shot from the vote to the debrief.
+    const shots = ['ShotLanded', 'ShotMissed', 'HostileHit', 'ShipHit', 'EnemySpawned', 'EnemyDestroyed', 'EncounterEngaged', 'MissileLaunched', 'VolleyFired', 'WingShipLost'];
+    expect(events.filter((e) => shots.includes(e.type))).toEqual([]);
+    roundTrips(s);
+
+    s = brokenGate(s, events);
+    s = heartChamber(s, events);
+    roundTrips(s);
+    s = council(s, events);
+    roundTrips(s);
+    const atDecision = s;
+
+    s = endsWith(atDecision, 'license', events);
+    // The licence raises the pledged side's standing (the charter's Freeport Compact).
+    expect(s.reputation['faction.freeport-compact'] ?? 0).toBeGreaterThanOrEqual(10);
+    const view = finaleView(content, finale, s);
+    expect(view.ending).toBe(finale.endings.license);
+    expect(view.title).toBe(content.missions.get(FUTURE_M)!.title);
+    // The retrospective tells this save's story: the charter pledge, the truce, the calmed Guardian, the licence.
+    const lines = retrospectiveLines(finale, s);
+    const requires = (slot: string): readonly string[] => finale.retrospective.find((l) => l.id === lines.find((x) => x.slot === slot)!.id)!.requires;
+    expect(requires('war')).toContain('pledge.charter');
+    expect(requires('war-end')).toContain('siege.by-truce');
+    expect(requires('ending')).toContain('ending.license');
+    expect(requires('heart').join()).toMatch(/calmed/);
+    // Every mission of chapters 7 and 8 completed exactly once, in order.
+    const done = events.flatMap((e) => (e.type === 'MissionCompleted' ? [e.mission] : []));
+    expect(done).toEqual([VOTE, PROMISE, SIEGE_M, GATE_M, HEART_M, FUTURE_M]);
+    roundTrips(s);
+
+    // The same decision taken the other way: the open Reach, home, its own finale words.
+    const open = endsWith(atDecision, 'open', []);
+    expect(finaleView(content, finale, open).ending).toBe(finale.endings.open);
+    assertInvariants(content, open);
+  });
+});

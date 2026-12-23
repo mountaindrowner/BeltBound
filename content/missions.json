@@ -1352,6 +1352,213 @@
         { "type": "transmission", "dialogue": "dialogue.pip.chapter-seven" }
       ],
       "rewardText": "30,000 Cr, the final gate's coordinates (Terminus) and the late shipyards' capitals at the Charter Ring"
+    },
+    {
+      "id": "mission.ch8.broken-gate",
+      "chapter": 8,
+      "code": "8.1",
+      "title": "The Broken Gate",
+      "giver": "Auntie Ool",
+      "summary": "Past the Siege Line, the last Meridian gate is dead. The Choir has camped beside it at Gatewatch and called you in. Survey the ring's masts, relight Rill's beacons, ask the Archive what it holds, gather the ring's power and wake the gate.",
+      "primary": true,
+      "start": "auto",
+      "requires": { "missions": ["mission.ch7.siege-line"], "flags": ["unlock.terminus"] },
+      "minutes": [35, 55],
+      "startEffects": [
+        { "type": "blueprint", "plan": "plan.building.gate-relay" },
+        { "type": "blueprint", "plan": "plan.recipe.phase-matrix" },
+        { "type": "transmission", "dialogue": "dialogue.auntie-ool.gatewatch-call" }
+      ],
+      "stages": [
+        {
+          "id": "arrive",
+          "text": "Reach Gatewatch",
+          "objectives": [
+            { "id": "dock", "kind": "dock", "station": "station.terminus.gatewatch", "text": "Dock at Gatewatch (Terminus: the lane east of the Siege Line, or the Silent Vault's)", "short": "Dock at Gatewatch" }
+          ]
+        },
+        {
+          "id": "survey",
+          "text": "Survey the dead ring",
+          "objectives": [
+            { "id": "mast-north", "kind": "flag", "key": "scanned.landmark.broken-gate.mast-north", "text": "Deep scan the ring's north mast", "short": "Scan the north mast" },
+            { "id": "mast-east", "kind": "flag", "key": "scanned.landmark.broken-gate.mast-east", "text": "Deep scan the ring's east mast", "short": "Scan the east mast" },
+            { "id": "mast-south", "kind": "flag", "key": "scanned.landmark.broken-gate.mast-south", "text": "Deep scan the ring's south mast", "short": "Scan the south mast" },
+            { "id": "beacons", "kind": "flag", "key": "gate.beacons-lit", "at": "contact.rill-gate", "text": "Relight Rill's beacon chain (she needs 6 circuits; Gatewatch sells them)", "short": "Relight the beacons" }
+          ]
+        },
+        {
+          "id": "archive",
+          "text": "Ask the Archive",
+          "objectives": [
+            { "id": "authenticate", "kind": "flag", "key": "archive.authenticated", "at": "contact.archivist-7", "text": "Ask Archivist-7 to authenticate the settlement register (the Archive, north)", "short": "Ask the Archive" }
+          ]
+        },
+        {
+          "id": "supplies",
+          "text": "Gather the ring's power",
+          "objectives": [
+            { "id": "relic-cores", "kind": "carry", "resource": "resource.relic-core", "units": 3, "text": "Carry 3 relic cores (Gatewatch sells them; an advanced lab makes them)", "short": "Carry 3 relic cores" },
+            { "id": "phase-matrices", "kind": "carry", "resource": "resource.phase-matrix", "units": 2, "text": "Carry 2 phase matrices (Gatewatch sells them; a lab makes them)", "short": "Carry 2 phase matrices" },
+            { "id": "cache-east", "kind": "salvage", "landmark": "landmark.archive.cache-east", "optional": true, "text": "Salvage the Archive's east cache: relic cores and a phase matrix", "short": "Salvage the east cache" },
+            { "id": "cache-west", "kind": "salvage", "landmark": "landmark.archive.cache-west", "optional": true, "text": "Salvage the Archive's west cache: relic cores and a phase matrix", "short": "Salvage the west cache" }
+          ]
+        },
+        {
+          "id": "relay",
+          "text": "Power the ring",
+          "routes": [
+            { "id": "build", "text": "Build a gate relay on one of your claims", "short": "Build", "effects": [] },
+            { "id": "rent", "text": "Rent the Choir's relay from Auntie Ool (12,000 Cr)", "short": "Rent", "effects": [] }
+          ],
+          "objectives": [
+            { "id": "build", "kind": "build", "building": "building.industry.gate-relay", "count": 1, "route": "build", "text": "Build a gate relay on any claim you own (3 relic cores, 2 phase matrices)", "short": "Build a gate relay" },
+            { "id": "rent", "kind": "flag", "key": "relay.rented", "at": "contact.auntie-ool-gate", "route": "rent", "text": "Rent the Choir's relay from Auntie Ool at Gatewatch", "short": "Rent from Auntie Ool" }
+          ]
+        },
+        {
+          "id": "gate",
+          "text": "Open the Broken Gate",
+          "objectives": [
+            { "id": "reach", "kind": "reach", "sector": "sector.terminus.broken-gate", "x": 5200, "y": 0, "radius": 300, "text": "Fly into the middle of the ring (east of Gatewatch)", "short": "Fly into the ring" }
+          ],
+          "effects": [
+            { "type": "flag", "key": "unlock.heart-chamber" },
+            { "type": "transmission", "dialogue": "dialogue.pip.ring-alive" }
+          ]
+        }
+      ],
+      "rewards": [
+        { "type": "credits", "amount": 25000 },
+        { "type": "giveModule", "module": "module.mining.exotic-cutter" },
+        { "type": "transmission", "dialogue": "dialogue.pip.chapter-eight-one" }
+      ],
+      "rewardText": "25,000 Cr and an exotic cutter, made for the Heart's rock"
+    },
+    {
+      "id": "mission.ch8.heart-chamber",
+      "chapter": 8,
+      "code": "8.2",
+      "title": "The Heart Chamber",
+      "giver": "Prism-Under-Rain",
+      "summary": "Behind the ring is the room built to hold the Meridian's machines still. Its consoles are dark, its arcs are loose, and something at its centre is asleep. Restore power, meet the Guardian and stabilise the Heart. Prism-Under-Rain is already there, listening.",
+      "primary": true,
+      "start": "auto",
+      "requires": { "missions": ["mission.ch8.broken-gate"], "flags": [] },
+      "minutes": [30, 50],
+      "startEffects": [
+        { "type": "vault", "vault": "vault.terminus.heart", "action": "arm" },
+        { "type": "flag", "key": "terminus.prism" },
+        { "type": "transmission", "dialogue": "dialogue.prism-under-rain.heart-call" }
+      ],
+      "stages": [
+        {
+          "id": "power",
+          "text": "Restore power to the Heart",
+          "objectives": [
+            { "id": "consoles", "kind": "vault", "vault": "vault.terminus.heart", "text": "Power the three stabiliser consoles in their glyph order (scan reads it; mind the arcs)", "short": "Power the consoles" }
+          ],
+          "effects": [
+            { "type": "encounter", "id": "encounter.heart-guardian", "enemy": "enemy.meridian.guardian", "sector": "sector.terminus.heart-chamber", "x": 0, "y": 0, "radius": 1400, "hullPermille": 1000 },
+            { "type": "flag", "key": "heart.powered" }
+          ]
+        },
+        {
+          "id": "guardian",
+          "text": "Meet the Guardian",
+          "routes": [
+            { "id": "hunt", "text": "Hunt: break its vanes, then beat it", "short": "Hunt", "effects": [{ "type": "flag", "key": "guardian.hunted" }] },
+            { "id": "calm", "text": "Calm: silence the emitters, ring its nodules", "short": "Calm", "effects": [{ "type": "flag", "key": "guardian.calmed" }] }
+          ],
+          "objectives": [
+            { "id": "vanes", "kind": "limbs", "encounter": "encounter.heart-guardian", "count": 4, "route": "hunt", "text": "Break the Guardian's four vanes: they guard its core while one stands", "short": "Break its vanes" },
+            { "id": "win", "kind": "encounter", "encounter": "encounter.heart-guardian", "outcome": "won", "route": "hunt", "text": "Beat the Guardian through its three phases: Warden, Ward, Unbound", "short": "Beat the Guardian" },
+            { "id": "emitters", "kind": "beacons", "encounter": "encounter.heart-guardian", "count": 3, "route": "calm", "text": "Knock out the three emitters round the chamber (ion fire keeps them dark)", "short": "Silence the emitters" },
+            { "id": "nodules", "kind": "nodules", "encounter": "encounter.heart-guardian", "count": 4, "route": "calm", "text": "SCAN its four nodules while it rings (they answer only then)", "short": "Scan its nodules" },
+            { "id": "pacified", "kind": "encounter", "encounter": "encounter.heart-guardian", "outcome": "pacified", "route": "calm", "text": "Let it quiet", "short": "Let it quiet" }
+          ],
+          "effects": [
+            { "type": "flag", "key": "guardian.over" }
+          ]
+        },
+        {
+          "id": "supply",
+          "text": "Stabilise the Heart",
+          "objectives": [
+            { "id": "bring", "kind": "carry", "resource": "resource.phase-matrix", "units": 2, "text": "Carry 2 phase matrices", "short": "Carry 2 phase matrices" }
+          ]
+        },
+        {
+          "id": "stabilize",
+          "text": "Stabilise the Heart",
+          "objectives": [
+            { "id": "matrices", "kind": "carry", "resource": "resource.phase-matrix", "units": 2, "text": "Carry 2 phase matrices", "short": "Carry 2 phase matrices" },
+            { "id": "core", "kind": "reach", "sector": "sector.terminus.heart-chamber", "x": 0, "y": 0, "radius": 160, "text": "Bring them to the Heart's core, in the middle of the chamber", "short": "Reach the core" }
+          ],
+          "effects": [
+            { "type": "flag", "key": "heart.provenance" },
+            { "type": "takeCargo", "resource": "resource.phase-matrix", "units": 2 },
+            { "type": "transmission", "dialogue": "dialogue.archivist.heart-record" }
+          ]
+        }
+      ],
+      "rewards": [
+        { "type": "credits", "amount": 35000 },
+        { "type": "flag", "key": "heart.recovery-plan" },
+        { "type": "transmission", "dialogue": "dialogue.pip.chapter-eight-two" }
+      ],
+      "rewardText": "35,000 Cr and the Heart's recovery plan: what happens to it is yours to decide"
+    },
+    {
+      "id": "mission.ch8.future-of-the-reach",
+      "chapter": 8,
+      "code": "8.3",
+      "title": "The Future of the Reach",
+      "giver": "Zekk-of-Nine",
+      "summary": "The Heart is stable and its record is open. The sides are back at the Charter Ring, round the table where the war began, and each wants the Heart run its way. Hear the council. Then decide at the Heart, and go home.",
+      "primary": true,
+      "start": "auto",
+      "requires": { "missions": ["mission.ch8.heart-chamber"], "flags": [] },
+      "minutes": [10, 20],
+      "startEffects": [],
+      "stages": [
+        {
+          "id": "council",
+          "text": "Hear the council",
+          "objectives": [
+            { "id": "hear", "kind": "flag", "key": "reach.council-heard", "at": "contact.zekk-charter", "text": "Hear the council at Zekk-of-Nine's chair (Charter Ring)", "short": "Hear the council" }
+          ]
+        },
+        {
+          "id": "decide",
+          "text": "Decide at the Heart",
+          "routes": [
+            { "id": "open", "text": "Open it: everyone reads it", "short": "Open", "effects": [{ "type": "transmission", "dialogue": "dialogue.pip.ending-open" }] },
+            { "id": "license", "text": "License it to a coalition, under charter", "short": "License", "effects": [{ "type": "transmission", "dialogue": "dialogue.pip.ending-license" }] },
+            { "id": "seal", "text": "Seal the control layer; keep the gates", "short": "Seal", "effects": [{ "type": "transmission", "dialogue": "dialogue.pip.ending-seal" }] }
+          ],
+          "objectives": [
+            { "id": "open", "kind": "flag", "key": "ending.open", "at": "contact.archivist-7-heart", "route": "open", "text": "Decide at the Heart, with Archivist-7 and PIP (Heart Chamber)", "short": "Decide at the Heart" },
+            { "id": "license", "kind": "flag", "key": "ending.license", "at": "contact.archivist-7-heart", "route": "license", "text": "Decide at the Heart, with Archivist-7 and PIP (Heart Chamber)", "short": "Decide at the Heart" },
+            { "id": "seal", "kind": "flag", "key": "ending.seal", "at": "contact.archivist-7-heart", "route": "seal", "text": "Decide at the Heart, with Archivist-7 and PIP (Heart Chamber)", "short": "Decide at the Heart" }
+          ]
+        },
+        {
+          "id": "return",
+          "text": "Go home",
+          "objectives": [
+            { "id": "dock", "kind": "dock", "station": "station.anchor.dock-nine", "text": "Dock at Dock Nine", "short": "Dock at Dock Nine" }
+          ]
+        }
+      ],
+      "rewards": [
+        { "type": "credits", "amount": 20000 },
+        { "type": "blueprint", "plan": "plan.hull.union.worldbreaker" },
+        { "type": "blueprint", "plan": "plan.hull.meridian.meridian-one" },
+        { "type": "flag", "key": "charter.endgame" },
+        { "type": "claimSlots", "slots": 3 }
+      ],
+      "rewardText": "20,000 Cr, the Worldbreaker and Meridian One plans and the endgame charter"
     }
   ]
 }

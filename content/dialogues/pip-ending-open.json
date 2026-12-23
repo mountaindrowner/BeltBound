@@ -1,0 +1,15 @@
+{
+  "id": "dialogue.pip.ending-open",
+  "start": "note",
+  "nodes": {
+    "note": {
+      "voice": ["pip-ending-open.note", "pip-ending-open.note.p2"],
+      "speaker": "PIP",
+      "expression": "neutral",
+      "text": "Opened. The Heart's lanes are public, and its record is being read aloud on every open channel. Badly, in places.\nStation prices are coming down. More traffic, more calls for help, more salvage.\nNobody answers for what the Heart does next. Director Rook has said so, on the record.\n\nDock Nine, when you are ready. Someone is waiting.",
+      "choices": [
+        { "id": "ok", "text": "Take me home, PIP.", "next": null, "effects": [] }
+      ]
+    }
+  }
+}

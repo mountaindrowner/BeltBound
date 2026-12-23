@@ -100,10 +100,15 @@ describe('Red Meridian: the system, its sectors and gates', () => {
     // The campaign that plays there goes with it (M8-CAMPAIGN-CH7): chapter 7's missions, the dialogues its contacts and
     // missions open, its allied wings and the Red Meridian ambience.
     const placed = new Set((raw.sectors as { sectors: { id: string; contacts: { dialogue: string }[] }[] }).sectors.filter((x) => SECTORS.includes(x.id)).flatMap((x) => x.contacts.map((c) => c.dialogue)));
-    const missions = JSON.parse(JSON.stringify(raw.missions)) as { missions: { id: string; chapter: number }[] };
+    const missions = JSON.parse(JSON.stringify(raw.missions)) as { missions: { id: string; chapter: number; requires: { missions: string[] }; stages: { objectives: { at?: string | null }[] }[] }[] };
     const ch7 = missions.missions.filter((m) => m.chapter === 7);
     for (const m of ch7) for (const d of JSON.stringify(m).match(/dialogue\.[a-z0-9.-]+/g) ?? []) placed.add(d);
     missions.missions = missions.missions.filter((m) => m.chapter !== 7);
+    // Chapter 8 (Terminus) stays, without what it needs of Red Meridian (the M8-CAMPAIGN merge): 8.1's need for 7.3
+    // (back to 6.3, the other way into Terminus) and the council objective's place at Zekk's chair.
+    const gate = missions.missions.find((m) => m.id === 'mission.ch8.broken-gate')!;
+    gate.requires.missions = ['mission.ch6.silent-vault'];
+    for (const m of missions.missions) for (const st of m.stages) for (const o of st.objectives) if (o.at === 'contact.zekk-charter') o.at = null;
     const dialogues = (raw.dialogues as { id: string }[]).filter((d) => !placed.has(d.id));
     const expeditions = { ...(raw.expeditions as object), wings: [] };
     const ambience = JSON.parse(JSON.stringify(raw.ambience)) as { entries: { location: string }[]; sounds: { sector: string }[]; radioPace: { sector: string }[] };

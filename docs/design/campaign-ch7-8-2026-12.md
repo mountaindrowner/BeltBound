@@ -994,6 +994,26 @@ voice cast entry "Archivist-7" (T6, with the voice card approved first).
 - With both systems built no system is left without sectors, so the dormant-band test in
   `tests/integration/chapter5-mechanics.test.ts` adds a made-up unbuilt system of its own.
 
+**What the T6a and T6b merge did (M8-CAMPAIGN merge, 2026-12-23; DECISIONS 2026-12-23 "M8-CAMPAIGN merge"):** both
+halves of T6 are in, as built (T6a: chapter 7, DECISIONS "M8-CAMPAIGN-CH7"; T6b: chapter 8, the endings and the
+finale's words, DECISIONS "M8-CAMPAIGN T6b" C1-C21), and the seams between them are closed:
+
+- `mission.ch8.broken-gate` requires `mission.ch7.siege-line` and `unlock.terminus` (T6b's stand-in, the Silent Vault,
+  is gone); 8.3's council objective is `at: contact.zekk-charter`.
+- `dialogue.zekk.charter-ring`: `council/hear` and `council-done/again` send `transmission dialogue.reach.council`;
+  `again` is `repeatable`. The loader's rule for repeatable choices now also allows `transmission` (it only queues a
+  conversation, never twice at once), beside flags, wings and convoys.
+- Spoiler gates: one reveal-point table, `{ M7: relay.read, 7.3 relay, 7.5 }` and `{ M8: heart.provenance, 8.2
+  stabilize, 8.5 }`; Earth, ancestry, "second humanity", "original homeworld" and "Meridian were human" are M8 terms;
+  `pipnews.heart-record` reads at 8.5; a mission that starts after a point (8.3) reads at it; a mission's reward text
+  reads at its start (it shows in the Journal from there).
+- Content counts are the true combined values (ambience after Nacre: 41 chapter 7 + 33 chapter 8 entries; contract
+  templates with `requires`: two Red Meridian boards and two seal surveys; buildings: the command centre's 6 points and
+  the gate relay's travel perk; PIP news lines: M7 and chapter 8's three).
+- `tests/integration/whole-story.test.ts` plays the v37 chapter six save (schema 38 on load) through 7.1-8.3 to the
+  licence and the open Reach and home to the finale by commands; `tests/integration/campaign-helpers.ts` holds the
+  drivers it shares with `chapter7.test.ts` and `chapter8.test.ts`.
+
 ### 5.2 How the ids were checked against the real formats
 
 - **Id patterns** (`id(prefix)` = `^prefix\.[a-z0-9]+([.-][a-z0-9]+)*$`) hold for every id above, including the new

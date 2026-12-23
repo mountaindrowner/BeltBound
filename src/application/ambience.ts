@@ -78,16 +78,17 @@ export function ambienceBlocker(content: Content, state: GameState, entry: Ambie
   if (entry.oncePerVisit && memory.visitHeard.includes(entry.id)) return 'visit';
   const last = memory.heard[entry.id];
   if (last !== undefined && tick - last < entry.cooldownSeconds * SIM_HZ) return 'cooldown';
-  if (entry.cooldownSeconds > 0 && recentlyHeard(content, entry, memory)) return 'recent';
+  if (entry.cooldownSeconds > 0 && recentlyHeard(content, state, entry, memory)) return 'recent';
   return null;
 }
 
 /**
  * Among the last few heard of its place and kind: at most RECENT_SIZE, and at most half of that pool, so a small pool
- * (five radio lines) still rotates instead of ringing itself silent.
+ * (five radio lines) still rotates instead of ringing itself silent. The pool is what its gates let through now: a
+ * line waiting for a later chapter (M8-CAMPAIGN's epilogue at Dock Nine) does not make today's lines rotate slower.
  */
-function recentlyHeard(content: Content, entry: AmbienceEntryDef, memory: AmbienceMemory): boolean {
-  const siblings = new Set((content.ambience.byLocation.get(entry.location) ?? []).filter((e) => e.kind === entry.kind).map((e) => e.id));
+function recentlyHeard(content: Content, state: GameState, entry: AmbienceEntryDef, memory: AmbienceMemory): boolean {
+  const siblings = new Set((content.ambience.byLocation.get(entry.location) ?? []).filter((e) => e.kind === entry.kind && ambienceGateOpen(content, state, e)).map((e) => e.id));
   const limit = Math.min(RECENT_SIZE, Math.floor(siblings.size / 2));
   return limit > 0 && memory.recent.filter((id) => siblings.has(id)).slice(-limit).includes(entry.id);
 }

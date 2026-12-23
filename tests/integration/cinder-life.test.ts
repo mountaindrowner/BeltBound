@@ -30,7 +30,9 @@ const fresh = (): GameState => must(content, openWorld(createNewGame(content)), 
 const withDone = (s: GameState, ids: readonly string[]): GameState => ({ ...s, missions: { ...s.missions, active: Object.fromEntries(Object.entries(s.missions.active).filter(([id]) => !ids.includes(id))), completed: [...s.missions.completed, ...ids] } });
 const CH2 = ['mission.ch1.broken-contract', 'mission.ch1.empty-rock', 'mission.ch1.hollow-17'];
 const entries = [...content.ambience.entries.values()];
-const at = (location: string) => entries.filter((e) => e.location === location);
+/** The campaign's epilogue (M8-CAMPAIGN T6b) adds lines at stations across the Reach, gated on the Heart's record (heart.provenance): not this batch's. */
+const EPILOGUE = 'ambience.epilogue.';
+const at = (location: string) => entries.filter((e) => e.location === location && !e.id.startsWith(EPILOGUE));
 
 describe('Cinder ambience', () => {
   it('the Foundry has its own talk, notices and radio, with a little radio in the Ember Ring and the Slag Fields', () => {

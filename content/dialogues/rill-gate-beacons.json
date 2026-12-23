@@ -1,0 +1,37 @@
+{
+  "id": "dialogue.rill.gate-beacons",
+  "start": "meet",
+  "entries": [
+    { "flag": "gate.beacons-lit", "node": "lit" }
+  ],
+  "nodes": {
+    "meet": {
+      "voice": ["rill-gate-beacons.meet", "rill-gate-beacons.meet.p2"],
+      "speaker": "Rill",
+      "expression": "unimpressed",
+      "text": "Oh. You. You ended a war and you're still not famous. I checked.\nThe Choir's beacon chain along the lane went dark with the ring. Every buoy sings flat, then not at all.\n\nI can relight it. I need 6 [[CIRCUITS]]. Gatewatch sells them, at Choir prices, which are normal prices, sung.",
+      "choices": [
+        { "id": "give", "text": "Here are 6 circuits.", "next": "lit-now", "effects": [], "requires": [{"type": "cargo", "resource": "resource.circuit", "units": 6}] },
+        { "id": "bye", "text": "I'll bring circuits.", "next": null, "effects": [] }
+      ]
+    },
+    "lit-now": {
+      "voice": "rill-gate-beacons.lit-now",
+      "speaker": "Rill",
+      "expression": "singing",
+      "text": "(Sung, rising.) Bea-con one… bea-con six… all the way to the ring.\nThere. Lit. The ring heard it too. It didn't answer, but it heard. That's more than most audiences.",
+      "choices": [
+        { "id": "bye", "text": "Lovely.", "next": null, "effects": [{"type": "takeCargo", "resource": "resource.circuit", "units": 6},{"type": "flag", "key": "gate.beacons-lit"}], "requires": [{"type": "cargo", "resource": "resource.circuit", "units": 6}] }
+      ]
+    },
+    "lit": {
+      "voice": "rill-gate-beacons.lit",
+      "speaker": "Rill",
+      "expression": "unimpressed",
+      "text": "The chain's singing. You're welcome.\nIf the ring wakes up, I want it on record that it woke up in tune.",
+      "choices": [
+        { "id": "bye", "text": "On record.", "next": null, "effects": [] }
+      ]
+    }
+  }
+}

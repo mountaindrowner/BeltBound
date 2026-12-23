@@ -302,6 +302,7 @@
           "resource.phase-matrix": 2
         }
       },
+      "travelPerk": true,
       "power": -20,
       "storage": 0,
       "machine": null,

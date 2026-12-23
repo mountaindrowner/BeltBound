@@ -26,7 +26,9 @@ import { must, openWorld, rawContent } from './helpers.ts';
  */
 const content = bundledContent();
 const entries = [...content.ambience.entries.values()];
-const at = (location: string) => entries.filter((e) => e.location === location);
+/** The campaign's epilogue (M8-CAMPAIGN T6b) adds lines at stations across the Reach, gated on the Heart's record (heart.provenance): not this phase's. */
+const EPILOGUE = 'ambience.epilogue.';
+const at = (location: string) => entries.filter((e) => e.location === location && !e.id.startsWith(EPILOGUE));
 const HOLD: FlightInput = { thrust: { x: 0, y: 0 }, brake: true };
 const BASE: GameState = must(content, openWorld(createNewGame(content)), { type: 'SkipTutorial' });
 const withDone = (s: GameState, ids: readonly string[]): GameState => ({ ...s, missions: { ...s.missions, active: Object.fromEntries(Object.entries(s.missions.active).filter(([id]) => !ids.includes(id))), completed: [...s.missions.completed, ...ids] } });
@@ -99,10 +101,13 @@ describe('phase D, Nacre: the words', () => {
     const first = ids.indexOf(mine[0]!);
     expect(ids.slice(first, first + mine.length)).toEqual(mine);
     // Appended at the end, after the other phase D batches merged before it (M7-WORLD-05 to -07): Nacre's block closed the
-    // list until chapter 7's Red Meridian block (M8-CAMPAIGN-CH7) was appended after it; nothing else follows Nacre's.
+    // list until the campaign appended its places after it, and only those follow: chapter 7's Red Meridian block
+    // (M8-CAMPAIGN-CH7, 41), then chapter 8's (M8-CAMPAIGN T6b, 33: Terminus, the epilogue across the Reach, and the five
+    // Charter Ring and Den lines that wait on chapter 8's flags).
     const after = entries.slice(first + mine.length);
-    expect(after.length).toBe(41);
-    expect(after.every((e) => /^(sector|station)\.red-meridian\./.test(e.location))).toBe(true);
+    expect(after.length).toBe(41 + 33);
+    expect(after.slice(0, 41).every((e) => /^(sector|station)\.red-meridian\./.test(e.location))).toBe(true);
+    for (const e of after.slice(41)) expect(e.id).toMatch(/^ambience\.(gatewatch|broken-gate|archive|epilogue|charter-ring|den)\./);
     expect(first + mine.length + after.length).toBe(ids.length);
     expect(ids.indexOf('ambience.glass-shoal.radio.quiet-again')).toBeLessThan(first);
   });

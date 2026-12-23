@@ -1,0 +1,25 @@
+{
+  "id": "dialogue.prism-under-rain.heart-call",
+  "start": "call",
+  "nodes": {
+    "call": {
+      "voice": ["prism-under-rain-heart-call.call", "prism-under-rain-heart-call.call.p2"],
+      "speaker": "Prism-Under-Rain",
+      "expression": "listening",
+      "text": "Ah. A ship, ringing steadier than last time. I am in the Heart Chamber. I came to listen.\nIt is singing, and the song is wrong. Three stabiliser consoles round the chamber, gone dark. Arcs sweeping between them.\n\nWake the consoles in their glyph order; your scanner reads it. Then something at the centre will wake too. I can hear it sleeping. It sleeps loudly.",
+      "choices": [
+        { "id": "ok", "text": "On my way, Prism.", "next": null, "effects": [] },
+        { "id": "what", "text": "What's asleep at the centre?", "next": "what", "effects": [] }
+      ]
+    },
+    "what": {
+      "voice": "prism-under-rain-heart-call.what",
+      "speaker": "Prism-Under-Rain",
+      "expression": "resonant",
+      "text": "A guardian, I think. It rings like the Glassmother, in a lower key, and older.\nThe emitters round the chamber nag at it. I can hear them nagging. When it wakes, you may break it, or quiet it.",
+      "choices": [
+        { "id": "ok", "text": "On my way.", "next": null, "effects": [] }
+      ]
+    }
+  }
+}

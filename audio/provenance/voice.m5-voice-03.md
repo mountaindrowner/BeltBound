@@ -1323,6 +1323,135 @@ Whisper base.en (`tools/voice/asr-check.py`) on all 135: median word error 8.0%,
 | `zekk-vote-call.call.p2` | Zekk-of-Nine | working | 14.16 s | 83 KB | -18.29 | -2.3 | `7ce8c7ded909` (new) |
 | `zekk-vote-call.why` | Zekk-of-Nine | working | 17.57 s | 104 KB | -18.28 | -2.66 | `4d7ebbaed92a` (new) |
 | `pipnews.relay-log` | PIP | intercom | 17.48 s | 103 KB | -18.29 | -3.05 | `2216e49f5c8e` (new) |
+## Chapter 8, the finale and the endings (M8-CAMPAIGN T6b; 119 clips new, 7129 KB, 1205.7 s)
+
+Every voiced line chapter 8 adds: the dialogue pages of its 17 conversations (Auntie Ool at Gatewatch, Rill, Archivist-7 at the Archive and at the Heart, Dr. Quill's field desk, Prism-Under-Rain, the council, PIP's notes, the decision and its three endings, Mara's homecoming), PIP's three chapter 8 news lines (`ARCHIVE_CLUE`, `GUARDIAN_NEWS`, `HEART_CLUE` in `src/application/event-news.ts`), and the final scene: PIP over the first rock and Mara's 23 retrospective lines (`content/finale.json`, recipes from the new `node tools/voice/finale-lines.ts` in `audio/voice/finale/lines.json`). Words from `narrative/passes/2026-12-23-campaign-ch7-8-words.md`, word for word. Rendered offline on this machine with the same tool and model as above (`node tools/voice/lines.ts`, `node tools/voice/pip-lines.ts`, `node tools/voice/finale-lines.ts`, then `node tools/voice/render.ts --stale` in two shards and `--merge`; Kokoro-82M ONNX, each speaker's cast voice and chain); no network voice service, nothing paid. One new cast entry: Archivist-7 (`archivist-7`, comms, `bm_george`*0.6 + `bf_emma`*0.4, speed 0.88, 1 semitone down, wide-radio and mains hum), candidate like every voice here; the character card is still with the owner.
+
+Speakers: Archivist-7 32, PIP 26, Dr. Lian Quill 8, Auntie Ool 10, Mara Venn 24, Prism-Under-Rain 10, Zekk-of-Nine 2, Ivo Serrat 2, Director Sable Rook 1, Rill 4. Longest clip 18.08 s (the limit is 30 s).
+
+Whisper base.en (`tools/voice/asr-check.py`, scored against the words each recipe says): median word error 5.6%, mean 8.9%, 36 clips heard word for word. The worst are Auntie Ool's (her pitch wander, as in the first batch): `auntie-ool-gatewatch.meet` 47% ("Gatewatch, dear. Tents, lanterns" heard as "KKWatch.com, 10th, landing"), `auntie-ool-gatewatch.opinions` 47%, and Mara's `finale.mara-crown-ceasefire` 41% ("Ore Crown" and "Oriel" are names the recogniser does not know). These want a listen before anyone signs them off. Full transcripts: `docs/testing/evidence/m8-campaign-ch8/asr.md`. Nobody has listened: candidate.
+
+| Clip | Speaker | Preset | Length | Size | LUFS | True peak dBTP | SHA-256 (first 12) |
+|---|---|---|---|---|---|---|---|
+| `archivist-archive.meet` | Archivist-7 | comms | 11.64 s | 69 KB | -17.95 | -4.77 | `780be40def69` (new) |
+| `archivist-archive.what` | Archivist-7 | comms | 8.94 s | 53 KB | -18.1 | -4.69 | `ce2533345b06` (new) |
+| `archivist-archive.register` | Archivist-7 | comms | 13.59 s | 80 KB | -18.12 | -3.76 | `60398104ab4c` (new) |
+| `archivist-archive.register.p2` | Archivist-7 | comms | 9.71 s | 57 KB | -18.07 | -4.48 | `69d13dc85166` (new) |
+| `archivist-archive.register.p3` | Archivist-7 | comms | 6.64 s | 39 KB | -18.05 | -5.79 | `9b3e949524a9` (new) |
+| `archivist-archive.line` | Archivist-7 | comms | 15.36 s | 90 KB | -18.09 | -4.76 | `ea4d9c0d20bb` (new) |
+| `archivist-archive.after` | Archivist-7 | comms | 15.29 s | 90 KB | -18.03 | -4.82 | `ee7b143808c4` (new) |
+| `archivist-archive.post` | Archivist-7 | comms | 15.34 s | 90 KB | -18.1 | -4.35 | `5ab0db518767` (new) |
+| `archivist-heart-record.founding` | Archivist-7 | comms | 15.31 s | 90 KB | -18.05 | -4.84 | `7a7ca4410a11` (new) |
+| `archivist-heart-record.founding.p2` | Archivist-7 | comms | 5.07 s | 30 KB | -18.12 | -5.63 | `78d9421a5639` (new) |
+| `archivist-heart-record.provenance` | Archivist-7 | comms | 12.41 s | 73 KB | -18 | -4.57 | `3974c80eefe9` (new) |
+| `archivist-heart-record.provenance.p2` | Archivist-7 | comms | 7.87 s | 47 KB | -18.19 | -4.86 | `2d10fba353f8` (new) |
+| `archivist-heart-record.comparison` | PIP | intercom | 13.94 s | 82 KB | -18.01 | -3.19 | `f8c6d7b4cbe8` (new) |
+| `archivist-heart-record.comparison.p2` | PIP | intercom | 5.71 s | 34 KB | -18.14 | -2.05 | `09b659da4b9b` (new) |
+| `archivist-heart-record.quill` | Dr. Lian Quill | comms | 14.84 s | 88 KB | -18.06 | -5.12 | `fbfaf1ea72aa` (new) |
+| `archivist-heart-record.testimony` | Archivist-7 | comms | 15.87 s | 94 KB | -18.05 | -4.32 | `8e2767086a11` (new) |
+| `archivist-heart-record.pip` | PIP | intercom | 13.14 s | 78 KB | -18.11 | -2.3 | `745696d26e7e` (new) |
+| `archivist-heart-record.earth` | PIP | intercom | 6.81 s | 40 KB | -18.1 | -2.68 | `c4870d0cfe3a` (new) |
+| `auntie-ool-gatewatch-call.call` | Auntie Ool | working | 15.82 s | 93 KB | -18.22 | -2.97 | `904e8bdad4c4` (new) |
+| `auntie-ool-gatewatch-call.call.p2` | Auntie Ool | working | 7.62 s | 45 KB | -18.2 | -3.22 | `9fab5c4e2fbd` (new) |
+| `auntie-ool-gatewatch-call.why` | Auntie Ool | working | 14.93 s | 88 KB | -18.25 | -3.09 | `b67f6801b26b` (new) |
+| `auntie-ool-gatewatch.meet` | Auntie Ool | working | 7.97 s | 47 KB | -18.16 | -3.1 | `f7a9f7337116` (new) |
+| `auntie-ool-gatewatch.meet.p2` | Auntie Ool | working | 10.99 s | 65 KB | -18.11 | -2.67 | `9a7dc6584b67` (new) |
+| `auntie-ool-gatewatch.meet.p3` | Auntie Ool | working | 9.94 s | 59 KB | -18.29 | -2.7 | `88dd32ef6f17` (new) |
+| `auntie-ool-gatewatch.opinions` | Auntie Ool | working | 13.65 s | 80 KB | -18.27 | -3.07 | `6a93ab3d643f` (new) |
+| `auntie-ool-gatewatch.renting` | Auntie Ool | working | 12.12 s | 72 KB | -18.2 | -2.96 | `21ba3c2e0641` (new) |
+| `auntie-ool-gatewatch.rented` | Auntie Ool | working | 12.34 s | 73 KB | -18.2 | -3.07 | `f89cd226fd4c` (new) |
+| `auntie-ool-gatewatch.after` | Auntie Ool | working | 15.52 s | 91 KB | -18.29 | -2.99 | `aff7ff82296d` (new) |
+| `mara-homecoming.home` | Mara Venn | comms | 11.37 s | 67 KB | -17.99 | -5.02 | `4ffbbd61fca1` (new) |
+| `pip-chapter-eight-one.note` | PIP | intercom | 15.34 s | 90 KB | -18.1 | -3.18 | `a69b645a06af` (new) |
+| `pip-chapter-eight-one.good` | PIP | intercom | 7.76 s | 46 KB | -17.97 | -3.31 | `7af0e4c028b7` (new) |
+| `pip-chapter-eight-two.note` | PIP | intercom | 16.56 s | 98 KB | -18.13 | -2.31 | `137ac6c99c70` (new) |
+| `pip-chapter-eight-two.good` | PIP | intercom | 11.38 s | 67 KB | -18.04 | -3.31 | `af9fad3782bf` (new) |
+| `pip-ending-license.note` | PIP | intercom | 17.39 s | 102 KB | -18.03 | -2.57 | `865730401d6b` (new) |
+| `pip-ending-license.note.p2` | PIP | intercom | 3.26 s | 20 KB | -18.04 | -3.49 | `ebd6ff884103` (new) |
+| `pip-ending-open.note` | PIP | intercom | 18.01 s | 106 KB | -18.18 | -2.01 | `6a5f95d9ed98` (new) |
+| `pip-ending-open.note.p2` | PIP | intercom | 3.26 s | 20 KB | -18.14 | -2.13 | `a79c7714fbef` (new) |
+| `pip-ending-seal.note` | PIP | intercom | 12.71 s | 75 KB | -18.19 | -2.36 | `dca9b9d20afa` (new) |
+| `pip-ending-seal.note.p2` | PIP | intercom | 9.41 s | 56 KB | -18.2 | -2.85 | `2fe17d1e9900` (new) |
+| `pip-heart-decision.layout-union` | Archivist-7 | comms | 14.71 s | 87 KB | -18.05 | -4.33 | `4a0d38692a9e` (new) |
+| `pip-heart-decision.layout-union.p2` | Archivist-7 | comms | 17.24 s | 102 KB | -18.08 | -4.61 | `8ebfd5cc21c0` (new) |
+| `pip-heart-decision.layout-union.p3` | Archivist-7 | comms | 9.59 s | 57 KB | -18.04 | -5.3 | `4fe28c144db1` (new) |
+| `pip-heart-decision.layout-helix` | Archivist-7 | comms | 14.71 s | 87 KB | -18.01 | -4.78 | `6837a0ed9512` (new) |
+| `pip-heart-decision.layout-helix.p2` | Archivist-7 | comms | 17.24 s | 102 KB | -18.03 | -5.16 | `cad37562f673` (new) |
+| `pip-heart-decision.layout-helix.p3` | Archivist-7 | comms | 9.59 s | 57 KB | -18.07 | -5.18 | `7932cdd64a8a` (new) |
+| `pip-heart-decision.layout-red-wake` | Archivist-7 | comms | 14.71 s | 87 KB | -18.17 | -3.88 | `0dc6487d12e7` (new) |
+| `pip-heart-decision.layout-red-wake.p2` | Archivist-7 | comms | 17.24 s | 102 KB | -18.06 | -4.91 | `39be0c726aa6` (new) |
+| `pip-heart-decision.layout-red-wake.p3` | Archivist-7 | comms | 9.59 s | 57 KB | -17.84 | -5.37 | `69cb4e262421` (new) |
+| `pip-heart-decision.layout-charter` | Archivist-7 | comms | 14.71 s | 87 KB | -17.98 | -4.8 | `61d727de3aea` (new) |
+| `pip-heart-decision.layout-charter.p2` | Archivist-7 | comms | 17.24 s | 102 KB | -18.1 | -4.06 | `a15a20331e9c` (new) |
+| `pip-heart-decision.layout-charter.p3` | Archivist-7 | comms | 9.59 s | 57 KB | -18.01 | -4.86 | `3417365d878b` (new) |
+| `pip-heart-decision.choose-union` | PIP | intercom | 7.63 s | 45 KB | -17.98 | -3.4 | `b9c26318de40` (new) |
+| `pip-heart-decision.choose-helix` | PIP | intercom | 7.63 s | 45 KB | -17.89 | -3.56 | `6491c2b103d1` (new) |
+| `pip-heart-decision.choose-red-wake` | PIP | intercom | 7.63 s | 45 KB | -17.99 | -3.37 | `48f465cedaa8` (new) |
+| `pip-heart-decision.choose-charter` | PIP | intercom | 7.63 s | 45 KB | -18.06 | -2.63 | `2e8371baa6c7` (new) |
+| `pip-heart-decision.entered-open` | Archivist-7 | comms | 5.44 s | 32 KB | -18.15 | -4.58 | `d90b84ee2030` (new) |
+| `pip-heart-decision.entered-license-union` | Archivist-7 | comms | 5.44 s | 32 KB | -18.23 | -5.4 | `a170f57d5120` (new) |
+| `pip-heart-decision.entered-license-helix` | Archivist-7 | comms | 5.44 s | 32 KB | -18.24 | -3.94 | `c9e4397de39c` (new) |
+| `pip-heart-decision.entered-license-red-wake` | Archivist-7 | comms | 5.44 s | 32 KB | -17.99 | -3.67 | `cb48f4b298f7` (new) |
+| `pip-heart-decision.entered-license-charter` | Archivist-7 | comms | 5.44 s | 32 KB | -18.1 | -5.3 | `c1b7c36dd605` (new) |
+| `pip-heart-decision.entered-seal` | Archivist-7 | comms | 5.44 s | 32 KB | -18 | -3.63 | `9152913c92d1` (new) |
+| `pip-heart-decision.decided` | Archivist-7 | comms | 11.77 s | 70 KB | -17.98 | -3.97 | `a4b05dfa46bd` (new) |
+| `pip-ring-alive.note` | PIP | intercom | 11.81 s | 70 KB | -18.25 | -2.37 | `dac10f07e39c` (new) |
+| `prism-under-rain-heart-call.call` | Prism-Under-Rain | working | 15.03 s | 89 KB | -18.2 | -2.67 | `f629ad7e1bf4` (new) |
+| `prism-under-rain-heart-call.call.p2` | Prism-Under-Rain | working | 10.25 s | 61 KB | -18.17 | -3.12 | `562d248fbb65` (new) |
+| `prism-under-rain-heart-call.what` | Prism-Under-Rain | working | 13.12 s | 77 KB | -18.27 | -3.12 | `e7b1873b7272` (new) |
+| `prism-under-rain-heart.meet` | Prism-Under-Rain | working | 7.18 s | 43 KB | -18.25 | -2.12 | `10a4c4597f92` (new) |
+| `prism-under-rain-heart.meet.p2` | Prism-Under-Rain | working | 8.86 s | 53 KB | -18.27 | -2.73 | `20fbf9cc0027` (new) |
+| `prism-under-rain-heart.meet.p3` | Prism-Under-Rain | working | 9.43 s | 56 KB | -18.33 | -3.23 | `3318a4a128d2` (new) |
+| `prism-under-rain-heart.guardian` | Prism-Under-Rain | working | 14.76 s | 87 KB | -18.13 | -2.21 | `7a47941ef18e` (new) |
+| `prism-under-rain-heart.powered` | Prism-Under-Rain | working | 8.85 s | 52 KB | -18.21 | -4.7 | `d02a4a883e9f` (new) |
+| `prism-under-rain-heart.calmed` | Prism-Under-Rain | working | 14.62 s | 86 KB | -18.14 | -2.29 | `0ad7a4ea0fdd` (new) |
+| `prism-under-rain-heart.hunted` | Prism-Under-Rain | working | 13.80 s | 81 KB | -18.27 | -2.93 | `aba457c7784a` (new) |
+| `quill-field-desk.meet` | Dr. Lian Quill | comms | 6.01 s | 36 KB | -18.12 | -4.13 | `d81e0fc767aa` (new) |
+| `quill-field-desk.meet.p2` | Dr. Lian Quill | comms | 9.27 s | 55 KB | -18.08 | -4.42 | `8c801f104169` (new) |
+| `quill-field-desk.meet.p3` | Dr. Lian Quill | comms | 10.49 s | 62 KB | -18.01 | -4.39 | `5547f0aad876` (new) |
+| `quill-field-desk.theory` | Dr. Lian Quill | comms | 14.81 s | 87 KB | -18.12 | -4.38 | `29975798fce8` (new) |
+| `quill-field-desk.after` | Dr. Lian Quill | comms | 12.79 s | 75 KB | -17.98 | -4.65 | `f6d07cfd03e5` (new) |
+| `quill-field-desk.after.p2` | Dr. Lian Quill | comms | 8.14 s | 48 KB | -18.19 | -5.47 | `864b32300510` (new) |
+| `reach-council.open` | Zekk-of-Nine | working | 11.36 s | 67 KB | -18.22 | -2.16 | `aa2caa07000c` (new) |
+| `reach-council.ivo` | Ivo Serrat | comms | 9.04 s | 53 KB | -17.99 | -4.79 | `2e06ca62715a` (new) |
+| `reach-council.ivo.p2` | Ivo Serrat | comms | 9.06 s | 54 KB | -18 | -4.2 | `8e78075a6ab8` (new) |
+| `reach-council.rook` | Director Sable Rook | comms | 13.66 s | 81 KB | -18 | -3.79 | `3412e0db81f5` (new) |
+| `reach-council.quill` | Dr. Lian Quill | comms | 12.34 s | 73 KB | -18.13 | -4.09 | `1d31ceedd85b` (new) |
+| `reach-council.close` | Zekk-of-Nine | working | 12.94 s | 76 KB | -18.26 | -2.76 | `1417c197aed2` (new) |
+| `rill-gate-beacons.meet` | Rill | working | 10.62 s | 63 KB | -18.02 | -3.3 | `4929d851ef40` (new) |
+| `rill-gate-beacons.meet.p2` | Rill | working | 7.53 s | 45 KB | -18.28 | -3.21 | `f5671bcf146d` (new) |
+| `rill-gate-beacons.lit-now` | Rill | working | 11.37 s | 67 KB | -18.15 | -2.27 | `7e5c1d66ec0b` (new) |
+| `rill-gate-beacons.lit` | Rill | working | 6.76 s | 40 KB | -18.16 | -2.5 | `3fff498cbfdc` (new) |
+| `pipnews.terminus-machine-announce` | PIP | intercom | 8.09 s | 48 KB | -18.16 | -2.96 | `a6aef10e16b7` (new) |
+| `pipnews.terminus-machine-done` | PIP | intercom | 6.88 s | 41 KB | -17.9 | -4.55 | `fbc9c6500d7e` (new) |
+| `pipnews.coalition-checkpoint-announce` | PIP | intercom | 8.19 s | 49 KB | -17.99 | -3.27 | `11e0a62410a7` (new) |
+| `pipnews.archive-register` | PIP | intercom | 18.08 s | 107 KB | -18.05 | -2.8 | `fefe86102ddd` (new) |
+| `pipnews.heart-guardian` | PIP | intercom | 11.61 s | 69 KB | -18.26 | -2.77 | `fc90fff3131b` (new) |
+| `pipnews.heart-record` | PIP | intercom | 16.73 s | 99 KB | -18.22 | -2.76 | `f604a28bd5c3` (new) |
+| `finale.pip-first-asteroid` | PIP | intercom | 3.06 s | 18 KB | -18.29 | -2.65 | `db9e5c0548a5` (new) |
+| `finale.mara-opening` | Mara Venn | comms | 4.14 s | 25 KB | -18 | -4.55 | `8c9801db6472` (new) |
+| `finale.mara-crown-fight` | Mara Venn | comms | 7.34 s | 44 KB | -18.25 | -3.67 | `f8ced1f0d2bc` (new) |
+| `finale.mara-crown-hold` | Mara Venn | comms | 6.32 s | 38 KB | -17.99 | -5.02 | `ddfcb2a95923` (new) |
+| `finale.mara-crown-ceasefire` | Mara Venn | comms | 6.92 s | 41 KB | -17.98 | -4.35 | `a353b3b6dd2c` (new) |
+| `finale.mara-ship-kept` | Mara Venn | comms | 4.94 s | 29 KB | -18.03 | -4.11 | `eb84feb09459` (new) |
+| `finale.mara-ship-sold` | Mara Venn | comms | 7.82 s | 46 KB | -18.02 | -3.22 | `07fd408938fd` (new) |
+| `finale.mara-glass-calmed` | Mara Venn | comms | 6.84 s | 41 KB | -17.98 | -5.84 | `c600a7cc0281` (new) |
+| `finale.mara-glass-hunted` | Mara Venn | comms | 6.69 s | 40 KB | -18.26 | -4.67 | `85c7b0d011c3` (new) |
+| `finale.mara-war-union` | Mara Venn | comms | 7.37 s | 44 KB | -17.92 | -2.98 | `d39f54e4a9d0` (new) |
+| `finale.mara-war-helix` | Mara Venn | comms | 6.24 s | 37 KB | -18.04 | -5.61 | `a51055e2ad8b` (new) |
+| `finale.mara-war-red-wake` | Mara Venn | comms | 6.14 s | 36 KB | -17.97 | -3.47 | `c0180d9d71b5` (new) |
+| `finale.mara-war-charter` | Mara Venn | comms | 6.34 s | 38 KB | -18.01 | -5.04 | `ddbf2a9fa781` (new) |
+| `finale.mara-end-fight` | Mara Venn | comms | 5.67 s | 34 KB | -17.96 | -5.03 | `a553d6df70ad` (new) |
+| `finale.mara-end-sabotage` | Mara Venn | comms | 5.92 s | 35 KB | -18.02 | -4.93 | `91420e101c22` (new) |
+| `finale.mara-end-truce` | Mara Venn | comms | 5.92 s | 35 KB | -18.04 | -3.39 | `0fd096949206` (new) |
+| `finale.mara-heart-calmed` | Mara Venn | comms | 7.32 s | 43 KB | -17.97 | -5.13 | `3b1c156a7932` (new) |
+| `finale.mara-heart-hunted` | Mara Venn | comms | 5.49 s | 33 KB | -18.26 | -5.29 | `d9c6d9c1f2b6` (new) |
+| `finale.mara-affinity-opened` | Mara Venn | comms | 6.74 s | 40 KB | -18.03 | -4.17 | `215da9fe559a` (new) |
+| `finale.mara-affinity-withheld` | Mara Venn | comms | 5.92 s | 35 KB | -18.29 | -5.22 | `e7b830242dd0` (new) |
+| `finale.mara-ending-open` | Mara Venn | comms | 5.92 s | 35 KB | -17.99 | -3.84 | `8a5a684ee27e` (new) |
+| `finale.mara-ending-license` | Mara Venn | comms | 5.69 s | 34 KB | -18 | -3.34 | `597cd2fecfa0` (new) |
+| `finale.mara-ending-seal` | Mara Venn | comms | 7.01 s | 42 KB | -18.01 | -4.47 | `7bddc62d2d9a` (new) |
+| `finale.mara-closing` | Mara Venn | comms | 4.54 s | 27 KB | -18.02 | -3.54 | `a1e956344842` (new) |
 
 ## Checks
 

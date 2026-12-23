@@ -167,7 +167,7 @@
       "expression": "solemn",
       "text": "Captain. The Heart is stable, and its recovery plan is in your hands. Every side has noticed both.\n\nThey are back at this table: Ivo, Director Rook and Dr. Quill, each with an opinion and none with the plan.\nHear them. Then decide at the Heart. You hold it. The decision is yours.",
       "choices": [
-        {"id": "hear", "text": "Open the council.", "next": null, "effects": []},
+        {"id": "hear", "text": "Open the council.", "next": null, "effects": [{"type": "transmission", "dialogue": "dialogue.reach.council"}]},
         {"id": "bye", "text": "Not yet.", "next": null, "effects": []}
       ]
     },
@@ -177,7 +177,7 @@
       "expression": "neutral",
       "text": "The council has spoken, at length, in three directions. I counted the words. Director Rook wins on number.\nThe decision is at the Heart. Archivist-7 will lay out the choices, and PIP will be with you.",
       "choices": [
-        {"id": "again", "text": "Let me hear them again.", "next": null, "effects": []},
+        {"id": "again", "text": "Let me hear them again.", "next": null, "effects": [{"type": "transmission", "dialogue": "dialogue.reach.council"}], "repeatable": true},
         {"id": "bye", "text": "To the Heart, then.", "next": null, "effects": []}
       ]
     },

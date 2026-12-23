@@ -1,0 +1,25 @@
+{
+  "id": "dialogue.pip.chapter-eight-one",
+  "start": "note",
+  "nodes": {
+    "note": {
+      "voice": "pip-chapter-eight-one.note",
+      "speaker": "PIP",
+      "expression": "neutral",
+      "text": "The Broken Gate: logged. 25,000 Cr.\nAn exotic cutter is in your locker, made for the Heart's rock. Fit it before you mine in there; that rock is slow without one.\nGatewatch sells more of them now. Rill says the price is in tune.",
+      "choices": [
+        { "id": "ok", "text": "Thanks, PIP.", "next": null, "effects": [] },
+        { "id": "good", "text": "Was that a good gate, PIP?", "next": "good", "effects": [] }
+      ]
+    },
+    "good": {
+      "voice": "pip-chapter-eight-one.good",
+      "speaker": "PIP",
+      "expression": "pleased",
+      "text": "You asked an archive a question and listened to the whole answer. Most readers stop at the seals.\nI am keeping this one.",
+      "choices": [
+        { "id": "ok", "text": "Keep it.", "next": null, "effects": [] }
+      ]
+    }
+  }
+}

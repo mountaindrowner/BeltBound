@@ -99,7 +99,11 @@ describe('the objective chip shows those words for every objective (M5-HUD-01)',
     const target = st.objectives.find((x) => x.id === objectiveId)!;
     // Its route started (another objective of the same route done), so the chip names the objective, not the routes.
     const done = st.objectives.filter((x) => x.id !== objectiveId && (x.route === null || x.route === target.route)).map((x) => x.id);
-    return { ...base, missions: { ...base.missions, active: { [missionId]: { stage, counts: {}, done, missed: [], startedTick: 0 } }, pinned: missionId } };
+    // A carry objective never latches: another one in the same stage (8.1's relic cores beside its phase matrices,
+    // M8-CAMPAIGN T6b) counts as done only with its goods aboard.
+    const cargo: Record<string, number> = {};
+    for (const x of st.objectives) if (x.kind === 'carry' && x.id !== objectiveId && done.includes(x.id) && x.resource) cargo[x.resource] = x.units ?? 1;
+    return { ...base, cargo: { ...base.cargo, ...cargo }, missions: { ...base.missions, active: { [missionId]: { stage, counts: {}, done, missed: [], startedTick: 0 } }, pinned: missionId } };
   };
 
   it('icon, its own words and the count, with the whole objective kept for the journal', () => {

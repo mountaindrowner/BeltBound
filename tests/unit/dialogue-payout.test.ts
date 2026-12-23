@@ -6,6 +6,7 @@ import { applyEffects } from '../../src/domain/missions.ts';
 import { createNewGame } from '../../src/domain/new-game.ts';
 import { enterSector } from '../../src/domain/world.ts';
 import type { GameEvent, GameState } from '../../src/domain/state.ts';
+import { bundledContent } from '../../src/content/bundled.ts';
 import { cmd, must, openWorld, rawContent } from '../integration/helpers.ts';
 
 /**
@@ -14,8 +15,8 @@ import { cmd, must, openWorld, rawContent } from '../integration/helpers.ts';
  *
  * A node pays once: the first choice taken there that has effects. A choice without effects (asking more, goodbye) is
  * recorded but keeps the node open, so Ivo's promise can still land 30 sections on a later visit after a first "not
- * yet". A repeatable choice (a pledge contact's muster) pays each time; it may only set flags, call a wing or start a
- * convoy. `spendVoucher` hands a voucher in (Ivo's capital promise, spent when the capital is landed or bought).
+ * yet". A repeatable choice (a pledge contact's muster) pays each time; it may only set flags, call a wing, start a
+ * convoy or send a transmission (the merge: Zekk's council heard again). `spendVoucher` hands a voucher in (Ivo's capital promise, spent when the capital is landed or bought).
  */
 
 type Raw = RawContent & { dialogues: Record<string, unknown>[] };
@@ -52,6 +53,7 @@ function variant(edit: (raw: Raw) => void = () => {}): Content {
   return loadContent(raw);
 }
 const content = variant();
+const bundled = bundledContent();
 
 /** A new game moved to the Siege Line (an allied wing only flies in its own system), holding Ivo's voucher. */
 function start(): GameState {
@@ -103,6 +105,30 @@ describe('a dialogue node pays once: the first choice with effects', () => {
     expect(events.filter((e) => e.type === 'WingJoined')).toHaveLength(2);
   });
 
+  it('a repeatable transmission (Zekk\'s council heard again, M8-CAMPAIGN merge) queues the conversation each time, never twice at once', () => {
+    const council = 'dialogue.reach.council';
+    const withCall = variant((raw) => {
+      const d = (raw.dialogues as Record<string, unknown>[]).find((x) => x['id'] === DIALOGUE) as typeof dialogue;
+      (d.nodes.muster.choices[0] as { effects: unknown[] }).effects = [{ type: 'transmission', dialogue: council }];
+    });
+    const send = (s: GameState): GameState => must(withCall, at(s, 'muster'), { type: 'ResolveChoice', dialogue: DIALOGUE, node: 'muster', choice: 'send' });
+    let s = send(start());
+    expect(s.comms).toEqual([council]);
+    // Asked again before it was heard: still one waiting.
+    s = send(s);
+    expect(s.comms).toEqual([council]);
+    // Heard (opened), then asked again: queued again.
+    s = must(withCall, s, { type: 'OpenComms' });
+    expect(s.comms).toEqual([]);
+    expect(s.dialogue?.id).toBe(council);
+    s = send({ ...s, dialogue: null });
+    expect(s.comms).toEqual([council]);
+    // The shipped choice is the same shape: Zekk's `council-done` / `again` sends the council and is repeatable.
+    const zekk = bundled.dialogues.get('dialogue.zekk.charter-ring')!;
+    expect(zekk.nodes['council-done']!.choices.find((c) => c.id === 'again')).toMatchObject({ repeatable: true, effects: [{ type: 'transmission', dialogue: council }] });
+    expect(zekk.nodes['council']!.choices.find((c) => c.id === 'hear')!.effects).toEqual([{ type: 'transmission', dialogue: council }]);
+  });
+
   it('a refused choice leaves the state untouched; an unknown choice or a stale node is refused', () => {
     const s = start();
     const locked = variant((raw) => {
@@ -135,6 +161,9 @@ describe('the loader', () => {
     refuses((raw) => Object.assign(choice(raw, 'offer', 0), { repeatable: true }), /repeatable choice "land" may only/);
     refuses((raw) => Object.assign(choice(raw, 'offer', 2), { repeatable: true }), /repeatable choice "bye" may only/);
     refuses((raw) => Object.assign(choice(raw, 'muster', 0), { repeatable: false }), /repeatable/);
+    // A transmission is allowed beside flags, but not beside a payout.
+    expect(() => variant((raw) => Object.assign(choice(raw, 'muster', 0), { effects: [{ type: 'flag', key: 'test.mustered' }, { type: 'transmission', dialogue: 'dialogue.reach.council' }] }))).not.toThrow();
+    refuses((raw) => Object.assign(choice(raw, 'muster', 0), { effects: [{ type: 'transmission', dialogue: 'dialogue.reach.council' }, { type: 'credits', amount: 10 }] }), /repeatable choice "send" may only/);
   });
 
   it('refuses spending a voucher no effect grants, or an unknown voucher id shape', () => {

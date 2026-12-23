@@ -202,7 +202,8 @@
           "species": ["species.human"],
           "appearsWith": "mara.arrived",
           "leavesWith": "mara.drift"
-        }
+        },
+        {"id": "contact.mara-homecoming", "name": "Mara Venn · Second Opinion", "sprite": "hull.ragline.sifter", "x": -40, "y": 260, "heading": 4.4, "collisionRadius": 26, "talkRadius": 100, "dialogue": "dialogue.mara.homecoming", "species": ["species.human"], "appearsWith": "reach.decided"}
       ],
       "fixedAsteroids": [
         {
@@ -5241,7 +5242,7 @@
             "templates": [
               "contract.template.farwatch-specimens",
               "contract.template.farwatch-buoy",
-              "contract.template.farwatch-poachers"
+              "contract.template.farwatch-poachers", "contract.template.farwatch-heart-survey"
             ]
           }
         }
@@ -8083,7 +8084,7 @@
           "hangar": [],
           "brokerPercent": 0,
           "faction": "faction.choir-of-routes",
-          "contracts": null,
+          "contracts": { "size": 2, "templates": ["contract.template.gatewatch-relic", "contract.template.survey", "contract.template.gatewatch-research"] },
           "restricted": {
             "goods": [],
             "modules": [
@@ -8250,7 +8251,8 @@
               "heading": 0,
               "mouthX": -150,
               "mouthY": 138,
-              "captureRadius": 26
+              "captureRadius": 26,
+              "hail": {"text": "Auntie Ool: “…Tie-up 1, dear. Tie on to the lantern rope, gently. The lantern is older than the Reach. The rope is older than the lantern.”", "short": "Auntie Ool: Gently, dear."}
             },
             {
               "id": "berth.gatewatch.tie-2",
@@ -8265,7 +8267,8 @@
               "heading": 0,
               "mouthX": -60,
               "mouthY": 138,
-              "captureRadius": 26
+              "captureRadius": 26,
+              "hail": {"text": "Auntie Ool: “…Tie-up 2, dear. Tie on to the lantern rope, gently. The lantern is older than the Reach. The rope is older than the lantern.”", "short": "Auntie Ool: Gently, dear."}
             },
             {
               "id": "berth.gatewatch.tie-3",
@@ -8280,7 +8283,8 @@
               "heading": 0,
               "mouthX": 60,
               "mouthY": 138,
-              "captureRadius": 26
+              "captureRadius": 26,
+              "hail": {"text": "Auntie Ool: “…Tie-up 3, dear. Tie on to the lantern rope, gently. The lantern is older than the Reach. The rope is older than the lantern.”", "short": "Auntie Ool: Gently, dear."}
             },
             {
               "id": "berth.gatewatch.tie-4",
@@ -8295,7 +8299,8 @@
               "heading": 0,
               "mouthX": 150,
               "mouthY": 138,
-              "captureRadius": 26
+              "captureRadius": 26,
+              "hail": {"text": "Auntie Ool: “…Tie-up 4, dear. Tie on to the lantern rope, gently. The lantern is older than the Reach. The rope is older than the lantern.”", "short": "Auntie Ool: Gently, dear."}
             },
             {
               "id": "berth.gatewatch.east-tether",
@@ -8309,7 +8314,8 @@
               "heading": -1.5708,
               "mouthX": 446,
               "mouthY": 0,
-              "captureRadius": 30
+              "captureRadius": 30,
+              "hail": {"text": "Auntie Ool: “…East Tether, dear. Big ships tie on at the east side, away from the tents. The tents have opinions about engines.”", "short": "Auntie Ool: Away from the tents."}
             },
             {
               "id": "berth.gatewatch.north-mooring",
@@ -8323,12 +8329,17 @@
               "heading": -1.5708,
               "mouthX": 0,
               "mouthY": -372,
-              "captureRadius": 40
+              "captureRadius": 40,
+              "hail": {"text": "Auntie Ool: “…North Mooring, dear. Hold still and we will sing you on. We sing everything on. Tents, crates, Rill.”", "short": "Auntie Ool: We sing you on."}
             }
           ]
         }
       ],
-      "contacts": [],
+      "contacts": [
+        {"id": "contact.auntie-ool-gate", "name": "Auntie Ool · Choir navigator", "sprite": "hull.ool.jellyjar", "x": -1950, "y": -300, "heading": 0.6, "collisionRadius": 30, "talkRadius": 120, "dialogue": "dialogue.auntie-ool.gatewatch", "species": ["species.ool"], "appearsWith": "unlock.terminus"},
+        {"id": "contact.rill-gate", "name": "Rill · beacon keeper", "sprite": "hull.nimbri.rookery", "x": -2250, "y": -60, "heading": 5.6, "collisionRadius": 26, "talkRadius": 110, "dialogue": "dialogue.rill.gate-beacons", "species": ["species.nimbri"], "appearsWith": "unlock.terminus"},
+        {"id": "contact.quill-gate", "name": "Dr. Lian Quill · field desk", "sprite": "hull.vela.lantern", "x": -1250, "y": -950, "heading": 2.4, "collisionRadius": 26, "talkRadius": 120, "dialogue": "dialogue.quill.field-desk", "species": ["species.human"], "appearsWith": "archive.authenticated"}
+      ],
       "fixedAsteroids": [],
       "claimSites": [],
       "threat": {
@@ -8612,7 +8623,9 @@
       "resourcesNote": "Sparse relic rock and humstone. Two sealed caches in the stacks hold relic cores and phase matrices. No station: sell at Gatewatch.",
       "threatNote": "None charted. The Archive is very quiet.",
       "stations": [],
-      "contacts": [],
+      "contacts": [
+        {"id": "contact.archivist-7", "name": "Archivist-7 · the Archive", "sprite": "station.meridian-archivist", "x": 0, "y": 380, "heading": 0, "collisionRadius": 24, "talkRadius": 140, "dialogue": "dialogue.archivist.archive", "species": ["species.ship-ai"], "appearsWith": "unlock.terminus"}
+      ],
       "fixedAsteroids": [],
       "claimSites": [],
       "threat": null,
@@ -8797,7 +8810,10 @@
       "resourcesNote": "Exotic matter, heavy and very hard to cut, and humstone. No station: sell at Gatewatch.",
       "threatNote": "No patrols. The core burns any hull that flies over it. What keeps the chamber is not on any chart.",
       "stations": [],
-      "contacts": [],
+      "contacts": [
+        {"id": "contact.prism-heart", "name": "Prism-Under-Rain · Quor miner", "sprite": "hull.quor.bell", "x": -2000, "y": 500, "heading": 0.2, "collisionRadius": 22, "talkRadius": 120, "dialogue": "dialogue.prism-under-rain.heart", "species": ["species.quor"], "appearsWith": "terminus.prism"},
+        {"id": "contact.archivist-7-heart", "name": "Archivist-7 · the Heart", "sprite": "station.meridian-archivist", "x": -420, "y": -60, "heading": 0, "collisionRadius": 24, "talkRadius": 140, "dialogue": "dialogue.pip.heart-decision", "species": ["species.ship-ai"], "appearsWith": "heart.provenance"}
+      ],
       "fixedAsteroids": [],
       "claimSites": [],
       "threat": null,

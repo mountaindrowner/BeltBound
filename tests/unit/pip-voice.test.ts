@@ -223,8 +223,9 @@ describe("PIP's voice: every line he says has a clip (M6-VOICE-PIP-01)", () => {
     // ... plus the Foundry clue (M7-WORLD-03), and the Ore Crown clue's two readings (M7-WORLD-06: the camp, Banda's copy).
     // ... plus Pale's clue M5 in its two tellings (the bins, the tag) and the first made ship kept (M7-WORLD-07).
     // ... plus clue M6's two PIP parts in Nacre (M7-WORLD-08: the Glassmother's note, the Heart's register).
-    // ... plus clue M7, the line relay's log (M8-CAMPAIGN-CH7).
-    expect(count('news')).toBe(1 + EDGE_RECALL.length + [...content.randomEncounters.encounters.values()].reduce((n, e) => n + 1 + (e.done === null ? 0 : 1), 0) + 1 + Object.keys(SIM_PIP).length + 1 + 2 + 1 + 1 + 1 + 2 + 2 + 1 + 2 + 1);
+    // ... plus clue M7, the line relay's log (M8-CAMPAIGN-CH7), and chapter 8's three (M8-CAMPAIGN T6b: the Archive's
+    // register, the Guardian stopping, clue M8 after the Heart's record).
+    expect(count('news')).toBe(1 + EDGE_RECALL.length + [...content.randomEncounters.encounters.values()].reduce((n, e) => n + 1 + (e.done === null ? 0 : 1), 0) + 1 + Object.keys(SIM_PIP).length + 1 + 2 + 1 + 1 + 1 + 2 + 2 + 1 + 2 + 1 + 3);
     expect(count('tutorial')).toBeGreaterThanOrEqual(content.tutorialSteps.length);
     expect(count('boot')).toBe(6);
     for (const l of lines) expect(l.id).toMatch(/^pip(card|bark|news|boot)\.[a-z0-9-]+$/);

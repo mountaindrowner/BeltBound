@@ -163,6 +163,8 @@
       ],
       "announce": "PIP: No engine signature, but it's keeping pace with us. So it's alive. And interested.",
       "done": null
-    }
+    },
+    {"id": "encounter.random.terminus-machine", "kind": "machine", "weight": 3, "systems": ["system.terminus"], "frontierOnly": false, "lineups": [{"minTier": 1, "enemies": ["enemy.meridian.sentry"], "reward": 0},{"minTier": 2, "enemies": ["enemy.meridian.sentry", "enemy.meridian.sentry"], "reward": 0},{"minTier": 3, "enemies": ["enemy.meridian.sentry", "enemy.meridian.sentry", "enemy.meridian.sentry"], "reward": 0}], "announce": "PIP: Something old just woke up out there. Meridian make, still following its last order. Its last order appears to be us.", "done": "PIP: Quiet again. It was guarding something nobody has needed for a very long time. Logged as off duty."},
+    {"id": "encounter.random.coalition-checkpoint", "kind": "checkpoint", "weight": 2, "systems": ["system.anchor", "system.cinder", "system.drift", "system.kepler", "system.pale", "system.nacre", "system.red-meridian", "system.terminus"], "frontierOnly": false, "requires": "ending.license", "announce": "PIP: Coalition checkpoint on the lane. They want our hold manifest and our name, in that order. I have sent both. Forms to follow.", "done": null}
   ]
 }

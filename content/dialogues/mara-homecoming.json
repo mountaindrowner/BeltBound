@@ -1,0 +1,15 @@
+{
+  "id": "dialogue.mara.homecoming",
+  "start": "home",
+  "nodes": {
+    "home": {
+      "voice": "mara-homecoming.home",
+      "speaker": "Mara Venn",
+      "expression": "pleased",
+      "text": "Venn. There you are, Kestrel. You look like someone who's been to the end of the map.\nWelcome home. The rock's still yours. The coffee here's still bad. Some things hold.",
+      "choices": [
+        { "id": "bye", "text": "Good to be home, Mara.", "next": null, "effects": [] }
+      ]
+    }
+  }
+}

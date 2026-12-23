@@ -1,0 +1,49 @@
+== phone-844x390
+PASS phone-844x390: 81-1-gatewatch shows /Gatewatch/
+  81-1-gatewatch: Specter: hull 340/340 · arcshell 290/290 Cargo 6/110 Dock at Gatewatch ↗ 311 BROKEN GATE TERMINUS
+PASS phone-844x390: 81-2-mast shows /mast/i
+  81-2-mast: Specter: hull 340/340 · arcshell 290/290 Cargo 6/110 Scan the north mast → 263 BROKEN GATE TERMINUS
+PASS phone-844x390: 81-3-archivist shows /Archivist-7/
+  81-3-archivist: Archivist-7 Received. A reader. The first request in some time. I am Archivist-7. I keep the Archive: entered, indexed, authenticated. State your request. Authenticate this register. What are you? Just looking.
+PASS phone-844x390: 81-4-rent shows /Rent the Choir's relay/
+  81-4-rent: Auntie Ool …Then power. Three RELIC CORES and two PHASE MATRICES feed a gate relay, and the ring wakes. Build one on a claim, or rent ours. Rent the Choir's relay. (12,000 Cr) Is the Choir's relay any good? Thank you, Au
+PASS phone-844x390: 81-5-ring shows /ring/i
+  81-5-ring: Specter: hull 340/340 · arcshell 290/290 Cargo 6/110 Fly into the ring → 710 BROKEN GATE TERMINUS
+  82-1-power: Specter: hull 340/340 · arcshell 290/290 Cargo 6/110 Power the consoles 0/3 HEART ARCS FROM SOUTH 1s · lanes marked HEART CHAMBER TERMINUS
+  82-2-guardian: Specter: hull 340/340 · arcshell 290/290 Cargo 6/110 Heart Guardian LIMBS 4/4 · CALM 0/4 · 0/3 HEART ARCS HITS IN 14s · find a lane FIRE UNDER ATTACK Heart Guardian is attacking
+PASS phone-844x390: 82-3-record shows /home world/
+  82-3-record: Archivist-7 Source two: settlement provenance. The register's unfinished line is completed here. Candidate world… then your home world. Settled from outside, by the programme. Continue 1/2 ▸
+PASS phone-844x390: 83-1-decision shows /Open|Seal/
+  83-1-decision: PIP I have run the numbers. All of them. I cannot calculate the correct decision. I can remain with you while you make it. Open it. Everyone reads it. Give it to the coalition, under charter. Shut the control layer. Keep
+  83-2-ending-open: PIP Opened. The Heart's lanes are public, and its record is being read aloud on every open channel. Badly, in places. Station prices are coming down. More traffic, more calls for help, more salvage. Nobody answers for wh
+  83-2-ending-license: PIP Licensed. The coalition has signed: the Union, Helix, the Wake and the charter captains, on one page, with Zekk counting. Contracts on every board pay more from today. Coalition checkpoints will hail you and inspect 
+  83-2-ending-seal: PIP Sealed. The Heart's control layer is shut. The gates are open, every one. Whatever drew the creatures and machines in has stopped; expect fewer of them. Farwatch and Gatewatch are hiring surveyors. Continue 1/2 ▸
+PASS phone-844x390: the finale opens on PIP's real line over the first rock ("PIPThis is where you started. It is still yours.")
+PASS phone-844x390: the numbers card says the open ending's sentence
+PASS phone-844x390: Mara's first line is the pass's opening ("When we first met, you were trying to register a rock.")
+PASS phone-844x390: no page errors
+== pc-1280x720
+PASS pc-1280x720: 81-1-gatewatch shows /Gatewatch/
+  81-1-gatewatch: Specter: hull 340/340 · arcshell 290/290 Cargo 6/110 Dock at Gatewatch ↗ 311 BROKEN GATE TERMINUS
+PASS pc-1280x720: 81-2-mast shows /mast/i
+  81-2-mast: Specter: hull 340/340 · arcshell 290/290 Cargo 6/110 Scan the north mast → 263 BROKEN GATE TERMINUS
+PASS pc-1280x720: 81-3-archivist shows /Archivist-7/
+  81-3-archivist: Archivist-7 Received. A reader. The first request in some time. I am Archivist-7. I keep the Archive: entered, indexed, authenticated. State your request. Authenticate this register. What are you? Just looking.
+PASS pc-1280x720: 81-4-rent shows /Rent the Choir's relay/
+  81-4-rent: Auntie Ool …Then power. Three RELIC CORES and two PHASE MATRICES feed a gate relay, and the ring wakes. Build one on a claim, or rent ours. Rent the Choir's relay. (12,000 Cr) Is the Choir's relay any good? Thank you, Au
+PASS pc-1280x720: 81-5-ring shows /ring/i
+  81-5-ring: Specter: hull 340/340 · arcshell 290/290 Cargo 6/110 Fly into the ring → 710 BROKEN GATE TERMINUS
+  82-1-power: Specter: hull 340/340 · arcshell 290/290 Cargo 6/110 Power the consoles 0/3 HEART ARCS FROM SOUTH 1s · lanes marked HEART CHAMBER TERMINUS
+  82-2-guardian: Specter: hull 340/340 · arcshell 290/290 Cargo 6/110 Heart Guardian LANCE · BREAK LINE HEART ARCS HITS IN 15s · find a lane AIM UNDER ATTACK Heart Guardian is attacking
+PASS pc-1280x720: 82-3-record shows /home world/
+  82-3-record: Archivist-7 Source two: settlement provenance. The register's unfinished line is completed here. Candidate world… then your home world. Settled from outside, by the programme. Continue 1/2 ▸
+PASS pc-1280x720: 83-1-decision shows /Open|Seal/
+  83-1-decision: PIP I have run the numbers. All of them. I cannot calculate the correct decision. I can remain with you while you make it. Open it. Everyone reads it. Give it to the coalition, under charter. Shut the control layer. Keep
+  83-2-ending-open: PIP Opened. The Heart's lanes are public, and its record is being read aloud on every open channel. Badly, in places. Station prices are coming down. More traffic, more calls for help, more salvage. Nobody answers for wh
+  83-2-ending-license: PIP Licensed. The coalition has signed: the Union, Helix, the Wake and the charter captains, on one page, with Zekk counting. Contracts on every board pay more from today. Coalition checkpoints will hail you and inspect 
+  83-2-ending-seal: PIP Sealed. The Heart's control layer is shut. The gates are open, every one. Whatever drew the creatures and machines in has stopped; expect fewer of them. Farwatch and Gatewatch are hiring surveyors. Continue 1/2 ▸
+PASS pc-1280x720: the finale opens on PIP's real line over the first rock ("PIPThis is where you started. It is still yours.")
+PASS pc-1280x720: the numbers card says the open ending's sentence
+PASS pc-1280x720: Mara's first line is the pass's opening ("When we first met, you were trying to register a rock.")
+PASS pc-1280x720: no page errors
+ALL PASS

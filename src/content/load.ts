@@ -1173,9 +1173,11 @@ export function loadContent(raw: RawContent): Content {
       if (!node) continue;
       if (new Set(node.choices.map((c) => c.id)).size !== node.choices.length) errors.push(`${d.id}: duplicate choice ids in a node`);
       for (const c of node.choices) {
-        // A repeatable choice pays every time it is taken, so it may only call something back (a wing, a convoy) or set
-        // flags: nothing that pays, charges or hands over goods twice (M8-CAMPAIGN-CH7, a lost wing mustered again).
-        if (c.repeatable && (c.effects.length === 0 || c.effects.some((e) => e.type !== 'flag' && e.type !== 'wing' && e.type !== 'convoy'))) errors.push(`${d.id}: repeatable choice "${c.id}" may only set flags, call a wing or start a convoy`);
+        // A repeatable choice pays every time it is taken, so it may only call something back (a wing, a convoy, a
+        // transmission) or set flags: nothing that pays, charges or hands over goods twice (M8-CAMPAIGN-CH7, a lost wing
+        // mustered again; the M8-CAMPAIGN merge, Zekk's council heard again: a transmission only queues a conversation,
+        // never twice at once).
+        if (c.repeatable && (c.effects.length === 0 || c.effects.some((e) => e.type !== 'flag' && e.type !== 'wing' && e.type !== 'convoy' && e.type !== 'transmission'))) errors.push(`${d.id}: repeatable choice "${c.id}" may only set flags, call a wing, start a convoy or send a transmission`);
         if (c.next === null) canEnd = true;
         else if (!d.nodes[c.next]) errors.push(`${d.id}: choice "${c.id}" points to missing node "${c.next}"`);
         else if (!reachable.has(c.next)) {

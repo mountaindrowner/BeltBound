@@ -1,0 +1,70 @@
+{
+  "id": "dialogue.archivist.archive",
+  "start": "meet",
+  "entries": [
+    { "flag": "heart.provenance", "node": "post" },
+    { "flag": "archive.authenticated", "node": "after" }
+  ],
+  "nodes": {
+    "meet": {
+      "voice": "archivist-archive.meet",
+      "speaker": "Archivist-7",
+      "expression": "neutral",
+      "text": "Received. A reader. The first request in some time.\nI am Archivist-7. I keep the Archive: entered, indexed, authenticated.\nState your request.",
+      "choices": [
+        { "id": "register", "text": "Authenticate this register.", "next": "register", "effects": [] },
+        { "id": "what", "text": "What are you?", "next": "what", "effects": [] },
+        { "id": "bye", "text": "Just looking.", "next": null, "effects": [] }
+      ]
+    },
+    "what": {
+      "voice": "archivist-archive.what",
+      "speaker": "Archivist-7",
+      "expression": "answering",
+      "text": "No record. The Archive holds what was entered. I was not entered.\nYou are catalogued provisionally, under visitors.",
+      "choices": [
+        { "id": "register", "text": "Then authenticate this register.", "next": "register", "effects": [] },
+        { "id": "bye", "text": "Fair enough.", "next": null, "effects": [] }
+      ]
+    },
+    "register": {
+      "voice": ["archivist-archive.register", "archivist-archive.register.p2", "archivist-archive.register.p3"],
+      "speaker": "Archivist-7",
+      "expression": "answering",
+      "text": "Received. A copy of a settlement register, made by your ship's assistant at the vault in Nacre. The copy is accurate. The original is entered here: index plate four. Provenance complete.\n\nAuthenticated: the Meridian ran a settlement programme. Each numbered line is a world they established. The seals are on the plate.\n\nI can authenticate the record. I cannot authenticate your interpretation of it.",
+      "choices": [
+        { "id": "line", "text": "And the line that stops at \"candidate world\"?", "next": "line", "effects": [{"type": "flag", "key": "archive.authenticated"}] },
+        { "id": "ok", "text": "Thank you, Archivist.", "next": null, "effects": [{"type": "flag", "key": "archive.authenticated"}] }
+      ]
+    },
+    "line": {
+      "voice": "archivist-archive.line",
+      "speaker": "Archivist-7",
+      "expression": "neutral",
+      "text": "Candidate world… then space reserved. The entry was never completed in the Archive.\nIf it was completed, it was completed at the Heart. The Heart's records are not entered here. That is all the record says.",
+      "choices": [
+        { "id": "ok", "text": "Thank you, Archivist.", "next": null, "effects": [] }
+      ]
+    },
+    "after": {
+      "voice": "archivist-archive.after",
+      "speaker": "Archivist-7",
+      "expression": "neutral",
+      "text": "Received. The reader returns. Your register remains authenticated. Authentication does not wear off.\nI have opened a new index for the arguments it has caused. Two entries so far. Both from Dr. Quill.",
+      "choices": [
+        { "id": "line", "text": "Tell me about the blank line again.", "next": "line", "effects": [] },
+        { "id": "what", "text": "What are you?", "next": "what", "effects": [] },
+        { "id": "bye", "text": "Just visiting.", "next": null, "effects": [] }
+      ]
+    },
+    "post": {
+      "voice": "archivist-archive.post",
+      "speaker": "Archivist-7",
+      "expression": "answering",
+      "text": "Received. The Heart's records are now entered here, beside the register. The index is complete to the point at which my instruments stopped.\nThe decision is at the Heart. I will lay out the choices there. I will not rank them.",
+      "choices": [
+        { "id": "bye", "text": "Understood.", "next": null, "effects": [] }
+      ]
+    }
+  }
+}

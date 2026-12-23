@@ -1,6 +1,6 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { ARMADA_CLUE, CINDER_CLUE, FIRST_SHIP_KEPT, HOLLOW_CLUE, NACRE_CLUE, PALE_CLUE, RELAY_CLUE } from '../../src/application/event-news.ts';
+import { ARCHIVE_CLUE, ARMADA_CLUE, CINDER_CLUE, FIRST_SHIP_KEPT, GUARDIAN_NEWS, HEART_CLUE, HOLLOW_CLUE, NACRE_CLUE, PALE_CLUE, RELAY_CLUE } from '../../src/application/event-news.ts';
 import { PORT_BOARD_WORDS } from '../../src/application/ambience.ts';
 import { pipLines } from '../../src/application/pip-voice.ts';
 import { bundledContent } from '../../src/content/bundled.ts';
@@ -16,9 +16,13 @@ import { INTRO_BEATS } from '../../src/render/intro-script.ts';
  * mission that names it; everything else chapter 1 (the strictest, since a sector or codex line can be read at once).
  *
  * Reveal points (M8-CAMPAIGN, docs/design/campaign-ch7-8-2026-12.md §1.5) make it finer inside a chapter: a point is a
- * flag a mission's stage sets, read as a fractional chapter (M7 = 7.5). Text at or after it reads at the point: the
- * mission's later stages, its reveal stage's own effects and its rewards; a dialogue first named there; an ambient
- * entry whose gate holds the flag. Everything before it (7.1, 7.2, 7.3's muster and relay stage text) reads at 7.
+ * flag a mission's stage sets, read as a fractional chapter (M7 = 7.5, M8 = 8.5). Text at or after it reads at the
+ * point: the mission's later stages, its reveal stage's own effects (and its routes') and its rewards; a mission that
+ * starts only after it (it requires the flag, or a mission that holds the point, at any remove: 8.3 after 8.2's M8); a
+ * dialogue first named there, or opened by a contact that appears only with the flag; an ambient entry whose gate holds
+ * the flag. Everything before it (7.1, 7.2, 7.3's muster and relay stage text; 8.1, 8.2 up to the `stabilize` stage's
+ * own words) reads at the chapter. What shows from a mission's start (title, summary, reward text) reads at its chapter.
+ * The mission and ambience readers take raw content, so a test can plant a line and watch the gate catch it.
  *
  * The term list is documented in docs/design/living-world/AMBIENCE_FORMAT.md ("Spoiler terms"). The patterns are built
  * to miss ordinary words: "hearth" and "earthen" are not Earth, an alien people's own homeworld is not "the original
@@ -46,17 +50,25 @@ interface RevealPoint {
   readonly chapter: number;
 }
 
-/** Reveal points (plan §1.5). M7: the line relay's log is read (7.3's relay stage, every route). */
-const REVEAL_POINTS: readonly RevealPoint[] = [{ name: 'M7', flag: 'relay.read', mission: 'mission.ch7.siege-line', stage: 'relay', chapter: 7.5 }];
+/**
+ * Reveal points (plan §1.5). M7: the line relay's log is read (7.3's relay stage, every route). M8: the Heart's record
+ * (8.2's `stabilize` stage, M8-CAMPAIGN T6b; Earth and the ancestry are chapter 8 words, but only from here on).
+ */
+const REVEAL_POINTS: readonly RevealPoint[] = [
+  { name: 'M7', flag: 'relay.read', mission: 'mission.ch7.siege-line', stage: 'relay', chapter: 7.5 },
+  { name: 'M8', flag: 'heart.provenance', mission: 'mission.ch8.heart-chamber', stage: 'stabilize', chapter: 8.5 },
+];
 const M7 = REVEAL_POINTS.find((r) => r.name === 'M7')!.chapter;
+const M8_POINT = REVEAL_POINTS.find((r) => r.name === 'M8')!;
+const M8 = M8_POINT.chapter;
 
 const SPOILER_TERMS: readonly Term[] = [
-  // The opening world is not Earth; Meridian was ancient humanity (Ch8 only).
-  { name: 'Earth', pattern: /\bearth(?:s|'s|ling|lings|ly|bound|born|side|-like)?\b/i, chapter: 8 },
-  { name: 'ancestry', pattern: /\bancest(?:or|ors|ral|ry|ries)\b/i, chapter: 8 },
-  { name: 'second humanity', pattern: /\bsecond\s+human(?:s|ity)?\b/i, chapter: 8 },
-  { name: 'the original homeworld', pattern: /\b(?:second|original|first|true|real|lost|old|human|humanity's)\s+home\s?worlds?\b/i, chapter: 8 },
-  { name: 'Meridian were human', pattern: /\bMeridian\b[^.!?\n]{0,60}\bhuman(?:s|ity)?\b|\bhuman(?:s|ity)?\b[^.!?\n]{0,60}\bMeridian\b/i, chapter: 8 },
+  // The opening world is not Earth; Meridian was ancient humanity (Ch8 only, and only from reveal point M8).
+  { name: 'Earth', pattern: /\bearth(?:s|'s|ling|lings|ly|bound|born|side|-like)?\b/i, chapter: M8 },
+  { name: 'ancestry', pattern: /\bancest(?:or|ors|ral|ry|ries)\b/i, chapter: M8 },
+  { name: 'second humanity', pattern: /\bsecond\s+human(?:s|ity)?\b/i, chapter: M8 },
+  { name: 'the original homeworld', pattern: /\b(?:second|original|first|true|real|lost|old|human|humanity's)\s+home\s?worlds?\b/i, chapter: M8 },
+  { name: 'Meridian were human', pattern: /\bMeridian\b[^.!?\n]{0,60}\bhuman(?:s|ity)?\b|\bhuman(?:s|ity)?\b[^.!?\n]{0,60}\bMeridian\b/i, chapter: M8 },
   // An ancient human text matches Meridian things (Ch3, a partial match only).
   { name: 'ancient humans', pattern: /\bancient\s+human(?:s|ity|kind)?\b/i, chapter: 3 },
   // The digitised manuscript (M7-WORLD-04): from chapter 3, and then only in the Armada clue M3 (checked below).
@@ -86,8 +98,16 @@ interface Text {
 }
 
 const content = bundledContent();
-/** The one PIP line that rides on a chapter 3 moment (clue M3, the Ninth Hour's handshake stage); every other PIP line is chapter 1. */
-const PIP_CHAPTER: Readonly<Record<string, number>> = { 'pipnews.armada-clue': content.missions.get(ARMADA_CLUE.mission)!.chapter, 'pipnews.relay-log': M7 };
+/** PIP lines that ride on a later moment (clue M3, the Ninth Hour's handshake stage; M7; chapter 8's three); every other PIP line is chapter 1. */
+const PIP_CHAPTER: Readonly<Record<string, number>> = {
+  'pipnews.armada-clue': content.missions.get(ARMADA_CLUE.mission)!.chapter,
+  'pipnews.relay-log': M7,
+  // Chapter 8's three (M8-CAMPAIGN T6b): the Archive's register in 8.1, the Guardian in 8.2 (both before the point), and
+  // clue M8, which follows the Heart's record that 8.2's `stabilize` stage sends.
+  'pipnews.archive-register': content.missions.get(ARCHIVE_CLUE.mission)!.chapter,
+  'pipnews.heart-guardian': content.missions.get(GUARDIAN_NEWS.mission)!.chapter,
+  'pipnews.heart-record': M8,
+};
 const read = (f: string): unknown => JSON.parse(readFileSync(`content/${f}`, 'utf8'));
 /** Keys that hold author notes or machine data, never shown. */
 const SKIP_KEYS = new Set(['note', 'notes', 'license', 'id', 'sprite', 'file', 'cue', 'speaker', 'portrait', 'next', 'key', 'flag']);
@@ -105,41 +125,116 @@ function strings(o: unknown, where: string, chapter: number, out: Text[]): void 
   for (const [k, v] of Object.entries(o)) if (!SKIP_KEYS.has(k)) strings(v, `${where}.${k}`, chapter, out);
 }
 
-type RawMission = { readonly id: string; readonly chapter: number; readonly stages: readonly { readonly id: string; readonly effects?: unknown }[]; readonly [k: string]: unknown };
+interface RawRoute { readonly effects?: unknown; readonly [k: string]: unknown }
+interface RawStage { readonly id: string; readonly effects?: unknown; readonly routes?: readonly RawRoute[] | null; readonly [k: string]: unknown }
+interface RawMission { readonly id: string; readonly chapter: number; readonly requires?: { readonly missions?: readonly string[]; readonly flags?: readonly string[] }; readonly stages: readonly RawStage[]; readonly [k: string]: unknown }
+type RawContact = { readonly dialogue: string; readonly appearsWith?: string | null };
+type RawEntry = { readonly id: string; readonly gate?: { readonly minChapter?: number; readonly flags?: readonly string[] } };
 
-/** A mission in parts, each with the chapter it reads at: split at its reveal point, if it has one. */
-function missionParts(m: RawMission): { readonly part: string; readonly value: unknown; readonly chapter: number }[] {
+/**
+ * The reveal points a mission starts after: it requires the point's flag, or a mission that holds the point or starts
+ * after it (at any remove). 8.3 starts after M8 (it requires 8.2); 8.1 after M7 (it requires 7.3).
+ */
+function startsAfter(missions: readonly RawMission[]): Map<string, readonly RevealPoint[]> {
+  const byId = new Map(missions.map((m) => [m.id, m]));
+  const memo = new Map<string, readonly RevealPoint[]>();
+  const after = (id: string, seen: ReadonlySet<string>): readonly RevealPoint[] => {
+    if (memo.has(id)) return memo.get(id)!;
+    const m = byId.get(id);
+    if (!m || seen.has(id)) return [];
+    const next = new Set([...seen, id]);
+    const points = REVEAL_POINTS.filter((r) => (m.requires?.flags ?? []).includes(r.flag) || (m.requires?.missions ?? []).some((req) => req === r.mission || after(req, next).includes(r)));
+    memo.set(id, points);
+    return points;
+  };
+  return new Map(missions.map((m) => [m.id, after(m.id, new Set())]));
+}
+
+/**
+ * A mission in parts, each with the chapter it reads at: split at its own reveal point, if it holds one, and no
+ * earlier than any reveal point it starts after. What shows from the start (title, summary, reward text, start effects)
+ * reads at the mission's chapter; stage i's words while it is open; its effects and its routes' effects when it closes.
+ */
+function missionParts(m: RawMission, after: readonly RevealPoint[] = []): { readonly part: string; readonly value: unknown; readonly chapter: number }[] {
+  const floor = Math.max(m.chapter, ...after.map((r) => r.chapter));
   const point = REVEAL_POINTS.find((r) => r.mission === m.id);
-  if (!point) return [{ part: '', value: m, chapter: m.chapter }];
+  if (!point) return [{ part: '', value: m, chapter: floor }];
   const at = m.stages.findIndex((st) => st.id === point.stage);
-  const { stages, rewards, rewardText, ...head } = m;
-  const out: { part: string; value: unknown; chapter: number }[] = [{ part: '', value: head, chapter: m.chapter }];
+  const late = Math.max(floor, point.chapter);
+  const { stages, rewards, ...head } = m;
+  const out: { part: string; value: unknown; chapter: number }[] = [{ part: '', value: head, chapter: floor }];
   stages.forEach((st, i) => {
-    const { effects, ...rest } = st;
-    out.push({ part: `.stages[${i}]`, value: rest, chapter: i <= at ? m.chapter : point.chapter });
-    out.push({ part: `.stages[${i}].effects`, value: effects ?? [], chapter: i < at ? m.chapter : point.chapter });
+    const { effects, routes, ...rest } = st;
+    const shownRoutes = (routes ?? []).map((r) => Object.fromEntries(Object.entries(r).filter(([k]) => k !== 'effects')));
+    out.push({ part: `.stages[${i}]`, value: { ...rest, routes: shownRoutes }, chapter: i <= at ? floor : late });
+    out.push({ part: `.stages[${i}].effects`, value: [effects ?? [], (routes ?? []).map((r) => r.effects ?? [])], chapter: i < at ? floor : late });
   });
-  out.push({ part: '.rewards', value: [rewards, rewardText], chapter: point.chapter });
+  out.push({ part: '.rewards', value: rewards, chapter: late });
   return out;
 }
 
 const rawMissions = (): RawMission[] => (read('missions.json') as { missions: RawMission[] }).missions;
+const rawContacts = (): RawContact[] => (read('sectors.json') as { sectors: { contacts: RawContact[] }[] }).sectors.flatMap((s) => s.contacts);
 
-/** The earliest chapter a dialogue can be heard in: the first mission (part) that names it, else chapter 1. */
-function dialogueChapters(): Map<string, number> {
+/** Every mission string, at the chapter its part reads at. */
+function missionTexts(missions: readonly RawMission[]): Text[] {
+  const out: Text[] = [];
+  const after = startsAfter(missions);
+  for (const m of missions) for (const p of missionParts(m, after.get(m.id))) strings(p.value, `missions.json ${m.id}${p.part}`, p.chapter, out);
+  return out;
+}
+
+/**
+ * The earliest chapter a dialogue can be heard in: the first mission (part) that names it, else chapter 1. A dialogue
+ * no mission names but a contact opens that appears only with a reveal point's flag reads at that point.
+ */
+function dialogueChapters(missions: readonly RawMission[] = rawMissions(), contacts: readonly RawContact[] = rawContacts()): Map<string, number> {
   const out = new Map<string, number>();
-  for (const m of rawMissions()) {
-    for (const p of missionParts(m)) {
+  const after = startsAfter(missions);
+  for (const m of missions) {
+    for (const p of missionParts(m, after.get(m.id))) {
       const named = JSON.stringify(p.value).match(/dialogue\.[a-z0-9.-]+/g) ?? [];
       for (const d of named) out.set(d, Math.min(out.get(d) ?? Infinity, p.chapter));
     }
   }
+  const byContact = new Map<string, number>();
+  for (const c of contacts) {
+    const point = REVEAL_POINTS.find((r) => r.flag === c.appearsWith);
+    byContact.set(c.dialogue, Math.min(byContact.get(c.dialogue) ?? Infinity, point ? point.chapter : 1));
+  }
+  for (const [d, chapter] of byContact) if (!out.has(d) && chapter > 1) out.set(d, chapter);
   return out;
 }
 
 /** An ambient entry's chapter: its minChapter, or a reveal point its gate's flags hold, whichever is later. */
-function ambienceChapter(gate: { minChapter?: number; flags?: readonly string[] } | undefined): number {
+function ambienceChapter(gate: RawEntry['gate']): number {
   return Math.max(gate?.minChapter ?? 1, ...REVEAL_POINTS.filter((r) => gate?.flags?.includes(r.flag)).map((r) => r.chapter));
+}
+
+/** Every ambient entry's words, at its chapter. */
+function ambienceTexts(entries: readonly RawEntry[]): Text[] {
+  const out: Text[] = [];
+  for (const e of entries) strings(e, `ambience.json ${e.id}`, ambienceChapter(e.gate), out);
+  return out;
+}
+
+/** A term's earliest chapter in words: a reveal point by name. */
+const chapterName = (chapter: number): string => {
+  const point = REVEAL_POINTS.find((r) => r.chapter === chapter);
+  return point ? `reveal point ${point.name} (${point.flag})` : `chapter ${chapter === OPEN ? 'OPEN' : chapter}`;
+};
+
+/** What the gate finds: each text naming a term before its chapter (less the reviewed exceptions). */
+function findings(texts: readonly Text[]): string[] {
+  const found: string[] = [];
+  for (const t of texts) {
+    for (const term of SPOILER_TERMS) {
+      if (t.chapter >= term.chapter || !term.pattern.test(t.text)) continue;
+      if (ALLOWED.some((a) => a.where === t.where && a.term === term.name)) continue;
+      found.push(`${t.where} (chapter ${t.chapter}): "${term.name}" before ${chapterName(term.chapter)}`);
+    }
+  }
+  return found;
 }
 
 function playerTexts(): Text[] {
@@ -147,8 +242,8 @@ function playerTexts(): Text[] {
   const dialogueChapter = dialogueChapters();
   for (const f of readdirSync('content').filter((x) => x.endsWith('.json')).sort()) {
     const data = read(f) as Record<string, unknown>;
-    if (f === 'missions.json') for (const m of (data as { missions: RawMission[] }).missions) for (const p of missionParts(m)) strings(p.value, `missions.json ${m.id}${p.part}`, p.chapter, out);
-    else if (f === 'ambience.json') for (const e of (data as { entries: { id: string; gate?: { minChapter?: number; flags?: string[] } }[] }).entries) strings(e, `ambience.json ${e.id}`, ambienceChapter(e.gate), out);
+    if (f === 'missions.json') out.push(...missionTexts((data as { missions: RawMission[] }).missions));
+    else if (f === 'ambience.json') out.push(...ambienceTexts((data as { entries: RawEntry[] }).entries));
     else strings(data, f, 1, out);
   }
   for (const f of readdirSync('content/dialogues').filter((x) => x.endsWith('.json')).sort()) {
@@ -188,15 +283,7 @@ describe('spoiler gates', () => {
   it('no player-facing text names author-only history before its chapter', () => {
     const texts = playerTexts();
     expect(texts.length).toBeGreaterThan(3000);
-    const found: string[] = [];
-    for (const t of texts) {
-      for (const term of SPOILER_TERMS) {
-        if (t.chapter >= term.chapter || !term.pattern.test(t.text)) continue;
-        if (ALLOWED.some((a) => a.where === t.where && a.term === term.name)) continue;
-        found.push(`${t.where} (chapter ${t.chapter}): "${term.name}" before chapter ${term.chapter === OPEN ? 'OPEN' : term.chapter}`);
-      }
-    }
-    expect(found).toEqual([]);
+    expect(findings(texts)).toEqual([]);
   });
 
   it('"manuscript" from chapter 3 appears only in the Armada clue (M3); the prophecy stays unnamed', () => {
@@ -306,5 +393,75 @@ describe('spoiler gates', () => {
     expect(RELAY_CLUE.text).not.toMatch(/\bearth|\bancest|\bseed|\bprophe|\bhuman|home\s?world|\bmagic|\bhydra|\bMeridian|\bcontrol/i);
     expect(RELAY_CLUE.text).toMatch(/They tightened it every time\. Every time, more of the outside moved\./);
     expect(RELAY_CLUE.text.split(/\s+/).length).toBeLessThanOrEqual(50);
+  });
+
+  it('reveal point M8 is real: 8.2\'s stabilize stage sets heart.provenance on every route, and text before it reads at chapter 8', () => {
+    const heart = content.missions.get(M8_POINT.mission)!;
+    const stabilize = heart.stages.find((st) => st.id === M8_POINT.stage)!;
+    expect(stabilize.effects).toContainEqual({ type: 'flag', key: M8_POINT.flag });
+    expect(stabilize.routes).toEqual([]);
+    // Every way through 8.2 passes the stage (no route skips it), and 8.3 starts only after 8.2: past the point.
+    const missions = rawMissions();
+    const after = startsAfter(missions);
+    expect([...after].filter(([, points]) => points.includes(M8_POINT)).map(([id]) => id)).toEqual(['mission.ch8.future-of-the-reach']);
+    // 8.1 starts after 7.3 (M7), so it reads at 8, never earlier.
+    expect(after.get('mission.ch8.broken-gate')!.map((r) => r.name)).toEqual(['M7']);
+    const chapterOf = new Map(playerTexts().map((x) => [x.where, x.chapter]));
+    const at = (where: string): number | undefined => [...chapterOf.entries()].find(([w]) => w.startsWith(where))?.[1];
+    const i = heart.stages.findIndex((st) => st.id === M8_POINT.stage);
+    expect(at('missions.json mission.ch8.broken-gate.')).toBe(8);
+    expect(at('missions.json mission.ch8.heart-chamber.title')).toBe(8);
+    expect(at(`missions.json mission.ch8.heart-chamber.stages[${i}].text`)).toBe(8);
+    expect(at(`missions.json mission.ch8.heart-chamber.stages[${i}].effects`)).toBe(M8);
+    expect(at('missions.json mission.ch8.heart-chamber.rewards')).toBe(M8);
+    expect(at('missions.json mission.ch8.future-of-the-reach.')).toBe(M8);
+    // Dialogues: the record the stage sends and everything after it read at M8; 8.1's and 8.2's calls at 8.
+    const dialogue = dialogueChapters();
+    for (const d of ['dialogue.archivist.heart-record', 'dialogue.pip.chapter-eight-two', 'dialogue.pip.ending-open', 'dialogue.pip.ending-license', 'dialogue.pip.ending-seal', 'dialogue.pip.heart-decision']) expect(dialogue.get(d), d).toBe(M8);
+    for (const d of ['dialogue.auntie-ool.gatewatch-call', 'dialogue.pip.ring-alive', 'dialogue.pip.chapter-eight-one', 'dialogue.prism-under-rain.heart-call']) expect(dialogue.get(d), d).toBe(8);
+    // The shipped words use the reveal: the record and clue M8 name Earth, and nothing before the point does.
+    const earth = SPOILER_TERMS.find((term) => term.name === 'Earth')!;
+    const naming = playerTexts().filter((x) => earth.pattern.test(x.text));
+    expect(naming.length).toBeGreaterThan(2);
+    for (const x of naming) expect(x.chapter, x.where).toBeGreaterThanOrEqual(M8);
+    expect(naming.map((x) => x.where)).toContain('PIP pipnews.heart-record');
+    expect(naming.some((x) => x.where.startsWith('dialogues/archivist-heart-record.json'))).toBe(true);
+    expect(PIP_CHAPTER['pipnews.heart-record']).toBe(M8);
+    expect(HEART_CLUE.dialogue).toBe('dialogue.archivist.heart-record');
+    expect(earth.pattern.test(HEART_CLUE.text)).toBe(true);
+    // The Archive's register (8.1) says the seeding in plain words, and no M8 word; the Guardian's line no history at all.
+    expect([ARCHIVE_CLUE.mission, GUARDIAN_NEWS.mission]).toEqual(['mission.ch8.broken-gate', 'mission.ch8.heart-chamber']);
+    for (const term of SPOILER_TERMS) if (term.chapter === M8) expect(term.pattern.test(ARCHIVE_CLUE.text), term.name).toBe(false);
+    for (const term of SPOILER_TERMS) expect(term.pattern.test(GUARDIAN_NEWS.text), term.name).toBe(false);
+  });
+
+  it('a planted Earth line fails the gate in 8.1, in 8.2 before the record, and in ambience gated only by chapter 8', () => {
+    const plant = (where: (m: RawMission[]) => void): string[] => {
+      const missions = structuredClone(rawMissions());
+      where(missions);
+      return findings(missionTexts(missions));
+    };
+    const stage = (m: RawMission, id: string): Record<string, unknown> => m.stages.find((st) => st.id === id) as unknown as Record<string, unknown>;
+    const byId = (ms: RawMission[], id: string): Record<string, unknown> => ms.find((m) => m.id === id)! as unknown as Record<string, unknown>;
+    // The real missions pass.
+    expect(findings(missionTexts(rawMissions()))).toEqual([]);
+    // 8.1, anywhere: its summary, a stage, its reward.
+    expect(plant((ms) => void (byId(ms, 'mission.ch8.broken-gate')['summary'] = 'The gate was built by people from Earth.')).join()).toMatch(/mission\.ch8\.broken-gate.*"Earth" before reveal point M8 \(heart\.provenance\)/);
+    expect(plant((ms) => void (stage(byId(ms, 'mission.ch8.broken-gate') as unknown as RawMission, 'archive')['text'] = 'Ask about Earth')).join()).toMatch(/broken-gate\.stages\[2\]/);
+    expect(plant((ms) => void (byId(ms, 'mission.ch8.broken-gate')['rewardText'] = '25,000 Cr and a map to Earth')).length).toBe(1);
+    // 8.2 before the record: the power stage, the stabilise stage's own text, and its reward text (shown from the start).
+    expect(plant((ms) => void (stage(byId(ms, 'mission.ch8.heart-chamber') as unknown as RawMission, 'power')['text'] = 'Power the Earth consoles')).length).toBe(1);
+    expect(plant((ms) => void (stage(byId(ms, 'mission.ch8.heart-chamber') as unknown as RawMission, 'stabilize')['text'] = 'Stabilise the ancestral Heart')).length).toBe(1);
+    expect(plant((ms) => void (byId(ms, 'mission.ch8.heart-chamber')['rewardText'] = 'The truth about Earth')).length).toBe(1);
+    // At and after the point the same words pass: 8.2's rewards and 8.3 anywhere.
+    expect(plant((ms) => void (byId(ms, 'mission.ch8.heart-chamber')['rewards'] = [{ type: 'transmission', dialogue: 'dialogue.pip.chapter-eight-two', text: 'from Earth' }]))).toEqual([]);
+    expect(plant((ms) => void (byId(ms, 'mission.ch8.future-of-the-reach')['summary'] = 'Earth is far away.'))).toEqual([]);
+    // Ambience: minChapter 8 alone is not enough; the gate must hold heart.provenance (a gate holding the flag reads at M8
+    // whatever its minChapter, since only 8.2's stage sets it).
+    const entry = (gate: Record<string, unknown>): RawEntry[] => [{ id: 'ambience.test.earth', gate, lines: [{ role: 'dock worker', text: 'They came from Earth.' }] } as RawEntry];
+    expect(findings(ambienceTexts(entry({ minChapter: 8 }))).join()).toMatch(/ambience\.test\.earth.*reveal point M8 \(heart\.provenance\)/);
+    expect(findings(ambienceTexts(entry({ minChapter: 8, flags: [M8_POINT.flag] })))).toEqual([]);
+    expect(findings(ambienceTexts(entry({ minChapter: 7, flags: [M8_POINT.flag] })))).toEqual([]);
+    expect(findings(ambienceTexts(entry({ minChapter: 8, flags: ['relay.read'] }))).length).toBe(1);
   });
 });

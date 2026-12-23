@@ -191,7 +191,8 @@ describe('moving hazard bands', () => {
   });
 
   it('in the bundled content are Pale\'s and live now Pale is built; an entry for a system with no sectors yet is dormant (checked, not loaded)', () => {
-    expect([...shipped.bands.keys()].sort()).toEqual(['band.pale.approach-debris', 'band.pale.core-shards', 'band.pale.tail-ice-north', 'band.pale.tail-ice-west']);
+    // Pale's four, and since M8-CAMPAIGN T6b the Heart Chamber's three arcs (tests/integration/chapter8.test.ts).
+    expect([...shipped.bands.keys()].sort()).toEqual(['band.pale.approach-debris', 'band.pale.core-shards', 'band.pale.tail-ice-north', 'band.pale.tail-ice-west', 'band.terminus.heart-arcs', 'band.terminus.heart-arcs-b', 'band.terminus.heart-arcs-c']);
     expect(shipped.expeditions.get('expedition.great-haul')).toMatchObject({ haul: { units: 800, value: 36_000 } });
     expect(bandsIn(shipped, 'sector.pale.tail-field')).toHaveLength(2);
     // The Tail Field's crosswind band leaves the Sweep (y about -100) open as its lane.

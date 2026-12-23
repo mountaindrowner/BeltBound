@@ -68,7 +68,8 @@ describe('the casting sheet', () => {
   it('every named character is distinguishable from every other of their people (and every human from every human)', () => {
     const groups = new Map<string, [string, CastVoice][]>();
     for (const [name, s] of named) groups.set(s.profile, [...(groups.get(s.profile) ?? []), [name, s]]);
-    expect(groups.get('human')!.length).toBe(9);
+    // Ten since Archivist-7 (M8-CAMPAIGN T6b): the Archive's machine curator speaks through a human voice on comms.
+    expect(groups.get('human')!.length).toBe(10);
     expect(groups.get('klykk')!.length).toBe(3);
     for (const [, members] of groups) {
       for (let i = 0; i < members.length; i++) {
