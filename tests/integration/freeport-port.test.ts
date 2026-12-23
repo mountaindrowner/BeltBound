@@ -253,9 +253,11 @@ describe('the loader and the words', () => {
     expect(() => loadContent({ ...raw, sectors })).toThrow();
   });
 
-  it('no berth carries a hail yet (the harbour office lines are drafts), and no name has an em dash', () => {
+  it("every berth hails in Sorrel's drafted words with its own name (wired M7-WORLD-05), and no name has an em dash", () => {
+    // narrative/passes/2026-12-10-station-batch-3-words.md, wired as text like Banda's and Varga's (DECISIONS 2026-12-11).
     for (const b of fp.berths) {
-      expect(b.hail, b.id).toBeNull();
+      const verb = b.name === 'Stern Bollards' ? 'are' : 'is';
+      expect(b.hail, b.id).toEqual({ text: `Sorrel: “Harbour office. ${b.name} ${verb} free. Mind the Klykk pod; it is newer than the chart.”`, short: 'Sorrel: Mind the Klykk pod.' });
       expect(b.name.includes(String.fromCharCode(0x2014))).toBe(false);
     }
   });

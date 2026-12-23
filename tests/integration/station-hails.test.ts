@@ -6,8 +6,9 @@ import type { GameEvent, GameState } from '../../src/domain/state.ts';
 import { enterSector } from '../../src/domain/world.ts';
 import { must, openWorld } from './helpers.ts';
 
-// Banda's and Varga's docking hails (station batch 1 words, wired 2026-12-11, candidate): once a visit per line,
-// as the docking starts; the log keeps the whole line, the toast the short one.
+// Banda's and Varga's docking hails (station batch 1 words, wired 2026-12-11, candidate) and Sorrel's at the Freeport
+// (station batch 3 words, wired M7-WORLD-05): once a visit per line, as the docking starts; the log keeps the whole
+// line, the toast the short one.
 const content = bundledContent();
 
 function inSector(sector: string): GameState {
@@ -18,9 +19,10 @@ function inSector(sector: string): GameState {
 const PORTS = [
   { sector: 'sector.kepler.ore-crown', station: 'station.kepler.crown-watch', speaker: 'Banda: ', berths: ['bay-one', 'bay-two', 'shelf-berth', 'far-clamp'] },
   { sector: 'sector.kepler.narrow-crossing', station: 'station.kepler.crossing-customs', speaker: 'Varga: ', berths: ['lane', 'boom'] },
+  { sector: 'sector.drift.freeport', station: 'station.drift.freeport', speaker: 'Sorrel: ', berths: ['spar-1', 'spar-2', 'spar-3', 'spar-5', 'spar-6', 'spar-7', 'spar-8', 'spar-9', 'spar-10', 'spar-11', 'spar-12', 'spar-13', 'port-hold', 'starboard-hold', 'yoke', 'stern-bollards'] },
 ];
 
-describe('station hails at Crown Watch and Crossing Customs', () => {
+describe('station hails at Crown Watch, Crossing Customs and the Freeport', () => {
   for (const port of PORTS) {
     it(`${port.station}: every berth hails, once a visit, with its berth named`, () => {
       const st = content.sectors.get(port.sector)!.stations.find((x) => x.id === port.station)!;
@@ -34,6 +36,7 @@ describe('station hails at Crown Watch and Crossing Customs', () => {
         expect(hail.short.startsWith(port.speaker)).toBe(true);
         expect(`${hail.text} ${hail.short}`.includes(String.fromCharCode(0x2014))).toBe(false);
         if (port.station.endsWith('crown-watch')) expect(hail.text).toContain(`. ${b.name}. `);
+        if (port.station.endsWith('freeport')) expect(hail.text).toMatch(new RegExp(`\\. ${b.name} (is|are) free\\. `));
         news.read(s, [{ type: 'SectorChanged', from: port.sector, to: port.sector } as GameEvent], false);
         expect(news.read(s, [started(b.id)], false).map((n) => [n.text, n.short])).toEqual([[hail.text, hail.short]]);
         expect(news.read(s, [started(b.id)], false)).toEqual([]);

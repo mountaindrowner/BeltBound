@@ -35,6 +35,14 @@ function loadWith(entry: RawEntry | null, sounds?: RawEntry[]): string {
   }
 }
 const overheard = (patch: RawEntry = {}): RawEntry => ({ id: 'ambience.test.one', kind: 'overheard', location: DOCK, lines: [{ role: 'dock worker', text: 'Late again.' }], ...patch });
+/**
+ * A sector with no ambient life at all. Every built sector is getting its own (M7-WORLD-05 gave the Shale Belt radio and
+ * a sound pool), so the tests for "nothing plays where nothing is written" build one: the content with the Shale Belt's
+ * entries and pool taken out. Same rules, same picker.
+ */
+const SILENT = 'sector.anchor.shale-belt';
+const silentFile = { ...file, entries: file.entries.filter((e) => e['location'] !== SILENT), sounds: file.sounds.filter((p) => p['sector'] !== SILENT) };
+const silentContent = loadContent({ ...raw, ambience: silentFile });
 
 describe('ambience content', () => {
   it('loads the Dock Nine pilot: overheard talk, notices, radio and a sound pool, all at real places', () => {
@@ -85,14 +93,14 @@ describe('ambience content', () => {
     // A radio pace (M7-WORLD-04) names a real sector with radio lines, once, and a share in range.
     const paced = (radioPace: RawEntry[]): string => {
       try {
-        loadContent({ ...raw, ambience: { ...file, radioPace } });
+        loadContent({ ...raw, ambience: { ...silentFile, radioPace } });
         return '';
       } catch (e) {
         return String(e);
       }
     };
     expect(paced([{ sector: 'sector.nowhere', quietShare: 2 }])).toMatch(/unknown sector\.nowhere/);
-    expect(paced([{ sector: 'sector.anchor.shale-belt', quietShare: 2 }])).toMatch(/no radio lines to pace/);
+    expect(paced([{ sector: SILENT, quietShare: 2 }])).toMatch(/no radio lines to pace/);
     expect(paced([{ sector: SECTOR, quietShare: 2 }, { sector: SECTOR, quietShare: 3 }])).toMatch(/paced twice/);
     expect(paced([{ sector: SECTOR, quietShare: 0 }])).toMatch(/quietShare/);
     expect(paced([{ sector: SECTOR, quietShare: 2 }])).toBe('');
@@ -286,10 +294,10 @@ describe('radio captions', () => {
     const live = stepRadio({ ...first.memory, showing: { id: showing.id, until: first.memory.seenTick + 1000 } }, content, at(first.memory.seenTick + 1), new SeededRandom(1), { quiet: true, chatter: 'normal' });
     expect(live.hide).toBe(true);
     expect(live.memory.showing).toBeNull();
-    const moved = stepRadio({ ...first.memory, showing: { id: showing.id, until: first.memory.seenTick + 1000 } }, content, at(first.memory.seenTick + 1, { sectorId: 'sector.anchor.shale-belt' }), new SeededRandom(1), { quiet: false, chatter: 'normal' });
+    const moved = stepRadio({ ...first.memory, showing: { id: showing.id, until: first.memory.seenTick + 1000 } }, silentContent, at(first.memory.seenTick + 1, { sectorId: SILENT }), new SeededRandom(1), { quiet: false, chatter: 'normal' });
     expect(moved.hide).toBe(true);
-    expect(moved.memory.sector).toBe('sector.anchor.shale-belt');
-    // The Shale Belt has no radio lines: nothing is scheduled there.
+    expect(moved.memory.sector).toBe(SILENT);
+    // A sector with no radio lines: nothing is scheduled there.
     expect(moved.memory.nextTick).toBeNull();
     expect(moved.show).toBeNull();
   });
@@ -325,7 +333,7 @@ describe('the place sound', () => {
     }
     let elsewhere = NO_LOCATION_SOUND;
     for (let tick = 0; tick < 300 * SIM_HZ; tick++) {
-      const r = stepLocationSound(elsewhere, content, at(tick, { sectorId: 'sector.anchor.shale-belt' }), rng, false);
+      const r = stepLocationSound(elsewhere, silentContent, at(tick, { sectorId: SILENT }), rng, false);
       elsewhere = r.memory;
       expect(r.cue).toBeNull();
     }

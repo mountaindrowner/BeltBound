@@ -557,6 +557,556 @@
       "weight": 1,
       "cooldownSeconds": 1800,
       "note": "Slag Fields: wrecks half-buried in slag (sector and landmark.pyre descriptions). Heard once in a long while."
+    },
+    {
+      "id": "ambience.shale-belt.radio.copper-seam",
+      "kind": "radio",
+      "location": "sector.anchor.shale-belt",
+      "source": "Open channel",
+      "lines": [
+        { "role": "miner", "text": "Anyone on the Copper Seam today?" },
+        { "role": "rock hopper", "text": "Never heard of it." },
+        { "role": "miner", "text": "You're parked on it." }
+      ],
+      "weight": 2,
+      "cooldownSeconds": 1500,
+      "note": "M7-WORLD-05. Shale Belt: good rock, no station; nobody says where the seam is (sector resourcesNote: copper in the Copper Seam)."
+    },
+    {
+      "id": "ambience.shale-belt.radio.stake",
+      "kind": "radio",
+      "location": "sector.anchor.shale-belt",
+      "source": "Open channel",
+      "lines": [
+        { "role": "hauler pilot", "text": "Passed the old survey stake. I'm a thousand units from where it says I am." },
+        { "role": "co-pilot", "text": "Which way?" },
+        { "role": "hauler pilot", "text": "It never says. It's been wrong too long to start explaining." }
+      ],
+      "weight": 1,
+      "cooldownSeconds": 1800,
+      "note": "landmark.belt-stake: numbers out by a thousand units. History in an object; no direction given."
+    },
+    {
+      "id": "ambience.shale-belt.radio.grindstone",
+      "kind": "radio",
+      "location": "sector.anchor.shale-belt",
+      "source": "Open channel",
+      "lines": [
+        { "role": "hauler pilot", "text": "Passed the old Grindstone. Still nose to the same rock." },
+        { "role": "co-pilot", "text": "Twenty years on one rock." },
+        { "role": "hauler pilot", "text": "I've had shorter jobs." }
+      ],
+      "weight": 1,
+      "cooldownSeconds": 1800,
+      "note": "landmark.grindstone: a dredger that ground silicate for twenty years and stopped."
+    },
+    {
+      "id": "ambience.shale-belt.radio.blue",
+      "kind": "radio",
+      "location": "sector.anchor.shale-belt",
+      "source": "Open channel",
+      "lines": [
+        { "role": "hauler pilot", "text": "Giant's very blue today." },
+        { "role": "co-pilot", "text": "It's the same blue every day." },
+        { "role": "hauler pilot", "text": "I know. I like to mention it." }
+      ],
+      "weight": 2,
+      "cooldownSeconds": 1500,
+      "note": "The blue gas giant over the belt (sector description, background.anchor.blue-dusk). Life beyond the captain."
+    },
+    {
+      "id": "ambience.shale-belt.radio.lane-open",
+      "kind": "radio",
+      "location": "sector.anchor.shale-belt",
+      "source": "Open channel",
+      "lines": [
+        { "role": "hauler pilot", "text": "Cinder Lane's taking new filings now. Half the rim's a registered claim this week." },
+        { "role": "co-pilot", "text": "Including you?" },
+        { "role": "hauler pilot", "text": "Especially me. I filed a rock the size of this cockpit." }
+      ],
+      "gate": { "flags": ["unlock.cinder"] },
+      "weight": 2,
+      "cooldownSeconds": 1500,
+      "note": "State variant: the Cinder lane opens to registered claims (unlock.cinder, after Hollow-17). Not about the player."
+    },
+    {
+      "id": "ambience.shale-belt.radio.kettle-emptied",
+      "kind": "radio",
+      "location": "sector.anchor.shale-belt",
+      "source": "Open channel",
+      "lines": [
+        { "role": "miner", "text": "Somebody finally emptied the Kettle." },
+        { "role": "rock hopper", "text": "Was there much in it?" },
+        { "role": "miner", "text": "Half a hold. There was always half a hold." }
+      ],
+      "gate": { "flags": ["salvaged.landmark.kettle"] },
+      "weight": 1,
+      "cooldownSeconds": 2400,
+      "note": "State variant: after the Kettle (cages half full of silicate) is salvaged. Somebody noticed; nobody says who."
+    },
+    {
+      "id": "ambience.ember-ring.radio.beacon",
+      "kind": "radio",
+      "location": "sector.cinder.ember-ring",
+      "source": "Klykk beacon",
+      "lines": [
+        { "role": "warning beacon", "text": "Krak-krak. Krak-krak. Krak-krak." },
+        { "role": "miner", "text": "Yes. We know. Thank you." }
+      ],
+      "weight": 2,
+      "cooldownSeconds": 1500,
+      "note": "The Klykk warning beacon on the scorched hauler, still clicking (landmark.scorched-hauler). Krak-krak is Clicktrade's warning (content/languages.json)."
+    },
+    {
+      "id": "ambience.ember-ring.radio.even",
+      "kind": "radio",
+      "location": "sector.cinder.ember-ring",
+      "source": "Open channel",
+      "lines": [
+        { "role": "Klykk prospector", "text": "Three loads of copper for one coat of paint. The star and I are even." },
+        { "role": "miner", "text": "You let it strip your paint?" },
+        { "role": "Klykk prospector", "text": "I paid with the paint. Losing it is when you do not count it." }
+      ],
+      "weight": 1,
+      "cooldownSeconds": 1800,
+      "note": "A Klykk keeps a ledger with the star: a cost counted is a payment. Not the Foundry pair, not Dock Nine's."
+    },
+    {
+      "id": "ambience.ember-ring.radio.kiln",
+      "kind": "radio",
+      "location": "sector.cinder.ember-ring",
+      "source": "Open channel",
+      "lines": [
+        { "role": "miner", "text": "There's still a batch on the old kiln's racks." },
+        { "role": "co-pilot", "text": "Nobody's fired that kiln in years." },
+        { "role": "miner", "text": "The star has. Every day." }
+      ],
+      "gate": { "notFlags": ["salvaged.landmark.old-kiln"] },
+      "weight": 1,
+      "cooldownSeconds": 1800,
+      "note": "landmark.old-kiln: glass fired with the star for an oven, the last batch still on the racks. Quiet once the player takes it."
+    },
+    {
+      "id": "ambience.ember-ring.radio.dory-warm",
+      "kind": "radio",
+      "location": "sector.cinder.ember-ring",
+      "source": "Open channel",
+      "lines": [
+        { "role": "miner", "text": "Good Enough's back on the Foundry lane." },
+        { "role": "co-pilot", "text": "I heard her loop cooked." },
+        { "role": "miner", "text": "A contractor stopped for her. She's telling everyone. Twice." }
+      ],
+      "gate": { "flags": ["dory.rescued"], "minChapter": 2 },
+      "weight": 2,
+      "cooldownSeconds": 2400,
+      "note": "State variant: Dory Kask rescued (dialogue.dory.stranded, 'a contractor stopped for me'). The player is not named."
+    },
+    {
+      "id": "ambience.ember-ring.radio.dory-cold",
+      "kind": "radio",
+      "location": "sector.cinder.ember-ring",
+      "source": "Open channel",
+      "lines": [
+        { "role": "miner", "text": "Good Enough limped home cold. No ore pod." },
+        { "role": "co-pilot", "text": "Raiders?" },
+        { "role": "miner", "text": "Salvage law. And she says she was never that cold, so don't ask her." }
+      ],
+      "gate": { "flags": ["dory.claimed"], "minChapter": 2 },
+      "weight": 2,
+      "cooldownSeconds": 2400,
+      "note": "State variant: the pod claimed (dory.claimed); her own words, 'I was never this cold'. No judgement of the player."
+    },
+    {
+      "id": "ambience.slag-fields.radio.heap-nine",
+      "kind": "radio",
+      "location": "sector.cinder.slag-fields",
+      "source": "Dump run",
+      "lines": [
+        { "role": "dump hauler", "text": "Seven's full. Eight's full." },
+        { "role": "Foundry dispatch", "text": "Then congratulations. You've found nine." },
+        { "role": "dump hauler", "text": "Painting it now." }
+      ],
+      "weight": 2,
+      "cooldownSeconds": 1500,
+      "note": "The heaps grow by numbers (landmark.slag.heap-marker). The Foundry still dumps here; no time or place promised."
+    },
+    {
+      "id": "ambience.slag-fields.radio.chimney",
+      "kind": "radio",
+      "location": "sector.cinder.slag-fields",
+      "source": "Open channel",
+      "lines": [
+        { "role": "salvor", "text": "Slag chimney's ticking." },
+        { "role": "salvage crew", "text": "It's cooling." },
+        { "role": "salvor", "text": "It was cooling when my mother hauled here." }
+      ],
+      "weight": 1,
+      "cooldownSeconds": 1800,
+      "note": "landmark.slag-chimney: the slag round it still ticks as it cools. Old without a date."
+    },
+    {
+      "id": "ambience.slag-fields.radio.rating-plate",
+      "kind": "radio",
+      "location": "sector.cinder.slag-fields",
+      "source": "Open channel",
+      "lines": [
+        { "role": "salvage crew", "text": "Found the Last Pour's rating plate." },
+        { "role": "salvor", "text": "What's it say?" },
+        { "role": "salvage crew", "text": "One load less than she's carrying." }
+      ],
+      "weight": 1,
+      "cooldownSeconds": 1800,
+      "note": "landmark.last-pour: one more load than it was rated for; the rating plate is still aboard."
+    },
+    {
+      "id": "ambience.slag-fields.radio.drift-lane",
+      "kind": "radio",
+      "location": "sector.cinder.slag-fields",
+      "source": "Open channel",
+      "lines": [
+        { "role": "hauler pilot", "text": "Somebody's running the Drift Lane again." },
+        { "role": "co-pilot", "text": "Through the heaps? Rather them than me." },
+        { "role": "hauler pilot", "text": "They come back richer than you." }
+      ],
+      "gate": { "flags": ["unlock.drift"], "minChapter": 2 },
+      "weight": 1,
+      "cooldownSeconds": 2400,
+      "note": "State variant: the Drift Lane open to working fleets (unlock.drift, Second Seat). Not about the player by name."
+    },
+    {
+      "id": "ambience.freeport.notice.spar-four",
+      "kind": "notice",
+      "location": "station.drift.freeport",
+      "title": "Harbour notice",
+      "lines": [{ "role": "harbour office", "text": "Spar 4 is not a berth. It has never been a berth. The harbour office cannot clear you for it, however nicely you ask." }],
+      "weight": 2,
+      "cooldownSeconds": 0,
+      "note": "The empty bracket with a painted 4 (src/render/ports/freeport.ts; Sorrel: there is no rule four). Nonblocking."
+    },
+    {
+      "id": "ambience.freeport.notice.impound",
+      "kind": "notice",
+      "location": "station.drift.freeport",
+      "title": "Impound row",
+      "lines": [{ "role": "harbour office", "text": "Impound row is counted every shift. If your ship is on it, the fee is at the harbour office. If it has gone missing from it, the fee is still at the harbour office, and larger." }],
+      "weight": 2,
+      "cooldownSeconds": 0,
+      "note": "landmark.impound-row: held for unpaid berth fees, counted every shift. No fee mechanic implied for the player."
+    },
+    {
+      "id": "ambience.freeport.notice.ring-works",
+      "kind": "notice",
+      "location": "station.drift.freeport",
+      "title": "Ring works",
+      "lines": [{ "role": "ring riggers", "text": "New section going in by the scaffold. It was a Vela crew deck. It is a corridor now. The doors still say \"Crew only\". Everybody is crew now." }],
+      "weight": 2,
+      "cooldownSeconds": 0,
+      "note": "The ring is welded from other peoples' hull sections; one stretch is scaffolding with a crane fitting the next (freeport.ts)."
+    },
+    {
+      "id": "ambience.freeport.notice.glove",
+      "kind": "notice",
+      "location": "station.drift.freeport",
+      "title": "Found",
+      "lines": [{ "role": "brokers' desk", "text": "Found on Spar 9: one Klykk glove, left hand. The owner may collect it at the brokers' desk, after naming the other two." }],
+      "weight": 2,
+      "cooldownSeconds": 0,
+      "note": "Three-armed Klykk (gloves in threes at the Foundry). Spar 9 is a real berth."
+    },
+    {
+      "id": "ambience.freeport.notice.hoarding",
+      "kind": "notice",
+      "location": "station.drift.freeport",
+      "title": "Brokers' desk",
+      "lines": [{ "role": "brokers' desk", "text": "The hoarding in the lane still flashes berth prices. They are nine years old. The board in here is current, and it shows the brokers' cut before you sign." }],
+      "weight": 2,
+      "cooldownSeconds": 0,
+      "note": "landmark.freeport-hoarding (prices nine years old); Sorrel's rule one (the cut shown before you sign)."
+    },
+    {
+      "id": "ambience.freeport.notice.kepler-filed",
+      "kind": "notice",
+      "location": "station.drift.freeport",
+      "title": "Harbour office",
+      "lines": [{ "role": "harbour office", "text": "The Kepler lane is filed in the Compact's name. The harbour office thanks the captain concerned. The good stamp has been returned to its box." }],
+      "gate": { "missions": ["mission.ch3.broken-armada"], "minChapter": 3 },
+      "weight": 3,
+      "cooldownSeconds": 0,
+      "note": "State variant: after the credentials are filed (Broken Armada). The good brass stamp is Sorrel's (dialogue.sorrel.handshake)."
+    },
+    {
+      "id": "ambience.freeport.spar-four",
+      "kind": "overheard",
+      "location": "station.drift.freeport",
+      "lines": [
+        { "role": "deckhand", "text": "Who keeps tying up to Spar 4?" },
+        { "role": "harbour clerk", "text": "Nobody. There is no Spar 4." },
+        { "role": "deckhand", "text": "Somebody's line is on the bracket." },
+        { "role": "harbour clerk", "text": "Optimists." }
+      ],
+      "weight": 3,
+      "note": "The empty bracket again, from the dock floor."
+    },
+    {
+      "id": "ambience.freeport.not-written",
+      "kind": "overheard",
+      "location": "station.drift.freeport",
+      "lines": [
+        { "role": "broker", "text": "Where's this plate from?" },
+        { "role": "salvor", "text": "Does it matter?" },
+        { "role": "broker", "text": "No. I ask so you can watch me not write it down." }
+      ],
+      "weight": 3,
+      "note": "The Freeport's custom: nobody asks where the cargo came from (sector description)."
+    },
+    {
+      "id": "ambience.freeport.door-signs",
+      "kind": "overheard",
+      "location": "station.drift.freeport",
+      "lines": [
+        { "role": "ring rigger", "text": "The signs in the new section are upside down." },
+        { "role": "crane hand", "text": "It's a ring. There is no up." },
+        { "role": "ring rigger", "text": "Tell the signs." }
+      ],
+      "weight": 2,
+      "note": "Borrowed hull sections welded into the ring."
+    },
+    {
+      "id": "ambience.freeport.flat-beacons",
+      "kind": "overheard",
+      "location": "station.drift.freeport",
+      "lines": [
+        { "role": "Nimbri courier", "text": "Three beacons on the Armada lane woke up flat." },
+        { "role": "salvor", "text": "How flat?" },
+        { "role": "Nimbri courier", "text": "A week's pay flat, for whoever tuned them." }
+      ],
+      "weight": 2,
+      "note": "Nimbri species card: a beacon that wakes up flat costs someone a week. Sorrel is Nimbri; this is another temperament."
+    },
+    {
+      "id": "ambience.freeport.impound-cousin",
+      "kind": "overheard",
+      "location": "station.drift.freeport",
+      "lines": [
+        { "role": "salvor", "text": "My cousin's ship is on impound row again." },
+        { "role": "deckhand", "text": "Same chain?" },
+        { "role": "salvor", "text": "Same chain. He calls it his berth now." }
+      ],
+      "weight": 2,
+      "note": "landmark.impound-row, from the people it happens to."
+    },
+    {
+      "id": "ambience.freeport.torpedoes",
+      "kind": "overheard",
+      "location": "station.drift.freeport",
+      "lines": [
+        { "role": "broker", "text": "Vess Nine bought another antique torpedo." },
+        { "role": "broker's runner", "text": "What does she do with them?" },
+        { "role": "broker", "text": "Nobody knows. She keeps them where her gun used to be." }
+      ],
+      "gate": { "flags": ["freeport.broker"] },
+      "weight": 2,
+      "note": "Vess's cover story (dialogue.vess.salvage-broker: the brokers think she collects antique torpedoes; seed trays where the gun used to be)."
+    },
+    {
+      "id": "ambience.freeport.other-end",
+      "kind": "overheard",
+      "location": "station.drift.freeport",
+      "lines": [
+        { "role": "Klykk pod clerk", "text": "Nobody here asks where cargo comes from." },
+        { "role": "hauler pilot", "text": "That's the rule." },
+        { "role": "Klykk pod clerk", "text": "So I write down where it is going. Same ledger, read from the other end." }
+      ],
+      "weight": 2,
+      "note": "The Klykk pod, newer than the chart: Klykk exactness inside the Freeport custom. Not a favour scene."
+    },
+    {
+      "id": "ambience.freeport.off-shift",
+      "kind": "overheard",
+      "location": "station.drift.freeport",
+      "lines": [
+        { "role": "broker", "text": "You're Red Wake." },
+        { "role": "Red Wake deckhand", "text": "Off shift." },
+        { "role": "broker", "text": "Then you pay the off-shift price. Same as the on-shift price, said nicely." }
+      ],
+      "weight": 2,
+      "note": "Anyone may dock (Sorrel). A neutral harbour where raiders buy their supplies too."
+    },
+    {
+      "id": "ambience.freeport.new-column",
+      "kind": "overheard",
+      "location": "station.drift.freeport",
+      "lines": [
+        { "role": "harbour clerk", "text": "A captain went in the column for people who aren't in the ledger." },
+        { "role": "broker", "text": "Vess's?" },
+        { "role": "harbour clerk", "text": "Vess's. The harbourmaster's crest was up all afternoon." }
+      ],
+      "gate": { "flags": ["vess.deal"], "minChapter": 3 },
+      "weight": 3,
+      "note": "State variant: the freeport way (vess.deal). Sorrel: 'the ledger keeps a column for people who are not in it'."
+    },
+    {
+      "id": "ambience.freeport.stamp",
+      "kind": "overheard",
+      "location": "station.drift.freeport",
+      "lines": [
+        { "role": "deckhand", "text": "Did you hear the stamp this morning?" },
+        { "role": "salvor", "text": "The whole harbour heard the stamp." },
+        { "role": "deckhand", "text": "New captain on the ledger, then. The harbourmaster will be writing about it for a week." }
+      ],
+      "gate": { "flags": ["freeport.registered"], "minChapter": 3 },
+      "weight": 3,
+      "note": "State variant: registered (freeport.registered). Vess: 'the whole harbour heard the stamp'."
+    },
+    {
+      "id": "ambience.freeport.mast",
+      "kind": "overheard",
+      "location": "station.drift.freeport",
+      "lines": [
+        { "role": "salvor", "text": "The mast caught something from the Armada. One burst, forty years long." },
+        { "role": "harbour clerk", "text": "The harbourmaster's crest hasn't lain flat since." },
+        { "role": "salvor", "text": "Has she said what it was?" }
+      ],
+      "gate": { "flags": ["credentials.debrief"], "notMissions": ["mission.ch3.broken-armada"], "minChapter": 3 },
+      "weight": 3,
+      "note": "State variant: the Ninth Hour's handshake reached the Freeport mast (dialogue.sorrel.handshake), until the credentials are filed. Left unanswered."
+    },
+    {
+      "id": "ambience.freeport.radio.lamp",
+      "kind": "radio",
+      "location": "sector.drift.freeport",
+      "source": "Freeport harbour",
+      "lines": [
+        { "role": "harbour office", "text": "Lamp's lit on Spar 7. Whoever's coming in, it's yours." },
+        { "role": "hauler crew", "text": "Thanks, harbour." }
+      ],
+      "weight": 2,
+      "cooldownSeconds": 900,
+      "note": "A spar's tip lamp lights for the ship it is given (first come, first served; freeport.ts). Another ship's, not the player's."
+    },
+    {
+      "id": "ambience.freeport.radio.section",
+      "kind": "radio",
+      "location": "sector.drift.freeport",
+      "source": "Ring works",
+      "lines": [
+        { "role": "crane hand", "text": "Next section's on the hook. Anyone want it back before we weld it?" },
+        { "role": "salvor", "text": "Whose was it?" },
+        { "role": "crane hand", "text": "Nobody's, as of the weld." }
+      ],
+      "weight": 1,
+      "cooldownSeconds": 1500,
+      "note": "The salvage crane fitting the next ring section (freeport.ts)."
+    },
+    {
+      "id": "ambience.freeport.radio.auction",
+      "kind": "radio",
+      "location": "sector.drift.freeport",
+      "source": "Brokers' channel",
+      "lines": [
+        { "role": "broker", "text": "Auction at the hold door. Lot nine is a hull, mostly." },
+        { "role": "salvor", "text": "Mostly?" },
+        { "role": "broker", "text": "The parts that are there are very good." }
+      ],
+      "weight": 1,
+      "cooldownSeconds": 1500,
+      "note": "The brokers buy and sell what the Armada gives up; the ore hold is the market. No price given."
+    },
+    {
+      "id": "ambience.freeport.radio.hoarding",
+      "kind": "radio",
+      "location": "sector.drift.freeport",
+      "source": "Open channel",
+      "lines": [
+        { "role": "hauler pilot", "text": "That hoarding says berths are cheap tonight." },
+        { "role": "co-pilot", "text": "That hoarding's nine years out of date." },
+        { "role": "hauler pilot", "text": "Then they were cheap nine years ago. Good for them." }
+      ],
+      "weight": 1,
+      "cooldownSeconds": 1800,
+      "note": "landmark.freeport-hoarding. No price stated."
+    },
+    {
+      "id": "ambience.freeport.radio.prize",
+      "kind": "radio",
+      "location": "sector.drift.freeport",
+      "source": "Open channel",
+      "lines": [
+        { "role": "salvor", "text": "Somebody brought a Jackal in as a prize. Red Wake paint and all." },
+        { "role": "broker", "text": "Red Wake won't like that." },
+        { "role": "salvor", "text": "Red Wake isn't here. That's what I like about here." }
+      ],
+      "gate": { "missions": ["mission.ch3.no-captain"], "minChapter": 3 },
+      "weight": 2,
+      "cooldownSeconds": 1800,
+      "note": "State variant: after A Ship Without a Captain (every route ends with a Red Wake Jackal). The player is not named."
+    },
+    {
+      "id": "ambience.glass-shoal.radio.closer",
+      "kind": "radio",
+      "location": "sector.drift.glass-shoal",
+      "source": "Open channel",
+      "lines": [
+        { "role": "hauler pilot", "text": "Shoal's louder tonight." },
+        { "role": "co-pilot", "text": "Shoal's the same. You're closer." }
+      ],
+      "weight": 1,
+      "cooldownSeconds": 2700,
+      "note": "Humstone clusters hum as you pass (sector description). Plain on purpose."
+    },
+    {
+      "id": "ambience.glass-shoal.radio.fifth",
+      "kind": "radio",
+      "location": "sector.drift.glass-shoal",
+      "source": "Open channel",
+      "lines": [{ "role": "Quor prospector", "text": "The cluster at your stern rings a fifth above your hull. A good interval. Do not hit it." }],
+      "weight": 1,
+      "cooldownSeconds": 2700,
+      "note": "Quor species card: a pitch is a truth; calm, sensory, a little formal. Practical, not a reading of fate."
+    },
+    {
+      "id": "ambience.glass-shoal.radio.flat-wreck",
+      "kind": "radio",
+      "location": "sector.drift.glass-shoal",
+      "source": "Open channel",
+      "lines": [
+        { "role": "Quor prospector", "text": "The bell-ship by the west edge is still flat." },
+        { "role": "hauler pilot", "text": "It's a wreck." },
+        { "role": "Quor prospector", "text": "It is a flat wreck." }
+      ],
+      "weight": 1,
+      "cooldownSeconds": 3600,
+      "note": "landmark.tuning-fork (west, -4350): a Quor prospector that still hums, a little flat."
+    },
+    {
+      "id": "ambience.glass-shoal.radio.dazzle-towed",
+      "kind": "radio",
+      "location": "sector.drift.glass-shoal",
+      "source": "Open channel",
+      "lines": [
+        { "role": "hauler pilot", "text": "That Jackal in the glare is gone." },
+        { "role": "co-pilot", "text": "Raiders took it back?" },
+        { "role": "hauler pilot", "text": "Towed. Somebody finally wanted it." }
+      ],
+      "gate": { "flags": ["recovered.landmark.dazzle"], "minChapter": 3 },
+      "weight": 1,
+      "cooldownSeconds": 3600,
+      "note": "State variant: the Jackal Dazzle towed (recovered.landmark.dazzle). Not about the player by name."
+    },
+    {
+      "id": "ambience.glass-shoal.radio.quiet-again",
+      "kind": "radio",
+      "location": "sector.drift.glass-shoal",
+      "source": "Open channel",
+      "lines": [
+        { "role": "hauler pilot", "text": "The limping Jackal's stopped going round the Shoal." },
+        { "role": "co-pilot", "text": "Somebody took it?" },
+        { "role": "hauler pilot", "text": "Somebody took it. Just the glare now." }
+      ],
+      "gate": { "flags": ["jackal.done"], "notFlags": ["recovered.landmark.dazzle"], "minChapter": 3 },
+      "weight": 1,
+      "cooldownSeconds": 3600,
+      "note": "State variant: the marked Jackal taken by boarding or terms (jackal.done; the tow route has its own line)."
     }
   ],
   "sounds": [
@@ -580,9 +1130,45 @@
       "gapSeconds": [4, 15],
       "level": 0.5,
       "note": "M7-WORLD-03, the Foundry's signature: a regular motor rhythm, the ore belt, a valve, the furnace kept low. First cue after 4 s; never unbroken."
+    },
+    {
+      "sector": "sector.anchor.shale-belt",
+      "cues": ["ambient.grit-patter", "ambient.rock-knock", "ambient.far-grind"],
+      "gapSeconds": [20, 60],
+      "level": 0.45,
+      "note": "M7-WORLD-05, the Shale Belt: a crowded belt heard through the hull. Grit on the plating, a rock knocking off the hull, a far grind; sparse, no machinery."
+    },
+    {
+      "sector": "sector.cinder.ember-ring",
+      "cues": ["ambient.vent-breath", "ambient.heat-tick", "ambient.beacon-click"],
+      "gapSeconds": [10, 35],
+      "level": 0.45,
+      "note": "M7-WORLD-05, the Ember Ring: heat. A vent's low breath, the hull ticking as it warms, the Klykk warning beacon's krak-krak on the comm. Decoration only: no cue warns of a vent."
+    },
+    {
+      "sector": "sector.cinder.slag-fields",
+      "cues": ["ambient.slag-crackle", "ambient.slag-slide", "ambient.heap-settle"],
+      "gapSeconds": [18, 55],
+      "level": 0.45,
+      "note": "M7-WORLD-05, the Slag Fields: waste still cooling. A crackle, slag sliding down a heap face, a heap settling with a thud and a trickle."
+    },
+    {
+      "sector": "sector.drift.freeport",
+      "cues": ["ambient.chain-clank", "ambient.line-creak", "ambient.weld-buzz", "ambient.lamp-relay"],
+      "gapSeconds": [12, 36],
+      "level": 0.5,
+      "note": "M7-WORLD-05, the Freeport: a harbour of borrowed hulls. Impound chains, a mooring line under load, the ring works' welder, a spar lamp's relay. Never Dock Nine's latch and motor."
+    },
+    {
+      "sector": "sector.drift.glass-shoal",
+      "cues": ["ambient.crystal-hum", "ambient.crystal-chime", "ambient.static-wash"],
+      "gapSeconds": [25, 80],
+      "level": 0.35,
+      "note": "M7-WORLD-05, the Glass Shoal: quiet. Humstone humming at 432 Hz (the Ninth's pitch) with a slow beat, a high chime, the red nebula's static; long gaps, the lowest level."
     }
   ],
   "radioPace": [
-    { "sector": "sector.drift.broken-armada", "quietShare": 3, "note": "Silence first: three quarters of the radio opportunities stay quiet (Dock Nine keeps the default, about half)." }
+    { "sector": "sector.drift.broken-armada", "quietShare": 3, "note": "Silence first: three quarters of the radio opportunities stay quiet (Dock Nine keeps the default, about half)." },
+    { "sector": "sector.drift.glass-shoal", "quietShare": 3, "note": "M7-WORLD-05: the Glass Shoal keeps its quiet like the Armada, three radio chances in four silent." }
   ]
 }
