@@ -6,6 +6,7 @@ import { NINTH_KIT } from './ports/ninth.ts';
 import { HELIX_GATE_KIT } from './ports/helix-gate.ts';
 import { PROCESSION_WATCH_KIT } from './ports/procession-watch.ts';
 import { FARWATCH_LAB_KIT } from './ports/farwatch-lab.ts';
+import { GATEWATCH_KIT } from './ports/gatewatch.ts';
 
 /**
  * Station life (M7-STATION-PILOT): the moving parts of a station, each moving for a reason (owner, 2026-12-10: "dynamic,
@@ -414,6 +415,7 @@ export const STATION_KITS: Readonly<Record<string, StationKit>> = Object.freeze(
   [HELIX_GATE_KIT.sprite]: HELIX_GATE_KIT,
   [PROCESSION_WATCH_KIT.sprite]: PROCESSION_WATCH_KIT,
   [FARWATCH_LAB_KIT.sprite]: FARWATCH_LAB_KIT,
+  [GATEWATCH_KIT.sprite]: GATEWATCH_KIT,
 });
 
 /** Every sprite a kit draws (the content check and the atlas test list them). */

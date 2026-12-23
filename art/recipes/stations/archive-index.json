@@ -1,0 +1,94 @@
+{
+  "id": "station.archive-index",
+  "assetVersion": 1,
+  "kind": "station",
+  "approval": "candidate",
+  "description": "The Archive's reading room (candidate, procedural): twelve graphite index plates with pale top edges in a grid, each with a number lit in seam blue and no word anywhere. Drawn by tools/art/terminus-structures.ts (M8-WORLD-TERMINUS).",
+  "forward": "north",
+  "atlasPage": 2,
+  "species": "meridian",
+  "size": [
+    84,
+    46
+  ],
+  "pivot": [
+    42,
+    23
+  ],
+  "mirror": false,
+  "outline": {
+    "ramp": "space-navy",
+    "tone": 0
+  },
+  "legend": {
+    "P": {
+      "ramp": "meridian-pale",
+      "tone": 3,
+      "shade": "auto"
+    },
+    "L": {
+      "ramp": "meridian-seam",
+      "tone": 2,
+      "shade": "flat"
+    },
+    "g": {
+      "ramp": "tessel-graphite",
+      "tone": 2,
+      "shade": "auto"
+    },
+    "e": {
+      "ramp": "tessel-graphite",
+      "tone": 1,
+      "shade": "flat"
+    }
+  },
+  "rows": [
+    "....................................................................................",
+    "....................................................................................",
+    "..PPPPPPPPPPPPPPPPPP..PPPPPPPPPPPPPPPPPP..PPPPPPPPPPPPPPPPPP..PPPPPPPPPPPPPPPPPP....",
+    "..Pgggggggggggggggge..Pgggggggggggggggge..Pgggggggggggggggge..Pgggggggggggggggge....",
+    "..Pgggggggggggggggge..Pgggggggggggggggge..Pgggggggggggggggge..Pgggggggggggggggge....",
+    "..Pgggggggggggggggge..Pgggggggggggggggge..Pgggggggggggggggge..Pgggggggggggggggge....",
+    "..PgggggLggLgLggggge..PggggggLLLggggggge..PggLLLgLLLgLLLggge..PggggLLLgLLLggggge....",
+    "..PggggLLggLgLggggge..PggggggggLggggggge..PggggLgLgLgggLggge..PggggggLgggLggggge....",
+    "..PgggggLggLLLggggge..PgggggggLgggggggge..PgggLLgLgLggLLggge..PggggLLLgLLLggggge....",
+    "..PgggggLggggLggggge..PgggggggLgggggggge..PggggLgLgLgggLggge..PggggLgggLggggggge....",
+    "..PggggLLLgggLggggge..PgggggggLgggggggge..PggLLLgLLLgLLLggge..PggggLLLgLLLggggge....",
+    "..Pgggggggggggggggge..Pgggggggggggggggge..Pgggggggggggggggge..Pgggggggggggggggge....",
+    "..Pgggggggggggggggge..Pgggggggggggggggge..Pgggggggggggggggge..Pgggggggggggggggge....",
+    "..Peeeeeeeeeeeeeeeee..Peeeeeeeeeeeeeeeee..Peeeeeeeeeeeeeeeee..Peeeeeeeeeeeeeeeee....",
+    "....................................................................................",
+    "....................................................................................",
+    "..PPPPPPPPPPPPPPPPPP..PPPPPPPPPPPPPPPPPP..PPPPPPPPPPPPPPPPPP..PPPPPPPPPPPPPPPPPP....",
+    "..Pgggggggggggggggge..Pgggggggggggggggge..Pgggggggggggggggge..Pgggggggggggggggge....",
+    "..Pgggggggggggggggge..Pgggggggggggggggge..Pgggggggggggggggge..Pgggggggggggggggge....",
+    "..Pgggggggggggggggge..Pgggggggggggggggge..Pgggggggggggggggge..Pgggggggggggggggge....",
+    "..PggggggLLLggggggge..PggggLLLggLgggggge..PgggLgggLggLLLggge..PggggLgLgLLLggggge....",
+    "..PggggggLgLggggggge..PggggLgggLLgggggge..PggLLggLLggLgLggge..PggggLgLgLgLggggge....",
+    "..PggggggLLLggggggge..PggggLLLggLgggggge..PgggLgggLggLLLggge..PggggLLLgLgLggggge....",
+    "..PggggggggLggggggge..PggggLgLggLgggggge..PgggLgggLggLgLggge..PggggggLgLgLggggge....",
+    "..PggggggLLLggggggge..PggggLLLgLLLggggge..PggLLLgLLLgLLLggge..PggggggLgLLLggggge....",
+    "..Pgggggggggggggggge..Pgggggggggggggggge..Pgggggggggggggggge..Pgggggggggggggggge....",
+    "..Pgggggggggggggggge..Pgggggggggggggggge..Pgggggggggggggggge..Pgggggggggggggggge....",
+    "..Peeeeeeeeeeeeeeeee..Peeeeeeeeeeeeeeeee..Peeeeeeeeeeeeeeeee..Peeeeeeeeeeeeeeeee....",
+    "....................................................................................",
+    "....................................................................................",
+    "..PPPPPPPPPPPPPPPPPP..PPPPPPPPPPPPPPPPPP..PPPPPPPPPPPPPPPPPP..PPPPPPPPPPPPPPPPPP....",
+    "..Pgggggggggggggggge..Pgggggggggggggggge..Pgggggggggggggggge..Pgggggggggggggggge....",
+    "..Pgggggggggggggggge..Pgggggggggggggggge..Pgggggggggggggggge..Pgggggggggggggggge....",
+    "..Pgggggggggggggggge..Pgggggggggggggggge..Pgggggggggggggggge..Pgggggggggggggggge....",
+    "..PggggggLLLggggggge..PggLLLgLLLggLgggge..PggggLLLgLLLggggge..PggggLLLgLLLggggge....",
+    "..PggggggLggggggggge..PggggLgggLgLLgggge..PggggLgLgLggggggge..PggggggLgggLggggge....",
+    "..PggggggLLLggggggge..PggLLLggLgggLgggge..PggggLLLgLLLggggge..PgggggLLggLLggggge....",
+    "..PggggggggLggggggge..PggLggggLgggLgggge..PggggLgLgLgLggggge..PggggggLgggLggggge....",
+    "..PggggggLLLggggggge..PggLLLggLggLLLggge..PggggLLLgLLLggggge..PggggLLLgLLLggggge....",
+    "..Pgggggggggggggggge..Pgggggggggggggggge..Pgggggggggggggggge..Pgggggggggggggggge....",
+    "..Pgggggggggggggggge..Pgggggggggggggggge..Pgggggggggggggggge..Pgggggggggggggggge....",
+    "..Peeeeeeeeeeeeeeeee..Peeeeeeeeeeeeeeeee..Peeeeeeeeeeeeeeeee..Peeeeeeeeeeeeeeeee....",
+    "....................................................................................",
+    "....................................................................................",
+    "....................................................................................",
+    "...................................................................................."
+  ],
+  "anchors": []
+}

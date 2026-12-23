@@ -212,6 +212,24 @@
         "flag": "blueprint.plan.recipe.relic-core",
         "lockedText": "Needs the relic technology plan (the Silent Vault, chapter 6.3)"
       }
+    },
+    {
+      "id": "recipe.phase-matrix",
+      "name": "Phase matrix",
+      "machine": "lab",
+      "seconds": 75,
+      "inputs": {
+        "resource.exotic-matter": 2,
+        "resource.relic-core": 1,
+        "resource.shield-coil": 1
+      },
+      "outputs": {
+        "resource.phase-matrix": 1
+      },
+      "requires": {
+        "flag": "blueprint.plan.recipe.phase-matrix",
+        "lockedText": "Needs the phase matrix plan (Terminus, chapter 8)"
+      }
     }
   ]
 }

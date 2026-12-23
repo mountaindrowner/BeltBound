@@ -1,0 +1,103 @@
+{
+  "id": "station.archive-cache",
+  "assetVersion": 1,
+  "kind": "station",
+  "approval": "candidate",
+  "description": "An Archive cache (candidate, procedural): a sealed case of pale alloy with a lid in two halves and a lit seam between them, graphite runners at each end, a broken ring of seam light round it. Drawn by tools/art/terminus-structures.ts (M8-WORLD-TERMINUS).",
+  "forward": "north",
+  "atlasPage": 2,
+  "species": "meridian",
+  "size": [
+    40,
+    40
+  ],
+  "pivot": [
+    20,
+    20
+  ],
+  "mirror": false,
+  "outline": {
+    "ramp": "space-navy",
+    "tone": 0
+  },
+  "legend": {
+    "P": {
+      "ramp": "meridian-pale",
+      "tone": 3,
+      "shade": "auto"
+    },
+    "p": {
+      "ramp": "meridian-pale",
+      "tone": 2,
+      "shade": "auto"
+    },
+    "q": {
+      "ramp": "meridian-pale",
+      "tone": 0,
+      "shade": "flat"
+    },
+    "s": {
+      "ramp": "meridian-seam",
+      "tone": 1,
+      "shade": "flat"
+    },
+    "L": {
+      "ramp": "meridian-seam",
+      "tone": 2,
+      "shade": "flat"
+    },
+    "g": {
+      "ramp": "tessel-graphite",
+      "tone": 2,
+      "shade": "auto"
+    },
+    "e": {
+      "ramp": "tessel-graphite",
+      "tone": 1,
+      "shade": "flat"
+    }
+  },
+  "rows": [
+    "........................................",
+    "........................................",
+    "........................................",
+    "..............sss......sss..............",
+    "............sss..........sss............",
+    "..........ss................ss..........",
+    ".........ss..................ss.........",
+    "........s......................s........",
+    ".......s.eeeeeeeeeeeeeeeeeeeee..s.......",
+    "......s..eeeeeeeeeeeeeeeeeeeee...s......",
+    ".....ss..........................ss.....",
+    ".....s..PPPPPPPPPPPLLPPPPPPPPPPP..s.....",
+    "....s...PPPPPPgPPPPLLpppppgppppq...s....",
+    "....s...PPPPPPgPPPPLLpppppgppppq...s....",
+    "...ss...PPPPPPgPPPPLLpppppgppppq...ss...",
+    "...s....PPPPPPgPPPPLLpppppgppppq....s...",
+    "...s....PPPPPPgPPPPLLpppppgppppq....s...",
+    "........PPPPPPgPPPPLLpppppgppppq........",
+    "........PPPPPPgPPPPLLpppppgppppq........",
+    "........PPPPPPgPPPPLLpppppgppppq........",
+    "........PPPPPPgPPPPLLpppppgppppq........",
+    "........PPPPPPgPPPPLLpppppgppppq........",
+    "........PPPPPPgPPPPLLpppppgppppq........",
+    "...s....PPPPPPgPPPPLLpppppgppppq....s...",
+    "...s....PPPPPPgPPPPLLpppppgppppq....s...",
+    "...ss...PPPPPPgPPPPLLpppppgppppq...ss...",
+    "....s...PPPPPPgPPPPLLpppppgppppq...s....",
+    "....s...PPPPPPgPPPPLLpppppgppppq...s....",
+    ".....s..PqqqqqqqqqqLLqqqqqqqqqqq..s.....",
+    ".....ss..eeeeeeeeeeeeeeeeeeeee...ss.....",
+    "......s..eeeeeeeeeeeeeeeeeeeee...s......",
+    ".......s........................s.......",
+    "........s......................s........",
+    ".........ss..................ss.........",
+    "..........ss................ss..........",
+    "............sss..........sss............",
+    "..............sss......sss..............",
+    "........................................",
+    "........................................",
+    "........................................"
+  ],
+  "anchors": []
+}

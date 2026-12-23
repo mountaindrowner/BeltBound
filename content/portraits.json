@@ -26,7 +26,8 @@
     { "speaker": "Held-Chord", "portrait": "portrait.quor.held-chord", "expressions": ["neutral", "listening", "approving", "displeased"], "face": [59, 45] },
     { "speaker": "Freeport broker", "portrait": "portrait.human.freeport-broker", "expressions": ["neutral", "grinning", "sceptical", "rueful"], "face": [54, 45] },
     { "speaker": "Chantry priest", "portrait": "portrait.human.chantry-priest", "expressions": ["neutral", "reverent", "disapproving", "kindly"], "face": [60, 45] },
-    { "speaker": "Mox", "portrait": "portrait.morrow.mox", "expressions": ["neutral", "hushed", "showman", "dark"], "face": [57, 51] }
+    { "speaker": "Mox", "portrait": "portrait.morrow.mox", "expressions": ["neutral", "hushed", "showman", "dark"], "face": [57, 51] },
+    { "speaker": "Archivist-7", "portrait": "portrait.ship-ai.archivist-7", "expressions": ["neutral", "answering"], "face": [48, 40], "talk": {"neutral": ["talk1", "talk2"], "answering": ["talk1", "talk2"]} }
   ],
   "pilots": [
     { "portrait": "portrait.pilot.01", "expressions": ["neutral"], "face": [60, 44] },

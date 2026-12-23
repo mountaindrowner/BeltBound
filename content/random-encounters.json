@@ -114,7 +114,8 @@
         "system.drift",
         "system.kepler",
         "system.pale",
-        "system.nacre"
+        "system.nacre",
+        "system.terminus"
       ],
       "frontierOnly": false,
       "find": {

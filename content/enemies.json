@@ -1388,6 +1388,297 @@
           "energy": 250
         }
       }
+    },
+    {
+      "id": "enemy.meridian.guardian-vane",
+      "name": "Guardian vane",
+      "faction": "faction.meridian-legacy",
+      "sprite": "creature.heart-guardian-vane",
+      "hull": 1500,
+      "shield": 0,
+      "speed": 1,
+      "collisionRadius": 22,
+      "weapon": {
+        "dps": 1,
+        "range": 20,
+        "hullPermille": 1000,
+        "shieldPermille": 1000,
+        "disablePermille": 0,
+        "type": "kinetic",
+        "accuracyPermille": 750
+      },
+      "mount": {
+        "kind": "omni",
+        "turnDegreesPerSecond": 30
+      },
+      "bounty": 0,
+      "captureHull": null,
+      "security": 0,
+      "fleeBelowPercent": 0,
+      "fleeSpeedPercent": 100,
+      "description": "One of the Guardian's four vanes: a long blade of bone with a seam of light down its edge. The arc lance comes off it. While it stands, the heart is shielded.",
+      "creature": true,
+      "species": "species.heart-guardian",
+      "defence": {
+        "armourPermille": 150,
+        "shieldResist": {},
+        "hullResist": {
+          "energy": 100
+        }
+      }
+    },
+    {
+      "id": "enemy.meridian.emitter",
+      "name": "Meridian emitter",
+      "faction": "faction.meridian-legacy",
+      "sprite": "station.meridian-emitter",
+      "hull": 1000,
+      "shield": 400,
+      "speed": 1,
+      "collisionRadius": 18,
+      "weapon": {
+        "dps": 1,
+        "range": 20,
+        "hullPermille": 1000,
+        "shieldPermille": 1000,
+        "disablePermille": 0,
+        "type": "kinetic",
+        "accuracyPermille": 750
+      },
+      "mount": {
+        "kind": "omni",
+        "turnDegreesPerSecond": 30
+      },
+      "bounty": 0,
+      "captureHull": null,
+      "security": 0,
+      "fleeBelowPercent": 0,
+      "fleeSpeedPercent": 100,
+      "description": "Broken rings round a three-pronged horn, sounding one tone into the chamber. The Guardian answers it. An EMP puts its core out for good.",
+      "construct": true,
+      "defence": {
+        "armourPermille": 300,
+        "shieldResist": {
+          "energy": 300
+        },
+        "hullResist": {}
+      }
+    },
+    {
+      "id": "enemy.meridian.guardian",
+      "name": "Heart Guardian",
+      "faction": "faction.meridian-legacy",
+      "sprite": "creature.heart-guardian",
+      "hull": 20000,
+      "shield": 1500,
+      "speed": 38,
+      "collisionRadius": 70,
+      "weapon": {
+        "dps": 10,
+        "range": 320,
+        "hullPermille": 1000,
+        "shieldPermille": 1100,
+        "disablePermille": 0,
+        "type": "energy",
+        "accuracyPermille": 800
+      },
+      "mount": {
+        "kind": "omni",
+        "turnDegreesPerSecond": 30
+      },
+      "bounty": 0,
+      "captureHull": null,
+      "security": 0,
+      "fleeBelowPercent": 0,
+      "fleeSpeedPercent": 100,
+      "description": "The Heart Chamber's keeper: a heavy shelled creature with four vanes and a soft blue heart. It rests at the core and answers the emitters' tone.",
+      "creature": true,
+      "species": "species.heart-guardian",
+      "spoils": {
+        "resource.exotic-matter": 30
+      },
+      "parts": {
+        "enemy": "enemy.meridian.guardian-vane",
+        "corePassPermille": 400,
+        "limbs": [
+          {
+            "id": "fore-left",
+            "name": "Fore-left vane",
+            "x": -66,
+            "y": -42
+          },
+          {
+            "id": "fore-right",
+            "name": "Fore-right vane",
+            "x": 66,
+            "y": -42
+          },
+          {
+            "id": "aft-left",
+            "name": "Aft-left vane",
+            "x": -60,
+            "y": 50
+          },
+          {
+            "id": "aft-right",
+            "name": "Aft-right vane",
+            "x": 60,
+            "y": 50
+          }
+        ]
+      },
+      "pacify": {
+        "nodules": [
+          {
+            "id": "crown",
+            "name": "Crown nodule",
+            "x": 0,
+            "y": -58
+          },
+          {
+            "id": "left",
+            "name": "Left nodule",
+            "x": -30,
+            "y": 4
+          },
+          {
+            "id": "right",
+            "name": "Right nodule",
+            "x": 30,
+            "y": 4
+          },
+          {
+            "id": "tail",
+            "name": "Tail nodule",
+            "x": 0,
+            "y": 62
+          }
+        ],
+        "beacon": "enemy.meridian.emitter",
+        "beacons": [
+          {
+            "id": "north-east",
+            "name": "North-east emitter",
+            "x": 779,
+            "y": -450
+          },
+          {
+            "id": "south",
+            "name": "South emitter",
+            "x": 0,
+            "y": 900
+          },
+          {
+            "id": "north-west",
+            "name": "North-west emitter",
+            "x": -779,
+            "y": -450
+          }
+        ],
+        "agitationPermille": 600,
+        "reward": {
+          "resource.phase-matrix": 3
+        },
+        "text": "It goes still at your pitch. Then one note back, and the chamber is quiet.",
+        "resonanceSeconds": 4
+      },
+      "boss": {
+        "title": "Keeper of the Heart",
+        "phases": [
+          {
+            "id": "warden",
+            "name": "Warden",
+            "belowPermille": 1000,
+            "weapon": {
+              "dps": 10,
+              "range": 320,
+              "hullPermille": 1000,
+              "shieldPermille": 1100,
+              "disablePermille": 0,
+              "type": "energy",
+              "accuracyPermille": 800
+            },
+            "speedPercent": 100,
+            "rhythm": {
+              "charge": 45,
+              "fire": 45,
+              "reposition": 40
+            },
+            "telegraph": "RING RISING: arc lance next; break its line",
+            "banner": "LANCE · BREAK LINE",
+            "regroupSeconds": 0
+          },
+          {
+            "id": "ward",
+            "name": "Ward",
+            "belowPermille": 650,
+            "weapon": {
+              "dps": 14,
+              "range": 260,
+              "hullPermille": 1000,
+              "shieldPermille": 1100,
+              "disablePermille": 0,
+              "type": "energy",
+              "accuracyPermille": 800
+            },
+            "speedPercent": 90,
+            "rhythm": {
+              "charge": 50,
+              "fire": 40,
+              "reposition": 40
+            },
+            "telegraph": "THREE TONES: ward pulse next; leave the ring",
+            "banner": "PULSE · LEAVE RING",
+            "regroupSeconds": 4,
+            "escorts": {
+              "enemy": "enemy.meridian.sentry",
+              "count": 2
+            },
+            "shieldWall": {
+              "strength": 400,
+              "downSeconds": 15,
+              "passPermille": 200
+            }
+          },
+          {
+            "id": "unbound",
+            "name": "Unbound",
+            "belowPermille": 300,
+            "weapon": {
+              "dps": 18,
+              "range": 200,
+              "hullPermille": 1100,
+              "shieldPermille": 900,
+              "disablePermille": 0,
+              "type": "explosive",
+              "accuracyPermille": 800
+            },
+            "speedPercent": 130,
+            "rhythm": {
+              "charge": 50,
+              "fire": 24,
+              "reposition": 60
+            },
+            "telegraph": "LIGHT DROPS: it charges next; side-step",
+            "banner": "CHARGE · SIDE-STEP",
+            "regroupSeconds": 4,
+            "ram": {
+              "speedPercent": 340,
+              "damage": 70
+            }
+          }
+        ]
+      },
+      "defence": {
+        "armourPermille": 200,
+        "shieldResist": {
+          "energy": 200
+        },
+        "hullResist": {
+          "energy": 150,
+          "ion": 300
+        }
+      }
     }
   ]
 }

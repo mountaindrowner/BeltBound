@@ -9,6 +9,7 @@ import { generateDerelicts, generateDustTile, generateSkyBody, generateStarTile,
 import { generateLanesTile, generateOrbitalWorks } from './orbital-works.ts';
 import { generateSanctumGlimpse } from './sanctum-glimpse.ts';
 import { drawNinthInterior } from './scene-ninth.ts';
+import { archivistImages } from './machine-portrait.ts';
 import { generateOpalTile, generateShardTile } from './comet-sky.ts';
 import { generateMonolithHorizon, generateReefHorizon, generateRibbonTile, generateSporeTile } from './nacre-sky.ts';
 import { skyWindow, type SkyBodySpec } from '../../../src/render/sky-body.ts';
@@ -519,6 +520,7 @@ export function buildArt(): ArtBuild {
   const files = new Map<string, Uint8Array>();
   const bespoke = compileBespoke(errors, images, hashes, files);
   compileScriptScenes(palette, errors, images, hashes, bespoke.scenes);
+  compileScriptPortraits(palette, errors, images, hashes, bespoke.portraits);
   compilePaintedMotion(palette, errors, images, hashes, bespoke.scenes);
 
   const registry: AssetRegistry = {
@@ -689,6 +691,51 @@ function compileScriptScenes(palette: Palette, errors: string[], images: Map<str
     images.set(file, raster);
     hashes[id] = raster.hash();
     scenes[id] = { file, width: raster.width, height: raster.height, source: 'script', approval: provenance?.approval ?? 'candidate', hash: hashes[id]! };
+  }
+}
+
+/**
+ * Portraits drawn by a tracked deterministic script instead of PixelLab (M8-WORLD-TERMINUS: Archivist-7, a machine, so a
+ * machine panel drawn in code; tools/art/lib/machine-portrait.ts): the same gates as a cleaned portrait (96x112, hard
+ * alpha, a transparent background, the colour budget), palette colours only, a provenance record whose tool is the
+ * script, and each talk frame checked against its base by the talk-frame rule. A PixelLab image with the same id would
+ * be a conflict.
+ */
+export const SCRIPT_PORTRAITS: Readonly<Record<string, { tool: string; draw: (palette: Palette) => Map<string, Raster> }>> = {
+  'portrait.ship-ai.archivist-7': { tool: 'tools/art/lib/machine-portrait.ts', draw: archivistImages },
+};
+
+function compileScriptPortraits(palette: Palette, errors: string[], images: Map<string, Raster>, hashes: Record<string, string>, portraits: Record<string, RegistryImage>): void {
+  const kind = BESPOKE_KINDS.portrait;
+  const allowed = new Set(Object.values(palette.data.ramps).flat().map((hex) => hex.toUpperCase()));
+  for (const [portrait, script] of Object.entries(SCRIPT_PORTRAITS)) {
+    const drawn = script.draw(palette);
+    for (const [id, raster] of drawn) {
+      if (!id.startsWith(`${portrait}.`)) errors.push(`${id}: drawn by ${script.tool} for ${portrait}, but not one of its images`);
+      if (portraits[id]) errors.push(`${id}: drawn by ${script.tool} and also in art/pixellab/clean`);
+      if (!kind.pattern.test(id)) errors.push(`${id}: not a portrait.<species>.<name>.<expression>[.talkN] id`);
+      if (raster.width !== kind.width || raster.height !== kind.height) errors.push(`${id}: ${raster.width}x${raster.height}, expected ${kind.width}x${kind.height}`);
+      if (raster.hasPartialAlpha()) errors.push(`${id}: partial alpha is not allowed`);
+      let clear = 0;
+      for (let i = 3; i < raster.data.length; i += 4) if (raster.data[i] === 0) clear++;
+      if (clear === 0) errors.push(`${id}: no transparent background`);
+      const colours = raster.colours();
+      if (colours.size > kind.maxColours) errors.push(`${id}: ${colours.size} colours (at most ${kind.maxColours})`);
+      for (const c of colours) if (!allowed.has(c.toUpperCase())) errors.push(`${id}: colour ${c} is not in ${palette.data.id}`);
+      const base = talkFrameBase(id);
+      if (base !== null) {
+        const b = drawn.get(base);
+        if (!b) errors.push(`${id}: no base portrait ${base}`);
+        else errors.push(...talkFrameProblems(id, raster, b));
+      }
+      const provenance = bespokeProvenance(id);
+      if (!provenance) errors.push(`${id}: no provenance record art/provenance/${id}.md with "- Tool:" and "- Approval:" lines`);
+      else if (!provenance.tool.includes(script.tool)) errors.push(`${id}: provenance tool should name ${script.tool} (says ${provenance.tool})`);
+      const file = `${kind.dir}/${id}.png`;
+      images.set(file, raster);
+      hashes[id] = raster.hash();
+      portraits[id] = { file, width: raster.width, height: raster.height, source: 'script', approval: provenance?.approval ?? 'candidate', hash: hashes[id]! };
+    }
   }
 }
 

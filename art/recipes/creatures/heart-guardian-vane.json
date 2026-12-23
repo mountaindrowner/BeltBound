@@ -1,0 +1,117 @@
+{
+  "id": "creature.heart-guardian-vane",
+  "assetVersion": 1,
+  "kind": "creature",
+  "approval": "candidate",
+  "description": "Heart Guardian vane (M8-WORLD-TERMINUS, candidate, procedural): one long curved blade of pale bone with a seam of blue light down its leading edge and a knuckle at its root (bottom). Drawn at each limb offset, turned outward from the body; the arc lance comes off the vanes' edges.",
+  "forward": "north",
+  "atlasPage": 2,
+  "species": "heart-guardian",
+  "size": [
+    32,
+    56
+  ],
+  "pivot": [
+    16,
+    28
+  ],
+  "mirror": false,
+  "outline": {
+    "ramp": "space-navy",
+    "tone": 0
+  },
+  "legend": {
+    "L": {
+      "ramp": "meridian-seam",
+      "tone": 1,
+      "shade": "flat"
+    },
+    "P": {
+      "ramp": "meridian-pale",
+      "tone": 3,
+      "shade": "auto"
+    },
+    "p": {
+      "ramp": "meridian-pale",
+      "tone": 1,
+      "shade": "flat"
+    },
+    "B": {
+      "ramp": "meridian-pale",
+      "tone": 2,
+      "shade": "round"
+    },
+    "b": {
+      "ramp": "meridian-pale",
+      "tone": 0,
+      "shade": "flat"
+    }
+  },
+  "rows": [
+    "................................",
+    "................................",
+    "...............Lp...............",
+    "...............Lpp..............",
+    "...............Lpp..............",
+    "..............LPPpp.............",
+    "..............LPPpp.............",
+    "..............LPPppp............",
+    "..............LPPpppp...........",
+    ".............LLpppppp...........",
+    ".............LPPPppppp..........",
+    ".............LPPPPpppp..........",
+    ".............LPPPPppppp.........",
+    ".............LPPPPppppp.........",
+    "............LLPPPPpppppp........",
+    "............LPPPPPpppppp........",
+    "............LPPPPPppppppp.......",
+    "............LPPPPPppppppp.......",
+    "............Lpppppppppppp.......",
+    "...........LLPPPPPPppppppp......",
+    "...........LPPPPPPPppppppp......",
+    "...........LPPPPPPPppppppp......",
+    "...........LPPPPPPPpppppppp.....",
+    "...........LPPPPPPPpppppppp.....",
+    "...........LPPPPPPPpppppppp.....",
+    "..........LLPPPPPPPpppppppp.....",
+    "..........LLPPPPPPPppppppppp....",
+    "..........Lppppppppppppppppp....",
+    "..........LPPPPPPPPppppppppp....",
+    "..........LPPPPPPPPppppppppp....",
+    "..........LPPPPPPPPppppppppp....",
+    "..........LPPPPPPPPppppppppp....",
+    "..........LPPPPPPPPppppppppp....",
+    "..........LPPPPPPPPppppppppp....",
+    "..........LPPPPPPPPppppppppp....",
+    "..........LPPPPPPPPppppppppp....",
+    "..........Lpppppppppppppppp.....",
+    "..........LPPPPPPPPpppppppp.....",
+    "..........LPPPPPPPppppppppp.....",
+    "..........LPPPPPPPppppppppp.....",
+    "..........LPPPPPPPpppppppp......",
+    "..........LPPPPPPPpppppppp......",
+    "..........LPPPPPPPpppppppp......",
+    "..........LPPPPPPPppppppp.......",
+    "..........LPPPPPPPppppppp.......",
+    "..........Lpppppppppppppp.......",
+    "..........LLPPPPPppppppp........",
+    "...........BBBbbbbbbBBB.........",
+    "...........BBBbbbbbbBBB.........",
+    "...........BBBbbbbbbBBB.........",
+    "...........BBBbbbbbbBBB.........",
+    "..........BBBbbbbbbBBB..........",
+    "..........BBBbbbbbbBBB..........",
+    "..........BBBbbbbbbBBB..........",
+    "................................",
+    "................................"
+  ],
+  "anchors": [
+    {
+      "id": "edge",
+      "type": "emission",
+      "x": 0,
+      "y": -24,
+      "layer": 1
+    }
+  ]
+}

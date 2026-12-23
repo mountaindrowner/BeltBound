@@ -63,6 +63,64 @@
       ],
       "surgeDamage": 40,
       "description": "A sealed Meridian vault: three consoles must be woken in the right order to open the seal. Each console's glyph, read by a deep scan, says where it falls."
+    },
+    {
+      "id": "vault.terminus.heart",
+      "name": "The Heart",
+      "system": "system.terminus",
+      "sector": "sector.terminus.heart-chamber",
+      "x": 0,
+      "y": 0,
+      "radius": 1500,
+      "door": {
+        "name": "Heart seal",
+        "x": 0,
+        "y": 0,
+        "radius": 80
+      },
+      "consoles": [
+        {
+          "id": "north",
+          "name": "North stabiliser",
+          "glyph": "Keel",
+          "x": 0,
+          "y": -1200
+        },
+        {
+          "id": "south-east",
+          "name": "South-east stabiliser",
+          "glyph": "Lamp",
+          "x": 1039,
+          "y": 600
+        },
+        {
+          "id": "south-west",
+          "name": "South-west stabiliser",
+          "glyph": "Weir",
+          "x": -1039,
+          "y": 600
+        }
+      ],
+      "sequence": [
+        "south-west",
+        "north",
+        "south-east"
+      ],
+      "reach": 150,
+      "sentries": [
+        {
+          "enemy": "enemy.meridian.sentry",
+          "x": 563,
+          "y": 325
+        },
+        {
+          "enemy": "enemy.meridian.sentry",
+          "x": -563,
+          "y": 325
+        }
+      ],
+      "surgeDamage": 50,
+      "description": "The Heart's three stabilisers must be woken in the right order to open the core's seal. Each one's glyph, read by a deep scan, says where it falls."
     }
   ]
 }

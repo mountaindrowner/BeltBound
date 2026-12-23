@@ -1,0 +1,14 @@
+{
+  "id": "background.terminus.broken-gate",
+  "approval": "candidate",
+  "description": "Terminus, the Broken Gate (M8-WORLD-TERMINUS): the end of the lanes. Thin far stars and a cold blue static of arc light left in the dark; low on the right the small dark disc of the sanctum glimpse, a world nobody lives on; along the bottom a row of broken black Meridian masts with blue seams, the outer works of the ring.",
+  "light": { "azimuth": -20, "strength": 0.5 },
+  "backdropColour": { "ramp": "space-navy", "tone": 0 },
+  "layers": [
+    { "id": "bg.broken-gate.stars-far", "generator": "stars", "seed": 14101, "size": 256, "count": 60, "bright": 2, "parallax": 0.03 },
+    { "id": "bg.broken-gate.static", "generator": "static", "seed": 14102, "size": 512, "ramp": "meridian-seam", "parallax": 0.05 },
+    { "id": "bg.broken-gate.glimpse", "generator": "sanctum", "seed": 14103, "radius": 12, "ramp": "meridian-seam", "rock": "tessel-graphite", "parallax": 0.03, "screenAnchor": [0.78, 0.3] },
+    { "id": "bg.broken-gate.stars-near", "generator": "stars", "seed": 14104, "size": 256, "count": 12, "bright": 3, "parallax": 0.14 },
+    { "id": "bg.broken-gate.masts", "generator": "monoliths", "seed": 14105, "width": 900, "height": 70, "foot": 60, "ramp": "space-navy", "accent": "meridian-seam", "parallax": 0.025, "screenAnchor": [0.5, 1.05] }
+  ]
+}

@@ -1,0 +1,78 @@
+{
+  "id": "icon.res.exotic-matter.16",
+  "assetVersion": 1,
+  "kind": "icon",
+  "approval": "candidate",
+  "description": "Goods icon 16x16, exotic-matter: a black shard of exotic matter with a violet light inside it and a blue seam (M8-WORLD-TERMINUS; candidate, drawn by hand in the cargo-icon style).",
+  "forward": "north",
+  "atlasPage": 2,
+  "size": [
+    16,
+    16
+  ],
+  "pivot": [
+    8,
+    8
+  ],
+  "mirror": false,
+  "outline": {
+    "ramp": "space-navy",
+    "tone": 0
+  },
+  "legend": {
+    "A": {
+      "ramp": "tessel-graphite",
+      "tone": 3,
+      "shade": "flat"
+    },
+    "B": {
+      "ramp": "tessel-graphite",
+      "tone": 2,
+      "shade": "flat"
+    },
+    "C": {
+      "ramp": "tessel-graphite",
+      "tone": 1,
+      "shade": "flat"
+    },
+    "V": {
+      "ramp": "magic-violet",
+      "tone": 4,
+      "shade": "flat"
+    },
+    "v": {
+      "ramp": "magic-violet",
+      "tone": 2,
+      "shade": "flat"
+    },
+    "s": {
+      "ramp": "meridian-seam",
+      "tone": 1,
+      "shade": "flat"
+    },
+    "W": {
+      "ramp": "magic-violet",
+      "tone": 5,
+      "shade": "flat"
+    }
+  },
+  "rows": [
+    "................",
+    "........A.......",
+    ".......ABB......",
+    "......ABvBB.....",
+    "......AvVvB.....",
+    ".....ABvWVBC....",
+    ".....AvVWVvC....",
+    "....ABvVVvBBC...",
+    "....ABBsvBBBC...",
+    "...ABBBBsBBCC...",
+    "...ABBBBBsBC....",
+    "....CBBBBBCC....",
+    ".....CCBBCC.....",
+    ".......CC.......",
+    "................",
+    "................"
+  ],
+  "anchors": []
+}

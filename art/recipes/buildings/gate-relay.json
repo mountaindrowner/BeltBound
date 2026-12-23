@@ -1,0 +1,80 @@
+{
+  "id": "building.union.gate-relay",
+  "assetVersion": 1,
+  "kind": "building",
+  "approval": "candidate",
+  "description": "Union Works gate relay (candidate, procedural): a steel coil mast wound with blue seam light on an ochre frame, a violet relic cell in a pale clamp beside it. Drawn by tools/art/terminus-structures.ts (M8-WORLD-TERMINUS).",
+  "forward": "north",
+  "manufacturer": "union-works",
+  "atlasPage": 2,
+  "species": "human",
+  "size": [
+    22,
+    16
+  ],
+  "pivot": [
+    11,
+    8
+  ],
+  "mirror": false,
+  "outline": {
+    "ramp": "space-navy",
+    "tone": 0
+  },
+  "legend": {
+    "O": {
+      "ramp": "industrial-ochre",
+      "tone": 2,
+      "shade": "auto"
+    },
+    "T": {
+      "ramp": "steel",
+      "tone": 1,
+      "shade": "flat"
+    },
+    "c": {
+      "ramp": "steel",
+      "tone": 3,
+      "shade": "round"
+    },
+    "l": {
+      "ramp": "meridian-seam",
+      "tone": 1,
+      "shade": "flat"
+    },
+    "W": {
+      "ramp": "meridian-pale",
+      "tone": 3,
+      "shade": "flat"
+    },
+    "w": {
+      "ramp": "steel",
+      "tone": 3,
+      "shade": "flat"
+    },
+    "R": {
+      "ramp": "quor-violet",
+      "tone": 2,
+      "shade": "auto"
+    }
+  },
+  "rows": [
+    ".......llll...........",
+    "......TccccT..........",
+    "......TccccT..........",
+    "......TllllT..........",
+    "......TccccT..........",
+    "......TccccT..........",
+    "......TllllT..wwwww...",
+    "......TccccT..WRRRR...",
+    "......TccccT..WRRRR...",
+    "......TllllT..WRRRR...",
+    "......TccccT..WRRRR...",
+    "......TccccT..WRRRR...",
+    ".OOOOOOOOOOOOOOOOOOOO.",
+    ".TTTTTTTTTTTTTTTTTTTT.",
+    ".TTTTTTTTTTTTTTTTTTTT.",
+    ".TTTTTTTTTTTTTTTTTTTT."
+  ],
+  "anchors": []
+}

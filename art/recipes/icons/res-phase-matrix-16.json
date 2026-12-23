@@ -1,0 +1,73 @@
+{
+  "id": "icon.res.phase-matrix.16",
+  "assetVersion": 1,
+  "kind": "icon",
+  "approval": "candidate",
+  "description": "Goods icon 16x16, phase-matrix: a pale lattice cube with seams of blue light and a violet core (M8-WORLD-TERMINUS; candidate, drawn by hand in the cargo-icon style).",
+  "forward": "north",
+  "atlasPage": 2,
+  "size": [
+    16,
+    16
+  ],
+  "pivot": [
+    8,
+    8
+  ],
+  "mirror": false,
+  "outline": {
+    "ramp": "space-navy",
+    "tone": 0
+  },
+  "legend": {
+    "P": {
+      "ramp": "meridian-pale",
+      "tone": 3,
+      "shade": "flat"
+    },
+    "p": {
+      "ramp": "meridian-pale",
+      "tone": 2,
+      "shade": "flat"
+    },
+    "q": {
+      "ramp": "meridian-pale",
+      "tone": 1,
+      "shade": "flat"
+    },
+    "s": {
+      "ramp": "meridian-seam",
+      "tone": 1,
+      "shade": "flat"
+    },
+    "L": {
+      "ramp": "meridian-seam",
+      "tone": 2,
+      "shade": "flat"
+    },
+    "v": {
+      "ramp": "magic-violet",
+      "tone": 3,
+      "shade": "flat"
+    }
+  },
+  "rows": [
+    "................",
+    "......PPPP......",
+    "....PPsPPsPP....",
+    "...PsPPLLPPsp...",
+    "...pPsPPPPspq...",
+    "...psssLLsssq...",
+    "...pPPsvvsPpq...",
+    "...pPPsvvsPpq...",
+    "...psssLLsssq...",
+    "...pqpsqqspqq...",
+    "....qqsqqsqq....",
+    "......qqqq......",
+    "................",
+    "................",
+    "................",
+    "................"
+  ],
+  "anchors": []
+}

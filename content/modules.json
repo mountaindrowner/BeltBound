@@ -198,6 +198,15 @@
       "kit": "kit.module.phase-emitter",
       "effects": { "phase": { "seconds": 3, "cooldownSeconds": 25, "heat": 15 } },
       "description": "Tap PHASE and the ship slips half out of phase for 3 s: incoming fire and missiles pass through. Costs 15 heat; 25 s to recharge."
+    },
+    {
+      "id": "module.mining.exotic-cutter",
+      "name": "Exotic cutter",
+      "slotType": "mining",
+      "power": 24,
+      "price": 6000,
+      "effects": { "miningRateMilli": 4000, "heatPerSecond": 9 },
+      "description": "The Choir's cutter for exotic matter: a focus stone that holds its phase, twice the Mk I's rate on anything, and the only sensible way to cut the Heart's rock."
     }
   ]
 }
