@@ -89,9 +89,8 @@ Done: sound (synthesised prototype cues, music layers, mixer, measured levels); 
 - **Built, candidate (branch `m7-ai-flight`, STATUS 2026-12-13):** every hostile ship flies by heading and thrust with its hull's handling; only the Red Wake runner (Shade hull) has side thrusters. Owner: fight a skirmisher, a runner and the Breaker in the combat tester and say whether the attack runs feel right. The numbers are in `PILOT`, `src/domain/hostile-flight.ts`.
 - **Merge:** the projectiles branch (`m7-combat-projectiles`) may also take save schema 36. Whichever merges second moves to 37 with its own migration and fixture.
 - **Open:**
-  - The balance harness's strafing pilot (`tools/balance/ttk.ts`) chases at full throttle and never brakes. Against the Sifter it now circles just outside its own gun range and loses (Needle AC+AC); the holding pilot still wins in 6.8 s. Teach that pilot to brake once it is near, as a player would, then rerun the strafing table.
-  - The shield frigate lands fewer shots on a strafing pilot than before (about 70% to 17–39%); the cause is not found.
-  - The full 100-seed `npm run balance` was not rerun (a 24-seed run was compared instead).
+  - **Done (M7-COMBAT-FIXES, branch `m7-combat-fixes`, STATUS 2026-12-23):** the strafing test pilot brakes and holds inside its guns' range. The shield frigate's low hit rate on it was the old pilot chasing round the frigate's circle at full speed; it lands 68–71% again. The full 100-seed `npm run balance` was rerun: the same as before except about 1% on the colonist's raider counts. Numbers in `docs/balance/FINDINGS.md`.
+  - Open (owner, design): with the new pilot a strafe (one 110 u/s kick every 2.5 s) takes only a few points off a hostile's hit rate, and both Needle fits lose to the shield frigate, as the holding pilot does. Whether the strafe should dodge more is the owner's call.
   - A hostile's own `strafe` in `content/enemies.json` is supported but no enemy uses it. Fitting a module that grants side thrusters to a hostile would be a later ticket.
 
 ## M7-COMBAT-ACTIVE: active combat (owner 2026-12-08, "combat's just not exciting")
@@ -169,7 +168,7 @@ Done: sound (synthesised prototype cues, music layers, mixer, measured levels); 
 - **Built, candidate (branch `m7-combat-projectiles`, STATUS 2026-12-13):** every gun shot flies in the simulation at its own speed, lands when it gets there, flies on to 1.4x its range when it misses, and loses damage past its range (40% at the reach). Save schema 37. Owner: fight a raider in the combat tester on the phone and say if the shots are slow and visible enough, and if 40% at the edge feels right.
 - **Lead chose (owner may overrule):** hostiles open fire only inside their range (their shots fly on and lose damage if you break away), so the bosses' "get beyond 150/170" telegraphs stay true; your guns fire out to their reach. Damage is set when the shot is fired.
 - **Open:** the target card and reticle do not show the falloff share yet (UI ticket); the lance blob and the ion orb read alike at a glance; a miss passing beside a large sprite (the Jackal-shaped skirmisher) can graze its claws; the long-range rail shot can pass under the target card on a phone. `tools/balance/ttk.ts` pilots back straight out of heavy telegraphs; the boss test pilots now break across near the arena edge.
-- **Found, not fixed:** a scripted boss that breaks off because you went past its leash stays in flee mode if you come back inside it before it leaves, and then never fires while you shoot it (`stepCombat`, the flee-to-approach rule needs `def.patrol`). Older than this ticket.
+- **Fixed (M7-COMBAT-FIXES, branch `m7-combat-fixes`, STATUS 2026-12-23):** a scripted boss brought back inside its leash before it had gone stayed in flee mode and never fired again. Now any hostile that broke off for docking, the safe zone or the leash comes back once that clears. Low hull keeps it running; a patrol comes back only once provoked. To merge with the session branch; no save change.
 
 ## M7 combat polish follow-ups (2026-12-08)
 

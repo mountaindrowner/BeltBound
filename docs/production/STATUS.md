@@ -2,6 +2,41 @@
 
 **Phase:** M4 well under way: chapters 1–5 of the campaign and six systems (Anchor, Cinder, the Drift, Kepler, Pale, Nacre) are built, with chapter 6's mechanics (fauna, the Glassmother, the Silent Vault) ready for its missions, with several claims, chapter 4's set pieces and combat depth (damage types, shields, armour, heat, subsystems, missiles, a 42-module catalogue) (M4-01, M4-02, M4-06…M4-09, M4-13); chapters 1–3 are played by touch in the e2e (M4-05, M4-10). M5 presentation done (title and story intro, PixelLab portraits for every speaker and the title key art, PixelLab music and sound effects with the synthesis as fallback, PIP's coached tutorial, living planets). M3 complete in engineering; quality passes under way (sound, game feel and a balance harness done; balance tuning awaits an owner decision). Every M3 engineering item on the masterplan list is built (two systems, salvage, boarding and capture, contracts, faction standing, active scanning, fleet orders, the language prototype). The M3 gate (masterplan: capture and recover, multiple career paths, saves at boundaries, two systems tested) needs human play, which has not happened. **All M2 engineering tickets are done**; the M2 gate (a 1–2 hour slice played by real people on real devices) is **not passed** because **no human has played any build**. The M0/M1 gates that need people and devices also remain open.
 
+## 2026-12-23 — M7-COMBAT-FIXES: a boss brought back inside its leash fights again; the strafing test pilot brakes
+
+The owner approved "combat cleanup" (2026-12-23). Branch `m7-combat-fixes` from the session branch (1ae645a). It is not merged and there is no Play build. Game rules and tools only: no render, UI, sound or save change (the save schema stays 37). Decisions are in DECISIONS 2026-12-23.
+
+- **The boss bug.** If you led a scripted boss past its leash and came back inside its post before it had gone, it stayed in flee mode and never fired again while you shot it.
+  - Cause: in `stepCombat` (`src/domain/combat.ts`), only patrols were allowed to go from flee back to attack.
+  - Now any hostile that broke off only because of where you were comes back once that clears: you were docked, in the station's safe zone, or past a scripted post's leash.
+  - One that ran for low hull keeps running.
+  - A patrol still comes back only once you have fired on it.
+  - Ordinary raiders follow the same rule: one that broke off at Dock Nine's safe zone comes back if you fly out before it has gone. Escorts and other wing ships already worked this way.
+  - Nothing new is saved: low hull never mends, so the reason can be worked out from the state.
+- **The strafing test pilot** (`tools/balance/ttk.ts`, `brakingChase`) now holds anywhere inside its guns' full-damage range. Outside it, it brakes in time to stop just inside instead of flooring the throttle. It strafes whenever it is in range.
+  - Against the missile raider (Sifter) it is now within a second of the holding pilot: Needle AC+AC 8.8 → 7.4 s, holding pilot 7.3 s.
+  - The loss to the Sifter that M7-AI-FLIGHT reported was measured on that branch alone. On the merged branch it already won.
+  - `node tools/balance/ttk.ts --strafe` prints only this table (2 s).
+- **Why the shield frigate missed the strafer (found; fixed in the pilot).** The frigate circles at 147 units. The old pilot's hold ring was 145 for an autocannon fit, so after every kick it chased round the frigate at full speed, about 140 units a second across the frigate's line of fire. That speed took the frigate's 75% accuracy down near its 25% floor.
+  - With the new pilot the frigate lands 68–71% on the strafer, as before M7-AI-FLIGHT.
+  - Both Needle fits now lose to the frigate, as the holding pilot always did. They won before only because the old pilot zig-zagged at full speed by accident.
+  - Full table and numbers: `docs/balance/FINDINGS.md` (2026-12-23).
+- **`npm run balance`** (100 seeds × 90 minutes, about 50 minutes on the shared machine), before and after: the same except the colonist's raider kill counts (about 1%). The report files are the new run, replacing the 2026-11-28 report.
+
+### Verified
+- New tests:
+  - `tests/integration/flee-return.test.ts` (6). The Breaker led past its leash and brought back inside its post comes back, a save then loads unchanged, and it opens fire again within 30 s without leaving. A raider comes back after the safe zone and after you undock. One on low hull keeps running. An unprovoked patrol stays gone, a provoked one comes back. The leash return is deterministic.
+  - The boss, safe-zone and undock tests failed before the fix and pass after it.
+  - `tests/unit/ttk-strafe-pilot.test.ts` (4): holds inside its range, closes at full throttle when far, brakes before the ring (taking the target's motion into account), and wins the Sifter duel within 1 s of the holding pilot, the same both times.
+- The 25 test files that touch fleeing, breaking off, leashes, the Breaker test pilots or patrols pass, 443 of 443. They include the Breaker's phases and its leash retreat (`chapter3-encounters`), the chapter 3 to 5 story fights, Kepler's convoys and patrols, and hostile flight. The Comet Maw and Glassmother fights (`chapter5-mechanics`, `chapter6`) ran in the full check below.
+- The full `tools/balance/ttk.ts` before and after: every table outside the strafing table, including all boss fights and the sigil table, is identical.
+- `npm run check` (on 0821b75 plus these docs): repo, typecheck, lint, content and art compile passed. Tests: 2327 of 2332 passed. The 5 failures were all timeouts while another agent's full check was running at the same time (load average about 10 on 4 cores): ship life (the known "rest pose pixel-identical" flake and the mode-pose test), chapter 2's recon route, chapter 5's lost wager, and the docking line-up. All 4 of those files pass alone, 116 of 116, with their normal timeouts (a diagnosis only; nothing was changed). `npm run build` passed.
+
+### Not verified
+- No human play and no phone. Nobody has seen a boss come back in the browser (`qa:capture` was not run, as asked).
+- The strafing pilot is a test pilot. How a strafe feels and how much it should dodge are not measured.
+- Why the current balance report differs so much from the 2026-11-28 one (miner second ship in 78 of 100 runs; hunter kills twice as fast) was not looked into. It was already like that before this ticket.
+
 ## 2026-12-14 — Combat: sounds, hit feel, projectiles and AI flight merged; Play build v80, on itch
 
 Owner asks (2026-12-13): "combat needs more oomph… more meaningful with each hit, and each weapon to have unique appropriate sound effects"; "projectiles should have longer more obvious framerates and not fly to fast, they should all travel far and lose damage the farther it is near the edges"; "ai ships shouldnt be able to strafe unless they have special equipment to do so, they should fly like a player would". Four branches merged (their own entries below): `m7-combat-oomph-audio`, `m7-combat-oomph-hits`, `m7-ai-flight` (save schema 36), `m7-combat-projectiles` (save schema 37). Owner listening page for the sounds published privately (claude.ai artifact CZA7tigbD3DRgN1ccPqRis).
