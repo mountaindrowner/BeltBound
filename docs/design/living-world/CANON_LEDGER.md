@@ -41,6 +41,7 @@ Knowledge tiers for anything player-facing: **public** (anyone in the Reach know
 | M1: a humstone reading comes before the tool activates; PIP calls it calibration | 1 (Hollow-17) | PROPOSED (approved direction) | One-time PIP line plus a log record; mining and rewards unchanged. Candidate in the game since M7-WORLD-02: PIP 3.2 s after the first claim registers, voiced, kept in Journal > Messages (`pilots/dock-nine.md`) |
 | M2: Cinder's own instruments saw it too, correlated with the captain | 2 (Cinder) | PROPOSED | A Klykk line or instrument record; no new mechanic. Built (M7-WORLD-03): Tikk-of-Two's line after his Ember Run farewell, then PIP, both in the message log (`pilots/cinder.md`) |
 | M3: a Meridian artifact (the Ninth Hour) reacts to the captain; PIP finds a partial textual match in a digitised old manuscript filed as mythology | 3 (Broken Armada) | PROPOSED | Direct delivery plus a journal record. The manuscript's words are OPEN: no quotation from it is written. Candidate in the game since M7-WORLD-04: PIP when the handshake stage completes (every Kade route, once), voiced, kept in Journal > Messages (`pilots/broken-armada.md`) |
+| M5: the Procession's core rings a second before each jet, for a reason (pressure), where M1 to M3 had none; the Choir's route reading (the core sings before it breathes) and the instruments (strain) describe the same second differently, and neither is wrong; PIP moves the Armada's old text out of mythology into unexplained | 5 (Deep Core) | PROPOSED | One PIP news line plus a log record, once a save, from state alone (no flag, no save field). Built (M7-WORLD-07): at the First Haul's bins (chapter 5.1's optional core-stage objective) while the core stage is open, else (the fallback) when the core stage completes; voiced; Journal > Messages (`places/deep-core.md`). No quotation; the word "manuscript" stays M3's. Refers back to M1 to M3 only |
 | M4+ | 4 to 8 | per Creative Directions 0.3 §8 and §9 | Phase C |
 
 Rules: each clue answers, narrows or sharpens a question; optional ambience never carries a required clue; no clue names Earth, ancestry or seeding before its gate (`AUTHOR_ONLY.md`).
@@ -57,6 +58,9 @@ All twelve peoples (`content/species.json`), all thirteen factions and every nam
 | Hollow-17 | `sector.anchor.hollow-17` | "a small piece of the universe" | with Dock Nine (M1) |
 | Cinder | `system.cinder` (Foundry Exchange, Ember Ring, Slag Fields) | "the rhythm of productive work" | yes |
 | Broken Armada | `sector.drift.broken-armada` | "the archaeology of a starship civilization" | yes |
+| Comet Approach and Procession Watch | `sector.pale.comet-approach`, `station.pale.procession-watch` | Bible 5.2 | phase D card (M7-WORLD-07, `places/comet-approach.md`) |
+| Tail Field | `sector.pale.tail-field` | Bible 5.2 | phase D card (M7-WORLD-07, `places/tail-field.md`) |
+| Deep Core | `sector.pale.deep-core` | Bible 5.2 | phase D card (M7-WORLD-07, `places/deep-core.md`, with M5) |
 | The rest | the other 13 sectors | Bible 5.2 | phase D |
 
 ## 6. Gameplay-only record

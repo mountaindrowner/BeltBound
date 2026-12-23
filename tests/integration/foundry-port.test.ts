@@ -294,7 +294,9 @@ describe('the loader and the words', () => {
   it('refuses a capital berth that only takes rocks, a bad takesRock, too many berths, and a hail too long', () => {
     expect(() => loadContent(edit((st) => (st.berths = st.berths.filter((b) => b.id !== THIRD.id))) as Raw)).toThrow(/class C/);
     expect(() => loadContent(edit((st) => (st.berths[0]!.takesRock = 'yes')) as Raw)).toThrow();
-    expect(() => loadContent(edit((st) => (st.berths[0]!.hail = { text: 'x'.repeat(121), short: 'x' })) as Raw)).toThrow();
+    // The berth hail limit is 160 since M7-WORLD-07 (Rill's sung hails); one past it is refused, the limit itself loads.
+    expect(() => loadContent(edit((st) => (st.berths[0]!.hail = { text: 'x'.repeat(161), short: 'x' })) as Raw)).toThrow(/160/);
+    expect(() => loadContent(edit((st) => (st.berths[0]!.hail = { text: 'x'.repeat(160), short: 'x' })) as Raw)).not.toThrow();
     expect(() => loadContent(edit((st) => (st.berths[0]!.hail = { text: 'x', short: 'x'.repeat(35) })) as Raw)).toThrow();
     expect(() => loadContent(edit((st) => (st.berths[0]!.hail = 'a bare line')) as Raw)).toThrow();
     expect(() => loadContent(edit((st) => st.berths.push(...st.berths.slice(0, 3).map((b, i) => ({ ...b, id: `berth.foundry.extra-${i}` })))) as Raw)).toThrow();
