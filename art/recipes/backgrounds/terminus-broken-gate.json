@@ -1,11 +1,13 @@
 {
   "id": "background.terminus.broken-gate",
   "approval": "candidate",
-  "description": "Terminus, the Broken Gate (M8-WORLD-TERMINUS): the end of the lanes. Thin far stars and a cold blue static of arc light left in the dark; low on the right the small dark disc of the sanctum glimpse, a world nobody lives on; along the bottom a row of broken black Meridian masts with blue seams, the outer works of the ring.",
+  "description": "Terminus, the Broken Gate (M8-WORLD-TERMINUS): the end of the lanes. Thin far stars and a cold blue static of arc light left in the dark; low on the right the small dark disc of the sanctum glimpse, a world nobody lives on; along the bottom a row of broken black Meridian masts with blue seams, the outer works of the ring; high in the sky, the eclipsed white star: a black disc with a thin white rim of light.",
   "light": { "azimuth": -20, "strength": 0.5 },
   "backdropColour": { "ramp": "space-navy", "tone": 0 },
   "layers": [
     { "id": "bg.broken-gate.stars-far", "generator": "stars", "seed": 14101, "size": 256, "count": 60, "bright": 2, "parallax": 0.03 },
+    { "id": "bg.broken-gate.white-star", "generator": "sun", "seed": 14111, "radius": 92, "parallax": 0.015, "screenAnchor": [0.9, 0.07], "ramp": "meridian-pale", "corona": 1.5, "spikes": 0, "spin": 0.4 },
+    { "id": "bg.broken-gate.eclipse", "generator": "moon", "seed": 14112, "radius": 86, "parallax": 0.015, "screenAnchor": [0.905, 0.078], "ramp": "space-navy", "maxTone": 1, "night": { "ramp": "space-navy", "tone": 0 }, "craters": 0, "roll": 0, "pitch": 0, "spin": 0, "light": { "azimuth": -20, "elevation": -70, "sway": 0, "period": 0 } },
     { "id": "bg.broken-gate.static", "generator": "static", "seed": 14102, "size": 512, "ramp": "meridian-seam", "parallax": 0.05 },
     { "id": "bg.broken-gate.glimpse", "generator": "sanctum", "seed": 14103, "radius": 12, "ramp": "meridian-seam", "rock": "tessel-graphite", "parallax": 0.03, "screenAnchor": [0.78, 0.3] },
     { "id": "bg.broken-gate.stars-near", "generator": "stars", "seed": 14104, "size": 256, "count": 12, "bright": 3, "parallax": 0.14 },

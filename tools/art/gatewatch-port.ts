@@ -70,14 +70,21 @@ function drawDeck(): void {
       set(x, y, 'helix-gunmetal', rim ? norm3(((x + 0.5) / d) * 0.8, ((y + 0.5) / d) * 0.8, 0.6) : FLAT, seam || Math.abs(d - 10.5) < 0.7 ? -1 : 0);
     }
   }
-  // A ring of warm lanterns round the deck's rim, and the brass mast head with a route lamp.
+  // A ring of warm lanterns round the deck's rim, and the brass mast head with its route stone: a humstone lit from
+  // inside, the way the Choir light their routes (the port draws its own humstone, as the other ports do).
   for (let a = 0; a < 360; a += 30) {
     const x = Math.floor(Math.cos((a * Math.PI) / 180) * (G.hub.r - 4));
     const y = Math.floor(Math.sin((a * Math.PI) / 180) * (G.hub.r - 4) + 0.5);
     glow(x, y, 'industrial-ochre', a % 60 === 0 ? 4 : 3);
   }
   ball(0, 0, 7, 'klykk-brass');
-  for (const [x, y] of [[-1, -2], [0, -2], [-1, -1], [0, -1]] as const) glow(x, y, 'meridian-seam', 2);
+  for (let y = -3; y <= 2; y++) {
+    for (let x = -3; x <= 2; x++) {
+      const d = Math.hypot(x + 0.5, y + 0.5);
+      if (d > 2.6) continue;
+      glow(x, y, 'magic-violet', d > 2 ? (x + y < -1 ? 3 : 1) : x + y < -1 ? 4 : 2);
+    }
+  }
 }
 
 function drawPost(): void {
@@ -128,7 +135,7 @@ void tieBerth;
   emit({
     id: G.sprite,
     file: 'gatewatch-port.json',
-    description: `Gatewatch as a port (M8-WORLD-TERMINUS), the Choir of Routes' camp at the Broken Gate, ${w}x${h} at scale 1: a long steel truss east to west with gunmetal end caps; five tents of plate on its north side, each two pitched slopes on a gunmetal ridge (the west slope lit), patched with ochre plate, warm lantern light showing through a few seams, guy lines to pegs at the back corners, the meeting tent in the middle bigger and deeper; a round gunmetal deck for the lantern mast at the centre with a ring of ochre lanterns and a brass mast head with a blue route lamp; the mooring post on a short boom between the two west tents with a teal lamp; the tie-up numbers 1 to 4 in ochre on the truss. Lit from the upper left. ${BY}`,
+    description: `Gatewatch as a port (M8-WORLD-TERMINUS), the Choir of Routes' camp at the Broken Gate, ${w}x${h} at scale 1: a long steel truss east to west with gunmetal end caps; five tents of plate on its north side, each two pitched slopes on a gunmetal ridge (the west slope lit), patched with ochre plate, warm lantern light showing through a few seams, guy lines to pegs at the back corners, the meeting tent in the middle bigger and deeper; a round gunmetal deck for the lantern mast at the centre with a ring of ochre lanterns and a brass mast head holding a violet humstone route stone; the mooring post on a short boom between the two west tents with a teal lamp; the tie-up numbers 1 to 4 in ochre on the truss. Lit from the upper left. ${BY}`,
     x0: X0,
     y0: Y0,
     w,

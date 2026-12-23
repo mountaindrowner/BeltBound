@@ -79,6 +79,16 @@ describe('the Terminus world loads and its gates link', () => {
     expect(generateSectorRocks(content, VAULT_SECTOR)).toEqual(generateSectorRocks(without, VAULT_SECTOR));
   });
 
+  it('the Meridian Lane gate waits for Red Meridian (T2): its place is kept clear, so adding it there later moves no rock', () => {
+    // gate.broken.meridian-lane leads to T2's gate.siege.terminus-lane, which this branch does not have; gates must
+    // lead back (the loader), so it is added when the branches merge. Its clearing means no rock id changes then.
+    expect(content.sectors.get(BROKEN)!.gates.some((g) => g.id === 'gate.broken.meridian-lane')).toBe(false);
+    expect(content.sectors.get(BROKEN)!.field.clearings.find((c) => c.id === 'clearing.broken-gate.meridian-lane')).toMatchObject({ x: -5600, y: -1200 });
+    const lane = { id: 'gate.broken.meridian-lane', name: 'Meridian Lane', x: -5600, y: -1200, fuel: 1, to: { sector: 'sector.red-meridian.siege-line', gate: 'gate.siege.terminus-lane' }, requires: null };
+    const later: Content = { ...content, sectors: new Map([...content.sectors].map(([id, x]) => [id, id === BROKEN ? { ...x, gates: [...x.gates, lane] } : x])) };
+    expect(generateSectorRocks(later, BROKEN)).toEqual(generateSectorRocks(content, BROKEN));
+  });
+
   it('the lane out of the Silent Vault opens with unlock.terminus; the ring to the Heart only with unlock.heart-chamber', () => {
     const lane = content.sectors.get(VAULT_SECTOR)!.gates.find((g) => g.id === 'gate.vault.terminus-lane')!;
     expect(lane.requires?.flag).toBe('unlock.terminus');

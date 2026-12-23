@@ -157,7 +157,7 @@ describe('atlas packer', () => {
   });
 
   it('puts sprites on later atlas pages without moving page 0, the same way every time (M7-STATION-05)', () => {
-    // The two batch 5 ports are on page 1; everything else stays on page 0, packed exactly as one atlas of it alone.
+    // The two batch 5 ports are on page 1, Terminus on page 2; everything else stays on page 0, packed exactly as one atlas of it alone.
     const onPage = (p: number): string[] => [...build.sprites.keys()].filter((id) => (build.recipes.get(id)?.atlasPage ?? 0) === p);
     expect(onPage(1)).toEqual(expect.arrayContaining(['station.choir.procession-watch-port', 'station.farwatch.lab-port']));
     const page0 = packAtlas(onPage(0).map((id) => ({ id, raster: build.sprites.get(id)!.raster })));
@@ -172,14 +172,23 @@ describe('atlas packer', () => {
     for (const f of ['sprites-1.png', 'sprites-light-1.png']) expect(build.images.has(f), f).toBe(true);
     for (const h of ['atlas.sprites-1', 'atlas.light-1']) expect(build.hashes[h], h).toMatch(/^[0-9a-f]{64}$/);
     const registry = build.json.get('registry.json') as AssetRegistry;
-    expect(registry.atlas.pages?.map((p) => [p.image, p.data, p.light])).toEqual([['sprites-1.png', 'sprites-1.json', 'sprites-light-1.png']]);
+    // Page 2 holds Terminus (M8-WORLD-TERMINUS): the same files, one page on.
+    expect(onPage(2)).toEqual(expect.arrayContaining(['station.terminus.gatewatch', 'station.jump-gate-broken', 'creature.heart-guardian']));
+    const frames2 = (build.json.get(atlasPageFile('sprites', 2, 'json')) as { frames: Record<string, unknown>; meta: { image: string } });
+    expect(Object.keys(frames2.frames).sort()).toEqual(onPage(2).sort());
+    expect(frames2.meta.image).toBe('sprites-2.png');
+    for (const h of ['atlas.sprites-2', 'atlas.light-2']) expect(build.hashes[h], h).toMatch(/^[0-9a-f]{64}$/);
+    expect(registry.atlas.pages?.map((p) => [p.image, p.data, p.light])).toEqual([['sprites-1.png', 'sprites-1.json', 'sprites-light-1.png'], ['sprites-2.png', 'sprites-2.json', 'sprites-light-2.png']]);
     expect(registry.atlas.pages![0]!.hash).toBe(build.hashes['atlas.sprites-1']);
+    expect(registry.atlas.pages![1]!.hash).toBe(build.hashes['atlas.sprites-2']);
     for (const id of onPage(1)) expect(registry.sprites[id]!.atlasPage, id).toBe(1);
+    for (const id of onPage(2)) expect(registry.sprites[id]!.atlasPage, id).toBe(2);
     for (const id of onPage(0)) expect(registry.sprites[id]!.atlasPage, id).toBeUndefined();
     // Deterministic: packing the same pages again gives the same frames and pixels.
-    const again = packAtlasPages([onPage(0), onPage(1)].map((ids) => ids.map((id) => ({ id, raster: build.sprites.get(id)!.raster }))));
+    const again = packAtlasPages([onPage(0), onPage(1), onPage(2)].map((ids) => ids.map((id) => ({ id, raster: build.sprites.get(id)!.raster }))));
     expect(again[0]!.frames).toEqual(page0.frames);
     expect(again[1]!.raster.hash()).toBe(build.images.get('sprites-1.png')!.hash());
+    expect(again[2]!.raster.hash()).toBe(build.images.get('sprites-2.png')!.hash());
   });
 
   it('groups pages in order, refuses a gap and names the page that overflows', () => {

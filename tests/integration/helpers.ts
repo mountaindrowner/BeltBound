@@ -179,8 +179,9 @@ export function openWorld(state: GameState): GameState {
  */
 export function withoutNewListings<T>(markets: T): T {
   const NEW = ['resource.lure-ore'];
-  // Stations added since (their empty markets are filled in on load): the Ninth, a sigil sanctum (M7-SANCTUM-01).
-  const NEW_STATIONS = ['station.drift.ninth'];
+  // Stations added since (their empty markets are filled in on load): the Ninth, a sigil sanctum (M7-SANCTUM-01);
+  // Gatewatch, the Choir's camp at the Broken Gate (M8-WORLD-TERMINUS).
+  const NEW_STATIONS = ['station.drift.ninth', 'station.terminus.gatewatch'];
   return Object.fromEntries(Object.entries(markets as Record<string, { stock: Record<string, number> }>).filter(([id]) => !NEW_STATIONS.includes(id)).map(([id, m]) => [id, { ...m, stock: Object.fromEntries(Object.entries(m.stock).filter(([r]) => !NEW.includes(r))) }])) as T;
 }
 

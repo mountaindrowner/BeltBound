@@ -6420,7 +6420,7 @@
         "y": 1800
       },
       "miningRange": 70,
-      "description": "The end of the lanes: a Meridian gate ring, broken in three places and dark. The Choir of Routes camp at Gatewatch on its west side and sing it the old routes. It has never sung back. Old arc light has scorched the rock for kilometres.",
+      "description": "The end of the lanes: a Meridian gate ring, broken in three places and dark. The Choir of Routes camp at Gatewatch on its west side and sing it the old routes. It has never sung back. Old arc light has scorched the rock all round it.",
       "resourcesNote": "Silicate and humstone; relic fragments in the Scorch; a little exotic matter, very hard to cut. Gatewatch buys exotic matter.",
       "threatNote": "Low: Meridian sentries still keep the ring. Nobody else comes this far.",
       "stations": [
@@ -6460,7 +6460,7 @@
             },
             "resource.relic-fragment": {
               "target": 120,
-              "stock": 10
+              "stock": 6
             },
             "resource.quartz-crystal": {
               "target": 120,
@@ -6740,7 +6740,7 @@
         "spawnDistance": 300
       },
       "field": {
-        "count": 420,
+        "count": 380,
         "clearRadius": 260,
         "yieldMin": 28,
         "yieldMax": 70,
@@ -6785,6 +6785,25 @@
                 "weight": 1
               }
             ]
+          },
+          {
+            "id": "cluster.broken-gate.spoil-heap",
+            "name": "Spoil heap",
+            "x": -3400,
+            "y": -3000,
+            "radius": 450,
+            "count": 40,
+            "yieldPercent": 100,
+            "resources": [
+              {
+                "resource": "resource.silicate",
+                "weight": 2
+              },
+              {
+                "resource": "resource.quartz-crystal",
+                "weight": 1
+              }
+            ]
           }
         ],
         "clearings": [
@@ -6801,6 +6820,13 @@
             "x": 5200,
             "y": 0,
             "radius": 420
+          },
+          {
+            "id": "clearing.broken-gate.meridian-lane",
+            "name": "Meridian Lane approach",
+            "x": -5600,
+            "y": -1200,
+            "radius": 200
           }
         ]
       },
@@ -6852,7 +6878,7 @@
           "x": 5200,
           "y": 0,
           "collisionRadius": 0,
-          "description": "The Broken Gate itself: a Meridian ring two hundred metres across, three segments gone and one drifted out of true. The gate at its centre has no power.",
+          "description": "The Broken Gate itself: a Meridian ring with three segments gone and one drifted out of true. The gate at its centre has no power.",
           "salvage": null
         },
         {
@@ -6864,7 +6890,7 @@
           "x": 4200,
           "y": -2200,
           "collisionRadius": 38,
-          "description": "One of the three Meridian masts that held the ring in place. Its seams are dark. A deep scan may still read what it was holding.",
+          "description": "One of the three Meridian masts that held the ring in place. Its seams are dark.",
           "salvage": null
         },
         {
@@ -6979,7 +7005,7 @@
       "claimSites": [],
       "threat": null,
       "field": {
-        "count": 160,
+        "count": 100,
         "clearRadius": 260,
         "yieldMin": 28,
         "yieldMax": 70,
@@ -6993,7 +7019,65 @@
             "weight": 1
           }
         ],
-        "clusters": [],
+        "clusters": [
+          {
+            "id": "cluster.archive.spilled-cells",
+            "name": "Spilled cells",
+            "x": 3600,
+            "y": 2400,
+            "radius": 500,
+            "count": 20,
+            "yieldPercent": 100,
+            "resources": [
+              {
+                "resource": "resource.relic-fragment",
+                "weight": 2
+              },
+              {
+                "resource": "resource.quartz-crystal",
+                "weight": 1
+              }
+            ]
+          },
+          {
+            "id": "cluster.archive.fallen-shelving",
+            "name": "Fallen shelving",
+            "x": 3600,
+            "y": -2600,
+            "radius": 450,
+            "count": 20,
+            "yieldPercent": 100,
+            "resources": [
+              {
+                "resource": "resource.relic-fragment",
+                "weight": 2
+              },
+              {
+                "resource": "resource.quartz-crystal",
+                "weight": 1
+              }
+            ]
+          },
+          {
+            "id": "cluster.archive.loose-slabs",
+            "name": "Loose slabs",
+            "x": -1400,
+            "y": 2600,
+            "radius": 400,
+            "count": 20,
+            "yieldPercent": 100,
+            "resources": [
+              {
+                "resource": "resource.relic-fragment",
+                "weight": 2
+              },
+              {
+                "resource": "resource.quartz-crystal",
+                "weight": 1
+              }
+            ]
+          }
+        ],
         "clearings": [
           {
             "id": "clearing.archive.stacks",
@@ -7106,7 +7190,7 @@
       "claimSites": [],
       "threat": null,
       "field": {
-        "count": 380,
+        "count": 300,
         "clearRadius": 260,
         "yieldMin": 30,
         "yieldMax": 80,
@@ -7120,7 +7204,84 @@
             "weight": 1
           }
         ],
-        "clusters": [],
+        "clusters": [
+          {
+            "id": "cluster.heart.wall-ne",
+            "name": "North-east wall",
+            "x": 3100,
+            "y": -3100,
+            "radius": 700,
+            "count": 20,
+            "yieldPercent": 100,
+            "resources": [
+              {
+                "resource": "resource.exotic-matter",
+                "weight": 3
+              },
+              {
+                "resource": "resource.quartz-crystal",
+                "weight": 1
+              }
+            ]
+          },
+          {
+            "id": "cluster.heart.wall-se",
+            "name": "South-east wall",
+            "x": 3100,
+            "y": 3100,
+            "radius": 700,
+            "count": 20,
+            "yieldPercent": 100,
+            "resources": [
+              {
+                "resource": "resource.exotic-matter",
+                "weight": 3
+              },
+              {
+                "resource": "resource.quartz-crystal",
+                "weight": 1
+              }
+            ]
+          },
+          {
+            "id": "cluster.heart.wall-sw",
+            "name": "South-west wall",
+            "x": -3100,
+            "y": 3100,
+            "radius": 700,
+            "count": 20,
+            "yieldPercent": 100,
+            "resources": [
+              {
+                "resource": "resource.exotic-matter",
+                "weight": 3
+              },
+              {
+                "resource": "resource.quartz-crystal",
+                "weight": 1
+              }
+            ]
+          },
+          {
+            "id": "cluster.heart.wall-nw",
+            "name": "North-west wall",
+            "x": -3100,
+            "y": -3100,
+            "radius": 700,
+            "count": 20,
+            "yieldPercent": 100,
+            "resources": [
+              {
+                "resource": "resource.exotic-matter",
+                "weight": 3
+              },
+              {
+                "resource": "resource.quartz-crystal",
+                "weight": 1
+              }
+            ]
+          }
+        ],
         "clearings": [
           {
             "id": "clearing.heart.arena",

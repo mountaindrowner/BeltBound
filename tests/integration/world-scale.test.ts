@@ -26,6 +26,11 @@ const BEFORE: Record<string, [number, number]> = {
   'sector.nacre.farwatch': [2800, 1800], 'sector.nacre.nursery': [3400, 2200], 'sector.nacre.silent-vault': [3000, 2200],
 };
 
+/** Sectors built after the doubling, at their authored size (half width, half height): Terminus (M8-WORLD-TERMINUS, plan campaign-ch7-8 §3.3). */
+const BUILT_AFTER: Record<string, [number, number]> = {
+  'sector.terminus.broken-gate': [6000, 4000], 'sector.terminus.archive': [5200, 3600], 'sector.terminus.heart-chamber': [4800, 4800],
+};
+
 const payloadOf = (text: string): Record<string, unknown> => JSON.parse((JSON.parse(text) as { payload: string }).payload) as Record<string, unknown>;
 const envelope = (raw: Record<string, unknown>, schemaVersion: number): string => {
   const payload = JSON.stringify(raw);
@@ -39,11 +44,13 @@ const roundTrip = (s: GameState): GameState => {
 
 describe('the doubled world (content)', () => {
   it('every sector is twice as wide and twice as tall as it was, its wilds band as deep as before', () => {
-    expect(Object.keys(BEFORE).sort()).toEqual([...content.sectors.keys()].sort());
+    expect([...Object.keys(BEFORE), ...Object.keys(BUILT_AFTER)].sort()).toEqual([...content.sectors.keys()].sort());
     for (const s of content.sectors.values()) {
-      expect([s.halfWidth, s.halfHeight], s.id).toEqual(BEFORE[s.id]!.map((v) => v * WORLD_SCALE_V22));
+      expect([s.halfWidth, s.halfHeight], s.id).toEqual(BUILT_AFTER[s.id] ?? BEFORE[s.id]!.map((v) => v * WORLD_SCALE_V22));
       expect(s.edge.depth, s.id).toBe(400);
     }
+    // Sectors built later are as big as the doubled ones round them.
+    for (const [w, h] of Object.values(BUILT_AFTER)) expect(w * h).toBeGreaterThanOrEqual(Math.min(...Object.values(BEFORE).map(([a, b]) => a * b * WORLD_SCALE_V22 * WORLD_SCALE_V22)));
   });
 
   it('keeps every rock field at its density: four times the area, four times the rocks, and every one is placed', () => {

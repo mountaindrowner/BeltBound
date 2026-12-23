@@ -7,6 +7,24 @@
   "forward": "north",
   "manufacturer": "choir-of-routes",
   "atlasPage": 2,
+  "magitech": {
+    "magic": "violet",
+    "glint": false,
+    "clasp": "klykk-brass",
+    "note": "The lamp burns in a humstone glass: the Choir light their routes with it.",
+    "features": [
+      {
+        "kind": "glass",
+        "rect": [
+          10,
+          10,
+          4,
+          4
+        ],
+        "from": "thrum-glow"
+      }
+    ]
+  },
   "size": [
     24,
     24

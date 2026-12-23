@@ -8,6 +8,24 @@
   "manufacturer": "union-works",
   "atlasPage": 2,
   "species": "human",
+  "magitech": {
+    "magic": "violet",
+    "glint": true,
+    "clasp": "steel",
+    "note": "The relic cell is set in humstone glass, which holds the ring open from far away.",
+    "features": [
+      {
+        "kind": "glass",
+        "rect": [
+          15,
+          7,
+          4,
+          5
+        ],
+        "from": "quor-violet"
+      }
+    ]
+  },
   "size": [
     22,
     16

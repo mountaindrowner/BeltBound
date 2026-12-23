@@ -41,11 +41,11 @@ describe('content', () => {
     // chapter 5's mechanics (M4-15b) add comet specimens and the seven intermediates of the ship-building chain (wire, composite,
     // lattice, circuits, cores, chassis, coils); Nacre (M4-17a) and chapter 6 (M4-17b) add biomass, chitin, relic fragments,
     // bio-gel, adaptive plates, relic cores, research samples and the Farwatch probe (quest cargo).
-    // M6-FAUNA-MIMIC: lure ore, from a glintback's gut.
-    expect(content.resources.size).toBe(32);
+    // M6-FAUNA-MIMIC: lure ore, from a glintback's gut. M8-WORLD-TERMINUS: exotic matter and the phase matrix.
+    expect(content.resources.size).toBe(32 + 2);
     // M4-13: 18 standard modules, and three editions each of the six guns, the shield booster and the armour tile.
-    // M7-SIGILS-01: the four sigils load as modules.
-    expect(content.modules.size).toBe(18 + 8 * 3 + 4);
+    // M7-SIGILS-01: the four sigils load as modules. M8-WORLD-TERMINUS: the exotic cutter.
+    expect(content.modules.size).toBe(18 + 8 * 3 + 4 + 1);
     // M7-STATION-PILOT: Dock Nine rebuilt as a port lifted the few generated rocks in its approaches out of the field.
     expect(s.asteroids.length + liftedRocks(content, sector.id).length).toBe(sector.fixedAsteroids.length + sector.field.count + sector.field.clusters.reduce((n, c) => n + c.count, 0));
     expect(liftedRocks(content, sector.id).length).toBeLessThanOrEqual(8);

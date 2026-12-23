@@ -609,7 +609,7 @@ tempo 66, sparse, a held drone with a struck tone on the bar. Terminus is quiet 
   - Market: relic cores and phase matrices at a premium, circuits, fuel cells, coolant, exotic matter (buys).
   - Repair; contracts; no hangar. Berths S/M/H/C. A port (§3.4).
 - **Landmarks:**
-  - `landmark.broken-gate.mast-north`, `-mast-east`, `-mast-south` (ruins, sprite `station.vault-pylon`, deep-scan targets);
+  - `landmark.broken-gate.mast-north`, `-mast-east`, `-mast-south` (ruins, sprite `station.meridian.vault-pylon`, the existing pylon's id; deep-scan targets);
   - `landmark.broken-gate.ring` (ruin, sprite `station.jump-gate-broken`, the ring itself);
   - `landmark.broken-gate.first-camp` (wreck, `hull.vela.lantern`: an earlier expedition's camp, abandoned in order).
 - **Threat:** `enemy.meridian.sentry` only, rare (first 420 s, interval 600 s).
@@ -665,7 +665,7 @@ approves it.
 | Guardian and vane | `creature.heart-guardian` (+ `.damaged`, `.telegraph`, `.pacified`), `creature.heart-guardian-vane` | recipes in `art/recipes/creatures/` with a generator `tools/art/creature-guardian.ts` on the Glassmother's method | T3 |
 | Asteroids | `asteroid.tungsten`, `asteroid.exotic` | entries in `art/recipes/asteroids.json` through the rock sheet | T2 / T3 |
 | Buildings | `building.union.command-center`, `building.union.gate-relay` | recipes in `art/recipes/buildings/` | T2 / T3 |
-| Archivist-7 portrait | `portrait.archivist-7.*` (neutral, plus one more expression) and talk frames | a deterministic code drawing (a machine panel with a lit lens; 96×112, ≤32 colours), written by `tools/art/machine-portrait.ts` into the portrait source the build reads, on the talk-frame precedent ("no generator, no PixelLab quota"), provenance record | T3 |
+| Archivist-7 portrait | `portrait.ship-ai.archivist-7.*` (neutral and answering) and talk frames | a deterministic code drawing (a machine panel with a lit lens; 96×112, ≤32 colours) by `tools/art/lib/machine-portrait.ts`, which the art build runs itself (`SCRIPT_PORTRAITS` in `tools/art/lib/build.ts`; `tools/art/machine-portrait.ts` writes the review sheet), on the talk-frame precedent ("no generator, no PixelLab quota"), provenance records | T3 |
 | Bosses | Siege Ark, Aegis | reuse `hull.union.forge-ark` and `hull.helix.dominion` sprites | none |
 | Wing ships, contacts | existing hull sprites | reuse | none |
 | Finale card | the first asteroid | drawn at run time from the claim's own rock and building sprites (§4.3) | T5 |
@@ -870,7 +870,7 @@ entry and tells the lead before merging.
 |---|---|---|
 | Sectors | `sector.red-meridian.siege-line`, `sector.red-meridian.red-wake-den`, `sector.red-meridian.forge-graveyard`, `sector.terminus.broken-gate`, `sector.terminus.archive`, `sector.terminus.heart-chamber` | T2, T3 |
 | Stations | `station.red-meridian.charter-ring`, `station.red-meridian.den`, `station.terminus.gatewatch` | T2, T3 |
-| Gates | the 14 in §3.1 | T2 (Red Meridian's 7 and `gate.crown.meridian-lane`), T3 (Terminus's 6 and `gate.vault.terminus-lane`) |
+| Gates | the 14 in §3.1 | T2 (Red Meridian's 7 and `gate.crown.meridian-lane`), T3 (Terminus's 6 and `gate.vault.terminus-lane`). T3 built 5 of Terminus's 6: `gate.broken.meridian-lane` must lead back to T2's `gate.siege.terminus-lane`, so it is added at the merge after T2 (its place is kept clear by `clearing.broken-gate.meridian-lane`; DECISIONS 2026-12-23, M8-WORLD-TERMINUS) |
 | Claim site | `site.red-meridian.forge-shelf` | T2 |
 | Landmarks | §3.2 and §3.3 (all `landmark.*` named there) | T2, T3 |
 | Clearings, clusters, hazards | `clearing.siege.standoff`; `cluster.siege.slag-ring`, `cluster.siege.lantern-ice`, `cluster.den.hammer-scree`, `cluster.graveyard.tungsten-shelf`; `hazard.siege.flare-shoal`, `hazard.den.scrap-burn`, `hazard.graveyard.reactor-bloom`, `hazard.heart.core-heat` | T2, T3 |
@@ -933,8 +933,10 @@ for telling, once per save, Journal > Messages, PIP voiced with Kokoro ≤30 s):
 **Economy:** §3.5 (resources, recipes, buildings, module, the C bill, the five plans). The voucher id is
 `voucher.capital-promise`.
 
-**Art and audio:** §3.4. Portrait speaker name "Archivist-7"; portrait ids `portrait.archivist-7.neutral` and
-`portrait.archivist-7.answering`; voice cast entry "Archivist-7" (T6, with the voice card approved first).
+**Art and audio:** §3.4. Portrait speaker name "Archivist-7"; portrait ids `portrait.ship-ai.archivist-7.neutral` and
+`portrait.ship-ai.archivist-7.answering` (M8-WORLD-TERMINUS: the loader's portrait ids are
+`portrait.<species>.<name>`, so `portrait.archivist-7.*` could not load; the species part is `ship-ai`, as for PIP);
+voice cast entry "Archivist-7" (T6, with the voice card approved first).
 
 **Code contracts (T1)**:
 

@@ -360,8 +360,11 @@ describe('save schema 30: PIP’s log of hostiles fought', () => {
     // Nothing else changes. (On disk a rock list is a list of changes to the generated field, schema 24, so the rocks are
     // compared as loaded, against the same save's rocks loaded again below.)
     // The Ninth (M7-SANCTUM-01) is added on load: its empty market, and the flag mission 3.2's reward now gives.
-    const { 'station.drift.ninth': ninthMarket, ...markets } = s.markets;
+    // So is Gatewatch (M8-WORLD-TERMINUS): its market opens at the stock it lists.
+    const { 'station.drift.ninth': ninthMarket, 'station.terminus.gatewatch': gatewatchMarket, ...markets } = s.markets;
     expect(ninthMarket).toEqual({ version: 1, stock: {} });
+    const gatewatch = content.sectors.get('sector.terminus.broken-gate')!.stations[0]!;
+    expect(gatewatchMarket).toEqual({ version: 1, stock: Object.fromEntries(Object.entries(gatewatch.market).map(([r, m]) => [r, m.stock])) });
     const { 'seen.station.drift.ninth': charted, ...flags } = s.flags;
     expect(charted).toBe(s.flags['jackal.done'] === true ? true : undefined);
     expect(s.ship.spin).toBe(0); // v32: at rest (a v29 save never held a turn rate)

@@ -303,6 +303,8 @@ interface Recipe {
   manufacturer?: string;
   species?: string;
   atlasPage?: number;
+  /** The R5 World Magitech layer (tools/art/lib/magitech.ts): the Choir's and the colony's own humstone. Meridian works carry none. */
+  magitech?: Record<string, unknown>;
 }
 
 const BY = 'Drawn by tools/art/terminus-structures.ts (M8-WORLD-TERMINUS).';
@@ -322,8 +324,10 @@ const recipes: Recipe[] = [
   { id: 'station.meridian-emitter', dir: 'stations', file: 'meridian-emitter.json', kind: 'station', w: 36, h: 36, legend: MERIDIAN, paint: emitter, species: 'meridian',
     description: `A Meridian emitter (candidate, procedural): broken rings of pale alloy round a three-pronged horn of seam light, each prong tipped with a lit node. The Guardian answers its tone. ${BY}` },
   { id: 'station.choir-buoy', dir: 'stations', file: 'choir-buoy.json', kind: 'station', w: 24, h: 24, legend: BUOY, paint: buoy, manufacturer: 'choir-of-routes',
+    magitech: { magic: 'violet', glint: false, clasp: 'klykk-brass', note: 'The lamp burns in a humstone glass: the Choir light their routes with it.', features: [{ kind: 'glass', rect: [10, 10, 4, 4], from: 'thrum-glow' }] },
     description: `A Choir of Routes route buoy (candidate, procedural): a steel float with four short fins, a ring of ochre lantern glass round a brass cap and its lamp. Rill's chain of them marks the way in to Gatewatch. ${BY}` },
   { id: 'building.union.gate-relay', dir: 'buildings', file: 'gate-relay.json', kind: 'building', w: 22, h: 16, legend: RELAY, paint: relay, manufacturer: 'union-works', species: 'human',
+    magitech: { magic: 'violet', glint: true, clasp: 'steel', note: 'The relic cell is set in humstone glass, which holds the ring open from far away.', features: [{ kind: 'glass', rect: [15, 7, 4, 5], from: 'quor-violet' }] },
     description: `Union Works gate relay (candidate, procedural): a steel coil mast wound with blue seam light on an ochre frame, a violet relic cell in a pale clamp beside it. ${BY}` },
 ];
 
@@ -347,6 +351,7 @@ for (const r of recipes) {
     // Atlas page 2 (page 0 is full; page 1 holds the Nacre and Pale ports): every Terminus sprite.
     atlasPage: r.atlasPage ?? 2,
     ...(r.species ? { species: r.species } : {}),
+    ...(r.magitech ? { magitech: r.magitech } : {}),
     size: [r.w, r.h],
     pivot: [Math.floor(r.w / 2), Math.floor(r.h / 2)],
     mirror: false,

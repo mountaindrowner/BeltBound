@@ -181,9 +181,17 @@ describe('sample files', () => {
 
   it('every open system (Kepler and its chapter 4 sectors included) plays a recorded theme with a combat take for its fights and its boss', () => {
     const content = bundledContent();
+    // Recorded region music for Terminus is an optional owner-budget item (plan campaign-ch7-8 §3.4, M8-WORLD-TERMINUS):
+    // until the owner approves one, its sequencer theme plays. Named here so any other system without a take still fails.
+    const AWAITING_BUDGET = ['system.terminus'];
     for (const s of content.systems.values()) {
       if (s.sectors.length === 0) continue;
       const theme = manifest.music.find((t) => t.use === 'region' && t.system === s.id);
+      if (AWAITING_BUDGET.includes(s.id)) {
+        expect(theme, s.id).toBeDefined();
+        expect(theme!.samples, s.id).toBeUndefined();
+        continue;
+      }
       expect(theme?.samples, s.id).toBeDefined();
       // A boss fight is the combat mood (the director has no separate boss state): it plays the combat take.
       expect(takeFor('combat', (t) => theme!.samples![t] !== undefined), s.id).toBe('combat');

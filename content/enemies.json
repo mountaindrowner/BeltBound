@@ -1432,8 +1432,8 @@
       "name": "Meridian emitter",
       "faction": "faction.meridian-legacy",
       "sprite": "station.meridian-emitter",
-      "hull": 5000,
-      "shield": 1500,
+      "hull": 6200,
+      "shield": 340,
       "speed": 1,
       "collisionRadius": 18,
       "weapon": {

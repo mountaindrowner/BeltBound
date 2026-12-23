@@ -39,8 +39,9 @@ describe('living sky bodies', () => {
       expect(Math.max(...bodies.map((l) => l.sky!.radius)), bg.id).toBeGreaterThanOrEqual(80);
     }
     // Four systems of three sectors, Pale's three (whose massive body is the comet: its coma radius), and Nacre's three
-    // (M4-17a: the gas shell, and in the Nursery the leviathan, half its length).
-    expect(Object.keys(registry.backgrounds).length).toBe(18);
+    // (M4-17a: the gas shell, and in the Nursery the leviathan, half its length); Terminus's three (M8-WORLD-TERMINUS:
+    // the eclipsed white star, a sun behind a dark disc).
+    expect(Object.keys(registry.backgrounds).length).toBe(18 + 3);
   });
 
   it('compiles frame t = 0 of the same model the renderer animates (PNG pixels match the runtime model exactly)', () => {
