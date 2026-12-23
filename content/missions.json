@@ -1159,7 +1159,6 @@
       "minutes": [30, 50],
       "startEffects": [
         { "type": "vault", "vault": "vault.terminus.heart", "action": "arm" },
-        { "type": "encounter", "id": "encounter.heart-guardian", "enemy": "enemy.meridian.guardian", "sector": "sector.terminus.heart-chamber", "x": 0, "y": 0, "radius": 1400, "hullPermille": 1000 },
         { "type": "flag", "key": "terminus.prism" },
         { "type": "transmission", "dialogue": "dialogue.prism-under-rain.heart-call" }
       ],
@@ -1171,6 +1170,7 @@
             { "id": "consoles", "kind": "vault", "vault": "vault.terminus.heart", "text": "Power the three stabiliser consoles in their glyph order (scan reads it; mind the arcs)", "short": "Power the consoles" }
           ],
           "effects": [
+            { "type": "encounter", "id": "encounter.heart-guardian", "enemy": "enemy.meridian.guardian", "sector": "sector.terminus.heart-chamber", "x": 0, "y": 0, "radius": 1400, "hullPermille": 1000 },
             { "type": "flag", "key": "heart.powered" }
           ]
         },
@@ -1190,6 +1190,13 @@
           ],
           "effects": [
             { "type": "flag", "key": "guardian.over" }
+          ]
+        },
+        {
+          "id": "supply",
+          "text": "Stabilise the Heart",
+          "objectives": [
+            { "id": "bring", "kind": "carry", "resource": "resource.phase-matrix", "units": 2, "text": "Carry 2 phase matrices", "short": "Carry 2 phase matrices" }
           ]
         },
         {

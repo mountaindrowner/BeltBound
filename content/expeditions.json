@@ -68,7 +68,10 @@
       "slowPermille": 400,
       "lanes": [{ "at": 0, "width": 270 }],
       "description": "Shards thrown off the core as it turns, sweeping north-east. One clear channel runs through the middle of it."
-    }
+    },
+    {"id":  "band.terminus.heart-arcs", "name":  "Heart arcs", "kind":  "arc", "quietWith":  "ending.seal", "system":  "system.terminus", "sector":  "sector.terminus.heart-chamber", "heading":  0, "width":  220, "speed":  300, "periodSeconds":  150, "offsetSeconds":  0, "warnSeconds":  3, "damagePerSecond":  10, "slowPermille":  250, "lanes":  [{"at":  -1600, "width":  340}, {"at":  1600, "width":  340}], "description":  "Loose arcs from the Heart's stabilisers, sweeping the chamber a third of a turn apart. Three seconds of crackle warn of each; its two gaps hold still."},
+    {"id":  "band.terminus.heart-arcs-b", "name":  "Heart arcs, second turn", "kind":  "arc", "quietWith":  "ending.seal", "system":  "system.terminus", "sector":  "sector.terminus.heart-chamber", "heading":  2.0944, "width":  220, "speed":  300, "periodSeconds":  150, "offsetSeconds":  50, "warnSeconds":  3, "damagePerSecond":  10, "slowPermille":  250, "lanes":  [{"at":  -1600, "width":  340}, {"at":  1600, "width":  340}], "description":  "Loose arcs from the Heart's stabilisers, sweeping the chamber a third of a turn apart. Three seconds of crackle warn of each; its two gaps hold still."},
+    {"id":  "band.terminus.heart-arcs-c", "name":  "Heart arcs, third turn", "kind":  "arc", "quietWith":  "ending.seal", "system":  "system.terminus", "sector":  "sector.terminus.heart-chamber", "heading":  4.1888, "width":  220, "speed":  300, "periodSeconds":  150, "offsetSeconds":  100, "warnSeconds":  3, "damagePerSecond":  10, "slowPermille":  250, "lanes":  [{"at":  -1600, "width":  340}, {"at":  1600, "width":  340}], "description":  "Loose arcs from the Heart's stabilisers, sweeping the chamber a third of a turn apart. Three seconds of crackle warn of each; its two gaps hold still."}
   ],
   "expeditions": [
     {

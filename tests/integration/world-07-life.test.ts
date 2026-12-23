@@ -36,7 +36,8 @@ const ROCK = 'mission.ch5.rock-to-ship';
 const CH1_4 = ['mission.ch1.broken-contract', 'mission.ch1.empty-rock', 'mission.ch1.hollow-17', 'mission.ch2.more-hands', 'mission.ch2.ember-run', 'mission.ch2.second-seat', 'mission.ch3.freeport-passage', 'mission.ch3.no-captain', 'mission.ch3.broken-armada', 'mission.ch4.ore-crown-dispute', 'mission.ch4.supply-line', 'mission.ch4.crownbreaker'];
 const PALE_PLACES = [WATCH, APPROACH, TAIL, CORE];
 const entries = [...content.ambience.entries.values()];
-const paleEntries = entries.filter((e) => PALE_PLACES.includes(e.location));
+/** The campaign's epilogue (M8-CAMPAIGN T6b) adds a line at Procession Watch, gated on the Heart's record (heart.provenance): not this batch's. */
+const paleEntries = entries.filter((e) => PALE_PLACES.includes(e.location) && !e.id.startsWith('ambience.epilogue.'));
 const of = (location: string, kind: string) => paleEntries.filter((e) => e.location === location && e.kind === kind);
 
 const HOLD: FlightInput = { thrust: { x: 0, y: 0 }, brake: true };

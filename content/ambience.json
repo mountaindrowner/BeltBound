@@ -2601,6 +2601,353 @@
       "weight": 1,
       "cooldownSeconds": 3600,
       "note": "State variant once the vault is open (Prism, opened: 'The whole Nave sang one chord, and then it was silent again')."
+    },
+    {
+      "id": "ambience.gatewatch.notice.camp-rules",
+      "kind": "notice",
+      "location": "station.terminus.gatewatch",
+      "title": "Camp rules",
+      "lines": [{ "role": "Choir of Routes", "text": "Sing on the hour. Do not sing on the half hour; the ring is resting. Leave a lantern lit for the next camp." }],
+      "gate": { "minChapter": 8 },
+      "weight": 2,
+      "cooldownSeconds": 0,
+      "note": "M8-CAMPAIGN T6b, words pass 2026-12-23 (Terminus, gatewatch)."
+    },
+    {
+      "id": "ambience.gatewatch.notice.survey-crews",
+      "kind": "notice",
+      "location": "station.terminus.gatewatch",
+      "title": "Survey crews wanted",
+      "lines": [{ "role": "Choir of Routes", "text": "Survey crews wanted for the Heart's lanes. Open contracts, open records, open tea urn. Sign at the long tent." }],
+      "gate": { "flags": ["ending.open"], "minChapter": 8 },
+      "weight": 2,
+      "cooldownSeconds": 0,
+      "note": "M8-CAMPAIGN T6b, words pass 2026-12-23 (Terminus, gatewatch)."
+    },
+    {
+      "id": "ambience.gatewatch.notice.checkpoint-forms",
+      "kind": "notice",
+      "location": "station.terminus.gatewatch",
+      "title": "Checkpoint forms",
+      "lines": [{ "role": "coalition desk", "text": "Checkpoint forms, in triplicate. The Choir sings them in one copy. The coalition does not accept the song." }],
+      "gate": { "flags": ["ending.license"], "minChapter": 8 },
+      "weight": 2,
+      "cooldownSeconds": 0,
+      "note": "M8-CAMPAIGN T6b, words pass 2026-12-23 (Terminus, gatewatch)."
+    },
+    {
+      "id": "ambience.gatewatch.notice.research-rota",
+      "kind": "notice",
+      "location": "station.terminus.gatewatch",
+      "title": "Research rota",
+      "lines": [{ "role": "Farwatch office", "text": "Heart survey rota. Farwatch on the odd watches, the Choir on the even, Dr. Quill on all of them." }],
+      "gate": { "flags": ["ending.seal"], "minChapter": 8 },
+      "weight": 2,
+      "cooldownSeconds": 0,
+      "note": "M8-CAMPAIGN T6b, words pass 2026-12-23 (Terminus, gatewatch)."
+    },
+    {
+      "id": "ambience.gatewatch.shy",
+      "kind": "overheard",
+      "location": "station.terminus.gatewatch",
+      "lines": [
+        { "role": "Choir singer", "text": "It didn't answer again." },
+        { "role": "Choir elder", "text": "It will. Rings are shy." }
+      ],
+      "gate": { "notFlags": ["unlock.heart-chamber"], "minChapter": 8 },
+      "weight": 1,
+      "cooldownSeconds": 1800,
+      "note": "M8-CAMPAIGN T6b, words pass 2026-12-23 (Terminus, gatewatch)."
+    },
+    {
+      "id": "ambience.gatewatch.scarves",
+      "kind": "overheard",
+      "location": "station.terminus.gatewatch",
+      "lines": [
+        { "role": "Choir singer", "text": "Auntie says to wear a scarf at the ring." },
+        { "role": "Choir elder", "text": "Auntie says that about everything. She is usually right about scarves." }
+      ],
+      "gate": { "minChapter": 8 },
+      "weight": 1,
+      "cooldownSeconds": 1800,
+      "note": "M8-CAMPAIGN T6b, words pass 2026-12-23 (Terminus, gatewatch)."
+    },
+    {
+      "id": "ambience.gatewatch.no-record",
+      "kind": "overheard",
+      "location": "station.terminus.gatewatch",
+      "lines": [
+        { "role": "Choir singer", "text": "I asked the Archive what my name means." },
+        { "role": "Choir elder", "text": "And?" },
+        { "role": "Choir singer", "text": "No record. It was very polite about it." }
+      ],
+      "gate": { "minChapter": 8 },
+      "weight": 1,
+      "cooldownSeconds": 1800,
+      "note": "M8-CAMPAIGN T6b, words pass 2026-12-23 (Terminus, gatewatch)."
+    },
+    {
+      "id": "ambience.gatewatch.singing-back",
+      "kind": "overheard",
+      "location": "station.terminus.gatewatch",
+      "lines": [
+        { "role": "Choir singer", "text": "It's singing back!" },
+        { "role": "Choir elder", "text": "It is singing. Whether it is singing back is a separate question." }
+      ],
+      "gate": { "flags": ["unlock.heart-chamber"], "minChapter": 8 },
+      "weight": 1,
+      "cooldownSeconds": 1800,
+      "note": "M8-CAMPAIGN T6b, words pass 2026-12-23 (Terminus, gatewatch)."
+    },
+    {
+      "id": "ambience.gatewatch.first-camp",
+      "kind": "overheard",
+      "location": "station.terminus.gatewatch",
+      "lines": [
+        { "role": "Choir elder", "text": "The first camp left in good order." },
+        { "role": "Choir singer", "text": "Where did they go?" },
+        { "role": "Choir elder", "text": "Home, I hope. They left their lanterns." }
+      ],
+      "gate": { "minChapter": 8 },
+      "weight": 1,
+      "cooldownSeconds": 1800,
+      "note": "M8-CAMPAIGN T6b, words pass 2026-12-23 (Terminus, gatewatch)."
+    },
+    {
+      "id": "ambience.gatewatch.imported",
+      "kind": "overheard",
+      "location": "station.terminus.gatewatch",
+      "lines": [
+        { "role": "trader", "text": "Phase matrices, relic cores, fuel cells." },
+        { "role": "pilot", "text": "At these prices?" },
+        { "role": "trader", "text": "At the end of the map, everything is imported. Including me." }
+      ],
+      "gate": { "minChapter": 8 },
+      "weight": 1,
+      "cooldownSeconds": 1800,
+      "note": "M8-CAMPAIGN T6b, words pass 2026-12-23 (Terminus, gatewatch)."
+    },
+    {
+      "id": "ambience.gatewatch.radio.beacons",
+      "kind": "radio",
+      "location": "sector.terminus.broken-gate",
+      "source": "Choir beacon chain",
+      "lines": [
+        { "role": "beacon keeper", "text": "Beacon one to beacon six, to the ring. In tune." },
+        { "role": "beacon keeper", "text": "Rill says to say so." }
+      ],
+      "gate": { "flags": ["gate.beacons-lit"], "minChapter": 8 },
+      "weight": 2,
+      "cooldownSeconds": 900,
+      "note": "M8-CAMPAIGN T6b, words pass 2026-12-23 (Terminus, gatewatch)."
+    },
+    {
+      "id": "ambience.gatewatch.radio.lanterns",
+      "kind": "radio",
+      "location": "sector.terminus.broken-gate",
+      "source": "Gatewatch",
+      "lines": [{ "role": "Choir warden", "text": "Gatewatch to arriving ships. Berth by the lanterns. The ones that are lit." }],
+      "gate": { "minChapter": 8 },
+      "weight": 2,
+      "cooldownSeconds": 900,
+      "note": "M8-CAMPAIGN T6b, words pass 2026-12-23 (Terminus, gatewatch)."
+    },
+    {
+      "id": "ambience.gatewatch.radio.sentry",
+      "kind": "radio",
+      "location": "sector.terminus.broken-gate",
+      "source": "Gatewatch",
+      "lines": [{ "role": "Choir warden", "text": "A sentry woke by the south mast. It went back to sleep. Please do not wake it again." }],
+      "gate": { "minChapter": 8 },
+      "weight": 2,
+      "cooldownSeconds": 900,
+      "note": "M8-CAMPAIGN T6b, words pass 2026-12-23 (Terminus, gatewatch)."
+    },
+    {
+      "id": "ambience.broken-gate.radio.dark",
+      "kind": "radio",
+      "location": "sector.terminus.broken-gate",
+      "source": "Ring telemetry",
+      "lines": [{ "role": "ring telemetry", "text": "Ring: no power. Masts: three. Heading held." }],
+      "gate": { "notFlags": ["unlock.heart-chamber"], "minChapter": 8 },
+      "weight": 2,
+      "cooldownSeconds": 900,
+      "note": "M8-CAMPAIGN T6b, words pass 2026-12-23 (Terminus, broken-gate)."
+    },
+    {
+      "id": "ambience.broken-gate.radio.lit",
+      "kind": "radio",
+      "location": "sector.terminus.broken-gate",
+      "source": "Ring telemetry",
+      "lines": [{ "role": "ring telemetry", "text": "Ring: power steady. Lane: open. Heading held, as before." }],
+      "gate": { "flags": ["unlock.heart-chamber"], "minChapter": 8 },
+      "weight": 2,
+      "cooldownSeconds": 900,
+      "note": "M8-CAMPAIGN T6b, words pass 2026-12-23 (Terminus, broken-gate)."
+    },
+    {
+      "id": "ambience.archive.radio.index",
+      "kind": "radio",
+      "location": "sector.terminus.archive",
+      "source": "Archive",
+      "lines": [{ "role": "archive lens", "text": "Archive index open. Readers welcome. State your request at the lens." }],
+      "gate": { "minChapter": 8 },
+      "weight": 2,
+      "cooldownSeconds": 900,
+      "note": "M8-CAMPAIGN T6b, words pass 2026-12-23 (Terminus, archive)."
+    },
+    {
+      "id": "ambience.epilogue.new-report",
+      "kind": "overheard",
+      "location": "station.anchor.dock-nine",
+      "lines": [
+        { "role": "dock worker", "text": "Did you read the new report?" },
+        { "role": "dock worker", "text": "Half of it. I still have a shift." }
+      ],
+      "gate": { "flags": ["heart.provenance"], "minChapter": 8 },
+      "weight": 1,
+      "cooldownSeconds": 1800,
+      "note": "M8-CAMPAIGN T6b, words pass 2026-12-23 (epilogue: gated on heart.provenance, never on minChapter 8 alone)."
+    },
+    {
+      "id": "ambience.epilogue.introduction",
+      "kind": "overheard",
+      "location": "station.nacre.farwatch-lab",
+      "lines": [
+        { "role": "researcher", "text": "We'll need to change the introduction." },
+        { "role": "researcher", "text": "And preserve the old version." }
+      ],
+      "gate": { "flags": ["heart.provenance"], "minChapter": 8 },
+      "weight": 1,
+      "cooldownSeconds": 1800,
+      "note": "M8-CAMPAIGN T6b, words pass 2026-12-23 (epilogue: gated on heart.provenance, never on minChapter 8 alone)."
+    },
+    {
+      "id": "ambience.epilogue.next-shipment",
+      "kind": "overheard",
+      "location": "station.drift.freeport",
+      "lines": [
+        { "role": "port resident", "text": "Do you think it changes anything for us?" },
+        { "role": "port resident", "text": "Ask me after the next shipment." }
+      ],
+      "gate": { "flags": ["heart.provenance"], "minChapter": 8 },
+      "weight": 1,
+      "cooldownSeconds": 1800,
+      "note": "M8-CAMPAIGN T6b, words pass 2026-12-23 (epilogue: gated on heart.provenance, never on minChapter 8 alone)."
+    },
+    {
+      "id": "ambience.epilogue.open-reading",
+      "kind": "overheard",
+      "location": "station.kepler.crown-watch",
+      "lines": [
+        { "role": "claims clerk", "text": "They're reading the Heart's record on the open channel again." },
+        { "role": "miner", "text": "The part about Earth?" },
+        { "role": "claims clerk", "text": "All of it. Someone keeps asking for the old text." }
+      ],
+      "gate": { "flags": ["heart.provenance", "ending.open"], "minChapter": 8 },
+      "spoiler": "specialist",
+      "reveal": { "flag": "heart.provenance" },
+      "weight": 1,
+      "cooldownSeconds": 1800,
+      "note": "M8-CAMPAIGN T6b, words pass 2026-12-23 (epilogue: gated on heart.provenance, never on minChapter 8 alone). Tier specialist: names Earth; its gate holds heart.provenance."
+    },
+    {
+      "id": "ambience.epilogue.notice.price-board",
+      "kind": "notice",
+      "location": "station.cinder.foundry-exchange",
+      "title": "Price board",
+      "lines": [{ "role": "Foundry Exchange", "text": "Buying prices down across the Reach since the Heart's lanes opened. The Exchange regrets nothing and is hiring." }],
+      "gate": { "flags": ["heart.provenance", "ending.open"], "minChapter": 8 },
+      "weight": 2,
+      "cooldownSeconds": 0,
+      "note": "M8-CAMPAIGN T6b, words pass 2026-12-23 (epilogue: gated on heart.provenance, never on minChapter 8 alone)."
+    },
+    {
+      "id": "ambience.epilogue.radio.new-lanes",
+      "kind": "radio",
+      "location": "sector.anchor.dock-nine",
+      "source": "Dock Nine traffic",
+      "lines": [{ "role": "traffic control", "text": "Twelve in the arrival queue, three off lanes nobody had flown before. Patience, captains." }],
+      "gate": { "flags": ["heart.provenance", "ending.open"], "minChapter": 8 },
+      "weight": 2,
+      "cooldownSeconds": 900,
+      "note": "M8-CAMPAIGN T6b, words pass 2026-12-23 (epilogue: gated on heart.provenance, never on minChapter 8 alone)."
+    },
+    {
+      "id": "ambience.epilogue.charter-number",
+      "kind": "overheard",
+      "location": "station.kepler.helix-gate",
+      "lines": [
+        { "role": "coalition inspector", "text": "Charter number?" },
+        { "role": "captain", "text": "Same as yesterday." },
+        { "role": "coalition inspector", "text": "Then you won't mind me reading it again." }
+      ],
+      "gate": { "flags": ["heart.provenance", "ending.license"], "minChapter": 8 },
+      "weight": 1,
+      "cooldownSeconds": 1800,
+      "note": "M8-CAMPAIGN T6b, words pass 2026-12-23 (epilogue: gated on heart.provenance, never on minChapter 8 alone)."
+    },
+    {
+      "id": "ambience.epilogue.notice.licensed",
+      "kind": "notice",
+      "location": "station.anchor.dock-nine",
+      "title": "Licensed lanes",
+      "lines": [{ "role": "coalition desk", "text": "The Heart's lanes are licensed under charter. Contract pay is up on every board. So is the paperwork." }],
+      "gate": { "flags": ["heart.provenance", "ending.license"], "minChapter": 8 },
+      "weight": 2,
+      "cooldownSeconds": 0,
+      "note": "M8-CAMPAIGN T6b, words pass 2026-12-23 (epilogue: gated on heart.provenance, never on minChapter 8 alone)."
+    },
+    {
+      "id": "ambience.epilogue.counting",
+      "kind": "overheard",
+      "location": "station.drift.freeport",
+      "lines": [
+        { "role": "Klykk clerk", "text": "The coalition wants every crossing counted." },
+        { "role": "harbour hand", "text": "Who's counting?" },
+        { "role": "Klykk clerk", "text": "The arbiter. The arbiter is always counting." }
+      ],
+      "gate": { "flags": ["heart.provenance", "ending.license"], "minChapter": 8 },
+      "weight": 1,
+      "cooldownSeconds": 1800,
+      "note": "M8-CAMPAIGN T6b, words pass 2026-12-23 (epilogue: gated on heart.provenance, never on minChapter 8 alone)."
+    },
+    {
+      "id": "ambience.epilogue.odd-watches",
+      "kind": "overheard",
+      "location": "station.nacre.farwatch-lab",
+      "lines": [
+        { "role": "researcher", "text": "The Heart survey's on the odd watches now." },
+        { "role": "researcher", "text": "Good. The reef's been quiet since they shut it. I can hear myself think." }
+      ],
+      "gate": { "flags": ["heart.provenance", "ending.seal"], "minChapter": 8 },
+      "weight": 1,
+      "cooldownSeconds": 1800,
+      "note": "M8-CAMPAIGN T6b, words pass 2026-12-23 (epilogue: gated on heart.provenance, never on minChapter 8 alone)."
+    },
+    {
+      "id": "ambience.epilogue.quiet-road",
+      "kind": "overheard",
+      "location": "station.pale.procession-watch",
+      "lines": [
+        { "role": "hauler", "text": "Haven't seen an old machine wake up in weeks." },
+        { "role": "Choir singer", "text": "The road is quieter. We sing it anyway." }
+      ],
+      "gate": { "flags": ["heart.provenance", "ending.seal"], "minChapter": 8 },
+      "weight": 1,
+      "cooldownSeconds": 1800,
+      "note": "M8-CAMPAIGN T6b, words pass 2026-12-23 (epilogue: gated on heart.provenance, never on minChapter 8 alone)."
+    },
+    {
+      "id": "ambience.epilogue.notice.heart-archive",
+      "kind": "notice",
+      "location": "station.nacre.farwatch-lab",
+      "title": "Heart archive",
+      "lines": [{ "role": "Farwatch office", "text": "The Heart's record is held at Farwatch and Gatewatch. Readers by appointment. Dr. Quill reviews every request herself." }],
+      "gate": { "flags": ["heart.provenance", "ending.seal"], "minChapter": 8 },
+      "weight": 2,
+      "cooldownSeconds": 0,
+      "note": "M8-CAMPAIGN T6b, words pass 2026-12-23 (epilogue: gated on heart.provenance, never on minChapter 8 alone)."
     }
   ],
   "sounds": [
@@ -2722,6 +3069,27 @@
       "gapSeconds": [50, 150],
       "level": 0.35,
       "note": "M7-WORLD-08, the Silent Vault: near silence, like the Armada and the Glass Shoal. A hum below hearing, one small tick, black glass settling; the longest gaps of any pool, at the lowest level."
+    },
+    {
+      "sector": "sector.terminus.broken-gate",
+      "cues": ["ambient.held-tone", "ambient.lantern-tick", "ambient.mast-static"],
+      "gapSeconds": [30, 90],
+      "level": 0.38,
+      "note": "M8-CAMPAIGN T6b, the Broken Gate: the dead ring's one held tone, a lantern ticking as it cools at Gatewatch, static off the dead masts (its own cue: no pool shares one). Long gaps; quiet at the end of the map."
+    },
+    {
+      "sector": "sector.terminus.archive",
+      "cues": ["ambient.page-tick", "ambient.stack-hum"],
+      "gapSeconds": [50, 150],
+      "level": 0.35,
+      "note": "M8-CAMPAIGN T6b, the Archive: a shelf index ticking over and the stacks' own hum below hearing (its own cue, not the Silent Vault's); near silent, like the Silent Vault."
+    },
+    {
+      "sector": "sector.terminus.heart-chamber",
+      "cues": ["ambient.core-drone", "ambient.arc-crackle"],
+      "gapSeconds": [20, 60],
+      "level": 0.4,
+      "note": "M8-CAMPAIGN T6b, the Heart Chamber: the core's low drone and a loose arc crackling. No radio lines here (silent by design)."
     }
   ],
   "radioPace": [
@@ -2731,6 +3099,8 @@
     { "sector": "sector.pale.tail-field", "quietShare": 2, "note": "M7-WORLD-07: the Tail is hauling water, not a port: two thirds of the radio opportunities stay quiet." },
     { "sector": "sector.pale.deep-core", "quietShare": 3, "note": "M7-WORLD-07: the Deep Core is quiet like the Armada: three quarters of the radio opportunities stay quiet." },
     { "sector": "sector.nacre.nursery", "quietShare": 2, "note": "M7-WORLD-08: the Nursery is quiet round the Glassmother, two radio chances in three silent." },
-    { "sector": "sector.nacre.silent-vault", "quietShare": 4, "note": "M7-WORLD-08: the Silent Vault is near silent, four radio chances in five quiet, the quietest of all." }
+    { "sector": "sector.nacre.silent-vault", "quietShare": 4, "note": "M7-WORLD-08: the Silent Vault is near silent, four radio chances in five quiet, the quietest of all." },
+    { "sector": "sector.terminus.broken-gate", "quietShare": 3, "note": "M8-CAMPAIGN T6b: the Broken Gate is quiet, three radio chances in four silent (Gatewatch's radio shares it)." },
+    { "sector": "sector.terminus.archive", "quietShare": 4, "note": "M8-CAMPAIGN T6b: the Archive is near silent, four radio chances in five quiet." }
   ]
 }

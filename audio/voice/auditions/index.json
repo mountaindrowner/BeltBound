@@ -590,6 +590,80 @@
    "bytes": 29712
   },
   {
+   "id": "character.archivist-7.1",
+   "file": "character.archivist-7.1.mp3",
+   "kind": "character",
+   "species": "human",
+   "speaker": "Archivist-7",
+   "text": "Received. A reader. The first request in some time. I am Archivist-7. I keep the Archive: entered, indexed, authenticated. State your request.",
+   "clip": "archivist-archive.meet",
+   "cast": {
+    "base": "bm_george",
+    "blend": [
+     [
+      "bm_george",
+      0.6
+     ],
+     [
+      "bf_emma",
+      0.4
+     ]
+    ],
+    "pitch": -1,
+    "formant": 0.98,
+    "speed": 0.88,
+    "chain": "comms",
+    "effects": [
+     "a cleaner, wider channel",
+     "a faint mains hum on the set"
+    ],
+    "words": "bm_george 60% + bf_emma 40%; pitch -1 st, formants x0.98, speed 0.88; over a distant radio link; a cleaner, wider channel, a faint mains hum on the set"
+   },
+   "review": {
+    "status": "candidate",
+    "note": "M8-CAMPAIGN T6b, 2026-12-23: cast from the card's delivery note while the card itself is still with the owner; rendered with the local Kokoro pipeline, pending the owner's listen."
+   },
+   "seconds": 11.64,
+   "bytes": 70320
+  },
+  {
+   "id": "character.archivist-7.2",
+   "file": "character.archivist-7.2.mp3",
+   "kind": "character",
+   "species": "human",
+   "speaker": "Archivist-7",
+   "text": "Source four: my testimony. The records are complete up to the point at which our instruments ceased to describe the event. After that point there is no record. Where the origin world is now, and what became of it, is not in the Heart.",
+   "clip": "archivist-heart-record.testimony",
+   "cast": {
+    "base": "bm_george",
+    "blend": [
+     [
+      "bm_george",
+      0.6
+     ],
+     [
+      "bf_emma",
+      0.4
+     ]
+    ],
+    "pitch": -1,
+    "formant": 0.98,
+    "speed": 0.88,
+    "chain": "comms",
+    "effects": [
+     "a cleaner, wider channel",
+     "a faint mains hum on the set"
+    ],
+    "words": "bm_george 60% + bf_emma 40%; pitch -1 st, formants x0.98, speed 0.88; over a distant radio link; a cleaner, wider channel, a faint mains hum on the set"
+   },
+   "review": {
+    "status": "candidate",
+    "note": "M8-CAMPAIGN T6b, 2026-12-23: cast from the card's delivery note while the card itself is still with the owner; rendered with the local Kokoro pipeline, pending the owner's listen."
+   },
+   "seconds": 15.866,
+   "bytes": 95808
+  },
+  {
    "id": "character.captain-kade.1",
    "file": "character.captain-kade.1.mp3",
    "kind": "character",

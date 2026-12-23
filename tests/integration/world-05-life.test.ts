@@ -19,7 +19,9 @@ import { must, openWorld, rawContent } from './helpers.ts';
  */
 const content = bundledContent();
 const entries = [...content.ambience.entries.values()];
-const at = (location: string) => entries.filter((e) => e.location === location);
+/** The campaign's epilogue (M8-CAMPAIGN T6b) adds lines at stations across the Reach, gated on the Heart's record (heart.provenance): not this batch's. */
+const EPILOGUE = 'ambience.epilogue.';
+const at = (location: string) => entries.filter((e) => e.location === location && !e.id.startsWith(EPILOGUE));
 const BASE: GameState = must(content, openWorld(createNewGame(content)), { type: 'SkipTutorial' });
 const fresh = (): GameState => BASE;
 const withDone = (s: GameState, ids: readonly string[]): GameState => ({ ...s, missions: { ...s.missions, active: Object.fromEntries(Object.entries(s.missions.active).filter(([id]) => !ids.includes(id))), completed: [...s.missions.completed, ...ids] } });
