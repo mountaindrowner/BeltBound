@@ -534,7 +534,6 @@ describe('chapter 8.2, The Heart Chamber', () => {
     expect(s.encounter.scripted.some((e) => e.id === GUARDIAN)).toBe(true);
     const fight: GameEvent[] = [];
     s = hunt(s, fight);
-    if (process.env['CH8_DEBUG']) console.log(JSON.stringify({ limbs: fight.filter((e) => e.type === 'LimbBroken').length, phases: fight.filter((e) => e.type === 'BossPhaseChanged').length, disabled: fight.filter((e) => e.type === 'ShipDisabled').length, withdrew: fight.filter((e) => e.type === 'EncounterWithdrew').length, gens: fight.filter((e) => e.type === 'GeneratorDown').length, bumps: fight.filter((e) => e.type === 'RockBumped').length, hazard: fight.filter((e) => e.type === 'HazardEntered').length, randoms: fight.filter((e) => e.type === 'RandomEncounter').map((e) => JSON.stringify(e)), enemy: s.encounter.enemy && { hull: s.encounter.enemy.hull, phase: s.encounter.enemy.phase, x: Math.round(s.encounter.enemy.x), y: Math.round(s.encounter.enemy.y) }, ship: [Math.round(s.ship.x), Math.round(s.ship.y), s.combat.hull], kinds: [...new Set(fight.map((e) => e.type))] }));
     expect(fight.filter((e) => e.type === 'LimbBroken')).toHaveLength(4);
     expect(fight).toContainEqual(expect.objectContaining({ type: 'EncounterResolved', encounter: GUARDIAN }));
     s = run(s, 2, () => HOLD, () => false, fight);
