@@ -1699,3 +1699,14 @@ Owner approved "combat cleanup" (2026-12-23): the open items of M7-COMBAT-OOMPH 
 - **Volley release** (`volleyLayers`, `volley-<family>` voices in `src/audio/weapon-voice.ts`): the lead gun (heaviest family first: railgun, plasma, missile, autocannon, ion, pulse) plays its recorded shot and its release voice, a second family its own at the second-impact level; an early volley at 0.85. The release voice is the fire voice at Heavy-Duty pitch and weight plus a 320 ms tail (sub drop and brown rumble after the shot's peak; a hull ring for the autocannon, railgun and rack), capped at the 800 ms voice limit; one at a time, 300 ms apart. A tap plays the gun's fire voice. `VolleyFired` no longer maps to a cue.
 - **Near miss:** rendered offline by a port of `src/audio/synth.ts` in `tools/audio/polish-clips.ts` (RBJ biquads for the Web Audio filters), so it is an approximation of the browser's render.
 - **Test expectation changed (not weakened):** the M7-COMBAT-OOMPH "one cue per rendered voice" count now excludes the `combat.hostile-*` cues, which replay existing voices and are checked in `tests/unit/combat-polish-audio.test.ts`.
+
+## 2026-12-23 — M7-WORLD-SPEAK-02: speaking portraits for the next five of the voiced cast
+
+Owner approved (2026-12-23, living world phase C): talk frames for Captain Kade, Ivo Serrat, Sorrel Vane, Tikk-of-Two and Dr. Lian Quill. Lead's choices, built; the owner may overrule:
+
+- **Same method as M7-WORLD-SPEAK-01.** Two frames per expression (talk1 half open, talk2 open), hand edits of the cleaned candidate portraits written down in `art/pixellab/talk-frames.json`; no PixelLab, no generator, no quota. Same wiring (`talk` in `content/portraits.json`), same rules: they move only while that speaker's line is delivered (the clip playing, or the short silent window), and Reduce motion keeps the still face with the marker.
+- **Each mouth fits its people.** Kade and Quill: the lip line darkens, then the lower lip drops one pixel. Ivo: his mouth opens under the brown upper-lip band, not at the moustache, because an opening at the moustache merged with it and read as a thicker moustache. Sorrel is Nimbri, not human: her beak opens at the gape, the lower mandible pivoting at the hinge by the cheek (the front drops more than the back); the upper beak never moves. Tikk is Klykk: the right mandible hook swings out and the mouth plate's lower edge lifts, like Brrk; no human mouth.
+- **Faces drawn with the mouth already open** (Quill fascinated and alarmed, Sorrel excited) close a pixel on talk1 and open a pixel on talk2, so the mouth moves both ways around the drawn pose instead of only gaping wider.
+- **Tikk's left mandible stays still.** Moving it as well went past the 80-pixel edit limit and barely showed at 1x; the hook and the plate carry the motion.
+- **The frame list's limit (64) holds:** 60 frames now. The next speakers will need it raised; that is a capacity limit, not a check on the art.
+

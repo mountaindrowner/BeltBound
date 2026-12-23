@@ -1,5 +1,9 @@
 /**
- * node tools/qa/m7-world-speak-capture.ts [out-dir]   (requires a prior `npm run build`)
+ * node tools/qa/m7-world-speak-capture.ts [--cast speak02] [out-dir]   (requires a prior `npm run build`)
+ *
+ * `--cast speak02` (M7-WORLD-SPEAK-02) runs the same checks for the next five of the voiced cast instead: Captain Kade,
+ * Ivo Serrat, Sorrel Vane, Tikk-of-Two and Dr. Lian Quill (Quill on a `fascinated` line, a face drawn with the mouth
+ * open), writing to docs/testing/evidence/m7-world-speak-02/ by default.
  *
  * M7-WORLD-SPEAK-01 evidence (speaking portraits), focused (not `npm run qa:capture`), in the pattern of
  * tools/qa/m7-words-capture.ts: a save with a conversation open is loaded into the production build in headless Chromium
@@ -18,7 +22,8 @@
  */
 import { spawn } from 'node:child_process';
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
-import { join, resolve } from 'node:path';
+import { createRequire } from 'node:module';
+import { dirname, join, resolve } from 'node:path';
 import { chromium, type BrowserContext, type Page } from 'playwright';
 import { Raster } from '../art/lib/raster.ts';
 import { encodeSave } from '../../src/application/save-codec.ts';
@@ -28,10 +33,16 @@ import { createNewGame } from '../../src/domain/new-game.ts';
 import type { GameState } from '../../src/domain/state.ts';
 
 const ROOT = resolve(import.meta.dirname, '../..');
-const OUT = resolve(process.argv[2] ?? join(ROOT, 'docs/testing/evidence/m7-world-speak'));
+const args = process.argv.slice(2);
+const castAt = args.indexOf('--cast');
+const CAST = castAt >= 0 ? args.splice(castAt, 2)[1] : 'speak01';
+if (CAST !== 'speak01' && CAST !== 'speak02') throw new Error(`--cast must be speak01 or speak02, got ${CAST}`);
+const OUT = resolve(args[0] ?? join(ROOT, CAST === 'speak02' ? 'docs/testing/evidence/m7-world-speak-02' : 'docs/testing/evidence/m7-world-speak'));
 const PORT = Number(process.env['QA_PORT'] ?? 4196);
 if (!Number.isInteger(PORT) || PORT < 1024 || PORT > 65535) throw new Error(`QA_PORT must be a port number, got ${process.env['QA_PORT']}`);
 const BASE = `http://127.0.0.1:${PORT}/`;
+/** Vite's CLI, found the way Node finds packages (a worktree may share its parent checkout's node_modules). */
+const VITE = join(dirname(createRequire(import.meta.url).resolve('vite/package.json')), 'bin/vite.js');
 
 if (!existsSync(join(ROOT, 'dist/index.html'))) throw new Error('dist is missing; run `npm run build` first');
 mkdirSync(OUT, { recursive: true });
@@ -55,11 +66,20 @@ function talking(dialogue: string, node: string): GameState {
   return { ...s, tutorial: { ...s.tutorial, lessons: content.lessons.map((l) => l.id) }, dialogue: { id: dialogue, node } };
 }
 
-const SPEAKERS = [
+const SPEAK01 = [
   { who: 'mara', speaker: 'Mara Venn', dialogue: 'dialogue.mara.empty-rock', node: 'brief' },
   { who: 'brrk', speaker: 'Brrk-of-Seven', dialogue: 'dialogue.brrk.ember-run', node: 'hello' },
   { who: 'pip', speaker: 'PIP', dialogue: 'dialogue.pip.next-steps', node: 'report' },
 ] as const;
+/** M7-WORLD-SPEAK-02: each on a two-page line whose second page is voiced. */
+const SPEAK02 = [
+  { who: 'kade', speaker: 'Captain Kade', dialogue: 'dialogue.kade.first-call', node: 'call' },
+  { who: 'ivo', speaker: 'Ivo Serrat', dialogue: 'dialogue.ivo.drone-bay', node: 'drones' },
+  { who: 'sorrel', speaker: 'Sorrel Vane', dialogue: 'dialogue.sorrel.harbourmaster', node: 'rules' },
+  { who: 'tikk', speaker: 'Tikk-of-Two', dialogue: 'dialogue.tikk.ember-run', node: 'meet' },
+  { who: 'quill', speaker: 'Dr. Lian Quill', dialogue: 'dialogue.quill.farwatch-lab', node: 'creatures' },
+] as const;
+const SPEAKERS = CAST === 'speak02' ? SPEAK02 : SPEAK01;
 
 const VIEWS = [
   { name: 'phone', viewport: { width: 844, height: 390 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true },
@@ -186,7 +206,7 @@ async function until(page: Page, test: (l: Look) => boolean, ms: number): Promis
 }
 
 async function main(): Promise<void> {
-  const server = spawn(process.execPath, [join(ROOT, 'node_modules/vite/bin/vite.js'), 'preview', '--port', String(PORT), '--strictPort', '--host', '127.0.0.1'], { cwd: ROOT, stdio: 'ignore' });
+  const server = spawn(process.execPath, [VITE, 'preview', '--port', String(PORT), '--strictPort', '--host', '127.0.0.1'], { cwd: ROOT, stdio: 'ignore' });
   const log: string[] = [];
   const errors: string[] = [];
   const failures: string[] = [];

@@ -1,5 +1,5 @@
 {
-  "note": "Speaking-portrait frames (ticket M7-WORLD-SPEAK-01): hand edits of the cleaned PixelLab portraits, applied by `node tools/art/talk-frames.ts` (writes art/pixellab/clean/<id>.png; `--check` compares). No generator is called. Each frame is its base portrait (the id without `.talkN`) with these edits in order: `runs` [y, x0, x1] and `px` [x, y] paint one colour, which must already be in the base image; `move` [x0, y0, x1, y1] shifts that rectangle's opaque pixels `by` [dx, dy], and the pixels it leaves are kept, cleared (`vacate: \"clear\"`) or painted (`vacate`: a colour of the base image). Coordinates are portrait pixels (96x112, top-left origin). Mara Venn: a human mouth opening; Brrk-of-Seven: Klykk mouthparts (mandibles part, the mouth plate drops), no human mouth; PIP: the speaker grille lighting in a waveform. Candidate art until the owner approves it.",
+  "note": "Speaking-portrait frames (ticket M7-WORLD-SPEAK-01): hand edits of the cleaned PixelLab portraits, applied by `node tools/art/talk-frames.ts` (writes art/pixellab/clean/<id>.png; `--check` compares). No generator is called. Each frame is its base portrait (the id without `.talkN`) with these edits in order: `runs` [y, x0, x1] and `px` [x, y] paint one colour, which must already be in the base image; `move` [x0, y0, x1, y1] shifts that rectangle's opaque pixels `by` [dx, dy], and the pixels it leaves are kept, cleared (`vacate: \"clear\"`) or painted (`vacate`: a colour of the base image). Coordinates are portrait pixels (96x112, top-left origin). Mara Venn: a human mouth opening; Brrk-of-Seven: Klykk mouthparts (mandibles part, the mouth plate drops), no human mouth; PIP: the speaker grille lighting in a waveform. M7-WORLD-SPEAK-02 adds the next five: Captain Kade, Ivo Serrat and Dr. Lian Quill a human mouth opening (the lower lip drops; Ivo opens under his upper lip so the mouth never merges with the moustache; Quill's already-open faces close a pixel then open a pixel); Sorrel Vane (Nimbri) a beak that opens at the gape, the lower mandible pivoting at the hinge; Tikk-of-Two (Klykk) mandibles and mouth plate like Brrk, no human mouth. Candidate art until the owner approves it.",
   "frames": [
     {
       "id": "portrait.human.mara.neutral.talk1",
@@ -192,6 +192,298 @@
       "what": "speaker grille lights in a waveform, peak right of centre",
       "ops": [
         {"colour": "#F67A47", "px": [[57, 54], [47, 56], [49, 56], [51, 56], [56, 56], [58, 56], [60, 56], [46, 59], [48, 59], [50, 59], [55, 59], [57, 59], [59, 59], [49, 61], [50, 61], [58, 61]]}
+      ]
+    },
+    {
+      "id": "portrait.human.kade.neutral.talk1",
+      "what": "mouth half open: the lip line darkens and a sliver of mouth shows under it",
+      "ops": [
+        {"colour": "#2C1414", "runs": [[60, 54, 62]]},
+        {"colour": "#4C2524", "runs": [[61, 55, 61]]}
+      ]
+    },
+    {
+      "id": "portrait.human.kade.neutral.talk2",
+      "what": "mouth open: two rows of mouth, the lower lip and the crease under it one pixel lower",
+      "ops": [
+        {"move": [55, 61, 61, 63], "by": [0, 1], "vacate": "#2C1414"},
+        {"colour": "#060002", "runs": [[60, 55, 61]]},
+        {"colour": "#2C1414", "px": [[54, 60], [62, 60]]}
+      ]
+    },
+    {
+      "id": "portrait.human.kade.pleased.talk1",
+      "what": "mouth half open: the lip line darkens and a sliver of mouth shows under it",
+      "ops": [
+        {"colour": "#2C1414", "runs": [[60, 53, 62]]},
+        {"colour": "#4C2524", "runs": [[61, 54, 61]]}
+      ]
+    },
+    {
+      "id": "portrait.human.kade.pleased.talk2",
+      "what": "mouth open: two rows of mouth, the lower lip and the crease under it one pixel lower",
+      "ops": [
+        {"move": [54, 61, 61, 63], "by": [0, 1], "vacate": "#2C1414"},
+        {"colour": "#060002", "runs": [[60, 54, 61]]},
+        {"colour": "#2C1414", "px": [[53, 60], [62, 60]]}
+      ]
+    },
+    {
+      "id": "portrait.human.kade.stern.talk1",
+      "what": "mouth half open: the lip line darkens and a sliver of mouth shows under it",
+      "ops": [
+        {"colour": "#2C1414", "runs": [[60, 55, 62]]},
+        {"colour": "#4C2524", "runs": [[61, 56, 61]]}
+      ]
+    },
+    {
+      "id": "portrait.human.kade.stern.talk2",
+      "what": "mouth open: two rows of mouth, the lower lip and the crease under it one pixel lower",
+      "ops": [
+        {"move": [56, 61, 61, 63], "by": [0, 1], "vacate": "#2C1414"},
+        {"colour": "#060002", "runs": [[60, 56, 61]]},
+        {"colour": "#2C1414", "px": [[55, 60], [62, 60]]}
+      ]
+    },
+    {
+      "id": "portrait.human.kade.rueful.talk1",
+      "what": "mouth half open: the lip line darkens and a sliver of mouth shows under it",
+      "ops": [
+        {"colour": "#2C1414", "runs": [[60, 54, 62]]},
+        {"colour": "#4C2524", "runs": [[61, 55, 61]]}
+      ]
+    },
+    {
+      "id": "portrait.human.kade.rueful.talk2",
+      "what": "mouth open: two rows of mouth, the lower lip and the crease under it one pixel lower",
+      "ops": [
+        {"move": [55, 61, 61, 63], "by": [0, 1], "vacate": "#2C1414"},
+        {"colour": "#060002", "runs": [[60, 55, 61]]},
+        {"colour": "#2C1414", "px": [[54, 60], [62, 60]]}
+      ]
+    },
+    {
+      "id": "portrait.human.ivo.neutral.talk1",
+      "what": "mouth half open: a sliver of mouth shows under the upper lip, the lower lip thins",
+      "ops": [
+        {"colour": "#24110D", "runs": [[58, 54, 62]]},
+        {"colour": "#492920", "px": [[53, 58], [63, 58]]}
+      ]
+    },
+    {
+      "id": "portrait.human.ivo.neutral.talk2",
+      "what": "mouth open: two rows of mouth under the upper lip, the lower lip and its crease two pixels lower",
+      "ops": [
+        {"move": [54, 58, 62, 60], "by": [0, 2], "vacate": "#24110D"},
+        {"colour": "#120303", "runs": [[58, 55, 61]]},
+        {"colour": "#492920", "px": [[53, 58], [63, 58]]}
+      ]
+    },
+    {
+      "id": "portrait.human.ivo.pleased.talk1",
+      "what": "mouth half open: a sliver of mouth shows under the upper lip, the lower lip thins",
+      "ops": [
+        {"colour": "#24110D", "runs": [[58, 56, 64]]},
+        {"colour": "#492920", "px": [[55, 58], [65, 58]]}
+      ]
+    },
+    {
+      "id": "portrait.human.ivo.pleased.talk2",
+      "what": "mouth open: two rows of mouth under the upper lip, the lower lip and its crease two pixels lower",
+      "ops": [
+        {"move": [56, 58, 64, 60], "by": [0, 2], "vacate": "#24110D"},
+        {"colour": "#120303", "runs": [[58, 57, 63]]},
+        {"colour": "#492920", "px": [[55, 58], [65, 58]]}
+      ]
+    },
+    {
+      "id": "portrait.human.ivo.wary.talk1",
+      "what": "mouth half open: a sliver of mouth shows under the upper lip, the lower lip thins",
+      "ops": [
+        {"colour": "#24110D", "runs": [[58, 56, 63]]},
+        {"colour": "#492920", "px": [[55, 58], [64, 58]]}
+      ]
+    },
+    {
+      "id": "portrait.human.ivo.wary.talk2",
+      "what": "mouth open: two rows of mouth under the upper lip, the lower lip and its crease two pixels lower",
+      "ops": [
+        {"move": [56, 58, 63, 60], "by": [0, 2], "vacate": "#24110D"},
+        {"colour": "#120303", "runs": [[58, 57, 62]]},
+        {"colour": "#492920", "px": [[55, 58], [64, 58]]}
+      ]
+    },
+    {
+      "id": "portrait.human.ivo.stern.talk1",
+      "what": "mouth half open: a sliver of mouth shows under the upper lip, the lower lip thins",
+      "ops": [
+        {"colour": "#24110D", "runs": [[58, 56, 63]]},
+        {"colour": "#492920", "px": [[55, 58], [64, 58]]}
+      ]
+    },
+    {
+      "id": "portrait.human.ivo.stern.talk2",
+      "what": "mouth open: two rows of mouth under the upper lip, the lower lip and its crease two pixels lower",
+      "ops": [
+        {"move": [56, 58, 63, 60], "by": [0, 2], "vacate": "#24110D"},
+        {"colour": "#120303", "runs": [[58, 57, 62]]},
+        {"colour": "#492920", "px": [[55, 58], [64, 58]]}
+      ]
+    },
+    {
+      "id": "portrait.human.quill.neutral.talk1",
+      "what": "mouth half open: the lip line darkens and a sliver of mouth shows under it",
+      "ops": [
+        {"colour": "#110304", "runs": [[57, 53, 63]]},
+        {"colour": "#362219", "runs": [[58, 54, 62]]}
+      ]
+    },
+    {
+      "id": "portrait.human.quill.neutral.talk2",
+      "what": "mouth open: two rows of mouth, the lower lip and the crease under it one pixel lower",
+      "ops": [
+        {"move": [54, 58, 62, 60], "by": [0, 1], "vacate": "#362219"},
+        {"colour": "#110304", "runs": [[57, 54, 62]]},
+        {"colour": "#362219", "px": [[53, 57], [63, 57]]}
+      ]
+    },
+    {
+      "id": "portrait.human.quill.fascinated.talk1",
+      "what": "mouth a little less open: the lower lip and its shadow rise one pixel",
+      "ops": [
+        {"move": [54, 60, 64, 62], "by": [0, -1], "vacate": "#B57C5C"}
+      ]
+    },
+    {
+      "id": "portrait.human.quill.fascinated.talk2",
+      "what": "mouth wider: the lower lip and its shadow drop one pixel, more of the dark mouth shows",
+      "ops": [
+        {"move": [54, 60, 64, 62], "by": [0, 1], "vacate": "#110304"}
+      ]
+    },
+    {
+      "id": "portrait.human.quill.alarmed.talk1",
+      "what": "mouth a little less open: the lower teeth and lip rise one pixel",
+      "ops": [
+        {"move": [53, 61, 63, 63], "by": [0, -1], "vacate": "#B57C5C"}
+      ]
+    },
+    {
+      "id": "portrait.human.quill.alarmed.talk2",
+      "what": "mouth wider: the lower teeth and lip drop one pixel, more of the dark mouth shows",
+      "ops": [
+        {"move": [53, 61, 63, 63], "by": [0, 1], "vacate": "#110304"}
+      ]
+    },
+    {
+      "id": "portrait.human.quill.grave.talk1",
+      "what": "mouth half open: the lip line darkens and a sliver of mouth shows under it",
+      "ops": [
+        {"colour": "#110304", "runs": [[58, 53, 64]]},
+        {"colour": "#362219", "runs": [[59, 54, 63]]}
+      ]
+    },
+    {
+      "id": "portrait.human.quill.grave.talk2",
+      "what": "mouth open: two rows of mouth, the lower lip and the crease under it one pixel lower",
+      "ops": [
+        {"move": [54, 59, 63, 61], "by": [0, 1], "vacate": "#362219"},
+        {"colour": "#110304", "runs": [[58, 54, 63]]},
+        {"colour": "#362219", "px": [[53, 58], [64, 58]]}
+      ]
+    },
+    {
+      "id": "portrait.nimbri.sorrel.neutral.talk1",
+      "what": "beak parts: the front of the lower mandible drops one pixel, a dark gape opens under the upper beak",
+      "ops": [
+        {"move": [67, 55, 76, 59], "by": [0, 1], "vacate": "#2E2729"}
+      ]
+    },
+    {
+      "id": "portrait.nimbri.sorrel.neutral.talk2",
+      "what": "beak open: the lower mandible drops one pixel at the hinge and two at the front, the warm mouth shows",
+      "ops": [
+        {"move": [65, 55, 76, 59], "by": [0, 1], "vacate": "#2E2729"},
+        {"move": [72, 56, 76, 60], "by": [0, 1], "vacate": "#584334"},
+        {"colour": "#584334", "runs": [[56, 69, 71]]}
+      ]
+    },
+    {
+      "id": "portrait.nimbri.sorrel.disapproving.talk1",
+      "what": "beak parts: the front of the lower mandible drops one pixel, a dark gape opens under the upper beak",
+      "ops": [
+        {"move": [67, 55, 76, 59], "by": [0, 1], "vacate": "#2E2729"}
+      ]
+    },
+    {
+      "id": "portrait.nimbri.sorrel.disapproving.talk2",
+      "what": "beak open: the lower mandible drops one pixel at the hinge and two at the front, the warm mouth shows",
+      "ops": [
+        {"move": [65, 55, 76, 59], "by": [0, 1], "vacate": "#2E2729"},
+        {"move": [72, 56, 76, 60], "by": [0, 1], "vacate": "#584334"},
+        {"colour": "#584334", "runs": [[56, 69, 71]]}
+      ]
+    },
+    {
+      "id": "portrait.nimbri.sorrel.excited.talk1",
+      "what": "open beak closes a little: the front of the lower mandible rises one pixel",
+      "ops": [
+        {"move": [68, 58, 77, 63], "by": [0, -1], "vacate": "#06060E"}
+      ]
+    },
+    {
+      "id": "portrait.nimbri.sorrel.excited.talk2",
+      "what": "beak wider: the front of the lower mandible drops one pixel",
+      "ops": [
+        {"move": [70, 59, 77, 63], "by": [0, 1], "vacate": "#06060E"}
+      ]
+    },
+    {
+      "id": "portrait.klykk.tikk.neutral.talk1",
+      "what": "mandibles spread: the right mandible hook one pixel further out",
+      "ops": [
+        {"move": [68, 52, 75, 58], "by": [1, 0], "vacate": "#030005"}
+      ]
+    },
+    {
+      "id": "portrait.klykk.tikk.neutral.talk2",
+      "what": "mandibles open: the right hook swings out (one pixel at its root, two at its tip) and the mouth plate lifts one pixel over the maw",
+      "ops": [
+        {"move": [68, 52, 75, 58], "by": [1, 0], "vacate": "#030005"},
+        {"move": [69, 55, 76, 58], "by": [1, 0], "vacate": "#030005"},
+        {"move": [63, 49, 67, 52], "by": [0, -1], "vacate": "#030005"}
+      ]
+    },
+    {
+      "id": "portrait.klykk.tikk.pleased.talk1",
+      "what": "mandibles spread: the right mandible hook one pixel further out",
+      "ops": [
+        {"move": [68, 52, 75, 58], "by": [1, 0], "vacate": "#030005"}
+      ]
+    },
+    {
+      "id": "portrait.klykk.tikk.pleased.talk2",
+      "what": "mandibles open: the right hook swings out (one pixel at its root, two at its tip) and the mouth plate lifts one pixel over the maw",
+      "ops": [
+        {"move": [68, 52, 75, 58], "by": [1, 0], "vacate": "#030005"},
+        {"move": [69, 55, 76, 58], "by": [1, 0], "vacate": "#030005"},
+        {"move": [63, 49, 67, 52], "by": [0, -1], "vacate": "#030005"}
+      ]
+    },
+    {
+      "id": "portrait.klykk.tikk.exasperated.talk1",
+      "what": "mandibles spread: the right mandible hook one pixel further out",
+      "ops": [
+        {"move": [68, 52, 75, 58], "by": [1, 0], "vacate": "#030005"}
+      ]
+    },
+    {
+      "id": "portrait.klykk.tikk.exasperated.talk2",
+      "what": "mandibles open: the right hook swings out (one pixel at its root, two at its tip) and the mouth plate lifts one pixel over the maw",
+      "ops": [
+        {"move": [68, 52, 75, 58], "by": [1, 0], "vacate": "#030005"},
+        {"move": [69, 55, 76, 58], "by": [1, 0], "vacate": "#030005"},
+        {"move": [63, 49, 67, 52], "by": [0, -1], "vacate": "#030005"}
       ]
     }
   ]

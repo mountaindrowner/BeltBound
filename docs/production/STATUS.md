@@ -7,6 +7,34 @@
 - Merged both cleanup branches on the session branch (fixes fast-forwarded; `m7-combat-polish-2` merged, doc conflicts kept both sides).
 - **Verified:** `npm run check` on the merge: 2355 of 2357 tests passed; the two failures were load timeouts (chapter 2's recon route and the ship-life rest pose) that pass when their files run alone (59 of 59). `npm run build` passed. Play v81 updated (only the game bundle changed) and the served folder smoke-tested in headless Chromium: no console errors, no failed requests. itch: `0.27.0-play81` pushed to the `html` channel.
 - **Not verified:** human play or listening; a real phone.
+## 2026-12-23 — M7-WORLD-SPEAK-02: speaking portraits for Kade, Ivo, Sorrel, Tikk and Quill (candidate)
+
+The owner approved the next five speaking portraits (2026-12-23, living world phase C). Branch `m7-world-speak-02` from the session branch (b2ecd92). It is not merged and there is no Play build. Art and portrait wiring only: no game rule, dialogue, voice or save change (the save schema stays 37). Decisions are in DECISIONS 2026-12-23.
+
+- **What you see.** While Captain Kade, Ivo Serrat, Sorrel Vane, Tikk-of-Two or Dr. Lian Quill speaks a line, their face moves, as Mara's, Brrk's and PIP's already do. It goes still when the voice clip ends, when you press a reply, or when you only read. With Reduce motion the face stays still and the small marker shows beside the name, as before.
+- **The frames.** Two per expression, 36 in all: Kade 8, Ivo 8, Quill 8, Sorrel 6, Tikk 6. Each is a hand edit of the speaker's own candidate portrait, written down pixel by pixel in `art/pixellab/talk-frames.json` and applied by `node tools/art/talk-frames.ts`. No PixelLab, no generator, no quota. Only colours already in each portrait; 10 to 72 pixels changed per frame (the limit is 80).
+- **How each mouth works.**
+  - Kade and Quill (human): the lip line darkens, then the lower lip drops one pixel and two rows of mouth show.
+  - Ivo (human): his mouth opens under the brown upper-lip band, so it never merges with his black moustache. Talk1 is a one-row sliver, small at 1x.
+  - Quill's fascinated and alarmed faces, and Sorrel's excited face, are drawn with the mouth already open: talk1 closes it a pixel, talk2 opens it a pixel.
+  - Sorrel (Nimbri, a beak): the front of the lower mandible drops and a dark gape opens; on talk2 the mandible drops more at the front than at the hinge and the warm mouth colour shows. The upper beak does not move.
+  - Tikk (Klykk): no human mouth. The right mandible hook swings out (talk2 further at the tip) and the mouth plate's lower edge lifts over the maw, like Brrk. The left mandible and the feelers stay still.
+- **Wiring.** `talk` for every expression of the five in `content/portraits.json`; nothing else changed in the game. All five have voice clips, so all five animate now.
+- **Tools.** `node tools/art/talk-frames.ts --sheet <dir> --only <bases>` makes a review sheet of some speakers only. `node tools/qa/m7-world-speak-capture.ts --cast speak02` runs the in-game capture for the five (it now finds Vite the way Node finds packages, so it runs in a worktree).
+- **Art state.** Candidate, listed in `docs/production/ART_REVIEW.md` (M7-WORLD-SPEAK-02) with what to look for: at 8x Sorrel's mandible and Tikk's hook show a one-pixel step where the moved part starts.
+
+### Verified
+- Looked at every frame at 1x, 2x, 4x and 8x to 14x beside its still face while drawing, and redid the ones that read badly: Ivo's first open mouth merged with his moustache, Sorrel's first excited frame left brown pixels under the hook, and Tikk's first tries went past the pixel limit or did not show at 1x.
+- Evidence in `docs/testing/evidence/m7-world-speak-02/`: `contact-sheet@1x.png` and `@4x.png` (rows Kade, Ivo, Quill, Sorrel, Tikk by expression; columns still, talk1, talk2), `<who>-mouth@8x.png`, `<who>-talking.gif` (the game's own talk cycle, 1x and 2x; checked pixel-exact against the frames).
+- In the production build (headless Chromium, phone 844x390 and PC 1280x720, `capture-log.txt`), one voiced line each (Quill on a fascinated line): the face cycles still/talk1/talk2 while the clip plays and returns to the still face after it; under Reduce motion no frame moves and the marker shows while the clip plays and is gone after. Checks all passed, no console errors.
+- `node tools/art/talk-frames.ts --check`: 60 frames match their edits. `npm run art:compile -- --update-hashes` added the 36 hashes; the compiler's talk-frame gate passed.
+- Tests: `tests/unit/talk-frames.test.ts` and `tests/unit/portraits.test.ts` now cover the five (60 frames, two per expression, each face's edits kept to its own mouth area, candidate provenance per frame, 169 portraits in the registry).
+- `npm run check` passed in full: 181 files, 2332/2332 tests (no timeouts this run).
+- `npm run build` passed.
+
+### Not verified
+- The faces judged in motion on a real phone; human play of the five conversations; the owner's art review. Browser emulation is not device verification.
+- The GIFs and 8x sheets were made with a one-off script (ImageMagick `convert` for the GIF), not kept in the repo; the contact sheets come from the repo's tool.
 
 ## 2026-12-23 — M7-COMBAT-FIXES: a boss brought back inside its leash fights again; the strafing test pilot brakes
 
