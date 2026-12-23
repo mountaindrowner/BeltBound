@@ -2,6 +2,40 @@
 
 **Phase:** M4 well under way: chapters 1–5 of the campaign and six systems (Anchor, Cinder, the Drift, Kepler, Pale, Nacre) are built, with chapter 6's mechanics (fauna, the Glassmother, the Silent Vault) ready for its missions, with several claims, chapter 4's set pieces and combat depth (damage types, shields, armour, heat, subsystems, missiles, a 42-module catalogue) (M4-01, M4-02, M4-06…M4-09, M4-13); chapters 1–3 are played by touch in the e2e (M4-05, M4-10). M5 presentation done (title and story intro, PixelLab portraits for every speaker and the title key art, PixelLab music and sound effects with the synthesis as fallback, PIP's coached tutorial, living planets). M3 complete in engineering; quality passes under way (sound, game feel and a balance harness done; balance tuning awaits an owner decision). Every M3 engineering item on the masterplan list is built (two systems, salvage, boarding and capture, contracts, faction standing, active scanning, fleet orders, the language prototype). The M3 gate (masterplan: capture and recover, multiple career paths, saves at boundaries, two systems tested) needs human play, which has not happened. **All M2 engineering tickets are done**; the M2 gate (a 1–2 hour slice played by real people on real devices) is **not passed** because **no human has played any build**. The M0/M1 gates that need people and devices also remain open.
 
+## 2026-12-23 — M7-WORLD-SPEAK-03: speaking portraits for everyone else with a voice (candidate)
+
+Owner: "keep going, finish it" (2026-12-23). Branch `m7-world-speak-03` from the session branch (cc91b80). It is not merged and there is no Play build. Art and portrait wiring only: no game rule, dialogue, voice or save change (the save schema stays 37). Decisions are in DECISIONS 2026-12-23.
+
+- **What you see.** The fourteen other speakers who have voice clips now move their faces while their line plays, as the first eight already do: Dory Kask, Vess Nine, Director Sable Rook, Inspector Ilse Varga, Oriel Banda, Pell Achterberg, Zekk-of-Nine, Auntie Ool, Rill, Nim, Tave, Tuesday, Ink-in-a-Cup and Prism-Under-Rain. The face goes still when the clip ends, when you press a reply, or when you only read. With Reduce motion it stays still and the marker shows beside the name. Every speaker who is heard in the game now speaks with a moving face.
+- **Skipped, and why.** Held-Chord and the Freeport broker are heard as text only (the Ninth's Keeper tab and the sigil pointer; no voice clips). The Chantry priest and Mox have no lines yet. They keep still faces until they get voices.
+- **The frames.** Two per expression, 86 in all: Rook 8, every other speaker 6. Each is a hand edit of the speaker's own candidate portrait, written down in `art/pixellab/talk-frames.json` and applied by `node tools/art/talk-frames.ts`. No PixelLab, no generator, no quota. Only colours already in each portrait; 4 to 76 pixels changed per frame (the limit is still 80).
+- **What speaks, for each.**
+  - Dory, Rook, Varga, Banda, Achterberg (human): the lower lip and jaw drop a pixel, then two (rounder in the middle for Banda and Achterberg). Faces drawn open (Banda worried, Achterberg eager) close a pixel, then open one.
+  - Vess (Varkuun): the long jaw parts at the snout, a wedge that narrows toward the hinge.
+  - Zekk (Klykk): the gold mandible tips drop and spread apart; no human mouth.
+  - Rill (Nimbri): the lower half of the beak drops along the mouth line, more at the front. Her singing face opens wider on both frames.
+  - Auntie Ool, Nim and Tave: their drawn mouths open (for the Eidu pair, the ribbon partner talks, not the small host).
+  - Tuesday (Thrum, two faces): on cooking lines the cook's mouth moves, on sleuthing lines the detective's, and on neutral lines ("we") both.
+  - Ink-in-a-Cup (Pelagi): no visible mouth, it is under the arms. Pelagi speak in colour, so the web over the mouth flushes into a crease between the arm roots.
+  - Prism-Under-Rain (Quor, who talk by resonance): the light in the crystal mouth swells and the slit opens.
+- **Tool.** The frame list's limit went from 64 to 192 (`MAX_TALK_FRAMES`); it only caps the list's length. The 80-pixel limit per frame and the other checks are unchanged. `node tools/qa/m7-world-speak-capture.ts --cast speak03` runs the in-game capture for seven of the fourteen, one of each kind.
+- **Wiring.** `talk` for every expression of the fourteen in `content/portraits.json`; nothing else changed in the game.
+- **Art state.** Candidate, listed in `docs/production/ART_REVIEW.md` (M7-WORLD-SPEAK-03). Things to look at: Ink-in-a-Cup's tell is subtle at 1x and 2x; a few half-open frames are small at 1x (Dory wry, Nim wistful, Tave, Auntie Ool); Zekk's solemn mandibles move little.
+
+### Verified
+- Looked at every frame at 1x, 2x, 4x and 8x to 14x beside its still face while drawing, and redid the ones that read badly: Dory's orange lip highlight floated two rows down on her open frame (now gone on that frame); Vess's open jaw was a straight slot with a long red line (now a wedge); Banda's open mouth was a rectangle (now rounder); Rill's first beak edits moved a rectangle and cut a straight dark line across the upper beak (now only the lower mandible's pixels move); Auntie Ool's first half-open frames did not show at 1x (darker now); Ink-in-a-Cup's first two tries, a flush blob and rings, read as a smudge and as a drawn-on target (now the web's crease).
+- Evidence in `docs/testing/evidence/m7-world-speak-03/`: `contact-sheet@1x.png` and `@4x.png` (rows by speaker and expression; columns still, talk1, talk2), `<who>-mouth@8x.png`, `<who>-talking.gif` (the game's talk cycle at 1x and 2x; all 688 GIF frames checked pixel-exact against the frames).
+- In the production build (headless Chromium, phone 844x390 and PC 1280x720, `capture-log.txt`), one voiced line each for Rook (wry), Vess (fond), Zekk (pleased), Rill (singing), Tuesday (sleuthing), Ink-in-a-Cup and Prism-Under-Rain (neutral): the face cycles still/talk1/talk2 while the clip plays and returns to the still face after it; under Reduce motion no frame moves and the marker shows while the clip plays and is gone after. Checks all passed, no console errors; the screenshots were looked at.
+- `node tools/art/talk-frames.ts --check`: 146 frames match their edits. `npm run art:compile -- --update-hashes` added the 86 hashes and changed none; the compiler's talk-frame gate passed.
+- Tests: `tests/unit/talk-frames.test.ts` (146 frames, two per expression for 22 speakers, each face's edits kept to its own mouth area, the list cap refuses one past it) and `tests/unit/portraits.test.ts` (22 talking speakers, the four still faces named, 255 portraits in the registry).
+- `npm run check` passed in full: 187 files, 2414/2414 tests (no timeouts this run).
+- `npm run build` passed.
+
+### Not verified
+- The faces in motion on a real phone; human play of these conversations; the owner's art review. Browser emulation is not device verification.
+- Seven of the fourteen were checked in the build; the other seven (Dory, Varga, Banda, Achterberg, Auntie Ool, Nim, Tave) use the same wiring and were checked as images and by the tests only.
+- The GIFs and 8x sheets were made with a one-off script (Python with Pillow), not kept in the repo; the contact sheets come from the repo's tool.
+
 ## 2026-12-23 — Living world phase D across the six built systems, clues M4 to M6, five more talking portraits merged; Play build v82, on itch
 
 - Merged on the session branch: M7-WORLD-SPEAK-02 (talk frames for Kade, Ivo, Sorrel, Tikk, Quill), M7-WORLD-05 (Shale Belt, Ember Ring, Slag Fields, the Freeport, Glass Shoal and the Ninth), M7-WORLD-06 (Kepler, clue M4), M7-WORLD-07 (Pale, clue M5, the first built ship kept) and M7-WORLD-08 (Nacre, clue M6). Each place batch appended one block to `content/ambience.json` and `content/audio.json`; the merges kept every block whole and in merge order. PIP's voice lines were checked against the generator (`node tools/voice/pip-lines.ts --check`: up to date, 230).

@@ -1,9 +1,13 @@
 /**
- * node tools/qa/m7-world-speak-capture.ts [--cast speak02] [out-dir]   (requires a prior `npm run build`)
+ * node tools/qa/m7-world-speak-capture.ts [--cast speak02|speak03] [out-dir]   (requires a prior `npm run build`)
  *
  * `--cast speak02` (M7-WORLD-SPEAK-02) runs the same checks for the next five of the voiced cast instead: Captain Kade,
  * Ivo Serrat, Sorrel Vane, Tikk-of-Two and Dr. Lian Quill (Quill on a `fascinated` line, a face drawn with the mouth
- * open), writing to docs/testing/evidence/m7-world-speak-02/ by default.
+ * open), writing to docs/testing/evidence/m7-world-speak-02/ by default. `--cast speak03` (M7-WORLD-SPEAK-03) runs them for
+ * one speaker of each kind of tell among the last fourteen: Director Sable Rook (a human mouth, on a `wry` line), Vess Nine
+ * (a Varkuun jaw, `fond`), Zekk-of-Nine (Klykk mandibles, `pleased`), Rill (a beak drawn open, `singing`), Tuesday (the
+ * detective of a Thrum colony, `sleuthing`), Ink-in-a-Cup (a Pelagi arm web, no visible mouth) and Prism-Under-Rain (a Quor
+ * crystal mouth's light), writing to docs/testing/evidence/m7-world-speak-03/ by default.
  *
  * M7-WORLD-SPEAK-01 evidence (speaking portraits), focused (not `npm run qa:capture`), in the pattern of
  * tools/qa/m7-words-capture.ts: a save with a conversation open is loaded into the production build in headless Chromium
@@ -36,8 +40,8 @@ const ROOT = resolve(import.meta.dirname, '../..');
 const args = process.argv.slice(2);
 const castAt = args.indexOf('--cast');
 const CAST = castAt >= 0 ? args.splice(castAt, 2)[1] : 'speak01';
-if (CAST !== 'speak01' && CAST !== 'speak02') throw new Error(`--cast must be speak01 or speak02, got ${CAST}`);
-const OUT = resolve(args[0] ?? join(ROOT, CAST === 'speak02' ? 'docs/testing/evidence/m7-world-speak-02' : 'docs/testing/evidence/m7-world-speak'));
+if (CAST !== 'speak01' && CAST !== 'speak02' && CAST !== 'speak03') throw new Error(`--cast must be speak01, speak02 or speak03, got ${CAST}`);
+const OUT = resolve(args[0] ?? join(ROOT, CAST === 'speak01' ? 'docs/testing/evidence/m7-world-speak' : `docs/testing/evidence/m7-world-${CAST.replace('speak', 'speak-')}`));
 const PORT = Number(process.env['QA_PORT'] ?? 4196);
 if (!Number.isInteger(PORT) || PORT < 1024 || PORT > 65535) throw new Error(`QA_PORT must be a port number, got ${process.env['QA_PORT']}`);
 const BASE = `http://127.0.0.1:${PORT}/`;
@@ -79,7 +83,17 @@ const SPEAK02 = [
   { who: 'tikk', speaker: 'Tikk-of-Two', dialogue: 'dialogue.tikk.ember-run', node: 'meet' },
   { who: 'quill', speaker: 'Dr. Lian Quill', dialogue: 'dialogue.quill.farwatch-lab', node: 'creatures' },
 ] as const;
-const SPEAKERS = CAST === 'speak02' ? SPEAK02 : SPEAK01;
+/** M7-WORLD-SPEAK-03: one of each kind of speaking tell, each on a two-page line whose second page is voiced. */
+const SPEAK03 = [
+  { who: 'rook', speaker: 'Director Sable Rook', dialogue: 'dialogue.rook.helix-gate', node: 'view' },
+  { who: 'vess', speaker: 'Vess Nine', dialogue: 'dialogue.vess.salvage-broker', node: 'garden' },
+  { who: 'zekk', speaker: 'Zekk-of-Nine', dialogue: 'dialogue.zekk.arbiter', node: 'meet' },
+  { who: 'rill', speaker: 'Rill', dialogue: 'dialogue.rill.haul-song', node: 'news' },
+  { who: 'tuesday', speaker: 'Tuesday', dialogue: 'dialogue.tuesday.garden', node: 'case' },
+  { who: 'ink-in-a-cup', speaker: 'Ink-in-a-Cup', dialogue: 'dialogue.ink-in-a-cup.nursery', node: 'mother' },
+  { who: 'prism-under-rain', speaker: 'Prism-Under-Rain', dialogue: 'dialogue.prism-under-rain.vault', node: 'order' },
+] as const;
+const SPEAKERS = CAST === 'speak03' ? SPEAK03 : CAST === 'speak02' ? SPEAK02 : SPEAK01;
 
 const VIEWS = [
   { name: 'phone', viewport: { width: 844, height: 390 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true },

@@ -1,0 +1,114 @@
+phone-rook: page 1, no voice yet (no gesture): still x1, talk2 x3, talk1 x3, talk2 x3, still x3, talk1 x4, talk2 x2, talk1 x4, still x19
+phone-rook: page 2 talking, voice voice/rook-helix-gate.view.p2.mp3, frame talk2, marker false, img portrait.human.rook.wry.talk2.png
+phone-rook: page 2 while its clip plays: talk2 x2, talk1 x3, still x2, talk2 x2, talk1 x3, talk2 x3, still x2, talk1 x1
+phone-rook: after the clip: frame still, marker false, img portrait.human.rook.wry.png
+phone-rook-reduced: page 1, no voice yet (no gesture): still x41
+phone-rook-reduced: page 2 talking, voice voice/rook-helix-gate.view.p2.mp3, frame still, marker true, img portrait.human.rook.wry.png
+phone-rook-reduced: page 2 while its clip plays: still x19
+phone-rook-reduced: after the clip: frame still, marker false, img portrait.human.rook.wry.png
+phone-vess: page 1, no voice yet (no gesture): still x1, talk2 x3, talk1 x3, talk2 x4, still x3, talk1 x3, talk2 x3, talk1 x3, still x2, talk2 x4, still x12
+phone-vess: page 2 talking, voice voice/vess-salvage-broker.garden.p2.mp3, frame talk2, marker false, img portrait.varkuun.vess.fond.talk2.png
+phone-vess: page 2 while its clip plays: talk2 x2, talk1 x3, still x2, talk2 x3, talk1 x3, talk2 x3, still x3
+phone-vess: after the clip: frame still, marker false, img portrait.varkuun.vess.fond.png
+phone-vess-reduced: page 1, no voice yet (no gesture): still x42
+phone-vess-reduced: page 2 talking, voice voice/vess-salvage-broker.garden.p2.mp3, frame still, marker true, img portrait.varkuun.vess.fond.png
+phone-vess-reduced: page 2 while its clip plays: still x20
+phone-vess-reduced: after the clip: frame still, marker false, img portrait.varkuun.vess.fond.png
+phone-zekk: page 1, no voice yet (no gesture): still x2, talk2 x3, talk1 x2, talk2 x4, still x2, talk1 x4, talk2 x2, talk1 x4, still x3, talk2 x3, still x12
+phone-zekk: page 2 talking, voice voice/zekk-arbiter.meet.p2.mp3, frame talk2, marker false, img portrait.klykk.zekk.pleased.talk2.png
+phone-zekk: page 2 while its clip plays: talk2 x2, talk1 x3, still x3, talk2 x2, talk1 x2, talk2 x4, still x3
+phone-zekk: after the clip: frame still, marker false, img portrait.klykk.zekk.pleased.png
+phone-zekk-reduced: page 1, no voice yet (no gesture): still x43
+phone-zekk-reduced: page 2 talking, voice voice/zekk-arbiter.meet.p2.mp3, frame still, marker true, img portrait.klykk.zekk.pleased.png
+phone-zekk-reduced: page 2 while its clip plays: still x19
+phone-zekk-reduced: after the clip: frame still, marker false, img portrait.klykk.zekk.pleased.png
+phone-rill: page 1, no voice yet (no gesture): still x1, talk2 x3, talk1 x2, talk2 x4, still x3, talk1 x3, talk2 x3, talk1 x3, still x4, talk2 x3, still x14
+phone-rill: page 2 talking, voice voice/rill-haul-song.news.p2.mp3, frame talk2, marker false, img portrait.nimbri.rill.singing.talk2.png
+phone-rill: page 2 while its clip plays: talk2 x2, talk1 x3, still x3, talk2 x2, talk1 x3, talk2 x3, still x3, talk1 x1
+phone-rill: after the clip: frame still, marker false, img portrait.nimbri.rill.singing.png
+phone-rill-reduced: page 1, no voice yet (no gesture): still x44
+phone-rill-reduced: page 2 talking, voice voice/rill-haul-song.news.p2.mp3, frame still, marker true, img portrait.nimbri.rill.singing.png
+phone-rill-reduced: page 2 while its clip plays: still x21
+phone-rill-reduced: after the clip: frame still, marker false, img portrait.nimbri.rill.singing.png
+phone-tuesday: page 1, no voice yet (no gesture): still x1, talk2 x3, talk1 x2, talk2 x4, still x3, talk1 x3, talk2 x3, talk1 x4, still x20
+phone-tuesday: page 2 talking, voice voice/tuesday-garden.case.p2.mp3, frame talk2, marker false, img portrait.thrum.tuesday.sleuthing.talk2.png
+phone-tuesday: page 2 while its clip plays: talk1 x2, talk2 x2, talk1 x4, still x2, talk2 x4, talk1 x2, talk2 x4
+phone-tuesday: after the clip: frame still, marker false, img portrait.thrum.tuesday.sleuthing.png
+phone-tuesday-reduced: page 1, no voice yet (no gesture): still x44
+phone-tuesday-reduced: page 2 talking, voice voice/tuesday-garden.case.p2.mp3, frame still, marker true, img portrait.thrum.tuesday.sleuthing.png
+phone-tuesday-reduced: page 2 while its clip plays: still x21
+phone-tuesday-reduced: after the clip: frame still, marker false, img portrait.thrum.tuesday.sleuthing.png
+phone-ink-in-a-cup: page 1, no voice yet (no gesture): talk2 x3, talk1 x4, talk2 x3, still x3, talk1 x3, talk2 x3, talk1 x4, still x21
+phone-ink-in-a-cup: page 2 talking, voice voice/ink-in-a-cup-nursery.mother.p2.mp3, frame talk2, marker false, img portrait.pelagi.ink-in-a-cup.neutral.talk2.png
+phone-ink-in-a-cup: page 2 while its clip plays: talk1 x2, talk2 x3, talk1 x3, still x3, talk2 x3, talk1 x2, talk2 x3, still x1
+phone-ink-in-a-cup: after the clip: frame still, marker false, img portrait.pelagi.ink-in-a-cup.neutral.png
+phone-ink-in-a-cup-reduced: page 1, no voice yet (no gesture): still x44
+phone-ink-in-a-cup-reduced: page 2 talking, voice voice/ink-in-a-cup-nursery.mother.p2.mp3, frame still, marker true, img portrait.pelagi.ink-in-a-cup.neutral.png
+phone-ink-in-a-cup-reduced: page 2 while its clip plays: still x20
+phone-ink-in-a-cup-reduced: after the clip: frame still, marker false, img portrait.pelagi.ink-in-a-cup.neutral.png
+phone-prism-under-rain: page 1, no voice yet (no gesture): talk2 x4, talk1 x2, talk2 x4, still x3, talk1 x3, talk2 x3, talk1 x4, still x3, talk2 x3, still x16
+phone-prism-under-rain: page 2 talking, voice voice/prism-under-rain-vault.order.p2.mp3, frame talk2, marker false, img portrait.quor.prism-under-rain.neutral.talk2.png
+phone-prism-under-rain: page 2 while its clip plays: talk1 x1, talk2 x3, talk1 x4, still x3, talk2 x3, talk1 x2, talk2 x2, still x2
+phone-prism-under-rain: after the clip: frame still, marker false, img portrait.quor.prism-under-rain.neutral.png
+phone-prism-under-rain-reduced: page 1, no voice yet (no gesture): still x44
+phone-prism-under-rain-reduced: page 2 talking, voice voice/prism-under-rain-vault.order.p2.mp3, frame still, marker true, img portrait.quor.prism-under-rain.neutral.png
+phone-prism-under-rain-reduced: page 2 while its clip plays: still x20
+phone-prism-under-rain-reduced: after the clip: frame still, marker false, img portrait.quor.prism-under-rain.neutral.png
+pc-rook: page 1, no voice yet (no gesture): still x2, talk2 x3, talk1 x3, talk2 x3, still x3, talk1 x3, talk2 x3, talk1 x3, still x21
+pc-rook: page 2 talking, voice voice/rook-helix-gate.view.p2.mp3, frame talk2, marker false, img portrait.human.rook.wry.talk2.png
+pc-rook: page 2 while its clip plays: talk1 x1, talk2 x2, talk1 x4, still x2, talk2 x4, talk1 x2, talk2 x3, still x2
+pc-rook: after the clip: frame still, marker false, img portrait.human.rook.wry.png
+pc-rook-reduced: page 1, no voice yet (no gesture): still x43
+pc-rook-reduced: page 2 talking, voice voice/rook-helix-gate.view.p2.mp3, frame still, marker true, img portrait.human.rook.wry.png
+pc-rook-reduced: page 2 while its clip plays: still x21
+pc-rook-reduced: after the clip: frame still, marker false, img portrait.human.rook.wry.png
+pc-vess: page 1, no voice yet (no gesture): talk1 x2, talk2 x3, still x28
+pc-vess: page 2 talking, voice voice/vess-salvage-broker.garden.p2.mp3, frame talk2, marker false, img portrait.varkuun.vess.fond.talk2.png
+pc-vess: page 2 while its clip plays: talk2 x1, talk1 x3, still x3, talk2 x2, talk1 x2, talk2 x4, still x3
+pc-vess: after the clip: frame still, marker false, img portrait.varkuun.vess.fond.png
+pc-vess-reduced: page 1, no voice yet (no gesture): still x42
+pc-vess-reduced: page 2 talking, voice voice/vess-salvage-broker.garden.p2.mp3, frame still, marker true, img portrait.varkuun.vess.fond.png
+pc-vess-reduced: page 2 while its clip plays: still x21
+pc-vess-reduced: after the clip: frame still, marker false, img portrait.varkuun.vess.fond.png
+pc-zekk: page 1, no voice yet (no gesture): talk2 x3, talk1 x3, talk2 x3, still x3, talk1 x3, talk2 x3, talk1 x4, still x20
+pc-zekk: page 2 talking, voice voice/zekk-arbiter.meet.p2.mp3, frame talk2, marker false, img portrait.klykk.zekk.pleased.talk2.png
+pc-zekk: page 2 while its clip plays: talk1 x4, still x3, talk2 x3, talk1 x2, talk2 x3, still x3, talk1 x2
+pc-zekk: after the clip: frame still, marker false, img portrait.klykk.zekk.pleased.png
+pc-zekk-reduced: page 1, no voice yet (no gesture): still x43
+pc-zekk-reduced: page 2 talking, voice voice/zekk-arbiter.meet.p2.mp3, frame still, marker true, img portrait.klykk.zekk.pleased.png
+pc-zekk-reduced: page 2 while its clip plays: still x20
+pc-zekk-reduced: after the clip: frame still, marker false, img portrait.klykk.zekk.pleased.png
+pc-rill: page 1, no voice yet (no gesture): still x2, talk2 x3, talk1 x3, talk2 x3, still x3, talk1 x3, talk2 x3, talk1 x4, still x18
+pc-rill: page 2 talking, voice voice/rill-haul-song.news.p2.mp3, frame talk2, marker false, img portrait.nimbri.rill.singing.talk2.png
+pc-rill: page 2 while its clip plays: talk1 x2, talk2 x3, talk1 x3, still x3, talk2 x3, talk1 x2, talk2 x3, still x1
+pc-rill: after the clip: frame still, marker false, img portrait.nimbri.rill.singing.png
+pc-rill-reduced: page 1, no voice yet (no gesture): still x41
+pc-rill-reduced: page 2 talking, voice voice/rill-haul-song.news.p2.mp3, frame still, marker true, img portrait.nimbri.rill.singing.png
+pc-rill-reduced: page 2 while its clip plays: still x20
+pc-rill-reduced: after the clip: frame still, marker false, img portrait.nimbri.rill.singing.png
+pc-tuesday: page 1, no voice yet (no gesture): still x1, talk2 x3, talk1 x2, talk2 x4, still x3, talk1 x3, talk2 x2, talk1 x4, still x20
+pc-tuesday: page 2 talking, voice voice/tuesday-garden.case.p2.mp3, frame talk2, marker false, img portrait.thrum.tuesday.sleuthing.talk2.png
+pc-tuesday: page 2 while its clip plays: talk2 x1, talk1 x3, still x3, talk2 x3, talk1 x2, talk2 x4, still x2, talk1 x1
+pc-tuesday: after the clip: frame still, marker false, img portrait.thrum.tuesday.sleuthing.png
+pc-tuesday-reduced: page 1, no voice yet (no gesture): still x44
+pc-tuesday-reduced: page 2 talking, voice voice/tuesday-garden.case.p2.mp3, frame still, marker true, img portrait.thrum.tuesday.sleuthing.png
+pc-tuesday-reduced: page 2 while its clip plays: still x20
+pc-tuesday-reduced: after the clip: frame still, marker false, img portrait.thrum.tuesday.sleuthing.png
+pc-ink-in-a-cup: page 1, no voice yet (no gesture): talk2 x3, talk1 x2, talk2 x4, still x3, talk1 x3, talk2 x3, talk1 x3, still x3, talk2 x4, still x15
+pc-ink-in-a-cup: page 2 talking, voice voice/ink-in-a-cup-nursery.mother.p2.mp3, frame talk2, marker false, img portrait.pelagi.ink-in-a-cup.neutral.talk2.png
+pc-ink-in-a-cup: page 2 while its clip plays: talk1 x3, talk2 x2, talk1 x3, still x2, talk2 x3, talk1 x3, talk2 x2, still x2
+pc-ink-in-a-cup: after the clip: frame still, marker false, img portrait.pelagi.ink-in-a-cup.neutral.png
+pc-ink-in-a-cup-reduced: page 1, no voice yet (no gesture): still x44
+pc-ink-in-a-cup-reduced: page 2 talking, voice voice/ink-in-a-cup-nursery.mother.p2.mp3, frame still, marker true, img portrait.pelagi.ink-in-a-cup.neutral.png
+pc-ink-in-a-cup-reduced: page 2 while its clip plays: still x20
+pc-ink-in-a-cup-reduced: after the clip: frame still, marker false, img portrait.pelagi.ink-in-a-cup.neutral.png
+pc-prism-under-rain: page 1, no voice yet (no gesture): talk2 x4, talk1 x2, talk2 x4, still x3, talk1 x3, talk2 x2, talk1 x4, still x3, talk2 x3, still x16
+pc-prism-under-rain: page 2 talking, voice voice/prism-under-rain-vault.order.p2.mp3, frame talk2, marker false, img portrait.quor.prism-under-rain.neutral.talk2.png
+pc-prism-under-rain: page 2 while its clip plays: talk1 x1, talk2 x3, talk1 x3, still x3, talk2 x3, talk1 x2, talk2 x4, still x2
+pc-prism-under-rain: after the clip: frame still, marker false, img portrait.quor.prism-under-rain.neutral.png
+pc-prism-under-rain-reduced: page 1, no voice yet (no gesture): still x44
+pc-prism-under-rain-reduced: page 2 talking, voice voice/prism-under-rain-vault.order.p2.mp3, frame still, marker true, img portrait.quor.prism-under-rain.neutral.png
+pc-prism-under-rain-reduced: page 2 while its clip plays: still x20
+pc-prism-under-rain-reduced: after the clip: frame still, marker false, img portrait.quor.prism-under-rain.neutral.png
+console errors: none
+checks: all passed

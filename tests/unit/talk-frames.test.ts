@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { ART_ROOT } from '../../tools/art/lib/build.ts';
 import { Raster } from '../../tools/art/lib/raster.ts';
-import { diffCount, MAX_TALK_EDIT, readTalkFrames, renderTalkFrame, talkFrameBase, talkFrameProblems } from '../../tools/art/lib/talk-frames.ts';
+import { diffCount, MAX_TALK_EDIT, MAX_TALK_FRAMES, readTalkFrames, renderTalkFrame, talkFrameBase, talkFrameProblems, talkFramesSchema } from '../../tools/art/lib/talk-frames.ts';
 
 /** M7-WORLD-SPEAK-01: speaking frames are hand edits of their base portrait, rebuilt exactly from art/pixellab/talk-frames.json. */
 
@@ -11,11 +11,18 @@ const frames = readTalkFrames(ART_ROOT).frames;
 const png = (id: string): Raster => Raster.fromPng(readFileSync(`${CLEAN}/${id}.png`));
 
 describe('talk frames (art/pixellab/talk-frames.json)', () => {
-  it('lists two frames for every expression of Mara, Brrk, PIP (M7-WORLD-SPEAK-01), Kade, Ivo, Sorrel, Tikk and Quill (-02), once each', () => {
+  it('lists two frames for every expression of Mara, Brrk, PIP (M7-WORLD-SPEAK-01), Kade, Ivo, Sorrel, Tikk, Quill (-02) and the other fourteen voiced speakers (-03), once each', () => {
     const ids = frames.map((f) => f.id);
     expect(new Set(ids).size).toBe(ids.length);
-    expect(ids.length).toBe(60);
-    const perBase = { 'portrait.human.mara': 8, 'portrait.klykk.brrk': 8, 'portrait.ship-ai.pip': 8, 'portrait.human.kade': 8, 'portrait.human.ivo': 8, 'portrait.nimbri.sorrel': 6, 'portrait.klykk.tikk': 6, 'portrait.human.quill': 8 };
+    expect(ids.length).toBe(146);
+    // The list cap only bounds the list's length; it sits above the cast's frames.
+    expect(ids.length).toBeLessThanOrEqual(MAX_TALK_FRAMES);
+    const perBase = {
+      'portrait.human.mara': 8, 'portrait.klykk.brrk': 8, 'portrait.ship-ai.pip': 8, 'portrait.human.kade': 8, 'portrait.human.ivo': 8, 'portrait.nimbri.sorrel': 6, 'portrait.klykk.tikk': 6, 'portrait.human.quill': 8,
+      'portrait.human.dory': 6, 'portrait.varkuun.vess': 6, 'portrait.human.rook': 8, 'portrait.human.varga': 6, 'portrait.human.banda': 6, 'portrait.human.achterberg': 6, 'portrait.klykk.zekk': 6,
+      'portrait.ool.auntie': 6, 'portrait.nimbri.rill': 6, 'portrait.eidu.nim': 6, 'portrait.eidu.tave': 6, 'portrait.thrum.tuesday': 6, 'portrait.pelagi.ink-in-a-cup': 6, 'portrait.quor.prism-under-rain': 6,
+    };
+    expect(Object.values(perBase).reduce((a, b) => a + b, 0)).toBe(ids.length);
     for (const [base, n] of Object.entries(perBase)) expect(ids.filter((id) => id.startsWith(`${base}.`)).length, base).toBe(n);
   });
 
@@ -35,7 +42,7 @@ describe('talk frames (art/pixellab/talk-frames.json)', () => {
     }
   });
 
-  it('keeps each face\'s talking to its own mouth: Brrk\'s and Tikk\'s mouthparts, PIP\'s grille, Sorrel\'s beak, the humans\' lips', () => {
+  it('keeps each face\'s talking to its own mouth: mouthparts, PIP\'s grille, beaks, a jaw, drawn mouths, a crystal mouth\'s light, an arm web, the humans\' lips', () => {
     const box = (id: string): [number, number, number, number] => {
       const a = png(talkFrameBase(id)!);
       const b = png(id);
@@ -65,6 +72,29 @@ describe('talk frames (art/pixellab/talk-frames.json)', () => {
       if (def.id.startsWith('portrait.human.kade.')) expect([x0 >= 52, y0 >= 59, x1 <= 64, y1 <= 65], def.id).toEqual([true, true, true, true]);
       if (def.id.startsWith('portrait.human.ivo.')) expect([x0 >= 52, y0 >= 57, x1 <= 66, y1 <= 63], def.id).toEqual([true, true, true, true]);
       if (def.id.startsWith('portrait.human.quill.')) expect([x0 >= 52, y0 >= 56, x1 <= 66, y1 <= 65], def.id).toEqual([true, true, true, true]);
+      // M7-WORLD-SPEAK-03. More humans: lips and jaw under the nose, above the chin (Banda's under the moustache).
+      if (def.id.startsWith('portrait.human.dory.')) expect([x0 >= 55, y0 >= 59, x1 <= 63, y1 <= 63], def.id).toEqual([true, true, true, true]);
+      if (def.id.startsWith('portrait.human.rook.')) expect([x0 >= 53, y0 >= 57, x1 <= 65, y1 <= 63], def.id).toEqual([true, true, true, true]);
+      if (def.id.startsWith('portrait.human.varga.')) expect([x0 >= 53, y0 >= 58, x1 <= 64, y1 <= 63], def.id).toEqual([true, true, true, true]);
+      if (def.id.startsWith('portrait.human.banda.')) expect([x0 >= 54, y0 >= 57, x1 <= 68, y1 <= 61], def.id).toEqual([true, true, true, true]);
+      if (def.id.startsWith('portrait.human.achterberg.')) expect([x0 >= 52, y0 >= 60, x1 <= 65, y1 <= 66], def.id).toEqual([true, true, true, true]);
+      // Vess (Varkuun): the jaw at the snout's mouth line. Zekk (Klykk): the gold mandible tips under the mouth plate.
+      if (def.id.startsWith('portrait.varkuun.vess.')) expect([x0 >= 56, y0 >= 51, x1 <= 74, y1 <= 54], def.id).toEqual([true, true, true, true]);
+      if (def.id.startsWith('portrait.klykk.zekk.')) expect([x0 >= 47, y0 >= 50, x1 <= 69, y1 <= 55], def.id).toEqual([true, true, true, true]);
+      // Rill (Nimbri): the lower mandible of the beak. Auntie Ool, Nim and Tave: their drawn mouths.
+      if (def.id.startsWith('portrait.nimbri.rill.')) expect([x0 >= 49, y0 >= 58, x1 <= 68, y1 <= 69], def.id).toEqual([true, true, true, true]);
+      if (def.id.startsWith('portrait.ool.auntie.')) expect([x0 >= 55, y0 >= 55, x1 <= 65, y1 <= 60], def.id).toEqual([true, true, true, true]);
+      if (def.id.startsWith('portrait.eidu.nim.')) expect([x0 >= 56, y0 >= 36, x1 <= 67, y1 <= 44], def.id).toEqual([true, true, true, true]);
+      if (def.id.startsWith('portrait.eidu.tave.')) expect([x0 >= 58, y0 >= 37, x1 <= 64, y1 <= 41], def.id).toEqual([true, true, true, true]);
+      // Tuesday (Thrum): the cook's mouth (left) and the detective's (right), nothing between or above them.
+      if (def.id.startsWith('portrait.thrum.tuesday.')) {
+        const cook = def.id.includes('.cooking.') || def.id.includes('.neutral.');
+        const detective = def.id.includes('.sleuthing.') || def.id.includes('.neutral.');
+        expect([x0 >= (cook ? 35 : 70), y0 >= (detective ? 61 : 67), x1 <= (detective ? 77 : 50), y1 <= (cook ? 74 : 65)], def.id).toEqual([true, true, true, true]);
+      }
+      // Ink-in-a-Cup (Pelagi, no visible mouth): the arm web over the hidden mouth. Prism-Under-Rain (Quor): the lit mouth.
+      if (def.id.startsWith('portrait.pelagi.ink-in-a-cup.')) expect([x0 >= 47, y0 >= 55, x1 <= 61, y1 <= 59], def.id).toEqual([true, true, true, true]);
+      if (def.id.startsWith('portrait.quor.prism-under-rain.')) expect([x0 >= 57, y0 >= 59, x1 <= 66, y1 <= 65], def.id).toEqual([true, true, true, true]);
     }
   });
 
@@ -77,5 +107,10 @@ describe('talk frames (art/pixellab/talk-frames.json)', () => {
     expect(talkFrameProblems('portrait.human.mara.neutral.talk3', base, base).join(' ')).toMatch(/identical/);
     expect(talkFrameBase('portrait.human.mara.neutral.talk1')).toBe('portrait.human.mara.neutral');
     expect(talkFrameBase('portrait.human.mara.neutral')).toBeNull();
+    // The list cap (M7-WORLD-SPEAK-03 raised it to fit the cast) still refuses a list past it.
+    const list = (n: number): unknown => ({ note: 'x', frames: Array.from({ length: n }, () => frames[0]!) });
+    expect(() => talkFramesSchema.parse(list(MAX_TALK_FRAMES))).not.toThrow();
+    expect(() => talkFramesSchema.parse(list(MAX_TALK_FRAMES + 1))).toThrow();
+    expect(MAX_TALK_EDIT).toBe(80);
   });
 });
