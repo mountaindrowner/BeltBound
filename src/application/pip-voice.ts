@@ -1,7 +1,7 @@
 import type { Content } from '../domain/content-types.ts';
 import { INTRO_BEATS } from '../render/intro-script.ts';
 import { fillBark, PIP_BARKS, type BarkMoment } from './combat-barks.ts';
-import { ARMADA_CLUE, CALIBRATION, CHORD_NEWS, CINDER_CLUE, EDGE_RECALL, EDGE_WARNING, HOLLOW_CLUE, TUTORIAL_REPLAY_DONE } from './event-news.ts';
+import { ARMADA_CLUE, CALIBRATION, CHORD_NEWS, CINDER_CLUE, EDGE_RECALL, EDGE_WARNING, FIRST_SHIP_KEPT, HOLLOW_CLUE, PALE_CLUE, TUTORIAL_REPLAY_DONE } from './event-news.ts';
 import { SIM_PIP } from './sim-view.ts';
 import { withControlSide, CONTROL_SIDE_PLACEHOLDER } from './selectors.ts';
 import { plainText } from './text-layout.ts';
@@ -126,6 +126,10 @@ export function pipLines(content: Content): readonly PipLine[] {
   add('pipnews.cinder-clue', 'news', 'src/application/event-news.ts CINDER_CLUE.pip', CINDER_CLUE.pip);
   // Clue M3 at the Ninth Hour (M7-WORLD-04).
   add('pipnews.armada-clue', 'news', 'src/application/event-news.ts ARMADA_CLUE.text', ARMADA_CLUE.text);
+  // Clue M5 in Pale (M7-WORLD-07): at the First Haul's bins, or (the fallback) as the core tag goes in; and the first made ship kept.
+  add('pipnews.pale-clue-bins', 'news', 'src/application/event-news.ts PALE_CLUE.bins', PALE_CLUE.bins);
+  add('pipnews.pale-clue-tag', 'news', 'src/application/event-news.ts PALE_CLUE.tag', PALE_CLUE.tag);
+  add('pipnews.first-ship-kept', 'news', 'src/application/event-news.ts FIRST_SHIP_KEPT.text', FIRST_SHIP_KEPT.text);
   // The Quor chord field (M7-ALIEN-01): the first node, and the seam under the standing node.
   add('pipnews.chord-first-node', 'news', 'src/application/event-news.ts CHORD_NEWS.firstNode', CHORD_NEWS.firstNode);
   add('pipnews.chord-seam', 'news', 'src/application/event-news.ts CHORD_NEWS.seam', CHORD_NEWS.seam);

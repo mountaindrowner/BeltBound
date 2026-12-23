@@ -38,10 +38,10 @@ describe('Procession Watch as a port: content and geometry', () => {
     expect(pw.berths).toHaveLength(9);
     for (const p of PW.piers) {
       const want = pierBerth(p);
-      expect(berth(want.id)).toMatchObject({ name: want.name, kind: 'hangar', classes: ['S', 'M'], takesRock: false, hail: null, exit: null, x: want.x, y: want.y, mouthX: want.mouthX, mouthY: want.mouthY, heading: expect.closeTo(want.heading, 4) });
+      expect(berth(want.id)).toMatchObject({ name: want.name, kind: 'hangar', classes: ['S', 'M'], takesRock: false, exit: null, x: want.x, y: want.y, mouthX: want.mouthX, mouthY: want.mouthY, heading: expect.closeTo(want.heading, 4) });
     }
-    for (const h of [PW.first, PW.second]) expect(berth(h.berth)).toMatchObject({ name: h.name, kind: 'bay', classes: ['H'], x: h.x, y: h.y, heading: 0, mouthX: h.x, mouthY: h.mouthY, hail: null });
-    expect(berth(PW.line.berth)).toMatchObject({ name: PW.line.name, kind: 'clamp', classes: ['C'], x: PW.line.x, y: PW.line.y, heading: Math.PI, mouthX: PW.line.x, mouthY: PW.line.mouthY, hail: null });
+    for (const h of [PW.first, PW.second]) expect(berth(h.berth)).toMatchObject({ name: h.name, kind: 'bay', classes: ['H'], x: h.x, y: h.y, heading: 0, mouthX: h.x, mouthY: h.mouthY });
+    expect(berth(PW.line.berth)).toMatchObject({ name: PW.line.name, kind: 'clamp', classes: ['C'], x: PW.line.x, y: PW.line.y, heading: Math.PI, mouthX: PW.line.x, mouthY: PW.line.mouthY });
     // Lanes leave from the hangars in content order: the west piers first (the Kepler lane lies north-west).
     expect(pw.berths.slice(0, 6).map((b) => b.name)).toEqual(['Pier 6', 'Pier 5', 'Pier 1', 'Pier 2', 'Pier 4', 'Pier 3']);
     const widest = Math.max(...[...content.hulls.values()].map((h) => h.collisionRadius));
@@ -207,10 +207,18 @@ describe('the loader keeps Procession Watch honest', () => {
     expect(() => loadContent(edit((st) => Object.assign(st.berths.find((b) => b['id'] === 'berth.procession-watch.pier-1')!, { mouthX: 180, mouthY: -120 })) as Raw)).toThrow(/not clear of the hull/);
   });
 
-  it('no berth carries a hail yet (the Choir’s sung hails are drafts), and no name has an em dash', () => {
+  it('every berth carries Rill’s sung hail (M7-WORLD-07, the station batch 5 drafts wired as text), and no name or hail has an em dash', () => {
+    const after = " That one's free. The catchy ones cost.";
     for (const b of pw.berths) {
-      expect(b.hail, b.id).toBeNull();
-      expect(b.name.includes(String.fromCharCode(0x2014))).toBe(false);
+      expect(b.hail, b.id).not.toBeNull();
+      expect(b.hail!.text.startsWith('Rill (sung): “'), b.id).toBe(true);
+      expect(b.hail!.text.endsWith(after), b.id).toBe(true);
+      expect(b.hail!.short.startsWith('Rill (sung): '), b.id).toBe(true);
+      // The piers' hail names its pier; the heavies' the south pier; the capital's the Long Line.
+      if (b.kind === 'hangar') expect(b.hail!.text).toContain(`“${b.name}, slow, and nose to the tip,`);
+      if (b.kind === 'bay') expect(b.hail!.text).toContain('“South pier, slow, and keep to the line,');
+      if (b.kind === 'clamp') expect(b.hail!.text).toContain('“Long Line, north-east, nose down to the sac,');
+      for (const t of [b.name, b.hail!.text, b.hail!.short]) expect(t.includes(String.fromCharCode(0x2014)) || t.includes(String.fromCharCode(0x2013))).toBe(false);
     }
   });
 });

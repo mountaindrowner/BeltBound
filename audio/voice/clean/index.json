@@ -11600,6 +11600,23 @@
    "sha256": "d9917fc713a0fae400c6051efcda62082704d942768524c2985c2a11367f95e3"
   },
   {
+   "id": "pipnews.first-ship-kept",
+   "file": "pipnews.first-ship-kept.mp3",
+   "preset": "intercom",
+   "speaker": "pip",
+   "recipe": "ea0c8c0455e0e06c758f81265841a401608f40bf323016c9080e67abb750d0ba",
+   "engines": [
+    "kokoro:am_puck*0.6+am_michael*0.4@1.02"
+   ],
+   "gainDb": 14.11,
+   "seconds": 16.26,
+   "peakDb": -2.2,
+   "lufs": -18.04,
+   "truePeakDb": -2.13,
+   "bytes": 98112,
+   "sha256": "7cb6cf6f9ca31a595c45db4892e4f66b07c6ff46f5280d9386a4bce6784b87a2"
+  },
+  {
    "id": "pipnews.hollow-clue",
    "file": "pipnews.hollow-clue.mp3",
    "preset": "intercom",
@@ -11632,6 +11649,40 @@
    "truePeakDb": -3.04,
    "bytes": 34608,
    "sha256": "29300749f5964f4ef32c2328d90c6c38ed04fb3d1588ae32c2abe694bb650ee0"
+  },
+  {
+   "id": "pipnews.pale-clue-bins",
+   "file": "pipnews.pale-clue-bins.mp3",
+   "preset": "intercom",
+   "speaker": "pip",
+   "recipe": "64a818d980c39bc4de4285c5aa4b5dc3c4e95066483d758714cc34444103fa3d",
+   "engines": [
+    "kokoro:am_puck*0.6+am_michael*0.4@1.02"
+   ],
+   "gainDb": 16.24,
+   "seconds": 28.775,
+   "peakDb": -3.03,
+   "lufs": -18.2,
+   "truePeakDb": -2.98,
+   "bytes": 173136,
+   "sha256": "dd06612e59f6ca1ec58f0025b1f70c24bd6f2a43c45003d1f979fa43ca40cf0a"
+  },
+  {
+   "id": "pipnews.pale-clue-tag",
+   "file": "pipnews.pale-clue-tag.mp3",
+   "preset": "intercom",
+   "speaker": "pip",
+   "recipe": "ee05cc8925734c52d98455a1d4bac92a4a6a5651520db7359595b4a7b1b357c4",
+   "engines": [
+    "kokoro:am_puck*0.6+am_michael*0.4@1.02"
+   ],
+   "gainDb": 12.36,
+   "seconds": 27.91,
+   "peakDb": -2.84,
+   "lufs": -18.07,
+   "truePeakDb": -2.78,
+   "bytes": 167952,
+   "sha256": "c6d574b27309a0eca0d80ea5a1f73d6aa7771a1a963680c88b6cbe1be0c4fe1a"
   },
   {
    "id": "pipnews.raiders-announce",

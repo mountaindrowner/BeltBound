@@ -121,6 +121,44 @@ export const ARMADA_CLUE = {
   delayMs: 4200,
 } as const;
 /**
+ * Clue M5 (M7-WORLD-07; narrative/passes/2026-12-23-world-07-words.md, CANON_LEDGER §3): the Procession's natural
+ * rhythm. The core rings a second before each jet, and here there is a reason (pressure); the earlier readings (the home
+ * rock, Tikk's gauge, the Ninth Hour) had none. The Choir's reading and PIP's instruments describe the same second
+ * differently, and PIP moves the Armada's text out of mythology (the word "manuscript" stays M3's alone).
+ * Placed on chapter 5.1's core stage, once a save, worked out from saved state alone (no flag, no save field):
+ * - the optional First Haul bins (`cache`): told as they are salvaged, if the core stage has not been completed yet;
+ * - the fallback, the core stage completing (the tag planted, every route): told only if the bins were not salvaged by
+ *   then. Missing the optional bins never loses the clue, and the bins salvaged later say nothing.
+ * Told after the stage's own news (Nim's call), so it comes last in the log and on screen. Voiced
+ * (`pipnews.pale-clue-bins`, `pipnews.pale-clue-tag`).
+ */
+const PALE_BODY = "The core vents on a beat. The ice rings a second before every jet.\nHere that has a reason: pressure.\nOur core at the home rock. Tikk's gauge. The Ninth Hour. Each answered first… and nothing was pushing.\nThe Choir hears the core sing before it breathes. My instruments read strain. Neither is wrong.\nI have moved the old text from the Armada out of mythology. Into unexplained. A smaller drawer.";
+export const PALE_CLUE = {
+  mission: 'mission.ch5.tail-of-the-giant',
+  stage: 'core',
+  objective: 'cache',
+  landmark: 'landmark.first-haul',
+  bins: `Bins aboard. Her cutter logged the same beat, forty years ago.\n${PALE_BODY}`,
+  tag: `Tag planted. I read the core as it went in.\n${PALE_BODY}`,
+  short: 'PIP: the core keeps time · logged',
+  binsDelayMs: 2600,
+  tagDelayMs: 4200,
+} as const;
+/**
+ * The first ship the player made, kept (M7-WORLD-07; World Bible 2.0 PR-07, adapted): PIP, as 5.3's keep route is
+ * taken (the made hull flown out of the hangar; the registry calls it yours), keeps the Kestrel's maintenance history.
+ * Once a save (the route is taken once). The sell route has Ivo's own line and no news. Told after the chapter's
+ * own news (mission complete, Ivo's call). Voiced (`pipnews.first-ship-kept`).
+ */
+export const FIRST_SHIP_KEPT = {
+  mission: 'mission.ch5.rock-to-ship',
+  stage: 'fate',
+  route: 'keep',
+  text: "Registration complete. The registry calls it yours.\nI have retained the Kestrel's maintenance history. For comparative purposes.\nOldest entry, taped inside the manual: hit it on the left, by the dent.\nThis one has no entries yet. I have opened a page.",
+  short: 'PIP: a new page · the old log kept',
+  delayMs: 8600,
+} as const;
+/**
  * Clue M2 (M7-WORLD-03; narrative/passes/2026-12-12-cinder-living-words.md, CANON_LEDGER §3): the Foundry's own gauges,
  * calibrated by Klykk hands, logged the same early humstone reading as Hollow-17's, and only with the player's ship in
  * the lane. Tikk-of-Two files it as the Ember Run closes, after his farewell (`bye`, reached once a save: after
@@ -157,6 +195,23 @@ const RANDOM_SHORT: Readonly<Record<string, string>> = { raiders: 'Raiders closi
 const RANDOM_ICON: Readonly<Record<string, HudIcon>> = { raiders: 'warn', distress: 'comms', salvage: 'salvage', creature: 'creature' };
 const BANDS = ['allied', 'trusted', 'neutral', 'restricted', 'hostile'];
 const fmt = (n: number): string => n.toLocaleString('en-US');
+
+/**
+ * Which telling of clue M5 a batch earns, if any (pure, from the state after the batch and its events; a new reader
+ * after a load decides the same way). The bins: salvaged while the core stage was still open. The tag: the core stage
+ * completing with the bins not salvaged. Each act happens once a save, and the two exclude each other.
+ */
+export function paleClue(content: Content, state: GameState, events: readonly GameEvent[]): { readonly text: string; readonly delayMs: number } | null {
+  const def = content.missions.get(PALE_CLUE.mission);
+  if (def === undefined) return null;
+  const coreAt = def.stages.findIndex((st) => st.id === PALE_CLUE.stage);
+  const coreNow = events.some((e) => e.type === 'MissionStageCompleted' && e.mission === PALE_CLUE.mission && e.stage === PALE_CLUE.stage);
+  const progress = state.missions.active[PALE_CLUE.mission];
+  const corePassed = !coreNow && (state.missions.completed.includes(PALE_CLUE.mission) || (progress !== undefined && progress.stage > coreAt));
+  if (!corePassed && events.some((e) => e.type === 'Salvaged' && e.landmark === PALE_CLUE.landmark)) return { text: PALE_CLUE.bins, delayMs: PALE_CLUE.binsDelayMs };
+  if (coreNow && state.flags[`salvaged.${PALE_CLUE.landmark}`] !== true) return { text: PALE_CLUE.tag, delayMs: PALE_CLUE.tagDelayMs };
+  return null;
+}
 
 /** The drafts the saved log takes from a batch of news (text fitted to the log's rules). */
 export function newsDrafts(news: readonly News[]): MessageDraft[] {
@@ -426,6 +481,13 @@ export class EventNews {
     // Clue M3 (M7-WORLD-04): after Sorrel's call is announced, once a save (the stage completes once on any route).
     if (events.some((e) => e.type === 'MissionStageCompleted' && e.mission === ARMADA_CLUE.mission && e.stage === ARMADA_CLUE.stage)) {
       out.push({ text: plainText(ARMADA_CLUE.text), category: 'discovery', toast: true, ms: 8000, short: ARMADA_CLUE.short, icon: 'scan', delayMs: ARMADA_CLUE.delayMs, pip: true });
+    }
+    // Clue M5 (M7-WORLD-07): at the First Haul's bins while the core stage is open, else when the core stage completes.
+    const pale = paleClue(content, state, events);
+    if (pale !== null) out.push({ text: plainText(pale.text), category: 'discovery', toast: true, ms: 8000, short: PALE_CLUE.short, icon: 'scan', delayMs: pale.delayMs, pip: true });
+    // The first made ship kept (M7-WORLD-07): after the chapter's own news.
+    if (events.some((e) => e.type === 'MissionRouteTaken' && e.mission === FIRST_SHIP_KEPT.mission && e.stage === FIRST_SHIP_KEPT.stage && e.route === FIRST_SHIP_KEPT.route)) {
+      out.push({ text: plainText(FIRST_SHIP_KEPT.text), category: 'discovery', toast: true, ms: 7000, short: FIRST_SHIP_KEPT.short, icon: 'scan', delayMs: FIRST_SHIP_KEPT.delayMs, pip: true });
     }
     this.before = state;
     return out;

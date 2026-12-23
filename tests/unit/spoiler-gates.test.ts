@@ -1,6 +1,6 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { ARMADA_CLUE, CINDER_CLUE, HOLLOW_CLUE } from '../../src/application/event-news.ts';
+import { ARMADA_CLUE, CINDER_CLUE, FIRST_SHIP_KEPT, HOLLOW_CLUE, PALE_CLUE } from '../../src/application/event-news.ts';
 import { PORT_BOARD_WORDS } from '../../src/application/ambience.ts';
 import { pipLines } from '../../src/application/pip-voice.ts';
 import { bundledContent } from '../../src/content/bundled.ts';
@@ -170,6 +170,24 @@ describe('spoiler gates', () => {
     for (const term of SPOILER_TERMS) expect(term.pattern.test(HOLLOW_CLUE.text), term.name).toBe(false);
     expect(HOLLOW_CLUE.text).toMatch(/Calibration/);
     expect(HOLLOW_CLUE.text).not.toMatch(/Meridian|magic|affinity|you did|captain/i);
+  });
+
+  it('the Pale clue (M5) is a natural rhythm and a refiling, not a reveal: no history, no quotation, no "manuscript"', () => {
+    for (const text of [PALE_CLUE.bins, PALE_CLUE.tag]) {
+      // Scanned at chapter 1 like every PIP line (strictest): not even the chapter 3 terms.
+      for (const term of SPOILER_TERMS) expect(term.pattern.test(text), term.name).toBe(false);
+      expect(text).not.toMatch(/Meridian|magic|affinity|human|chosen|danger|fail|["“”]|\bwr(?:ote|itten|iter)\b|\bauthor\b/i);
+      // It echoes M1 to M3 by name, gives the comet's second a reason the earlier ones lacked, and keeps both readings.
+      expect(text).toMatch(/home rock/);
+      expect(text).toMatch(/Tikk's gauge/);
+      expect(text).toMatch(/The Ninth Hour/);
+      expect(text).toMatch(/pressure/);
+      expect(text).toMatch(/The Choir hears/);
+      expect(text).toMatch(/Neither is wrong/);
+      // PIP takes the Armada's text seriously: out of mythology.
+      expect(text).toMatch(/out of mythology/);
+    }
+    for (const term of SPOILER_TERMS) expect(term.pattern.test(FIRST_SHIP_KEPT.text), term.name).toBe(false);
   });
 
   it('the Foundry clue (M2) stays a reading near the ship: no history, no danger, no power in it', () => {
