@@ -82,4 +82,4 @@ acceptance_checks: [see below]
 
 ## Not verified
 
-- By ear, on a phone, with players. The Vault caption is not captured (same box as Farwatch's).
+- By ear, on a phone, with players. The Vault caption is not captured (same box as Farwatch's). Its cues were turned down after the first render so its loudest (-35.1 dB) sits under Farwatch's (-29.7 dB).

@@ -96,4 +96,4 @@ acceptance_checks: [see below]
 
 ## Not verified
 
-- By ear, on a phone, with players. The four cues are synthesized and unheard.
+- By ear, on a phone, with players. The four cues are synthesized and unheard (rendered in `docs/testing/evidence/m7-world-08/sound/`; loudest peak -29.7 dB).
