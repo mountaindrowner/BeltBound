@@ -1,6 +1,6 @@
 import type { AimInput } from '../domain/aim.ts';
 import { audioManifest } from '../audio/manifest.ts';
-import { admitVoice, arcshellCues, arcshellReading, bossCharging, combatLayers, cueForEventIn, ENGAGED_CUE, extraCuesForEvent, jumpCue, levelForEvent, levelJitter, loopLevels, MAX_VOICES, MIN_GAP_MS, nextMood, playerFires, QUIET_LOOPS, rockCues, systemCues, telegraphCue, wantedMood, type ArcshellReading, type Mood } from '../audio/routing.ts';
+import { admitVoice, arcshellCues, arcshellReading, bossCharging, combatLayers, cueForEventIn, enemyFireOnArrival, ENGAGED_CUE, extraCuesForEvent, HOSTILE_FIRE_GAP_MS, HOSTILE_FIRE_VOICES, hostileFires, jumpCue, levelForEvent, levelJitter, loopLevels, MAX_VOICES, MIN_GAP_MS, nextMood, playerFires, QUIET_LOOPS, rockCues, systemCues, telegraphCue, wantedMood, type ArcshellReading, type Mood } from '../audio/routing.ts';
 import { NO_LOCATION_SOUND, stepLocationSound, type LocationSoundMemory } from '../application/ambience.ts';
 import type { Content } from '../domain/content-types.ts';
 import { SeededRandom } from '../domain/random.ts';
@@ -24,6 +24,9 @@ export class AudioDirector {
   /** Each gun's next audible shot, by slot: every fitted weapon keeps its own cadence. */
   private readonly nextShotAt = new Map<string, number>();
   private wasCharging = false;
+  /** The last tick whose hostile shots have been heard (M7-COMBAT-POLISH), and when hostile fire voices started (the shared pool). */
+  private hostileHeardTick: number | null = null;
+  private hostileStarts: readonly number[] = [];
   /** Last frame's own-ship subsystem outages and phase screen, for the restored and dropped sounds. */
   private systemsBefore: { down: number; phase: boolean } | null = null;
   /** Last frame's Arcshell, for its power-down and return (Magitech R6). */
@@ -56,6 +59,17 @@ export class AudioDirector {
     this.played(id);
   }
 
+  /** A hostile gun's fire voice: its cue's gap, then the shared pool of hostile voices (src/audio/routing.ts). */
+  private hostileCue(id: string, level: number, t: number): void {
+    if (t - (this.lastPlayed.get(id) ?? -Infinity) < HOSTILE_FIRE_GAP_MS) return;
+    const pool = admitVoice(this.hostileStarts, t, HOSTILE_FIRE_VOICES);
+    if (!pool.admit) return;
+    this.hostileStarts = pool.starts;
+    this.lastPlayed.set(id, t);
+    this.engine.play(id, level);
+    this.played(id);
+  }
+
   /** A fight has started (M6-COMBAT-03): the sting, once per engagement (the caller decides when). */
   engaged(): void {
     this.cue(ENGAGED_CUE);
@@ -64,12 +78,14 @@ export class AudioDirector {
   onEvents(events: readonly GameEvent[], state: GameState): void {
     const jump = jumpCue(events);
     if (jump) this.cue(jump);
+    // A hostile's shot sounds whether it lands or goes by (M6-COMBAT-04); a miss adds its whoosh (routing). Since
+    // M7-COMBAT-POLISH a hostile gun's own fire voice sounds as it fires (onFrame), so the shared cue is left for what
+    // is not a gun crew's shot (a creature's, a missile or a ram).
+    if (events.some((e) => e.type === 'ShipHit' || (e.type === 'ShotMissed' && e.target === 'player'))) {
+      this.lastHitTick = state.tick;
+      if (enemyFireOnArrival(this.content, state, events)) this.cue('combat.enemy-fire');
+    }
     for (const e of events) {
-      // A hostile's shot sounds whether it lands or goes by (M6-COMBAT-04); a miss adds its whoosh (routing).
-      if (e.type === 'ShipHit' || (e.type === 'ShotMissed' && e.target === 'player')) {
-        this.lastHitTick = state.tick;
-        this.cue('combat.enemy-fire');
-      }
       const id = cueForEventIn(this.content, state, e);
       // A hit's surface (M7-COMBAT-OOMPH) varies a little play by play, like the layers over it.
       if (id) this.cue(id, levelForEvent(e) * (e.type === 'HostileHit' ? levelJitter(this.jitterRng.nextFloat()) : 1));
@@ -113,6 +129,11 @@ export class AudioDirector {
     const arcshellNow = arcshellReading(this.content, state);
     for (const id of paused ? [] : arcshellCues(this.arcshellBefore, arcshellNow)) this.cue(id);
     this.arcshellBefore = arcshellNow;
+    // Hostile guns (M7-COMBAT-POLISH): each shot that left a hostile gun since the last frame, in that gun's family voice
+    // under yours, nearest first; one gap per cue and one pool for all of them, so a big fight does not go muddy.
+    if (this.hostileHeardTick === null || state.tick < this.hostileHeardTick) this.hostileHeardTick = state.tick - 1;
+    if (!paused) for (const fire of hostileFires(this.content, state, this.hostileHeardTick)) this.hostileCue(fire.cue, fire.level * levelJitter(this.jitterRng.nextFloat()), t);
+    this.hostileHeardTick = state.tick;
     for (const fire of paused ? [] : playerFires(this.content, state, aim)) {
       if (t < (this.nextShotAt.get(fire.slot) ?? 0)) continue;
       // The recorded shot and, since M7-COMBAT-OOMPH, the gun's own fire voice, together and a little varied per shot.

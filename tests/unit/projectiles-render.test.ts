@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { aimShot, flyOn, type ShotSpec } from '../../src/domain/shots.ts';
 import type { ShotState } from '../../src/domain/state.ts';
-import { hostileShotLook, SHOT_EASE_TICKS, SHOT_FADE_TICKS, shotFrame, shotHead, shotPixels, type ShotLook } from '../../src/render/projectiles.ts';
+import { readFileSync } from 'node:fs';
+import { hostileShotLook, ION_GLINT, MOLTEN, SHOT_EASE_TICKS, SHOT_FADE_TICKS, shotFrame, shotFrames, shotHead, shotPixels, type ShotLook } from '../../src/render/projectiles.ts';
+import { RAMPS } from '../../src/render/hit-feel.ts';
 import { HOSTILE_CORE, SIDE_LOOKS } from '../../src/render/weapon-fx.ts';
 import { tracerStyle } from '../../src/render/weapon-mounts.ts';
 
@@ -122,5 +124,65 @@ describe('how a shot looks', () => {
     expect([0, 70, 140, 210].map((ms) => shotFrame(ms, 4, true))).toEqual([0, 0, 0, 0]);
     expect([0, 70, 140, 210].map((ms) => shotFrame(ms, 4, false))).toEqual([0, 1, 2, 3]);
     expect(shotFrame(Number.NaN, 2, false)).toBe(0);
+  });
+});
+
+describe('the ion spark and the plasma slug read apart (M7-COMBAT-POLISH)', () => {
+  const ION = 'module.weapon.ion-cannon-mk1';
+  const LANCE = 'module.weapon.plasma-lance-mk1';
+  const palette = new Set(
+    Object.values((JSON.parse(readFileSync('art/style/palette.json', 'utf8')) as { ramps: Record<string, string[]> }).ramps)
+      .flat()
+      .map((h) => parseInt(h.slice(1), 16)),
+  );
+  const head = (module: string, frame: number) => shotPixels(ours(module), 50, 60, 0, -1, 100, frame).filter((p) => p.y <= 60 + 3);
+  const area = (ps: readonly { w: number; h: number }[]): number => ps.reduce((n, p) => n + p.w * p.h, 0);
+  const box = (ps: readonly { x: number; y: number; w: number; h: number }[]) => ({ w: Math.max(...ps.map((p) => p.x + p.w)) - Math.min(...ps.map((p) => p.x)), h: Math.max(...ps.map((p) => p.y + p.h)) - Math.min(...ps.map((p) => p.y)) });
+
+  it('in colour: the slug carries a molten heart like its splash on the hull; the spark none, only pale violet', () => {
+    for (let f = 0; f < 4; f++) {
+      const ion = shotPixels(ours(ION), 50, 60, 0, -1, 100, f);
+      const lance = shotPixels(ours(LANCE), 50, 60, 0, -1, 100, f);
+      expect(lance.some((p) => (RAMPS.molten as readonly number[]).includes(p.colour))).toBe(true);
+      expect(ion.some((p) => (MOLTEN as readonly number[]).includes(p.colour))).toBe(false);
+      // The spark's own tones are the pale ones its arc crawls over the hull in (and one prism glint on yours).
+      const pale = new Set<number>([...RAMPS.ion, SIDE_LOOKS.ours.rim, SIDE_LOOKS.ours.outline, ION_GLINT]);
+      for (const p of ion) expect(pale.has(p.colour), p.colour.toString(16)).toBe(true);
+      for (const p of [...ion, ...lance]) expect(palette.has(p.colour), p.colour.toString(16)).toBe(true);
+    }
+  });
+
+  it('in shape: the slug\'s body is much bigger and solid; the spark is a thin star', () => {
+    const ion = head(ION, 0);
+    const lance = head(LANCE, 0);
+    expect(area(lance)).toBeGreaterThan(area(ion) * 2);
+    // Flying north the slug is longer than wide (a teardrop); the spark is as wide as tall.
+    const b = box(shotPixels(ours(LANCE), 50, 60, 0, -1, 100, 0).filter((p) => p.colour !== MOLTEN[3] && p.colour !== MOLTEN[4] && p.y <= 60 + 8));
+    expect(b.h).toBeGreaterThan(b.w);
+  });
+
+  it('in motion: the spark changes every frame; the slug throbs at half its pace (a pixel fuller every other pair of frames)', () => {
+    expect(shotFrames('orb')).toBe(4);
+    expect(shotFrames('blob')).toBe(4);
+    const ions = [0, 1, 2, 3].map((f) => JSON.stringify(head(ION, f)));
+    expect(new Set(ions).size).toBe(4);
+    const sizes = [0, 1, 2, 3].map((f) => box(head(LANCE, f)).w);
+    expect(sizes[0]).toBe(sizes[1]);
+    expect(sizes[2]).toBe(sizes[3]);
+    expect(sizes[2]).toBeGreaterThan(sizes[0]!);
+  });
+
+  it('the slug\'s drops hang where they fell: fixed in the world as it flies on, not carried along', () => {
+    const dropsAt = (flown: number, hy: number) => shotPixels(ours(LANCE), 50, hy, 0, -1, flown, 0).filter((p) => (p.colour === MOLTEN[1] || p.colour === MOLTEN[2] || p.colour === MOLTEN[3] || p.colour === MOLTEN[4]) && p.y > hy + 5).map((p) => p.y);
+    // Seven pixels on, the shot has moved seven pixels up the screen; a drop it shed stays at the same screen row.
+    const before = dropsAt(100, 60);
+    const after = dropsAt(107, 53);
+    expect(before.length).toBeGreaterThan(0);
+    expect(after.some((y) => before.includes(y))).toBe(true);
+  });
+
+  it('Reduce motion holds both on their first frame', () => {
+    expect([0, 70, 140, 210].map((ms) => shotFrame(ms, shotFrames('blob'), true))).toEqual([0, 0, 0, 0]);
+    expect([0, 70, 140, 210].map((ms) => shotFrame(ms, shotFrames('orb'), true))).toEqual([0, 0, 0, 0]);
   });
 });

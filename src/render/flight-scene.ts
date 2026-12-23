@@ -12,7 +12,7 @@ import { shieldCover, turretShots } from '../domain/defence.ts';
 import { LINK_TICKS } from '../domain/boarding.ts';
 import { enemyIntent, GUN_STAGGER, gunsLive, hostileLaunchPoint, isDisabled, playerLaunchPoint, wallUp } from '../domain/combat.ts';
 import { shotOn } from '../domain/shots.ts';
-import { hostileShotLook, SHOT_EASE_TICKS, shotFrame, shotHead, shotPixels, type ShotLook } from './projectiles.ts';
+import { hostileShotLook, SHOT_EASE_TICKS, shotFrame, shotFrames, shotHead, shotPixels, type ShotLook } from './projectiles.ts';
 import { firesOn } from '../domain/damage.ts';
 import { isOverheated, phaseActive } from '../domain/systems.ts';
 import { bossPhase, enemyRhythm, enemyWeapon } from '../domain/encounters.ts';
@@ -2438,7 +2438,7 @@ export class FlightScene extends Phaser.Scene {
       }
       const head = shotHead(shot, t, live, ease);
       if (head === null) continue;
-      const frames = look.kind === 'orb' ? 4 : 2;
+      const frames = shotFrames(look.kind);
       const frame = shotFrame(this.fxClock, frames, still, Number(shot.id.slice(5)) % frames);
       const target = head.layer === 'under' ? this.underShots : g;
       const hx = Math.round(head.x);
@@ -2455,7 +2455,7 @@ export class FlightScene extends Phaser.Scene {
         drawFlash(g, 'theirs', x0, y0, scale.flash, false, look.side);
         this.light(x0, y0, scale.light, 0.7);
       }
-      if (look.kind === 'blob' || look.kind === 'orb') this.light(hx, hy, look.kind === 'blob' ? 22 : 16, 0.5 * head.alpha);
+      if (look.kind === 'blob' || look.kind === 'orb') this.light(hx, hy, look.kind === 'blob' ? 22 : 12, 0.5 * head.alpha);
     }
   }
 

@@ -164,6 +164,8 @@ export class Hud {
   private readonly grip = el<HTMLButtonElement>('btn-grip');
   /** The target chip's jaws line (M7-WORLDBREAKER-03). */
   private readonly cardCradle = el('target-cradle');
+  /** The target chip's falloff line (M7-COMBAT-POLISH): long-range band or out of range. */
+  private readonly cardFalloff = el('target-falloff');
   /** The combat buttons answer their own pointers (M7-COMBAT-HANDSON, src/ui/press.ts): a second finger works. */
   private readonly press = new PressButtons();
   /** FIRE is held, not toggled (Hands-on on a touch screen); set by the app each frame. */
@@ -782,13 +784,20 @@ export class Hud {
       const hint = chipHint(target, bar.primary);
       setText(this.cardRange, hint ?? '');
       this.card.dataset['hint'] = hint ?? '';
-      this.card.setAttribute('aria-label', `${target.name}: ${target.detail}${target.status.length > 0 ? `. ${target.status.map((s) => STATUS_WORDS[s]).join(', ')}` : ''}${hint ? `. ${hint}` : ''}`);
+      this.card.setAttribute('aria-label', `${target.name}: ${target.detail}${target.status.length > 0 ? `. ${target.status.map((s) => STATUS_WORDS[s]).join(', ')}` : ''}${hint ? `. ${hint}` : ''}${target.falloff ? `. ${target.falloff.line}` : ''}`);
       // Whether this rock fits the jaws (M7-WORLDBREAKER-03): one short line, only on a hull with jaws. At a port in
       // reach the same line names the berth it clears you for (M7-STATION-PILOT).
       const line = target.cradle ?? target.berthLine;
       if ((this.cardCradle.textContent ?? '') !== (line ?? '')) this.chipSize = null;
       this.cardCradle.hidden = line === undefined;
       setText(this.cardCradle, line ?? '');
+      // Damage falloff (M7-COMBAT-POLISH, src/application/falloff-views.ts): in the long-range band or past every reach.
+      const falloff = target.falloff;
+      if ((this.cardFalloff.textContent ?? '') !== (falloff?.line ?? '') || this.cardFalloff.hidden !== (falloff === undefined)) this.chipSize = null;
+      this.cardFalloff.hidden = falloff === undefined;
+      if (falloff === undefined) delete this.cardFalloff.dataset['band'];
+      else this.cardFalloff.dataset['band'] = falloff.band;
+      setText(this.cardFalloff, falloff?.line ?? '');
       // The facts the info panel and the QA script read (kept current while the panel is closed).
       setText(this.targetDetail, target.detail);
       setText(this.targetDefence, target.defence ?? '');

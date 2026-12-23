@@ -9,7 +9,7 @@ import { pilotGuns, type AimInput } from '../domain/aim.ts';
 import { rockBreakEvents } from '../render/rock-break.ts';
 import { HITSTOP } from '../render/hit-juice.ts';
 import type { DamageType } from '../domain/content-types.ts';
-import type { Edition, WeaponFamily } from './weapon-voice.ts';
+import { volleyVoice, type Edition, type WeaponFamily } from './weapon-voice.ts';
 
 /**
  * What the game should sound like, decided from events and state only. Pure:
@@ -158,11 +158,12 @@ export function cueForEvent(e: GameEvent): string | null {
     // M4-13: heat, subsystems, missiles, the phase screen. Hits keep the hit sounds; the HUD carries the rest.
     // M5-AUDIO-01 gave these their own sounds (restored subsystems and the phase screen dropping are state edges: see systemCues).
     case 'Overheated': return 'combat.overheat';
-    // Charge and release (M7-COMBAT-STYLES): a full volley is the railgun's crack, a lighter one the autocannon's; the
-    // overhold's lockout sounds through its Overheated event, and a charge starting or dropped is silent.
+    // Charge and release (M7-COMBAT-STYLES): the overhold's lockout sounds through its Overheated event, and a charge
+    // starting or dropped is silent. Since M7-COMBAT-POLISH the release is the guns' own (`volleyLayers`, in
+    // `combatLayers`): it was the railgun's crack for a full volley and the autocannon's shot for a lighter one.
     case 'ChargeStarted': return null;
     case 'ChargeLost': return null;
-    case 'VolleyFired': return e.guns.length === 0 ? null : e.kind === 'full' ? 'combat.railgun' : 'combat.autocannon';
+    case 'VolleyFired': return null;
     case 'HeatRecovered': return 'combat.cooldown';
     case 'SubsystemDown': return 'combat.subsystem-down';
     case 'MissileLaunched': return 'combat.missile-launch'; // M7-COMBAT-HANDSON: your racks launch on a press, so each launch sounds
@@ -414,6 +415,13 @@ export const MIN_GAP_MS: Readonly<Record<string, number>> = {
   'combat.incoming-blast': 220,
   'combat.incoming-heavy': 350,
   'combat.point-defence': 200,
+  // M7-COMBAT-POLISH: a charged volley's release, at most one a beat per gun family (the overhold lockout spaces them anyway).
+  'combat.volley-autocannon': 300,
+  'combat.volley-pulse': 300,
+  'combat.volley-ion': 300,
+  'combat.volley-railgun': 300,
+  'combat.volley-missile': 300,
+  'combat.volley-plasma': 300,
   'combat.missile-hit': 150,
   'combat.subsystem-down': 400,
   // Chapter 5: a creature under fire is hit every tick a gun connects; band ice while you sit in it.
@@ -463,6 +471,12 @@ export const MAX_VOICES: Readonly<Record<string, number>> = {
   'combat.incoming-energy': 2,
   'combat.incoming-blast': 2,
   'combat.incoming-heavy': 1,
+  'combat.volley-autocannon': 1,
+  'combat.volley-pulse': 1,
+  'combat.volley-ion': 1,
+  'combat.volley-railgun': 1,
+  'combat.volley-missile': 1,
+  'combat.volley-plasma': 1,
 };
 export const VOICE_LIFE_MS = 300;
 
@@ -807,6 +821,7 @@ export function combatLayers(content: Content, state: GameState, events: readonl
   const hits = events.filter((e): e is HostileHitEvent => e.type === 'HostileHit');
   if (hits.length > 0) out.push(...hostileHitLayers(content, state, events, hits));
   out.push(...incomingLayers(content, state, events));
+  for (const e of events) if (e.type === 'VolleyFired') out.push(...volleyLayers(content, state, e));
   for (const e of events) {
     if (e.type !== 'MissileLaunched' || e.from !== 'player') continue;
     const module = e.gun === undefined ? null : (shipStats(content, state).weapons[e.gun]?.module ?? null);
@@ -952,3 +967,145 @@ export function layerGains(mood: Mood): { base: number; tension: number; combat:
 
 /** Seconds a crossfade into this mood takes (masterplan: 1–4 s). */
 export const FADE_SECONDS: Readonly<Record<Mood, number>> = { combat: 1, tension: 2, explore: 4, calm: 2.5 };
+
+// ---------- M7-COMBAT-POLISH: the volley's release and hostile gun voices ----------
+
+/** The heaviest gun first: whose voice leads a volley fired from several families. */
+const FAMILY_WEIGHT: readonly WeaponFamily[] = ['railgun', 'plasma', 'missile', 'autocannon', 'ion', 'pulse'];
+
+/** A full volley's release plays at full level, an early one (let go before the bright band) a little under it. */
+export const VOLLEY_LEVEL: Readonly<Record<'full' | 'early', number>> = { full: 1, early: 0.85 };
+
+/** The release cue of a family's charged volley (content/audio.json, body `volley-<family>`). */
+export function volleyCue(family: WeaponFamily): string {
+  return `combat.${volleyVoice(family)}`;
+}
+
+/**
+ * A charged volley's release (M7-COMBAT-POLISH; it was the railgun's shot for a full volley and the autocannon's for a
+ * lighter one, whatever was fitted). The lead gun (the heaviest family in the volley) plays its own recorded shot at its
+ * edition's level, and each of at most two families its release voice: the fire voice with a bigger, heavier tail,
+ * the second softer (`SECOND_IMPACT`). A tap (a light volley, never charged) plays the lead gun's ordinary fire voice
+ * instead of the tail. A volley that no gun could fire is silent. Pure.
+ */
+export function volleyLayers(content: Content, state: GameState, e: Extract<GameEvent, { type: 'VolleyFired' }>): readonly Layer[] {
+  const weapons = shipStats(content, state).weapons;
+  const fired = e.guns.map((i) => weapons[i]?.module).filter((m): m is string => m !== undefined && weaponFamily(m) !== null);
+  if (fired.length === 0) return [];
+  const rank = (m: string): number => FAMILY_WEIGHT.indexOf(weaponFamily(m)!);
+  const lead = [...fired].sort((a, b) => rank(a) - rank(b))[0]!;
+  const edition = EDITION_LEVEL[editionOf(lead)];
+  const shot = weaponCue(lead).cue;
+  const out: Layer[] = [{ cue: shot, level: shotLevel('player', shot) * edition }];
+  if (e.kind === 'light') {
+    out.push({ cue: fireVoiceCue(lead)!, level: edition });
+    return out;
+  }
+  const families = [...new Set([...fired].sort((a, b) => rank(a) - rank(b)).map((m) => weaponFamily(m)!))].slice(0, 2);
+  families.forEach((family, i) => out.push({ cue: volleyCue(family), level: VOLLEY_LEVEL[e.kind === 'full' ? 'full' : 'early'] * edition * (i === 0 ? 1 : SECOND_IMPACT) }));
+  return out;
+}
+
+/**
+ * Hostile gun voices (M7-COMBAT-POLISH; every hostile gun used to sound the one shared `combat.enemy-fire` as its shot
+ * arrived). A hostile's gun now sounds as its shot leaves, with the player's fire voice for its family and edition,
+ * played well under yours (`HOSTILE_FIRE_LEVEL`) from cues of its own (`combat.hostile-<family>[-<edition>]`), so its plays
+ * never gate or thin your own gun's voice in the engine.
+ *
+ * Content gives a hostile gun only its damage type, so the family is read from the type of the shot (kinetic rounds
+ * the autocannon, energy bolts the pulse laser, ion the ion cannon; a non-missile blast the autocannon), with a few
+ * ships set by hand where their story says otherwise (`HOSTILE_VOICE`). The edition is the ship's weight: bosses
+ * Heavy-Duty, the scrappy scavenger gnat Efficient, the Helix patrol corvette (trained security) Precision.
+ * Creatures and the Meridian beacon are not gun crews: they keep the shared cue on arrival (`enemyFireOnArrival`).
+ */
+export const HOSTILE_FIRE_LEVEL = 0.28;
+
+/**
+ * A hostile edition's level: tone only for Heavy-Duty and Precision (a boss sounds deeper and longer, not louder), the
+ * Efficient one softer as yours is. Held by tests/unit/combat-polish-audio.test.ts: every one of your guns in every
+ * edition stays at least 3 dB over a hostile gun's voice with its hit on your hull, and 6 dB over its voice alone.
+ */
+export const HOSTILE_EDITION_LEVEL: Readonly<Record<Edition, number>> = { standard: 1, heavy: 1, precision: 1, efficient: EDITION_LEVEL.efficient };
+
+/** Families a hostile gun may sound as, and the editions it may play in (each has its cue). */
+export const HOSTILE_FAMILIES: readonly WeaponFamily[] = ['autocannon', 'pulse', 'ion'];
+
+const HOSTILE_FAMILY_OF: Readonly<Record<DamageType, WeaponFamily>> = { kinetic: 'autocannon', energy: 'pulse', ion: 'ion', explosive: 'autocannon' };
+
+/** Ships whose guns sound as something their damage type alone would not say (owner may overrule each). */
+export const HOSTILE_VOICE: Readonly<Record<string, { readonly family?: WeaponFamily; readonly edition?: Edition }>> = {
+  // A scavenger's patched-up popgun: the light, soft autocannon.
+  'enemy.scavenger.gnat': { edition: 'efficient' },
+  // Helix security, trained and well kept: the tight, bright pulse laser.
+  'enemy.helix.patrol-corvette': { edition: 'precision' },
+  // A shield frigate's heavier battery.
+  'enemy.helix.shield-frigate': { edition: 'heavy' },
+  // Meridian's old automated sentries: an electric snap (their bolts are energy, but they are machines of the old works).
+  'enemy.meridian.sentry': { family: 'ion' },
+};
+
+/** The cue a hostile's gun fires with, or null for one that is not a gun crew (a creature, the Meridian beacon). */
+export function hostileFireCue(content: Content, defId: string, type: DamageType): string | null {
+  const def = content.enemies.get(defId);
+  if (def === undefined || organic(content, defId) || defId === 'enemy.meridian.beacon') return null;
+  const set = HOSTILE_VOICE[defId];
+  const family = set?.family ?? HOSTILE_FAMILY_OF[type];
+  const edition: Edition = set?.edition ?? (def.boss != null ? 'heavy' : 'standard');
+  return edition === 'standard' ? `combat.hostile-${family}` : `combat.hostile-${family}-${edition}`;
+}
+
+/** The level a hostile gun cue plays at, at close range (its edition's `HOSTILE_EDITION_LEVEL` under yours). */
+export function hostileFireLevel(cue: string): number {
+  const m = /-(heavy|precision|efficient)$/.exec(cue);
+  return HOSTILE_FIRE_LEVEL * HOSTILE_EDITION_LEVEL[m ? (m[1] as Edition) : 'standard'];
+}
+
+/** Hostile fire voices at once, all hostiles together (the director's shared pool): a big fight stays clear. */
+export const HOSTILE_FIRE_VOICES = 3;
+/** Hostile fire voices started in one frame at most, the nearest shooters first. */
+export const HOSTILE_FIRE_PER_FRAME = 2;
+/** A hostile cue's gap (ms): one shooter's beat (0.3 s) is heard, a crowd on the same voice is thinned. */
+export const HOSTILE_FIRE_GAP_MS = 250;
+
+/**
+ * The hostile gun shots that left their guns after tick `since` up to now (shots in the air, fired at you), as cues and
+ * levels: nearest shooter first, at most `HOSTILE_FIRE_PER_FRAME`, a farther shooter a little softer (full inside 150,
+ * falling to half at 450 and beyond). Read only. The director spaces each cue and caps the pool.
+ */
+export function hostileFires(content: Content, state: GameState, since: number): readonly Layer[] {
+  if (state.dockedAt !== null) return [];
+  const fresh = state.systems.shots.filter((s) => s.from !== 'player' && s.firedTick > since && s.firedTick <= state.tick);
+  const out: { cue: string; level: number; d: number }[] = [];
+  const seen = new Set<string>();
+  for (const shot of fresh) {
+    if (seen.has(shot.from)) continue;
+    seen.add(shot.from);
+    const enemy = hostileById(state, shot.from);
+    const defId = enemy?.def ?? shot.weapon;
+    const cue = hostileFireCue(content, defId, shot.type);
+    if (cue === null) continue;
+    const d = Math.hypot(shot.x - state.ship.x, shot.y - state.ship.y);
+    const near = Math.max(0.5, Math.min(1, 1 - (d - 150) / 600));
+    out.push({ cue, level: hostileFireLevel(cue) * near, d });
+  }
+  return out.sort((a, b) => a.d - b.d).slice(0, HOSTILE_FIRE_PER_FRAME).map(({ cue, level }) => ({ cue, level }));
+}
+
+/**
+ * The shared hostile shot cue on arrival (`combat.enemy-fire`, M6-COMBAT-04): still for what is not a gun crew's shot
+ * (a creature's, a missile or a ram on you), no longer for a hostile gun's, whose voice sounded as it fired. True when
+ * this frame hits or passes you with at least one such shot.
+ */
+export function enemyFireOnArrival(content: Content, state: GameState, events: readonly GameEvent[]): boolean {
+  const voiced = (shooter: string): boolean => {
+    const enemy = hostileById(state, shooter);
+    const def = enemy === null ? undefined : content.enemies.get(enemy.def);
+    return def !== undefined && hostileFireCue(content, def.id, def.weapon.type) !== null;
+  };
+  const landed = events.filter((e): e is Extract<GameEvent, { type: 'ShotLanded' }> => e.type === 'ShotLanded' && e.target === 'player');
+  for (const e of events) {
+    if (e.type === 'ShotMissed' && e.target === 'player' && !voiced(e.shooter)) return true;
+    if (e.type === 'ShipHit' && (landed.length === 0 || landed.some((l) => !voiced(l.shooter)))) return true;
+  }
+  return false;
+}

@@ -434,6 +434,8 @@ export function targetInfo(target: TargetView): TargetInfoView {
   const saidAlready = (s: TargetStatus): boolean => (target.kind === 'creature' || s !== 'charging') && said.includes(STATUS_WORDS[s].toLowerCase());
   for (const s of target.status) if ((s !== 'patrol' || target.kind !== 'ship') && !saidAlready(s)) lines.push({ icon: STATUS_ICON[s], text: STATUS_WORDS[s] });
   if (target.defence) lines.push({ icon: 'shield', text: target.defence });
+  // In your guns' long-range band or past their reach (M7-COMBAT-POLISH): the chip's line, said again here.
+  if (target.falloff) lines.push({ icon: 'attack', text: target.falloff.line });
   if (target.boss) {
     if (target.boss.warning) lines.push({ icon: 'warn', text: target.boss.warning });
     if (target.boss.note) lines.push({ icon: 'objective', text: target.boss.note });

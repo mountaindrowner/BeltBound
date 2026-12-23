@@ -31,7 +31,14 @@ export type Edition = (typeof EDITIONS)[number];
 
 export type FireVoice = `fire-${WeaponFamily}` | `fire-${WeaponFamily}-${Exclude<Edition, 'standard'>}`;
 export type ImpactVoice = `impact-${WeaponFamily}` | `impact-${WeaponFamily}-light`;
-export type WeaponVoice = FireVoice | ImpactVoice | 'impact-crunch' | 'hull-clank' | 'hull-groan' | 'incoming-kinetic' | 'incoming-energy' | 'incoming-blast' | 'incoming-heavy';
+/** A charged volley's release (M7-COMBAT-POLISH): the gun's fire voice with a bigger, heavier tail. */
+export type VolleyVoice = `volley-${WeaponFamily}`;
+export type WeaponVoice = FireVoice | ImpactVoice | VolleyVoice | 'impact-crunch' | 'hull-clank' | 'hull-groan' | 'incoming-kinetic' | 'incoming-energy' | 'incoming-blast' | 'incoming-heavy';
+
+/** The release voice of a family's charged volley. */
+export function volleyVoice(family: WeaponFamily): VolleyVoice {
+  return `volley-${family}`;
+}
 
 /** The fire voice of a family in an edition. */
 export function fireVoice(family: WeaponFamily, edition: Edition): FireVoice {
@@ -48,6 +55,7 @@ export const WEAPON_VOICES: readonly WeaponVoice[] = [
   'incoming-energy',
   'incoming-blast',
   'incoming-heavy',
+  ...WEAPON_FAMILIES.map(volleyVoice),
 ];
 
 /** How an edition plays its gun: frequencies, filter brightness, low-end weight and decay length, as multipliers. */
@@ -500,7 +508,7 @@ const IMPACT: Readonly<Record<ImpactVoice, Recipe>> = {
   },
 };
 
-const OTHER: Readonly<Record<Exclude<WeaponVoice, FireVoice | ImpactVoice>, Recipe>> = {
+const OTHER: Readonly<Record<Exclude<WeaponVoice, FireVoice | ImpactVoice | VolleyVoice>, Recipe>> = {
   // Under a big hit: a sub drop, a crunch of plate and a long scatter of debris.
   'impact-crunch': {
     ms: 480,
@@ -571,6 +579,32 @@ const OTHER: Readonly<Record<Exclude<WeaponVoice, FireVoice | ImpactVoice>, Reci
   },
 };
 
+/**
+ * A charged volley's release (M7-COMBAT-POLISH; it played the railgun's or the autocannon's shot cue for every gun): the
+ * gun's own fire voice, played a little lower and fuller (as a Heavy-Duty edition plays), with a heavier tail: a
+ * second, deeper sub drop that rolls on, a falling rumble of low noise and, for the guns that fire rounds, the hull
+ * ringing low. A pulse laser's hard cut is left off so the tail can sound. Still under MAX_VOICE_MS.
+ */
+const VOLLEY_TAIL_MS = 320;
+const RINGS: Readonly<Record<WeaponFamily, boolean>> = { autocannon: true, pulse: false, ion: false, railgun: true, missile: true, plasma: false };
+
+function volleyRecipe(family: WeaponFamily): Recipe {
+  const fire = FIRE[family];
+  return {
+    ms: Math.min(MAX_VOICE_MS, fire.ms + VOLLEY_TAIL_MS),
+    ...(fire.saturate !== undefined ? { saturate: fire.saturate } : {}),
+    play: (c) => {
+      fire.play({ ...c, pitch: c.pitch * EDITION_TONE.heavy.pitch, weight: c.weight * EDITION_TONE.heavy.weight, bright: c.bright * 0.9 });
+      // The second drop lands after the shot's own peak (so it adds weight instead of only loudness), then rolls on.
+      sub(c, { at: 70, from: 62, to: 30, glide: 120, attack: 12, decay: 250, drive: 2.6, gain: 0.75 });
+      noise(c, { at: 30, attack: 20, decay: 270, gain: 0.55, brown: true, filter: { type: 'lp', from: 650, to: 100, sweep: 220 } });
+      if (RINGS[family]) modes(c, { at: 10, base: 210, ratios: HULL_RATIOS, decays: [260, 170, 110, 70], gains: [1, 0.55, 0.35, 0.2], gain: 0.35 });
+    },
+  };
+}
+
+const VOLLEY: Readonly<Record<VolleyVoice, Recipe>> = Object.fromEntries(WEAPON_FAMILIES.map((f) => [volleyVoice(f), volleyRecipe(f)])) as Record<VolleyVoice, Recipe>;
+
 const EDITION_SUFFIX = /-(heavy|precision|efficient)$/;
 
 /** A voice's recipe and the edition it plays in (impacts and the rest always play standard). */
@@ -582,6 +616,7 @@ function recipeOf(voice: WeaponVoice): { recipe: Recipe; edition: Edition } {
     return { recipe: FIRE[family], edition };
   }
   if (voice in IMPACT) return { recipe: IMPACT[voice as ImpactVoice], edition: 'standard' };
+  if (voice in VOLLEY) return { recipe: VOLLEY[voice as VolleyVoice], edition: 'standard' };
   return { recipe: OTHER[voice as keyof typeof OTHER], edition: 'standard' };
 }
 
