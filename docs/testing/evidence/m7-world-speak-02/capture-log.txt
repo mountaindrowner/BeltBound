@@ -1,0 +1,82 @@
+phone-kade: page 1, no voice yet (no gesture): talk1 x2, talk2 x3, still x3, talk1 x3, talk2 x2, talk1 x3, still x19
+phone-kade: page 2 talking, voice voice/kade-first-call.call.p2.mp3, frame talk2, marker false, img portrait.human.kade.neutral.talk2.png
+phone-kade: page 2 while its clip plays: talk2 x2, still x2, talk1 x3, talk2 x2, talk1 x3, still x2, talk2 x2
+phone-kade: after the clip: frame still, marker false, img portrait.human.kade.neutral.png
+phone-kade-reduced: page 1, no voice yet (no gesture): still x36
+phone-kade-reduced: page 2 talking, voice voice/kade-first-call.call.p2.mp3, frame still, marker true, img portrait.human.kade.neutral.png
+phone-kade-reduced: page 2 while its clip plays: still x12
+phone-kade-reduced: after the clip: frame still, marker false, img portrait.human.kade.neutral.png
+phone-ivo: page 1, no voice yet (no gesture): talk1 x1, talk2 x3, still x3, talk1 x2, talk2 x3, still x22
+phone-ivo: page 2 talking, voice voice/ivo-drone-bay.drones.p2.mp3, frame talk2, marker false, img portrait.human.ivo.neutral.talk2.png
+phone-ivo: page 2 while its clip plays: talk2 x1, still x2, talk1 x3, talk2 x3, talk1 x3, still x2, talk2 x2
+phone-ivo: after the clip: frame still, marker false, img portrait.human.ivo.neutral.png
+phone-ivo-reduced: page 1, no voice yet (no gesture): still x37
+phone-ivo-reduced: page 2 talking, voice voice/ivo-drone-bay.drones.p2.mp3, frame still, marker true, img portrait.human.ivo.neutral.png
+phone-ivo-reduced: page 2 while its clip plays: still x14
+phone-ivo-reduced: after the clip: frame still, marker false, img portrait.human.ivo.neutral.png
+phone-sorrel: page 1, no voice yet (no gesture): talk2 x1, talk1 x3, talk2 x3, still x3, talk1 x3, talk2 x3, still x18
+phone-sorrel: page 2 talking, voice voice/sorrel-harbourmaster.rules.p2.mp3, frame talk2, marker false, img portrait.nimbri.sorrel.neutral.talk2.png
+phone-sorrel: page 2 while its clip plays: still x2, talk1 x3, talk2 x2, talk1 x3, still x2, talk2 x2, talk1 x1
+phone-sorrel: after the clip: frame still, marker false, img portrait.nimbri.sorrel.neutral.png
+phone-sorrel-reduced: page 1, no voice yet (no gesture): still x39
+phone-sorrel-reduced: page 2 talking, voice voice/sorrel-harbourmaster.rules.p2.mp3, frame still, marker true, img portrait.nimbri.sorrel.neutral.png
+phone-sorrel-reduced: page 2 while its clip plays: still x16
+phone-sorrel-reduced: after the clip: frame still, marker false, img portrait.nimbri.sorrel.neutral.png
+phone-tikk: page 1, no voice yet (no gesture): still x1, talk2 x3, talk1 x2, talk2 x3, still x2, talk1 x3, talk2 x3, still x17
+phone-tikk: page 2 talking, voice voice/tikk-ember-run.meet.p2.mp3, frame talk2, marker false, img portrait.klykk.tikk.neutral.talk2.png
+phone-tikk: page 2 while its clip plays: talk1 x3, talk2 x2, still x2, talk1 x3, talk2 x3, talk1 x2
+phone-tikk: after the clip: frame still, marker false, img portrait.klykk.tikk.neutral.png
+phone-tikk-reduced: page 1, no voice yet (no gesture): still x39
+phone-tikk-reduced: page 2 talking, voice voice/tikk-ember-run.meet.p2.mp3, frame still, marker true, img portrait.klykk.tikk.neutral.png
+phone-tikk-reduced: page 2 while its clip plays: still x15
+phone-tikk-reduced: after the clip: frame still, marker false, img portrait.klykk.tikk.neutral.png
+phone-quill: page 1, no voice yet (no gesture): talk1 x3, talk2 x3, still x2, talk1 x4, talk2 x3, still x21
+phone-quill: page 2 talking, voice voice/quill-farwatch-lab.creatures.p2.mp3, frame talk2, marker false, img portrait.human.quill.fascinated.talk2.png
+phone-quill: page 2 while its clip plays: talk1 x2, talk2 x1, still x3, talk1 x3, talk2 x2, talk1 x3
+phone-quill: after the clip: frame still, marker false, img portrait.human.quill.fascinated.png
+phone-quill-reduced: page 1, no voice yet (no gesture): still x37
+phone-quill-reduced: page 2 talking, voice voice/quill-farwatch-lab.creatures.p2.mp3, frame still, marker true, img portrait.human.quill.fascinated.png
+phone-quill-reduced: page 2 while its clip plays: still x14
+phone-quill-reduced: after the clip: frame still, marker false, img portrait.human.quill.fascinated.png
+pc-kade: page 1, no voice yet (no gesture): talk2 x3, talk1 x3, talk2 x3, still x3, talk1 x2, talk2 x3, talk1 x3, still x17
+pc-kade: page 2 talking, voice voice/kade-first-call.call.p2.mp3, frame talk2, marker false, img portrait.human.kade.neutral.talk2.png
+pc-kade: page 2 while its clip plays: still x3, talk2 x3, talk1 x2, talk2 x3, still x3, talk1 x2
+pc-kade: after the clip: frame still, marker false, img portrait.human.kade.neutral.png
+pc-kade-reduced: page 1, no voice yet (no gesture): still x39
+pc-kade-reduced: page 2 talking, voice voice/kade-first-call.call.p2.mp3, frame still, marker true, img portrait.human.kade.neutral.png
+pc-kade-reduced: page 2 while its clip plays: still x14
+pc-kade-reduced: after the clip: frame still, marker false, img portrait.human.kade.neutral.png
+pc-ivo: page 1, no voice yet (no gesture): talk1 x2, talk2 x3, still x2, talk1 x3, still x26
+pc-ivo: page 2 talking, voice voice/ivo-drone-bay.drones.p2.mp3, frame talk2, marker false, img portrait.human.ivo.neutral.talk2.png
+pc-ivo: page 2 while its clip plays: still x1, talk2 x2, talk1 x4, talk2 x2, still x2, talk1 x3, talk2 x3
+pc-ivo: after the clip: frame still, marker false, img portrait.human.ivo.neutral.png
+pc-ivo-reduced: page 1, no voice yet (no gesture): still x44
+pc-ivo-reduced: page 2 talking, voice voice/ivo-drone-bay.drones.p2.mp3, frame still, marker true, img portrait.human.ivo.neutral.png
+pc-ivo-reduced: page 2 while its clip plays: still x20
+pc-ivo-reduced: after the clip: frame still, marker false, img portrait.human.ivo.neutral.png
+pc-sorrel: page 1, no voice yet (no gesture): still x2, talk2 x3, talk1 x2, talk2 x4, still x3, talk1 x3, talk2 x3, talk1 x4, still x3, talk2 x3, still x14
+pc-sorrel: page 2 talking, voice voice/sorrel-harbourmaster.rules.p2.mp3, frame talk2, marker false, img portrait.nimbri.sorrel.neutral.talk2.png
+pc-sorrel: page 2 while its clip plays: talk1 x1, talk2 x3, talk1 x4, still x3, talk2 x4, talk1 x2, talk2 x3, still x3
+pc-sorrel: after the clip: frame still, marker false, img portrait.nimbri.sorrel.neutral.png
+pc-sorrel-reduced: page 1, no voice yet (no gesture): still x42
+pc-sorrel-reduced: page 2 talking, voice voice/sorrel-harbourmaster.rules.p2.mp3, frame still, marker true, img portrait.nimbri.sorrel.neutral.png
+pc-sorrel-reduced: page 2 while its clip plays: still x20
+pc-sorrel-reduced: after the clip: frame still, marker false, img portrait.nimbri.sorrel.neutral.png
+pc-tikk: page 1, no voice yet (no gesture): still x2, talk2 x3, talk1 x2, talk2 x4, still x3, talk1 x3, talk2 x2, talk1 x4, still x4, talk2 x2, still x14
+pc-tikk: page 2 talking, voice voice/tikk-ember-run.meet.p2.mp3, frame talk2, marker false, img portrait.klykk.tikk.neutral.talk2.png
+pc-tikk: page 2 while its clip plays: talk1 x4, still x2, talk2 x3, talk1 x3, talk2 x3, still x3, talk1 x2
+pc-tikk: after the clip: frame still, marker false, img portrait.klykk.tikk.neutral.png
+pc-tikk-reduced: page 1, no voice yet (no gesture): still x42
+pc-tikk-reduced: page 2 talking, voice voice/tikk-ember-run.meet.p2.mp3, frame still, marker true, img portrait.klykk.tikk.neutral.png
+pc-tikk-reduced: page 2 while its clip plays: still x22
+pc-tikk-reduced: after the clip: frame still, marker false, img portrait.klykk.tikk.neutral.png
+pc-quill: page 1, no voice yet (no gesture): still x1, talk2 x3, talk1 x2, talk2 x4, still x3, talk1 x3, talk2 x3, talk1 x4, still x20
+pc-quill: page 2 talking, voice voice/quill-farwatch-lab.creatures.p2.mp3, frame talk2, marker false, img portrait.human.quill.fascinated.talk2.png
+pc-quill: page 2 while its clip plays: talk1 x1, talk2 x2, talk1 x4, still x2, talk2 x3, talk1 x3, talk2 x3, still x2
+pc-quill: after the clip: frame still, marker false, img portrait.human.quill.fascinated.png
+pc-quill-reduced: page 1, no voice yet (no gesture): still x41
+pc-quill-reduced: page 2 talking, voice voice/quill-farwatch-lab.creatures.p2.mp3, frame still, marker true, img portrait.human.quill.fascinated.png
+pc-quill-reduced: page 2 while its clip plays: still x20
+pc-quill-reduced: after the clip: frame still, marker false, img portrait.human.quill.fascinated.png
+console errors: none
+checks: all passed

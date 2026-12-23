@@ -1688,3 +1688,14 @@ Owner approved "combat cleanup" (2026-12-23). Lead's choices, built; the owner m
 - **The balance harness's strafing pilot flies as a player would** (`tools/balance/ttk.ts`, `brakingChase`). It holds anywhere inside its shortest gun's full-damage range. Outside that range it closes, but brakes in time to stop just inside it (15 units in). It kicks across the line whenever it is in range and a hostile charges or fires. Before, it floored the throttle whenever it was outside a ring 15 units inside its range and kicked only inside that ring.
   - Only the strafing pilot changed. The holding pilot is shared with the Workshop battle sim (`holdingInput` in `src/domain/sim.ts`) and every other table, so it stays as it was.
   - No enemy or weapon number changed.
+
+## 2026-12-23 — M7-WORLD-SPEAK-02: speaking portraits for the next five of the voiced cast
+
+Owner approved (2026-12-23, living world phase C): talk frames for Captain Kade, Ivo Serrat, Sorrel Vane, Tikk-of-Two and Dr. Lian Quill. Lead's choices, built; the owner may overrule:
+
+- **Same method as M7-WORLD-SPEAK-01.** Two frames per expression (talk1 half open, talk2 open), hand edits of the cleaned candidate portraits written down in `art/pixellab/talk-frames.json`; no PixelLab, no generator, no quota. Same wiring (`talk` in `content/portraits.json`), same rules: they move only while that speaker's line is delivered (the clip playing, or the short silent window), and Reduce motion keeps the still face with the marker.
+- **Each mouth fits its people.** Kade and Quill: the lip line darkens, then the lower lip drops one pixel. Ivo: his mouth opens under the brown upper-lip band, not at the moustache, because an opening at the moustache merged with it and read as a thicker moustache. Sorrel is Nimbri, not human: her beak opens at the gape, the lower mandible pivoting at the hinge by the cheek (the front drops more than the back); the upper beak never moves. Tikk is Klykk: the right mandible hook swings out and the mouth plate's lower edge lifts, like Brrk; no human mouth.
+- **Faces drawn with the mouth already open** (Quill fascinated and alarmed, Sorrel excited) close a pixel on talk1 and open a pixel on talk2, so the mouth moves both ways around the drawn pose instead of only gaping wider.
+- **Tikk's left mandible stays still.** Moving it as well went past the 80-pixel edit limit and barely showed at 1x; the hook and the plate carry the motion.
+- **The frame list's limit (64) holds:** 60 frames now. The next speakers will need it raised; that is a capacity limit, not a check on the art.
+

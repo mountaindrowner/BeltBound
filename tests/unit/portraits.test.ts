@@ -96,12 +96,12 @@ describe('speaker → portrait mapping (content/portraits.json)', () => {
     expect(tagged).toBeGreaterThan(10);
   });
 
-  it('maps speaking frames (M7-WORLD-SPEAK-01) for Mara, Brrk and PIP, each cleaned with a candidate provenance record', () => {
+  it('maps speaking frames (M7-WORLD-SPEAK-01, -02) for Mara, Brrk, PIP and the next five of the voiced cast, each cleaned with a candidate provenance record', () => {
     const talking = mapping.speakers.filter((s) => s.portrait !== null && s.talk !== undefined).map((s) => s.speaker);
-    expect(talking.sort()).toEqual(['Brrk-of-Seven', 'Mara Venn', 'PIP']);
+    expect(talking.sort()).toEqual(['Brrk-of-Seven', 'Captain Kade', 'Dr. Lian Quill', 'Ivo Serrat', 'Mara Venn', 'PIP', 'Sorrel Vane', 'Tikk-of-Two']);
     for (const s of mapping.speakers) {
       if (s.portrait === null || !s.talk) continue;
-      // Every expression of the pilot three has its cycle (half open, open).
+      // Every expression of each talking speaker has its cycle (half open, open).
       expect(Object.keys(s.talk).sort(), s.speaker).toEqual([...s.expressions].sort());
       for (const [e, frames] of Object.entries(s.talk)) {
         expect(frames, `${s.speaker} ${e}`).toEqual(['talk1', 'talk2']);
@@ -113,6 +113,7 @@ describe('speaker → portrait mapping (content/portraits.json)', () => {
       }
     }
     expect(bundledContent().portraits.get('Mara Venn')!.talk['neutral']).toEqual(['talk1', 'talk2']);
+    expect(bundledContent().portraits.get('Tikk-of-Two')!.talk['exasperated']).toEqual(['talk1', 'talk2']);
     expect(bundledContent().portraits.get('Dory Kask')!.talk).toEqual({});
   });
 
@@ -150,9 +151,10 @@ describe('compiled portraits and scenes', () => {
   it('lists every cleaned portrait at 96x112 with alpha, and every scene at 480x270 opaque, as PixelLab candidates (the Ninth drawn by script)', () => {
     expect(build.errors).toEqual([]);
     const portraits = Object.entries(registry.portraits);
-    // 109 faces and 24 speaking frames (M7-WORLD-SPEAK-01: Mara, Brrk and PIP, two per expression).
-    expect(portraits.length).toBe(133);
-    expect(portraits.filter(([id]) => id.endsWith('.talk1') || id.endsWith('.talk2')).length).toBe(24);
+    // 109 faces and 60 speaking frames, two per expression: 24 for Mara, Brrk and PIP (M7-WORLD-SPEAK-01), 36 for Kade,
+    // Ivo, Sorrel, Tikk and Quill (M7-WORLD-SPEAK-02).
+    expect(portraits.length).toBe(169);
+    expect(portraits.filter(([id]) => id.endsWith('.talk1') || id.endsWith('.talk2')).length).toBe(60);
     for (const [id, p] of portraits) {
       expect(p, id).toMatchObject({ file: `portraits/${id}.png`, width: 96, height: 112, source: 'pixellab', approval: 'candidate' });
       const raster = build.images.get(p.file)!;
