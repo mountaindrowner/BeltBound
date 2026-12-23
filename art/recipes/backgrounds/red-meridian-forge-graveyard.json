@@ -1,0 +1,15 @@
+{
+  "id": "background.red-meridian.forge-graveyard",
+  "approval": "candidate",
+  "description": "Red Meridian, the Forge Graveyard: a big swollen red sun low on the right behind ochre slag dust, the arches of unfinished capital frames standing in rows across the bottom and a second row of smaller frames far off on the left.",
+  "light": { "azimuth": -20, "strength": 0.95 },
+  "backdropColour": { "ramp": "belt-rock", "tone": 0 },
+  "layers": [
+    { "id": "bg.graveyard.stars-far", "generator": "stars", "seed": 8901, "size": 256, "count": 120, "bright": 4, "parallax": 0.03 },
+    { "id": "bg.graveyard.dust", "generator": "dust", "seed": 8903, "size": 512, "accent": "industrial-ochre", "base": "belt-rock", "parallax": 0.07 },
+    { "id": "bg.graveyard.stars-near", "generator": "stars", "seed": 8906, "size": 256, "count": 26, "bright": 6, "parallax": 0.14 },
+    { "id": "bg.graveyard.sun", "generator": "sun", "seed": 8902, "radius": 16, "parallax": 0.015, "screenAnchor": [0.82, 0.74], "ramp": "hazard-red", "corona": 2.8, "spikes": 2.2, "spin": 0.5 },
+    { "id": "bg.graveyard.far-frames", "generator": "derelicts", "seed": 8904, "kind": "arches", "width": 160, "height": 44, "ramp": "steel", "parallax": 0.03, "screenAnchor": [0.24, 0.3] },
+    { "id": "bg.graveyard.frames", "generator": "derelicts", "seed": 8905, "kind": "arches", "width": 300, "height": 96, "ramp": "steel", "parallax": 0.05, "screenAnchor": [0.46, 0.9] }
+  ]
+}

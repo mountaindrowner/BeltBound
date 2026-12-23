@@ -3193,6 +3193,7 @@
           ],
           "fieldLayout": {"x": 300, "y": 0, "r": 52},
           "market": {
+            "resource.capital-section": { "target": 60, "stock": 40 },
             "resource.comet-specimen": {
               "target": 60,
               "stock": 4
@@ -3907,7 +3908,8 @@
             "sector": "sector.kepler.helix-gate",
             "gate": "gate.helix.crown"
           }
-        }
+        },
+        {"id": "gate.crown.meridian-lane", "name": "Red Meridian Lane", "x": 5300, "y": -1500, "fuel": 1, "to": {"sector": "sector.red-meridian.siege-line", "gate": "gate.siege.kepler-lane"}, "requires": {"flag": "unlock.red-meridian", "lockedText": "Red Meridian's lane is sealed by Union and Helix order. The Silent Vault's findings open it (chapter 6)."}}
       ],
       "landmarks": [
         {
@@ -6385,6 +6387,1235 @@
           "x": 900,
           "y": -3600,
           "description": "A Meridian pylon lying far from the Nave, as if it walked out and lay down. Its seams are dark."
+        }
+      ]
+    },
+    {
+      "id": "sector.red-meridian.siege-line",
+      "name": "Siege Line",
+      "system": "system.red-meridian",
+      "background": "background.red-meridian.siege-line",
+      "seed": 13101,
+      "halfWidth": 6400,
+      "halfHeight": 4000,
+      "edge": {
+        "depth": 400,
+        "opensWith": null
+      },
+      "start": {
+        "x": -5300,
+        "y": 600
+      },
+      "miningRange": 70,
+      "description": "Red Meridian's front: four fleets drawn up in a line under a red sun, each waiting for another to move first. The Klykk Mutual's Charter Ring keeps the only neutral ground here, and the only count all four believe.",
+      "resourcesNote": "Ferrite, nickel and tungsten; a slag ring on the line and ice by Lantern Row. The Ring buys tungsten and sells armour tiles, coils and cores.",
+      "threatNote": "High: Red Wake skirmishers and missile raiders work the line, and Helix patrols check papers.",
+      "stations": [
+        {
+          "id": "station.red-meridian.charter-ring",
+          "name": "Charter Ring",
+          "x": -1800,
+          "y": 400,
+          "collisionRadius": 136,
+          "sprite": "station.red-meridian.charter-ring",
+          "dockRadius": 600,
+          "scale": 1,
+          "hull": [
+            {
+              "x": -150,
+              "y": 0,
+              "r": 8
+            },
+            {
+              "x": -174,
+              "y": 0,
+              "r": 8
+            },
+            {
+              "x": -198,
+              "y": 0,
+              "r": 8
+            },
+            {
+              "x": -222,
+              "y": 0,
+              "r": 8
+            },
+            {
+              "x": -246,
+              "y": 0,
+              "r": 8
+            },
+            {
+              "x": -270,
+              "y": 0,
+              "r": 8
+            },
+            {
+              "x": -294,
+              "y": 0,
+              "r": 8
+            },
+            {
+              "x": -318,
+              "y": 0,
+              "r": 8
+            },
+            {
+              "x": -235,
+              "y": -28,
+              "r": 6
+            },
+            {
+              "x": -235,
+              "y": 28,
+              "r": 6
+            },
+            {
+              "x": -321,
+              "y": -28,
+              "r": 6
+            },
+            {
+              "x": -321,
+              "y": 28,
+              "r": 6
+            },
+            {
+              "x": -112,
+              "y": 164,
+              "r": 12
+            },
+            {
+              "x": -112,
+              "y": 204,
+              "r": 12
+            },
+            {
+              "x": -112,
+              "y": 244,
+              "r": 12
+            },
+            {
+              "x": -112,
+              "y": 284,
+              "r": 12
+            },
+            {
+              "x": -112,
+              "y": 324,
+              "r": 12
+            },
+            {
+              "x": -112,
+              "y": 364,
+              "r": 12
+            },
+            {
+              "x": -112,
+              "y": 404,
+              "r": 12
+            },
+            {
+              "x": -112,
+              "y": 444,
+              "r": 12
+            },
+            {
+              "x": 112,
+              "y": 164,
+              "r": 12
+            },
+            {
+              "x": 112,
+              "y": 204,
+              "r": 12
+            },
+            {
+              "x": 112,
+              "y": 244,
+              "r": 12
+            },
+            {
+              "x": 112,
+              "y": 284,
+              "r": 12
+            },
+            {
+              "x": 112,
+              "y": 324,
+              "r": 12
+            },
+            {
+              "x": 112,
+              "y": 364,
+              "r": 12
+            },
+            {
+              "x": 112,
+              "y": 404,
+              "r": 12
+            },
+            {
+              "x": 112,
+              "y": 444,
+              "r": 12
+            }
+          ],
+          "berths": [
+            {
+              "id": "berth.charter-ring.berth-1",
+              "name": "Berth 1",
+              "kind": "hangar",
+              "classes": [
+                "S",
+                "M"
+              ],
+              "x": -192,
+              "y": -56,
+              "heading": 3.1415,
+              "mouthX": -192,
+              "mouthY": -136,
+              "captureRadius": 26
+            },
+            {
+              "id": "berth.charter-ring.berth-2",
+              "name": "Berth 2",
+              "kind": "hangar",
+              "classes": [
+                "S",
+                "M"
+              ],
+              "x": -278,
+              "y": -56,
+              "heading": 3.1415,
+              "mouthX": -278,
+              "mouthY": -136,
+              "captureRadius": 26
+            },
+            {
+              "id": "berth.charter-ring.berth-3",
+              "name": "Berth 3",
+              "kind": "hangar",
+              "classes": [
+                "S",
+                "M"
+              ],
+              "x": -192,
+              "y": 56,
+              "heading": 0,
+              "mouthX": -192,
+              "mouthY": 136,
+              "captureRadius": 26
+            },
+            {
+              "id": "berth.charter-ring.berth-4",
+              "name": "Berth 4",
+              "kind": "hangar",
+              "classes": [
+                "S",
+                "M"
+              ],
+              "x": -278,
+              "y": 56,
+              "heading": 0,
+              "mouthX": -278,
+              "mouthY": 136,
+              "captureRadius": 26
+            },
+            {
+              "id": "berth.charter-ring.muster-bay",
+              "name": "Muster Bay",
+              "kind": "bay",
+              "classes": [
+                "H"
+              ],
+              "x": 203,
+              "y": -74,
+              "heading": -1.9199,
+              "mouthX": 338,
+              "mouthY": -123,
+              "captureRadius": 34
+            },
+            {
+              "id": "berth.charter-ring.long-slip",
+              "name": "The Long Slip",
+              "kind": "clamp",
+              "classes": [
+                "C"
+              ],
+              "x": 0,
+              "y": 296,
+              "heading": 0,
+              "mouthX": 0,
+              "mouthY": 520,
+              "captureRadius": 44
+            }
+          ],
+          "fieldLayout": null,
+          "market": {
+            "resource.tungsten-ore": {
+              "target": 300,
+              "stock": 120
+            },
+            "resource.armour-tile": {
+              "target": 160,
+              "stock": 40
+            },
+            "resource.shield-coil": {
+              "target": 80,
+              "stock": 14
+            },
+            "resource.power-core": {
+              "target": 80,
+              "stock": 16
+            },
+            "resource.fuel-cell": {
+              "target": 200,
+              "stock": 140
+            }
+          },
+          "moduleShop": [
+            "module.defence.armour-tile",
+            "module.defence.shield-booster",
+            "module.defence.point-defence",
+            "module.weapon.autocannon-mk1",
+            "module.weapon.railgun-mk1",
+            "module.weapon.missile-rack-mk1",
+            "module.mining.laser-mk2",
+            "module.utility.cargo-rack",
+            "module.utility.thruster-tune"
+          ],
+          "repairPricePerHull": 3,
+          "hangar": [
+            "hull.union.titan",
+            "hull.klykk.atlas",
+            "hull.helix.bastion",
+            "hull.union.forge-ark",
+            "hull.tessel.mothership",
+            "hull.helix.leviathan",
+            "hull.helix.dominion"
+          ],
+          "brokerPercent": 30,
+          "faction": "faction.klykk-mutual",
+          "contracts": {
+            "size": 3,
+            "templates": [
+              "contract.template.ore-order",
+              "contract.template.refined-order",
+              "contract.template.bounty"
+            ]
+          },
+          "restricted": {
+            "goods": [],
+            "modules": [],
+            "hulls": [
+              "hull.helix.leviathan",
+              "hull.union.forge-ark",
+              "hull.tessel.mothership",
+              "hull.helix.dominion"
+            ],
+            "permit": "unlock.late-manufacturers",
+            "minStanding": 100,
+            "lockedText": "Capital hulls: the Mutual sells them only to captains holding a late manufacturers' permit"
+          }
+        }
+      ],
+      "contacts": [],
+      "fixedAsteroids": [],
+      "claimSites": [],
+      "threat": {
+        "enemies": [
+          "enemy.red-wake.skirmisher",
+          "enemy.red-wake.missile-raider",
+          "enemy.helix.patrol-corvette"
+        ],
+        "firstDelaySeconds": 300,
+        "intervalSeconds": 420,
+        "safeRadius": 700,
+        "spawnDistance": 300
+      },
+      "field": {
+        "count": 560,
+        "clearRadius": 260,
+        "yieldMin": 28,
+        "yieldMax": 68,
+        "resources": [
+          {
+            "resource": "resource.ferrite-ore",
+            "weight": 3
+          },
+          {
+            "resource": "resource.nickel-ore",
+            "weight": 2
+          },
+          {
+            "resource": "resource.tungsten-ore",
+            "weight": 2
+          }
+        ],
+        "clusters": [
+          {
+            "id": "cluster.siege.slag-ring",
+            "name": "Slag ring",
+            "x": -400,
+            "y": -2600,
+            "radius": 900,
+            "count": 70,
+            "yieldPercent": 120,
+            "resources": [
+              {
+                "resource": "resource.tungsten-ore",
+                "weight": 2
+              },
+              {
+                "resource": "resource.ferrite-ore",
+                "weight": 1
+              }
+            ]
+          },
+          {
+            "id": "cluster.siege.lantern-ice",
+            "name": "Lantern ice",
+            "x": -2000,
+            "y": 2900,
+            "radius": 700,
+            "count": 46,
+            "yieldPercent": 110,
+            "resources": [
+              {
+                "resource": "resource.nickel-ore",
+                "weight": 1
+              },
+              {
+                "resource": "resource.ferrite-ore",
+                "weight": 1
+              }
+            ]
+          }
+        ],
+        "clearings": [
+          {
+            "id": "clearing.siege.standoff",
+            "name": "The standoff",
+            "x": 3800,
+            "y": 800,
+            "radius": 1600
+          },
+          {
+            "id": "clearing.siege.charter-waters",
+            "name": "Charter waters",
+            "x": -1800,
+            "y": 400,
+            "radius": 1000
+          },
+          {
+            "id": "clearing.siege.relay-ground",
+            "name": "Relay ground",
+            "x": 1400,
+            "y": -300,
+            "radius": 1700
+          }
+        ]
+      },
+      "hazards": [
+        {
+          "id": "hazard.siege.flare-shoal",
+          "name": "Flare shoal",
+          "kind": "heat",
+          "x": -4000,
+          "y": -2600,
+          "radius": 900,
+          "damagePerSecond": 6
+        }
+      ],
+      "gates": [
+        {
+          "id": "gate.siege.kepler-lane",
+          "name": "Kepler Lane",
+          "x": -6000,
+          "y": 600,
+          "fuel": 1,
+          "to": {
+            "sector": "sector.kepler.ore-crown",
+            "gate": "gate.crown.meridian-lane"
+          },
+          "requires": null
+        },
+        {
+          "id": "gate.siege.den",
+          "name": "Den Gate",
+          "x": 3000,
+          "y": -3600,
+          "fuel": 0,
+          "to": {
+            "sector": "sector.red-meridian.red-wake-den",
+            "gate": "gate.den.siege"
+          },
+          "requires": null
+        },
+        {
+          "id": "gate.siege.graveyard",
+          "name": "Graveyard Gate",
+          "x": 3400,
+          "y": 3500,
+          "fuel": 0,
+          "to": {
+            "sector": "sector.red-meridian.forge-graveyard",
+            "gate": "gate.graveyard.siege"
+          },
+          "requires": null
+        }
+      ],
+      "landmarks": [
+        {
+          "id": "landmark.siege-line.relay-log",
+          "name": "Relay log drive",
+          "kind": "wreck",
+          "sprite": "station.siege-relay-drive",
+          "rotation": 0.7,
+          "x": 2300,
+          "y": -1100,
+          "collisionRadius": 0,
+          "description": "Line Relay Ninety's log drive, blown clear the last time the relay was hit. The case is cracked. The amber lamp still blinks, which on a log drive means it remembers everything.",
+          "salvage": {
+            "credits": 0,
+            "cargo": {}
+          }
+        },
+        {
+          "id": "landmark.lantern-row.pod-a",
+          "name": "Lantern Row lifepod",
+          "kind": "wreck",
+          "sprite": "station.lantern-pod",
+          "rotation": 1.2,
+          "x": -900,
+          "y": 3150,
+          "collisionRadius": 0,
+          "description": "A Lantern Row lifepod adrift with its lantern lit. Someone inside has drawn a smiling face on the porthole, facing out, for whoever comes.",
+          "salvage": {
+            "credits": 0,
+            "cargo": {
+              "resource.lantern-pod": 1
+            }
+          },
+          "rescue": {
+            "item": "resource.lantern-pod",
+            "station": "station.red-meridian.charter-ring"
+          }
+        },
+        {
+          "id": "landmark.lantern-row.pod-b",
+          "name": "Lantern Row lifepod",
+          "kind": "wreck",
+          "sprite": "station.lantern-pod",
+          "rotation": 4.4,
+          "x": -200,
+          "y": 3450,
+          "collisionRadius": 0,
+          "description": "A Lantern Row lifepod, lantern lit. The beacon repeats one message: two adults, one child, one cat, and the cat would like it known it was against this.",
+          "salvage": {
+            "credits": 0,
+            "cargo": {
+              "resource.lantern-pod": 1
+            }
+          },
+          "rescue": {
+            "item": "resource.lantern-pod",
+            "station": "station.red-meridian.charter-ring"
+          }
+        },
+        {
+          "id": "landmark.lantern-row.pod-c",
+          "name": "Lantern Row lifepod",
+          "kind": "wreck",
+          "sprite": "station.lantern-pod",
+          "rotation": 2.9,
+          "x": 450,
+          "y": 3150,
+          "collisionRadius": 0,
+          "description": "A Lantern Row lifepod, its lantern lit and its cells nearly flat. The pilot has logged the time every hour, then a note: still here, still polite.",
+          "salvage": {
+            "credits": 0,
+            "cargo": {
+              "resource.lantern-pod": 1
+            }
+          },
+          "rescue": {
+            "item": "resource.lantern-pod",
+            "station": "station.red-meridian.charter-ring"
+          }
+        },
+        {
+          "id": "landmark.siege-line.picket-wreck",
+          "name": "Helix picket wreck",
+          "kind": "wreck",
+          "sprite": "hull.helix.wasp",
+          "rotation": 2.1,
+          "x": 2700,
+          "y": 1700,
+          "collisionRadius": 0,
+          "description": "A Helix Wasp that came too close to the line. Its armour tiles are still bolted on and still good. Helix will want them back, eventually, in writing.",
+          "salvage": {
+            "credits": 0,
+            "cargo": {
+              "resource.armour-tile": 4
+            }
+          }
+        },
+        {
+          "id": "landmark.siege-line.old-claim-post",
+          "name": "Old claim post",
+          "kind": "ruin",
+          "sprite": "building.union.claim-beacon",
+          "rotation": 0.3,
+          "x": -3600,
+          "y": -1300,
+          "collisionRadius": 0,
+          "description": "A Union claim post from the first rush, still broadcasting a claim nobody has honoured in forty years. The Mutual lists it as a historic site. Looking is free.",
+          "salvage": null
+        }
+      ]
+    },
+    {
+      "id": "sector.red-meridian.red-wake-den",
+      "name": "Red Wake Den",
+      "system": "system.red-meridian",
+      "background": "background.red-meridian.red-wake-den",
+      "seed": 13201,
+      "halfWidth": 5600,
+      "halfHeight": 3800,
+      "edge": {
+        "depth": 400,
+        "opensWith": null
+      },
+      "start": {
+        "x": -4400,
+        "y": 2500
+      },
+      "miningRange": 70,
+      "description": "The Red Wake's house: a rock that was hollow before they found it, and is a good deal more hollow now. Kade keeps one rule in it: no shooting in the house. Scavengers who have not heard the rule learn it quickly.",
+      "resourcesNote": "Tungsten, ferrite and carbon; the Hammer scree is rich in tungsten. The Den pays well for circuits, cores and coils off wrecks, and sells boarding charges.",
+      "threatNote": "Low in the house: scavenger gnats who have not heard the rule. Nobody else fires here.",
+      "stations": [
+        {
+          "id": "station.red-meridian.den",
+          "name": "The Den",
+          "x": 1200,
+          "y": -400,
+          "collisionRadius": 120,
+          "sprite": "station.red-meridian.den",
+          "dockRadius": 560,
+          "scale": 1,
+          "hull": [
+            {
+              "x": -60,
+              "y": 104,
+              "r": 14
+            },
+            {
+              "x": -104,
+              "y": 96,
+              "r": 18
+            },
+            {
+              "x": -128,
+              "y": 100,
+              "r": 16
+            },
+            {
+              "x": -150,
+              "y": 70,
+              "r": 30
+            },
+            {
+              "x": -174,
+              "y": 104,
+              "r": 22
+            },
+            {
+              "x": -198,
+              "y": 140,
+              "r": 24
+            },
+            {
+              "x": -200,
+              "y": 184,
+              "r": 26
+            },
+            {
+              "x": -200,
+              "y": 228,
+              "r": 26
+            },
+            {
+              "x": -198,
+              "y": 272,
+              "r": 26
+            },
+            {
+              "x": -194,
+              "y": 310,
+              "r": 22
+            },
+            {
+              "x": 60,
+              "y": 104,
+              "r": 14
+            },
+            {
+              "x": 104,
+              "y": 96,
+              "r": 18
+            },
+            {
+              "x": 128,
+              "y": 100,
+              "r": 16
+            },
+            {
+              "x": 150,
+              "y": 70,
+              "r": 30
+            },
+            {
+              "x": 174,
+              "y": 104,
+              "r": 22
+            },
+            {
+              "x": 198,
+              "y": 140,
+              "r": 24
+            },
+            {
+              "x": 200,
+              "y": 184,
+              "r": 26
+            },
+            {
+              "x": 200,
+              "y": 228,
+              "r": 26
+            },
+            {
+              "x": 198,
+              "y": 272,
+              "r": 26
+            },
+            {
+              "x": 194,
+              "y": 310,
+              "r": 22
+            }
+          ],
+          "berths": [
+            {
+              "id": "berth.den.berth-1",
+              "name": "Berth 1",
+              "kind": "hangar",
+              "classes": [
+                "S",
+                "M"
+              ],
+              "x": -114,
+              "y": 172,
+              "heading": 0,
+              "mouthX": -114,
+              "mouthY": 282,
+              "captureRadius": 26
+            },
+            {
+              "id": "berth.den.berth-2",
+              "name": "Berth 2",
+              "kind": "hangar",
+              "classes": [
+                "S",
+                "M"
+              ],
+              "x": -38,
+              "y": 172,
+              "heading": 0,
+              "mouthX": -38,
+              "mouthY": 282,
+              "captureRadius": 26
+            },
+            {
+              "id": "berth.den.berth-3",
+              "name": "Berth 3",
+              "kind": "hangar",
+              "classes": [
+                "S",
+                "M"
+              ],
+              "x": 38,
+              "y": 172,
+              "heading": 0,
+              "mouthX": 38,
+              "mouthY": 282,
+              "captureRadius": 26
+            },
+            {
+              "id": "berth.den.berth-4",
+              "name": "Berth 4",
+              "kind": "hangar",
+              "classes": [
+                "S",
+                "M"
+              ],
+              "x": 114,
+              "y": 172,
+              "heading": 0,
+              "mouthX": 114,
+              "mouthY": 282,
+              "captureRadius": 26
+            },
+            {
+              "id": "berth.den.lookout",
+              "name": "The Lookout",
+              "kind": "bay",
+              "classes": [
+                "H"
+              ],
+              "x": -144,
+              "y": -144,
+              "heading": 2.3562,
+              "mouthX": -247,
+              "mouthY": -247,
+              "captureRadius": 34
+            },
+            {
+              "id": "berth.den.jaws",
+              "name": "The Jaws",
+              "kind": "clamp",
+              "classes": [
+                "C"
+              ],
+              "x": 0,
+              "y": 400,
+              "heading": -1.5708,
+              "mouthX": 0,
+              "mouthY": 516,
+              "captureRadius": 44
+            }
+          ],
+          "fieldLayout": null,
+          "market": {
+            "resource.boarding-charge": {
+              "target": 60,
+              "stock": 80
+            },
+            "resource.tungsten-ore": {
+              "target": 300,
+              "stock": 160
+            },
+            "resource.circuit": {
+              "target": 240,
+              "stock": 10
+            },
+            "resource.power-core": {
+              "target": 120,
+              "stock": 4
+            },
+            "resource.shield-coil": {
+              "target": 100,
+              "stock": 4
+            },
+            "resource.fuel-cell": {
+              "target": 160,
+              "stock": 90
+            }
+          },
+          "moduleShop": [
+            "module.weapon.autocannon-mk1",
+            "module.weapon.autocannon-mk1.heavy",
+            "module.weapon.railgun-mk1",
+            "module.weapon.railgun-mk1.heavy",
+            "module.weapon.missile-rack-mk1",
+            "module.weapon.pulse-laser-mk1",
+            "module.weapon.plasma-lance-mk1",
+            "module.utility.boarding-pod"
+          ],
+          "repairPricePerHull": 4,
+          "hangar": [
+            "hull.ragline.chimera",
+            "hull.ragline.shade",
+            "hull.ragline.jackal"
+          ],
+          "brokerPercent": 35,
+          "faction": "faction.red-wake",
+          "contracts": {
+            "size": 2,
+            "templates": [
+              "contract.template.ore-order",
+              "contract.template.survey"
+            ]
+          }
+        }
+      ],
+      "contacts": [],
+      "fixedAsteroids": [],
+      "claimSites": [],
+      "threat": {
+        "enemies": [
+          "enemy.scavenger.gnat"
+        ],
+        "firstDelaySeconds": 360,
+        "intervalSeconds": 600,
+        "safeRadius": 700,
+        "spawnDistance": 300
+      },
+      "field": {
+        "count": 460,
+        "clearRadius": 260,
+        "yieldMin": 28,
+        "yieldMax": 68,
+        "resources": [
+          {
+            "resource": "resource.tungsten-ore",
+            "weight": 3
+          },
+          {
+            "resource": "resource.ferrite-ore",
+            "weight": 2
+          },
+          {
+            "resource": "resource.carbon-ore",
+            "weight": 2
+          }
+        ],
+        "clusters": [
+          {
+            "id": "cluster.den.hammer-scree",
+            "name": "Hammer scree",
+            "x": -2400,
+            "y": -1600,
+            "radius": 900,
+            "count": 72,
+            "yieldPercent": 140,
+            "resources": [
+              {
+                "resource": "resource.tungsten-ore",
+                "weight": 3
+              },
+              {
+                "resource": "resource.ferrite-ore",
+                "weight": 1
+              }
+            ]
+          }
+        ],
+        "clearings": [
+          {
+            "id": "clearing.den.harbour",
+            "name": "Den harbour",
+            "x": 1200,
+            "y": -400,
+            "radius": 950
+          }
+        ]
+      },
+      "hazards": [
+        {
+          "id": "hazard.den.scrap-burn",
+          "name": "Scrap burn",
+          "kind": "heat",
+          "x": 3400,
+          "y": 2200,
+          "radius": 700,
+          "damagePerSecond": 5
+        }
+      ],
+      "gates": [
+        {
+          "id": "gate.den.siege",
+          "name": "Siege Line Gate",
+          "x": -5000,
+          "y": 2800,
+          "fuel": 0,
+          "to": {
+            "sector": "sector.red-meridian.siege-line",
+            "gate": "gate.siege.den"
+          },
+          "requires": null
+        }
+      ],
+      "landmarks": [
+        {
+          "id": "landmark.den.prize-row",
+          "name": "Prize row",
+          "kind": "wreck",
+          "sprite": "hull.helix.tern",
+          "rotation": 1.6,
+          "x": 600,
+          "y": -2900,
+          "collisionRadius": 0,
+          "description": "The Wake's prize row: captured hulls tied up along the north side. This Helix Tern still has its papers aboard. Salvage what you like; the Wake took what it wanted.",
+          "salvage": {
+            "credits": 600,
+            "cargo": {
+              "resource.circuit": 6,
+              "resource.alloy-plates": 10
+            }
+          }
+        },
+        {
+          "id": "landmark.den.crownbreaker-plate",
+          "name": "Crownbreaker plate",
+          "kind": "ruin",
+          "sprite": "asteroid.tungsten.large-b",
+          "rotation": 0.4,
+          "x": 2700,
+          "y": -1700,
+          "collisionRadius": 0,
+          "description": "A bow plate from Kade's Leviathan, the Crownbreaker, cut free after Ore Crown and hung where every captain coming in can see it. Nobody in the Den mentions it. Everyone looks.",
+          "salvage": null
+        }
+      ]
+    },
+    {
+      "id": "sector.red-meridian.forge-graveyard",
+      "name": "Forge Graveyard",
+      "system": "system.red-meridian",
+      "background": "background.red-meridian.forge-graveyard",
+      "seed": 13301,
+      "halfWidth": 7200,
+      "halfHeight": 4400,
+      "edge": {
+        "depth": 400,
+        "opensWith": null
+      },
+      "start": {
+        "x": -5800,
+        "y": -2600
+      },
+      "miningRange": 70,
+      "description": "Where Red Meridian left the ships it never finished: four capitals in their cradles, an old Union gun range with its target hulks, and a reactor at the centre that has not been cold in years.",
+      "resourcesNote": "Heavy tungsten on the shelf, ferrite and copper elsewhere. No station: haul it out, or stake the shelf and smelt it here.",
+      "threatNote": "Moderate: scavenger gnats, Red Wake runners, and a breaker that thinks the capitals are its own.",
+      "stations": [],
+      "contacts": [],
+      "fixedAsteroids": [],
+      "claimSites": [
+        {
+          "id": "site.red-meridian.forge-shelf",
+          "name": "Tungsten shelf",
+          "claimedName": "Forge Shelf",
+          "sprite": "asteroid.forge.claim",
+          "x": 3400,
+          "y": 2600,
+          "collisionRadius": 62,
+          "manageRadius": 160,
+          "baseStorage": 100,
+          "starterGrants": {},
+          "sockets": [
+            {
+              "x": -34,
+              "y": -34
+            },
+            {
+              "x": 0,
+              "y": -48
+            },
+            {
+              "x": 34,
+              "y": -32
+            },
+            {
+              "x": 48,
+              "y": 2
+            },
+            {
+              "x": 32,
+              "y": 36
+            },
+            {
+              "x": -2,
+              "y": 48
+            },
+            {
+              "x": -36,
+              "y": 32
+            },
+            {
+              "x": -48,
+              "y": -2
+            }
+          ],
+          "requires": {
+            "flag": "deed.forge-shelf",
+            "lockedText": "The Charter Ring holds this shelf for a pledged captain (chapter 7.1)"
+          }
+        }
+      ],
+      "threat": {
+        "enemies": [
+          "enemy.scavenger.gnat",
+          "enemy.red-wake.breaker",
+          "enemy.red-wake.runner"
+        ],
+        "firstDelaySeconds": 240,
+        "intervalSeconds": 420,
+        "safeRadius": 320,
+        "spawnDistance": 300
+      },
+      "field": {
+        "count": 640,
+        "clearRadius": 260,
+        "yieldMin": 30,
+        "yieldMax": 72,
+        "resources": [
+          {
+            "resource": "resource.tungsten-ore",
+            "weight": 4
+          },
+          {
+            "resource": "resource.ferrite-ore",
+            "weight": 2
+          },
+          {
+            "resource": "resource.copper-ore",
+            "weight": 2
+          }
+        ],
+        "clusters": [
+          {
+            "id": "cluster.graveyard.tungsten-shelf",
+            "name": "Tungsten shelf",
+            "x": 3400,
+            "y": 2600,
+            "radius": 900,
+            "count": 80,
+            "yieldPercent": 150,
+            "resources": [
+              {
+                "resource": "resource.tungsten-ore",
+                "weight": 4
+              },
+              {
+                "resource": "resource.ferrite-ore",
+                "weight": 1
+              }
+            ]
+          }
+        ],
+        "clearings": []
+      },
+      "hazards": [
+        {
+          "id": "hazard.graveyard.reactor-bloom",
+          "name": "Reactor bloom",
+          "kind": "heat",
+          "x": 2600,
+          "y": -2200,
+          "radius": 1100,
+          "damagePerSecond": 8
+        }
+      ],
+      "gates": [
+        {
+          "id": "gate.graveyard.siege",
+          "name": "Siege Line Gate",
+          "x": -6400,
+          "y": -3000,
+          "fuel": 0,
+          "to": {
+            "sector": "sector.red-meridian.siege-line",
+            "gate": "gate.siege.graveyard"
+          },
+          "requires": null
+        }
+      ],
+      "landmarks": [
+        {
+          "id": "landmark.graveyard.unfinished-promise",
+          "name": "Unfinished Promise",
+          "kind": "wreck",
+          "sprite": "hull.union.forge-ark",
+          "rotation": 0.6,
+          "x": -3400,
+          "y": 1600,
+          "collisionRadius": 0,
+          "description": "A Union Forge Ark left half plated in its cradle when the money ran out. The keel is sound. Tow it to the Charter Ring and Ivo will finish what the Union started.",
+          "salvage": null,
+          "recover": {
+            "hull": "hull.union.forge-ark",
+            "conditionPermille": 450,
+            "station": "station.red-meridian.charter-ring",
+            "credits": 4000
+          }
+        },
+        {
+          "id": "landmark.graveyard.final-word",
+          "name": "Final Word",
+          "kind": "wreck",
+          "sprite": "hull.helix.leviathan",
+          "rotation": 5.5,
+          "x": -500,
+          "y": -2600,
+          "collisionRadius": 0,
+          "description": "A Helix Leviathan laid down as a flagship and never named. The yard painted Final Word on its bow as a joke about the budget. The joke stuck. So did the Leviathan.",
+          "salvage": null,
+          "recover": {
+            "hull": "hull.helix.leviathan",
+            "conditionPermille": 450,
+            "station": "station.red-meridian.charter-ring",
+            "credits": 4000
+          }
+        },
+        {
+          "id": "landmark.graveyard.long-memory",
+          "name": "Long Memory",
+          "kind": "wreck",
+          "sprite": "hull.tessel.mothership",
+          "rotation": 2.3,
+          "x": 900,
+          "y": 2700,
+          "collisionRadius": 0,
+          "description": "A Tessel mothership, its archive racks fitted and empty. Tessel builders leave the racks bare until a crew moves in, so the ship can learn them first. Nobody moved in.",
+          "salvage": null,
+          "recover": {
+            "hull": "hull.tessel.mothership",
+            "conditionPermille": 450,
+            "station": "station.red-meridian.charter-ring",
+            "credits": 4000
+          }
+        },
+        {
+          "id": "landmark.graveyard.open-hand",
+          "name": "Open Hand",
+          "kind": "wreck",
+          "sprite": "hull.union.worldbreaker",
+          "rotation": 4.0,
+          "x": 5400,
+          "y": 300,
+          "collisionRadius": 0,
+          "description": "A Union Worldbreaker frame, the largest thing ever started in Red Meridian. Its bow is open where the main gun was meant to go. From the side it looks like a hand held out.",
+          "salvage": null,
+          "recover": {
+            "hull": "hull.union.worldbreaker",
+            "conditionPermille": 450,
+            "station": "station.red-meridian.charter-ring",
+            "credits": 4000
+          }
+        },
+        {
+          "id": "landmark.graveyard.range-hulk",
+          "name": "Range hulk",
+          "kind": "wreck",
+          "sprite": "hull.union.titan",
+          "rotation": 1.1,
+          "x": -1700,
+          "y": -700,
+          "collisionRadius": 0,
+          "description": "A Titan the old Union gun range used as a target. It is more hole than hull, but the armour tiles that held are good, and its tungsten ballast is all there.",
+          "salvage": {
+            "credits": 0,
+            "cargo": {
+              "resource.armour-tile": 6,
+              "resource.tungsten-ore": 20
+            }
+          }
         }
       ]
     }

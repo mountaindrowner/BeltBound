@@ -1,0 +1,110 @@
+{
+  "id": "station.lantern-pod",
+  "assetVersion": 1,
+  "kind": "station",
+  "approval": "candidate",
+  "description": "A Charter Ring lifepod adrift on Lantern Row (M8-WORLD-RED): an ochre capsule nose north with a white hatch ring, a stubby steel thruster aft and its red lantern lit on a post at the nose. Drawn by tools/art/red-meridian-structures.ts (M8-WORLD-RED).",
+  "forward": "north",
+  "manufacturer": "klykk-mutual",
+  "atlasPage": 1,
+  "species": "klykk",
+  "size": [
+    14,
+    23
+  ],
+  "pivot": [
+    7,
+    11
+  ],
+  "mirror": false,
+  "outline": {
+    "ramp": "space-navy",
+    "tone": 0
+  },
+  "magitech": {
+    "magic": "violet",
+    "glint": false,
+    "clasp": "klykk-brass",
+    "note": "A Charter Ring lifepod: a humstone in the hatch keeps the lantern lit when the cells are flat.",
+    "features": [
+      {
+        "kind": "glass",
+        "rect": [
+          5,
+          10,
+          2,
+          2
+        ],
+        "from": "industrial-ochre"
+      }
+    ]
+  },
+  "legend": {
+    "A": {
+      "ramp": "hazard-red",
+      "tone": 4,
+      "shade": "flat"
+    },
+    "B": {
+      "ramp": "hazard-red",
+      "tone": 3,
+      "shade": "flat"
+    },
+    "C": {
+      "ramp": "steel",
+      "tone": 2,
+      "shade": "flat"
+    },
+    "D": {
+      "ramp": "industrial-ochre",
+      "tone": 4,
+      "shade": "flat"
+    },
+    "E": {
+      "ramp": "industrial-ochre",
+      "tone": 3,
+      "shade": "flat"
+    },
+    "F": {
+      "ramp": "industrial-ochre",
+      "tone": 2,
+      "shade": "flat"
+    },
+    "G": {
+      "ramp": "vela-alloy",
+      "tone": 3,
+      "shade": "flat"
+    },
+    "H": {
+      "ramp": "industrial-ochre",
+      "tone": 1,
+      "shade": "flat"
+    }
+  },
+  "rows": [
+    "..............",
+    "......AB......",
+    "......BB......",
+    "......CC......",
+    "....DDEEEF....",
+    "...DDDEEEFF...",
+    "..DDDDEEEFFF..",
+    "..DDDDEEEFFF..",
+    "..DDDEEEFFFF..",
+    ".DDDGGGGGGFFH.",
+    ".DDDGEEFFGFHH.",
+    ".EEEGEEFFGHHH.",
+    ".EEEGEFFFGGHH.",
+    ".EEEGFFFFGHHH.",
+    ".EEEGGGGGGHHH.",
+    "..FFFFFGHHHH..",
+    "..FFFFFHHHHH..",
+    "..FFFFHHHHHH..",
+    "...FFFHHHHH...",
+    "....FHHHHH....",
+    ".....CCCC.....",
+    ".....CCCC.....",
+    ".............."
+  ],
+  "anchors": []
+}

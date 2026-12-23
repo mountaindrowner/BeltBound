@@ -1,0 +1,111 @@
+{
+  "id": "station.siege-relay-drive",
+  "assetVersion": 1,
+  "kind": "station",
+  "approval": "candidate",
+  "description": "The relay's log drive (M8-WORLD-RED), thrown clear when Line Relay Ninety was last hit: a ribbed gunmetal case with a steel carry handle, an amber status eye, a hazard band and a cut cable trailing south. Drawn by tools/art/red-meridian-structures.ts (M8-WORLD-RED).",
+  "forward": "north",
+  "manufacturer": "union-works",
+  "atlasPage": 1,
+  "size": [
+    18,
+    20
+  ],
+  "pivot": [
+    9,
+    10
+  ],
+  "mirror": false,
+  "outline": {
+    "ramp": "space-navy",
+    "tone": 0
+  },
+  "magitech": {
+    "magic": "violet",
+    "glint": true,
+    "clasp": "steel",
+    "note": "The log drive: a humstone memory cell under its lid keeps the log through a hit.",
+    "features": [
+      {
+        "kind": "glass",
+        "rect": [
+          3,
+          5,
+          2,
+          2
+        ],
+        "from": "helix-gunmetal"
+      }
+    ]
+  },
+  "legend": {
+    "A": {
+      "ramp": "steel",
+      "tone": 2,
+      "shade": "flat"
+    },
+    "B": {
+      "ramp": "space-navy",
+      "tone": 0,
+      "shade": "flat"
+    },
+    "C": {
+      "ramp": "helix-gunmetal",
+      "tone": 3,
+      "shade": "flat"
+    },
+    "D": {
+      "ramp": "helix-gunmetal",
+      "tone": 1,
+      "shade": "flat"
+    },
+    "E": {
+      "ramp": "helix-gunmetal",
+      "tone": 2,
+      "shade": "flat"
+    },
+    "F": {
+      "ramp": "industrial-ochre",
+      "tone": 4,
+      "shade": "flat"
+    },
+    "G": {
+      "ramp": "industrial-ochre",
+      "tone": 3,
+      "shade": "flat"
+    },
+    "H": {
+      "ramp": "space-navy",
+      "tone": 1,
+      "shade": "flat"
+    },
+    "I": {
+      "ramp": "ragline-rust",
+      "tone": 2,
+      "shade": "flat"
+    }
+  },
+  "rows": [
+    "..................",
+    ".....AAAAAAAA.....",
+    ".....ABBBBBBA.....",
+    ".....AAAAAAAA.....",
+    ".CCCCCCCCCCCCCCCD.",
+    ".CEEEEDEEEEDEEEED.",
+    ".CEEEEDEEEEDEFEED.",
+    ".CEEEEDEEEEDEGEED.",
+    ".CEEEEDEEEEDEEEED.",
+    ".CDDDDDDDDDDDDDDD.",
+    ".CEEEEDEEEEDEEEED.",
+    ".CEEEEDEEEEDEEEED.",
+    ".CHHGGGHHHGGGHHHD.",
+    ".CHHGGHHHGGGHHHGD.",
+    ".CDDDDDDDDDDDDDDD.",
+    "........I.........",
+    "........I.........",
+    ".........I........",
+    ".........I........",
+    ".................."
+  ],
+  "anchors": []
+}

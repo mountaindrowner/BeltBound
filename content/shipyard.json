@@ -3,7 +3,8 @@
   "classes": {
     "S": { "materials": { "resource.ferrite-plates": 30, "resource.glass": 12, "resource.copper-wire": 8, "resource.circuit": 6, "resource.power-core": 2 }, "credits": 700, "seconds": 60 },
     "M": { "materials": { "resource.alloy-plates": 45, "resource.carbon-composite": 20, "resource.circuit": 12, "resource.power-core": 4, "resource.shield-coil": 3 }, "credits": 3500, "seconds": 120 },
-    "H": { "materials": { "resource.alloy-plates": 114, "resource.carbon-composite": 30, "resource.circuit": 24, "resource.power-core": 8, "resource.shield-coil": 8 }, "credits": 10000, "seconds": 240 }
+    "H": { "materials": { "resource.alloy-plates": 114, "resource.carbon-composite": 30, "resource.circuit": 24, "resource.power-core": 8, "resource.shield-coil": 8 }, "credits": 10000, "seconds": 240 },
+    "C": { "materials": { "resource.alloy-plates": 220, "resource.carbon-composite": 70, "resource.circuit": 50, "resource.power-core": 20, "resource.shield-coil": 16, "resource.armour-tile": 40 }, "credits": 35000, "seconds": 360 }
   },
   "plans": [
     { "id": "plan.hull.union.kestrel", "hull": "hull.union.kestrel", "requires": { "flag": "licence.shipyard", "lockedText": "Light hull plans need the shipyard licence" } },
@@ -24,7 +25,12 @@
     { "id": "plan.hull.helix.tern", "hull": "hull.helix.tern", "extra": { "resource.shield-coil": 2, "resource.circuit": 2 }, "requires": { "flag": "helix.permit", "lockedText": "Helix plans need a Helix trade permit" } },
     { "id": "plan.hull.klykk.vow", "hull": "hull.klykk.vow", "extra": { "resource.alloy-plates": 4, "resource.circuit": 2 } },
     { "id": "plan.hull.union.hammerhead", "hull": "hull.union.hammerhead", "extra": { "resource.carbon-composite": 8 }, "requires": { "flag": "unlock.heavy-hulls", "lockedText": "Heavy hull plans open at the end of chapter 5" } },
-    { "id": "plan.hull.pelagi.manta", "hull": "hull.pelagi.manta", "extra": { "resource.adaptive-plate": 4 }, "requires": { "flag": "blueprint.plan.hull.pelagi.manta", "lockedText": "The Manta's blueprint comes with chapter 6 (The Glassmother)" } }
+    { "id": "plan.hull.pelagi.manta", "hull": "hull.pelagi.manta", "extra": { "resource.adaptive-plate": 4 }, "requires": { "flag": "blueprint.plan.hull.pelagi.manta", "lockedText": "The Manta's blueprint comes with chapter 6 (The Glassmother)" } },
+    { "id": "plan.hull.union.forge-ark", "hull": "hull.union.forge-ark", "requires": { "flag": "blueprint.plan.hull.union.forge-ark", "lockedText": "Needs the Forge Ark plan (Ivo's capital, chapter 7.2)" } },
+    { "id": "plan.hull.helix.leviathan", "hull": "hull.helix.leviathan", "requires": { "flag": "blueprint.plan.hull.helix.leviathan", "lockedText": "Needs the Leviathan plan (Ivo's capital, chapter 7.2)" } },
+    { "id": "plan.hull.tessel.mothership", "hull": "hull.tessel.mothership", "requires": { "flag": "blueprint.plan.hull.tessel.mothership", "lockedText": "Needs the Mothership plan (Ivo's capital, chapter 7.2)" } },
+    { "id": "plan.hull.union.worldbreaker", "hull": "hull.union.worldbreaker", "requires": { "flag": "blueprint.plan.hull.union.worldbreaker", "lockedText": "Needs the Worldbreaker plan (Ivo's capital, chapter 7.2)" } },
+    { "id": "plan.hull.meridian.meridian-one", "hull": "hull.meridian.meridian-one", "extra": { "resource.relic-core": 7 }, "requires": { "flag": "blueprint.plan.hull.meridian.meridian-one", "lockedText": "Needs the Meridian One plan (the end of the siege, chapter 7)" } }
   ],
   "restoration": {
     "belowPermille": 600,

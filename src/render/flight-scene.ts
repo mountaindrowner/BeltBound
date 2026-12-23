@@ -3002,7 +3002,7 @@ export class FlightScene extends Phaser.Scene {
     const { game } = this.deps;
     const marks = nacreMarks(game.content, game.state);
     for (const s of marks.seals) {
-      const want = s.open ? 'station.meridian.vault-seal.open' : 'station.meridian.vault-seal';
+      const want = s.sprite;
       let img = this.nacreSprites.get(s.vault);
       if (!img && this.deps.registry.sprites[want]) {
         img = this.add.image(Math.round(s.x), Math.round(s.y), 'sprites', want);
@@ -3011,8 +3011,8 @@ export class FlightScene extends Phaser.Scene {
       if (img && img.frame.name !== want && this.deps.registry.sprites[want]) img.setFrame(want);
     }
     for (const c of marks.consoles) {
-      if (this.nacreSprites.has(c.id) || !this.deps.registry.sprites['station.meridian.vault-console']) continue;
-      this.nacreSprites.set(c.id, this.add.image(Math.round(c.x), Math.round(c.y), 'sprites', 'station.meridian.vault-console'));
+      if (this.nacreSprites.has(c.id) || !this.deps.registry.sprites[c.sprite]) continue;
+      this.nacreSprites.set(c.id, this.add.image(Math.round(c.x), Math.round(c.y), 'sprites', c.sprite));
     }
     for (const c of marks.consoles) this.nacreSprites.get(c.id)?.setTint(c.lit ? 0xffffff : 0x8d94a0);
     // Calmed on an earlier visit (or before a reload): she rests at her post.

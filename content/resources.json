@@ -31,6 +31,10 @@
     {"id": "resource.adaptive-plate", "name": "Adaptive plates", "referencePrice": 215, "hardnessPermille": 1000, "protected": false, "asteroidSprite": "asteroid.carbon", "kind": "processed"},
     {"id": "resource.relic-core", "name": "Relic core", "referencePrice": 950, "hardnessPermille": 1000, "protected": false, "asteroidSprite": "asteroid.quartz", "kind": "processed"},
     {"id": "resource.research-sample", "name": "Research samples", "referencePrice": 160, "hardnessPermille": 1000, "protected": false, "asteroidSprite": "asteroid.carbon", "kind": "processed"},
-    {"id": "resource.farwatch-probe", "name": "Reef probe", "referencePrice": 1, "hardnessPermille": 1000, "protected": true, "asteroidSprite": "asteroid.ferrite", "kind": "processed"}
+    {"id": "resource.farwatch-probe", "name": "Reef probe", "referencePrice": 1, "hardnessPermille": 1000, "protected": true, "asteroidSprite": "asteroid.ferrite", "kind": "processed"},
+    {"id": "resource.tungsten-ore", "name": "Tungsten ore", "referencePrice": 70, "hardnessPermille": 550, "protected": false, "kind": "raw", "asteroidSprite": "asteroid.tungsten"},
+    {"id": "resource.armour-tile", "name": "Armour tiles", "referencePrice": 145, "hardnessPermille": 1000, "protected": false, "kind": "processed", "asteroidSprite": "asteroid.tungsten"},
+    {"id": "resource.capital-section", "name": "Capital sections", "referencePrice": 1100, "hardnessPermille": 1000, "protected": false, "kind": "processed", "asteroidSprite": "asteroid.ferrite"},
+    {"id": "resource.lantern-pod", "name": "Lantern Row lifepod", "referencePrice": 1, "hardnessPermille": 1000, "protected": true, "kind": "processed", "asteroidSprite": "asteroid.ferrite"}
   ]
 }

@@ -58,6 +58,8 @@ const asteroidFileSchema = z.strictObject({
       lode: z.number().int().min(0).max(6).optional(),
       ramp: z.string(),
       fleckRamp: z.string(),
+      /** The atlas page (M8-WORLD-RED: page 0 is full; later rocks go on page 1). Its forms and rich versions share it. */
+      atlasPage: z.number().int().min(0).max(3).optional(),
     }),
   ),
   /**
@@ -311,8 +313,10 @@ export function buildArt(): ArtBuild {
     add(composeLoadout(l, recipes, palette), parts.every((p) => p.approval === 'approved') ? 'approved' : 'candidate');
   }
   const rockRamps = new Map<string, string>();
+  const rockPages = new Map<string, number>();
   for (const spec of expandAsteroidLooks(asteroidFile, errors)) {
     rockRamps.set(spec.id, spec.ramp);
+    if (spec.atlasPage !== undefined) rockPages.set(spec.id, spec.atlasPage);
     add({ id: spec.id, raster: generateAsteroid(spec, palette), pivot: [spec.size / 2, spec.size / 2], anchors: [] }, asteroidFile.approval);
   }
   const pixellabSprites = addBespokeCreatures(errors, sprites);
@@ -329,7 +333,7 @@ export function buildArt(): ArtBuild {
   // Atlas pages (M7-STATION-05): the first page was nearly full (2025 of 2048 rows), so a recipe may put its sprite on a
   // later page (`atlasPage`). Page 0 is every sprite without one, packed exactly as before, so `sprites.png`, its light
   // data and its frames do not move; page n is `sprites-n.png` with its own light data and frame data laid out alike.
-  const pageOf = (id: string): number => recipes.get(id)?.atlasPage ?? 0;
+  const pageOf = (id: string): number => recipes.get(id)?.atlasPage ?? rockPages.get(id) ?? 0;
   const grouped = groupAtlasPages([...sprites.values()], (s) => pageOf(s.id));
   errors.push(...grouped.errors);
   const pageIds = grouped.pages.map((list) => list.map((s) => s.id));

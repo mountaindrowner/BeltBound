@@ -238,12 +238,33 @@
         "y": 0.22
       },
       "description": "Red Wake territory: heavy fleets, siege lines and a forge graveyard.",
-      "sectors": [],
+      "sectors": [
+        {
+          "sector": "sector.red-meridian.siege-line",
+          "orbit": 0.44,
+          "angle": 2.6
+        },
+        {
+          "sector": "sector.red-meridian.red-wake-den",
+          "orbit": 0.66,
+          "angle": -2.2
+        },
+        {
+          "sector": "sector.red-meridian.forge-graveyard",
+          "orbit": 0.86,
+          "angle": 0.4
+        }
+      ],
       "zones": [
         "Red Wake Den",
         "Siege Line",
         "Forge Graveyard"
-      ]
+      ],
+      "core": {
+        "resource": "resource.tungsten-ore",
+        "min": 4,
+        "max": 8
+      }
     },
     {
       "id": "system.terminus",

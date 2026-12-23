@@ -1,0 +1,110 @@
+{
+  "id": "building.union.command-center",
+  "assetVersion": 1,
+  "kind": "building",
+  "approval": "candidate",
+  "description": "Union Works command center (M8-WORLD-RED): an octagonal command deck in ochre plate round a steel bridge, a teal window band and two white status lamps over the plot table, a tall comms mast on the north rim and two short aerials, a hazard-striped skirt. A humstone cell sits under the plot table. Drawn by hand as a recipe grid.",
+  "forward": "north",
+  "manufacturer": "union-works",
+  "species": "human",
+  "atlasPage": 1,
+  "size": [
+    22,
+    16
+  ],
+  "pivot": [
+    11,
+    8
+  ],
+  "mirror": false,
+  "outline": {
+    "ramp": "space-navy",
+    "tone": 0
+  },
+  "magitech": {
+    "magic": "violet",
+    "glint": true,
+    "clasp": "steel",
+    "note": "The plot table is lit by a humstone cell that keeps every ship's mark true at range.",
+    "features": [
+      {
+        "kind": "cell",
+        "at": [
+          10,
+          9
+        ],
+        "size": [
+          2,
+          2
+        ],
+        "clamps": false
+      }
+    ]
+  },
+  "legend": {
+    "S": {
+      "ramp": "steel",
+      "tone": 2,
+      "shade": "auto"
+    },
+    "s": {
+      "ramp": "steel",
+      "tone": 1,
+      "shade": "flat"
+    },
+    "D": {
+      "ramp": "steel",
+      "tone": 0,
+      "shade": "flat"
+    },
+    "W": {
+      "ramp": "steel",
+      "tone": 3,
+      "shade": "flat"
+    },
+    "O": {
+      "ramp": "industrial-ochre",
+      "tone": 2,
+      "shade": "auto"
+    },
+    "Y": {
+      "ramp": "industrial-ochre",
+      "tone": 3,
+      "shade": "flat"
+    },
+    "R": {
+      "ramp": "hazard-red",
+      "tone": 2,
+      "shade": "flat"
+    },
+    "T": {
+      "ramp": "coolant-teal",
+      "tone": 3,
+      "shade": "flat"
+    },
+    "B": {
+      "ramp": "vela-alloy",
+      "tone": 4,
+      "shade": "flat"
+    }
+  },
+  "rows": [
+    "......................",
+    "..........WW..........",
+    "..........SD..........",
+    "...SW.....SD.....SW...",
+    "...SD..OOOOOOOO..SD...",
+    "...SD.OOYYYYYYOO.SD...",
+    "...SSOOSSSSSSSSOOSS...",
+    "...OOSSSTTTTTTSSSOO...",
+    "..OOSSTTBSSSSBTTSSOO..",
+    "..OOSSTSSSDDSSSTSSOO..",
+    "..OOSSSSSSDDSSSSSSOO..",
+    "...OOSSSSSSSSSSSSOO...",
+    "...SSSSSSSSSSSSSSSS...",
+    "...SRYRYRYRYRYRYRYS...",
+    "...DssssssssssssssD...",
+    "......................"
+  ],
+  "anchors": []
+}

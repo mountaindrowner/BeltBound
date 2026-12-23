@@ -187,10 +187,10 @@ export function organismAction(content: Content, state: GameState, enemy: EnemyS
 export interface NacreMarks {
   /** Nodules on the boss fighting now: where, read or not, ringing now. */
   readonly nodules: readonly { readonly id: string; readonly x: number; readonly y: number; readonly known: boolean; readonly ringing: boolean }[];
-  /** Vault consoles here: lit, their place if known (0 = unknown), within reach. */
-  readonly consoles: readonly { readonly id: string; readonly x: number; readonly y: number; readonly lit: boolean; readonly place: number; readonly reach: number; readonly inReach: boolean }[];
-  /** Vault seals here: shut (solid) or open. */
-  readonly seals: readonly { readonly vault: string; readonly x: number; readonly y: number; readonly radius: number; readonly open: boolean }[];
+  /** Vault consoles here: their sprite, lit, their place if known (0 = unknown), within reach. */
+  readonly consoles: readonly { readonly id: string; readonly sprite: string; readonly x: number; readonly y: number; readonly lit: boolean; readonly place: number; readonly reach: number; readonly inReach: boolean }[];
+  /** Vault seals here: the sprite it shows now, shut (solid) or open. */
+  readonly seals: readonly { readonly vault: string; readonly sprite: string; readonly x: number; readonly y: number; readonly radius: number; readonly open: boolean }[];
   /** Beacons knocked out in the arena of the boss fighting now (drawn dark at their places). */
   readonly darkBeacons: readonly { readonly x: number; readonly y: number }[];
   /** Agitation from standing beacons, permille over 1000 (0 = none), for a shimmer on the boss. */
@@ -204,9 +204,9 @@ export function nacreMarks(content: Content, state: GameState): NacreMarks {
   const def = boss === null ? null : content.enemies.get(boss.def)!;
   const nodules = boss === null ? [] : nodulesHere(content, state).map((n) => ({ ...n, ringing: noduleResonance(content, state, n.id)?.ringing === true }));
   const consoles = vaultsIn(content, state).flatMap(({ def: v, vault }) =>
-    v.consoles.map((c) => ({ id: `${v.id}.console.${c.id}`, x: c.x, y: c.y, lit: vault.lit.includes(c.id), place: state.flags[`revealed.${v.id}.${c.id}`] === true ? v.sequence.indexOf(c.id) + 1 : 0, reach: v.reach, inReach: Math.hypot(state.ship.x - c.x, state.ship.y - c.y) <= v.reach })),
+    v.consoles.map((c) => ({ id: `${v.id}.console.${c.id}`, sprite: v.look.console, x: c.x, y: c.y, lit: vault.lit.includes(c.id), place: state.flags[`revealed.${v.id}.${c.id}`] === true ? v.sequence.indexOf(c.id) + 1 : 0, reach: v.reach, inReach: Math.hypot(state.ship.x - c.x, state.ship.y - c.y) <= v.reach })),
   );
-  const seals = vaultsIn(content, state).map(({ def: v, vault }) => ({ vault: v.id, x: v.door.x, y: v.door.y, radius: v.door.radius, open: vault.status === 'open' }));
+  const seals = vaultsIn(content, state).map(({ def: v, vault }) => ({ vault: v.id, sprite: vault.status === 'open' ? v.look.sealOpen : v.look.seal, x: v.door.x, y: v.door.y, radius: v.door.radius, open: vault.status === 'open' }));
   const darkBeacons: { x: number; y: number }[] = [];
   if (boss !== null && def?.pacify && boss.encounter !== null) {
     const post = state.encounter.scripted.find((e) => e.id === boss.encounter);

@@ -1,0 +1,57 @@
+{
+  "id": "station.red-meridian.den.jaw",
+  "assetVersion": 1,
+  "kind": "station",
+  "approval": "candidate",
+  "description": "A Den berth's jaw (M8-WORLD-RED): a rust crossbar with two hooked teeth and a red lock eye, facing north; its steel ram is drawn live from the mount. Pivot at the ram's end. Drawn by tools/art/den-port.ts (M8-WORLD-RED); moves in src/render/station-life.ts.",
+  "forward": "north",
+  "manufacturer": "red-wake",
+  "atlasPage": 1,
+  "size": [
+    13,
+    9
+  ],
+  "pivot": [
+    6,
+    8
+  ],
+  "mirror": false,
+  "outline": {
+    "ramp": "space-navy",
+    "tone": 0
+  },
+  "legend": {
+    "A": {
+      "ramp": "ragline-rust",
+      "tone": 3,
+      "shade": "flat"
+    },
+    "B": {
+      "ramp": "ragline-rust",
+      "tone": 1,
+      "shade": "flat"
+    },
+    "C": {
+      "ramp": "ragline-rust",
+      "tone": 2,
+      "shade": "flat"
+    },
+    "D": {
+      "ramp": "hazard-red",
+      "tone": 3,
+      "shade": "flat"
+    }
+  },
+  "rows": [
+    ".............",
+    ".ABA.....AAB.",
+    ".AB.......AB.",
+    ".AB.......AB.",
+    ".AAAAAAAAAAB.",
+    ".ACCCCCCCCCB.",
+    ".ACCCCDCCCCB.",
+    ".ABBBBBBBBBB.",
+    "............."
+  ],
+  "anchors": []
+}

@@ -268,6 +268,27 @@
         "flag": "blueprint.plan.building.advanced-lab",
         "lockedText": "Needs the advanced lab plan (Dr. Quill's reward for chapter 6.1)"
       }
+    },
+    {
+      "id": "building.industry.command-center",
+      "name": "Command centre",
+      "sprite": "building.union.command-center",
+      "cost": {
+        "credits": 15000,
+        "materials": {
+          "resource.alloy-plates": 40,
+          "resource.power-core": 6
+        }
+      },
+      "power": -15,
+      "storage": 0,
+      "machine": null,
+      "drones": 0,
+      "description": "A command deck round a plot table, with a long-range mast: where a fleet is run from the claim. Draws 15 power.",
+      "requires": {
+        "flag": "blueprint.plan.building.command-center",
+        "lockedText": "Needs the command centre plan (the Charter Ring's pledge, chapter 7.1)"
+      }
     }
   ]
 }
