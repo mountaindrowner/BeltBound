@@ -140,6 +140,44 @@ export const CINDER_CLUE = {
   pipDelayMs: 5600,
 } as const;
 /**
+ * Clue M6 (M7-WORLD-08; narrative/passes/2026-12-23-world-08-words.md, CANON_LEDGER §3): chapter 6, in three parts, each
+ * riding a stage every route of its mission completes exactly once, so it is told once a save and no optional scene
+ * (Tuesday, the sled, the sigil, the sentries, the Reliquary scan, 6.4) carries any of it.
+ * - `glass`: PIP, as the Glassmother's stage closes on the hunt or the calm route, the same words on both: she stopped
+ *   when the ship crossed into her nest and rang one note at the core's pitch. What she recognised stays open.
+ * - `heart`: PIP, as the Heart is reached: under the chart, a register of settlement projects and one candidate world,
+ *   unnamed and without coordinates.
+ * - `quill`: Dr. Quill, as her research clearance closes Silent Vault: she revises her own theory (the ringing was pain
+ *   and nothing else) on Farwatch's buoys, the old line kept beside the new. It repeats the Glassmother's evidence from
+ *   the Lab's own instruments, so a save that never heard `glass` (loaded past 6.2) still has it: the fallback.
+ * PIP's two lines are voiced (`pipnews.nacre-glass`, `pipnews.nacre-heart`); Quill's is text, like Tikk's in M2
+ * (CANON_LEDGER C8). Nothing follows from any of it: no flag, no reward, no mechanic; all three go into the saved log.
+ */
+export const NACRE_CLUE = {
+  glass: {
+    mission: 'mission.ch6.glassmother',
+    stage: 'glassmother',
+    text: "The Cradle is quiet. Logged.\nOne thing. When we crossed into her nest, she stopped ringing. One second. Every limb still.\nThen one note, at our core's [[HUMSTONE]] pitch. Ours exactly.\nI have been through the probe's recording. She never pauses on it. That note is nowhere on it.\nI logged it as a greeting. Then I deleted that, and logged it as a note.",
+    short: 'PIP: one note, ours · logged',
+    delayMs: 8600,
+  },
+  heart: {
+    mission: 'mission.ch6.silent-vault',
+    stage: 'heart',
+    text: 'Still copying the Heart. Under the chart, there is a register.\nSettlement projects. A long list, numbered, every line filled in.\nExcept one. It says candidate world… and stops. No name. No coordinates.\nRoom left after it for the answer.\nI have copied the room as well. It seemed rude not to.',
+    short: 'PIP: a candidate world · logged',
+    delayMs: 4200,
+  },
+  quill: {
+    mission: 'mission.ch6.silent-vault',
+    stage: 'clearance',
+    speaker: 'Quill',
+    text: "One more entry, captain, before you go.\nI catalogued her ringing as pain. The beacons, and nothing else. Our buoys in the Nursery disagree.\nWhen your ship crossed into the Cradle, she stopped. Then one note, at your core's pitch. PIP's log has the same second.\nPain does not pause to answer. So: revised. The old line stays in the catalogue, struck through, beside the new one.\nThe new one says: unknown.",
+    short: 'Quill: a theory revised · logged',
+    delayMs: 9000,
+  },
+} as const;
+/**
  * The Quor chord field (M7-ALIEN-01; narrative/passes/2026-12-07-quor-chord/words.md). PIP the first time the ship sits
  * in a node: the reading, then the reading again where a Quor would put a word. A bell struck is the instruments'
  * plain toast; the seam under the standing node is PIP's.
@@ -426,6 +464,14 @@ export class EventNews {
     // Clue M3 (M7-WORLD-04): after Sorrel's call is announced, once a save (the stage completes once on any route).
     if (events.some((e) => e.type === 'MissionStageCompleted' && e.mission === ARMADA_CLUE.mission && e.stage === ARMADA_CLUE.stage)) {
       out.push({ text: plainText(ARMADA_CLUE.text), category: 'discovery', toast: true, ms: 8000, short: ARMADA_CLUE.short, icon: 'scan', delayMs: ARMADA_CLUE.delayMs, pip: true });
+    }
+    // Clue M6 (M7-WORLD-08): after the mission's own news and calls, once a save (each stage completes once on any route).
+    const stageDone = (p: { readonly mission: string; readonly stage: string }): boolean => events.some((e) => e.type === 'MissionStageCompleted' && e.mission === p.mission && e.stage === p.stage);
+    for (const p of [NACRE_CLUE.glass, NACRE_CLUE.heart]) {
+      if (stageDone(p)) out.push({ text: plainText(p.text), category: 'discovery', toast: true, ms: 8000, short: p.short, icon: 'scan', delayMs: p.delayMs, pip: true });
+    }
+    if (stageDone(NACRE_CLUE.quill)) {
+      out.push({ text: plainText(`${NACRE_CLUE.quill.speaker}: “${NACRE_CLUE.quill.text}”`), category: 'discovery', toast: true, ms: 8000, short: NACRE_CLUE.quill.short, icon: 'talk', delayMs: NACRE_CLUE.quill.delayMs });
     }
     this.before = state;
     return out;

@@ -221,7 +221,8 @@ describe("PIP's voice: every line he says has a clip (M6-VOICE-PIP-01)", () => {
     // ... plus the battle sim's three (M6-SIM-01: the trial fit, a round's end, the first Hardest round).
     // ... plus the Quor chord field's two (M7-ALIEN-01: the first node, the seam), the Hollow-17 clue (M7-WORLD-02) and the Armada clue (M7-WORLD-04).
     // ... plus the Foundry clue (M7-WORLD-03).
-    expect(count('news')).toBe(1 + EDGE_RECALL.length + [...content.randomEncounters.encounters.values()].reduce((n, e) => n + 1 + (e.done === null ? 0 : 1), 0) + 1 + Object.keys(SIM_PIP).length + 1 + 2 + 1 + 1 + 1);
+    // ... plus clue M6's two PIP parts in Nacre (M7-WORLD-08: the Glassmother's note, the Heart's register).
+    expect(count('news')).toBe(1 + EDGE_RECALL.length + [...content.randomEncounters.encounters.values()].reduce((n, e) => n + 1 + (e.done === null ? 0 : 1), 0) + 1 + Object.keys(SIM_PIP).length + 1 + 2 + 1 + 1 + 1 + 2);
     expect(count('tutorial')).toBeGreaterThanOrEqual(content.tutorialSteps.length);
     expect(count('boot')).toBe(6);
     for (const l of lines) expect(l.id).toMatch(/^pip(card|bark|news|boot)\.[a-z0-9-]+$/);

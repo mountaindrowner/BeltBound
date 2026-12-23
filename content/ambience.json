@@ -1107,6 +1107,393 @@
       "weight": 1,
       "cooldownSeconds": 3600,
       "note": "State variant: the marked Jackal taken by boarding or terms (jackal.done; the tow route has its own line)."
+    },
+    {
+      "id": "ambience.farwatch.notice.hull-wash",
+      "kind": "notice",
+      "location": "station.nacre.farwatch-lab",
+      "title": "Hull wash",
+      "lines": [{ "role": "Lab services", "text": "Spored hulls are washed free at any cradle. Please tell the cradle crew where you met the rays. They are keeping a map." }],
+      "weight": 2,
+      "cooldownSeconds": 0,
+      "note": "M7-WORLD-08. Quill, dialogue.quill.farwatch-lab careful: 'If you do get spored, dock: the Lab washes hulls for nothing.' The cradles are the Lab's four small berths."
+    },
+    {
+      "id": "ambience.farwatch.notice.catalogue",
+      "kind": "notice",
+      "location": "station.nacre.farwatch-lab",
+      "title": "Catalogue revisions",
+      "lines": [{ "role": "catalogue office", "text": "A revised entry goes up beside the old one, never over it. The old line is struck through and left readable. Everything we got wrong is still on the wall." }],
+      "weight": 2,
+      "cooldownSeconds": 0,
+      "note": "CAMPAIGN_MAP ch6: the old diagram kept beside the new. The Lab's habit, which Quill's revision (clue M6) follows."
+    },
+    {
+      "id": "ambience.farwatch.notice.tanks",
+      "kind": "notice",
+      "location": "station.nacre.farwatch-lab",
+      "title": "Specimen tanks",
+      "lines": [{ "role": "Lab services", "text": "Please do not tap the specimen tanks. The north tank holds a humstone sample under study. It does not mind. The other four do." }],
+      "weight": 1,
+      "cooldownSeconds": 0,
+      "note": "src/render/ports/farwatch-lab.ts: five specimen tanks round the rim; the north one holds the humstone sample under study."
+    },
+    {
+      "id": "ambience.farwatch.notice.cache",
+      "kind": "notice",
+      "location": "station.nacre.farwatch-lab",
+      "title": "Written off",
+      "lines": [{ "role": "stores", "text": "One supply cache, lost in a reef storm north-east of the Lab and written off in the ledger. If you find it, please bring it home. We will write it back on." }],
+      "gate": { "notFlags": ["salvaged.landmark.lab-cache"] },
+      "weight": 1,
+      "cooldownSeconds": 0,
+      "note": "landmark.lab-cache (4800, -2900), north-east of the Lab (-500, -200): 'Dr. Quill would like it back, eventually.' Taken down once the cache is salvaged."
+    },
+    {
+      "id": "ambience.farwatch.notice.moult-ring",
+      "kind": "notice",
+      "location": "station.nacre.farwatch-lab",
+      "title": "Please leave be",
+      "lines": [{ "role": "Farwatch", "text": "The moult ring south-west of the Lab is a whole herd's moult, left where they split. Please cut loose shells on the Moult Bank instead. The ring is still being counted." }],
+      "weight": 1,
+      "cooldownSeconds": 0,
+      "note": "landmark.moult-ring (-4800, 2800), south-west of the Lab: 'Farwatch asks pilots to leave this one be.' cluster.moult-bank holds the chitin."
+    },
+    {
+      "id": "ambience.farwatch.notice.false-moon",
+      "kind": "notice",
+      "location": "station.nacre.farwatch-lab",
+      "title": "New entry",
+      "lines": [{ "role": "catalogue office", "text": "False moon: a grazer under an iron shell, Ore Crown. The survey bureau has asked us to rename it. We have asked the survey bureau to stop charting it as a moon." }],
+      "gate": { "missions": ["mission.ch6.false-moon"], "minChapter": 6 },
+      "weight": 2,
+      "cooldownSeconds": 0,
+      "note": "State variant after The Moon That Moves (dialogue.quill.false-moon-report: 'The survey bureau will want it renamed. The survey bureau also charted it as a moon')."
+    },
+    {
+      "id": "ambience.farwatch.notice.clearance",
+      "kind": "notice",
+      "location": "station.nacre.farwatch-lab",
+      "title": "Research clearance",
+      "lines": [{ "role": "Farwatch", "text": "Research clearance granted to one pilot, in person, by Dr. Quill. She asked for the sentence to go on the wall. It is by the dome, in her own hand." }],
+      "gate": { "missions": ["mission.ch6.silent-vault"], "minChapter": 6 },
+      "weight": 2,
+      "cooldownSeconds": 0,
+      "note": "State variant after Silent Vault (dialogue.quill.farwatch-lab clearance: 'I have wanted to say that sentence for eleven years'). The greenhouse dome is the Lab's hub. Never names the player."
+    },
+    {
+      "id": "ambience.farwatch.not-food",
+      "kind": "overheard",
+      "location": "station.nacre.farwatch-lab",
+      "lines": [
+        { "role": "hydrophone tech", "text": "North-3 logged another ship as probably not food." },
+        { "role": "lab tech", "text": "It logs every ship as probably not food." },
+        { "role": "hydrophone tech", "text": "This one it logged twice." }
+      ],
+      "weight": 2,
+      "note": "landmark.buoy-north-three: 'It logs every passing ship as probably not food.'"
+    },
+    {
+      "id": "ambience.farwatch.weather",
+      "kind": "overheard",
+      "location": "station.nacre.farwatch-lab",
+      "lines": [
+        { "role": "catalogue clerk", "text": "Dr. Quill is watching the catalogue again." },
+        { "role": "lab tech", "text": "Anything new in it?" },
+        { "role": "catalogue clerk", "text": "No. She says that is data too." }
+      ],
+      "weight": 2,
+      "note": "Quill, survey-wait: 'I watch it the way other people watch weather.'"
+    },
+    {
+      "id": "ambience.farwatch.struck-out",
+      "kind": "overheard",
+      "location": "station.nacre.farwatch-lab",
+      "lines": [
+        { "role": "Glubbi archivist", "text": "I remember every entry in the catalogue." },
+        { "role": "lab tech", "text": "Even the struck-out ones?" },
+        { "role": "Glubbi archivist", "text": "Those most of all. I apologise for it." }
+      ],
+      "weight": 2,
+      "note": "Glubbi species card: one memory between them; they apologise for remembering. The catalogue keeps its old lines struck through."
+    },
+    {
+      "id": "ambience.farwatch.wrong-tank",
+      "kind": "overheard",
+      "location": "station.nacre.farwatch-lab",
+      "lines": [
+        { "role": "Pelagi liaison", "text": "I am going blue. Your sample is in the wrong tank." },
+        { "role": "lab tech", "text": "Since when?" },
+        { "role": "Pelagi liaison", "text": "Since Tuesday." },
+        { "role": "lab tech", "text": "The day, or the Thrum?" }
+      ],
+      "weight": 2,
+      "note": "Pelagi colours as Ink-in-a-Cup teaches them: blue is a truth told carefully. Tuesday is the Thrum in the Nursery (Tuesday is people). Left unanswered."
+    },
+    {
+      "id": "ambience.farwatch.old-chart",
+      "kind": "overheard",
+      "location": "station.nacre.farwatch-lab",
+      "lines": [
+        { "role": "sample runner", "text": "Why is the first reef chart still up? It's all wrong." },
+        { "role": "lab tech", "text": "That's why. Shardlings drawn as rocks." },
+        { "role": "sample runner", "text": "They do look like rocks." },
+        { "role": "lab tech", "text": "That's the other reason." }
+      ],
+      "weight": 2,
+      "note": "landmark.farwatch.first-chart, north-west of the Lab. CAMPAIGN_MAP ch6: the old diagram kept beside the new."
+    },
+    {
+      "id": "ambience.farwatch.ringing",
+      "kind": "overheard",
+      "location": "station.nacre.farwatch-lab",
+      "lines": [
+        { "role": "hydrophone tech", "text": "Nursery's ringing again." },
+        { "role": "lab tech", "text": "Same note?" },
+        { "role": "hydrophone tech", "text": "Same note. It hasn't changed key once." }
+      ],
+      "gate": { "notFlags": ["glass.over"], "minChapter": 6 },
+      "weight": 2,
+      "note": "State variant until the Glassmother's frenzy ends (glass.over, set on either route). Quill's 6.1 report: every creature on edge at the same pitch."
+    },
+    {
+      "id": "ambience.farwatch.calmed",
+      "kind": "overheard",
+      "location": "station.nacre.farwatch-lab",
+      "lines": [
+        { "role": "hydrophone tech", "text": "Nursery's gone quiet." },
+        { "role": "lab tech", "text": "All of it?" },
+        { "role": "hydrophone tech", "text": "All of it. I turned the gain up to be sure. I think she's asleep." }
+      ],
+      "gate": { "flags": ["glass.calmed"], "minChapter": 6 },
+      "weight": 2,
+      "note": "State variant, the calm route (glass.calmed). Ink-in-a-Cup: 'She is sleeping.' The hunt route has its own line of the same size."
+    },
+    {
+      "id": "ambience.farwatch.hunted",
+      "kind": "overheard",
+      "location": "station.nacre.farwatch-lab",
+      "lines": [
+        { "role": "hydrophone tech", "text": "Nursery's gone quiet." },
+        { "role": "lab tech", "text": "All of it?" },
+        { "role": "hydrophone tech", "text": "All of it. Dr. Quill has her song on the archive loop. Very low." }
+      ],
+      "gate": { "flags": ["glass.hunted"], "minChapter": 6 },
+      "weight": 2,
+      "note": "State variant, the hunt route (glass.hunted). Quill, glass-after hunted: 'Farwatch will keep her song in the archive.' No judgement of the choice."
+    },
+    {
+      "id": "ambience.farwatch.two-charts",
+      "kind": "overheard",
+      "location": "station.nacre.farwatch-lab",
+      "lines": [
+        { "role": "lab tech", "text": "Dr. Quill pinned the vault's chart next to ours." },
+        { "role": "sample runner", "text": "Do they match?" },
+        { "role": "lab tech", "text": "Ours stops at the edge. Theirs keeps going." }
+      ],
+      "gate": { "missions": ["mission.ch6.silent-vault"], "minChapter": 6 },
+      "weight": 2,
+      "note": "State variant after Silent Vault: the Heart's chart 'pointing somewhere no Reach chart goes' (Quill, clearance). Says nothing of where."
+    },
+    {
+      "id": "ambience.farwatch.radio.shallows",
+      "kind": "radio",
+      "location": "sector.nacre.farwatch",
+      "source": "Buoy relay",
+      "lines": [
+        { "role": "hydrophone tech", "text": "Shallows-1 has logged grazing for nine hours straight." },
+        { "role": "hauler pilot", "text": "Is that bad?" },
+        { "role": "hydrophone tech", "text": "It's perfect. Nothing has happened for nine hours." }
+      ],
+      "weight": 1,
+      "cooldownSeconds": 2400,
+      "note": "landmark.buoy-shallows: 'Its log is mostly one word, repeated: grazing.'"
+    },
+    {
+      "id": "ambience.farwatch.radio.east-two",
+      "kind": "radio",
+      "location": "sector.nacre.farwatch",
+      "source": "Buoy relay",
+      "lines": [
+        { "role": "hydrophone tech", "text": "East-2 counted eleven out of the Nursery and nine in." },
+        { "role": "lab tech", "text": "Two missing?" },
+        { "role": "hydrophone tech", "text": "Or two born. East-2 doesn't know the difference." }
+      ],
+      "weight": 1,
+      "cooldownSeconds": 2400,
+      "note": "landmark.buoy-east-two: 'It counts what goes in and what comes out, and the numbers have never matched.' The Nursery is where Nacre's creatures are born."
+    },
+    {
+      "id": "ambience.farwatch.radio.quiet",
+      "kind": "radio",
+      "location": "sector.nacre.farwatch",
+      "source": "Farwatch traffic",
+      "lines": [
+        { "role": "Lab traffic", "text": "Ship on the west side, you're loud on the hydrophones. Ease off, please." },
+        { "role": "hauler pilot", "text": "I'm drifting." },
+        { "role": "Lab traffic", "text": "Then drift more quietly, please." }
+      ],
+      "weight": 1,
+      "cooldownSeconds": 2400,
+      "note": "The two hydrophone vane arrays are west of the ring (src/render/ports/farwatch-lab.ts); QUIET APPROACH is painted down the arm."
+    },
+    {
+      "id": "ambience.farwatch.radio.small-ones",
+      "kind": "radio",
+      "location": "sector.nacre.farwatch",
+      "source": "Open channel",
+      "lines": [
+        { "role": "skiff pilot", "text": "Anyone know where the small ones nest?" },
+        { "role": "Lab traffic", "text": "Yes." },
+        { "role": "skiff pilot", "text": "Is that all you're going to say?" }
+      ],
+      "weight": 1,
+      "cooldownSeconds": 3000,
+      "note": "Sector threat note: poachers in scavenger skiffs, after anything small enough to take. Farwatch's answer is the whole answer."
+    },
+    {
+      "id": "ambience.farwatch.radio.probe-home",
+      "kind": "radio",
+      "location": "sector.nacre.farwatch",
+      "source": "Farwatch traffic",
+      "lines": [
+        { "role": "lab tech", "text": "FW-7 is back in its rack. Still recording." },
+        { "role": "hydrophone tech", "text": "Did you ask it to stop?" },
+        { "role": "lab tech", "text": "It recorded me asking." }
+      ],
+      "gate": { "missions": ["mission.ch6.farwatch-distress"], "minChapter": 6 },
+      "weight": 1,
+      "cooldownSeconds": 3000,
+      "note": "State variant after Distress at Farwatch: landmark.farwatch-probe, 'Its recorder is still running.'"
+    },
+    {
+      "id": "ambience.nursery.radio.boundary",
+      "kind": "radio",
+      "location": "sector.nacre.nursery",
+      "source": "Accord channel",
+      "lines": [
+        { "role": "Accord warden", "text": "The boundary buoy is playing the rule again." },
+        { "role": "hauler pilot", "text": "In which language?" },
+        { "role": "Accord warden", "text": "All nine. And the smell." }
+      ],
+      "weight": 1,
+      "cooldownSeconds": 3000,
+      "note": "landmark.boundary-buoy: 'It plays the rule on a loop in nine languages and one smell.'"
+    },
+    {
+      "id": "ambience.nursery.radio.only-small",
+      "kind": "radio",
+      "location": "sector.nacre.nursery",
+      "source": "Open channel",
+      "lines": [
+        { "role": "skiff pilot", "text": "Anyone heard from Sticky Fingers?" },
+        { "role": "second skiff", "text": "Holed. Log ends at 'it was only small'." },
+        { "role": "skiff pilot", "text": "…I'm going home." }
+      ],
+      "weight": 1,
+      "cooldownSeconds": 3600,
+      "note": "landmark.sticky-fingers: a poacher's skiff holed from the inside out; 'the pilot's log ends at it was only small'."
+    },
+    {
+      "id": "ambience.nursery.radio.meadow",
+      "kind": "radio",
+      "location": "sector.nacre.nursery",
+      "source": "Open channel",
+      "lines": [
+        { "role": "hauler pilot", "text": "Spore meadow's lit up." },
+        { "role": "co-pilot", "text": "Go round?" },
+        { "role": "hauler pilot", "text": "Go round. I like my scanner clean." }
+      ],
+      "weight": 1,
+      "cooldownSeconds": 3000,
+      "note": "cluster.spore-meadow; Quill: spores cling, burn and foul a scanner. Decoration: the sector card already says it."
+    },
+    {
+      "id": "ambience.nursery.radio.cooking",
+      "kind": "radio",
+      "location": "sector.nacre.nursery",
+      "source": "Open channel",
+      "lines": [
+        { "role": "hauler pilot", "text": "Who's cooking out at the reef's edge?" },
+        { "role": "co-pilot", "text": "The garden." },
+        { "role": "hauler pilot", "text": "The garden cooks?" }
+      ],
+      "weight": 1,
+      "cooldownSeconds": 3600,
+      "note": "Tuesday's garden at the reef's edge (sector description); part of Tuesday is learning to cook (dialogue.tuesday.garden). Never names Tuesday."
+    },
+    {
+      "id": "ambience.nursery.radio.ringing",
+      "kind": "radio",
+      "location": "sector.nacre.nursery",
+      "source": "Open channel",
+      "lines": [
+        { "role": "hauler pilot", "text": "Hear that through the hull?" },
+        { "role": "co-pilot", "text": "The big one. In the Cradle." },
+        { "role": "hauler pilot", "text": "She doesn't stop." }
+      ],
+      "gate": { "notFlags": ["glass.over"], "minChapter": 6 },
+      "weight": 1,
+      "cooldownSeconds": 2700,
+      "note": "State variant until the frenzy ends on either route (glass.over)."
+    },
+    {
+      "id": "ambience.nursery.radio.quiet",
+      "kind": "radio",
+      "location": "sector.nacre.nursery",
+      "source": "Accord channel",
+      "lines": [
+        { "role": "Accord warden", "text": "The Cradle is quiet." },
+        { "role": "hauler pilot", "text": "Since when?" },
+        { "role": "Accord warden", "text": "Since a contractor went in. The shoals settled within the minute." }
+      ],
+      "gate": { "flags": ["glass.over"], "minChapter": 6 },
+      "weight": 1,
+      "cooldownSeconds": 3600,
+      "note": "State variant after the Glassmother, the same words on both routes (glass.over). Quill, glass-after: 'the shoals settled within the minute'."
+    },
+    {
+      "id": "ambience.silent-vault.radio.whisper",
+      "kind": "radio",
+      "location": "sector.nacre.silent-vault",
+      "source": "Red Wake channel",
+      "lines": [
+        { "role": "relic hunter", "text": "Anything on the bands?" },
+        { "role": "spotter", "text": "Nothing. Never is." },
+        { "role": "relic hunter", "text": "Then why are we whispering?" }
+      ],
+      "weight": 1,
+      "cooldownSeconds": 3600,
+      "note": "Sector: 'no sound on any band'; Quill: the Red Wake's relic hunters love that rubble."
+    },
+    {
+      "id": "ambience.silent-vault.radio.poetry",
+      "kind": "radio",
+      "location": "sector.nacre.silent-vault",
+      "source": "Open channel",
+      "lines": [
+        { "role": "salvor", "text": "The Quor say the rubble reads like poetry." },
+        { "role": "co-pilot", "text": "What does it say?" },
+        { "role": "salvor", "text": "Ask a Quor. I just sell it at Farwatch." }
+      ],
+      "weight": 1,
+      "cooldownSeconds": 3600,
+      "note": "Prism-Under-Rain: relic stone 'reads like old poetry with the vowels taken out'. Sector note: no station, sell at Farwatch Lab."
+    },
+    {
+      "id": "ambience.silent-vault.radio.after",
+      "kind": "radio",
+      "location": "sector.nacre.silent-vault",
+      "source": "Open channel",
+      "lines": [
+        { "role": "salvor", "text": "They say the vault rang. One chord." },
+        { "role": "co-pilot", "text": "And now?" },
+        { "role": "salvor", "text": "Quiet again. Quieter, somehow." }
+      ],
+      "gate": { "flags": ["opened.vault.nacre.silent"], "minChapter": 6 },
+      "weight": 1,
+      "cooldownSeconds": 3600,
+      "note": "State variant once the vault is open (Prism, opened: 'The whole Nave sang one chord, and then it was silent again')."
     }
   ],
   "sounds": [
@@ -1165,10 +1552,33 @@
       "gapSeconds": [25, 80],
       "level": 0.35,
       "note": "M7-WORLD-05, the Glass Shoal: quiet. Humstone humming at 432 Hz (the Ninth's pitch) with a slow beat, a high chime, the red nebula's static; long gaps, the lowest level."
+    },
+    {
+      "sector": "sector.nacre.farwatch",
+      "cues": ["ambient.hydrophone-sweep", "ambient.buoy-blip", "ambient.cradle-sigh", "ambient.far-call"],
+      "gapSeconds": [16, 48],
+      "level": 0.45,
+      "note": "M7-WORLD-08, Farwatch: a lab built to be quiet. A hydrophone's slow sweep, a listening buoy's two soft blips, a padded cradle's sigh, and far off a gas-shell creature's long call. Nothing clangs."
+    },
+    {
+      "sector": "sector.nacre.nursery",
+      "cues": ["ambient.spore-patter", "ambient.reef-groan", "ambient.shoal-flutter"],
+      "gapSeconds": [22, 65],
+      "level": 0.4,
+      "note": "M7-WORLD-08, the Nursery: quiet round the Glassmother. Spores pattering on the hull, the living reef's low groan, a shoal fluttering past. No glass, no chime: nothing that sounds like her."
+    },
+    {
+      "sector": "sector.nacre.silent-vault",
+      "cues": ["ambient.deep-hum", "ambient.dark-tick", "ambient.glass-settle"],
+      "gapSeconds": [50, 150],
+      "level": 0.35,
+      "note": "M7-WORLD-08, the Silent Vault: near silence, like the Armada and the Glass Shoal. A hum below hearing, one small tick, black glass settling; the longest gaps of any pool, at the lowest level."
     }
   ],
   "radioPace": [
     { "sector": "sector.drift.broken-armada", "quietShare": 3, "note": "Silence first: three quarters of the radio opportunities stay quiet (Dock Nine keeps the default, about half)." },
-    { "sector": "sector.drift.glass-shoal", "quietShare": 3, "note": "M7-WORLD-05: the Glass Shoal keeps its quiet like the Armada, three radio chances in four silent." }
+    { "sector": "sector.drift.glass-shoal", "quietShare": 3, "note": "M7-WORLD-05: the Glass Shoal keeps its quiet like the Armada, three radio chances in four silent." },
+    { "sector": "sector.nacre.nursery", "quietShare": 2, "note": "M7-WORLD-08: the Nursery is quiet round the Glassmother, two radio chances in three silent." },
+    { "sector": "sector.nacre.silent-vault", "quietShare": 4, "note": "M7-WORLD-08: the Silent Vault is near silent, four radio chances in five quiet, the quietest of all." }
   ]
 }

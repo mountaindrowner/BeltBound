@@ -44,7 +44,7 @@ describe('Farwatch Lab as a port: content and geometry', () => {
       ['The Standoff', 'clamp', ['C']],
     ]);
     for (const want of [...FW.cradles.map(cradleBerth), bayBerth(), standoffBerth()]) {
-      expect(berth(want.id)).toMatchObject({ x: want.x, y: want.y, mouthX: want.mouthX, mouthY: want.mouthY, heading: expect.closeTo(want.heading, 4), hail: null, takesRock: false });
+      expect(berth(want.id)).toMatchObject({ x: want.x, y: want.y, mouthX: want.mouthX, mouthY: want.mouthY, heading: expect.closeTo(want.heading, 4), takesRock: false });
     }
     // The cradles are two a side of the arm, mirrored; the bay lies on the south-east; the standoff is south of the
     // buoy, which is south of the arm's end.
@@ -211,10 +211,18 @@ describe('the loader keeps Farwatch Lab honest', () => {
     expect(() => loadContent(edit((st) => (st.berths.find((b) => b['id'] === 'berth.farwatch-lab.cradle-1')!['mouthX'] = -30)) as Raw)).toThrow(/not clear of the hull/);
   });
 
-  it('no berth carries a hail yet (Quill’s line is a draft), and no name has an em dash', () => {
+  it('every berth hails in Quill’s drafted words, its own berth named (wired M7-WORLD-08), and no name has an em dash', () => {
+    // narrative/passes/2026-12-10-station-batch-5-words.md, wired as text like Banda's, Varga's and Sorrel's (DECISIONS
+    // 2026-12-11); the bay and standoff lines cut to the hail's 120 characters (narrative/passes/2026-12-23-world-08-words.md).
+    const want: Record<string, { text: string; short: string }> = {
+      'Padded Bay': { text: 'Quill: “Farwatch Lab. Padded Bay. Nose to the green strip, please. It is padded for the samples. You may also benefit.”', short: 'Quill: Padded for the samples.' },
+      'The Standoff': { text: 'Quill: “Farwatch Lab. The Standoff. Engines away from the hydrophones, please. Capitals are loud. We have measured.”', short: 'Quill: Capitals are loud.' },
+    };
     for (const b of fw.berths) {
-      expect(b.hail, b.id).toBeNull();
+      const hail = want[b.name] ?? { text: `Quill: “Farwatch Lab. ${b.name}. Engines to idle, please. The hydrophones are listening, and so is the reef.”`, short: 'Quill: Engines to idle, please.' };
+      expect(b.hail, b.id).toEqual(hail);
       expect(b.name.includes(String.fromCharCode(0x2014))).toBe(false);
+      expect(`${hail.text}${hail.short}`.includes(String.fromCharCode(0x2014))).toBe(false);
     }
   });
 });

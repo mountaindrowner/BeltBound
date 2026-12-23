@@ -1146,6 +1146,17 @@ Whisper base.en (`tools/voice/asr-check.py`): `pipnews.armada-clue` 4.8% ("digit
 |---|---|---|---|---|---|---|---|
 | `pipnews.armada-clue` | PIP | intercom | 29.79 s | 175 KB | -18.24 | -2.69 | `1ffb7efb5b8a` (new) |
 
+## The Nacre clue, PIP's two parts (M7-WORLD-08; 2 clips new, 226 KB, 38.3 s)
+
+PIP's news lines for clue M6 in chapter 6: the Glassmother's note, told as her stage closes on either route (`NACRE_CLUE.glass`), and the Heart's register (`NACRE_CLUE.heart`), both in `src/application/event-news.ts`; pass record `narrative/passes/2026-12-23-world-08-words.md`. Rendered offline with the same tool, model and cast as above (`node tools/voice/pip-lines.ts`, then `node tools/voice/render.ts --stale`, which rendered only these two; Kokoro-82M ONNX, PIP's cast voice, intercom chain); no cast or pronunciation change, no network voice service. Dr. Quill's third part is text only (CANON_LEDGER C8), like Tikk's in M2.
+
+Whisper base.en (`tools/voice/asr-check.py`): `pipnews.nacre-glass` 6.2% ("Ours exactly" heard as "hours exactly", "I have" as "I've"; "humstone" heard right); `pipnews.nacre-heart` 9.6% ("No coordinates" heard as "to a coordinates", "for the answer" as "it's answer"). The `…` before "and stops" is rendered as a pause. Nobody has listened: candidate.
+
+| Clip | Speaker | Preset | Length | Size | LUFS | True peak dBTP | SHA-256 (first 12) |
+|---|---|---|---|---|---|---|---|
+| `pipnews.nacre-glass` | PIP | intercom | 19.54 s | 115 KB | -18.05 | -2.6 | `0c0d483757fa` (new) |
+| `pipnews.nacre-heart` | PIP | intercom | 18.74 s | 110 KB | -18.1 | -2.39 | `51fa96e94e0e` (new) |
+
 ## Checks
 
 - Whisper base.en (ONNX, QA only; `tools/voice/asr-check.py`) transcribed a round-robin sample of 72 clips across all 22 named speakers: median word error 6.7%, mean 8.6% (11.9% counting one recogniser loop on an Auntie Ool clip whose words are there when transcribed in halves). Two Auntie Ool clips were re-rolled and her extra pitch wander removed after this check. Full transcripts: `docs/testing/evidence/m5-voice-03/asr.md`.
