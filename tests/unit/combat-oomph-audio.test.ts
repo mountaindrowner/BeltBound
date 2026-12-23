@@ -368,7 +368,9 @@ describe('M7-COMBAT-OOMPH: the hits you take', () => {
 });
 
 describe('M7-COMBAT-OOMPH: mix discipline', () => {
-  const NEW = manifest.cues.filter((c) => c.body && c.body.family !== 'ion').map((c) => c.id);
+  // One cue per rendered voice; the hostile guns' cues (M7-COMBAT-POLISH) replay the fire voices under their own ids and
+  // are checked in tests/unit/combat-polish-audio.test.ts.
+  const NEW = manifest.cues.filter((c) => c.body && c.body.family !== 'ion' && !c.id.startsWith('combat.hostile-')).map((c) => c.id);
 
   it('every new hit cue is spaced and voice-limited; fire voices are thinned by the engine\'s body gate', () => {
     expect(NEW.length).toBe(WEAPON_VOICES.length);

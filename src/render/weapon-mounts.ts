@@ -61,15 +61,17 @@ const STYLES: Readonly<Record<string, TracerStyle>> = {
   // Pulse laser: three pulses every two seconds; violet with a white core (Magitech R1; pale teal before). Since
   // M7-COMBAT-PROJECTILES a travelling pulse, no longer a beam the whole way.
   'module.weapon.pulse-laser-mk1': { colour: MAGIC_VIOLET[2], core: MAGIC_VIOLET[5], shot: 'pulse', trail: 22, beam: true },
-  // Ion cannon: a slow violet orb that crackles.
-  'module.weapon.ion-cannon-mk1': { colour: 0x8770c1, core: 0xf1d9ff, shot: 'orb', trail: 14, beam: false },
+  // Ion cannon: a small pale electric spark that crackles, with a jagged lightning tail (M7-COMBAT-POLISH: magic-violet 4
+  // and 5, the pale tones its arc on the hull crawls in, src/render/hit-feel.ts RAMPS.ion; quor-violet before).
+  'module.weapon.ion-cannon-mk1': { colour: MAGIC_VIOLET[4], core: MAGIC_VIOLET[5], shot: 'orb', trail: 14, beam: false },
   // Railgun: the fastest shot, a small white slug dragging a long white-violet streak.
   'module.weapon.railgun-mk1': { colour: 0xbba5e5, core: 0xffffff, shot: 'rail', trail: 40, beam: false, kind: 'rail' },
   // Missile rack: the missiles are drawn as themselves (src/domain missiles in flight).
   'module.weapon.missile-rack-mk1': { colour: 0xef8269, core: 0xffd6a8, shot: 'slug', trail: 0, beam: false, kind: 'missile' },
   // Plasma lance: deep violet with a white-hot core (Magitech R1; orange before), the heaviest energy gun. Since
-  // M7-COMBAT-PROJECTILES it throws glowing blobs on a beat instead of burning a continuous beam.
-  'module.weapon.plasma-lance-mk1': { colour: MAGIC_VIOLET[1], core: MAGIC_VIOLET[5], shot: 'blob', trail: 14, beam: true, kind: 'lance' },
+  // M7-COMBAT-PROJECTILES it throws glowing blobs on a beat instead of burning a continuous beam; since M7-COMBAT-POLISH a
+  // heavy teardrop with a molten heart that drips (src/render/projectiles.ts `MOLTEN`), like its splash on the hull.
+  'module.weapon.plasma-lance-mk1': { colour: MAGIC_VIOLET[1], core: MAGIC_VIOLET[5], shot: 'blob', trail: 16, beam: true, kind: 'lance' },
 };
 
 /** A gun's look: its own, or its standard edition's (editions share the gun's art and fire). */

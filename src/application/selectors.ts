@@ -38,6 +38,7 @@ import { DAMAGE_TYPES, SUBSYSTEMS, type CombatRulesDef, type DamageType, type En
 import { hardnessWords, rockLook, type SizeClass } from '../domain/rock-looks.ts';
 import { edgeDepth } from '../domain/edge.ts';
 import { layoutText, plainText, type TextPage } from './text-layout.ts';
+import { falloffView, type FalloffView } from './falloff-views.ts';
 import { fireView, OUTAGE_WORDS, outageViews, type FireView, type OutageView } from './combat-clarity.ts';
 
 /** Read-only views for the UI. The UI never recomputes game rules itself. */
@@ -305,6 +306,11 @@ export interface TargetView {
   readonly about?: string;
   /** A vault console's glyph word and its vault (M6-ART-WORLD: drawn in the vault's relic glyphs beside the word). */
   readonly glyph?: { readonly word: string; readonly vault: string };
+  /**
+   * A hostile in your guns' weaker long-range band, or past every gun's reach (M7-COMBAT-POLISH,
+   * src/application/falloff-views.ts): one short line for the chip. Absent while every gun hits for full damage.
+   */
+  readonly falloff?: FalloffView;
 }
 
 /** What each size class means for a pilot (the info panel's line; docs/design/world-edges-and-rocks.md). */
@@ -529,7 +535,9 @@ export function selectTarget(content: Content, state: GameState): TargetView | n
           ...(now === 'firing' && enemy.aim === null && !patrolling ? (['firing'] as const) : []),
         ];
     const bars = { hull: Math.ceil(enemy.hull / 1000), hullMax: def.hull, shield: Math.ceil(enemy.shield / 1000), shieldMax: def.shield };
-    return { id: enemy.id, kind: def.creature ? 'creature' : 'ship', name: def.name, detail, sprite: def.sprite, status, bars, distance: Math.max(0, Math.round(d - stats.weaponRange)), x: enemy.x, y: enemy.y, radius: def.collisionRadius, action: shown, ...(second ? { secondary: second } : {}), ...(third ? { tertiary: third } : {}), hostile: !patrolling && !(def.wildlife !== null && (enemy.mode === 'idle' || enemy.mode === 'flee')), ...(boss ? { boss } : {}), defence: defenceLine(content, def), ...(reading ? { reading } : {}) };
+    // How much of your guns' damage lands at this distance (M7-COMBAT-PROJECTILES falloff), on the distance they fire on.
+    const falloff = falloffView(content.combat, stats.weapons, d);
+    return { id: enemy.id, kind: def.creature ? 'creature' : 'ship', name: def.name, detail, sprite: def.sprite, status, bars, distance: Math.max(0, Math.round(d - stats.weaponRange)), x: enemy.x, y: enemy.y, radius: def.collisionRadius, action: shown, ...(second ? { secondary: second } : {}), ...(third ? { tertiary: third } : {}), hostile: !patrolling && !(def.wildlife !== null && (enemy.mode === 'idle' || enemy.mode === 'flee')), ...(boss ? { boss } : {}), defence: defenceLine(content, def), ...(reading ? { reading } : {}), ...(falloff !== null ? { falloff } : {}) };
   }
 
   const ally = convoyOfAlly(state, state.target);
