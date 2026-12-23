@@ -1763,3 +1763,56 @@ Owner approved (2026-12-23) living world phase D in batches and the chapter 4 to
 - **What the clue leaves open:** why the Glassmother answered, what the note means, what the candidate world is or where. It names no Earth, ancestry, seeding, prophecy, magic or "human", and refers to no chapter 4 or 5 clue (other tickets). Held to chapter 1's spoiler rule in `tests/unit/spoiler-gates.test.ts`. CANON_LEDGER: M6 PROPOSED.
 - **Voices:** PIP's two parts rendered with the local Kokoro pipeline, as M1 to M3 (`pipnews.nacre-glass`, `pipnews.nacre-heart`; Whisper 6.2% and 9.6%); Quill's part is text, like Tikk's in M2 (CANON_LEDGER C8). Ambient lines and hails stay text.
 - **Tests changed to the new truth (not weakened):** `tests/integration/farwatch-lab-port.test.ts` asserted that no berth had a hail (Quill's line was a draft); it now asserts each berth's exact hail. `tests/unit/pip-voice.test.ts` counts two more news lines.
+
+## 2026-12-23 — M8-CAMPAIGN-PAPER: chapters 7 and 8 and the endings, the build plan (agent's choices, owner may overrule)
+
+Owner, 2026-12-23: "keep going, finish it". The plan is `docs/design/campaign-ch7-8-2026-12.md`; it is paper only. These choices were made where the sources were silent or in conflict. Each stands unless the owner overrules it (alternatives in the paper's §6.1):
+
+**Content structure**
+- **D1:** sector ids `sector.red-meridian.*` and `sector.terminus.*`, not the paused WIP's `sector.meridian.*`.
+- **D2:** no `content/war.json`. Pledges are flags set in dialogue, and branching goes through dialogue `entries`. One encounter id (`encounter.siege-flagship`) is armed with the opposing flagship.
+- **D3:** Helix and charter pledges face the Red Wake's Siege Ark; Union and Red Wake pledges face Helix's Aegis.
+- **D4:** a pledge gives +15 standing with its side and costs nothing elsewhere.
+- **D5:** the allied wing is new state (save schema 38, `alliedWing`) on the escort ship model, not a zero-escrow expedition escort.
+
+**Story and spoilers**
+- **D6:** the relay's control-revision log is clue M7 and the truce's evidence; every relay route reads it.
+- **D7:** the affinity choice at the relay is flavour only.
+- **D8:** the reveal is split. The seeding is authenticated by Archivist-7 in 8.1; the human ancestry is proved in 8.2 from four sources (founding records, settlement provenance, an independent comparison, Archivist-7's testimony).
+- **D9:** the spoiler test gains reveal points inside chapters 7 and 8 (flags `relay.read`, `heart.provenance`); no pattern is weakened.
+- **D10:** the Guardian reuses the Glassmother system: parts for the hunt, pacify with emitters for the calm.
+
+**Ships and buildings**
+- **D11:** the capital voucher covers any capital (class C, 60% of the parts, all the assembly). The derelict route leaves it unspent, as the restricted shipyard credit.
+- **D12:** the Worldbreaker plan is given in 8.3 in every ending, as well as being a 7.2 choice (owner 2026-12-10).
+- **D13:** Meridian One is built at the player's shipyard from its plan.
+- **D14:** the command center adds 6 command points; the gate relay makes lane jumps free.
+
+**Endings and finale**
+- **D15:** the endings' sizes. Open: buying about 3.6% cheaper, more friendly encounters. License: contracts +15%, coalition checkpoints. Seal: half the creature and machine encounters, slower raids in Nacre and Terminus, research contracts. Nothing closes.
+- **D16:** sealing shuts the Heart's control layer only; the chamber stays open.
+- **D17:** the finale's numbers come from state that already exists; no lifetime counters are added.
+- **D18:** Mara's retrospective is a flag-picked, voiced line list in a new `content/finale.json`.
+
+**Cast, places and scope**
+- **D19:** Archivist-7 uses `species.ship-ai`, so what it is stays open.
+- **D20:** Terminus has one station, the Choir's Gatewatch camp.
+- **D21:** roles for the existing cast:
+  - Zekk chairs the vote; Ivo runs the Long Slip; Brrk sells shares; Vess knows the derelicts;
+  - Varga files the truce; Dory lives on Lantern Row; Prism guides the calm; Quill does the comparison.
+- **D22:** both new systems get sequencer music themes. Recorded themes wait for an owner budget.
+- **D23:** the side quests and the endgame (masterplan §11, §12) are a later ticket, T7, with its own paper.
+
+**Process**
+- **Art and voice:** everything is recipe- or code-built through `npm run art:compile`, with provenance records, candidate. Archivist-7's portrait is drawn by code (talk-frame precedent). Voices are local Kokoro renders.
+- **Optional owner-budget items:** at most 18 generations (the paper's §3.4). Each has a working fallback, and none is requested.
+- **Tickets:**
+  - wave A in parallel: T1 rules and schema, T2 Red Meridian, T3 Terminus, T4 words, T5 finale screen;
+  - wave B: T6 wires the six missions;
+  - later: T7.
+  
+  The shared JSON files take one appended block per system. T2 merges before T3.
+- **Owner questions (suggested answers used meanwhile):**
+  1. the collapse cause in chapter 7 and the ancestry proof in chapter 8, as written (yes);
+  2. Archivist-7 code-drawn with a local voice and a card first (yes);
+  3. the endings' sizes (yes, tune after a play).
