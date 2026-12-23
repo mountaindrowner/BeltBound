@@ -112,12 +112,13 @@ export const GATEWATCH_HULL: readonly HullCircle[] = (() => {
     if (t.x === 0) out.push({ x: 0, y: -48, r: 40 }, { x: 0, y: -72, r: 20 });
     else out.push({ x: t.x, y: -30, r: 22 });
   }
-  out.push({ x: G.post.x, y: G.post.y, r: G.post.r }, { x: G.horn.x, y: G.horn.y, r: 8 });
+  // The horn's circle is its base on the spine's end (the bell turns past the body, so the hull stops at the base).
+  out.push({ x: G.post.x, y: G.post.y, r: G.post.r }, { x: G.horn.x + 7, y: G.horn.y, r: 8 });
   return out;
 })();
 
 /** The deck (the main collision circle) and the dock reach (past the East Tether's mouth). */
-export const GATEWATCH_DOCK = { collisionRadius: G.hub.r, dockRadius: 460 } as const;
+export const GATEWATCH_DOCK = { collisionRadius: G.hub.r, dockRadius: 500 } as const;
 
 /** Colours (art/style/palette.json): industrial-ochre lantern light, coolant-teal and meridian-seam route lamps. */
 const WARM = 0xffe1a0;
@@ -139,8 +140,8 @@ export const GATEWATCH_KIT: StationKit = (() => {
     chases: [
       // Lanterns on the spine's south face run in to each tie-up; along the spine's east end to the tether; up the
       // mooring post's boom to the north mooring.
-      ...G.ties.map((t) => ({ berth: tieBerth(t).id, lamps: [[t.x - 24, 4], [t.x - 16, 4], [t.x - 8, 4]] as Offset[] })),
-      { berth: T.id, lamps: [[184, 4], [198, 4], [212, 4], [226, 4]] as Offset[] },
+      ...G.ties.map((t) => ({ berth: tieBerth(t).id, lamps: [[t.x - 24, 6], [t.x - 16, 6], [t.x - 8, 6]] as Offset[] })),
+      { berth: T.id, lamps: [[184, 6], [198, 6], [212, 6], [226, 6]] as Offset[] },
       { berth: M.id, lamps: [[G.post.x, -12], [G.post.x, -24], [G.post.x, -36], [G.post.x, -48]] as Offset[] },
     ],
     cranes: [],
@@ -151,7 +152,7 @@ export const GATEWATCH_KIT: StationKit = (() => {
       // The mast's lantern sings a route in three notes, over and over: the ring is not answering.
       { at: [0, -2] as Offset, seconds: 3.6, lit: 1, phase: 0, colour: SEAM, pattern: '110100100000' },
       // Each tie-up's lantern, lit while it is offered or in use.
-      ...G.ties.map((t) => ({ at: [t.x, 4] as Offset, seconds: 1, lit: 1, phase: 0, colour: TEAL, berth: tieBerth(t).id, onlyInUse: true })),
+      ...G.ties.map((t) => ({ at: [t.x, 6] as Offset, seconds: 1, lit: 1, phase: 0, colour: TEAL, berth: tieBerth(t).id, onlyInUse: true })),
       { at: [G.spine.x1 - 2, 0] as Offset, seconds: 1, lit: 1, phase: 0, colour: TEAL, berth: T.id, onlyInUse: true },
       { at: [G.post.x, G.post.y] as Offset, seconds: 1, lit: 1, phase: 0, colour: TEAL, berth: M.id, onlyInUse: true },
     ],

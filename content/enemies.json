@@ -1394,7 +1394,7 @@
       "name": "Guardian vane",
       "faction": "faction.meridian-legacy",
       "sprite": "creature.heart-guardian-vane",
-      "hull": 1500,
+      "hull": 1400,
       "shield": 0,
       "speed": 1,
       "collisionRadius": 22,
@@ -1432,8 +1432,8 @@
       "name": "Meridian emitter",
       "faction": "faction.meridian-legacy",
       "sprite": "station.meridian-emitter",
-      "hull": 1000,
-      "shield": 400,
+      "hull": 5000,
+      "shield": 1500,
       "speed": 1,
       "collisionRadius": 18,
       "weapon": {
@@ -1469,12 +1469,12 @@
       "name": "Heart Guardian",
       "faction": "faction.meridian-legacy",
       "sprite": "creature.heart-guardian",
-      "hull": 20000,
-      "shield": 1500,
+      "hull": 18000,
+      "shield": 1000,
       "speed": 38,
       "collisionRadius": 70,
       "weapon": {
-        "dps": 10,
+        "dps": 3,
         "range": 320,
         "hullPermille": 1000,
         "shieldPermille": 1100,
@@ -1590,7 +1590,7 @@
             "name": "Warden",
             "belowPermille": 1000,
             "weapon": {
-              "dps": 10,
+              "dps": 3,
               "range": 320,
               "hullPermille": 1000,
               "shieldPermille": 1100,
@@ -1613,7 +1613,7 @@
             "name": "Ward",
             "belowPermille": 650,
             "weapon": {
-              "dps": 14,
+              "dps": 4,
               "range": 260,
               "hullPermille": 1000,
               "shieldPermille": 1100,
@@ -1645,7 +1645,7 @@
             "name": "Unbound",
             "belowPermille": 300,
             "weapon": {
-              "dps": 18,
+              "dps": 6,
               "range": 200,
               "hullPermille": 1100,
               "shieldPermille": 900,
@@ -1664,7 +1664,7 @@
             "regroupSeconds": 4,
             "ram": {
               "speedPercent": 340,
-              "damage": 70
+              "damage": 30
             }
           }
         ]

@@ -6431,7 +6431,7 @@
           "y": -600,
           "collisionRadius": 26,
           "sprite": "station.terminus.gatewatch",
-          "dockRadius": 460,
+          "dockRadius": 500,
           "scale": 1,
           "market": {
             "resource.relic-core": {
@@ -6630,7 +6630,7 @@
               "r": 5
             },
             {
-              "x": -236,
+              "x": -229,
               "y": 0,
               "r": 8
             }

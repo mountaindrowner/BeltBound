@@ -25,7 +25,6 @@ import { ART_ROOT } from './lib/build.ts';
 
 type Legend = Record<string, { ramp: string; tone: number; shade: 'auto' | 'flat' | 'round' }>;
 
-const ell = (x: number, y: number, cx: number, cy: number, rx: number, ry: number): number => ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2;
 const ring = (x: number, y: number, cx: number, cy: number, r: number, w: number): boolean => Math.abs(Math.hypot(x + 0.5 - cx, y + 0.5 - cy) - r) <= w / 2;
 const seg = (x: number, y: number, ax: number, ay: number, bx: number, by: number, w: number): boolean => {
   const px = x + 0.5 - ax;

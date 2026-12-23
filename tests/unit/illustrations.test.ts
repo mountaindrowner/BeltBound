@@ -18,8 +18,12 @@ type RawIll = { dockBackdrops: { station: string; scene: string }[]; items: { re
 describe('content/illustrations.json', () => {
   it('gives every station a dock backdrop, every resource an illustration and every people a plate (PIP is a ship, not a people to draw)', () => {
     const stations = [...content.sectors.values()].flatMap((s) => s.stations.map((st) => st.id));
-    expect(stations.filter((s) => !ill.dockBackdrops.has(s))).toEqual([]);
-    expect([...content.resources.keys()].filter((r) => !ill.items.has(r))).toEqual([]);
+    // M8-WORLD-TERMINUS: Gatewatch's backdrop and the two Terminus items are optional owner-budget art (plan
+    // docs/design/campaign-ch7-8-2026-12.md §3.4: no backdrop and the plain icon until a batch is approved). Exactly
+    // these wait; anything else without art still fails.
+    const AWAITING_BUDGET = { stations: ['station.terminus.gatewatch'], resources: ['resource.exotic-matter', 'resource.phase-matrix'] };
+    expect(stations.filter((s) => !ill.dockBackdrops.has(s))).toEqual(AWAITING_BUDGET.stations);
+    expect([...content.resources.keys()].filter((r) => !ill.items.has(r))).toEqual(AWAITING_BUDGET.resources);
     const peoples = [...content.species.values()].filter((s) => s.form === 'people' && s.id !== 'species.ship-ai').map((s) => s.id);
     expect(peoples.filter((s) => !ill.plates.has(s))).toEqual([]);
     expect(ill.plates.size).toBe(12);
