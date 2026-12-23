@@ -2948,7 +2948,12 @@
       "weight": 2,
       "cooldownSeconds": 0,
       "note": "M8-CAMPAIGN T6b, words pass 2026-12-23 (epilogue: gated on heart.provenance, never on minChapter 8 alone)."
-    }
+    },
+    { "id": "ambience.charter-ring.notice.licensed-lanes", "kind": "notice", "location": "station.red-meridian.charter-ring", "title": "Licensed lanes", "lines": [{"role": "coalition desk", "text": "Lane licences issued here. Bring your charter number, your manifest and a second copy of your manifest. The desk keeps the first."}], "gate": {"flags": ["ending.license"], "minChapter": 7}, "weight": 2, "cooldownSeconds": 0, "note": "M8-CAMPAIGN T6b, words pass 2026-12-23 (chapter 7 places, held by T6a for the chapter 8 flags)."},
+    { "id": "ambience.charter-ring.notice.public-reading", "kind": "notice", "location": "station.red-meridian.charter-ring", "title": "Public reading", "lines": [{"role": "Klykk Mutual", "text": "The Heart's record is read aloud every evening at the long table. Bring your own chair. Questions to the Archive, not to the reader."}], "gate": {"flags": ["ending.open"], "minChapter": 7}, "weight": 2, "cooldownSeconds": 0, "note": "M8-CAMPAIGN T6b, words pass 2026-12-23 (chapter 7 places, held by T6a for the chapter 8 flags)."},
+    { "id": "ambience.charter-ring.sealed", "kind": "overheard", "location": "station.red-meridian.charter-ring", "lines": [{"role": "Helix aide", "text": "They shut the control layer."}, {"role": "Union rigger", "text": "And kept the gates. I'll take it."}], "gate": {"flags": ["ending.seal"], "minChapter": 7}, "weight": 1, "cooldownSeconds": 1800, "note": "M8-CAMPAIGN T6b, words pass 2026-12-23 (chapter 7 places, held by T6a for the chapter 8 flags)."},
+    { "id": "ambience.charter-ring.radio.coalition-desk", "kind": "radio", "location": "sector.red-meridian.siege-line", "source": "Coalition desk", "lines": [{"role": "coalition desk", "text": "Lane licences are valid at every checkpoint. Keep yours where the inspector can see it."}], "gate": {"flags": ["ending.license"], "minChapter": 7}, "weight": 2, "cooldownSeconds": 900, "note": "M8-CAMPAIGN T6b, words pass 2026-12-23 (chapter 7 places, held by T6a for the chapter 8 flags)."},
+    { "id": "ambience.den.summary", "kind": "overheard", "location": "station.red-meridian.den", "lines": [{"role": "deckhand", "text": "Read the Heart's record?"}, {"role": "bosun", "text": "Read the summary. The summary was long enough."}], "gate": {"flags": ["heart.provenance"], "minChapter": 7}, "weight": 1, "cooldownSeconds": 1800, "note": "M8-CAMPAIGN T6b, words pass 2026-12-23 (chapter 7 places, held by T6a for the chapter 8 flags)."}
   ],
   "sounds": [
     {

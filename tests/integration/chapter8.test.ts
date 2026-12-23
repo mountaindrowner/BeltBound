@@ -720,6 +720,15 @@ describe('chapter 8 content', () => {
     // One line names Earth: a specialist tier, revealed by the Heart's record.
     const earth = epilogue.filter((e) => /\bEarth\b/.test(e.lines.map((l) => l.text).join(' ')));
     expect(earth.map((e) => [e.id, e.spoiler])).toEqual([['ambience.epilogue.open-reading', 'specialist']]);
+    // Five chapter 7 lines held by T6a for chapter 8's flags: each waits on its ending, or on the Heart's record.
+    const HELD = ['licensed-lanes', 'public-reading', 'sealed', 'radio.coalition-desk', 'summary'];
+    expect(entries.filter((e) => HELD.some((h) => e.id.endsWith(`.${h}`)) && /^ambience\.(charter-ring|den)\./.test(e.id)).map((e) => [e.id, e.gate.flags])).toEqual([
+      ['ambience.charter-ring.notice.licensed-lanes', ['ending.license']],
+      ['ambience.charter-ring.notice.public-reading', ['ending.open']],
+      ['ambience.charter-ring.sealed', ['ending.seal']],
+      ['ambience.charter-ring.radio.coalition-desk', ['ending.license']],
+      ['ambience.den.summary', ['heart.provenance']],
+    ]);
     // Each place its own sounds; the ring and the Archive paced quiet.
     for (const sec of [BROKEN, ARCHIVE, HEART]) expect(content.ambience.sounds.get(sec)?.cues.length, sec).toBeGreaterThanOrEqual(2);
     expect(content.ambience.radioQuiet.get(BROKEN)).toBe(3);
