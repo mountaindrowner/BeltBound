@@ -1,0 +1,37 @@
+{
+  "id": "dialogue.vess.graveyard",
+  "start": "meet",
+  "nodes": {
+    "meet": {
+      "voice": ["vess-graveyard.meet", "vess-graveyard.meet.p2"],
+      "speaker": "Vess Nine",
+      "expression": "neutral",
+      "text": "Vess Nine. Do not mind the size of the ship; mind the four capitals behind it. Nobody paid for their last refit, so they came here.\n\nTow one to the Charter Ring and restore it in a [[SHIPYARD]]. The Mutual tug charges four thousand. The hulls are at about half, which is better than it sounds.",
+      "choices": [
+        {"id": "which", "text": "Which wreck is which?", "next": "which", "effects": []},
+        {"id": "garden", "text": "How's the garden?", "next": "garden", "effects": []},
+        {"id": "bye", "text": "Just looking.", "next": null, "effects": []}
+      ]
+    },
+    "which": {
+      "voice": "vess-graveyard.which",
+      "speaker": "Vess Nine",
+      "expression": "neutral",
+      "text": "The Unfinished Promise is a Forge Ark. Final Word, a Leviathan. Long Memory, a Mothership. Open Hand, a Worldbreaker.\nCaptains name their ships for what they meant to do. Then the ships come here, still meaning it.",
+      "choices": [
+        {"id": "garden", "text": "How's the garden?", "next": "garden", "effects": []},
+        {"id": "bye", "text": "Thanks, Vess.", "next": null, "effects": []}
+      ]
+    },
+    "garden": {
+      "voice": "vess-graveyard.garden",
+      "speaker": "Vess Nine",
+      "expression": "fond",
+      "text": "Eleven trays, and a twelfth now: a moss off the tungsten shelf out there. It grows about a hair a year.\nIf you claim the shelf, do not mine the moss. It took longer to grow than your ship took to build.",
+      "choices": [
+        {"id": "which", "text": "Which wreck is which?", "next": "which", "effects": []},
+        {"id": "bye", "text": "I'll leave the moss.", "next": null, "effects": []}
+      ]
+    }
+  }
+}

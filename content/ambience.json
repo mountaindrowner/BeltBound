@@ -2601,6 +2601,535 @@
       "weight": 1,
       "cooldownSeconds": 3600,
       "note": "State variant once the vault is open (Prism, opened: 'The whole Nave sang one chord, and then it was silent again')."
+    },
+    {
+      "id": "ambience.charter-ring.notice.vote-board",
+      "kind": "notice",
+      "location": "station.red-meridian.charter-ring",
+      "title": "Vote of captains",
+      "lines": [
+        { "role": "Klykk Mutual", "text": "The vote is open. Captains pledge at their side's desk; pledges are filed with the chair. The chair does not accept pledges by shouting." }
+      ],
+      "gate": { "notFlags": ["siege.begun"], "minChapter": 7 },
+      "weight": 2,
+      "cooldownSeconds": 0,
+      "note": "M8-CAMPAIGN-CH7, Charter Ring (docs/design/living-world/places/charter-ring.md): words pass 2026-12-23."
+    },
+    {
+      "id": "ambience.charter-ring.notice.house-rules",
+      "kind": "notice",
+      "location": "station.red-meridian.charter-ring",
+      "title": "Mutual house rules",
+      "lines": [
+        { "role": "Klykk Mutual", "text": "No weapons drawn in the hall. No debts called in the hall. Debts may be discussed in the hall, at length, with refreshments." }
+      ],
+      "gate": { "minChapter": 7 },
+      "weight": 2,
+      "cooldownSeconds": 0,
+      "note": "M8-CAMPAIGN-CH7, Charter Ring (docs/design/living-world/places/charter-ring.md): words pass 2026-12-23."
+    },
+    {
+      "id": "ambience.charter-ring.notice.long-slip",
+      "kind": "notice",
+      "location": "station.red-meridian.charter-ring",
+      "title": "The Long Slip",
+      "lines": [
+        { "role": "Long Slip office", "text": "Capital berth, leased to the Belt Union by the hour. The kettle is missing. Questions to the Helix war table." }
+      ],
+      "gate": { "minChapter": 7 },
+      "weight": 2,
+      "cooldownSeconds": 0,
+      "note": "M8-CAMPAIGN-CH7, Charter Ring (docs/design/living-world/places/charter-ring.md): words pass 2026-12-23."
+    },
+    {
+      "id": "ambience.charter-ring.notice.lantern-row",
+      "kind": "notice",
+      "location": "station.red-meridian.charter-ring",
+      "title": "Lantern Row appeal",
+      "lines": [
+        { "role": "Klykk Mutual", "text": "Lantern Row asks for power cores, soup and patience. The Mutual will carry all three. Soup first." }
+      ],
+      "gate": { "flags": ["siege.begun"], "notFlags": ["siege.civilians-safe"], "minChapter": 7 },
+      "weight": 3,
+      "cooldownSeconds": 0,
+      "note": "M8-CAMPAIGN-CH7, Charter Ring (docs/design/living-world/places/charter-ring.md): words pass 2026-12-23, state variant on siege.begun."
+    },
+    {
+      "id": "ambience.charter-ring.counting",
+      "kind": "overheard",
+      "location": "station.red-meridian.charter-ring",
+      "lines": [
+        { "role": "Union deckhand", "text": "Who's counting the votes?" },
+        { "role": "Klykk clerk", "text": "The chair. The chair counts everything. It counted you coming in." }
+      ],
+      "gate": { "minChapter": 7 },
+      "weight": 2,
+      "note": "M8-CAMPAIGN-CH7, Charter Ring (docs/design/living-world/places/charter-ring.md): words pass 2026-12-23."
+    },
+    {
+      "id": "ambience.charter-ring.free-lunch",
+      "kind": "overheard",
+      "location": "station.red-meridian.charter-ring",
+      "lines": [
+        { "role": "free captain", "text": "Four desks, four speeches and a free lunch." },
+        { "role": "Helix aide", "text": "The lunch is Mutual. Nothing Mutual is free." }
+      ],
+      "gate": { "notFlags": ["siege.begun"], "minChapter": 7 },
+      "weight": 2,
+      "note": "M8-CAMPAIGN-CH7, Charter Ring (docs/design/living-world/places/charter-ring.md): words pass 2026-12-23."
+    },
+    {
+      "id": "ambience.charter-ring.pledge-union",
+      "kind": "overheard",
+      "location": "station.red-meridian.charter-ring",
+      "lines": [
+        { "role": "Union rigger", "text": "Heard the new captain signed with us." },
+        { "role": "Union rigger", "text": "Good. We needed someone who reads the contract." }
+      ],
+      "gate": { "flags": ["pledge.union"], "minChapter": 7 },
+      "weight": 3,
+      "note": "M8-CAMPAIGN-CH7, Charter Ring (docs/design/living-world/places/charter-ring.md): words pass 2026-12-23, state variant on pledge.union."
+    },
+    {
+      "id": "ambience.charter-ring.pledge-helix",
+      "kind": "overheard",
+      "location": "station.red-meridian.charter-ring",
+      "lines": [
+        { "role": "Helix aide", "text": "The Director has a new captain on the board." },
+        { "role": "Helix aide", "text": "She said acceptable. Twice. I wrote it down." }
+      ],
+      "gate": { "flags": ["pledge.helix"], "minChapter": 7 },
+      "weight": 3,
+      "note": "M8-CAMPAIGN-CH7, Charter Ring (docs/design/living-world/places/charter-ring.md): words pass 2026-12-23, state variant on pledge.helix."
+    },
+    {
+      "id": "ambience.charter-ring.pledge-red-wake",
+      "kind": "overheard",
+      "location": "station.red-meridian.charter-ring",
+      "lines": [
+        { "role": "Klykk clerk", "text": "A captain pledged to the Wake, and filed it properly." },
+        { "role": "Klykk clerk", "text": "The Wake has never filed anything properly. The ledger is in shock." }
+      ],
+      "gate": { "flags": ["pledge.red-wake"], "minChapter": 7 },
+      "weight": 3,
+      "note": "M8-CAMPAIGN-CH7, Charter Ring (docs/design/living-world/places/charter-ring.md): words pass 2026-12-23, state variant on pledge.red-wake."
+    },
+    {
+      "id": "ambience.charter-ring.pledge-charter",
+      "kind": "overheard",
+      "location": "station.red-meridian.charter-ring",
+      "lines": [
+        { "role": "free captain", "text": "The harbourmaster stamped a pledge so hard the desk moved." },
+        { "role": "free captain", "text": "That's one of ours, then." }
+      ],
+      "gate": { "flags": ["pledge.charter"], "minChapter": 7 },
+      "weight": 3,
+      "note": "M8-CAMPAIGN-CH7, Charter Ring (docs/design/living-world/places/charter-ring.md): words pass 2026-12-23, state variant on pledge.charter."
+    },
+    {
+      "id": "ambience.charter-ring.meal-service",
+      "kind": "overheard",
+      "location": "station.red-meridian.charter-ring",
+      "lines": [
+        { "role": "resident", "text": "Is the meal service still open?" },
+        { "role": "Klykk server", "text": "For now. We're sharing supplies." }
+      ],
+      "gate": { "flags": ["relay.read"], "notFlags": ["unlock.terminus"], "minChapter": 7 },
+      "weight": 3,
+      "note": "M8-CAMPAIGN-CH7, Charter Ring (docs/design/living-world/places/charter-ring.md): words pass 2026-12-23, state variant on relay.read."
+    },
+    {
+      "id": "ambience.charter-ring.log-read",
+      "kind": "overheard",
+      "location": "station.red-meridian.charter-ring",
+      "lines": [
+        { "role": "Union deckhand", "text": "Did you read the relay's log?" },
+        { "role": "Helix aide", "text": "Everyone read it. Nobody agrees what it says." }
+      ],
+      "gate": { "flags": ["relay.read"], "minChapter": 7 },
+      "weight": 3,
+      "note": "M8-CAMPAIGN-CH7, Charter Ring (docs/design/living-world/places/charter-ring.md): words pass 2026-12-23, state variant on relay.read."
+    },
+    {
+      "id": "ambience.charter-ring.after-war",
+      "kind": "overheard",
+      "location": "station.red-meridian.charter-ring",
+      "lines": [
+        { "role": "Klykk clerk", "text": "The war is over. The arguments are not." },
+        { "role": "Klykk clerk", "text": "The arguments are billed by the hour." }
+      ],
+      "gate": { "flags": ["unlock.terminus"], "minChapter": 7 },
+      "weight": 3,
+      "note": "M8-CAMPAIGN-CH7, Charter Ring (docs/design/living-world/places/charter-ring.md): words pass 2026-12-23, state variant on unlock.terminus."
+    },
+    {
+      "id": "ambience.charter-ring.radio.neutral-hall",
+      "kind": "radio",
+      "location": "sector.red-meridian.siege-line",
+      "source": "Charter Ring",
+      "lines": [
+        { "role": "Klykk control", "text": "Charter Ring to all fleets. The hall is neutral. Leave your guns outside the ring." }
+      ],
+      "gate": { "minChapter": 7 },
+      "weight": 2,
+      "cooldownSeconds": 900,
+      "note": "M8-CAMPAIGN-CH7, Charter Ring (docs/design/living-world/places/charter-ring.md): words pass 2026-12-23."
+    },
+    {
+      "id": "ambience.charter-ring.radio.berth-six",
+      "kind": "radio",
+      "location": "sector.red-meridian.siege-line",
+      "source": "Charter Ring berths",
+      "lines": [
+        { "role": "berth control", "text": "Berth four clear. Berth five clear." },
+        { "role": "berth control", "text": "Berth six has a Union hauler and a Helix corvette who both say they were first." }
+      ],
+      "gate": { "minChapter": 7 },
+      "weight": 2,
+      "cooldownSeconds": 900,
+      "note": "M8-CAMPAIGN-CH7, Charter Ring (docs/design/living-world/places/charter-ring.md): words pass 2026-12-23."
+    },
+    {
+      "id": "ambience.charter-ring.radio.confirmed-arrival",
+      "kind": "radio",
+      "location": "sector.red-meridian.siege-line",
+      "source": "Ring logistics",
+      "lines": [
+        { "role": "logistics staff", "text": "We need a confirmed arrival, not an estimate passed through three different channels." }
+      ],
+      "gate": { "flags": ["relay.read"], "notFlags": ["siege.civilians-safe"], "minChapter": 7 },
+      "weight": 3,
+      "cooldownSeconds": 1800,
+      "note": "M8-CAMPAIGN-CH7, Charter Ring (docs/design/living-world/places/charter-ring.md): words pass 2026-12-23, state variant on relay.read."
+    },
+    {
+      "id": "ambience.charter-ring.radio.row-arrivals",
+      "kind": "radio",
+      "location": "sector.red-meridian.siege-line",
+      "source": "Ring logistics",
+      "lines": [
+        { "role": "logistics staff", "text": "Lantern Row arrivals logged. Soup on the lower deck." },
+        { "role": "logistics staff", "text": "Somebody find the Hearth's cook a chair." }
+      ],
+      "gate": { "flags": ["siege.civilians-safe"], "notFlags": ["unlock.terminus"], "minChapter": 7 },
+      "weight": 3,
+      "cooldownSeconds": 1800,
+      "note": "M8-CAMPAIGN-CH7, Charter Ring (docs/design/living-world/places/charter-ring.md): words pass 2026-12-23, state variant on siege.civilians-safe."
+    },
+    {
+      "id": "ambience.siege-line.radio.distances",
+      "kind": "radio",
+      "location": "sector.red-meridian.siege-line",
+      "source": "Siege Line traffic",
+      "lines": [
+        { "role": "traffic control", "text": "Union line holding distance. Helix line holding distance." },
+        { "role": "traffic control", "text": "Both lines measuring each other's distance." }
+      ],
+      "gate": { "notFlags": ["unlock.terminus"], "minChapter": 7 },
+      "weight": 2,
+      "cooldownSeconds": 900,
+      "note": "M8-CAMPAIGN-CH7, Siege Line (docs/design/living-world/places/siege-line.md): words pass 2026-12-23."
+    },
+    {
+      "id": "ambience.siege-line.radio.not-a-prize",
+      "kind": "radio",
+      "location": "sector.red-meridian.siege-line",
+      "source": "Red Wake channel",
+      "lines": [
+        { "role": "Wake boatswain", "text": "Crews, the relay is not a prize. Repeat, the relay is not a prize." },
+        { "role": "Wake boatswain", "text": "Stop measuring it." }
+      ],
+      "gate": { "flags": ["siege.begun"], "notFlags": ["relay.read"], "minChapter": 7 },
+      "weight": 3,
+      "cooldownSeconds": 1800,
+      "note": "M8-CAMPAIGN-CH7, Siege Line (docs/design/living-world/places/siege-line.md): words pass 2026-12-23, state variant on siege.begun."
+    },
+    {
+      "id": "ambience.siege-line.radio.row-dark",
+      "kind": "radio",
+      "location": "sector.red-meridian.siege-line",
+      "source": "Lantern Row",
+      "lines": [
+        { "role": "Row warden", "text": "Lantern Row is dark and empty. Thank you, whoever you were." },
+        { "role": "Row warden", "text": "Leave the lights. We're coming back." }
+      ],
+      "gate": { "flags": ["siege.civilians-safe"], "minChapter": 7 },
+      "weight": 3,
+      "cooldownSeconds": 1800,
+      "note": "M8-CAMPAIGN-CH7, Siege Line (docs/design/living-world/places/siege-line.md): words pass 2026-12-23, state variant on siege.civilians-safe."
+    },
+    {
+      "id": "ambience.siege-line.radio.salvors",
+      "kind": "radio",
+      "location": "sector.red-meridian.siege-line",
+      "source": "Salvage channel",
+      "lines": [
+        { "role": "salvor", "text": "Salvors to the standoff clearing. Bring cutters." },
+        { "role": "salvor", "text": "Mind the plates. Some are still hot." }
+      ],
+      "gate": { "flags": ["siege.by-fight"], "minChapter": 7 },
+      "weight": 3,
+      "cooldownSeconds": 1800,
+      "note": "M8-CAMPAIGN-CH7, Siege Line (docs/design/living-world/places/siege-line.md): words pass 2026-12-23, state variant on siege.by-fight."
+    },
+    {
+      "id": "ambience.siege-line.radio.array-dark",
+      "kind": "radio",
+      "location": "sector.red-meridian.siege-line",
+      "source": "Siege Line traffic",
+      "lines": [
+        { "role": "traffic control", "text": "The flagship's command array went dark last shift. Nobody fired. Nobody admits anything." }
+      ],
+      "gate": { "flags": ["siege.by-sabotage"], "minChapter": 7 },
+      "weight": 3,
+      "cooldownSeconds": 1800,
+      "note": "M8-CAMPAIGN-CH7, Siege Line (docs/design/living-world/places/siege-line.md): words pass 2026-12-23, state variant on siege.by-sabotage."
+    },
+    {
+      "id": "ambience.siege-line.radio.both-won",
+      "kind": "radio",
+      "location": "sector.red-meridian.siege-line",
+      "source": "Charter Ring",
+      "lines": [
+        { "role": "Klykk control", "text": "Both flagships stood down under the truce. Both fleets say they won." },
+        { "role": "Klykk control", "text": "The chair has entered both claims." }
+      ],
+      "gate": { "flags": ["siege.by-truce"], "minChapter": 7 },
+      "weight": 3,
+      "cooldownSeconds": 1800,
+      "note": "M8-CAMPAIGN-CH7, Siege Line (docs/design/living-world/places/siege-line.md): words pass 2026-12-23, state variant on siege.by-truce."
+    },
+    {
+      "id": "ambience.den.notice.house-rule",
+      "kind": "notice",
+      "location": "station.red-meridian.den",
+      "title": "House rule",
+      "lines": [
+        { "role": "the house", "text": "No shooting in the house. The house is everything inside the clamp. Outside the clamp, see the other rule." }
+      ],
+      "gate": { "minChapter": 7 },
+      "weight": 2,
+      "cooldownSeconds": 0,
+      "note": "M8-CAMPAIGN-CH7, the Den (docs/design/living-world/places/den.md): words pass 2026-12-23."
+    },
+    {
+      "id": "ambience.den.notice.guest-book",
+      "kind": "notice",
+      "location": "station.red-meridian.den",
+      "title": "Guest book",
+      "lines": [
+        { "role": "the house", "text": "Sign in, captain. Name, ship and what you are not here to steal. The last line is optional but noticed." }
+      ],
+      "gate": { "minChapter": 7 },
+      "weight": 2,
+      "cooldownSeconds": 0,
+      "note": "M8-CAMPAIGN-CH7, the Den (docs/design/living-world/places/den.md): words pass 2026-12-23."
+    },
+    {
+      "id": "ambience.den.notice.prize-row",
+      "kind": "notice",
+      "location": "station.red-meridian.den",
+      "title": "Prize row",
+      "lines": [
+        { "role": "prize master", "text": "Hulls on the prize row are for sale, for show or for argument. Ask before boarding. Ask twice before boarding the Helix one." }
+      ],
+      "gate": { "minChapter": 7 },
+      "weight": 2,
+      "cooldownSeconds": 0,
+      "note": "M8-CAMPAIGN-CH7, the Den (docs/design/living-world/places/den.md): words pass 2026-12-23."
+    },
+    {
+      "id": "ambience.den.notice.the-plate",
+      "kind": "notice",
+      "location": "station.red-meridian.den",
+      "title": "The plate",
+      "lines": [
+        { "role": "the house", "text": "This plate came off the Crownbreaker. The Captain keeps it to remember what the Crown cost. Do not lean on it." }
+      ],
+      "gate": { "minChapter": 7 },
+      "weight": 2,
+      "cooldownSeconds": 0,
+      "note": "M8-CAMPAIGN-CH7, the Den (docs/design/living-world/places/den.md): words pass 2026-12-23."
+    },
+    {
+      "id": "ambience.den.dice",
+      "kind": "overheard",
+      "location": "station.red-meridian.den",
+      "lines": [
+        { "role": "prize crew", "text": "Double or nothing on the next prize." },
+        { "role": "gunner", "text": "You said that about the last prize." },
+        { "role": "prize crew", "text": "And now we have nothing. Consistent." }
+      ],
+      "gate": { "minChapter": 7 },
+      "weight": 2,
+      "note": "M8-CAMPAIGN-CH7, the Den (docs/design/living-world/places/den.md): words pass 2026-12-23."
+    },
+    {
+      "id": "ambience.den.outside",
+      "kind": "overheard",
+      "location": "station.red-meridian.den",
+      "lines": [
+        { "role": "deckhand", "text": "Can I shoot him outside?" },
+        { "role": "bosun", "text": "Outside the clamp. And not during dinner. The Captain hears everything at dinner." }
+      ],
+      "gate": { "minChapter": 7 },
+      "weight": 2,
+      "note": "M8-CAMPAIGN-CH7, the Den (docs/design/living-world/places/den.md): words pass 2026-12-23."
+    },
+    {
+      "id": "ambience.den.share",
+      "kind": "overheard",
+      "location": "station.red-meridian.den",
+      "lines": [
+        { "role": "gunner", "text": "The Captain says we get a share nobody can tax." },
+        { "role": "deckhand", "text": "What's a share?" },
+        { "role": "gunner", "text": "Less than you think. More than Helix would give you." }
+      ],
+      "gate": { "minChapter": 7 },
+      "weight": 2,
+      "note": "M8-CAMPAIGN-CH7, the Den (docs/design/living-world/places/den.md): words pass 2026-12-23."
+    },
+    {
+      "id": "ambience.den.pledged",
+      "kind": "overheard",
+      "location": "station.red-meridian.den",
+      "lines": [
+        { "role": "prize crew", "text": "We've a pledged captain flying with us now." },
+        { "role": "bosun", "text": "Then nobody touches their hold. House rule, extended." }
+      ],
+      "gate": { "flags": ["pledge.red-wake"], "minChapter": 7 },
+      "weight": 3,
+      "note": "M8-CAMPAIGN-CH7, the Den (docs/design/living-world/places/den.md): words pass 2026-12-23, state variant on pledge.red-wake."
+    },
+    {
+      "id": "ambience.den.visitors",
+      "kind": "overheard",
+      "location": "station.red-meridian.den",
+      "lines": [
+        { "role": "deckhand", "text": "There's a Helix corvette at berth two." },
+        { "role": "bosun", "text": "Sign it in the book. Under visitors, not prizes. Yet." }
+      ],
+      "gate": { "minChapter": 7 },
+      "weight": 2,
+      "note": "M8-CAMPAIGN-CH7, the Den (docs/design/living-world/places/den.md): words pass 2026-12-23."
+    },
+    {
+      "id": "ambience.den.soup",
+      "kind": "overheard",
+      "location": "station.red-meridian.den",
+      "lines": [
+        { "role": "cook", "text": "The Choir's soup recipe. Took me a year to get it." },
+        { "role": "gunner", "text": "It's terrible." },
+        { "role": "cook", "text": "That's how you know it's the real one." }
+      ],
+      "gate": { "minChapter": 7 },
+      "weight": 2,
+      "note": "M8-CAMPAIGN-CH7, the Den (docs/design/living-world/places/den.md): words pass 2026-12-23."
+    },
+    {
+      "id": "ambience.den.never-over",
+      "kind": "overheard",
+      "location": "station.red-meridian.den",
+      "lines": [
+        { "role": "gunner", "text": "War's over." },
+        { "role": "bosun", "text": "It never is. The prices just change." }
+      ],
+      "gate": { "flags": ["unlock.terminus"], "minChapter": 7 },
+      "weight": 3,
+      "note": "M8-CAMPAIGN-CH7, the Den (docs/design/living-world/places/den.md): words pass 2026-12-23, state variant on unlock.terminus."
+    },
+    {
+      "id": "ambience.den.radio.clamp",
+      "kind": "radio",
+      "location": "sector.red-meridian.red-wake-den",
+      "source": "Den clamp",
+      "lines": [
+        { "role": "clamp control", "text": "Clamp mouth open. Mind the teeth. They are decorative. Mostly." }
+      ],
+      "gate": { "minChapter": 7 },
+      "weight": 2,
+      "cooldownSeconds": 900,
+      "note": "M8-CAMPAIGN-CH7, the Den (docs/design/living-world/places/den.md): words pass 2026-12-23."
+    },
+    {
+      "id": "ambience.den.radio.prize-in",
+      "kind": "radio",
+      "location": "sector.red-meridian.red-wake-den",
+      "source": "Prize row",
+      "lines": [
+        { "role": "prize master", "text": "Prize coming in on tow. Clear the row and fetch the paint stripper." }
+      ],
+      "gate": { "minChapter": 7 },
+      "weight": 2,
+      "cooldownSeconds": 900,
+      "note": "M8-CAMPAIGN-CH7, the Den (docs/design/living-world/places/den.md): words pass 2026-12-23."
+    },
+    {
+      "id": "ambience.den.radio.scrap-burn",
+      "kind": "radio",
+      "location": "sector.red-meridian.red-wake-den",
+      "source": "Den traffic",
+      "lines": [
+        { "role": "clamp control", "text": "Scrap burn's hot to the south-east. If you're salvaging it, bring your second-best hull." }
+      ],
+      "gate": { "minChapter": 7 },
+      "weight": 2,
+      "cooldownSeconds": 900,
+      "note": "M8-CAMPAIGN-CH7, the Den (docs/design/living-world/places/den.md): words pass 2026-12-23."
+    },
+    {
+      "id": "ambience.den.radio.muster",
+      "kind": "radio",
+      "location": "sector.red-meridian.red-wake-den",
+      "source": "Red Wake channel",
+      "lines": [
+        { "role": "Wake boatswain", "text": "Prize crews to the Siege Line. Harpoons greased. Manners optional." }
+      ],
+      "gate": { "flags": ["siege.begun"], "notFlags": ["unlock.terminus"], "minChapter": 7 },
+      "weight": 3,
+      "cooldownSeconds": 1800,
+      "note": "M8-CAMPAIGN-CH7, the Den (docs/design/living-world/places/den.md): words pass 2026-12-23, state variant on siege.begun."
+    },
+    {
+      "id": "ambience.forge-graveyard.radio.range",
+      "kind": "radio",
+      "location": "sector.red-meridian.forge-graveyard",
+      "source": "Old Union range",
+      "lines": [
+        { "role": "range machine", "text": "Range target nine. Ready." },
+        { "role": "range machine", "text": "Range target nine. Ready." }
+      ],
+      "gate": { "minChapter": 7 },
+      "weight": 2,
+      "cooldownSeconds": 900,
+      "note": "M8-CAMPAIGN-CH7, Forge Graveyard (docs/design/living-world/places/forge-graveyard.md): words pass 2026-12-23."
+    },
+    {
+      "id": "ambience.forge-graveyard.radio.bloom",
+      "kind": "radio",
+      "location": "sector.red-meridian.forge-graveyard",
+      "source": "Salvage channel",
+      "lines": [
+        { "role": "salvor", "text": "Reactor bloom to the north-east. If your heat gauge moves, you're too close." }
+      ],
+      "gate": { "minChapter": 7 },
+      "weight": 2,
+      "cooldownSeconds": 900,
+      "note": "M8-CAMPAIGN-CH7, Forge Graveyard (docs/design/living-world/places/forge-graveyard.md): words pass 2026-12-23."
+    },
+    {
+      "id": "ambience.forge-graveyard.radio.promise",
+      "kind": "radio",
+      "location": "sector.red-meridian.forge-graveyard",
+      "source": "Salvage channel",
+      "lines": [
+        { "role": "salvor", "text": "The Unfinished Promise is still drifting." },
+        { "role": "salvor", "text": "Somebody should finish it. Or at least tow it." }
+      ],
+      "gate": { "minChapter": 7 },
+      "weight": 2,
+      "cooldownSeconds": 900,
+      "note": "M8-CAMPAIGN-CH7, Forge Graveyard (docs/design/living-world/places/forge-graveyard.md): words pass 2026-12-23."
     }
   ],
   "sounds": [
@@ -2722,6 +3251,27 @@
       "gapSeconds": [50, 150],
       "level": 0.35,
       "note": "M7-WORLD-08, the Silent Vault: near silence, like the Armada and the Glass Shoal. A hum below hearing, one small tick, black glass settling; the longest gaps of any pool, at the lowest level."
+    },
+    {
+      "sector": "sector.red-meridian.siege-line",
+      "cues": ["ambient.far-guns", "ambient.relay-pulse", "ambient.berth-bell", "ambient.gavel-tap"],
+      "gapSeconds": [12, 36],
+      "level": 0.5,
+      "note": "M8-CAMPAIGN-CH7, the Siege Line: far guns from both lines, the relay's pulse, and the Charter Ring outside: its berth bell and the chair's gavel (sound pools play only in flight)."
+    },
+    {
+      "sector": "sector.red-meridian.red-wake-den",
+      "cues": ["ambient.clamp-groan", "ambient.dice-rattle", "ambient.prize-chain"],
+      "gapSeconds": [10, 30],
+      "level": 0.5,
+      "note": "M8-CAMPAIGN-CH7, the Den: the clamp groaning on its teeth, dice on a deck, prize chains. Busy and close."
+    },
+    {
+      "sector": "sector.red-meridian.forge-graveyard",
+      "cues": ["ambient.hulk-groan", "ambient.range-ping", "ambient.plate-tick"],
+      "gapSeconds": [30, 90],
+      "level": 0.4,
+      "note": "M8-CAMPAIGN-CH7, the Forge Graveyard: dead hulls creaking and ticking, and the old Union range still pinging target nine."
     }
   ],
   "radioPace": [
@@ -2731,6 +3281,8 @@
     { "sector": "sector.pale.tail-field", "quietShare": 2, "note": "M7-WORLD-07: the Tail is hauling water, not a port: two thirds of the radio opportunities stay quiet." },
     { "sector": "sector.pale.deep-core", "quietShare": 3, "note": "M7-WORLD-07: the Deep Core is quiet like the Armada: three quarters of the radio opportunities stay quiet." },
     { "sector": "sector.nacre.nursery", "quietShare": 2, "note": "M7-WORLD-08: the Nursery is quiet round the Glassmother, two radio chances in three silent." },
-    { "sector": "sector.nacre.silent-vault", "quietShare": 4, "note": "M7-WORLD-08: the Silent Vault is near silent, four radio chances in five quiet, the quietest of all." }
+    { "sector": "sector.nacre.silent-vault", "quietShare": 4, "note": "M7-WORLD-08: the Silent Vault is near silent, four radio chances in five quiet, the quietest of all." },
+    { "sector": "sector.red-meridian.siege-line", "quietShare": 2, "note": "M8-CAMPAIGN-CH7: the Siege Line (and the Charter Ring inside it) is busy but measured, two radio chances in three quiet." },
+    { "sector": "sector.red-meridian.forge-graveyard", "quietShare": 3, "note": "M8-CAMPAIGN-CH7: the Forge Graveyard is a graveyard, three radio chances in four quiet. The Den keeps the default." }
   ]
 }

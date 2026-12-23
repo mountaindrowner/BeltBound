@@ -1,0 +1,53 @@
+{
+  "id": "dialogue.pip.relay-log",
+  "start": "open",
+  "nodes": {
+    "open": {
+      "voice": ["pip-relay-log.open", "pip-relay-log.open.p2"],
+      "speaker": "PIP",
+      "expression": "alarmed",
+      "text": "The relay is down. Its log is not. The log is locked, and the lock is doing something I have seen once before.\nIt is reaching for our core. Like the Ninth Hour. It wants to read the ship before it answers.\n\nI can let it. Or I can take the long way round: every cipher by hand. Slower. Ours.",
+      "choices": [
+        {"id": "let", "text": "Let it read the ship.", "next": "opened", "effects": [{"type": "flag", "key": "affinity.opened"}]},
+        {"id": "long", "text": "Take the long way round, PIP.", "next": "withheld", "effects": [{"type": "flag", "key": "affinity.withheld"}]}
+      ]
+    },
+    "opened": {
+      "voice": "pip-relay-log.opened",
+      "speaker": "PIP",
+      "expression": "thinking",
+      "text": "It read us. Under a second. Then it opened… as if it had been waiting for this ship in particular.\nI do not like that sentence either.\nThe log is open.",
+      "choices": [
+        {"id": "read", "text": "What does it say?", "next": "reading", "effects": []}
+      ]
+    },
+    "withheld": {
+      "voice": "pip-relay-log.withheld",
+      "speaker": "PIP",
+      "expression": "pleased",
+      "text": "Long way round. Every cipher by hand, which I enjoyed more than I will admit.\nIt kept reaching for the core the whole time. It never got it.\nThe log is open.",
+      "choices": [
+        {"id": "read", "text": "What does it say?", "next": "reading", "effects": []}
+      ]
+    },
+    "reading": {
+      "voice": ["pip-relay-log.reading", "pip-relay-log.reading.p2", "pip-relay-log.reading.p3"],
+      "speaker": "PIP",
+      "expression": "neutral",
+      "text": "It is a list of control revisions, oldest first.\nA constraint on the Heart. Then behaviour outside the model. Another constraint. Wider behaviour. More constraints.\n\nThen the last entries. Gate failures. One after another, each logged with the same calm.\n\nPlainly: the Heart was built to hold everything still. Every time they tightened it, more of the outside moved.\nAnd every fleet at the Siege Line wants to own it.",
+      "choices": [
+        {"id": "ok", "text": "Understood.", "next": null, "effects": []},
+        {"id": "who", "text": "Who wrote it?", "next": "who", "effects": []}
+      ]
+    },
+    "who": {
+      "voice": "pip-relay-log.who",
+      "speaker": "PIP",
+      "expression": "thinking",
+      "text": "The Meridian. Signed at every step by people who were sure. The handwriting never changes. Only the outside does.\nI have filed it under \"unexplained\", beside the old text from the Armada. The shelf is getting crowded.",
+      "choices": [
+        {"id": "ok", "text": "Keep the shelf.", "next": null, "effects": []}
+      ]
+    }
+  }
+}

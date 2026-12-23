@@ -97,7 +97,21 @@ describe('Red Meridian: the system, its sectors and gates', () => {
     const scenarios = JSON.parse(JSON.stringify(raw.scenarios)) as { convoys: { sector: string }[]; runs: { sector: string }[] };
     scenarios.convoys = scenarios.convoys.filter((c) => !SECTORS.includes(c.sector));
     scenarios.runs = scenarios.runs.filter((c) => !SECTORS.includes(c.sector));
-    const before = loadContent({ ...raw, sectors: old, systems, scenarios } as typeof raw);
+    // The campaign that plays there goes with it (M8-CAMPAIGN-CH7): chapter 7's missions, the dialogues its contacts and
+    // missions open, its allied wings and the Red Meridian ambience.
+    const placed = new Set((raw.sectors as { sectors: { id: string; contacts: { dialogue: string }[] }[] }).sectors.filter((x) => SECTORS.includes(x.id)).flatMap((x) => x.contacts.map((c) => c.dialogue)));
+    const missions = JSON.parse(JSON.stringify(raw.missions)) as { missions: { id: string; chapter: number }[] };
+    const ch7 = missions.missions.filter((m) => m.chapter === 7);
+    for (const m of ch7) for (const d of JSON.stringify(m).match(/dialogue\.[a-z0-9.-]+/g) ?? []) placed.add(d);
+    missions.missions = missions.missions.filter((m) => m.chapter !== 7);
+    const dialogues = (raw.dialogues as { id: string }[]).filter((d) => !placed.has(d.id));
+    const expeditions = { ...(raw.expeditions as object), wings: [] };
+    const ambience = JSON.parse(JSON.stringify(raw.ambience)) as { entries: { location: string }[]; sounds: { sector: string }[]; radioPace: { sector: string }[] };
+    const inRed = (where: string): boolean => where.includes('.red-meridian.');
+    ambience.entries = ambience.entries.filter((e) => !inRed(e.location));
+    ambience.sounds = ambience.sounds.filter((e) => !inRed(e.sector));
+    ambience.radioPace = ambience.radioPace.filter((e) => !inRed(e.sector));
+    const before = loadContent({ ...raw, sectors: old, systems, scenarios, missions, dialogues, expeditions, ambience } as typeof raw);
     for (const id of before.sectors.keys()) expect(generateSectorRocks(content, id), id).toEqual(generateSectorRocks(before, id));
   });
 
@@ -117,8 +131,7 @@ describe('Red Meridian: the system, its sectors and gates', () => {
     expect(grave.threat!.enemies).toEqual(['enemy.scavenger.gnat', 'enemy.red-wake.breaker', 'enemy.red-wake.runner']);
     for (const id of SECTORS) {
       const s = content.sectors.get(id)!;
-      expect(s.contacts, id).toEqual([]);
-      for (const p of [s.start, ...s.gates, ...s.landmarks, ...s.stations, ...s.claimSites]) {
+      for (const p of [s.start, ...s.gates, ...s.landmarks, ...s.stations, ...s.claimSites, ...s.contacts]) {
         expect(Math.abs(p.x), id).toBeLessThan(s.halfWidth);
         expect(Math.abs(p.y), id).toBeLessThan(s.halfHeight);
       }
@@ -235,10 +248,12 @@ describe('Red Meridian: industry and bosses', () => {
     const cc = content.buildings.get('building.industry.command-center')!;
     expect(cc).toMatchObject({ sprite: 'building.union.command-center', power: -15, cost: { credits: 15000, materials: { [R('alloy-plates')]: 40, [R('power-core')]: 6 } } });
     expect(cc.requires!.flag).toBe('blueprint.plan.building.command-center');
-    // The loader gives every building `commandPoints` (0 unless authored, M8-ENGINE); T6 authors the centre's points.
-    expect(cc.commandPoints ?? 0).toBe(0);
+    // The loader gives every building `commandPoints` (0 unless authored, M8-ENGINE); chapter 7 (M8-CAMPAIGN-CH7, plan
+    // D14) authors the centre's: 6, one capital's command cost, and no other building has any.
+    expect(cc.commandPoints).toBe(6);
+    expect(content.fleet.commandCost.C).toBe(6);
     const raw = JSON.parse(readFileSync('content/buildings.json', 'utf8')) as { buildings: Record<string, unknown>[] };
-    expect(Object.keys(raw.buildings.find((b) => b['id'] === cc.id)!)).not.toContain('commandPoints');
+    expect(raw.buildings.filter((b) => 'commandPoints' in b).map((b) => b['id'])).toEqual([cc.id]);
   });
 
   it('the capital bill: six materials and 35,000 Cr over six minutes; five plans, each behind its blueprint', () => {

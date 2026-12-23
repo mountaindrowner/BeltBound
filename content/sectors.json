@@ -6688,6 +6688,10 @@
             "resource.fuel-cell": {
               "target": 200,
               "stock": 140
+            },
+            "resource.alloy-plates": {
+              "target": 300,
+              "stock": 60
             }
           },
           "moduleShop": [
@@ -6718,7 +6722,8 @@
             "templates": [
               "contract.template.ore-order",
               "contract.template.refined-order",
-              "contract.template.bounty"
+              "contract.template.bounty",
+              "contract.template.charter-war-supply"
             ]
           },
           "restricted": {
@@ -6736,7 +6741,130 @@
           }
         }
       ],
-      "contacts": [],
+      "contacts": [
+        {
+          "id": "contact.zekk-charter",
+          "name": "Zekk-of-Nine \u00b7 the chair",
+          "sprite": "hull.klykk.vow",
+          "x": -1800,
+          "y": -300,
+          "heading": 1.6,
+          "collisionRadius": 22,
+          "talkRadius": 110,
+          "dialogue": "dialogue.zekk.charter-ring",
+          "appearsWith": "meridian.charter",
+          "species": [
+            "species.klykk"
+          ]
+        },
+        {
+          "id": "contact.ivo-slip",
+          "name": "Ivo Serrat \u00b7 the Long Slip",
+          "sprite": "hull.union.mole",
+          "x": -1400,
+          "y": 1050,
+          "heading": -2.4,
+          "collisionRadius": 22,
+          "talkRadius": 100,
+          "dialogue": "dialogue.ivo.long-slip",
+          "appearsWith": "meridian.charter",
+          "species": [
+            "species.human"
+          ]
+        },
+        {
+          "id": "contact.rook-war-table",
+          "name": "Director Sable Rook \u00b7 war table",
+          "sprite": "hull.helix.specter",
+          "x": -1150,
+          "y": -150,
+          "heading": 2.6,
+          "collisionRadius": 24,
+          "talkRadius": 110,
+          "dialogue": "dialogue.rook.war-table",
+          "appearsWith": "meridian.charter",
+          "species": [
+            "species.human"
+          ]
+        },
+        {
+          "id": "contact.sorrel-charter",
+          "name": "Sorrel Vane \u00b7 harbour desk",
+          "sprite": "hull.nimbri.rookery",
+          "x": -2400,
+          "y": -300,
+          "heading": 0.8,
+          "collisionRadius": 24,
+          "talkRadius": 100,
+          "dialogue": "dialogue.sorrel.charter",
+          "appearsWith": "meridian.charter",
+          "species": [
+            "species.nimbri"
+          ]
+        },
+        {
+          "id": "contact.brrk-shares",
+          "name": "Brrk-of-Seven \u00b7 Mutual shares",
+          "sprite": "hull.klykk.vow",
+          "x": -2250,
+          "y": 1050,
+          "heading": -0.8,
+          "collisionRadius": 20,
+          "talkRadius": 90,
+          "dialogue": "dialogue.brrk.capital-shares",
+          "appearsWith": "capital.offered",
+          "species": [
+            "species.klykk"
+          ]
+        },
+        {
+          "id": "contact.varga-truce",
+          "name": "Inspector Ilse Varga \u00b7 truce table",
+          "sprite": "hull.helix.wasp",
+          "x": -1050,
+          "y": 600,
+          "heading": 3.0,
+          "collisionRadius": 18,
+          "talkRadius": 100,
+          "dialogue": "dialogue.varga.truce-table",
+          "appearsWith": "siege.begun",
+          "species": [
+            "species.human"
+          ]
+        },
+        {
+          "id": "contact.dory-lantern",
+          "name": "Dory Kask \u00b7 Lantern Row",
+          "sprite": "hull.union.burro",
+          "x": -600,
+          "y": 2600,
+          "heading": -1.2,
+          "collisionRadius": 24,
+          "talkRadius": 100,
+          "dialogue": "dialogue.dory.lantern-row",
+          "appearsWith": "siege.begun",
+          "leavesWith": "siege.civilians-safe",
+          "species": [
+            "species.human"
+          ]
+        },
+        {
+          "id": "contact.mara-meridian",
+          "name": "Mara Venn \u00b7 Second Opinion",
+          "sprite": "hull.ragline.sifter",
+          "x": -2700,
+          "y": 500,
+          "heading": 0.2,
+          "collisionRadius": 26,
+          "talkRadius": 100,
+          "dialogue": "dialogue.mara.war-of-claims",
+          "appearsWith": "capital.chosen",
+          "leavesWith": "unlock.terminus",
+          "species": [
+            "species.human"
+          ]
+        }
+      ],
       "fixedAsteroids": [],
       "claimSites": [],
       "threat": {
@@ -6942,8 +7070,8 @@
           "kind": "wreck",
           "sprite": "station.siege-relay-drive",
           "rotation": 0.7,
-          "x": 2300,
-          "y": -1100,
+          "x": 200,
+          "y": 2200,
           "collisionRadius": 0,
           "description": "Line Relay Ninety's log drive, blown clear the last time the relay was hit. The case is cracked. The amber lamp still blinks, which on a log drive means it remembers everything.",
           "salvage": {
@@ -7292,6 +7420,10 @@
             "resource.fuel-cell": {
               "target": 160,
               "stock": 90
+            },
+            "resource.alloy-plates": {
+              "target": 200,
+              "stock": 30
             }
           },
           "moduleShop": [
@@ -7316,12 +7448,29 @@
             "size": 2,
             "templates": [
               "contract.template.ore-order",
-              "contract.template.survey"
+              "contract.template.survey",
+              "contract.template.den-salvage"
             ]
           }
         }
       ],
-      "contacts": [],
+      "contacts": [
+        {
+          "id": "contact.kade-den",
+          "name": "Captain Kade \u00b7 the Den",
+          "sprite": "hull.ragline.chimera",
+          "x": 2000,
+          "y": -700,
+          "heading": 2.8,
+          "collisionRadius": 48,
+          "talkRadius": 130,
+          "dialogue": "dialogue.kade.den",
+          "appearsWith": "meridian.charter",
+          "species": [
+            "species.human"
+          ]
+        }
+      ],
       "fixedAsteroids": [],
       "claimSites": [],
       "threat": {
@@ -7500,7 +7649,23 @@
       "resourcesNote": "Heavy tungsten on the shelf, ferrite and copper elsewhere. No station: haul it out, or stake the shelf and smelt it here.",
       "threatNote": "Moderate: scavenger gnats, Red Wake runners, and a breaker that thinks the capitals are its own.",
       "stations": [],
-      "contacts": [],
+      "contacts": [
+        {
+          "id": "contact.vess-graveyard",
+          "name": "Vess Nine \u00b7 salvage broker",
+          "sprite": "hull.varkuun.palisade",
+          "x": -5000,
+          "y": -2300,
+          "heading": 0.6,
+          "collisionRadius": 28,
+          "talkRadius": 110,
+          "dialogue": "dialogue.vess.graveyard",
+          "appearsWith": "capital.offered",
+          "species": [
+            "species.varkuun"
+          ]
+        }
+      ],
       "fixedAsteroids": [],
       "claimSites": [
         {

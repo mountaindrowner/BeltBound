@@ -1,0 +1,70 @@
+{
+  "id": "dialogue.varga.truce-table",
+  "start": "wait",
+  "entries": [
+    {"flag": "siege.evidence-filed", "node": "filed"},
+    {"flag": "siege.relay-by-strike", "node": "evidence-wreckage"},
+    {"flag": "siege.relay-by-sabotage", "node": "evidence-copy"},
+    {"flag": "siege.relay-by-log", "node": "evidence-drive"}
+  ],
+  "nodes": {
+    "wait": {
+      "voice": ["varga-truce-table.wait", "varga-truce-table.wait.p2"],
+      "speaker": "Inspector Ilse Varga",
+      "expression": "wry",
+      "text": "Inspector Varga, on loan to the Mutual. They asked for a customs officer every side would trust, and settled for one every side has been audited by.\nTransponder: read.\n\nIf this ends at a table, it ends with evidence. Bring me something nobody can argue with.\nThe coffee machine came with me. It still does not work.",
+      "choices": [
+        {"id": "truce", "text": "What would a truce need?", "next": "truce", "effects": []},
+        {"id": "bye", "text": "I'll find something.", "next": null, "effects": []}
+      ]
+    },
+    "truce": {
+      "voice": "varga-truce-table.truce",
+      "speaker": "Inspector Ilse Varga",
+      "expression": "stern",
+      "text": "Two things.\nLantern Row supplied, so nobody can say the truce starved it: 6 [[POWER CORES]], sold on the Ring's market for the Row.\nAnd evidence that the thing both fleets want is not what they think it is. That part I cannot buy.",
+      "choices": [
+        {"id": "bye", "text": "I'll bring both.", "next": null, "effects": []}
+      ]
+    },
+    "evidence-wreckage": {
+      "voice": "varga-truce-table.evidence-wreckage",
+      "speaker": "Inspector Ilse Varga",
+      "expression": "neutral",
+      "text": "Transponder: read. You brought me the relay's log, out of the wreckage you made of the relay.\nDamaged, signed and complete. Every revision. Every failure.\nEntered as evidence, both fleets must read it before they fire again. Neither will enjoy that.",
+      "choices": [
+        {"id": "enter", "text": "Enter the log as evidence.", "next": "filed", "effects": [{"type": "flag", "key": "siege.evidence-filed"}], "requires": [{"type": "flag", "key": "relay.read", "text": "Read the relay's log first: disable the line relay"}]},
+        {"id": "bye", "text": "Not yet.", "next": null, "effects": []}
+      ]
+    },
+    "evidence-copy": {
+      "voice": "varga-truce-table.evidence-copy",
+      "speaker": "Inspector Ilse Varga",
+      "expression": "neutral",
+      "text": "Transponder: read. The junction buoys kept a copy of the relay's log when you woke them. Neat work.\nA copy is admissible if the one who made it swears to it. You made it.\nSwear?",
+      "choices": [
+        {"id": "enter", "text": "I swear to it. Enter the log.", "next": "filed", "effects": [{"type": "flag", "key": "siege.evidence-filed"}], "requires": [{"type": "flag", "key": "relay.read", "text": "Read the relay's log first: disable the line relay"}]},
+        {"id": "bye", "text": "Not yet.", "next": null, "effects": []}
+      ]
+    },
+    "evidence-drive": {
+      "voice": "varga-truce-table.evidence-drive",
+      "speaker": "Inspector Ilse Varga",
+      "expression": "neutral",
+      "text": "Transponder: read. The relay's own log drive, salvaged near Lantern Row. Seal intact.\nThe best evidence is the kind that fell off the thing it describes. Enter it?",
+      "choices": [
+        {"id": "enter", "text": "Enter the drive as evidence.", "next": "filed", "effects": [{"type": "flag", "key": "siege.evidence-filed"}], "requires": [{"type": "flag", "key": "relay.read", "text": "Read the relay's log first: disable the line relay"}]},
+        {"id": "bye", "text": "Not yet.", "next": null, "effects": []}
+      ]
+    },
+    "filed": {
+      "voice": "varga-truce-table.filed",
+      "speaker": "Inspector Ilse Varga",
+      "expression": "wry",
+      "text": "Entered. Stamped. Both fleets have it.\nThe truce also needs Lantern Row supplied: 6 [[POWER CORES]] sold on the Ring's market, marked for the Row.\nFor once, a file of mine is not pending. I may frame the stamp.",
+      "choices": [
+        {"id": "bye", "text": "Frame it.", "next": null, "effects": []}
+      ]
+    }
+  }
+}

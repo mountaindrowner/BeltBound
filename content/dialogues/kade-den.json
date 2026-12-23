@@ -1,0 +1,79 @@
+{
+  "id": "dialogue.kade.den",
+  "start": "meet",
+  "entries": [
+    {"flag": "unlock.terminus", "node": "after-war"},
+    {"flag": "siege.begun", "node": "siege"},
+    {"flag": "pledge.red-wake", "node": "pledged-here"},
+    {"flag": "war.pledged", "node": "pledged-other"}
+  ],
+  "nodes": {
+    "meet": {
+      "voice": ["kade-den.meet", "kade-den.meet.p2", "kade-den.meet.p3"],
+      "speaker": "Captain Kade",
+      "expression": "neutral",
+      "text": "Kade. Welcome to the Den, contractor. House rule: no shooting in the house. Outside the house is a different conversation.\n\nThe Red Wake salvaged this frontier before the Union had a form for it. When the Heart opens, I want a share nobody can tax. Not Helix, not the Union, not the Mutual.\n\nPledge to the Wake and my prize crews fly with you. The chest is 40 [[ALLOY PLATES]] sold here, and 8 [[ARC COILS]] to me.",
+      "choices": [
+        {"id": "pledge", "text": "I pledge to the Red Wake. (8 arc coils)", "next": "pledged-now", "effects": [{"type": "takeCargo", "resource": "resource.shield-coil", "units": 8}, {"type": "flag", "key": "pledge.red-wake"}, {"type": "flag", "key": "war.pledged"}, {"type": "reputation", "faction": "faction.red-wake", "amount": 15}], "requires": [{"type": "cargo", "resource": "resource.shield-coil", "units": 8}, {"type": "standing", "faction": "faction.red-wake", "min": -20, "text": "Kade will not hear a captain who shot his crews this week"}]},
+        {"id": "share", "text": "A share of what, exactly?", "next": "share", "effects": []},
+        {"id": "bye", "text": "I'm still listening.", "next": null, "effects": []}
+      ]
+    },
+    "share": {
+      "voice": "kade-den.share",
+      "speaker": "Captain Kade",
+      "expression": "rueful",
+      "text": "Of whatever comes through the gate. Salvage, cargo, the lanes themselves.\nEveryone else will build a toll booth. I will build a dock and charge for parking. There is a difference. I will explain it when you are older.",
+      "choices": [
+        {"id": "back", "text": "And the pledge?", "next": "meet", "effects": []},
+        {"id": "bye", "text": "I'm old enough.", "next": null, "effects": []}
+      ]
+    },
+    "pledged-now": {
+      "voice": "kade-den.pledged-now",
+      "speaker": "Captain Kade",
+      "expression": "pleased",
+      "text": "Then you fly Wake colours for the duration. My crews will remember it, and I remember everything I do not take.\nSell the 40 [[ALLOY PLATES]] on the Den's market and the chest is paid. Then file with the Klykk. He enjoys it.",
+      "choices": [
+        {"id": "bye", "text": "Wake colours it is.", "next": null, "effects": []}
+      ]
+    },
+    "pledged-here": {
+      "voice": "kade-den.pledged-here",
+      "speaker": "Captain Kade",
+      "expression": "neutral",
+      "text": "Contractor. Your chest is 40 [[ALLOY PLATES]], sold on the Den's market. Then the Klykk files it.\nI am patient. My crews are not. Do not make them wait for their share.",
+      "choices": [
+        {"id": "bye", "text": "Soon.", "next": null, "effects": []}
+      ]
+    },
+    "pledged-other": {
+      "voice": "kade-den.pledged-other",
+      "speaker": "Captain Kade",
+      "expression": "stern",
+      "text": "Contractor. You pledged elsewhere. That is business, and the house rule still holds: no shooting in the house.\nOutside, my crews will do as they like. Today they would like to trade.",
+      "choices": [
+        {"id": "bye", "text": "Trade, then.", "next": null, "effects": []}
+      ]
+    },
+    "siege": {
+      "voice": "kade-den.siege",
+      "speaker": "Captain Kade",
+      "expression": "stern",
+      "text": "Kade. Four Chimeras of prize crews, harpoons greased.\nIf you pledged with the Wake, they fly with you. Lose them and come back. I have a whole row of prizes, and crews who want to earn more.",
+      "choices": [
+        {"id": "muster", "text": "Send the prize crews.", "next": null, "repeatable": true, "effects": [{"type": "flag", "key": "siege.mustered"}, {"type": "wing", "wing": "wing.red-wake.prize-crews", "action": "join"}], "requires": [{"type": "flag", "key": "pledge.red-wake", "text": "Only for a Red Wake pledge: muster with your own side"}]},
+        {"id": "bye", "text": "Not now.", "next": null, "effects": []}
+      ]
+    },
+    "after-war": {
+      "voice": "kade-den.after-war",
+      "speaker": "Captain Kade",
+      "expression": "pleased",
+      "text": "Contractor. The war is over and the Den is full: Union, Helix and my crews at one bar, not shooting.\nThe house rule held. I have put up a plate for it, next to the Crownbreaker's.",
+      "choices": [
+        {"id": "bye", "text": "It earned a plate.", "next": null, "effects": []}
+      ]
+    }
+  }
+}

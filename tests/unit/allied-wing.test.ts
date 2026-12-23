@@ -18,7 +18,7 @@ import { assertInvariants, must, openWorld, rawContent } from '../integration/he
  * M8-ENGINE: the allied wing (docs/design/campaign-ch7-8-2026-12.md §2.7, §5.1). A `wing` effect brings a wing that flies
  * with you as hired escorts do (formation, guns inside their arcs, a share of the fire meant for you), with no escrow;
  * it leaves on a `wing` leave effect, when its mission completes, or outside its system. Test-local content: two wings
- * in the Anchor system (no shipped content has one yet), a band and a mission that ends one of them.
+ * in the Anchor system (beside the shipped Red Meridian wings), a band and a mission that ends one of them.
  */
 
 const shipped = bundledContent();
@@ -49,7 +49,7 @@ const mission = {
 
 function variant(edit: (raw: Raw) => void = () => {}): Content {
   const raw = rawContent() as Raw;
-  raw.expeditions.wings = [structuredClone(guard), structuredClone(glass)];
+  raw.expeditions.wings = [structuredClone(guard), structuredClone(glass), ...(raw.expeditions.wings ?? [])];
   raw.missions.missions.push(structuredClone(mission));
   edit(raw);
   return loadContent(raw);
@@ -88,8 +88,9 @@ function raiderAt(s: GameState, dx: number): EnemyState {
 }
 
 describe('the allied wing: content', () => {
-  it('loads from content/expeditions.json `wings`; the shipped content has none yet', () => {
-    expect(shipped.wings.size).toBe(0);
+  it('loads from content/expeditions.json `wings`; the shipped content has chapter 7\'s four, one a pledge', () => {
+    expect([...shipped.wings.keys()]).toEqual(['wing.union.claim-guard', 'wing.helix.lance', 'wing.red-wake.prize-crews', 'wing.charter.free-captains']);
+    for (const w of shipped.wings.values()) expect([w.system, w.mission], w.id).toEqual(['system.red-meridian', 'mission.ch7.siege-line']);
     expect(content.wings.get(GUARD)).toMatchObject({ ships: 3, system: 'system.anchor', mission: MISSION, mount: { kind: 'turret' } });
     expect(content.wings.get(GLASS)!.mission).toBeNull();
   });

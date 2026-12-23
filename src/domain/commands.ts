@@ -554,8 +554,13 @@ function execute(content: Content, state: GameState, command: Command): Exec {
       const key = `${dialogue.id}/${command.node}`;
       let next: GameState = state;
       const events: GameEvent[] = [{ type: 'ChoiceResolved', dialogue: dialogue.id, node: command.node, choice: choice.id }];
-      // A node pays out once, ever: replays and repeat visits change nothing.
-      if (state.resolvedChoices[key] === undefined) {
+      // A node pays out once: the first choice taken there that has effects. A choice without effects (asking more,
+      // goodbye) is recorded but keeps the node open, so a later visit can still pledge, buy or land what it offers; a
+      // repeatable choice pays each time (a lost wing mustered again). Replays and other repeat visits change nothing.
+      const prior = state.resolvedChoices[key];
+      const priorChoice = prior === undefined ? undefined : node.choices.find((c) => c.id === prior);
+      const open = prior === undefined || (priorChoice !== undefined && priorChoice.effects.length === 0 && choice.effects.length > 0);
+      if (open || (choice.repeatable === true && prior === choice.id)) {
         const credits = choice.effects.reduce((sum, e) => sum + (e.type === 'credits' ? e.amount : e.type === 'pay' ? -e.amount : 0), state.credits);
         if (credits < 0 || credits > MAX_CREDITS) return fail('credit-range', 'that would leave an invalid balance');
         next = applyEffects(content, { ...state, resolvedChoices: { ...state.resolvedChoices, [key]: choice.id } }, choice.effects, events);

@@ -1,0 +1,194 @@
+{
+  "id": "dialogue.zekk.charter-ring",
+  "start": "open",
+  "entries": [
+    {"flag": "reach.decided", "node": "after"},
+    {"flag": "reach.council-heard", "node": "council-done"},
+    {"flag": "heart.recovery-plan", "node": "council"},
+    {"flag": "siege.debrief", "node": "terminus"},
+    {"flag": "siege.standoff-over", "node": "debrief"},
+    {"flag": "siege.begun", "node": "siege"},
+    {"flag": "war.pledge-filed", "node": "filed"},
+    {"flag": "war.pledged", "node": "file"}
+  ],
+  "nodes": {
+    "open": {
+      "voice": ["zekk-charter-ring.open", "zekk-charter-ring.open.p2"],
+      "speaker": "Zekk-of-Nine",
+      "expression": "pleased",
+      "text": "Zekk-of-Nine, in the chair. Welcome to the Charter Ring: four fleets, one table, and a Klykk to count the votes.\nEvery side has filed a claim to the Heart. Every side has also filed a claim against every other side.\n\nThe vote is sitting now. Hear the claims. Then pledge your hold to one of them.",
+      "choices": [
+        {"id": "hear", "text": "Hear the vote.", "next": "vote-ivo", "effects": []},
+        {"id": "rules", "text": "How does a vote of captains work?", "next": "rules", "effects": []},
+        {"id": "bye", "text": "Later, Zekk.", "next": null, "effects": []}
+      ]
+    },
+    "rules": {
+      "voice": ["zekk-charter-ring.rules", "zekk-charter-ring.rules.p2"],
+      "speaker": "Zekk-of-Nine",
+      "expression": "neutral",
+      "text": "A captain pledges to a side and pays into its war chest. Then the pledge is filed with me, and it binds, on all three arms.\n\nThe chest is 40 [[ALLOY PLATES]], sold at your side's port, and 8 [[ARC COILS]], handed over when you pledge.\nOne captain, one pledge. The Mutual does not do refunds. It does not know the word.",
+      "choices": [
+        {"id": "hear", "text": "Then let me hear the vote.", "next": "vote-ivo", "effects": []},
+        {"id": "bye", "text": "Understood.", "next": null, "effects": []}
+      ]
+    },
+    "vote-ivo": {
+      "voice": "zekk-charter-ring.vote-ivo",
+      "speaker": "Ivo Serrat",
+      "expression": "neutral",
+      "text": "Ivo, for the Belt Union.\nThe people who reopened this frontier did it in hulls I patched together. They should have rights to what they found: lanes, berths, a fair share of the work.\nPledge at the Long Slip. The chest goes to Crown Watch.",
+      "choices": [
+        {"id": "listen", "text": "(Listen.)", "next": "vote-rook", "effects": []}
+      ]
+    },
+    "vote-rook": {
+      "voice": "zekk-charter-ring.vote-rook",
+      "speaker": "Director Sable Rook",
+      "expression": "cold",
+      "text": "Director Rook, for the Consortium.\nA gate is infrastructure. When it fails, someone must answer for it, and keep answering. Helix has done that for every lane in Kepler.\nDependable is less romantic than rights. It also works.\nPledge at my war table. The chest goes to Helix Gate.",
+      "choices": [
+        {"id": "listen", "text": "(Listen.)", "next": "vote-kade", "effects": []}
+      ]
+    },
+    "vote-kade": {
+      "voice": ["zekk-charter-ring.vote-kade", "zekk-charter-ring.vote-kade.p2"],
+      "speaker": "Captain Kade",
+      "expression": "stern",
+      "text": "Kade, for the Red Wake.\nEveryone at this table wants to own the Heart so they can tax whoever uses it. I want a share nobody can tax.\n\nPledge at the Den. The chest stays at the Den.\nOf course it does.",
+      "choices": [
+        {"id": "listen", "text": "(Listen.)", "next": "vote-sorrel", "effects": []}
+      ]
+    },
+    "vote-sorrel": {
+      "voice": "zekk-charter-ring.vote-sorrel",
+      "speaker": "Sorrel Vane",
+      "expression": "neutral",
+      "text": "Sorrel Vane, harbourmaster, for the Freeport Compact's charter captains.\nWe want commerce that stops at no toll. Any toll. Mine included, and I collect them.\nPledge at the Ring's harbour desk. The chest stays here. I have a stamp ready.",
+      "choices": [
+        {"id": "listen", "text": "(Listen.)", "next": "vote-pip", "effects": []}
+      ]
+    },
+    "vote-pip": {
+      "voice": "zekk-charter-ring.vote-pip",
+      "speaker": "PIP",
+      "expression": "thinking",
+      "text": "Four claims. I have filed them side by side.\nThree of them are the plans from the survey camp at Ore Crown: public works, a licensed network, salvage tonnage. With guns now.\nThe fourth wants no tolls at all.\nNone of the three plans was ever carried out.",
+      "choices": [
+        {"id": "listen", "text": "(Listen.)", "next": "vote-close", "effects": []}
+      ]
+    },
+    "vote-close": {
+      "voice": "zekk-charter-ring.vote-close",
+      "speaker": "Zekk-of-Nine",
+      "expression": "solemn",
+      "text": "The claims are entered. The vote stays open until someone wins a war, which is how votes of captains usually close.\nPledge where you like, captain. Then come back to me and file it.",
+      "choices": [
+        {"id": "ok", "text": "I'll pledge.", "next": null, "effects": [{"type": "flag", "key": "war.vote-heard"}]},
+        {"id": "advice", "text": "Who would you pledge to?", "next": "advice", "effects": [{"type": "flag", "key": "war.vote-heard"}]}
+      ]
+    },
+    "advice": {
+      "voice": "zekk-charter-ring.advice",
+      "speaker": "Zekk-of-Nine",
+      "expression": "neutral",
+      "text": "I am the chair. The chair has no side, only a ledger.\nOff the ledger: whichever side you pick, the other three will still trade with you. The Mutual wrote that into the vote. Nobody loses standing for a pledge.",
+      "choices": [
+        {"id": "ok", "text": "Good to know.", "next": null, "effects": []}
+      ]
+    },
+    "file": {
+      "voice": "zekk-charter-ring.file",
+      "speaker": "Zekk-of-Nine",
+      "expression": "pleased",
+      "text": "[klik-vek]. A pledge. I will file it, on all three arms.\nA filed pledge binds. The Mutual holds your deed to the tungsten shelf until your side's war chest lands at its port.",
+      "choices": [
+        {"id": "file", "text": "File my pledge.", "next": "filed", "effects": [{"type": "flag", "key": "war.pledge-filed"}]},
+        {"id": "chest", "text": "Where does the war chest go?", "next": "chest", "effects": []}
+      ]
+    },
+    "chest": {
+      "voice": "zekk-charter-ring.chest",
+      "speaker": "Zekk-of-Nine",
+      "expression": "neutral",
+      "text": "To your side's port. Crown Watch for the Union. Helix Gate for Helix. The Den for the Wake. This harbour for the charter.\n40 [[ALLOY PLATES]], sold on the market there. The port knows who it is for.",
+      "choices": [
+        {"id": "file", "text": "File my pledge.", "next": "filed", "effects": [{"type": "flag", "key": "war.pledge-filed"}]}
+      ]
+    },
+    "filed": {
+      "voice": "zekk-charter-ring.filed",
+      "speaker": "Zekk-of-Nine",
+      "expression": "neutral",
+      "text": "Filed. Ninth ledger, third column, between a berth dispute and a debt of honour older than this Ring.\nWhen your side's chest has landed, the shelf in the Forge Graveyard is yours, and so is a third claim.\nAfter that, Ivo wants you at the Long Slip.",
+      "choices": [
+        {"id": "bye", "text": "Thanks, Zekk.", "next": null, "effects": []}
+      ]
+    },
+    "siege": {
+      "voice": "zekk-charter-ring.siege",
+      "speaker": "Zekk-of-Nine",
+      "expression": "solemn",
+      "text": "The war has started without the vote, which is rude.\nMuster with the side you pledged to; they will send ships to fly with you. Then the line relay, Lantern Row and the flagships, in whatever order keeps you alive.\nI am keeping count.",
+      "choices": [
+        {"id": "bye", "text": "Count well.", "next": null, "effects": []}
+      ]
+    },
+    "debrief": {
+      "voice": ["zekk-charter-ring.debrief", "zekk-charter-ring.debrief.p2"],
+      "speaker": "Zekk-of-Nine",
+      "expression": "pleased",
+      "text": "The flagship is out of the standoff. Lantern Row is clear. The relay's log is in your registry.\nThree things I could not have arranged with a vote.\n\nReport, captain. The Mutual pays for the end of a war in coordinates.",
+      "choices": [
+        {"id": "report", "text": "Reporting.", "next": "coordinates", "effects": [{"type": "flag", "key": "siege.debrief"}]}
+      ]
+    },
+    "coordinates": {
+      "voice": "zekk-charter-ring.coordinates",
+      "speaker": "Zekk-of-Nine",
+      "expression": "solemn",
+      "text": "Terminus. The final gate. Its coordinates were in the relay's last entries, and now they are in your registry.\nEvery side will follow you there. Go first.",
+      "choices": [
+        {"id": "bye", "text": "Going first.", "next": null, "effects": []}
+      ]
+    },
+    "terminus": {
+      "voice": "zekk-charter-ring.terminus",
+      "speaker": "Zekk-of-Nine",
+      "expression": "neutral",
+      "text": "[klik-vek]. The arbiter of a finished war. It is like owning a very good chair in an empty hall.\nAuntie Ool has gone ahead to Terminus with the Choir. The sides are rebuilding their fleets and their excuses.\nWhen there is something to decide, it will be decided here.",
+      "choices": [
+        {"id": "bye", "text": "Keep the chair warm.", "next": null, "effects": []}
+      ]
+    },
+    "council": {
+      "voice": ["zekk-charter-ring.council", "zekk-charter-ring.council.p2"],
+      "speaker": "Zekk-of-Nine",
+      "expression": "solemn",
+      "text": "Captain. The Heart is stable, and its recovery plan is in your hands. Every side has noticed both.\n\nThey are back at this table: Ivo, Director Rook and Dr. Quill, each with an opinion and none with the plan.\nHear them. Then decide at the Heart. You hold it. The decision is yours.",
+      "choices": [
+        {"id": "hear", "text": "Open the council.", "next": null, "effects": []},
+        {"id": "bye", "text": "Not yet.", "next": null, "effects": []}
+      ]
+    },
+    "council-done": {
+      "voice": "zekk-charter-ring.council-done",
+      "speaker": "Zekk-of-Nine",
+      "expression": "neutral",
+      "text": "The council has spoken, at length, in three directions. I counted the words. Director Rook wins on number.\nThe decision is at the Heart. Archivist-7 will lay out the choices, and PIP will be with you.",
+      "choices": [
+        {"id": "again", "text": "Let me hear them again.", "next": null, "effects": []},
+        {"id": "bye", "text": "To the Heart, then.", "next": null, "effects": []}
+      ]
+    },
+    "after": {
+      "voice": "zekk-charter-ring.after",
+      "speaker": "Zekk-of-Nine",
+      "expression": "pleased",
+      "text": "Decided. The ninth ledger has a new column, and your name heads it.\nWhatever you chose, the sides will argue about it at this table for a very long time. That is what the Ring is for.\nCome and listen whenever you like. The chair is comfortable.",
+      "choices": [
+        {"id": "bye", "text": "I'll visit.", "next": null, "effects": []}
+      ]
+    }
+  }
+}

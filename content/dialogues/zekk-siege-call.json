@@ -1,0 +1,25 @@
+{
+  "id": "dialogue.zekk.siege-call",
+  "start": "call",
+  "nodes": {
+    "call": {
+      "voice": ["zekk-siege-call.call", "zekk-siege-call.call.p2", "zekk-siege-call.call.p3"],
+      "speaker": "Zekk-of-Nine",
+      "expression": "solemn",
+      "text": "Zekk-of-Nine, on every channel. The war of claims has begun. I object to the timing; the vote was still open.\nThe Siege Line, in order of shouting:\n\nLine Relay Ninety, in the middle of the line. It holds the last lane shut, and both fleets are parked round it.\nLantern Row, the habitat to the south, between the fleets.\nAnd two flagships, each waiting for the other to blink.\n\nMuster with your side first. Then the relay. Then the rest, in whatever order keeps you alive.",
+      "choices": [
+        {"id": "ok", "text": "Mustering.", "next": null, "effects": []},
+        {"id": "relay", "text": "How do I stop a relay?", "next": "relay", "effects": []}
+      ]
+    },
+    "relay": {
+      "voice": "zekk-siege-call.relay",
+      "speaker": "Zekk-of-Nine",
+      "expression": "neutral",
+      "text": "Three ways, all of them filed with me.\nShoot it. It has no gun, but the Wake has pickets.\nWake its two junction buoys in order, about fifteen hundred out, and read each one by [[SCAN]].\nOr find its log drive. It blew loose and drifts near Lantern Row.",
+      "choices": [
+        {"id": "ok", "text": "Three ways. Got it.", "next": null, "effects": []}
+      ]
+    }
+  }
+}

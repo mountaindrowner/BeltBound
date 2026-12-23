@@ -1,0 +1,79 @@
+{
+  "id": "dialogue.sorrel.charter",
+  "start": "meet",
+  "entries": [
+    {"flag": "unlock.terminus", "node": "after-war"},
+    {"flag": "siege.begun", "node": "siege"},
+    {"flag": "pledge.charter", "node": "pledged-here"},
+    {"flag": "war.pledged", "node": "pledged-other"}
+  ],
+  "nodes": {
+    "meet": {
+      "voice": ["sorrel-charter.meet", "sorrel-charter.meet.p2"],
+      "speaker": "Sorrel Vane",
+      "expression": "neutral",
+      "text": "Sorrel Vane, harbourmaster. The Ring lends me a desk for the charter captains. The brass stamp I brought myself.\nThe Compact's case: commerce that stops at no toll. The Heart's lanes should be open water, with nobody's hand out.\n\nPledge to the charter and the free captains fly with you. The chest is 40 [[ALLOY PLATES]] sold here at the Ring, and 8 [[ARC COILS]] to me.",
+      "choices": [
+        {"id": "pledge", "text": "I pledge to the charter. (8 arc coils)", "next": "pledged-now", "effects": [{"type": "takeCargo", "resource": "resource.shield-coil", "units": 8}, {"type": "flag", "key": "pledge.charter"}, {"type": "flag", "key": "war.pledged"}, {"type": "reputation", "faction": "faction.freeport-compact", "amount": 15}], "requires": [{"type": "cargo", "resource": "resource.shield-coil", "units": 8}]},
+        {"id": "toll", "text": "You collect tolls.", "next": "toll", "effects": []},
+        {"id": "bye", "text": "I'm still listening.", "next": null, "effects": []}
+      ]
+    },
+    "toll": {
+      "voice": "sorrel-charter.toll",
+      "speaker": "Sorrel Vane",
+      "expression": "disapproving",
+      "text": "Harbour dues. Different word, same stamp.\nThe Freeport takes its dues to keep the lights on. Whoever owns the Heart could take whatever they liked, for as long as they liked.\nI can count, captain.",
+      "choices": [
+        {"id": "back", "text": "And the pledge?", "next": "meet", "effects": []},
+        {"id": "bye", "text": "Fair.", "next": null, "effects": []}
+      ]
+    },
+    "pledged-now": {
+      "voice": "sorrel-charter.pledged-now",
+      "speaker": "Sorrel Vane",
+      "expression": "excited",
+      "text": "Stamped. Hard. The free captains are yours for the duration, and they'll complain the whole way, which is how you know they're loyal.\nSell the 40 [[ALLOY PLATES]] on the Ring's market and the chest is paid. Then file with Zekk.",
+      "choices": [
+        {"id": "bye", "text": "Thanks, Sorrel.", "next": null, "effects": []}
+      ]
+    },
+    "pledged-here": {
+      "voice": "sorrel-charter.pledged-here",
+      "speaker": "Sorrel Vane",
+      "expression": "neutral",
+      "text": "Sorrel Vane. Your chest is 40 [[ALLOY PLATES]], sold on this Ring's market. Then Zekk files the pledge.\nThe stamp is ready when you are. The stamp is always ready.",
+      "choices": [
+        {"id": "bye", "text": "Soon.", "next": null, "effects": []}
+      ]
+    },
+    "pledged-other": {
+      "voice": "sorrel-charter.pledged-other",
+      "speaker": "Sorrel Vane",
+      "expression": "neutral",
+      "text": "Sorrel Vane. You pledged elsewhere. The Compact doesn't do grudges; grudges don't pay harbour dues.\nThe market's open to every flag. Even yours.",
+      "choices": [
+        {"id": "bye", "text": "Generous.", "next": null, "effects": []}
+      ]
+    },
+    "siege": {
+      "voice": "sorrel-charter.siege",
+      "speaker": "Sorrel Vane",
+      "expression": "neutral",
+      "text": "Sorrel Vane. Four Nomads of free captains, fuelled and arguing.\nIf you pledged with the charter, they fly with you. Lose them and come back. Free captains are the one thing the Freeport never runs short of.",
+      "choices": [
+        {"id": "muster", "text": "Send the free captains.", "next": null, "repeatable": true, "effects": [{"type": "flag", "key": "siege.mustered"}, {"type": "wing", "wing": "wing.charter.free-captains", "action": "join"}], "requires": [{"type": "flag", "key": "pledge.charter", "text": "Only for a charter pledge: muster with your own side"}]},
+        {"id": "bye", "text": "Not now.", "next": null, "effects": []}
+      ]
+    },
+    "after-war": {
+      "voice": "sorrel-charter.after-war",
+      "speaker": "Sorrel Vane",
+      "expression": "excited",
+      "text": "Sorrel Vane. The Ring's harbour has never been so busy, or so full of people blaming each other politely. I'm stamping as fast as I can.\nYou did well, captain. Don't tell the free captains I said so.",
+      "choices": [
+        {"id": "bye", "text": "Your secret's safe.", "next": null, "effects": []}
+      ]
+    }
+  }
+}

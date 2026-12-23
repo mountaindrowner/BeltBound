@@ -1,0 +1,48 @@
+{
+  "id": "dialogue.war.standoff-brief",
+  "start": "union",
+  "entries": [
+    {"flag": "pledge.union", "node": "union"},
+    {"flag": "pledge.helix", "node": "helix"},
+    {"flag": "pledge.red-wake", "node": "red-wake"},
+    {"flag": "pledge.charter", "node": "charter"}
+  ],
+  "nodes": {
+    "union": {
+      "voice": ["war-standoff-brief.union", "war-standoff-brief.union.p2"],
+      "speaker": "Ivo Serrat",
+      "expression": "stern",
+      "text": "Ivo. Lantern Row's clear. Good. Now the bad news: Helix has brought the Aegis up to the standoff clearing, east of the relay. A dreadnought, with a citadel.\n\nFight it with the claim guard. Or slip a sabotage run past its pickets to the command array. Or Varga's truce table, if you'd rather end it with paper.",
+      "choices": [
+        {"id": "ok", "text": "Understood.", "next": null, "effects": [{"type": "encounter", "id": "encounter.siege-flagship", "enemy": "enemy.helix.aegis", "sector": "sector.red-meridian.siege-line", "x": 3800, "y": 800, "radius": 1400, "hullPermille": 1000}]}
+      ]
+    },
+    "helix": {
+      "voice": ["war-standoff-brief.helix", "war-standoff-brief.helix.p2"],
+      "speaker": "Director Sable Rook",
+      "expression": "cold",
+      "text": "Director Rook. The Red Wake has brought up the Siege Ark, east of the relay: a Union Forge Ark they took and refitted to break lines.\n\nEngage it with the lance. Or run the command array on its flank and blind it. Or bring Varga her evidence and the Row its supplies, and nobody fires at all. I would not mind that.",
+      "choices": [
+        {"id": "ok", "text": "Understood.", "next": null, "effects": [{"type": "encounter", "id": "encounter.siege-flagship", "enemy": "enemy.red-wake.siege-ark", "sector": "sector.red-meridian.siege-line", "x": 3800, "y": 800, "radius": 1400, "hullPermille": 1000}]}
+      ]
+    },
+    "red-wake": {
+      "voice": ["war-standoff-brief.red-wake", "war-standoff-brief.red-wake.p2"],
+      "speaker": "Captain Kade",
+      "expression": "stern",
+      "text": "Kade. The Row is clear, so now Helix shows its hand: the Aegis, in the standoff clearing east of the relay.\n\nTake it with my prize crews. Or ghost past its pickets to the command array and blind it. Or the Klykk's truce, if you are feeling expensive.",
+      "choices": [
+        {"id": "ok", "text": "Understood.", "next": null, "effects": [{"type": "encounter", "id": "encounter.siege-flagship", "enemy": "enemy.helix.aegis", "sector": "sector.red-meridian.siege-line", "x": 3800, "y": 800, "radius": 1400, "hullPermille": 1000}]}
+      ]
+    },
+    "charter": {
+      "voice": ["war-standoff-brief.charter", "war-standoff-brief.charter.p2"],
+      "speaker": "Sorrel Vane",
+      "expression": "neutral",
+      "text": "Sorrel Vane. The Row's clear. The Red Wake has answered by bringing up the Siege Ark, east of the relay: a stolen Forge Ark with rams and broadsides.\n\nFight it with the free captains. Or run the command array on its flank. Or the truce: Varga's evidence, the Row's supplies, and the Ark goes home.",
+      "choices": [
+        {"id": "ok", "text": "Understood.", "next": null, "effects": [{"type": "encounter", "id": "encounter.siege-flagship", "enemy": "enemy.red-wake.siege-ark", "sector": "sector.red-meridian.siege-line", "x": 3800, "y": 800, "radius": 1400, "hullPermille": 1000}]}
+      ]
+    }
+  }
+}

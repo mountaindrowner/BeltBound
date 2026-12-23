@@ -98,8 +98,12 @@ describe('phase D, Nacre: the words', () => {
     const mine = ids.filter((id) => PLACES.some((p) => id.startsWith(p.prefix)));
     const first = ids.indexOf(mine[0]!);
     expect(ids.slice(first, first + mine.length)).toEqual(mine);
-    // Appended at the end, after the other phase D batches merged before it (M7-WORLD-05 to -07): Nacre's block closes the list.
-    expect(first + mine.length).toBe(ids.length);
+    // Appended at the end, after the other phase D batches merged before it (M7-WORLD-05 to -07): Nacre's block closed the
+    // list until chapter 7's Red Meridian block (M8-CAMPAIGN-CH7) was appended after it; nothing else follows Nacre's.
+    const after = entries.slice(first + mine.length);
+    expect(after.length).toBe(41);
+    expect(after.every((e) => /^(sector|station)\.red-meridian\./.test(e.location))).toBe(true);
+    expect(first + mine.length + after.length).toBe(ids.length);
     expect(ids.indexOf('ambience.glass-shoal.radio.quiet-again')).toBeLessThan(first);
   });
 });

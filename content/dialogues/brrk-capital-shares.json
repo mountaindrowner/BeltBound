@@ -1,0 +1,71 @@
+{
+  "id": "dialogue.brrk.capital-shares",
+  "start": "wait",
+  "entries": [
+    {"flag": "capital.shares-bought", "node": "owner"},
+    {"flag": "capital.forge-ark", "node": "shares-forge-ark"},
+    {"flag": "capital.leviathan", "node": "shares-leviathan"},
+    {"flag": "capital.mothership", "node": "shares-mothership"},
+    {"flag": "capital.worldbreaker", "node": "shares-worldbreaker"}
+  ],
+  "nodes": {
+    "wait": {
+      "voice": "brrk-capital-shares.wait",
+      "speaker": "Brrk-of-Seven",
+      "expression": "pleased",
+      "text": "Brrk-of-Seven, Mutual shares! Ivo has not promised you a capital yet. When he does, come back, and I will sell you most of one!\nMost is the best part.",
+      "choices": [
+        {"id": "bye", "text": "I'll be back.", "next": null, "effects": []}
+      ]
+    },
+    "shares-forge-ark": {
+      "voice": ["brrk-capital-shares.shares-forge-ark", "brrk-capital-shares.shares-forge-ark.p2"],
+      "speaker": "Brrk-of-Seven",
+      "expression": "pleased",
+      "text": "Brrk-of-Seven! A Forge Ark, contracted at the Long Slip, in twelve shares. Twelve hundred credits each! Buy all twelve and the hull is YOURS, and the voucher is spent.\n\nBefore you ask: each share is one deck. You own all the decks. Nobody else owns any decks. I checked twice, on two arms.\nThe third arm is for the sandwich.",
+      "choices": [
+        {"id": "buy", "text": "Buy all twelve. (14,400 Cr)", "next": "owner", "effects": [{"type": "pay", "amount": 14400}, {"type": "giveHull", "hull": "hull.union.forge-ark", "station": "station.red-meridian.charter-ring", "price": 0}, {"type": "spendVoucher", "voucher": "voucher.capital-promise"}, {"type": "flag", "key": "capital.shares-bought"}], "requires": [{"type": "credits", "amount": 14400}, {"type": "berth"}]},
+        {"id": "bye", "text": "Not today, Brrk.", "next": null, "effects": []}
+      ]
+    },
+    "shares-leviathan": {
+      "voice": ["brrk-capital-shares.shares-leviathan", "brrk-capital-shares.shares-leviathan.p2"],
+      "speaker": "Brrk-of-Seven",
+      "expression": "pleased",
+      "text": "Brrk-of-Seven! A Leviathan, contracted at the Long Slip, in twelve shares. Twelve hundred credits each! Buy all twelve and the hull is YOURS, and the voucher is spent.\n\nBefore you ask: each share is one deck. You own all the decks. Nobody else owns any decks. I checked twice, on two arms.\nThe third arm is for the sandwich.",
+      "choices": [
+        {"id": "buy", "text": "Buy all twelve. (14,400 Cr)", "next": "owner", "effects": [{"type": "pay", "amount": 14400}, {"type": "giveHull", "hull": "hull.helix.leviathan", "station": "station.red-meridian.charter-ring", "price": 0}, {"type": "spendVoucher", "voucher": "voucher.capital-promise"}, {"type": "flag", "key": "capital.shares-bought"}], "requires": [{"type": "credits", "amount": 14400}, {"type": "berth"}]},
+        {"id": "bye", "text": "Not today, Brrk.", "next": null, "effects": []}
+      ]
+    },
+    "shares-mothership": {
+      "voice": ["brrk-capital-shares.shares-mothership", "brrk-capital-shares.shares-mothership.p2"],
+      "speaker": "Brrk-of-Seven",
+      "expression": "pleased",
+      "text": "Brrk-of-Seven! A Mothership, contracted at the Long Slip, in twelve shares. Twelve hundred credits each! Buy all twelve and the hull is YOURS, and the voucher is spent.\n\nBefore you ask: each share is one deck. You own all the decks. Nobody else owns any decks. I checked twice, on two arms.\nThe third arm is for the sandwich.",
+      "choices": [
+        {"id": "buy", "text": "Buy all twelve. (14,400 Cr)", "next": "owner", "effects": [{"type": "pay", "amount": 14400}, {"type": "giveHull", "hull": "hull.tessel.mothership", "station": "station.red-meridian.charter-ring", "price": 0}, {"type": "spendVoucher", "voucher": "voucher.capital-promise"}, {"type": "flag", "key": "capital.shares-bought"}], "requires": [{"type": "credits", "amount": 14400}, {"type": "berth"}]},
+        {"id": "bye", "text": "Not today, Brrk.", "next": null, "effects": []}
+      ]
+    },
+    "shares-worldbreaker": {
+      "voice": ["brrk-capital-shares.shares-worldbreaker", "brrk-capital-shares.shares-worldbreaker.p2"],
+      "speaker": "Brrk-of-Seven",
+      "expression": "pleased",
+      "text": "Brrk-of-Seven! A Worldbreaker, contracted at the Long Slip, in twelve shares. Twelve hundred credits each! Buy all twelve and the hull is YOURS, and the voucher is spent.\n\nBefore you ask: each share is one deck. You own all the decks. Nobody else owns any decks. I checked twice, on two arms.\nThe third arm is for the sandwich.",
+      "choices": [
+        {"id": "buy", "text": "Buy all twelve. (14,400 Cr)", "next": "owner", "effects": [{"type": "pay", "amount": 14400}, {"type": "giveHull", "hull": "hull.union.worldbreaker", "station": "station.red-meridian.charter-ring", "price": 0}, {"type": "spendVoucher", "voucher": "voucher.capital-promise"}, {"type": "flag", "key": "capital.shares-bought"}], "requires": [{"type": "credits", "amount": 14400}, {"type": "berth"}]},
+        {"id": "bye", "text": "Not today, Brrk.", "next": null, "effects": []}
+      ]
+    },
+    "owner": {
+      "voice": "brrk-capital-shares.owner",
+      "speaker": "Brrk-of-Seven",
+      "expression": "pleased",
+      "text": "The owner of twelve shares! The Mutual has entered you as the whole of a capital, which is the best thing to be the whole of.\nThe Long Slip is assembling it now. The sandwich is on me. You have earned a whole one.",
+      "choices": [
+        {"id": "bye", "text": "Thanks, Brrk.", "next": null, "effects": []}
+      ]
+    }
+  }
+}

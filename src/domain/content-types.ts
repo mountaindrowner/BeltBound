@@ -1430,6 +1430,11 @@ export type Effect =
    * your credits, and the finished hull is parked at `station`. Dialogue only: the choice must require it (`contract`).
    */
   | { readonly type: 'contractHull'; readonly plan: string; readonly station: string; readonly feePermille: number }
+  /**
+   * Hand in a held voucher without a build (M8-CAMPAIGN, 7.2): a yard that assembled a hull from parts paid another way
+   * (capital sections hauled in, shares bought) keeps the voucher, as a build would have spent it. Nothing when not held.
+   */
+  | { readonly type: 'spendVoucher'; readonly voucher: string }
   /** Arm a vault (content/vaults.json: its consoles answer and its sentries wake), or stand it down. Opening it is the player's work. */
   | { readonly type: 'vault'; readonly vault: string; readonly action: 'arm' | 'stop' }
   /** A Farwatch catalogue entry recorded without a scan (shared data): sets `codex.<entry>`. */
@@ -1672,7 +1677,12 @@ export interface DialogueDef {
         readonly glitch: { readonly frames: readonly string[]; readonly fixes: readonly { readonly wrong: string; readonly right: string }[] } | null;
         /** A one-off flourish as the line appears: `smack` shakes the panel (not under reduced motion) and plays the clunk. */
         readonly fx: 'smack' | null;
-        readonly choices: readonly { readonly id: string; readonly text: string; readonly next: string | null; readonly effects: readonly DialogueEffect[]; readonly requires: readonly ChoiceRequirement[] }[];
+        /**
+         * A node pays out once: the first choice taken there that has effects (a choice without effects, asking more or
+         * leaving, keeps the node open). A `repeatable` choice pays each time it is taken; the loader allows only flags,
+         * a wing or a convoy on one (a lost wing mustered again, M8-CAMPAIGN-CH7).
+         */
+        readonly choices: readonly { readonly id: string; readonly text: string; readonly next: string | null; readonly effects: readonly DialogueEffect[]; readonly requires: readonly ChoiceRequirement[]; readonly repeatable?: true | undefined }[];
       }
     >
   >;

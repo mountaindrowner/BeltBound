@@ -1,6 +1,6 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { ARMADA_CLUE, CINDER_CLUE, FIRST_SHIP_KEPT, HOLLOW_CLUE, NACRE_CLUE, PALE_CLUE } from '../../src/application/event-news.ts';
+import { ARMADA_CLUE, CINDER_CLUE, FIRST_SHIP_KEPT, HOLLOW_CLUE, NACRE_CLUE, PALE_CLUE, RELAY_CLUE } from '../../src/application/event-news.ts';
 import { PORT_BOARD_WORDS } from '../../src/application/ambience.ts';
 import { pipLines } from '../../src/application/pip-voice.ts';
 import { bundledContent } from '../../src/content/bundled.ts';
@@ -14,6 +14,11 @@ import { INTRO_BEATS } from '../../src/render/intro-script.ts';
  *
  * A text's chapter: a mission's own chapter; an ambient entry's gate (minChapter); a dialogue the earliest chapter of a
  * mission that names it; everything else chapter 1 (the strictest, since a sector or codex line can be read at once).
+ *
+ * Reveal points (M8-CAMPAIGN, docs/design/campaign-ch7-8-2026-12.md §1.5) make it finer inside a chapter: a point is a
+ * flag a mission's stage sets, read as a fractional chapter (M7 = 7.5). Text at or after it reads at the point: the
+ * mission's later stages, its reveal stage's own effects and its rewards; a dialogue first named there; an ambient
+ * entry whose gate holds the flag. Everything before it (7.1, 7.2, 7.3's muster and relay stage text) reads at 7.
  *
  * The term list is documented in docs/design/living-world/AMBIENCE_FORMAT.md ("Spoiler terms"). The patterns are built
  * to miss ordinary words: "hearth" and "earthen" are not Earth, an alien people's own homeworld is not "the original
@@ -31,6 +36,20 @@ interface Term {
   readonly chapter: number;
 }
 
+interface RevealPoint {
+  readonly name: string;
+  /** The flag the reveal stage sets on every route. */
+  readonly flag: string;
+  readonly mission: string;
+  readonly stage: string;
+  /** The fractional chapter text at or after the point reads at. */
+  readonly chapter: number;
+}
+
+/** Reveal points (plan §1.5). M7: the line relay's log is read (7.3's relay stage, every route). */
+const REVEAL_POINTS: readonly RevealPoint[] = [{ name: 'M7', flag: 'relay.read', mission: 'mission.ch7.siege-line', stage: 'relay', chapter: 7.5 }];
+const M7 = REVEAL_POINTS.find((r) => r.name === 'M7')!.chapter;
+
 const SPOILER_TERMS: readonly Term[] = [
   // The opening world is not Earth; Meridian was ancient humanity (Ch8 only).
   { name: 'Earth', pattern: /\bearth(?:s|'s|ling|lings|ly|bound|born|side|-like)?\b/i, chapter: 8 },
@@ -44,9 +63,9 @@ const SPOILER_TERMS: readonly Term[] = [
   { name: 'manuscript', pattern: /\bmanuscripts?\b/i, chapter: 3 },
   // Meridian seeded settlements (Ch6).
   { name: 'seeded worlds', pattern: /\bseed(?:ed|ing|s)?\s+(?:\w+\s+){0,2}(?:worlds?|settlements?|planets?|colon(?:y|ies)|peoples?|humans?|humanity)\b|\b(?:worlds?|settlements?|planets?|colon(?:y|ies))\s+(?:\w+\s+){0,2}seeded\b/i, chapter: 6 },
-  // The cause of the collapse (Ch7): total control; the Hydra principle is never stated as a rule.
-  { name: 'total control', pattern: /\btotal\s+control\b|\bcontrol(?:led|ling)?\s+magic\s+completely\b/i, chapter: 7 },
-  { name: 'the Hydra principle', pattern: /\bhydra\b/i, chapter: 7 },
+  // The cause of the collapse (Ch7, from reveal point M7): total control; the Hydra principle is never stated as a rule.
+  { name: 'total control', pattern: /\btotal\s+control\b|\bcontrol(?:led|ling)?\s+magic\s+completely\b/i, chapter: M7 },
+  { name: 'the Hydra principle', pattern: /\bhydra\b/i, chapter: M7 },
   // The prophecy's words and nature are still open.
   { name: 'prophecy', pattern: /\bprophe(?:cy|cies|t|ts|tic|sied|sy|sying)\b/i, chapter: OPEN },
 ];
@@ -68,7 +87,7 @@ interface Text {
 
 const content = bundledContent();
 /** The one PIP line that rides on a chapter 3 moment (clue M3, the Ninth Hour's handshake stage); every other PIP line is chapter 1. */
-const PIP_CHAPTER: Readonly<Record<string, number>> = { 'pipnews.armada-clue': content.missions.get(ARMADA_CLUE.mission)!.chapter };
+const PIP_CHAPTER: Readonly<Record<string, number>> = { 'pipnews.armada-clue': content.missions.get(ARMADA_CLUE.mission)!.chapter, 'pipnews.relay-log': M7 };
 const read = (f: string): unknown => JSON.parse(readFileSync(`content/${f}`, 'utf8'));
 /** Keys that hold author notes or machine data, never shown. */
 const SKIP_KEYS = new Set(['note', 'notes', 'license', 'id', 'sprite', 'file', 'cue', 'speaker', 'portrait', 'next', 'key', 'flag']);
@@ -86,14 +105,41 @@ function strings(o: unknown, where: string, chapter: number, out: Text[]): void 
   for (const [k, v] of Object.entries(o)) if (!SKIP_KEYS.has(k)) strings(v, `${where}.${k}`, chapter, out);
 }
 
-/** The earliest chapter a dialogue can be heard in: the first mission that names it, else chapter 1. */
+type RawMission = { readonly id: string; readonly chapter: number; readonly stages: readonly { readonly id: string; readonly effects?: unknown }[]; readonly [k: string]: unknown };
+
+/** A mission in parts, each with the chapter it reads at: split at its reveal point, if it has one. */
+function missionParts(m: RawMission): { readonly part: string; readonly value: unknown; readonly chapter: number }[] {
+  const point = REVEAL_POINTS.find((r) => r.mission === m.id);
+  if (!point) return [{ part: '', value: m, chapter: m.chapter }];
+  const at = m.stages.findIndex((st) => st.id === point.stage);
+  const { stages, rewards, rewardText, ...head } = m;
+  const out: { part: string; value: unknown; chapter: number }[] = [{ part: '', value: head, chapter: m.chapter }];
+  stages.forEach((st, i) => {
+    const { effects, ...rest } = st;
+    out.push({ part: `.stages[${i}]`, value: rest, chapter: i <= at ? m.chapter : point.chapter });
+    out.push({ part: `.stages[${i}].effects`, value: effects ?? [], chapter: i < at ? m.chapter : point.chapter });
+  });
+  out.push({ part: '.rewards', value: [rewards, rewardText], chapter: point.chapter });
+  return out;
+}
+
+const rawMissions = (): RawMission[] => (read('missions.json') as { missions: RawMission[] }).missions;
+
+/** The earliest chapter a dialogue can be heard in: the first mission (part) that names it, else chapter 1. */
 function dialogueChapters(): Map<string, number> {
   const out = new Map<string, number>();
-  for (const m of content.missions.values()) {
-    const named = JSON.stringify(m).match(/dialogue\.[a-z0-9.-]+/g) ?? [];
-    for (const d of named) out.set(d, Math.min(out.get(d) ?? Infinity, m.chapter));
+  for (const m of rawMissions()) {
+    for (const p of missionParts(m)) {
+      const named = JSON.stringify(p.value).match(/dialogue\.[a-z0-9.-]+/g) ?? [];
+      for (const d of named) out.set(d, Math.min(out.get(d) ?? Infinity, p.chapter));
+    }
   }
   return out;
+}
+
+/** An ambient entry's chapter: its minChapter, or a reveal point its gate's flags hold, whichever is later. */
+function ambienceChapter(gate: { minChapter?: number; flags?: readonly string[] } | undefined): number {
+  return Math.max(gate?.minChapter ?? 1, ...REVEAL_POINTS.filter((r) => gate?.flags?.includes(r.flag)).map((r) => r.chapter));
 }
 
 function playerTexts(): Text[] {
@@ -101,8 +147,8 @@ function playerTexts(): Text[] {
   const dialogueChapter = dialogueChapters();
   for (const f of readdirSync('content').filter((x) => x.endsWith('.json')).sort()) {
     const data = read(f) as Record<string, unknown>;
-    if (f === 'missions.json') for (const m of (data as { missions: { id: string; chapter: number }[] }).missions) strings(m, `missions.json ${m.id}`, m.chapter, out);
-    else if (f === 'ambience.json') for (const e of (data as { entries: { id: string; gate?: { minChapter?: number } }[] }).entries) strings(e, `ambience.json ${e.id}`, e.gate?.minChapter ?? 1, out);
+    if (f === 'missions.json') for (const m of (data as { missions: RawMission[] }).missions) for (const p of missionParts(m)) strings(p.value, `missions.json ${m.id}${p.part}`, p.chapter, out);
+    else if (f === 'ambience.json') for (const e of (data as { entries: { id: string; gate?: { minChapter?: number; flags?: string[] } }[] }).entries) strings(e, `ambience.json ${e.id}`, ambienceChapter(e.gate), out);
     else strings(data, f, 1, out);
   }
   for (const f of readdirSync('content/dialogues').filter((x) => x.endsWith('.json')).sort()) {
@@ -221,5 +267,44 @@ describe('spoiler gates', () => {
     expect(NACRE_CLUE.heart.text).toMatch(/candidate world/);
     expect(NACRE_CLUE.heart.text).toMatch(/No name\. No coordinates\./);
     expect(NACRE_CLUE.heart.text).not.toMatch(/["“”]|\b\d|\bnamed\b|\bcalled\b|\bReach\b|\bnear\b|\bours\b|\bour world|\bwhere\b/i);
+  });
+
+  it('reveal point M7 is real: 7.3\'s relay stage sets relay.read on every route, and text before it reads at chapter 7', () => {
+    const siege = content.missions.get('mission.ch7.siege-line')!;
+    const relay = siege.stages.find((st) => st.id === 'relay')!;
+    expect(relay.effects).toContainEqual({ type: 'flag', key: 'relay.read' });
+    expect(relay.routes.map((r) => r.id)).toEqual(['strike', 'sabotage', 'log']);
+    const chapterOf = new Map(playerTexts().map((t) => [t.where, t.chapter]));
+    const at = (where: string): number | undefined => [...chapterOf.entries()].find(([w]) => w.startsWith(where))?.[1];
+    // 7.1, 7.2, 7.3's muster and the relay stage's own words read at 7; the relay's effects, later stages and rewards at M7.
+    expect(at('missions.json mission.ch7.vote-of-captains.')).toBe(7);
+    expect(at('missions.json mission.ch7.shipwrights-promise.')).toBe(7);
+    expect(at('missions.json mission.ch7.siege-line.stages[0].text')).toBe(7);
+    expect(at('missions.json mission.ch7.siege-line.stages[1].text')).toBe(7);
+    expect(at('missions.json mission.ch7.siege-line.stages[2].text')).toBe(M7);
+    expect(at('missions.json mission.ch7.siege-line.rewards')).toBe(M7);
+    // Dialogues: the siege call (7.3's start) at 7; the relay log and every transmission after it at M7.
+    const dialogue = dialogueChapters();
+    expect(dialogue.get('dialogue.zekk.siege-call')).toBe(7);
+    expect(dialogue.get('dialogue.pip.relay-log')).toBe(M7);
+    expect(dialogue.get('dialogue.war.standoff-brief')).toBe(M7);
+    expect(dialogue.get('dialogue.pip.chapter-seven')).toBe(M7);
+    // Ambience: gated on relay.read reads at M7; minChapter 7 alone at 7.
+    expect(at('ambience.json ambience.charter-ring.log-read.')).toBe(M7);
+    expect(at('ambience.json ambience.charter-ring.counting.')).toBe(7);
+    // A planted "total control" before the point would fail; at it, it passes.
+    const term = SPOILER_TERMS.find((t) => t.name === 'total control')!;
+    expect(7 >= term.chapter).toBe(false);
+    expect(M7 >= term.chapter).toBe(true);
+  });
+
+  it('the relay clue (M7) is the log, told at reveal point M7: no history term, no Earth, seeding, magic or mechanism named', () => {
+    expect([RELAY_CLUE.mission, RELAY_CLUE.stage]).toEqual(['mission.ch7.siege-line', 'relay']);
+    expect(PIP_CHAPTER['pipnews.relay-log']).toBe(M7);
+    // Held even to chapter 1's rule (strictest): the log shows the pattern; nobody names it.
+    for (const term of SPOILER_TERMS) expect(term.pattern.test(RELAY_CLUE.text), term.name).toBe(false);
+    expect(RELAY_CLUE.text).not.toMatch(/\bearth|\bancest|\bseed|\bprophe|\bhuman|home\s?world|\bmagic|\bhydra|\bMeridian|\bcontrol/i);
+    expect(RELAY_CLUE.text).toMatch(/They tightened it every time\. Every time, more of the outside moved\./);
+    expect(RELAY_CLUE.text.split(/\s+/).length).toBeLessThanOrEqual(50);
   });
 });

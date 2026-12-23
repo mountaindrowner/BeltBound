@@ -500,6 +500,7 @@ const effectSchema = z.discriminatedUnion('type', [
   z.strictObject({ type: z.literal('voucher'), id: id('voucher'), hull: id('hull').nullable().default(null), hullClass: z.enum(['S', 'M', 'H', 'C']).nullable().default(null), partsPermille: z.number().int().min(0).max(1000), assemblyPermille: z.number().int().min(0).max(1000).default(0), text: z.string().min(1).max(120) }),
   z.strictObject({ type: z.literal('blueprint'), plan: z.string().regex(/^[a-z0-9]+([.-][a-z0-9]+)*$/) }),
   z.strictObject({ type: z.literal('contractHull'), plan: id('plan'), station: id('station'), feePermille: z.number().int().min(0).max(5000) }),
+  z.strictObject({ type: z.literal('spendVoucher'), voucher: id('voucher') }),
   z.strictObject({ type: z.literal('vault'), vault: id('vault'), action: z.enum(['arm', 'stop']) }),
   z.strictObject({ type: z.literal('catalogue'), entry: id('codex') }),
 ]);
@@ -587,7 +588,7 @@ const dialogueSchema = z.strictObject({
       voice: z.union([z.string().regex(VOICE_ID), z.array(z.string().regex(VOICE_ID)).min(2).max(12)]).nullable().default(null),
       glitch: z.strictObject({ frames: z.array(z.string().min(1).max(600)).min(1).max(4), fixes: z.array(z.strictObject({ wrong: z.string().min(1).max(40), right: z.string().min(1).max(40) })).max(4).default([]) }).nullable().default(null),
       fx: z.enum(['smack']).nullable().default(null),
-      choices: z.array(z.strictObject({ id: z.string().regex(/^[a-z0-9-]+$/), text: z.string().min(1).max(120), next: z.string().nullable(), effects: z.array(effectSchema), requires: z.array(requirementSchema).max(4).default([]) })).min(1).max(4),
+      choices: z.array(z.strictObject({ id: z.string().regex(/^[a-z0-9-]+$/), text: z.string().min(1).max(120), next: z.string().nullable(), effects: z.array(effectSchema), requires: z.array(requirementSchema).max(4).default([]), repeatable: z.literal(true).optional() })).min(1).max(4),
     }),
   ),
 });
@@ -1172,6 +1173,9 @@ export function loadContent(raw: RawContent): Content {
       if (!node) continue;
       if (new Set(node.choices.map((c) => c.id)).size !== node.choices.length) errors.push(`${d.id}: duplicate choice ids in a node`);
       for (const c of node.choices) {
+        // A repeatable choice pays every time it is taken, so it may only call something back (a wing, a convoy) or set
+        // flags: nothing that pays, charges or hands over goods twice (M8-CAMPAIGN-CH7, a lost wing mustered again).
+        if (c.repeatable && (c.effects.length === 0 || c.effects.some((e) => e.type !== 'flag' && e.type !== 'wing' && e.type !== 'convoy'))) errors.push(`${d.id}: repeatable choice "${c.id}" may only set flags, call a wing or start a convoy`);
         if (c.next === null) canEnd = true;
         else if (!d.nodes[c.next]) errors.push(`${d.id}: choice "${c.id}" points to missing node "${c.next}"`);
         else if (!reachable.has(c.next)) {
@@ -1233,8 +1237,16 @@ export function loadContent(raw: RawContent): Content {
   // Effects anywhere (dialogue choices, mission stages and rewards) must point at real things.
   const landmarks = new Set([...sectors.values()].flatMap((x) => x.landmarks.map((l) => l.id)));
   const allLandmarks = [...sectors.values()].flatMap((x) => x.landmarks);
-  /** Scripted encounters by id, as armed: one definition each, so an outcome objective always means one fight. */
+  /**
+   * Scripted encounters by id, as armed: one place each, so an outcome objective always means one fight there. The enemy
+   * may differ between the effects that arm it, one per story branch (M8-CAMPAIGN: the Siege Line's flagship is the
+   * Siege Ark or the Aegis by the player's pledge), and every enemy armed under the id is checked.
+   */
   const encounterDefs = new Map<string, Effect & { type: 'encounter' }>();
+  const encounterEnemies = new Map<string, Set<string>>();
+  /** Vouchers some effect grants, so a spendVoucher always names one that can be held. */
+  const vouchersGranted = new Set<string>();
+  const vouchersSpent: { where: string; id: string }[] = [];
   const stoodDown: { where: string; id: string }[] = [];
   /** Convoys started, zones and runs armed by some effect, so an outcome objective can always come about. */
   const scenarioStarts = new Set<string>();
@@ -1271,6 +1283,8 @@ export function loadContent(raw: RawContent): Content {
         if (e.action === 'arm') vaultArms.add(e.vault);
       }
       if (e.type === 'catalogue' && !fauna.catalogue.has(e.entry)) errors.push(`${where}: records unknown ${e.entry}`);
+      if (e.type === 'voucher') vouchersGranted.add(e.id);
+      if (e.type === 'spendVoucher') vouchersSpent.push({ where, id: e.voucher });
       if (e.type === 'voucher') {
         if ((e.hull === null) === (e.hullClass === null)) errors.push(`${where}: a voucher names a hull or a hull class, not both or neither`);
         if (e.hull !== null && ![...shipyard.plans.values()].some((p) => p.hull === e.hull)) errors.push(`${where}: no build plan for ${e.hull}`);
@@ -1302,8 +1316,9 @@ export function loadContent(raw: RawContent): Content {
           for (const st of sec.stations) if (Math.hypot(st.x - e.x, st.y - e.y) < safe + e.radius) errors.push(`${where}: encounter ${e.id} overlaps ${st.id}'s safe zone`);
         }
         const declared = encounterDefs.get(e.id);
-        if (declared && JSON.stringify(declared) !== JSON.stringify(e)) errors.push(`${where}: encounter ${e.id} is armed differently elsewhere`);
-        encounterDefs.set(e.id, e);
+        if (declared && JSON.stringify({ ...declared, enemy: '' }) !== JSON.stringify({ ...e, enemy: '' })) errors.push(`${where}: encounter ${e.id} is armed differently elsewhere`);
+        if (!declared) encounterDefs.set(e.id, e);
+        encounterEnemies.set(e.id, new Set([...(encounterEnemies.get(e.id) ?? []), e.enemy]));
       }
     }
   };
@@ -1444,10 +1459,13 @@ export function loadContent(raw: RawContent): Content {
     const e = encounterDefs.get(o.id);
     if (!e) errors.push(`${o.where}: no effect arms ${o.id}`);
     else {
-      const enemy = enemies.get(e.enemy);
-      if (o.outcome === 'surrendered' && enemy && enemy.surrender === null) errors.push(`${o.where}: ${e.enemy} never surrenders`);
+      for (const id of encounterEnemies.get(o.id) ?? [e.enemy]) {
+        const enemy = enemies.get(id);
+        if (o.outcome === 'surrendered' && enemy && enemy.surrender === null) errors.push(`${o.where}: ${id} never surrenders`);
+      }
     }
   }
+  for (const v of vouchersSpent) if (!vouchersGranted.has(v.id)) errors.push(`${v.where}: spends ${v.id}, which no effect grants`);
   for (const sd of stoodDown) if (!encounterDefs.has(sd.id)) errors.push(`${sd.where}: stands down unknown ${sd.id}`);
   for (const o of vaultObjectives) if (!vaultArms.has(o.id)) errors.push(`${o.where}: no effect arms ${o.id}`);
   for (const o of partObjectives) {

@@ -1180,6 +1180,150 @@ Whisper base.en (`tools/voice/asr-check.py`): `pipnews.nacre-glass` 6.2% ("Ours 
 | `pipnews.nacre-glass` | PIP | intercom | 19.54 s | 115 KB | -18.05 | -2.6 | `0c0d483757fa` (new) |
 | `pipnews.nacre-heart` | PIP | intercom | 18.74 s | 110 KB | -18.1 | -2.39 | `51fa96e94e0e` (new) |
 
+## Chapter 7, the war of claims (M8-CAMPAIGN-CH7; 135 clips new, 9,751 KB, 1,651.7 s)
+
+Every page of chapter 7's seventeen dialogues and transmissions (the vote of captains, the four pledge contacts, Ivo's capital promise, Brrk's shares, Vess's wrecks, Mara, Dory, Varga, the siege call, the standoff brief, PIP's relay log and his three chapter notes; Zekk's chapter 8 council nodes are included, as the dialogue holds them), in the speakers' existing cast voices, plus PIP's news line for clue M7 (`RELAY_CLUE`, `src/application/event-news.ts`). Words from `narrative/passes/2026-12-23-campaign-ch7-8-words.md`. Recipes from `node tools/voice/lines.ts` (17 new files in `audio/voice/lines/`) and `node tools/voice/pip-lines.ts`; rendered offline on this machine with `node tools/voice/render.ts --stale` (local Kokoro, no paid or online service, nothing downloaded). Longest clip 19.27 s (`zekk-charter-ring.vote-rook`, under the 30 s limit), shortest 4.61 s.
+
+Whisper base.en (`tools/voice/asr-check.py`) on all 135: median word error 8.0%, mean 10.2% over the 132 clips the recogniser read through. On three it looped (a known greedy-decoding failure): `vess-graveyard.which` was heard right up to the loop at its last words; `sorrel-charter.pledged-other` and `brrk-capital-shares.shares-leviathan` were checked again in parts (the Sorrel middle and end read 0% and 15%, her name alone looped; Brrk's second half 41%, and "Leviathan" in the translator's voice came out "Levi B.E.I.S.N.S"). Highest of the rest: Brrk's shares lines through the translator (42% to 50%: "Brrk" heard as "The R.R.K.", the hull names smeared), Zekk's Klykk lines (21% to 32%: "Zekk" as "Zech" or "Click", "chest" as "shell") and Sorrel's (26%, "Sorrel Vane" as "Sorrow veins"); PIP's `pipnews.relay-log` 10% ("Constraint" heard as "constrained", "Four constraints" as "for constraints", "signer certain" as "sign or certain"). The alien voices are as cast; no line was re-cast. Nobody has listened to these clips.
+
+| Clip | Speaker | Preset | Length | Size | LUFS | True peak dBTP | SHA-256 (first 12) |
+|---|---|---|---|---|---|---|---|
+| `brrk-capital-shares.wait` | Brrk-of-Seven | working | 11.05 s | 65 KB | -18.27 | -2.54 | `b650c59794a7` (new) |
+| `brrk-capital-shares.shares-forge-ark` | Brrk-of-Seven | working | 12.04 s | 71 KB | -18.23 | -2.31 | `e7443ce71bff` (new) |
+| `brrk-capital-shares.shares-forge-ark.p2` | Brrk-of-Seven | working | 10.92 s | 64 KB | -18.27 | -2.04 | `853f7e7b3b89` (new) |
+| `brrk-capital-shares.shares-leviathan` | Brrk-of-Seven | working | 12.33 s | 73 KB | -18.21 | -2.25 | `34b39b701760` (new) |
+| `brrk-capital-shares.shares-leviathan.p2` | Brrk-of-Seven | working | 10.67 s | 63 KB | -18.51 | -4.25 | `83d98c27075f` (new) |
+| `brrk-capital-shares.shares-mothership` | Brrk-of-Seven | working | 11.82 s | 70 KB | -18.15 | -2.73 | `7965b7ac5557` (new) |
+| `brrk-capital-shares.shares-mothership.p2` | Brrk-of-Seven | working | 10.57 s | 62 KB | -18.3 | -2.5 | `7b3feadaf981` (new) |
+| `brrk-capital-shares.shares-worldbreaker` | Brrk-of-Seven | working | 12.66 s | 75 KB | -18.24 | -2.52 | `3f911102a8a1` (new) |
+| `brrk-capital-shares.shares-worldbreaker.p2` | Brrk-of-Seven | working | 10.85 s | 64 KB | -18.26 | -3.99 | `f9acb3249934` (new) |
+| `brrk-capital-shares.owner` | Brrk-of-Seven | working | 13.52 s | 80 KB | -18.2 | -2.31 | `5844a6723784` (new) |
+| `dory-lantern-row.meet` | Dory Kask | comms | 5.19 s | 31 KB | -18.15 | -4.4 | `7b3d3609f1f6` (new) |
+| `dory-lantern-row.meet.p2` | Dory Kask | comms | 6.94 s | 41 KB | -17.97 | -4.37 | `24e4684191d2` (new) |
+| `dory-lantern-row.meet.p3` | Dory Kask | comms | 9.64 s | 57 KB | -18.02 | -4.42 | `b23b8e4aca60` (new) |
+| `dory-lantern-row.convoy` | Dory Kask | comms | 10.29 s | 61 KB | -18.22 | -4.73 | `bd5fbd9d8b66` (new) |
+| `dory-lantern-row.pods` | Dory Kask | comms | 11.74 s | 69 KB | -18.13 | -4.44 | `b0b125334820` (new) |
+| `dory-lantern-row.again` | Dory Kask | comms | 10.81 s | 64 KB | -18.15 | -4.81 | `b3911cab9520` (new) |
+| `ivo-long-slip.meet` | Ivo Serrat | comms | 16.69 s | 98 KB | -18.02 | -4.31 | `4c450cde050c` (new) |
+| `ivo-long-slip.meet.p2` | Ivo Serrat | comms | 8.99 s | 53 KB | -18.01 | -5.25 | `ea8f43ec486f` (new) |
+| `ivo-long-slip.slip` | Ivo Serrat | comms | 13.89 s | 82 KB | -18 | -4.54 | `6d36bea3a1d8` (new) |
+| `ivo-long-slip.pledge-union` | Ivo Serrat | comms | 15.02 s | 89 KB | -18 | -4.9 | `1871ca5b4d6c` (new) |
+| `ivo-long-slip.pledged` | Ivo Serrat | comms | 9.99 s | 59 KB | -17.97 | -5.25 | `a06fca129dd4` (new) |
+| `ivo-long-slip.offer` | Ivo Serrat | comms | 15.31 s | 90 KB | -18 | -4.66 | `c5c015fd27dd` (new) |
+| `ivo-long-slip.pick-works` | Ivo Serrat | comms | 15.27 s | 90 KB | -18.28 | -5.89 | `e5a96ae7b9bc` (new) |
+| `ivo-long-slip.pick-fights` | Ivo Serrat | comms | 13.79 s | 81 KB | -18.01 | -4.59 | `ed55a2a7d17f` (new) |
+| `ivo-long-slip.promise-forge-ark` | Ivo Serrat | comms | 15.29 s | 90 KB | -18 | -4.53 | `b9df93914af9` (new) |
+| `ivo-long-slip.promise-forge-ark.p2` | Ivo Serrat | comms | 14.91 s | 88 KB | -17.99 | -4.76 | `d6f0a6f60bd3` (new) |
+| `ivo-long-slip.promise-leviathan` | Ivo Serrat | comms | 15.27 s | 90 KB | -18 | -4.27 | `0fa80e060146` (new) |
+| `ivo-long-slip.promise-leviathan.p2` | Ivo Serrat | comms | 14.91 s | 88 KB | -18.01 | -4.06 | `13da8a807ed1` (new) |
+| `ivo-long-slip.promise-mothership` | Ivo Serrat | comms | 14.96 s | 88 KB | -17.98 | -3.53 | `4b15aca03067` (new) |
+| `ivo-long-slip.promise-mothership.p2` | Ivo Serrat | comms | 14.91 s | 88 KB | -18 | -4.4 | `2200ba8c3fef` (new) |
+| `ivo-long-slip.promise-worldbreaker` | Ivo Serrat | comms | 15.41 s | 91 KB | -17.99 | -3.92 | `6bfa97f6f979` (new) |
+| `ivo-long-slip.promise-worldbreaker.p2` | Ivo Serrat | comms | 14.91 s | 88 KB | -18 | -4.92 | `b724dbf3fea1` (new) |
+| `ivo-long-slip.landed` | Ivo Serrat | comms | 15.77 s | 93 KB | -17.99 | -5.07 | `ed5c62386144` (new) |
+| `ivo-long-slip.siege` | Ivo Serrat | comms | 15.27 s | 90 KB | -18.02 | -5.02 | `7dd126a8e5d7` (new) |
+| `ivo-long-slip.mustered` | Ivo Serrat | comms | 6.57 s | 39 KB | -17.99 | -6.18 | `4c77c7ba7c02` (new) |
+| `ivo-long-slip.after-war` | Ivo Serrat | comms | 16.36 s | 96 KB | -18 | -4.38 | `03771a592edb` (new) |
+| `kade-den.meet` | Captain Kade | comms | 8.69 s | 52 KB | -17.99 | -5.31 | `7b785e45baa8` (new) |
+| `kade-den.meet.p2` | Captain Kade | comms | 11.62 s | 69 KB | -18.29 | -4.98 | `10d6d877d2c8` (new) |
+| `kade-den.meet.p3` | Captain Kade | comms | 8.54 s | 51 KB | -18.12 | -4.93 | `32ff5e97df7e` (new) |
+| `kade-den.share` | Captain Kade | comms | 13.24 s | 78 KB | -18.29 | -4.33 | `bdefaf3a04ce` (new) |
+| `kade-den.pledged-now` | Captain Kade | comms | 13.96 s | 82 KB | -18 | -3.48 | `3a0522fce1c0` (new) |
+| `kade-den.pledged-here` | Captain Kade | comms | 10.64 s | 63 KB | -18.02 | -3.99 | `734c839a8226` (new) |
+| `kade-den.pledged-other` | Captain Kade | comms | 11.24 s | 66 KB | -18.22 | -4.92 | `a654f9473581` (new) |
+| `kade-den.siege` | Captain Kade | comms | 11.74 s | 69 KB | -18.24 | -4.3 | `19f8d2fc1785` (new) |
+| `kade-den.after-war` | Captain Kade | comms | 11.54 s | 68 KB | -18.26 | -3.57 | `c5a93ab3b4ea` (new) |
+| `mara-war-of-claims.brief` | Mara Venn | comms | 10.84 s | 64 KB | -18.01 | -4.02 | `6d4309f7dc5f` (new) |
+| `mara-war-of-claims.brief.p2` | Mara Venn | comms | 13.47 s | 80 KB | -17.97 | -4.03 | `2fdcc96fdfd7` (new) |
+| `mara-war-of-claims.side` | Mara Venn | comms | 11.14 s | 66 KB | -18.09 | -3.5 | `fdab1ee1dbbe` (new) |
+| `mara-war-of-claims.siege` | Mara Venn | comms | 12.29 s | 73 KB | -18 | -4.07 | `bf27781093eb` (new) |
+| `pip-chapter-seven-one.note` | PIP | intercom | 13.29 s | 78 KB | -18.03 | -2.88 | `5fdcf2954c8f` (new) |
+| `pip-chapter-seven-one.note.p2` | PIP | intercom | 4.61 s | 28 KB | -18.12 | -3.17 | `7111266d57b7` (new) |
+| `pip-chapter-seven-one.good` | PIP | intercom | 10.34 s | 61 KB | -18.1 | -2.01 | `6ce5f47c4dee` (new) |
+| `pip-chapter-seven-two.note` | PIP | intercom | 13.04 s | 77 KB | -18.11 | -2.33 | `c59b3402f8b4` (new) |
+| `pip-chapter-seven-two.note.p2` | PIP | intercom | 7.18 s | 43 KB | -17.95 | -2.97 | `42d71c068c63` (new) |
+| `pip-chapter-seven-two.good` | PIP | intercom | 8.31 s | 49 KB | -18.29 | -2.17 | `5b2786249a93` (new) |
+| `pip-chapter-seven.note` | PIP | intercom | 16.21 s | 96 KB | -18.1 | -2.32 | `b9fa2e780909` (new) |
+| `pip-chapter-seven.note.p2` | PIP | intercom | 4.71 s | 28 KB | -18.1 | -3.3 | `648d47d93c5f` (new) |
+| `pip-chapter-seven.good` | PIP | intercom | 14.63 s | 86 KB | -18.04 | -2.29 | `ddb2a9cd2310` (new) |
+| `pip-relay-log.open` | PIP | intercom | 13.01 s | 77 KB | -18.06 | -3.36 | `e35ea93fd464` (new) |
+| `pip-relay-log.open.p2` | PIP | intercom | 6.08 s | 36 KB | -17.92 | -3.56 | `7f684d3bba43` (new) |
+| `pip-relay-log.opened` | PIP | intercom | 9.39 s | 56 KB | -18.1 | -3.98 | `5a2860627780` (new) |
+| `pip-relay-log.withheld` | PIP | intercom | 10.66 s | 63 KB | -18.07 | -2.66 | `4080f2c83234` (new) |
+| `pip-relay-log.reading` | PIP | intercom | 11.09 s | 65 KB | -18 | -4.07 | `28b953d19575` (new) |
+| `pip-relay-log.reading.p2` | PIP | intercom | 6.04 s | 36 KB | -18.17 | -3.27 | `3ad5b2c0a458` (new) |
+| `pip-relay-log.reading.p3` | PIP | intercom | 9.81 s | 58 KB | -18.12 | -2.49 | `11ea19a5becc` (new) |
+| `pip-relay-log.who` | PIP | intercom | 13.73 s | 81 KB | -18.18 | -2.68 | `fac3ae4b5d57` (new) |
+| `rook-war-table.meet` | Director Sable Rook | comms | 15.59 s | 92 KB | -18.13 | -4.45 | `b2872cc63a14` (new) |
+| `rook-war-table.meet.p2` | Director Sable Rook | comms | 9.09 s | 54 KB | -18.15 | -4.25 | `f781d4cae16e` (new) |
+| `rook-war-table.answer` | Director Sable Rook | comms | 14.34 s | 85 KB | -18.03 | -3.99 | `10e3a8339135` (new) |
+| `rook-war-table.pledged-now` | Director Sable Rook | comms | 12.54 s | 74 KB | -18.09 | -4.13 | `4943447674d4` (new) |
+| `rook-war-table.pledged-here` | Director Sable Rook | comms | 12.41 s | 73 KB | -18.11 | -3.63 | `3d3bf47ef9ed` (new) |
+| `rook-war-table.pledged-other` | Director Sable Rook | comms | 11.52 s | 68 KB | -18 | -4.96 | `e0c8b9f42441` (new) |
+| `rook-war-table.siege` | Director Sable Rook | comms | 11.87 s | 70 KB | -18.15 | -4.07 | `ec6529996b36` (new) |
+| `rook-war-table.siege-read` | Director Sable Rook | comms | 11.02 s | 65 KB | -18.02 | -4.43 | `97817911c4b5` (new) |
+| `rook-war-table.siege-read.p2` | Director Sable Rook | comms | 7.69 s | 46 KB | -18.18 | -4.13 | `6bd4907c0fb7` (new) |
+| `rook-war-table.after-war` | Director Sable Rook | comms | 12.69 s | 75 KB | -18.11 | -4.73 | `3e72f064f4a1` (new) |
+| `sorrel-charter.meet` | Sorrel Vane | working | 14.97 s | 88 KB | -18.1 | -3.37 | `63f0e173b0c9` (new) |
+| `sorrel-charter.meet.p2` | Sorrel Vane | working | 8.82 s | 52 KB | -17.98 | -3.54 | `377c224b4155` (new) |
+| `sorrel-charter.toll` | Sorrel Vane | working | 11.98 s | 71 KB | -18.1 | -2.93 | `3376e0a08b0d` (new) |
+| `sorrel-charter.pledged-now` | Sorrel Vane | working | 13.50 s | 80 KB | -18 | -3.31 | `b581f8a8fdfd` (new) |
+| `sorrel-charter.pledged-here` | Sorrel Vane | working | 10.84 s | 64 KB | -18.23 | -2.68 | `e54d588c20a1` (new) |
+| `sorrel-charter.pledged-other` | Sorrel Vane | working | 10.03 s | 59 KB | -18.21 | -3.26 | `828f20d9ac42` (new) |
+| `sorrel-charter.siege` | Sorrel Vane | working | 12.87 s | 76 KB | -18.03 | -2.46 | `572a3a31e6df` (new) |
+| `sorrel-charter.after-war` | Sorrel Vane | working | 13.19 s | 78 KB | -18.04 | -3.34 | `2f581382dc82` (new) |
+| `varga-truce-table.wait` | Inspector Ilse Varga | comms | 12.87 s | 76 KB | -18.25 | -3.9 | `6f6fcabe8e60` (new) |
+| `varga-truce-table.wait.p2` | Inspector Ilse Varga | comms | 10.31 s | 61 KB | -17.96 | -4.53 | `e55e94ed0939` (new) |
+| `varga-truce-table.truce` | Inspector Ilse Varga | comms | 16.54 s | 98 KB | -18.13 | -5.53 | `f894821a4cdf` (new) |
+| `varga-truce-table.evidence-wreckage` | Inspector Ilse Varga | comms | 18.11 s | 107 KB | -18.14 | -4.03 | `4362fa7f4378` (new) |
+| `varga-truce-table.evidence-copy` | Inspector Ilse Varga | comms | 12.99 s | 77 KB | -18.03 | -4.66 | `c586c2d6f211` (new) |
+| `varga-truce-table.evidence-drive` | Inspector Ilse Varga | comms | 12.89 s | 76 KB | -18.17 | -4.88 | `a65aaa30d72e` (new) |
+| `varga-truce-table.filed` | Inspector Ilse Varga | comms | 15.49 s | 91 KB | -18.2 | -4.66 | `54b81e218a8b` (new) |
+| `vess-graveyard.meet` | Vess Nine | working | 10.79 s | 64 KB | -18.41 | -3.47 | `33cf43c7bef3` (new) |
+| `vess-graveyard.meet.p2` | Vess Nine | working | 12.88 s | 76 KB | -18.23 | -2.37 | `a548b9498b2a` (new) |
+| `vess-graveyard.which` | Vess Nine | working | 17.76 s | 105 KB | -18.21 | -2.28 | `b3e8ad064ab3` (new) |
+| `vess-graveyard.garden` | Vess Nine | working | 16.19 s | 95 KB | -18.17 | -2.85 | `a1e8785d4ff0` (new) |
+| `war-standoff-brief.union` | Ivo Serrat | comms | 11.39 s | 67 KB | -18 | -3.51 | `ac770b7205fe` (new) |
+| `war-standoff-brief.union.p2` | Ivo Serrat | comms | 10.87 s | 64 KB | -18.03 | -3.89 | `d7c55ce9e629` (new) |
+| `war-standoff-brief.helix` | Director Sable Rook | comms | 9.49 s | 56 KB | -18.28 | -4.34 | `9e1f744209c5` (new) |
+| `war-standoff-brief.helix.p2` | Director Sable Rook | comms | 12.02 s | 71 KB | -18.11 | -4.68 | `fa2e4992e768` (new) |
+| `war-standoff-brief.red-wake` | Captain Kade | comms | 7.71 s | 46 KB | -18.16 | -5.32 | `7ca006630bfc` (new) |
+| `war-standoff-brief.red-wake.p2` | Captain Kade | comms | 9.29 s | 55 KB | -18.27 | -4.43 | `4fa4981ebee6` (new) |
+| `war-standoff-brief.charter` | Sorrel Vane | working | 9.99 s | 59 KB | -18 | -2.1 | `2697d6235195` (new) |
+| `war-standoff-brief.charter.p2` | Sorrel Vane | working | 9.34 s | 55 KB | -17.97 | -3.43 | `7f1693f98da0` (new) |
+| `zekk-charter-ring.open` | Zekk-of-Nine | working | 15.78 s | 93 KB | -18.22 | -2.89 | `d3a6be8bf809` (new) |
+| `zekk-charter-ring.open.p2` | Zekk-of-Nine | working | 5.48 s | 33 KB | -18.23 | -2.93 | `bf412f359389` (new) |
+| `zekk-charter-ring.rules` | Zekk-of-Nine | working | 9.31 s | 55 KB | -18.2 | -2.57 | `4aa8dec9ac3a` (new) |
+| `zekk-charter-ring.rules.p2` | Zekk-of-Nine | working | 14.28 s | 84 KB | -18.24 | -3.36 | `946c5a78aab3` (new) |
+| `zekk-charter-ring.vote-ivo` | Ivo Serrat | comms | 15.74 s | 93 KB | -18.01 | -4.55 | `f14b08c72f00` (new) |
+| `zekk-charter-ring.vote-rook` | Director Sable Rook | comms | 19.27 s | 113 KB | -18.09 | -4.04 | `f9ed084faa4c` (new) |
+| `zekk-charter-ring.vote-kade` | Captain Kade | comms | 9.21 s | 54 KB | -18.2 | -4.96 | `ca8b112c44bf` (new) |
+| `zekk-charter-ring.vote-kade.p2` | Captain Kade | comms | 5.09 s | 30 KB | -18.05 | -3.44 | `12a788b2c4b5` (new) |
+| `zekk-charter-ring.vote-sorrel` | Sorrel Vane | working | 15.52 s | 91 KB | -18.25 | -3.47 | `fad1709f7a84` (new) |
+| `zekk-charter-ring.vote-pip` | PIP | intercom | 16.29 s | 96 KB | -18.06 | -2.58 | `02080069c94e` (new) |
+| `zekk-charter-ring.vote-close` | Zekk-of-Nine | working | 12.74 s | 75 KB | -18.42 | -2.73 | `6897ed92a4cf` (new) |
+| `zekk-charter-ring.advice` | Zekk-of-Nine | working | 15.15 s | 89 KB | -18.21 | -2.83 | `ed3b5be96f3e` (new) |
+| `zekk-charter-ring.file` | Zekk-of-Nine | working | 13.01 s | 77 KB | -18.24 | -3.2 | `191f1998ebfe` (new) |
+| `zekk-charter-ring.chest` | Zekk-of-Nine | working | 14.21 s | 84 KB | -18.27 | -2 | `98d2d3ebe7fe` (new) |
+| `zekk-charter-ring.filed` | Zekk-of-Nine | working | 17.84 s | 105 KB | -18.25 | -2.8 | `166314faf750` (new) |
+| `zekk-charter-ring.siege` | Zekk-of-Nine | working | 15.36 s | 91 KB | -18.18 | -2.34 | `89ebb24bf02a` (new) |
+| `zekk-charter-ring.debrief` | Zekk-of-Nine | working | 10.74 s | 63 KB | -18.23 | -2.55 | `f022900268d5` (new) |
+| `zekk-charter-ring.debrief.p2` | Zekk-of-Nine | working | 5.41 s | 32 KB | -18.23 | -2.75 | `26ac9e8fd7f0` (new) |
+| `zekk-charter-ring.coordinates` | Zekk-of-Nine | working | 11.09 s | 66 KB | -18.2 | -2.16 | `13047d4c7ef4` (new) |
+| `zekk-charter-ring.terminus` | Zekk-of-Nine | working | 18.16 s | 107 KB | -18.21 | -2.97 | `6fdd0fc63ea5` (new) |
+| `zekk-charter-ring.council` | Zekk-of-Nine | working | 7.67 s | 45 KB | -18.22 | -2.86 | `71b2d0c4ce2f` (new) |
+| `zekk-charter-ring.council.p2` | Zekk-of-Nine | working | 13.23 s | 78 KB | -18.2 | -2.16 | `e8dc77dcfadc` (new) |
+| `zekk-charter-ring.council-done` | Zekk-of-Nine | working | 14.37 s | 85 KB | -18.28 | -2.61 | `5d6f68b5741c` (new) |
+| `zekk-charter-ring.after` | Zekk-of-Nine | working | 16.59 s | 98 KB | -18.29 | -2.7 | `0b401d9edc7b` (new) |
+| `zekk-siege-call.call` | Zekk-of-Nine | working | 10.74 s | 63 KB | -18.29 | -3.66 | `974649502cad` (new) |
+| `zekk-siege-call.call.p2` | Zekk-of-Nine | working | 15.54 s | 92 KB | -18.49 | -4.01 | `a3dd3ec74be3` (new) |
+| `zekk-siege-call.call.p3` | Zekk-of-Nine | working | 7.19 s | 43 KB | -18.22 | -2.79 | `1fe497a914c8` (new) |
+| `zekk-siege-call.relay` | Zekk-of-Nine | working | 17.86 s | 105 KB | -18.26 | -2.31 | `d04fda63a54c` (new) |
+| `zekk-vote-call.call` | Zekk-of-Nine | working | 12.11 s | 71 KB | -18.25 | -3.12 | `6357dc752265` (new) |
+| `zekk-vote-call.call.p2` | Zekk-of-Nine | working | 14.16 s | 83 KB | -18.29 | -2.3 | `7ce8c7ded909` (new) |
+| `zekk-vote-call.why` | Zekk-of-Nine | working | 17.57 s | 104 KB | -18.28 | -2.66 | `4d7ebbaed92a` (new) |
+| `pipnews.relay-log` | PIP | intercom | 17.48 s | 103 KB | -18.29 | -3.05 | `2216e49f5c8e` (new) |
+
 ## Checks
 
 - Whisper base.en (ONNX, QA only; `tools/voice/asr-check.py`) transcribed a round-robin sample of 72 clips across all 22 named speakers: median word error 6.7%, mean 8.6% (11.9% counting one recogniser loop on an Auntie Ool clip whose words are there when transcribed in halves). Two Auntie Ool clips were re-rolled and her extra pitch wander removed after this check. Full transcripts: `docs/testing/evidence/m5-voice-03/asr.md`.

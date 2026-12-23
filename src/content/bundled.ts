@@ -106,6 +106,23 @@ import pipPebbleMites from '../../content/dialogues/pip-pebble-mites.json' with 
 import pipFalseMoon from '../../content/dialogues/pip-false-moon.json' with { type: 'json' };
 import quillFalseMoonCall from '../../content/dialogues/quill-false-moon-call.json' with { type: 'json' };
 import quillFalseMoonReport from '../../content/dialogues/quill-false-moon-report.json' with { type: 'json' };
+import zekkVoteCall from '../../content/dialogues/zekk-vote-call.json' with { type: 'json' };
+import zekkCharterRing from '../../content/dialogues/zekk-charter-ring.json' with { type: 'json' };
+import ivoLongSlip from '../../content/dialogues/ivo-long-slip.json' with { type: 'json' };
+import rookWarTable from '../../content/dialogues/rook-war-table.json' with { type: 'json' };
+import sorrelCharter from '../../content/dialogues/sorrel-charter.json' with { type: 'json' };
+import kadeDen from '../../content/dialogues/kade-den.json' with { type: 'json' };
+import brrkCapitalShares from '../../content/dialogues/brrk-capital-shares.json' with { type: 'json' };
+import vessGraveyard from '../../content/dialogues/vess-graveyard.json' with { type: 'json' };
+import maraWarOfClaims from '../../content/dialogues/mara-war-of-claims.json' with { type: 'json' };
+import pipChapterSevenOne from '../../content/dialogues/pip-chapter-seven-one.json' with { type: 'json' };
+import pipChapterSevenTwo from '../../content/dialogues/pip-chapter-seven-two.json' with { type: 'json' };
+import zekkSiegeCall from '../../content/dialogues/zekk-siege-call.json' with { type: 'json' };
+import doryLanternRow from '../../content/dialogues/dory-lantern-row.json' with { type: 'json' };
+import vargaTruceTable from '../../content/dialogues/varga-truce-table.json' with { type: 'json' };
+import pipRelayLog from '../../content/dialogues/pip-relay-log.json' with { type: 'json' };
+import warStandoffBrief from '../../content/dialogues/war-standoff-brief.json' with { type: 'json' };
+import pipChapterSeven from '../../content/dialogues/pip-chapter-seven.json' with { type: 'json' };
 import pipVaultHeart from '../../content/dialogues/pip-vault-heart.json' with { type: 'json' };
 import pipChapterSix from '../../content/dialogues/pip-chapter-six.json' with { type: 'json' };
 import fauna from '../../content/fauna.json' with { type: 'json' };
@@ -126,6 +143,6 @@ import { loadContent } from './load.ts';
 /** The content shipped inside the app bundle, validated on first use. */
 let cached: Content | null = null;
 export function bundledContent(): Content {
-  cached ??= loadContent({ resources, modules, hulls, sectors, dialogues: [brrk, pipNext, maraHail, maraJob, ivoHollow, ivoRegistered, ivoDroneBay, ivoDronesWorking, brrkEmber, tikkEmber, doryStranded, maraSeat, maraShipment, sorrelHarbour, vessBroker, kadeArmada, maraDriftLane, sorrelBooks, maraDriftHail, maraNoCaptain, maraPrize, kadeFirstCall, sorrelCredentials, kadeShareCall, kadeAfterBreaker, kadeBypassed, pipHandshake, sorrelHandshake, pipLicences, rookHelixGate, vargaCheckpoint, bandaCrownWatch, ivoOreCrown, achterbergSurvey, zekkArbiter, ivoKeplerCall, rookCall, bandaBought, pipSecondClaim, ivoSupplyCall, bandaSupplied, kadeCrownCall, kadeCrownbreaker, kadeAfterCrownbreaker, kadeClaimHeld, kadeHearing, maraCrownbreaker, rookPermit, pipChapterFour, auntieOolWatch, rillBeacon, nimTaveTail, rillCometNews, ivoPaleCall, nimTaveCoreTagged, auntieOolRouteCall, pipComet, zekkCometClaims, nimTaveMawSighting, kadeTailCall, maraRivalHauler, maraTimeCall, maraHaulDone, rookCometPatent, brrkHaulLedger, zekkShares, pipThousandTons, ivoYardCall, pipFirstHull, ivoFirstHull, pipChapterFive, rillHaulSong, quillLab, tuesdayGarden, inkNursery, prismVault, quillDistress, pipFarwatch, quillGlassCall, quillGlassAfter, pipGlassmother, quillVaultCall, pipVaultHeart, pipChapterSix, pipGlintback, pipPebbleMites, pipFalseMoon, quillFalseMoonCall, quillFalseMoonReport], buildings, recipes, drones, enemies, contracts, factions, fleet, languages, systems, tutorial, missions, supplies, newGame, portraits, scenarios, combat, expeditions, shipyard, species, fauna, vaults, monitors, pilot, randomEncounters, illustrations, hullArcs, hullTurning, sigils, ambience });
+  cached ??= loadContent({ resources, modules, hulls, sectors, dialogues: [brrk, pipNext, maraHail, maraJob, ivoHollow, ivoRegistered, ivoDroneBay, ivoDronesWorking, brrkEmber, tikkEmber, doryStranded, maraSeat, maraShipment, sorrelHarbour, vessBroker, kadeArmada, maraDriftLane, sorrelBooks, maraDriftHail, maraNoCaptain, maraPrize, kadeFirstCall, sorrelCredentials, kadeShareCall, kadeAfterBreaker, kadeBypassed, pipHandshake, sorrelHandshake, pipLicences, rookHelixGate, vargaCheckpoint, bandaCrownWatch, ivoOreCrown, achterbergSurvey, zekkArbiter, ivoKeplerCall, rookCall, bandaBought, pipSecondClaim, ivoSupplyCall, bandaSupplied, kadeCrownCall, kadeCrownbreaker, kadeAfterCrownbreaker, kadeClaimHeld, kadeHearing, maraCrownbreaker, rookPermit, pipChapterFour, auntieOolWatch, rillBeacon, nimTaveTail, rillCometNews, ivoPaleCall, nimTaveCoreTagged, auntieOolRouteCall, pipComet, zekkCometClaims, nimTaveMawSighting, kadeTailCall, maraRivalHauler, maraTimeCall, maraHaulDone, rookCometPatent, brrkHaulLedger, zekkShares, pipThousandTons, ivoYardCall, pipFirstHull, ivoFirstHull, pipChapterFive, rillHaulSong, quillLab, tuesdayGarden, inkNursery, prismVault, quillDistress, pipFarwatch, quillGlassCall, quillGlassAfter, pipGlassmother, quillVaultCall, pipVaultHeart, pipChapterSix, pipGlintback, pipPebbleMites, pipFalseMoon, quillFalseMoonCall, quillFalseMoonReport, zekkVoteCall, zekkCharterRing, ivoLongSlip, rookWarTable, sorrelCharter, kadeDen, brrkCapitalShares, vessGraveyard, maraWarOfClaims, pipChapterSevenOne, pipChapterSevenTwo, zekkSiegeCall, doryLanternRow, vargaTruceTable, pipRelayLog, warStandoffBrief, pipChapterSeven], buildings, recipes, drones, enemies, contracts, factions, fleet, languages, systems, tutorial, missions, supplies, newGame, portraits, scenarios, combat, expeditions, shipyard, species, fauna, vaults, monitors, pilot, randomEncounters, illustrations, hullArcs, hullTurning, sigils, ambience });
   return cached;
 }
