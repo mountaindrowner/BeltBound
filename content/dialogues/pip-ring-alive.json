@@ -1,0 +1,15 @@
+{
+  "id": "dialogue.pip.ring-alive",
+  "start": "note",
+  "nodes": {
+    "note": {
+      "voice": "pip-ring-alive.note",
+      "speaker": "PIP",
+      "expression": "pleased",
+      "text": "Ring alive. Power: steady. All three masts reading, and the beacon chain in tune. Rill asked me to note that. Noted.\nThe gate to the Heart Chamber is open, in the middle of the ring.",
+      "choices": [
+        { "id": "ok", "text": "Thanks, PIP.", "next": null, "effects": [] }
+      ]
+    }
+  }
+}

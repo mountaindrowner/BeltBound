@@ -1,0 +1,15 @@
+{
+  "id": "dialogue.pip.ending-seal",
+  "start": "note",
+  "nodes": {
+    "note": {
+      "voice": ["pip-ending-seal.note", "pip-ending-seal.note.p2"],
+      "speaker": "PIP",
+      "expression": "neutral",
+      "text": "Sealed. The Heart's control layer is shut. The gates are open, every one.\nWhatever drew the creatures and machines in has stopped; expect fewer of them. Farwatch and Gatewatch are hiring surveyors.\n\nThe Heart's record is kept by a few now. Dr. Quill is one of them. She has started an index.\nDock Nine, when you are ready. Someone is waiting.",
+      "choices": [
+        { "id": "ok", "text": "Take me home, PIP.", "next": null, "effects": [] }
+      ]
+    }
+  }
+}

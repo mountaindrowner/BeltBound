@@ -1,0 +1,160 @@
+{
+  "id": "dialogue.pip.heart-decision",
+  "start": "layout-union",
+  "entries": [
+    { "flag": "reach.decided", "node": "decided" },
+    { "flag": "pledge.union", "node": "layout-union" },
+    { "flag": "pledge.helix", "node": "layout-helix" },
+    { "flag": "pledge.red-wake", "node": "layout-red-wake" },
+    { "flag": "pledge.charter", "node": "layout-charter" }
+  ],
+  "nodes": {
+    "layout-union": {
+      "voice": ["pip-heart-decision.layout-union", "pip-heart-decision.layout-union.p2", "pip-heart-decision.layout-union.p3"],
+      "speaker": "Archivist-7",
+      "expression": "neutral",
+      "text": "Received. The decision. I will lay out what each choice does. I will not rank them.\nOpen: the Heart's lanes and records are public. Trade is cheaper. Traffic grows. No one answers for what the Heart does next.\n\nLicense: a coalition of the sides runs it under charter. Contracts pay more. Checkpoints and paperwork follow.\nSeal: the control layer is shut, and the gates stay open. Fewer creatures and machines are drawn in. The record is kept by a few.\n\nIn every case, no gate closes and nothing you have earned is lost. The history is public in all three.\nThe choice cannot be undone.",
+      "choices": [
+        { "id": "pip", "text": "PIP?", "next": "choose-union", "effects": [] }
+      ]
+    },
+    "layout-helix": {
+      "voice": ["pip-heart-decision.layout-helix", "pip-heart-decision.layout-helix.p2", "pip-heart-decision.layout-helix.p3"],
+      "speaker": "Archivist-7",
+      "expression": "neutral",
+      "text": "Received. The decision. I will lay out what each choice does. I will not rank them.\nOpen: the Heart's lanes and records are public. Trade is cheaper. Traffic grows. No one answers for what the Heart does next.\n\nLicense: a coalition of the sides runs it under charter. Contracts pay more. Checkpoints and paperwork follow.\nSeal: the control layer is shut, and the gates stay open. Fewer creatures and machines are drawn in. The record is kept by a few.\n\nIn every case, no gate closes and nothing you have earned is lost. The history is public in all three.\nThe choice cannot be undone.",
+      "choices": [
+        { "id": "pip", "text": "PIP?", "next": "choose-helix", "effects": [] }
+      ]
+    },
+    "layout-red-wake": {
+      "voice": ["pip-heart-decision.layout-red-wake", "pip-heart-decision.layout-red-wake.p2", "pip-heart-decision.layout-red-wake.p3"],
+      "speaker": "Archivist-7",
+      "expression": "neutral",
+      "text": "Received. The decision. I will lay out what each choice does. I will not rank them.\nOpen: the Heart's lanes and records are public. Trade is cheaper. Traffic grows. No one answers for what the Heart does next.\n\nLicense: a coalition of the sides runs it under charter. Contracts pay more. Checkpoints and paperwork follow.\nSeal: the control layer is shut, and the gates stay open. Fewer creatures and machines are drawn in. The record is kept by a few.\n\nIn every case, no gate closes and nothing you have earned is lost. The history is public in all three.\nThe choice cannot be undone.",
+      "choices": [
+        { "id": "pip", "text": "PIP?", "next": "choose-red-wake", "effects": [] }
+      ]
+    },
+    "layout-charter": {
+      "voice": ["pip-heart-decision.layout-charter", "pip-heart-decision.layout-charter.p2", "pip-heart-decision.layout-charter.p3"],
+      "speaker": "Archivist-7",
+      "expression": "neutral",
+      "text": "Received. The decision. I will lay out what each choice does. I will not rank them.\nOpen: the Heart's lanes and records are public. Trade is cheaper. Traffic grows. No one answers for what the Heart does next.\n\nLicense: a coalition of the sides runs it under charter. Contracts pay more. Checkpoints and paperwork follow.\nSeal: the control layer is shut, and the gates stay open. Fewer creatures and machines are drawn in. The record is kept by a few.\n\nIn every case, no gate closes and nothing you have earned is lost. The history is public in all three.\nThe choice cannot be undone.",
+      "choices": [
+        { "id": "pip", "text": "PIP?", "next": "choose-charter", "effects": [] }
+      ]
+    },
+    "choose-union": {
+      "voice": "pip-heart-decision.choose-union",
+      "speaker": "PIP",
+      "expression": "neutral",
+      "text": "I have run the numbers. All of them.\nI cannot calculate the correct decision. I can remain with you while you make it.",
+      "choices": [
+        { "id": "open", "text": "Open it. Everyone reads it.", "next": "entered-open", "effects": [], "requires": [{"type": "flag", "key": "reach.council-heard", "text": "Hear the council at the Charter Ring first"}] },
+        { "id": "license", "text": "Give it to the coalition, under charter.", "next": "entered-license-union", "effects": [], "requires": [{"type": "flag", "key": "reach.council-heard", "text": "Hear the council at the Charter Ring first"}] },
+        { "id": "seal", "text": "Shut the control layer. Keep the gates.", "next": "entered-seal", "effects": [], "requires": [{"type": "flag", "key": "reach.council-heard", "text": "Hear the council at the Charter Ring first"}] },
+        { "id": "wait", "text": "Not yet.", "next": null, "effects": [] }
+      ]
+    },
+    "choose-helix": {
+      "voice": "pip-heart-decision.choose-helix",
+      "speaker": "PIP",
+      "expression": "neutral",
+      "text": "I have run the numbers. All of them.\nI cannot calculate the correct decision. I can remain with you while you make it.",
+      "choices": [
+        { "id": "open", "text": "Open it. Everyone reads it.", "next": "entered-open", "effects": [], "requires": [{"type": "flag", "key": "reach.council-heard", "text": "Hear the council at the Charter Ring first"}] },
+        { "id": "license", "text": "Give it to the coalition, under charter.", "next": "entered-license-helix", "effects": [], "requires": [{"type": "flag", "key": "reach.council-heard", "text": "Hear the council at the Charter Ring first"}] },
+        { "id": "seal", "text": "Shut the control layer. Keep the gates.", "next": "entered-seal", "effects": [], "requires": [{"type": "flag", "key": "reach.council-heard", "text": "Hear the council at the Charter Ring first"}] },
+        { "id": "wait", "text": "Not yet.", "next": null, "effects": [] }
+      ]
+    },
+    "choose-red-wake": {
+      "voice": "pip-heart-decision.choose-red-wake",
+      "speaker": "PIP",
+      "expression": "neutral",
+      "text": "I have run the numbers. All of them.\nI cannot calculate the correct decision. I can remain with you while you make it.",
+      "choices": [
+        { "id": "open", "text": "Open it. Everyone reads it.", "next": "entered-open", "effects": [], "requires": [{"type": "flag", "key": "reach.council-heard", "text": "Hear the council at the Charter Ring first"}] },
+        { "id": "license", "text": "Give it to the coalition, under charter.", "next": "entered-license-red-wake", "effects": [], "requires": [{"type": "flag", "key": "reach.council-heard", "text": "Hear the council at the Charter Ring first"}] },
+        { "id": "seal", "text": "Shut the control layer. Keep the gates.", "next": "entered-seal", "effects": [], "requires": [{"type": "flag", "key": "reach.council-heard", "text": "Hear the council at the Charter Ring first"}] },
+        { "id": "wait", "text": "Not yet.", "next": null, "effects": [] }
+      ]
+    },
+    "choose-charter": {
+      "voice": "pip-heart-decision.choose-charter",
+      "speaker": "PIP",
+      "expression": "neutral",
+      "text": "I have run the numbers. All of them.\nI cannot calculate the correct decision. I can remain with you while you make it.",
+      "choices": [
+        { "id": "open", "text": "Open it. Everyone reads it.", "next": "entered-open", "effects": [], "requires": [{"type": "flag", "key": "reach.council-heard", "text": "Hear the council at the Charter Ring first"}] },
+        { "id": "license", "text": "Give it to the coalition, under charter.", "next": "entered-license-charter", "effects": [], "requires": [{"type": "flag", "key": "reach.council-heard", "text": "Hear the council at the Charter Ring first"}] },
+        { "id": "seal", "text": "Shut the control layer. Keep the gates.", "next": "entered-seal", "effects": [], "requires": [{"type": "flag", "key": "reach.council-heard", "text": "Hear the council at the Charter Ring first"}] },
+        { "id": "wait", "text": "Not yet.", "next": null, "effects": [] }
+      ]
+    },
+    "entered-open": {
+      "voice": "pip-heart-decision.entered-open",
+      "speaker": "Archivist-7",
+      "expression": "answering",
+      "text": "Entered. It is the first entry in this record made by a reader.",
+      "choices": [
+        { "id": "ok", "text": "(Leave the Heart.)", "next": null, "effects": [{"type": "flag", "key": "ending.open"},{"type": "flag", "key": "reach.decided"}] }
+      ]
+    },
+    "entered-license-union": {
+      "voice": "pip-heart-decision.entered-license-union",
+      "speaker": "Archivist-7",
+      "expression": "answering",
+      "text": "Entered. It is the first entry in this record made by a reader.",
+      "choices": [
+        { "id": "ok", "text": "(Leave the Heart.)", "next": null, "effects": [{"type": "flag", "key": "ending.license"},{"type": "flag", "key": "reach.decided"},{"type": "reputation", "faction": "faction.belt-union", "amount": 10}] }
+      ]
+    },
+    "entered-license-helix": {
+      "voice": "pip-heart-decision.entered-license-helix",
+      "speaker": "Archivist-7",
+      "expression": "answering",
+      "text": "Entered. It is the first entry in this record made by a reader.",
+      "choices": [
+        { "id": "ok", "text": "(Leave the Heart.)", "next": null, "effects": [{"type": "flag", "key": "ending.license"},{"type": "flag", "key": "reach.decided"},{"type": "reputation", "faction": "faction.helix-consortium", "amount": 10}] }
+      ]
+    },
+    "entered-license-red-wake": {
+      "voice": "pip-heart-decision.entered-license-red-wake",
+      "speaker": "Archivist-7",
+      "expression": "answering",
+      "text": "Entered. It is the first entry in this record made by a reader.",
+      "choices": [
+        { "id": "ok", "text": "(Leave the Heart.)", "next": null, "effects": [{"type": "flag", "key": "ending.license"},{"type": "flag", "key": "reach.decided"},{"type": "reputation", "faction": "faction.red-wake", "amount": 10}] }
+      ]
+    },
+    "entered-license-charter": {
+      "voice": "pip-heart-decision.entered-license-charter",
+      "speaker": "Archivist-7",
+      "expression": "answering",
+      "text": "Entered. It is the first entry in this record made by a reader.",
+      "choices": [
+        { "id": "ok", "text": "(Leave the Heart.)", "next": null, "effects": [{"type": "flag", "key": "ending.license"},{"type": "flag", "key": "reach.decided"},{"type": "reputation", "faction": "faction.freeport-compact", "amount": 10}] }
+      ]
+    },
+    "entered-seal": {
+      "voice": "pip-heart-decision.entered-seal",
+      "speaker": "Archivist-7",
+      "expression": "answering",
+      "text": "Entered. It is the first entry in this record made by a reader.",
+      "choices": [
+        { "id": "ok", "text": "(Leave the Heart.)", "next": null, "effects": [{"type": "flag", "key": "ending.seal"},{"type": "flag", "key": "reach.decided"}] }
+      ]
+    },
+    "decided": {
+      "voice": "pip-heart-decision.decided",
+      "speaker": "Archivist-7",
+      "expression": "neutral",
+      "text": "Received. Your decision is entered. It is the first entry in this record made by a reader.\nThe record remains open to you. State a request whenever you like.",
+      "choices": [
+        { "id": "bye", "text": "Thank you, Archivist.", "next": null, "effects": [] }
+      ]
+    }
+  }
+}

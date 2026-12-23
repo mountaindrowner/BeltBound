@@ -15,18 +15,24 @@ import type { Content } from '../domain/content-types.ts';
  * An empty list is valid: the words arrive later (T4 writes them, T6 wires them).
  */
 
-/** Mara's retrospective slots, in the order they play (§4.3). */
-export const RETRO_SLOTS = ['opening', 'crown', 'first-ship', 'glassmother', 'war', 'heart', 'ending', 'closing'] as const;
+/**
+ * Mara's retrospective slots, in the order they play (§4.3). Ten, not the plan's eight (M8-WORDS, DECISIONS 2026-12-23):
+ * one flag per line, so the war is split into the side (`war`) and how the line ended (`war-end`), and the Heart into the
+ * Guardian (`heart`) and the relay's reading (`affinity`).
+ */
+export const RETRO_SLOTS = ['opening', 'crown', 'first-ship', 'glassmother', 'war', 'war-end', 'heart', 'affinity', 'ending', 'closing'] as const;
 export type RetroSlot = (typeof RETRO_SLOTS)[number];
 
-/** The flags each slot may read (§4.3's table, exactly). The opening and closing always play. */
+/** The flags each slot may read (§4.3's table, split as above). The opening and closing always play. */
 export const SLOT_FLAGS: Readonly<Record<RetroSlot, readonly string[]>> = {
   opening: [],
   crown: ['crown.by-fight', 'crown.by-hold', 'crown.by-ceasefire'],
   'first-ship': ['yard.first-kept', 'yard.first-sold'],
   glassmother: ['glass.calmed', 'glass.hunted'],
-  war: ['pledge.union', 'pledge.helix', 'pledge.red-wake', 'pledge.charter', 'siege.by-fight', 'siege.by-sabotage', 'siege.by-truce'],
-  heart: ['guardian.calmed', 'guardian.hunted', 'affinity.opened', 'affinity.withheld'],
+  war: ['pledge.union', 'pledge.helix', 'pledge.red-wake', 'pledge.charter'],
+  'war-end': ['siege.by-fight', 'siege.by-sabotage', 'siege.by-truce'],
+  heart: ['guardian.calmed', 'guardian.hunted'],
+  affinity: ['affinity.opened', 'affinity.withheld'],
   ending: ['ending.open', 'ending.license', 'ending.seal'],
   closing: [],
 };

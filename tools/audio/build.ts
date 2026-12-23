@@ -60,6 +60,18 @@ export function pipVoices(): ReadonlyMap<string, string> {
   return new Map(file.lines.map((l) => [l.id, `PIP: ${l.source}`]));
 }
 
+/**
+ * Every clip of the final scene (M8-CAMPAIGN T6b: Mara's retrospective, PIP over the first rock), with where the words
+ * come from: read from audio/voice/finale/lines.json (written by tools/voice/finale-lines.ts from content/finale.json; a
+ * unit test keeps the two equal). The scene plays them by the ids content/finale.json names.
+ */
+export function finaleVoices(): ReadonlyMap<string, string> {
+  const path = join(AUDIO_ROOT, 'voice/finale/lines.json');
+  if (!existsSync(path)) return new Map();
+  const file = JSON.parse(readFileSync(path, 'utf8')) as { lines: { id: string; source: string }[] };
+  return new Map(file.lines.map((l) => [l.id, `finale: ${l.source}`]));
+}
+
 export interface AudioBuild {
   /** Published path under public/assets/ → source file. */
   readonly files: ReadonlyMap<string, string>;
@@ -116,12 +128,12 @@ export function buildAudio(): AudioBuild {
     shipped.push({ file, id: entry.id, bytes: entry.bytes, sha256: entry.sha256, seconds: entry.seconds, approval: provenance?.approval ?? 'candidate' });
   }
   // Translator voices: every clip a dialogue line names, rendered offline (tools/voice/render.ts), checked and copied;
-  // and PIP's lines outside conversations (M6-VOICE-PIP-01).
+  // PIP's lines outside conversations (M6-VOICE-PIP-01); and the final scene's lines (M8-CAMPAIGN T6b).
   const voices = new Map(readVoiceIndex().map((e) => [e.id, e]));
   const batch = join(AUDIO_ROOT, 'provenance', VOICE_PROVENANCE);
   const batchText = existsSync(batch) ? readFileSync(batch, 'utf8') : '';
   const batchApproval = /^- Approval: (candidate|approved)\b/m.exec(batchText)?.[1] ?? 'candidate';
-  for (const [voice, where] of [...contentVoices(), ...pipVoices()].sort(([a], [b]) => a.localeCompare(b))) {
+  for (const [voice, where] of [...contentVoices(), ...pipVoices(), ...finaleVoices()].sort(([a], [b]) => a.localeCompare(b))) {
     const entry = voices.get(voice);
     if (!entry) {
       errors.push(`${where}: voice ${voice} is not in audio/voice/clean/index.json (render it with node tools/voice/render.ts)`);

@@ -1,13 +1,34 @@
 {
-  "note": "The final scene's words (M8-FINALE-UI, docs/design/campaign-ch7-8-2026-12.md §4.3; loaded by src/content/finale.ts). `firstRock.site` is the claim whose rock opens the scene; `firstRock.pip` is PIP's one line over it ({ text, voice } or null). `endings` gives the sentence for the ending chosen (null: the numbers show no ending line). `retrospective` is Mara's list: each line has an `id`, a `slot` (opening, crown, first-ship, glassmother, war, heart, ending, closing), optional `requires` (every flag set) and `unless` (no flag set) drawn only from that slot's flags, `text` and `voice` (exactly `finale.mara-<id>`). Lines are picked in slot order, the first match per slot in file order. Opening and closing lines take no condition. The words arrive with M8-CAMPAIGN-BUILD (T6) from the words pass (T4); until then this file is empty and the scene shows the rock, the fleet and the numbers without them.",
-  "firstRock": {
-    "site": "site.anchor.first-claim",
-    "pip": null
-  },
+  "note": "The final scene's words (M8-FINALE-UI, docs/design/campaign-ch7-8-2026-12.md §4.3; loaded by src/content/finale.ts). `firstRock.site` is the claim whose rock opens the scene; `firstRock.pip` is PIP's one line over it ({ text, voice } or null). `endings` gives the sentence for the ending chosen (null: the numbers show no ending line). `retrospective` is Mara's list: each line has an `id`, a `slot` (opening, crown, first-ship, glassmother, war, war-end, heart, affinity, ending, closing), optional `requires` (every flag set) and `unless` (no flag set) drawn only from that slot's flags, `text` and `voice` (exactly `finale.mara-<id>`). Lines are picked in slot order, the first match per slot in file order. Opening and closing lines take no condition. The words are the words pass's (narrative/passes/2026-12-23-campaign-ch7-8-words.md), wired by M8-CAMPAIGN-BUILD (T6b).",
+  "firstRock": { "site": "site.anchor.first-claim", "pip": {"text": "This is where you started. It is still yours.", "voice": "finale.pip-first-asteroid"} },
   "endings": {
-    "open": null,
-    "license": null,
-    "seal": null
+    "open": "You opened the Reach. Everyone reads the Heart's record.",
+    "license": "You put the Heart under a coalition charter.",
+    "seal": "You sealed the Heart's control layer and kept every gate open."
   },
-  "retrospective": []
+  "retrospective": [
+    {"id": "opening", "slot": "opening", "text": "When we first met, you were trying to register a rock.", "voice": "finale.mara-opening"},
+    {"id": "crown-fight", "slot": "crown", "requires": ["crown.by-fight"], "text": "Then you put Kade's flagship on the rocks at Ore Crown. I heard it from three people. Two of them were Kade.", "voice": "finale.mara-crown-fight"},
+    {"id": "crown-hold", "slot": "crown", "requires": ["crown.by-hold"], "text": "Then you held Ore Crown against the Wake with turrets and stubbornness. Mostly stubbornness.", "voice": "finale.mara-crown-hold"},
+    {"id": "crown-ceasefire", "slot": "crown", "requires": ["crown.by-ceasefire"], "text": "Then you ended Ore Crown with two manifests and a hearing. Oriel still talks about the staple.", "voice": "finale.mara-crown-ceasefire"},
+    {"id": "ship-kept", "slot": "first-ship", "requires": ["yard.first-kept"], "text": "You kept your first hull. Ivo cried. He says it was the hall.", "voice": "finale.mara-ship-kept"},
+    {"id": "ship-sold", "slot": "first-ship", "requires": ["yard.first-sold"], "text": "You sold your first hull to build a second. Ivo approved. He still has his, with something nesting in it.", "voice": "finale.mara-ship-sold"},
+    {"id": "glass-calmed", "slot": "glassmother", "requires": ["glass.calmed"], "text": "You calmed the Glassmother with a scanner and patience. I'd have shot her. I'm glad you didn't ask me.", "voice": "finale.mara-glass-calmed"},
+    {"id": "glass-hunted", "slot": "glassmother", "requires": ["glass.hunted"], "text": "You ended the Glassmother's pain the hard way. Quill didn't say you were wrong. Neither will I.", "voice": "finale.mara-glass-hunted"},
+    {"id": "war-union", "slot": "war", "requires": ["pledge.union"], "text": "You stood with the Union at the Siege Line. Ivo built you a capital and pretended it wasn't a thank-you.", "voice": "finale.mara-war-union"},
+    {"id": "war-helix", "slot": "war", "requires": ["pledge.helix"], "text": "You stood with Helix. Rook sent me a note about it. Four words. From her, that's a letter.", "voice": "finale.mara-war-helix"},
+    {"id": "war-red-wake", "slot": "war", "requires": ["pledge.red-wake"], "text": "You flew Wake colours. Kade remembers everything he doesn't take. He didn't take you.", "voice": "finale.mara-war-red-wake"},
+    {"id": "war-charter", "slot": "war", "requires": ["pledge.charter"], "text": "You stood with the charter captains. Sorrel stamped your pledge so hard the desk has a dent.", "voice": "finale.mara-war-charter"},
+    {"id": "end-fight", "slot": "war-end", "requires": ["siege.by-fight"], "text": "And you ended the standoff the loud way. Lantern Row watched from the windows.", "voice": "finale.mara-end-fight"},
+    {"id": "end-sabotage", "slot": "war-end", "requires": ["siege.by-sabotage"], "text": "And you blinded a flagship without firing on it. I'd have paid to see their faces.", "voice": "finale.mara-end-sabotage"},
+    {"id": "end-truce", "slot": "war-end", "requires": ["siege.by-truce"], "text": "And you ended a war with a stamp and six power cores. Varga framed the stamp.", "voice": "finale.mara-end-truce"},
+    {"id": "heart-calmed", "slot": "heart", "requires": ["guardian.calmed"], "text": "At the Heart, the Guardian answered you with one note and lay down. Prism won't stop telling people.", "voice": "finale.mara-heart-calmed"},
+    {"id": "heart-hunted", "slot": "heart", "requires": ["guardian.hunted"], "text": "At the Heart, you broke the Guardian's vanes and walked in. Somebody had to.", "voice": "finale.mara-heart-hunted"},
+    {"id": "affinity-opened", "slot": "affinity", "requires": ["affinity.opened"], "text": "You let that old relay read your ship. It knew it. I don't pretend to understand that, Kestrel.", "voice": "finale.mara-affinity-opened"},
+    {"id": "affinity-withheld", "slot": "affinity", "requires": ["affinity.withheld"], "text": "You made PIP crack the relay's log by hand. He loved it. Don't tell him I know.", "voice": "finale.mara-affinity-withheld"},
+    {"id": "ending-open", "slot": "ending", "requires": ["ending.open"], "text": "And you opened it all up. I'll haul for whoever comes through. That's a lot of whoevers.", "voice": "finale.mara-ending-open"},
+    {"id": "ending-license", "slot": "ending", "requires": ["ending.license"], "text": "And you put it under charter. I'll fill in the forms. Slowly. On principle.", "voice": "finale.mara-ending-license"},
+    {"id": "ending-seal", "slot": "ending", "requires": ["ending.seal"], "text": "And you shut the part that tried to hold everything still. I'll keep hauling. Quieter lanes suit me.", "voice": "finale.mara-ending-seal"},
+    {"id": "closing", "slot": "closing", "text": "Remember when all you wanted was a decent mining claim?", "voice": "finale.mara-closing"}
+  ]
 }

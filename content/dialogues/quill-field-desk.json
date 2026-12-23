@@ -1,0 +1,37 @@
+{
+  "id": "dialogue.quill.field-desk",
+  "start": "meet",
+  "entries": [
+    { "flag": "heart.provenance", "node": "after" }
+  ],
+  "nodes": {
+    "meet": {
+      "voice": ["quill-field-desk.meet", "quill-field-desk.meet.p2", "quill-field-desk.meet.p3"],
+      "speaker": "Dr. Lian Quill",
+      "expression": "fascinated",
+      "text": "Dr. Quill. I have borrowed a desk from the Choir, a lamp, and most of their patience.\n\nThe Archive has authenticated the settlement register. A programme. Established worlds. Numbered lines. I have read it four times.\n\nI am comparing it against Farwatch's archive, line by line. If the Heart holds the rest, I would like to be the second person to read it. You may be first.",
+      "choices": [
+        { "id": "theory", "text": "What's your theory now?", "next": "theory", "effects": [] },
+        { "id": "bye", "text": "I'll bring you the rest.", "next": null, "effects": [] }
+      ]
+    },
+    "theory": {
+      "voice": "quill-field-desk.theory",
+      "speaker": "Dr. Lian Quill",
+      "expression": "neutral",
+      "text": "Unknown. Still. It sits in the catalogue beside the struck-through line, and it has been the most useful word I own.\nWhen the Heart is stable, PIP and I will compare its records against every archive we hold. Bring me what it says.",
+      "choices": [
+        { "id": "bye", "text": "I will.", "next": null, "effects": [] }
+      ]
+    },
+    "after": {
+      "voice": ["quill-field-desk.after", "quill-field-desk.after.p2"],
+      "speaker": "Dr. Lian Quill",
+      "expression": "grave",
+      "text": "Captain. PIP and I have finished the comparison. Every archive, every line, and the old text from the Armada.\nIt holds. I have rewritten my introduction. I kept the old one, beside it.\n\nThe council will want me at the Charter Ring. I will tell them to seal what is dangerous. I may be wrong. I will say that too.",
+      "choices": [
+        { "id": "bye", "text": "See you at the Ring.", "next": null, "effects": [] }
+      ]
+    }
+  }
+}

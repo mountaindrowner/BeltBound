@@ -1,0 +1,58 @@
+{
+  "id": "dialogue.auntie-ool.gatewatch",
+  "start": "meet",
+  "entries": [
+    { "flag": "unlock.heart-chamber", "node": "after" },
+    { "flag": "relay.rented", "node": "rented" }
+  ],
+  "nodes": {
+    "meet": {
+      "voice": ["auntie-ool-gatewatch.meet", "auntie-ool-gatewatch.meet.p2", "auntie-ool-gatewatch.meet.p3"],
+      "speaker": "Auntie Ool",
+      "expression": "pleased",
+      "text": "…Four hundred and twelve. Welcome to Gatewatch, dear. Tents, lanterns, and a ring that does not answer.\n\n…To wake it: [[DEEP SCAN]] its three masts, north, east and south of the ring. Rill relights the beacons. The Archive, through the gate to the north, wants a word.\n\n…Then power. Three [[RELIC CORES]] and two [[PHASE MATRICES]] feed a gate relay, and the ring wakes. Build one on a claim, or rent ours.",
+      "choices": [
+        { "id": "rent", "text": "Rent the Choir's relay. (12,000 Cr)", "next": "renting", "effects": [], "requires": [{"type": "cargo", "resource": "resource.relic-core", "units": 3},{"type": "cargo", "resource": "resource.phase-matrix", "units": 2},{"type": "credits", "amount": 12000}] },
+        { "id": "opinions", "text": "Is the Choir's relay any good?", "next": "opinions", "effects": [] },
+        { "id": "bye", "text": "Thank you, Auntie.", "next": null, "effects": [] }
+      ]
+    },
+    "opinions": {
+      "voice": "auntie-ool-gatewatch.opinions",
+      "speaker": "Auntie Ool",
+      "expression": "neutral",
+      "text": "…The Choir has a relay. The Choir also has opinions about it.\n…It works. It hums in a key nobody likes.\n…Never rent a relay from a choir. That one is right.",
+      "choices": [
+        { "id": "back", "text": "Tell me again what the ring needs.", "next": "meet", "effects": [] },
+        { "id": "bye", "text": "Noted.", "next": null, "effects": [] }
+      ]
+    },
+    "renting": {
+      "voice": "auntie-ool-gatewatch.renting",
+      "speaker": "Auntie Ool",
+      "expression": "pleased",
+      "text": "…It is yours to use, dear, and ours to complain about. Fly into the middle of the ring and it will wake.\n…Never open a door you have not knocked on. You have knocked. Go.",
+      "choices": [
+        { "id": "bye", "text": "Going.", "next": null, "effects": [{"type": "takeCargo", "resource": "resource.relic-core", "units": 3},{"type": "takeCargo", "resource": "resource.phase-matrix", "units": 2},{"type": "pay", "amount": 12000},{"type": "flag", "key": "relay.rented"}], "requires": [{"type": "cargo", "resource": "resource.relic-core", "units": 3},{"type": "cargo", "resource": "resource.phase-matrix", "units": 2},{"type": "credits", "amount": 12000}] }
+      ]
+    },
+    "rented": {
+      "voice": "auntie-ool-gatewatch.rented",
+      "speaker": "Auntie Ool",
+      "expression": "pleased",
+      "text": "…It is yours to use, dear, and ours to complain about. Fly into the middle of the ring and it will wake.\n…Never open a door you have not knocked on. You have knocked. Go.",
+      "choices": [
+        { "id": "bye", "text": "Going.", "next": null, "effects": [] }
+      ]
+    },
+    "after": {
+      "voice": "auntie-ool-gatewatch.after",
+      "speaker": "Auntie Ool",
+      "expression": "pleased",
+      "text": "…It sings again, four hundred and twelve. The Choir has been crying for an hour. Happily. Mostly.\n…Behind the ring is the Heart. Prism-Under-Rain went ahead to listen. Prism always goes ahead to listen.",
+      "choices": [
+        { "id": "bye", "text": "I'll follow.", "next": null, "effects": [] }
+      ]
+    }
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "id": "dialogue.auntie-ool.gatewatch-call",
+  "start": "call",
+  "nodes": {
+    "call": {
+      "voice": ["auntie-ool-gatewatch-call.call", "auntie-ool-gatewatch-call.call.p2"],
+      "speaker": "Auntie Ool",
+      "expression": "neutral",
+      "text": "…Four hundred and twelve. …The Choir has gone ahead of you to the last gate. It is broken, dear, which is why we like it.\nWe have made a camp. We call it Gatewatch. We are watching the gate. …We are not good at names.\n\n…Come through the lane at the Siege Line, or the one from the Silent Vault. Bring a [[HOLD]]. Bring a scarf.",
+      "choices": [
+        { "id": "ok", "text": "On my way, Auntie.", "next": null, "effects": [] },
+        { "id": "why", "text": "Why is the Choir there?", "next": "why", "effects": [] }
+      ]
+    },
+    "why": {
+      "voice": "auntie-ool-gatewatch-call.why",
+      "speaker": "Auntie Ool",
+      "expression": "concerned",
+      "text": "…A route that ends is the saddest song there is. We would like it to go on.\n…Also there is an Archive, and it answers questions. We asked it to guess what is behind the gate. It declined, beautifully.",
+      "choices": [
+        { "id": "ok", "text": "I'll come and see.", "next": null, "effects": [] }
+      ]
+    }
+  }
+}

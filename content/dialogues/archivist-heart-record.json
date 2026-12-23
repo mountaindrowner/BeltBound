@@ -1,0 +1,70 @@
+{
+  "id": "dialogue.archivist.heart-record",
+  "start": "founding",
+  "nodes": {
+    "founding": {
+      "voice": ["archivist-heart-record.founding", "archivist-heart-record.founding.p2"],
+      "speaker": "Archivist-7",
+      "expression": "answering",
+      "text": "Received. The Heart is stable, and its records have opened to this reader. I will give them in order, and number the sources.\nSource one: the founding records. They name the Meridian's origin world, and their own people.\n\nThe people are human. The origin world is entered as Earth.",
+      "choices": [
+        { "id": "listen", "text": "(Listen.)", "next": "provenance", "effects": [] }
+      ]
+    },
+    "provenance": {
+      "voice": ["archivist-heart-record.provenance", "archivist-heart-record.provenance.p2"],
+      "speaker": "Archivist-7",
+      "expression": "answering",
+      "text": "Source two: settlement provenance. The register's unfinished line is completed here.\nCandidate world… then your home world. Settled from outside, by the programme.\n\nYour home world was not the origin. It is the one settlement in the register where the programme took root.",
+      "choices": [
+        { "id": "listen", "text": "(Listen.)", "next": "comparison", "effects": [] }
+      ]
+    },
+    "comparison": {
+      "voice": ["archivist-heart-record.comparison", "archivist-heart-record.comparison.p2"],
+      "speaker": "PIP",
+      "expression": "thinking",
+      "text": "Source three, and it is ours: an independent comparison. Dr. Quill and I checked the founders' records against every modern archive we hold. Language, names, calendars, and the old text from the Armada.\n\nThey match. The founders are in our own record. The old text describes them accurately.",
+      "choices": [
+        { "id": "listen", "text": "(Listen.)", "next": "quill", "effects": [] }
+      ]
+    },
+    "quill": {
+      "voice": "archivist-heart-record.quill",
+      "speaker": "Dr. Lian Quill",
+      "expression": "grave",
+      "text": "Dr. Quill. I checked PIP's work, and he checked mine, and neither of us enjoyed it.\nThe Meridian were ancient humans, from the world these records call Earth. I have revised the catalogue. The old line stays, beside the new one.",
+      "choices": [
+        { "id": "listen", "text": "(Listen.)", "next": "testimony", "effects": [] }
+      ]
+    },
+    "testimony": {
+      "voice": "archivist-heart-record.testimony",
+      "speaker": "Archivist-7",
+      "expression": "neutral",
+      "text": "Source four: my testimony. The records are complete up to the point at which our instruments ceased to describe the event.\nAfter that point there is no record. Where the origin world is now, and what became of it, is not in the Heart.",
+      "choices": [
+        { "id": "listen", "text": "(Listen.)", "next": "pip", "effects": [] }
+      ]
+    },
+    "pip": {
+      "voice": "archivist-heart-record.pip",
+      "speaker": "PIP",
+      "expression": "neutral",
+      "text": "The records are consistent. Our previous chronology is not.\nI will need a new shelf. Possibly a new archive.\nCaptain… the people who built the Heart came from the same place we did. Before the Reach. Before home.",
+      "choices": [
+        { "id": "ok", "text": "Log it, PIP.", "next": null, "effects": [] },
+        { "id": "earth", "text": "What happened to Earth?", "next": "earth", "effects": [] }
+      ]
+    },
+    "earth": {
+      "voice": "archivist-heart-record.earth",
+      "speaker": "PIP",
+      "expression": "thinking",
+      "text": "No record. The instruments stopped first.\nI have logged the question. It is the largest entry I have.",
+      "choices": [
+        { "id": "ok", "text": "Keep it open.", "next": null, "effects": [] }
+      ]
+    }
+  }
+}

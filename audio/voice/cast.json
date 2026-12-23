@@ -522,6 +522,21 @@
       "audition": ["achterberg-survey.rock", "achterberg-survey.crownbreaker.p2"],
       "review": { "status": "approved", "note": "Owner, 2026-12-04 (M5-VOICE-05 review)." }
     },
+    "Archivist-7": {
+      "id": "archivist-7",
+      "named": true,
+      "profile": "human",
+      "preset": "comms",
+      "blend": [["bm_george", 0.6], ["bf_emma", 0.4]],
+      "speed": 0.88,
+      "accent": "gb",
+      "semitones": -1,
+      "formant": 0.98,
+      "effects": ["wide-radio", "mains-hum"],
+      "card": "Meridian record-keeper at the Archive's lens (M8-WORDS card, narrative/style/character-voices.md): formal, exact, never surprised. A calm, even, mid-low voice, neither man nor woman, slow and level, no rise at a sentence's end: machine-like through evenness, not effects. Cast on the human profile and the comms colour so it is voiced straight, with no translator chain (it speaks Trade Basic through the lens).",
+      "audition": ["archivist-archive.meet", "archivist-heart-record.testimony"],
+      "review": { "status": "candidate", "note": "M8-CAMPAIGN T6b, 2026-12-23: cast from the card's delivery note while the card itself is still with the owner; rendered with the local Kokoro pipeline, pending the owner's listen." }
+    },
     "Brrk-of-Seven": {
       "id": "brrk-of-seven",
       "named": true,

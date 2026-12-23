@@ -1,0 +1,58 @@
+{
+  "id": "dialogue.prism-under-rain.heart",
+  "start": "meet",
+  "entries": [
+    { "flag": "guardian.calmed", "node": "calmed" },
+    { "flag": "guardian.hunted", "node": "hunted" },
+    { "flag": "heart.powered", "node": "powered" }
+  ],
+  "nodes": {
+    "meet": {
+      "voice": ["prism-under-rain-heart.meet", "prism-under-rain-heart.meet.p2", "prism-under-rain-heart.meet.p3"],
+      "speaker": "Prism-Under-Rain",
+      "expression": "listening",
+      "text": "Ah. You came. Three consoles, three glyphs, and the order hidden in the rhyme, as at the vault.\n\n[[SCAN]] each console. Then give them [[POWER]] in order, between the arcs. The arcs warn you first: a crackle, then the sweep.\n\nWhen the third console wakes, so does the Guardian. I will be listening from a safe distance. I am a coward with excellent hearing.",
+      "choices": [
+        { "id": "guardian", "text": "How do I deal with the Guardian?", "next": "guardian", "effects": [] },
+        { "id": "bye", "text": "Listen safely.", "next": null, "effects": [] }
+      ]
+    },
+    "guardian": {
+      "voice": "prism-under-rain-heart.guardian",
+      "speaker": "Prism-Under-Rain",
+      "expression": "resonant",
+      "text": "Two songs.\nBreak its four vanes and beat it.\nOr silence the three emitters that nag at it, and ring its four nodules at your pitch, as with the Glassmother.\nEither way, it ends. One way, it ends quietly.",
+      "choices": [
+        { "id": "bye", "text": "Thank you, Prism.", "next": null, "effects": [] }
+      ]
+    },
+    "powered": {
+      "voice": "prism-under-rain-heart.powered",
+      "speaker": "Prism-Under-Rain",
+      "expression": "listening",
+      "text": "The consoles are singing. In tune. And the Guardian is awake… listening to you. I can hear it deciding.",
+      "choices": [
+        { "id": "guardian", "text": "How do I deal with it?", "next": "guardian", "effects": [] },
+        { "id": "bye", "text": "Let it decide.", "next": null, "effects": [] }
+      ]
+    },
+    "calmed": {
+      "voice": "prism-under-rain-heart.calmed",
+      "speaker": "Prism-Under-Rain",
+      "expression": "resonant",
+      "text": "Quiet. It answered your pitch with one note and lay down. The whole chamber has gone to a rest.\nNow the Heart. Two [[PHASE MATRICES]], carried to the core. Steady it, and it will tell you what it remembers.",
+      "choices": [
+        { "id": "bye", "text": "To the core.", "next": null, "effects": [] }
+      ]
+    },
+    "hunted": {
+      "voice": "prism-under-rain-heart.hunted",
+      "speaker": "Prism-Under-Rain",
+      "expression": "resonant",
+      "text": "Quiet. A hard quiet. Its vanes are on the floor, and the chamber is still ringing from it.\nNow the Heart. Two [[PHASE MATRICES]], carried to the core. Steady it, and it will tell you what it remembers.",
+      "choices": [
+        { "id": "bye", "text": "To the core.", "next": null, "effects": [] }
+      ]
+    }
+  }
+}

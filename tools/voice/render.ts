@@ -32,6 +32,7 @@
  *   the chain. The cut segments are part of the recipe hash, so only clips with a cut `…` go stale.
  * M6-VOICE-PIP-01: PIP's lines outside conversations (audio/voice/pip/lines.json, tools/voice/pip-lines.ts) are rendered
  *   after the dialogue lines in his cast voice, through the same casting and chain; they share the clean/ folder and index.
+ * M8-CAMPAIGN T6b: the final scene's lines (audio/voice/finale/lines.json, tools/voice/finale-lines.ts) come last, the same way.
  * --stale: only clips whose recipe hash (in the index) changed or whose file is missing; --list-stale prints their ids
  *   and renders nothing (M5-VOICE-07).
  * --shard i/n --entries <file>: render every n-th clip and write its index entries to <file> (parallel runs);
@@ -49,7 +50,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { clickRun, join as joinPcm, limit, peak, rng, seedOf, translate, type Preset, type VoiceProfile } from './chain.ts';
 import { castPreset, castProfile, describeVoice, npcVoice, primaryVoice, readCast, speakerVoice, templateVoice, type Cast, type CastVoice } from './cast.ts';
-import { readPipLines, readProfiles, readRecipes, renderSegments, VOICE_ROOT, type PipVoiceLine, type Profile, type Profiles, type Recipes, type RenderSegment, type SaySegment, type VoiceLine } from './recipes.ts';
+import { readFinaleLines, readPipLines, readProfiles, readRecipes, renderSegments, VOICE_ROOT, type FinaleVoiceLine, type PipVoiceLine, type Profile, type Profiles, type Recipes, type RenderSegment, type SaySegment, type VoiceLine } from './recipes.ts';
 import { withPronunciations } from './speech.ts';
 import { pickStim, stim, type Stims } from './stims.ts';
 import { body } from './timbre.ts';
@@ -339,12 +340,13 @@ interface Casting {
  * formant and effects under `@<id>`, and each preset it is heard in, with its effects, under `@<id>~<preset>`. A line
  * that names a speaker then renders through the same chain as before.
  */
-function withCast(cast: Cast, profiles: Profiles, recipes: Recipes, pipLines: readonly PipVoiceLine[] = []): Casting {
+function withCast(cast: Cast, profiles: Profiles, recipes: Recipes, pipLines: readonly PipVoiceLine[] = [], finaleLines: readonly FinaleVoiceLine[] = []): Casting {
   const P: Record<string, Profile> = { ...profiles.profiles };
   const presets: Record<string, Recipes['presets'][string]> = { ...recipes.presets };
   const byId = new Map(Object.values(cast.speakers).map((s) => [s.id, s]));
-  // M6-VOICE-PIP-01: PIP's lines outside conversations come after the dialogue lines, cast the same way.
-  const lines = [...recipes.lines, ...pipLines].map((l): CastLine => {
+  // M6-VOICE-PIP-01: PIP's lines outside conversations come after the dialogue lines, cast the same way; then the final
+  // scene's (M8-CAMPAIGN T6b: Mara's retrospective, PIP over the first rock).
+  const lines = [...recipes.lines, ...pipLines, ...finaleLines].map((l): CastLine => {
     if (l.speaker === undefined) return { ...l, segments: renderSegments(l.segments, () => undefined, recipes.ellipsis), basePreset: l.preset };
     const sp = byId.get(l.speaker);
     if (!sp) throw new Error(`${l.id}: speaker ${l.speaker} is not cast`);
@@ -528,7 +530,8 @@ function renderOptions(dir: string, c: Casting, recipes: Recipes, profiles: Prof
   const only = new Set(args.filter((a) => !a.startsWith('--')));
   const profiles = readProfiles();
   const recipes = readRecipes(undefined, profiles);
-  const cast = withCast(readCast(profiles, recipes), profiles, recipes, readPipLines(undefined, new Set(recipes.lines.map((l) => l.id))));
+  const pipLines = readPipLines(undefined, new Set(recipes.lines.map((l) => l.id)));
+  const cast = withCast(readCast(profiles, recipes), profiles, recipes, pipLines, readFinaleLines(undefined, new Set([...recipes.lines, ...pipLines].map((l) => l.id))));
   const work = mkdtempSync(join(tmpdir(), 'beltborn-voice-'));
   try {
     if (merge) {

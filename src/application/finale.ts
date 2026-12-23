@@ -1,5 +1,6 @@
 import { RETRO_SLOTS, type EndingKey, type FinaleContent, type RetroSlot } from '../content/finale.ts';
 import type { Content } from '../domain/content-types.ts';
+import { endingOf } from '../domain/endings.ts';
 import type { GameEvent, GameState } from '../domain/state.ts';
 import { selectCodexBook, shipSprite } from './menu-views.ts';
 
@@ -23,14 +24,12 @@ export function finaleReplayAvailable(state: GameState): boolean {
   return state.missions.completed.includes(FINALE_MISSION);
 }
 
-const ENDINGS: readonly EndingKey[] = ['open', 'license', 'seal'];
-
 /**
- * The ending chosen, from its flag (`ending.<key>`, one of three). Mirrors T1's `endingOf` in src/domain/endings.ts
- * (built in parallel); once that merges this reads it instead.
+ * The ending chosen: T1's `endingOf` (src/domain/endings.ts), the one rule the market, contracts, encounters and raids
+ * read (M8-FINALE-UI F9, switched by M8-CAMPAIGN T6b). Kept as a named export for the scene's callers.
  */
 export function finaleEnding(state: GameState): EndingKey | null {
-  return ENDINGS.find((k) => state.flags[`ending.${k}`] === true) ?? null;
+  return endingOf(state);
 }
 
 export interface FinaleStats {

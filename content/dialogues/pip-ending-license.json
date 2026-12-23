@@ -1,0 +1,15 @@
+{
+  "id": "dialogue.pip.ending-license",
+  "start": "note",
+  "nodes": {
+    "note": {
+      "voice": ["pip-ending-license.note", "pip-ending-license.note.p2"],
+      "speaker": "PIP",
+      "expression": "neutral",
+      "text": "Licensed. The coalition has signed: the Union, Helix, the Wake and the charter captains, on one page, with Zekk counting.\nContracts on every board pay more from today. Coalition checkpoints will hail you and inspect your hold. There will be forms. I have filled in the first ones.\n\nDock Nine, when you are ready. Someone is waiting.",
+      "choices": [
+        { "id": "ok", "text": "Take me home, PIP.", "next": null, "effects": [] }
+      ]
+    }
+  }
+}

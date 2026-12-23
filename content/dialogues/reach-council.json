@@ -1,0 +1,51 @@
+{
+  "id": "dialogue.reach.council",
+  "start": "open",
+  "nodes": {
+    "open": {
+      "voice": "reach-council.open",
+      "speaker": "Zekk-of-Nine",
+      "expression": "solemn",
+      "text": "The council of the Reach, in session. Three speakers, one Heart, and a captain who holds its plan.\nIvo, you asked to go first. You always ask to go first.",
+      "choices": [
+        { "id": "listen", "text": "(Listen.)", "next": "ivo", "effects": [] }
+      ]
+    },
+    "ivo": {
+      "voice": ["reach-council.ivo", "reach-council.ivo.p2"],
+      "speaker": "Ivo Serrat",
+      "expression": "stern",
+      "text": "Open it. Every lane, every record, read by everyone. The people out there found this frontier; they can read what's under it.\n\nRook will quote the charter. Fine. I can tell you what the rules say too. We still have to decide what protects the people out there.",
+      "choices": [
+        { "id": "listen", "text": "(Listen.)", "next": "rook", "effects": [] }
+      ]
+    },
+    "rook": {
+      "voice": "reach-council.rook",
+      "speaker": "Director Sable Rook",
+      "expression": "cold",
+      "text": "License it. A coalition charter, signed by every side, with someone answerable for every gate.\nThe relay's log was signed by people who were sure. I would like ours signed by people who can be sued.",
+      "choices": [
+        { "id": "listen", "text": "(Listen.)", "next": "quill", "effects": [] }
+      ]
+    },
+    "quill": {
+      "voice": "reach-council.quill",
+      "speaker": "Dr. Lian Quill",
+      "expression": "grave",
+      "text": "Seal the control layer. Keep the gates open, keep the records public, and shut the part that tried to hold everything still.\nThe Meridian were certain too. I would rather be careful and wrong.",
+      "choices": [
+        { "id": "listen", "text": "(Listen.)", "next": "close", "effects": [] }
+      ]
+    },
+    "close": {
+      "voice": "reach-council.close",
+      "speaker": "Zekk-of-Nine",
+      "expression": "pleased",
+      "text": "Three positions, one Heart, and the chair has no vote. The chair has never been happier.\nCaptain, the decision is yours, at the Heart. Whatever you choose, the Mutual will count it honestly.",
+      "choices": [
+        { "id": "ok", "text": "I'll decide at the Heart.", "next": null, "effects": [{"type": "flag", "key": "reach.council-heard"}] }
+      ]
+    }
+  }
+}
