@@ -251,8 +251,9 @@ describe('navigation', () => {
     expect(isVisited(content, s, SHALE)).toBe(false);
     const shale = selectSectorMap(content, s, SHALE);
     expect(shale.rocks).toEqual([]);
-    // Three wrecks and caches, and two places added when the sector doubled (M6-WORLD-SCALE): Grindstone, the survey stake.
-    expect(shale.uncharted).toBe(5);
+    // Three wrecks and caches, two places added when the sector doubled (M6-WORLD-SCALE): Grindstone, the survey stake,
+    // and the lane tally buoy (M7-WORLD-05).
+    expect(shale.uncharted).toBe(6);
     // Gates are always known (the one home and the Cinder Lane); nothing else until charted.
     expect(shale.places.map((p) => p.kind)).toEqual(['gate', 'gate']);
     const system = selectSystemMap(content, s);

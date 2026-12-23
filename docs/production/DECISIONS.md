@@ -1710,3 +1710,17 @@ Owner approved (2026-12-23, living world phase C): talk frames for Captain Kade,
 - **Tikk's left mandible stays still.** Moving it as well went past the 80-pixel edit limit and barely showed at 1x; the hook and the plate carry the motion.
 - **The frame list's limit (64) holds:** 60 frames now. The next speakers will need it raised; that is a capacity limit, not a check on the art.
 
+
+## 2026-12-23 — M7-WORLD-05: phase D batch 1, the rest of Anchor, Cinder and the Drift (candidate)
+
+Owner approved "phase D" (2026-12-23), the rest of the Reach in batches. Lead's choices, built; the owner may overrule any of them:
+
+- **Cards live in `docs/design/living-world/places/`**, one file per place (`shale-belt.md`, `ember-ring.md`, `slag-fields.md`, `freeport.md`, `glass-shoal.md`). `pilots/` stays the three pilots that proved the format.
+- **Sorrel's drafted hail goes on all 16 Freeport berths, as text**, the way Banda's and Varga's did (2026-12-11): "Sorrel: “Harbour office. {berth} is free. Mind the Klykk pod; it is newer than the chart.”", the berth's own name filled in, toast "Sorrel: Mind the Klykk pod.". One change to the draft: "Stern Bollards are free" for the plural berth. No voice render.
+- **The Ninth gets nothing.** The owner asked to keep its quiet; a sanctum's People tab is the Keeper page, not a port board; Held-Chord's hail stays its only voice (tested).
+- **How much each place talks follows how many people are there.** The Freeport: a board (6 notices, 11 overheard), 5 radio entries, the busiest sound pool. The Shale Belt and the two Cinder sectors: radio only, default pace. The Glass Shoal: 5 radio entries at the Armada's pace (`radioPace` quietShare 3) and the quietest sound pool (level 0.35, gaps 25-80 s).
+- **The Ember Ring and the Slag Fields get their own character without the Foundry's**: no shift or tally talk, no Foundry rhythm, no cue shared with the Foundry's pool (tested). The ring is heat and a star used as an oven; the fields are heaps renumbered over and over and still cooling. The pilot's two lines there are kept.
+- **Three new landmarks, no salvage, in empty space** (the rock field is identical with and without each, tested): the Shale Belt's tally buoy, the Ember Ring's mirror crucible, the Slag Fields' heap marker. The Freeport and the Glass Shoal already have four and six; none added there. Existing sprites only.
+- **The Glass Shoal's hum is pitched at 432 Hz**, the pitch painted on the Ninth's beam, so the Shoal and the sanctum sound like one place. Its level was lowered until its loudest render (-33.7 dB peak) sat under the Freeport's loudest (-31.9 dB).
+- **State variants never name the player**: Dory rescued or claimed, the kiln and the Kettle emptied, the Cinder and Drift lanes open, papers or Vess's column, the handshake caught then the lane filed, the Jackal towed or taken, a prize Jackal at the Freeport.
+- **A test's stand-in moved.** `tests/unit/ambience.test.ts` used the Shale Belt as the sector with no ambient life; it now builds that silent sector itself (the Shale Belt with its entries and pool removed). The assertions are the same.

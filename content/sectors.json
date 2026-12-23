@@ -669,6 +669,16 @@
           "x": 800,
           "y": -2700,
           "description": "A Union survey stake from when the belt was mapped by hand. The numbers painted on it are out by a thousand units."
+        },
+        {
+          "id": "landmark.shale.tally-buoy",
+          "name": "Lane tally buoy",
+          "kind": "ruin",
+          "sprite": "station.farwatch.buoy",
+          "rotation": 0.4,
+          "x": 4200,
+          "y": 1300,
+          "description": "A Union buoy where pilots hold for the Cinder Lane office. Waiting pilots scratch a stroke on it per wait: rows of five in human hands, rows of three in Klykk ones. Nobody has added them up."
         }
       ]
     },
@@ -1453,6 +1463,16 @@
               "resource.glass": 10
             }
           }
+        },
+        {
+          "id": "landmark.ember.mirror-crucible",
+          "name": "Mirror crucible",
+          "kind": "ruin",
+          "sprite": "building.union.refinery",
+          "rotation": 2.0,
+          "x": 0,
+          "y": 2600,
+          "description": "A Klykk mirror rig that focused the star on a crucible, before anyone built the Foundry. It smelted copper beautifully. Once it smelted its own crane, which is still in the crucible."
         }
       ]
     },
@@ -1655,6 +1675,16 @@
           "x": 1600,
           "y": -3300,
           "description": "A smelter stack that outlived its smelter. On a quiet day the slag around it still ticks as it cools."
+        },
+        {
+          "id": "landmark.slag.heap-marker",
+          "name": "Heap marker",
+          "kind": "ruin",
+          "sprite": "building.union.claim-beacon",
+          "rotation": 0.6,
+          "x": 2000,
+          "y": 800,
+          "description": "A dump marker on a slag heap, painted 7. Each time the heap was buried by the next, a new number went over the old one. Scraped down, the lowest is a Union number, with no Klykk count beside it."
         }
       ]
     },
@@ -1719,22 +1749,22 @@
             {"x": -185, "y": -83, "r": 5}
           ],
           "berths": [
-            {"id": "berth.freeport.spar-1", "name": "Spar 1", "kind": "hangar", "classes": ["S", "M"], "x": 124, "y": -255, "heading": -2.6878, "mouthX": 155, "mouthY": -318, "captureRadius": 26},
-            {"id": "berth.freeport.spar-2", "name": "Spar 2", "kind": "hangar", "classes": ["S", "M"], "x": 190, "y": -243, "heading": -2.4784, "mouthX": 233, "mouthY": -298, "captureRadius": 26},
-            {"id": "berth.freeport.spar-3", "name": "Spar 3", "kind": "hangar", "classes": ["S", "M"], "x": 208, "y": -175, "heading": -2.2689, "mouthX": 262, "mouthY": -220, "captureRadius": 26},
-            {"id": "berth.freeport.spar-5", "name": "Spar 5", "kind": "hangar", "classes": ["S", "M"], "x": 292, "y": -84, "heading": -1.85, "mouthX": 360, "mouthY": -103, "captureRadius": 26},
-            {"id": "berth.freeport.spar-6", "name": "Spar 6", "kind": "hangar", "classes": ["S", "M"], "x": 275, "y": -19, "heading": -1.6406, "mouthX": 345, "mouthY": -24, "captureRadius": 26},
-            {"id": "berth.freeport.spar-7", "name": "Spar 7", "kind": "hangar", "classes": ["S", "M"], "x": 305, "y": 43, "heading": -1.4312, "mouthX": 374, "mouthY": 53, "captureRadius": 26},
-            {"id": "berth.freeport.spar-8", "name": "Spar 8", "kind": "hangar", "classes": ["S", "M"], "x": 264, "y": 86, "heading": -1.2566, "mouthX": 331, "mouthY": 108, "captureRadius": 26},
-            {"id": "berth.freeport.spar-9", "name": "Spar 9", "kind": "hangar", "classes": ["S", "M"], "x": -261, "y": 116, "heading": 1.1519, "mouthX": -325, "mouthY": 145, "captureRadius": 26},
-            {"id": "berth.freeport.spar-10", "name": "Spar 10", "kind": "hangar", "classes": ["S", "M"], "x": -301, "y": 64, "heading": 1.3614, "mouthX": -370, "mouthY": 79, "captureRadius": 26},
-            {"id": "berth.freeport.spar-11", "name": "Spar 11", "kind": "hangar", "classes": ["S", "M"], "x": -274, "y": 0, "heading": 1.5708, "mouthX": -344, "mouthY": 0, "captureRadius": 26},
-            {"id": "berth.freeport.spar-12", "name": "Spar 12", "kind": "hangar", "classes": ["S", "M"], "x": -299, "y": -64, "heading": 1.7802, "mouthX": -368, "mouthY": -78, "captureRadius": 26},
-            {"id": "berth.freeport.spar-13", "name": "Spar 13", "kind": "hangar", "classes": ["S", "M"], "x": -258, "y": -115, "heading": 1.9897, "mouthX": -322, "mouthY": -143, "captureRadius": 26},
-            {"id": "berth.freeport.port-hold", "name": "Port Hold", "kind": "bay", "classes": ["H"], "x": -108, "y": -232, "heading": 1.5708, "mouthX": -250, "mouthY": -232, "captureRadius": 30},
-            {"id": "berth.freeport.starboard-hold", "name": "Starboard Hold", "kind": "bay", "classes": ["H"], "x": 108, "y": 232, "heading": -1.5708, "mouthX": 250, "mouthY": 232, "captureRadius": 30},
-            {"id": "berth.freeport.yoke", "name": "The Yoke", "kind": "clamp", "classes": ["C"], "x": 0, "y": -462, "heading": 3.1415, "mouthX": -230, "mouthY": -462, "captureRadius": 40},
-            {"id": "berth.freeport.stern-bollards", "name": "Stern Bollards", "kind": "clamp", "classes": ["C"], "x": 0, "y": 462, "heading": 0, "mouthX": -230, "mouthY": 462, "captureRadius": 40}
+            {"id": "berth.freeport.spar-1", "name": "Spar 1", "kind": "hangar", "classes": ["S", "M"], "x": 124, "y": -255, "heading": -2.6878, "mouthX": 155, "mouthY": -318, "captureRadius": 26, "hail": {"text": "Sorrel: “Harbour office. Spar 1 is free. Mind the Klykk pod; it is newer than the chart.”", "short": "Sorrel: Mind the Klykk pod."}},
+            {"id": "berth.freeport.spar-2", "name": "Spar 2", "kind": "hangar", "classes": ["S", "M"], "x": 190, "y": -243, "heading": -2.4784, "mouthX": 233, "mouthY": -298, "captureRadius": 26, "hail": {"text": "Sorrel: “Harbour office. Spar 2 is free. Mind the Klykk pod; it is newer than the chart.”", "short": "Sorrel: Mind the Klykk pod."}},
+            {"id": "berth.freeport.spar-3", "name": "Spar 3", "kind": "hangar", "classes": ["S", "M"], "x": 208, "y": -175, "heading": -2.2689, "mouthX": 262, "mouthY": -220, "captureRadius": 26, "hail": {"text": "Sorrel: “Harbour office. Spar 3 is free. Mind the Klykk pod; it is newer than the chart.”", "short": "Sorrel: Mind the Klykk pod."}},
+            {"id": "berth.freeport.spar-5", "name": "Spar 5", "kind": "hangar", "classes": ["S", "M"], "x": 292, "y": -84, "heading": -1.85, "mouthX": 360, "mouthY": -103, "captureRadius": 26, "hail": {"text": "Sorrel: “Harbour office. Spar 5 is free. Mind the Klykk pod; it is newer than the chart.”", "short": "Sorrel: Mind the Klykk pod."}},
+            {"id": "berth.freeport.spar-6", "name": "Spar 6", "kind": "hangar", "classes": ["S", "M"], "x": 275, "y": -19, "heading": -1.6406, "mouthX": 345, "mouthY": -24, "captureRadius": 26, "hail": {"text": "Sorrel: “Harbour office. Spar 6 is free. Mind the Klykk pod; it is newer than the chart.”", "short": "Sorrel: Mind the Klykk pod."}},
+            {"id": "berth.freeport.spar-7", "name": "Spar 7", "kind": "hangar", "classes": ["S", "M"], "x": 305, "y": 43, "heading": -1.4312, "mouthX": 374, "mouthY": 53, "captureRadius": 26, "hail": {"text": "Sorrel: “Harbour office. Spar 7 is free. Mind the Klykk pod; it is newer than the chart.”", "short": "Sorrel: Mind the Klykk pod."}},
+            {"id": "berth.freeport.spar-8", "name": "Spar 8", "kind": "hangar", "classes": ["S", "M"], "x": 264, "y": 86, "heading": -1.2566, "mouthX": 331, "mouthY": 108, "captureRadius": 26, "hail": {"text": "Sorrel: “Harbour office. Spar 8 is free. Mind the Klykk pod; it is newer than the chart.”", "short": "Sorrel: Mind the Klykk pod."}},
+            {"id": "berth.freeport.spar-9", "name": "Spar 9", "kind": "hangar", "classes": ["S", "M"], "x": -261, "y": 116, "heading": 1.1519, "mouthX": -325, "mouthY": 145, "captureRadius": 26, "hail": {"text": "Sorrel: “Harbour office. Spar 9 is free. Mind the Klykk pod; it is newer than the chart.”", "short": "Sorrel: Mind the Klykk pod."}},
+            {"id": "berth.freeport.spar-10", "name": "Spar 10", "kind": "hangar", "classes": ["S", "M"], "x": -301, "y": 64, "heading": 1.3614, "mouthX": -370, "mouthY": 79, "captureRadius": 26, "hail": {"text": "Sorrel: “Harbour office. Spar 10 is free. Mind the Klykk pod; it is newer than the chart.”", "short": "Sorrel: Mind the Klykk pod."}},
+            {"id": "berth.freeport.spar-11", "name": "Spar 11", "kind": "hangar", "classes": ["S", "M"], "x": -274, "y": 0, "heading": 1.5708, "mouthX": -344, "mouthY": 0, "captureRadius": 26, "hail": {"text": "Sorrel: “Harbour office. Spar 11 is free. Mind the Klykk pod; it is newer than the chart.”", "short": "Sorrel: Mind the Klykk pod."}},
+            {"id": "berth.freeport.spar-12", "name": "Spar 12", "kind": "hangar", "classes": ["S", "M"], "x": -299, "y": -64, "heading": 1.7802, "mouthX": -368, "mouthY": -78, "captureRadius": 26, "hail": {"text": "Sorrel: “Harbour office. Spar 12 is free. Mind the Klykk pod; it is newer than the chart.”", "short": "Sorrel: Mind the Klykk pod."}},
+            {"id": "berth.freeport.spar-13", "name": "Spar 13", "kind": "hangar", "classes": ["S", "M"], "x": -258, "y": -115, "heading": 1.9897, "mouthX": -322, "mouthY": -143, "captureRadius": 26, "hail": {"text": "Sorrel: “Harbour office. Spar 13 is free. Mind the Klykk pod; it is newer than the chart.”", "short": "Sorrel: Mind the Klykk pod."}},
+            {"id": "berth.freeport.port-hold", "name": "Port Hold", "kind": "bay", "classes": ["H"], "x": -108, "y": -232, "heading": 1.5708, "mouthX": -250, "mouthY": -232, "captureRadius": 30, "hail": {"text": "Sorrel: “Harbour office. Port Hold is free. Mind the Klykk pod; it is newer than the chart.”", "short": "Sorrel: Mind the Klykk pod."}},
+            {"id": "berth.freeport.starboard-hold", "name": "Starboard Hold", "kind": "bay", "classes": ["H"], "x": 108, "y": 232, "heading": -1.5708, "mouthX": 250, "mouthY": 232, "captureRadius": 30, "hail": {"text": "Sorrel: “Harbour office. Starboard Hold is free. Mind the Klykk pod; it is newer than the chart.”", "short": "Sorrel: Mind the Klykk pod."}},
+            {"id": "berth.freeport.yoke", "name": "The Yoke", "kind": "clamp", "classes": ["C"], "x": 0, "y": -462, "heading": 3.1415, "mouthX": -230, "mouthY": -462, "captureRadius": 40, "hail": {"text": "Sorrel: “Harbour office. The Yoke is free. Mind the Klykk pod; it is newer than the chart.”", "short": "Sorrel: Mind the Klykk pod."}},
+            {"id": "berth.freeport.stern-bollards", "name": "Stern Bollards", "kind": "clamp", "classes": ["C"], "x": 0, "y": 462, "heading": 0, "mouthX": -230, "mouthY": 462, "captureRadius": 40, "hail": {"text": "Sorrel: “Harbour office. Stern Bollards are free. Mind the Klykk pod; it is newer than the chart.”", "short": "Sorrel: Mind the Klykk pod."}}
           ],
           "fieldLayout": {"x": 0, "y": -80, "r": 42},
           "market": {

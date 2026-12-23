@@ -57,7 +57,8 @@ All twelve peoples (`content/species.json`), all thirteen factions and every nam
 | Hollow-17 | `sector.anchor.hollow-17` | "a small piece of the universe" | with Dock Nine (M1) |
 | Cinder | `system.cinder` (Foundry Exchange, Ember Ring, Slag Fields) | "the rhythm of productive work" | yes |
 | Broken Armada | `sector.drift.broken-armada` | "the archaeology of a starship civilization" | yes |
-| The rest | the other 13 sectors | Bible 5.2 | phase D |
+| Shale Belt, Ember Ring, Slag Fields, Freeport, Glass Shoal (the Ninth left as it is) | `sector.anchor.shale-belt`, `sector.cinder.ember-ring`, `sector.cinder.slag-fields`, `sector.drift.freeport`, `sector.drift.glass-shoal` | Bible 5.2 | phase D batch 1 (M7-WORLD-05, `places/`) |
+| The rest | the other 9 sectors | Bible 5.2 | phase D |
 
 ## 6. Gameplay-only record
 
