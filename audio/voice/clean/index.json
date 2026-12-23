@@ -11719,6 +11719,40 @@
    "sha256": "c6d574b27309a0eca0d80ea5a1f73d6aa7771a1a963680c88b6cbe1be0c4fe1a"
   },
   {
+   "id": "pipnews.nacre-glass",
+   "file": "pipnews.nacre-glass.mp3",
+   "preset": "intercom",
+   "speaker": "pip",
+   "recipe": "8da045a84fe740234fd99d7d82380f604ec002d0d18edcae4332c4a8c8a66179",
+   "engines": [
+    "kokoro:am_puck*0.6+am_michael*0.4@1.02"
+   ],
+   "gainDb": 13.38,
+   "seconds": 19.535,
+   "peakDb": -2.64,
+   "lufs": -18.05,
+   "truePeakDb": -2.6,
+   "bytes": 117696,
+   "sha256": "0c0d483757fa8f2ddffc40813e1da6fa4ecea005d5574031ad2ab824a10a2c7d"
+  },
+  {
+   "id": "pipnews.nacre-heart",
+   "file": "pipnews.nacre-heart.mp3",
+   "preset": "intercom",
+   "speaker": "pip",
+   "recipe": "5aeee9a428dbe013ab54766f0d3a84485d17737eb50a8aa6ce265506109ebcd1",
+   "engines": [
+    "kokoro:am_puck*0.6+am_michael*0.4@1.02"
+   ],
+   "gainDb": 12.07,
+   "seconds": 18.74,
+   "peakDb": -2.42,
+   "lufs": -18.1,
+   "truePeakDb": -2.39,
+   "bytes": 112944,
+   "sha256": "51fa96e94e0e3e5d3148aef2f6de8ab67167b10dca7ba1c454696deb95500fd4"
+  },
+  {
    "id": "pipnews.raiders-announce",
    "file": "pipnews.raiders-announce.mp3",
    "preset": "intercom",

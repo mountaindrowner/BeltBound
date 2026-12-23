@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
+import { EventNews, NACRE_CLUE } from '../../src/application/event-news.ts';
 import { missionMarkers } from '../../src/application/navigation.ts';
 import { decodeSave, encodeSave } from '../../src/application/save-codec.ts';
 import { chapter6Toast, consoleTargetView, creatureEndToast, nacreMarks } from '../../src/application/chapter6-views.ts';
 import { selectHud, selectJournal, selectTransmissionLog } from '../../src/application/selectors.ts';
+import { plainText } from '../../src/application/text-layout.ts';
 import { bundledContent } from '../../src/content/bundled.ts';
 import { enemyIntent } from '../../src/domain/combat.ts';
 import { applyCommand, FUEL_CELL } from '../../src/domain/commands.ts';
@@ -402,6 +404,21 @@ function soothe(start: GameState, events: GameEvent[], maxTicks = 20 * MINUTE): 
   return { state: s, ticks: t + 1, retreats };
 }
 
+/**
+ * Clue M6 (M7-WORLD-08): one part of it, as the game tells it from these events: once, a PIP line or Quill's, in the
+ * saved log's discovery category, after the batch's own news.
+ */
+function expectNacreClue(s: GameState, events: readonly GameEvent[], part: 'glass' | 'quill'): void {
+  const p = NACRE_CLUE[part];
+  const text = part === 'quill' ? plainText(`${NACRE_CLUE.quill.speaker}: “${NACRE_CLUE.quill.text}”`) : plainText(p.text);
+  const told = new EventNews(content).read(s, events, false);
+  const clue = told.filter((n) => n.text === text);
+  expect(clue).toHaveLength(1);
+  expect(clue[0]).toMatchObject({ toast: true, category: 'discovery', delayMs: p.delayMs, short: p.short });
+  expect(clue[0]!.pip === true).toBe(part !== 'quill');
+  expect(told.at(-1)).toBe(clue[0]);
+}
+
 const TIMES: Record<string, number> = {};
 const credited = (events: readonly GameEvent[]): number => events.reduce((n, e) => n + (e.type === 'SpoilsTaken' ? e.credits : 0), 0);
 
@@ -560,6 +577,8 @@ describe('chapter 6.2, The Glassmother', () => {
     expect(events).toContainEqual({ type: 'EncounterResolved', encounter: ENC, outcome: 'destroyed' });
     expect(events).toContainEqual({ type: 'MissionRouteTaken', mission: GLASS, stage: 'glassmother', route: 'hunt' });
     expect(events).toContainEqual({ type: 'MissionCompleted', mission: GLASS });
+    // Clue M6's Glassmother part (M7-WORLD-08): the same words as on the calm route, once.
+    expectNacreClue(s, events, 'glass');
     expect([s.flags[`destroyed.${ENC}`], s.flags[`won.${ENC}`], s.flags[`pacified.${ENC}`], s.flags['glass.hunted'], s.flags['glass.calmed']]).toEqual([true, true, undefined, true, undefined]);
     expect((s.cargo[R('chitin')] ?? 0) - chitin + Math.round(credited(events) / 80)).toBe(20);
     expect(s.credits).toBe(credits + 15_000 + credited(events));
@@ -590,6 +609,8 @@ describe('chapter 6.2, The Glassmother', () => {
     expect(events.filter((e) => e.type === 'LimbBroken')).toHaveLength(0);
     expect(events).toContainEqual({ type: 'EncounterResolved', encounter: ENC, outcome: 'pacified' });
     expect(events).toContainEqual({ type: 'MissionRouteTaken', mission: GLASS, stage: 'glassmother', route: 'calm' });
+    // Clue M6's Glassmother part (M7-WORLD-08): the same words as on the hunt route, once.
+    expectNacreClue(s, events, 'glass');
     expect([s.flags[`pacified.${ENC}`], s.flags[`won.${ENC}`], s.flags[`destroyed.${ENC}`], s.flags['glass.calmed'], s.flags['glass.hunted']]).toEqual([true, undefined, undefined, true, undefined]);
     const samples = events.filter((e) => e.type === 'SpoilsTaken');
     expect(samples.map((e) => e.type === 'SpoilsTaken' && e.resource)).toEqual([R('research-sample')]);
@@ -717,6 +738,8 @@ describe('chapter 6.3, Silent Vault', () => {
     const done = act(s, { type: 'ResolveChoice', dialogue: s.dialogue!.id, node: 'clearance', choice: 'accept' });
     s = done.state;
     expect(done.events).toContainEqual({ type: 'MissionCompleted', mission: VAULT });
+    // Clue M6's last part (M7-WORLD-08): Quill revises her theory as the clearance closes the mission, once.
+    expectNacreClue(s, done.events, 'quill');
     expect(s.credits).toBe(credits + 18_000);
     for (const f of ['clearance.research', 'heart.coordinates', 'blueprint.plan.recipe.relic-core', 'unlock.red-meridian', 'unlock.capital-projects']) expect(s.flags[f], f).toBe(true);
     expect(s.missions.completed.slice(-3)).toEqual([DISTRESS, GLASS, VAULT]);

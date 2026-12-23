@@ -5135,12 +5135,12 @@
             {"x": 0, "y": 352, "r": 5}
           ],
           "berths": [
-            {"id": "berth.farwatch-lab.cradle-1", "name": "Cradle 1", "kind": "hangar", "classes": ["S", "M"], "x": -56, "y": 170, "heading": 1.5708, "mouthX": -136, "mouthY": 170, "captureRadius": 26},
-            {"id": "berth.farwatch-lab.cradle-2", "name": "Cradle 2", "kind": "hangar", "classes": ["S", "M"], "x": -56, "y": 256, "heading": 1.5708, "mouthX": -136, "mouthY": 256, "captureRadius": 26},
-            {"id": "berth.farwatch-lab.cradle-3", "name": "Cradle 3", "kind": "hangar", "classes": ["S", "M"], "x": 56, "y": 170, "heading": -1.5708, "mouthX": 136, "mouthY": 170, "captureRadius": 26},
-            {"id": "berth.farwatch-lab.cradle-4", "name": "Cradle 4", "kind": "hangar", "classes": ["S", "M"], "x": 56, "y": 256, "heading": -1.5708, "mouthX": 136, "mouthY": 256, "captureRadius": 26},
-            {"id": "berth.farwatch-lab.padded-bay", "name": "Padded Bay", "kind": "bay", "classes": ["H"], "x": 184, "y": 106, "heading": -1.0472, "mouthX": 312, "mouthY": 180, "captureRadius": 30},
-            {"id": "berth.farwatch-lab.standoff", "name": "The Standoff", "kind": "clamp", "classes": ["C"], "x": 0, "y": 458, "heading": -1.5708, "mouthX": 0, "mouthY": 570, "captureRadius": 40}
+            {"id": "berth.farwatch-lab.cradle-1", "name": "Cradle 1", "kind": "hangar", "classes": ["S", "M"], "x": -56, "y": 170, "heading": 1.5708, "mouthX": -136, "mouthY": 170, "captureRadius": 26, "hail": {"text": "Quill: “Farwatch Lab. Cradle 1. Engines to idle, please. The hydrophones are listening, and so is the reef.”", "short": "Quill: Engines to idle, please."}},
+            {"id": "berth.farwatch-lab.cradle-2", "name": "Cradle 2", "kind": "hangar", "classes": ["S", "M"], "x": -56, "y": 256, "heading": 1.5708, "mouthX": -136, "mouthY": 256, "captureRadius": 26, "hail": {"text": "Quill: “Farwatch Lab. Cradle 2. Engines to idle, please. The hydrophones are listening, and so is the reef.”", "short": "Quill: Engines to idle, please."}},
+            {"id": "berth.farwatch-lab.cradle-3", "name": "Cradle 3", "kind": "hangar", "classes": ["S", "M"], "x": 56, "y": 170, "heading": -1.5708, "mouthX": 136, "mouthY": 170, "captureRadius": 26, "hail": {"text": "Quill: “Farwatch Lab. Cradle 3. Engines to idle, please. The hydrophones are listening, and so is the reef.”", "short": "Quill: Engines to idle, please."}},
+            {"id": "berth.farwatch-lab.cradle-4", "name": "Cradle 4", "kind": "hangar", "classes": ["S", "M"], "x": 56, "y": 256, "heading": -1.5708, "mouthX": 136, "mouthY": 256, "captureRadius": 26, "hail": {"text": "Quill: “Farwatch Lab. Cradle 4. Engines to idle, please. The hydrophones are listening, and so is the reef.”", "short": "Quill: Engines to idle, please."}},
+            {"id": "berth.farwatch-lab.padded-bay", "name": "Padded Bay", "kind": "bay", "classes": ["H"], "x": 184, "y": 106, "heading": -1.0472, "mouthX": 312, "mouthY": 180, "captureRadius": 30, "hail": {"text": "Quill: “Farwatch Lab. Padded Bay. Nose to the green strip, please. It is padded for the samples. You may also benefit.”", "short": "Quill: Padded for the samples."}},
+            {"id": "berth.farwatch-lab.standoff", "name": "The Standoff", "kind": "clamp", "classes": ["C"], "x": 0, "y": 458, "heading": -1.5708, "mouthX": 0, "mouthY": 570, "captureRadius": 40, "hail": {"text": "Quill: “Farwatch Lab. The Standoff. Engines away from the hydrophones, please. Capitals are loud. We have measured.”", "short": "Quill: Capitals are loud."}}
           ],
           "fieldLayout": {"x": -500, "y": -200, "r": 56},
           "market": {
@@ -5529,6 +5529,16 @@
               "resource.coolant": 8
             }
           }
+        },
+        {
+          "id": "landmark.farwatch.first-chart",
+          "name": "First reef chart",
+          "kind": "ruin",
+          "sprite": "building.union.solar-array",
+          "rotation": 0.5,
+          "x": -1300,
+          "y": -700,
+          "description": "Farwatch's first survey board, retired. It draws the shardlings as rocks and the rays as weather. The corrected chart is painted beside it. Neither has been scraped off."
         }
       ]
     },

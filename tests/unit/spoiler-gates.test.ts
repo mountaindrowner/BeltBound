@@ -1,6 +1,6 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { ARMADA_CLUE, CINDER_CLUE, FIRST_SHIP_KEPT, HOLLOW_CLUE, PALE_CLUE } from '../../src/application/event-news.ts';
+import { ARMADA_CLUE, CINDER_CLUE, FIRST_SHIP_KEPT, HOLLOW_CLUE, NACRE_CLUE, PALE_CLUE } from '../../src/application/event-news.ts';
 import { PORT_BOARD_WORDS } from '../../src/application/ambience.ts';
 import { pipLines } from '../../src/application/pip-voice.ts';
 import { bundledContent } from '../../src/content/bundled.ts';
@@ -114,6 +114,8 @@ function playerTexts(): Text[] {
   for (const [k, v] of Object.entries(PORT_BOARD_WORDS)) out.push({ where: `port board ${k}`, text: v, chapter: 1 });
   // Clue M2's Klykk half is a toast, not a PIP line (M7-WORLD-03); chapter 2 at the earliest, scanned as chapter 1.
   out.push({ where: 'Tikk CINDER_CLUE.tikk', text: CINDER_CLUE.tikk, chapter: 1 });
+  // Clue M6's Quill half is a toast, not a PIP line (M7-WORLD-08); chapter 6 at the earliest, scanned as chapter 1.
+  out.push({ where: 'Quill NACRE_CLUE.quill', text: NACRE_CLUE.quill.text, chapter: 1 });
   return out;
 }
 
@@ -199,5 +201,25 @@ describe('spoiler gates', () => {
     expect(CINDER_CLUE.pip).toMatch(/Hollow-17/);
     expect(CINDER_CLUE.pip).toMatch(/a second before the claim beacon/);
     expect(CINDER_CLUE.pip).toMatch(/Nothing is broken/);
+  });
+
+  it('the Nacre clue (M6) shows, and settles nothing: no history term, no Earth, ancestry, seeding or prophecy; the candidate world stays unidentified', () => {
+    const parts = [NACRE_CLUE.glass.text, NACRE_CLUE.heart.text, NACRE_CLUE.quill.text];
+    // Held even to chapter 1's rule (strictest), though every part is told in chapter 6.
+    for (const text of parts) {
+      for (const term of SPOILER_TERMS) expect(term.pattern.test(text), term.name).toBe(false);
+      expect(text).not.toMatch(/\bearth|\bancest|\bseed|\bprophe|\bhuman|home\s?world|\bmagic|affinity|\bchosen|\bmanuscript|\bMeridian/i);
+    }
+    // The Glassmother's part is the same on the hunt and the calm route: no word that only one of them makes true.
+    expect(`${NACRE_CLUE.glass.text} ${NACRE_CLUE.quill.text}`).not.toMatch(/\bhunt|\bcalm|\bkill|\bdead|\bdied|\bdown\b|\basleep|\bsleep|\bchitin|\bsample/i);
+    // What she recognised stays open (AUTHOR_ONLY "Still open"): she pauses and rings one note; nobody says why.
+    expect(NACRE_CLUE.glass.text).toMatch(/one note, at our core's \[\[HUMSTONE\]\] pitch/);
+    expect(NACRE_CLUE.quill.text).toMatch(/The new one says: unknown\./);
+    expect(`${NACRE_CLUE.glass.text} ${NACRE_CLUE.quill.text}`).not.toMatch(/\brecogni[sz]|\bknew\b|\bknows\b|\bremember/i);
+    // The Vault: settlement projects and one candidate world, with no name, no coordinates and no place it might be.
+    expect(NACRE_CLUE.heart.text).toMatch(/Settlement projects/);
+    expect(NACRE_CLUE.heart.text).toMatch(/candidate world/);
+    expect(NACRE_CLUE.heart.text).toMatch(/No name\. No coordinates\./);
+    expect(NACRE_CLUE.heart.text).not.toMatch(/["“”]|\b\d|\bnamed\b|\bcalled\b|\bReach\b|\bnear\b|\bours\b|\bour world|\bwhere\b/i);
   });
 });

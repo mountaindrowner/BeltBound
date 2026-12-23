@@ -43,7 +43,8 @@ Knowledge tiers for anything player-facing: **public** (anyone in the Reach know
 | M3: a Meridian artifact (the Ninth Hour) reacts to the captain; PIP finds a partial textual match in a digitised old manuscript filed as mythology | 3 (Broken Armada) | PROPOSED | Direct delivery plus a journal record. The manuscript's words are OPEN: no quotation from it is written. Candidate in the game since M7-WORLD-04: PIP when the handshake stage completes (every Kade route, once), voiced, kept in Journal > Messages (`pilots/broken-armada.md`) |
 | M4: recovered records show three plans for the same Meridian ring (Union public works, Helix licensed network, a defunct company's salvage), none carried out; Helix asks for the Ninth Hour's handshake timestamps (factions take notice, once) | 4 (Ore Crown) | PROPOSED | PIP, voiced, in Journal > Messages. Candidate in the game since M7-WORLD-06: at the old survey camp if salvaged during 4.1, else from Banda's deed file at registration (fallback); once a save (`places/ore-crown.md`) |
 | M5: the Procession's core rings a second before each jet, for a reason (pressure), where M1 to M3 had none; the Choir's route reading (the core sings before it breathes) and the instruments (strain) describe the same second differently, and neither is wrong; PIP moves the Armada's old text out of mythology into unexplained | 5 (Deep Core) | PROPOSED | One PIP news line plus a log record, once a save, from state alone (no flag, no save field). Built (M7-WORLD-07): at the First Haul's bins (chapter 5.1's optional core-stage objective) while the core stage is open, else (the fallback) when the core stage completes; voiced; Journal > Messages (`places/deep-core.md`). No quotation; the word "manuscript" stays M3's. Refers back to M1 to M3 only |
-| M6+ | 6 to 8 | per Creative Directions 0.3 §8 and §9 | Phase C |
+| M6: Quill revises her theory (the ringing was pain, nothing else); the Glassmother pauses and rings one note at the captain's core pitch, on the fight and calm routes alike (what she recognises stays OPEN); the Silent Vault holds a register of settlement projects with one candidate world, unnamed and without coordinates | 6 (Nacre) | PROPOSED | No new mechanic, flag or reward. Candidate in the game since M7-WORLD-08: PIP as the Glassmother's stage closes (either route) and as the Heart is reached, both voiced; Quill as her research clearance closes Silent Vault, text; once a save, all three in Journal > Messages. The fallback: Quill's part restates the Glassmother evidence from Farwatch's buoys. Nothing rides optional 6.4 (`places/farwatch.md`) |
+| M7+ | 7 to 8 | per Creative Directions 0.3 §8 and §9 | Phase C, owner first |
 
 Rules: each clue answers, narrows or sharpens a question; optional ambience never carries a required clue; no clue names Earth, ancestry or seeding before its gate (`AUTHOR_ONLY.md`).
 
@@ -66,7 +67,8 @@ All twelve peoples (`content/species.json`), all thirteen factions and every nam
 | Comet Approach and Procession Watch | `sector.pale.comet-approach`, `station.pale.procession-watch` | Bible 5.2 | phase D card (M7-WORLD-07, `places/comet-approach.md`) |
 | Tail Field | `sector.pale.tail-field` | Bible 5.2 | phase D card (M7-WORLD-07, `places/tail-field.md`) |
 | Deep Core | `sector.pale.deep-core` | Bible 5.2 | phase D card (M7-WORLD-07, `places/deep-core.md`, with M5) |
-| The rest | the other 7 sectors | Bible 5.2 | phase D |
+| Farwatch, the Nursery, the Silent Vault | `sector.nacre.farwatch` (Farwatch Lab), `sector.nacre.nursery`, `sector.nacre.silent-vault` | Bible 5.2 | phase D, Nacre (M7-WORLD-08, `places/`) |
+| The rest | Red Meridian and Terminus (not built) | Bible 5.2 | with chapters 7 and 8 |
 
 ## 6. Gameplay-only record
 
