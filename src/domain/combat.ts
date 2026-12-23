@@ -1039,7 +1039,12 @@ export function stepCombat(content: Content, state: GameState, events: GameEvent
       // Engines and guns dark: it drifts in place and cannot fire, recharge or run.
     } else if (mode !== 'flee' && (s.dockedAt !== null || safe || leashed)) mode = 'flee';
     else if (mode !== 'flee' && low) mode = 'flee';
-    else if (mode === 'flee' && def.patrol !== null && fights && provoked(enemy) && !low && s.dockedAt === null && !safe && !leashed) mode = 'approach';
+    // Back to the fight once nothing keeps it away (M7-COMBAT-FIXES): a ship that broke off for where you were (docked, in
+    // the safe zone, past a scripted post's leash) returns when that clears. Derived, not saved: low hull never mends, so
+    // one that ran for low hull keeps running. A patrol keeps its own rule: it comes back only once you have fired on it
+    // (one that hailed and moved on stays gone). Before this, only patrols could return, so a scripted boss brought back
+    // inside its leash stayed in flee and never fired again.
+    else if (mode === 'flee' && fights && (def.patrol === null || provoked(enemy)) && !low && s.dockedAt === null && !safe && !leashed) mode = 'approach';
     // A patrol that is not after you closes to hailing range, says its piece and moves on (masterplan: checkpoints).
     if (!disabled && !fights && mode === 'attack') mode = 'flee';
     if (!disabled && !fights && mode === 'approach' && dist <= weaponNow.range * 0.85) {

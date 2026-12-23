@@ -10,8 +10,8 @@ import type { FlightInput } from '../../src/domain/flight.ts';
 import { guardingLimb, nodulesHere } from '../../src/domain/parts.ts';
 import { openSpotQuote } from '../../src/domain/extra-spots.ts';
 import { createNewGame } from '../../src/domain/new-game.ts';
-import type { GameEvent, GameState } from '../../src/domain/state.ts';
-import { shipStats } from '../../src/domain/stats.ts';
+import type { EnemyState, GameEvent, GameState } from '../../src/domain/state.ts';
+import { flightProfile, shipStats } from '../../src/domain/stats.ts';
 import { enterSector } from '../../src/domain/world.ts';
 import { stepWorld } from '../../src/domain/world-step.ts';
 import { aim, postBoss, postDuel } from '../../src/domain/sim.ts';
@@ -26,8 +26,9 @@ import { aim, postBoss, postDuel } from '../../src/domain/sim.ts';
  *
  * Misses (M6-COMBAT-04): every duel and boss fight counts rolled shots (ShotLanded, ShotMissed), so the tables show your
  * guns' hit rate on it and its hit rate on you. Two pilots fly the duels: **holds** (above; never dodges, the worst case)
- * and **strafes** (the same, plus STRAFE across their line whenever it charges or fires and the thrusters are ready,
- * coasting a moment on the kick before braking again). Only hulls with side thrusters can strafe.
+ * and **strafes** (holds anywhere inside its guns' range and brakes into it instead of flooring it, `brakingChase`, plus
+ * STRAFE across their line whenever it charges or fires in range and the thrusters are ready, coasting a moment on the
+ * kick before braking again). Only hulls with side thrusters can strafe.
  *
  * Sigils (M7-SIGILS-01): a third pilot, **casts**, flies as **holds** and casts the spells its sigils give
  * (`castSpells`): Arc chain whenever it reaches, Sunseed with the nose on a hostile at seed range, Fold across the line
@@ -38,7 +39,7 @@ import { aim, postBoss, postDuel } from '../../src/domain/sim.ts';
  * main mount, the pilot's own gun on top that fires all round, as a player re-fitting for the main mount would; the
  * rest stay where they are. Without it the loadouts are flown as written (their guns on the edge mounts).
  *
- * Usage: node tools/balance/ttk.ts [--markdown] [--sigils (the sigil table only)] [--main-first]
+ * Usage: node tools/balance/ttk.ts [--markdown] [--sigils (the sigil table only)] [--strafe (the strafing table only)] [--main-first]
  */
 
 type Body = Command extends infer C ? (C extends { id: string } ? Omit<C, 'id'> : never) : never;
@@ -258,6 +259,24 @@ export function castSpells(content: Content, s0: GameState, target: { readonly x
 /** Strafe pilot: coast this many ticks on a kick (light steering, no brake) before braking to aim again. */
 const STRAFE_COAST = 36;
 
+/**
+ * The strafing pilot's stick (M7-COMBAT-FIXES), as a player would fly it: inside `range` (its shortest gun's
+ * full-damage range) it holds and aims, as `aim` does; outside, it closes on the target but brakes in time to stop at
+ * `hold` (a little inside that range) instead of arriving at full speed. Hostiles fly like ships (M7-AI-FLIGHT), so a
+ * pilot that floors it whenever it is a hair outside its hold ring chases a circling target round and round outside
+ * its own range. Braking starts once the distance left to the hold ring is no more than the stopping distance at the
+ * closing speed (the speed toward the target, the target's own motion taken off).
+ */
+export function brakingChase(content: Content, s: GameState, e: Pick<EnemyState, 'x' | 'y' | 'vx' | 'vy'>, hold: number, range: number): FlightInput {
+  const dx = e.x - s.ship.x;
+  const dy = e.y - s.ship.y;
+  const d = Math.hypot(dx, dy) || 1;
+  if (d <= Math.max(hold, range)) return aim(dx, dy);
+  const closing = ((s.ship.vx - e.vx) * dx + (s.ship.vy - e.vy) * dy) / d;
+  const stopping = closing > 0 ? (closing * closing) / (2 * flightProfile(shipStats(content, s)).brakeDeceleration) : 0;
+  return stopping >= d - hold ? aim(dx, dy) : { thrust: { x: dx / d, y: dy / d }, brake: false };
+}
+
 export function duel(content: Content, start: GameState, enemyId: string, maxSeconds = 120, flier: Pilot = 'holds'): Duel {
   const def = content.enemies.get(enemyId);
   const shots = noHits();
@@ -278,16 +297,20 @@ export function duel(content: Content, start: GameState, enemyId: string, maxSec
       const dx = e.x - s.ship.x;
       const dy = e.y - s.ship.y;
       const d = Math.hypot(dx, dy) || 1;
-      const closing = d > shipStats(content, s).weaponMinRange - 15;
-      input = closing ? { thrust: { x: dx / d, y: dy / d }, brake: false } : aim(dx, dy);
-      if (flier === 'strafes' && !closing) {
-        // Across their line as they charge or fire, whenever the thrusters are ready; coast on the kick, nose on target.
+      const range = shipStats(content, s).weaponMinRange;
+      input = d > range - 15 ? { thrust: { x: dx / d, y: dy / d }, brake: false } : aim(dx, dy);
+      if (flier === 'strafes') {
+        // Holds anywhere inside its guns' full-damage range and brakes into it rather than flooring it past the target
+        // (M7-COMBAT-FIXES, `brakingChase`).
+        input = brakingChase(content, s, e, range - 15, range);
+        // In range: across their line as they charge or fire, whenever the thrusters are ready; coast on the kick, nose
+        // on target, until the kick has carried it out of its guns' range.
         const intent = enemyIntent(e, def, s.tick);
-        if ((intent === 'charging' || intent === 'firing') && strafeBlocker(content, s) === null) {
+        if (d <= range && (intent === 'charging' || intent === 'firing') && strafeBlocker(content, s) === null) {
           s = must(content, s, { type: 'Strafe', side: null });
           kicked = t;
         }
-        if (t - kicked < STRAFE_COAST) input = { thrust: { x: (dx / d) * 0.1, y: (dy / d) * 0.1 }, brake: false };
+        if (t - kicked < STRAFE_COAST && d <= range) input = { thrust: { x: (dx / d) * 0.1, y: (dy / d) * 0.1 }, brake: false };
       }
       if (flier === 'casts') s = castSpells(content, s, e);
     }
@@ -522,8 +545,28 @@ export function sigilTable(content: Content, out: (line: string) => void = conso
   }
 }
 
+/** A duel cell: time to kill (hull and shield lost, overheats; your hit rate on it / its hit rate on you). */
+const duelCell = (d: Duel): string => (d.outcome === 'killed' ? `${d.seconds!.toFixed(1)}s` : d.outcome === 'fled' ? `fled ${d.seconds!.toFixed(0)}s` : d.outcome === 'lost' ? `LOST ${d.seconds!.toFixed(0)}s` : 'timeout') + ` (-${d.damagePercent}%${d.overheats > 0 ? `, ${d.overheats} OH` : ''}; ${rates(d.shots)})`;
+
+/** The strafing table: every fit on a hull with side thrusters, the strafing pilot, the same fit holding in brackets. */
+export function strafeTable(content: Content, out: (line: string) => void = console.log): void {
+  const all = [...LOADOUTS, ...NEW_LOADOUTS, ...SPOT_LOADOUTS, ...SHADE_LOADOUTS];
+  const enemies = ORDINARY.filter((e) => content.enemies.has(e));
+  out('Duels, pilot strafes (hulls with side thrusters only, content/hulls.json `strafe`); the same fit holding in brackets.');
+  out('');
+  out(`| Loadout | ${enemies.map((e) => e.replace('enemy.', '')).join(' | ')} |`);
+  out(`|---|${enemies.map(() => '---').join('|')}|`);
+  for (const l of [...all, ...STRAFE_LOADOUTS]) {
+    if ((content.hulls.get(l.hull)?.strafe ?? null) === null) continue;
+    const p = pilot(content, l);
+    if (p === null) continue;
+    out(`| ${l.id} | ${enemies.map((e) => `${duelCell(duel(content, p, e, 120, 'strafes'))} [holds ${duelCell(duel(content, p, e))}]`).join(' | ')} |`);
+  }
+}
+
 const isMain = process.argv[1] !== undefined && import.meta.url.endsWith(process.argv[1].split('/').pop()!);
 if (isMain && process.argv.includes('--sigils')) sigilTable(bundledContent());
+else if (isMain && process.argv.includes('--strafe')) strafeTable(bundledContent());
 else if (isMain) {
   const content = bundledContent();
   const all = [...LOADOUTS, ...NEW_LOADOUTS, ...SPOT_LOADOUTS, ...SHADE_LOADOUTS];
@@ -533,7 +576,7 @@ else if (isMain) {
   console.log('|---|---|---|---|');
   for (const r of RENAMED) console.log(`| ${r.was} | ${r.jackal} | ${r.spot} | ${r.shade} |`);
   console.log('');
-  const fmt = (d: Duel): string => (d.outcome === 'killed' ? `${d.seconds!.toFixed(1)}s` : d.outcome === 'fled' ? `fled ${d.seconds!.toFixed(0)}s` : d.outcome === 'lost' ? `LOST ${d.seconds!.toFixed(0)}s` : 'timeout') + ` (-${d.damagePercent}%${d.overheats > 0 ? `, ${d.overheats} OH` : ''}; ${rates(d.shots)})`;
+  const fmt = duelCell;
   const enemies = ORDINARY.filter((e) => content.enemies.has(e));
   console.log('Duels, pilot holds. Each cell: time to kill (hull and shield lost, overheats; your hit rate on it / its hit rate on you).');
   console.log('');
@@ -548,16 +591,7 @@ else if (isMain) {
     console.log(`| ${l.id} | ${enemies.map((e) => fmt(duel(content, p, e))).join(' | ')} |`);
   }
   console.log('');
-  console.log('Duels, pilot strafes (hulls with side thrusters only, content/hulls.json `strafe`); the same fit holding in brackets.');
-  console.log('');
-  console.log(`| Loadout | ${enemies.map((e) => e.replace('enemy.', '')).join(' | ')} |`);
-  console.log(`|---|${enemies.map(() => '---').join('|')}|`);
-  for (const l of [...all, ...STRAFE_LOADOUTS]) {
-    if ((content.hulls.get(l.hull)?.strafe ?? null) === null) continue;
-    const p = pilot(content, l);
-    if (p === null) continue;
-    console.log(`| ${l.id} | ${enemies.map((e) => `${fmt(duel(content, p, e, 120, 'strafes'))} [holds ${fmt(duel(content, p, e))}]`).join(' | ')} |`);
-  }
+  strafeTable(content);
   console.log('');
   console.log('| Boss | Loadout | Minutes | Retreats | Phase changes | Overheats | Hit rates (yours/its) |');
   console.log('|---|---|---|---|---|---|---|');
