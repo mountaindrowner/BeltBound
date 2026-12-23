@@ -149,6 +149,12 @@ describe('the Nacre system', () => {
     // Chapter 6's missions are set in Nacre (its contacts, probe, Glassmother and vault), so they go with it.
     const missions = (raw as unknown as { missions: { missions: { chapter: number }[] } }).missions;
     missions.missions = missions.missions.filter((m) => m.chapter !== 6);
+    // So does Nacre's ambient life (M7-WORLD-08): its entries, sound pools and radio pace all live in Nacre.
+    const ambience = (raw as unknown as { ambience: { entries: { location: string }[]; sounds: { sector: string }[]; radioPace: { sector: string }[] } }).ambience;
+    const inNacre = (id: string): boolean => id.startsWith('sector.nacre.') || id.startsWith('station.nacre.');
+    ambience.entries = ambience.entries.filter((e) => !inNacre(e.location));
+    ambience.sounds = ambience.sounds.filter((p) => !inNacre(p.sector));
+    ambience.radioPace = ambience.radioPace.filter((p) => !inNacre(p.sector));
     const without = loadContent(raw as unknown as RawContent);
     for (const id of [APPROACH, TAIL, CORE]) expect(generateSectorRocks(content, id), id).toEqual(generateSectorRocks(without, id));
     for (const id of [TAIL, CORE]) expect(sector(id).field.clearings).toEqual(without.sectors.get(id)!.field.clearings);

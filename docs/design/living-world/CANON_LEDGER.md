@@ -41,6 +41,7 @@ Knowledge tiers for anything player-facing: **public** (anyone in the Reach know
 | M1: a humstone reading comes before the tool activates; PIP calls it calibration | 1 (Hollow-17) | PROPOSED (approved direction) | One-time PIP line plus a log record; mining and rewards unchanged. Candidate in the game since M7-WORLD-02: PIP 3.2 s after the first claim registers, voiced, kept in Journal > Messages (`pilots/dock-nine.md`) |
 | M2: Cinder's own instruments saw it too, correlated with the captain | 2 (Cinder) | PROPOSED | A Klykk line or instrument record; no new mechanic. Built (M7-WORLD-03): Tikk-of-Two's line after his Ember Run farewell, then PIP, both in the message log (`pilots/cinder.md`) |
 | M3: a Meridian artifact (the Ninth Hour) reacts to the captain; PIP finds a partial textual match in a digitised old manuscript filed as mythology | 3 (Broken Armada) | PROPOSED | Direct delivery plus a journal record. The manuscript's words are OPEN: no quotation from it is written. Candidate in the game since M7-WORLD-04: PIP when the handshake stage completes (every Kade route, once), voiced, kept in Journal > Messages (`pilots/broken-armada.md`) |
+| M6: Quill revises her theory (the ringing was pain, nothing else); the Glassmother pauses and rings one note at the captain's core pitch, on the fight and calm routes alike (what she recognises stays OPEN); the Silent Vault holds a register of settlement projects with one candidate world, unnamed and without coordinates | 6 (Nacre) | PROPOSED | No new mechanic, flag or reward. Candidate in the game since M7-WORLD-08: PIP as the Glassmother's stage closes (either route) and as the Heart is reached, both voiced; Quill as her research clearance closes Silent Vault, text; once a save, all three in Journal > Messages. The fallback: Quill's part restates the Glassmother evidence from Farwatch's buoys. Nothing rides optional 6.4 (`places/farwatch.md`) |
 | M4+ | 4 to 8 | per Creative Directions 0.3 §8 and §9 | Phase C |
 
 Rules: each clue answers, narrows or sharpens a question; optional ambience never carries a required clue; no clue names Earth, ancestry or seeding before its gate (`AUTHOR_ONLY.md`).
@@ -58,7 +59,8 @@ All twelve peoples (`content/species.json`), all thirteen factions and every nam
 | Cinder | `system.cinder` (Foundry Exchange, Ember Ring, Slag Fields) | "the rhythm of productive work" | yes |
 | Broken Armada | `sector.drift.broken-armada` | "the archaeology of a starship civilization" | yes |
 | Shale Belt, Ember Ring, Slag Fields, Freeport, Glass Shoal (the Ninth left as it is) | `sector.anchor.shale-belt`, `sector.cinder.ember-ring`, `sector.cinder.slag-fields`, `sector.drift.freeport`, `sector.drift.glass-shoal` | Bible 5.2 | phase D batch 1 (M7-WORLD-05, `places/`) |
-| The rest | the other 9 sectors | Bible 5.2 | phase D |
+| Farwatch, the Nursery, the Silent Vault | `sector.nacre.farwatch` (Farwatch Lab), `sector.nacre.nursery`, `sector.nacre.silent-vault` | Bible 5.2 | phase D, Nacre (M7-WORLD-08, `places/`) |
+| The rest | the sectors without a card yet | Bible 5.2 | phase D |
 
 ## 6. Gameplay-only record
 

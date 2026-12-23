@@ -1,0 +1,90 @@
+== phone-844x390
+PASS phone-844x390: two notices on Farwatch Lab's board (2)
+PASS phone-844x390: at most one overheard exchange (1)
+PASS phone-844x390: every board entry is the Lab's own (ambience.farwatch.notice.cache, ambience.farwatch.notice.catalogue, ambience.farwatch.struck-out)
+PASS phone-844x390: the board card is inside the screen width
+PASS phone-844x390: the board does not cover the tab bar
+  board: ["WRITTEN OFF One supply cache, lost in a reef storm north-east of the Lab and written off in the ledger. If you find it, please bring it home. We will write it back on. Stores","CATALOGUE REVISIONS A revised entry goes up beside the old one, never over it. The old line is struck through and left readable. Everything we got wrong is still on the wall. Catalogue office","Glubbi archivist: I remember every entry in the catalogue. Lab tech: Even the struck-out ones? Glubbi archivist: Those most of all. I apologise for it. Overheard on the dock. Nothing you need to act on."]
+PASS phone-844x390: the action button offers DOCK in reach of Farwatch Lab (DOCK)
+  toast: Quill: Engines to idle, please.
+PASS phone-844x390: Quill's hail shows as the docking starts
+  logged: Quill: “Farwatch Lab. Cradle 1. Engines to idle, please. The hydrophones are listening, and so is the reef.”
+PASS phone-844x390: the whole hail is in the saved log once, its berth named (1)
+PASS phone-844x390: a radio caption shows in flight in sector.nacre.farwatch
+  caption: OPEN CHANNEL Skiff pilot: Anyone know where the small ones nest? Lab traffic: Yes. Skiff pilot: Is that all you're going to say? (ambience.farwatch.radio.small-ones)
+PASS phone-844x390: the caption is the sector's own (ambience.farwatch.radio.small-ones)
+PASS phone-844x390: the caption is inside the screen
+PASS phone-844x390: the caption is clear of #pip-bark
+PASS phone-844x390: the caption is clear of #toast
+PASS phone-844x390: the caption is clear of #btn-action
+PASS phone-844x390: the caption is clear of #objective-chip
+PASS phone-844x390: a radio caption shows in flight in sector.nacre.nursery
+  caption: OPEN CHANNEL Hauler pilot: Who's cooking out at the reef's edge? Co-pilot: The garden. Hauler pilot: The garden cooks? (ambience.nursery.radio.cooking)
+PASS phone-844x390: the caption is the sector's own (ambience.nursery.radio.cooking)
+PASS phone-844x390: the caption is inside the screen
+PASS phone-844x390: the caption is clear of #pip-bark
+PASS phone-844x390: the caption is clear of #toast
+PASS phone-844x390: the caption is clear of #btn-action
+PASS phone-844x390: the caption is clear of #objective-chip
+  toast: PIP: a candidate world · logged
+PASS phone-844x390: PIP's clue toast shows at the Heart
+PASS phone-844x390: the clue is in the saved message log once (1)
+  message: Discovery 0:00:00 game time · Silent Vault · Nacre Still copying the Heart. Under the chart, there is a register. Settlement projects. A long list, numbered, every line filled in. Except one. It says candidate world… and stops. No name. No coordinates. Room left after it for the answer. I have copied the room as well. It seemed rude not to.
+PASS phone-844x390: Journal > Messages shows the clue in full
+== pc-1280x720
+PASS pc-1280x720: two notices on Farwatch Lab's board (2)
+PASS pc-1280x720: at most one overheard exchange (1)
+PASS pc-1280x720: every board entry is the Lab's own (ambience.farwatch.notice.moult-ring, ambience.farwatch.notice.catalogue, ambience.farwatch.old-chart)
+PASS pc-1280x720: the board card is inside the screen width
+PASS pc-1280x720: the board does not cover the tab bar
+  board: ["PLEASE LEAVE BE The moult ring south-west of the Lab is a whole herd's moult, left where they split. Please cut loose shells on the Moult Bank instead. The ring is still being counted. Farwatch","CATALOGUE REVISIONS A revised entry goes up beside the old one, never over it. The old line is struck through and left readable. Everything we got wrong is still on the wall. Catalogue office","Sample runner: Why is the first reef chart still up? It's all wrong. Lab tech: That's why. Shardlings drawn as rocks. Sample runner: They do look like rocks. Lab tech: That's the other reason. Overheard on the dock. Nothing you need to act on."]
+PASS pc-1280x720: the action button offers DOCK in reach of Farwatch Lab (DOCK)
+  toast: Quill: Engines to idle, please.
+PASS pc-1280x720: Quill's hail shows as the docking starts
+  logged: Quill: “Farwatch Lab. Cradle 1. Engines to idle, please. The hydrophones are listening, and so is the reef.”
+PASS pc-1280x720: the whole hail is in the saved log once, its berth named (1)
+PASS pc-1280x720: a radio caption shows in flight in sector.nacre.farwatch
+  caption: OPEN CHANNEL Skiff pilot: Anyone know where the small ones nest? Lab traffic: Yes. Skiff pilot: Is that all you're going to say? (ambience.farwatch.radio.small-ones)
+PASS pc-1280x720: the caption is the sector's own (ambience.farwatch.radio.small-ones)
+PASS pc-1280x720: the caption is inside the screen
+PASS pc-1280x720: the caption is clear of #pip-bark
+PASS pc-1280x720: the caption is clear of #toast
+PASS pc-1280x720: the caption is clear of #btn-action
+PASS pc-1280x720: the caption is clear of #objective-chip
+PASS pc-1280x720: a radio caption shows in flight in sector.nacre.nursery
+  caption: OPEN CHANNEL Hauler pilot: Who's cooking out at the reef's edge? Co-pilot: The garden. Hauler pilot: The garden cooks? (ambience.nursery.radio.cooking)
+PASS pc-1280x720: the caption is the sector's own (ambience.nursery.radio.cooking)
+PASS pc-1280x720: the caption is inside the screen
+PASS pc-1280x720: the caption is clear of #pip-bark
+PASS pc-1280x720: the caption is clear of #toast
+PASS pc-1280x720: the caption is clear of #btn-action
+PASS pc-1280x720: the caption is clear of #objective-chip
+  toast: PIP: a candidate world · logged
+PASS pc-1280x720: PIP's clue toast shows at the Heart
+PASS pc-1280x720: the clue is in the saved message log once (1)
+  message: Discovery 0:00:00 game time · Silent Vault · Nacre Still copying the Heart. Under the chart, there is a register. Settlement projects. A long list, numbered, every line filled in. Except one. It says candidate world… and stops. No name. No coordinates. Room left after it for the answer. I have copied the room as well. It seemed rude not to.
+PASS pc-1280x720: Journal > Messages shows the clue in full
+== sound
+  ambient.hydrophone-sweep: 1.90 s, peak -33.2 dB, rms -42.2 dB
+PASS ambient.hydrophone-sweep rendered, two seconds at most, not silent
+  ambient.buoy-blip: 1.01 s, peak -37.1 dB, rms -48.7 dB
+PASS ambient.buoy-blip rendered, two seconds at most, not silent
+  ambient.cradle-sigh: 1.35 s, peak -29.7 dB, rms -44.4 dB
+PASS ambient.cradle-sigh rendered, two seconds at most, not silent
+  ambient.far-call: 2.00 s, peak -32.8 dB, rms -41.7 dB
+PASS ambient.far-call rendered, two seconds at most, not silent
+  ambient.spore-patter: 1.18 s, peak -35.0 dB, rms -51.8 dB
+PASS ambient.spore-patter rendered, two seconds at most, not silent
+  ambient.reef-groan: 1.90 s, peak -30.0 dB, rms -42.8 dB
+PASS ambient.reef-groan rendered, two seconds at most, not silent
+  ambient.shoal-flutter: 0.85 s, peak -34.8 dB, rms -51.2 dB
+PASS ambient.shoal-flutter rendered, two seconds at most, not silent
+  ambient.deep-hum: 2.00 s, peak -35.1 dB, rms -45.7 dB
+PASS ambient.deep-hum rendered, two seconds at most, not silent
+  ambient.dark-tick: 0.29 s, peak -42.5 dB, rms -61.0 dB
+PASS ambient.dark-tick rendered, two seconds at most, not silent
+  ambient.glass-settle: 1.03 s, peak -39.9 dB, rms -52.7 dB
+PASS ambient.glass-settle rendered, two seconds at most, not silent
+PASS the Silent Vault's cues peak lower than Farwatch's (-35.1 < -29.7 dB)
+PASS no page errors (0)
+ALL PASS
