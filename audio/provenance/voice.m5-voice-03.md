@@ -1157,6 +1157,18 @@ Whisper base.en (`tools/voice/asr-check.py`): `pipnews.crown-clue` 11.1% ("Gate 
 | `pipnews.crown-clue` | PIP | intercom | 26.99 s | 159 KB | -17.9 | -2.1 | `d0003969d0f4` (new) |
 | `pipnews.crown-clue-file` | PIP | intercom | 27.52 s | 162 KB | -18.1 | -2.2 | `d002f26b08cc` (new) |
 
+## Pale: clue M5 and the first made ship (M7-WORLD-07; 3 clips new, 429 KB, 72.9 s)
+
+PIP's two tellings of clue M5 (`PALE_CLUE.bins` at the First Haul's bins, `PALE_CLUE.tag`, the fallback, as the core tag goes in) and his line when the first made hull is kept (`FIRST_SHIP_KEPT`), all in `src/application/event-news.ts`; pass record `narrative/passes/2026-12-23-world-07-words.md`. Rendered offline with the same tool, model and cast as above (`node tools/voice/pip-lines.ts`, then `node tools/voice/render.ts --stale`; Kokoro-82M ONNX, PIP's cast voice, intercom chain); no cast or pronunciation change, no network voice service, nothing paid. A first draft of M5 ran to 34.6 s, over the 30 s clip limit; the words were cut to fit and rendered again (the clips below).
+
+Whisper base.en (`tools/voice/asr-check.py`): `pipnews.pale-clue-bins` 4.9% ("Her cutter" heard as "The cutter", "Tikk's gauge" as "Tickskate"), `pipnews.pale-clue-tag` 3.7% ("Tikk's gauge" as "ticks gauge", "breathes" as "reads"), `pipnews.first-ship-kept` 0%. The `…` before "and nothing was pushing" is rendered as a pause. Nobody has listened: candidate.
+
+| Clip | Speaker | Preset | Length | Size | LUFS | True peak dBTP | SHA-256 (first 12) |
+|---|---|---|---|---|---|---|---|
+| `pipnews.pale-clue-bins` | PIP | intercom | 28.77 s | 169 KB | -18.2 | -3.0 | `dd06612e59f6` (new) |
+| `pipnews.pale-clue-tag` | PIP | intercom | 27.91 s | 164 KB | -18.1 | -2.8 | `c6d574b27309` (new) |
+| `pipnews.first-ship-kept` | PIP | intercom | 16.26 s | 96 KB | -18.0 | -2.1 | `7cb6cf6f9ca3` (new) |
+
 ## Checks
 
 - Whisper base.en (ONNX, QA only; `tools/voice/asr-check.py`) transcribed a round-robin sample of 72 clips across all 22 named speakers: median word error 6.7%, mean 8.6% (11.9% counting one recogniser loop on an Auntie Ool clip whose words are there when transcribed in halves). Two Auntie Ool clips were re-rolled and her extra pitch wander removed after this check. Full transcripts: `docs/testing/evidence/m5-voice-03/asr.md`.

@@ -275,7 +275,8 @@ const sectorSchema = z.strictObject({
             mouthY: z.number(),
             captureRadius: z.number().min(8).max(80),
             takesRock: z.boolean().default(false),
-            hail: z.strictObject({ text: z.string().min(1).max(120), short: z.string().min(1).max(34) }).nullable().default(null),
+            // 160 like the sanctum and patrol hails (M7-WORLD-07: Rill's sung pier hails and her after line run to 144); the toast shows `short`.
+            hail: z.strictObject({ text: z.string().min(1).max(160), short: z.string().min(1).max(34) }).nullable().default(null),
             exit: z.strictObject({ x: z.number(), y: z.number() }).nullable().default(null),
           }),
         )

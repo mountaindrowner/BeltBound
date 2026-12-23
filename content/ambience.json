@@ -1824,6 +1824,396 @@
       "weight": 1,
       "cooldownSeconds": 1800,
       "note": "Small stakes and family on the frontier (house voice: a sandwich, a fee). Crossing Customs is one gate away."
+    },
+    {
+      "id": "ambience.procession-watch.notice.loading-slots",
+      "kind": "notice",
+      "location": "station.pale.procession-watch",
+      "title": "Loading slots",
+      "lines": [{ "role": "Watch harbour office", "text": "Loading slots for this passage, posted over the last passage's. The old slots show through the paint. Someone has corrected one in pencil." }],
+      "gate": {"notMissions": ["mission.ch5.thousand-tons"], "minChapter": 5},
+      "weight": 3,
+      "cooldownSeconds": 0,
+      "note": "M7-WORLD-07. World Bible 2.0 event card: a faded event mark beneath the fresh schedule (previous generations came here too). During the event (until A Thousand Tons is done)."
+    },
+    {
+      "id": "ambience.procession-watch.notice.spare-bunks",
+      "kind": "notice",
+      "location": "station.pale.procession-watch",
+      "title": "Spare bunks",
+      "lines": [{ "role": "Watch housing desk", "text": "Returning crews and family: bunks on the lantern hall ring, two to a cabin. Blankets at the desk. Tell us who you are waiting for, and we will watch for them too." }],
+      "gate": {"notMissions": ["mission.ch5.thousand-tons"], "minChapter": 5},
+      "weight": 2,
+      "cooldownSeconds": 0,
+      "note": "Homecoming (World Bible 2.0: residents care about visitors, housing and family as much as the boom). The lantern hall is the Watch's painted hall (station batch 5)."
+    },
+    {
+      "id": "ambience.procession-watch.notice.lost-and-found",
+      "kind": "notice",
+      "location": "station.pale.procession-watch",
+      "title": "Lost and found",
+      "lines": [{ "role": "pier office", "text": "Found on Pier 4: a cargo crate with a Procession mark from two passages back, repaired twice, still sound. Claim it, or we keep using it." }],
+      "gate": {"minChapter": 5},
+      "weight": 2,
+      "cooldownSeconds": 0,
+      "note": "World Bible prop P09, an old event insignia on a repaired crate. Pier 4 is a real berth (west side)."
+    },
+    {
+      "id": "ambience.procession-watch.notice.route-reading",
+      "kind": "notice",
+      "location": "station.pale.procession-watch",
+      "title": "Route reading",
+      "lines": [{ "role": "Choir of Routes", "text": "This passage's reading: the core sings, then breathes, on the beat it kept last passage. Sing back if you like. It keeps time without us." }],
+      "gate": {"minChapter": 5},
+      "weight": 1,
+      "cooldownSeconds": 0,
+      "note": "The Choir's route reading of the core's natural rhythm (Narrative Revision 0.2 Ch5). Optional texture beside clue M5, never the clue itself; it gives no instruction."
+    },
+    {
+      "id": "ambience.procession-watch.notice.travel-cover",
+      "kind": "notice",
+      "location": "station.pale.procession-watch",
+      "title": "Travel cover",
+      "lines": [{ "role": "Eidu pair-craft", "text": "Cover for the passage, from a pair who go together. Our best policy has never paid out: everyone who bought it came home. Find us just inside the Tail Field." }],
+      "gate": {"notMissions": ["mission.ch5.thousand-tons"], "minChapter": 5},
+      "weight": 1,
+      "cooldownSeconds": 0,
+      "note": "Worldbuilding Pass 1.1 advertising: an insurance poster about safe return, not danger. Real: Tave's hull policy (600 Cr, two repair kits) in the Tail Field, near its Comet Approach gate."
+    },
+    {
+      "id": "ambience.procession-watch.notice.slots-closed",
+      "kind": "notice",
+      "location": "station.pale.procession-watch",
+      "title": "Loading slots",
+      "lines": [{ "role": "Watch harbour office", "text": "Loading slots closed for this passage. The board stays up for the next one. Mark your corrections now. Nobody will remember them in forty years." }],
+      "gate": {"missions": ["mission.ch5.thousand-tons"], "minChapter": 5},
+      "weight": 3,
+      "cooldownSeconds": 0,
+      "note": "State variant, after the haul (A Thousand Tons done): the post-event routine. The Procession comes close every forty years (Auntie Ool)."
+    },
+    {
+      "id": "ambience.procession-watch.same-tender",
+      "kind": "overheard",
+      "location": "station.pale.procession-watch",
+      "lines": [
+        { "role": "pier hand", "text": "You brought the same tender?" },
+        { "role": "returning hauler", "text": "No. Just the same dents." }
+      ],
+      "gate": {"notMissions": ["mission.ch5.thousand-tons"], "minChapter": 5},
+      "weight": 3,
+      "note": "World Bible PR-01, kept word for word: returning crews, humorous continuity."
+    },
+    {
+      "id": "ambience.procession-watch.extra-seat",
+      "kind": "overheard",
+      "location": "station.pale.procession-watch",
+      "lines": [
+        { "role": "Watch resident", "text": "I booked an extra seat. Tell her to come when she's finished." },
+        { "role": "hauler", "text": "She'll be finished when the comet is." }
+      ],
+      "gate": {"notMissions": ["mission.ch5.thousand-tons"], "minChapter": 5},
+      "weight": 2,
+      "note": "PR-02 kept word for word, with a reply: the reunion theme, no quest."
+    },
+    {
+      "id": "ambience.procession-watch.first-time",
+      "kind": "overheard",
+      "location": "station.pale.procession-watch",
+      "lines": [
+        { "role": "visitor", "text": "I remember the first time I saw it." },
+        { "role": "older visitor", "text": "You were about as tall as the cargo gauge." }
+      ],
+      "gate": {"notMissions": ["mission.ch5.thousand-tons"], "minChapter": 5},
+      "weight": 3,
+      "note": "Worldbuilding Pass 1.1 Procession Watch visitor line, kept word for word. Forty years between passages."
+    },
+    {
+      "id": "ambience.procession-watch.niece",
+      "kind": "overheard",
+      "location": "station.pale.procession-watch",
+      "lines": [
+        { "role": "pier hand", "text": "Same crew as last passage?" },
+        { "role": "returning captain", "text": "Mostly. My niece is flying the tender now." }
+      ],
+      "gate": {"notMissions": ["mission.ch5.thousand-tons"], "minChapter": 5},
+      "weight": 2,
+      "note": "Worldbuilding Pass 1.1 event continuity line, kept word for word."
+    },
+    {
+      "id": "ambience.procession-watch.hot-meals",
+      "kind": "overheard",
+      "location": "station.pale.procession-watch",
+      "lines": [
+        { "role": "stall keeper", "text": "I've sold out of hot meals. Try the stall near the loaders." },
+        { "role": "hauler", "text": "Which loaders?" },
+        { "role": "stall keeper", "text": "The ones with the queue." }
+      ],
+      "gate": {"notMissions": ["mission.ch5.thousand-tons"], "minChapter": 5},
+      "weight": 2,
+      "note": "Pass 1.1 merchant line kept, with a reply: the temporary market stalls of the event (World Bible walla)."
+    },
+    {
+      "id": "ambience.procession-watch.watch-a-minute",
+      "kind": "overheard",
+      "location": "station.pale.procession-watch",
+      "lines": [
+        { "role": "visitor", "text": "Come watch for a minute." },
+        { "role": "second visitor", "text": "I've seen it before." },
+        { "role": "visitor", "text": "So have I." }
+      ],
+      "gate": {"minChapter": 5},
+      "weight": 2,
+      "note": "PR-08, kept word for word: wonder independent of the captain."
+    },
+    {
+      "id": "ambience.procession-watch.sang-twice",
+      "kind": "overheard",
+      "location": "station.pale.procession-watch",
+      "lines": [
+        { "role": "Ool navigator", "text": "The core sang twice this morning." },
+        { "role": "Helix surveyor", "text": "My gauge says it vented twice." },
+        { "role": "Ool navigator", "text": "…Yes. I said that." }
+      ],
+      "gate": {"minChapter": 5},
+      "weight": 2,
+      "note": "The Choir's reading and the instruments describe the same rhythm differently, and neither is wrong (Narrative Revision 0.2 Ch5). Optional texture beside clue M5."
+    },
+    {
+      "id": "ambience.procession-watch.three-favours",
+      "kind": "overheard",
+      "location": "station.pale.procession-watch",
+      "lines": [
+        { "role": "Klykk escort clerk", "text": "Three escorts out, three home. Three favours owed." },
+        { "role": "Union hauler", "text": "Owed to whom?" },
+        { "role": "Klykk escort clerk", "text": "The comet. It let them come back." }
+      ],
+      "gate": {"missions": ["mission.ch5.tail-of-the-giant"], "notMissions": ["mission.ch5.thousand-tons"], "minChapter": 5},
+      "weight": 2,
+      "note": "During the haul (after Tail of the Giant, before A Thousand Tons is done): the Mutual's escort fees (Zekk's call) counted the Klykk way."
+    },
+    {
+      "id": "ambience.procession-watch.quiet-after",
+      "kind": "overheard",
+      "location": "station.pale.procession-watch",
+      "lines": [
+        { "role": "Nimbri pier hand", "text": "Quiet today." },
+        { "role": "Ool navigator", "text": "…It always is, after. The comet takes the noise with it." }
+      ],
+      "gate": {"missions": ["mission.ch5.thousand-tons"], "minChapter": 5},
+      "weight": 3,
+      "note": "State variant after the haul: post-event quieter routines (World Bible 2.0)."
+    },
+    {
+      "id": "ambience.procession-watch.next-passage",
+      "kind": "overheard",
+      "location": "station.pale.procession-watch",
+      "lines": [
+        { "role": "visitor", "text": "See you next passage?" },
+        { "role": "older visitor", "text": "I'll be the one at the window. Save me the seat." }
+      ],
+      "gate": {"missions": ["mission.ch5.thousand-tons"], "minChapter": 5},
+      "weight": 2,
+      "note": "State variant after the haul: forty years to the next passage, said without a speech."
+    },
+    {
+      "id": "ambience.procession-watch.radio.loading-slot",
+      "kind": "radio",
+      "location": "sector.pale.comet-approach",
+      "source": "Watch traffic",
+      "lines": [
+        { "role": "traffic", "text": "Wait for the next loading slot." },
+        { "role": "freighter", "text": "Understood. We'll use the time for checks." }
+      ],
+      "gate": {"notMissions": ["mission.ch5.thousand-tons"], "minChapter": 5},
+      "weight": 3,
+      "cooldownSeconds": 900,
+      "note": "World Bible PR-03, kept word for word: off-screen logistics, not an instruction to the player."
+    },
+    {
+      "id": "ambience.procession-watch.radio.return-route",
+      "kind": "radio",
+      "location": "sector.pale.comet-approach",
+      "source": "Watch traffic",
+      "lines": [
+        { "role": "traffic", "text": "Tender crew, confirm your return route." },
+        { "role": "tender crew", "text": "Confirmed. The long way, singing." }
+      ],
+      "gate": {"notMissions": ["mission.ch5.thousand-tons"], "minChapter": 5},
+      "weight": 2,
+      "cooldownSeconds": 1200,
+      "note": "Pass 1.1 Procession Watch radio line kept, with a reply. Tenders are the event's small craft."
+    },
+    {
+      "id": "ambience.procession-watch.radio.long-winter",
+      "kind": "radio",
+      "location": "sector.pale.comet-approach",
+      "source": "Open channel",
+      "lines": [
+        { "role": "hauler", "text": "Passing the Long Winter. Somebody's hung a lamp on her bow again." },
+        { "role": "second hauler", "text": "Every passage. Nobody owns up to it." }
+      ],
+      "gate": {"flags": ["seen.landmark.long-winter"], "minChapter": 5},
+      "weight": 1,
+      "cooldownSeconds": 2400,
+      "note": "landmark.long-winter (froze full at the last procession); heard once it is charted. A faded custom kept up."
+    },
+    {
+      "id": "ambience.procession-watch.radio.new-lamp",
+      "kind": "radio",
+      "location": "sector.pale.comet-approach",
+      "source": "Choir lamp crew",
+      "lines": [
+        { "role": "lamp crew", "text": "Last passage's lamp is still lit, out north-east." },
+        { "role": "lamp keeper", "text": "Leave it lit. Hang the new one beside it." }
+      ],
+      "gate": {"notMissions": ["mission.ch5.thousand-tons"], "minChapter": 5},
+      "weight": 1,
+      "cooldownSeconds": 2400,
+      "note": "landmark.procession-lamp at (4800, -2900), north-east of the Watch: the old kept beside the new."
+    },
+    {
+      "id": "ambience.procession-watch.radio.core-tag",
+      "kind": "radio",
+      "location": "sector.pale.comet-approach",
+      "source": "Open channel",
+      "lines": [
+        { "role": "Choir listener", "text": "New tag on the core. Singing." },
+        { "role": "hauler", "text": "Flat?" },
+        { "role": "Choir listener", "text": "A little. First ones always are." }
+      ],
+      "gate": {"flags": ["core.tagged"], "minChapter": 5},
+      "weight": 2,
+      "cooldownSeconds": 1800,
+      "note": "State variant after the player's tag (core.tagged), not naming them. Ool and PIP already call the tag a little flat."
+    },
+    {
+      "id": "ambience.procession-watch.radio.fourth-load",
+      "kind": "radio",
+      "location": "sector.pale.comet-approach",
+      "source": "Watch traffic",
+      "lines": [
+        { "role": "traffic", "text": "Fourth load off the tail today." },
+        { "role": "hauler", "text": "Fifth. You missed mine." }
+      ],
+      "gate": {"missions": ["mission.ch5.tail-of-the-giant"], "notMissions": ["mission.ch5.thousand-tons"], "minChapter": 5},
+      "weight": 2,
+      "cooldownSeconds": 1200,
+      "note": "During the haul: friendly competition, no leaderboard."
+    },
+    {
+      "id": "ambience.procession-watch.radio.slots-closing",
+      "kind": "radio",
+      "location": "sector.pale.comet-approach",
+      "source": "Watch traffic",
+      "lines": [
+        { "role": "traffic", "text": "Last tender in. Closing the loading slots." },
+        { "role": "tender crew", "text": "Copy. See you next passage." }
+      ],
+      "gate": {"missions": ["mission.ch5.thousand-tons"], "minChapter": 5},
+      "weight": 2,
+      "cooldownSeconds": 1800,
+      "note": "State variant after the haul: the event winding down."
+    },
+    {
+      "id": "ambience.procession-watch.radio.watching",
+      "kind": "radio",
+      "location": "sector.pale.comet-approach",
+      "source": "Red Wake channel",
+      "lines": [
+        { "role": "Red Wake runner", "text": "Ice off the shelves, and nobody watching." },
+        { "role": "second runner", "text": "The Watch is watching. It's in the name." }
+      ],
+      "gate": {"minChapter": 5},
+      "weight": 1,
+      "cooldownSeconds": 2400,
+      "note": "Threat note: the odd Red Wake runner skimming ice off the fragments."
+    },
+    {
+      "id": "ambience.tail-field.radio.counting",
+      "kind": "radio",
+      "location": "sector.pale.tail-field",
+      "source": "Open channel",
+      "lines": [
+        { "role": "hauler", "text": "You counting everyone's haul?" },
+        { "role": "second hauler", "text": "Just mine and the one ahead of me." }
+      ],
+      "gate": {"missions": ["mission.ch5.tail-of-the-giant"], "notMissions": ["mission.ch5.thousand-tons"], "minChapter": 5},
+      "weight": 2,
+      "cooldownSeconds": 1800,
+      "note": "World Bible PR-04, kept word for word: friendly competition during the haul, no false leaderboard."
+    },
+    {
+      "id": "ambience.tail-field.radio.buoy",
+      "kind": "radio",
+      "location": "sector.pale.tail-field",
+      "source": "Open channel",
+      "lines": [
+        { "role": "hauler", "text": "Choir buoy says the ice was here an hour ago." },
+        { "role": "second hauler", "text": "Was it?" },
+        { "role": "hauler", "text": "It was. I was in it." }
+      ],
+      "gate": {"minChapter": 5},
+      "weight": 1,
+      "cooldownSeconds": 2400,
+      "note": "The Choir's buoys sing where the ice was an hour ago (Rill; landmark.route-buoy)."
+    },
+    {
+      "id": "ambience.tail-field.radio.brief-optimism",
+      "kind": "radio",
+      "location": "sector.pale.tail-field",
+      "source": "Open channel",
+      "lines": [
+        { "role": "hauler", "text": "Passing the Brief Optimism." },
+        { "role": "second hauler", "text": "A thousand tons in one trip?" },
+        { "role": "hauler", "text": "Somebody had to try it once." }
+      ],
+      "gate": {"flags": ["seen.landmark.brief-optimism"], "minChapter": 5},
+      "weight": 1,
+      "cooldownSeconds": 3000,
+      "note": "landmark.brief-optimism (tried to haul a thousand tons in one trip); heard once it is charted."
+    },
+    {
+      "id": "ambience.deep-core.radio.on-the-beat",
+      "kind": "radio",
+      "location": "sector.pale.deep-core",
+      "source": "Open channel",
+      "lines": [
+        { "role": "core miner", "text": "Core's venting again." },
+        { "role": "second miner", "text": "On the beat?" },
+        { "role": "core miner", "text": "On the beat." }
+      ],
+      "gate": {"minChapter": 5},
+      "weight": 1,
+      "cooldownSeconds": 2400,
+      "note": "The core's natural rhythm, heard by other people. Optional texture beside clue M5; it explains nothing."
+    },
+    {
+      "id": "ambience.deep-core.radio.overreach",
+      "kind": "radio",
+      "location": "sector.pale.deep-core",
+      "source": "Open channel",
+      "lines": [
+        { "role": "miner", "text": "Shelf's thin out by the Overreach." },
+        { "role": "second miner", "text": "That's why she's still there." }
+      ],
+      "gate": {"flags": ["seen.landmark.overreach"], "minChapter": 5},
+      "weight": 1,
+      "cooldownSeconds": 3000,
+      "note": "landmark.overreach (the shelf won; the hopper kept its load); heard once it is charted."
+    },
+    {
+      "id": "ambience.deep-core.radio.hollow",
+      "kind": "radio",
+      "location": "sector.pale.deep-core",
+      "source": "Red Wake channel",
+      "lines": [
+        { "role": "Red Wake crew", "text": "Anything in the Hollow?" },
+        { "role": "Red Wake officer", "text": "Something. We work this side of it." }
+      ],
+      "gate": {"notMissions": ["mission.ch5.thousand-tons"], "minChapter": 5},
+      "weight": 1,
+      "cooldownSeconds": 3000,
+      "note": "Threat note: Red Wake crews work the core; something keeps the Hollow clear. Until the haul is done."
     }
   ],
   "sounds": [
@@ -1903,11 +2293,34 @@
       "gapSeconds": [25, 70],
       "level": 0.45,
       "note": "M7-WORLD-06, Ore Crown: the Crown rings at three pitches (Pell Achterberg) and a filing beacon pips its number. Quiet: a rock nobody has dug."
+    },
+    {
+      "sector": "sector.pale.comet-approach",
+      "cues": ["ambient.tender-pass", "ambient.beacon-song", "ambient.ice-tick"],
+      "gapSeconds": [16, 45],
+      "level": 0.5,
+      "note": "M7-WORLD-07, Comet Approach: a tender passing, a pier beacon's three sung notes faint through the hull, ice fragments ticking. Busier than the Tail and the Core, never a crowd."
+    },
+    {
+      "sector": "sector.pale.tail-field",
+      "cues": ["ambient.ice-hiss", "ambient.buoy-song"],
+      "gapSeconds": [25, 70],
+      "level": 0.42,
+      "note": "M7-WORLD-07, Tail Field: the tail's ice sweeping across the hull, a lost Choir buoy's two notes far off. Weather, not traffic."
+    },
+    {
+      "sector": "sector.pale.deep-core",
+      "cues": ["ambient.core-vent", "ambient.ice-groan"],
+      "gapSeconds": [35, 100],
+      "level": 0.38,
+      "note": "M7-WORLD-07, Deep Core: the core venting, heard through the hull, and the shelf ice groaning. Long gaps, low; quiet like the Armada."
     }
   ],
   "radioPace": [
     { "sector": "sector.drift.broken-armada", "quietShare": 3, "note": "Silence first: three quarters of the radio opportunities stay quiet (Dock Nine keeps the default, about half)." },
     { "sector": "sector.drift.glass-shoal", "quietShare": 3, "note": "M7-WORLD-05: the Glass Shoal keeps its quiet like the Armada, three radio chances in four silent." },
-    { "sector": "sector.kepler.narrow-crossing", "quietShare": 2, "note": "M7-WORLD-06: the Crossing is ordered and measured, less talk than a hub; two thirds of radio chances stay quiet. Helix Gate and Ore Crown keep the default." }
+    { "sector": "sector.kepler.narrow-crossing", "quietShare": 2, "note": "M7-WORLD-06: the Crossing is ordered and measured, less talk than a hub; two thirds of radio chances stay quiet. Helix Gate and Ore Crown keep the default." },
+    { "sector": "sector.pale.tail-field", "quietShare": 2, "note": "M7-WORLD-07: the Tail is hauling water, not a port: two thirds of the radio opportunities stay quiet." },
+    { "sector": "sector.pale.deep-core", "quietShare": 3, "note": "M7-WORLD-07: the Deep Core is quiet like the Armada: three quarters of the radio opportunities stay quiet." }
   ]
 }

@@ -42,7 +42,8 @@ Knowledge tiers for anything player-facing: **public** (anyone in the Reach know
 | M2: Cinder's own instruments saw it too, correlated with the captain | 2 (Cinder) | PROPOSED | A Klykk line or instrument record; no new mechanic. Built (M7-WORLD-03): Tikk-of-Two's line after his Ember Run farewell, then PIP, both in the message log (`pilots/cinder.md`) |
 | M3: a Meridian artifact (the Ninth Hour) reacts to the captain; PIP finds a partial textual match in a digitised old manuscript filed as mythology | 3 (Broken Armada) | PROPOSED | Direct delivery plus a journal record. The manuscript's words are OPEN: no quotation from it is written. Candidate in the game since M7-WORLD-04: PIP when the handshake stage completes (every Kade route, once), voiced, kept in Journal > Messages (`pilots/broken-armada.md`) |
 | M4: recovered records show three plans for the same Meridian ring (Union public works, Helix licensed network, a defunct company's salvage), none carried out; Helix asks for the Ninth Hour's handshake timestamps (factions take notice, once) | 4 (Ore Crown) | PROPOSED | PIP, voiced, in Journal > Messages. Candidate in the game since M7-WORLD-06: at the old survey camp if salvaged during 4.1, else from Banda's deed file at registration (fallback); once a save (`places/ore-crown.md`) |
-| M5+ | 5 to 8 | per Creative Directions 0.3 §8 and §9 | Phase C |
+| M5: the Procession's core rings a second before each jet, for a reason (pressure), where M1 to M3 had none; the Choir's route reading (the core sings before it breathes) and the instruments (strain) describe the same second differently, and neither is wrong; PIP moves the Armada's old text out of mythology into unexplained | 5 (Deep Core) | PROPOSED | One PIP news line plus a log record, once a save, from state alone (no flag, no save field). Built (M7-WORLD-07): at the First Haul's bins (chapter 5.1's optional core-stage objective) while the core stage is open, else (the fallback) when the core stage completes; voiced; Journal > Messages (`places/deep-core.md`). No quotation; the word "manuscript" stays M3's. Refers back to M1 to M3 only |
+| M6+ | 6 to 8 | per Creative Directions 0.3 §8 and §9 | Phase C |
 
 Rules: each clue answers, narrows or sharpens a question; optional ambience never carries a required clue; no clue names Earth, ancestry or seeding before its gate (`AUTHOR_ONLY.md`).
 
@@ -59,11 +60,13 @@ All twelve peoples (`content/species.json`), all thirteen factions and every nam
 | Cinder | `system.cinder` (Foundry Exchange, Ember Ring, Slag Fields) | "the rhythm of productive work" | yes |
 | Broken Armada | `sector.drift.broken-armada` | "the archaeology of a starship civilization" | yes |
 | Shale Belt, Ember Ring, Slag Fields, Freeport, Glass Shoal (the Ninth left as it is) | `sector.anchor.shale-belt`, `sector.cinder.ember-ring`, `sector.cinder.slag-fields`, `sector.drift.freeport`, `sector.drift.glass-shoal` | Bible 5.2 | phase D batch 1 (M7-WORLD-05, `places/`) |
-| The rest | the other 9 sectors | Bible 5.2 | phase D |
 | Narrow Crossing and Crossing Customs | `sector.kepler.narrow-crossing` | Customs, CU-01..04 | card `places/narrow-crossing.md` (M7-WORLD-06) |
 | Helix Gate | `sector.kepler.helix-gate` | Bible 5.2 Helix Gate | card `places/helix-gate.md` (M7-WORLD-06) |
 | Ore Crown and Crown Watch | `sector.kepler.ore-crown` | Crown Watch, CW-01..06 | card `places/ore-crown.md` (M7-WORLD-06) |
-| The rest | the other 10 sectors | Bible 5.2 | phase D |
+| Comet Approach and Procession Watch | `sector.pale.comet-approach`, `station.pale.procession-watch` | Bible 5.2 | phase D card (M7-WORLD-07, `places/comet-approach.md`) |
+| Tail Field | `sector.pale.tail-field` | Bible 5.2 | phase D card (M7-WORLD-07, `places/tail-field.md`) |
+| Deep Core | `sector.pale.deep-core` | Bible 5.2 | phase D card (M7-WORLD-07, `places/deep-core.md`, with M5) |
+| The rest | the other 7 sectors | Bible 5.2 | phase D |
 
 ## 6. Gameplay-only record
 

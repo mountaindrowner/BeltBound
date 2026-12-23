@@ -1,0 +1,82 @@
+== phone-844x390
+PASS phone-844x390: two notices on Procession Watch's board (2)
+PASS phone-844x390: at most one overheard exchange (1)
+PASS phone-844x390: every board entry is the Watch's own (ambience.procession-watch.notice.loading-slots, ambience.procession-watch.notice.lost-and-found, ambience.procession-watch.niece)
+PASS phone-844x390: the board card is inside the screen width
+PASS phone-844x390: the board does not cover the tab bar
+  board: ["LOADING SLOTS Loading slots for this passage, posted over the last passage's. The old slots show through the paint. Someone has corrected one in pencil. Watch harbour office","LOST AND FOUND Found on Pier 4: a cargo crate with a Procession mark from two passages back, repaired twice, still sound. Claim it, or we keep using it. Pier office","Pier hand: Same crew as last passage? Returning captain: Mostly. My niece is flying the tender now. Overheard on the dock. Nothing you need to act on."]
+PASS phone-844x390: the action button offers DOCK in reach of Procession Watch (DOCK)
+  toast: Rill (sung): Nose to the tip.
+PASS phone-844x390: Rill's sung hail shows as the docking starts
+  logged: Rill (sung): “Pier 5, slow, and nose to the tip, the clamp does the holding, you just fly the ship.” That one's free. The catchy ones cost.
+PASS phone-844x390: the whole hail is in the saved log once, its berth named (1)
+PASS phone-844x390: a radio caption shows in flight in sector.pale.comet-approach
+  caption: WATCH TRAFFIC Traffic: Tender crew, confirm your return route. Tender crew: Confirmed. The long way, singing. (ambience.procession-watch.radio.return-route)
+PASS phone-844x390: the caption is the sector's own (ambience.procession-watch.radio.return-route)
+PASS phone-844x390: the caption is inside the screen
+PASS phone-844x390: the caption is clear of #pip-bark
+PASS phone-844x390: the caption is clear of #toast
+PASS phone-844x390: the caption is clear of #btn-action
+PASS phone-844x390: the caption is clear of #objective-chip
+PASS phone-844x390: a radio caption shows in flight in sector.pale.deep-core
+  caption: OPEN CHANNEL Core miner: Core's venting again. Second miner: On the beat? Core miner: On the beat. (ambience.deep-core.radio.on-the-beat)
+PASS phone-844x390: the caption is the sector's own (ambience.deep-core.radio.on-the-beat)
+PASS phone-844x390: the caption is inside the screen
+PASS phone-844x390: the caption is clear of #pip-bark
+PASS phone-844x390: the caption is clear of #toast
+PASS phone-844x390: the caption is clear of #btn-action
+PASS phone-844x390: the caption is clear of #objective-chip
+  toast: PIP: the core keeps time · logged
+PASS phone-844x390: PIP's clue toast shows after the bins are salvaged
+PASS phone-844x390: the clue is in the saved message log once (1)
+PASS phone-844x390: Journal > Messages shows the clue in full
+== pc-1280x720
+PASS pc-1280x720: two notices on Procession Watch's board (2)
+PASS pc-1280x720: at most one overheard exchange (1)
+PASS pc-1280x720: every board entry is the Watch's own (ambience.procession-watch.notice.loading-slots, ambience.procession-watch.notice.travel-cover, ambience.procession-watch.first-time)
+PASS pc-1280x720: the board card is inside the screen width
+PASS pc-1280x720: the board does not cover the tab bar
+  board: ["LOADING SLOTS Loading slots for this passage, posted over the last passage's. The old slots show through the paint. Someone has corrected one in pencil. Watch harbour office","TRAVEL COVER Cover for the passage, from a pair who go together. Our best policy has never paid out: everyone who bought it came home. Find us just inside the Tail Field. Eidu pair-craft","Visitor: I remember the first time I saw it. Older visitor: You were about as tall as the cargo gauge. Overheard on the dock. Nothing you need to act on."]
+PASS pc-1280x720: the action button offers DOCK in reach of Procession Watch (DOCK)
+  toast: Rill (sung): Nose to the tip.
+PASS pc-1280x720: Rill's sung hail shows as the docking starts
+  logged: Rill (sung): “Pier 5, slow, and nose to the tip, the clamp does the holding, you just fly the ship.” That one's free. The catchy ones cost.
+PASS pc-1280x720: the whole hail is in the saved log once, its berth named (1)
+PASS pc-1280x720: a radio caption shows in flight in sector.pale.comet-approach
+  caption: WATCH TRAFFIC Traffic: Tender crew, confirm your return route. Tender crew: Confirmed. The long way, singing. (ambience.procession-watch.radio.return-route)
+PASS pc-1280x720: the caption is the sector's own (ambience.procession-watch.radio.return-route)
+PASS pc-1280x720: the caption is inside the screen
+PASS pc-1280x720: the caption is clear of #pip-bark
+PASS pc-1280x720: the caption is clear of #toast
+PASS pc-1280x720: the caption is clear of #btn-action
+PASS pc-1280x720: the caption is clear of #objective-chip
+PASS pc-1280x720: a radio caption shows in flight in sector.pale.deep-core
+  caption: OPEN CHANNEL Core miner: Core's venting again. Second miner: On the beat? Core miner: On the beat. (ambience.deep-core.radio.on-the-beat)
+PASS pc-1280x720: the caption is the sector's own (ambience.deep-core.radio.on-the-beat)
+PASS pc-1280x720: the caption is inside the screen
+PASS pc-1280x720: the caption is clear of #pip-bark
+PASS pc-1280x720: the caption is clear of #toast
+PASS pc-1280x720: the caption is clear of #btn-action
+PASS pc-1280x720: the caption is clear of #objective-chip
+  toast: PIP: the core keeps time · logged
+PASS pc-1280x720: PIP's clue toast shows after the bins are salvaged
+PASS pc-1280x720: the clue is in the saved message log once (1)
+PASS pc-1280x720: Journal > Messages shows the clue in full
+== sound
+  ambient.tender-pass: 1.80 s, peak -26.8 dB, rms -38.4 dB
+PASS ambient.tender-pass rendered, two seconds at most, not silent
+  ambient.beacon-song: 1.62 s, peak -32.4 dB, rms -41.2 dB
+PASS ambient.beacon-song rendered, two seconds at most, not silent
+  ambient.ice-tick: 0.82 s, peak -37.8 dB, rms -57.1 dB
+PASS ambient.ice-tick rendered, two seconds at most, not silent
+  ambient.ice-hiss: 1.90 s, peak -29.8 dB, rms -45.3 dB
+PASS ambient.ice-hiss rendered, two seconds at most, not silent
+  ambient.buoy-song: 1.70 s, peak -33.3 dB, rms -42.0 dB
+PASS ambient.buoy-song rendered, two seconds at most, not silent
+  ambient.core-vent: 2.05 s, peak -25.9 dB, rms -40.0 dB
+PASS ambient.core-vent rendered, two seconds at most, not silent
+  ambient.ice-groan: 1.75 s, peak -29.1 dB, rms -41.8 dB
+PASS ambient.ice-groan rendered, two seconds at most, not silent
+  peaks: Deep Core -25.9 dB, Comet Approach -26.8 dB
+PASS no page errors (0)
+ALL PASS
