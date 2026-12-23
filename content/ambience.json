@@ -1070,13 +1070,13 @@
       "location": "sector.drift.glass-shoal",
       "source": "Open channel",
       "lines": [
-        { "role": "Quor prospector", "text": "The bell-ship by the west edge is still flat." },
-        { "role": "hauler pilot", "text": "It's a wreck." },
-        { "role": "Quor prospector", "text": "It is a flat wreck." }
+        { "role": "Quor prospector", "text": "The two bell-ships by the west edge are still flat." },
+        { "role": "hauler pilot", "text": "They're wrecks." },
+        { "role": "Quor prospector", "text": "They are flat wrecks." }
       ],
       "weight": 1,
       "cooldownSeconds": 3600,
-      "note": "landmark.tuning-fork (west, -4350): a Quor prospector that still hums, a little flat."
+      "note": "landmark.tuning-fork and landmark.overtone, both by the west edge: Quor bell-ships that still hum, a little flat (the same note)."
     },
     {
       "id": "ambience.glass-shoal.radio.dazzle-towed",

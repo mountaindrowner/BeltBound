@@ -17,7 +17,9 @@ Phase C and D plan (World Bible 7.1 and 7.3) laid on the game's real missions an
 
 ## Location cards still to write (phase D)
 
-Freeport, Glass Shoal and the Ninth, Narrow Crossing and Crossing Customs, Helix Gate, Ore Crown and Crown Watch, Comet Approach and Procession Watch, Tail Field, Deep Core, Farwatch, the Nursery, the Silent Vault, Shale Belt, Ember Ring, Slag Fields. Each card follows the Living World Template §5 worksheet and the pilot that proved the channels. Drafted hails already waiting for sign-off (Freeport, Helix Gate board, Procession Watch, Farwatch) are wired first: existing content before new.
+Narrow Crossing and Crossing Customs, Helix Gate, Ore Crown and Crown Watch, Comet Approach and Procession Watch, Tail Field, Deep Core, Farwatch, the Nursery, the Silent Vault. Each card follows the Living World Template §5 worksheet and the pilot that proved the channels. Drafted hails already waiting for sign-off (Helix Gate board, Procession Watch, Farwatch) are wired first: existing content before new.
+
+Written (M7-WORLD-05, batch 1, candidate; cards in `places/`): the Shale Belt, the Ember Ring, the Slag Fields, the Freeport (Sorrel's drafted hail wired as text on all 16 berths) and the Glass Shoal with the Ninth (the Ninth left as it is: Held-Chord's hail is its only voice).
 
 ## Order
 
