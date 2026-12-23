@@ -161,10 +161,12 @@ describe('the Nacre system', () => {
     sys.sectors = [];
     // Chapter 6's missions are set in Nacre (its contacts, probe, Glassmother and vault), so they go with it.
     const missions = (raw as unknown as { missions: { missions: { chapter: number }[] } }).missions;
-    missions.missions = missions.missions.filter((m) => m.chapter !== 6);
+    // Chapter 8's are set in Terminus (M8-CAMPAIGN T6b) and need chapter 6's vault: they go too.
+    missions.missions = missions.missions.filter((m) => m.chapter !== 6 && m.chapter !== 8);
     // So does Nacre's ambient life (M7-WORLD-08): its entries, sound pools and radio pace all live in Nacre.
     const ambience = (raw as unknown as { ambience: { entries: { location: string }[]; sounds: { sector: string }[]; radioPace: { sector: string }[] } }).ambience;
-    const inNacre = (id: string): boolean => id.startsWith('sector.nacre.') || id.startsWith('station.nacre.');
+    // Terminus's (M8-CAMPAIGN T6b) go with its sectors.
+    const inNacre = (id: string): boolean => /^(sector|station)\.(nacre|terminus)\./.test(id);
     ambience.entries = ambience.entries.filter((e) => !inNacre(e.location));
     ambience.sounds = ambience.sounds.filter((p) => !inNacre(p.sector));
     ambience.radioPace = ambience.radioPace.filter((p) => !inNacre(p.sector));
@@ -239,7 +241,8 @@ describe('Farwatch Lab and the markets (research goods, specimens, bio gear)', (
     expect(lab.moduleShop).toEqual(expect.arrayContaining(['module.utility.survey-scanner', 'module.defence.adaptive-plating', 'module.weapon.ion-cannon-mk1', 'module.defence.thermal-sink']));
     // Farwatch protects strange life: it sells no gun built to kill (the ion cannon disables).
     for (const m of lab.moduleShop) if (content.modules.get(m)!.slotType === 'weapon') expect(m).toMatch(/ion-cannon/);
-    expect(lab.contracts!.templates).toEqual(['contract.template.farwatch-specimens', 'contract.template.farwatch-buoy', 'contract.template.farwatch-poachers']);
+    // The fourth, the Heart survey, offers only after the seal ending (M8-CAMPAIGN T6b), so the board still shows three.
+    expect(lab.contracts!.templates).toEqual(['contract.template.farwatch-specimens', 'contract.template.farwatch-buoy', 'contract.template.farwatch-poachers', 'contract.template.farwatch-heart-survey']);
     let s = dockAt(inFarwatch(), FARWATCH);
     expect(s.dockedAt).toBe(lab.id);
     expect(stationBand(s, lab)).toBe('neutral');

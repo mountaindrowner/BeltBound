@@ -22,7 +22,7 @@ import { content, everyBerthLeaves, everyClassDocks, flying, lampsOffStructure, 
  * M8-WORLD-TERMINUS (docs/design/campaign-ch7-8-2026-12.md T3): the Terminus world. Three sectors behind the Silent
  * Vault's lane (the Broken Gate with the Choir's camp Gatewatch, the Archive, the Heart Chamber), their gates, the
  * Heart's vault, the Guardian's loader checks, exotic matter and its cutter, Gatewatch as a port for every class, and
- * Archivist-7's code-drawn portrait. No missions, contacts or lines here (T6).
+ * Archivist-7's code-drawn portrait. The missions, contacts and lines came with T6b (tests/integration/chapter8.test.ts).
  */
 
 const BROKEN = 'sector.terminus.broken-gate';
@@ -53,7 +53,8 @@ describe('the Terminus world loads and its gates link', () => {
       expect(sec.system, id).toBe('system.terminus');
       expect(sec.miningRange, id).toBe(70);
       expect(sec.edge, id).toEqual({ depth: 400, opensWith: null });
-      expect(sec.contacts, id).toEqual([]);
+      // Contacts arrived with chapter 8 (M8-CAMPAIGN T6b): the Broken Gate's camp, the Archive's keeper, the Heart's.
+      expect(sec.contacts.map((c) => c.id).sort(), id).toEqual(({ [BROKEN]: ['contact.auntie-ool-gate', 'contact.quill-gate', 'contact.rill-gate'], [ARCHIVE]: ['contact.archivist-7'], [HEART]: ['contact.archivist-7-heart', 'contact.prism-heart'] } as Record<string, string[]>)[id]);
       expect(generateSectorRocks(content, id).length, id).toBeGreaterThan(100);
     }
     expect(content.sectors.get(BROKEN)!.stations.map((s) => s.id)).toEqual([GW]);
@@ -280,17 +281,17 @@ describe('exotic matter, the phase matrix and the exotic cutter', () => {
     expect(withCutter).toBeGreaterThan(withMk2);
   });
 
-  it('exotic matter is raw and hard; the phase matrix is a lab recipe behind its plan; the gate relay has no travel perk', () => {
+  it('exotic matter is raw and hard; the phase matrix is a lab recipe behind its plan; the gate relay carries the travel perk', () => {
     expect(content.resources.get('resource.exotic-matter')).toMatchObject({ kind: 'raw', referencePrice: 180, hardnessPermille: 300 });
     expect(content.resources.get('resource.phase-matrix')).toMatchObject({ kind: 'processed', referencePrice: 1700 });
     expect(content.recipes.get('recipe.phase-matrix')).toMatchObject({ machine: 'lab', outputs: { 'resource.phase-matrix': 1 }, requires: { flag: 'blueprint.plan.recipe.phase-matrix' } });
     const relay = content.buildings.get('building.industry.gate-relay')!;
     expect(relay.requires?.flag).toBe('blueprint.plan.building.gate-relay');
     expect(relay.cost.materials).toEqual({ 'resource.relic-core': 3, 'resource.phase-matrix': 2 });
-    // The loader gives every building `travelPerk` (false unless authored, M8-ENGINE); T6 authors the relay's.
-    expect(relay.travelPerk).toBe(false);
+    // The loader gives every building `travelPerk` (false unless authored, M8-ENGINE); T6b authored the relay's.
+    expect(relay.travelPerk).toBe(true);
     const raw = JSON.parse(readFileSync('content/buildings.json', 'utf8')) as { buildings: Record<string, unknown>[] };
-    expect(Object.keys(raw.buildings.find((b) => b['id'] === relay.id)!)).not.toContain('travelPerk');
+    expect(raw.buildings.find((b) => b['id'] === relay.id)!['travelPerk']).toBe(true);
     expect(art.sprites.has(relay.sprite)).toBe(true);
     for (const id of ['icon.res.exotic-matter.16', 'icon.res.phase-matrix.16']) expect(art.sprites.has(id), id).toBe(true);
   });

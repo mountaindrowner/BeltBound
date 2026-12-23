@@ -62,7 +62,8 @@ describe('speaker → portrait mapping (content/portraits.json)', () => {
     // M7-ART-01b (owner: into the game, 2026-12-07): the Chantry priest and Mox are mapped under working names before
     // any content uses them. They are listed here by name so a new unheard speaker still fails this test.
     // M8-WORLD-TERMINUS: Archivist-7's face is drawn before its contact and lines (T6 of the chapter 7-8 plan).
-    const READY_FOR_UPCOMING_CONTENT = ['Archivist-7', 'Chantry priest', 'Mox'];
+    // Archivist-7 left this list when chapter 8 gave them lines (M8-CAMPAIGN T6b).
+    const READY_FOR_UPCOMING_CONTENT = ['Chantry priest', 'Mox'];
     const content = bundledContent();
     const heard = new Set<string>();
     for (const d of content.dialogues.values()) for (const n of Object.values(d.nodes)) heard.add(n.speaker);

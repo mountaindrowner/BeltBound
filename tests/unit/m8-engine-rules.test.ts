@@ -67,7 +67,8 @@ describe('band kind arc and quietWith', () => {
   it('loads an arc band with the same geometry rules as ice and debris; quietWith defaults to null', () => {
     expect(band.kind).toBe('arc');
     expect(band.quietWith).toBe(QUIET);
-    expect([...shipped.bands.values()].every((b) => b.quietWith === null)).toBe(true);
+    // Shipped: only the Heart Chamber's three arcs (M8-CAMPAIGN T6b) go quiet, with the seal ending.
+    expect([...shipped.bands.values()].filter((b) => b.quietWith !== null).map((b) => [b.id, b.kind, b.quietWith])).toEqual(['', '-b', '-c'].map((x) => [`band.terminus.heart-arcs${x}`, 'arc', 'ending.seal']));
     expect(refused(withArc({ kind: 'plasma' }))).not.toBe('loaded');
     expect(refused(withArc({ quietWith: 'Not A Flag' }))).not.toBe('loaded');
   });
@@ -148,8 +149,9 @@ describe('random encounters: requires, machine and checkpoint', () => {
     throw new Error(`no ${id} window`);
   }
 
-  it('an entry that requires a flag is never rolled until the flag is set; the shipped table has none and is unchanged', () => {
-    expect([...shipped.randomEncounters.encounters.values()].every((e) => e.requires === null)).toBe(true);
+  it('an entry that requires a flag is never rolled until the flag is set; the shipped table holds one, the licence checkpoint', () => {
+    // Shipped (M8-CAMPAIGN T6b): only the Coalition checkpoint waits on a flag, the licence ending.
+    expect([...shipped.randomEncounters.encounters.values()].filter((e) => e.requires !== null).map((e) => [e.id, e.requires])).toEqual([['encounter.random.coalition-checkpoint', 'ending.license']]);
     const plain = pilotAt({});
     expect(entriesFor(content, shale, plain).map((e) => e.id)).not.toContain(MACHINE);
     for (let k = 1; k < 400; k++) expect([MACHINE, CHECKPOINT]).not.toContain(entryFor(content, plain, k, shale)?.id);
@@ -220,8 +222,9 @@ describe('contract template requires', () => {
     for (const sec of raw.sectors.sectors) for (const st of sec.stations) if (st.id === STATION) st.contracts!.templates = [TEMPLATE];
   });
 
-  it('a template that requires a flag makes no offers until it is set; shipped templates require nothing', () => {
-    expect([...shipped.contractTemplates.values()].every((t) => t.requires === null)).toBe(true);
+  it('a template that requires a flag makes no offers until it is set; shipped ones wait only on the seal ending', () => {
+    // Shipped (M8-CAMPAIGN T6b): Gatewatch's research and Farwatch's Heart survey, after the seal ending.
+    expect([...shipped.contractTemplates.values()].filter((t) => t.requires !== null).map((t) => [t.id, t.requires])).toEqual([['contract.template.gatewatch-research', 'ending.seal'], ['contract.template.farwatch-heart-survey', 'ending.seal']]);
     expect(content.contractTemplates.get(TEMPLATE)!.requires).toBe('test.charter');
     const docked = (flags: Record<string, true>): GameState => {
       let s = openWorld(createNewGame(content));
@@ -254,8 +257,10 @@ const withColony = (s: GameState, defs: readonly string[]): GameState => {
 describe('building commandPoints and travelPerk', () => {
   const content = variant(withBuildings);
 
-  it('load with defaults of 0 and false; every shipped building has neither; out-of-range values are refused', () => {
-    expect([...shipped.buildings.values()].every((b) => b.commandPoints === 0 && b.travelPerk === false)).toBe(true);
+  it('load with defaults of 0 and false; the gate relay is the one shipped travel perk; out-of-range values are refused', () => {
+    // M8-CAMPAIGN T6b authored the relay's perk; the command centre's points are chapter 7's (T6a).
+    expect([...shipped.buildings.values()].filter((b) => b.travelPerk).map((b) => b.id)).toEqual(['building.industry.gate-relay']);
+    expect([...shipped.buildings.values()].every((b) => b.commandPoints === 0)).toBe(true);
     expect(content.buildings.get(CENTER)).toMatchObject({ commandPoints: 4, travelPerk: false });
     expect(content.buildings.get(RELAY)).toMatchObject({ commandPoints: 0, travelPerk: true });
     expect(refused((raw) => { withBuildings(raw); raw.buildings.buildings.at(-2)!['commandPoints'] = 13; })).not.toBe('loaded');
