@@ -1,5 +1,5 @@
 {
-  "note": "Speaking-portrait frames (ticket M7-WORLD-SPEAK-01): hand edits of the cleaned PixelLab portraits, applied by `node tools/art/talk-frames.ts` (writes art/pixellab/clean/<id>.png; `--check` compares). No generator is called. Each frame is its base portrait (the id without `.talkN`) with these edits in order: `runs` [y, x0, x1] and `px` [x, y] paint one colour, which must already be in the base image; `move` [x0, y0, x1, y1] shifts that rectangle's opaque pixels `by` [dx, dy], and the pixels it leaves are kept, cleared (`vacate: \"clear\"`) or painted (`vacate`: a colour of the base image). Coordinates are portrait pixels (96x112, top-left origin). Mara Venn: a human mouth opening; Brrk-of-Seven: Klykk mouthparts (mandibles part, the mouth plate drops), no human mouth; PIP: the speaker grille lighting in a waveform. M7-WORLD-SPEAK-02 adds the next five: Captain Kade, Ivo Serrat and Dr. Lian Quill a human mouth opening (the lower lip drops; Ivo opens under his upper lip so the mouth never merges with the moustache; Quill's already-open faces close a pixel then open a pixel); Sorrel Vane (Nimbri) a beak that opens at the gape, the lower mandible pivoting at the hinge; Tikk-of-Two (Klykk) mandibles and mouth plate like Brrk, no human mouth. Candidate art until the owner approves it.",
+  "note": "Speaking-portrait frames (ticket M7-WORLD-SPEAK-01): hand edits of the cleaned PixelLab portraits, applied by `node tools/art/talk-frames.ts` (writes art/pixellab/clean/<id>.png; `--check` compares). No generator is called. Each frame is its base portrait (the id without `.talkN`) with these edits in order: `runs` [y, x0, x1] and `px` [x, y] paint one colour, which must already be in the base image; `move` [x0, y0, x1, y1] shifts that rectangle's opaque pixels `by` [dx, dy], and the pixels it leaves are kept, cleared (`vacate: \"clear\"`) or painted (`vacate`: a colour of the base image). Coordinates are portrait pixels (96x112, top-left origin). Mara Venn: a human mouth opening; Brrk-of-Seven: Klykk mouthparts (mandibles part, the mouth plate drops), no human mouth; PIP: the speaker grille lighting in a waveform. M7-WORLD-SPEAK-02 adds the next five: Captain Kade, Ivo Serrat and Dr. Lian Quill a human mouth opening (the lower lip drops; Ivo opens under his upper lip so the mouth never merges with the moustache; Quill's already-open faces close a pixel then open a pixel); Sorrel Vane (Nimbri) a beak that opens at the gape, the lower mandible pivoting at the hinge; Tikk-of-Two (Klykk) mandibles and mouth plate like Brrk, no human mouth. M7-WORLD-SPEAK-03 adds every other speaker with voice clips: Dory Kask, Director Sable Rook, Inspector Ilse Varga, Oriel Banda and Pell Achterberg a human mouth (the lower lip and jaw drop; on talk2 more in the middle than at the corners; faces drawn open close a pixel then open a pixel); Vess Nine (Varkuun) the long jaw parting at the snout, a wedge tapering to the hinge; Zekk-of-Nine (Klykk) the gold mandible tips dropping and spreading; Rill (Nimbri) the lower mandible of the beak dropping along the mouth line, more at the front; Auntie Ool, Nim and Tave their drawn mouths opening; Tuesday (Thrum, two faces of one colony) the cook's mouth on cooking lines, the detective's on sleuthing lines, both on neutral (\"we\"); Ink-in-a-Cup (Pelagi, no visible mouth) the arm web over the hidden mouth flushing into a crease, as Pelagi speak in colour; Prism-Under-Rain (Quor) the light in the crystal mouth swelling and the slit opening, as Quor speak by resonance. Lips and jaws that drop as a block use `move`; where the moved part follows a curved line (Rill's beak, Zekk's mandibles, Nim's and Tuesday's mouths) the frame is written out as the `runs` of pixels it changes. Candidate art until the owner approves it.",
   "frames": [
     {
       "id": "portrait.human.mara.neutral.talk1",
@@ -484,6 +484,803 @@
         {"move": [68, 52, 75, 58], "by": [1, 0], "vacate": "#030005"},
         {"move": [69, 55, 76, 58], "by": [1, 0], "vacate": "#030005"},
         {"move": [63, 49, 67, 52], "by": [0, -1], "vacate": "#030005"}
+      ]
+    },
+    {
+      "id": "portrait.human.dory.neutral.talk1",
+      "what": "jaw drops a pixel: a dark row shows under the teeth and the lower lip sits one lower",
+      "ops": [
+        {"colour": "#411714", "runs": [[59, 58, 61]]},
+        {"colour": "#984122", "runs": [[60, 58, 61]]},
+        {"colour": "#F08D40", "px": [[61, 61]]}
+      ]
+    },
+    {
+      "id": "portrait.human.dory.neutral.talk2",
+      "what": "mouth open: two dark rows under the teeth, the lower lip two pixels lower, its lit edge stretched away",
+      "ops": [
+        {"colour": "#0E0911", "runs": [[59, 57, 62]]},
+        {"colour": "#411714", "runs": [[60, 58, 61]]},
+        {"colour": "#984122", "runs": [[61, 58, 61]]}
+      ]
+    },
+    {
+      "id": "portrait.human.dory.relieved.talk1",
+      "what": "smile opens a pixel: dark under the teeth, the lower lip one lower",
+      "ops": [
+        {"colour": "#411714", "runs": [[60, 57, 61]]},
+        {"colour": "#6F2818", "runs": [[61, 57, 60]]},
+        {"colour": "#7B4A3C", "px": [[61, 61]]}
+      ]
+    },
+    {
+      "id": "portrait.human.dory.relieved.talk2",
+      "what": "smile open: two dark rows under the teeth, the lower lip two lower",
+      "ops": [
+        {"colour": "#221014", "runs": [[59, 56, 62]]},
+        {"colour": "#411714", "runs": [[60, 56, 61], [61, 57, 61]]},
+        {"colour": "#6F2818", "runs": [[62, 57, 60]]}
+      ]
+    },
+    {
+      "id": "portrait.human.dory.wry.talk1",
+      "what": "the closed lips part: a sliver of dark mouth under the lip line",
+      "ops": [
+        {"colour": "#411714", "runs": [[59, 58, 62]]}
+      ]
+    },
+    {
+      "id": "portrait.human.dory.wry.talk2",
+      "what": "lips apart: two rows of dark mouth, the lower lip lower",
+      "ops": [
+        {"colour": "#221014", "runs": [[59, 57, 62]]},
+        {"colour": "#411714", "runs": [[60, 58, 62]]},
+        {"colour": "#986351", "runs": [[61, 58, 61]]}
+      ]
+    },
+    {
+      "id": "portrait.varkuun.vess.neutral.talk1",
+      "what": "the jaw parts at the front: the mouth line doubles toward the snout, tapering to the hinge",
+      "ops": [
+        {"colour": "#010106", "runs": [[51, 63, 73]]},
+        {"colour": "#2E323B", "runs": [[51, 59, 62]]}
+      ]
+    },
+    {
+      "id": "portrait.varkuun.vess.neutral.talk2",
+      "what": "jaw open at the front: a dark gape with the throat colour in it, the jaw's lit edge one row lower",
+      "ops": [
+        {"colour": "#010106", "runs": [[51, 57, 73], [52, 71, 73]]},
+        {"colour": "#2E323B", "runs": [[52, 61, 65]]},
+        {"colour": "#40231F", "runs": [[52, 66, 70]]},
+        {"colour": "#93A1A0", "runs": [[53, 65, 71]]}
+      ]
+    },
+    {
+      "id": "portrait.varkuun.vess.pleased.talk1",
+      "what": "the jaw parts at the front: the mouth line doubles toward the snout, tapering to the hinge",
+      "ops": [
+        {"colour": "#010106", "runs": [[51, 63, 70]]},
+        {"colour": "#2E323B", "runs": [[51, 59, 62]]}
+      ]
+    },
+    {
+      "id": "portrait.varkuun.vess.pleased.talk2",
+      "what": "jaw open at the front: a dark gape with the throat colour in it, the jaw's lit edge one row lower",
+      "ops": [
+        {"colour": "#010106", "runs": [[51, 57, 70], [52, 68, 70]]},
+        {"colour": "#2E323B", "runs": [[52, 61, 65]]},
+        {"colour": "#40231F", "runs": [[52, 66, 67]]},
+        {"colour": "#93A1A0", "runs": [[53, 65, 68]]}
+      ]
+    },
+    {
+      "id": "portrait.varkuun.vess.fond.talk1",
+      "what": "the jaw parts at the front: the mouth line doubles toward the snout, tapering to the hinge",
+      "ops": [
+        {"colour": "#010106", "runs": [[51, 63, 72]]},
+        {"colour": "#2E323B", "runs": [[51, 59, 62]]}
+      ]
+    },
+    {
+      "id": "portrait.varkuun.vess.fond.talk2",
+      "what": "jaw open at the front: a dark gape with the throat colour in it, the jaw's lit edge one row lower",
+      "ops": [
+        {"colour": "#010106", "runs": [[51, 57, 72], [52, 70, 72]]},
+        {"colour": "#2E323B", "runs": [[52, 61, 65]]},
+        {"colour": "#40231F", "runs": [[52, 66, 69]]},
+        {"colour": "#93A1A0", "runs": [[53, 65, 70]]}
+      ]
+    },
+    {
+      "id": "portrait.human.rook.neutral.talk1",
+      "what": "the lower lip drops a pixel and a dark sliver of mouth opens under the lip line",
+      "ops": [
+        {"move": [54, 58, 63, 60], "by": [0, 1], "vacate": "#3C1D1A"}
+      ]
+    },
+    {
+      "id": "portrait.human.rook.neutral.talk2",
+      "what": "mouth open: the lower lip two pixels lower over two rows of mouth, darkest at the top",
+      "ops": [
+        {"move": [54, 58, 63, 60], "by": [0, 2], "vacate": "#3C1D1A"},
+        {"colour": "#170B07", "runs": [[58, 56, 61]]}
+      ]
+    },
+    {
+      "id": "portrait.human.rook.pleased.talk1",
+      "what": "the lower lip drops a pixel and a dark sliver of mouth opens under the lip line",
+      "ops": [
+        {"move": [54, 58, 64, 60], "by": [0, 1], "vacate": "#3C1D1A"}
+      ]
+    },
+    {
+      "id": "portrait.human.rook.pleased.talk2",
+      "what": "mouth open: the lower lip two pixels lower over two rows of mouth, darkest at the top",
+      "ops": [
+        {"move": [54, 58, 64, 60], "by": [0, 2], "vacate": "#3C1D1A"},
+        {"colour": "#170B07", "runs": [[58, 56, 62]]}
+      ]
+    },
+    {
+      "id": "portrait.human.rook.cold.talk1",
+      "what": "the lower lip drops a pixel and a dark sliver of mouth opens under the lip line",
+      "ops": [
+        {"move": [56, 57, 63, 60], "by": [0, 1], "vacate": "#3C1D1A"}
+      ]
+    },
+    {
+      "id": "portrait.human.rook.cold.talk2",
+      "what": "mouth open: the lower lip two pixels lower over two rows of mouth, darkest at the top",
+      "ops": [
+        {"move": [56, 57, 63, 60], "by": [0, 2], "vacate": "#3C1D1A"},
+        {"colour": "#170B07", "runs": [[57, 58, 61]]}
+      ]
+    },
+    {
+      "id": "portrait.human.rook.wry.talk1",
+      "what": "the lower lip drops a pixel and a dark sliver of mouth opens under the lip line",
+      "ops": [
+        {"move": [54, 58, 63, 60], "by": [0, 1], "vacate": "#3C1D1A"}
+      ]
+    },
+    {
+      "id": "portrait.human.rook.wry.talk2",
+      "what": "mouth open: the lower lip two pixels lower over two rows of mouth, darkest at the top",
+      "ops": [
+        {"move": [54, 58, 63, 60], "by": [0, 2], "vacate": "#3C1D1A"},
+        {"colour": "#170B07", "runs": [[58, 56, 61]]}
+      ]
+    },
+    {
+      "id": "portrait.human.varga.neutral.talk1",
+      "what": "the lower lip drops a pixel and a dark sliver of mouth opens under the lip line",
+      "ops": [
+        {"move": [55, 58, 63, 60], "by": [0, 1], "vacate": "#3E1815"}
+      ]
+    },
+    {
+      "id": "portrait.human.varga.neutral.talk2",
+      "what": "mouth open: the lower lip two pixels lower over two rows of mouth, the lower row lit a little",
+      "ops": [
+        {"move": [55, 58, 63, 60], "by": [0, 2], "vacate": "#3E1815"},
+        {"colour": "#6B403A", "runs": [[59, 57, 61]]}
+      ]
+    },
+    {
+      "id": "portrait.human.varga.stern.talk1",
+      "what": "the lower lip drops a pixel and a dark sliver of mouth opens under the lip line",
+      "ops": [
+        {"move": [54, 58, 63, 60], "by": [0, 1], "vacate": "#3E1815"}
+      ]
+    },
+    {
+      "id": "portrait.human.varga.stern.talk2",
+      "what": "mouth open: the lower lip two pixels lower over two rows of mouth, the lower row lit a little",
+      "ops": [
+        {"move": [54, 58, 63, 60], "by": [0, 2], "vacate": "#3E1815"},
+        {"colour": "#6B403A", "runs": [[59, 56, 61]]}
+      ]
+    },
+    {
+      "id": "portrait.human.varga.wry.talk1",
+      "what": "the lower lip drops a pixel and a dark sliver of mouth opens under the lip line",
+      "ops": [
+        {"move": [54, 58, 63, 60], "by": [0, 1], "vacate": "#3E1815"}
+      ]
+    },
+    {
+      "id": "portrait.human.varga.wry.talk2",
+      "what": "mouth open: the lower lip two pixels lower over two rows of mouth, the lower row lit a little",
+      "ops": [
+        {"move": [54, 58, 63, 60], "by": [0, 2], "vacate": "#3E1815"},
+        {"colour": "#6B403A", "runs": [[59, 56, 61]]}
+      ]
+    },
+    {
+      "id": "portrait.human.banda.neutral.talk1",
+      "what": "the lower lip drops a pixel under the moustache and the dark of the mouth grows a row",
+      "ops": [
+        {"move": [56, 57, 67, 58], "by": [0, 1], "vacate": "#211319"}
+      ]
+    },
+    {
+      "id": "portrait.human.banda.neutral.talk2",
+      "what": "mouth open: the lower lip one lower at the corners and two in the middle, so the mouth opens round of mouth under the moustache",
+      "ops": [
+        {"move": [56, 57, 67, 58], "by": [0, 1], "vacate": "#211319"},
+        {"move": [58, 58, 65, 59], "by": [0, 1], "vacate": "#211319"}
+      ]
+    },
+    {
+      "id": "portrait.human.banda.worried.talk1",
+      "what": "the open, worried mouth closes a pixel: the lower lip rises over the dark row under the teeth",
+      "ops": [
+        {"move": [55, 58, 66, 60], "by": [0, -1], "vacate": "#6F422F"}
+      ]
+    },
+    {
+      "id": "portrait.human.banda.worried.talk2",
+      "what": "the worried mouth opens a pixel more: the lower lip drops and the dark under the teeth deepens",
+      "ops": [
+        {"move": [55, 59, 66, 60], "by": [0, 1], "vacate": "#462620"},
+        {"colour": "#0F0209", "runs": [[58, 57, 63]]}
+      ]
+    },
+    {
+      "id": "portrait.human.banda.pleased.talk1",
+      "what": "the lower lip drops a pixel under the moustache and the dark of the mouth grows a row",
+      "ops": [
+        {"move": [56, 57, 67, 58], "by": [0, 1], "vacate": "#211319"}
+      ]
+    },
+    {
+      "id": "portrait.human.banda.pleased.talk2",
+      "what": "mouth open: the lower lip one lower at the corners and two in the middle, so the mouth opens round of mouth under the moustache",
+      "ops": [
+        {"move": [56, 57, 67, 58], "by": [0, 1], "vacate": "#211319"},
+        {"move": [58, 58, 65, 59], "by": [0, 1], "vacate": "#211319"}
+      ]
+    },
+    {
+      "id": "portrait.human.achterberg.neutral.talk1",
+      "what": "the lower lip drops a pixel and a dark sliver of mouth opens under the lip line",
+      "ops": [
+        {"move": [54, 60, 64, 62], "by": [0, 1], "vacate": "#481F17"}
+      ]
+    },
+    {
+      "id": "portrait.human.achterberg.neutral.talk2",
+      "what": "mouth open: the lower lip one lower at the corners and two in the middle, dark inside",
+      "ops": [
+        {"move": [54, 60, 64, 62], "by": [0, 1], "vacate": "#481F17"},
+        {"move": [56, 61, 62, 63], "by": [0, 1], "vacate": "#481F17"}
+      ]
+    },
+    {
+      "id": "portrait.human.achterberg.eager.talk1",
+      "what": "the wide grin closes a pixel: the lower teeth and lip rise over the tongue",
+      "ops": [
+        {"move": [55, 63, 63, 64], "by": [0, -1], "vacate": "#ECAD91"}
+      ]
+    },
+    {
+      "id": "portrait.human.achterberg.eager.talk2",
+      "what": "the wide grin opens a pixel more: the lower teeth and lip drop and more tongue shows",
+      "ops": [
+        {"move": [55, 63, 63, 64], "by": [0, 1], "vacate": "#86463E"}
+      ]
+    },
+    {
+      "id": "portrait.human.achterberg.sheepish.talk1",
+      "what": "the clenched teeth part: the lower teeth and lip drop a pixel over a dark row",
+      "ops": [
+        {"move": [53, 60, 64, 61], "by": [0, 1], "vacate": "#481F17"}
+      ]
+    },
+    {
+      "id": "portrait.human.achterberg.sheepish.talk2",
+      "what": "teeth apart: the lower teeth and lip one lower at the corners and two in the middle",
+      "ops": [
+        {"move": [53, 60, 64, 61], "by": [0, 1], "vacate": "#481F17"},
+        {"move": [55, 61, 62, 62], "by": [0, 1], "vacate": "#481F17"}
+      ]
+    },
+    {
+      "id": "portrait.klykk.zekk.neutral.talk1",
+      "what": "mandibles part: both gold mandible tips drop a pixel under the mouth plate, dark between",
+      "ops": [
+        {"move": [49, 51, 57, 52], "by": [0, 1], "vacate": "#08060C"},
+        {"move": [60, 50, 67, 51], "by": [0, 1], "vacate": "#08060C"}
+      ]
+    },
+    {
+      "id": "portrait.klykk.zekk.neutral.talk2",
+      "what": "mandibles open: the tips drop a pixel and spread a pixel apart, the mouth dark between them",
+      "ops": [
+        {"move": [49, 51, 57, 52], "by": [-1, 1], "vacate": "#08060C"},
+        {"move": [60, 50, 67, 51], "by": [1, 1], "vacate": "#08060C"}
+      ]
+    },
+    {
+      "id": "portrait.klykk.zekk.pleased.talk1",
+      "what": "mandibles part: the two gold mandibles each swing a pixel out from the mouth",
+      "ops": [
+        {"colour": "#08060C", "px": [[52, 50], [52, 51], [52, 52], [52, 53]]},
+        {"colour": "#7B5F46", "px": [[51, 50], [51, 51], [51, 52]]},
+        {"colour": "#D4BB92", "px": [[51, 53]]},
+        {"colour": "#08060C", "px": [[63, 50], [63, 51], [64, 52], [64, 53]]},
+        {"colour": "#7B5F46", "px": [[64, 50], [64, 51], [65, 51], [65, 52], [65, 53]]}
+      ]
+    },
+    {
+      "id": "portrait.klykk.zekk.pleased.talk2",
+      "what": "mandibles open: out a pixel and down a pixel, the purple of the mouth showing between",
+      "ops": [
+        {"colour": "#08060C", "px": [[52, 50], [52, 51], [52, 52], [52, 53]]},
+        {"colour": "#7B5F46", "px": [[51, 51], [51, 52], [51, 53]]},
+        {"colour": "#D4BB92", "px": [[51, 54]]},
+        {"colour": "#08060C", "px": [[63, 50], [63, 51], [64, 53]]},
+        {"colour": "#7B5F46", "px": [[64, 51], [64, 52], [65, 52], [65, 53], [65, 54]]},
+        {"colour": "#432738", "runs": [[53, 53, 56]]}
+      ]
+    },
+    {
+      "id": "portrait.klykk.zekk.solemn.talk1",
+      "what": "the folded mandible tips drop a pixel, the mouth dark above them",
+      "ops": [
+        {"colour": "#08060C", "px": [[55, 50], [51, 51], [56, 51]]},
+        {"colour": "#553C33", "px": [[55, 51], [55, 52], [56, 52], [51, 54]]},
+        {"colour": "#7B5F46", "px": [[51, 52], [51, 53]]},
+        {"colour": "#08060C", "px": [[62, 50], [64, 50], [63, 51], [65, 51]]},
+        {"colour": "#553C33", "px": [[62, 51], [64, 51], [63, 52]]},
+        {"colour": "#341A2E", "px": [[65, 52]]}
+      ]
+    },
+    {
+      "id": "portrait.klykk.zekk.solemn.talk2",
+      "what": "the mandible tips drop and spread a pixel, the mouth dark between them",
+      "ops": [
+        {"colour": "#08060C", "px": [[55, 50], [51, 51], [55, 51], [56, 51], [51, 52], [51, 53]]},
+        {"colour": "#553C33", "px": [[54, 51], [54, 52], [55, 52], [50, 54]]},
+        {"colour": "#7B5F46", "px": [[50, 52], [50, 53]]},
+        {"colour": "#08060C", "px": [[62, 50], [64, 50]]},
+        {"colour": "#553C33", "px": [[63, 51], [65, 51], [64, 52]]},
+        {"colour": "#341A2E", "px": [[66, 52]]}
+      ]
+    },
+    {
+      "id": "portrait.ool.auntie.neutral.talk1",
+      "what": "the smile parts: a dark crescent of mouth opens under the smile line",
+      "ops": [
+        {"colour": "#4A364B", "runs": [[56, 60, 62]]},
+        {"colour": "#604862", "px": [[59, 56], [63, 56]]}
+      ]
+    },
+    {
+      "id": "portrait.ool.auntie.neutral.talk2",
+      "what": "smile open: two rows of mouth under the smile line, the lip's shade a row lower",
+      "ops": [
+        {"colour": "#4A364B", "runs": [[56, 58, 64]]},
+        {"colour": "#604862", "runs": [[57, 59, 63]]},
+        {"colour": "#BB9EBC", "runs": [[58, 59, 63]]}
+      ]
+    },
+    {
+      "id": "portrait.ool.auntie.pleased.talk1",
+      "what": "the wide smile parts: a dark crescent of mouth opens under it",
+      "ops": [
+        {"colour": "#4A364B", "runs": [[55, 58, 62]]},
+        {"colour": "#604862", "px": [[57, 55], [63, 55]]}
+      ]
+    },
+    {
+      "id": "portrait.ool.auntie.pleased.talk2",
+      "what": "wide smile open: two rows of mouth under the smile line, the lip's shade a row lower",
+      "ops": [
+        {"colour": "#4A364B", "runs": [[55, 56, 64]]},
+        {"colour": "#604862", "runs": [[56, 57, 63]]},
+        {"colour": "#C7A8C2", "runs": [[57, 57, 63]]},
+        {"colour": "#BB9EBC", "runs": [[58, 58, 62]]}
+      ]
+    },
+    {
+      "id": "portrait.ool.auntie.concerned.talk1",
+      "what": "the worried frown parts: a row of mouth opens under it",
+      "ops": [
+        {"colour": "#604862", "runs": [[56, 59, 62]]},
+        {"colour": "#8F7594", "px": [[58, 56], [63, 56]]}
+      ]
+    },
+    {
+      "id": "portrait.ool.auntie.concerned.talk2",
+      "what": "the frown open: two rows of mouth under it, the lip's shade a row lower",
+      "ops": [
+        {"colour": "#604862", "runs": [[56, 57, 64]]},
+        {"colour": "#8F7594", "runs": [[57, 58, 63]]},
+        {"colour": "#DCC2D3", "runs": [[58, 59, 63]]},
+        {"colour": "#BB9EBC", "runs": [[59, 59, 63]]}
+      ]
+    },
+    {
+      "id": "portrait.nimbri.rill.neutral.talk1",
+      "what": "beak parts: the lower mandible drops a pixel in front of the hinge and a dark gape opens along the line",
+      "ops": [
+        {"colour": "#2D0C19", "runs": [[58, 57, 59], [59, 60, 61], [60, 62, 63], [61, 64, 64], [62, 65, 66], [63, 67, 67], [64, 58, 58]]},
+        {"colour": "#996E65", "runs": [[60, 57, 59], [61, 60, 61], [63, 58, 58]]},
+        {"colour": "#603A37", "runs": [[61, 57, 58], [61, 63, 63], [63, 63, 63]]},
+        {"colour": "#785551", "runs": [[61, 59, 59], [62, 62, 63], [63, 64, 64], [64, 65, 67]]},
+        {"colour": "#5A1822", "runs": [[62, 57, 57]]},
+        {"colour": "#341B26", "runs": [[62, 58, 61]]},
+        {"colour": "#A08584", "runs": [[63, 59, 59]]},
+        {"colour": "#1C0715", "runs": [[63, 60, 62], [64, 59, 59], [64, 63, 64]]},
+        {"colour": "#B57161", "runs": [[64, 57, 57]]}
+      ]
+    },
+    {
+      "id": "portrait.nimbri.rill.neutral.talk2",
+      "what": "beak open: the lower mandible drops more at the front than at the hinge, the warm mouth showing",
+      "ops": [
+        {"colour": "#2D0C19", "runs": [[58, 57, 59], [59, 60, 61], [60, 62, 63], [61, 64, 64], [62, 65, 66], [63, 67, 67], [64, 58, 58]]},
+        {"colour": "#996E65", "runs": [[60, 57, 59], [61, 60, 61], [62, 61, 61], [63, 58, 58]]},
+        {"colour": "#5A1822", "runs": [[60, 61, 61], [61, 62, 63], [62, 57, 57], [62, 64, 64], [63, 65, 66], [64, 67, 67]]},
+        {"colour": "#603A37", "runs": [[61, 57, 58], [64, 63, 63]]},
+        {"colour": "#785551", "runs": [[61, 59, 59], [62, 62, 62], [63, 62, 64], [64, 64, 66], [65, 65, 67]]},
+        {"colour": "#341B26", "runs": [[62, 58, 60], [63, 61, 61]]},
+        {"colour": "#A08584", "runs": [[63, 59, 59]]},
+        {"colour": "#1C0715", "runs": [[63, 60, 60], [64, 59, 59], [64, 61, 62], [65, 63, 64]]},
+        {"colour": "#B57161", "runs": [[64, 57, 57]]}
+      ]
+    },
+    {
+      "id": "portrait.nimbri.rill.singing.talk1",
+      "what": "the open beak opens a pixel more at the front: the lower mandible's tip drops",
+      "ops": [
+        {"colour": "#782C36", "runs": [[59, 59, 63], [61, 64, 64], [62, 58, 58], [63, 59, 60], [64, 65, 65]]},
+        {"colour": "#2D0C19", "runs": [[60, 59, 59], [61, 60, 60], [61, 63, 63], [63, 58, 58], [63, 61, 61], [64, 64, 64], [65, 59, 60], [66, 61, 63], [67, 58, 59], [68, 61, 61], [68, 65, 65]]},
+        {"colour": "#1C0715", "runs": [[60, 63, 63], [64, 58, 59]]},
+        {"colour": "#785551", "runs": [[61, 62, 62]]},
+        {"colour": "#996E65", "runs": [[63, 63, 63], [66, 58, 59], [67, 60, 60], [67, 64, 64]]},
+        {"colour": "#341B26", "runs": [[64, 61, 61], [68, 60, 60]]},
+        {"colour": "#A08584", "runs": [[64, 63, 63], [67, 61, 61], [68, 62, 62]]},
+        {"colour": "#421F16", "runs": [[67, 62, 63]]},
+        {"colour": "#1A0F28", "runs": [[68, 59, 59]]},
+        {"colour": "#C49582", "runs": [[68, 63, 64]]}
+      ]
+    },
+    {
+      "id": "portrait.nimbri.rill.singing.talk2",
+      "what": "the beak at its widest: the lower mandible drops a pixel from the hinge and the tip a pixel more",
+      "ops": [
+        {"colour": "#782C36", "runs": [[59, 51, 53], [59, 55, 55], [59, 59, 63], [60, 54, 54], [60, 62, 62], [61, 50, 50], [61, 55, 55], [61, 64, 64], [62, 56, 56], [62, 58, 58], [62, 63, 63], [63, 57, 57], [63, 59, 60], [64, 65, 65]]},
+        {"colour": "#996E65", "runs": [[60, 51, 51], [61, 52, 52], [62, 53, 53], [63, 54, 54], [63, 63, 63], [64, 55, 55], [64, 63, 63], [66, 58, 59], [67, 60, 60], [67, 64, 64]]},
+        {"colour": "#C49582", "runs": [[60, 53, 53], [61, 54, 54], [62, 50, 50], [62, 55, 55], [63, 56, 56], [64, 51, 52], [64, 57, 57], [68, 63, 64]]},
+        {"colour": "#5A1822", "runs": [[60, 55, 55], [62, 51, 51], [63, 52, 52], [64, 53, 53]]},
+        {"colour": "#2D0C19", "runs": [[60, 59, 59], [61, 60, 60], [61, 63, 63], [63, 58, 58], [63, 61, 61], [64, 64, 64], [65, 59, 60], [66, 61, 63], [67, 58, 59], [68, 61, 61], [68, 65, 65]]},
+        {"colour": "#1C0715", "runs": [[60, 63, 63], [64, 58, 59]]},
+        {"colour": "#785551", "runs": [[61, 62, 62], [62, 62, 62], [63, 53, 53], [64, 54, 54]]},
+        {"colour": "#341B26", "runs": [[64, 61, 61], [68, 60, 60]]},
+        {"colour": "#A08584", "runs": [[65, 63, 63], [67, 61, 61], [68, 62, 62]]},
+        {"colour": "#421F16", "runs": [[67, 62, 63]]},
+        {"colour": "#1A0F28", "runs": [[68, 59, 59]]}
+      ]
+    },
+    {
+      "id": "portrait.nimbri.rill.unimpressed.talk1",
+      "what": "beak parts: the lower mandible drops a pixel in front of the hinge and a dark gape opens along the line",
+      "ops": [
+        {"colour": "#2D0C19", "runs": [[58, 55, 59], [59, 60, 61], [60, 62, 64], [61, 65, 65], [63, 57, 57], [63, 60, 64], [64, 58, 58]]},
+        {"colour": "#996E65", "runs": [[59, 55, 55], [60, 56, 59], [61, 60, 63], [62, 56, 56], [63, 58, 58], [64, 57, 57]]},
+        {"colour": "#603A37", "runs": [[59, 59, 59], [61, 55, 56], [62, 57, 57], [62, 61, 63]]},
+        {"colour": "#785551", "runs": [[61, 57, 59], [62, 64, 65], [63, 59, 59]]},
+        {"colour": "#421F16", "runs": [[62, 58, 59]]},
+        {"colour": "#341B26", "runs": [[62, 60, 60]]},
+        {"colour": "#1C0715", "runs": [[64, 59, 59]]}
+      ]
+    },
+    {
+      "id": "portrait.nimbri.rill.unimpressed.talk2",
+      "what": "beak open: the lower mandible drops more at the front than at the hinge, the warm mouth showing",
+      "ops": [
+        {"colour": "#2D0C19", "runs": [[58, 55, 59], [59, 60, 61], [60, 62, 64], [61, 65, 65], [63, 57, 57], [63, 60, 60], [64, 58, 58], [64, 61, 64]]},
+        {"colour": "#996E65", "runs": [[59, 55, 55], [60, 56, 59], [61, 60, 61], [62, 56, 56], [62, 61, 63], [63, 58, 58], [64, 57, 57]]},
+        {"colour": "#603A37", "runs": [[59, 59, 59], [61, 55, 56], [62, 57, 57], [63, 61, 63]]},
+        {"colour": "#5A1822", "runs": [[60, 61, 61], [61, 62, 64], [62, 65, 65]]},
+        {"colour": "#785551", "runs": [[61, 57, 59], [62, 64, 64], [63, 59, 59], [63, 64, 65]]},
+        {"colour": "#421F16", "runs": [[62, 58, 59]]},
+        {"colour": "#341B26", "runs": [[62, 60, 60]]},
+        {"colour": "#1C0715", "runs": [[64, 59, 59]]}
+      ]
+    },
+    {
+      "id": "portrait.eidu.nim.neutral.talk1",
+      "what": "the smile parts: a dark row of mouth under the smile line, its lit lower edge one row lower",
+      "ops": [
+        {"colour": "#020D0C", "runs": [[37, 61, 65]]},
+        {"colour": "#87DEAC", "runs": [[38, 61, 65]]}
+      ]
+    },
+    {
+      "id": "portrait.eidu.nim.neutral.talk2",
+      "what": "smile open: three dark rows of mouth, the lit lower edge two rows lower and narrower",
+      "ops": [
+        {"colour": "#02070E", "runs": [[36, 60, 66], [38, 61, 65]]},
+        {"colour": "#020D0C", "runs": [[37, 60, 66]]},
+        {"colour": "#87DEAC", "runs": [[39, 62, 64]]}
+      ]
+    },
+    {
+      "id": "portrait.eidu.nim.eager.talk1",
+      "what": "the open grin closes a pixel: the tongue and the mouth's lower edge rise a row",
+      "ops": [
+        {"colour": "#020D0C", "runs": [[37, 57, 57], [37, 66, 66], [38, 58, 58], [39, 65, 65], [40, 60, 64]]},
+        {"colour": "#574531", "runs": [[37, 58, 58], [38, 64, 64]]},
+        {"colour": "#9C845F", "runs": [[37, 59, 62], [38, 63, 63]]},
+        {"colour": "#4F9680", "runs": [[38, 57, 57], [39, 58, 58], [39, 66, 66], [40, 59, 59], [40, 65, 65], [41, 64, 64]]},
+        {"colour": "#42B586", "runs": [[39, 57, 57], [41, 60, 62]]},
+        {"colour": "#0B0404", "runs": [[39, 59, 59]]},
+        {"colour": "#2B9773", "runs": [[40, 57, 58]]},
+        {"colour": "#0C605E", "runs": [[40, 66, 66], [41, 57, 58], [41, 65, 65], [42, 59, 64], [42, 66, 66]]},
+        {"colour": "#17816D", "runs": [[41, 59, 59]]},
+        {"colour": "#6DBF9E", "runs": [[41, 63, 63]]},
+        {"colour": "#09282C", "runs": [[41, 66, 66]]}
+      ]
+    },
+    {
+      "id": "portrait.eidu.nim.eager.talk2",
+      "what": "the open grin opens a pixel more: the mouth's lower edge drops a row and more tongue shows",
+      "ops": [
+        {"colour": "#9C845F", "runs": [[39, 57, 58], [39, 64, 66], [40, 59, 59], [41, 60, 63]]},
+        {"colour": "#4F9680", "runs": [[40, 57, 57], [41, 58, 58], [41, 66, 66], [42, 59, 59], [42, 65, 65], [43, 64, 64]]},
+        {"colour": "#020D0C", "runs": [[40, 58, 58], [40, 66, 66], [41, 65, 65], [42, 60, 64]]},
+        {"colour": "#0B0404", "runs": [[40, 65, 65], [41, 59, 59]]},
+        {"colour": "#42B586", "runs": [[41, 57, 57], [43, 60, 62]]},
+        {"colour": "#574531", "runs": [[41, 64, 64]]},
+        {"colour": "#2B9773", "runs": [[42, 57, 58]]},
+        {"colour": "#0C605E", "runs": [[42, 66, 66], [43, 57, 57], [43, 65, 65]]},
+        {"colour": "#17816D", "runs": [[43, 59, 59]]},
+        {"colour": "#6DBF9E", "runs": [[43, 63, 63]]},
+        {"colour": "#09282C", "runs": [[43, 66, 66]]}
+      ]
+    },
+    {
+      "id": "portrait.eidu.nim.wistful.talk1",
+      "what": "the small wistful mouth parts: a dark sliver under it",
+      "ops": [
+        {"colour": "#020D0C", "runs": [[37, 60, 63]]}
+      ]
+    },
+    {
+      "id": "portrait.eidu.nim.wistful.talk2",
+      "what": "the wistful mouth open a little more: two dark rows, its lit lower edge under them",
+      "ops": [
+        {"colour": "#020D0C", "runs": [[37, 59, 64]]},
+        {"colour": "#02070E", "runs": [[38, 60, 63]]},
+        {"colour": "#6DBF9E", "runs": [[39, 61, 63]]}
+      ]
+    },
+    {
+      "id": "portrait.eidu.tave.neutral.talk1",
+      "what": "the mouth parts: a dark row under the mouth line, its lit lower edge one row lower",
+      "ops": [
+        {"colour": "#02031A", "runs": [[38, 60, 62]]},
+        {"colour": "#6F77C0", "runs": [[39, 60, 62]]}
+      ]
+    },
+    {
+      "id": "portrait.eidu.tave.neutral.talk2",
+      "what": "mouth open: three dark rows, the lit lower edge two rows lower",
+      "ops": [
+        {"colour": "#02031A", "runs": [[38, 59, 62]]},
+        {"colour": "#201D49", "runs": [[39, 60, 62]]},
+        {"colour": "#6F77C0", "runs": [[40, 60, 62]]}
+      ]
+    },
+    {
+      "id": "portrait.eidu.tave.sceptical.talk1",
+      "what": "the crooked mouth parts: a dark row under it, its lit lower edge one row lower",
+      "ops": [
+        {"colour": "#02031A", "runs": [[38, 60, 63]]},
+        {"colour": "#6F77C0", "runs": [[39, 61, 62]]}
+      ]
+    },
+    {
+      "id": "portrait.eidu.tave.sceptical.talk2",
+      "what": "the crooked mouth open: three dark rows, the lit lower edge two rows lower",
+      "ops": [
+        {"colour": "#02031A", "runs": [[38, 58, 63]]},
+        {"colour": "#201D49", "runs": [[39, 59, 63]]},
+        {"colour": "#6F77C0", "runs": [[40, 60, 62]]}
+      ]
+    },
+    {
+      "id": "portrait.eidu.tave.relieved.talk1",
+      "what": "the smile opens: the inside of the curve goes dark",
+      "ops": [
+        {"colour": "#201D49", "runs": [[37, 59, 62]]}
+      ]
+    },
+    {
+      "id": "portrait.eidu.tave.relieved.talk2",
+      "what": "smile open: dark inside the curve and a row under it, the lit lower edge below",
+      "ops": [
+        {"colour": "#02031A", "runs": [[37, 59, 62]]},
+        {"colour": "#201D49", "runs": [[39, 60, 62]]},
+        {"colour": "#6F77C0", "runs": [[40, 60, 61]]}
+      ]
+    },
+    {
+      "id": "portrait.thrum.tuesday.neutral.talk1",
+      "what": "both faces speak as one: the cook's smile and the detective's each part a row",
+      "ops": [
+        {"colour": "#371B2A", "runs": [[61, 71, 76]]},
+        {"colour": "#D8B298", "runs": [[62, 72, 72], [62, 75, 75], [63, 73, 74]]},
+        {"colour": "#C29A98", "runs": [[62, 73, 74]]},
+        {"colour": "#533440", "runs": [[68, 37, 44]]}
+      ]
+    },
+    {
+      "id": "portrait.thrum.tuesday.neutral.talk2",
+      "what": "both faces speak as one: the cook's smile and the detective's open, dark inside, lit lips lower",
+      "ops": [
+        {"colour": "#371B2A", "runs": [[61, 71, 71], [61, 76, 76], [62, 71, 76], [68, 36, 45]]},
+        {"colour": "#26111D", "runs": [[61, 72, 75]]},
+        {"colour": "#D8B298", "runs": [[63, 72, 72], [63, 75, 75], [64, 73, 74]]},
+        {"colour": "#533440", "runs": [[69, 38, 44]]}
+      ]
+    },
+    {
+      "id": "portrait.thrum.tuesday.cooking.talk1",
+      "what": "the cook talks: its open mouth closes a pixel, the lower edge rising over the tongue",
+      "ops": [
+        {"colour": "#9F7576", "runs": [[68, 36, 36], [69, 48, 48]]},
+        {"colour": "#371B2A", "runs": [[68, 37, 37]]},
+        {"colour": "#26111D", "runs": [[68, 38, 38], [69, 39, 39], [69, 47, 47], [70, 40, 46]]},
+        {"colour": "#714A53", "runs": [[68, 39, 39], [68, 47, 47]]},
+        {"colour": "#8C6166", "runs": [[68, 40, 40], [68, 46, 46], [71, 47, 47]]},
+        {"colour": "#C29A98", "runs": [[68, 49, 49], [69, 36, 37], [70, 38, 39], [70, 47, 48], [71, 40, 42], [71, 46, 46], [72, 43, 45], [72, 47, 47]]},
+        {"colour": "#835A61", "runs": [[69, 38, 38]]},
+        {"colour": "#533440", "runs": [[69, 40, 40]]},
+        {"colour": "#B48B89", "runs": [[71, 43, 45]]}
+      ]
+    },
+    {
+      "id": "portrait.thrum.tuesday.cooking.talk2",
+      "what": "the cook talks: its open mouth opens a pixel more, the lower edge dropping, more tongue",
+      "ops": [
+        {"colour": "#8C6166", "runs": [[70, 37, 40], [70, 47, 49], [71, 41, 46], [73, 47, 47]]},
+        {"colour": "#835A61", "runs": [[71, 38, 38]]},
+        {"colour": "#26111D", "runs": [[71, 39, 39], [71, 47, 47], [72, 40, 46]]},
+        {"colour": "#533440", "runs": [[71, 40, 40]]},
+        {"colour": "#9F7576", "runs": [[71, 48, 48]]},
+        {"colour": "#C29A98", "runs": [[72, 47, 47], [73, 42, 42], [73, 46, 46]]},
+        {"colour": "#B48B89", "runs": [[73, 43, 45]]}
+      ]
+    },
+    {
+      "id": "portrait.thrum.tuesday.sleuthing.talk1",
+      "what": "the detective talks: its smile parts a row, the lit lower lip one row lower",
+      "ops": [
+        {"colour": "#371B2A", "runs": [[61, 71, 76]]},
+        {"colour": "#D8B298", "runs": [[62, 72, 72], [63, 73, 74]]},
+        {"colour": "#C29A98", "runs": [[62, 73, 74]]}
+      ]
+    },
+    {
+      "id": "portrait.thrum.tuesday.sleuthing.talk2",
+      "what": "the detective talks: its mouth opens two rows, dark inside, the lit lower lip two lower",
+      "ops": [
+        {"colour": "#371B2A", "runs": [[61, 71, 71], [61, 76, 76], [62, 71, 76]]},
+        {"colour": "#26111D", "runs": [[61, 72, 75]]},
+        {"colour": "#D8B298", "runs": [[63, 72, 72], [64, 73, 74]]}
+      ]
+    },
+    {
+      "id": "portrait.pelagi.ink-in-a-cup.neutral.talk1",
+      "what": "no visible mouth: Pelagi speak in colour, so the web over the mouth flushes into a crease between the arm roots",
+      "ops": [
+        {"colour": "#AC5A56", "runs": [[57, 49, 49], [57, 60, 60]]},
+        {"colour": "#CB7060", "runs": [[57, 51, 51], [57, 58, 59], [58, 52, 57]]},
+        {"colour": "#8C484D", "runs": [[58, 48, 48], [58, 60, 60]]}
+      ]
+    },
+    {
+      "id": "portrait.pelagi.ink-in-a-cup.neutral.talk2",
+      "what": "the flush over the mouth deepens and spreads, the shadow between the arm roots reaching up toward it",
+      "ops": [
+        {"colour": "#AC5A56", "runs": [[56, 50, 50], [56, 60, 60], [57, 50, 51], [57, 58, 59], [58, 52, 57]]},
+        {"colour": "#CB7060", "runs": [[56, 51, 51], [56, 58, 59], [57, 52, 57]]},
+        {"colour": "#8C484D", "runs": [[57, 49, 49], [57, 60, 60], [58, 48, 48], [58, 60, 60]]}
+      ]
+    },
+    {
+      "id": "portrait.pelagi.ink-in-a-cup.polite.talk1",
+      "what": "no visible mouth: Pelagi speak in colour, so the web over the mouth flushes into a crease between the arm roots",
+      "ops": [
+        {"colour": "#558769", "runs": [[57, 49, 51], [57, 58, 60], [58, 52, 57]]},
+        {"colour": "#224C3D", "runs": [[58, 48, 48], [58, 60, 60]]}
+      ]
+    },
+    {
+      "id": "portrait.pelagi.ink-in-a-cup.polite.talk2",
+      "what": "the flush over the mouth deepens and spreads, the shadow between the arm roots reaching up toward it",
+      "ops": [
+        {"colour": "#558769", "runs": [[56, 50, 51], [56, 58, 60], [57, 50, 59], [58, 52, 57]]},
+        {"colour": "#224C3D", "runs": [[57, 49, 49], [57, 60, 60], [58, 48, 48], [58, 60, 60]]}
+      ]
+    },
+    {
+      "id": "portrait.pelagi.ink-in-a-cup.alarmed.talk1",
+      "what": "no visible mouth: Pelagi speak in colour, so the web over the mouth flushes into a crease between the arm roots",
+      "ops": [
+        {"colour": "#8F737C", "runs": [[57, 49, 49], [57, 60, 60]]},
+        {"colour": "#B6B3BB", "runs": [[57, 50, 51], [57, 58, 59], [58, 52, 57]]},
+        {"colour": "#543046", "runs": [[58, 48, 48], [58, 60, 60]]}
+      ]
+    },
+    {
+      "id": "portrait.pelagi.ink-in-a-cup.alarmed.talk2",
+      "what": "the flush over the mouth deepens and spreads, the shadow between the arm roots reaching up toward it",
+      "ops": [
+        {"colour": "#8F737C", "runs": [[56, 50, 50], [56, 60, 60], [57, 50, 51], [57, 58, 59], [58, 52, 57]]},
+        {"colour": "#B6B3BB", "runs": [[56, 51, 51], [56, 58, 59], [57, 52, 57]]},
+        {"colour": "#543046", "runs": [[57, 49, 49], [57, 60, 60], [58, 48, 48], [58, 60, 60]]}
+      ]
+    },
+    {
+      "id": "portrait.quor.prism-under-rain.neutral.talk1",
+      "what": "the inner light in the crystal mouth swells: the slit burns brighter and the glow spreads a row down",
+      "ops": [
+        {"colour": "#E7E4FE", "runs": [[60, 59, 64]]},
+        {"colour": "#CBF8FA", "runs": [[61, 59, 64]]}
+      ]
+    },
+    {
+      "id": "portrait.quor.prism-under-rain.neutral.talk2",
+      "what": "the mouth opens on its light: the glow fills three rows and the dark lower edge drops a row",
+      "ops": [
+        {"colour": "#E7E4FE", "runs": [[60, 59, 64]]},
+        {"colour": "#CBF8FA", "runs": [[61, 58, 65]]},
+        {"colour": "#C3E2F6", "runs": [[62, 59, 64]]},
+        {"colour": "#C5D3F7", "runs": [[63, 59, 63]]},
+        {"colour": "#6A4FA4", "runs": [[64, 60, 63]]}
+      ]
+    },
+    {
+      "id": "portrait.quor.prism-under-rain.listening.talk1",
+      "what": "the inner light in the crystal mouth swells: the slit burns brighter and the glow spreads a row down",
+      "ops": [
+        {"colour": "#E7E4FE", "runs": [[60, 59, 64]]},
+        {"colour": "#CBF8FA", "runs": [[61, 59, 64]]}
+      ]
+    },
+    {
+      "id": "portrait.quor.prism-under-rain.listening.talk2",
+      "what": "the mouth opens on its light: the glow fills three rows and the dark lower edge drops a row",
+      "ops": [
+        {"colour": "#E7E4FE", "runs": [[60, 58, 64]]},
+        {"colour": "#CBF8FA", "runs": [[61, 58, 65]]},
+        {"colour": "#C3E2F6", "runs": [[62, 59, 64]]},
+        {"colour": "#C5D3F7", "runs": [[63, 59, 63]]},
+        {"colour": "#6A4FA4", "runs": [[64, 60, 63]]}
+      ]
+    },
+    {
+      "id": "portrait.quor.prism-under-rain.resonant.talk1",
+      "what": "already ringing: the white light in the mouth spreads a row down, the glow under it",
+      "ops": [
+        {"colour": "#FDFEFF", "runs": [[61, 58, 64]]},
+        {"colour": "#CBF8FA", "runs": [[62, 58, 63]]}
+      ]
+    },
+    {
+      "id": "portrait.quor.prism-under-rain.resonant.talk2",
+      "what": "the mouth opens on its light: white over two rows, the glow under them, the dark lower edge a row lower",
+      "ops": [
+        {"colour": "#FDFEFF", "runs": [[60, 65, 65], [61, 58, 64]]},
+        {"colour": "#CBF8FA", "runs": [[62, 58, 63]]},
+        {"colour": "#C5D3F7", "runs": [[63, 59, 63]]},
+        {"colour": "#7559B6", "runs": [[64, 59, 63]]}
       ]
     }
   ]

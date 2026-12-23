@@ -13,6 +13,12 @@ import { hexToRgba, Raster } from './raster.ts';
 export const TALK_FRAME_ID = /^(portrait\.[a-z0-9-]+\.[a-z0-9-]+\.[a-z]+)\.(talk[1-3])$/;
 /** At most this many pixels may differ from the base (a mouth, mandibles or a grille, never a redraw). */
 export const MAX_TALK_EDIT = 80;
+/**
+ * The list holds at most this many frames. It only caps the list's length (a runaway or pasted-twice list), never a
+ * frame: every frame still meets MAX_TALK_EDIT and the checks in talkFrameProblems. 64 fitted the first eight speakers
+ * (60 frames); M7-WORLD-SPEAK-03 brings the cast with voice clips to 22 speakers and 146 frames, so it is 192.
+ */
+export const MAX_TALK_FRAMES = 192;
 
 const hex = z.string().regex(/^#[0-9A-F]{6}$/);
 const coord = z.number().int().min(0).max(111);
@@ -20,7 +26,7 @@ const paint = z.strictObject({ colour: hex, runs: z.array(z.tuple([coord, coord,
 const move = z.strictObject({ move: z.tuple([coord, coord, coord, coord]), by: z.tuple([z.number().int().min(-4).max(4), z.number().int().min(-4).max(4)]), vacate: z.union([z.literal('clear'), hex]).optional() });
 export const talkFramesSchema = z.strictObject({
   note: z.string(),
-  frames: z.array(z.strictObject({ id: z.string().regex(TALK_FRAME_ID), what: z.string().min(1).max(160), ops: z.array(z.union([paint, move])).min(1) })).max(64),
+  frames: z.array(z.strictObject({ id: z.string().regex(TALK_FRAME_ID), what: z.string().min(1).max(160), ops: z.array(z.union([paint, move])).min(1) })).max(MAX_TALK_FRAMES),
 });
 export type TalkFrames = z.infer<typeof talkFramesSchema>;
 export type TalkFrameDef = TalkFrames['frames'][number];
