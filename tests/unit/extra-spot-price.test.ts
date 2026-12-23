@@ -60,8 +60,9 @@ describe('extra spot price', () => {
 describe('extra spot helpers', () => {
   it('a shipyard is a station that sells hulls', () => {
     const stations = [...content.sectors.values()].flatMap((s) => s.stations);
-    // The Ninth is a sigil sanctum (M7-SANCTUM-01): no hangar, no yard.
-    expect(stations.filter((s) => !hasShipyard(s)).map((s) => s.id).sort()).toEqual(['station.drift.ninth', 'station.kepler.crossing-customs']);
+    // The Ninth is a sigil sanctum (M7-SANCTUM-01): no hangar, no yard. Gatewatch is the Choir's camp at the Broken Gate,
+    // with no hangar (plan campaign-ch7-8 §3.3, M8-WORLD-TERMINUS).
+    expect(stations.filter((s) => !hasShipyard(s)).map((s) => s.id).sort()).toEqual(['station.drift.ninth', 'station.kepler.crossing-customs', 'station.terminus.gatewatch']);
   });
 
   it('an opened spot takes its own kind plus the families it lists', () => {

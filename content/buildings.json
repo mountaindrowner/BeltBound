@@ -289,6 +289,26 @@
         "flag": "blueprint.plan.building.command-center",
         "lockedText": "Needs the command centre plan (the Charter Ring's pledge, chapter 7.1)"
       }
+    },
+    {
+      "id": "building.industry.gate-relay",
+      "name": "Gate relay",
+      "sprite": "building.union.gate-relay",
+      "cost": {
+        "credits": 12000,
+        "materials": {
+          "resource.relic-core": 3,
+          "resource.phase-matrix": 2
+        }
+      },
+      "power": -20,
+      "storage": 0,
+      "machine": null,
+      "description": "A coil mast wound round a relic cell, tuned to a Meridian gate. Built on a claim, it holds a dead ring open from far away. Draws 20 power.",
+      "requires": {
+        "flag": "blueprint.plan.building.gate-relay",
+        "lockedText": "Needs the gate relay plan (Terminus, chapter 8.1)"
+      }
     }
   ]
 }

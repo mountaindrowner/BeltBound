@@ -1,0 +1,15 @@
+{
+  "id": "background.terminus.archive",
+  "approval": "candidate",
+  "description": "Terminus, the Archive (M8-WORLD-TERMINUS): a still dark full of stars, no weather at all; a faint violet static where the stacks' fields leak; along the bottom, rows of tall black Meridian stacks with pale seams, far off, like shelving seen from the ceiling; high in the sky, the eclipsed white star: a black disc with a thin white rim of light.",
+  "light": { "azimuth": 10, "strength": 0.45 },
+  "backdropColour": { "ramp": "space-navy", "tone": 0 },
+  "layers": [
+    { "id": "bg.archive.stars-far", "generator": "stars", "seed": 14201, "size": 256, "count": 90, "bright": 2, "parallax": 0.03 },
+    { "id": "bg.archive.white-star", "generator": "sun", "seed": 14211, "radius": 84, "parallax": 0.015, "screenAnchor": [0.13, 0.1], "ramp": "meridian-pale", "corona": 1.5, "spikes": 0, "spin": 0.4 },
+    { "id": "bg.archive.eclipse", "generator": "moon", "seed": 14212, "radius": 80, "parallax": 0.015, "screenAnchor": [0.137, 0.108], "ramp": "space-navy", "maxTone": 1, "night": { "ramp": "space-navy", "tone": 0 }, "craters": 0, "roll": 0, "pitch": 0, "spin": 0, "light": { "azimuth": 10, "elevation": -70, "sway": 0, "period": 0 } },
+    { "id": "bg.archive.static", "generator": "static", "seed": 14202, "size": 512, "ramp": "quor-violet", "parallax": 0.05 },
+    { "id": "bg.archive.stars-near", "generator": "stars", "seed": 14203, "size": 256, "count": 16, "bright": 3, "parallax": 0.14 },
+    { "id": "bg.archive.stacks", "generator": "monoliths", "seed": 14204, "width": 1000, "height": 110, "foot": 40, "ramp": "space-navy", "accent": "meridian-pale", "parallax": 0.025, "screenAnchor": [0.5, 1.05] }
+  ]
+}

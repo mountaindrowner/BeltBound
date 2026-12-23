@@ -5,7 +5,7 @@ import { loadContent } from '../../src/content/load.ts';
 import type { PortraitDef } from '../../src/domain/content-types.ts';
 import type { RegistryImage } from '../../src/render/asset-registry.ts';
 import { faceCrop, PortraitBook, SMALL_PORTRAIT } from '../../src/ui/portraits.ts';
-import { bespokeProvenance, buildArt } from '../../tools/art/lib/build.ts';
+import { bespokeProvenance, buildArt, SCRIPT_PORTRAITS } from '../../tools/art/lib/build.ts';
 import { rawContent } from '../integration/helpers.ts';
 
 type RawNode = { speaker: string; expression?: string };
@@ -16,6 +16,11 @@ const dialogueFiles = readdirSync('content/dialogues').filter((f) => f.endsWith(
 const dialogues = dialogueFiles.map((f) => JSON.parse(readFileSync(`content/dialogues/${f}`, 'utf8')) as RawDialogue);
 const mapping = JSON.parse(readFileSync('content/portraits.json', 'utf8')) as RawPortraits;
 const CLEAN = 'art/pixellab/clean';
+/** A face is a cleaned PixelLab file, or (M8-WORLD-TERMINUS: Archivist-7, a machine panel) drawn by a script the art build runs. */
+const scripted = (portrait: string): boolean => Object.hasOwn(SCRIPT_PORTRAITS, portrait);
+let built: ReturnType<typeof buildArt> | null = null;
+const art = (): ReturnType<typeof buildArt> => (built ??= buildArt());
+const hasFace = (portrait: string, id: string): boolean => (scripted(portrait) ? art().images.has(`portraits/${id}.png`) : existsSync(`${CLEAN}/${id}.png`));
 
 describe('speaker → portrait mapping (content/portraits.json)', () => {
   it('gives every speaker in every dialogue a portrait, or an intentional "no portrait" with a reason', () => {
@@ -31,13 +36,14 @@ describe('speaker → portrait mapping (content/portraits.json)', () => {
     expect(missing).toEqual([]);
   });
 
-  it('points only at portraits that exist in art/pixellab/clean, each with a provenance record', () => {
+  it('points only at portraits that exist in art/pixellab/clean (or drawn by a listed script), each with a provenance record', { timeout: 60_000 }, () => {
+    expect(Object.keys(SCRIPT_PORTRAITS)).toEqual(['portrait.ship-ai.archivist-7']);
     for (const s of mapping.speakers) {
       if (s.portrait === null) continue;
       expect(s.expressions[0], s.speaker).toBe('neutral');
       for (const e of s.expressions) {
         const id = `${s.portrait}.${e}`;
-        expect(existsSync(`${CLEAN}/${id}.png`), `${s.speaker}: ${id}.png`).toBe(true);
+        expect(hasFace(s.portrait, id), `${s.speaker}: ${id}.png`).toBe(true);
         expect(bespokeProvenance(id)?.approval, `${id} provenance`).toBe('candidate');
       }
     }
@@ -55,7 +61,8 @@ describe('speaker → portrait mapping (content/portraits.json)', () => {
   it('maps only speakers someone hears (a dialogue, a sanctum keeper, a sigil pointer), or an explicit list ready for content not written yet', () => {
     // M7-ART-01b (owner: into the game, 2026-12-07): the Chantry priest and Mox are mapped under working names before
     // any content uses them. They are listed here by name so a new unheard speaker still fails this test.
-    const READY_FOR_UPCOMING_CONTENT = ['Chantry priest', 'Mox'];
+    // M8-WORLD-TERMINUS: Archivist-7's face is drawn before its contact and lines (T6 of the chapter 7-8 plan).
+    const READY_FOR_UPCOMING_CONTENT = ['Archivist-7', 'Chantry priest', 'Mox'];
     const content = bundledContent();
     const heard = new Set<string>();
     for (const d of content.dialogues.values()) for (const n of Object.values(d.nodes)) heard.add(n.speaker);
@@ -96,10 +103,11 @@ describe('speaker → portrait mapping (content/portraits.json)', () => {
     expect(tagged).toBeGreaterThan(10);
   });
 
-  it('maps speaking frames (M7-WORLD-SPEAK-01 to -03) for every speaker with voice clips, each cleaned with a candidate provenance record', () => {
+  it('maps speaking frames (M7-WORLD-SPEAK-01 to -03) for every speaker with voice clips, each cleaned with a candidate provenance record', { timeout: 60_000 }, () => {
     const talking = mapping.speakers.filter((s) => s.portrait !== null && s.talk !== undefined).map((s) => s.speaker);
+    // Archivist-7 (M8-WORLD-TERMINUS): its grille lights as it speaks, drawn by the same script as its face.
     expect(talking.sort()).toEqual([
-      'Auntie Ool', 'Brrk-of-Seven', 'Captain Kade', 'Director Sable Rook', 'Dory Kask', 'Dr. Lian Quill', 'Ink-in-a-Cup', 'Inspector Ilse Varga', 'Ivo Serrat', 'Mara Venn', 'Nim', 'Oriel Banda',
+      'Archivist-7', 'Auntie Ool', 'Brrk-of-Seven', 'Captain Kade', 'Director Sable Rook', 'Dory Kask', 'Dr. Lian Quill', 'Ink-in-a-Cup', 'Inspector Ilse Varga', 'Ivo Serrat', 'Mara Venn', 'Nim', 'Oriel Banda',
       'PIP', 'Pell Achterberg', 'Prism-Under-Rain', 'Rill', 'Sorrel Vane', 'Tave', 'Tikk-of-Two', 'Tuesday', 'Vess Nine', 'Zekk-of-Nine',
     ]);
     // M7-WORLD-SPEAK-03: the four still faces are heard as text only (Held-Chord, the Freeport broker) or have no lines yet.
@@ -113,7 +121,7 @@ describe('speaker → portrait mapping (content/portraits.json)', () => {
         expect(frames, `${s.speaker} ${e}`).toEqual(['talk1', 'talk2']);
         for (const f of frames) {
           const id = `${s.portrait}.${e}.${f}`;
-          expect(existsSync(`${CLEAN}/${id}.png`), id).toBe(true);
+          expect(hasFace(s.portrait, id), id).toBe(true);
           expect(bespokeProvenance(id)?.approval, `${id} provenance`).toBe('candidate');
         }
       }
@@ -152,18 +160,20 @@ describe('speaker → portrait mapping (content/portraits.json)', () => {
 });
 
 describe('compiled portraits and scenes', () => {
-  const build = buildArt();
+  const build = art();
   const registry = build.json.get('registry.json') as { portraits: Record<string, RegistryImage>; scenes: Record<string, RegistryImage> };
 
-  it('lists every cleaned portrait at 96x112 with alpha, and every scene at 480x270 opaque, as PixelLab candidates (the Ninth drawn by script)', () => {
+  it('lists every cleaned portrait at 96x112 with alpha, and every scene at 480x270 opaque, as PixelLab candidates (the Ninth and Archivist-7 drawn by script)', () => {
     expect(build.errors).toEqual([]);
     const portraits = Object.entries(registry.portraits);
     // 109 faces and 146 speaking frames, two per expression: 24 for Mara, Brrk and PIP (M7-WORLD-SPEAK-01), 36 for Kade,
     // Ivo, Sorrel, Tikk and Quill (M7-WORLD-SPEAK-02), 86 for the other fourteen speakers with voice clips (-03).
-    expect(portraits.length).toBe(255);
-    expect(portraits.filter(([id]) => id.endsWith('.talk1') || id.endsWith('.talk2')).length).toBe(146);
+    // M8-WORLD-TERMINUS: + Archivist-7's two faces and four speaking frames, drawn by tools/art/lib/machine-portrait.ts.
+    expect(portraits.length).toBe(255 + 6);
+    expect(portraits.filter(([id]) => id.endsWith('.talk1') || id.endsWith('.talk2')).length).toBe(146 + 4);
+    expect(portraits.filter(([, p]) => p.source === 'script').map(([id]) => id).sort()).toEqual(['answering', 'answering.talk1', 'answering.talk2', 'neutral', 'neutral.talk1', 'neutral.talk2'].map((e) => `portrait.ship-ai.archivist-7.${e}`));
     for (const [id, p] of portraits) {
-      expect(p, id).toMatchObject({ file: `portraits/${id}.png`, width: 96, height: 112, source: 'pixellab', approval: 'candidate' });
+      expect(p, id).toMatchObject({ file: `portraits/${id}.png`, width: 96, height: 112, source: id.startsWith('portrait.ship-ai.archivist-7.') ? 'script' : 'pixellab', approval: 'candidate' });
       const raster = build.images.get(p.file)!;
       expect(raster.hasPartialAlpha(), id).toBe(false);
     }

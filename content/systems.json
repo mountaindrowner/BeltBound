@@ -276,12 +276,33 @@
         "y": 0.5
       },
       "description": "The broken gate at the end of the Reach, and what waits behind it.",
-      "sectors": [],
+      "sectors": [
+        {
+          "sector": "sector.terminus.broken-gate",
+          "orbit": 0.42,
+          "angle": 3.0
+        },
+        {
+          "sector": "sector.terminus.archive",
+          "orbit": 0.64,
+          "angle": -1.9
+        },
+        {
+          "sector": "sector.terminus.heart-chamber",
+          "orbit": 0.84,
+          "angle": 0.2
+        }
+      ],
       "zones": [
         "Broken Gate",
         "Archive",
         "Heart Chamber"
-      ]
+      ],
+      "core": {
+        "resource": "resource.exotic-matter",
+        "min": 2,
+        "max": 4
+      }
     }
   ],
   "links": [

@@ -30,7 +30,7 @@
     { "id": "plan.hull.helix.leviathan", "hull": "hull.helix.leviathan", "requires": { "flag": "blueprint.plan.hull.helix.leviathan", "lockedText": "Needs the Leviathan plan (Ivo's capital, chapter 7.2)" } },
     { "id": "plan.hull.tessel.mothership", "hull": "hull.tessel.mothership", "requires": { "flag": "blueprint.plan.hull.tessel.mothership", "lockedText": "Needs the Mothership plan (Ivo's capital, chapter 7.2)" } },
     { "id": "plan.hull.union.worldbreaker", "hull": "hull.union.worldbreaker", "requires": { "flag": "blueprint.plan.hull.union.worldbreaker", "lockedText": "Needs the Worldbreaker plan (Ivo's capital, chapter 7.2)" } },
-    { "id": "plan.hull.meridian.meridian-one", "hull": "hull.meridian.meridian-one", "extra": { "resource.relic-core": 7 }, "requires": { "flag": "blueprint.plan.hull.meridian.meridian-one", "lockedText": "Needs the Meridian One plan (the end of the siege, chapter 7)" } }
+    { "id": "plan.hull.meridian.meridian-one", "hull": "hull.meridian.meridian-one", "extra": { "resource.exotic-matter": 12, "resource.phase-matrix": 1, "resource.relic-core": 3 }, "requires": { "flag": "blueprint.plan.hull.meridian.meridian-one", "lockedText": "Needs the Meridian One plan (the end of the siege, chapter 7)" } }
   ],
   "restoration": {
     "belowPermille": 600,

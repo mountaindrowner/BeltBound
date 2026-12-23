@@ -183,7 +183,9 @@ describe('sample files', () => {
     const content = bundledContent();
     // Chapters 7 and 8 (docs/design/campaign-ch7-8-2026-12.md D22): Red Meridian's theme is the sequencer's until the
     // owner budgets recorded takes. It has a theme of its own, and no samples it does not have.
-    const SEQUENCER = ['system.red-meridian'];
+    // Recorded region music for Terminus is an optional owner-budget item too (plan campaign-ch7-8 §3.4, M8-WORLD-TERMINUS):
+    // until the owner approves one, its sequencer theme plays. Named here so any other system without a take still fails.
+    const SEQUENCER = ['system.red-meridian', 'system.terminus'];
     for (const s of content.systems.values()) {
       if (s.sectors.length === 0) continue;
       const theme = manifest.music.find((t) => t.use === 'region' && t.system === s.id);

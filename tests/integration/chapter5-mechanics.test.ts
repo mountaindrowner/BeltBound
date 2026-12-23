@@ -198,10 +198,19 @@ describe('moving hazard bands', () => {
     const crosswind = shipped.bands.get('band.pale.tail-ice-west')!;
     expect(inLane(crosswind, 0, -100)).toBe(true);
     expect(inLane(crosswind, 0, 400)).toBe(false);
-    // Terminus has no sectors yet (Nacre was built in M4-17a, Red Meridian in M8-WORLD-RED): a band there is dormant, but still checked.
-    const dormant = variant((raw) => raw.expeditions.bands.push({ ...structuredClone(testBand), id: 'band.test.terminus', system: 'system.terminus', sector: 'sector.terminus.nowhere' }));
-    expect(dormant.bands.has('band.test.terminus')).toBe(false);
-    expect(() => variant((raw) => raw.expeditions.bands.push({ ...structuredClone(testBand), id: 'band.test.terminus', system: 'system.terminus', sector: 'sector.terminus.nowhere', lanes: [{ at: 0, width: 90 }] }))).toThrow(/too narrow/);
+    // Every system on the map has its sectors now (Nacre in M4-17a, Red Meridian in M8-WORLD-RED, Terminus in
+    // M8-WORLD-TERMINUS), so the test adds an unbuilt one of its own: a band there is dormant, but still checked.
+    const unbuilt = (raw: Raw): void => {
+      const terminus = raw.systems.systems.find((x) => x.id === 'system.terminus')!;
+      const copy: Record<string, unknown> = { ...structuredClone(terminus), id: 'system.test.unbuilt', name: 'Unbuilt', sectors: [] };
+      delete copy['core'];
+      raw.systems.systems.push(copy as { id: string; sectors: unknown[] });
+    };
+    expect([...shipped.systems.values()].every((x) => x.sectors.length > 0)).toBe(true);
+    const dormant = variant((raw) => { unbuilt(raw); raw.expeditions.bands.push({ ...structuredClone(testBand), id: 'band.test.unbuilt', system: 'system.test.unbuilt', sector: 'sector.test.nowhere' }); });
+    expect(dormant.systems.get('system.test.unbuilt')!.sectors).toEqual([]);
+    expect(dormant.bands.has('band.test.unbuilt')).toBe(false);
+    expect(() => variant((raw) => { unbuilt(raw); raw.expeditions.bands.push({ ...structuredClone(testBand), id: 'band.test.unbuilt', system: 'system.test.unbuilt', sector: 'sector.test.nowhere', lanes: [{ at: 0, width: 90 }] }); })).toThrow(/too narrow/);
   });
 });
 

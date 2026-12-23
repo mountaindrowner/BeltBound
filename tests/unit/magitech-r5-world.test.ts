@@ -27,10 +27,13 @@ const alphaOf = (r: Raster): string => {
  * itself (tools/art/dock-nine-port.ts), as the Ninth's does, so it carries no R5 layer. The same holds for the later
  * ports: Crown Watch's beacon cells and Crossing Customs' humstone bar (M7-STATION-01), and the humstones in the Foundry's
  * brass collars (M7-STATION-02), are drawn by their generators, as are the Freeport's three humstone cells on the spine and
- * the Ninth's six emitter stones in its ward gate (M7-STATION-03).
+ * the Ninth's six emitter stones in its ward gate (M7-STATION-03). Gatewatch's route stone on its mast head is drawn by
+ * its generator too (M8-WORLD-TERMINUS).
  */
-const PORTS = ['station.union.dock-nine-port', 'station.union.crown-watch-port', 'station.helix.crossing-customs-port', 'station.klykk.foundry-port', 'station.compact.freeport-port', 'station.sanctum.ninth-port', 'station.helix.gate-port', 'station.choir.procession-watch-port', 'station.farwatch.lab-port', 'station.red-meridian.charter-ring', 'station.red-meridian.den'];
-const KEPT = ['station.meridian.', 'station.sanctum.ninth', ...PORTS];
+const PORTS = ['station.union.dock-nine-port', 'station.union.crown-watch-port', 'station.helix.crossing-customs-port', 'station.klykk.foundry-port', 'station.compact.freeport-port', 'station.sanctum.ninth-port', 'station.helix.gate-port', 'station.choir.procession-watch-port', 'station.farwatch.lab-port', 'station.red-meridian.charter-ring', 'station.red-meridian.den', 'station.terminus.gatewatch'];
+/** Terminus's Meridian works (M8-WORLD-TERMINUS): the ring, the Archive's stacks, caches, index and lens, the Heart's core and emitter. */
+const MERIDIAN_WORKS = ['station.jump-gate-broken', 'station.archive-stacks', 'station.archive-cache', 'station.archive-index', 'station.meridian-archivist', 'station.heart-core', 'station.meridian-emitter'];
+const KEPT = ['station.meridian.', 'station.sanctum.ninth', ...PORTS, ...MERIDIAN_WORKS];
 const world = [...art.recipes.values()].filter((r) => r.kind === 'station' || r.kind === 'building' || r.kind === 'drone');
 const layered = world.filter((r) => !KEPT.some((k) => r.id.startsWith(k)));
 

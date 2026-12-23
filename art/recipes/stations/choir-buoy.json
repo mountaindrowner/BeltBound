@@ -1,0 +1,100 @@
+{
+  "id": "station.choir-buoy",
+  "assetVersion": 1,
+  "kind": "station",
+  "approval": "candidate",
+  "description": "A Choir of Routes route buoy (candidate, procedural): a steel float with four short fins, a ring of ochre lantern glass round a brass cap and its lamp. Rill's chain of them marks the way in to Gatewatch. Drawn by tools/art/terminus-structures.ts (M8-WORLD-TERMINUS).",
+  "forward": "north",
+  "manufacturer": "choir-of-routes",
+  "atlasPage": 2,
+  "magitech": {
+    "magic": "violet",
+    "glint": false,
+    "clasp": "klykk-brass",
+    "note": "The lamp burns in a humstone glass: the Choir light their routes with it.",
+    "features": [
+      {
+        "kind": "glass",
+        "rect": [
+          10,
+          10,
+          4,
+          4
+        ],
+        "from": "thrum-glow"
+      }
+    ]
+  },
+  "size": [
+    24,
+    24
+  ],
+  "pivot": [
+    12,
+    12
+  ],
+  "mirror": false,
+  "outline": {
+    "ramp": "space-navy",
+    "tone": 0
+  },
+  "legend": {
+    "T": {
+      "ramp": "steel",
+      "tone": 2,
+      "shade": "auto"
+    },
+    "k": {
+      "ramp": "space-navy",
+      "tone": 1,
+      "shade": "flat"
+    },
+    "O": {
+      "ramp": "industrial-ochre",
+      "tone": 3,
+      "shade": "flat"
+    },
+    "o": {
+      "ramp": "industrial-ochre",
+      "tone": 1,
+      "shade": "flat"
+    },
+    "B": {
+      "ramp": "klykk-brass",
+      "tone": 3,
+      "shade": "round"
+    },
+    "Y": {
+      "ramp": "thrum-glow",
+      "tone": 2,
+      "shade": "flat"
+    }
+  },
+  "rows": [
+    "...........TT...........",
+    "...........TT...........",
+    "...........TT...........",
+    "...........TT...........",
+    "........TTTTTTTT........",
+    "......TTooooOOOOTT......",
+    ".....TToooooOOOOOTT.....",
+    ".....TOookkkkkkOooT.....",
+    "....TOOOkkBBBBkkoooT....",
+    "....TOOkkBBBBBBkkooT....",
+    "....TOOkBBBYYBBBkooT....",
+    "TTTTTOOkBBYYYYBBkooTTTTT",
+    "TTTTTookBBYYYYBBkOOTTTTT",
+    "....TookBBBYYBBBkOOT....",
+    "....TookkBBBBBBkkOOT....",
+    "....ToookkBBBBkkOOOT....",
+    ".....TooOkkkkkkooOT.....",
+    ".....TTOOOOOoooooTT.....",
+    "......TTOOOOooooTT......",
+    "........TTTTTTTT........",
+    "...........TT...........",
+    "...........TT...........",
+    "...........TT...........",
+    "...........TT..........."
+  ],
+  "anchors": []
+}

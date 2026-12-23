@@ -63,8 +63,8 @@ export function cueForEvent(e: GameEvent): string | null {
     case 'DroneAssigned': return 'ui.select';
     case 'DroneMined': return null; // drones work far away; the colony is not a soundtrack
     case 'DroneSold': return 'industry.drone';
-    // Wild creatures, a boss's limbs and Meridian beacons come out quietly (they are not raiders); a vault sentry wakes with its own sound.
-    case 'EnemySpawned': return e.def.startsWith('enemy.fauna.') || e.def === 'enemy.creature.glassmother-limb' || e.def === 'enemy.meridian.beacon' ? null : e.def === 'enemy.meridian.sentry' ? 'vault.sentry' : 'combat.alarm';
+    // Wild creatures, a boss's limbs (the Glassmother's, the Heart Guardian's vanes) and Meridian beacons and emitters come out quietly (they are not raiders); a vault sentry wakes with its own sound.
+    case 'EnemySpawned': return e.def.startsWith('enemy.fauna.') || e.def === 'enemy.creature.glassmother-limb' || e.def === 'enemy.meridian.beacon' || e.def === 'enemy.meridian.guardian-vane' || e.def === 'enemy.meridian.emitter' ? null : e.def === 'enemy.meridian.sentry' ? 'vault.sentry' : 'combat.alarm';
     case 'EnemyDestroyed': return 'combat.explosion';
     case 'EnemyLeft': return null;
     // A patrol's hail comes in over the radio; firing on one sounds the alarm a raider would.
@@ -290,7 +290,7 @@ const rank = (band: 'hostile' | 'restricted' | 'neutral' | 'trusted' | 'allied')
 /** Assembler recipes (content/recipes.json, machine "assembler"): their batches have the assembler's own sound. */
 const ASSEMBLER_RECIPES: ReadonlySet<string> = new Set(['recipe.optical-lattice', 'recipe.circuits', 'recipe.power-core', 'recipe.drone-chassis', 'recipe.shield-coil']);
 /** Advanced lab recipes (machine "lab", M4-17b): their batches have the lab's sound. */
-const LAB_RECIPES: ReadonlySet<string> = new Set(['recipe.adaptive-plate', 'recipe.relic-core']);
+const LAB_RECIPES: ReadonlySet<string> = new Set(['recipe.adaptive-plate', 'recipe.relic-core', 'recipe.phase-matrix']);
 
 /**
  * Cues that depend on what an event is about, not only its kind (M4-15b): a creature boss's phase change cracks

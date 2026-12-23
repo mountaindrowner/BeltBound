@@ -90,6 +90,7 @@ export const FAMILY_MARK: Readonly<Record<string, string>> = {
   'asteroid.reef': 'Violet stone grown over with coral fronds, polyp lights at the tips.',
   'asteroid.husk': 'A banded brass carapace, split along the back where its owner left it.',
   'asteroid.relic': 'Gunmetal stone with gold Meridian inlays set into it.',
+  'asteroid.exotic': 'Black stone with violet light in its pockets and blue seams through it.',
 };
 
 /** How hard a resource cuts, in words: the masterplan's hardness multipliers (1.0 ordinary, 0.8 tough, 0.55 and below hard). */

@@ -1,0 +1,121 @@
+{
+  "id": "station.meridian-archivist",
+  "assetVersion": 1,
+  "kind": "station",
+  "approval": "candidate",
+  "description": "The Archive's lens (candidate, procedural): a lit blue lens in a pale bezel, set in a square graphite machine panel with bolts and a vent grille, a broken pale ring round it. The Archivist's contact sprite; its portrait is drawn by tools/art/machine-portrait.ts. Drawn by tools/art/terminus-structures.ts (M8-WORLD-TERMINUS).",
+  "forward": "north",
+  "atlasPage": 2,
+  "species": "meridian",
+  "size": [
+    48,
+    48
+  ],
+  "pivot": [
+    24,
+    24
+  ],
+  "mirror": false,
+  "outline": {
+    "ramp": "space-navy",
+    "tone": 0
+  },
+  "legend": {
+    "P": {
+      "ramp": "meridian-pale",
+      "tone": 3,
+      "shade": "auto"
+    },
+    "p": {
+      "ramp": "meridian-pale",
+      "tone": 2,
+      "shade": "auto"
+    },
+    "s": {
+      "ramp": "meridian-seam",
+      "tone": 1,
+      "shade": "flat"
+    },
+    "L": {
+      "ramp": "meridian-seam",
+      "tone": 2,
+      "shade": "flat"
+    },
+    "G": {
+      "ramp": "tessel-graphite",
+      "tone": 3,
+      "shade": "auto"
+    },
+    "g": {
+      "ramp": "tessel-graphite",
+      "tone": 2,
+      "shade": "auto"
+    },
+    "e": {
+      "ramp": "tessel-graphite",
+      "tone": 1,
+      "shade": "flat"
+    },
+    "K": {
+      "ramp": "space-navy",
+      "tone": 0,
+      "shade": "flat"
+    },
+    "k": {
+      "ramp": "space-navy",
+      "tone": 1,
+      "shade": "flat"
+    }
+  },
+  "rows": [
+    "................................................",
+    "................................................",
+    "....................pppppppp....................",
+    ".................pppppppppppppp.................",
+    "..............ppppp..........ppppp..............",
+    "............pppp................pppp............",
+    "...........ppp....................ppp...........",
+    "................................................",
+    "................................................",
+    ".........GGGGGGGGGGGGGGGGGGGGGGGGGGGGGG.........",
+    ".........Ggggggggggggggggggggggggggggge.........",
+    "......p..Ggggggggggggggggggggggggggggge..p......",
+    ".....pp..GggPggggggggggggggggggggggPgge..pp.....",
+    ".....pp..GgggggggggggggPPggggggggggggge..pp.....",
+    "....pp...GgggggggggPPPPPPPPPPggggggggge...pp....",
+    "....pp...GggggggggPPPPPKKPPPPPgggggggge...pp....",
+    "....p....GgggggggPPPKKKKKKKKPPPggggggge....p....",
+    "...pp....GggggggPPKKKssssssKKKPPgggggge....pp...",
+    "...pp....GgggggPPKKKssssssssKKKPPggggge....pp...",
+    "...p.....GggggPPPKKssssssssssKKPPPgggge.....p...",
+    "..pp.....GggggPPKKssssLLLLssssKKPPgggge.....pp..",
+    "..pp.....GggggPPKssssLLLLLLssssKPPgggge.....pp..",
+    "..pp.....GggggPPKsssLLLLLLLLsssKPPgggge.....pp..",
+    "..pp.....GgggPPKKsssLLLLLLLLsssKKPPggge.....pp..",
+    "..pp.....GgggPPKKsssLLLLLLLLsssKKPPggge.....pp..",
+    "..pp.....GggggPPKsssLLLLLLLLsssKPPgggge.....pp..",
+    "..pp.....GggggPPKssssLLLLLLssssKPPgggge.....pp..",
+    "..pp.....GggggPPKKssssLLLLssssKKPPgggge.....pp..",
+    "...p.....GggggPPPKKssssssssssKKPPPgggge.....p...",
+    "...pp....GgggggPPKKKssssssssKKKPPggggge....pp...",
+    "...pp....GggggggPPKKKssssssKKKPPgggggge....pp...",
+    "....p....GgggggggPPPKKKKKKKKPPPggggggge....p....",
+    "....pp...GggggggggPPPPPKKPPPPPgggggggge...pp....",
+    "....pp...GggggkgkgkPPPPPPPPPPgkgkggggge...pp....",
+    ".....pp..GggggkgkgkgkgkPPgkgkgkgkggggge..pp.....",
+    ".....pp..GggPgkgkgkgkgkgkgkgkgkgkggPgge..pp.....",
+    "......p..Ggggggggggggggggggggggggggggge..p......",
+    ".........Ggggggggggggggggggggggggggggge.........",
+    ".........Geeeeeeeeeeeeeeeeeeeeeeeeeeeee.........",
+    "................................................",
+    "................................................",
+    "...........ppp....................ppp...........",
+    "............pppp................pppp............",
+    "..............ppppp..........ppppp..............",
+    ".................pppppppppppppp.................",
+    "....................pppppppp....................",
+    "................................................",
+    "................................................"
+  ],
+  "anchors": []
+}

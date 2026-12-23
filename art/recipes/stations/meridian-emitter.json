@@ -1,0 +1,84 @@
+{
+  "id": "station.meridian-emitter",
+  "assetVersion": 1,
+  "kind": "station",
+  "approval": "candidate",
+  "description": "A Meridian emitter (candidate, procedural): broken rings of pale alloy round a three-pronged horn of seam light, each prong tipped with a lit node. The Guardian answers its tone. Drawn by tools/art/terminus-structures.ts (M8-WORLD-TERMINUS).",
+  "forward": "north",
+  "atlasPage": 2,
+  "species": "meridian",
+  "size": [
+    36,
+    36
+  ],
+  "pivot": [
+    18,
+    18
+  ],
+  "mirror": false,
+  "outline": {
+    "ramp": "space-navy",
+    "tone": 0
+  },
+  "legend": {
+    "P": {
+      "ramp": "meridian-pale",
+      "tone": 3,
+      "shade": "auto"
+    },
+    "p": {
+      "ramp": "meridian-pale",
+      "tone": 2,
+      "shade": "auto"
+    },
+    "s": {
+      "ramp": "meridian-seam",
+      "tone": 1,
+      "shade": "flat"
+    },
+    "L": {
+      "ramp": "meridian-seam",
+      "tone": 2,
+      "shade": "flat"
+    }
+  },
+  "rows": [
+    "....................................",
+    "..............pp....pp..............",
+    "...........ppppp....ppppp...........",
+    ".........ppp............ppp.........",
+    "........pp...PPPPPPPPPP...pp........",
+    "......ppp...PPPPPPPPPPPP...ppp......",
+    ".....pp..P..PPP..LL..PPP..P..pp.....",
+    ".....p..PPP.....LLLL.....PPP..p.....",
+    ".....p.PPPP.....LssL.....PPPP.p.....",
+    "......PPPP.......ss.......PPPP......",
+    "......PPP........ss........PPP......",
+    "..pp.PPP.........ss.........PPP.pp..",
+    "..p..PP..........ss..........PP..p..",
+    "..p.PPP..........ss..........PPP.p..",
+    ".pp.PPP..........ss..........PPP.pp.",
+    ".pp.PP...........LL...........PP.pp.",
+    ".p..PP..........LLLL..........PP..p.",
+    ".p.............LLLLLL.............p.",
+    ".p.............LLLLLL.............p.",
+    ".p..PP.......sssLLLLsss.......PP..p.",
+    ".pp.PP.....sssss.LL.sssss.....PP.pp.",
+    ".pp.PPP.LLssss........ssssLL.PPP.pp.",
+    "..p.PPP.Lsss............sssL.PPP.p..",
+    "..p..PP.LLs..............sLL.PP..p..",
+    "..pp.PPPLL................LLPPP.pp..",
+    "......PPP..................PPP......",
+    "......PPPP................PPPP......",
+    ".....p.PPPP..............PPPP.p.....",
+    ".....p..PPP..............PPP..p.....",
+    ".....pp..P..PPP......PPP..P..pp.....",
+    "......ppp...PPPPPPPPPPPP...ppp......",
+    "........pp...PPPPPPPPPP...pp........",
+    ".........ppp............ppp.........",
+    "...........ppppp....ppppp...........",
+    "..............pp....pp..............",
+    "...................................."
+  ],
+  "anchors": []
+}

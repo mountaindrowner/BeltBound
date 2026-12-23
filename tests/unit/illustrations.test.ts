@@ -22,8 +22,12 @@ describe('content/illustrations.json', () => {
     const UNPAINTED_STATIONS = ['station.red-meridian.charter-ring', 'station.red-meridian.den'];
     const UNPAINTED_GOODS = ['resource.tungsten-ore', 'resource.armour-tile', 'resource.capital-section', 'resource.lantern-pod'];
     const stations = [...content.sectors.values()].flatMap((s) => s.stations.map((st) => st.id));
-    expect(stations.filter((s) => !ill.dockBackdrops.has(s))).toEqual(UNPAINTED_STATIONS);
-    expect([...content.resources.keys()].filter((r) => !ill.items.has(r))).toEqual(UNPAINTED_GOODS);
+    // M8-WORLD-TERMINUS: Gatewatch's backdrop and the two Terminus items are optional owner-budget art (plan
+    // docs/design/campaign-ch7-8-2026-12.md §3.4: no backdrop and the plain icon until a batch is approved). Exactly
+    // these wait; anything else without art still fails.
+    const AWAITING_BUDGET = { stations: ['station.terminus.gatewatch'], resources: ['resource.exotic-matter', 'resource.phase-matrix'] };
+    expect(stations.filter((s) => !ill.dockBackdrops.has(s))).toEqual([...UNPAINTED_STATIONS, ...AWAITING_BUDGET.stations]);
+    expect([...content.resources.keys()].filter((r) => !ill.items.has(r))).toEqual([...UNPAINTED_GOODS, ...AWAITING_BUDGET.resources]);
     const peoples = [...content.species.values()].filter((s) => s.form === 'people' && s.id !== 'species.ship-ai').map((s) => s.id);
     expect(peoples.filter((s) => !ill.plates.has(s))).toEqual([]);
     expect(ill.plates.size).toBe(12);

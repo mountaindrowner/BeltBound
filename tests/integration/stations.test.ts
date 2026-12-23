@@ -23,8 +23,8 @@ const art = buildArt();
 
 describe('stations drawn larger, with matching collision and docking', () => {
   it('every station is drawn at 2x, its collision radius the drawn size, its dock reach past the hull as before', () => {
-    // Nine, and M8-WORLD-RED's Charter Ring and Den.
-    expect(stations.length).toBe(11);
+    // Nine, M8-WORLD-RED's Charter Ring and Den, and M8-WORLD-TERMINUS's Gatewatch.
+    expect(stations.length).toBe(9 + 2 + 1);
     for (const { st } of stations) {
       expect(st.dockRadius - st.collisionRadius, st.id).toBeGreaterThanOrEqual(widest);
       // A sigil sanctum (M7-SANCTUM-01) is its body at 1x inside a bubble drawn in code: the collision radius is the

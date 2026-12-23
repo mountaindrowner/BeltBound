@@ -1939,3 +1939,57 @@ Owner, 2026-12-23: "keep going, finish it" (relayed by the lead). Branch `m8-wor
 | The suns | each sector's sun is now its massive sky body (radius 84 to 110, cropped where it leaves the screen) | every sector needs a sky body at least 160 px across (`tests/unit/sky-body.test.ts`); the paper names sun, derelicts and dust only, so the sun grew instead of adding a planet |
 | Atlas page lookup | the art build now returns `pageOf` (a recipe's page, else its rock family's); `tests/unit/art-pipeline.test.ts` uses it and checks the tungsten rocks are on page 1 | the test read recipe pages only and so put the new rocks on a full page 0 |
 | Tests amended for the new content (none weakened) | resource count 36; the open systems list and Red Wake's price effect; the smelter's second recipe; the new stations' markets in four old-save migration tests (`withoutNewListings`, `sim.test.ts`); the set-piece validation test edits its own pushed entries (`at(-1)`), not index 1; three sectors in the world-scale size table | each was an exact list or count that new content changes |
+
+## 2026-12-23 — M8-WORLD-TERMINUS: the Terminus world (agent's choices, owner may overrule)
+
+Ticket T3 of `docs/design/campaign-ch7-8-2026-12.md`. Branch `m8-world-terminus` from the session branch (a60475c). World, ports, the Guardian, the vault, the art and one portrait; no missions, contacts, dialogue, ambience lines or voice.
+
+**Ids changed from the plan's §5.1 (the smallest change each; §5.1 and §3.4 updated)**
+- **Archivist-7's portrait** is `portrait.ship-ai.archivist-7.{neutral,answering}`, not `portrait.archivist-7.*`: portrait ids must be `portrait.<species>.<name>` (the loader), and Archivist-7 is `species.ship-ai` (D19), as PIP is.
+- **The masts' sprite** is `station.meridian.vault-pylon`, the existing pylon (the plan wrote `station.vault-pylon`, which does not exist).
+- **`gate.broken.meridian-lane` is held back.** It leads to T2's `gate.siege.terminus-lane`, which this branch does not have, and the loader requires every gate to lead back. Its place (-5600, -1200) is kept clear by `clearing.broken-gate.meridian-lane` (radius 200), so adding the gate at the merge moves no rock (a test proves it). The entry to add to the Broken Gate's `gates`, after the merge with T2: `{ "id": "gate.broken.meridian-lane", "name": "Meridian Lane", "x": -5600, "y": -1200, "fuel": 1, "to": { "sector": "sector.red-meridian.siege-line", "gate": "gate.siege.terminus-lane" } }`.
+
+**New ids the plan did not name**
+- `species.heart-guardian` (the Guardian and its vanes are animals, not people);
+- sprites `station.archive-cache`, `station.archive-index`, `station.choir-buoy`, `station.terminus.gatewatch.horn`; icons `icon.res.exotic-matter.16`, `icon.res.phase-matrix.16`;
+- landmarks `landmark.broken-gate.beacon-1` to `-4` (Rill's buoy chain on the lane into Gatewatch, which the plan names but gives no ids);
+- `cluster.broken-gate.scorch`; clearings `clearing.broken-gate.{gatewatch,ring,meridian-lane}`, `clearing.archive.stacks`, `clearing.heart.arena`;
+- berths `berth.gatewatch.tie-1` to `-4` (S, M), `berth.gatewatch.east-tether` (H), `berth.gatewatch.north-mooring` (C); glyphs Keel, Lamp, Weir on the Heart's stabilisers (sequence south-west, north, south-east).
+
+**Numbers the plan left open**
+- **The Guardian** (tuned in the real simulation with the balance pilots; `tests/unit/heart-guardian-fight.test.ts`): hull 18,000, shield 1,000, arc lance 3/4/6 dps by phase (scaled up by agitation: each standing emitter adds 60%, the plan's 600), ram 30, vanes 1,400, emitters 6,200 hull and 340 shield (below the Helix shield frigate's 360, as the Meridian beacon is: no part outshields the frigate). On a Helix Specter the hunt takes 6.7 minutes and the calm 7.4 (target 5-8, plan 6-8). A Bastion fit was tried too: its pilot cannot side-step the unbound charge and retreats repeatedly, so the Bastion is not the measured fit; the balance pass in T6 should look at slow heavies.
+- **The ward's escorts:** two sentries, as the plan says. While all four vanes and three emitters stand, the wing (8) has room for one; the second launches once a part falls. No loader rule was added.
+- **Spoils and reward:** 30 exotic matter (5,400 Cr) or 3 phase matrices (5,100 Cr), within the loader's third.
+- **The gate relay** costs 12,000 Cr besides its materials (the plan gives none); no `travelPerk` (T1 adds the field).
+- **The exotic cutter** is restricted at Gatewatch behind `unlock.heart-chamber` (the plan: "after 8.1"), any standing 100 also opens it.
+- **Gatewatch:** no contracts yet (T6 writes the templates), no hangar, no berth hails (T4/T6 words); dock reach 500 (the tether's mouth is 446 out).
+- **The random encounters' salvage entry** now lists `system.terminus`: the loader requires every built system to have an entry that can happen there. This edits an existing entry (one line), the smallest change; T6's `encounter.random.terminus-machine` can replace it. T2 needs the same line for Red Meridian, so the merge touches the same list.
+
+**Tests extended (none weakened)**
+- `tests/unit/illustrations.test.ts`: Gatewatch's backdrop and the two items are listed by name as waiting for an owner budget (plan §3.4); any other missing art still fails.
+- `tests/unit/portraits.test.ts`: a face may be drawn by a listed script (`SCRIPT_PORTRAITS`) as well as cleaned from PixelLab; Archivist-7 joins the ready-for-content and talking lists; the registry counts grow by its six images.
+- `tests/integration/stations.test.ts`: ten stations (with Gatewatch).
+
+**Found by the full check, and fixed (M8-WORLD-TERMINUS, same day)**
+- **The emitter's numbers** changed from 5,000 hull and 1,500 shield to 6,200 and 340: no part may carry more shield than the Helix shield frigate (`kepler.test.ts`). Both fights stay in range (hunt 6.7, calm 7.4 minutes).
+- **Relic fragments outside Nacre:** the plan puts relic rock at the Broken Gate and the Archive (§3.3); M6 had made Nacre the only source. The Nacre test now names Terminus's Meridian ruins as the second source (the masterplan's "rare ruins") and still checks every other system has none; no station outside Nacre stocks more than six (Gatewatch's relic fragments 10 to 6). Biomass and chitin stay Nacre's only.
+- **Empty space:** every point of a sector's beacon net must lie within 2,800 of an authored place. Five named rock clusters fill the gaps, their rocks taken from each sector's open field (the totals are unchanged): `cluster.broken-gate.spoil-heap` ("Spoil heap", the rock the Choir cleared out of Gatewatch's approaches), `cluster.archive.{spilled-cells,fallen-shelving,loose-slabs}`, `cluster.heart.wall-{ne,se,sw,nw}` (the chamber's black walls in its corners).
+- **A sky body in every sector:** each Terminus sky now has the masterplan's eclipsed white star (a `meridian-pale` sun behind a dark disc, radius 84 to 100).
+- **Humstone violet is humstone's only:** exotic rock's pockets use `quor-violet`, not the humstone ramp. Gatewatch draws its own humstone (a route stone on the mast head); the Choir buoy's lamp and the gate relay's cell carry the R5 Magitech layer; the Terminus Meridian works (the ring, the Archive's pieces, the Heart's core and emitter) carry none, as the Meridian works always have.
+- **Tests that list content** were extended with the new entries, each with a comment (none loosened): the open systems on the Reach map, the resource and module counts, the stations without a shipyard (Gatewatch has no hangar), the atlas pages (page 2), the background count, the sectors' sizes (Terminus is built at its authored size, not doubled from an older one), the stations added since old saves (their markets fill in on load), the Silent Vault's gates (the Terminus Lane), the Nacre-removed fixture (Terminus goes with it, since its only way in is through Nacre). Recorded region music for Terminus waits for an owner budget (plan §3.4), so the audio test names `system.terminus` as playing its sequencer theme meanwhile, as the illustrations test names the waiting pictures.
+
+## 2026-12-23 — M8-WORLD merge: Red Meridian (T2) and Terminus (T3) together (agent's choices, owner may overrule)
+
+The merge of `m8-world-terminus` into the session branch after `m8-world-red` (both from a60475c). Plan: `docs/design/campaign-ch7-8-2026-12.md` §3.1, §3.5, §5.1 ("What the T2 and T3 merge did").
+
+| Topic | Choice | Why |
+|---|---|---|
+| Shared content lists | each list keeps Red Meridian's block first, then Terminus's (sectors, resources, recipes, buildings, enemies, vaults, audio, asteroid recipes); checked against a structural three-way merge of the JSON | both tickets appended one block to the same lists from the same base |
+| The lane between the systems | `gate.siege.terminus-lane` (Siege Line, 6000, **-300**, fuel 1, requires `unlock.terminus`, "The last lane. Its coordinates are behind the Siege Line (chapter 7).") and `gate.broken.meridian-lane` (Broken Gate, -5600, -1200, fuel 1, no lock) | §3.1; the Siege Line's half is 100 north of the plan's -400 because a large rock (`asteroid.512`) lay on the plan's spot and T2 kept no clearing there: a gate there would have moved it and re-rolled every later rock in the sector. At -300 no rock moves in either sector (`tests/integration/terminus-world.test.ts`) |
+| Salvage encounter | `encounter.random.salvage` lists `system.red-meridian` and `system.terminus` | each ticket added its own system to the same line |
+| Meridian One's extras | exotic matter 12, phase matrix 1, relic core 3 (6,710 Cr of the 6,854 cap), replacing T2's relic core 7 | the mix T2 recorded for after T3; §3.5's 40/6/10 is over the loader's 20% cap |
+| The dormant band test | `tests/integration/chapter5-mechanics.test.ts` adds a made-up unbuilt system (`system.test.unbuilt`) and checks every shipped system has sectors | no system is left without sectors |
+| The gate relay's travel perk | still off (`travelPerk` false, loaded by T1's default); T3's test now checks false and that the JSON does not author it | T1 merged before T3; T6 authors the perk (§5.3) |
+| Tests that list content | true merged counts: resources 32 + 4 + 2, stations 9 + 2 + 1, backgrounds 18 + 3 + 3, portraits 255 + 6 (talk frames 146 + 4); open systems end Red Meridian, Terminus; old-save market helpers skip the Charter Ring, the Den and Gatewatch; the unpainted and sequencer-theme lists name both systems' items | each was an exact list or count; none loosened |
+| The course planner | with every lock open, Dock Nine to the Silent Vault is now fewer jumps through Red Meridian and the Broken Gate; `tests/integration/nacre.test.ts` checks the route through Pale with every lock but `unlock.terminus` open, and the route through the Terminus Lane once it opens; its no-rock-moved test drops the Siege Line's half of the lane with Terminus | the planner counts jumps first; the old test passed no flags, so it ignored locks |
+| Generated files | `art/recipes/expected-hashes.json` from `npm run art:compile -- --update-hashes` (every sprite hash equals its branch's; only the atlas pages repacked), the review sheets from `npm run art:review` | not hand-picked |

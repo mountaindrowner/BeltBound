@@ -125,7 +125,9 @@ describe('the Nacre system', () => {
     expect(back).toMatchObject({ fuel: 1, requires: null, to: { sector: APPROACH, gate: lane.id } });
     // Inside the system the gates are free and run in a chain: the Vault is reached only through the Nursery.
     for (const id of SECTORS) for (const g of sector(id).gates) if (sector(g.to.sector).system === NACRE) expect(g.fuel).toBe(0);
-    expect(sector(VAULT).gates.map((g) => g.to.sector)).toEqual([NURSERY]);
+    // Its only other gate is the Terminus Lane out of the system, locked until chapter 7 opens it (M8-WORLD-TERMINUS).
+    expect(sector(VAULT).gates.map((g) => g.to.sector)).toEqual([NURSERY, 'sector.terminus.broken-gate']);
+    expect(sector(VAULT).gates[1]).toMatchObject({ id: 'gate.vault.terminus-lane', fuel: 1, requires: { flag: 'unlock.terminus' } });
     expect(gateRoute(content, FARWATCH, VAULT)).toEqual(['gate.farwatch.nursery', 'gate.nursery.vault']);
     // Big, explorable zones with real fields.
     for (const id of SECTORS) {
@@ -133,8 +135,12 @@ describe('the Nacre system', () => {
       expect(s.halfWidth * s.halfHeight).toBeGreaterThanOrEqual(2800 * 1800);
       expect(s.field.count + s.field.clusters.reduce((n, c) => n + c.count, 0)).toBeGreaterThanOrEqual(150);
     }
-    // Courses from home reach the Vault through Pale; the routes Pale already had are unchanged.
-    expect(gateRoute(content, DOCK, VAULT)!.slice(-3)).toEqual(['gate.approach.nacre-lane', 'gate.farwatch.nursery', 'gate.nursery.vault']);
+    // Courses from home reach the Vault through Pale while Terminus is shut (every other lock open); the routes Pale
+    // already had are unchanged. (Once unlock.terminus opens chapter 8's lanes, the way through Red Meridian and the
+    // Broken Gate is fewer jumps: M8-WORLD merge.)
+    const allButTerminus = Object.fromEntries([...content.sectors.values()].flatMap((s) => s.gates).flatMap((g) => (g.requires && g.requires.flag !== 'unlock.terminus' ? [[g.requires.flag, true]] : [])));
+    expect(gateRoute(content, DOCK, VAULT, allButTerminus)!.slice(-3)).toEqual(['gate.approach.nacre-lane', 'gate.farwatch.nursery', 'gate.nursery.vault']);
+    expect(gateRoute(content, DOCK, VAULT, { ...allButTerminus, 'unlock.terminus': true })!.slice(-2)).toEqual(['gate.siege.terminus-lane', 'gate.broken.nacre-lane']);
     expect(gateRoute(content, APPROACH, CORE)).toEqual(['gate.approach.tail', 'gate.tail.core']);
   });
 
@@ -142,7 +148,14 @@ describe('the Nacre system', () => {
     // The Pale gate stands in the Procession roadstead, so far inside the open water that no rock was ever placed
     // where its exclusion reaches: Comet Approach's seeded field (and saves made in it) is unchanged.
     const raw = rawContent() as unknown as { sectors: { sectors: { id: string; gates: { id: string }[] }[] } };
-    raw.sectors.sectors = raw.sectors.sectors.filter((s) => !s.id.startsWith('sector.nacre.'));
+    // Terminus lies past Nacre (its only way in is the Silent Vault's lane, M8-WORLD-TERMINUS), so it goes with it.
+    raw.sectors.sectors = raw.sectors.sectors.filter((s) => !s.id.startsWith('sector.nacre.') && !s.id.startsWith('sector.terminus.'));
+    // And Red Meridian's half of the lane to Terminus (added at the T2 and T3 merge) with it.
+    const siege = raw.sectors.sectors.find((s) => s.id === 'sector.red-meridian.siege-line')!;
+    siege.gates = siege.gates.filter((g) => g.id !== 'gate.siege.terminus-lane');
+    (raw as unknown as { systems: { systems: { id: string; sectors: unknown[] }[] } }).systems.systems.find((s) => s.id === 'system.terminus')!.sectors = [];
+    const vaults = (raw as unknown as { vaults: { vaults: { sector: string }[] } }).vaults;
+    vaults.vaults = vaults.vaults.filter((v) => !v.sector.startsWith('sector.terminus.'));
     raw.sectors.sectors.find((s) => s.id === APPROACH)!.gates = raw.sectors.sectors.find((s) => s.id === APPROACH)!.gates.filter((g) => g.id !== lane.id);
     const sys = (raw as unknown as { systems: { systems: { id: string; sectors: unknown[] }[] } }).systems.systems.find((s) => s.id === NACRE)!;
     sys.sectors = [];
@@ -273,7 +286,12 @@ describe('biomass, chitin and relic fragments (masterplan: biomass 45, chitin 80
     expect(organismReading(content, content.resources.get(BIOMASS)!)).toMatchObject({ name: 'Living reef', label: 'Living growth', sentient: false });
     expect(organismReading(content, content.resources.get(CHITIN)!)).toMatchObject({ label: 'Creature', sentient: false });
     expect(organismReading(content, content.resources.get(RELIC)!)).toBeNull();
-    for (const s of content.sectors.values()) if (s.system !== NACRE) for (const r of [BIOMASS, CHITIN, RELIC]) expect(count(s.id, r), `${s.id} ${r}`).toBe(0);
+    for (const s of content.sectors.values()) if (s.system !== NACRE) for (const r of [BIOMASS, CHITIN]) expect(count(s.id, r), `${s.id} ${r}`).toBe(0);
+    // Relic-bearing rock is ruin rock (masterplan: "rare ruins"): round the Vault, and in the Meridian ruins of Terminus at
+    // the end of the lanes, the Broken Gate and the Archive (plan campaign-ch7-8 §3.3, M8-WORLD-TERMINUS). Nowhere else.
+    const TERMINUS = 'system.terminus';
+    for (const s of content.sectors.values()) if (s.system !== NACRE && s.system !== TERMINUS) expect(count(s.id, RELIC), `${s.id} ${RELIC}`).toBe(0);
+    for (const id of ['sector.terminus.broken-gate', 'sector.terminus.archive']) expect(count(id, RELIC), id).toBeGreaterThan(0);
     for (const id of SECTORS) expect(count(id, BIOMASS), id).toBeGreaterThan(0);
     // Small harvestable sources (the masterplan: "mostly from creature encounters"): reef in all three, the Nursery's
     // reef the richest; shed shells in Farwatch and the Nursery; relic-bearing rock only round the Vault.

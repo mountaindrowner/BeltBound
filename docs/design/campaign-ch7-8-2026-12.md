@@ -509,7 +509,7 @@ long and the short form; the long form matches every other system (decision D1).
 | `gate.siege.kepler-lane` | siege-line | -6000, 600 | ore-crown, `gate.crown.meridian-lane` | none | |
 | `gate.siege.den` | siege-line | 3000, -3600 | red-wake-den, `gate.den.siege` | none | |
 | `gate.siege.graveyard` | siege-line | 3400, 3500 | forge-graveyard, `gate.graveyard.siege` | none | |
-| `gate.siege.terminus-lane` | siege-line | 6000, -400 | broken-gate, `gate.broken.meridian-lane` | `unlock.terminus` | "The last lane. Its coordinates are behind the Siege Line (chapter 7)." |
+| `gate.siege.terminus-lane` | siege-line | 6000, -400 (as built at the T2 and T3 merge: 6000, -300, clear of a rock) | broken-gate, `gate.broken.meridian-lane` | `unlock.terminus` | "The last lane. Its coordinates are behind the Siege Line (chapter 7)." |
 | `gate.den.siege` | red-wake-den | -5000, 2800 | siege-line, `gate.siege.den` | none | |
 | `gate.graveyard.siege` | forge-graveyard | -6400, -3000 | siege-line, `gate.siege.graveyard` | none | |
 | `gate.vault.terminus-lane` | `sector.nacre.silent-vault` | 5600, 600 | broken-gate, `gate.broken.nacre-lane` | `unlock.terminus` | "A lane the vault's chart names but no one has flown. Its coordinates are behind the Siege Line (chapter 7)." |
@@ -609,7 +609,7 @@ tempo 66, sparse, a held drone with a struck tone on the bar. Terminus is quiet 
   - Market: relic cores and phase matrices at a premium, circuits, fuel cells, coolant, exotic matter (buys).
   - Repair; contracts; no hangar. Berths S/M/H/C. A port (§3.4).
 - **Landmarks:**
-  - `landmark.broken-gate.mast-north`, `-mast-east`, `-mast-south` (ruins, sprite `station.vault-pylon`, deep-scan targets);
+  - `landmark.broken-gate.mast-north`, `-mast-east`, `-mast-south` (ruins, sprite `station.meridian.vault-pylon`, the existing pylon's id; deep-scan targets);
   - `landmark.broken-gate.ring` (ruin, sprite `station.jump-gate-broken`, the ring itself);
   - `landmark.broken-gate.first-camp` (wreck, `hull.vela.lantern`: an earlier expedition's camp, abandoned in order).
 - **Threat:** `enemy.meridian.sentry` only, rare (first 420 s, interval 600 s).
@@ -665,7 +665,7 @@ approves it.
 | Guardian and vane | `creature.heart-guardian` (+ `.damaged`, `.telegraph`, `.pacified`), `creature.heart-guardian-vane` | recipes in `art/recipes/creatures/` with a generator `tools/art/creature-guardian.ts` on the Glassmother's method | T3 |
 | Asteroids | `asteroid.tungsten`, `asteroid.exotic` | entries in `art/recipes/asteroids.json` through the rock sheet | T2 / T3 |
 | Buildings | `building.union.command-center`, `building.union.gate-relay` | recipes in `art/recipes/buildings/` | T2 / T3 |
-| Archivist-7 portrait | `portrait.archivist-7.*` (neutral, plus one more expression) and talk frames | a deterministic code drawing (a machine panel with a lit lens; 96×112, ≤32 colours), written by `tools/art/machine-portrait.ts` into the portrait source the build reads, on the talk-frame precedent ("no generator, no PixelLab quota"), provenance record | T3 |
+| Archivist-7 portrait | `portrait.ship-ai.archivist-7.*` (neutral and answering) and talk frames | a deterministic code drawing (a machine panel with a lit lens; 96×112, ≤32 colours) by `tools/art/lib/machine-portrait.ts`, which the art build runs itself (`SCRIPT_PORTRAITS` in `tools/art/lib/build.ts`; `tools/art/machine-portrait.ts` writes the review sheet), on the talk-frame precedent ("no generator, no PixelLab quota"), provenance records | T3 |
 | Bosses | Siege Ark, Aegis | reuse `hull.union.forge-ark` and `hull.helix.dominion` sprites | none |
 | Wing ships, contacts | existing hull sprites | reuse | none |
 | Finale card | the first asteroid | drawn at run time from the claim's own rock and building sprites (§4.3) | T5 |
@@ -870,7 +870,7 @@ entry and tells the lead before merging.
 |---|---|---|
 | Sectors | `sector.red-meridian.siege-line`, `sector.red-meridian.red-wake-den`, `sector.red-meridian.forge-graveyard`, `sector.terminus.broken-gate`, `sector.terminus.archive`, `sector.terminus.heart-chamber` | T2, T3 |
 | Stations | `station.red-meridian.charter-ring`, `station.red-meridian.den`, `station.terminus.gatewatch` | T2, T3 |
-| Gates | the 14 in §3.1 | T2 (Red Meridian's 7 and `gate.crown.meridian-lane`), T3 (Terminus's 6 and `gate.vault.terminus-lane`) |
+| Gates | the 14 in §3.1 | T2 (Red Meridian's 7 and `gate.crown.meridian-lane`), T3 (Terminus's 6 and `gate.vault.terminus-lane`). T3 built 5 of Terminus's 6: `gate.broken.meridian-lane` must lead back to T2's `gate.siege.terminus-lane`, so it is added at the merge after T2 (its place is kept clear by `clearing.broken-gate.meridian-lane`; DECISIONS 2026-12-23, M8-WORLD-TERMINUS) |
 | Claim site | `site.red-meridian.forge-shelf` | T2 |
 | Landmarks | §3.2 and §3.3 (all `landmark.*` named there) | T2, T3 |
 | Clearings, clusters, hazards | `clearing.siege.standoff`; `cluster.siege.slag-ring`, `cluster.siege.lantern-ice`, `cluster.den.hammer-scree`, `cluster.graveyard.tungsten-shelf`; `hazard.siege.flare-shoal`, `hazard.den.scrap-burn`, `hazard.graveyard.reactor-bloom`, `hazard.heart.core-heat` | T2, T3 |
@@ -933,8 +933,10 @@ for telling, once per save, Journal > Messages, PIP voiced with Kokoro ≤30 s):
 **Economy:** §3.5 (resources, recipes, buildings, module, the C bill, the five plans). The voucher id is
 `voucher.capital-promise`.
 
-**Art and audio:** §3.4. Portrait speaker name "Archivist-7"; portrait ids `portrait.archivist-7.neutral` and
-`portrait.archivist-7.answering`; voice cast entry "Archivist-7" (T6, with the voice card approved first).
+**Art and audio:** §3.4. Portrait speaker name "Archivist-7"; portrait ids `portrait.ship-ai.archivist-7.neutral` and
+`portrait.ship-ai.archivist-7.answering` (M8-WORLD-TERMINUS: the loader's portrait ids are
+`portrait.<species>.<name>`, so `portrait.archivist-7.*` could not load; the species part is `ship-ai`, as for PIP);
+voice cast entry "Archivist-7" (T6, with the voice card approved first).
 
 **Code contracts (T1)**:
 
@@ -977,6 +979,20 @@ for telling, once per save, Journal > Messages, PIP voiced with Kokoro ≤30 s):
   `cluster.graveyard.range-spoil`, `cluster.graveyard.copper-tail`, `cluster.graveyard.west-slag`, `cluster.graveyard.east-slag`.
 - `system.red-meridian` is already on `encounter.random.salvage` (the loader needs every built system covered); T6
   adds it to the raiders and distress entries as planned.
+
+**What the T2 and T3 merge did (2026-12-23; DECISIONS 2026-12-23 "M8-WORLD merge"):**
+
+- The lane between the systems, both halves: `gate.siege.terminus-lane` (Siege Line, **6000, -300**, fuel 1, requires
+  `unlock.terminus`, the locked text in §3.1) and `gate.broken.meridian-lane` (Broken Gate, -5600, -1200, fuel 1, no
+  lock, in the place `clearing.broken-gate.meridian-lane` kept). The Siege Line's half is 100 north of §3.1's spot:
+  T2 kept no clearing there and a large ferrite rock (`asteroid.512`) lay on it, so the plan's spot would have moved
+  that rock and re-rolled every later one in the Siege Line. At -300 no rock moves in either sector (a test).
+- `encounter.random.salvage` lists both `system.red-meridian` and `system.terminus`.
+- `plan.hull.meridian.meridian-one` carries `extra: { resource.exotic-matter: 12, resource.phase-matrix: 1,
+  resource.relic-core: 3 }` (6,710 of the class's 6,854 cap), the mix T2 named above; §3.5's 40/6/10 is over the
+  20% cap.
+- With both systems built no system is left without sectors, so the dormant-band test in
+  `tests/integration/chapter5-mechanics.test.ts` adds a made-up unbuilt system of its own.
 
 ### 5.2 How the ids were checked against the real formats
 

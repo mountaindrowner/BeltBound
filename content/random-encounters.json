@@ -115,7 +115,8 @@
         "system.kepler",
         "system.pale",
         "system.nacre",
-        "system.red-meridian"
+        "system.red-meridian",
+        "system.terminus"
       ],
       "frontierOnly": false,
       "find": {

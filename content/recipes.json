@@ -229,6 +229,24 @@
         "flag": "licence.smelter",
         "lockedText": "Needs a smelter licence"
       }
+    },
+    {
+      "id": "recipe.phase-matrix",
+      "name": "Phase matrix",
+      "machine": "lab",
+      "seconds": 75,
+      "inputs": {
+        "resource.exotic-matter": 2,
+        "resource.relic-core": 1,
+        "resource.shield-coil": 1
+      },
+      "outputs": {
+        "resource.phase-matrix": 1
+      },
+      "requires": {
+        "flag": "blueprint.plan.recipe.phase-matrix",
+        "lockedText": "Needs the phase matrix plan (Terminus, chapter 8)"
+      }
     }
   ]
 }

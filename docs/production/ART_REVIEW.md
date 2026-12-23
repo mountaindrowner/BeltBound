@@ -693,3 +693,25 @@ Owner: "keep going, finish it" (2026-12-23). Talk frames for the fourteen remain
 | `portrait.quor.prism-under-rain.{neutral,listening,resonant}.talk{1,2}` | 96x112 | candidate | Quor talk by resonance: the lit slit of the crystal mouth burns brighter and the glow spreads a row (talk1), then the mouth opens on its light over three rows and the dark lower edge drops (talk2). 12 to 30 px | owner: pending |
 
 Not given talk frames, because none of them has a voice clip in the game: Held-Chord (the Ninth's keeper, text only on its Keeper tab), the Freeport broker (text only, the Workshop's sigil pointer), and the Chantry priest and Mox (no lines yet). With this batch every speaker who is heard speaks with a moving face.
+
+## Terminus world (M8-WORLD-TERMINUS, 2026-12-23)
+
+Chapter 8's places, made without PixelLab: recipes written by code generators and compiled by `npm run art:compile`, plus one code-drawn portrait. In-game evidence (phone and PC) in [`docs/testing/evidence/m8-world-terminus/`](../testing/evidence/m8-world-terminus/); the portrait's review sheet is written by `node tools/art/machine-portrait.ts` to `artifacts/art-review/machine-portrait.png`.
+
+| Asset | Size | State | Author's notes (not approval) | Owner decision |
+| --- | --- | --- | --- | --- |
+| `station.terminus.gatewatch` (+ `.horn`) | 470×126 (horn 14×20) | candidate | the Choir's camp as a port at 1x: a truss spine with numbered tie-ups, five tents of patched plate with lit seams, a gunmetal hub with a brass mast head holding a small violet humstone route stone, the listening horn at the west end. Reads as a camp, not a station; the tents' ochre patches carry the Choir's colour | owner: pending |
+| `station.jump-gate-broken` | 208×208 | candidate | the dead ring: graphite segments with blue seams, three gaps and one segment drifted out of true, a dark inner gate ring with ochre and blue lamps | owner: pending |
+| `station.archive-stacks`, `station.archive-cache`, `station.archive-index` | 258×170, 40, 84×46 | candidate | the stacks are rows of graphite shelving with pale caps and lit cells; the cache a sealed case; the index twelve plates with lit numbers. The stacks read as a building block at 1x more than as "shelved vaults" | owner: pending |
+| `station.meridian-archivist` | 48 | candidate | a lens panel (used by T6's contact) | owner: pending |
+| `station.heart-core` | 200 | candidate | a ringed core, hot rose and violet rings under a pale seal with four struts | owner: pending |
+| `station.meridian-emitter` | 36 | candidate | broken rings round a three-pronged horn (a new shape, not a recolour of the beacon) | owner: pending |
+| `station.choir-buoy` | 24 | candidate | a Choir route buoy: steel float, four fins, ochre lantern glass round a brass cap, its lamp a humstone glass (the R5 Magitech layer) | owner: pending |
+| `creature.heart-guardian` (+ `.telegraph`, `.damaged`, `.pacified`), `creature.heart-guardian-vane` | 176, vane 32×56 | candidate | a graphite ringed shell with a soft blue heart, four amber nodules and bone sockets for the vanes; the telegraph flares the seams, damaged cracks the shell, pacified goes teal. The vanes are bone blades with a lit edge | owner: pending |
+| `building.union.gate-relay` | 22×16 | candidate | a coil mast round a relic cell set in humstone glass (the R5 Magitech layer) | owner: pending |
+| `asteroid.exotic.*` (18 looks) | 22 / 38 / 62 | candidate | black graphite rock with quor-violet pockets (not humstone's violet) and blue seams, in the fractured and slab forms, rich variants by the shared look grammar | owner: pending |
+| `icon.res.exotic-matter.16`, `icon.res.phase-matrix.16` | 16 | candidate | plain item icons (the painted item art is an optional owner-budget item) | owner: pending |
+| `background.terminus.{broken-gate,archive,heart-chamber}` | tiles | candidate | stars, seam-blue static, a monolith horizon and the eclipsed white star (a pale sun behind a dark disc, a thin white rim) in each; a sanctum glimpse at the Broken Gate and the Heart. The three skies are close to one another and to the Silent Vault's (same generators); the Heart Chamber's static is the loudest and could be calmer. The eclipse is big (a crescent a third of the screen across) and its pale dither halo is the brightest thing in the sky; it could be smaller or further off | owner: pending |
+| `portrait.ship-ai.archivist-7.{neutral,answering}` (+ `.talk1`, `.talk2`) | 96×112, 13 colours | candidate | drawn by code (`tools/art/lib/machine-portrait.ts`): a graphite machine panel with a pale collar, sensor stubs and a lit lens; answering narrows the pupil and lights the bezel cells and lamps. Talk frames light the grille slits (44 and 68 px changed). No one speaks with it yet (T6) | owner: pending |
+
+Not made (optional owner-budget items in the plan's §3.4, none requested): a painted Archivist-7 portrait, a Gatewatch dock backdrop, item art for exotic matter and the phase matrix, Terminus region music. The fallbacks are in place: the code face, no backdrop, the plain icons, the sequencer theme `music.terminus`.

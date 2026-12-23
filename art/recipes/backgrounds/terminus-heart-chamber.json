@@ -1,0 +1,16 @@
+{
+  "id": "background.terminus.heart-chamber",
+  "approval": "candidate",
+  "description": "Terminus, the Heart Chamber (M8-WORLD-TERMINUS): the inside of a ward. Few stars; a strong blue-white static like a field held in place; high on the left a bright sanctum glimpse, the chamber's own lamp; along the bottom the chamber's black wall of monoliths with bright seams; high in the sky, the eclipsed white star: a black disc with a thin white rim of light.",
+  "light": { "azimuth": 0, "strength": 0.6 },
+  "backdropColour": { "ramp": "space-navy", "tone": 0 },
+  "layers": [
+    { "id": "bg.heart.stars-far", "generator": "stars", "seed": 14301, "size": 256, "count": 36, "bright": 2, "parallax": 0.03 },
+    { "id": "bg.heart.white-star", "generator": "sun", "seed": 14311, "radius": 100, "parallax": 0.015, "screenAnchor": [0.62, -0.1], "ramp": "meridian-pale", "corona": 1.5, "spikes": 0, "spin": 0.4 },
+    { "id": "bg.heart.eclipse", "generator": "moon", "seed": 14312, "radius": 95, "parallax": 0.015, "screenAnchor": [0.626, -0.092], "ramp": "space-navy", "maxTone": 1, "night": { "ramp": "space-navy", "tone": 0 }, "craters": 0, "roll": 0, "pitch": 0, "spin": 0, "light": { "azimuth": 0, "elevation": -70, "sway": 0, "period": 0 } },
+    { "id": "bg.heart.static", "generator": "static", "seed": 14302, "size": 512, "ramp": "meridian-seam", "parallax": 0.045 },
+    { "id": "bg.heart.lamp", "generator": "sanctum", "seed": 14303, "radius": 18, "ramp": "meridian-seam", "rock": "space-navy", "parallax": 0.03, "screenAnchor": [0.22, 0.22] },
+    { "id": "bg.heart.static-near", "generator": "static", "seed": 14304, "size": 512, "ramp": "quor-violet", "parallax": 0.09 },
+    { "id": "bg.heart.wall", "generator": "monoliths", "seed": 14305, "width": 900, "height": 90, "foot": 80, "ramp": "space-navy", "accent": "meridian-seam", "parallax": 0.025, "screenAnchor": [0.5, 1.05] }
+  ]
+}

@@ -1,0 +1,55 @@
+phone sector-broken-gate-map: map of sector.terminus.broken-gate
+phone sector-broken-gate-gatewatch: in sector.terminus.broken-gate at -1600,-490
+phone sector-broken-gate-ring: in sector.terminus.broken-gate at 5050,60
+phone sector-broken-gate-north-mast: in sector.terminus.broken-gate at 4110,-2150
+phone sector-broken-gate-buoys: in sector.terminus.broken-gate at -3950,990
+phone sector-broken-gate-first-camp: in sector.terminus.broken-gate at -2910,1320
+phone sector-archive-map: map of sector.terminus.archive
+phone sector-archive-stacks: in sector.terminus.archive at 0,-60
+phone sector-archive-cache: in sector.terminus.archive at 2920,-560
+phone sector-archive-reading-room: in sector.terminus.archive at 820,1530
+phone sector-heart-map: map of sector.terminus.heart-chamber
+phone sector-heart-core: in sector.terminus.heart-chamber at -230,140
+phone sector-heart-first-console: in sector.terminus.heart-chamber at -160,-1260
+phone sector-heart-exotic-rock: in sector.terminus.heart-chamber at -4266,122
+phone sector-broken-gate-gatewatch-wide: in sector.terminus.broken-gate at -1600,-340
+phone sector-broken-gate-ring-wide: in sector.terminus.broken-gate at 5200,300
+phone sector-archive-stacks-wide: in sector.terminus.archive at 0,60
+phone sector-heart-core-wide: in sector.terminus.heart-chamber at 0,330
+phone port S (hull.union.kestrel) from -1624,-320: berth berth.gatewatch.tie-2; phases lineup > enter > lock > docked; docked
+phone port M (hull.union.mule) from -1548,-306: berth berth.gatewatch.tie-3; phases lineup > enter > lock > docked; docked
+phone port H (hull.union.titan) from -1280,-544: berth berth.gatewatch.east-tether; phases lineup > enter > lock > docked; docked
+phone port C (hull.helix.dominion) from -1534,-974: berth berth.gatewatch.north-mooring; phases lineup > enter > lock > docked; docked
+phone guardian warden: saved phase 0 (warden), in game phase 0 hull 18000; wing guardian-vane, guardian-vane, guardian-vane, guardian-vane, emitter, emitter, emitter
+phone guardian ward: saved phase 1 (ward), in game phase 1 hull 9900; wing guardian-vane, guardian-vane, guardian-vane, guardian-vane, emitter, emitter, emitter
+phone guardian unbound: saved phase 2 (unbound), in game phase 2 hull 4500; wing guardian-vane, guardian-vane, guardian-vane, guardian-vane, emitter, emitter, emitter
+phone portrait 1x: served 96x112 96x112 96x112 96x112 96x112 96x112
+phone portrait 4x: served 96x112 96x112 96x112 96x112 96x112 96x112
+pc sector-broken-gate-map: map of sector.terminus.broken-gate
+pc sector-broken-gate-gatewatch: in sector.terminus.broken-gate at -1600,-490
+pc sector-broken-gate-ring: in sector.terminus.broken-gate at 5050,60
+pc sector-broken-gate-north-mast: in sector.terminus.broken-gate at 4110,-2150
+pc sector-broken-gate-buoys: in sector.terminus.broken-gate at -3950,990
+pc sector-broken-gate-first-camp: in sector.terminus.broken-gate at -2910,1320
+pc sector-archive-map: map of sector.terminus.archive
+pc sector-archive-stacks: in sector.terminus.archive at 0,-60
+pc sector-archive-cache: in sector.terminus.archive at 2920,-560
+pc sector-archive-reading-room: in sector.terminus.archive at 820,1530
+pc sector-heart-map: map of sector.terminus.heart-chamber
+pc sector-heart-core: in sector.terminus.heart-chamber at -230,140
+pc sector-heart-first-console: in sector.terminus.heart-chamber at -160,-1260
+pc sector-heart-exotic-rock: in sector.terminus.heart-chamber at -4266,122
+pc sector-broken-gate-gatewatch-wide: in sector.terminus.broken-gate at -1600,-340
+pc sector-broken-gate-ring-wide: in sector.terminus.broken-gate at 5200,300
+pc sector-archive-stacks-wide: in sector.terminus.archive at 0,60
+pc sector-heart-core-wide: in sector.terminus.heart-chamber at 0,330
+pc port S (hull.union.kestrel) from -1624,-320: berth berth.gatewatch.tie-2; phases free > lineup > enter > lock > docked; docked
+pc port M (hull.union.mule) from -1548,-306: berth berth.gatewatch.tie-3; phases free > lineup > enter > lock > docked; docked
+pc port H (hull.union.titan) from -1280,-544: berth berth.gatewatch.east-tether; phases free > lineup > enter > lock > docked; docked
+pc port C (hull.helix.dominion) from -1534,-974: berth berth.gatewatch.north-mooring; phases lineup > enter > lock > docked; docked
+pc guardian warden: saved phase 0 (warden), in game phase 0 hull 18000; wing guardian-vane, guardian-vane, guardian-vane, guardian-vane, emitter, emitter, emitter
+pc guardian ward: saved phase 1 (ward), in game phase 1 hull 9900; wing guardian-vane, guardian-vane, guardian-vane, guardian-vane, emitter, emitter, emitter
+pc guardian unbound: saved phase 2 (unbound), in game phase 2 hull 4500; wing guardian-vane, guardian-vane, guardian-vane, guardian-vane, emitter, emitter, emitter
+pc portrait 1x: served 96x112 96x112 96x112 96x112 96x112 96x112
+pc portrait 4x: served 96x112 96x112 96x112 96x112 96x112 96x112
+console errors: none

@@ -59,9 +59,9 @@ describe('Red Meridian: the system, its sectors and gates', () => {
         pairs.push([g.id, back.id]);
       }
     }
-    expect(pairs.map((p) => p[0]).sort()).toEqual(['gate.den.siege', 'gate.graveyard.siege', 'gate.siege.den', 'gate.siege.graveyard', 'gate.siege.kepler-lane']);
-    // Terminus's lane is added with the Terminus sectors (its far gate does not exist yet).
-    expect(content.sectors.get(SIEGE)!.gates.some((g) => g.id === 'gate.siege.terminus-lane')).toBe(false);
+    expect(pairs.map((p) => p[0]).sort()).toEqual(['gate.den.siege', 'gate.graveyard.siege', 'gate.siege.den', 'gate.siege.graveyard', 'gate.siege.kepler-lane', 'gate.siege.terminus-lane']);
+    // Terminus's lane went in when T3 merged (both halves; tests/integration/terminus-world.test.ts flies it both ways).
+    expect(pairs).toContainEqual(['gate.siege.terminus-lane', 'gate.broken.meridian-lane']);
   });
 
   it('Ore Crown’s new lane is shut until Red Meridian is unlocked, then flies to the Siege Line', () => {
@@ -86,6 +86,9 @@ describe('Red Meridian: the system, its sectors and gates', () => {
     const old = JSON.parse(JSON.stringify(raw.sectors)) as { sectors: { id: string; gates: { id: string }[] }[] };
     const crown = old.sectors.find((x) => x.id === CROWN)!;
     crown.gates = crown.gates.filter((g) => g.id !== 'gate.crown.meridian-lane');
+    // Terminus's half of the lane between the two systems leads into the Siege Line, so it goes with it.
+    const broken = old.sectors.find((x) => x.id === 'sector.terminus.broken-gate')!;
+    broken.gates = broken.gates.filter((g) => g.id !== 'gate.broken.meridian-lane');
     old.sectors = old.sectors.filter((x) => !SECTORS.includes(x.id));
     const systems = JSON.parse(JSON.stringify(raw.systems)) as { systems: { id: string; sectors: unknown[]; core?: unknown }[] };
     const red = systems.systems.find((x) => x.id === 'system.red-meridian')!;
@@ -246,7 +249,12 @@ describe('Red Meridian: industry and bosses', () => {
       expect(plan.requires!.flag, id).toBe(`blueprint.${id}`);
       expect(planBill(content, plan).hullClass).toBe('C');
     }
-    expect(planBill(content, content.shipyard.plans.get('plan.hull.meridian.meridian-one')!).materials[R('relic-core')]).toBe(7);
+    // Meridian One's extras (merge of T2 and T3, plan §5.1 "What T2 changed"): exotic matter 12, a phase matrix and
+    // relic cores 3, 6,710 Cr of the class bill's 20% cap (6,854); T2 had relic cores 7 until Terminus's goods existed.
+    const m1 = planBill(content, content.shipyard.plans.get('plan.hull.meridian.meridian-one')!).materials;
+    expect([m1[R('exotic-matter')], m1[R('phase-matrix')], m1[R('relic-core')]]).toEqual([12, 1, 3]);
+    const price = (r: string): number => content.resources.get(R(r))!.referencePrice;
+    expect(12 * price('exotic-matter') + price('phase-matrix') + 3 * price('relic-core')).toBe(6710);
     // A capital voucher's share comes off every line and the fee, rounded in your favour.
     const bill = planBill(content, content.shipyard.plans.get('plan.hull.union.forge-ark')!);
     const half = withVoucher(bill, { id: 'voucher.test', hull: null, hullClass: 'C', partsPermille: 500, assemblyPermille: 500, text: 'test' });
@@ -298,7 +306,10 @@ describe('Red Meridian: industry and bosses', () => {
     expect(text.includes(String.fromCharCode(0x2014))).toBe(false);
     const raw = rawContent();
     const sectors = JSON.parse(JSON.stringify(raw.sectors)) as { sectors: { id: string; gates: Record<string, unknown>[] }[] };
-    sectors.sectors.find((x) => x.id === SIEGE)!.gates.push({ id: 'gate.siege.terminus-lane', name: 'Terminus Lane', x: 6000, y: -400, fuel: 1, to: { sector: 'sector.terminus.broken-gate', gate: 'gate.broken.meridian-lane' }, requires: null });
+    expect(() => loadContent({ ...raw, sectors } as typeof raw)).not.toThrow();
+    // The Terminus Lane without its far half (as it stood before T3 merged) is refused.
+    const broken = sectors.sectors.find((x) => x.id === 'sector.terminus.broken-gate')!;
+    broken.gates = broken.gates.filter((g) => g['id'] !== 'gate.broken.meridian-lane');
     expect(() => loadContent({ ...raw, sectors } as typeof raw)).toThrow();
   });
 });

@@ -6102,6 +6102,21 @@
             "sector": "sector.nacre.nursery",
             "gate": "gate.nursery.vault"
           }
+        },
+        {
+          "id": "gate.vault.terminus-lane",
+          "name": "Terminus Lane",
+          "x": 5600,
+          "y": 600,
+          "fuel": 1,
+          "to": {
+            "sector": "sector.terminus.broken-gate",
+            "gate": "gate.broken.nacre-lane"
+          },
+          "requires": {
+            "flag": "unlock.terminus",
+            "lockedText": "A lane the vault's chart names but no one has flown. Its coordinates are behind the Siege Line (chapter 7)."
+          }
         }
       ],
       "landmarks": [
@@ -6903,6 +6918,21 @@
             "gate": "gate.graveyard.siege"
           },
           "requires": null
+        },
+        {
+          "id": "gate.siege.terminus-lane",
+          "name": "Terminus Lane",
+          "x": 6000,
+          "y": -300,
+          "fuel": 1,
+          "to": {
+            "sector": "sector.terminus.broken-gate",
+            "gate": "gate.broken.meridian-lane"
+          },
+          "requires": {
+            "flag": "unlock.terminus",
+            "lockedText": "The last lane. Its coordinates are behind the Siege Line (chapter 7)."
+          }
         }
       ],
       "landmarks": [
@@ -7806,6 +7836,956 @@
               "resource.tungsten-ore": 20
             }
           }
+        }
+      ]
+    },
+    {
+      "id": "sector.terminus.broken-gate",
+      "name": "Broken Gate",
+      "system": "system.terminus",
+      "background": "background.terminus.broken-gate",
+      "seed": 14101,
+      "halfWidth": 6000,
+      "halfHeight": 4000,
+      "edge": {
+        "depth": 400,
+        "opensWith": null
+      },
+      "start": {
+        "x": -5100,
+        "y": 1800
+      },
+      "miningRange": 70,
+      "description": "The end of the lanes: a Meridian gate ring, broken in three places and dark. The Choir of Routes camp at Gatewatch on its west side and sing it the old routes. It has never sung back. Old arc light has scorched the rock all round it.",
+      "resourcesNote": "Silicate and humstone; relic fragments in the Scorch; a little exotic matter, very hard to cut. Gatewatch buys exotic matter.",
+      "threatNote": "Low: Meridian sentries still keep the ring. Nobody else comes this far.",
+      "stations": [
+        {
+          "id": "station.terminus.gatewatch",
+          "name": "Gatewatch",
+          "x": -1600,
+          "y": -600,
+          "collisionRadius": 26,
+          "sprite": "station.terminus.gatewatch",
+          "dockRadius": 500,
+          "scale": 1,
+          "market": {
+            "resource.relic-core": {
+              "target": 40,
+              "stock": 3
+            },
+            "resource.phase-matrix": {
+              "target": 30,
+              "stock": 2
+            },
+            "resource.exotic-matter": {
+              "target": 240,
+              "stock": 0
+            },
+            "resource.circuit": {
+              "target": 120,
+              "stock": 60
+            },
+            "resource.fuel-cell": {
+              "target": 200,
+              "stock": 140
+            },
+            "resource.coolant": {
+              "target": 200,
+              "stock": 120
+            },
+            "resource.relic-fragment": {
+              "target": 120,
+              "stock": 6
+            },
+            "resource.quartz-crystal": {
+              "target": 120,
+              "stock": 30
+            },
+            "resource.silicate": {
+              "target": 120,
+              "stock": 60
+            }
+          },
+          "moduleShop": [
+            "module.mining.laser-mk2",
+            "module.mining.exotic-cutter",
+            "module.utility.survey-scanner",
+            "module.defence.shield-booster",
+            "module.weapon.ion-cannon-mk1"
+          ],
+          "repairPricePerHull": 4,
+          "hangar": [],
+          "brokerPercent": 0,
+          "faction": "faction.choir-of-routes",
+          "contracts": null,
+          "restricted": {
+            "goods": [],
+            "modules": [
+              "module.mining.exotic-cutter"
+            ],
+            "hulls": [],
+            "permit": "unlock.heart-chamber",
+            "minStanding": 100,
+            "lockedText": "The Choir sell the exotic cutter only once the ring is lit (chapter 8.1)."
+          },
+          "hull": [
+            {
+              "x": -226,
+              "y": 0,
+              "r": 6
+            },
+            {
+              "x": -206,
+              "y": 0,
+              "r": 6
+            },
+            {
+              "x": -186,
+              "y": 0,
+              "r": 6
+            },
+            {
+              "x": -166,
+              "y": 0,
+              "r": 6
+            },
+            {
+              "x": -146,
+              "y": 0,
+              "r": 6
+            },
+            {
+              "x": -126,
+              "y": 0,
+              "r": 6
+            },
+            {
+              "x": -106,
+              "y": 0,
+              "r": 6
+            },
+            {
+              "x": -86,
+              "y": 0,
+              "r": 6
+            },
+            {
+              "x": -66,
+              "y": 0,
+              "r": 6
+            },
+            {
+              "x": -46,
+              "y": 0,
+              "r": 6
+            },
+            {
+              "x": 34,
+              "y": 0,
+              "r": 6
+            },
+            {
+              "x": 54,
+              "y": 0,
+              "r": 6
+            },
+            {
+              "x": 74,
+              "y": 0,
+              "r": 6
+            },
+            {
+              "x": 94,
+              "y": 0,
+              "r": 6
+            },
+            {
+              "x": 114,
+              "y": 0,
+              "r": 6
+            },
+            {
+              "x": 134,
+              "y": 0,
+              "r": 6
+            },
+            {
+              "x": 154,
+              "y": 0,
+              "r": 6
+            },
+            {
+              "x": 174,
+              "y": 0,
+              "r": 6
+            },
+            {
+              "x": 194,
+              "y": 0,
+              "r": 6
+            },
+            {
+              "x": 214,
+              "y": 0,
+              "r": 6
+            },
+            {
+              "x": -170,
+              "y": -30,
+              "r": 22
+            },
+            {
+              "x": -90,
+              "y": -30,
+              "r": 22
+            },
+            {
+              "x": 0,
+              "y": -48,
+              "r": 40
+            },
+            {
+              "x": 0,
+              "y": -72,
+              "r": 20
+            },
+            {
+              "x": 90,
+              "y": -30,
+              "r": 22
+            },
+            {
+              "x": 170,
+              "y": -30,
+              "r": 22
+            },
+            {
+              "x": -130,
+              "y": -62,
+              "r": 5
+            },
+            {
+              "x": -229,
+              "y": 0,
+              "r": 8
+            }
+          ],
+          "berths": [
+            {
+              "id": "berth.gatewatch.tie-1",
+              "name": "Tie-up 1",
+              "kind": "hangar",
+              "classes": [
+                "S",
+                "M"
+              ],
+              "x": -150,
+              "y": 58,
+              "heading": 0,
+              "mouthX": -150,
+              "mouthY": 138,
+              "captureRadius": 26
+            },
+            {
+              "id": "berth.gatewatch.tie-2",
+              "name": "Tie-up 2",
+              "kind": "hangar",
+              "classes": [
+                "S",
+                "M"
+              ],
+              "x": -60,
+              "y": 58,
+              "heading": 0,
+              "mouthX": -60,
+              "mouthY": 138,
+              "captureRadius": 26
+            },
+            {
+              "id": "berth.gatewatch.tie-3",
+              "name": "Tie-up 3",
+              "kind": "hangar",
+              "classes": [
+                "S",
+                "M"
+              ],
+              "x": 60,
+              "y": 58,
+              "heading": 0,
+              "mouthX": 60,
+              "mouthY": 138,
+              "captureRadius": 26
+            },
+            {
+              "id": "berth.gatewatch.tie-4",
+              "name": "Tie-up 4",
+              "kind": "hangar",
+              "classes": [
+                "S",
+                "M"
+              ],
+              "x": 150,
+              "y": 58,
+              "heading": 0,
+              "mouthX": 150,
+              "mouthY": 138,
+              "captureRadius": 26
+            },
+            {
+              "id": "berth.gatewatch.east-tether",
+              "name": "East Tether",
+              "kind": "bay",
+              "classes": [
+                "H"
+              ],
+              "x": 314,
+              "y": 0,
+              "heading": -1.5708,
+              "mouthX": 446,
+              "mouthY": 0,
+              "captureRadius": 30
+            },
+            {
+              "id": "berth.gatewatch.north-mooring",
+              "name": "North Mooring",
+              "kind": "clamp",
+              "classes": [
+                "C"
+              ],
+              "x": 0,
+              "y": -240,
+              "heading": -1.5708,
+              "mouthX": 0,
+              "mouthY": -372,
+              "captureRadius": 40
+            }
+          ]
+        }
+      ],
+      "contacts": [],
+      "fixedAsteroids": [],
+      "claimSites": [],
+      "threat": {
+        "enemies": [
+          "enemy.meridian.sentry"
+        ],
+        "firstDelaySeconds": 420,
+        "intervalSeconds": 600,
+        "safeRadius": 600,
+        "spawnDistance": 300
+      },
+      "field": {
+        "count": 380,
+        "clearRadius": 260,
+        "yieldMin": 28,
+        "yieldMax": 70,
+        "resources": [
+          {
+            "resource": "resource.silicate",
+            "weight": 3
+          },
+          {
+            "resource": "resource.quartz-crystal",
+            "weight": 2
+          },
+          {
+            "resource": "resource.relic-fragment",
+            "weight": 1
+          },
+          {
+            "resource": "resource.exotic-matter",
+            "weight": 1
+          }
+        ],
+        "clusters": [
+          {
+            "id": "cluster.broken-gate.scorch",
+            "name": "The Scorch",
+            "x": 1800,
+            "y": 1800,
+            "radius": 1000,
+            "count": 90,
+            "yieldPercent": 140,
+            "resources": [
+              {
+                "resource": "resource.relic-fragment",
+                "weight": 3
+              },
+              {
+                "resource": "resource.silicate",
+                "weight": 1
+              },
+              {
+                "resource": "resource.exotic-matter",
+                "weight": 1
+              }
+            ]
+          },
+          {
+            "id": "cluster.broken-gate.spoil-heap",
+            "name": "Spoil heap",
+            "x": -3400,
+            "y": -3000,
+            "radius": 450,
+            "count": 40,
+            "yieldPercent": 100,
+            "resources": [
+              {
+                "resource": "resource.silicate",
+                "weight": 2
+              },
+              {
+                "resource": "resource.quartz-crystal",
+                "weight": 1
+              }
+            ]
+          }
+        ],
+        "clearings": [
+          {
+            "id": "clearing.broken-gate.gatewatch",
+            "name": "Gatewatch approaches",
+            "x": -1600,
+            "y": -600,
+            "radius": 640
+          },
+          {
+            "id": "clearing.broken-gate.ring",
+            "name": "Inside the ring",
+            "x": 5200,
+            "y": 0,
+            "radius": 420
+          },
+          {
+            "id": "clearing.broken-gate.meridian-lane",
+            "name": "Meridian Lane approach",
+            "x": -5600,
+            "y": -1200,
+            "radius": 200
+          }
+        ]
+      },
+      "hazards": [],
+      "gates": [
+        {
+          "id": "gate.broken.nacre-lane",
+          "name": "Nacre Lane",
+          "x": -5600,
+          "y": 1800,
+          "fuel": 1,
+          "to": {
+            "sector": "sector.nacre.silent-vault",
+            "gate": "gate.vault.terminus-lane"
+          }
+        },
+        {
+          "id": "gate.broken.archive",
+          "name": "Archive Gate",
+          "x": 2400,
+          "y": -3600,
+          "to": {
+            "sector": "sector.terminus.archive",
+            "gate": "gate.archive.broken"
+          }
+        },
+        {
+          "id": "gate.broken.heart",
+          "name": "The Ring",
+          "x": 5200,
+          "y": 0,
+          "to": {
+            "sector": "sector.terminus.heart-chamber",
+            "gate": "gate.heart.broken"
+          },
+          "requires": {
+            "flag": "unlock.heart-chamber",
+            "lockedText": "The ring is dark. Power it with a gate relay (chapter 8.1)."
+          }
+        },
+        {
+          "id": "gate.broken.meridian-lane",
+          "name": "Meridian Lane",
+          "x": -5600,
+          "y": -1200,
+          "fuel": 1,
+          "to": {
+            "sector": "sector.red-meridian.siege-line",
+            "gate": "gate.siege.terminus-lane"
+          }
+        }
+      ],
+      "landmarks": [
+        {
+          "id": "landmark.broken-gate.ring",
+          "name": "The Ring",
+          "kind": "ruin",
+          "sprite": "station.jump-gate-broken",
+          "rotation": 0,
+          "x": 5200,
+          "y": 0,
+          "collisionRadius": 0,
+          "description": "The Broken Gate itself: a Meridian ring with three segments gone and one drifted out of true. The gate at its centre has no power.",
+          "salvage": null
+        },
+        {
+          "id": "landmark.broken-gate.mast-north",
+          "name": "North mast",
+          "kind": "ruin",
+          "sprite": "station.meridian.vault-pylon",
+          "rotation": 0.4,
+          "x": 4200,
+          "y": -2200,
+          "collisionRadius": 38,
+          "description": "One of the three Meridian masts that held the ring in place. Its seams are dark.",
+          "salvage": null
+        },
+        {
+          "id": "landmark.broken-gate.mast-east",
+          "name": "East mast",
+          "kind": "ruin",
+          "sprite": "station.meridian.vault-pylon",
+          "rotation": 1.9,
+          "x": 5800,
+          "y": 1000,
+          "collisionRadius": 38,
+          "description": "The ring's east mast, leaning a little out of true. Its seams are dark.",
+          "salvage": null
+        },
+        {
+          "id": "landmark.broken-gate.mast-south",
+          "name": "South mast",
+          "kind": "ruin",
+          "sprite": "station.meridian.vault-pylon",
+          "rotation": 2.7,
+          "x": 3800,
+          "y": 2400,
+          "collisionRadius": 38,
+          "description": "The ring's south mast, its top sheared off. The seams are dark, but the foot is still warm.",
+          "salvage": null
+        },
+        {
+          "id": "landmark.broken-gate.first-camp",
+          "name": "First Camp",
+          "kind": "wreck",
+          "sprite": "hull.vela.lantern",
+          "rotation": 0.9,
+          "x": -3000,
+          "y": 1300,
+          "collisionRadius": 0,
+          "description": "An earlier expedition's camp: a Vela lantern moored here and left in good order. Hatches shut, lines coiled, the log wiped.",
+          "salvage": null
+        },
+        {
+          "id": "landmark.broken-gate.beacon-1",
+          "name": "Choir buoy I",
+          "kind": "ruin",
+          "sprite": "station.choir-buoy",
+          "rotation": 0,
+          "x": -4800,
+          "y": 1380,
+          "collisionRadius": 0,
+          "description": "One of the Choir's route buoys between Nacre Lane and Gatewatch. Lit, the chain marks the safe way in.",
+          "salvage": null
+        },
+        {
+          "id": "landmark.broken-gate.beacon-2",
+          "name": "Choir buoy II",
+          "kind": "ruin",
+          "sprite": "station.choir-buoy",
+          "rotation": 0,
+          "x": -4000,
+          "y": 960,
+          "collisionRadius": 0,
+          "description": "A Choir route buoy on the way in from Nacre Lane.",
+          "salvage": null
+        },
+        {
+          "id": "landmark.broken-gate.beacon-3",
+          "name": "Choir buoy III",
+          "kind": "ruin",
+          "sprite": "station.choir-buoy",
+          "rotation": 0,
+          "x": -3200,
+          "y": 540,
+          "collisionRadius": 0,
+          "description": "A Choir route buoy on the way in from Nacre Lane.",
+          "salvage": null
+        },
+        {
+          "id": "landmark.broken-gate.beacon-4",
+          "name": "Choir buoy IV",
+          "kind": "ruin",
+          "sprite": "station.choir-buoy",
+          "rotation": 0,
+          "x": -2400,
+          "y": 120,
+          "collisionRadius": 0,
+          "description": "A Choir route buoy on the way in from Nacre Lane.",
+          "salvage": null
+        }
+      ]
+    },
+    {
+      "id": "sector.terminus.archive",
+      "name": "Archive",
+      "system": "system.terminus",
+      "background": "background.terminus.archive",
+      "seed": 14201,
+      "halfWidth": 5200,
+      "halfHeight": 3600,
+      "edge": {
+        "depth": 400,
+        "opensWith": null
+      },
+      "start": {
+        "x": -4300,
+        "y": 2000
+      },
+      "miningRange": 70,
+      "description": "Behind the broken ring: a long Meridian stack of shelved and sealed cells, with not one word on it anywhere. Some of the shelves are still lit.",
+      "resourcesNote": "Sparse relic rock and humstone. Two sealed caches in the stacks hold relic cores and phase matrices. No station: sell at Gatewatch.",
+      "threatNote": "None charted. The Archive is very quiet.",
+      "stations": [],
+      "contacts": [],
+      "fixedAsteroids": [],
+      "claimSites": [],
+      "threat": null,
+      "field": {
+        "count": 100,
+        "clearRadius": 260,
+        "yieldMin": 28,
+        "yieldMax": 70,
+        "resources": [
+          {
+            "resource": "resource.relic-fragment",
+            "weight": 2
+          },
+          {
+            "resource": "resource.quartz-crystal",
+            "weight": 1
+          }
+        ],
+        "clusters": [
+          {
+            "id": "cluster.archive.spilled-cells",
+            "name": "Spilled cells",
+            "x": 3600,
+            "y": 2400,
+            "radius": 500,
+            "count": 20,
+            "yieldPercent": 100,
+            "resources": [
+              {
+                "resource": "resource.relic-fragment",
+                "weight": 2
+              },
+              {
+                "resource": "resource.quartz-crystal",
+                "weight": 1
+              }
+            ]
+          },
+          {
+            "id": "cluster.archive.fallen-shelving",
+            "name": "Fallen shelving",
+            "x": 3600,
+            "y": -2600,
+            "radius": 450,
+            "count": 20,
+            "yieldPercent": 100,
+            "resources": [
+              {
+                "resource": "resource.relic-fragment",
+                "weight": 2
+              },
+              {
+                "resource": "resource.quartz-crystal",
+                "weight": 1
+              }
+            ]
+          },
+          {
+            "id": "cluster.archive.loose-slabs",
+            "name": "Loose slabs",
+            "x": -1400,
+            "y": 2600,
+            "radius": 400,
+            "count": 20,
+            "yieldPercent": 100,
+            "resources": [
+              {
+                "resource": "resource.relic-fragment",
+                "weight": 2
+              },
+              {
+                "resource": "resource.quartz-crystal",
+                "weight": 1
+              }
+            ]
+          }
+        ],
+        "clearings": [
+          {
+            "id": "clearing.archive.stacks",
+            "name": "The Stacks",
+            "x": 0,
+            "y": -200,
+            "radius": 700
+          }
+        ]
+      },
+      "hazards": [],
+      "gates": [
+        {
+          "id": "gate.archive.broken",
+          "name": "Broken Gate",
+          "x": -4800,
+          "y": 2000,
+          "to": {
+            "sector": "sector.terminus.broken-gate",
+            "gate": "gate.broken.archive"
+          }
+        }
+      ],
+      "landmarks": [
+        {
+          "id": "landmark.archive.stacks",
+          "name": "The Stacks",
+          "kind": "ruin",
+          "sprite": "station.archive-stacks",
+          "rotation": 0,
+          "x": 0,
+          "y": -200,
+          "collisionRadius": 0,
+          "description": "Rows of black Meridian slabs, each shelved with sealed cells. There are no labels on them in any language.",
+          "salvage": null
+        },
+        {
+          "id": "landmark.archive.cache-east",
+          "name": "East cache",
+          "kind": "ruin",
+          "sprite": "station.archive-cache",
+          "rotation": 0,
+          "x": 3000,
+          "y": -600,
+          "collisionRadius": 0,
+          "description": "A sealed Meridian case well east of the stacks, its seam still lit.",
+          "salvage": {
+            "credits": 0,
+            "cargo": {
+              "resource.relic-core": 2,
+              "resource.phase-matrix": 1
+            }
+          }
+        },
+        {
+          "id": "landmark.archive.cache-west",
+          "name": "West cache",
+          "kind": "ruin",
+          "sprite": "station.archive-cache",
+          "rotation": 0,
+          "x": -2600,
+          "y": -1600,
+          "collisionRadius": 0,
+          "description": "Another sealed case, far out on the west side. Its seam is lit too.",
+          "salvage": {
+            "credits": 0,
+            "cargo": {
+              "resource.relic-core": 2,
+              "resource.phase-matrix": 1
+            }
+          }
+        },
+        {
+          "id": "landmark.archive.reading-room",
+          "name": "Reading Room",
+          "kind": "ruin",
+          "sprite": "station.archive-index",
+          "rotation": 0,
+          "x": 900,
+          "y": 1500,
+          "collisionRadius": 0,
+          "description": "Twelve index plates, each with a number on it, and no words anywhere. Whatever read these did not need them.",
+          "salvage": null
+        }
+      ]
+    },
+    {
+      "id": "sector.terminus.heart-chamber",
+      "name": "Heart Chamber",
+      "system": "system.terminus",
+      "background": "background.terminus.heart-chamber",
+      "seed": 14301,
+      "halfWidth": 4800,
+      "halfHeight": 4800,
+      "edge": {
+        "depth": 400,
+        "opensWith": null
+      },
+      "start": {
+        "x": -3900,
+        "y": 0
+      },
+      "miningRange": 70,
+      "description": "The Heart of Terminus: a round chamber walled in black, its core still running hot after everything else here went dark. Three stabilisers stand round the core at an even distance, waiting for power.",
+      "resourcesNote": "Exotic matter, heavy and very hard to cut, and humstone. No station: sell at Gatewatch.",
+      "threatNote": "No patrols. The core burns any hull that flies over it. What keeps the chamber is not on any chart.",
+      "stations": [],
+      "contacts": [],
+      "fixedAsteroids": [],
+      "claimSites": [],
+      "threat": null,
+      "field": {
+        "count": 300,
+        "clearRadius": 260,
+        "yieldMin": 30,
+        "yieldMax": 80,
+        "resources": [
+          {
+            "resource": "resource.exotic-matter",
+            "weight": 3
+          },
+          {
+            "resource": "resource.quartz-crystal",
+            "weight": 1
+          }
+        ],
+        "clusters": [
+          {
+            "id": "cluster.heart.wall-ne",
+            "name": "North-east wall",
+            "x": 3100,
+            "y": -3100,
+            "radius": 700,
+            "count": 20,
+            "yieldPercent": 100,
+            "resources": [
+              {
+                "resource": "resource.exotic-matter",
+                "weight": 3
+              },
+              {
+                "resource": "resource.quartz-crystal",
+                "weight": 1
+              }
+            ]
+          },
+          {
+            "id": "cluster.heart.wall-se",
+            "name": "South-east wall",
+            "x": 3100,
+            "y": 3100,
+            "radius": 700,
+            "count": 20,
+            "yieldPercent": 100,
+            "resources": [
+              {
+                "resource": "resource.exotic-matter",
+                "weight": 3
+              },
+              {
+                "resource": "resource.quartz-crystal",
+                "weight": 1
+              }
+            ]
+          },
+          {
+            "id": "cluster.heart.wall-sw",
+            "name": "South-west wall",
+            "x": -3100,
+            "y": 3100,
+            "radius": 700,
+            "count": 20,
+            "yieldPercent": 100,
+            "resources": [
+              {
+                "resource": "resource.exotic-matter",
+                "weight": 3
+              },
+              {
+                "resource": "resource.quartz-crystal",
+                "weight": 1
+              }
+            ]
+          },
+          {
+            "id": "cluster.heart.wall-nw",
+            "name": "North-west wall",
+            "x": -3100,
+            "y": -3100,
+            "radius": 700,
+            "count": 20,
+            "yieldPercent": 100,
+            "resources": [
+              {
+                "resource": "resource.exotic-matter",
+                "weight": 3
+              },
+              {
+                "resource": "resource.quartz-crystal",
+                "weight": 1
+              }
+            ]
+          }
+        ],
+        "clearings": [
+          {
+            "id": "clearing.heart.arena",
+            "name": "The arena",
+            "x": 0,
+            "y": 0,
+            "radius": 1700
+          }
+        ]
+      },
+      "hazards": [
+        {
+          "id": "hazard.heart.core-heat",
+          "name": "Core heat",
+          "kind": "heat",
+          "x": 0,
+          "y": 0,
+          "radius": 260,
+          "damagePerSecond": 4
+        }
+      ],
+      "gates": [
+        {
+          "id": "gate.heart.broken",
+          "name": "Broken Gate",
+          "x": -4400,
+          "y": 0,
+          "to": {
+            "sector": "sector.terminus.broken-gate",
+            "gate": "gate.broken.heart"
+          }
+        }
+      ],
+      "landmarks": [
+        {
+          "id": "landmark.heart.core",
+          "name": "The Heart core",
+          "kind": "ruin",
+          "sprite": "station.heart-core",
+          "rotation": 0,
+          "x": 0,
+          "y": 0,
+          "collisionRadius": 0,
+          "description": "The core of the Heart Chamber under its Meridian seal. It runs hot enough to strip a hull that flies over it.",
+          "salvage": null
+        },
+        {
+          "id": "landmark.heart.first-console",
+          "name": "The first console",
+          "kind": "ruin",
+          "sprite": "station.meridian.vault-console",
+          "rotation": 0,
+          "x": -240,
+          "y": -1300,
+          "collisionRadius": 0,
+          "description": "A console set beside the north stabiliser, older than the other three and wired to nothing. Its glyph plate is worn smooth.",
+          "salvage": null
         }
       ]
     }
