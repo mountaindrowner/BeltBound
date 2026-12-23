@@ -1,0 +1,24 @@
+before at http://127.0.0.1:4711/; autocannon full damage to 160, reach 224
+before-phone-shots: loaded at tick 8, target enemy.instance.80 at 139
+before-phone-shots-strip-0.png: tick 8, in flight (ticks flown/flight): none
+before-phone-shots-strip-1.png: tick 15, in flight (ticks flown/flight): plasma-lance 6/13
+before-phone-shots-strip-2.png: tick 23, in flight (ticks flown/flight): ion-cannon 6/17, plasma-lance 5/16
+before-phone-shots-strip-3.png: tick 29, in flight (ticks flown/flight): ion-cannon 12/17, plasma-lance 11/16, plasma-lance 2/11
+before-phone-shots-strip-4.png: tick 36, in flight (ticks flown/flight): plasma-lance 9/11, plasma-lance 0/10
+before-phone-shots-strip-5.png: tick 44, in flight (ticks flown/flight): plasma-lance 8/10, ion-cannon 3/18
+before-phone-shots-strip-6.png: tick 53, in flight (ticks flown/flight): ion-cannon 12/18, plasma-lance 8/9
+before-phone-shots-strip-7.png: tick 65, in flight (ticks flown/flight): plasma-lance 2/7, ion-cannon 0/12
+before-phone-shots-strip-8.png: tick 82, in flight (ticks flown/flight): plasma-lance 1/5
+before-phone-shots-strip-9.png: tick 97, in flight (ticks flown/flight): ion-cannon 8/10, plasma-lance 7/9
+before-pc-shots: loaded at tick 9, target enemy.instance.80 at 139
+before-pc-shots-strip-0.png: tick 9, in flight (ticks flown/flight): plasma-lance 0/13
+before-pc-shots-strip-1.png: tick 16, in flight (ticks flown/flight): plasma-lance 7/13
+before-pc-shots-strip-2.png: tick 23, in flight (ticks flown/flight): ion-cannon 6/17, plasma-lance 5/16
+before-pc-shots-strip-3.png: tick 31, in flight (ticks flown/flight): ion-cannon 14/17, plasma-lance 13/16, plasma-lance 4/11
+before-pc-shots-strip-4.png: tick 39, in flight (ticks flown/flight): plasma-lance 3/10
+before-pc-shots-strip-5.png: tick 47, in flight (ticks flown/flight): ion-cannon 6/18, plasma-lance 2/9
+before-pc-shots-strip-6.png: tick 57, in flight (ticks flown/flight): ion-cannon 16/18, plasma-lance 3/8
+before-pc-shots-strip-7.png: tick 75, in flight (ticks flown/flight): ion-cannon 10/12, plasma-lance 3/6
+before-pc-shots-strip-8.png: tick 86, in flight (ticks flown/flight): none
+before-pc-shots-strip-9.png: tick 101, in flight (ticks flown/flight): plasma-lance 2/4
+page errors: none

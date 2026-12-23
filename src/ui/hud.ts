@@ -784,7 +784,7 @@ export class Hud {
       const hint = chipHint(target, bar.primary);
       setText(this.cardRange, hint ?? '');
       this.card.dataset['hint'] = hint ?? '';
-      this.card.setAttribute('aria-label', `${target.name}: ${target.detail}${target.status.length > 0 ? `. ${target.status.map((s) => STATUS_WORDS[s]).join(', ')}` : ''}${hint ? `. ${hint}` : ''}${target.falloff ? `. ${target.falloff.line}` : ''}`);
+      this.card.setAttribute('aria-label', `${target.name}: ${target.detail}${target.status.length > 0 ? `. ${target.status.map((s) => STATUS_WORDS[s]).join(', ')}` : ''}${hint ? `. ${hint}` : ''}${target.falloff && !(target.falloff.band === 'beyond' && hint?.startsWith('Out of range')) ? `. ${target.falloff.line}` : ''}`);
       // Whether this rock fits the jaws (M7-WORLDBREAKER-03): one short line, only on a hull with jaws. At a port in
       // reach the same line names the berth it clears you for (M7-STATION-PILOT).
       const line = target.cradle ?? target.berthLine;

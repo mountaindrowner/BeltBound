@@ -434,14 +434,15 @@ export function targetInfo(target: TargetView): TargetInfoView {
   const saidAlready = (s: TargetStatus): boolean => (target.kind === 'creature' || s !== 'charging') && said.includes(STATUS_WORDS[s].toLowerCase());
   for (const s of target.status) if ((s !== 'patrol' || target.kind !== 'ship') && !saidAlready(s)) lines.push({ icon: STATUS_ICON[s], text: STATUS_WORDS[s] });
   if (target.defence) lines.push({ icon: 'shield', text: target.defence });
-  // In your guns' long-range band or past their reach (M7-COMBAT-POLISH): the chip's line, said again here.
-  if (target.falloff) lines.push({ icon: 'attack', text: target.falloff.line });
+  const primary = actionBar(target).primary;
+  const hintText = chipHint(target, primary);
+  // In your guns' long-range band or past their reach (M7-COMBAT-POLISH): the chip's line, said again here. Past the
+  // reach, once: not when the hint already says the guns are out of range.
+  if (target.falloff && !(target.falloff.band === 'beyond' && hintText?.startsWith('Out of range'))) lines.push({ icon: 'attack', text: target.falloff.line });
   if (target.boss) {
     if (target.boss.warning) lines.push({ icon: 'warn', text: target.boss.warning });
     if (target.boss.note) lines.push({ icon: 'objective', text: target.boss.note });
   }
-  const primary = actionBar(target).primary;
-  const hintText = chipHint(target, primary);
   const hint = primary !== null && hintText !== null ? { icon: primary.icon, text: hintText } : null;
   for (const a of [target.action, target.secondary, target.tertiary]) {
     if (a === undefined || a.kind === 'none') continue;

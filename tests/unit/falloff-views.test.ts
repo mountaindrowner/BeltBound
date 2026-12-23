@@ -111,6 +111,11 @@ describe('the target chip and info panel carry it', () => {
     expect(view.falloff).toEqual(falloffView(rules, guns, Math.round((range + reach) / 2)));
     expect(view.falloff?.band).toBe('weak');
     expect(targetInfo(view).lines.map((l) => l.text)).toContain(view.falloff!.line);
-    expect(selectTarget(content, facing(reach + 20))!.falloff).toMatchObject({ band: 'beyond', line: FALLOFF_WORDS.beyond });
+    const far = selectTarget(content, facing(reach + 20))!;
+    expect(far.falloff).toMatchObject({ band: 'beyond', line: FALLOFF_WORDS.beyond });
+    // Past the reach the panel says "out of range" once: the fire button's hint or the falloff line, never both.
+    const info = targetInfo(far);
+    const said = [info.hint?.text ?? '', ...info.lines.map((l) => l.text)].filter((t) => t.startsWith('Out of range'));
+    expect(said.length).toBe(1);
   });
 });

@@ -1028,12 +1028,19 @@ export const HOSTILE_FIRE_LEVEL = 0.28;
 export const HOSTILE_EDITION_LEVEL: Readonly<Record<Edition, number>> = { standard: 1, heavy: 1, precision: 1, efficient: EDITION_LEVEL.efficient };
 
 /** Families a hostile gun may sound as, and the editions it may play in (each has its cue). */
-export const HOSTILE_FAMILIES: readonly WeaponFamily[] = ['autocannon', 'pulse', 'ion'];
+export const HOSTILE_FAMILIES: readonly (keyof typeof HOSTILE_CUE)[] = ['autocannon', 'pulse', 'ion'];
 
-const HOSTILE_FAMILY_OF: Readonly<Record<DamageType, WeaponFamily>> = { kinetic: 'autocannon', energy: 'pulse', ion: 'ion', explosive: 'autocannon' };
+/** A hostile gun's cue by family and edition: your fire voices under their own ids, so they never gate yours. */
+const HOSTILE_CUE: Readonly<Record<'autocannon' | 'pulse' | 'ion', Readonly<Record<Edition, string>>>> = {
+  autocannon: { standard: 'combat.hostile-autocannon', heavy: 'combat.hostile-autocannon-heavy', precision: 'combat.hostile-autocannon-precision', efficient: 'combat.hostile-autocannon-efficient' },
+  pulse: { standard: 'combat.hostile-pulse', heavy: 'combat.hostile-pulse-heavy', precision: 'combat.hostile-pulse-precision', efficient: 'combat.hostile-pulse-efficient' },
+  ion: { standard: 'combat.hostile-ion', heavy: 'combat.hostile-ion-heavy', precision: 'combat.hostile-ion-precision', efficient: 'combat.hostile-ion-efficient' },
+};
+
+const HOSTILE_FAMILY_OF: Readonly<Record<DamageType, keyof typeof HOSTILE_CUE>> = { kinetic: 'autocannon', energy: 'pulse', ion: 'ion', explosive: 'autocannon' };
 
 /** Ships whose guns sound as something their damage type alone would not say (owner may overrule each). */
-export const HOSTILE_VOICE: Readonly<Record<string, { readonly family?: WeaponFamily; readonly edition?: Edition }>> = {
+export const HOSTILE_VOICE: Readonly<Record<string, { readonly family?: keyof typeof HOSTILE_CUE; readonly edition?: Edition }>> = {
   // A scavenger's patched-up popgun: the light, soft autocannon.
   'enemy.scavenger.gnat': { edition: 'efficient' },
   // Helix security, trained and well kept: the tight, bright pulse laser.
@@ -1051,7 +1058,7 @@ export function hostileFireCue(content: Content, defId: string, type: DamageType
   const set = HOSTILE_VOICE[defId];
   const family = set?.family ?? HOSTILE_FAMILY_OF[type];
   const edition: Edition = set?.edition ?? (def.boss != null ? 'heavy' : 'standard');
-  return edition === 'standard' ? `combat.hostile-${family}` : `combat.hostile-${family}-${edition}`;
+  return HOSTILE_CUE[family][edition];
 }
 
 /** The level a hostile gun cue plays at, at close range (its edition's `HOSTILE_EDITION_LEVEL` under yours). */
