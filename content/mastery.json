@@ -1,6 +1,12 @@
 {
-  "note": "M8-ENDGAME E1a: the five mastery goals (docs/design/endgame-side-quests-2026-12.md §4.4; format in src/content/load.ts loadMastery). Empty until ticket B2 fills it: goals (at most five, three parts each), relicSites (six landmark ids) and specimens (six catalogue ids).",
-  "goals": [],
-  "relicSites": [],
-  "specimens": []
+  "note": "M8-ENDGAME E1a and B2: the five mastery goals (docs/design/endgame-side-quests-2026-12.md §4.4; format in src/content/load.ts loadMastery; rules in src/domain/mastery.ts). Thresholds are §4.4's: tune them here, not in code. Names are W1's (narrative/passes/2026-12-24-endgame-late-words.md).",
+  "goals": [
+    {"id": "mastery.industrial", "name": "Industrial", "parts": [{"id": "throughput", "kind": "throughput", "params": {"units": 100, "minutes": 5}}, {"id": "capital", "kind": "capitalBuilt", "params": {"hullClass": "C"}}, {"id": "chain", "kind": "supplyChain", "params": {"systems": 3}}]},
+    {"id": "mastery.collector", "name": "Collector", "parts": [{"id": "known", "kind": "hullsKnown", "params": {}}, {"id": "half", "kind": "hullsOwned", "params": {"permille": 500}}, {"id": "all", "kind": "hullsOwned", "params": {"permille": 1000}}]},
+    {"id": "mastery.fleet", "name": "Fleet", "parts": [{"id": "tier-five", "kind": "tierWin", "params": {"tier": 5, "tag": "battle"}}, {"id": "capital-recovered", "kind": "capitalRecovered", "params": {"hullClass": "C"}}, {"id": "two-fronts", "kind": "electiveWon", "params": {"elective": "elective.anchor.two-fronts"}}]},
+    {"id": "mastery.explorer", "name": "Explorer", "parts": [{"id": "systems", "kind": "sectorsSurveyed", "params": {}}, {"id": "relic-sites", "kind": "landmarksScanned", "params": {}}, {"id": "catalogue", "kind": "catalogue", "params": {}}]},
+    {"id": "mastery.commerce", "name": "Commerce", "parts": [{"id": "bulk", "kind": "highVolumeContract", "params": {}}, {"id": "routes", "kind": "profitableRoutes", "params": {"count": 3}}, {"id": "turnover", "kind": "turnover", "params": {"credits": 1000000}}]}
+  ],
+  "relicSites": ["landmark.ninth-hour", "landmark.toll-pylon", "landmark.ice-tender", "landmark.toppled-pylon", "landmark.archive.reading-room", "landmark.heart.first-console"],
+  "specimens": ["codex.shardling", "codex.spore-ray", "codex.armored-crawler", "codex.lurker", "codex.pebble-mite", "codex.false-moon"]
 }

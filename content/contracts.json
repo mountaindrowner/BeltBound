@@ -53,6 +53,52 @@
     {"id": "contract.template.den-salvage", "kind": "deliver", "name": "Prize parts", "brief": "The Den's prize crews strip every hull they take and still come up short. Bring {units} {resource} to {station}. Kade pays in credits. Asking where the parts go costs extra.", "resources": ["resource.circuit", "resource.power-core", "resource.shield-coil"], "units": [6, 20], "payPermille": [1450, 1750], "reputation": 4, "requires": "meridian.charter"},
     {"id": "contract.template.gatewatch-relic", "kind": "deliver", "name": "Relic order", "brief": "The Choir is mending lanterns that were old before the Reach. Bring {units} {resource} to {station}, packed gently. The lanterns notice.", "resources": ["resource.relic-fragment", "resource.exotic-matter", "resource.quartz-crystal"], "units": [4,16], "payPermille": [1300,1600], "reputation": 4},
     {"id": "contract.template.gatewatch-research", "kind": "survey", "name": "Quiet reading", "brief": "The seal should have quietened {landmark} in {sector}. The Choir would like to hear whether it did. Pass within scanner range and file the reading at {station}.", "pay": [340,500], "reputation": 3, "requires": "ending.seal"},
-    {"id": "contract.template.farwatch-heart-survey", "kind": "survey", "name": "Revised survey", "brief": "Farwatch is rewriting the reef chapter since the Heart was sealed. Read {landmark} in {sector} within scanner range and file it at {station}. The old version is kept.", "pay": [340,500], "reputation": 3, "requires": "ending.seal"}
+    {"id": "contract.template.farwatch-heart-survey", "kind": "survey", "name": "Revised survey", "brief": "Farwatch is rewriting the reef chapter since the Heart was sealed. Read {landmark} in {sector} within scanner range and file it at {station}. The old version is kept.", "pay": [340,500], "reputation": 3, "requires": "ending.seal"},
+    {
+      "id": "contract.template.bulk-ore",
+      "kind": "deliver",
+      "name": "Bulk ore order",
+      "brief": "{station} is feeding a whole pour line and wants {units} {resource} in one go. Bring a big hold, or a fleet.",
+      "resources": [
+        "resource.ferrite-ore",
+        "resource.silicate",
+        "resource.copper-ore",
+        "resource.nickel-ore",
+        "resource.tungsten-ore"
+      ],
+      "units": [
+        200,
+        400
+      ],
+      "payPermille": [
+        1300,
+        1600
+      ],
+      "reputation": 6,
+      "volume": "high"
+    },
+    {
+      "id": "contract.template.bulk-refined",
+      "kind": "deliver",
+      "name": "Bulk refined order",
+      "brief": "{station} has signed for {units} {resource}, all at once. The penalty clause is in the Mutual's handwriting.",
+      "resources": [
+        "resource.ferrite-plates",
+        "resource.glass",
+        "resource.coolant",
+        "resource.alloy-plates",
+        "resource.copper-wire"
+      ],
+      "units": [
+        200,
+        400
+      ],
+      "payPermille": [
+        1400,
+        1700
+      ],
+      "reputation": 8,
+      "volume": "high"
+    }
   ]
 }

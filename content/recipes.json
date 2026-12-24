@@ -247,6 +247,24 @@
         "flag": "blueprint.plan.recipe.phase-matrix",
         "lockedText": "Needs the phase matrix plan (Terminus, chapter 8)"
       }
+    },
+    {
+      "id": "recipe.exotic-condenser",
+      "name": "Exotic condenser",
+      "machine": "lab",
+      "seconds": 90,
+      "inputs": {
+        "resource.relic-fragment": 6,
+        "resource.coolant": 2,
+        "resource.power-core": 1
+      },
+      "outputs": {
+        "resource.exotic-matter": 1
+      },
+      "requires": {
+        "flag": "blueprint.plan.recipe.exotic-condenser",
+        "lockedText": "Restore this plan with Archivist-7 at the Archive (fourth damaged copy)"
+      }
     }
   ]
 }

@@ -1,4 +1,13 @@
 {
-  "note": "M8-ENDGAME E1a: passive standing discounts unlocked by flags (docs/design/endgame-side-quests-2026-12.md §4.5; format in src/content/load.ts loadSpecialists; rules in src/domain/specialists.ts). Empty until ticket B2 fills it.",
-  "specialists": []
+  "note": "M8-ENDGAME E1a and B2: passive standing discounts unlocked by flags (docs/design/endgame-side-quests-2026-12.md §4.5; format in src/content/load.ts loadSpecialists; rules in src/domain/specialists.ts). The three side-quest specialists unlock with their quests' done flags (C1: Last Shift, A Name on the Hull; B1: Fleet of One), the five mastery ones with their goal flags. Words: W1, with W2a's for the two C1 quests.",
+  "specialists": [
+    {"id": "specialist.last-shift-foreman", "name": "Agnes Tull, mining foreman", "unlockedBy": "side.last-shift.done", "effects": [{"kind": "fleetMining", "permille": 1150, "hullClass": null}], "description": "Retired for most of an afternoon. Your fleet's mining orders bring 15% more, and every captain hears how."},
+    {"id": "specialist.registry-tow-desk", "name": "Freeport registry tow desk", "unlockedBy": "side.name-on-hull.done", "effects": [{"kind": "towFee", "permille": 500, "hullClass": null}], "description": "Sorrel Vane keeps your name in the column for captains who return ships. Compact tow fees are half price."},
+    {"id": "specialist.vigil-yard-crew", "name": "Vess's yard crew", "unlockedBy": "side.fleet-of-one.done", "effects": [{"kind": "towFee", "permille": 500, "hullClass": "H"}, {"kind": "restoreParts", "permille": 750, "hullClass": "H"}, {"kind": "restoreTime", "permille": 750, "hullClass": "H"}], "description": "Vess Nine's heavy-recovery crew. Heavy hulls tow for half the fee and restore with 25% fewer parts, in 25% less time."},
+    {"id": "specialist.industrial-yard", "name": "Yard foreman", "unlockedBy": "mastery.industrial", "effects": [{"kind": "assembly", "permille": 900, "hullClass": null}], "description": "Runs your yards like a pour line. Ship assembly costs 10% less."},
+    {"id": "specialist.collector-broker", "name": "Hull broker", "unlockedBy": "mastery.collector", "effects": [{"kind": "hullPrice", "permille": 950, "hullClass": null}], "description": "Knows every hangar's back room. Hulls cost 5% less at every hangar."},
+    {"id": "specialist.fleet-repair", "name": "Fleet repair crew", "unlockedBy": "mastery.fleet", "effects": [{"kind": "repair", "permille": 850, "hullClass": null}], "description": "Patches anything that comes home. Repairs cost 15% less."},
+    {"id": "specialist.explorer-fuel", "name": "Lane quartermaster", "unlockedBy": "mastery.explorer", "effects": [{"kind": "fuelPrice", "permille": 800, "hullClass": null}], "description": "Keeps a fuel cell wherever you will need one. Fuel cells cost 20% less."},
+    {"id": "specialist.commerce-broker", "name": "Klykk broker", "unlockedBy": "mastery.commerce", "effects": [{"kind": "brokerage", "permille": 500, "hullClass": null}], "description": "Files every trade of yours in the good column. Brokerage fees are halved."}
+  ]
 }
