@@ -446,9 +446,11 @@ export const DOCK_NINE_KIT: StationKit = {
   // Its own lamps, then the party lights over them (M8-ENDGAME A1).
   lamps: [...NINE_LAMPS, ...partyLamps(NINE_LAMPS, NINE_CHASES, NINE_GARLAND)],
   // The party (M8-ENDGAME Z1): the garland on the lip down to the guests' horseshoe below the bays (content/sectors.json
-  // `contact.*-party`), held in one view while the ship is among them. The box reaches well above the lip so the lights
-  // sit below the HUD's top cards on a phone, not under them.
-  gathering: { x0: -250, y0: D.lipY1 - 160, x1: 150, y1: 530, near: 180, when: PARTY_MARK, unless: PARTY_OVER },
+  // `contact.*-party`), held in one view while the ship is among them. The box reaches above the lip so the lights sit
+  // below the HUD's top cards on a phone, not under them, and round every guest's hull as drawn (Kade's Chimera is the
+  // largest). M8-ENDGAME-POLISH-01: it was 473 tall, more than the widest view holds (414), so the bottom guests were cut
+  // on a phone; now 388, inside the widest view with the view's margin.
+  gathering: { x0: -280, y0: D.lipY1 - 70, x1: 175, y1: 535, near: 180, when: PARTY_MARK, unless: PARTY_OVER },
 };
 
 export const STATION_KITS: Readonly<Record<string, StationKit>> = Object.freeze({

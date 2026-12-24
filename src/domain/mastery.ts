@@ -1,6 +1,6 @@
 import { SIM_HZ } from './clock.ts';
 import { siteOf } from './colony.ts';
-import type { Content, MasteryGoalDef, MasteryPartDef } from './content-types.ts';
+import type { Content, LandmarkDef, MasteryGoalDef, MasteryPartDef } from './content-types.ts';
 import { catalogueCount } from './fauna.ts';
 import { landmarkShown } from './world.ts';
 import { MAX_CREDITS, type GameEvent, type GameState, type HullSource, type LegacyState } from './state.ts';
@@ -45,10 +45,36 @@ function systemOfSite(content: Content, site: string): string | null {
   return null;
 }
 
+/** What partStatus reads from content alone, worked out once per content (a pure cache: content never changes). */
+interface MasteryStatics {
+  /** Every station hull for sale, by the station whose market memory shows it. */
+  readonly stationHulls: readonly { readonly station: string; readonly hulls: readonly string[] }[];
+  /** Each sector with landmarks: its landmarks and their scan flags. */
+  readonly surveyed: readonly (readonly { readonly landmark: LandmarkDef; readonly scanned: string }[])[];
+  /** Recoverable wrecks: their recovered flag and the class of the hull they give. */
+  readonly recoverable: readonly { readonly flag: string; readonly hullClass: string | undefined }[];
+  readonly relicFlags: readonly string[];
+}
+const STATICS = new WeakMap<Content, MasteryStatics>();
+function statics(content: Content): MasteryStatics {
+  let m = STATICS.get(content);
+  if (m === undefined) {
+    const sectors = [...content.sectors.values()];
+    m = {
+      stationHulls: sectors.flatMap((sector) => sector.stations.map((st) => ({ station: st.id, hulls: st.hangar }))),
+      surveyed: sectors.filter((s) => s.landmarks.length > 0).map((s) => s.landmarks.map((l) => ({ landmark: l, scanned: `scanned.${l.id}` }))),
+      recoverable: sectors.flatMap((sector) => sector.landmarks.filter((l) => l.recover !== null).map((l) => ({ flag: `recovered.${l.id}`, hullClass: content.hulls.get(l.recover!.hull)?.class }))),
+      relicFlags: content.mastery.relicSites.map((l) => `scanned.${l}`),
+    };
+    STATICS.set(content, m);
+  }
+  return m;
+}
+
 /** Hulls known (Collector `known`): owned now or ever, and every hull for sale at a station whose market you remember. */
 export function hullsKnown(content: Content, state: GameState): ReadonlySet<string> {
   const known = new Set<string>([state.hullId, ...state.hangar.map((s) => s.hullId), ...Object.keys(state.legacy.hulls)]);
-  for (const sector of content.sectors.values()) for (const st of sector.stations) if (state.marketMemory[st.id] !== undefined) for (const h of st.hangar) known.add(h);
+  for (const st of statics(content).stationHulls) if (state.marketMemory[st.station] !== undefined) for (const h of st.hulls) known.add(h);
   return new Set([...known].filter((h) => content.hulls.has(h)));
 }
 
@@ -87,19 +113,18 @@ export function partStatus(content: Content, state: GameState, goal: MasteryGoal
       return of(won ? 1 : 0, 1);
     }
     case 'capitalRecovered': {
-      let found = 0;
-      for (const sector of content.sectors.values()) for (const l of sector.landmarks) if (l.recover !== null && content.hulls.get(l.recover.hull)?.class === p.hullClass && state.flags[`recovered.${l.id}`] === true) found++;
-      return of(Math.min(found, 1), 1);
+      const found = statics(content).recoverable.some((r) => r.hullClass === p.hullClass && state.flags[r.flag] === true);
+      return of(found ? 1 : 0, 1);
     }
     case 'electiveWon':
       return of((state.electives.record[p.elective ?? '']?.wins ?? 0) > 0 ? 1 : 0, 1);
     case 'sectorsSurveyed': {
-      const sectors = [...content.sectors.values()].filter((s) => s.landmarks.length > 0);
-      const surveyed = sectors.filter((s) => s.landmarks.some((l) => landmarkShown(l, state) && state.flags[`scanned.${l.id}`] === true)).length;
+      const sectors = statics(content).surveyed;
+      const surveyed = sectors.filter((ls) => ls.some((l) => state.flags[l.scanned] === true && landmarkShown(l.landmark, state))).length;
       return of(surveyed, sectors.length);
     }
     case 'landmarksScanned':
-      return of(content.mastery.relicSites.filter((l) => state.flags[`scanned.${l}`] === true).length, content.mastery.relicSites.length);
+      return of(statics(content).relicFlags.filter((f) => state.flags[f] === true).length, content.mastery.relicSites.length);
     case 'catalogue':
       return of(content.mastery.specimens.length === 0 ? 0 : catalogueCount(content, state, content.mastery.specimens), content.mastery.specimens.length);
     case 'profitableRoutes':

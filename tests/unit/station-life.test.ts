@@ -128,6 +128,28 @@ describe('the gathering view (M8-ENDGAME Z1, the Homecoming party)', () => {
     expect(edge.zoom).toBeLessThanOrEqual(inside.zoom);
   });
 
+  it('Dock Nine\'s box fits the widest view on a phone (633 x 270) and a PC (480 x 270), and the ship never leaves the view (M8-ENDGAME-POLISH-01)', () => {
+    const g = DOCK_NINE_KIT.gathering!;
+    // Bounded by the widest view (the zoom floor) with the fill's margin: no guest cut at the top or bottom edge.
+    expect(g.y1 - g.y0).toBeLessThanOrEqual((270 / GATHERING_VIEW.zoomMin) * GATHERING_VIEW.fill);
+    for (const width of [633, 480]) {
+      expect(g.x1 - g.x0).toBeLessThanOrEqual((width / GATHERING_VIEW.zoomMin) * GATHERING_VIEW.fill);
+      // The ship anywhere in reach of the box (a grid round it): the view holds it, a margin inside every edge.
+      for (let x = g.x0 - g.near; x <= g.x1 + g.near; x += 40) {
+        for (let y = g.y0 - g.near; y <= g.y1 + g.near; y += 40) {
+          const v = gatheringViewTarget({ x, y }, g, width, 270);
+          if (v === null) continue;
+          const cx = x + (v.at.x - x) * v.share;
+          const cy = y + (v.at.y - y) * v.share;
+          expect(Math.abs(x - cx) + GATHERING_VIEW.shipMargin, `${width}: ship at ${x},${y}`).toBeLessThanOrEqual(width / v.zoom / 2 + 0.001);
+          expect(Math.abs(y - cy) + GATHERING_VIEW.shipMargin, `${width}: ship at ${x},${y}`).toBeLessThanOrEqual(270 / v.zoom / 2 + 0.001);
+          expect(v.share).toBeGreaterThanOrEqual(0);
+          expect(v.share).toBeLessThanOrEqual(GATHERING_VIEW.share);
+        }
+      }
+    }
+  });
+
   it('Dock Nine\'s kit frames its party from the garland on the lip, on the party flag until the guests go home', () => {
     expect(DOCK_NINE_KIT.gathering).toMatchObject({ when: 'side.homecoming.party', unless: 'side.homecoming.done' });
     const g = DOCK_NINE_KIT.gathering!;

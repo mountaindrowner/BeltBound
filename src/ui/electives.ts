@@ -203,6 +203,16 @@ export function liveryPicture(host: PanelHost, ship: string, sprite: string, box
 }
 
 /**
+ * The flown ship's livery and its repaint pass, read as the Hangar reads it (`liveryPicker`'s current): the Ship page's
+ * and the Workshop's figure (M8-ENDGAME-POLISH-01). The pass is null for the standard paint. Render only.
+ */
+export function flownLivery(host: Pick<PanelHost, 'game'>): { readonly livery: string; readonly pass: ((ctx: CanvasRenderingContext2D) => void) | null } {
+  const { game } = host;
+  const livery = liveryPicker(game.content, game.state, game.state.activeShipId)?.current ?? STANDARD_LIVERY;
+  return { livery, pass: liveryPass(game.content, livery) };
+}
+
+/**
  * A livery's repaint as a last pass over a drawn picture (A1's `liveryTable` and `repaint`, src/render/livery.ts): the
  * Hangar's ship and Dock Nine's exhibition board (M8-ENDGAME Z1). Null for the standard paint or a livery with no swaps.
  */

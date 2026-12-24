@@ -121,6 +121,10 @@ describe('every elective is won inside its minute window (tools/balance/elective
       const r5 = playElective(content, trialStart(content, finale, def.id, 'capital', five.option ?? null), five);
       expectRun(def.id, 'tier 5', r5, def.minutes);
       assertInvariants(content, r5.state);
+      // The chapter 8 escort keeps its hull off the freighters' on station (M8-ENDGAME-POLISH-01: the run's still frame
+      // showed the escort drawn over the convoy). The slow capital fit still brushes a freighter when it turns in; there
+      // is no hull-to-hull contact in the simulation, so that is drawing only (noted in STATUS).
+      if (r1.allyGap !== null) expect(r1.allyGap, `${def.id} tier 1: closest to a freighter on station`).toBeGreaterThan(0);
     }, 900_000);
   }
 });

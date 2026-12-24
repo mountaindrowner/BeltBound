@@ -34,7 +34,8 @@ export const KEPT_RAMPS: ReadonlySet<string> = new Set(['space-navy', 'coolant-t
  * `swaps`, and the renderer then reads content's). Every body ramp a hull uses is named, so each livery changes every
  * hull in the catalogue; commonly paired ramps go to different targets so two-tone hulls stay two-tone.
  * - founder (Homecoming): Dock Nine's pale hulls and gold trim.
- * - ragline (Broken Oath): Ragline rust with dark gunmetal trim.
+ * - ragline (Broken Oath): Ragline black, charcoal hulls (tessel graphite) with near-black gunmetal trim; the two dark
+ *   ramps swap with each other, so a hull already in them still changes (M8-ENDGAME-POLISH-01: it read rust red before).
  * - registry (A Name on the Hull): the hull's first owner's sea-green with pale trim.
  */
 export const LIVERY_SWAPS: Readonly<Record<string, Readonly<Record<string, string>>>> = {
@@ -56,15 +57,15 @@ export const LIVERY_SWAPS: Readonly<Record<string, Readonly<Record<string, strin
     'organic-green': 'industrial-ochre',
   },
   'livery.ragline': {
-    steel: 'ragline-rust',
-    'helix-gunmetal': 'ragline-rust',
-    'tessel-graphite': 'ragline-rust',
-    'varkuun-slate': 'ragline-rust',
-    'silicate-rock': 'ragline-rust',
-    'pelagi-coral': 'ragline-rust',
-    'morrow-dusk': 'ragline-rust',
-    'vela-alloy': 'ragline-rust',
-    'meridian-pale': 'ragline-rust',
+    steel: 'tessel-graphite',
+    'helix-gunmetal': 'tessel-graphite',
+    'tessel-graphite': 'helix-gunmetal',
+    'varkuun-slate': 'tessel-graphite',
+    'silicate-rock': 'tessel-graphite',
+    'pelagi-coral': 'tessel-graphite',
+    'morrow-dusk': 'tessel-graphite',
+    'vela-alloy': 'tessel-graphite',
+    'meridian-pale': 'tessel-graphite',
     'industrial-ochre': 'helix-gunmetal',
     'ragline-rust': 'helix-gunmetal',
     'klykk-brass': 'helix-gunmetal',
