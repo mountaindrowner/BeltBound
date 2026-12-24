@@ -60,11 +60,15 @@ function deepFreeze<T>(o: T): T {
 }
 
 describe('empty content (as shipped until B2)', () => {
-  it('shows no board, no livery picker, no module plans; the history waits for its flag', () => {
+  it('shows no board and no module plans, only the shipped livery; the history waits for its flag', () => {
     const s = finale(shipped);
     expect(electiveBoard(shipped, s)).toBeNull();
     expect(electiveHud(shipped, s)).toBeNull();
-    expect(liveryPicker(shipped, s, s.activeShipId)).toBeNull();
+    // One livery ships before B2 (A Name on the Hull's, M8-ENDGAME C1): the picker shows it, locked until that job is done.
+    expect(liveryPicker(shipped, s, s.activeShipId)!.options.map((o) => [o.id, o.on, o.blocked])).toEqual([
+      ['livery.standard', true, null],
+      ['livery.registry', false, "That livery isn't unlocked yet."],
+    ]);
     const yard = atYard(shipped, s);
     expect(modulePlans(shipped, yard, yard.colonies[0]!, yardOf(yard))).toEqual([]);
     expect(priceHistory(shipped, s)).toBeNull();
@@ -227,9 +231,10 @@ describe('the Hangar livery picker', () => {
     expect(v.heading).toBe('Livery: Yard colours');
     expect(v.options.map((o) => [o.id, o.name, o.on, o.blocked])).toEqual([
       ['livery.standard', 'Yard colours', true, null],
+      // The registry livery ships with A Name on the Hull (M8-ENDGAME C1), so it lists first; the test content adds the rest.
+      ['livery.registry', "First owner's colours", false, "That livery isn't unlocked yet."],
       ['livery.founder', "Founder's colours", false, "That livery isn't unlocked yet."],
       ['livery.ragline', 'Ragline black', false, "That livery isn't unlocked yet."],
-      ['livery.registry', "First owner's colours", false, "That livery isn't unlocked yet."],
     ]);
     expect(v.note).toBeNull();
     // The picker's answer is the command's: refused while locked, done once unlocked.
