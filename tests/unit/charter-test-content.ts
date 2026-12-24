@@ -145,6 +145,10 @@ type Raw = RawContent & { missions: { missions: unknown[] } };
 /** The raw content with the endgame test files and (with `missions`) the stand-in side jobs appended. */
 export function withEndgameTest(raw: RawContent, missions = true): RawContent {
   const r = structuredClone(raw) as Raw;
-  if (missions) r.missions.missions.push(...TEST_LEADS.map(leadMission), TEST_HOMECOMING);
+  if (missions) {
+    // Stand-ins only for side jobs the shipped content does not have yet (C1, C2 and B1 replace them as they land).
+    const have = new Set((r.missions.missions as { id: string }[]).map((m) => m.id));
+    r.missions.missions.push(...[...TEST_LEADS.map(leadMission), TEST_HOMECOMING].filter((m) => !have.has(m.id)));
+  }
   return { ...r, mastery: MASTERY_RAW, specialists: SPECIALISTS_RAW, cosmetics: COSMETICS_RAW };
 }

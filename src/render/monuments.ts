@@ -111,7 +111,9 @@ export function monumentsShown(content: MonumentContent, state: MonumentState, s
   const site = content.sectors.get(state.sectorId)?.claimSites.find((s) => s.id === MONUMENT_SITE);
   if (!site) return [];
   const c = contentCosmetics(content);
-  const defs = c ? listOf<{ id: string; sprite: string; unlockedBy: string | null; slot: number }>(c.monuments) : MONUMENTS;
+  // Each list falls back on its own: content may fill liveries (a side quest's) before it fills monuments (B2).
+  const fromContent = c ? listOf<{ id: string; sprite: string; unlockedBy: string | null; slot: number }>(c.monuments) : [];
+  const defs = fromContent.length > 0 ? fromContent : MONUMENTS;
   const out: MonumentShown[] = [];
   for (const m of defs) {
     if (m.unlockedBy !== null && state.flags[m.unlockedBy] !== true) continue;

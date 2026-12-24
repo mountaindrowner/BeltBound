@@ -22,7 +22,7 @@ import { shipStats } from '../../src/domain/stats.ts';
 import { consoleTarget, sealedDoors, vaultOf } from '../../src/domain/vaults.ts';
 import { enterSector, gateRoute, presentLandmarks, visibleContacts } from '../../src/domain/world.ts';
 import { stepWorld } from '../../src/domain/world-step.ts';
-import { assertInvariants, cmd, flyTo, must, openWorld, steps } from './helpers.ts';
+import { activeMain, assertInvariants, cmd, flyTo, must, openWorld, steps } from './helpers.ts';
 
 /**
  * Chapter 6, "Things in the Dark" (masterplan v1.0 §10; v1.1 §10 "Nacre introduces sentient species vs non-sentient
@@ -750,7 +750,7 @@ describe('chapter 6.3, Silent Vault', () => {
     expect(s.comms).toEqual(['dialogue.pip.chapter-six', 'dialogue.quill.false-moon-call', 'dialogue.zekk.vote-call']);
     // Farwatch's side contract and 7.1 are under way; nothing pays twice.
     const after = steps(content, calm(s), HOLD, 5 * SECOND);
-    expect(Object.keys(after.missions.active)).toEqual(['mission.ch6.false-moon', 'mission.ch7.vote-of-captains']);
+    expect(activeMain(content, after)).toEqual(['mission.ch6.false-moon', 'mission.ch7.vote-of-captains']);
     expect(after.credits).toBe(s.credits);
     const pip = content.dialogues.get('dialogue.pip.chapter-six')!.nodes['note']!.text;
     expect(pip).toMatch(/Red Meridian's lane beacons are still dark and no capital yard has opened in the Reach yet/);

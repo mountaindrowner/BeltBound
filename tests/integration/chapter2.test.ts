@@ -12,7 +12,7 @@ import { createNewGame } from '../../src/domain/new-game.ts';
 import type { GameEvent, GameState } from '../../src/domain/state.ts';
 import { shipStats } from '../../src/domain/stats.ts';
 import { visibleContacts } from '../../src/domain/world.ts';
-import { aimAt, assertInvariants, cmd, flyTo, must, pastTranslator, rawContent, steps } from './helpers.ts';
+import { activeMain, aimAt, assertInvariants, cmd, flyTo, must, pastTranslator, rawContent, steps } from './helpers.ts';
 
 /**
  * Chapter 2, "Let the Machines Work" (masterplan v1.0 §10), end to end through
@@ -510,7 +510,7 @@ describe('chapter 2.3, Second Seat', () => {
     expect(s.missions.completed.slice(-3)).toEqual([HANDS, EMBER, SEAT]);
     // Chapter 2 is complete, the Drift lane is open, and chapter 3 begins (chapter3.test.ts plays it).
     expect(s.flags['unlock.drift']).toBe(true);
-    expect(Object.keys(s.missions.active)).toEqual(['mission.ch3.freeport-passage']);
+    expect(activeMain(content, s)).toEqual(['mission.ch3.freeport-passage']);
     assertInvariants(content, s);
   });
 

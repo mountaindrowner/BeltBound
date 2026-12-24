@@ -33,3 +33,18 @@ export function giveStorage(content: Content, s: GameState, goods: Readonly<Reco
 
 /** The yard building's id at the first claim. */
 export const yardOf = (s: GameState): string => s.colonies[0]!.buildings.find((b) => b.yard !== null)!.id;
+
+/** Every flag a mission's start, stage, route or reward effects set (M8-SIDE-EARLY-1: what a shipped unlock may name). */
+export function missionFlags(content: Content): Set<string> {
+  const flags = new Set<string>();
+  const walk = (v: unknown): void => {
+    if (Array.isArray(v)) for (const x of v) walk(x);
+    else if (v !== null && typeof v === 'object') {
+      const o = v as Record<string, unknown>;
+      if (o['type'] === 'flag' && typeof o['key'] === 'string') flags.add(o['key']);
+      for (const x of Object.values(o)) walk(x);
+    }
+  };
+  for (const m of content.missions.values()) walk([m.startEffects, m.stages, m.rewards]);
+  return flags;
+}

@@ -5,6 +5,7 @@ import { storageCapacity, storageUsed } from '../../src/domain/colony.ts';
 import type { Content } from '../../src/domain/content-types.ts';
 import type { FlightInput } from '../../src/domain/flight.ts';
 import { hostileById } from '../../src/domain/hostiles.ts';
+import { onLead } from '../../src/domain/missions.ts';
 import { cargoUsed, type GameEvent, type GameState } from '../../src/domain/state.ts';
 import { shipStats } from '../../src/domain/stats.ts';
 import { shipHull } from '../../src/domain/extra-spots.ts';
@@ -183,7 +184,10 @@ export function withoutNewListings<T>(markets: T): T {
   // Stations added since (their empty markets are filled in on load): the Ninth, a sigil sanctum (M7-SANCTUM-01); the
   // Charter Ring and the Den (M8-WORLD-RED); Gatewatch, the Choir's camp at the Broken Gate (M8-WORLD-TERMINUS).
   const NEW_STATIONS = ['station.drift.ninth', 'station.red-meridian.charter-ring', 'station.red-meridian.den', 'station.terminus.gatewatch'];
-  return Object.fromEntries(Object.entries(markets as Record<string, { stock: Record<string, number> }>).filter(([id]) => !NEW_STATIONS.includes(id)).map(([id, m]) => [id, { ...m, stock: Object.fromEntries(Object.entries(m.stock).filter(([r]) => !NEW.includes(r))) }])) as T;
+  // Goods newly listed at one station only (M8-SIDE-EARLY-1): copper wire at Dock Nine and the Foundry Exchange (Debt
+  // of Steel), the bell crates' buyer at Crown Watch (A Quiet Crossing). Elsewhere those goods are still compared.
+  const NEW_AT: Readonly<Record<string, readonly string[]>> = { 'station.anchor.dock-nine': ['resource.copper-wire'], 'station.cinder.foundry-exchange': ['resource.copper-wire'], 'station.kepler.crown-watch': ['resource.bell-crate'] };
+  return Object.fromEntries(Object.entries(markets as Record<string, { stock: Record<string, number> }>).filter(([id]) => !NEW_STATIONS.includes(id)).map(([id, m]) => [id, { ...m, stock: Object.fromEntries(Object.entries(m.stock).filter(([r]) => !NEW.includes(r) && !(NEW_AT[id] ?? []).includes(r))) }])) as T;
 }
 
 /**
@@ -211,4 +215,12 @@ export function withoutEndgameRecord(payload: Record<string, unknown>): void {
     const job = sh['job'] as Record<string, unknown> | null;
     if (job !== null && job !== undefined) Reflect.deleteProperty(job, 'profit');
   }
+}
+
+/**
+ * The active missions without the side jobs only offered as Leads, not taken (M8-SIDE-EARLY-1: from chapter 1 a save
+ * carries side quests as leads, so "the next chapter begins" is read from what the captain is actually on).
+ */
+export function activeMain(content: Content, state: GameState): string[] {
+  return Object.keys(state.missions.active).filter((id) => !onLead(content, state, id));
 }

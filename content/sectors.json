@@ -115,7 +115,8 @@
             "resource.alloy-plates": {
               "target": 100,
               "stock": 10
-            }
+            },
+            "resource.copper-wire": {"target": 80, "stock": 80}
           },
           "moduleShop": [
             "module.utility.cargo-rack",
@@ -203,7 +204,9 @@
           "appearsWith": "mara.arrived",
           "leavesWith": "mara.drift"
         },
-        {"id": "contact.mara-homecoming", "name": "Mara Venn · Second Opinion", "sprite": "hull.ragline.sifter", "x": -40, "y": 260, "heading": 4.4, "collisionRadius": 26, "talkRadius": 100, "dialogue": "dialogue.mara.homecoming", "species": ["species.human"], "appearsWith": "reach.decided"}
+        {"id": "contact.mara-homecoming", "name": "Mara Venn · Second Opinion", "sprite": "hull.ragline.sifter", "x": -40, "y": 260, "heading": 4.4, "collisionRadius": 26, "talkRadius": 100, "dialogue": "dialogue.mara.homecoming", "species": ["species.human"], "appearsWith": "reach.decided"},
+        {"id": "contact.mara-last-shift", "name": "Mara Venn · last shift", "sprite": "hull.ragline.sifter", "x": 309, "y": 290, "heading": 3.6, "collisionRadius": 26, "talkRadius": 100, "dialogue": "dialogue.mara.last-shift", "species": ["species.human"], "appearsWith": "side.last-shift.lead", "leavesWith": "side.last-shift.done"},
+        {"id": "contact.brrk-fortune", "name": "Brrk-of-Seven · fortunes desk", "sprite": "hull.klykk.vow", "x": -369, "y": 190, "heading": 0.4, "collisionRadius": 20, "talkRadius": 90, "dialogue": "dialogue.brrk.tiny-fortune", "species": ["species.klykk"], "appearsWith": "side.tiny-fortune.lead", "leavesWith": "side.tiny-fortune.done"}
       ],
       "fixedAsteroids": [
         {
@@ -680,7 +683,8 @@
           "x": 4200,
           "y": 1300,
           "description": "A Union buoy where pilots hold for the Cinder Lane office. Waiting pilots scratch a stroke on it per wait: rows of five in human hands, rows of three in Klykk ones. Nobody has added them up."
-        }
+        },
+        {"id": "landmark.shale.last-shift-pod", "name": "Agnes Tull's lifepod", "kind": "wreck", "sprite": "station.lantern-pod", "rotation": 2.3, "x": 2400, "y": 1720, "collisionRadius": 0, "description": "A Union miner's lifepod, lantern lit, packed to the hatch with small gifts. The beacon is flat. The occupant is not: she is on the open channel, describing the rock.", "salvage": {"credits": 0, "cargo": {"resource.miner-pod": 1}}, "rescue": {"item": "resource.miner-pod", "station": "station.anchor.dock-nine"}, "showWith": "side.last-shift.lead"}
       ]
     },
     {
@@ -964,7 +968,8 @@
             "resource.alloy-plates": {
               "target": 120,
               "stock": 10
-            }
+            },
+            "resource.copper-wire": {"target": 80, "stock": 60}
           },
           "moduleShop": [
             "module.mining.laser-mk2",
@@ -1045,7 +1050,9 @@
           "dialogue": "dialogue.tikk.ember-run",
           "species": ["species.klykk"],
           "appearsWith": "ember.offered"
-        }
+        },
+        {"id": "contact.tikk-beam", "name": "Tikk-of-Two · beam bench", "sprite": "hull.klykk.vow", "x": 300, "y": 359, "heading": 4.2, "collisionRadius": 20, "talkRadius": 90, "dialogue": "dialogue.tikk.better-beam", "species": ["species.klykk"], "appearsWith": "side.better-beam.lead", "leavesWith": "side.better-beam.done"},
+        {"id": "contact.tikk-steel", "name": "Tikk-of-Two · Mutual debts", "sprite": "hull.klykk.vow", "x": 519, "y": 140, "heading": 3.4, "collisionRadius": 20, "talkRadius": 90, "dialogue": "dialogue.tikk.debt-of-steel", "species": ["species.klykk"], "appearsWith": "side.debt-of-steel.lead", "leavesWith": "side.debt-of-steel.done"}
       ],
       "fixedAsteroids": [],
       "claimSites": [],
@@ -1923,7 +1930,9 @@
           "dialogue": "dialogue.mara.no-captain",
           "species": ["species.human"],
           "appearsWith": "mara.drift"
-        }
+        },
+        {"id": "contact.sorrel-registry", "name": "Sorrel Vane · registry", "sprite": "hull.nimbri.rookery", "x": -479, "y": 200, "heading": 0.2, "collisionRadius": 24, "talkRadius": 100, "dialogue": "dialogue.sorrel.name-on-hull", "species": ["species.nimbri"], "appearsWith": "side.name-on-hull.lead", "leavesWith": "side.name-on-hull.done"},
+        {"id": "contact.vess-crossing", "name": "Vess Nine · consignments", "sprite": "hull.varkuun.palisade", "x": 540, "y": 90, "heading": 3.0, "collisionRadius": 28, "talkRadius": 110, "dialogue": "dialogue.vess.quiet-crossing", "species": ["species.varkuun"], "appearsWith": "side.quiet-crossing.lead", "leavesWith": "side.quiet-crossing.done"}
       ],
       "fixedAsteroids": [],
       "claimSites": [],
@@ -2822,7 +2831,8 @@
           "dialogue": "dialogue.varga.checkpoint",
           "species": ["species.human"],
           "appearsWith": "kepler.inspector"
-        }
+        },
+        {"id": "contact.varga-crossing", "name": "Inspector Ilse Varga · declarations", "sprite": "hull.helix.wasp", "x": -500, "y": 460, "heading": 0.4, "collisionRadius": 18, "talkRadius": 100, "dialogue": "dialogue.varga.quiet-crossing", "species": ["species.human"], "appearsWith": "side.quiet-crossing.lead", "leavesWith": "side.quiet-crossing.done"}
       ],
       "fixedAsteroids": [],
       "claimSites": [],
@@ -3628,7 +3638,8 @@
             "resource.fuel-cell": {
               "target": 80,
               "stock": 50
-            }
+            },
+            "resource.bell-crate": {"target": 4, "stock": 1}
           },
           "moduleShop": [
             "module.mining.laser-mk2",

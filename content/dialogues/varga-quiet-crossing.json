@@ -1,0 +1,69 @@
+{
+  "id": "dialogue.varga.quiet-crossing",
+  "start": "idle",
+  "repeat": "idle",
+  "entries": [
+    {"flag": "side.quiet-crossing.cleared", "node": "cleared"},
+    {"flag": "side.quiet-crossing.by-quiet", "node": "idle"},
+    {"flag": "side.quiet-crossing.accepted", "node": "declare"}
+  ],
+  "nodes": {
+    "idle": {
+      "voice": "varga-quiet-crossing.idle",
+      "speaker": "Inspector Ilse Varga",
+      "expression": "neutral",
+      "text": "Crossing Customs, declarations desk. Transponder: read. Cargo: nothing restricted.\nThat is the best box on the form, captain. Keep it ticked.",
+      "choices": [
+        {"id": "bye", "text": "Nothing to declare.", "next": null, "effects": []}
+      ]
+    },
+    "declare": {
+      "voice": ["varga-quiet-crossing.declare", "varga-quiet-crossing.declare.p2"],
+      "speaker": "Inspector Ilse Varga",
+      "expression": "stern",
+      "text": "Crossing Customs, Inspector Varga.\nTransponder: read.\nCargo: four crates, sealed, Freeport consignment.\nContents: Quor bells. Restricted, under resonance equipment.\n\nResonance equipment is on the list because nobody at Helix could say what it does. The list is where things go when nobody can say.\nI can clear them. The duty is three thousand. Then they travel on my seal, and my corvettes wave.",
+      "choices": [
+        {"id": "pay", "text": "Clear them. (3,000 Cr)", "next": "cleared-now", "effects": [{"type": "pay", "amount": 3000}, {"type": "flag", "key": "side.quiet-crossing.cleared"}], "requires": [{"type": "credits", "amount": 3000}, {"type": "cargo", "resource": "resource.bell-crate", "units": 4}]},
+        {"id": "list", "text": "Do you agree with the list?", "next": "list", "effects": []},
+        {"id": "no", "text": "I'll take my chances.", "next": "chances", "effects": []}
+      ]
+    },
+    "list": {
+      "voice": "varga-quiet-crossing.list",
+      "speaker": "Inspector Ilse Varga",
+      "expression": "wry",
+      "text": "I agree that it is the list.\nA customs officer who argues with the list becomes a customs officer with a coffee machine and no list.\nI already have the coffee machine.",
+      "choices": [
+        {"id": "pay", "text": "Clear them. (3,000 Cr)", "next": "cleared-now", "effects": [{"type": "pay", "amount": 3000}, {"type": "flag", "key": "side.quiet-crossing.cleared"}], "requires": [{"type": "credits", "amount": 3000}, {"type": "cargo", "resource": "resource.bell-crate", "units": 4}]},
+        {"id": "no", "text": "I'll take my chances.", "next": "chances", "effects": []}
+      ]
+    },
+    "chances": {
+      "voice": "varga-quiet-crossing.chances",
+      "speaker": "Inspector Ilse Varga",
+      "expression": "wry",
+      "text": "Customs answers questions. Nobody has asked me what is in your hold.\nMy corvettes ask everyone. They are very literal.",
+      "choices": [
+        {"id": "bye", "text": "Understood, Inspector.", "next": null, "effects": []}
+      ]
+    },
+    "cleared-now": {
+      "voice": "varga-quiet-crossing.cleared-now",
+      "speaker": "Inspector Ilse Varga",
+      "expression": "neutral",
+      "text": "Duty: paid. Seal: mine. Four crates of resonance equipment, cleared to Crown Watch.\nThe corvettes will read the seal and wave. Try to look like someone who gets waved at.",
+      "choices": [
+        {"id": "ok", "text": "Thank you, Inspector.", "next": null, "effects": []}
+      ]
+    },
+    "cleared": {
+      "voice": "varga-quiet-crossing.cleared",
+      "speaker": "Inspector Ilse Varga",
+      "expression": "wry",
+      "text": "Transponder: read. Crates: sealed, cleared, still in your hold.\nCrown Watch is through the Ore Crown Gate, north-east. The seal does not deliver them.",
+      "choices": [
+        {"id": "ok", "text": "On my way.", "next": null, "effects": []}
+      ]
+    }
+  }
+}

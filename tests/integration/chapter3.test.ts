@@ -19,7 +19,7 @@ import { brokerage } from '../../src/domain/trade.ts';
 import { stepWorld } from '../../src/domain/world-step.ts';
 import { visibleContacts } from '../../src/domain/world.ts';
 import { fightFlagship } from './encounter-helpers.ts';
-import { aimAt, assertInvariants, cmd, flyTo, must, openWorld, rawContent, steps } from './helpers.ts';
+import { activeMain, aimAt, assertInvariants, cmd, flyTo, must, openWorld, rawContent, steps } from './helpers.ts';
 
 /**
  * Chapter 3, "Beyond the Rim" (masterplan v1.0 §10), end to end through real
@@ -591,7 +591,7 @@ function chapterExit(s: GameState, credits: number, events: readonly GameEvent[]
   expect(after.missions.completed.filter((m) => m === ARMADA)).toHaveLength(1);
   expect(after.credits).toBe(s.credits);
   // Chapter 4 begins at once (masterplan: Kepler unlocked); chapter4.test.ts plays it.
-  expect(Object.keys(after.missions.active)).toEqual(['mission.ch4.ore-crown-dispute']);
+  expect(activeMain(content, after)).toEqual(['mission.ch4.ore-crown-dispute']);
   assertInvariants(content, after);
 }
 

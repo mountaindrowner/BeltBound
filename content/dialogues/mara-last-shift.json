@@ -1,0 +1,109 @@
+{
+  "id": "dialogue.mara.last-shift",
+  "start": "offer",
+  "repeat": "again",
+  "entries": [
+    {"flag": "rescued.landmark.shale.last-shift-pod", "node": "home"},
+    {"flag": "scanned.landmark.shale.last-shift-pod", "node": "found"},
+    {"flag": "side.last-shift.accepted", "node": "search"}
+  ],
+  "nodes": {
+    "offer": {
+      "voice": ["mara-last-shift.offer", "mara-last-shift.offer.p2"],
+      "speaker": "Mara Venn",
+      "expression": "wary",
+      "text": "Kestrel, Mara. Agnes Tull flew her last shift this morning. She's mined the Shale Belt longer than I've been flying, and the dock's throwing her a party tonight.\nHer beacon went quiet two hours ago.\n\nShe'll have ejected. Agnes always ejects. She says it's the only part of the job that's never let her down.\nThe pod keeps her breathing.\nIt doesn't find her.",
+      "choices": [
+        {"id": "look", "text": "I'll find her.", "next": "where", "effects": [{"type": "flag", "key": "side.last-shift.accepted"}]},
+        {"id": "why", "text": "Why not the Union tug?", "next": "why", "effects": []},
+        {"id": "later", "text": "Not right now, Mara.", "next": null, "effects": []}
+      ]
+    },
+    "why": {
+      "voice": "mara-last-shift.why",
+      "speaker": "Mara Venn",
+      "expression": "neutral",
+      "text": "The tug's out past Hollow-17, hauling a dredger nobody wants back. I asked. They put her on a list.\nAgnes has been on Union lists before. She says the view from them is terrible.",
+      "choices": [
+        {"id": "look", "text": "Then I'll find her.", "next": "where", "effects": [{"type": "flag", "key": "side.last-shift.accepted"}]},
+        {"id": "later", "text": "Not right now.", "next": null, "effects": []}
+      ]
+    },
+    "where": {
+      "voice": ["mara-last-shift.where", "mara-last-shift.where.p2"],
+      "speaker": "Mara Venn",
+      "expression": "neutral",
+      "text": "Her last ping came from the Shale Belt, through the Shale Gate on the dock's east side. PIP will have it pinned.\n\nDeep scan the belt where the ping stopped.\nA pod's small and it's painted to be seen. Rocks are bigger, and there are more of them.",
+      "choices": [
+        {"id": "go", "text": "On my way.", "next": null, "effects": []},
+        {"id": "gifts", "text": "Anything aboard I should know about?", "next": "gifts", "effects": []}
+      ]
+    },
+    "gifts": {
+      "voice": "mara-last-shift.gifts",
+      "speaker": "Mara Venn",
+      "expression": "pleased",
+      "text": "Gifts. First shift, last shift: the crew gives you something small. Notes. A flask. Somebody's lucky bolt.\nShe'll have filled the pod with them. Agnes keeps everything.\nShe still has my first invoice. She says it's the funniest thing I've ever written.",
+      "choices": [
+        {"id": "go", "text": "On my way.", "next": null, "effects": []}
+      ]
+    },
+    "again": {
+      "voice": "mara-last-shift.again",
+      "speaker": "Mara Venn",
+      "expression": "wary",
+      "text": "Agnes's beacon is still quiet. Shale Belt, east through the Shale Gate.\nYou going?",
+      "choices": [
+        {"id": "look", "text": "I'll find her.", "next": "where", "effects": [{"type": "flag", "key": "side.last-shift.accepted"}]},
+        {"id": "later", "text": "Not yet.", "next": null, "effects": []}
+      ]
+    },
+    "search": {
+      "voice": "mara-last-shift.search",
+      "speaker": "Mara Venn",
+      "expression": "neutral",
+      "text": "Anything? Her ping stopped in the Shale Belt. Deep scan around where it stopped.\nIf you find a lot of rock, keep looking. If you find a lot of gifts, that's her.",
+      "choices": [
+        {"id": "go", "text": "Still looking.", "next": null, "effects": []}
+      ]
+    },
+    "found": {
+      "voice": ["mara-last-shift.found", "mara-last-shift.found.p2"],
+      "speaker": "Mara Venn",
+      "expression": "pleased",
+      "text": "PIP's relayed it. One pod, one light, one Agnes, swearing on the open channel.\nThat's her being well.\n\n[[SALVAGE]] the pod and bring her to Dock Nine.\nMind the gifts. Somebody's put a cake in there.",
+      "choices": [
+        {"id": "go", "text": "Bringing her home.", "next": null, "effects": []}
+      ]
+    },
+    "home": {
+      "voice": ["mara-last-shift.home", "mara-last-shift.home.p2", "mara-last-shift.home.p3"],
+      "speaker": "Mara Venn",
+      "expression": "pleased",
+      "text": "She's in the med bay, eating the cake. The doc says she's fine. Agnes says the doc's fine too, which the doc didn't ask.\n\nShe gave me her logs for you. Her last shift found a seam: rich ferrite, deep in the belt, and nobody's filed it.\n\nBy the custom, that seam's her last-shift gift. She meant it for the dock's first-shift crews.\nShe also says it's yours now, and she means that too.\nBrrk's already been round. He's offered six thousand for the coordinates.",
+      "choices": [
+        {"id": "union", "text": "Give the logs to the Union, for the first-shift crews.", "next": "returned", "effects": [{"type": "flag", "key": "side.last-shift.logs-returned"}]},
+        {"id": "brrk", "text": "Sell the coordinates to Brrk.", "next": "sold", "effects": [{"type": "flag", "key": "side.last-shift.logs-sold"}]},
+        {"id": "think", "text": "Let me think about it.", "next": null, "effects": []}
+      ]
+    },
+    "returned": {
+      "voice": ["mara-last-shift.returned", "mara-last-shift.returned.p2"],
+      "speaker": "Mara Venn",
+      "expression": "pleased",
+      "text": "I'll walk them to Ivo myself. The first-shift kids get the seam, and a lecture from Agnes on how to cut it, free.\n\nOne more thing. She's not retiring after all.\nShe wants to run your fleet's mining orders. Says the party was lovely and she's bored already.\nYour captains will bring in more. She'll make sure. Loudly.",
+      "choices": [
+        {"id": "ok", "text": "Welcome aboard, Agnes.", "next": null, "effects": []}
+      ]
+    },
+    "sold": {
+      "voice": ["mara-last-shift.sold", "mara-last-shift.sold.p2"],
+      "speaker": "Mara Venn",
+      "expression": "neutral",
+      "text": "Six thousand, then. Brrk's written it down three times.\nThe Union will grumble, and they'll grumble at you. Agnes won't. She said it was yours, and she doesn't say things twice.\n\nOne more thing. She's not retiring after all.\nShe wants to run your fleet's mining orders. Says the party was lovely and she's bored already.\nYour captains will bring in more. She'll make sure. Loudly.",
+      "choices": [
+        {"id": "ok", "text": "Welcome aboard, Agnes.", "next": null, "effects": []}
+      ]
+    }
+  }
+}

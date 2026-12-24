@@ -129,6 +129,37 @@ branch (6b3f686); not merged, not pushed. UI and read-only views only: no domain
 - **Not verified:** real devices; the real Homecoming (B1), real mastery and cosmetics content (B2, A1); liveries and
   decals are named in text, not drawn (A1). Labels the passes did not give are candidate (listed in DECISIONS).
 
+## 2026-12-24 — M8-SIDE-EARLY-1 (C1): six side quests, Anchor to the Drift, wired and voiced (candidate)
+
+Owner, via the lead: "Yeah, let's go to the next portion that you think." Ticket C1 of
+`docs/design/endgame-side-quests-2026-12.md` (§3.1 to §3.6, wave C). Branch `m8-side-early-1` from the session branch
+(593addf); not merged, not pushed. Words verbatim from W2a's `narrative/passes/2026-12-24-side-quests-1-words.md`.
+
+- **What exists now:** Last Shift (1.4), Tiny Fortune (1.5), A Better Beam (2.4), Debt of Steel (2.5), A Name on the
+  Hull (3.4) and A Quiet Crossing (3.5), offered as Leads in the Journal from their chapter, on every route: logs to
+  the Union or coordinates to Brrk; a survey trail to a ferrite cluster; the cool vent or the great vent; wire made at
+  your claim or bought at Dock Nine; the sister ship found in the Armada or the 9,000 Cr fees (the Mule parked at the
+  Freeport); smuggled through four Helix corvettes or the 3,000 Cr duty. Rewards: three modules (Cargo rack Mk II,
+  Foundry beam, Quiet drive), two specialists, a livery, a refinery build grant, Ivo's thanks, two notices. Eight
+  dialogues, 89 voice clips (local Kokoro), two quest goods with icons, copper wire at Dock Nine and the Foundry
+  Exchange, bell crates sellable at Crown Watch. Old saves gain the leads on load; nothing moved a rock.
+- **Choices (DECISIONS 2026-12-24, M8-ENDGAME C1):** placements and the direction words checked against the map; the
+  run's waypoints (the start ring for "Drift Lane mouth", no "Pylon gap"); a non-patrol copy of the Helix corvette for
+  the run; Varga's idle line after a smuggle; the refinery as a build grant; the Mule on Sorrel's buy choices; the
+  livery colours a placeholder for A1; hand-typed icons.
+- **Verified:** `npm run check` (validate:repo, typecheck, lint, validate:content, art:compile, 211 test files, 2,661 tests) and
+  `npm run build` pass; `node tools/voice/lines.ts --check` and `node tools/voice/pip-lines.ts --check` up to date.
+  `tests/integration/side-quests-early-1.test.ts` (16 tests) plays every route by commands from the chapter 1 and
+  chapter 6 saves, checks old saves gain the leads unpinned, and that no rock moved in the five sectors touched.
+  Whisper heard all 89 clips: six first takes re-seeded, final raw word error mean 12.5%, median 12.5%, none over 30%,
+  longest clip 22.78 s (`audio/provenance/voice.m5-voice-03.md`). `node tools/qa/m8-side-early-1-capture.ts`: all
+  checks pass, 10 pictures at phone and PC sizes in `docs/testing/evidence/m8-side-early-1/`, each looked at (leads in
+  the Journal, the lifepod, Mara's two endings, Brrk's fortune, the great vent, Tikk's verdict and debt, Sorrel's
+  locked sister choice, the run with a corvette on it, Varga's duty). Sixteen older test files and two test helpers were
+  updated for the new content, each kept to its purpose (DECISIONS).
+- **Not verified:** nobody has played the quests through in the browser or listened to the clips (Whisper only);
+  the captures are staged from commands. The two new icons were looked at on a sheet at 1x and 4x, not in the game.
+  Owner review of the clips, icons and choices pending; all of it candidate.
 ## 2026-12-24 — M8-SIDE-WORDS-1 (W2a): the words for six side quests, Anchor to the Drift (candidate, not wired)
 
 Owner, via the lead: "Yeah, let's go to the next portion that you think." Ticket W2a of

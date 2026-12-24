@@ -11,7 +11,7 @@ import type { GameEvent, GameState, StoredShip, YardJob } from '../../src/domain
 import { evaluateFit } from '../../src/domain/stats.ts';
 import { landmarkShown, presentLandmarks } from '../../src/domain/world.ts';
 import { cmd, rawContent } from '../integration/helpers.ts';
-import { atYard, finale, yardOf } from './endgame-helpers.ts';
+import { atYard, finale, missionFlags, yardOf } from './endgame-helpers.ts';
 
 /**
  * The small rule changes of plan §8.2 (M8-ENDGAME E1a): lead stages (loader rules; a Lead is never pinned by itself),
@@ -52,8 +52,15 @@ describe('lead stages', () => {
     expect(loads(withMissions(mission('mission.test.lead', [lead({ objectives: [flagAt('offer', null)] }), next])))).toMatch(/exactly one flag objective at a contact/);
     expect(loads(withMissions(mission('mission.test.lead', [lead({ forbid: 'kills' }), next])))).toMatch(/cannot be a pacifist stage/);
     expect(loads(withMissions(mission('mission.test.lead', [lead({ lead: 'yes' }), next])))).not.toBeNull();
-    // Every shipped stage reads as no lead and no rule.
-    for (const m of base.missions.values()) for (const st of m.stages) expect([st.lead, st.forbid]).toEqual([false, null]);
+    // Every shipped lead (M8-SIDE-EARLY-1 on) opens a side job whose start effects set its own side.<key>.lead flag; no
+    // shipped stage is a pacifist one yet.
+    for (const m of base.missions.values()) {
+      for (const st of m.stages) expect(st.forbid, m.id).toBeNull();
+      if (m.stages.some((st) => st.lead)) {
+        expect(m.primary, m.id).toBe(false);
+        expect(m.startEffects.some((e) => e.type === 'flag' && /^side\.[a-z0-9-]+\.lead$/.test(e.key)), m.id).toBe(true);
+      }
+    }
   });
 
   it('a Lead is never pinned by itself: when the pinned mission completes, a Lead is passed over', () => {
@@ -143,8 +150,15 @@ describe('landmark visibility', () => {
     const there: GameState = { ...s0, dockedAt: null, docking: null, sectorId: sector.id, ship: { ...s0.ship, x: l.x, y: l.y + 20, vx: 0, vy: 0 }, credits: 50_000 };
     expect(applyCommand(c, there, cmd({ type: 'RecoverWreck', landmark: l.id }))).toMatchObject({ ok: false, code: 'unknown-landmark' });
     expect(applyCommand(c, { ...there, flags: { ...there.flags, 'test.show': true } }, cmd({ type: 'RecoverWreck', landmark: l.id })).ok).toBe(true);
-    // Every shipped landmark is always shown.
-    for (const sec of base.sectors.values()) for (const x of sec.landmarks) expect([x.showWith, x.hideWith]).toEqual([null, null]);
+    // Every shipped landmark is always shown, but a side job's own find (M8-SIDE-EARLY-1 on): shown with the job's lead
+    // flag, which a mission's start effects set, and never hidden.
+    const leads = missionFlags(base);
+    for (const sec of base.sectors.values()) {
+      for (const x of sec.landmarks) {
+        expect(x.hideWith, x.id).toBeNull();
+        if (x.showWith !== null) expect([/^side\.[a-z0-9-]+\.lead$/.test(x.showWith), leads.has(x.showWith)], x.id).toEqual([true, true]);
+      }
+    }
   });
 
   it('the loader refuses the same flag for both, and a malformed flag', () => {
