@@ -8268,7 +8268,7 @@
               "mouthX": -60,
               "mouthY": 138,
               "captureRadius": 26,
-              "hail": {"text": "Auntie Ool: “…Tie-up 2, dear. Tie on to the lantern rope, gently. The lantern is older than the Reach. The rope is older than the lantern.”", "short": "Auntie Ool: Gently, dear."}
+              "hail": {"text": "Auntie Ool: “…Tie-up 2, dear. Second rope from the west. Tie on gently. A watched rope never frays.”", "short": "Auntie Ool: Gently, dear."}
             },
             {
               "id": "berth.gatewatch.tie-3",
@@ -8284,7 +8284,7 @@
               "mouthX": 60,
               "mouthY": 138,
               "captureRadius": 26,
-              "hail": {"text": "Auntie Ool: “…Tie-up 3, dear. Tie on to the lantern rope, gently. The lantern is older than the Reach. The rope is older than the lantern.”", "short": "Auntie Ool: Gently, dear."}
+              "hail": {"text": "Auntie Ool: “…Tie-up 3, dear. Third rope from the west. Tie on gently. Many hands make the rope tangle.”", "short": "Auntie Ool: Gently, dear."}
             },
             {
               "id": "berth.gatewatch.tie-4",
@@ -8300,7 +8300,7 @@
               "mouthX": 150,
               "mouthY": 138,
               "captureRadius": 26,
-              "hail": {"text": "Auntie Ool: “…Tie-up 4, dear. Tie on to the lantern rope, gently. The lantern is older than the Reach. The rope is older than the lantern.”", "short": "Auntie Ool: Gently, dear."}
+              "hail": {"text": "Auntie Ool: “…Tie-up 4, dear. The rope at the east end. Tie on gently. Every rope has a silver lantern.”", "short": "Auntie Ool: Gently, dear."}
             },
             {
               "id": "berth.gatewatch.east-tether",

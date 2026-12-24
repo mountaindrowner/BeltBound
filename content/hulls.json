@@ -3406,7 +3406,7 @@
       "sprite": "hull.meridian.meridian-one",
       "price": 0,
       "collisionRadius": 58,
-      "description": "The Meridian's own flagship, from the plan in the Heart's record (the end of chapter 8). Its drawings leave room for repairs. Its builders expected to come back.",
+      "description": "The Meridian's own flagship, from the plan in the Heart's record (the reward for chapter 8). Its drawings leave room for repairs. Its builders expected to come back.",
       "acquisition": {
         "kind": "story",
         "how": "recovered in the final campaign chapter, or from a postgame broker (not in this build)"

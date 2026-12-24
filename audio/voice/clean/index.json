@@ -14120,17 +14120,17 @@
    "file": "pipnews.coalition-checkpoint-announce.mp3",
    "preset": "intercom",
    "speaker": "pip",
-   "recipe": "143687c9d38c4020f83a9e8348e86fa18bae9219866ba993633c8320b7f25d6a",
+   "recipe": "ad79ce0fa4d2c236967be023d917dcae1fef206010d8d21166a2d363e27505e7",
    "engines": [
     "kokoro:am_puck*0.6+am_michael*0.4@1.02"
    ],
-   "gainDb": 12.52,
-   "seconds": 8.186,
-   "peakDb": -3.27,
-   "lufs": -17.99,
-   "truePeakDb": -3.27,
-   "bytes": 49728,
-   "sha256": "11e0a62410a7111e608cf01a5e7f4dedd0f974c22989e73272258a585c65d70d"
+   "gainDb": 12.31,
+   "seconds": 8.81,
+   "peakDb": -2.85,
+   "lufs": -18.04,
+   "truePeakDb": -2.78,
+   "bytes": 53472,
+   "sha256": "4f7f1ec2df6ae329901ba7dd865975a020e72632948337d84a34113af6d9aff6"
   },
   {
    "id": "pipnews.crown-clue",
