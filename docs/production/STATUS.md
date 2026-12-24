@@ -19,10 +19,12 @@ Owner, via the lead: "Yeah, let's go to the next portion that you think." Ticket
   givers and ten landmarks placed with no rock moved. Choices and deviations in DECISIONS 2026-12-24 (M8-ENDGAME C2).
 - **Verified:** `tests/integration/side-quests-early-2.test.ts` (22 tests) plays every route by commands from the v37
   save, including the no-combat ones, Cold Storage late, the Nursery reset and a re-ask that re-arms nothing, and checks
-  every C2 sector's rocks against the content without C2's places. `npm run check` on this branch: everything passes
-  but one test, `menu-views` "every resource has its goods icon", which needs A1's icons for winter stock and relic
-  specimens (merged into the session branch after this branch's base, so it passes on merge); chapters 4, 5 and 6, the
-  v29 and v37 save checks and the stage-rule pins were updated to the leads C2 adds (DECISIONS). Focused captures
+  every C2 sector's rocks against the content without C2's places. `npm run check` on this branch: 2,663 of 2,665
+  tests pass; the chapter 5 wager test timed out under load and passes alone; `menu-views` "every resource has its goods
+  icon" needs A1's icons for winter stock and relic specimens, which are on the session branch, not this branch's base.
+  A trial merge of the session branch (86617de, not kept) passed that test; it also needs U1's two Leads pins in
+  `tests/unit/charter-views.test.ts` moved to C2's six shipped leads (DECISIONS). `npm run build` passes. Chapters 4,
+  5 and 6, the v29 and v37 save checks and the stage-rule pins were updated to the leads C2 adds. Focused captures
   `docs/testing/evidence/m8-side-early-2/{phone-844x390,pc-1280x720}/` (`node tools/qa/m8-side-early-2-capture.ts`),
   each looked at: Pell's offer, the hauler Paid in Full beside the ship, the buyers' skiff engaged behind the Toll
   Scree (it shows as a stock "Scavenger swarm skiff"; Clean Receipt is named only in the words), Zekk's count with
