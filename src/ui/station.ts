@@ -20,14 +20,16 @@ import { portraitFull, portraitSmall } from './portraits.ts';
 import { btn, confirmBtn, detailPane, facts, ico, listDetail, listHead, listRow, note, picBox, segmented, twoPane, type Fact, type IconName } from './sheet.ts';
 import { markSigil, sigilForModule } from './sigils.ts';
 import { acceptStamp, contractRow, SELL_ALL_ROW, sellAllStamp, sellRow, sellStamp } from './stamp-book.ts';
+import { electiveBoardPage, historyButton, historyPage, historyShown, liveryBlock, liveryPicture } from './electives.ts';
 
 /**
  * The station screens on the bottom-nav frame (M5-UI-02): Market, Workshop, Hangar, Jobs, Expedition (where
- * offered) and People. Every number is the selectors' (the same quote and fit functions the commands use); every
- * button dispatches a command. The ids and data attributes tools/qa/capture.ts drives are kept on the same actions.
+ * offered), Charter (the elective board once the charter is signed, M8-ENDGAME U2; src/ui/electives.ts) and People.
+ * Every number is the selectors' (the same quote and fit functions the commands use); every button dispatches a
+ * command. The ids and data attributes tools/qa/capture.ts drives are kept on the same actions.
  */
 
-export type StationTab = 'trade' | 'workshop' | 'hangar' | 'contracts' | 'expedition' | 'people';
+export type StationTab = 'trade' | 'workshop' | 'hangar' | 'contracts' | 'expedition' | 'charter' | 'people';
 
 const fmt = (n: number): string => n.toLocaleString('en-US');
 
@@ -58,6 +60,8 @@ export function stationBody(host: PanelHost, tab: StationTab): { body: HTMLEleme
       return { body: jobsPage(host) };
     case 'expedition':
       return { body: expeditionPage(host) };
+    case 'charter':
+      return { body: electiveBoardPage(host) };
     case 'people':
       return { body: selectSanctum(host.game.content, host.game.state) ? keeperPage(host) : peoplePage(host) };
   }
@@ -71,6 +75,8 @@ export function stationBody(host: PanelHost, tab: StationTab): { body: HTMLEleme
  */
 function marketPage(host: PanelHost): { body: HTMLElement; chips?: HTMLElement[]; sub?: string | null } {
   const { game } = host;
+  // The price history (4.4's reward, M8-ENDGAME U2): the last prices seen at every station, in place of the goods.
+  if (host.mem.get('market.view') === 'history' && historyShown(host)) return { body: historyPage(host) };
   const view = selectTrade(game.content, game.state)!;
   const cargo = selectCargo(game.content, game.state);
   const rowOf = (r: string): TradeRow | undefined => view.rows.find((x) => x.resource === r);
@@ -109,6 +115,7 @@ function marketPage(host: PanelHost): { body: HTMLElement; chips?: HTMLElement[]
   for (const r of view.rows) goods.push(listRow({ key: `buy:${r.resource}`, icon: resourceIcon(r.resource) as IconName, label: r.name, sub: `stock ${r.stock}`, badge: `${fmt(r.unitBuy)} Cr`, attrs: { 'data-goods': r.resource } }, focus === `buy:${r.resource}`, (k) => host.select(k)));
   // What you have learned about other markets (masterplan 3.1: learn spreads and cargo limits), and the fee here.
   if (view.brokerage) goods.push(note(view.brokerage.note, '', 'trade-brokerage'));
+  if (historyShown(host)) goods.push(historyButton(host));
   goods.push(h('p', { class: view.bestRun ? 'note good' : 'note', id: 'trade-best-run' }, view.bestRun ? `Best run you know from here: ${view.bestRun.text}.` : view.stationsKnown === 0 ? 'Dock at other stations to learn their prices: each one you visit is remembered here.' : `No profitable run from here at the prices you remember (${view.stationsKnown} other station${view.stationsKnown === 1 ? '' : 's'} known).`));
 
   let detail: HTMLElement = detailPane({ icon: 'market', title: view.station, text: 'Tap a good in your hold to sell it, or one for sale to buy it.' });
@@ -580,13 +587,15 @@ function hangarPage(host: PanelHost): HTMLElement {
   if (own) {
     const sale = own.brokerOffer;
     detail = detailPane({
-      picture: spritePicture(game.content.hulls.get(own.hull)!.sprite, picBox(96), 'ship', 'ours'),
+      picture: liveryPicture(host, own.id, game.content.hulls.get(own.hull)!.sprite, picBox(96)),
       title: own.name === own.hullName ? own.name : `${own.name} (${own.hullName})`,
       kind: `${maker(own.manufacturer)} · ${own.condition}`,
       text: own.summary,
       body: [
         own.blocked ? note(own.blocked, 'warn') : null,
         own.fleet ? fleetBlock(host, own.id, own.name, own.fleet, null) : note('Each ship keeps its own fit and damage; modules come from one shared locker.'),
+        // Its paint (M8-ENDGAME U2): the SetLivery command's own refusals; none when only the yard colours exist.
+        liveryBlock(host, own.id),
         // Half the extra spots' yard fees come back on sale (M6-HARDPOINTS-03): said where the sale price is.
         facts([...(sale !== null && own.spotRefund !== null ? [{ icon: 'credits' as const, text: own.spotRefund.line, tone: 'good' as const, attrs: { 'data-spot-refund': String(own.spotRefund.credits) } }] : []), ...monitorFact(own.hull)]),
       ],

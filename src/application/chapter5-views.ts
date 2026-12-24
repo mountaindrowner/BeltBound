@@ -261,9 +261,10 @@ export function yardView(content: Content, state: GameState, colony: ColonyState
     const total = jobTicks(content, j);
     const name = content.hulls.get(j.hull)?.name ?? j.hull;
     const ship = j.ship === null ? null : state.hangar.find((sh) => sh.id === j.ship);
-    const label = j.kind === 'build' ? `Build: ${name}` : `Restore: ${ship?.name ?? name}`;
+    // A module job (M8-ENDGAME U2) keeps its module id in `hull`: its own row, W1's "Building {module}" (the time is the status line's).
+    const label = j.kind === 'module' ? `Building ${content.modules.get(j.hull)?.name ?? j.hull}` : j.kind === 'build' ? `Build: ${name}` : `Restore: ${ship?.name ?? name}`;
     const left = Math.max(0, Math.ceil((total - j.progress) / SIM_HZ));
-    const status = i > 0 ? 'Queued' : j.progress >= total ? (berthFull ? 'Finished: waiting for a free berth (every hangar berth is full)' : 'Finished: delivering') : !powered ? 'Unpowered: the yard waits for power' : `Working · ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')} active time left`;
+    const status = i > 0 ? 'Queued' : j.progress >= total ? (berthFull && j.kind !== 'module' ? 'Finished: waiting for a free berth (every hangar berth is full)' : 'Finished: delivering') : !powered ? 'Unpowered: the yard waits for power' : `Working · ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')} active time left`;
     return { id: j.id, label, percent: Math.min(100, Math.floor((j.progress * 100) / total)), status };
   });
   const plans = [...content.shipyard.plans.values()].flatMap((p): YardPlanView[] => {

@@ -9,6 +9,7 @@ import { EventNews, newsDrafts } from '../application/event-news.ts';
 import type { MessageCategory } from '../domain/message-log.ts';
 import { drawSector } from '../ui/map-draw.ts';
 import { bundledContent } from '../content/bundled.ts';
+import { abandonElectiveCommand, electiveHud, refusalText } from '../application/elective-views.ts';
 import { NO_INPUT, strafeSideFor } from '../domain/flight.ts';
 import { createNewGame } from '../domain/new-game.ts';
 import { sectorOfSite } from '../domain/world.ts';
@@ -424,7 +425,7 @@ async function boot(): Promise<void> {
     if (r.code === 'refilling') chargeAsked = chargeAsked.filter((s) => !ask.includes(s));
     else if (!charging) {
       chargeArmed = false;
-      hud.showToast(r.detail);
+      hud.showToast(refusalText(r.code, r.detail));
     }
   };
   /** E: the sides held changed. Everything let go releases the charge toward `point` (null: the target). */
@@ -433,7 +434,7 @@ async function boot(): Promise<void> {
     chargeWanted = sides;
     if (sides.length === 0 && was > 0 && game.flight.state.systems.volley.chargeTick !== null) {
       const r = game.dispatch({ type: 'ReleaseCharge', point });
-      if (!r.ok) hud.showToast(r.detail);
+      if (!r.ok) hud.showToast(refusalText(r.code, r.detail));
     }
     chargeStep();
   };
@@ -445,7 +446,7 @@ async function boot(): Promise<void> {
   // STRAFE (M6-COMBAT-04): toward the side the stick pushes across the nose, else the other side from last time.
   const strafe = (): void => {
     const r = game.dispatch({ type: 'Strafe', side: strafeSideFor(input.read().thrust, game.flight.state.ship.heading) });
-    if (!r.ok) hud.showToast(r.detail);
+    if (!r.ok) hud.showToast(refusalText(r.code, r.detail));
   };
   // The spell buttons (M7-SIGILS-01): Fold goes the way the stick points (along the nose when it is centred); the
   // other spells aim themselves. A refused cast says why in a toast, so a greyed button tapped on a phone explains itself.
@@ -453,12 +454,12 @@ async function boot(): Promise<void> {
     const t = input.read().thrust;
     const direction = Math.hypot(t.x, t.y) >= 0.33 ? Math.atan2(t.x, -t.y) : null;
     const r = game.dispatch({ type: 'CastSpell', button, direction });
-    if (!r.ok) hud.showToast(r.detail);
+    if (!r.ok) hud.showToast(refusalText(r.code, r.detail));
   };
   // MISSILE (M7-COMBAT-HANDSON): a salvo at the target; a refusal says why (reloading, empty, out of range).
   const launchMissiles = (): void => {
     const r = game.dispatch({ type: 'LaunchMissiles' });
-    if (!r.ok) hud.showToast(r.detail);
+    if (!r.ok) hud.showToast(refusalText(r.code, r.detail));
   };
   /** The target card as the aim mode shows it: AIM with a mouse, a held FIRE on a touch screen, else as is. */
   const targetFor = (flown: typeof game.flight.state): TargetView | null => {
@@ -484,7 +485,7 @@ async function boot(): Promise<void> {
     }
     if (action.kind === 'crush' || action.kind === 'uncrush') {
       const r = game.dispatch({ type: 'CrushRock', on: action.kind === 'crush' });
-      if (!r.ok) refused(r.detail);
+      if (!r.ok) refused(refusalText(r.code, r.detail));
       return;
     }
     if (!target) return;
@@ -514,7 +515,7 @@ async function boot(): Promise<void> {
       panels.openColony();
       return;
     }
-    if (!result.ok) refused(result.detail);
+    if (!result.ok) refused(refusalText(result.code, result.detail));
   };
   /**
    * GRAB / LET GO (M7-WORLDBREAKER-03): the button (a finger on it) or G. GRAB acts the moment it is pressed; LET GO only
@@ -538,13 +539,13 @@ async function boot(): Promise<void> {
         gripPress.done = true;
         const rock = flown.target;
         const r = rock === null ? null : game.dispatch({ type: 'GrabRock', rock });
-        if (r !== null && !r.ok) refused(r.detail);
+        if (r !== null && !r.ok) refused(refusalText(r.code, r.detail));
       }
     }
     if (down && gripPress !== null && gripPress.kind === 'let-go' && !gripPress.done && view.kind === 'let-go' && now - gripPress.at >= LET_GO_HOLD_MS) {
       gripPress.done = true;
       const r = game.dispatch({ type: 'ReleaseRock' });
-      if (!r.ok) refused(r.detail);
+      if (!r.ok) refused(refusalText(r.code, r.detail));
     }
     if (!down && gripPress !== null && gripPress.kind === 'let-go' && !gripPress.done) hud.showToast(CRADLE_WORDS.holdHint, 2000, CRADLE_WORDS.holdHintShort, 'tow');
     if (!down) gripPress = null;
@@ -557,16 +558,16 @@ async function boot(): Promise<void> {
       onComms: () => {
         input.cancelAll();
         const r = game.dispatch({ type: 'OpenComms' });
-        if (!r.ok) hud.showToast(r.detail);
+        if (!r.ok) hud.showToast(refusalText(r.code, r.detail));
       },
       onAction: (slot) => doAction(slot),
       onScan: () => {
         const r = game.dispatch({ type: 'ScanPulse' });
-        if (!r.ok) hud.showToast(r.detail);
+        if (!r.ok) hud.showToast(refusalText(r.code, r.detail));
       },
       onPhase: () => {
         const r = game.dispatch({ type: 'ActivatePhase' });
-        if (!r.ok) hud.showToast(r.detail);
+        if (!r.ok) hud.showToast(refusalText(r.code, r.detail));
       },
       onStrafe: () => strafe(),
       onSpell: (button) => castSpell(button),
@@ -613,6 +614,11 @@ async function boot(): Promise<void> {
       onEndSim: () => {
         input.cancelAll();
         game.stopSim();
+      },
+      // The elective run's box (M8-ENDGAME U2): Abandon, after its confirmation. Nothing earned is lost.
+      onAbandonElective: () => {
+        const r = game.dispatch(abandonElectiveCommand());
+        if (!r.ok) hud.showToast(refusalText(r.code, r.detail));
       },
       onNextHull: () => {
         reviewIndex = (reviewIndex + 1) % hulls.length;
@@ -1163,7 +1169,7 @@ async function boot(): Promise<void> {
         // The phase screen's key (V) and MISSILE's binding (F), on a press (M7-COMBAT-HANDSON); silent on a ship without one.
         if (input.takePhaseRequest() && shipStats(content, flown).phase !== null) {
           const r = game.dispatch({ type: 'ActivatePhase' });
-          if (!r.ok) hud.showToast(r.detail);
+          if (!r.ok) hud.showToast(refusalText(r.code, r.detail));
         }
         const missileDown = actionsHeld(fireBindings, input.heldCodes()).includes('fire-missiles');
         if (missileDown && !missileKeyDown && missileRacks(shipStats(content, flown)).length > 0) launchMissiles();
@@ -1228,6 +1234,7 @@ async function boot(): Promise<void> {
       const bossEnemy = bossView ? flown.encounter.enemy : null;
       const bossAt = bossEnemy ? scene.worldToScreen(bossEnemy.x, bossEnemy.y) : null;
       const bossRadius = bossEnemy ? (content.enemies.get(bossEnemy.def)?.collisionRadius ?? 24) : 0;
+      hud.setElective(electiveHud(content, flown));
       hud.update(hudView, objectiveChip(content, flown, hudView), targetView, bossView, input.stick, input.braking, targetView && onScreen ? { x: onScreen.x, y: onScreen.y, r: Math.max(8, targetView.radius) * onScreen.scale } : null, bossAt ? { x: bossAt.x, y: bossAt.y, r: Math.max(8, bossRadius) * bossAt.scale } : null);
       // A fight starting (M6-COMBAT-03): the banner, the edge cue and the sting, once per engagement. Every screen that can
       // be open in flight either pauses the game (menu, journal, map, codex, info panel, "Hull breached", the rotate

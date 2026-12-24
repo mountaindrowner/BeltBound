@@ -2,6 +2,7 @@ import { resourceIcon } from '../application/menu-views.ts';
 import { selectColony, type AdviceTarget, type ColonyBuildingView, type YardView } from '../application/selectors.ts';
 import { h } from './dom.ts';
 import type { PanelHost } from './panels.ts';
+import { moduleRows } from './electives.ts';
 import { btn, detailPane, facts, gaugeChip, ico, listDetail, listHead, listRow, meter, note, type Fact, type IconName, type TabItem } from './sheet.ts';
 
 /**
@@ -186,6 +187,8 @@ function yardRows(host: PanelHost, building: string, yard: YardView): HTMLElemen
   for (const p of open ? yard.plans : []) {
     wrap.append(h('div', { class: 'job-row', 'data-plan': p.plan }, ico('ship'), h('span', { class: 'grow' }, h('span', { class: 'li-label' }, `${p.name} (${p.hullClass === 'S' ? 'light' : p.hullClass === 'M' ? 'medium' : p.hullClass === 'H' ? 'heavy' : 'capital'})`), h('span', { class: 'li-sub' }, bill(p)), p.voucher ? h('span', { class: 'li-sub good' }, `Voucher: ${p.voucher}`) : null, p.blocked ? h('span', { class: 'li-sub warn' }, p.blocked) : null), btn('Queue', null, () => host.run(game.dispatch({ type: 'QueueHull', building, plan: p.plan })), { 'data-queue-plan': p.plan, disabled: p.blocked !== null }, true)));
   }
+  // Module plans (M8-ENDGAME U2, QueueModule): their own rows and count line; nothing while content lists none.
+  wrap.append(...moduleRows(host, building));
   for (const r of yard.restores) {
     wrap.append(h('div', { class: 'job-row', 'data-restore': r.ship }, ico('wreck'), h('span', { class: 'grow' }, h('span', { class: 'li-label' }, `Restore ${r.name}`), h('span', { class: 'li-sub' }, bill(r)), r.blocked ? h('span', { class: 'li-sub warn' }, r.blocked) : null), btn('Restore', null, () => host.run(game.dispatch({ type: 'QueueRestore', building, ship: r.ship })), { 'data-queue-restore': r.ship, disabled: r.blocked !== null })));
   }

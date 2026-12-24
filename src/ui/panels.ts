@@ -1,6 +1,7 @@
 import type { Game } from '../application/game.ts';
 import type { CoachContext } from '../application/coach.ts';
 import { selectColony, selectContracts, selectDialogue, selectExpeditions, selectHud, selectSanctum, selectTrade } from '../application/selectors.ts';
+import { refusalText } from '../application/elective-views.ts';
 import type { CodexTab } from '../application/menu-views.ts';
 import type { Course } from '../application/navigation.ts';
 import type { RegistrySprite } from '../render/asset-registry.ts';
@@ -17,6 +18,7 @@ import { SpeakingPortrait } from './speaking-portrait.ts';
 import { pageNode, richText } from './rich-text.ts';
 import { frame, ico, twoPane, type TabItem } from './sheet.ts';
 import { stationBody, type StationTab } from './station.ts';
+import { charterTabShown } from './electives.ts';
 import type { PortBoardView } from '../application/ambience.ts';
 import type { ChatterSettings } from './settings.ts';
 import { stampWords } from '../application/stamp-words.ts';
@@ -28,6 +30,8 @@ import { stampCommand, stampCueDelay, StampBook, type StampedCommand } from './s
 /** A command's result as the panels read it. */
 export interface CommandResultLike {
   readonly ok: boolean;
+  /** The refusal's code, when known: W1's words for it replace the command's sentence (`refusalText`). */
+  readonly code?: string;
   readonly detail?: string;
 }
 
@@ -156,6 +160,8 @@ const STATION_TABS: readonly { readonly tab: StationTab; readonly id: string; re
   { tab: 'hangar', id: 'tab-hangar', icon: 'hangar', label: 'Hangar' },
   { tab: 'contracts', id: 'tab-contracts', icon: 'jobs', label: 'Jobs' },
   { tab: 'expedition', id: 'tab-expedition', icon: 'expedition', label: 'Expedition' },
+  // The elective board (M8-ENDGAME U2; W1's tab word), where the charter is signed and electives are listed.
+  { tab: 'charter', id: 'tab-charter', icon: 'faction', label: 'Charter' },
   { tab: 'people', id: 'tab-people', icon: 'people', label: 'People' },
 ];
 
@@ -168,10 +174,10 @@ const SANCTUM_TABS: readonly { readonly tab: StationTab; readonly id: string; re
   { tab: 'people', id: 'tab-keeper', icon: 'people', label: 'Keeper' },
 ];
 
-/** The tabs a docked screen offers: a sanctum's three, else the station's (Jobs and Expedition where offered). */
-export function stationTabs(sanctum: boolean, contracts: boolean, expeditions: boolean): readonly { readonly tab: StationTab; readonly id: string; readonly icon: TabItem['icon']; readonly label: string }[] {
+/** The tabs a docked screen offers: a sanctum's three, else the station's (Jobs, Expedition and Charter where offered). */
+export function stationTabs(sanctum: boolean, contracts: boolean, expeditions: boolean, charter = false): readonly { readonly tab: StationTab; readonly id: string; readonly icon: TabItem['icon']; readonly label: string }[] {
   if (sanctum) return SANCTUM_TABS;
-  return STATION_TABS.filter((t) => (t.tab !== 'contracts' || contracts) && (t.tab !== 'expedition' || expeditions));
+  return STATION_TABS.filter((t) => (t.tab !== 'contracts' || contracts) && (t.tab !== 'expedition' || expeditions) && (t.tab !== 'charter' || charter));
 }
 
 /**
@@ -260,7 +266,7 @@ export class Panels implements PanelHost {
   /** What is on screen, for PIP's coaching: which panel, which station tab, which menu page. */
   get coachContext(): Pick<CoachContext, 'panel' | 'stationTab' | 'menuPage'> {
     const o = this.open;
-    if (o.kind === 'station') return { panel: 'station', stationTab: o.tab === 'people' ? null : o.tab, menuPage: null };
+    if (o.kind === 'station') return { panel: 'station', stationTab: o.tab === 'people' || o.tab === 'charter' ? null : o.tab, menuPage: null };
     if (o.kind === 'menu') return { panel: o.tab === 'map' ? 'map' : 'menu', stationTab: null, menuPage: o.tab === 'journal' && o.sub === 'missions' ? 'journal' : o.tab === 'codex' && o.sub === 'factions' ? 'standing' : 'main' };
     return { panel: o.kind, stationTab: null, menuPage: null };
   }
@@ -301,6 +307,7 @@ export class Panels implements PanelHost {
       }
     }
     if (this.open.kind === 'station' && this.open.tab === 'expedition' && selectExpeditions(this.game.content, state).length === 0) this.goto({ kind: 'station', tab: 'trade' });
+    if (this.open.kind === 'station' && this.open.tab === 'charter' && !charterTabShown(this)) this.goto({ kind: 'station', tab: 'trade' });
     this.render();
   }
 
@@ -403,7 +410,7 @@ export class Panels implements PanelHost {
   }
 
   run(result: CommandResultLike): void {
-    if (!result.ok && result.detail) this.notify(result.detail);
+    if (!result.ok && result.detail) this.notify(result.code === undefined ? result.detail : refusalText(result.code, result.detail));
     this.sync();
   }
 
@@ -561,7 +568,7 @@ export class Panels implements PanelHost {
     const contracts = selectContracts(game.content, game.state) !== null;
     const expeditions = selectExpeditions(game.content, game.state).length > 0;
     const sanctum = this.dockedSanctum();
-    const bottom: TabItem[] = stationTabs(sanctum, contracts, expeditions).map((t) => ({ id: t.id, icon: t.icon, label: t.label, selected: tab === t.tab, onClick: () => this.go({ kind: 'station', tab: t.tab }) }));
+    const bottom: TabItem[] = stationTabs(sanctum, contracts, expeditions, charterTabShown(this)).map((t) => ({ id: t.id, icon: t.icon, label: t.label, selected: tab === t.tab, onClick: () => this.go({ kind: 'station', tab: t.tab }) }));
     // Undock is a lever (M7-PHYS-03-STAMP): the same button, tap or keyboard as before; it can also be dragged down.
     bottom.push({ id: 'btn-undock', icon: 'undock', label: 'Undock', selected: false, onClick: () => this.pullLever(sheet.querySelector<HTMLElement>('#btn-undock')!) });
     const page = stationBody(this, tab);

@@ -2193,6 +2193,51 @@ Ticket E1a of `docs/design/endgame-side-quests-2026-12.md` (§8.2, §8.3, §9 "C
 - **Save checks (schema 39):** shapes for every new field (ids `livery.*`, `title.*`, `decal.*`, `elective.*`; an elective run's conditions once each and only chosen ones broken; a record whose wins are at most its runs, first clears at most the best tier); content checks: the throughput minute not in the future, record hulls this build knows, profit only on trade routes, an elective run not started in the future, module jobs naming a known plan and its module. The record is not required to hold every hull held (hand-built test saves would fail; the safety net fills it on the next step).
 - **Deferred:** the migration test's "Homecoming's lead appears on load" needs `mission.ch8.homecoming`, which B1 adds; the test is B1's to add. The charter's selectors (`src/application/charter-views.ts`) are U1's.
 - **Disk:** the session's disk was full for a while; deleting old scratch copies was refused by the permission check and was not worked around (the lead freed space).
+
+## 2026-12-24 — M8-ENDGAME U2: the elective board and its neighbours, as built (agent's choices, owner may overrule)
+
+Ticket U2 M8-ENDGAME-UI-BOARD of `docs/design/endgame-side-quests-2026-12.md` (§4.2, §4.3, §4.5, §3.7, §9, §10). Branch `m8-endgame-ui-board` from the session branch (6b3f686). UI and read-only selectors: no domain, content or save change.
+
+**Binding to E1b (merged in with the session branch, fcbf6c1)**
+- U2 was built before E1b was in its base, against a mirror of E1b's contract (checked then against E1b's tree on 37,632 choices). With E1b merged the mirror is **deleted**: `src/application/elective-views.ts` calls E1b's `boardElectives`, `conditionsOffered`, `electiveQuote` and `electiveRunView` on the typed `content.electives` / `content.electiveRules`, and Start and Abandon send E1b's `StartElective { elective, tier, option, conditions }` and `AbandonElective`. No rule is re-derived in U2; what is left is words and layout.
+- **Words stay W1's:** `refusalText` maps a command refusal to W1's sentence by code, except `elective-condition` (three cases in E1b) and the `{reason}` ones, which show the command's own sentence; a locked elective's reason is worded from what it lacks (board, story, claims).
+- **Proposed optional fields** for B2's content: **`board`** (the board's one line; W1 wrote one per elective; the summary when absent) and **`lockedText`** (W1's "Needs two claims" for Two Fronts; a reason is composed when absent). E1b's `ElectiveDef` has neither; the board reads them when present.
+- **HUD objective:** E1b's `electiveRunView.next` (its `short`, else its text), else the stage's text: once the leading route's objective is done the box shows the stage's own line.
+- **A run whose elective left content** shows no box (E1b's view is null; E1b ends such a run itself).
+- `fit-locked` and `guns-locked` now read W1's words everywhere they show: `PanelHost.run` passes every panel command's refusal through `refusalText` (`CommandResultLike` gained an optional `code`), and the flight controls' refusal toasts in `src/app/main.ts` do the same. `refusalText` returns the command's own sentence for any code W1 has no words for, so no other refusal changes.
+
+**Files outside U2's owned list (small, needed edits)**
+- `src/ui/panels.ts`: the Charter tab in `STATION_TABS` (before People), `stationTabs(…, charter)`, the coach context, and leaving the tab when it stops being shown.
+- `src/ui/colony-sheet.ts`: one line, the module plans in the yard (`moduleRows`).
+- `src/app/main.ts`: `hud.setElective(electiveHud(…))` each frame, the Abandon callback, and the flight controls' refusal toasts through `refusalText`.
+- `src/ui/icons.ts`: `drawSprite` takes an optional last pass over the drawn pixels (the livery repaint); nothing else changes for its callers.
+- `src/ui/station.ts`: the Hangar's ship picture is `liveryPicture` (the plain picture for the standard paint).
+- `src/application/event-news.ts`: the ModuleManufactured toast (W1's) and its category (trade).
+- `src/application/chapter5-views.ts`: a module job's label "Building {module}" and no "waiting for a free berth" for it (a module needs none), fixed at the source rather than over it in the UI.
+- New: `src/ui/electives.css`; `tests/unit/elective-fixtures.ts` (test content: five electives with W1's words as E1b's `ElectiveDef`, the §4.3 tiers, A1's three liveries with W1's names, two module plans); `tests/unit/elective-board-flow.test.ts`.
+
+**Choices**
+- The board is a Station tab ("Charter", W1's label), not a hub page: it is docked work like Jobs, and §4.2 puts the board at Dock Nine and the stations.
+- The run's HUD box sits under the objective and moves with the HUD's boxes (`BOX_IDS`); a broken condition is said once per run as a toast (keyed by run, start tick and condition).
+- Livery picker: chips with a two-colour swatch each (body and trim: the middle tone of the ramps the livery paints `steel` and `industrial-ochre` with), and the Hangar's ship picture painted in the livery worn, by A1's own `liverySwaps`, `liveryTable` and `repaint` over the drawn sprite (render-only, read from content's swaps, else A1's defaults while content's are empty). No live preview of a livery not yet worn: the swatch shows it. Each chip's lock is the dry run of `setLivery` (the command's own rule); parked elsewhere and not docked say so in the command's words. Hidden with fewer than two liveries.
+- Price history reads `knownPrices` (the market's selector) for every remembered station, this one included, sorted by good name.
+- Module plans read `moduleQuote` (the command's quote); hidden when content has none; collapsed behind "Show plans" as the hull plans are.
+- The ModuleManufactured toast (W1: "{module} built. It's in your locker.") is added (Z1's leftover, taken with the lead's go-ahead).
+- The "broken" toast shows its first sentence ("Low cost broken") like every toast (`toastShort`), the whole line in the toast's title and label: on the phone the whole line was cut ("the ru…").
+- U2's Station > Charter page function is `electiveBoardPage` (U1's Journal > Charter has `charterPage`).
+
+**Words written for U2 (candidate, plain UI; the rest is W1's verbatim)**
+- Board: "Tier", "Option", "CONDITIONS", "Running now", "Maximum threat runs at tier 5.", the lock reason "pick it at its station board or at Dock Nine", "Another run is under way: {name}, tier {tier}.", "Your record: {runs} run(s), {wins} won · best tier {best}" (one run, two runs), "Your record: not run yet"; a lock reason "it needs {n} claims, and you hold {m}" / "its part of the story is still ahead"; an option "Needs your claim at {site}".
+- Facts' sentences: "{a} to {b} min"; "Enemy hulls ×{h} · damage ×{d} · {n} extra escort(s) each fight · haul ×{x}"; "A {class} hull, {dps} sustained damage · yours: {class}, {dps}"; the Pay line "{credits} Cr + {good} {n}, …"; Place "{sector}, {system}" (several systems: one pair per sector, joined by " · ").
+- HUD: "T{n}"; "Keep the run" (the confirm's close button, for screen readers).
+- Price history: "Price history", "Back to the market", "PRICES YOU HAVE SEEN", "Tap a good to see what every station paid and asked when you were last there.", "No prices remembered yet. Every market you dock at is written down here.", "Helix's price log: the last prices you saw at each station. They have moved since.", "Last seen at {n} stations" / "at 1 station"; columns Station, Paid, Asked, Stock, Seen.
+- Yard: "Module plans: {ready} ready of {n} · to your locker", "Show plans"/"Hide plans" (as the hull plans), "Building {module}".
+- Narrative pass: plain UI words, no voice; checked for em dashes (none), the watchlist and fit in the real boxes at both sizes (captures). Jokes: none (UI). Owner review: not yet.
+
+**Verification**
+- `tests/unit/elective-views.test.ts` (15 tests: the board against the quote for 5 tiers × 16 condition sets × 2 electives, U2's quote equal to E1b's, the worked 53,130 Cr example, refusals in E1b's order and W1's words, SetLivery and QueueModule against their commands, a frozen state unchanged) and `tests/unit/elective-board-flow.test.ts` (4 tests: board → StartElective → run box → Low cost broken by a purchase → AbandonElective; a won run paying the board's Pay line and goods, first clear once; the fixed-loadout refusal; the module toast) pass. `npm run check` and `npm run build`: see STATUS.
+- Browser: `tools/qa/m8-endgame-ui-board-capture.ts`, `docs/testing/evidence/m8-endgame-ui-board/` (phone 844x390 touch and PC 1280x720; all checks pass). Not `npm run qa:capture`.
+
 ## 2026-12-24 — M8-POLISH-01: the Guardian's balance, Ivo's war chest, voice takes, words and the handoff capture (agent's choices, owner may overrule)
 
 Owner's goal for the Guardian (as given with the ticket): a reasonably fitted medium hull at the end of chapter 7 hunts and calms it in about 5 to 9 minutes, a heavy or capital ship faster, and it stays a real fight.
