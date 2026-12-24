@@ -11,6 +11,8 @@ import { chipCandidates, placeChip, placeTargetCard, type Circle } from './hud-l
 import { icon, setIcon } from './icons.ts';
 import { NO_CHIP, stepChip, type ChipBar } from '../render/hit-feel.ts';
 import './flight-hud.css';
+import type { ElectiveHudView } from '../application/elective-views.ts';
+import { runBox } from './electives.ts';
 
 /**
  * The flight HUD (M5-HUD-01, the owner's icon-first redesign): vitals as bars, one objective chip, a small minimap
@@ -21,9 +23,9 @@ import './flight-hud.css';
  */
 
 /** The HUD boxes edge markers must not sit under (M4-12). */
-const BOX_IDS = ['status', 'sim-tag', 'tester-bar', 'objective', 'expedition', 'boss-bar', 'banners', 'top-buttons', 'minimap', 'course', 'target-card', 'action-cluster', 'sector-name', 'coach', 'combat-alert', 'pip-bark'] as const;
+const BOX_IDS = ['status', 'sim-tag', 'tester-bar', 'objective', 'expedition', 'elective-run', 'boss-bar', 'banners', 'top-buttons', 'minimap', 'course', 'target-card', 'action-cluster', 'sector-name', 'coach', 'combat-alert', 'pip-bark'] as const;
 /** The boxes the target chip keeps off. */
-const CHIP_AVOID = ['status', 'objective', 'expedition', 'boss-bar', 'banners', 'top-buttons', 'minimap', 'course', 'action-cluster', 'toast'] as const;
+const CHIP_AVOID = ['status', 'objective', 'expedition', 'elective-run', 'boss-bar', 'banners', 'top-buttons', 'minimap', 'course', 'action-cluster', 'toast'] as const;
 /** HUD geometry is re-measured this often (frames), and at once after a layout change. */
 const MEASURE_EVERY = 10;
 /** How long a credits change shows ("+1,070 Cr"), and the sector name after arriving. */
@@ -61,6 +63,8 @@ export interface HudCallbacks {
   readonly onBackToFlight: () => void;
   /** The battle sim's tag (M6-SIM-01): end the round now. */
   readonly onEndSim: () => void;
+  /** The elective run's box (M8-ENDGAME U2): Abandon, confirmed. */
+  readonly onAbandonElective?: () => void;
 }
 
 /** How long the combat-start banner shows (ms), and longer when it sits over a sheet so there is time to tap it. */
@@ -112,6 +116,13 @@ export class Hud {
   private readonly objectiveCount = el('objective-count');
   private readonly objectiveWay = el('objective-way');
   private readonly expedition = el('expedition');
+  /** The elective run's box under the objective chip (M8-ENDGAME U2; drawn by src/ui/electives.ts `runBox`). */
+  private readonly electiveBox = Object.assign(document.createElement('div'), { id: 'elective-run', hidden: true });
+  private electiveKey = '';
+  private electiveArmed = false;
+  /** Broken conditions already said (W1: the HUD says so once). */
+  private readonly electiveSaid = new Set<string>();
+  private onAbandonElective: (() => void) | null = null;
   private readonly bossBar = el('boss-bar');
   private readonly bossIcon = el('boss-icon');
   private readonly bossName = el('boss-name');
@@ -199,6 +210,9 @@ export class Hud {
   private bossAt = -MEASURE_EVERY;
 
   constructor(callbacks: HudCallbacks, reviewMode: boolean) {
+    this.expedition.after(this.electiveBox);
+    this.electiveBox.setAttribute('role', 'group');
+    this.onAbandonElective = callbacks.onAbandonElective ?? null;
     this.cardBar.insertBefore(this.cardChip, this.cardFill);
     this.cardShieldBar.setAttribute('aria-hidden', 'true');
     this.cardShieldBar.append(this.cardShieldChip, this.cardShieldFill);
@@ -412,6 +426,34 @@ export class Hud {
   /** A context button that is FIRE and held under Hands-on. */
   private isFire(b: HTMLButtonElement): boolean {
     return this.fireHold && !b.hidden && !b.disabled && (b.dataset['kind'] === 'attack' || b.dataset['kind'] === 'cease');
+  }
+
+  /**
+   * The elective run's box (M8-ENDGAME U2): tier, name, objective, conditions kept or broken, and Abandon asked twice.
+   * Redrawn only when it changes; a newly broken condition is also said once as a toast.
+   */
+  setElective(view: ElectiveHudView | null): void {
+    if (view === null) this.electiveArmed = false;
+    for (const b of view?.brokenLines ?? []) {
+      if (this.electiveSaid.has(b.key)) continue;
+      this.electiveSaid.add(b.key);
+      this.showToast(b.text, 3200, b.text, 'warn');
+    }
+    const key = view === null ? '' : `${JSON.stringify(view)}|${this.electiveArmed}`;
+    if (key === this.electiveKey) return;
+    this.electiveKey = key;
+    this.electiveBox.hidden = view === null;
+    if (view === null) {
+      this.electiveBox.replaceChildren();
+      return;
+    }
+    this.electiveBox.setAttribute('aria-label', `${view.tierLabel}: ${view.name}`);
+    const arm = (on: boolean): void => {
+      this.electiveArmed = on;
+      this.setElective(view);
+    };
+    this.electiveBox.replaceChildren(...runBox(view, this.electiveArmed, () => { arm(false); this.onAbandonElective?.(); }, arm));
+    this.relayout();
   }
 
   /**

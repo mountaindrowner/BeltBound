@@ -9,6 +9,7 @@ import { EventNews, newsDrafts } from '../application/event-news.ts';
 import type { MessageCategory } from '../domain/message-log.ts';
 import { drawSector } from '../ui/map-draw.ts';
 import { bundledContent } from '../content/bundled.ts';
+import { abandonElectiveCommand, electiveHud, refusalText } from '../application/elective-views.ts';
 import { NO_INPUT, strafeSideFor } from '../domain/flight.ts';
 import { createNewGame } from '../domain/new-game.ts';
 import { sectorOfSite } from '../domain/world.ts';
@@ -612,6 +613,13 @@ async function boot(): Promise<void> {
       onEndSim: () => {
         input.cancelAll();
         game.stopSim();
+      },
+      // The elective run's box (M8-ENDGAME U2): Abandon, after its confirmation. Nothing earned is lost.
+      onAbandonElective: () => {
+        const command = abandonElectiveCommand();
+        if (command === null) return;
+        const r = game.dispatch(command);
+        if (!r.ok) hud.showToast(refusalText(r.code, r.detail));
       },
       onNextHull: () => {
         reviewIndex = (reviewIndex + 1) % hulls.length;
@@ -1217,6 +1225,7 @@ async function boot(): Promise<void> {
       const bossEnemy = bossView ? flown.encounter.enemy : null;
       const bossAt = bossEnemy ? scene.worldToScreen(bossEnemy.x, bossEnemy.y) : null;
       const bossRadius = bossEnemy ? (content.enemies.get(bossEnemy.def)?.collisionRadius ?? 24) : 0;
+      hud.setElective(electiveHud(content, flown));
       hud.update(hudView, objectiveChip(content, flown, hudView), targetView, bossView, input.stick, input.braking, targetView && onScreen ? { x: onScreen.x, y: onScreen.y, r: Math.max(8, targetView.radius) * onScreen.scale } : null, bossAt ? { x: bossAt.x, y: bossAt.y, r: Math.max(8, bossRadius) * bossAt.scale } : null);
       // A fight starting (M6-COMBAT-03): the banner, the edge cue and the sting, once per engagement. Every screen that can
       // be open in flight either pauses the game (menu, journal, map, codex, info panel, "Hull breached", the rotate
