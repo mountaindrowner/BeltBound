@@ -2211,3 +2211,93 @@ Owner's goal for the Guardian (as given with the ticket): a reasonably fitted me
 | Mara's takes | `mara-crown-ceasefire` and `mara-ship-kept` sound alike on every seed 3 to 7 and unlike T6b's seed-less take | not explained; kept the best (29% and 15%) |
 | Words | the pass `narrative/passes/2026-12-24-polish-01-words.md`: three Gatewatch tie-up hails, two contract briefs, the checkpoint's PIP line (re-rendered, 8.8 s, Whisper 4.2%), the Heart arcs' description, "command center" spelling, the chapter 8 shipyard and Meridian One texts | all candidate; no canon or ledger row moved |
 | Handoff capture | `tools/qa/m8-campaign-ch8-capture.ts` checks the 7.3 → 8.1 handoff in the rules and shoots it from saved states one step apart (debrief page, the HUD after it, PIP's note, Ool's call); `QA_OUT` sets the output folder | a live run through 7.3's standoff in the browser is minutes of scripted flight; the rules check proves the same transition. Evidence `docs/testing/evidence/m8-polish-01/` |
+
+## 2026-12-24 — M8-ENDGAME C1 (M8-SIDE-EARLY-1): the six early side quests, as built (agent's choices, owner may overrule)
+
+Ticket C1 of `docs/design/endgame-side-quests-2026-12.md` (§3.1 to §3.6, wave C). Branch `m8-side-early-1` from the
+session branch (593addf). Words verbatim from `narrative/passes/2026-12-24-side-quests-1-words.md` (W2a; copied into
+the dialogue files by a one-off parser, so no line was retyped), with its plan changes: 24 copper wire for Debt of Steel,
+A Quiet Crossing delivered at Crown Watch, the seven new dialogue flags, Ivo's thanks when 2.5 completes, `hull.union.mule`.
+
+**Placement** (every new contact and the lifepod where no generated rock lies within the placer's own reach of it, so
+no rock moved; `tests/integration/side-quests-early-1.test.ts` checks each sector)
+- Givers beside their speaker's usual desk: Mara's last-shift desk (309, 290) and Brrk's fortunes desk (-369, 190) at
+  Dock Nine; Tikk's beam bench (300, 359) and Mutual debts desk (519, 140) at the Foundry Exchange; Sorrel's registry
+  (-479, 200) and Vess's consignments (540, 90) at the Freeport; Varga's declarations desk (-500, 460) by Crossing Customs.
+- Agnes Tull's lifepod at (2400, 1720) in the Shale Belt (`showWith` the lead). The words' directions were checked:
+  the Shale Gate is on Dock Nine's east side; Impound Row is north-west of the Freeport; the Odd Socks lie in the
+  north of the Armada; Crown Watch is through the Ore Crown Gate, north-east of Crossing Customs; the north vent is
+  `hazard.ember.vent-2`, the great vent `hazard.ember.vent-4`.
+- Tiny Fortune's survey nodes at (-3000, -700), (-1500, -1300), (100, -500), radius 200, leading east to the cluster
+  at (1400, 600) in the Shale Belt, the spot with the most ferrite ore in the belt (19 ferrite rocks within 450).
+- A Better Beam: the cool test is a 100-radius ring at (1300, -1700), whose nearest point is 200 from the north vent's
+  centre (heat radius 160), in the Ember Ring; the hot test a 240 ring at the great vent's centre (heat 320).
+
+**Rules and records**
+- Stage effects: `side.better-beam.tested` on the `hot` stage, `side.debt-of-steel.sourced` on the `source` stage;
+  completion sets `side.<key>.done` in each mission's rewards; route flags `side.<key>.by-<route>`.
+- Objective ids in A Better Beam are `cool-vent`, `cool-mine`, `hot-vent`, `hot-mine` (the loader wants ids unique in
+  a mission; the words' table keyed them by stage). The beam heads are fiction (the words: they "only count"), so any
+  mining laser does the test.
+- Debt of Steel's make route is `produce resource.copper-wire 24` at any claim (the refinery's 3 ore to 3 wire recipe,
+  "one copper ore a spool"); its reward's refinery is a build grant at the first claim (`grantBuilding`, built free
+  from the claim's menu), Ivo's thanks a transmission in the rewards.
+- Copper wire is now listed at Dock Nine (target 80, stock 80) and the Foundry Exchange (target 80, stock 60), and bell
+  crates at Crown Watch (target 4, stock 1: the Kepler market test wants every listing there buyable, so the survey
+  crew keeps one spare). No round trip pays: 24 wire bought at Dock Nine cost 760 Cr and sell at the exchange for 567.
+  Bell crates are worth a credit or two at Crown Watch, so buying the spare, or the four back after the delivery, does
+  nothing (the delivery stage opens only once the crossing is done, with Vess's four aboard). Old saves gain the
+  listings on load.
+- A Name on the Hull's buy route: the `giveHull` (the Mule at the Freeport, price 0, condition 350) rides on Sorrel's
+  two `buy` choices beside their `pay 9000` (dialogue-only effects), and the route's objective is the flag at her desk.
+- A Quiet Crossing: the run is armed by the offer stage's effects and stood down by the legal route's (`evasion stop`).
+  The run starts in a ring at (-3400, 2600), east of the Drift Lane mouth and about 480 off the straight line from the
+  gate to Crossing Customs (and to Varga's desk), so a captain going to Varga does not set it off; waypoints Short Weight's shadow (-1700, 2150),
+  Mid corridor (2900, -80), Crown approach (4500, -1760) and the Ore Crown Gate (4900, -2580). The words suggested
+  "Drift Lane mouth" and "Pylon gap": the mouth is where the start ring sits (a start has no name in the run format),
+  and no pylon lies on the route (the toll pylon is far to the north-west, the east pylon far to the south-east), so that name is not
+  used; "Mid corridor" and "Crown approach" are the manifest run's shipped names.
+- Its interceptors are four `enemy.helix.crossing-corvette` (at 10, 30, 50 and 65 s): the loader lets a set piece send
+  only ordinary raiders, not patrols, so this is a copy of the Helix patrol corvette without its patrol papers, with
+  the same name and description (no new words). A kill lowers Helix standing as any Helix kill does.
+- After a smuggle, Varga's desk opens at her idle line (a new entry `side.quiet-crossing.by-quiet → idle`), so she
+  offers no duty on crates already through; the contact still leaves with `side.quiet-crossing.done` (one `leavesWith`).
+- Modules (plan §5.2; rewards only, no shop sells them): Cargo rack Mk II, utility, power 0, 1,100 Cr, +32 hold, speed
+  -5% (the rack: +20, -5%); Foundry beam, mining, power 16, 1,500 Cr, rate 2,800, heat 4 a second (the Mk II: 3,000,
+  7); Quiet drive, utility, power 6, 1,600 Cr, speed +6%, cooling 4.
+- Specialists (W2a's names): Agnes Tull, mining foreman (`fleetMining` 1150, on `side.last-shift.done`); Freeport
+  registry tow desk (`towFee` 500, on `side.name-on-hull.done`). Livery `livery.registry` "Odd Pair" on
+  `side.name-on-hull.done`, swaps industrial ochre to coolant teal and hazard red to Quor violet: a placeholder for
+  A1, who owns the colour mapping. Appended as one block in each shared file.
+- Two new protected goods, `resource.miner-pod` (the rescue item) and `resource.bell-crate`, with hand-typed 16 px
+  icons (`art/recipes/icons/res-miner-pod-16.json`, `res-bell-crate-16.json`; candidate) and no painted item, like the
+  Lantern Row lifepod.
+
+**Tests outside the new file (each kept to its purpose; none loosened)**
+- Chapters 2 to 6 ended by asserting the active missions are exactly the next chapter's: side leads are active from
+  chapter 1 now, so they leave out the side jobs still standing as Leads, offered and not taken (`activeMain` in
+  `tests/integration/helpers.ts`, by the domain's `onLead`; chapter 6's own side mission 6.4 still counts).
+- E1a's three "nothing shipped uses it yet" guards now state what shipped content must be: every lead opens a side job
+  whose start effects set its `side.<key>.lead`; a landmark is hidden only until such a lead flag and never hidden
+  after; every specialist and livery unlock is a flag a mission sets (`missionFlags` in `tests/unit/endgame-helpers.ts`).
+  No shipped stage is pacifist yet, as before.
+- Counts and lists that each content ticket updates: resources (+2, `first-loop`), the flown hostiles
+  (`hostile-flight`), Dock Nine's ambience (+1, `cinder-life`, `world-05-life`), the Freeport's notices (+1), the
+  ambience order (`world-08-life`, the two notices after chapter 8's block).
+- The v29 save test (`sim.test.ts`) checks the three new listings join at their listed stock, as it does for the other
+  added markets.
+- `tests/unit/illustrations.test.ts`: the two quest goods named as showing their plain icon.
+- `tests/integration/helpers.ts` `withoutNewListings`: the three listings left out of old-save comparisons at their
+  own stations only; `tests/unit/save-migration-v39.test.ts` also compares remembered prices that way (the v38 save is
+  docked at Dock Nine, so the new wire listing joins what the player remembers there, by design of `withNewContent`).
+
+**Voices**
+- 89 clips, one per page, each speaker in their cast voice with local Kokoro (no paid or online service, no new
+  speaker); longest 22.78 s. Whisper base.en heard all 89: six first takes over about 30% or looping were re-seeded
+  (`reseed` in `audio/voice/cast.json`: Brrk's `again`, Sorrel's `reading` and `filed`, Tikk's `bring`, `verdict` and
+  `owe`), seeds 3 to 7 tried and the clearest kept. Final raw mean 12.5%, median 12.5% (numbers matched 10.8% / 9.7%),
+  none over 30%. Provenance and every clip's figures: `audio/provenance/voice.m5-voice-03.md`.
+
+**Not done here**
+- The livery's colours are A1's to finish; the icons are hand-typed candidates A1 may replace.
+- Nobody has played the quests through in the browser or listened to the clips; the capture is staged by commands.

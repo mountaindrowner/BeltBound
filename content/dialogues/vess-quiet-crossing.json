@@ -1,0 +1,69 @@
+{
+  "id": "dialogue.vess.quiet-crossing",
+  "start": "offer",
+  "repeat": "again",
+  "entries": [
+    {"flag": "side.quiet-crossing.accepted", "node": "underway"}
+  ],
+  "nodes": {
+    "offer": {
+      "voice": ["vess-quiet-crossing.offer", "vess-quiet-crossing.offer.p2", "vess-quiet-crossing.offer.p3"],
+      "speaker": "Vess Nine",
+      "expression": "neutral",
+      "text": "Vess Nine. I have four crates for Crown Watch, and nobody to carry them who is not afraid of paperwork.\nQuor bells, from a client. A Union survey crew at the Crown has paid for them; they find seams by ear.\n\nHelix has put Quor bells on its restricted list, under resonance equipment.\nThey are bells. They ring.\nHelix has decided ringing is a weapon.\n\nTwo ways through Narrow Crossing.\nQuiet: past the Helix patrols, unseen, to the Ore Crown Gate.\nOr legal: Inspector Varga at Crossing Customs will clear them for a duty of three thousand. She will also mean it.",
+      "choices": [
+        {"id": "take", "text": "I'll carry them.", "next": "loaded", "effects": [{"type": "flag", "key": "side.quiet-crossing.accepted"}, {"type": "giveCargo", "resource": "resource.bell-crate", "units": 4}], "requires": [{"type": "space", "units": 4}]},
+        {"id": "client", "text": "Who's the client?", "next": "client", "effects": []},
+        {"id": "later", "text": "Not now, Vess.", "next": null, "effects": []}
+      ]
+    },
+    "client": {
+      "voice": "vess-quiet-crossing.client",
+      "speaker": "Vess Nine",
+      "expression": "fond",
+      "text": "I do not name clients. It is the only thing I do not weigh.\nI will tell you this much: the client pays in seed capsules, and pays early.\nI would carry the crates myself, if I were smaller.",
+      "choices": [
+        {"id": "take", "text": "I'll carry them.", "next": "loaded", "effects": [{"type": "flag", "key": "side.quiet-crossing.accepted"}, {"type": "giveCargo", "resource": "resource.bell-crate", "units": 4}], "requires": [{"type": "space", "units": 4}]},
+        {"id": "later", "text": "Not now.", "next": null, "effects": []}
+      ]
+    },
+    "loaded": {
+      "voice": ["vess-quiet-crossing.loaded", "vess-quiet-crossing.loaded.p2"],
+      "speaker": "Vess Nine",
+      "expression": "pleased",
+      "text": "Four crates in your [[HOLD]], sealed. Do not ring them. A Quor bell answers, and then you are having a conversation with a crate.\n\nCrown Watch is in Ore Crown, through Narrow Crossing and out by the Ore Crown Gate.\nChoose your way at the Crossing.",
+      "choices": [
+        {"id": "ok", "text": "Sealed and quiet.", "next": null, "effects": []},
+        {"id": "quiet", "text": "Tell me about the quiet way.", "next": "quiet", "effects": []}
+      ]
+    },
+    "quiet": {
+      "voice": "vess-quiet-crossing.quiet",
+      "speaker": "Vess Nine",
+      "expression": "neutral",
+      "text": "Helix corvettes patrol the corridor and read anything that comes close. Stay out of their reach and keep moving, all the way to the Ore Crown Gate.\nIf one locks on, you are turned back, and you try again. Nobody is fined for trying. Only for arriving.",
+      "choices": [
+        {"id": "ok", "text": "Out of reach, keep moving.", "next": null, "effects": []}
+      ]
+    },
+    "again": {
+      "voice": "vess-quiet-crossing.again",
+      "speaker": "Vess Nine",
+      "expression": "neutral",
+      "text": "Four crates of Quor bells, still waiting for someone who is not afraid of paperwork. Will you carry them?",
+      "choices": [
+        {"id": "take", "text": "I'll carry them.", "next": "loaded", "effects": [{"type": "flag", "key": "side.quiet-crossing.accepted"}, {"type": "giveCargo", "resource": "resource.bell-crate", "units": 4}], "requires": [{"type": "space", "units": 4}]},
+        {"id": "later", "text": "Not now.", "next": null, "effects": []}
+      ]
+    },
+    "underway": {
+      "voice": "vess-quiet-crossing.underway",
+      "speaker": "Vess Nine",
+      "expression": "neutral",
+      "text": "The bells are in your hold. Crown Watch, through Narrow Crossing: quietly past the patrols, or legally through Inspector Varga.\nMind the price, either way.",
+      "choices": [
+        {"id": "ok", "text": "Either way.", "next": null, "effects": []}
+      ]
+    }
+  }
+}

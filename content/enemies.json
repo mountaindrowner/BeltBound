@@ -2022,6 +2022,56 @@
           "ion": 300
         }
       }
+    },
+    {
+      "id": "enemy.helix.crossing-corvette",
+      "name": "Helix patrol corvette",
+      "faction": "faction.helix-consortium",
+      "sprite": "hull.helix.tern",
+      "hull": 260,
+      "shield": 160,
+      "speed": 105,
+      "collisionRadius": 24,
+      "weapon": {
+        "dps": 12,
+        "range": 190,
+        "hullPermille": 1000,
+        "shieldPermille": 1100,
+        "disablePermille": 0,
+        "type": "energy",
+        "accuracyPermille": 750
+      },
+      "mount": {
+        "kind": "fixed",
+        "turnDegreesPerSecond": 140
+      },
+      "bounty": 0,
+      "fleeBelowPercent": 20,
+      "fleeSpeedPercent": 80,
+      "description": "Helix Security's corridor corvette: a Tern escort in black and amber, transponder reader in the nose and guns behind it. It checks papers first. It is very good at the second thing.",
+      "captureHull": "hull.helix.tern",
+      "security": 150,
+      "defence": {
+        "armourPermille": 80,
+        "shieldResist": {
+          "energy": 250
+        },
+        "hullResist": {}
+      },
+      "kits": [
+        {
+          "anchor": "utility-1",
+          "kit": "kit.module.shield-emitter"
+        },
+        {
+          "anchor": "weapon-1",
+          "kit": "kit.module.pulse-laser"
+        },
+        {
+          "anchor": "weapon-2",
+          "kit": "kit.module.pulse-laser"
+        }
+      ]
     }
   ]
 }

@@ -76,7 +76,8 @@ describe('phase D batch 1: the words', () => {
     expect(count(EMBER, 'radio')).toBe(6);
     expect(at(SLAG).filter((e) => e.id.startsWith('ambience.slag-fields.')).length).toBe(4);
     expect(count(SLAG, 'radio')).toBe(5);
-    expect(count(FREEPORT, 'notice')).toBe(6);
+    // Plus the Other Sock's thanks once A Name on the Hull ends with the sisters together (M8-SIDE-EARLY-1).
+    expect(count(FREEPORT, 'notice')).toBe(6 + 1);
     expect(count(FREEPORT, 'overheard')).toBe(11);
     expect(count(FREEPORT_SECTOR, 'radio')).toBe(5);
     expect(count(SHOAL, 'radio')).toBe(5);
@@ -90,7 +91,8 @@ describe('phase D batch 1: the words', () => {
   });
 
   it('leaves the three pilots exactly as they were', () => {
-    expect(at('station.anchor.dock-nine').length).toBe(15);
+    // 15, and since M8-SIDE-EARLY-1 Last Shift's notice.
+    expect(at('station.anchor.dock-nine').length).toBe(15 + 1);
     expect(at('sector.anchor.dock-nine').length).toBe(5);
     expect(entries.filter((e) => e.id.startsWith('ambience.cinder.')).length).toBe(22);
     expect(entries.filter((e) => e.id.startsWith('ambience.armada.')).map((e) => e.location)).toEqual(Array(5).fill('sector.drift.broken-armada'));

@@ -2,6 +2,37 @@
 
 **Phase:** M4 well under way: chapters 1–5 of the campaign and six systems (Anchor, Cinder, the Drift, Kepler, Pale, Nacre) are built, with chapter 6's mechanics (fauna, the Glassmother, the Silent Vault) ready for its missions, with several claims, chapter 4's set pieces and combat depth (damage types, shields, armour, heat, subsystems, missiles, a 42-module catalogue) (M4-01, M4-02, M4-06…M4-09, M4-13); chapters 1–3 are played by touch in the e2e (M4-05, M4-10). M5 presentation done (title and story intro, PixelLab portraits for every speaker and the title key art, PixelLab music and sound effects with the synthesis as fallback, PIP's coached tutorial, living planets). M3 complete in engineering; quality passes under way (sound, game feel and a balance harness done; balance tuning awaits an owner decision). Every M3 engineering item on the masterplan list is built (two systems, salvage, boarding and capture, contracts, faction standing, active scanning, fleet orders, the language prototype). The M3 gate (masterplan: capture and recover, multiple career paths, saves at boundaries, two systems tested) needs human play, which has not happened. **All M2 engineering tickets are done**; the M2 gate (a 1–2 hour slice played by real people on real devices) is **not passed** because **no human has played any build**. The M0/M1 gates that need people and devices also remain open.
 
+## 2026-12-24 — M8-SIDE-EARLY-1 (C1): six side quests, Anchor to the Drift, wired and voiced (candidate)
+
+Owner, via the lead: "Yeah, let's go to the next portion that you think." Ticket C1 of
+`docs/design/endgame-side-quests-2026-12.md` (§3.1 to §3.6, wave C). Branch `m8-side-early-1` from the session branch
+(593addf); not merged, not pushed. Words verbatim from W2a's `narrative/passes/2026-12-24-side-quests-1-words.md`.
+
+- **What exists now:** Last Shift (1.4), Tiny Fortune (1.5), A Better Beam (2.4), Debt of Steel (2.5), A Name on the
+  Hull (3.4) and A Quiet Crossing (3.5), offered as Leads in the Journal from their chapter, on every route: logs to
+  the Union or coordinates to Brrk; a survey trail to a ferrite cluster; the cool vent or the great vent; wire made at
+  your claim or bought at Dock Nine; the sister ship found in the Armada or the 9,000 Cr fees (the Mule parked at the
+  Freeport); smuggled through four Helix corvettes or the 3,000 Cr duty. Rewards: three modules (Cargo rack Mk II,
+  Foundry beam, Quiet drive), two specialists, a livery, a refinery build grant, Ivo's thanks, two notices. Eight
+  dialogues, 89 voice clips (local Kokoro), two quest goods with icons, copper wire at Dock Nine and the Foundry
+  Exchange, bell crates sellable at Crown Watch. Old saves gain the leads on load; nothing moved a rock.
+- **Choices (DECISIONS 2026-12-24, M8-ENDGAME C1):** placements and the direction words checked against the map; the
+  run's waypoints (the start ring for "Drift Lane mouth", no "Pylon gap"); a non-patrol copy of the Helix corvette for
+  the run; Varga's idle line after a smuggle; the refinery as a build grant; the Mule on Sorrel's buy choices; the
+  livery colours a placeholder for A1; hand-typed icons.
+- **Verified:** `npm run check` (validate:repo, typecheck, lint, validate:content, art:compile, 211 test files, 2,661 tests) and
+  `npm run build` pass; `node tools/voice/lines.ts --check` and `node tools/voice/pip-lines.ts --check` up to date.
+  `tests/integration/side-quests-early-1.test.ts` (16 tests) plays every route by commands from the chapter 1 and
+  chapter 6 saves, checks old saves gain the leads unpinned, and that no rock moved in the five sectors touched.
+  Whisper heard all 89 clips: six first takes re-seeded, final raw word error mean 12.5%, median 12.5%, none over 30%,
+  longest clip 22.78 s (`audio/provenance/voice.m5-voice-03.md`). `node tools/qa/m8-side-early-1-capture.ts`: all
+  checks pass, 10 pictures at phone and PC sizes in `docs/testing/evidence/m8-side-early-1/`, each looked at (leads in
+  the Journal, the lifepod, Mara's two endings, Brrk's fortune, the great vent, Tikk's verdict and debt, Sorrel's
+  locked sister choice, the run with a corvette on it, Varga's duty). Sixteen older test files and two test helpers were
+  updated for the new content, each kept to its purpose (DECISIONS).
+- **Not verified:** nobody has played the quests through in the browser or listened to the clips (Whisper only);
+  the captures are staged from commands. The two new icons were looked at on a sheet at 1x and 4x, not in the game.
+  Owner review of the clips, icons and choices pending; all of it candidate.
 ## 2026-12-24 — M8-SIDE-WORDS-1 (W2a): the words for six side quests, Anchor to the Drift (candidate, not wired)
 
 Owner, via the lead: "Yeah, let's go to the next portion that you think." Ticket W2a of

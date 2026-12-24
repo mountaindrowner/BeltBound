@@ -1501,6 +1501,118 @@ Before, the 18 clips: raw mean 72.6% (three loops), median 36.8%; numbers matche
 | `ivo-long-slip.meet.p2` | Ivo Serrat | comms | 15.62 s | 92 KB | -17.98 | -3.4 | `9b44af1d8259` | words changed (M8-POLISH-01 pass) | n/a (new words) | 18.8% / 14.6% |
 | `pipnews.coalition-checkpoint-announce` | PIP | intercom | 8.81 s | 52 KB | -18.04 | -2.78 | `4f7f1ec2df6a` | words changed (M8-POLISH-01 pass) | n/a (new words) | 4.2% / 4.2% |
 
+## The six early side quests (M8-SIDE-EARLY-1, ticket C1; 89 clips new, 6101 KB, 1008.7 s)
+
+Every voiced page of the eight conversations C1 adds for side quests 1.4 to 3.5 (Last Shift, Tiny Fortune, A Better
+Beam, Debt of Steel, A Name on the Hull, A Quiet Crossing): Mara's last-shift desk, Brrk's fortunes desk, Tikk's beam
+bench and Mutual debts desk, Ivo's thanks, Sorrel's registry, Vess's consignments and Varga's declarations. Words
+verbatim from `narrative/passes/2026-12-24-side-quests-1-words.md`; recipes in `audio/voice/lines/` written by
+`node tools/voice/lines.ts`. Rendered 2026-12-24 with the same local Kokoro engine, casting and finishing chain as
+above (`node tools/voice/render.ts --stale`), each speaker in their cast voice; no paid or online service, no new
+speaker. Speakers: Mara Venn 17, Brrk-of-Seven 10, Tikk-of-Two 28, Ivo Serrat 2, Sorrel Vane 16, Vess Nine 9,
+Inspector Ilse Varga 7. Longest clip 22.78 s (`brrk-tiny-fortune.offer.p3`; the limit is 30 s).
+
+Word error: Whisper base.en (`tools/voice/asr-check.py`, QA only) against the words each recipe says, raw / with
+numbers matched (as in the M8-POLISH-01 section: any number, in words or digits, counts as one token). First takes,
+all 89: raw mean 21.1%, median 12.8%; numbers matched mean 19.5%, median 10.0%. Six clips were over about 30% or
+looped (Tikk's "This is how Klykk stay friends" heard as an endless "oh"); each was re-rendered with seeds 3 to 7
+(`reseed` in `audio/voice/cast.json`), every take heard by Whisper, and the lowest kept; rendering the kept seed again
+gave the same bytes. Final, all 89: raw mean 12.5%, median 12.5%; numbers matched mean 10.8%, median 9.7%; 9 heard word
+for word, none over 30%, no loops. What is left is mostly the recogniser on accents and names: Tikk's "debts" heard
+as "death", "Klykk" as "clicks", "Quor" as "core", "HOLD" as "hole" in Vess's mouth, "Tikk-of-Two" as "Tick of two".
+
+| Clip | Speaker | Preset | Length | Size | LUFS | True peak dBTP | SHA-256 (first 12) | Word error (raw / numbers matched) |
+|---|---|---|---|---|---|---|---|---|
+| `mara-last-shift.offer` | Mara Venn | comms | 13.69 s | 83 KB | -17.99 | -4.76 | `1473be3bbd56` | 8.6% / 8.6% |
+| `mara-last-shift.offer.p2` | Mara Venn | comms | 11.07 s | 67 KB | -17.97 | -4.01 | `446d6a3f38bb` | 0.0% / 0.0% |
+| `mara-last-shift.why` | Mara Venn | comms | 13.39 s | 81 KB | -17.99 | -4.43 | `adb80d12fcaa` | 5.7% / 5.7% |
+| `mara-last-shift.where` | Mara Venn | comms | 7.69 s | 47 KB | -18.02 | -3.79 | `c12e8032548c` | 9.1% / 9.1% |
+| `mara-last-shift.where.p2` | Mara Venn | comms | 8.91 s | 54 KB | -17.98 | -4.69 | `caaea54b70a6` | 19.2% / 19.2% |
+| `mara-last-shift.gifts` | Mara Venn | comms | 17.21 s | 104 KB | -17.98 | -3.68 | `51c71c86a0cc` | 7.1% / 7.1% |
+| `mara-last-shift.again` | Mara Venn | comms | 6.44 s | 39 KB | -18.28 | -3.17 | `d022462d8715` | 14.3% / 14.3% |
+| `mara-last-shift.search` | Mara Venn | comms | 11.12 s | 67 KB | -18.02 | -4.78 | `7120b24d47bc` | 3.1% / 3.1% |
+| `mara-last-shift.found` | Mara Venn | comms | 7.54 s | 46 KB | -18.29 | -4.33 | `aca346148b4b` | 16.7% / 16.7% |
+| `mara-last-shift.found.p2` | Mara Venn | comms | 6.57 s | 40 KB | -17.99 | -4 | `9c00541fb04b` | 22.2% / 16.7% |
+| `mara-last-shift.home` | Mara Venn | comms | 8.96 s | 54 KB | -18.27 | -3.74 | `901cb31a2809` | 0.0% / 0.0% |
+| `mara-last-shift.home.p2` | Mara Venn | comms | 8.14 s | 49 KB | -18.29 | -4.75 | `429af1ca7e73` | 4.3% / 4.3% |
+| `mara-last-shift.home.p3` | Mara Venn | comms | 14.89 s | 90 KB | -18 | -4.51 | `ae065f791648` | 15.0% / 10.3% |
+| `mara-last-shift.returned` | Mara Venn | comms | 8.27 s | 50 KB | -18 | -4.12 | `dfbd29a51755` | 4.2% / 4.2% |
+| `mara-last-shift.returned.p2` | Mara Venn | comms | 13.74 s | 83 KB | -18 | -4.88 | `45cc608da3a1` | 0.0% / 0.0% |
+| `mara-last-shift.sold` | Mara Venn | comms | 12.06 s | 73 KB | -18.29 | -3.47 | `690563b63377` | 3.2% / 3.3% |
+| `mara-last-shift.sold.p2` | Mara Venn | comms | 13.74 s | 83 KB | -18 | -4.52 | `d4e6fa0ed213` | 2.9% / 2.9% |
+| `brrk-tiny-fortune.offer` | Brrk-of-Seven | working | 9.68 s | 59 KB | -18.27 | -2.62 | `52736a628476` | 14.3% / 9.5% |
+| `brrk-tiny-fortune.offer.p2` | Brrk-of-Seven | working | 5.75 s | 35 KB | -18.18 | -2.64 | `5107fa1e480a` | 25.0% / 9.1% |
+| `brrk-tiny-fortune.offer.p3` | Brrk-of-Seven | working | 22.78 s | 137 KB | -18.26 | -2.27 | `6c490aa8abe8` | 9.8% / 9.8% |
+| `brrk-tiny-fortune.how` | Brrk-of-Seven | working | 11.04 s | 67 KB | -18.29 | -2.18 | `10e68292eb3f` | 3.0% / 3.0% |
+| `brrk-tiny-fortune.how.p2` | Brrk-of-Seven | working | 2.91 s | 18 KB | -18.12 | -3.12 | `b30587de9df8` | 0.0% / 0.0% |
+| `brrk-tiny-fortune.reading` | Brrk-of-Seven | working | 16.88 s | 102 KB | -18.21 | -2.37 | `a7f1aa24cc3d` | 9.1% / 9.1% |
+| `brrk-tiny-fortune.reading.p2` | Brrk-of-Seven | working | 13.09 s | 79 KB | -18.26 | -2.89 | `46e08c1444aa` | 5.7% / 5.7% |
+| `brrk-tiny-fortune.rack` | Brrk-of-Seven | working | 12.38 s | 75 KB | -18.21 | -2.37 | `e8afc19e0c22` | 5.6% / 5.6% |
+| `brrk-tiny-fortune.again` | Brrk-of-Seven | working | 8.77 s | 53 KB | -18.2 | -2.4 | `437b81a3868d` | 22.2% / 5.9% (reseed 6; first take 50% / 35.3%) |
+| `brrk-tiny-fortune.waiting` | Brrk-of-Seven | working | 14.00 s | 85 KB | -18.28 | -2.55 | `b8ed2a3a3bc0` | 15.8% / 15.8% |
+| `tikk-better-beam.offer` | Tikk-of-Two | working | 14.12 s | 85 KB | -18.22 | -2.34 | `ac5684ccc115` | 9.7% / 9.7% |
+| `tikk-better-beam.offer.p2` | Tikk-of-Two | working | 18.10 s | 109 KB | -18.26 | -2.56 | `f5c93e78a7b8` | 10.0% / 10.0% |
+| `tikk-better-beam.offer.p3` | Tikk-of-Two | working | 17.50 s | 106 KB | -18.21 | -2.75 | `75ac3c40e410` | 4.9% / 4.9% |
+| `tikk-better-beam.why` | Tikk-of-Two | working | 14.88 s | 90 KB | -18.21 | -3.08 | `be6edaec03b6` | 9.1% / 9.1% |
+| `tikk-better-beam.how` | Tikk-of-Two | working | 18.40 s | 111 KB | -18.26 | -2.75 | `5a48fe6c7b10` | 12.8% / 10.3% |
+| `tikk-better-beam.how.p2` | Tikk-of-Two | working | 5.20 s | 32 KB | -18.18 | -3.14 | `0028e6fd0160` | 8.3% / 8.3% |
+| `tikk-better-beam.bring` | Tikk-of-Two | working | 4.38 s | 27 KB | -18.26 | -2.76 | `3de538cb212a` | 20.0% / 20.0% (reseed 5; first take 30% / 30%) |
+| `tikk-better-beam.again` | Tikk-of-Two | working | 6.40 s | 39 KB | -18.27 | -2.72 | `c0b7b57beb41` | 15.4% / 15.4% |
+| `tikk-better-beam.testing` | Tikk-of-Two | working | 9.97 s | 60 KB | -18.68 | -2.58 | `7c17e3a913ed` | 23.8% / 23.8% |
+| `tikk-better-beam.verdict` | Tikk-of-Two | working | 10.79 s | 65 KB | -18.19 | -2.44 | `4d630ff86ee3` | 5.0% / 5.0% (reseed 3; first take 40% / 40%) |
+| `tikk-better-beam.verdict.p2` | Tikk-of-Two | working | 3.99 s | 25 KB | -18.27 | -3.02 | `330afcd89734` | 12.5% / 12.5% |
+| `tikk-better-beam.cool` | Tikk-of-Two | working | 7.30 s | 44 KB | -18.22 | -2.56 | `06477435bc6d` | 0.0% / 0.0% |
+| `tikk-better-beam.cool.p2` | Tikk-of-Two | working | 18.80 s | 113 KB | -18.28 | -2.46 | `caed946ced12` | 13.6% / 2.4% |
+| `tikk-better-beam.hot` | Tikk-of-Two | working | 6.57 s | 40 KB | -18.28 | -2.67 | `f085a970dc32` | 0.0% / 0.0% |
+| `tikk-better-beam.hot.p2` | Tikk-of-Two | working | 16.15 s | 97 KB | -18.19 | -2.43 | `a8cd91697c30` | 27.5% / 21.6% |
+| `tikk-debt-of-steel.offer` | Tikk-of-Two | working | 11.39 s | 69 KB | -18.19 | -3.14 | `7830ada220e6` | 26.1% / 26.1% |
+| `tikk-debt-of-steel.offer.p2` | Tikk-of-Two | working | 11.22 s | 68 KB | -18.21 | -2.63 | `7931f2c5052d` | 29.2% / 21.7% |
+| `tikk-debt-of-steel.offer.p3` | Tikk-of-Two | working | 17.20 s | 104 KB | -18.25 | -2.25 | `d54b8f1a4063` | 9.5% / 9.5% |
+| `tikk-debt-of-steel.owe` | Tikk-of-Two | working | 10.13 s | 61 KB | -18.21 | -2.2 | `7bef3da9461d` | 17.4% / 17.4% (reseed 5; first take looped, 665% / 665%) |
+| `tikk-debt-of-steel.owe.p2` | Tikk-of-Two | working | 8.47 s | 51 KB | -18.42 | -2.49 | `7e0e2803f491` | 9.5% / 9.5% |
+| `tikk-debt-of-steel.how` | Tikk-of-Two | working | 16.41 s | 99 KB | -18.23 | -2.5 | `7998bb709b35` | 17.9% / 7.9% |
+| `tikk-debt-of-steel.how.p2` | Tikk-of-Two | working | 7.62 s | 46 KB | -18.15 | -2.68 | `fd452c4d4c98` | 16.7% / 16.7% |
+| `tikk-debt-of-steel.again` | Tikk-of-Two | working | 8.07 s | 49 KB | -18.24 | -2.44 | `b1cc71a0c33b` | 23.5% / 12.5% |
+| `tikk-debt-of-steel.sourcing` | Tikk-of-Two | working | 11.16 s | 67 KB | -18.23 | -2.81 | `d1c2fd57c626` | 20.0% / 8.3% |
+| `tikk-debt-of-steel.deliver` | Tikk-of-Two | working | 11.46 s | 69 KB | -18.24 | -2.47 | `c4a84edc4b23` | 23.1% / 16.0% |
+| `tikk-debt-of-steel.closed` | Tikk-of-Two | working | 9.40 s | 57 KB | -18.2 | -2.05 | `ee5fb99f0d24` | 17.4% / 17.4% |
+| `tikk-debt-of-steel.closed.p2` | Tikk-of-Two | working | 11.66 s | 70 KB | -18.33 | -3.61 | `0d08bf7fba14` | 17.4% / 18.2% |
+| `tikk-debt-of-steel.wait-count` | Tikk-of-Two | working | 13.51 s | 82 KB | -18.43 | -3.62 | `e259e97f4c10` | 6.5% / 6.5% |
+| `ivo-debt-of-steel-thanks.call` | Ivo Serrat | comms | 9.69 s | 59 KB | -17.93 | -5.32 | `42c6673d2472` | 18.2% / 18.2% |
+| `ivo-debt-of-steel-thanks.call.p2` | Ivo Serrat | comms | 11.27 s | 68 KB | -18 | -5.17 | `38796923dbde` | 3.3% / 3.3% |
+| `sorrel-name-on-hull.offer` | Sorrel Vane | working | 6.81 s | 41 KB | -17.94 | -2.82 | `10844ea0fe6f` | 10.5% / 10.5% |
+| `sorrel-name-on-hull.offer.p2` | Sorrel Vane | working | 6.33 s | 38 KB | -18.28 | -3.15 | `d2dc5ab61681` | 22.2% / 22.2% |
+| `sorrel-name-on-hull.offer.p3` | Sorrel Vane | working | 12.76 s | 77 KB | -18.14 | -2.1 | `ac2e60ffc715` | 4.7% / 4.7% |
+| `sorrel-name-on-hull.why` | Sorrel Vane | working | 13.08 s | 79 KB | -18.05 | -2.84 | `2b26f15e4964` | 19.4% / 19.4% |
+| `sorrel-name-on-hull.where` | Sorrel Vane | working | 10.34 s | 63 KB | -18.2 | -3.26 | `32410322d83a` | 19.4% / 19.4% |
+| `sorrel-name-on-hull.again` | Sorrel Vane | working | 7.21 s | 44 KB | -17.96 | -5.29 | `53e31cc7b3a8` | 13.6% / 13.6% |
+| `sorrel-name-on-hull.reading` | Sorrel Vane | working | 4.96 s | 30 KB | -18.11 | -2.88 | `ca8f9f4d6178` | 21.4% / 21.4% (reseed 6; first take 50% / 50%) |
+| `sorrel-name-on-hull.names` | Sorrel Vane | working | 11.89 s | 72 KB | -18.02 | -2.9 | `ef5d7c759155` | 11.1% / 11.1% |
+| `sorrel-name-on-hull.names.p2` | Sorrel Vane | working | 12.37 s | 75 KB | -18.09 | -2.33 | `dc9a243dc6b2` | 22.2% / 17.6% |
+| `sorrel-name-on-hull.sister` | Sorrel Vane | working | 15.22 s | 92 KB | -18.14 | -3 | `4d2ee0155111` | 15.6% / 15.6% |
+| `sorrel-name-on-hull.matched` | Sorrel Vane | working | 9.02 s | 55 KB | -17.95 | -3.3 | `132260b1b663` | 4.2% / 4.2% |
+| `sorrel-name-on-hull.matched.p2` | Sorrel Vane | working | 9.00 s | 54 KB | -18.07 | -3.06 | `d63843e43cd0` | 15.4% / 15.4% |
+| `sorrel-name-on-hull.filed` | Sorrel Vane | working | 2.98 s | 18 KB | -18.05 | -2.99 | `c41cef9899ae` | 16.7% / 16.7% (reseed 6; first take 33.3% / 33.3%) |
+| `sorrel-name-on-hull.filed.p2` | Sorrel Vane | working | 15.15 s | 91 KB | -18.03 | -2.65 | `c0ecd02b1c4a` | 21.7% / 17.8% |
+| `sorrel-name-on-hull.bought` | Sorrel Vane | working | 10.46 s | 63 KB | -18.17 | -2.52 | `f5845a324ca6` | 17.2% / 10.7% |
+| `sorrel-name-on-hull.bought.p2` | Sorrel Vane | working | 12.23 s | 74 KB | -17.97 | -3.32 | `fb26ec3ff05a` | 23.1% / 18.4% |
+| `vess-quiet-crossing.offer` | Vess Nine | working | 16.86 s | 102 KB | -18.22 | -2.21 | `98b94fe2349e` | 24.4% / 19.5% |
+| `vess-quiet-crossing.offer.p2` | Vess Nine | working | 11.84 s | 72 KB | -18.22 | -2.87 | `f1a0f77787c6` | 12.5% / 12.5% |
+| `vess-quiet-crossing.offer.p3` | Vess Nine | working | 17.38 s | 105 KB | -18.39 | -3.17 | `cbd8218a36c7` | 16.2% / 11.1% |
+| `vess-quiet-crossing.client` | Vess Nine | working | 15.51 s | 94 KB | -18.18 | -2.25 | `8a9f12db08e3` | 5.1% / 5.1% |
+| `vess-quiet-crossing.loaded` | Vess Nine | working | 10.13 s | 61 KB | -18.2 | -3.54 | `5a8550825d09` | 29.2% / 29.2% |
+| `vess-quiet-crossing.loaded.p2` | Vess Nine | working | 8.70 s | 53 KB | -18.29 | -3.03 | `353526944914` | 9.1% / 9.1% |
+| `vess-quiet-crossing.quiet` | Vess Nine | working | 19.56 s | 118 KB | -18.18 | -2.03 | `441e1aed5ac7` | 8.5% / 8.5% |
+| `vess-quiet-crossing.again` | Vess Nine | working | 7.83 s | 48 KB | -18.27 | -3.09 | `c8dc76df838e` | 15.8% / 15.8% |
+| `vess-quiet-crossing.underway` | Vess Nine | working | 12.66 s | 77 KB | -18.27 | -2.46 | `09db41754005` | 4.0% / 4.0% |
+| `varga-quiet-crossing.idle` | Inspector Ilse Varga | comms | 11.44 s | 69 KB | -18.16 | -4.56 | `a9de60177acb` | 9.5% / 9.5% |
+| `varga-quiet-crossing.declare` | Inspector Ilse Varga | comms | 13.31 s | 80 KB | -18.08 | -4.36 | `24982bf7475e` | 21.1% / 21.1% |
+| `varga-quiet-crossing.declare.p2` | Inspector Ilse Varga | comms | 16.49 s | 100 KB | -18.17 | -4.48 | `d5ed16446d25` | 4.5% / 0.0% |
+| `varga-quiet-crossing.list` | Inspector Ilse Varga | comms | 12.29 s | 74 KB | -18.14 | -5.51 | `68bc40c44e03` | 0.0% / 0.0% |
+| `varga-quiet-crossing.chances` | Inspector Ilse Varga | comms | 9.02 s | 55 KB | -18.28 | -4.6 | `708bbad50ead` | 0.0% / 0.0% |
+| `varga-quiet-crossing.cleared-now` | Inspector Ilse Varga | comms | 12.87 s | 78 KB | -18.19 | -5.57 | `84d7587a02db` | 0.0% / 0.0% |
+| `varga-quiet-crossing.cleared` | Inspector Ilse Varga | comms | 11.12 s | 67 KB | -18.08 | -4.71 | `a559891b662b` | 20.0% / 20.0% |
+
 ## Checks
 
 - Whisper base.en (ONNX, QA only; `tools/voice/asr-check.py`) transcribed a round-robin sample of 72 clips across all 22 named speakers: median word error 6.7%, mean 8.6% (11.9% counting one recogniser loop on an Auntie Ool clip whose words are there when transcribed in halves). Two Auntie Ool clips were re-rolled and her extra pitch wander removed after this check. Full transcripts: `docs/testing/evidence/m5-voice-03/asr.md`.

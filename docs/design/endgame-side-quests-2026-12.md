@@ -875,6 +875,16 @@ every command and world tick. For U1/U2: read progress with `partStatus(content,
 `moduleQuote`, standing discounts with `activeSpecialists` and `specialistPermille`, monuments with
 `standingMonuments`. Deferred to B1: the migration test's check that Homecoming's lead appears on load.
 
+**As built (C1, 2026-12-24; details in DECISIONS "M8-ENDGAME C1"):** quests 1.4 to 3.5 use the ids of the table above,
+with W2a's plan changes (24 copper wire, Crown Watch delivery, `hull.union.mule`, the seven dialogue flags). Additions
+to the table: resources `resource.miner-pod` and `resource.bell-crate` (protected quest cargo); enemy
+`enemy.helix.crossing-corvette` (the Helix patrol corvette without its patrol, because a run may send only ordinary
+raiders); landmark `landmark.shale.last-shift-pod`
+(`showWith` the lead); market listings copper wire at Dock Nine and the Foundry Exchange, bell crates at Crown Watch.
+A Better Beam's objectives are `cool-vent`, `cool-mine`, `hot-vent`, `hot-mine`; Debt of Steel's refinery is a build
+grant (`grantBuilding`); the Mule rides on Sorrel's `buy` choices (`giveHull` is dialogue-only); the run's start ring
+stands for "Drift Lane mouth" and "Pylon gap" is not used.
+
 ---
 
 ## 10. Tickets

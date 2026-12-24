@@ -1559,6 +1559,812 @@
         { "type": "claimSlots", "slots": 3 }
       ],
       "rewardText": "20,000 Cr, the Worldbreaker and Meridian One plans and the endgame charter"
+    },
+    {
+      "id": "mission.ch1.last-shift",
+      "chapter": 1,
+      "code": "1.4",
+      "title": "Last Shift",
+      "giver": "Mara Venn",
+      "summary": "Agnes Tull, a Dock Nine miner, flew her last shift before retiring, and her beacon went quiet in the Shale Belt. Mara Venn wants her found. Find the pod, bring her home, and decide what becomes of the seam in her logs.",
+      "primary": false,
+      "start": "auto",
+      "requires": {
+        "missions": [
+          "mission.ch1.hollow-17"
+        ],
+        "flags": []
+      },
+      "minutes": [
+        15,
+        25
+      ],
+      "startEffects": [
+        {
+          "type": "flag",
+          "key": "side.last-shift.lead"
+        }
+      ],
+      "stages": [
+        {
+          "id": "offer",
+          "text": "Hear Mara out",
+          "lead": true,
+          "objectives": [
+            {
+              "id": "accept",
+              "kind": "flag",
+              "key": "side.last-shift.accepted",
+              "at": "contact.mara-last-shift",
+              "text": "Talk to Mara Venn at Dock Nine about Agnes Tull",
+              "short": "Talk to Mara"
+            }
+          ]
+        },
+        {
+          "id": "search",
+          "text": "Find her beacon",
+          "objectives": [
+            {
+              "id": "scan",
+              "kind": "flag",
+              "key": "scanned.landmark.shale.last-shift-pod",
+              "text": "Deep scan the Shale Belt where Agnes's beacon stopped (east, through the Shale Gate)",
+              "short": "Find her pod"
+            }
+          ]
+        },
+        {
+          "id": "rescue",
+          "text": "Bring her home",
+          "objectives": [
+            {
+              "id": "pod",
+              "kind": "rescue",
+              "landmark": "landmark.shale.last-shift-pod",
+              "text": "Salvage Agnes Tull's lifepod and dock with it at Dock Nine",
+              "short": "Bring Agnes home"
+            }
+          ]
+        },
+        {
+          "id": "logs",
+          "text": "Her last shift's logs",
+          "routes": [
+            {
+              "id": "return",
+              "text": "Give her logs to the Belt Union, for the first-shift crews",
+              "short": "Return",
+              "effects": [
+                {
+                  "type": "reputation",
+                  "faction": "faction.belt-union",
+                  "amount": 10
+                },
+                {
+                  "type": "flag",
+                  "key": "side.last-shift.by-return"
+                }
+              ]
+            },
+            {
+              "id": "sell",
+              "text": "Sell the seam's coordinates to Brrk-of-Seven for 6,000 Cr",
+              "short": "Sell",
+              "effects": [
+                {
+                  "type": "credits",
+                  "amount": 6000
+                },
+                {
+                  "type": "reputation",
+                  "faction": "faction.belt-union",
+                  "amount": -5
+                },
+                {
+                  "type": "flag",
+                  "key": "side.last-shift.by-sell"
+                }
+              ]
+            }
+          ],
+          "objectives": [
+            {
+              "id": "return",
+              "kind": "flag",
+              "key": "side.last-shift.logs-returned",
+              "at": "contact.mara-last-shift",
+              "route": "return",
+              "text": "Tell Mara Venn the logs go to the Union",
+              "short": "Return the logs"
+            },
+            {
+              "id": "sell",
+              "kind": "flag",
+              "key": "side.last-shift.logs-sold",
+              "at": "contact.mara-last-shift",
+              "route": "sell",
+              "text": "Tell Mara Venn to sell the coordinates to Brrk",
+              "short": "Sell to Brrk"
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "type": "credits",
+          "amount": 3000
+        },
+        {
+          "type": "flag",
+          "key": "side.last-shift.done"
+        }
+      ],
+      "rewardText": "3,000 Cr, and Agnes Tull runs your fleet's mining orders (15% more)"
+    },
+    {
+      "id": "mission.ch1.tiny-fortune",
+      "chapter": 1,
+      "code": "1.5",
+      "title": "Tiny Fortune",
+      "giver": "Brrk-of-Seven",
+      "summary": "Brrk-of-Seven has opened a fortunes desk. A Klykk fortune is a debt the universe owes you, payable in ferrite. Buy one, follow its signal through three survey nodes in the Shale Belt, and collect.",
+      "primary": false,
+      "start": "auto",
+      "requires": {
+        "missions": [
+          "mission.ch2.more-hands"
+        ],
+        "flags": []
+      },
+      "minutes": [
+        15,
+        25
+      ],
+      "startEffects": [
+        {
+          "type": "flag",
+          "key": "side.tiny-fortune.lead"
+        }
+      ],
+      "stages": [
+        {
+          "id": "offer",
+          "text": "Hear Brrk's offer",
+          "lead": true,
+          "objectives": [
+            {
+              "id": "accept",
+              "kind": "flag",
+              "key": "side.tiny-fortune.accepted",
+              "at": "contact.brrk-fortune",
+              "text": "Buy a fortune from Brrk-of-Seven at Dock Nine (200 Cr)",
+              "short": "Buy a fortune"
+            }
+          ]
+        },
+        {
+          "id": "trace",
+          "text": "Trace the signal",
+          "objectives": [
+            {
+              "id": "node-1",
+              "kind": "reach",
+              "sector": "sector.anchor.shale-belt",
+              "x": -3000,
+              "y": -700,
+              "radius": 200,
+              "text": "Follow the fortune's signal to the first survey node in the Shale Belt",
+              "short": "Survey node 1"
+            },
+            {
+              "id": "node-2",
+              "kind": "reach",
+              "sector": "sector.anchor.shale-belt",
+              "x": -1500,
+              "y": -1300,
+              "radius": 200,
+              "text": "Follow the signal to the second survey node",
+              "short": "Survey node 2"
+            },
+            {
+              "id": "node-3",
+              "kind": "reach",
+              "sector": "sector.anchor.shale-belt",
+              "x": 100,
+              "y": -500,
+              "radius": 200,
+              "text": "Follow the signal to the third survey node",
+              "short": "Survey node 3"
+            }
+          ]
+        },
+        {
+          "id": "collect",
+          "text": "Collect the fortune",
+          "objectives": [
+            {
+              "id": "cluster",
+              "kind": "reach",
+              "sector": "sector.anchor.shale-belt",
+              "x": 1400,
+              "y": 600,
+              "radius": 200,
+              "text": "Reach the ferrite-rich cluster at the end of the signal",
+              "short": "Reach the cluster"
+            },
+            {
+              "id": "mine",
+              "kind": "mine",
+              "resource": "resource.ferrite-ore",
+              "units": 60,
+              "text": "Mine 60 ferrite ore: the universe pays in ferrite",
+              "short": "Mine 60 ferrite ore"
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "type": "giveModule",
+          "module": "module.utility.cargo-rack-mk2"
+        },
+        {
+          "type": "flag",
+          "key": "side.tiny-fortune.done"
+        }
+      ],
+      "rewardText": "A Cargo rack Mk II, so you can carry the fortune"
+    },
+    {
+      "id": "mission.ch2.better-beam",
+      "chapter": 2,
+      "code": "2.4",
+      "title": "A Better Beam",
+      "giver": "Tikk-of-Two",
+      "summary": "Tikk-of-Two built two beam heads for the Ember Ring's heat, and the Foundry Exchange's two gauges disagree about which is better. Field-test both by the vents, then give Tikk your verdict.",
+      "primary": false,
+      "start": "auto",
+      "requires": {
+        "missions": [
+          "mission.ch2.ember-run"
+        ],
+        "flags": []
+      },
+      "minutes": [
+        15,
+        25
+      ],
+      "startEffects": [
+        {
+          "type": "flag",
+          "key": "side.better-beam.lead"
+        }
+      ],
+      "stages": [
+        {
+          "id": "offer",
+          "text": "Hear Tikk out",
+          "lead": true,
+          "objectives": [
+            {
+              "id": "accept",
+              "kind": "flag",
+              "key": "side.better-beam.accepted",
+              "at": "contact.tikk-beam",
+              "text": "Talk to Tikk-of-Two at the Foundry Exchange about his beam heads",
+              "short": "Talk to Tikk"
+            }
+          ]
+        },
+        {
+          "id": "cool",
+          "text": "Test the cool head",
+          "objectives": [
+            {
+              "id": "cool-vent",
+              "kind": "reach",
+              "sector": "sector.cinder.ember-ring",
+              "x": 1300,
+              "y": -1700,
+              "radius": 100,
+              "text": "Reach the north vent in the Ember Ring (stay outside its heat)",
+              "short": "Reach the north vent"
+            },
+            {
+              "id": "cool-mine",
+              "kind": "mine",
+              "resource": "resource.copper-ore",
+              "units": 20,
+              "text": "Mine 20 copper ore with the cool head",
+              "short": "Mine 20 copper ore"
+            }
+          ]
+        },
+        {
+          "id": "hot",
+          "text": "Test the hot head",
+          "effects": [
+            {
+              "type": "flag",
+              "key": "side.better-beam.tested"
+            }
+          ],
+          "objectives": [
+            {
+              "id": "hot-vent",
+              "kind": "reach",
+              "sector": "sector.cinder.ember-ring",
+              "x": 3600,
+              "y": 1800,
+              "radius": 240,
+              "text": "Fly into the great vent's heat in the Ember Ring",
+              "short": "Into the great vent"
+            },
+            {
+              "id": "hot-mine",
+              "kind": "mine",
+              "resource": "resource.copper-ore",
+              "units": 20,
+              "text": "Mine 20 copper ore with the hot head, in short runs",
+              "short": "Mine 20 copper ore"
+            }
+          ]
+        },
+        {
+          "id": "verdict",
+          "text": "Give Tikk your verdict",
+          "objectives": [
+            {
+              "id": "tell",
+              "kind": "flag",
+              "key": "side.better-beam.verdict",
+              "at": "contact.tikk-beam",
+              "text": "Tell Tikk-of-Two which head you would fly (Foundry Exchange)",
+              "short": "Give your verdict"
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "type": "credits",
+          "amount": 2500
+        },
+        {
+          "type": "giveModule",
+          "module": "module.mining.foundry-beam"
+        },
+        {
+          "type": "flag",
+          "key": "side.better-beam.done"
+        }
+      ],
+      "rewardText": "2,500 Cr and a Foundry beam (runs cooler than a Mk II)"
+    },
+    {
+      "id": "mission.ch2.debt-of-steel",
+      "chapter": 2,
+      "code": "2.5",
+      "title": "Debt of Steel",
+      "giver": "Tikk-of-Two",
+      "summary": "The Foundry Exchange owes the Belt Union copper wire for its pour line, and a Klykk debt is paid in kind. Tikk-of-Two would rather you paid it, so the Foundry owes you. Make or buy 24 spools and sell them at the exchange.",
+      "primary": false,
+      "start": "auto",
+      "requires": {
+        "missions": [
+          "mission.ch2.second-seat"
+        ],
+        "flags": []
+      },
+      "minutes": [
+        15,
+        30
+      ],
+      "startEffects": [
+        {
+          "type": "flag",
+          "key": "side.debt-of-steel.lead"
+        }
+      ],
+      "stages": [
+        {
+          "id": "offer",
+          "text": "Hear Tikk out",
+          "lead": true,
+          "objectives": [
+            {
+              "id": "accept",
+              "kind": "flag",
+              "key": "side.debt-of-steel.accepted",
+              "at": "contact.tikk-steel",
+              "text": "Talk to Tikk-of-Two at the Foundry Exchange about the Union's debt",
+              "short": "Talk to Tikk"
+            }
+          ]
+        },
+        {
+          "id": "source",
+          "text": "Source the wire",
+          "effects": [
+            {
+              "type": "flag",
+              "key": "side.debt-of-steel.sourced"
+            }
+          ],
+          "routes": [
+            {
+              "id": "make",
+              "text": "Make the wire at your rock's refinery",
+              "short": "Make",
+              "effects": [
+                {
+                  "type": "flag",
+                  "key": "side.debt-of-steel.by-make"
+                }
+              ]
+            },
+            {
+              "id": "buy",
+              "text": "Buy the wire at Dock Nine",
+              "short": "Buy",
+              "effects": [
+                {
+                  "type": "flag",
+                  "key": "side.debt-of-steel.by-buy"
+                }
+              ]
+            }
+          ],
+          "objectives": [
+            {
+              "id": "make",
+              "kind": "produce",
+              "resource": "resource.copper-wire",
+              "units": 24,
+              "route": "make",
+              "text": "Refine 24 copper wire at your rock (one copper ore a spool)",
+              "short": "Refine 24 copper wire"
+            },
+            {
+              "id": "buy",
+              "kind": "buy",
+              "resource": "resource.copper-wire",
+              "units": 24,
+              "station": "station.anchor.dock-nine",
+              "route": "buy",
+              "text": "Buy 24 copper wire at Dock Nine",
+              "short": "Buy 24 copper wire"
+            }
+          ]
+        },
+        {
+          "id": "deliver",
+          "text": "Pay the Union's debt",
+          "objectives": [
+            {
+              "id": "sell",
+              "kind": "sell",
+              "resource": "resource.copper-wire",
+              "units": 24,
+              "station": "station.cinder.foundry-exchange",
+              "via": "any",
+              "text": "Sell 24 copper wire at the Foundry Exchange, marked for the Union",
+              "short": "Sell 24 copper wire"
+            },
+            {
+              "id": "settle",
+              "kind": "flag",
+              "key": "side.debt-of-steel.settled",
+              "at": "contact.tikk-steel",
+              "text": "Tell Tikk-of-Two the debt is paid (Foundry Exchange)",
+              "short": "Close the debt"
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "type": "credits",
+          "amount": 3000
+        },
+        {
+          "type": "reputation",
+          "faction": "faction.belt-union",
+          "amount": 5
+        },
+        {
+          "type": "grantBuilding",
+          "building": "building.industry.refinery",
+          "site": null
+        },
+        {
+          "type": "transmission",
+          "dialogue": "dialogue.ivo.debt-of-steel-thanks"
+        },
+        {
+          "type": "flag",
+          "key": "side.debt-of-steel.done"
+        }
+      ],
+      "rewardText": "3,000 Cr, the Union's thanks (standing) and a free second refinery at your rock"
+    },
+    {
+      "id": "mission.ch3.name-on-hull",
+      "chapter": 3,
+      "code": "3.4",
+      "title": "A Name on the Hull",
+      "giver": "Sorrel Vane",
+      "summary": "On the Freeport's Impound Row, one freighter carries a name painted over three times. Sorrel Vane cannot release or sell it until someone proves whose it is. Read the names, then find its owners or pay its fees.",
+      "primary": false,
+      "start": "auto",
+      "requires": {
+        "missions": [
+          "mission.ch3.freeport-passage"
+        ],
+        "flags": []
+      },
+      "minutes": [
+        15,
+        30
+      ],
+      "startEffects": [
+        {
+          "type": "flag",
+          "key": "side.name-on-hull.lead"
+        }
+      ],
+      "stages": [
+        {
+          "id": "offer",
+          "text": "Hear Sorrel out",
+          "lead": true,
+          "objectives": [
+            {
+              "id": "accept",
+              "kind": "flag",
+              "key": "side.name-on-hull.accepted",
+              "at": "contact.sorrel-registry",
+              "text": "Talk to Sorrel Vane at the Freeport registry",
+              "short": "Talk to Sorrel"
+            }
+          ]
+        },
+        {
+          "id": "read",
+          "text": "Read the names",
+          "objectives": [
+            {
+              "id": "scan",
+              "kind": "flag",
+              "key": "scanned.landmark.impound-row",
+              "text": "Deep scan the freighter on Impound Row, north-west of the Freeport",
+              "short": "Scan Impound Row"
+            }
+          ]
+        },
+        {
+          "id": "claim",
+          "text": "Settle whose ship she is",
+          "routes": [
+            {
+              "id": "reunite",
+              "text": "Find her sister ship and prove the claim",
+              "short": "Reunite",
+              "effects": [
+                {
+                  "type": "reputation",
+                  "faction": "faction.freeport-compact",
+                  "amount": 10
+                },
+                {
+                  "type": "flag",
+                  "key": "side.name-on-hull.by-reunite"
+                }
+              ]
+            },
+            {
+              "id": "buy",
+              "text": "Pay the fees she owes and take her (9,000 Cr)",
+              "short": "Buy",
+              "effects": [
+                {
+                  "type": "flag",
+                  "key": "side.name-on-hull.by-buy"
+                }
+              ]
+            }
+          ],
+          "objectives": [
+            {
+              "id": "sister",
+              "kind": "flag",
+              "key": "scanned.landmark.odd-socks",
+              "route": "reunite",
+              "text": "Deep scan the Odd Socks, her sister ship, in the north of the Broken Armada",
+              "short": "Scan the Odd Socks"
+            },
+            {
+              "id": "file",
+              "kind": "flag",
+              "key": "side.name-on-hull.claimant",
+              "at": "contact.sorrel-registry",
+              "route": "reunite",
+              "text": "Bring the proof to Sorrel Vane at the Freeport registry",
+              "short": "File the claim"
+            },
+            {
+              "id": "fees",
+              "kind": "flag",
+              "key": "side.name-on-hull.bought",
+              "at": "contact.sorrel-registry",
+              "route": "buy",
+              "text": "Pay the 9,000 Cr in fees at Sorrel Vane's registry desk",
+              "short": "Pay the fees"
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "type": "credits",
+          "amount": 4000
+        },
+        {
+          "type": "flag",
+          "key": "side.name-on-hull.done"
+        }
+      ],
+      "rewardText": "4,000 Cr, half-price tows and the Odd Pair livery"
+    },
+    {
+      "id": "mission.ch3.quiet-crossing",
+      "chapter": 3,
+      "code": "3.5",
+      "title": "A Quiet Crossing",
+      "giver": "Vess Nine",
+      "summary": "Vess Nine has four crates of Quor bells for a Union survey crew at Crown Watch, and Helix restricts them as resonance equipment. Carry them through Narrow Crossing: quietly past the patrols, or legally on Inspector Varga's seal.",
+      "primary": false,
+      "start": "auto",
+      "requires": {
+        "missions": [
+          "mission.ch4.ore-crown-dispute"
+        ],
+        "flags": []
+      },
+      "minutes": [
+        15,
+        30
+      ],
+      "startEffects": [
+        {
+          "type": "flag",
+          "key": "side.quiet-crossing.lead"
+        }
+      ],
+      "stages": [
+        {
+          "id": "offer",
+          "text": "Hear Vess out",
+          "lead": true,
+          "objectives": [
+            {
+              "id": "accept",
+              "kind": "flag",
+              "key": "side.quiet-crossing.accepted",
+              "at": "contact.vess-crossing",
+              "text": "Take Vess Nine's four crates aboard at the Freeport (4 units of hold)",
+              "short": "Take the crates"
+            }
+          ],
+          "effects": [
+            {
+              "type": "evasion",
+              "run": "run.kepler.quiet-crossing",
+              "action": "arm"
+            }
+          ]
+        },
+        {
+          "id": "cross",
+          "text": "Get the bells through Narrow Crossing",
+          "routes": [
+            {
+              "id": "quiet",
+              "text": "Slip past the Helix patrols to the Ore Crown Gate",
+              "short": "Smuggle",
+              "effects": [
+                {
+                  "type": "reputation",
+                  "faction": "faction.freeport-compact",
+                  "amount": 5
+                },
+                {
+                  "type": "reputation",
+                  "faction": "faction.helix-consortium",
+                  "amount": -5
+                },
+                {
+                  "type": "flag",
+                  "key": "side.quiet-crossing.by-quiet"
+                }
+              ]
+            },
+            {
+              "id": "legal",
+              "text": "Clear the crates with Inspector Varga (3,000 Cr duty)",
+              "short": "Legal",
+              "effects": [
+                {
+                  "type": "evasion",
+                  "run": "run.kepler.quiet-crossing",
+                  "action": "stop"
+                },
+                {
+                  "type": "reputation",
+                  "faction": "faction.helix-consortium",
+                  "amount": 5
+                },
+                {
+                  "type": "flag",
+                  "key": "side.quiet-crossing.by-legal"
+                }
+              ]
+            }
+          ],
+          "objectives": [
+            {
+              "id": "run",
+              "kind": "evade",
+              "run": "run.kepler.quiet-crossing",
+              "outcome": "escaped",
+              "route": "quiet",
+              "text": "Run Narrow Crossing to the Ore Crown Gate without a corvette locking on",
+              "short": "Run the crossing"
+            },
+            {
+              "id": "clear",
+              "kind": "flag",
+              "key": "side.quiet-crossing.cleared",
+              "at": "contact.varga-crossing",
+              "route": "legal",
+              "text": "Pay the duty at Inspector Varga's declarations desk, Crossing Customs",
+              "short": "Clear with Varga"
+            }
+          ]
+        },
+        {
+          "id": "deliver",
+          "text": "Deliver the bells",
+          "objectives": [
+            {
+              "id": "sell",
+              "kind": "sell",
+              "resource": "resource.bell-crate",
+              "units": 4,
+              "station": "station.kepler.crown-watch",
+              "via": "hold",
+              "text": "Sell the 4 bell crates at Crown Watch, in Ore Crown",
+              "short": "Deliver to Crown Watch"
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "type": "credits",
+          "amount": 6000
+        },
+        {
+          "type": "giveModule",
+          "module": "module.utility.quiet-drive"
+        },
+        {
+          "type": "flag",
+          "key": "side.quiet-crossing.done"
+        }
+      ],
+      "rewardText": "6,000 Cr and a Quiet drive (a little faster and cooler)"
     }
   ]
 }

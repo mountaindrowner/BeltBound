@@ -369,7 +369,19 @@ describe('save schema 30: PIP’s log of hostiles fought', () => {
     const helixGate = loadedMarkets['station.kepler.helix-gate']!;
     expect(helixGate.stock['resource.capital-section']).toBe(40);
     const helixStock = Object.fromEntries(Object.entries(helixGate.stock).filter(([r]) => r !== 'resource.capital-section'));
-    const markets = { ...loadedMarkets, 'station.kepler.helix-gate': { ...helixGate, stock: helixStock } };
+    // The early side quests (M8-SIDE-EARLY-1): copper wire at Dock Nine and the Foundry Exchange, and Crown Watch's bell
+    // crates, join at their listed stock.
+    const SIDE_AT: Readonly<Record<string, string>> = { 'station.anchor.dock-nine': 'resource.copper-wire', 'station.cinder.foundry-exchange': 'resource.copper-wire', 'station.kepler.crown-watch': 'resource.bell-crate' };
+    const listed = (station: string, r: string): number => [...content.sectors.values()].flatMap((x) => x.stations).find((t) => t.id === station)!.market[r]!.stock;
+    const sideMarkets = Object.fromEntries(
+      Object.entries(loadedMarkets).map(([id, m]) => {
+        const r = SIDE_AT[id];
+        if (r === undefined) return [id, m];
+        expect(m.stock[r], id).toBe(listed(id, r));
+        return [id, { ...m, stock: Object.fromEntries(Object.entries(m.stock).filter(([k]) => k !== r)) }];
+      }),
+    );
+    const markets = { ...sideMarkets, 'station.kepler.helix-gate': { ...helixGate, stock: helixStock } };
     const gatewatch = content.sectors.get('sector.terminus.broken-gate')!.stations[0]!;
     expect(gatewatchMarket).toEqual({ version: 1, stock: Object.fromEntries(Object.entries(gatewatch.market).map(([r, m]) => [r, m.stock])) });
     const { 'seen.station.drift.ninth': charted, ...flags } = s.flags;

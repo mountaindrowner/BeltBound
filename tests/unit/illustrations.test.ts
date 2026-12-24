@@ -27,7 +27,10 @@ describe('content/illustrations.json', () => {
     // these wait; anything else without art still fails.
     const AWAITING_BUDGET = { stations: ['station.terminus.gatewatch'], resources: ['resource.exotic-matter', 'resource.phase-matrix'] };
     expect(stations.filter((s) => !ill.dockBackdrops.has(s))).toEqual([...UNPAINTED_STATIONS, ...AWAITING_BUDGET.stations]);
-    expect([...content.resources.keys()].filter((r) => !ill.items.has(r))).toEqual([...UNPAINTED_GOODS, ...AWAITING_BUDGET.resources]);
+    // M8-SIDE-EARLY-1: the early side quests' cargo (Agnes Tull's lifepod, Vess's bell crates) shows its plain icon, as
+    // the Lantern Row lifepod does; no painted item is planned for either (plan §3.1, §3.6).
+    const QUEST_CARGO = ['resource.miner-pod', 'resource.bell-crate'];
+    expect([...content.resources.keys()].filter((r) => !ill.items.has(r))).toEqual([...UNPAINTED_GOODS, ...AWAITING_BUDGET.resources, ...QUEST_CARGO]);
     const peoples = [...content.species.values()].filter((s) => s.form === 'people' && s.id !== 'species.ship-ai').map((s) => s.id);
     expect(peoples.filter((s) => !ill.plates.has(s))).toEqual([]);
     expect(ill.plates.size).toBe(12);

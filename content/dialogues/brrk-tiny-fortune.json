@@ -1,0 +1,70 @@
+{
+  "id": "dialogue.brrk.tiny-fortune",
+  "start": "offer",
+  "repeat": "again",
+  "entries": [
+    {"flag": "side.tiny-fortune.accepted", "node": "waiting"}
+  ],
+  "nodes": {
+    "offer": {
+      "voice": ["brrk-tiny-fortune.offer", "brrk-tiny-fortune.offer.p2", "brrk-tiny-fortune.offer.p3"],
+      "speaker": "Brrk-of-Seven",
+      "expression": "pleased",
+      "text": "Contractor! Brrk-of-Seven, now also of the fortunes desk. The sandwich press is in for repairs, so I have diversified.\n\nI am selling fortunes. Two hundred credits. Very reasonable, for a fortune.\n\n[TRANSLATOR: CLARIFICATION. A KLYKK FORTUNE IS A STATEMENT OF DEBT. THE UNIVERSE OWES THE BEARER. THIS MODULE IS NOT A PARTY TO THE DEBT.]\nYes! Humans buy fortunes that say nice things. Klykk fortunes say who owes you, and where to collect.",
+      "choices": [
+        {"id": "buy", "text": "Buy a fortune. (200 Cr)", "next": "reading", "effects": [{"type": "pay", "amount": 200}, {"type": "flag", "key": "side.tiny-fortune.accepted"}], "requires": [{"type": "credits", "amount": 200}]},
+        {"id": "how", "text": "How does the universe owe me anything?", "next": "how", "effects": []},
+        {"id": "later", "text": "Not today, Brrk.", "next": null, "effects": []}
+      ]
+    },
+    "how": {
+      "voice": ["brrk-tiny-fortune.how", "brrk-tiny-fortune.how.p2"],
+      "speaker": "Brrk-of-Seven",
+      "expression": "neutral",
+      "text": "Everyone is owed something by the universe. Most people never collect, because they do not know where it keeps the money.\nI know where it keeps the money. I have the shipping logs.\n\nThis is not cheating.\nThis is reading!",
+      "choices": [
+        {"id": "buy", "text": "Fine. Buy a fortune. (200 Cr)", "next": "reading", "effects": [{"type": "pay", "amount": 200}, {"type": "flag", "key": "side.tiny-fortune.accepted"}], "requires": [{"type": "credits", "amount": 200}]},
+        {"id": "later", "text": "Not today.", "next": null, "effects": []}
+      ]
+    },
+    "reading": {
+      "voice": ["brrk-tiny-fortune.reading", "brrk-tiny-fortune.reading.p2"],
+      "speaker": "Brrk-of-Seven",
+      "expression": "pleased",
+      "text": "Klik! Your fortune.\n[TRANSLATOR: THE BEARER IS OWED ONE (1) DEBT BY THE UNIVERSE, PAYABLE IN FERRITE. COLLECTION ROUTE ATTACHED. THIS MODULE TRANSLATED IT FLAWLESSLY.]\n\nThe universe is sending the signal through three old survey nodes in the Shale Belt. Follow it, node by node, and the debt is at the end.\nBring a laser. The universe does not deliver.",
+      "choices": [
+        {"id": "go", "text": "Node by node. Got it.", "next": null, "effects": []},
+        {"id": "rack", "text": "Do I get anything else?", "next": "rack", "effects": []}
+      ]
+    },
+    "rack": {
+      "voice": "brrk-tiny-fortune.rack",
+      "speaker": "Brrk-of-Seven",
+      "expression": "pleased",
+      "text": "A [[CARGO RACK MK II]], to your locker, when the fortune is collected.\nIt is not part of the fortune. It is so you can carry the fortune.\nThe universe is generous. It is not practical.",
+      "choices": [
+        {"id": "go", "text": "Generous, not practical. Noted.", "next": null, "effects": []}
+      ]
+    },
+    "again": {
+      "voice": "brrk-tiny-fortune.again",
+      "speaker": "Brrk-of-Seven",
+      "expression": "neutral",
+      "text": "Contractor! The fortunes desk is still open. Two hundred credits: one debt from the universe, collection route included.",
+      "choices": [
+        {"id": "buy", "text": "Buy a fortune. (200 Cr)", "next": "reading", "effects": [{"type": "pay", "amount": 200}, {"type": "flag", "key": "side.tiny-fortune.accepted"}], "requires": [{"type": "credits", "amount": 200}]},
+        {"id": "how", "text": "How does the universe owe me anything?", "next": "how", "effects": []},
+        {"id": "later", "text": "Not today.", "next": null, "effects": []}
+      ]
+    },
+    "waiting": {
+      "voice": "brrk-tiny-fortune.waiting",
+      "speaker": "Brrk-of-Seven",
+      "expression": "suspicious",
+      "text": "You have not collected yet? Klik. Three survey nodes in the Shale Belt, then the ferrite.\nThe universe is patient. I am less patient. I told Ivo about your fortune, and now he wants to know how it ends.",
+      "choices": [
+        {"id": "go", "text": "It ends with ferrite.", "next": null, "effects": []}
+      ]
+    }
+  }
+}

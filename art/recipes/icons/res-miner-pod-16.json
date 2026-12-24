@@ -1,0 +1,92 @@
+{
+  "id": "icon.res.miner-pod.16",
+  "assetVersion": 1,
+  "kind": "icon",
+  "approval": "candidate",
+  "description": "Goods icon 16x16, miner-pod: Agnes Tull's lifepod, quest cargo: a steel Union capsule with an ochre band, a teal porthole and its amber lantern lit (M8-SIDE-EARLY-1); candidate, hand-authored indexed template from the lantern pod's.",
+  "forward": "north",
+  "size": [
+    16,
+    16
+  ],
+  "pivot": [
+    8,
+    8
+  ],
+  "mirror": false,
+  "outline": {
+    "ramp": "space-navy",
+    "tone": 0
+  },
+  "legend": {
+    "A": {
+      "ramp": "steel",
+      "tone": 4,
+      "shade": "flat"
+    },
+    "B": {
+      "ramp": "steel",
+      "tone": 3,
+      "shade": "flat"
+    },
+    "C": {
+      "ramp": "steel",
+      "tone": 2,
+      "shade": "flat"
+    },
+    "D": {
+      "ramp": "steel",
+      "tone": 1,
+      "shade": "flat"
+    },
+    "O": {
+      "ramp": "industrial-ochre",
+      "tone": 4,
+      "shade": "flat"
+    },
+    "P": {
+      "ramp": "industrial-ochre",
+      "tone": 2,
+      "shade": "flat"
+    },
+    "Y": {
+      "ramp": "industrial-ochre",
+      "tone": 4,
+      "shade": "flat"
+    },
+    "T": {
+      "ramp": "coolant-teal",
+      "tone": 4,
+      "shade": "flat"
+    },
+    "U": {
+      "ramp": "coolant-teal",
+      "tone": 2,
+      "shade": "flat"
+    },
+    "G": {
+      "ramp": "space-navy",
+      "tone": 2,
+      "shade": "flat"
+    }
+  },
+  "rows": [
+    "................",
+    ".......YO.......",
+    ".......OP.......",
+    ".......G........",
+    "......ABB.......",
+    ".....ABBBC......",
+    ".....ABTBC......",
+    ".....ATUTC......",
+    ".....ABTBC......",
+    ".....OOOPP......",
+    ".....ABBBC......",
+    ".....BBBCC......",
+    "......CCD.......",
+    "......GGG.......",
+    "................",
+    "................"
+  ],
+  "anchors": []
+}

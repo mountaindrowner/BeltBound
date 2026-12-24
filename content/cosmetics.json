@@ -1,6 +1,8 @@
 {
   "note": "M8-ENDGAME E1a: liveries, titles, decals and monuments (docs/design/endgame-side-quests-2026-12.md §4.5; format in src/content/load.ts loadCosmetics; rules in src/domain/cosmetics.ts). livery.standard is every ship's own paint and is always unlocked, listed or not. Empty until tickets A1 and B2 fill it.",
-  "liveries": [],
+  "liveries": [
+    {"id": "livery.registry", "name": "Odd Pair", "unlockedBy": "side.name-on-hull.done", "swaps": {"industrial-ochre": "coolant-teal", "hazard-red": "quor-violet"}}
+  ],
   "titles": [],
   "decals": [],
   "monuments": []
