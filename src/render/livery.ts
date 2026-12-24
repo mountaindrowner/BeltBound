@@ -202,10 +202,16 @@ export function listOf<T>(x: unknown): readonly T[] {
   return [];
 }
 
-/** The content's cosmetics block (content/cosmetics.json, B2), or null before it exists. */
+/**
+ * The content's cosmetics block (content/cosmetics.json, B2), or null before it is filled. E1a ships the file with
+ * empty lists, so an all-empty block counts as not filled yet and the art's own tables stand in until B2 lands.
+ */
 export function contentCosmetics(content: unknown): { liveries: unknown; decals: unknown; monuments: unknown } | null {
   const c = (content as { cosmetics?: { liveries?: unknown; decals?: unknown; monuments?: unknown } } | null)?.cosmetics;
-  return c ? { liveries: c.liveries ?? [], decals: c.decals ?? [], monuments: c.monuments ?? [] } : null;
+  if (!c) return null;
+  const block = { liveries: c.liveries ?? [], decals: c.decals ?? [], monuments: c.monuments ?? [] };
+  const filled = listOf(block.liveries).length + listOf(block.decals).length + listOf(block.monuments).length > 0;
+  return filled ? block : null;
 }
 
 /** A livery's swaps: content's when it has them, else the art's own (LIVERY_SWAPS); {} for an unknown livery. */
