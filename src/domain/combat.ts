@@ -32,6 +32,7 @@ import { addUnits } from './colony.ts';
 import { facing, nestOfGroup, shellUp, sporeHit, stepSpores, takeSpoils, wildKilled, wildMove, NO_SPORES } from './fauna.ts';
 import { falserockHome, falserockKilled, falserockMove } from './falserocks.ts';
 import { agitationPermille, aimedAt, coreGuarded, launchParts, partDown, partOf, partPlace } from './parts.ts';
+import { electiveBlow, electiveEscorts, electiveTaken, electiveWeapon, gunsLocked } from './electives.ts';
 import { sentryDown, sentryOf } from './vaults.ts';
 import { handOverRescues } from './rescue.ts';
 import { bearingInArc, gunsToBear, hardpointOffset, HOSTILE_GUN_BEAT, hostileBears, hostileFacing, hostileHardpoint, hostileTurn, relativeBearing, slotHardpoint } from './arcs.ts';
@@ -168,19 +169,22 @@ export function autoTarget(state: GameState, enemyId: string, events: GameEvent[
 
 /** A boss phase's escorts: launched as the phase opens or a fight resumes in it, topped up to the phase's count. */
 function launchEscorts(content: Content, state: GameState, def: EnemyDef, enemy: EnemyState, phase: BossPhaseDef | null, events: GameEvent[]): GameState {
-  if (phase?.escorts == null) return state;
+  // An elective's tier adds escorts beside its own encounters (M8-ENDGAME E1b, src/domain/electives.ts).
+  const extra = electiveEscorts(content, state, enemy, def, phase?.escorts?.enemy ?? null);
+  const own = phase?.escorts?.count ?? 0;
+  if (own + (extra?.count ?? 0) === 0) return state;
   const group = groupKey('escort', enemy.id);
   const have = state.encounter.wing.filter((e) => e.group === group).length;
   let s = state;
   let launched = 0;
-  for (let i = have; i < phase.escorts.count; i++) {
+  for (let i = have; i < own + (extra?.count ?? 0); i++) {
     // Out of its flanks, alternating sides, behind its heading.
     const side = i % 2 === 0 ? 1 : -1;
     const r = def.collisionRadius + 34 + 12 * Math.floor(i / 2);
     const ax = Math.cos(enemy.heading) * side * r - Math.sin(enemy.heading) * 20;
     const ay = Math.sin(enemy.heading) * side * r + Math.cos(enemy.heading) * 20;
     const before = s;
-    s = launchWing(content, s, phase.escorts.enemy, enemy.x + ax, enemy.y + ay, group, null, events);
+    s = launchWing(content, s, i < own ? phase!.escorts!.enemy : extra!.enemy, enemy.x + ax, enemy.y + ay, group, null, events);
     if (s !== before) launched++;
   }
   if (launched > 0) events.push({ type: 'EscortsLaunched', enemy: enemy.id, def: def.id, count: launched });
@@ -198,8 +202,9 @@ export function playerGunsOn(content: Content, state: Pick<GameState, 'ship'>, s
 }
 
 /** The player's guns may fire at all: not locked out by heat, the weapons subsystem working. Combat, audio and the renderer share it. */
-export function gunsLive(state: Pick<GameState, 'systems' | 'tick'>): boolean {
-  return state.systems.overheatedTick === null && !subsystemDown(state.systems.subsystems, 'weapons', state.tick);
+export function gunsLive(state: Pick<GameState, 'systems' | 'tick'> & { readonly electives?: GameState['electives'] }): boolean {
+  // An elective's escort-only condition keeps them silent while its run is on (M8-ENDGAME E1b, src/domain/electives.ts).
+  return state.systems.overheatedTick === null && !subsystemDown(state.systems.subsystems, 'weapons', state.tick) && !gunsLocked(state);
 }
 
 /** Several guns of one ship with the same cadence ripple instead of firing as one. */
@@ -218,7 +223,9 @@ interface Tally {
  * shields, armour and resistances (src/domain/damage.ts); hull lost counts toward its next subsystem outage; once its
  * shield is down the hit also works the disable meter by the gun's rating. `ceaseFire` once it is disabled.
  */
-function strikeHostile(content: Content, def: EnemyDef, enemy: EnemyState, base: number, weapon: Pick<WeaponDef, 'type' | 'hullPermille' | 'shieldPermille' | 'disablePermille'>, tick: number, disabledAtStart: boolean, tally: Tally, events: GameEvent[], from: { readonly x: number; readonly y: number } | null = null, guarded = false): { enemy: EnemyState; ceaseFire: boolean } {
+function strikeHostile(content: Content, def: EnemyDef, enemy: EnemyState, base: number, weapon: Pick<WeaponDef, 'type' | 'hullPermille' | 'shieldPermille' | 'disablePermille'>, tick: number, disabledAtStart: boolean, tally: Tally, events: GameEvent[], from: { readonly x: number; readonly y: number } | null = null, guarded = false, state: GameState | null = null): { enemy: EnemyState; ceaseFire: boolean } {
+  // An elective's tier makes its own hostiles tougher (M8-ENDGAME E1b): they take its share of every hit.
+  if (state !== null) base = electiveTaken(content, state, enemy, base);
   const rules = content.combat;
   let e = enemy;
   const shell = def.wildlife?.shell ?? null;
@@ -345,7 +352,7 @@ function escortVolley(content: Content, state: GameState, def: EnemyDef, enemy: 
       if (Math.hypot(ship.x - e.x, ship.y - e.y) > gun.range + def.collisionRadius) continue;
       // Its guns fire only inside their mount's arcs (M6-FIX-02); the ship turns to bring them to bear (stepEscort).
       if (!bearingInArc(content.combat, gun.mount.kind, relativeBearing(ship.heading, ship.x, ship.y, e.x, e.y))) continue;
-      e = strikeHostile(content, def, e, base, weapon, state.tick, disabledAtStart, tally, events, ship, false).enemy;
+      e = strikeHostile(content, def, e, base, weapon, state.tick, disabledAtStart, tally, events, ship, false, state).enemy;
       struck = true;
     }
   }
@@ -574,7 +581,7 @@ function turretVolley(content: Content, state: GameState, def: EnemyDef, enemy: 
       struck = true;
       continue;
     }
-    const hit = applyHit(shot.weapon, e, 1000, enemyDefences(content, def));
+    const hit = applyHit(shot.weapon, e, electiveTaken(content, state, e, 1000), enemyDefences(content, def));
     struck = true;
     e = { ...e, shield: hit.shield, hull: hit.hull, lastHitTick: state.tick };
   }
@@ -689,7 +696,7 @@ function spellStrike(content: Content): SpellStrike {
     if (enemy === null) return state;
     const def = content.enemies.get(enemy.def)!;
     const tally: Tally = { shield: 0, hull: 0, deflected: 0, type: profile.type };
-    const r = strikeHostile(content, def, { ...enemy, lastHitTick: state.tick, provokedTick: state.tick }, base, profile, state.tick, isDisabled(enemy, state.tick), tally, events, from, coreGuarded(def, state, enemy));
+    const r = strikeHostile(content, def, { ...enemy, lastHitTick: state.tick, provokedTick: state.tick }, base, profile, state.tick, isDisabled(enemy, state.tick), tally, events, from, coreGuarded(def, state, enemy), state);
     events.push({ type: 'HostileHit', enemy: enemy.id, shield: tally.shield, hull: tally.hull, deflected: tally.deflected, damageType: profile.type, spell: true });
     let s: GameState = state.encounter.enemy?.id === enemy.id ? { ...state, encounter: { ...state.encounter, enemy: r.enemy } } : { ...state, encounter: { ...state.encounter, wing: state.encounter.wing.map((w) => (w.id === enemy.id ? r.enemy : w)) } };
     if (r.ceaseFire && s.target === enemy.id) s = { ...s, combat: { ...s.combat, firing: false } };
@@ -761,7 +768,7 @@ function stepMissiles(content: Content, state: GameState, stats: ShipStats, even
     }
     const def = content.enemies.get(enemy.def)!;
     const tally: Tally = { shield: 0, hull: 0, deflected: 0, type: m.type };
-    const r = strikeHostile(content, def, { ...enemy, lastHitTick: s.tick, provokedTick: s.tick }, m.damage, m, s.tick, isDisabled(enemy, s.tick), tally, events, { x: m.x, y: m.y }, coreGuarded(def, s, enemy));
+    const r = strikeHostile(content, def, { ...enemy, lastHitTick: s.tick, provokedTick: s.tick }, m.damage, m, s.tick, isDisabled(enemy, s.tick), tally, events, { x: m.x, y: m.y }, coreGuarded(def, s, enemy), s);
     events.push({ type: 'MissileHit', missile: m.id, target: enemy.id, shield: tally.shield, hull: tally.hull, x: tx, y: ty });
     events.push({ type: 'HostileHit', enemy: enemy.id, shield: tally.shield, hull: tally.hull, deflected: tally.deflected, damageType: m.type });
     struck.add(enemy.id);
@@ -825,7 +832,7 @@ function stepShots(content: Content, state: GameState, stats: ShipStats, events:
     hits.set(enemy.id, hit);
     events.push({ type: 'ShotLanded', shooter: shot.from, target: enemy.id, gun: shot.gun, tick: shot.firedTick });
     const dealt = hit.tally.shield + hit.tally.hull;
-    const r = strikeHostile(content, def, { ...enemy, lastHitTick: tick, provokedTick: tick }, shot.damage, shot, tick, isDisabled(enemy, tick), hit.tally, events, { x: shot.x, y: shot.y }, coreGuarded(def, s, enemy));
+    const r = strikeHostile(content, def, { ...enemy, lastHitTick: tick, provokedTick: tick }, shot.damage, shot, tick, isDisabled(enemy, tick), hit.tally, events, { x: shot.x, y: shot.y }, coreGuarded(def, s, enemy), s);
     if (shot.from === 'player' && shot.gun >= 0 && shot.gun < hit.byGun.length) hit.byGun[shot.gun] = hit.byGun[shot.gun]! + hit.tally.shield + hit.tally.hull - dealt;
     struck.add(enemy.id);
     s = s.encounter.enemy?.id === enemy.id ? { ...s, encounter: { ...s.encounter, enemy: r.enemy } } : { ...s, encounter: { ...s.encounter, wing: s.encounter.wing.map((w) => (w.id === enemy.id ? r.enemy : w)) } };
@@ -1027,7 +1034,8 @@ export function stepCombat(content: Content, state: GameState, events: GameEvent
     // Beacons still standing in its arena make it more dangerous (src/domain/parts.ts).
     const agitation = agitationPermille(content, s, def, enemy);
     const phaseWeapon = enemyWeapon(def, enemy);
-    const weaponNow = agitation === 1000 ? phaseWeapon : { ...phaseWeapon, dps: Math.max(1, Math.round((phaseWeapon.dps * agitation) / 1000)) };
+    // An elective's tier makes its own hostiles hit harder (M8-ENDGAME E1b, src/domain/electives.ts).
+    const weaponNow = electiveWeapon(content, s, enemy, agitation === 1000 ? phaseWeapon : { ...phaseWeapon, dps: Math.max(1, Math.round((phaseWeapon.dps * agitation) / 1000)) });
     const speedNow = hostileSpeed(content, def, enemy, s.tick);
     const rhythm = enemyRhythm(def, enemy);
     const phaseNow = bossPhase(def, enemy);
@@ -1135,13 +1143,13 @@ export function stepCombat(content: Content, state: GameState, events: GameEvent
         if (evading(s)) events.push({ type: 'PhaseEvaded' });
         else {
           // A rock held in the jaws takes a ram from ahead whole (M7-WORLDBREAKER-02, src/domain/cradle.ts).
-          const shielded = chipHeld(content, s, systems, { x: enemy.x, y: enemy.y }, Math.floor((ram.damage * agitation) / 1000), events);
+          const shielded = chipHeld(content, s, systems, { x: enemy.x, y: enemy.y }, electiveBlow(content, s, enemy, Math.floor((ram.damage * agitation) / 1000)), events);
           if (shielded !== null) {
             systems = shielded;
             events.push({ type: 'RamHit', enemy: enemy.id });
           } else {
             const cover = shieldCover(content, s, s.ship.x, s.ship.y);
-            const blow = applyBlow(Math.floor((Math.floor((ram.damage * agitation) / 1000) * (1000 - (cover?.reductionPermille ?? 0))) / 1000), combat, playerDefences(content, stats, systems));
+            const blow = applyBlow(Math.floor((electiveBlow(content, s, enemy, Math.floor((ram.damage * agitation) / 1000)) * (1000 - (cover?.reductionPermille ?? 0))) / 1000), combat, playerDefences(content, stats, systems));
             combat = { ...combat, shield: blow.shield, hull: blow.hull, lastHitTick: s.tick };
             events.push({ type: 'ShipHit', shield: blow.toShield, hull: blow.toHull }, { type: 'RamHit', enemy: enemy.id });
           }
@@ -1287,7 +1295,7 @@ function stepWing(content: Content, sector: SectorDef, stats: ShipStats, state: 
     const ux = dx / dist;
     const uy = dy / dist;
     const disabled = isDisabled(enemy, s.tick);
-    const weapon = def.weapon;
+    const weapon = electiveWeapon(content, s, enemy, def.weapon);
     const rhythm = enemyRhythm(undefined, enemy);
     const speed = hostileSpeed(content, def, enemy, s.tick);
     // Going for you, it will not follow into a station's guns; going for a freighter or a structure, it does not care where you are.

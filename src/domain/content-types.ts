@@ -1,4 +1,6 @@
 /** Read-only content definitions. Parsed and validated in src/content; the domain only sees these types. */
+import type { ElectiveCondition } from './state.ts';
+
 export type HullClass = 'S' | 'M' | 'H' | 'C';
 
 export interface ResourceDef {
@@ -2205,6 +2207,93 @@ export interface Content {
   readonly specialists: ReadonlyMap<string, SpecialistDef>;
   /** Liveries, titles, decals and monuments (content/cosmetics.json; src/domain/cosmetics.ts). */
   readonly cosmetics: CosmeticsDef;
+  /** Elective events by id (M8-ENDGAME E1b, content/electives.json; src/domain/electives.ts; empty until B2 fills it). */
+  readonly electives: ReadonlyMap<string, ElectiveDef>;
+  /** The tier table, the first-clear bonus and the condition bonuses every elective shares (content/electives.json). */
+  readonly electiveRules: ElectiveRulesDef;
+}
+
+// ---------- M8-ENDGAME E1b (docs/design/endgame-side-quests-2026-12.md §4.3, §9 "Code contracts") ----------
+
+/** What an elective is, for the board, the conditions it offers and the mastery goals (`tierWin` reads `battle`). */
+export type ElectiveTag = 'battle' | 'haul' | 'defence' | 'escort' | 'run' | 'rescue' | 'pacifist-ok';
+
+/** A choice made at the board before the run (which claim, which flagship): its effects apply as their stage begins. */
+export interface ElectiveOptionDef {
+  readonly id: string;
+  readonly label: string;
+  /** The claim the option needs staked (null: none). */
+  readonly requires: { readonly site: string | null };
+  /** By stage id: effects applied when that stage begins (stage 0's at the start, after the elective's own start effects). */
+  readonly effects: Readonly<Record<string, readonly Effect[]>>;
+}
+
+/**
+ * The set-piece ids an elective owns (§8.1): the only hostiles tier scaling touches and the only outcome flags a new run
+ * clears. The loader refuses a piece any mission, dialogue or expedition uses.
+ */
+export interface ElectivePiecesDef {
+  readonly encounters: readonly string[];
+  readonly convoys: readonly string[];
+  readonly defences: readonly string[];
+  readonly runs: readonly string[];
+  readonly vaults: readonly string[];
+  readonly landmarks: readonly string[];
+}
+
+/**
+ * A replayable challenge picked at a board (src/domain/electives.ts). It runs its stages with the mission machinery
+ * against its own progress (`GameState.electives.active`), never touching story flags.
+ */
+export interface ElectiveDef {
+  readonly id: string;
+  readonly name: string;
+  readonly summary: string;
+  /** Stations whose Charter tab lists it (Dock Nine lists every elective as well). */
+  readonly boards: readonly string[];
+  /** Where it happens: the pacifist condition, escort-only's locked guns and the run's raids are judged here. */
+  readonly sectors: readonly string[];
+  readonly tags: readonly ElectiveTag[];
+  /** Flags that must be set (every elective needs `charter.endgame`) and claims that must be staked. */
+  readonly requires: { readonly flags: readonly string[]; readonly claims: number };
+  readonly minutes: readonly [number, number];
+  /** Its length's share of the tier's credits (800 to 1,200). */
+  readonly payPermille: number;
+  /** A recommended fit per tier (index 0 = tier 1): hull class and sustained damage per second. */
+  readonly recommended: readonly { readonly hullClass: HullClass; readonly dps: number }[];
+  readonly options: readonly ElectiveOptionDef[];
+  /** The allied wing that joins at the start under the escort-only condition (null: escort-only is not offered). */
+  readonly wing: string | null;
+  /** The enemy sent as a tier's extra escorts beside an armed encounter (null: the boss phase's own escorts, else the encounter's enemy when it is no boss). */
+  readonly escort: string | null;
+  /** Applied at the start of every run, before the option's stage-0 effects (arms the first piece). */
+  readonly startEffects: readonly Effect[];
+  readonly pieces: ElectivePiecesDef;
+  readonly stages: readonly MissionStageDef[];
+}
+
+/** One tier's danger and pay (§4.3 table). */
+export interface ElectiveTierDef {
+  /** Enemy hull: hostiles of the run take damage at 1000/hullPermille. */
+  readonly hullPermille: number;
+  readonly damagePermille: number;
+  /** Extra escorts per armed encounter and extra enemies per wave. */
+  readonly escorts: number;
+  /** Haul targets (sell, buy, mine, produce, carry, trade, delivery objectives), rounded up. */
+  readonly haulPermille: number;
+  readonly credits: number;
+  readonly goods: Readonly<Record<string, number>>;
+}
+
+export interface ElectiveRulesDef {
+  /** Tiers 1 to 5 (index 0 = tier 1). */
+  readonly tiers: readonly ElectiveTierDef[];
+  /** The first clear of each tier of each elective pays its credits times this, once (1,500). */
+  readonly firstClearPermille: number;
+  /** Each condition's bonus on the credits, permille (max-threat 0: the tier's own pay). */
+  readonly conditions: Readonly<Record<ElectiveCondition, number>>;
+  /** Low-cost: credits spent during the run stay at or under this many times the tier. */
+  readonly lowCostPerTier: number;
 }
 
 // ---------- M8-ENDGAME E1a (docs/design/endgame-side-quests-2026-12.md §4.4, §4.5, §9 "Code contracts") ----------

@@ -269,7 +269,7 @@ function prerequisitesMet(state: GameState, def: MissionDef): boolean {
   return def.requires.missions.every((m) => missionDone(state, m)) && def.requires.flags.every((f) => state.flags[f] === true);
 }
 
-const freshProgress = (tick: number): MissionProgress => ({ stage: 0, counts: {}, done: [], missed: [], startedTick: tick });
+export const freshProgress = (tick: number): MissionProgress => ({ stage: 0, counts: {}, done: [], missed: [], startedTick: tick });
 
 /** Start a mission if it is neither running nor done and its prerequisites are met. Primary missions take a free pin. */
 export function startMission(content: Content, state: GameState, id: string, events: GameEvent[]): GameState {
@@ -504,6 +504,11 @@ export function nextObjective(content: Content, state: GameState, id: string): O
   if (!def || !progress) return null;
   const stage = def.stages[progress.stage];
   if (!stage) return null;
+  return nextObjectiveOf(content, state, stage, progress);
+}
+
+/** The same for any stage and progress (an elective's run, M8-ENDGAME E1b). */
+export function nextObjectiveOf(content: Content, state: GameState, stage: MissionStageDef, progress: MissionProgress): ObjectiveDef | null {
   const open = (o: ObjectiveDef): boolean => !objectiveStatus(content, state, progress, o).done;
   const shared = stage.objectives.find((o) => o.route === null && !o.optional && open(o));
   if (shared) return shared;
@@ -532,29 +537,12 @@ export function stepMissions(content: Content, state: GameState, events: GameEve
     const progress = s.missions.active[id]!;
     const stage = def.stages[progress.stage]!;
     // A pacifist stage (M8-ENDGAME E1a): a hostile destroyed in its sectors while it is current starts it over.
-    if (stage.forbid === 'kills' && killed && inStageSectors(content, s, stage)) {
+    if (pacifistReset(content, s, stage, killed)) {
       s = withProgress(s, id, { ...progress, counts: {}, done: [] });
       events.push({ type: 'StageReset', mission: id, stage: stage.id });
       continue;
     }
-    let counts = progress.counts;
-    for (const objective of stage.objectives) {
-      if (objective.kind === 'trade') {
-        counts = countTrade(counts, objective.id, objective, stepEvents);
-        continue;
-      }
-      if (objective.kind === 'scanOrganism' && objective.distinct) {
-        // One count per species: `<id>.<def>` marks the species already counted in this stage.
-        for (const e of stepEvents) {
-          if (e.type !== 'OrganismScanned' || counts[`${objective.id}.${e.def}`]) continue;
-          counts = { ...counts, [`${objective.id}.${e.def}`]: 1, [objective.id]: (counts[objective.id] ?? 0) + 1 };
-        }
-        continue;
-      }
-      let add = 0;
-      for (const e of stepEvents) add += countOf(content, objective, e);
-      if (add > 0) counts = { ...counts, [objective.id]: (counts[objective.id] ?? 0) + add };
-    }
+    const counts = countStage(content, stage, progress.counts, stepEvents);
     if (counts !== progress.counts) s = withProgress(s, id, { ...progress, counts });
   }
 
@@ -565,6 +553,38 @@ export function stepMissions(content: Content, state: GameState, events: GameEve
     if (s === before) break;
   }
   return s;
+}
+
+/**
+ * A step's events counted into a stage's counts (counted objectives, a trade's books, distinct species). Shared by
+ * missions and electives (M8-ENDGAME E1b: an elective counts into its own progress). Returns `counts` itself when
+ * nothing counted.
+ */
+export function countStage(content: Content, stage: MissionStageDef, counts0: Readonly<Record<string, number>>, stepEvents: readonly GameEvent[]): Readonly<Record<string, number>> {
+  let counts = counts0;
+  for (const objective of stage.objectives) {
+    if (objective.kind === 'trade') {
+      counts = countTrade(counts, objective.id, objective, stepEvents);
+      continue;
+    }
+    if (objective.kind === 'scanOrganism' && objective.distinct) {
+      // One count per species: `<id>.<def>` marks the species already counted in this stage.
+      for (const e of stepEvents) {
+        if (e.type !== 'OrganismScanned' || counts[`${objective.id}.${e.def}`]) continue;
+        counts = { ...counts, [`${objective.id}.${e.def}`]: 1, [objective.id]: (counts[objective.id] ?? 0) + 1 };
+      }
+      continue;
+    }
+    let add = 0;
+    for (const e of stepEvents) add += countOf(content, objective, e);
+    if (add > 0) counts = { ...counts, [objective.id]: (counts[objective.id] ?? 0) + add };
+  }
+  return counts;
+}
+
+/** A pacifist stage (M8-ENDGAME E1a) starts over: `killed` a hostile this step while the player is in its sectors. */
+export function pacifistReset(content: Content, state: GameState, stage: MissionStageDef, killed: boolean): boolean {
+  return stage.forbid === 'kills' && killed && inStageSectors(content, state, stage);
 }
 
 /** The sectors a stage happens in: its `reach` objectives' sectors and the sectors of the contacts its `flag` objectives name. */
@@ -593,10 +613,20 @@ function withProgress(state: GameState, id: string, progress: MissionProgress): 
   return { ...state, missions: { ...state.missions, active: { ...state.missions.active, [id]: progress } } };
 }
 
-function advanceMission(content: Content, state: GameState, id: string, events: GameEvent[]): GameState {
-  const def = content.missions.get(id)!;
-  let progress = state.missions.active[id]!;
-  const stage = def.stages[progress.stage]!;
+/**
+ * A stage judged (shared by missions and electives, M8-ENDGAME E1b): a convoy it still needs re-forms; objectives met
+ * now latch (`ObjectiveCompleted` under `owner`, written back through `put`); and, when its shared objectives and one
+ * route's are done, `done` says which route (null: none) and the optional objectives missed. Carried goods count as
+ * done at that moment.
+ */
+export interface StageJudgement {
+  readonly state: GameState;
+  readonly progress: MissionProgress;
+  readonly done: { readonly route: string | null; readonly missed: readonly string[] } | null;
+}
+
+export function judgeStage(content: Content, state: GameState, owner: string, stage: MissionStageDef, progress0: MissionProgress, put: (s: GameState, p: MissionProgress) => GameState, events: GameEvent[]): StageJudgement {
+  let progress = progress0;
   let s = state;
   // A convoy this stage still needs that was lost, or arrived short of the freighters it asks for, forms again.
   for (const o of stage.objectives) {
@@ -613,29 +643,44 @@ function advanceMission(content: Content, state: GameState, id: string, events: 
   }
   if (newlyDone.length > 0) {
     progress = { ...progress, done: [...progress.done, ...newlyDone] };
-    s = withProgress(s, id, progress);
-    for (const o of newlyDone) events.push({ type: 'ObjectiveCompleted', mission: id, objective: o });
+    s = put(s, progress);
+    for (const o of newlyDone) events.push({ type: 'ObjectiveCompleted', mission: owner, objective: o });
   }
   // Shared objectives must all be done and, when the stage has routes, every required objective of one of them.
   const shared = stage.objectives.filter((o) => o.route === null && !o.optional);
-  if (!shared.every((o) => objectiveStatus(content, s, progress, o).done)) return s;
+  if (!shared.every((o) => objectiveStatus(content, s, progress, o).done)) return { state: s, progress, done: null };
   const lead = leadingRoute(content, s, progress, stage);
-  if (lead !== null && !lead.complete) return s;
+  if (lead !== null && !lead.complete) return { state: s, progress, done: null };
   const taken = lead?.id ?? null;
   const inPlay = (o: ObjectiveDef): boolean => o.route === null || o.route === taken;
 
   // Stage complete: carried goods count as done at this moment; optional leftovers are missed (routes not taken are simply dropped).
-  for (const o of stage.objectives) if (inPlay(o) && !o.optional && o.kind === 'carry') events.push({ type: 'ObjectiveCompleted', mission: id, objective: o.id });
+  for (const o of stage.objectives) if (inPlay(o) && !o.optional && o.kind === 'carry') events.push({ type: 'ObjectiveCompleted', mission: owner, objective: o.id });
   const missed = stage.objectives.filter((o) => inPlay(o) && o.optional && !objectiveStatus(content, s, progress, o).done).map((o) => o.id);
-  if (taken !== null) {
-    events.push({ type: 'MissionRouteTaken', mission: id, stage: stage.id, route: taken });
-    s = applyEffects(content, s, stage.routes.find((r) => r.id === taken)!.effects, events);
+  return { state: s, progress, done: { route: taken, missed } };
+}
+
+/** A judged stage completes: its route's effects, then its own (shared by missions and electives). */
+export function completeStage(content: Content, state: GameState, owner: string, stage: MissionStageDef, route: string | null, events: GameEvent[]): GameState {
+  let s = state;
+  if (route !== null) {
+    events.push({ type: 'MissionRouteTaken', mission: owner, stage: stage.id, route });
+    s = applyEffects(content, s, stage.routes.find((r) => r.id === route)!.effects, events);
   }
-  events.push({ type: 'MissionStageCompleted', mission: id, stage: stage.id });
-  s = applyEffects(content, s, stage.effects, events);
+  events.push({ type: 'MissionStageCompleted', mission: owner, stage: stage.id });
+  return applyEffects(content, s, stage.effects, events);
+}
+
+function advanceMission(content: Content, state: GameState, id: string, events: GameEvent[]): GameState {
+  const def = content.missions.get(id)!;
+  const stage = def.stages[state.missions.active[id]!.stage]!;
+  const judged = judgeStage(content, state, id, stage, state.missions.active[id]!, (s, p) => withProgress(s, id, p), events);
+  if (judged.done === null) return judged.state;
+  const progress = judged.progress;
+  let s = completeStage(content, judged.state, id, stage, judged.done.route, events);
   const nextStage = progress.stage + 1;
   if (nextStage < def.stages.length) {
-    return withProgress(s, id, { ...freshProgress(progress.startedTick), stage: nextStage, missed: [...progress.missed, ...missed] });
+    return withProgress(s, id, { ...freshProgress(progress.startedTick), stage: nextStage, missed: [...progress.missed, ...judged.done.missed] });
   }
 
   // Mission complete: rewards once, by id.

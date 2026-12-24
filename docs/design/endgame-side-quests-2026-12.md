@@ -885,6 +885,42 @@ every command and world tick. For U1/U2: read progress with `partStatus(content,
 - **Party lights:** Dock Nine's kit lamps with `when: side.homecoming.party`, `unless: side.homecoming.done` (`PARTY_MARK`, `PARTY_OVER` in `src/render/station-life.ts`); B1 sets and clears the flags.
 - **QA preview:** `?e2e=1&livery=<id>&decal=<id>` shows a livery and a decal without a save (render only), for captures until schema 39.
 
+**As built (E1b, 2026-12-24; details in DECISIONS "M8-ENDGAME E1b"):** the elective runtime is `src/domain/electives.ts`.
+For U2 (stable contract; wrap these in `src/application/charter-views.ts`, never re-derive a rule):
+- Commands: `StartElective { id, elective, tier, option: string | null, conditions: ElectiveCondition[] }` (docked at one
+  of the elective's `boards` or at Dock Nine) and `AbandonElective { id }` (anywhere). Refusals: `elective-locked`
+  (unknown, not at a board, flags or claims), `elective-busy`, `elective-tier`, `elective-option`, `elective-condition`,
+  and new `elective-none` (abandon with no run); under a run, `fit-locked` (`BuyModule`, `Install`, `Uninstall`,
+  `OpenExtraSpot`, `SwitchShip`) and `guns-locked` (`SetFiring` to start firing, `LaunchMissiles`, `StartCharge`,
+  `ReleaseCharge`). Each refusal's detail is a plain sentence (`FIT_LOCKED_TEXT`, `GUNS_LOCKED_TEXT`; W1's words can
+  replace them).
+- Board: `boardElectives(content, state, station)` (Dock Nine lists all whose flags are set);
+  `conditionsOffered(def)`; `electiveQuote(content, state, elective, tier, option, conditions)` returns
+  `{ credits, goods, firstClear, bonusPermille, elective, tier, tierRow, recommended, minutes, offered, blocker }` or
+  null for an unknown elective or a tier outside 1-5; `blocker` is `{ code, text }` or null, the same check the
+  command makes (`electiveBlocker`); `credits` is exactly what a win with every chosen condition kept pays now.
+- Run HUD: `electiveRunView(content, state)` returns `{ def, run, stage, next, kept, broken, spendLimit, pay }` or null
+  (`stage` is the current stage with haul targets scaled, `next` the objective to show, `spendLimit` the low-cost
+  allowance or null, `pay` what a win pays now). `activeElective`, `fitLocked(state)`, `gunsLocked(state)` for buttons.
+- Events: `ElectiveStarted`, `ElectiveConditionBroken` (once per condition), `ElectiveCompleted` (credits include goods
+  paid at reference price when storage and hold were full), `ElectiveEnded { reason: 'abandoned' | 'defeated' }`; a
+  run's objectives, routes and stages say `ObjectiveCompleted`, `MissionRouteTaken`, `MissionStageCompleted` and
+  `StageReset` with the elective's id in `mission` (event news already tells "Done: ..." for them).
+
+For B2 (`content/electives.json`): the file is `{ note?, tiers: [5 × { hullPermille 1000-4000, damagePermille
+1000-4000, escorts 0-3, haulPermille 1000-5000, credits, goods: Record<resource, 1-100> }], firstClearPermille
+1000-3000, conditions: { max-threat, fixed-loadout, escort-only, pacifist, low-cost }: permille 0-1000,
+lowCostPerTier, electives: [] (≤ 16) }`. Each elective is §9's row plus `escort: id('enemy') | null` (the enemy the
+tier's extra escorts fly; default the phase's escorts, else the encounter's own enemy when it is no boss) and
+`startEffects: Effect[]` (what arms its pieces at the start); an option's `effects[stageId]` apply when that stage
+begins (stage 0's at the start). The loader refuses: no `charter.endgame` in `requires.flags`; a board that is not a
+station; a lead stage; a single option; option effects for an unknown stage; effects other than flag, encounter,
+standDown, convoy, defence, evasion, vault, wing (its own), raid, transmission; a flag effect outside
+`<elective id>.*`; any piece an effect or objective names that is not in `pieces`; any piece a mission, dialogue or
+expedition uses (make an elective's own copies of encounters, convoys, defences, runs and vaults with their own ids);
+a landmark that is a mastery relic site; a boss as `escort`. Objectives may read any flag. A `raid` effect's raiders
+are scaled while they are in the elective's sectors.
+
 ---
 
 ## 10. Tickets

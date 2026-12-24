@@ -14,7 +14,7 @@ import type { ClaimSiteDef, Content, LandmarkDef, SectorDef, StationDef } from '
 import { droneBuyBlocker } from './drones.ts';
 import { arrivalAt, enterSector, gateOpen, laneFuel, presentLandmarks, visibleContacts } from './world.ts';
 import { applyEffects, choiceBlocker, openingNode, stepMissions } from './missions.ts';
-import { cargoUsed, fail, isQuantity, NO_PILOT_FIRE, NO_VOLLEY, STANDARD_LIVERY, type VolleySide, type ColonyState, type DroneTask, type FleetOrder, MAX_CREDITS, ok, type GameEvent, type GameState, type Result, type StoredShip, type TradeOrder } from './state.ts';
+import { cargoUsed, type ElectiveCondition, fail, isQuantity, NO_PILOT_FIRE, NO_VOLLEY, STANDARD_LIVERY, type VolleySide, type ColonyState, type DroneTask, type FleetOrder, MAX_CREDITS, ok, type GameEvent, type GameState, type Result, type StoredShip, type TradeOrder } from './state.ts';
 import { discounted, specialistPermille } from './specialists.ts';
 import { evaluateFit, shipStats, slotBlocker } from './stats.ts';
 import { openSpotQuote, shipHull, slotTakes, sortedSpots, spotRefund, spotShipById } from './extra-spots.ts';
@@ -33,6 +33,7 @@ import { dismissBlocker, dismissEscort, hireBlocker, hireEscort, launchBlocker, 
 import { buildQuote, cancelJob, inYard, moduleQuote, queueJob, restoreHeadStart, restoreQuote } from './shipyard.ts';
 import { setDecal, setLivery, setTitle } from './cosmetics.ts';
 import { stepMastery } from './mastery.ts';
+import { abandonElective, FIT_LOCKED_TEXT, fitLocked, GUNS_LOCKED_TEXT, gunsLocked, startElective, stepElective } from './electives.ts';
 import { lureBlocker, lureOf } from './lure.ts';
 import { sensorsFouled } from './fauna.ts';
 import { noduleAt } from './parts.ts';
@@ -170,6 +171,13 @@ export type Command =
   /** Wear an unlocked hull decal, or none (M8-ENDGAME E1a). */
   | { readonly id: string; readonly type: 'SetDecal'; readonly decal: string | null }
   /**
+   * Start an elective at the Charter board docked at (M8-ENDGAME E1b, src/domain/electives.ts): a tier 1 to 5, the
+   * option where it has one (else null), and the challenge conditions taken. Refused while another runs.
+   */
+  | { readonly id: string; readonly type: 'StartElective'; readonly elective: string; readonly tier: number; readonly option: string | null; readonly conditions: readonly ElectiveCondition[] }
+  /** End the elective under way, anywhere, with nothing lost (nothing is paid). */
+  | { readonly id: string; readonly type: 'AbandonElective' }
+  /**
    * Rock capture (M7-WORLDBREAKER-02, src/domain/cradle.ts), on a hull with a grip: close the jaws on a whole rock in
    * reach, let the held rock go (lost, in open space), start or stop the jaw cutters grinding it into the hold, and sell
    * it whole at the station docked at (a market command: it carries the quote version it was made against).
@@ -254,13 +262,19 @@ export function applyCommand(content: Content, state: GameState, command: Comman
   };
   const withExpeditions = noteExpeditionEvents(content, committed, events);
   const withMissions = noteWingEvents(content, stepMissions(content, withExpeditions, events), events);
-  const withTutorial = advanceTutorial(content, withMissions, events);
+  // The elective under way (M8-ENDGAME E1b): the credits this command itself spent count toward low-cost.
+  const withElective = stepElective(content, withMissions, events, Math.max(0, state.credits - result.value.state.credits));
+  const withTutorial = advanceTutorial(content, withElective, events);
   // The legacy record and mastery latches (M8-ENDGAME E1a, src/domain/mastery.ts).
   const withMastery = stepMastery(content, state, withTutorial, events, true);
   return ok({ state: withMastery, events, duplicate: false });
 }
 
 type Exec = Result<{ state: GameState; events: GameEvent[] }>;
+/** Refused under an elective's fixed loadout (plan §4.3: fitting, switching ship and buying modules). */
+const FIT_LOCKED_COMMANDS: ReadonlySet<Command['type']> = new Set(['BuyModule', 'Install', 'Uninstall', 'OpenExtraSpot', 'SwitchShip']);
+/** Refused under an elective's escort-only condition (your own guns do not fire); `SetFiring` only when it would start firing. */
+const GUNS_LOCKED_COMMANDS: ReadonlySet<Command['type']> = new Set(['LaunchMissiles', 'StartCharge', 'ReleaseCharge']);
 const done = (state: GameState, ...events: GameEvent[]): Exec => ok({ state, events });
 const setFlag = (state: GameState, key: string): GameState => (state.flags[key] ? state : { ...state, flags: { ...state.flags, [key]: true } });
 
@@ -344,6 +358,10 @@ function execute(content: Content, state: GameState, command: Command): Exec {
   if (state.dialogue !== null && command.type !== 'ResolveChoice') return fail('in-dialogue', 'finish the conversation first');
   // While the autopilot docks or undocks the ship (M7-STATION-PILOT), only skipping it and a few harmless commands go through.
   if (state.docking !== null && !ALLOWED_WHILE_DOCKING.has(command.type)) return fail('docking', state.docking.kind === 'dock' ? 'Docking under way. Tap SKIP to finish it.' : 'Leaving the berth. Tap SKIP to finish it.');
+
+  // Challenge conditions of the elective under way (M8-ENDGAME E1b): a fixed loadout, silent guns.
+  if (FIT_LOCKED_COMMANDS.has(command.type) && fitLocked(state)) return fail('fit-locked', FIT_LOCKED_TEXT);
+  if ((GUNS_LOCKED_COMMANDS.has(command.type) || (command.type === 'SetFiring' && command.firing)) && gunsLocked(state)) return fail('guns-locked', GUNS_LOCKED_TEXT);
 
   switch (command.type) {
     case 'SelectTarget': {
@@ -747,6 +765,19 @@ function execute(content: Content, state: GameState, command: Command): Exec {
       const reserved = Object.fromEntries(quote.lines.map((l) => [l.resource, l.need]));
       const events: GameEvent[] = [];
       return done(queueJob(content, state, reach.colony, command.building, { kind: 'module', plan: plan.id, hull: plan.module, ship: null, reserved, credits: quote.credits, voucher: null }, events), ...events);
+    }
+
+    case 'StartElective': {
+      if (typeof command.elective !== 'string') return fail('bad-command', 'which elective?');
+      const events: GameEvent[] = [];
+      const r = startElective(content, state, command.elective, command.tier, command.option ?? null, command.conditions, events);
+      return 'state' in r ? done(r.state, ...events) : fail(r.code, r.text);
+    }
+
+    case 'AbandonElective': {
+      const events: GameEvent[] = [];
+      const r = abandonElective(content, state, events);
+      return 'state' in r ? done(r.state, ...events) : fail(r.code, r.text);
     }
 
     case 'SetLivery': {
