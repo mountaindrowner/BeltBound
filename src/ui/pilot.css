@@ -403,3 +403,65 @@
 #stage.mirrored .pilot-editor .btns {
   justify-content: flex-start;
 }
+
+/* The Pilot card's title and decal (M8-ENDGAME U1): two buttons under the card, and a picker of 44 px rows. */
+.pilot-card .pilot-title {
+  display: block;
+  font-size: 0.82em;
+  color: var(--ochre-4);
+}
+
+.pilot-look-btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: -2px 0 8px;
+}
+
+.pilot-look-btns button {
+  flex: 1 1 140px;
+  min-height: 44px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.pilot-looks {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 8px;
+  padding: 8px;
+  border: 1px solid var(--navy-3);
+}
+
+.look-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 4px;
+}
+
+.look-choice {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  text-align: left;
+}
+
+.look-choice[aria-checked='true'] {
+  border-color: var(--ochre-3);
+  color: var(--ochre-4);
+}
+
+.look-choice.locked {
+  opacity: 0.7;
+}
+
+.look-name {
+  display: grid;
+  min-width: 0;
+}
+
+.look-name small {
+  font-size: 0.78em;
+}

@@ -23,6 +23,7 @@ import { fitView } from '../render/pixel-math.ts';
 import { VIEW_TUNING, zoomedHeight } from '../render/flight-camera.ts';
 import { DefeatCard } from '../ui/defeat-card.ts';
 import { installFinale } from '../ui/finale.ts';
+import { installExhibition } from '../ui/exhibition.ts';
 import { el } from '../ui/dom.ts';
 import { Hud } from '../ui/hud.ts';
 import { addIconAtlasPage, setIconAtlas, setIconMagic } from '../ui/icons.ts';
@@ -641,6 +642,15 @@ async function boot(): Promise<void> {
     voiceState: (clip) => (audioEngine.speaking === voiceFile(clip) ? 'playing' : audioEngine.voiceOn === voiceFile(clip) ? 'loading' : 'none'),
     onChange: () => input.cancelAll(),
   });
+  // The ship exhibition (M8-ENDGAME U1, src/ui/exhibition.ts): Dock Nine's board when Homecoming completes and from
+  // Journal > Story; it reads the state and changes nothing, and the game waits under it.
+  const exhibition = installExhibition({
+    game,
+    content,
+    spriteSize: (id) => registry.sprites[id]?.size ?? null,
+    reducedMotion: () => reducedMotion,
+    onChange: () => input.cancelAll(),
+  });
   /** When the shield and hull bars last rang for a hit (real ms; M6-FEEL-01). */
   const hitRungAt = { hull: -Infinity, shield: -Infinity };
   const info = new TargetInfo(portraits, () => closeInfo(), (tab, id) => {
@@ -894,6 +904,7 @@ async function boot(): Promise<void> {
     }
     game.logMessages(newsDrafts(told));
     finale.onEvents(events);
+    exhibition.onEvents(events);
     if (panelChange === 'reopen') input.cancelAll();
     if (panelChange !== 'none') panels.sync();
     if (mustSave) save();
@@ -988,7 +999,7 @@ async function boot(): Promise<void> {
   // A phone held upright shows "Rotate your device" over the game (index.html #rotate-hint): the game waits under it
   // rather than flying on unseen (M6-COMBAT-03: no screen leaves you being shot unaware).
   const rotateHint = window.matchMedia('(orientation: portrait) and (max-width: 600px)');
-  const isPaused = (): boolean => menuPaused || infoPaused || defeatPaused || finale.overlay.isOpen || document.hidden || rotateHint.matches || (front?.blocking ?? false);
+  const isPaused = (): boolean => menuPaused || infoPaused || defeatPaused || finale.overlay.isOpen || exhibition.overlay.isOpen || document.hidden || rotateHint.matches || (front?.blocking ?? false);
   /** Once per engagement: the combat-start alert's memory (presentation only, never saved; M6-COMBAT-03). */
   let engagement: EngagementMemory = NO_ENGAGEMENT;
   const pipBark = new PipBark();

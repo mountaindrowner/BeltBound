@@ -1,0 +1,9 @@
+/* Journal > Charter (M8-ENDGAME U1): a part's progress meter sits under its line, so long numbers never touch it. */
+.charter-part .grow {
+  display: grid;
+  gap: 4px;
+}
+
+.charter-part .meter {
+  max-width: 260px;
+}

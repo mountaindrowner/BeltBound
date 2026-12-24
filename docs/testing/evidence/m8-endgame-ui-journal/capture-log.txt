@@ -1,0 +1,85 @@
+== phone-844x390
+PASS phone-844x390: the test content was served to the page (missions, mastery, specialists, cosmetics)
+PASS phone-844x390: Journal lists Leads with "Show all leads (7)"
+PASS phone-844x390: three Leads shown before Show all
+  01-leads: Journal Missions Lessons Comms Messages Story Charter 151,247 later The Moon That Moves Pinned 0/1 LEADS Last Shift 1.4 · Mara Venn Tiny Fortune 1.5 · Brrk-of-Seven A Name on the Hull 3.4 · Sorrel Vane Show all leads (7) DONE Broken Contrac
+PASS phone-844x390: all seven Leads after Show all
+PASS phone-844x390: Leads earliest chapter first (mission.ch1.last-shift, mission.ch1.tiny-fortune, mission.ch3.name-on-hull, mission.ch7.broken-oath, mission.ch7.fleet-of-one, mission.ch8.ghost-in-the-gate, mission.ch8.homecoming)
+  02-leads-all: Journal Missions Lessons Comms Messages Story Charter 151,247 later The Moon That Moves Pinned 0/1 LEADS Last Shift 1.4 · Mara Venn Tiny Fortune 1.5 · Brrk-of-Seven A Name on the Hull 3.4 · Sorrel Vane Broken Oath 7.4 · Dory Kask Fleet of O
+PASS phone-844x390: the lead's detail shows its offer objective
+  03-lead-detail: Journal Missions Lessons Comms Messages Story Charter 151,247 later The Moon That Moves Pinned 0/1 LEADS Last Shift 1.4 · Mara Venn Tiny Fortune 1.5 · Brrk-of-Seven A Name on the Hull 3.4 · Sorrel Vane Broken Oath 7.4 · Dory Kask Fleet of O
+PASS phone-844x390: no Lead was pinned by itself (pinned: mission.ch6.false-moon)
+PASS phone-844x390: Commerce shows "Turnover 412,300 / 1,000,000 Cr"
+  04-charter: Journal Missions Lessons Comms Messages Story Charter 151,247 later MASTERY · 1 OF 5 Industrial ✓ Collector 0/3 Fleet 1/3 Explorer 0/3 Commerce 0/3 LEGACY PLANS No legacy plans in this build yet. ELECTIVE RECORDS Two Fronts Best tier 3 · 2 
+PASS phone-844x390: Industrial done with its rewards
+  05-charter-goal-done: Journal Missions Lessons Comms Messages Story Charter 151,247 later MASTERY · 1 OF 5 Industrial ✓ Collector 0/3 Fleet 1/3 Explorer 0/3 Commerce 0/3 LEGACY PLANS No legacy plans in this build yet. ELECTIVE RECORDS Two Fronts Best tier 3 · 2 
+PASS phone-844x390: reading the Charter changed nothing (the menu pauses the game)
+PASS phone-844x390: the empty Charter says so
+PASS phone-844x390: no Leads block without side jobs in content
+  06-charter-empty: Journal Missions Lessons Comms Messages Story Charter 151,247 later MASTERY No mastery goals in this build yet. LEGACY PLANS No legacy plans in this build yet. ELECTIVE RECORDS No elective runs yet. Charter Mastery · Legacy plans · Elective
+PASS phone-844x390: Vess's yard crew with its true numbers
+  07-specialists: Fleet Ships Specialists 151,247 later SPECIALISTS Vess's yard crew Tow fees −50% (heavy hulls) · Restoration parts −25% (heavy hulls) · Restoration time −25% (heavy hulls) Fleet repair crew Repairs −15% 6 still to earn Vess's yard crew Work
+PASS phone-844x390: the Pilot card shows the title
+  08-pilot-card: Ship Paused 151,247 later Bastion Heavy military · Helix Forge PILOT Kit Marrow Founder Edit Title: Founder Decal: None Hull 760/790 Arcshell 458/510 Heat 0 Hold 8/125 Tap a socket to see what is fitted. Fitting happens at a station’s Works
+PASS phone-844x390: a locked title says why and cannot be picked
+  09-title-picker: Ship Paused 151,247 later Bastion Heavy military · Helix Forge PILOT Kit Marrow Founder Edit TITLE: FOUNDER ○ None × Master of Works That title isn't earned yet. × Keeper of Hulls That title isn't earned yet. ○ Admiral of the Reach × Chartm
+PASS phone-844x390: picking a title sends SetTitle
+PASS phone-844x390: three Bastions in one row, with their liveries
+  10-codex-ships: Codex Creatures Peoples Rocks Languages Ships Factions 151,247 later Kestrel small Needle small Jackal yours Pipit small Burro small Mole medium Lantern medium Mule medium Sifter medium Dredger heavy Atlas heavy Osprey medium Hammerhead hea
+PASS phone-844x390: docking completes Homecoming and the exhibition opens
+PASS phone-844x390: five ships on the board, two in the founder's colours (Livery: Founder's colours | Livery: Yard colours | Livery: Yard colours | Livery: Founder's colours | Livery: Yard colours)
+  11-exhibition: Dock Nine 161,247 YOUR HOLD 8/125 Nothing to sell Fuel cell 7 Phase matrix 1 FOR SALE Ferrite ore stock 320 17 Cr Silicate stock 240 20 Cr Water ice stock 260 14 Cr Copper ore stock 150 26 Cr Ferrite plates stock 60 33 Cr Glass stock 50 41 
+PASS phone-844x390: the game waits under the board
+PASS phone-844x390: Back to the party closes the board
+PASS phone-844x390: Journal > Story lists The homecoming
+  12-story: Journal Missions Lessons Comms Messages Story Charter 151,247 later The Future of the Reach 8.3 The homecoming 8.5 The homecoming Story Every ship you own, at one scale, in the colours it wears. Watch again
+PASS phone-844x390: under Reduce motion nothing on the board animates
+  13-exhibition-replay: Journal Missions Lessons Comms Messages Story Charter 151,247 later The Future of the Reach 8.3 The homecoming 8.5 The homecoming Story Every ship you own, at one scale, in the colours it wears. Watch again DOCK NINE'S BOARD Every ship you 
+PASS phone-844x390: Watch again changed nothing
+PASS phone-844x390: the summary is told once and logged
+  toast text seen: Mastery: 3 parts
+  14-mastery-summary: Bastion: hull 760/790 · arcshell 455/510 Cargo 8/125 Scan the moon DOCK NINE ANCHOR Dock Nine Fly closer · 161 DOCK Mastery: 3 parts
+PASS phone-844x390: no page errors
+== pc-1280x720
+PASS pc-1280x720: the test content was served to the page (missions, mastery, specialists, cosmetics)
+PASS pc-1280x720: Journal lists Leads with "Show all leads (7)"
+PASS pc-1280x720: three Leads shown before Show all
+  01-leads: Journal Missions Lessons Comms Messages Story Charter 151,247 later The Moon That Moves Pinned 0/1 LEADS Last Shift 1.4 · Mara Venn Tiny Fortune 1.5 · Brrk-of-Seven A Name on the Hull 3.4 · Sorrel Vane Show all leads (7) DONE Broken Contrac
+PASS pc-1280x720: all seven Leads after Show all
+PASS pc-1280x720: Leads earliest chapter first (mission.ch1.last-shift, mission.ch1.tiny-fortune, mission.ch3.name-on-hull, mission.ch7.broken-oath, mission.ch7.fleet-of-one, mission.ch8.ghost-in-the-gate, mission.ch8.homecoming)
+  02-leads-all: Journal Missions Lessons Comms Messages Story Charter 151,247 later The Moon That Moves Pinned 0/1 LEADS Last Shift 1.4 · Mara Venn Tiny Fortune 1.5 · Brrk-of-Seven A Name on the Hull 3.4 · Sorrel Vane Broken Oath 7.4 · Dory Kask Fleet of O
+PASS pc-1280x720: the lead's detail shows its offer objective
+  03-lead-detail: Journal Missions Lessons Comms Messages Story Charter 151,247 later The Moon That Moves Pinned 0/1 LEADS Last Shift 1.4 · Mara Venn Tiny Fortune 1.5 · Brrk-of-Seven A Name on the Hull 3.4 · Sorrel Vane Broken Oath 7.4 · Dory Kask Fleet of O
+PASS pc-1280x720: no Lead was pinned by itself (pinned: mission.ch6.false-moon)
+PASS pc-1280x720: Commerce shows "Turnover 412,300 / 1,000,000 Cr"
+  04-charter: Journal Missions Lessons Comms Messages Story Charter 151,247 later MASTERY · 1 OF 5 Industrial ✓ Collector 0/3 Fleet 1/3 Explorer 0/3 Commerce 0/3 LEGACY PLANS No legacy plans in this build yet. ELECTIVE RECORDS Two Fronts Best tier 3 · 2 
+PASS pc-1280x720: Industrial done with its rewards
+  05-charter-goal-done: Journal Missions Lessons Comms Messages Story Charter 151,247 later MASTERY · 1 OF 5 Industrial ✓ Collector 0/3 Fleet 1/3 Explorer 0/3 Commerce 0/3 LEGACY PLANS No legacy plans in this build yet. ELECTIVE RECORDS Two Fronts Best tier 3 · 2 
+PASS pc-1280x720: reading the Charter changed nothing (the menu pauses the game)
+PASS pc-1280x720: the empty Charter says so
+PASS pc-1280x720: no Leads block without side jobs in content
+  06-charter-empty: Journal Missions Lessons Comms Messages Story Charter 151,247 later MASTERY No mastery goals in this build yet. LEGACY PLANS No legacy plans in this build yet. ELECTIVE RECORDS No elective runs yet. Charter Mastery · Legacy plans · Elective
+PASS pc-1280x720: Vess's yard crew with its true numbers
+  07-specialists: Fleet Ships Specialists 151,247 later SPECIALISTS Vess's yard crew Tow fees −50% (heavy hulls) · Restoration parts −25% (heavy hulls) · Restoration time −25% (heavy hulls) Fleet repair crew Repairs −15% 6 still to earn Vess's yard crew Work
+PASS pc-1280x720: the Pilot card shows the title
+  08-pilot-card: Ship Paused 151,247 later Bastion Heavy military · Helix Forge PILOT Kit Marrow Founder Edit Title: Founder Decal: None Hull 760/790 Arcshell 457/510 Heat 0 Hold 8/125 Tap a socket to see what is fitted. Fitting happens at a station’s Works
+PASS pc-1280x720: a locked title says why and cannot be picked
+  09-title-picker: Ship Paused 151,247 later Bastion Heavy military · Helix Forge PILOT Kit Marrow Founder Edit TITLE: FOUNDER ○ None × Master of Works That title isn't earned yet. × Keeper of Hulls That title isn't earned yet. ○ Admiral of the Reach × Chartm
+PASS pc-1280x720: picking a title sends SetTitle
+PASS pc-1280x720: three Bastions in one row, with their liveries
+  10-codex-ships: Codex Creatures Peoples Rocks Languages Ships Factions 151,247 later Kestrel small Needle small Jackal yours Pipit small Burro small Mole medium Lantern medium Mule medium Sifter medium Dredger heavy Atlas heavy Osprey medium Hammerhead hea
+PASS pc-1280x720: docking completes Homecoming and the exhibition opens
+PASS pc-1280x720: five ships on the board, two in the founder's colours (Livery: Founder's colours | Livery: Yard colours | Livery: Yard colours | Livery: Founder's colours | Livery: Yard colours)
+  11-exhibition: Dock Nine 161,247 YOUR HOLD 8/125 Nothing to sell Fuel cell 7 Phase matrix 1 FOR SALE Ferrite ore stock 320 17 Cr Silicate stock 240 20 Cr Water ice stock 260 14 Cr Copper ore stock 150 26 Cr Ferrite plates stock 60 33 Cr Glass stock 50 41 
+PASS pc-1280x720: the game waits under the board
+PASS pc-1280x720: Back to the party closes the board
+PASS pc-1280x720: Journal > Story lists The homecoming
+  12-story: Journal Missions Lessons Comms Messages Story Charter 151,247 later The Future of the Reach 8.3 The homecoming 8.5 The homecoming Story Every ship you own, at one scale, in the colours it wears. Watch again
+PASS pc-1280x720: under Reduce motion nothing on the board animates
+  13-exhibition-replay: Journal Missions Lessons Comms Messages Story Charter 151,247 later The Future of the Reach 8.3 The homecoming 8.5 The homecoming Story Every ship you own, at one scale, in the colours it wears. Watch again DOCK NINE'S BOARD Every ship you 
+PASS pc-1280x720: Watch again changed nothing
+PASS pc-1280x720: the summary is told once and logged
+  toast text seen: Mastery: 3 parts
+  14-mastery-summary: Bastion: hull 760/790 · arcshell 455/510 Cargo 8/125 Scan the moon DOCK NINE ANCHOR Dock Nine Fly closer · 161 DOCK Mastery: 3 parts
+PASS pc-1280x720: no page errors
+ALL PASS

@@ -2267,3 +2267,37 @@ Ticket E1b of `docs/design/endgame-side-quests-2026-12.md` (§4.3, §8.1, §9, �
 - **Events:** objectives, routes and stages of a run say the mission events (`ObjectiveCompleted`, `MissionRouteTaken`, `MissionStageCompleted`, `StageReset`) with the elective's id in `mission`; their consumers look the mission up with `?.`, and a completed stage autosaves as a mission's does.
 - **Order in a step:** missions, the wing's leave check, then `stepElective`, then the tutorial and `stepMastery` (so a win counts toward mastery in the same step).
 - **Not built here:** the board and run HUD (U2), the Charter selectors in `src/application/charter-views.ts` (U1/U2 wrap the domain functions), the electives themselves (B2), balance against the harness's recommended fits (B2 and the balance pass).
+
+## 2026-12-24 — M8-ENDGAME U1: the endgame's Journal, Fleet, Pilot and Codex screens, as built (agent's choices, owner may overrule)
+
+Ticket U1 M8-ENDGAME-UI-JOURNAL of `docs/design/endgame-side-quests-2026-12.md` (§2, §4.4, §4.5, §9, §10). Branch `m8-endgame-ui-journal` from the session branch (6b3f686). Read-only views plus the two look commands E1a made (`SetTitle`, `SetDecal`); no domain rule, content file or save schema change. Label words come from `narrative/passes/2026-12-24-endgame-late-words.md` and W2a/W2b where they exist.
+
+**Files outside the ticket's owned list (each a small hook)**
+- `src/ui/finale.ts`: `StoryEntry` and an optional `more` list for `finaleStoryPage`, so Journal > Story lists The homecoming after the finale without a second Story page.
+- `src/application/menu-views.ts`: `hullKnown` now reads the domain's `hullsKnown` (E1a left this switch to U1), so a hull you sold stays in Codex > Ships. The finale's codex count can rise by those hulls for saves that sold one.
+- `src/application/event-news.ts`: `MasteryPartDone`, `MasteryGoalDone` and `MasterySummary` become toasts (category missions) through `masteryNews`.
+- `src/app/main.ts`: installs the exhibition after the finale, feeds it the step's events and pauses the game while it is open.
+- `src/ui/pilot.css`, new `src/ui/charter.css` and `src/ui/exhibition.css`: styles only. `tests/unit/charter-test-content.ts`: test content (the plan's five goals, eight specialists, cosmetics, six stand-in side jobs and a stand-in Homecoming), used by the tests and the capture tool, never by the game.
+
+**Choices**
+- **Leads** are missions whose current stage is a lead stage (`onLead`). They sit in their own block under the active list, three shown (earliest chapter, then content order) with "Show all leads (n)"; the choice is held in menu memory, not the save. A lead is never pinned by itself; pinning one by hand works as for any mission. The block is absent while content has no lead stage, so today's Journal is unchanged.
+- **Charter** shows only once `charter.endgame` is set. Numbers are the domain's own (`partStatus`); a part's meter sits under its line on a phone. Rewards come from content (`unlocksOf`: titles, decals, specialists, monuments that name the goal's flag). Legacy plans list the module plans, the Reliquary hull plan and the exotic condenser recipe; none is in content yet, so the section says so.
+- **The exhibition** opens on a `MissionCompleted` for `mission.ch8.homecoming` only (`exhibitionOpensOn`), once per completion; Journal > Story's Watch again opens it from any save that completed it. It reuses the finale's ship row (one scale), names each ship's livery in text (A1 draws it) and sends no command.
+- **Pickers** (title, decal) show only when content lists that kind; locked choices are disabled and say why; picking sends `SetTitle`/`SetDecal` through `host.run`. The Pilot card shows the title under the name.
+- **Codex > Ships**: owned hulls are grouped into one row with ×N; the facts add the first source (from `state.legacy.hulls`) and the liveries worn. The plan's "bought at Helix Gate" needs a station the record does not keep, so the source kind is shown.
+- **Mastery toasts**: part ("Mastery · {goal}: {part}"), goal ("{goal} mastery complete") and the one-off summary ("Mastery so far: {n} parts done"). PIP's voiced mastery lines are B2's.
+
+**Not done (left for later tickets, scope unchanged)**
+- §4.4 mentions the title on the save summary and in the finale's numbers: not done here (save-slot and finale files are not U1's); a follow-up for Z1.
+- Liveries, decals and monuments are text until A1; no art drawn.
+
+**Labels written here (candidate, narrative-writing checklist: plain UI voice, digits, no em dashes, no exclamation marks)**
+- Hull sources: "your first ship", "bought at a hangar", "built at your yard", "restored at your yard", "built for you by an allied yard", "captured", "recovered from a wreck", "granted", "a gift", "yours before this logbook began"; facts "First yours: …", "Wearing: … ×2, …"; livery `livery.standard` named "Yard colours" when content has no name.
+- Specialist effects: "Fleet mining yield", "Tow fees", "Restoration parts", "Restoration time", "Yard assembly", "Hull prices", "Repairs", "Fuel cells", "Brokerage fees", with "(small/medium/heavy/capital hulls)"; "N still to earn"; "Working for you"; "They work for you everywhere, all the time. Nothing to switch on."; "No specialists yet. Mastery goals and some side jobs bring them."
+- Charter: "No mastery goals in this build yet.", "No legacy plans in this build yet.", "No elective runs yet."; "Mastery · Legacy plans · Elective records"; "N of 3 done" / "Done"; "Restored" / "Not restored yet"; "Build this at a claim with a shipyard.", "Runs in any {machine}."; "Best tier N · W won of R" / "Not won yet · …"; reward prefixes "Title:", "Decal:", "Specialist:", "Monument at your first claim:"; the supply part with another count than three, "{n} systems hauling at once".
+- Leads: "No leads right now. Somebody will call." (empty, shown only when content has leads). Toast shorts "Mastery · {goal}", "{goal} mastery", "Mastery: {n} parts". Story: The homecoming's detail uses the board's caption.
+
+**Verification**
+- `tests/unit/charter-views.test.ts` 17/17; typecheck, lint, `validate:content` clean.
+- `node tools/qa/m8-endgame-ui-journal-capture.ts` (its own Vite dev server, headless Chromium, 844x390 touch at 3x and 1280x720): all 52 checks pass, no page errors; 28 pictures looked at. The phone's exhibition first cut long livery names ("Founder's col…"); it now wraps.
+- `npm run check`: validate:repo, typecheck, lint, validate:content and art:compile pass. The whole test run (`npx vitest run`, machine load average about 22 to 26 on 4 cores from other sessions) gave 178 of 210 files passing and 59 tests failing, all on `TestTimeoutError` (none an assertion). Each of the 32 failed files was then run alone and passes in full (583 tests). `npm run build` passes (the usual large-chunk warning).

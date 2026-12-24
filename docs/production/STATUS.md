@@ -32,6 +32,33 @@ DECISIONS 2026-12-24 (M8-ENDGAME E1b); U2's commands and selectors and B2's sche
   test passes alone by name and runs as fast as on the base commit, 3.4-3.6 s against 3.1-3.5 s, measured side by side).
 - **Not verified:** nothing is played or seen: there is no board or run HUD until U2 and no elective until B2; the
   tier numbers are the plan's drafts, not balanced against the harness's recommended fits.
+## 2026-12-24 — M8-ENDGAME U1: the endgame's Journal, Fleet, Pilot and Codex screens and the ship exhibition (candidate)
+
+Owner, via the lead: "Yeah, let's go to the next portion that you think." Ticket U1 M8-ENDGAME-UI-JOURNAL of
+`docs/design/endgame-side-quests-2026-12.md` (§2, §4.4, §4.5, §9, §10). Branch `m8-endgame-ui-journal` from the session
+branch (6b3f686); not merged, not pushed. UI and read-only views only: no domain rule, content file or save change.
+
+- **Built:** Journal > Missions gains **Leads** (side jobs waiting on their lead stage: three shown, earliest chapter
+  first, "Show all leads (n)"; never pinned by themselves). Journal > **Charter** (shown once `charter.endgame` is set):
+  the five mastery goals with true numbers per part, a meter, done marks and their rewards; legacy plans; elective
+  records. Journal > Story gains **The homecoming** with Watch again. The **ship exhibition** ("Dock Nine's board": every
+  owned ship at one scale, its livery named) opens once, on `mission.ch8.homecoming`'s completion, and pauses the game.
+  The Pilot card shows the **title** and has title and decal pickers (locked ones say why; picking sends `SetTitle` or
+  `SetDecal`). Fleet > **Specialists** (who works for you, their effects in numbers, how many are still to earn). Codex >
+  Ships: owned hulls stay listed after a sale, duplicates grouped (×N), first source and liveries worn. Mastery toasts
+  (part, goal, the one-off summary). Views in `src/application/charter-views.ts`, pages in `src/ui/charter.ts` and
+  `src/ui/exhibition.ts`.
+- **Empty today:** the shipped mastery, specialists and cosmetics files are empty (B2, A1) and no side job is wired (B1,
+  C1), so the shipped game shows the Charter's three "nothing yet" notes and no Leads block. The filled screens were
+  checked with test content (`tests/unit/charter-test-content.ts`) served to the browser.
+- **Verified:** `tests/unit/charter-views.test.ts` (17: views from fixture states, Leads cap and order, a state hash
+  unchanged by every view, the exhibition opening on Homecoming's completion only, a source scan that the UI sends only
+  `SetTitle`/`SetDecal`); `tools/qa/m8-endgame-ui-journal-capture.ts` at 844x390 (touch, 3x) and 1280x720: all checks
+  pass (52 checks), no page errors; all 28 pictures looked at (`docs/testing/evidence/m8-endgame-ui-journal/`). Typecheck, lint and
+  `validate:content` clean; `npm run build` passes; `npm run check`: every step passes; in the full test run 59 tests timed
+  out under machine load (no assertion failed), and all 32 of those files pass when run alone (DECISIONS "M8-ENDGAME U1").
+- **Not verified:** real devices; the real Homecoming (B1), real mastery and cosmetics content (B2, A1); liveries and
+  decals are named in text, not drawn (A1). Labels the passes did not give are candidate (listed in DECISIONS).
 
 ## 2026-12-24 — M8-SIDE-WORDS-1 (W2a): the words for six side quests, Anchor to the Drift (candidate, not wired)
 

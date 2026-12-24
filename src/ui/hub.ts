@@ -1,4 +1,5 @@
 import { selectLessonLog } from '../application/coach.ts';
+import { isLead } from '../application/charter-views.ts';
 import { CODEX_TABS, selectCargo, selectCodexBook, shipSprite, type CodexEntry, type CodexTab } from '../application/menu-views.ts';
 import { CATEGORY_ICON, CATEGORY_LABEL, CATEGORY_SHORT, isMessageFilter, MESSAGE_FILTERS, selectMessageHistory, type MessageFilter } from '../application/message-views.ts';
 import { courseBlocker, courseWaypoint, missionMarkers, selectReachMap, selectSectorMap, selectSystemMap } from '../application/navigation.ts';
@@ -10,6 +11,8 @@ import { h } from './dom.ts';
 import { drawSprite, drawSpriteScaled, hasSprite, type PictureMagic } from './icons.ts';
 import { drawReach, drawSector, drawSystem, ROCK_COLOUR } from './map-draw.ts';
 import { finaleStoryPage, finaleStoryTab } from './finale.ts';
+import { charterPage, charterTab, collectionFacts, collectionRows, fleetTabs, journalLeads, leadRows, pilotLooks, pilotTitle, specialistsPage } from './charter.ts';
+import { homecomingStoryEntries } from './exhibition.ts';
 import type { Open, PanelHost } from './panels.ts';
 import { pilotEditor, pilotFace } from './pilot.ts';
 import { glyphText, itemPicture, platePicture } from './art-pictures.ts';
@@ -54,7 +57,13 @@ export function hubTabs(host: PanelHost, o: HubOpen): TabItem[] {
       { id: 'journal-tab-messages', icon: 'journal', label: 'Messages', selected: o.sub === 'messages', onClick: sub('messages'), aria: messages > 0 ? `Messages (${messages})` : 'Messages' },
       // Story (M8-FINALE-UI): the final scene to watch again, once 8.3 is complete.
       ...[finaleStoryTab(host, o)].filter((t): t is TabItem => t !== null),
+      // Charter (M8-ENDGAME U1): mastery, legacy plans and elective records, once the charter is open.
+      ...[charterTab(host, o)].filter((t): t is TabItem => t !== null),
     ];
+  }
+  if (o.tab === 'fleet') {
+    // Ships and Specialists (M8-ENDGAME U1).
+    return fleetTabs(host, o);
   }
   if (o.tab === 'map') {
     const to = (s: string) => (): void => {
@@ -79,7 +88,7 @@ export function hubTabs(host: PanelHost, o: HubOpen): TabItem[] {
 export function hubBody(host: PanelHost, o: HubOpen): { body: HTMLElement; chips?: HTMLElement[] } {
   switch (o.tab) {
     case 'journal':
-      return { body: o.sub === 'lessons' ? lessonsPage(host) : o.sub === 'comms' ? commsPage(host) : o.sub === 'messages' ? messagesPage(host) : o.sub === 'story' ? finaleStoryPage(host) : journalPage(host) };
+      return { body: o.sub === 'lessons' ? lessonsPage(host) : o.sub === 'comms' ? commsPage(host) : o.sub === 'messages' ? messagesPage(host) : o.sub === 'story' ? finaleStoryPage(host, homecomingStoryEntries(host)) : o.sub === 'charter' ? charterPage(host) : journalPage(host) };
     case 'map':
       return { body: mapPage(host, o.sub as 'sector' | 'system' | 'reach') };
     case 'ship':
@@ -87,7 +96,7 @@ export function hubBody(host: PanelHost, o: HubOpen): { body: HTMLElement; chips
     case 'cargo':
       return cargoPage(host);
     case 'fleet':
-      return { body: fleetPage(host) };
+      return { body: o.sub === 'specialists' ? specialistsPage(host) : fleetPage(host) };
     case 'claims':
       return { body: claimsPage(host) };
     case 'codex':
@@ -251,8 +260,11 @@ export function shipCallout(host: PanelHost, hullId: string, fitted: readonly st
 
 function journalPage(host: PanelHost): HTMLElement {
   const { game } = host;
-  const view = selectJournal(game.content, game.state);
-  const keys = [...view.active.map((m) => `m:${m.id}`), ...view.completed.map((c) => `done:${c.code}`)];
+  const all = selectJournal(game.content, game.state);
+  // Leads (M8-ENDGAME U1, plan §2): side jobs on their lead stage are listed under Leads, not with the jobs in hand.
+  const leads = journalLeads(host);
+  const view = { ...all, active: all.active.filter((m) => !isLead(game.content, game.state, m.id)) };
+  const keys = [...view.active.map((m) => `m:${m.id}`), ...leads.shown.map((l) => `m:${l.id}`), ...view.completed.map((c) => `done:${c.code}`)];
   const focus = host.pick(keys);
   const list: HTMLElement[] = [];
   if (view.comms > 0) list.push(note(`${view.comms} call${view.comms === 1 ? '' : 's'} waiting: tap COMMS on the flight screen.`, 'good'));
@@ -263,10 +275,11 @@ function journalPage(host: PanelHost): HTMLElement {
     const def = next ? game.content.missions.get(m.id)!.stages.flatMap((s) => s.objectives).find((x) => x.id === next.id) : undefined;
     list.push(listRow({ key: `m:${m.id}`, icon: def ? objectiveIcon(def) : 'objective', label: m.title, sub: m.pinned ? 'Pinned' : m.code, badge: `${required.filter((x) => x.done).length}/${required.length}`, badgeTone: m.pinned ? 'gold' : null, attrs: { 'data-mission': m.id, 'data-text': `${m.code} ${m.title}${m.pinned ? ' · pinned' : ''}` } }, focus === `m:${m.id}`, (k) => host.select(k)));
   }
+  list.push(...leadRows(host, leads, focus));
   if (view.completed.length > 0) list.push(listHead('DONE'));
   for (const c of view.completed) list.push(listRow({ key: `done:${c.code}`, icon: 'objective', label: c.title, sub: c.code, badge: '✓', badgeTone: 'good', dim: true, attrs: { 'data-text': `${c.code} ${c.title} · done` } }, focus === `done:${c.code}`, (k) => host.select(k)));
   let detail: HTMLElement = note('Nothing to show.');
-  const m = view.active.find((x) => `m:${x.id}` === focus);
+  const m = all.active.find((x) => `m:${x.id}` === focus);
   const done = view.completed.find((x) => `done:${x.code}` === focus);
   if (m) {
     const objectives = h('div', { class: 'objectives' });
@@ -575,16 +588,20 @@ function pilotBlock(host: PanelHost): HTMLElement {
       host.run(game.dispatch({ type: 'SetPilot', name, portrait }));
     }, close);
   }
-  return h(
+  // The title by the name and the title and decal pickers (M8-ENDGAME U1, plan §4.4; left out with no titles or decals).
+  const title = pilotTitle(host);
+  const card = h(
     'div',
     { class: 'pilot-card', id: 'pilot-card' },
     pilotFace(host.portraits, pilot.portrait, def.portraits.indexOf(pilot.portrait), 'small'),
-    h('div', { class: 'grow' }, h('small', {}, 'Pilot'), h('b', { id: 'pilot-card-name' }, pilot.name)),
+    h('div', { class: 'grow' }, h('small', {}, 'Pilot'), h('b', { id: 'pilot-card-name' }, pilot.name), title === null ? null : h('span', { class: 'pilot-title', id: 'pilot-card-title' }, title)),
     btn('Edit', 'person', () => {
       host.mem.set('ship.pilot-edit', '1');
       host.rerender();
     }, { id: 'btn-pilot-edit', 'aria-label': 'Edit the pilot’s face and name' }),
   );
+  const looks = pilotLooks(host);
+  return looks === null ? card : h('div', { class: 'pilot-block' }, card, looks);
 }
 
 // ---------- Cargo ----------
@@ -734,7 +751,11 @@ function claimsPage(host: PanelHost): HTMLElement {
 
 function codexPage(host: PanelHost, tab: CodexTab): HTMLElement {
   const { game } = host;
-  const book = selectCodexBook(game.content, game.state).find((t) => t.tab === tab)!;
+  const raw = selectCodexBook(game.content, game.state).find((t) => t.tab === tab)!;
+  // Codex > Ships is the collection (M8-ENDGAME U1, plan §4.5): one row per hull with how many you own (duplicates
+  // grouped with a count), how the first came to you and the liveries yours wear.
+  const collection = tab === 'ships' ? collectionRows(host) : null;
+  const book = collection === null ? raw : { ...raw, entries: raw.entries.map((e) => { const row = collection.get(e.id); return { ...e, badge: row?.badge ?? e.badge, facts: [...e.facts, ...collectionFacts(row)] }; }) };
   // From the info panel's link to something not recorded yet: say so, and how to record it (never another entry).
   const asked = host.focus !== null && !book.entries.some((x) => x.id === host.focus) ? game.content.species.get(host.focus) : undefined;
   const focus = asked ? null : host.pick(book.entries.map((e) => e.id));

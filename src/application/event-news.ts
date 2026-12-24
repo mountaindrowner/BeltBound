@@ -8,6 +8,7 @@ import { hailOf, passing } from '../domain/patrols.ts';
 import type { GameEvent, GameState } from '../domain/state.ts';
 import { sectorOfSite } from '../domain/world.ts';
 import { chapter6Toast, creatureEndToast } from './chapter6-views.ts';
+import { masteryNews } from './charter-views.ts';
 import { cradleToast } from './cradle-hud.ts';
 import { defeatView, type DefeatView } from './defeat-view.ts';
 import type { HudIcon } from './hud-views.ts';
@@ -47,6 +48,8 @@ export const EVENT_CATEGORY: Readonly<Partial<Record<GameEvent['type'], MessageC
   MissionCompleted: 'missions', ObjectiveCompleted: 'missions', ContractCompleted: 'missions', ContractAbandoned: 'missions',
   ScenarioArmed: 'missions', ScenarioStarted: 'missions', ScenarioPaused: 'missions', ScenarioEnded: 'missions', RunWaypoint: 'missions',
   ExpeditionLaunched: 'missions', ExpeditionEvent: 'missions', HaulCheckpoint: 'missions', ExpeditionCompleted: 'missions', Rescued: 'missions',
+  // Mastery (M8-ENDGAME U1, src/application/charter-views.ts `masteryNews`).
+  MasteryPartDone: 'missions', MasteryGoalDone: 'missions', MasterySummary: 'missions',
   // Trade, credits and things given or bought.
   Sold: 'trade', ShipSold: 'trade', FleetSold: 'trade', DroneSold: 'trade', DockTraded: 'trade', CreditsPaid: 'trade', HullBought: 'trade',
   Repaired: 'trade', AmendsMade: 'trade', Salvaged: 'trade', RandomFindTaken: 'trade', HullGiven: 'trade', GoodsGiven: 'trade', ModuleGiven: 'trade', BuildingGranted: 'trade',
@@ -389,6 +392,9 @@ export class EventNews {
       const jaws = cradleToast(content, e, first);
       if (jaws !== null) say(e, jaws.text, jaws.ms, jaws.short, jaws.icon);
       if (e.type === 'ModuleInstalled') say(e, `${content.modules.get(e.module)!.name} fitted`);
+      // Mastery (M8-ENDGAME U1, plan §4.4): a part, a goal, or the one summary when the charter opens. PIP's voiced line is B2's.
+      const mastery = masteryNews(content, state, e);
+      if (mastery !== null) say(e, mastery.text, 3600, mastery.short, 'objective');
       // M6-HARDPOINTS-02 (narrative/passes/2026-12-05-extra-spots.md): the ship it was opened on, and the fee.
       if (e.type === 'ExtraSpotOpened') say(e, `Extra spot open on your ${e.ship === state.activeShipId ? state.shipName : (state.hangar.find((sh) => sh.id === e.ship)?.name ?? 'ship')} (${fmt(e.credits)} Cr)`, 2600, 'Extra spot open', 'workshop');
       if (e.type === 'Claimed') say(e, state.colonies.length > 1 ? `Claim registered: claim ${state.colonies.length} of ${state.claimSlots}. This rock is yours too.` : 'Claim registered. This rock is yours.');

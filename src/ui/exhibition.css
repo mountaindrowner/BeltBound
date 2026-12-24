@@ -1,0 +1,63 @@
+/* The ship exhibition (M8-ENDGAME U1): Dock Nine's board over the game when Homecoming completes. The fleet row reuses
+   the finale's classes (finale.css .fn-ships, .fn-ship, .fn-place, .fn-actions); this file adds the overlay and the
+   livery line. Mobile first (844x390 landscape phone), then PC. Still under Reduce motion. */
+
+#exhibition {
+  position: absolute;
+  inset: 0;
+  z-index: 35;
+  display: grid;
+  overflow: hidden;
+  color: var(--steel-4);
+  background:
+    repeating-linear-gradient(to bottom, rgb(255 255 255 / 2%) 0 1px, transparent 1px 8px),
+    var(--navy-0);
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: manipulation;
+  padding: max(8px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+}
+
+#exhibition[hidden] {
+  display: none;
+}
+
+.ex-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 0;
+  min-width: 0;
+}
+
+.ex-caption {
+  max-width: 560px;
+  margin: 0;
+  text-align: center;
+  color: var(--steel-3);
+}
+
+.ex-ships {
+  padding-top: 10px;
+  border-top: 2px solid var(--navy-2);
+  border-bottom: 2px solid var(--navy-2);
+}
+
+.fn-ship .ex-livery {
+  /* Wraps rather than cut: the livery's name is the point of the board. */
+  max-width: 140px;
+  text-align: center;
+  overflow-wrap: anywhere;
+  font-size: 0.92em;
+  color: var(--ochre-3);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  body:not(.reduce-motion) #exhibition:not(.still) .fn-ship {
+    animation: fn-in 0.4s steps(4) both;
+    animation-delay: calc(var(--i) * 0.18s);
+  }
+}

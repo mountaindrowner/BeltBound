@@ -2,6 +2,7 @@ import type { Content, HullDef, ResourceDef, SpeciesDef } from '../domain/conten
 import { cargoUsed, type GameState } from '../domain/state.ts';
 import { shipStats } from '../domain/stats.ts';
 import { knownPrices, tradeSellQuote } from '../domain/trade.ts';
+import { hullsKnown } from '../domain/mastery.ts';
 import { sectorOf } from '../domain/commands.ts';
 import { seenAgo, selectCodex, selectStandings, type HudIcon } from './selectors.ts';
 import { FAMILY_MARK, hardnessWords } from '../domain/rock-looks.ts';
@@ -134,10 +135,9 @@ function metSpecies(content: Content, state: GameState): Map<string, string[]> {
 
 const sentence = (s: string): string => s.trim().replace(/\.?$/, '.');
 
-function hullKnown(content: Content, state: GameState): Set<string> {
-  const known = new Set<string>([state.hullId, ...state.hangar.map((s) => s.hullId)]);
-  for (const sector of content.sectors.values()) for (const st of sector.stations) if (state.marketMemory[st.id] !== undefined) for (const h of st.hangar) known.add(h);
-  return known;
+/** Hulls known: the domain's one rule (src/domain/mastery.ts `hullsKnown`, which the Collector goal counts), owned ever included (M8-ENDGAME U1). */
+function hullKnown(content: Content, state: GameState): ReadonlySet<string> {
+  return hullsKnown(content, state);
 }
 
 function hullEntry(h: HullDef, owned: boolean): CodexEntry {
