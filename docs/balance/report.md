@@ -1,6 +1,6 @@
 # Balance report (seeded agents)
 
-Commit `0821b75`, content hash `a2115e482b6e`. 100 seeds × 4 agents, 90 minutes of game time each (400 runs, 2,994 s of computer time). Produced by `node tools/balance/run.ts 100 90`; every run is in `runs.csv`.
+Commit `35d0bc6`, content hash `aafb47206730`. 100 seeds × 4 agents, 90 minutes of game time each (400 runs, 2,391 s of computer time). Produced by `node tools/balance/run.ts 100 90`; every run is in `runs.csv`.
 
 **Read this first.** These are scripted pilots playing the real game through its commands at full attention: no dialogue, no exploring, no hesitation beyond a seeded reaction time. They measure what the systems allow, an upper bound on earning, not how a person paces. The masterplan says the same (§13.2): this finds balance problems, it does not prove pacing or fun.
 

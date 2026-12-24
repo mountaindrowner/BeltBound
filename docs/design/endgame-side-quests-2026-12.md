@@ -970,6 +970,15 @@ module plans; `legacy.restore-1` to `-5` are set by the Archive's `restore-<n>` 
 and founder trophy are kept as B1 defined them (B2 filled the rest); Brrk's own Dock Nine contact now leaves with
 `side.homecoming.party` and is back once `side.homecoming.done` is set, so he stands once at the party.
 
+**As built (Z1, 2026-12-24; details in DECISIONS "M8-ENDGAME Z1"):** no new ids in the tables above. Added: the haul
+rule (`haulCounts`, `src/domain/electives.ts`: goods bought during a run never count toward its `sell` objective; the
+balance owed is kept in the stage's counts as `<objective>.bought`, no schema change); `SaveSummary.pilot.title` and
+`pilotTitleName` (`src/application/save-summary.ts`), the finale's numbers lead with a `title` row when one is worn;
+`ExhibitionShip.liveryId` and the board painted in each livery (`liveryPass`, `src/ui/electives.ts`); the party's eight
+contacts moved into a horseshoe below Dock Nine's bays (`content/sectors.json`, same ids) and a render-only gathering
+view (`StationKit.gathering`, `gatheringViewTarget`) that frames the lights and the guests while the party is on;
+`tools/balance/endgame.ts` (the endgame scenario of `npm run balance`, `docs/balance/endgame.md`).
+
 ---
 
 ## 10. Tickets

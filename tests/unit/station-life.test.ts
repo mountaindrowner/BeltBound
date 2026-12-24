@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { bundledContent } from '../../src/content/bundled.ts';
-import { DOCK_VIEW, dockViewTarget } from '../../src/render/flight-camera.ts';
+import { DOCK_VIEW, dockViewTarget, GATHERING_VIEW, gatheringViewTarget } from '../../src/render/flight-camera.ts';
 import { chaseLevels, clampWanted, cranePose, DOCK_NINE_KIT, doorWanted, easePart, halfExtent, lampLit, radarHeading, stationCues, type PlayerAtStation } from '../../src/render/station-life.ts';
 
 /** M7-STATION-PILOT: Dock Nine's moving parts move for a reason, and hold still under Reduce motion. Render only. */
@@ -105,5 +105,33 @@ describe('the docking view', () => {
     expect(far.zoom).toBeLessThan(near.zoom);
     expect(far.zoom).toBeGreaterThanOrEqual(DOCK_VIEW.zoomMin);
     expect(dockViewTarget({ x: 0, y: 0 }, { x: 0, y: 0 }, true, 40, 270)).toEqual({ share: 0, zoom: DOCK_VIEW.mooredZoom });
+  });
+});
+
+describe('the gathering view (M8-ENDGAME Z1, the Homecoming party)', () => {
+  const box = { x0: -250, y0: -95, x1: 150, y1: 230, near: 180 };
+  it('frames the box while the ship is within reach of it, and stands down away from it or with no box', () => {
+    expect(gatheringViewTarget({ x: 0, y: 0 }, null, 480, 270)).toBeNull();
+    expect(gatheringViewTarget({ x: 0, y: 600 }, box, 480, 270)).toBeNull();
+    expect(gatheringViewTarget({ x: 0, y: 0 }, box, 0, 270)).toBeNull();
+    expect(gatheringViewTarget({ x: Number.NaN, y: 0 }, box, 480, 270)).toBeNull();
+    const inside = gatheringViewTarget({ x: 0, y: 70 }, box, 480, 270)!;
+    expect(inside.at).toEqual({ x: -50, y: 67.5 });
+    expect(inside.share).toBe(GATHERING_VIEW.share);
+    // The view holds the whole box: 325 tall in a 270 rest view needs a wider view, never past the floor.
+    const centreY = 70 + (67.5 - 70) * inside.share;
+    expect((270 / inside.zoom) * GATHERING_VIEW.fill / 2).toBeGreaterThanOrEqual(Math.max(box.y1 - centreY, centreY - box.y0) - 0.001);
+    expect(inside.zoom).toBeGreaterThanOrEqual(GATHERING_VIEW.zoomMin);
+    expect(inside.zoom).toBeLessThan(1);
+    // Just outside the box but near: still framed; the further ship asks a wider view.
+    const edge = gatheringViewTarget({ x: 300, y: 70 }, box, 480, 270)!;
+    expect(edge.zoom).toBeLessThanOrEqual(inside.zoom);
+  });
+
+  it('Dock Nine\'s kit frames its party from the garland on the lip, on the party flag until the guests go home', () => {
+    expect(DOCK_NINE_KIT.gathering).toMatchObject({ when: 'side.homecoming.party', unless: 'side.homecoming.done' });
+    const g = DOCK_NINE_KIT.gathering!;
+    const garland = DOCK_NINE_KIT.lamps.filter((l) => l.when === 'side.homecoming.party').map((l) => l.at[1]);
+    expect(g.y0).toBeLessThan(Math.max(...garland));
   });
 });

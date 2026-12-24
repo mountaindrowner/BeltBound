@@ -21,8 +21,16 @@ export interface SaveSummary {
   readonly playTime: string;
   /** "Saved 4 min ago", or null when the save time is unknown. */
   readonly saved: string | null;
-  /** Who flies it: the pilot's name and portrait id (M6-PILOT-01). */
-  readonly pilot: { readonly name: string; readonly portrait: string };
+  /**
+   * Who flies it: the pilot's name and portrait id (M6-PILOT-01), and the title they wear (M8-ENDGAME, plan §4.4: the
+   * pilot card, the save summary and the finale's numbers show it), or null.
+   */
+  readonly pilot: { readonly name: string; readonly portrait: string; readonly title: string | null };
+}
+
+/** The title the pilot wears, by its content name (null: none, or one this build no longer lists). */
+export function pilotTitleName(content: Content, state: GameState): string | null {
+  return state.pilot.title === null ? null : (content.cosmetics.titles.get(state.pilot.title)?.name ?? null);
 }
 
 export function formatPlayTime(ticks: number): string {
@@ -59,7 +67,7 @@ export function selectSaveSummary(content: Content, state: GameState, savedAtUtc
     chapter,
     mission: def ? `${def.code} ${def.title}` : null,
     playTime: formatPlayTime(state.tick),
-    pilot: { name: state.pilot.name, portrait: state.pilot.portrait },
+    pilot: { name: state.pilot.name, portrait: state.pilot.portrait, title: pilotTitleName(content, state) },
     saved: savedAtUtcMs === null || !Number.isFinite(savedAtUtcMs) || savedAtUtcMs <= 0 ? null : `Saved ${formatAgo(nowMs - savedAtUtcMs)}`,
   };
 }

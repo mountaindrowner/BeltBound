@@ -6,6 +6,7 @@ import { bundledContent } from '../../src/content/bundled.ts';
 import { createNewGame } from '../../src/domain/new-game.ts';
 import type { SectorSpec } from '../../src/domain/sector.ts';
 import { flightProfile, shipStats } from '../../src/domain/stats.ts';
+import { visibleContacts } from '../../src/domain/world.ts';
 import { stepWorld } from '../../src/domain/world-step.ts';
 
 const content = bundledContent();
@@ -132,7 +133,10 @@ describe('world step determinism', () => {
         // A docking sequence (M7-STATION-PILOT: a slow pass through a berth's capture zone starts one) flies the ship on
         // the station's autopilot, 3 to 5 seconds whatever the hull's top speed; the cap is the pilot's own flying.
         if (state.docking === null) expect(Math.hypot(ship.vx, ship.vy)).toBeLessThanOrEqual(KESTREL_M0_PROFILE.maxSpeed + 1e-9);
-        for (const a of [...state.asteroids, ...sector.stations.map((s) => ({ x: s.x, y: s.y, radius: s.collisionRadius })), ...sector.contacts.map((k) => ({ x: k.x, y: k.y, radius: k.collisionRadius }))]) {
+        // Contacts that stand in the sector now, as the step itself counts them (`visibleContacts`): one that is not out
+        // yet is not there (Homecoming's guests stand by Dock Nine's bays, near the start, only once the party is on;
+        // M8-ENDGAME Z1). A new game shows none of them.
+        for (const a of [...state.asteroids, ...sector.stations.map((s) => ({ x: s.x, y: s.y, radius: s.collisionRadius })), ...visibleContacts(sector, state).map((k) => ({ x: k.x, y: k.y, radius: k.collisionRadius }))]) {
           expect(Math.hypot(ship.x - a.x, ship.y - a.y)).toBeGreaterThanOrEqual(a.radius + KESTREL_COLLISION_RADIUS - 1e-6);
         }
       }

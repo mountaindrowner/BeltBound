@@ -189,9 +189,10 @@ export function drawSprite(canvas: HTMLCanvasElement, id: string, box: number, w
  * Draw a sprite into a canvas `w`x`h` CSS pixels at exactly `scale` device pixels per sprite pixel (a whole number, so
  * every pixel stays square and sharp at any device pixel ratio), centred (M6-UI-MOBILE-01: the Workshop's ship). `dpr`
  * is the whole device pixel ratio the canvas is sized for. A hull's signature magic (Magitech R2b) is drawn round it,
- * still, in `who`'s colours. Returns false when there is no such sprite.
+ * still, in `who`'s colours; `after` is a last pass over the drawn pixels (a livery's repaint). Returns false when there
+ * is no such sprite.
  */
-export function drawSpriteScaled(canvas: HTMLCanvasElement, id: string, w: number, h: number, scale: number, dpr: number, who: PictureMagic = 'own'): boolean {
+export function drawSpriteScaled(canvas: HTMLCanvasElement, id: string, w: number, h: number, scale: number, dpr: number, who: PictureMagic = 'own', after?: (ctx: CanvasRenderingContext2D) => void): boolean {
   const f = atlas?.frames.get(id);
   canvas.width = Math.round(w * dpr);
   canvas.height = Math.round(h * dpr);
@@ -207,6 +208,8 @@ export function drawSpriteScaled(canvas: HTMLCanvasElement, id: string, w: numbe
     drawMagic(ctx, id, who, 'far', ox, oy, scale);
     ctx.drawImage(f.page.image, f.x, f.y, f.w, f.h, ox, oy, f.w * scale, f.h * scale);
     drawMagic(ctx, id, who, 'near', ox, oy, scale);
+    // A last pass over the drawn pixels (the exhibition's livery repaint, M8-ENDGAME Z1), as drawSprite's.
+    after?.(ctx);
   };
   if (f.page.image.complete) draw();
   else f.page.image.addEventListener('load', draw, { once: true });

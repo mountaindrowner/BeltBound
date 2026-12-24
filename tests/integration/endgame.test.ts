@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { bundledContent } from '../../src/content/bundled.ts';
-import { boardElectives, CHARTER_HOME, electiveBlocker } from '../../src/domain/electives.ts';
+import { decodeSave, encodeSave } from '../../src/application/save-codec.ts';
+import { boardElectives, BOUGHT_KEY, CHARTER_HOME, electiveBlocker, electiveRunView, haulCounts } from '../../src/domain/electives.ts';
 import { generateSectorRocks } from '../../src/domain/new-game.ts';
 import { visibleContacts } from '../../src/domain/world.ts';
 import { goalFlag, stepMastery } from '../../src/domain/mastery.ts';
@@ -246,5 +247,65 @@ describe('Brrk-of-Seven at the Homecoming party (B1 follow-up)', () => {
     const home = dock.contacts.find((c) => c.id === 'contact.brrk-of-seven-home')!;
     const own = dock.contacts.find((c) => c.id === 'contact.brrk-of-seven')!;
     expect({ ...home, id: own.id, appearsWith: null, leavesWith: null }).toEqual({ ...own, appearsWith: null, leavesWith: null });
+  });
+});
+
+describe('the Procession Haul: goods bought during the run never count (owner answer, M8-ENDGAME Z1)', () => {
+  const HAUL = 'elective.pale.procession-haul';
+  const SITE_ID = 'site.anchor.first-claim';
+  const ICE = 'resource.volatile-ice';
+  const WATCH = 'station.pale.procession-watch';
+  const trade = (s: GameState, type: 'Buy' | 'Sell', units: number): GameState => must(content, s, { type, resource: ICE, units, quoteVersion: s.markets[WATCH]!.version });
+  const sold = (s: GameState): number => s.electives.active!.progress.counts['sell'] ?? 0;
+  const owed = (s: GameState): number => s.electives.active!.progress.counts[`sell${BOUGHT_KEY}`] ?? 0;
+
+  it('ice aboard before the run counts; ice bought at the Watch and sold back does not; a later sale pays what is owed first', () => {
+    // Docked at the Watch with the haul's miner, 30 ice mined before the run in the hold.
+    let s = trialStart(content, finale, HAUL, 'chapter8');
+    s = { ...s, cargo: { ...s.cargo, [ICE]: 30 } };
+    s = must(content, s, { type: 'StartElective', elective: HAUL, tier: 1, option: null, conditions: [] });
+    s = trade(s, 'Sell', 30);
+    expect(sold(s)).toBe(30);
+    // Bought here and sold straight back: nothing counts, nothing is owed after.
+    s = trade(trade(s, 'Buy', 40), 'Sell', 40);
+    expect(sold(s)).toBe(30);
+    expect(owed(s)).toBe(0);
+    // Bought (40), then 20 of the run's own and the 40 sold together: only the 20 count.
+    s = trade(s, 'Buy', 40);
+    expect(owed(s)).toBe(40);
+    s = { ...s, cargo: { ...s.cargo, [ICE]: (s.cargo[ICE] ?? 0) + 20 } };
+    s = trade(s, 'Sell', 25);
+    expect([sold(s), owed(s)]).toEqual([30, 15]);
+    s = trade(s, 'Sell', 35);
+    expect([sold(s), owed(s)]).toEqual([50, 0]);
+    // The run's box reads the same count; the balance survives a save mid-run.
+    expect(electiveRunView(content, s)!.stage.objectives[0]).toMatchObject({ id: 'sell', units: 600 });
+    s = trade(s, 'Buy', 10);
+    const back = decodeSave(encodeSave(s, 7, 1_800_000_000_000, content), content);
+    expect(back.ok && back.value.state.electives.active!.progress.counts).toEqual(s.electives.active!.progress.counts);
+    expect(owed(s)).toBe(10);
+    assertInvariants(content, s);
+  });
+
+  it('a fleet or trade-dock purchase of the haul\'s goods is owed too; other goods, and goods sold elsewhere, are not', () => {
+    const stage = content.electives.get(HAUL)!.stages[0]!;
+    const fleet: GameEvent = { type: 'FleetBought', ship: 'ship.instance.x', station: 'station.drift.freeport', resource: ICE, units: 12, credits: 1 };
+    const dockBuy: GameEvent = { type: 'DockTraded', site: SITE_ID, building: 'building.x', kind: 'buy', station: WATCH, resource: ICE, units: 8, credits: 1 };
+    const other: GameEvent = { type: 'Bought', station: WATCH, resource: 'resource.coolant', units: 30, credits: 1, fee: 0 };
+    expect(haulCounts(content, stage, {}, [fleet, dockBuy, other])).toEqual({ sell: 0, [`sell${BOUGHT_KEY}`]: 20 });
+    const elsewhere: GameEvent = { type: 'Sold', station: 'station.pale.comet-camp', resource: ICE, units: 20, credits: 1, fee: 0 };
+    expect(haulCounts(content, stage, { sell: 5, [`sell${BOUGHT_KEY}`]: 20 }, [elsewhere])).toEqual({ sell: 5, [`sell${BOUGHT_KEY}`]: 20 });
+    const here: GameEvent = { ...elsewhere, station: WATCH } as typeof elsewhere;
+    expect(haulCounts(content, stage, { sell: 5, [`sell${BOUGHT_KEY}`]: 20 }, [here])).toEqual({ sell: 5 });
+    // No purchase and nothing owed: the counts are countStage's, unchanged.
+    expect(haulCounts(content, stage, { sell: 5 }, [other])).toEqual({ sell: 5 });
+  });
+
+  it('the same haul with no buying counts every unit sold, as before the rule', () => {
+    let s = trialStart(content, finale, HAUL, 'chapter8');
+    s = { ...s, cargo: { ...s.cargo, [ICE]: 50 } };
+    s = must(content, s, { type: 'StartElective', elective: HAUL, tier: 1, option: null, conditions: [] });
+    s = trade(s, 'Sell', 50);
+    expect(s.electives.active!.progress.counts).toEqual({ sell: 50 });
   });
 });

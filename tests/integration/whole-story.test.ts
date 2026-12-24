@@ -1,16 +1,19 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { finaleOpensOn, finaleReplayAvailable, finaleView, retrospectiveLines } from '../../src/application/finale.ts';
-import { exhibitionOpensOn } from '../../src/application/charter-views.ts';
+import { electiveRecords, exhibitionOpensOn, legacyView, masteryView } from '../../src/application/charter-views.ts';
 import { encodeSave, SAVE_SCHEMA_VERSION } from '../../src/application/save-codec.ts';
+import { selectSaveSummary } from '../../src/application/save-summary.ts';
 import { bundledContent } from '../../src/content/bundled.ts';
 import { bundledFinale } from '../../src/content/finale.ts';
+import { electiveQuote } from '../../src/domain/electives.ts';
 import { endingOf } from '../../src/domain/endings.ts';
 import { onLead } from '../../src/domain/missions.ts';
 import type { GameEvent, GameState } from '../../src/domain/state.ts';
+import { playElective } from '../../tools/balance/electives.ts';
 import { assertInvariants, must, steps } from './helpers.ts';
 import {
-  act, at, buy, chosen, commission, CORE, debriefed, dock, DOCK_NINE, evacuated, expectCiviliansSafe, expectRelayRead, FUEL, go, HOLD, landmark, load, mustered,
+  act, at, buy, calm, chosen, commission, CORE, debriefed, dock, DOCK_NINE, evacuated, expectCiviliansSafe, expectRelayRead, FUEL, go, HOLD, landmark, load, mustered,
   PLATES, PLEDGE, powered, PROMISE, readComms, RING, run, say, scanLandmark, sell, SIEGE, SIEGE_M, soothe, stabilised, stageOf, started, stocked, talk, through, toward, V37, VOTE, voteHeard,
 } from './campaign-helpers.ts';
 
@@ -25,6 +28,11 @@ import {
  * Heart stabilised; the council heard at Zekk's chair (his choice sends it); the licence (and, from the same moment,
  * the open Reach). The late side jobs ride along (M8-ENDGAME B1): 7.4 and 7.5 wait as Leads after 7.3, Ghost in the Gate
  * (8.4) is played between 8.1 and 8.2 without a fight, and Homecoming (8.5) after the finale on the licence route.
+ * Then the endgame (M8-ENDGAME Z1): the founder's title and livery worn (the save summary and the finale's numbers name
+ * the title), The Licensed Lane won at tier 1 and Slag Blockade at tier 2 by tools/balance/electives.ts's pilot in the
+ * save's own Jackal (their relic cores and exotic matter to the first claim), relics bought, the first blueprint
+ * restored at the Archive and its resonance cutter built at the first claim's yard, and the Charter's goals, legacy and
+ * records read.
  *
  * Every mission's credits arrive when it completes, the invariants hold at every chapter's turn, and the save
  * round-trips after 7.3, after 8.2, at the decision and at the end. chapter7.test.ts, chapter8.test.ts and endings.test.ts cover the other routes.
@@ -54,6 +62,16 @@ const SINK = 'module.defence.thermal-sink';
 const SHIELD = 'module.defence.shield-booster';
 const ARMOUR = 'module.defence.armour-tile';
 const JACKAL = 'hull.ragline.jackal';
+const LANE = 'elective.terminus.licensed-lane';
+const BLOCKADE = 'elective.cinder.slag-blockade';
+const FIRST_CLAIM = 'site.anchor.first-claim';
+const FRAGMENT = 'resource.relic-fragment';
+const EXOTIC = 'resource.exotic-matter';
+const LATTICE = 'resource.optical-lattice';
+const CUTTER_PLAN = 'plan.module.resonance-cutter';
+const CUTTER = 'module.mining.resonance-cutter';
+const GATEWATCH = 'station.terminus.gatewatch';
+const FARWATCH = 'station.nacre.farwatch-lab';
 
 /** Fit an owned, unfitted module of a kind to a slot of the flown ship (docked). */
 function install(s: GameState, slot: string, module: string): GameState {
@@ -100,10 +118,10 @@ function roundTrips(s: GameState): void {
   expect(load(encodeSave(s, 7, 1_800_000_000_000, content))).toEqual(s);
 }
 
-/** Fuel cells topped up to ten at the docked station. */
-function fuelled(s: GameState): GameState {
+/** Fuel cells topped up to ten (or `to`) at the docked station. */
+function fuelled(s: GameState, to = 10): GameState {
   const have = s.cargo[FUEL] ?? 0;
-  return have >= 10 ? s : buy(s, FUEL, 10 - have);
+  return have >= to ? s : buy(s, FUEL, to - have);
 }
 
 /** Chapter 7 on the charter route, without a shot: 7.1's pledge filed (its credits), 7.2 by Brrk's shares, 7.3 by the log, the pods and the truce. */
@@ -236,6 +254,111 @@ function homecoming(s0: GameState, events: GameEvent[]): GameState {
   return s;
 }
 
+/**
+ * Fly an elective from the board it was started at (docked), by tools/balance/electives.ts's pilot: every action a
+ * command and every second of the run a fixed step; only the flight between gates of a sector it passes through is
+ * estimated (the pilot's header). It must be won, pay exactly what the board quoted, and leave the hold and the save sound.
+ */
+function electiveWon(s0: GameState, elective: string, tier: number, route: string | undefined, events: GameEvent[]): GameState {
+  const def = content.electives.get(elective)!;
+  const r = playElective(content, s0, { elective, tier, ...(route === undefined ? {} : { route }) });
+  events.push(...r.events);
+  expect(r.won, `${elective} tier ${tier}: ${r.reason} after ${r.minutes.toFixed(1)} min`).toBe(true);
+  expect(r.minutes, `${elective} inside its window`).toBeLessThanOrEqual(def.minutes[1]);
+  const done = r.events.filter((e) => e.type === 'ElectiveCompleted');
+  expect(done).toHaveLength(1);
+  expect(r.state.electives.active).toBeNull();
+  assertInvariants(content, r.state);
+  return calm(r.state);
+}
+
+/** Over the first claim (in reach of its storage and yard), undocked. */
+function atFirstClaim(s0: GameState, events: GameEvent[]): GameState {
+  const site = content.sectors.get(DOCK_NINE)!.claimSites.find((c) => c.id === FIRST_CLAIM)!;
+  return at(go(s0, DOCK_NINE, events), site.x, site.y + 40);
+}
+
+/**
+ * The endgame after Homecoming (M8-ENDGAME Z1, plan §10): the founder's title and livery worn; two electives won with
+ * the save's own ship (the licence's own, The Licensed Lane, at tier 1 from its board at Gatewatch; Slag Blockade at
+ * tier 2 from Dock Nine's Charter board, for its relic cores); relic fragments bought at Gatewatch and Farwatch Lab, the optical lattice
+ * at the Lab; two of the runs' relic cores carried from the first claim's storage to the Archive; the first damaged copy
+ * restored with Archivist-7 (the resonance cutter's plan); the cutter built at the first claim's yard from that claim's
+ * storage; then the Charter's three views read.
+ */
+function endgame(s0: GameState, events: GameEvent[]): GameState {
+  // The founder's look (Homecoming's rewards) worn: the title on the save's summary and in the finale's numbers.
+  let s = dock(s0, undefined, events);
+  s = must(content, s, { type: 'SetTitle', title: 'title.founder' });
+  s = must(content, s, { type: 'SetLivery', ship: s.activeShipId, livery: 'livery.founder' });
+  expect(selectSaveSummary(content, s, null, 0).pilot.title).toBe('Founder');
+  expect(finaleView(content, finale, s).rows[0]).toEqual({ key: 'title', label: 'Title', value: 'Founder' });
+
+  // Two electives: the licence's own at tier 1 from its own board (Gatewatch, where the first relic fragments are
+  // bought), then Slag Blockade at tier 2 from Dock Nine's. What the board quotes is what the win pays (the same
+  // function as the command's).
+  const quote = (id: string, tier: number): number => electiveQuote(content, s, id, tier, null, [])!.credits;
+  s = fuelled(dock(go(s, BROKEN, events), GATEWATCH, events), 30);
+  s = buy(s, FRAGMENT, 6);
+  expect(content.electives.get(LANE)!.boards).toContain(GATEWATCH);
+  const lanePay = quote(LANE, 1);
+  s = electiveWon(s, LANE, 1, undefined, events);
+  expect(events.filter((e) => e.type === 'ElectiveCompleted').at(-1)).toMatchObject({ elective: LANE, tier: 1, credits: lanePay, firstClear: true });
+  s = fuelled(dock(go(s, DOCK_NINE, events), undefined, events), 30);
+  const blockadePay = quote(BLOCKADE, 2);
+  s = electiveWon(s, BLOCKADE, 2, 'break', events);
+  expect(events.filter((e) => e.type === 'ElectiveCompleted').at(-1)).toMatchObject({ elective: BLOCKADE, tier: 2, credits: blockadePay, firstClear: true });
+  // The runs' goods went to the first claim's storage: relic cores and exotic matter.
+  const stored = (x: GameState, r: string): number => x.colonies.find((c) => c.site === FIRST_CLAIM)!.storage[r] ?? 0;
+  expect(stored(s, RELIC_CORE)).toBe(3);
+  expect(stored(s, EXOTIC)).toBe(6);
+
+  // The rest of the restore's relics and the cutter's lattice, bought at Farwatch Lab.
+  s = fuelled(dock(go(s, 'sector.nacre.farwatch', events), FARWATCH, events), 30);
+  s = buy(buy(s, FRAGMENT, 20 - (s.cargo[FRAGMENT] ?? 0)), LATTICE, 4);
+  // Two relic cores from the claim's storage into the hold, then the Archive.
+  s = atFirstClaim(s, events);
+  s = must(content, s, { type: 'Transfer', resource: RELIC_CORE, units: 2, direction: 'to-ship' });
+  s = go(fuelled(dock(s, undefined, events), 30), ARCHIVE, events);
+  const credits = s.credits;
+  s = steps(content, talk(s, 'contact.archivist-7', ['restore', 'bye'], events), HOLD, 1, events);
+  expect(s.flags[`blueprint.${CUTTER_PLAN}`]).toBe(true);
+  expect(s.flags['legacy.restore-1']).toBe(true);
+  expect(credits - s.credits).toBe(10_000);
+  expect(s.cargo[FRAGMENT] ?? 0).toBe(0);
+  expect(s.cargo[RELIC_CORE] ?? 0).toBe(0);
+
+  // The cutter built at the first claim's yard: the lattice into storage beside the runs' exotic matter and core.
+  s = atFirstClaim(fuelled(dock(go(s, BROKEN, events), GATEWATCH, events), 30), events);
+  s = must(content, s, { type: 'Transfer', resource: LATTICE, units: 4, direction: 'to-colony' });
+  const yard = s.colonies.find((c) => c.site === FIRST_CLAIM)!.buildings.find((b) => b.yard !== null)!.id;
+  const owned = Object.values(s.modules).filter((m) => m === CUTTER).length;
+  s = must(content, s, { type: 'QueueModule', building: yard, plan: CUTTER_PLAN });
+  const built: GameEvent[] = [];
+  s = run(s, content.shipyard.modules.get(CUTTER_PLAN)!.seconds * 30 + 300, () => HOLD, (_, e) => e.some((x) => x.type === 'ModuleManufactured'), built);
+  events.push(...built);
+  expect(built.filter((e) => e.type === 'ModuleManufactured' && e.module === CUTTER)).toHaveLength(1);
+  expect(Object.values(s.modules).filter((m) => m === CUTTER).length).toBe(owned + 1);
+  for (const r of [EXOTIC, RELIC_CORE, LATTICE]) expect(stored(s, r), r).toBe(0);
+
+  // Journal > Charter: the five goals with real numbers, the plan restored, both runs on record.
+  const mastery = masteryView(content, s);
+  expect(mastery.goals.map((g) => g.id)).toEqual(content.mastery.goals.map((g) => g.id));
+  for (const g of mastery.goals) for (const p of g.parts) expect(p.have, `${g.id}.${p.id}`).toBeLessThanOrEqual(p.need);
+  const fleet = mastery.goals.find((g) => g.id === 'mastery.fleet')!;
+  expect(fleet.done).toBe(false);
+  const legacy = legacyView(content, s);
+  expect(legacy.find((p) => p.id === CUTTER_PLAN)).toMatchObject({ restored: true, how: null });
+  expect(legacy.find((p) => p.id === 'plan.module.legacy-core')!.restored).toBe(true);
+  expect(legacy.find((p) => p.id === 'plan.module.meridian-plating')!.restored).toBe(false);
+  expect(electiveRecords(content, s).map((r) => [r.id, r.line])).toEqual([
+    [BLOCKADE, 'Best tier 2 · 1 won of 1'],
+    [LANE, 'Best tier 1 · 1 won of 1'],
+  ]);
+  assertInvariants(content, s);
+  return s;
+}
+
 /** 8.2 the calm way: the consoles in glyph order, the Guardian calmed, the Archive's caches, the Heart stabilised; the record read. */
 function heartChamber(s0: GameState, events: GameEvent[]): GameState {
   let s = fuelled(dock(s0));
@@ -343,6 +466,10 @@ describe('the whole story: the chapter six save through chapters 7 and 8 to an e
     // Every mission of chapters 7 and 8 completed exactly once, in order (Ghost in the Gate between 8.1 and 8.2).
     const done = events.flatMap((e) => (e.type === 'MissionCompleted' ? [e.mission] : []));
     expect(done).toEqual([VOTE, PROMISE, SIEGE_M, GATE_M, GHOST_M, HEART_M, FUTURE_M, HOME_M]);
+    roundTrips(s);
+    // The endgame (M8-ENDGAME Z1): two electives won, the first damaged copy restored and its module built, the Charter read.
+    s = endgame(s, events);
+    expect(events.filter((e) => e.type === 'MissionCompleted').length, 'no mission completes in the endgame').toBe(done.length);
     roundTrips(s);
 
     // The same decision taken the other way: the open Reach, home, its own finale words.

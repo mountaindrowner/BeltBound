@@ -29,8 +29,8 @@ import { stepWorld } from '../../src/domain/world-step.ts';
  *   does; the dock-and-return that repair stands for is counted as 2 minutes.
  * A pacifist pilot never opens fire (the pacifist condition taken); the others fire at whatever threatens the objective.
  * The haul (Procession Haul) is flown as a miner: the chapter 8 haul fit is a Vela Nomad with two Mk II lasers, the
- * capital one a Tessel Mothership with two exotic cutters (a combat Specter or Leviathan cannot cut ice; buying ice at
- * Procession Watch and selling it back is the shortcut the board allows, reported as a finding, not flown).
+ * capital one a Tessel Mothership with two exotic cutters (a combat Specter or Leviathan cannot cut ice; ice bought during
+ * the run never counts toward the haul, `haulCounts` in src/domain/electives.ts, owner's answer in ticket Z1).
  * Game time only: it proves nothing about fun, only whether the windows, tiers and pieces sit where they should.
  *
  * Usage: node tools/balance/electives.ts [elective-id ...] [--tier 1|5]

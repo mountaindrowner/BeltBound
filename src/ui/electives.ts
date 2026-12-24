@@ -195,18 +195,28 @@ const TABLES = new Map<string, LiveryTable>();
 export function liveryPicture(host: PanelHost, ship: string, sprite: string, box: number): HTMLElement {
   const { game } = host;
   const livery = liveryPicker(game.content, game.state, ship)?.current ?? STANDARD_LIVERY;
-  const swaps = livery === STANDARD_LIVERY ? {} : liverySwaps(game.content, livery);
-  if (Object.keys(swaps).length === 0 || !hasSprite(sprite)) return spritePicture(sprite, box, 'ship', 'ours');
+  const pass = liveryPass(game.content, livery);
+  if (pass === null || !hasSprite(sprite)) return spritePicture(sprite, box, 'ship', 'ours');
+  const canvas = h('canvas', { class: 'sprite-pic', 'aria-hidden': 'true', 'data-livery-picture': livery });
+  drawSprite(canvas, sprite, box, 'ours', pass);
+  return canvas;
+}
+
+/**
+ * A livery's repaint as a last pass over a drawn picture (A1's `liveryTable` and `repaint`, src/render/livery.ts): the
+ * Hangar's ship and Dock Nine's exhibition board (M8-ENDGAME Z1). Null for the standard paint or a livery with no swaps.
+ */
+export function liveryPass(content: unknown, livery: string): ((ctx: CanvasRenderingContext2D) => void) | null {
+  const swaps = livery === STANDARD_LIVERY ? {} : liverySwaps(content, livery);
+  if (Object.keys(swaps).length === 0) return null;
   const key = `${livery}|${JSON.stringify(swaps)}`;
   const table = TABLES.get(key) ?? liveryTable(swaps);
   TABLES.set(key, table);
-  const canvas = h('canvas', { class: 'sprite-pic', 'aria-hidden': 'true', 'data-livery-picture': livery });
-  drawSprite(canvas, sprite, box, 'ours', (ctx) => {
-    const img = ctx.getImageData(0, 0, canvas.width, canvas.height);
+  return (ctx) => {
+    const img = ctx.getImageData(0, 0, ctx.canvas.width, ctx.canvas.height);
     img.data.set(repaint(img.data, null, table).colour);
     ctx.putImageData(img, 0, 0);
-  });
-  return canvas;
+  };
 }
 
 // ---------- Market: price history ----------

@@ -64,7 +64,7 @@ export function menuView(summary: SaveSummary | null, notice: string | null, act
         { type: 'button', id: 'title-continue', class: 'title-main primary with-pilot', click: actions.onContinue },
         h('span', { class: 'title-face', 'aria-hidden': 'true' }, face(summary.pilot.portrait)),
         h('span', { class: 'title-label' }, 'Continue'),
-        h('span', { class: 'title-sub title-pilot' }, summary.pilot.name),
+        h('span', { class: 'title-sub title-pilot' }, summary.pilot.title === null ? summary.pilot.name : `${summary.pilot.name} · ${summary.pilot.title}`),
         h('span', { class: 'title-sub' }, `${summary.ship} · ${summary.credits}`),
         h('span', { class: 'title-sub' }, `${summary.mission ?? `Chapter ${summary.chapter}`} · ${summary.location}`),
         h('span', { class: 'title-sub dim' }, `Played ${summary.playTime}${summary.saved ? ` · ${summary.saved}` : ''}`),

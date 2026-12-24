@@ -28,7 +28,9 @@ import { openedFlag, sentryOf } from './vaults.ts';
  *   defences' waves and its runs' interceptors, and, for its `raid` effects, an ordinary raider in one of its sectors
  *   while the run is on. They take damage at 1000/hull permille and deal it at the damage permille; each armed encounter
  *   brings the tier's extra escorts and each wave the tier's extra enemies. Haul targets (sell, buy, mine, produce,
- *   carry, trade and delivery objectives) are multiplied by the haul permille, rounded up.
+ *   carry, trade and delivery objectives) are multiplied by the haul permille, rounded up. Goods bought while the run
+ *   is on never count toward a haul (`haulCounts`): a sell objective's count leaves out as many of its goods as the run
+ *   has bought (by hold, fleet or trade dock) and not yet sold back.
  * - **Conditions:** max-threat is tier 5 (no bonus); fixed-loadout refuses fitting, buying modules and switching ship
  *   (`fit-locked`); escort-only refuses the player's guns (`guns-locked`, and `gunsLive` is false) while its wing joins
  *   in its sectors; pacifist breaks when any hostile is destroyed, captured or surrenders in its sectors or one of its
@@ -390,10 +392,12 @@ export function stepElective(content: Content, state: GameState, events: GameEve
   // This step's events into the current stage (a pacifist stage starts over on a kill in its sectors).
   const stage = scaledStage(content, def, run.tier, run.progress.stage);
   if (pacifistReset(content, s, stage, stepEvents.some((e) => e.type === 'EnemyDestroyed'))) {
-    run = { ...run, progress: { ...run.progress, counts: {}, done: [] } };
+    // The haul starts over; what the run bought and has not sold back is still owed (it never counts).
+    const owed = Object.fromEntries(Object.entries(run.progress.counts).filter(([k]) => k.endsWith(BOUGHT_KEY)));
+    run = { ...run, progress: { ...run.progress, counts: owed, done: [] } };
     events.push({ type: 'StageReset', mission: def.id, stage: stage.id });
   } else {
-    const counts = countStage(content, stage, run.progress.counts, stepEvents);
+    const counts = haulCounts(content, stage, run.progress.counts, stepEvents);
     if (counts !== run.progress.counts) run = { ...run, progress: { ...run.progress, counts } };
   }
   s = withRun(s, run);
@@ -413,6 +417,37 @@ export function stepElective(content: Content, state: GameState, events: GameEve
     s = applyEffects(content, s, optionEffects(def, now.option, def.stages[next]!.id), events);
   }
   return s;
+}
+
+/** A sell objective's count key for the run's goods bought and not yet sold back (`<objective id>.bought`). */
+export const BOUGHT_KEY = '.bought';
+
+/**
+ * A run's stage counts after this step's events (`countStage`), with goods bought during the run kept out of its hauls
+ * (owner, 2026-12-24, ticket Z1: buying the Procession Haul's ice at the Watch and selling it back must not win it).
+ * For each `sell` objective, units of its goods (or a substitute) bought this step by hold (`Bought`), fleet
+ * (`FleetBought`) or trade dock (`DockTraded` buy), anywhere, join the run's owed balance (`<id>.bought`); units sold
+ * this step pay that balance off first and only the rest count. Goods aboard or stored before the run count as sold.
+ */
+export function haulCounts(content: Content, stage: MissionStageDef, counts0: Readonly<Record<string, number>>, stepEvents: readonly GameEvent[]): Readonly<Record<string, number>> {
+  let counts = countStage(content, stage, counts0, stepEvents);
+  for (const o of stage.objectives) {
+    if (o.kind !== 'sell') continue;
+    const goods = (r: string): boolean => o.resource === null || r === o.resource || o.substitutes.includes(r);
+    let bought = 0;
+    for (const e of stepEvents) if ((e.type === 'Bought' || e.type === 'FleetBought' || (e.type === 'DockTraded' && e.kind === 'buy')) && goods(e.resource)) bought += e.units;
+    const key = `${o.id}${BOUGHT_KEY}`;
+    const owed = (counts0[key] ?? 0) + bought;
+    if (owed === 0) continue;
+    const sold = (counts[o.id] ?? 0) - (counts0[o.id] ?? 0);
+    const paid = Math.min(owed, Math.max(0, sold));
+    if (bought === 0 && paid === 0) continue;
+    const next = Object.entries(counts).filter(([k]) => k !== key);
+    next.push([o.id, (counts[o.id] ?? 0) - paid]);
+    if (owed - paid > 0) next.push([key, owed - paid]);
+    counts = Object.fromEntries(next);
+  }
+  return counts;
 }
 
 /** The last stage is done: pay, record the win, stand down, no run. */

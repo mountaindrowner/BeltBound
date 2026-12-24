@@ -256,6 +256,8 @@ export function liveryName(content: Content, livery: string): string {
 }
 
 export interface ExhibitionShip extends FinaleShip {
+  /** The livery's id (the board paints the ship in it, A1's repaint) and its name. */
+  readonly liveryId: string;
   readonly livery: string;
   /** "Livery: Founder's colours". */
   readonly liveryLabel: string;
@@ -273,8 +275,9 @@ export interface ExhibitionView {
 export function exhibitionView(content: Content, state: GameState): ExhibitionView {
   const paint = (id: string): string => (id === state.activeShipId ? state.livery : (state.hangar.find((sh) => sh.id === id)?.livery ?? STANDARD_LIVERY));
   const ships = finaleFleet(content, state).map((s): ExhibitionShip => {
-    const livery = liveryName(content, paint(s.id));
-    return { ...s, livery, liveryLabel: `Livery: ${livery}` };
+    const liveryId = paint(s.id);
+    const livery = liveryName(content, liveryId);
+    return { ...s, liveryId, livery, liveryLabel: `Livery: ${livery}` };
   });
   return { title: "Dock Nine's board", caption: 'Every ship you own, at one scale, in the colours it wears.', close: 'Back to the party', story: 'The homecoming', ships };
 }
