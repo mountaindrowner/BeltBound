@@ -626,7 +626,11 @@ function authorize(state: GameState, route: 'fight' | 'hold' | 'ceasefire'): Gam
   // Nothing paid twice: only the Lantern's own trade moves the credits now (a load sold or bought in these seconds).
   const trade = later.reduce((n, e) => n + (e.type === 'FleetSold' ? e.credits : e.type === 'FleetBought' ? -e.credits : 0), 0);
   expect(after.credits).toBe(s.credits + trade);
-  expect(Object.keys(after.missions.active)).toEqual(['mission.ch5.tail-of-the-giant']);
+  // The story goes on with one mission; the side quests the chapter closed wait as leads at their offer (M8-ENDGAME C2).
+  const active = Object.keys(after.missions.active);
+  expect(active.filter((m) => content.missions.get(m)!.primary)).toEqual(['mission.ch5.tail-of-the-giant']);
+  expect(active.filter((m) => !content.missions.get(m)!.primary).sort()).toEqual(['mission.ch4.empty-convoy', 'mission.ch4.two-flags']);
+  for (const m of ['mission.ch4.empty-convoy', 'mission.ch4.two-flags']) expect(after.missions.active[m]!.stage, m).toBe(0);
   assertInvariants(content, after);
   return after;
 }

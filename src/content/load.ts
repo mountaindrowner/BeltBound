@@ -1052,7 +1052,9 @@ export function loadContent(raw: RawContent): Content {
     for (const st of [...x.launchFrom, ...x.haul.to]) if (!allStationDefs.some((d) => d.id === st)) errors.push(`${x.id}: unknown station ${st}`);
     for (const r of x.haul.goods) {
       const tradedAt = x.haul.to.length === 0 ? allStationDefs : allStationDefs.filter((d) => x.haul.to.includes(d.id));
-      if (resources.has(r) && !tradedAt.some((d) => d.market[r])) errors.push(`${x.id}: no haul station buys ${r}`);
+      // A rescue item counts where it is handed over (src/domain/expeditions.ts noteExpeditionEvents).
+      const rescuedAt = (station: string): boolean => [...sectors.values()].some((sec) => sec.landmarks.some((l) => l.rescue?.item === r && l.rescue.station === station));
+      if (resources.has(r) && !tradedAt.some((d) => d.market[r] || rescuedAt(d.id))) errors.push(`${x.id}: no haul station buys ${r}`);
     }
   }
   const allSites = [...sectors.values()].flatMap((x) => x.claimSites);

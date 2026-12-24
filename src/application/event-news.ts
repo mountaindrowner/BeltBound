@@ -3,6 +3,7 @@ import { LINK_TICKS } from '../domain/boarding.ts';
 import { SIM_HZ } from '../domain/clock.ts';
 import { homeStation } from '../domain/combat.ts';
 import { translate } from '../domain/language.ts';
+import { stageSectors } from '../domain/missions.ts';
 import { clipMessage, type MessageCategory, type MessageDraft } from '../domain/message-log.ts';
 import { hailOf, passing } from '../domain/patrols.ts';
 import type { GameEvent, GameState } from '../domain/state.ts';
@@ -46,7 +47,7 @@ export const EVENT_CATEGORY: Readonly<Partial<Record<GameEvent['type'], MessageC
   // Missions, contracts, set pieces and expeditions.
   MissionCompleted: 'missions', ObjectiveCompleted: 'missions', ContractCompleted: 'missions', ContractAbandoned: 'missions',
   ScenarioArmed: 'missions', ScenarioStarted: 'missions', ScenarioPaused: 'missions', ScenarioEnded: 'missions', RunWaypoint: 'missions',
-  ExpeditionLaunched: 'missions', ExpeditionEvent: 'missions', HaulCheckpoint: 'missions', ExpeditionCompleted: 'missions', Rescued: 'missions',
+  ExpeditionLaunched: 'missions', ExpeditionEvent: 'missions', HaulCheckpoint: 'missions', ExpeditionCompleted: 'missions', Rescued: 'missions', StageReset: 'missions',
   // Trade, credits and things given or bought.
   Sold: 'trade', ShipSold: 'trade', FleetSold: 'trade', DroneSold: 'trade', DockTraded: 'trade', CreditsPaid: 'trade', HullBought: 'trade',
   Repaired: 'trade', AmendsMade: 'trade', Salvaged: 'trade', RandomFindTaken: 'trade', HullGiven: 'trade', GoodsGiven: 'trade', ModuleGiven: 'trade', BuildingGranted: 'trade',
@@ -456,6 +457,12 @@ export class EventNews {
       if (piece) say(e, piece.text, piece.ms, piece.short);
       const nacre = chapter6Toast(content, state, e);
       if (nacre) say(e, nacre.text, nacre.ms, nacre.short);
+      // A pacifist stage started over (M8-ENDGAME C2; words: the side quests pass of 2026-12-24).
+      if (e.type === 'StageReset') {
+        const stage = content.missions.get(e.mission)?.stages.find((x) => x.id === e.stage);
+        const where = stage ? content.sectors.get(stageSectors(stage, content.sectors)[0] ?? '')?.name : undefined;
+        if (where) say(e, `A kill in the ${where}: count restarts`, 3500);
+      }
       if (e.type === 'EnemySpawned') this.spawned.set(e.enemy, e.def);
       const wild = e.type === 'EnemyDestroyed' || e.type === 'EnemyLeft' ? content.enemies.get(this.spawned.get(e.enemy) ?? '') : undefined;
       if (e.type === 'EnemySpawned' && state.encounter.wing.some((w) => w.id === e.enemy)) this.wing.add(e.enemy);

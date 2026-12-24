@@ -178,8 +178,9 @@ export function openWorld(state: GameState): GameState {
  * loaded save with the file leave those listings out of the comparison and check everything else.
  */
 export function withoutNewListings<T>(markets: T): T {
-  // Helix Gate's capital sections came with Red Meridian (M8-WORLD-RED).
-  const NEW = ['resource.lure-ore', 'resource.capital-section'];
+  // Helix Gate's capital sections came with Red Meridian (M8-WORLD-RED); Farwatch Lab's relic specimens with the
+  // Collector's Eye (M8-ENDGAME C2).
+  const NEW = ['resource.lure-ore', 'resource.capital-section', 'resource.relic-specimen'];
   // Stations added since (their empty markets are filled in on load): the Ninth, a sigil sanctum (M7-SANCTUM-01); the
   // Charter Ring and the Den (M8-WORLD-RED); Gatewatch, the Choir's camp at the Broken Gate (M8-WORLD-TERMINUS).
   const NEW_STATIONS = ['station.drift.ninth', 'station.red-meridian.charter-ring', 'station.red-meridian.den', 'station.terminus.gatewatch'];

@@ -141,6 +141,23 @@
         }
       ],
       "regrowSeconds": 120
+    },
+    {
+      "id": "nest.nacre.nursery-ray",
+      "name": "Grazing floor",
+      "system": "system.nacre",
+      "sector": "sector.nacre.nursery",
+      "x": -2200,
+      "y": -1200,
+      "radius": 280,
+      "wake": 1000,
+      "creatures": [
+        {
+          "enemy": "enemy.fauna.spore-ray",
+          "count": 1
+        }
+      ],
+      "regrowSeconds": 120
     }
   ],
   "falserocks": {

@@ -875,6 +875,15 @@ every command and world tick. For U1/U2: read progress with `partStatus(content,
 `moduleQuote`, standing discounts with `activeSpecialists` and `specialistPermille`, monuments with
 `standingMonuments`. Deferred to B1: the migration test's check that Homecoming's lead appears on load.
 
+**As built (C2, 2026-12-24; details in DECISIONS "M8-ENDGAME C2"):** §3.7 to §3.12 are wired with W2b's words and ids.
+Where it differs from the tables above: 4.4's buyers are one `enemy.scavenger.gnat`; Cold Storage's pods show with
+`side.cold-storage.out` (the clock's first event), not the lead, and hide with `side.cold-storage.late`; the clock's
+480 s warning sets `side.cold-storage.warned` (an event needs an effect); a rescue handed over at a haul station now
+counts as the expedition's haul, so the third pod stops the clock; the Nursery's spore ray is its own nest,
+`nest.nacre.nursery-ray`, at the grazing floor (a nest holds at most six); the reef is a `reach` at (-910, 1650);
+`StageReset` has a toast, "A kill in the <sector>: count restarts"; the Collector's eye has `scanRange` 1200 and the
+passive scanner charts ruins out to a fitted scan range over 600. No specialists, cosmetics, ambience or enemies.
+
 ---
 
 ## 10. Tickets

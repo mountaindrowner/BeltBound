@@ -1,0 +1,16 @@
+{
+  "id": "dialogue.auntie-ool.cold-storage-home",
+  "start": "home",
+  "repeat": null,
+  "nodes": {
+    "home": {
+      "voice": ["auntie-ool-cold-storage-home.home", "auntie-ool-cold-storage-home.home.p2"],
+      "speaker": "Auntie Ool",
+      "expression": "pleased",
+      "text": "…Four hundred and twelve. All three, and the tail still asleep.\nThe Choir is unpacking on the pier. Somebody is already wearing two scarves.\n\n…Your pay is in your account, and a crystal damper is in your locker. You run hot, dear.",
+      "choices": [
+        {"id": "ok", "text": "Stay warm, Auntie.", "next": null, "effects": []}
+      ]
+    }
+  }
+}

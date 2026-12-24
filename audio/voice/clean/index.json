@@ -21050,6 +21050,1400 @@
    "truePeakDb": -2.66,
    "bytes": 106032,
    "sha256": "4d7ebbaed92a71eb88ade401288807484b3b023d2f36513b97c621b676eac119"
+  },
+  {
+   "id": "achterberg-empty-convoy.offer",
+   "file": "achterberg-empty-convoy.offer.mp3",
+   "preset": "comms",
+   "speaker": "pell-achterberg",
+   "recipe": "7bc41bd3bb4ab27de1025cf9c597de766d9f34747000b4149f6fb550bb0f6656",
+   "engines": [
+    "kokoro:am_puck*0.7+am_echo*0.3@1.08"
+   ],
+   "gainDb": -8.98,
+   "seconds": 4.24,
+   "peakDb": -4.32,
+   "lufs": -18.06,
+   "truePeakDb": -4.25,
+   "bytes": 25968,
+   "sha256": "53231f29a588e8559ac7be944ee50213e3c6c72cb91c86f762198d5df9ac6811"
+  },
+  {
+   "id": "achterberg-empty-convoy.offer.p2",
+   "file": "achterberg-empty-convoy.offer.p2.mp3",
+   "preset": "comms",
+   "speaker": "pell-achterberg",
+   "recipe": "ba77dcdb8e35f9dff23db87733708f1b0d878f3a9b93ccc57bb20b889f950b21",
+   "engines": [
+    "kokoro:am_puck*0.7+am_echo*0.3@1.08"
+   ],
+   "gainDb": -9.32,
+   "seconds": 16.29,
+   "peakDb": -4.34,
+   "lufs": -18.08,
+   "truePeakDb": -4.19,
+   "bytes": 98256,
+   "sha256": "c146761567fc04f10386e87624114fdce02a9740e3be73a0f455c777e2e279c5"
+  },
+  {
+   "id": "achterberg-empty-convoy.why",
+   "file": "achterberg-empty-convoy.why.mp3",
+   "preset": "comms",
+   "speaker": "pell-achterberg",
+   "recipe": "0819891213294244ead6760cab1b908ae83f737b1875e3386fda3d6e3b0a1f24",
+   "engines": [
+    "kokoro:am_puck*0.7+am_echo*0.3@1.08"
+   ],
+   "gainDb": -9.7,
+   "seconds": 15.34,
+   "peakDb": -4.08,
+   "lufs": -18.05,
+   "truePeakDb": -4.05,
+   "bytes": 92640,
+   "sha256": "715b1ece2b22c4dc40077f72ec0568e22738c504c95baed9a6c3f8ad8471ff53"
+  },
+  {
+   "id": "achterberg-empty-convoy.accepted",
+   "file": "achterberg-empty-convoy.accepted.mp3",
+   "preset": "comms",
+   "speaker": "pell-achterberg",
+   "recipe": "d21653e614c870a2fc3b742f02835f52ce5345624d480e09ef1282a90050c12f",
+   "engines": [
+    "kokoro:am_puck*0.7+am_echo*0.3@1.08"
+   ],
+   "gainDb": -9.26,
+   "seconds": 13.165,
+   "peakDb": -4.19,
+   "lufs": -18.18,
+   "truePeakDb": -4.13,
+   "bytes": 79536,
+   "sha256": "7caf3596826c55c321ca5c26160f7df17af151b19d6d29713a0f272e289ddfe2"
+  },
+  {
+   "id": "achterberg-empty-convoy.offer-again",
+   "file": "achterberg-empty-convoy.offer-again.mp3",
+   "preset": "comms",
+   "speaker": "pell-achterberg",
+   "recipe": "cc492aed970aae413c47c815fc0ece9d9b770985f861bb54c7e5829a3dbd96e9",
+   "engines": [
+    "kokoro:am_puck*0.7+am_echo*0.3@1.08"
+   ],
+   "gainDb": -8.9,
+   "seconds": 6.39,
+   "peakDb": -3.92,
+   "lufs": -17.96,
+   "truePeakDb": -3.92,
+   "bytes": 38928,
+   "sha256": "50ada343574d9bcda2dcff71880761c363bb8c6a4c9112d365cea4ab8ee47858"
+  },
+  {
+   "id": "achterberg-empty-convoy.waiting",
+   "file": "achterberg-empty-convoy.waiting.mp3",
+   "preset": "comms",
+   "speaker": "pell-achterberg",
+   "recipe": "9fbd024914cbede33c9f608720fc20fc386589512530f3783e5bfa303de7db10",
+   "engines": [
+    "kokoro:am_puck*0.7+am_echo*0.3@1.08"
+   ],
+   "gainDb": -9.57,
+   "seconds": 11.44,
+   "peakDb": -4.74,
+   "lufs": -18.01,
+   "truePeakDb": -4.68,
+   "bytes": 69168,
+   "sha256": "eda78714d8acdacdd18c88e37a09fa0643df3a8377b35e8f97c74b071daa044c"
+  },
+  {
+   "id": "achterberg-empty-convoy.records",
+   "file": "achterberg-empty-convoy.records.mp3",
+   "preset": "comms",
+   "speaker": "pell-achterberg",
+   "recipe": "65fa4c8adc737c1269ca5140ded3984eaefa5d0edef50ff69c8c9a9c02b10aa4",
+   "engines": [
+    "kokoro:am_puck*0.7+am_echo*0.3@1.08"
+   ],
+   "gainDb": -8.19,
+   "seconds": 6.315,
+   "peakDb": -4.57,
+   "lufs": -17.96,
+   "truePeakDb": -4.55,
+   "bytes": 38496,
+   "sha256": "e572ff7c81d639ab4010f60ea8123e5cd6b34a2ee4ee4020dd4cc8e392c8e0cb"
+  },
+  {
+   "id": "achterberg-empty-convoy.records.p2",
+   "file": "achterberg-empty-convoy.records.p2.mp3",
+   "preset": "comms",
+   "speaker": "pell-achterberg",
+   "recipe": "1d83a966dbe95b52f2e2d1f876cdcb4b461fac185feef1ba2077c672c142dfe7",
+   "engines": [
+    "kokoro:am_puck*0.7+am_echo*0.3@1.08"
+   ],
+   "gainDb": -8.87,
+   "seconds": 9.41,
+   "peakDb": -3.83,
+   "lufs": -18.03,
+   "truePeakDb": -3.82,
+   "bytes": 57072,
+   "sha256": "2512f2977232b26b7b39aa2d6269eb54b95d1b410ce11966ba77d2bfed74d1e9"
+  },
+  {
+   "id": "achterberg-empty-convoy.records.p3",
+   "file": "achterberg-empty-convoy.records.p3.mp3",
+   "preset": "comms",
+   "speaker": "pell-achterberg",
+   "recipe": "bdeb5cbd85946e1cb747f60d1a30f6bda7722a7a5ad9425c50880c9d5c11715b",
+   "engines": [
+    "kokoro:am_puck*0.7+am_echo*0.3@1.08"
+   ],
+   "gainDb": -9.2,
+   "seconds": 13.14,
+   "peakDb": -4.2,
+   "lufs": -18.16,
+   "truePeakDb": -4.2,
+   "bytes": 79392,
+   "sha256": "a7944fe88cee970a7dfd9acf9249c59367b1ea1f6fd807529b7f724a394604c1"
+  },
+  {
+   "id": "achterberg-empty-convoy.ledgers",
+   "file": "achterberg-empty-convoy.ledgers.mp3",
+   "preset": "comms",
+   "speaker": "pell-achterberg",
+   "recipe": "287791b5958a5aa6ff563d1013f097071907ae8195e9cc8a1a179117bfb88426",
+   "engines": [
+    "kokoro:am_puck*0.7+am_echo*0.3@1.08"
+   ],
+   "gainDb": -8.76,
+   "seconds": 12.14,
+   "peakDb": -3.65,
+   "lufs": -18.07,
+   "truePeakDb": -3.53,
+   "bytes": 73344,
+   "sha256": "da9075e76abf474c9f8b3e98d44cc0ada86650e4e5b3d955c18ec6cde547cf49"
+  },
+  {
+   "id": "achterberg-empty-convoy.chase",
+   "file": "achterberg-empty-convoy.chase.mp3",
+   "preset": "comms",
+   "speaker": "pell-achterberg",
+   "recipe": "0c436fa9b4c935ecd0e175b4dd378140d056aab2354b9d65d696784d8395655c",
+   "engines": [
+    "kokoro:am_puck*0.7+am_echo*0.3@1.08"
+   ],
+   "gainDb": -8.62,
+   "seconds": 10.815,
+   "peakDb": -4.42,
+   "lufs": -18.11,
+   "truePeakDb": -4.41,
+   "bytes": 65424,
+   "sha256": "a859e9c62742671d28d04392bd403a5bc885e11c1a4e7d5eee6b4e15ec4d2aa5"
+  },
+  {
+   "id": "achterberg-empty-convoy.chase-wait",
+   "file": "achterberg-empty-convoy.chase-wait.mp3",
+   "preset": "comms",
+   "speaker": "pell-achterberg",
+   "recipe": "63e06a3d843475ad91619497db6abd1025ec29208f72e21a83691fd106393673",
+   "engines": [
+    "kokoro:am_puck*0.7+am_echo*0.3@1.08"
+   ],
+   "gainDb": -9.56,
+   "seconds": 7.19,
+   "peakDb": -4.9,
+   "lufs": -18.02,
+   "truePeakDb": -4.89,
+   "bytes": 43680,
+   "sha256": "f3cf980c56a16f45a6304bfd84f31e9009aa813857d31b33db308b5608e74354"
+  },
+  {
+   "id": "achterberg-empty-convoy.lots",
+   "file": "achterberg-empty-convoy.lots.mp3",
+   "preset": "comms",
+   "speaker": "pell-achterberg",
+   "recipe": "68c4a5c00f3343e3b5d011cd0047f481efc94b2a0924489e64eff075af4d69ad",
+   "engines": [
+    "kokoro:am_puck*0.7+am_echo*0.3@1.08"
+   ],
+   "gainDb": -9.12,
+   "seconds": 13.505,
+   "peakDb": -4.35,
+   "lufs": -17.99,
+   "truePeakDb": -4.22,
+   "bytes": 81552,
+   "sha256": "10926ee1d8eaedfe0aa741e3abf428a94eca8f94549aa291a101d4d2aa6ecf14"
+  },
+  {
+   "id": "achterberg-empty-convoy.report-ledgers",
+   "file": "achterberg-empty-convoy.report-ledgers.mp3",
+   "preset": "comms",
+   "speaker": "pell-achterberg",
+   "recipe": "d07507f26618a81ed5a30cc55cd562b9c983176d4746051130e6019bf66273f4",
+   "engines": [
+    "kokoro:am_puck*0.7+am_echo*0.3@1.08"
+   ],
+   "gainDb": -9.35,
+   "seconds": 8.415,
+   "peakDb": -4.04,
+   "lufs": -18.04,
+   "truePeakDb": -3.99,
+   "bytes": 51024,
+   "sha256": "ae76e495313eb60ac2018e73561ec4acb18afa8de7cdeb514064cca6fa79adb9"
+  },
+  {
+   "id": "achterberg-empty-convoy.report-ledgers.p2",
+   "file": "achterberg-empty-convoy.report-ledgers.p2.mp3",
+   "preset": "comms",
+   "speaker": "pell-achterberg",
+   "recipe": "7445375c6e2a2d59a5ceedf5fd8d9d64e72c801c6f6e2c579e76b3c0814d074e",
+   "engines": [
+    "kokoro:am_puck*0.7+am_echo*0.3@1.08"
+   ],
+   "gainDb": -8.78,
+   "seconds": 13.29,
+   "peakDb": -4.05,
+   "lufs": -18.16,
+   "truePeakDb": -4.05,
+   "bytes": 80256,
+   "sha256": "6db4c1b3de90e1b3f11614d33421ea2b3eb42ae77645ada960b2a17e2baa594a"
+  },
+  {
+   "id": "achterberg-empty-convoy.report-chase",
+   "file": "achterberg-empty-convoy.report-chase.mp3",
+   "preset": "comms",
+   "speaker": "pell-achterberg",
+   "recipe": "20e1f12f5008e2c7961c2258ba805343105920f99f9a3085f470fe421837f778",
+   "engines": [
+    "kokoro:am_puck*0.7+am_echo*0.3@1.08"
+   ],
+   "gainDb": -9.07,
+   "seconds": 10.89,
+   "peakDb": -4.3,
+   "lufs": -18.14,
+   "truePeakDb": -4.22,
+   "bytes": 65856,
+   "sha256": "a8caee4236d5211d12feb5c36a94b60da97b8ddae3389b26a3288f6f3ebf4fab"
+  },
+  {
+   "id": "achterberg-empty-convoy.report-chase.p2",
+   "file": "achterberg-empty-convoy.report-chase.p2.mp3",
+   "preset": "comms",
+   "speaker": "pell-achterberg",
+   "recipe": "e69489f17e9c1011197b4bda5f17f6a47692d47668da090556dee9a7d010f9a0",
+   "engines": [
+    "kokoro:am_puck*0.7+am_echo*0.3@1.08"
+   ],
+   "gainDb": -9.05,
+   "seconds": 13.29,
+   "peakDb": -3.85,
+   "lufs": -18.1,
+   "truePeakDb": -3.74,
+   "bytes": 80256,
+   "sha256": "7a6acb3b2e61f4bfd5a5a711017d3c58f419464bbd0989e6ea151720a316c907"
+  },
+  {
+   "id": "rook-empty-convoy-records.call",
+   "file": "rook-empty-convoy-records.call.mp3",
+   "preset": "comms",
+   "speaker": "sable-rook",
+   "recipe": "c0511aba86dbc3a9a2a61f47f40a3755ced41634211d59963708fc4c1032a131",
+   "engines": [
+    "kokoro:bf_isabella*0.85+af_nicole*0.15@0.94"
+   ],
+   "gainDb": -7.93,
+   "seconds": 10.04,
+   "peakDb": -3.43,
+   "lufs": -18.19,
+   "truePeakDb": -3.42,
+   "bytes": 60816,
+   "sha256": "cbc1fb4c0d139fd3e147c4c86cc29ae423a3a5756e39187b677a7ba6dffe19c1"
+  },
+  {
+   "id": "rook-empty-convoy-records.call.p2",
+   "file": "rook-empty-convoy-records.call.p2.mp3",
+   "preset": "comms",
+   "speaker": "sable-rook",
+   "recipe": "0c8070ca3ed057aa886ceb26a16888d05b12a5021696dc9e750a230fd88aa1ff",
+   "engines": [
+    "kokoro:bf_isabella*0.85+af_nicole*0.15@0.94"
+   ],
+   "gainDb": -10.41,
+   "seconds": 14.365,
+   "peakDb": -5.59,
+   "lufs": -18.12,
+   "truePeakDb": -5.38,
+   "bytes": 86736,
+   "sha256": "1985ee8fe849ac9500b2c96d5141f7fd7de23773d33aaaeef51a1aa01e661992"
+  },
+  {
+   "id": "rook-empty-convoy-records.code",
+   "file": "rook-empty-convoy-records.code.mp3",
+   "preset": "comms",
+   "speaker": "sable-rook",
+   "recipe": "f5a403e20baef29b6e167549dcf9d4f970e6e7a274b5a1d9b8d6cc78975fd979",
+   "engines": [
+    "kokoro:bf_isabella*0.85+af_nicole*0.15@0.94"
+   ],
+   "gainDb": -8.92,
+   "seconds": 8.465,
+   "peakDb": -4.07,
+   "lufs": -18.2,
+   "truePeakDb": -4.03,
+   "bytes": 51312,
+   "sha256": "6228d0e01af7e001105408fac2b5a04c99bc186b21a7c8a620dad950939cc978"
+  },
+  {
+   "id": "rook-empty-convoy-records.code.p2",
+   "file": "rook-empty-convoy-records.code.p2.mp3",
+   "preset": "comms",
+   "speaker": "sable-rook",
+   "recipe": "d86c7632597cbeceeab7b3247b53af95a1235aab1347352b6344769807e1472f",
+   "engines": [
+    "kokoro:bf_isabella*0.85+af_nicole*0.15@0.94"
+   ],
+   "gainDb": -9.19,
+   "seconds": 13.515,
+   "peakDb": -3.87,
+   "lufs": -18.12,
+   "truePeakDb": -3.87,
+   "bytes": 81696,
+   "sha256": "e5e3d31e298628c4ba4776c1de9ecfeee187563ed9a95538e301f7122e49afcc"
+  },
+  {
+   "id": "rook-empty-convoy-records.permit",
+   "file": "rook-empty-convoy-records.permit.mp3",
+   "preset": "comms",
+   "speaker": "sable-rook",
+   "recipe": "f2d19f8f6a7b7a7c6b3c7f42d9ee52c3d249802df264de30bddcf05685902813",
+   "engines": [
+    "kokoro:bf_isabella*0.85+af_nicole*0.15@0.94"
+   ],
+   "gainDb": -9.44,
+   "seconds": 11.19,
+   "peakDb": -4.34,
+   "lufs": -17.98,
+   "truePeakDb": -4.33,
+   "bytes": 67728,
+   "sha256": "d0d980a33fc35b8c9ffbf52f741bdda8f19b926589c1582f1fe158ea1381eefe"
+  },
+  {
+   "id": "zekk-two-flags.offer",
+   "file": "zekk-two-flags.offer.mp3",
+   "preset": "working",
+   "speaker": "zekk-of-nine",
+   "recipe": "9e07fa257cd75558e1a7b2fe72e2628ff62ef1b589ba26e2bfbd78014def9758",
+   "engines": [
+    "kokoro:af_bella*0.303+am_echo*0.248+jm_kumo*0.45@0.97"
+   ],
+   "gainDb": 21.17,
+   "seconds": 7.542,
+   "peakDb": -2.89,
+   "lufs": -18.2,
+   "truePeakDb": -2.89,
+   "bytes": 45840,
+   "sha256": "b60604cbeb8860f1e5349bb4d8d5caf41419f429c3e238c5ad5619abd1f7507a"
+  },
+  {
+   "id": "zekk-two-flags.offer.p2",
+   "file": "zekk-two-flags.offer.p2.mp3",
+   "preset": "working",
+   "speaker": "zekk-of-nine",
+   "recipe": "9cb80901d3f894631aff0855a7303a0548d6c31a2c736a876ec369f3cc7b910a",
+   "engines": [
+    "kokoro:af_bella*0.303+am_echo*0.248+jm_kumo*0.45@0.97"
+   ],
+   "gainDb": 20.13,
+   "seconds": 17.276,
+   "peakDb": -3.04,
+   "lufs": -18.23,
+   "truePeakDb": -2.96,
+   "bytes": 104160,
+   "sha256": "6bc8464e519f19ae8a074fee650e2d1e116c96d692a423a63404e4ec01eed668"
+  },
+  {
+   "id": "zekk-two-flags.offer.p3",
+   "file": "zekk-two-flags.offer.p3.mp3",
+   "preset": "working",
+   "speaker": "zekk-of-nine",
+   "recipe": "90fdf136ad9f79dd203a27ab080482bec7f9331b6ddac62cb779f14e7d5c34c8",
+   "engines": [
+    "kokoro:af_bella*0.303+am_echo*0.248+jm_kumo*0.45@0.97"
+   ],
+   "gainDb": 21.12,
+   "seconds": 15.613,
+   "peakDb": -2.85,
+   "lufs": -18.22,
+   "truePeakDb": -2.59,
+   "bytes": 94224,
+   "sha256": "1a53c27e9f0cf9ec08db0c4340bb395f906fbcc9e13d8cb9e1bde83b70a0a38d"
+  },
+  {
+   "id": "zekk-two-flags.why",
+   "file": "zekk-two-flags.why.mp3",
+   "preset": "working",
+   "speaker": "zekk-of-nine",
+   "recipe": "01056182cd5832be647cc6b1ebba090c0b87f2c400a9c07ede8d111d70a8befb",
+   "engines": [
+    "kokoro:af_bella*0.303+am_echo*0.248+jm_kumo*0.45@0.97"
+   ],
+   "gainDb": 18.95,
+   "seconds": 10.115,
+   "peakDb": -2.72,
+   "lufs": -18.14,
+   "truePeakDb": -2.46,
+   "bytes": 61248,
+   "sha256": "cb6b014c7799f6003b70da9eee1d178c35a54f24a82732cedae8ff6471f71d90"
+  },
+  {
+   "id": "zekk-two-flags.why.p2",
+   "file": "zekk-two-flags.why.p2.mp3",
+   "preset": "working",
+   "speaker": "zekk-of-nine",
+   "recipe": "3ceaef7b66a3ddededcf837fcd531d3162ba2ef7209a7ab1fecd906f2d998c92",
+   "engines": [
+    "kokoro:af_bella*0.303+am_echo*0.248+jm_kumo*0.45@0.97"
+   ],
+   "gainDb": 19.34,
+   "seconds": 11.854,
+   "peakDb": -2.77,
+   "lufs": -18.22,
+   "truePeakDb": -2.5,
+   "bytes": 71616,
+   "sha256": "5125666edc0d91b02dc418b154cf7017a426259edbb2bfaf261038d397e8cc80"
+  },
+  {
+   "id": "zekk-two-flags.walk",
+   "file": "zekk-two-flags.walk.mp3",
+   "preset": "working",
+   "speaker": "zekk-of-nine",
+   "recipe": "70bfd20c07b9097f6e6601f3733aca8f200e746d88180af91745dc4ff2ddb0e1",
+   "engines": [
+    "kokoro:af_bella*0.303+am_echo*0.248+jm_kumo*0.45@0.97"
+   ],
+   "gainDb": 24.64,
+   "seconds": 12.196,
+   "peakDb": -3.09,
+   "lufs": -18.27,
+   "truePeakDb": -2.99,
+   "bytes": 73776,
+   "sha256": "b27aa78b51b5966cf65cd03441da48da2ca96f92961ef2c5e4b7205e538e20a9"
+  },
+  {
+   "id": "zekk-two-flags.offer-again",
+   "file": "zekk-two-flags.offer-again.mp3",
+   "preset": "working",
+   "speaker": "zekk-of-nine",
+   "recipe": "fd0be47475c6fe1092453964875c2dcc13b3c8d224fcf7240a66800c78480046",
+   "engines": [
+    "kokoro:af_bella*0.303+am_echo*0.248+jm_kumo*0.45@0.97"
+   ],
+   "gainDb": 16.58,
+   "seconds": 5.882,
+   "peakDb": -2.85,
+   "lufs": -18.2,
+   "truePeakDb": -2.57,
+   "bytes": 35904,
+   "sha256": "1d13823251a17ab2896ec9a39f6a8e2c0efe924ffd082e21933429c57be62f82"
+  },
+  {
+   "id": "zekk-two-flags.walking",
+   "file": "zekk-two-flags.walking.mp3",
+   "preset": "working",
+   "speaker": "zekk-of-nine",
+   "recipe": "7d84ba62ae015d4b7b73bd672d66bf0d4d14b9bdb78e2cdfcf8c5f68feeb4db8",
+   "engines": [
+    "kokoro:af_bella*0.303+am_echo*0.248+jm_kumo*0.45@0.97"
+   ],
+   "gainDb": 20.25,
+   "seconds": 9.626,
+   "peakDb": -3.11,
+   "lufs": -18.25,
+   "truePeakDb": -2.65,
+   "bytes": 58368,
+   "sha256": "2b2acc6b31a95875365895b859b61feddb9aca4bc6938beca1715151745caf9e"
+  },
+  {
+   "id": "zekk-two-flags.count",
+   "file": "zekk-two-flags.count.mp3",
+   "preset": "working",
+   "speaker": "zekk-of-nine",
+   "recipe": "79eeb84faac3b7a9a7cd96d07cd2ab2256a6055ccc1137d879581aea3785d6c0",
+   "engines": [
+    "kokoro:af_bella*0.303+am_echo*0.248+jm_kumo*0.45@0.97"
+   ],
+   "gainDb": 19.31,
+   "seconds": 16.481,
+   "peakDb": -2.38,
+   "lufs": -18.21,
+   "truePeakDb": -2.25,
+   "bytes": 99408,
+   "sha256": "b5ad455091eb41c03cec0564fbe8e9ba0618b04d79d7dfdb783c04c8a6bb3609"
+  },
+  {
+   "id": "zekk-two-flags.count.p2",
+   "file": "zekk-two-flags.count.p2.mp3",
+   "preset": "working",
+   "speaker": "zekk-of-nine",
+   "recipe": "6e4c71ba3b620ba5d79b4e92af187e55fb51499d792fd1b112741a1e6981c138",
+   "engines": [
+    "kokoro:af_bella*0.303+am_echo*0.248+jm_kumo*0.45@0.97"
+   ],
+   "gainDb": 20.9,
+   "seconds": 18.773,
+   "peakDb": -2.94,
+   "lufs": -18.18,
+   "truePeakDb": -2.45,
+   "bytes": 113232,
+   "sha256": "56e56196a16e4fe82d23227ddae74ffa7d537c6d3d04a145e5bc9048d6fa3a72"
+  },
+  {
+   "id": "zekk-two-flags.mediated",
+   "file": "zekk-two-flags.mediated.mp3",
+   "preset": "working",
+   "speaker": "zekk-of-nine",
+   "recipe": "82fcd389735af9657e30c4d05c59a0ee8523c6988dd77dc7421508da0e0e1952",
+   "engines": [
+    "kokoro:af_bella*0.303+am_echo*0.248+jm_kumo*0.45@0.97"
+   ],
+   "gainDb": 21.3,
+   "seconds": 20.3,
+   "peakDb": -2.61,
+   "lufs": -18.25,
+   "truePeakDb": -2.58,
+   "bytes": 122304,
+   "sha256": "b94dbe794b653f846228c2ba8309690e031d2b0663df8486223b43c1d55d9426"
+  },
+  {
+   "id": "zekk-two-flags.mediated.p2",
+   "file": "zekk-two-flags.mediated.p2.mp3",
+   "preset": "working",
+   "speaker": "zekk-of-nine",
+   "recipe": "78d3d06fe567aa3db53c5254eb1afe79b38b2f802235bca616cdf57e616a7271",
+   "engines": [
+    "kokoro:af_bella*0.303+am_echo*0.248+jm_kumo*0.45@0.97"
+   ],
+   "gainDb": 22.63,
+   "seconds": 16.447,
+   "peakDb": -2.97,
+   "lufs": -18.28,
+   "truePeakDb": -2.61,
+   "bytes": 99264,
+   "sha256": "9842ee05cead71fc7bb98ec435d7d97323a58f0ae1945438caf1f67620562e3e"
+  },
+  {
+   "id": "zekk-two-flags.stake",
+   "file": "zekk-two-flags.stake.mp3",
+   "preset": "working",
+   "speaker": "zekk-of-nine",
+   "recipe": "7dc6edc88770372cdaa953878841f665790f79963f86bb661f47bf68fa830781",
+   "engines": [
+    "kokoro:af_bella*0.303+am_echo*0.248+jm_kumo*0.45@0.97"
+   ],
+   "gainDb": 18.5,
+   "seconds": 14.213,
+   "peakDb": -3.12,
+   "lufs": -18.26,
+   "truePeakDb": -2.22,
+   "bytes": 85872,
+   "sha256": "fdbcf4383cb0e0af13a2d585e8b2fa8e30c218df665a1d9c9bb5140841b31fbe"
+  },
+  {
+   "id": "zekk-two-flags.staked",
+   "file": "zekk-two-flags.staked.mp3",
+   "preset": "working",
+   "speaker": "zekk-of-nine",
+   "recipe": "983d22bd809f8b17ef9ee66bc7232639de63e2d5dc139c5af848c40ea47499ba",
+   "engines": [
+    "kokoro:af_bella*0.303+am_echo*0.248+jm_kumo*0.45@0.97"
+   ],
+   "gainDb": 19.51,
+   "seconds": 16.884,
+   "peakDb": -3.03,
+   "lufs": -18.25,
+   "truePeakDb": -2.23,
+   "bytes": 101856,
+   "sha256": "c813c1449f23ad34317077858678133c08867dd7a304463d3d393dc7772873e5"
+  },
+  {
+   "id": "zekk-two-flags.staked.p2",
+   "file": "zekk-two-flags.staked.p2.mp3",
+   "preset": "working",
+   "speaker": "zekk-of-nine",
+   "recipe": "1664d019042fb7d000c401484a1f765528b0711140be5dcb225df0f826cb9531",
+   "engines": [
+    "kokoro:af_bella*0.303+am_echo*0.248+jm_kumo*0.45@0.97"
+   ],
+   "gainDb": 23.02,
+   "seconds": 15.795,
+   "peakDb": -2.69,
+   "lufs": -18.28,
+   "truePeakDb": -2.51,
+   "bytes": 95376,
+   "sha256": "38d828d555343d5c1d9c899ffa353a8ed5f0f7226f9cb5afdbaab00a3b730cd0"
+  },
+  {
+   "id": "auntie-ool-cold-storage.offer",
+   "file": "auntie-ool-cold-storage.offer.mp3",
+   "preset": "working",
+   "speaker": "auntie-ool",
+   "recipe": "576285b3ef802378ef70c421ba26b06c79e3e9ae0a8a8ba9b04e5faf53b464e6",
+   "engines": [
+    "kokoro:bf_isabella*0.358+bm_fable*0.193+hm_omega*0.45@0.88"
+   ],
+   "gainDb": 11.36,
+   "seconds": 14.099,
+   "peakDb": -3.14,
+   "lufs": -18.2,
+   "truePeakDb": -3.12,
+   "bytes": 85152,
+   "sha256": "3dcbe785bf031a0649a0f9ea5562e7b46b14c9e45b35829cd09436c6c3b7245b"
+  },
+  {
+   "id": "auntie-ool-cold-storage.offer.p2",
+   "file": "auntie-ool-cold-storage.offer.p2.mp3",
+   "preset": "working",
+   "speaker": "auntie-ool",
+   "recipe": "5bf33d072a02fdcf894c1408b937f94a8e1e8390f2ea0fdfac10a2f54def9318",
+   "engines": [
+    "kokoro:bf_isabella*0.358+bm_fable*0.193+hm_omega*0.45@0.88"
+   ],
+   "gainDb": 9.67,
+   "seconds": 11.503,
+   "peakDb": -3.2,
+   "lufs": -18.21,
+   "truePeakDb": -3.19,
+   "bytes": 69600,
+   "sha256": "58959e21d369ac806df4a723282907dd767d2949fdb3da4710f559f203421466"
+  },
+  {
+   "id": "auntie-ool-cold-storage.what",
+   "file": "auntie-ool-cold-storage.what.mp3",
+   "preset": "working",
+   "speaker": "auntie-ool",
+   "recipe": "4cfd71c767c2abec595f822dc0a8970045068656706b07e6300ae1af3c1c55d1",
+   "engines": [
+    "kokoro:bf_isabella*0.358+bm_fable*0.193+hm_omega*0.45@0.88"
+   ],
+   "gainDb": 12.12,
+   "seconds": 14.122,
+   "peakDb": -2.73,
+   "lufs": -18.2,
+   "truePeakDb": -2.72,
+   "bytes": 85296,
+   "sha256": "6dac8353cb8778b34792d18d36ab7f5bba465d4a50d9ae5b32915db515e94eae"
+  },
+  {
+   "id": "auntie-ool-cold-storage.clock",
+   "file": "auntie-ool-cold-storage.clock.mp3",
+   "preset": "working",
+   "speaker": "auntie-ool",
+   "recipe": "4bbb75d087edc2bf070495d835b723c7dfd09f04799bc3b97c37ca2eb7adc521",
+   "engines": [
+    "kokoro:bf_isabella*0.358+bm_fable*0.193+hm_omega*0.45@0.88"
+   ],
+   "gainDb": 14.08,
+   "seconds": 10.621,
+   "peakDb": -3.1,
+   "lufs": -18.16,
+   "truePeakDb": -3.04,
+   "bytes": 64272,
+   "sha256": "1fff99190a2d3c8f8d05bdf25027049dab7253561c7c22e36a70a4ee04622251"
+  },
+  {
+   "id": "auntie-ool-cold-storage.clock.p2",
+   "file": "auntie-ool-cold-storage.clock.p2.mp3",
+   "preset": "working",
+   "speaker": "auntie-ool",
+   "recipe": "02b4f9a6023c19b24d36f8f99bd43fe696b31a3b5a6cd11c21fcd9a1384585b4",
+   "engines": [
+    "kokoro:bf_isabella*0.358+bm_fable*0.193+hm_omega*0.45@0.88"
+   ],
+   "gainDb": 12.15,
+   "seconds": 14.827,
+   "peakDb": -3.04,
+   "lufs": -18.29,
+   "truePeakDb": -3.04,
+   "bytes": 89472,
+   "sha256": "260dfb312734675c67cc7e70009769e0933748e9e459169aa7a66c2d3374aedd"
+  },
+  {
+   "id": "auntie-ool-cold-storage.clock.p3",
+   "file": "auntie-ool-cold-storage.clock.p3.mp3",
+   "preset": "working",
+   "speaker": "auntie-ool",
+   "recipe": "283be7c85084faf6312e8ffc147c1f4e22c253bf36dbe87a8b2998749dc60dc2",
+   "engines": [
+    "kokoro:bf_isabella*0.358+bm_fable*0.193+hm_omega*0.45@0.88"
+   ],
+   "gainDb": 14.91,
+   "seconds": 5.381,
+   "peakDb": -3.48,
+   "lufs": -18.26,
+   "truePeakDb": -3.43,
+   "bytes": 32880,
+   "sha256": "12d38bb7ce10fe1a2072d649214516babaa825df6aea6c056656fe74d6092dd8"
+  },
+  {
+   "id": "auntie-ool-cold-storage.proverb",
+   "file": "auntie-ool-cold-storage.proverb.mp3",
+   "preset": "working",
+   "speaker": "auntie-ool",
+   "recipe": "c106d437b9390c958f07e047e9c3ad69400aa8c23b66a278247b2ba656fc5eba",
+   "engines": [
+    "kokoro:bf_isabella*0.358+bm_fable*0.193+hm_omega*0.45@0.88"
+   ],
+   "gainDb": 13.43,
+   "seconds": 4.25,
+   "peakDb": -3.32,
+   "lufs": -18.18,
+   "truePeakDb": -3.3,
+   "bytes": 26112,
+   "sha256": "627601becf4cecf954725b3ea71e57c6a529aa395f39a4e34ff1f1c460571950"
+  },
+  {
+   "id": "auntie-ool-cold-storage.offer-again",
+   "file": "auntie-ool-cold-storage.offer-again.mp3",
+   "preset": "working",
+   "speaker": "auntie-ool",
+   "recipe": "2b45cadf36d5e7ba800562b12efa28fad3a842d44680219d2a45bdad03665ae7",
+   "engines": [
+    "kokoro:bf_isabella*0.358+bm_fable*0.193+hm_omega*0.45@0.88"
+   ],
+   "gainDb": 13.1,
+   "seconds": 6.928,
+   "peakDb": -2.69,
+   "lufs": -18.21,
+   "truePeakDb": -2.69,
+   "bytes": 42096,
+   "sha256": "b14a07d3a98f818baf4d3cb78af9a4cee481591c618e0a62ef103a08b9009a32"
+  },
+  {
+   "id": "auntie-ool-cold-storage.waiting",
+   "file": "auntie-ool-cold-storage.waiting.mp3",
+   "preset": "working",
+   "speaker": "auntie-ool",
+   "recipe": "292ffb1a1143d5e529f9e2c6371b834f86ad8a9b66b358991ae9414b640337a9",
+   "engines": [
+    "kokoro:bf_isabella*0.358+bm_fable*0.193+hm_omega*0.45@0.88"
+   ],
+   "gainDb": 11.88,
+   "seconds": 17.77,
+   "peakDb": -3.17,
+   "lufs": -18.19,
+   "truePeakDb": -3.12,
+   "bytes": 107184,
+   "sha256": "143fda9552fc0de19ebc0ccdd34cd045ba8e63dc1e193b38c8e7cc2856fa08fb"
+  },
+  {
+   "id": "auntie-ool-cold-storage.late",
+   "file": "auntie-ool-cold-storage.late.mp3",
+   "preset": "working",
+   "speaker": "auntie-ool",
+   "recipe": "beedd19bb46a55c811eb79819ec3ec486aa1b68b892b21a099ddb6daf9c70e6b",
+   "engines": [
+    "kokoro:bf_isabella*0.358+bm_fable*0.193+hm_omega*0.45@0.88"
+   ],
+   "gainDb": 13.05,
+   "seconds": 10.697,
+   "peakDb": -2.91,
+   "lufs": -18.24,
+   "truePeakDb": -2.76,
+   "bytes": 64704,
+   "sha256": "989ac09162ccde72f600e853df1136f054d4eff3608957ebaa2c22e077953978"
+  },
+  {
+   "id": "auntie-ool-cold-storage.late.p2",
+   "file": "auntie-ool-cold-storage.late.p2.mp3",
+   "preset": "working",
+   "speaker": "auntie-ool",
+   "recipe": "c2a9d62eccc08bd8636d12c86d32670e8e58d174c3f89a65f8ad9a5ac5722559",
+   "engines": [
+    "kokoro:bf_isabella*0.358+bm_fable*0.193+hm_omega*0.45@0.88"
+   ],
+   "gainDb": 11.92,
+   "seconds": 11.779,
+   "peakDb": -2.87,
+   "lufs": -18.25,
+   "truePeakDb": -2.84,
+   "bytes": 71184,
+   "sha256": "808e332b45553abfb1f122dbc53359577d4e2fbf569bde4d9918663894985410"
+  },
+  {
+   "id": "auntie-ool-cold-storage-home.home",
+   "file": "auntie-ool-cold-storage-home.home.mp3",
+   "preset": "working",
+   "speaker": "auntie-ool",
+   "recipe": "532b41b3ba995d1ce4ad868191fcb0190a42180da718e40ab95af4ba5cc922a6",
+   "engines": [
+    "kokoro:bf_isabella*0.358+bm_fable*0.193+hm_omega*0.45@0.88"
+   ],
+   "gainDb": 10.44,
+   "seconds": 10.102,
+   "peakDb": -2.91,
+   "lufs": -18.14,
+   "truePeakDb": -2.91,
+   "bytes": 61104,
+   "sha256": "dccc27d2a68a62ef265652fbe89663ed8941fa0e28d985b27414e2cb012adde0"
+  },
+  {
+   "id": "auntie-ool-cold-storage-home.home.p2",
+   "file": "auntie-ool-cold-storage-home.home.p2.mp3",
+   "preset": "working",
+   "speaker": "auntie-ool",
+   "recipe": "49f02b871ff1c79aefba11d951a82e08e0bc10adb22e63433da501c23365a368",
+   "engines": [
+    "kokoro:bf_isabella*0.358+bm_fable*0.193+hm_omega*0.45@0.88"
+   ],
+   "gainDb": 11.39,
+   "seconds": 6.847,
+   "peakDb": -3.26,
+   "lufs": -18.23,
+   "truePeakDb": -3.24,
+   "bytes": 41664,
+   "sha256": "0fd234691065f6164239f918efb420f5135336818d06fea9d01cae9c38feae5e"
+  },
+  {
+   "id": "rill-long-tail.offer",
+   "file": "rill-long-tail.offer.mp3",
+   "preset": "working",
+   "speaker": "rill",
+   "recipe": "e82f703fa266986a51a2a58da782d9a95a54a1d528c3a2b3f5cc9b5cb341b34a",
+   "engines": [
+    "kokoro:af_sky*0.33+af_nicole*0.22+im_nicola*0.45@1.04"
+   ],
+   "gainDb": 11.36,
+   "seconds": 12.541,
+   "peakDb": -3.06,
+   "lufs": -18.06,
+   "truePeakDb": -3.06,
+   "bytes": 75792,
+   "sha256": "fefaefbf7d18462a2c6b336e0bf4be54caef3e4b2fdbf647bd93a9a3ab6119a4"
+  },
+  {
+   "id": "rill-long-tail.offer.p2",
+   "file": "rill-long-tail.offer.p2.mp3",
+   "preset": "working",
+   "speaker": "rill",
+   "recipe": "f68169845511f73277ea1c13852e198ebb789902c5ad46873027087ad9fc5722",
+   "engines": [
+    "kokoro:af_sky*0.33+af_nicole*0.22+im_nicola*0.45@1.04"
+   ],
+   "gainDb": 9.82,
+   "seconds": 8.211,
+   "peakDb": -3.27,
+   "lufs": -18.26,
+   "truePeakDb": -3.27,
+   "bytes": 49872,
+   "sha256": "9417be66e7c7bf9b9b300e573e242952672fee344140036c1c4ccefcf79a7eb2"
+  },
+  {
+   "id": "rill-long-tail.song",
+   "file": "rill-long-tail.song.mp3",
+   "preset": "working",
+   "speaker": "rill",
+   "recipe": "92648fbb0540e8b8527995f0508825dc5eb57a242452505481b1a4783a8739ab",
+   "engines": [
+    "kokoro:af_sky*0.33+af_nicole*0.22+im_nicola*0.45@1.04"
+   ],
+   "gainDb": 13.79,
+   "seconds": 5.985,
+   "peakDb": -2.79,
+   "lufs": -18.23,
+   "truePeakDb": -2.56,
+   "bytes": 36480,
+   "sha256": "cabe5e652fddb7b02575640b6ad7a00e92609c9b52c3923993575eefa5d7c86f"
+  },
+  {
+   "id": "rill-long-tail.song.p2",
+   "file": "rill-long-tail.song.p2.mp3",
+   "preset": "working",
+   "speaker": "rill",
+   "recipe": "292da66dc3b593df351c83d626dae9b3e4b27f9ef4500f0f3ef017e49ee76d0c",
+   "engines": [
+    "kokoro:af_sky*0.33+af_nicole*0.22+im_nicola*0.45@1.04"
+   ],
+   "gainDb": 12.23,
+   "seconds": 4.517,
+   "peakDb": -3.23,
+   "lufs": -18.05,
+   "truePeakDb": -3.09,
+   "bytes": 27696,
+   "sha256": "b5bd7a050baeed72bc6b393ae81e5eed12bd2b78152e41cc0a94b13de07fbf5b"
+  },
+  {
+   "id": "rill-long-tail.where",
+   "file": "rill-long-tail.where.mp3",
+   "preset": "working",
+   "speaker": "rill",
+   "recipe": "02625fb4bf1987d5a328db765bf9d6abab0db3ff09d3c5b9e6e3d12417b711f6",
+   "engines": [
+    "kokoro:af_sky*0.33+af_nicole*0.22+im_nicola*0.45@1.04"
+   ],
+   "gainDb": 11.85,
+   "seconds": 15.959,
+   "peakDb": -2.88,
+   "lufs": -18.11,
+   "truePeakDb": -2.8,
+   "bytes": 96240,
+   "sha256": "0f8e1a41a08bedfded05c066e13449e9e42eec4ccc64ed56c76fa582efb2ad7f"
+  },
+  {
+   "id": "rill-long-tail.where.p2",
+   "file": "rill-long-tail.where.p2.mp3",
+   "preset": "working",
+   "speaker": "rill",
+   "recipe": "25dcce7f7c362f54c38a1e9f1cd2b1e5070f5de1d417575a7c5aa825f4ae5474",
+   "engines": [
+    "kokoro:af_sky*0.33+af_nicole*0.22+im_nicola*0.45@1.04"
+   ],
+   "gainDb": 8.84,
+   "seconds": 4.416,
+   "peakDb": -3.88,
+   "lufs": -18.08,
+   "truePeakDb": -3.7,
+   "bytes": 26976,
+   "sha256": "547f87043bd0c9052b1f1fca3ddcb90c3d74e75c00108258a1753b16dc8517a9"
+  },
+  {
+   "id": "rill-long-tail.offer-again",
+   "file": "rill-long-tail.offer-again.mp3",
+   "preset": "working",
+   "speaker": "rill",
+   "recipe": "fb3e6243e46f2d741579a9643365c893cb6a708093919582729c5fd75c7a8350",
+   "engines": [
+    "kokoro:af_sky*0.33+af_nicole*0.22+im_nicola*0.45@1.04"
+   ],
+   "gainDb": 12.93,
+   "seconds": 4.347,
+   "peakDb": -3.25,
+   "lufs": -18.28,
+   "truePeakDb": -2.75,
+   "bytes": 26688,
+   "sha256": "d94bf942c1ca4d5f8166e82c31a5b783215a6d28367c602456c03aaefed146c8"
+  },
+  {
+   "id": "rill-long-tail.waiting",
+   "file": "rill-long-tail.waiting.mp3",
+   "preset": "working",
+   "speaker": "rill",
+   "recipe": "33d4e0093eb0cb3cbf758c79ee98eac871ca6a56bb00ecb13fe6a6bcbf415641",
+   "engines": [
+    "kokoro:af_sky*0.33+af_nicole*0.22+im_nicola*0.45@1.04"
+   ],
+   "gainDb": 10.2,
+   "seconds": 14.921,
+   "peakDb": -3.39,
+   "lufs": -18.06,
+   "truePeakDb": -3.34,
+   "bytes": 90048,
+   "sha256": "254d2e83150c7a541d1c68f3f0365422c40d0655a21ab5cb8e220d42137ac659"
+  },
+  {
+   "id": "rill-long-tail.sing-in",
+   "file": "rill-long-tail.sing-in.mp3",
+   "preset": "working",
+   "speaker": "rill",
+   "recipe": "7626bffe65ff3ab759f9e80c9cae05839dae2a83f85df2e70117104e7d44b06a",
+   "engines": [
+    "kokoro:af_sky*0.33+af_nicole*0.22+im_nicola*0.45@1.04"
+   ],
+   "gainDb": 10.31,
+   "seconds": 11.974,
+   "peakDb": -3.44,
+   "lufs": -18.02,
+   "truePeakDb": -3.42,
+   "bytes": 72336,
+   "sha256": "c5137ab88f304a1243b72322e26cbbf2d3383913fa41ec378c66e81f275cf792"
+  },
+  {
+   "id": "rill-long-tail.sing-in.p2",
+   "file": "rill-long-tail.sing-in.p2.mp3",
+   "preset": "working",
+   "speaker": "rill",
+   "recipe": "01a961473b347a0634573f237db18048ce02b302e424a7087efa7a2bfce755d6",
+   "engines": [
+    "kokoro:af_sky*0.33+af_nicole*0.22+im_nicola*0.45@1.04"
+   ],
+   "gainDb": 11.16,
+   "seconds": 3.66,
+   "peakDb": -3.35,
+   "lufs": -18.21,
+   "truePeakDb": -3.3,
+   "bytes": 22512,
+   "sha256": "eb8e56f51c2ddd67a4c841791560974f4aaaf6bfb1f6cc2782e45c9c8b3ea3e5"
+  },
+  {
+   "id": "rill-long-tail.sing-in.p3",
+   "file": "rill-long-tail.sing-in.p3.mp3",
+   "preset": "working",
+   "speaker": "rill",
+   "recipe": "b2cd06c83c8ccba9f8887bbb72caed1968ece3c1c55b4d22198d43a3dbf5b4be",
+   "engines": [
+    "kokoro:af_sky*0.33+af_nicole*0.22+im_nicola*0.45@1.04"
+   ],
+   "gainDb": 9.66,
+   "seconds": 11.189,
+   "peakDb": -3.55,
+   "lufs": -17.96,
+   "truePeakDb": -3.53,
+   "bytes": 67728,
+   "sha256": "4b8eeda798a2bc68374373fddce1fb0f470f3e0d5f040e7a2f69daad7714e8b0"
+  },
+  {
+   "id": "ink-in-a-cup-nursery-song.offer",
+   "file": "ink-in-a-cup-nursery-song.offer.mp3",
+   "preset": "working",
+   "speaker": "ink-in-a-cup",
+   "recipe": "e0d6604df12379b76fdc70d1e98bb74a1347bd4db18d309a622561040db397a3",
+   "engines": [
+    "kokoro:af_heart*0.7+am_michael*0.3@0.98"
+   ],
+   "gainDb": 15.55,
+   "seconds": 9.244,
+   "peakDb": -2.2,
+   "lufs": -18.23,
+   "truePeakDb": -2.02,
+   "bytes": 56064,
+   "sha256": "eb00f0d90ecc199451cc1f9c4e3e75400555ac882e9ceeaf0f54f02f571b24d7"
+  },
+  {
+   "id": "ink-in-a-cup-nursery-song.offer.p2",
+   "file": "ink-in-a-cup-nursery-song.offer.p2.mp3",
+   "preset": "working",
+   "speaker": "ink-in-a-cup",
+   "recipe": "389c3afe5f6059770ffb06d10a78cb1ef7829a5590191e3baaac2e1af5704b18",
+   "engines": [
+    "kokoro:af_heart*0.7+am_michael*0.3@0.98"
+   ],
+   "gainDb": 15.06,
+   "seconds": 17.606,
+   "peakDb": -3.11,
+   "lufs": -18.13,
+   "truePeakDb": -3.09,
+   "bytes": 106176,
+   "sha256": "4cb9e620afd69a0ae4b085a88f96dbeb8288ae1030a6d4c8a4996e351c0a5f64"
+  },
+  {
+   "id": "ink-in-a-cup-nursery-song.poacher",
+   "file": "ink-in-a-cup-nursery-song.poacher.mp3",
+   "preset": "working",
+   "speaker": "ink-in-a-cup",
+   "recipe": "9d161ad52f49fe77a8728eee8fdf063419d6ce4ff7787f797f2b33bf3136da0e",
+   "engines": [
+    "kokoro:af_heart*0.7+am_michael*0.3@0.98"
+   ],
+   "gainDb": 17.66,
+   "seconds": 16.995,
+   "peakDb": -3.36,
+   "lufs": -18.27,
+   "truePeakDb": -2.66,
+   "bytes": 102576,
+   "sha256": "8da025eac56f5c0e5ecddc87a7a59436960657ca3e85bb53cc4fc7a80ef77b11"
+  },
+  {
+   "id": "ink-in-a-cup-nursery-song.terms",
+   "file": "ink-in-a-cup-nursery-song.terms.mp3",
+   "preset": "working",
+   "speaker": "ink-in-a-cup",
+   "recipe": "b801ad803f2e382050b1d19e058f68eba26a46716b10da58456577d6829493c8",
+   "engines": [
+    "kokoro:af_heart*0.7+am_michael*0.3@0.98"
+   ],
+   "gainDb": 16.27,
+   "seconds": 11.908,
+   "peakDb": -2.37,
+   "lufs": -18.24,
+   "truePeakDb": -2.28,
+   "bytes": 72048,
+   "sha256": "6c9e9acbf18b5ed6a84244d783e41b4a94d5ba72bfbd419ac3a742248794a432"
+  },
+  {
+   "id": "ink-in-a-cup-nursery-song.terms.p2",
+   "file": "ink-in-a-cup-nursery-song.terms.p2.mp3",
+   "preset": "working",
+   "speaker": "ink-in-a-cup",
+   "recipe": "fccf529e821ba4e3230b7b040590ea20527d5ee19098f035423fb0e1a053e147",
+   "engines": [
+    "kokoro:af_heart*0.7+am_michael*0.3@0.98"
+   ],
+   "gainDb": 17.86,
+   "seconds": 14.887,
+   "peakDb": -3.65,
+   "lufs": -18.18,
+   "truePeakDb": -3.04,
+   "bytes": 89904,
+   "sha256": "6e39e24deb6d5001ba207465ff89428acfe23cc2dcf93efe703efda1c12748a4"
+  },
+  {
+   "id": "ink-in-a-cup-nursery-song.offer-again",
+   "file": "ink-in-a-cup-nursery-song.offer-again.mp3",
+   "preset": "working",
+   "speaker": "ink-in-a-cup",
+   "recipe": "4ad914e28e5d2aeb8da146bc9feaffc938b5c73935f122c04544cdc47420c612",
+   "engines": [
+    "kokoro:af_heart*0.7+am_michael*0.3@0.98"
+   ],
+   "gainDb": 17.77,
+   "seconds": 5.673,
+   "peakDb": -2.61,
+   "lufs": -18.19,
+   "truePeakDb": -2.47,
+   "bytes": 34608,
+   "sha256": "fe44aef9dfa57ee7a3d00c077c4030d086d2c8c437ffaf091b9881dc853b5cc1"
+  },
+  {
+   "id": "ink-in-a-cup-nursery-song.waiting",
+   "file": "ink-in-a-cup-nursery-song.waiting.mp3",
+   "preset": "working",
+   "speaker": "ink-in-a-cup",
+   "recipe": "db5c391ba6a3947f99be9431812f5a8b897301719fe16983c1b155e705283af7",
+   "engines": [
+    "kokoro:af_heart*0.7+am_michael*0.3@0.98"
+   ],
+   "gainDb": 13.07,
+   "seconds": 10.636,
+   "peakDb": -2.87,
+   "lufs": -18.17,
+   "truePeakDb": -2.87,
+   "bytes": 64416,
+   "sha256": "91ff0bcbda41ea0d6c28c857dc31a713d2bb6fe7040d4f615ee721161dee44f0"
+  },
+  {
+   "id": "ink-in-a-cup-nursery-song.report",
+   "file": "ink-in-a-cup-nursery-song.report.mp3",
+   "preset": "working",
+   "speaker": "ink-in-a-cup",
+   "recipe": "eff5e600174d4c2d569fc57819aaea7640c69ea383c239fe976661b663e2e882",
+   "engines": [
+    "kokoro:af_heart*0.7+am_michael*0.3@0.98"
+   ],
+   "gainDb": 14.8,
+   "seconds": 6.934,
+   "peakDb": -3.18,
+   "lufs": -18.27,
+   "truePeakDb": -3.12,
+   "bytes": 42096,
+   "sha256": "e7809835e7e51114664a78e2581ed6bcf54a5019055e42be3472362c9c970309"
+  },
+  {
+   "id": "ink-in-a-cup-nursery-song.report.p2",
+   "file": "ink-in-a-cup-nursery-song.report.p2.mp3",
+   "preset": "working",
+   "speaker": "ink-in-a-cup",
+   "recipe": "ae42004b42e02961fa0b0df5d72754a16526f440adc6e0cd00293a5f844c8e1f",
+   "engines": [
+    "kokoro:af_heart*0.7+am_michael*0.3@0.98"
+   ],
+   "gainDb": 14.56,
+   "seconds": 13.676,
+   "peakDb": -2.99,
+   "lufs": -18.19,
+   "truePeakDb": -2.27,
+   "bytes": 82560,
+   "sha256": "e445f016ad55d3851ab918223bb36e2f5fe73d42100b521cf844db9bbd61bf92"
+  },
+  {
+   "id": "ink-in-a-cup-nursery-song.report.p3",
+   "file": "ink-in-a-cup-nursery-song.report.p3.mp3",
+   "preset": "working",
+   "speaker": "ink-in-a-cup",
+   "recipe": "686007a42fcc65a216f9595ea5813ffc556c1e525e6eeb46659bbf48bb927171",
+   "engines": [
+    "kokoro:af_heart*0.7+am_michael*0.3@0.98"
+   ],
+   "gainDb": 14.72,
+   "seconds": 12.26,
+   "peakDb": -2.48,
+   "lufs": -18.24,
+   "truePeakDb": -2.34,
+   "bytes": 74064,
+   "sha256": "01b98ed73e08386bf10095b48505551eddc7d4b064273a2050bcc08136f9da3b"
+  },
+  {
+   "id": "prism-under-rain-collectors-eye.offer",
+   "file": "prism-under-rain-collectors-eye.offer.mp3",
+   "preset": "working",
+   "speaker": "prism-under-rain",
+   "recipe": "c2e77aaddc87c8e98bba30de3a84871620af6012b9325cca1db7f178f43c3cb2",
+   "engines": [
+    "kokoro:af_sky*0.303+bm_george*0.248+ff_siwis*0.45@0.86"
+   ],
+   "gainDb": 20.16,
+   "seconds": 13.257,
+   "peakDb": -2.73,
+   "lufs": -18.29,
+   "truePeakDb": -2.48,
+   "bytes": 80112,
+   "sha256": "b3d586ad988219d6d9f94389cadc110a5e297421c1f67b23484ba53fd49f9181"
+  },
+  {
+   "id": "prism-under-rain-collectors-eye.offer.p2",
+   "file": "prism-under-rain-collectors-eye.offer.p2.mp3",
+   "preset": "working",
+   "speaker": "prism-under-rain",
+   "recipe": "6a3433fea7cfc0b67f71dd0c7850b8676e3e64eeaba401944b4b4d947ca93c92",
+   "engines": [
+    "kokoro:af_sky*0.303+bm_george*0.248+ff_siwis*0.45@0.86"
+   ],
+   "gainDb": 24.26,
+   "seconds": 13.082,
+   "peakDb": -2.83,
+   "lufs": -18.27,
+   "truePeakDb": -2.02,
+   "bytes": 79104,
+   "sha256": "eb6ea8326889d1f3f6fc0c9561b7d2d3480626b254bee01a066851e3d5d50c54"
+  },
+  {
+   "id": "prism-under-rain-collectors-eye.why",
+   "file": "prism-under-rain-collectors-eye.why.mp3",
+   "preset": "working",
+   "speaker": "prism-under-rain",
+   "recipe": "78bddb157a98ffe80c7a09d4bb3047f063db0e70970320b41b9397bf18caa57e",
+   "engines": [
+    "kokoro:af_sky*0.303+bm_george*0.248+ff_siwis*0.45@0.86"
+   ],
+   "gainDb": 20.68,
+   "seconds": 11.003,
+   "peakDb": -2.97,
+   "lufs": -18.25,
+   "truePeakDb": -2.43,
+   "bytes": 66576,
+   "sha256": "045ce3c2c9c6c39329d4d72874750db51a9fbe9356685d90236914864f6e9e19"
+  },
+  {
+   "id": "prism-under-rain-collectors-eye.where",
+   "file": "prism-under-rain-collectors-eye.where.mp3",
+   "preset": "working",
+   "speaker": "prism-under-rain",
+   "recipe": "707f2e4d3f3f8a599ed03683a2d4e9d89c1414a60f712b60c6f7d12ffcda178e",
+   "engines": [
+    "kokoro:af_sky*0.303+bm_george*0.248+ff_siwis*0.45@0.86"
+   ],
+   "gainDb": 25.26,
+   "seconds": 12.957,
+   "peakDb": -4.14,
+   "lufs": -18.28,
+   "truePeakDb": -3.68,
+   "bytes": 78240,
+   "sha256": "0db92605b7a3e443d8fd91cf2ba84a4d630b2ef796029285bd770e2f25b6368c"
+  },
+  {
+   "id": "prism-under-rain-collectors-eye.where.p2",
+   "file": "prism-under-rain-collectors-eye.where.p2.mp3",
+   "preset": "working",
+   "speaker": "prism-under-rain",
+   "recipe": "0e05fecf5b678fecec25896f92cafce7f8be176b05cb2c8c3afb07efe11be2e0",
+   "engines": [
+    "kokoro:af_sky*0.303+bm_george*0.248+ff_siwis*0.45@0.86"
+   ],
+   "gainDb": 22.39,
+   "seconds": 14.708,
+   "peakDb": -2.47,
+   "lufs": -18.22,
+   "truePeakDb": -2.2,
+   "bytes": 88752,
+   "sha256": "6cc5e4a53db51da17aab02f65471ea6bf03975374cbb39be3661c248961a249b"
+  },
+  {
+   "id": "prism-under-rain-collectors-eye.pylon",
+   "file": "prism-under-rain-collectors-eye.pylon.mp3",
+   "preset": "working",
+   "speaker": "prism-under-rain",
+   "recipe": "f688f91138ed25bd3a60a7a7a92512ae9d7b7bbe7965c5cfb6014e6c25025ebf",
+   "engines": [
+    "kokoro:af_sky*0.303+bm_george*0.248+ff_siwis*0.45@0.86"
+   ],
+   "gainDb": 22.59,
+   "seconds": 12.559,
+   "peakDb": -2.5,
+   "lufs": -18.24,
+   "truePeakDb": -2.48,
+   "bytes": 75936,
+   "sha256": "461a79924431eefeb611658d1e71c1a9f0138335d8ff7a98637ff40580b92b20"
+  },
+  {
+   "id": "prism-under-rain-collectors-eye.offer-again",
+   "file": "prism-under-rain-collectors-eye.offer-again.mp3",
+   "preset": "working",
+   "speaker": "prism-under-rain",
+   "recipe": "16e3108b28788256342fa58f9336480f50cee7adf7f91e59265b67cb12874a8f",
+   "engines": [
+    "kokoro:af_sky*0.303+bm_george*0.248+ff_siwis*0.45@0.86"
+   ],
+   "gainDb": 18.7,
+   "seconds": 5.424,
+   "peakDb": -3.14,
+   "lufs": -18.21,
+   "truePeakDb": -3.08,
+   "bytes": 33024,
+   "sha256": "167c59875ecfc50929c4af8bc1b15dc18f3254a157f072d8d1de7d06fbf455f7"
+  },
+  {
+   "id": "prism-under-rain-collectors-eye.waiting",
+   "file": "prism-under-rain-collectors-eye.waiting.mp3",
+   "preset": "working",
+   "speaker": "prism-under-rain",
+   "recipe": "08c833dae77da8f5ef35197b5855351d3e0a2065245a5e425542eb574e1cb119",
+   "engines": [
+    "kokoro:af_sky*0.303+bm_george*0.248+ff_siwis*0.45@0.86"
+   ],
+   "gainDb": 21.46,
+   "seconds": 10.793,
+   "peakDb": -3.47,
+   "lufs": -18.2,
+   "truePeakDb": -2.81,
+   "bytes": 65280,
+   "sha256": "f03f9301207bd54cb52fad2a24ea3b798486ef73e2c01f33f28b8a22ec253be5"
+  },
+  {
+   "id": "prism-under-rain-collectors-eye.whole",
+   "file": "prism-under-rain-collectors-eye.whole.mp3",
+   "preset": "working",
+   "speaker": "prism-under-rain",
+   "recipe": "895968923aa34792fc015f1ddf40c73f456c79824aa68ebc8bbdbee2db78c836",
+   "engines": [
+    "kokoro:af_sky*0.303+bm_george*0.248+ff_siwis*0.45@0.86"
+   ],
+   "gainDb": 16.34,
+   "seconds": 3.293,
+   "peakDb": -3.26,
+   "lufs": -18.23,
+   "truePeakDb": -3.14,
+   "bytes": 20352,
+   "sha256": "4a6ec68aa917e8c589d05d1a9166158775ef3c08b9fdc96f2eebe2379c7d577e"
+  },
+  {
+   "id": "prism-under-rain-collectors-eye.whole.p2",
+   "file": "prism-under-rain-collectors-eye.whole.p2.mp3",
+   "preset": "working",
+   "speaker": "prism-under-rain",
+   "recipe": "a133fef9f2bdec6f3fb0e9cd9dedb72c304e2246eec84173569c1e5030d1aad6",
+   "engines": [
+    "kokoro:af_sky*0.303+bm_george*0.248+ff_siwis*0.45@0.86"
+   ],
+   "gainDb": 22.15,
+   "seconds": 10.758,
+   "peakDb": -3.96,
+   "lufs": -18.27,
+   "truePeakDb": -3.37,
+   "bytes": 65136,
+   "sha256": "37470e6425753c13b9ef4f7127813e1d5bb3d6a0691c8229b53cadb64ac7c23b"
+  },
+  {
+   "id": "prism-under-rain-collectors-eye.whole.p3",
+   "file": "prism-under-rain-collectors-eye.whole.p3.mp3",
+   "preset": "working",
+   "speaker": "prism-under-rain",
+   "recipe": "2edf267aad9a93e67983d643a8e73780efc75861d7d0e98555207749bb9339c0",
+   "engines": [
+    "kokoro:af_sky*0.303+bm_george*0.248+ff_siwis*0.45@0.86"
+   ],
+   "gainDb": 19.76,
+   "seconds": 13.274,
+   "peakDb": -3.06,
+   "lufs": -18.22,
+   "truePeakDb": -2.68,
+   "bytes": 80256,
+   "sha256": "8d8fcd83a04b350adcdf8b4d3e1208b8c248f7948c907671427b07a576a7f25c"
   }
  ]
 }

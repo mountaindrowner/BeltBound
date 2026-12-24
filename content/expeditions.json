@@ -144,6 +144,72 @@
         }
       ],
       "description": "Haul 800 units of the comet's ice, xenon and specimens to market over as many trips as it takes (or 36,000 Cr of reference value in rarer goods), by hold, trade dock or fleet. No clock runs until you launch; it runs only while you are out in Pale."
+    },
+    {
+      "id": "expedition.pale.cold-storage",
+      "name": "Winter Stock",
+      "system": "system.pale",
+      "sectors": [
+        "sector.pale.tail-field"
+      ],
+      "launchFrom": [
+        "station.pale.procession-watch"
+      ],
+      "manifest": [
+        {
+          "id": "hold",
+          "kind": "space",
+          "units": 3,
+          "required": true,
+          "text": "Free hold space for the three pods"
+        }
+      ],
+      "events": [
+        {
+          "atSeconds": 1,
+          "text": "Bring in the winter stock",
+          "effects": [
+            {
+              "type": "flag",
+              "key": "side.cold-storage.out"
+            }
+          ]
+        },
+        {
+          "atSeconds": 480,
+          "text": "Two minutes before the tail turns",
+          "effects": [
+            {
+              "type": "flag",
+              "key": "side.cold-storage.warned"
+            }
+          ]
+        },
+        {
+          "atSeconds": 600,
+          "text": "The tail turns: the Choir's tender goes out for the rest",
+          "effects": [
+            {
+              "type": "flag",
+              "key": "side.cold-storage.late"
+            }
+          ]
+        }
+      ],
+      "haul": {
+        "goods": [
+          "resource.winter-stock"
+        ],
+        "to": [
+          "station.pale.procession-watch"
+        ],
+        "units": 3,
+        "value": 3,
+        "checkpoints": []
+      },
+      "escorts": [],
+      "coolant": null,
+      "description": "The Choir's ice tender lost three pods of winter stock in the Tail Field, and when the tail turns it sweeps the field downstream. Auntie Ool asks you to bring them in first: ten minutes on a clock that runs only out in the field. Late is not a disaster."
     }
   ],
   "wings": [

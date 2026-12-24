@@ -1501,6 +1501,111 @@ Before, the 18 clips: raw mean 72.6% (three loops), median 36.8%; numbers matche
 | `ivo-long-slip.meet.p2` | Ivo Serrat | comms | 15.62 s | 92 KB | -17.98 | -3.4 | `9b44af1d8259` | words changed (M8-POLISH-01 pass) | n/a (new words) | 18.8% / 14.6% |
 | `pipnews.coalition-checkpoint-announce` | PIP | intercom | 8.81 s | 52 KB | -18.04 | -2.78 | `4f7f1ec2df6a` | words changed (M8-POLISH-01 pass) | n/a (new words) | 4.2% / 4.2% |
 
+## Side quests 4.4 to 6.6 (M8-ENDGAME C2; 82 clips new, 5490 KB, 929.4 s)
+
+Rendered 2026-12-24 with the same local Kokoro engine and casting as above (no paid or online service): every page of
+the eight dialogues of side quests 4.4 to 6.6 (Pell Achterberg's convoy inquiry and Director Rook's transmission,
+Zekk-of-Nine's count, Auntie Ool's winter stock and her thanks home, Rill's long tail, Ink-in-a-Cup's nursery song and
+Prism-Under-Rain's catalogue), words verbatim from `narrative/passes/2026-12-24-side-quests-2-words.md`. Each speaker
+in their cast voice; no new speaker, voice or effect. Longest clip 20.30 s.
+
+Word error: Whisper base.en (`tools/voice/asr-check.py`) against the words each recipe says, raw / with numbers matched
+(any number, in words or digits, counted as one token: Whisper writes Auntie Ool's "Four hundred and twelve" as "412").
+Over all the clips as kept: raw median 13.2%, mean 14.6%; numbers matched median 10.5%, mean 12.6%. The clips
+over about 30% on the first take were re-rendered on seeds 3 to 7 (`reseed` in `audio/voice/cast.json`) and the take
+with the lowest word error kept, words unchanged (ten clips; nine moved to a new seed, re-rendering each kept seed gave
+the same bytes). Three stay near or over 30% on every take: Prism's `whole` ("Place them. ...Listen.", three words,
+heard "Please then, listen!"), Prism's `waiting` (the first take kept as the best: "toppled pylon" heard as "top of the
+island", "Farwatch" as "farward") and Auntie Ool's `offer` ("ice tender" heard as "wires I sent", "winter stock" as
+"winter stop"). What is left is mostly the recogniser on names and alien speech:
+"Zekk" as "Zech" or "Vek", Klykk as "click", "Farwatch" as "far watch", Auntie Ool's pitch wander. Nobody has listened
+to these clips.
+
+| Clip | Speaker | Preset | Length | Size | LUFS | True peak dBTP | SHA-256 (first 12) | Take | Word error (raw / numbers matched) |
+|---|---|---|---|---|---|---|---|---|---|
+| `achterberg-empty-convoy.offer` | Pell Achterberg | comms | 4.24 s | 25 KB | -18.06 | -4.25 | `53231f29a588` (new) | first take | 0% / 0% |
+| `achterberg-empty-convoy.offer.p2` | Pell Achterberg | comms | 16.29 s | 96 KB | -18.08 | -4.19 | `c146761567fc` (new) | first take | 4.3% / 4.3% |
+| `achterberg-empty-convoy.why` | Pell Achterberg | comms | 15.34 s | 90 KB | -18.05 | -4.05 | `715b1ece2b22` (new) | first take | 6.1% / 6.1% |
+| `achterberg-empty-convoy.accepted` | Pell Achterberg | comms | 13.16 s | 78 KB | -18.18 | -4.13 | `7caf3596826c` (new) | first take | 0% / 0% |
+| `achterberg-empty-convoy.offer-again` | Pell Achterberg | comms | 6.39 s | 38 KB | -17.96 | -3.92 | `50ada343574d` (new) | first take | 11.1% / 11.1% |
+| `achterberg-empty-convoy.waiting` | Pell Achterberg | comms | 11.44 s | 68 KB | -18.01 | -4.68 | `eda78714d8ac` (new) | first take | 0% / 0% |
+| `achterberg-empty-convoy.records` | Pell Achterberg | comms | 6.32 s | 38 KB | -17.96 | -4.55 | `e572ff7c81d6` (new) | first take | 0% / 0% |
+| `achterberg-empty-convoy.records.p2` | Pell Achterberg | comms | 9.41 s | 56 KB | -18.03 | -3.82 | `2512f2977232` (new) | first take | 3.6% / 3.6% |
+| `achterberg-empty-convoy.records.p3` | Pell Achterberg | comms | 13.14 s | 78 KB | -18.16 | -4.2 | `a7944fe88cee` (new) | first take | 7.9% / 7.9% |
+| `achterberg-empty-convoy.ledgers` | Pell Achterberg | comms | 12.14 s | 72 KB | -18.07 | -3.53 | `da9075e76abf` (new) | first take | 5.3% / 2.6% |
+| `achterberg-empty-convoy.chase` | Pell Achterberg | comms | 10.81 s | 64 KB | -18.11 | -4.41 | `a859e9c62742` (new) | first take | 2.8% / 2.8% |
+| `achterberg-empty-convoy.chase-wait` | Pell Achterberg | comms | 7.19 s | 43 KB | -18.02 | -4.89 | `f3cf980c56a1` (new) | first take | 10.5% / 10.5% |
+| `achterberg-empty-convoy.lots` | Pell Achterberg | comms | 13.51 s | 80 KB | -17.99 | -4.22 | `10926ee1d8ea` (new) | first take | 17.1% / 17.1% |
+| `achterberg-empty-convoy.report-ledgers` | Pell Achterberg | comms | 8.41 s | 50 KB | -18.04 | -3.99 | `ae76e495313e` (new) | first take | 7.4% / 7.4% |
+| `achterberg-empty-convoy.report-ledgers.p2` | Pell Achterberg | comms | 13.29 s | 78 KB | -18.16 | -4.05 | `6db4c1b3de90` (new) | first take | 4.4% / 4.4% |
+| `achterberg-empty-convoy.report-chase` | Pell Achterberg | comms | 10.89 s | 64 KB | -18.14 | -4.22 | `a8caee4236d5` (new) | first take | 2.8% / 2.8% |
+| `achterberg-empty-convoy.report-chase.p2` | Pell Achterberg | comms | 13.29 s | 78 KB | -18.1 | -3.74 | `7a6acb3b2e61` (new) | first take | 8.9% / 8.9% |
+| `rook-empty-convoy-records.call` | Director Sable Rook | comms | 10.04 s | 59 KB | -18.19 | -3.42 | `cbc1fb4c0d13` (new) | first take | 4.3% / 4.3% |
+| `rook-empty-convoy-records.call.p2` | Director Sable Rook | comms | 14.37 s | 85 KB | -18.12 | -5.38 | `1985ee8fe849` (new) | first take | 0% / 0% |
+| `rook-empty-convoy-records.code` | Director Sable Rook | comms | 8.46 s | 50 KB | -18.2 | -4.03 | `6228d0e01af7` (new) | first take | 8.7% / 4.3% |
+| `rook-empty-convoy-records.code.p2` | Director Sable Rook | comms | 13.52 s | 80 KB | -18.12 | -3.87 | `e5e3d31e2986` (new) | first take | 5.1% / 5.1% |
+| `rook-empty-convoy-records.permit` | Director Sable Rook | comms | 11.19 s | 66 KB | -17.98 | -4.33 | `d0d980a33fc3` (new) | first take | 3% / 3% |
+| `zekk-two-flags.offer` | Zekk-of-Nine | working | 7.54 s | 45 KB | -18.2 | -2.89 | `b60604cbeb88` (new) | first take | 22.2% / 22.2% |
+| `zekk-two-flags.offer.p2` | Zekk-of-Nine | working | 17.28 s | 102 KB | -18.23 | -2.96 | `6bc8464e519f` (new) | first take | 18.4% / 18.4% |
+| `zekk-two-flags.offer.p3` | Zekk-of-Nine | working | 15.61 s | 92 KB | -18.22 | -2.59 | `1a53c27e9f0c` (new) | first take | 20.5% / 20.5% |
+| `zekk-two-flags.why` | Zekk-of-Nine | working | 10.12 s | 60 KB | -18.14 | -2.46 | `cb6b014c7799` (new) | first take | 17.2% / 17.2% |
+| `zekk-two-flags.why.p2` | Zekk-of-Nine | working | 11.85 s | 70 KB | -18.22 | -2.5 | `5125666edc0d` (new) | reseed 6 | 17.2% / 17.2% |
+| `zekk-two-flags.walk` | Zekk-of-Nine | working | 12.20 s | 72 KB | -18.27 | -2.99 | `b27aa78b51b5` (new) | first take | 15.2% / 15.2% |
+| `zekk-two-flags.offer-again` | Zekk-of-Nine | working | 5.88 s | 35 KB | -18.2 | -2.57 | `1d13823251a1` (new) | first take | 20% / 20% |
+| `zekk-two-flags.walking` | Zekk-of-Nine | working | 9.63 s | 57 KB | -18.25 | -2.65 | `2b2acc6b31a9` (new) | reseed 4 | 16.7% / 16.7% |
+| `zekk-two-flags.count` | Zekk-of-Nine | working | 16.48 s | 97 KB | -18.21 | -2.25 | `b5ad455091eb` (new) | first take | 23.1% / 23.1% |
+| `zekk-two-flags.count.p2` | Zekk-of-Nine | working | 18.77 s | 111 KB | -18.18 | -2.45 | `56e56196a16e` (new) | first take | 14% / 12% |
+| `zekk-two-flags.mediated` | Zekk-of-Nine | working | 20.30 s | 119 KB | -18.25 | -2.58 | `b94dbe794b65` (new) | first take | 15.7% / 15.7% |
+| `zekk-two-flags.mediated.p2` | Zekk-of-Nine | working | 16.45 s | 97 KB | -18.28 | -2.61 | `9842ee05cead` (new) | reseed 7 | 33.3% / 25.6% |
+| `zekk-two-flags.stake` | Zekk-of-Nine | working | 14.21 s | 84 KB | -18.26 | -2.22 | `fdbcf4383cb0` (new) | first take | 10% / 5.1% |
+| `zekk-two-flags.staked` | Zekk-of-Nine | working | 16.88 s | 99 KB | -18.25 | -2.23 | `c813c1449f23` (new) | first take | 18.6% / 18.6% |
+| `zekk-two-flags.staked.p2` | Zekk-of-Nine | working | 15.79 s | 93 KB | -18.28 | -2.51 | `38d828d55534` (new) | reseed 6 | 28.2% / 20.5% |
+| `auntie-ool-cold-storage.offer` | Auntie Ool | working | 14.10 s | 83 KB | -18.2 | -3.12 | `3dcbe785bf03` (new) | reseed 3 | 33.3% / 30.3% |
+| `auntie-ool-cold-storage.offer.p2` | Auntie Ool | working | 11.50 s | 68 KB | -18.21 | -3.19 | `58959e21d369` (new) | first take | 10.3% / 6.9% |
+| `auntie-ool-cold-storage.what` | Auntie Ool | working | 14.12 s | 83 KB | -18.2 | -2.72 | `6dac8353cb87` (new) | first take | 27.3% / 27.3% |
+| `auntie-ool-cold-storage.clock` | Auntie Ool | working | 10.62 s | 63 KB | -18.16 | -3.04 | `1fff99190a2d` (new) | first take | 22.2% / 22.2% |
+| `auntie-ool-cold-storage.clock.p2` | Auntie Ool | working | 14.83 s | 87 KB | -18.29 | -3.04 | `260dfb312734` (new) | first take | 12.5% / 12.5% |
+| `auntie-ool-cold-storage.clock.p3` | Auntie Ool | working | 5.38 s | 32 KB | -18.26 | -3.43 | `12d38bb7ce10` (new) | first take | 27.3% / 27.3% |
+| `auntie-ool-cold-storage.proverb` | Auntie Ool | working | 4.25 s | 26 KB | -18.18 | -3.3 | `627601becf4c` (new) | first take | 10% / 10% |
+| `auntie-ool-cold-storage.offer-again` | Auntie Ool | working | 6.93 s | 41 KB | -18.21 | -2.69 | `b14a07d3a98f` (new) | reseed 7 | 22.2% / 6.7% |
+| `auntie-ool-cold-storage.waiting` | Auntie Ool | working | 17.77 s | 105 KB | -18.19 | -3.12 | `143fda9552fc` (new) | first take | 29.5% / 27.3% |
+| `auntie-ool-cold-storage.late` | Auntie Ool | working | 10.70 s | 63 KB | -18.24 | -2.76 | `989ac09162cc` (new) | first take | 18.8% / 18.8% |
+| `auntie-ool-cold-storage.late.p2` | Auntie Ool | working | 11.78 s | 70 KB | -18.25 | -2.84 | `808e332b4555` (new) | first take | 13.8% / 13.8% |
+| `auntie-ool-cold-storage-home.home` | Auntie Ool | working | 10.10 s | 60 KB | -18.14 | -2.91 | `dccc27d2a68a` (new) | first take | 37.5% / 23.8% |
+| `auntie-ool-cold-storage-home.home.p2` | Auntie Ool | working | 6.85 s | 41 KB | -18.23 | -3.24 | `0fd234691065` (new) | first take | 5.6% / 5.6% |
+| `rill-long-tail.offer` | Rill | working | 12.54 s | 74 KB | -18.06 | -3.06 | `fefaefbf7d18` (new) | first take | 19.4% / 9.1% |
+| `rill-long-tail.offer.p2` | Rill | working | 8.21 s | 49 KB | -18.26 | -3.27 | `9417be66e7c7` (new) | first take | 12.5% / 8.3% |
+| `rill-long-tail.song` | Rill | working | 5.99 s | 36 KB | -18.23 | -2.56 | `cabe5e652fdd` (new) | first take | 0% / 0% |
+| `rill-long-tail.song.p2` | Rill | working | 4.52 s | 27 KB | -18.05 | -3.09 | `b5bd7a050bae` (new) | first take | 46.2% / 9.1% |
+| `rill-long-tail.where` | Rill | working | 15.96 s | 94 KB | -18.11 | -2.8 | `0f8e1a41a08b` (new) | first take | 22.7% / 14% |
+| `rill-long-tail.where.p2` | Rill | working | 4.42 s | 26 KB | -18.08 | -3.7 | `547f87043bd0` (new) | first take | 10% / 10% |
+| `rill-long-tail.offer-again` | Rill | working | 4.35 s | 26 KB | -18.28 | -2.75 | `d94bf942c1ca` (new) | first take | 7.7% / 7.7% |
+| `rill-long-tail.waiting` | Rill | working | 14.92 s | 88 KB | -18.06 | -3.34 | `254d2e83150c` (new) | first take | 18.6% / 18.6% |
+| `rill-long-tail.sing-in` | Rill | working | 11.97 s | 71 KB | -18.02 | -3.42 | `c5137ab88f30` (new) | first take | 25.7% / 14.7% |
+| `rill-long-tail.sing-in.p2` | Rill | working | 3.66 s | 22 KB | -18.21 | -3.3 | `eb8e56f51c2d` (new) | first take | 0% / 0% |
+| `rill-long-tail.sing-in.p3` | Rill | working | 11.19 s | 66 KB | -17.96 | -3.53 | `4b8eeda798a2` (new) | first take | 12.5% / 0% |
+| `ink-in-a-cup-nursery-song.offer` | Ink-in-a-Cup | working | 9.24 s | 55 KB | -18.23 | -2.02 | `eb00f0d90ecc` (new) | first take | 20% / 20% |
+| `ink-in-a-cup-nursery-song.offer.p2` | Ink-in-a-Cup | working | 17.61 s | 104 KB | -18.13 | -3.09 | `4cb9e620afd6` (new) | first take | 14.3% / 14.3% |
+| `ink-in-a-cup-nursery-song.poacher` | Ink-in-a-Cup | working | 17.00 s | 100 KB | -18.27 | -2.66 | `8da025eac56f` (new) | first take | 10% / 10% |
+| `ink-in-a-cup-nursery-song.terms` | Ink-in-a-Cup | working | 11.91 s | 70 KB | -18.24 | -2.28 | `6c9e9acbf18b` (new) | first take | 19.4% / 19.4% |
+| `ink-in-a-cup-nursery-song.terms.p2` | Ink-in-a-Cup | working | 14.89 s | 88 KB | -18.18 | -3.04 | `6e39e24deb6d` (new) | first take | 7.7% / 5.1% |
+| `ink-in-a-cup-nursery-song.offer-again` | Ink-in-a-Cup | working | 5.67 s | 34 KB | -18.19 | -2.47 | `fe44aef9dfa5` (new) | first take | 0% / 0% |
+| `ink-in-a-cup-nursery-song.waiting` | Ink-in-a-Cup | working | 10.64 s | 63 KB | -18.17 | -2.87 | `91ff0bcbda41` (new) | first take | 26.9% / 23.1% |
+| `ink-in-a-cup-nursery-song.report` | Ink-in-a-Cup | working | 6.93 s | 41 KB | -18.27 | -3.12 | `e7809835e7e5` (new) | first take | 10.5% / 10.5% |
+| `ink-in-a-cup-nursery-song.report.p2` | Ink-in-a-Cup | working | 13.68 s | 81 KB | -18.19 | -2.27 | `e445f016ad55` (new) | first take | 5.4% / 5.4% |
+| `ink-in-a-cup-nursery-song.report.p3` | Ink-in-a-Cup | working | 12.26 s | 72 KB | -18.24 | -2.34 | `01b98ed73e08` (new) | first take | 15.2% / 15.2% |
+| `prism-under-rain-collectors-eye.offer` | Prism-Under-Rain | working | 13.26 s | 78 KB | -18.29 | -2.48 | `b3d586ad9882` (new) | reseed 3 | 16.7% / 16.7% |
+| `prism-under-rain-collectors-eye.offer.p2` | Prism-Under-Rain | working | 13.08 s | 77 KB | -18.27 | -2.02 | `eb6ea8326889` (new) | first take | 2.5% / 2.5% |
+| `prism-under-rain-collectors-eye.why` | Prism-Under-Rain | working | 11.00 s | 65 KB | -18.25 | -2.43 | `045ce3c2c9c6` (new) | first take | 10% / 10% |
+| `prism-under-rain-collectors-eye.where` | Prism-Under-Rain | working | 12.96 s | 76 KB | -18.28 | -3.68 | `0db92605b7a3` (new) | first take | 15.2% / 15.2% |
+| `prism-under-rain-collectors-eye.where.p2` | Prism-Under-Rain | working | 14.71 s | 87 KB | -18.22 | -2.2 | `6cc5e4a53db5` (new) | first take | 22.2% / 19.4% |
+| `prism-under-rain-collectors-eye.pylon` | Prism-Under-Rain | working | 12.56 s | 74 KB | -18.24 | -2.48 | `461a79924431` (new) | first take | 23.5% / 23.5% |
+| `prism-under-rain-collectors-eye.offer-again` | Prism-Under-Rain | working | 5.42 s | 32 KB | -18.21 | -3.08 | `167c59875ecf` (new) | reseed 4 | 0% / 0% |
+| `prism-under-rain-collectors-eye.waiting` | Prism-Under-Rain | working | 10.79 s | 64 KB | -18.2 | -2.81 | `f03f9301207b` (new) | first take | 36% / 36% |
+| `prism-under-rain-collectors-eye.whole` | Prism-Under-Rain | working | 3.29 s | 20 KB | -18.23 | -3.14 | `4a6ec68aa917` (new) | reseed 3 | 66.7% / 66.7% |
+| `prism-under-rain-collectors-eye.whole.p2` | Prism-Under-Rain | working | 10.76 s | 64 KB | -18.27 | -3.37 | `37470e642575` (new) | first take | 7.1% / 7.1% |
+| `prism-under-rain-collectors-eye.whole.p3` | Prism-Under-Rain | working | 13.27 s | 78 KB | -18.22 | -2.68 | `8d8fcd83a04b` (new) | first take | 18.4% / 18.4% |
+
 ## Checks
 
 - Whisper base.en (ONNX, QA only; `tools/voice/asr-check.py`) transcribed a round-robin sample of 72 clips across all 22 named speakers: median word error 6.7%, mean 8.6% (11.9% counting one recogniser loop on an Auntie Ool clip whose words are there when transcribed in halves). Two Auntie Ool clips were re-rolled and her extra pitch wander removed after this check. Full transcripts: `docs/testing/evidence/m5-voice-03/asr.md`.

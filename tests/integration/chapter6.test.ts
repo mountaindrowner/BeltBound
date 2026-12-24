@@ -491,7 +491,8 @@ describe('chapter 6.1, Distress at Farwatch', () => {
     expect(s.missions.active[GLASS]).toBeDefined();
     expect(s.missions.pinned).toBe(GLASS);
     expect(s.comms).toEqual(['dialogue.pip.farwatch', 'dialogue.quill.glass-call']);
-    expect(visibleContacts(sector(NURSERY), s).map((c) => c.id).sort()).toEqual(['contact.ink-in-a-cup', 'contact.tuesday']);
+    // ...and 6.5's lead (M8-ENDGAME C2): Ink-in-a-Cup's second self by the grazing floor, offering Song of the Nursery.
+    expect(visibleContacts(sector(NURSERY), s).map((c) => c.id).sort()).toEqual(['contact.ink-in-a-cup', 'contact.ink-nursery-song', 'contact.tuesday']);
     expect(s.encounter.scripted).toContainEqual(expect.objectContaining({ id: ENC, sector: NURSERY, x: 2000, y: 400 }));
     s = say(s, 'bye');
     const after = steps(content, calm(s), HOLD, 5 * SECOND);
@@ -748,9 +749,11 @@ describe('chapter 6.3, Silent Vault', () => {
     // Chapter 6 done, Farwatch's false-moon contract (6.4, M6-FAUNA-MIMIC) calls too, and chapter 7 opens with Zekk's call
     // to the vote of captains (7.1, M8-CAMPAIGN-CH7).
     expect(s.comms).toEqual(['dialogue.pip.chapter-six', 'dialogue.quill.false-moon-call', 'dialogue.zekk.vote-call']);
-    // Farwatch's side contract and 7.1 are under way; nothing pays twice.
+    // Farwatch's side contract and 7.1 are under way; nothing pays twice. The side quests of chapters 4 to 6 wait as leads
+    // (M8-ENDGAME C2): those of 4 and 5 opened as each chapter closed, 6.5 with 6.1, and 6.6 with 6.3.
     const after = steps(content, calm(s), HOLD, 5 * SECOND);
-    expect(Object.keys(after.missions.active)).toEqual(['mission.ch6.false-moon', 'mission.ch7.vote-of-captains']);
+    expect(Object.keys(after.missions.active)).toEqual(['mission.ch4.empty-convoy', 'mission.ch4.two-flags', 'mission.ch5.cold-storage', 'mission.ch5.long-tail', 'mission.ch6.nursery-song', 'mission.ch6.false-moon', 'mission.ch7.vote-of-captains', 'mission.ch6.collectors-eye']);
+    for (const m of ['mission.ch4.empty-convoy', 'mission.ch4.two-flags', 'mission.ch5.cold-storage', 'mission.ch5.long-tail', 'mission.ch6.nursery-song', 'mission.ch6.collectors-eye']) expect(after.missions.active[m]!.stage, m).toBe(0);
     expect(after.credits).toBe(s.credits);
     const pip = content.dialogues.get('dialogue.pip.chapter-six')!.nodes['note']!.text;
     expect(pip).toMatch(/Red Meridian's lane beacons are still dark and no capital yard has opened in the Reach yet/);

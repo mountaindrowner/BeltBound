@@ -207,6 +207,16 @@
       "price": 6000,
       "effects": { "miningRateMilli": 4000, "heatPerSecond": 9 },
       "description": "The Choir's cutter for exotic matter: a focus stone that holds its phase, twice the Mk I's rate on anything, and the only sensible way to cut the Heart's rock."
+    },
+    {
+      "id": "module.utility.relic-scanner",
+      "name": "Collector's eye",
+      "slotType": "utility",
+      "power": 8,
+      "price": 6000,
+      "unique": true,
+      "effects": { "scanRange": 1200 },
+      "description": "A scanner head Prism-Under-Rain tuned to the Silent Vault's specimen cases. It hears relic stone and old ruins from far beyond a survey scanner's reach. There is only one."
     }
   ]
 }

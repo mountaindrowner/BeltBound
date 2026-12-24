@@ -100,13 +100,18 @@ export function bandShapes(content: Content, state: GameState, sectorId = state.
 
 // ---------- Expeditions ----------
 
+/** A haul of rescues (Cold Storage's pods, M8-ENDGAME C2): every good is a rescue item, handed over rather than sold. */
+export function rescueHaul(content: Content, goods: readonly string[]): boolean {
+  return goods.length > 0 && goods.every((g) => [...content.sectors.values()].some((sec) => sec.landmarks.some((l) => l.rescue?.item === g)));
+}
+
 /** One HUD line for a launched expedition: haul books, clock and escort, in words. */
 export function expeditionLine(content: Content, state: GameState): string | null {
   for (const e of state.expeditions) {
     if (e.status !== 'launched') continue;
     const def = content.expeditions.get(e.id);
     if (!def) continue;
-    const parts = [`${def.name}: ${e.haul.units}/${def.haul.units} units or ${cr(e.haul.value)}/${cr(def.haul.value)}`];
+    const parts = [rescueHaul(content, def.haul.goods) ? `${def.name}: ${e.haul.units}/${def.haul.units} brought in` : `${def.name}: ${e.haul.units}/${def.haul.units} units or ${cr(e.haul.value)}/${cr(def.haul.value)}`];
     parts.push(onExpedition(content, state, e) ? `${clock(e.elapsed)} out` : `clock paused at ${clock(e.elapsed)}`);
     if (e.escort !== null) parts.push(`escort ${e.escort.ships.length}/${e.escort.hired}`);
     return parts.join(' · ');
@@ -135,7 +140,7 @@ export interface ExpeditionView {
   readonly manifest: readonly ManifestLine[];
   readonly launchBlocked: string | null;
   readonly canLaunch: boolean;
-  readonly haul: { readonly units: number; readonly unitsTarget: number; readonly value: number; readonly valueTarget: number; readonly goods: string; readonly to: string; readonly checkpoints: readonly { readonly units: number; readonly text: string; readonly reached: boolean }[] };
+  readonly haul: { readonly rescue: boolean; readonly units: number; readonly unitsTarget: number; readonly value: number; readonly valueTarget: number; readonly goods: string; readonly to: string; readonly checkpoints: readonly { readonly units: number; readonly text: string; readonly reached: boolean }[] };
   readonly offers: readonly EscortOfferView[];
   readonly escort: { readonly name: string; readonly flying: number; readonly hired: number; readonly lost: number; readonly escrow: number; readonly line: string; readonly dismissBlocked: string | null } | null;
 }
@@ -159,6 +164,7 @@ export function selectExpeditions(content: Content, state: GameState): readonly 
       launchBlocked: e.status === 'offered' ? blocked : null,
       canLaunch: e.status === 'offered' && blocked === null,
       haul: {
+        rescue: rescueHaul(content, def.haul.goods),
         units: e.haul.units,
         unitsTarget: def.haul.units,
         value: e.haul.value,

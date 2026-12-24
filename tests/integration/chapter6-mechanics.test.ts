@@ -787,7 +787,8 @@ describe('content validation of the chapter 6 hooks', () => {
   it('the bundled content: the catalogue (five of the masterplan\'s six), and Nacre\'s nests and Silent Vault live on the built Nacre (M4-17a)', () => {
     // M6-FAUNA-MIMIC added the three Falserocks: eight, past the masterplan's six (DECISIONS, "Falserocks").
     expect([...shipped.fauna.catalogue.values()].map((c) => [c.enemy, c.sentient])).toEqual([[SHARD, false], [RAY, false], [CRAWLER, false], [GLASS, false], ['enemy.creature.comet-maw', false], ['enemy.fauna.lurker', false], ['enemy.fauna.pebble-mite', false], ['enemy.fauna.false-moon', false]]);
-    expect([...shipped.fauna.nests.keys()].sort()).toEqual(['nest.nacre.farwatch-reef', 'nest.nacre.farwatch-shoal', 'nest.nacre.nursery-grazing']);
+    // M8-ENDGAME C2: the spore ray that shadows the grazing floor's school (Song of the Nursery) is its own nest there.
+    expect([...shipped.fauna.nests.keys()].sort()).toEqual(['nest.nacre.farwatch-reef', 'nest.nacre.farwatch-shoal', 'nest.nacre.nursery-grazing', 'nest.nacre.nursery-ray']);
     const vault = shipped.vaults.get('vault.nacre.silent')!;
     expect(vault).toMatchObject({ sector: 'sector.nacre.silent-vault', sequence: ['south-east', 'north', 'south-west'] });
     // The vault sits on the Nave M4-17a built: each console in one of its alcoves, the seal on the sealed Heart.

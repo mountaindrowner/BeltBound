@@ -369,7 +369,11 @@ describe('save schema 30: PIP’s log of hostiles fought', () => {
     const helixGate = loadedMarkets['station.kepler.helix-gate']!;
     expect(helixGate.stock['resource.capital-section']).toBe(40);
     const helixStock = Object.fromEntries(Object.entries(helixGate.stock).filter(([r]) => r !== 'resource.capital-section'));
-    const markets = { ...loadedMarkets, 'station.kepler.helix-gate': { ...helixGate, stock: helixStock } };
+    // Farwatch Lab's relic specimens (the Collector's Eye, M8-ENDGAME C2) join at their listed stock too.
+    const farwatch = loadedMarkets['station.nacre.farwatch-lab']!;
+    expect(farwatch.stock['resource.relic-specimen']).toBe(3);
+    const farwatchStock = Object.fromEntries(Object.entries(farwatch.stock).filter(([r]) => r !== 'resource.relic-specimen'));
+    const markets = { ...loadedMarkets, 'station.kepler.helix-gate': { ...helixGate, stock: helixStock }, 'station.nacre.farwatch-lab': { ...farwatch, stock: farwatchStock } };
     const gatewatch = content.sectors.get('sector.terminus.broken-gate')!.stations[0]!;
     expect(gatewatchMarket).toEqual({ version: 1, stock: Object.fromEntries(Object.entries(gatewatch.market).map(([r, m]) => [r, m.stock])) });
     const { 'seen.station.drift.ninth': charted, ...flags } = s.flags;
