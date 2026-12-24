@@ -25,7 +25,9 @@ describe('content/illustrations.json', () => {
     // M8-WORLD-TERMINUS: Gatewatch's backdrop and the two Terminus items are optional owner-budget art (plan
     // docs/design/campaign-ch7-8-2026-12.md §3.4: no backdrop and the plain icon until a batch is approved). Exactly
     // these wait; anything else without art still fails.
-    const AWAITING_BUDGET = { stations: ['station.terminus.gatewatch'], resources: ['resource.exotic-matter', 'resource.phase-matrix'] };
+    // M8-ENDGAME C2: the side quests' two goods (plan docs/design/endgame-side-quests-2026-12.md §3.9, §3.12: their icons are
+    // A1's art) show the plain icon until that art lands.
+    const AWAITING_BUDGET = { stations: ['station.terminus.gatewatch'], resources: ['resource.exotic-matter', 'resource.phase-matrix', 'resource.winter-stock', 'resource.relic-specimen'] };
     expect(stations.filter((s) => !ill.dockBackdrops.has(s))).toEqual([...UNPAINTED_STATIONS, ...AWAITING_BUDGET.stations]);
     // M8-SIDE-EARLY-1: the early side quests' cargo (Agnes Tull's lifepod, Vess's bell crates) shows its plain icon, as
     // the Lantern Row lifepod does; no painted item is planned for either (plan §3.1, §3.6).

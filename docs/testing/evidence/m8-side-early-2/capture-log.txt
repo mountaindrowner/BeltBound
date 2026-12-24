@@ -1,0 +1,49 @@
+PASS domain: Clean Receipt (a scavenger Gnat) is out behind the Toll Scree
+PASS domain: the Winter Stock clock put the pods out
+PASS domain: the grazing floor shows its three shardlings and the spore ray
+PASS domain: three specimens aboard, Prism waiting with GIVE
+== phone-844x390
+PASS phone-844x390: 44-1-offer shows /Achterberg/
+  44-1-offer: Pell Achterberg Oh! Hello. Sorry. I'm waiting for my supplies. They came. Sort of. Continue 1/2 ▸
+PASS phone-844x390: 44-2-hauler shows /Paid in Full/
+  44-2-hauler: Jackal: hull 107/280 · arcshell 150/150 Cargo 38/60 Salvage Paid in Full → 201 NARROW CROSSING KEPLER Hauler Paid in Full Fly closer · 101 SALVAGE PIP Why? Got it New space. Tap the minimap for this sector, the system an
+PASS phone-844x390: 44-3-chase shows /Ledgers or Chase[\s\S]*Scavenger swarm skiff/
+  44-3-chase: Jackal: hull 107/280 · arcshell 150/150 Cargo 38/60 Ledgers or Chase ← 370 NARROW CROSSING KEPLER Scavenger swarm skiff FIRE PIP Odds of a friendly visit: revised. UNDER ATTACK Scavenger swarm skiff is charging its guns 
+PASS phone-844x390: 45-1-count shows /Zekk/
+  45-1-count: Zekk-of-Nine The difference is the Union's clock, which Helix says runs nine seconds slow. The Union says it is not slow. It is traditional. And each flag stands inside the other's claim, because the rock is not big enou
+PASS phone-844x390: 54-1-clock shows /Winter Stock/
+  54-1-clock: Jackal: hull 107/280 · arcshell 150/150 Cargo 38/60 In time or Late → 221 Winter Stock: 0/3 brought in · 0:04 out TAIL ICE BAND FROM NORTH 1s · lanes marked TAIL FIELD PALE Winter stock pod Fly closer · 151 SALVAGE PIP W
+PASS phone-844x390: 54-2-late shows /tail turned/
+  54-2-late: Auntie Ool …The tail turned, dear. I felt it from here. The tender went out for the rest. It found them, and it complained the whole way, which is how tenders say they care. Continue 1/2 ▸
+PASS phone-844x390: 55-1-fragment shows /Cold Bit/
+  55-1-fragment: Jackal: hull 107/280 · arcshell 150/150 Cargo 38/60 Tag The Cold Bit → 221 TAIL ICE BAND FROM NORTH 4s · lanes marked TAIL FIELD PALE The Cold Bit SCAN PIP Why? Got it New space. Tap the minimap for this sector, the syst
+PASS phone-844x390: 65-1-floor shows /shardling|spore ray|school/i
+  65-1-floor: Jackal: hull 107/280 · arcshell 150/150 Cargo 38/60 Scan 3 shardlings 0/3 → 229 1 MISSILE INBOUND NURSERY NACRE Spore ray Long range · 60% damage FIRE PIP Why? Got it New space. Tap the minimap for this sector, the syste
+PASS phone-844x390: 66-1-cases shows /Specimen case/
+  66-1-cases: Jackal: hull 107/280 · arcshell 150/150 Cargo 38/60 Carry 3 specimens 0/3 SILENT VAULT NACRE Specimen case Fly closer · 151 SALVAGE PIP Why? Got it New space. Tap the minimap for this sector, the system and its gates; GO
+PASS phone-844x390: 66-2-give shows /specimen|stones|GIVE/i
+  66-2-give: Prism-Under-Rain Three stones. The hunters' cases, near the toppled pylon north of the Nave, or Farwatch Lab's shelf, at Farwatch's price. I am listening for them. Here are three specimens. Still looking.
+PASS phone-844x390: no page errors
+== pc-1280x720
+PASS pc-1280x720: 44-1-offer shows /Achterberg/
+  44-1-offer: Pell Achterberg Oh! Hello. Sorry. I'm waiting for my supplies. They came. Sort of. Continue 1/2 ▸
+PASS pc-1280x720: 44-2-hauler shows /Paid in Full/
+  44-2-hauler: Jackal: hull 107/280 · arcshell 150/150 Cargo 38/60 Salvage Paid in Full → 201 NARROW CROSSING KEPLER Hauler Paid in Full Fly closer · 101 SALVAGE PIP Why? Got it New space. Tap the minimap for this sector, the system an
+PASS pc-1280x720: 44-3-chase shows /Ledgers or Chase[\s\S]*Scavenger swarm skiff/
+  44-3-chase: Jackal: hull 107/280 · arcshell 150/150 Cargo 38/60 Ledgers or Chase ← 370 NARROW CROSSING KEPLER Scavenger swarm skiff Point at it and click to fire AIM PIP Odds of a friendly visit: revised. UNDER ATTACK Scavenger swar
+PASS pc-1280x720: 45-1-count shows /Zekk/
+  45-1-count: Zekk-of-Nine The difference is the Union's clock, which Helix says runs nine seconds slow. The Union says it is not slow. It is traditional. And each flag stands inside the other's claim, because the rock is not big enou
+PASS pc-1280x720: 54-1-clock shows /Winter Stock/
+  54-1-clock: Jackal: hull 107/280 · arcshell 150/150 Cargo 38/60 In time or Late → 221 Winter Stock: 0/3 brought in · 0:04 out TAIL ICE BAND FROM NORTH 1s · lanes marked TAIL FIELD PALE Winter stock pod Fly closer · 151 SALVAGE PIP W
+PASS pc-1280x720: 54-2-late shows /tail turned/
+  54-2-late: Auntie Ool …The tail turned, dear. I felt it from here. The tender went out for the rest. It found them, and it complained the whole way, which is how tenders say they care. Continue 1/2 ▸
+PASS pc-1280x720: 55-1-fragment shows /Cold Bit/
+  55-1-fragment: Jackal: hull 107/280 · arcshell 150/150 Cargo 38/60 Tag The Cold Bit → 221 TAIL ICE BAND FROM NORTH 4s · lanes marked TAIL FIELD PALE The Cold Bit SCAN PIP Why? Got it New space. Tap the minimap for this sector, the syst
+PASS pc-1280x720: 65-1-floor shows /shardling|spore ray|school/i
+  65-1-floor: Jackal: hull 107/280 · arcshell 150/150 Cargo 38/60 Scan 3 shardlings 0/3 → 221 1 MISSILE INBOUND NURSERY NACRE Spore ray Long range · 60% damage Point at it and click to fire AIM PIP Why? Got it New space. Tap the minim
+PASS pc-1280x720: 66-1-cases shows /Specimen case/
+  66-1-cases: Jackal: hull 107/280 · arcshell 150/150 Cargo 38/60 Carry 3 specimens 0/3 SILENT VAULT NACRE Specimen case Fly closer · 151 SALVAGE PIP Why? Got it New space. Tap the minimap for this sector, the system and its gates; GO
+PASS pc-1280x720: 66-2-give shows /specimen|stones|GIVE/i
+  66-2-give: Prism-Under-Rain Three stones. The hunters' cases, near the toppled pylon north of the Nave, or Farwatch Lab's shelf, at Farwatch's price. I am listening for them. Here are three specimens. Still looking.
+PASS pc-1280x720: no page errors
+ALL PASS

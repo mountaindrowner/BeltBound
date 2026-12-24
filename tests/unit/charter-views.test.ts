@@ -74,12 +74,12 @@ describe('Leads', () => {
     expect(ids).not.toContain(s.missions.pinned);
     const few = leadsView(test, s, false);
     expect(few.offered).toBe(true);
-    expect(few.total).toBe(10); // the test leads, with C1's six shipped ones in place of 1.4, 1.5 and 3.4
+    expect(few.total).toBe(16); // the test leads, with C1's and C2's twelve shipped ones in place of 1.4, 1.5 and 3.4
     expect(few.shown).toHaveLength(LEADS_SHOWN);
-    expect(few.showAll).toBe('Show all leads (10)');
+    expect(few.showAll).toBe('Show all leads (16)');
     const all = leadsView(test, s, true);
     expect(all.showAll).toBeNull();
-    expect(all.shown.map((l) => l.code)).toEqual(['1.4', '1.5', '2.4', '2.5', '3.4', '3.5', '7.4', '7.5', '8.4', '8.5']);
+    expect(all.shown.map((l) => l.code)).toEqual(['1.4', '1.5', '2.4', '2.5', '3.4', '3.5', '4.4', '4.5', '5.4', '5.5', '6.5', '6.6', '7.4', '7.5', '8.4', '8.5']);
     expect(few.shown.map((l) => l.id)).toEqual(all.shown.slice(0, 3).map((l) => l.id));
     expect([few.heading, few.empty]).toEqual(['Leads', 'No leads right now. Somebody will call.']);
   });

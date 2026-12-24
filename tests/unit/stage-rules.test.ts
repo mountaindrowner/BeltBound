@@ -52,12 +52,14 @@ describe('lead stages', () => {
     expect(loads(withMissions(mission('mission.test.lead', [lead({ objectives: [flagAt('offer', null)] }), next])))).toMatch(/exactly one flag objective at a contact/);
     expect(loads(withMissions(mission('mission.test.lead', [lead({ forbid: 'kills' }), next])))).toMatch(/cannot be a pacifist stage/);
     expect(loads(withMissions(mission('mission.test.lead', [lead({ lead: 'yes' }), next])))).not.toBeNull();
-    // Every shipped lead (M8-SIDE-EARLY-1 on) opens a side job whose start effects set its own side.<key>.lead flag; no
-    // shipped stage is a pacifist one yet.
+    // Shipped (M8-ENDGAME C1 and C2): a lead only ever opens a side job, as its first stage, and its start effects set
+    // its own side.<key>.lead flag; a pacifist stage is a side job's working stage, never its lead.
     for (const m of base.missions.values()) {
-      for (const st of m.stages) expect(st.forbid, m.id).toBeNull();
+      m.stages.forEach((st, i) => {
+        if (st.lead) expect([m.id, i, m.primary]).toEqual([m.id, 0, false]);
+        if (st.forbid !== null) expect([m.id, st.lead, m.primary]).toEqual([m.id, false, false]);
+      });
       if (m.stages.some((st) => st.lead)) {
-        expect(m.primary, m.id).toBe(false);
         expect(m.startEffects.some((e) => e.type === 'flag' && /^side\.[a-z0-9-]+\.lead$/.test(e.key)), m.id).toBe(true);
       }
     }
@@ -150,13 +152,13 @@ describe('landmark visibility', () => {
     const there: GameState = { ...s0, dockedAt: null, docking: null, sectorId: sector.id, ship: { ...s0.ship, x: l.x, y: l.y + 20, vx: 0, vy: 0 }, credits: 50_000 };
     expect(applyCommand(c, there, cmd({ type: 'RecoverWreck', landmark: l.id }))).toMatchObject({ ok: false, code: 'unknown-landmark' });
     expect(applyCommand(c, { ...there, flags: { ...there.flags, 'test.show': true } }, cmd({ type: 'RecoverWreck', landmark: l.id })).ok).toBe(true);
-    // Every shipped landmark is always shown, but a side job's own find (M8-SIDE-EARLY-1 on): shown with the job's lead
-    // flag, which a mission's start effects set, and never hidden.
+    // Shipped (M8-ENDGAME C1 and C2): only side jobs' own places come and go, on their own side.<key> flags; a place
+    // shown with a lead flag is shown with one a mission's start effects really set.
     const leads = missionFlags(base);
     for (const sec of base.sectors.values()) {
       for (const x of sec.landmarks) {
-        expect(x.hideWith, x.id).toBeNull();
-        if (x.showWith !== null) expect([/^side\.[a-z0-9-]+\.lead$/.test(x.showWith), leads.has(x.showWith)], x.id).toEqual([true, true]);
+        for (const f of [x.showWith, x.hideWith]) if (f !== null) expect(f, x.id).toMatch(/^side\.[a-z0-9-]+\./);
+        if (x.showWith !== null && x.showWith.endsWith('.lead')) expect(leads.has(x.showWith), x.id).toBe(true);
       }
     }
   });

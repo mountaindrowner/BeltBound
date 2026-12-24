@@ -370,8 +370,8 @@ describe('save schema 30: PIP’s log of hostiles fought', () => {
     expect(helixGate.stock['resource.capital-section']).toBe(40);
     const helixStock = Object.fromEntries(Object.entries(helixGate.stock).filter(([r]) => r !== 'resource.capital-section'));
     // The early side quests (M8-SIDE-EARLY-1): copper wire at Dock Nine and the Foundry Exchange, and Crown Watch's bell
-    // crates, join at their listed stock.
-    const SIDE_AT: Readonly<Record<string, string>> = { 'station.anchor.dock-nine': 'resource.copper-wire', 'station.cinder.foundry-exchange': 'resource.copper-wire', 'station.kepler.crown-watch': 'resource.bell-crate' };
+    // crates, join at their listed stock; so do Farwatch Lab's relic specimens (the Collector's Eye, M8-ENDGAME C2).
+    const SIDE_AT: Readonly<Record<string, string>> = { 'station.anchor.dock-nine': 'resource.copper-wire', 'station.cinder.foundry-exchange': 'resource.copper-wire', 'station.kepler.crown-watch': 'resource.bell-crate', 'station.nacre.farwatch-lab': 'resource.relic-specimen' };
     const listed = (station: string, r: string): number => [...content.sectors.values()].flatMap((x) => x.stations).find((t) => t.id === station)!.market[r]!.stock;
     const sideMarkets = Object.fromEntries(
       Object.entries(loadedMarkets).map(([id, m]) => {

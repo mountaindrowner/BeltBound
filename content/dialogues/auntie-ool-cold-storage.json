@@ -1,0 +1,76 @@
+{
+  "id": "dialogue.auntie-ool.cold-storage",
+  "start": "offer",
+  "repeat": "offer-again",
+  "entries": [{"flag": "side.cold-storage.late", "node": "late"}, {"flag": "side.cold-storage.accepted", "node": "waiting"}],
+  "nodes": {
+    "offer": {
+      "voice": ["auntie-ool-cold-storage.offer", "auntie-ool-cold-storage.offer.p2"],
+      "speaker": "Auntie Ool",
+      "expression": "concerned",
+      "text": "…Four hundred and twelve. …Sit a moment, dear.\nThe Choir's ice tender came in from the tail last night. Three pods of our winter stock did not. They slipped the tow somewhere in the Tail Field.\n\n…When the tail turns, it sweeps the whole field downstream, and the pods go with it.\nTen minutes out there, dear. Not one more.\n…Will you bring them home?",
+      "choices": [
+        {"id": "go", "text": "I'll bring them in.", "next": "clock", "effects": [{"type": "flag", "key": "side.cold-storage.accepted"},{"type": "expedition", "expedition": "expedition.pale.cold-storage", "action": "offer"}]},
+        {"id": "what", "text": "What's in the pods?", "next": "what", "effects": []},
+        {"id": "later", "text": "Not now, Auntie.", "next": null, "effects": []}
+      ]
+    },
+    "what": {
+      "voice": "auntie-ool-cold-storage.what",
+      "speaker": "Auntie Ool",
+      "expression": "pleased",
+      "text": "…Winter stock. Lamp cells, tea, and wool.\nMostly wool. The Choir knits through the whole passage, and the winter after the comet is very long.\n…It is scarves, dear. Three pods of scarves.",
+      "choices": [
+        {"id": "go", "text": "I'll bring them in.", "next": "clock", "effects": [{"type": "flag", "key": "side.cold-storage.accepted"},{"type": "expedition", "expedition": "expedition.pale.cold-storage", "action": "offer"}]},
+        {"id": "later", "text": "Not now, Auntie.", "next": null, "effects": []}
+      ]
+    },
+    "clock": {
+      "voice": ["auntie-ool-cold-storage.clock", "auntie-ool-cold-storage.clock.p2", "auntie-ool-cold-storage.clock.p3"],
+      "speaker": "Auntie Ool",
+      "expression": "neutral",
+      "text": "…The routes, then. They are true.\nOne pod in the Rime Veil, north-west.\nOne by the Xenon Drifts, north-east.\nOne in the Plume, south-west.\n\nLaunch from the Watch's [[EXPEDITION]] board. The clock counts only while you are out in the Tail Field.\nBring them to the Watch. If the clock runs out, come home anyway. The tender will fetch the rest, slowly, and complain.\n\n…And remember, dear. Ice never melts while somebody is watching it.",
+      "choices": [
+        {"id": "true", "text": "That isn't true.", "next": "proverb", "effects": []},
+        {"id": "bye", "text": "Thank you, Auntie.", "next": null, "effects": []}
+      ]
+    },
+    "proverb": {
+      "voice": "auntie-ool-cold-storage.proverb",
+      "speaker": "Auntie Ool",
+      "expression": "pleased",
+      "text": "…It is true for Ool, dear. We watch very hard.",
+      "choices": [
+        {"id": "bye", "text": "Yes, Auntie.", "next": null, "effects": []}
+      ]
+    },
+    "offer-again": {
+      "voice": "auntie-ool-cold-storage.offer-again",
+      "speaker": "Auntie Ool",
+      "expression": "neutral",
+      "text": "…Four hundred and twelve. The pods are still out there, dear, and the tail has not turned yet.",
+      "choices": [
+        {"id": "go", "text": "I'll bring them in.", "next": "clock", "effects": [{"type": "flag", "key": "side.cold-storage.accepted"},{"type": "expedition", "expedition": "expedition.pale.cold-storage", "action": "offer"}]},
+        {"id": "later", "text": "Not yet.", "next": null, "effects": []}
+      ]
+    },
+    "waiting": {
+      "voice": "auntie-ool-cold-storage.waiting",
+      "speaker": "Auntie Ool",
+      "expression": "neutral",
+      "text": "…The pods, dear. The Rime Veil, north-west. The Xenon Drifts, north-east. The Plume, south-west.\nLaunch from the [[EXPEDITION]] board. Ten minutes in the Tail Field, and the clock only counts out there.\n…Eat something first. A pod is not a meal.",
+      "choices": [
+        {"id": "bye", "text": "On my way.", "next": null, "effects": []}
+      ]
+    },
+    "late": {
+      "voice": ["auntie-ool-cold-storage.late", "auntie-ool-cold-storage.late.p2"],
+      "speaker": "Auntie Ool",
+      "expression": "concerned",
+      "text": "…The tail turned, dear. I felt it from here.\nThe tender went out for the rest. It found them, and it complained the whole way, which is how tenders say they care.\n\n…Nobody is cold tonight. Thank you for going.\nHere: something for your trouble, and a crystal damper for your guns. You run hot, dear. Everyone your age runs hot.",
+      "choices": [
+        {"id": "thanks", "text": "Thank you, Auntie.", "next": null, "effects": [{"type": "flag", "key": "side.cold-storage.debrief"}]}
+      ]
+    }
+  }
+}

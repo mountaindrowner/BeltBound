@@ -627,6 +627,7 @@ function authorize(state: GameState, route: 'fight' | 'hold' | 'ceasefire'): Gam
   const trade = later.reduce((n, e) => n + (e.type === 'FleetSold' ? e.credits : e.type === 'FleetBought' ? -e.credits : 0), 0);
   expect(after.credits).toBe(s.credits + trade);
   expect(activeMain(content, after)).toEqual(['mission.ch5.tail-of-the-giant']);
+  for (const m of ['mission.ch4.empty-convoy', 'mission.ch4.two-flags']) expect(after.missions.active[m]!.stage, m).toBe(0);
   assertInvariants(content, after);
   return after;
 }

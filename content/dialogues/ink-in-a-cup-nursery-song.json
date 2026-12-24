@@ -1,0 +1,66 @@
+{
+  "id": "dialogue.ink-in-a-cup.nursery-song",
+  "start": "offer",
+  "repeat": "offer-again",
+  "entries": [{"flag": "side.nursery-song.followed", "node": "report"}, {"flag": "side.nursery-song.accepted", "node": "waiting"}],
+  "nodes": {
+    "offer": {
+      "voice": ["ink-in-a-cup-nursery-song.offer", "ink-in-a-cup-nursery-song.offer.p2"],
+      "speaker": "Ink-in-a-Cup",
+      "expression": "polite",
+      "text": "Captain. My colour is a careful blue, which means I am about to say something true, carefully.\nInk-in-a-Cup, of the Verdant Accord.\n\nHalf the shoals in Nacre hatched under the Glassmother. The shardlings are the other half. Nobody knows where their schools go to spawn.\nThe last pilot who wanted to know cut one open to look. It told him nothing.\nWould you follow a school for the Accord? Nothing dies.",
+      "choices": [
+        {"id": "go", "text": "I'll follow them. Quietly.", "next": "terms", "effects": [{"type": "flag", "key": "side.nursery-song.accepted"}]},
+        {"id": "poacher", "text": "Nothing dies? Not even a poacher?", "next": "poacher", "effects": []},
+        {"id": "later", "text": "Not now.", "next": null, "effects": []}
+      ]
+    },
+    "poacher": {
+      "voice": "ink-in-a-cup-nursery-song.poacher",
+      "speaker": "Ink-in-a-Cup",
+      "expression": "alarmed",
+      "text": "Not even a poacher. My colour on that is grey, captain. I do not like it either.\nBut while a survey runs, the Accord counts every death in the Nursery, and I will not ask it to count selectively.\nIf they come, outrun them. They are slower than they believe.",
+      "choices": [
+        {"id": "go", "text": "Then I'll follow them. Quietly.", "next": "terms", "effects": [{"type": "flag", "key": "side.nursery-song.accepted"}]},
+        {"id": "later", "text": "Let me think.", "next": null, "effects": []}
+      ]
+    },
+    "terms": {
+      "voice": ["ink-in-a-cup-nursery-song.terms", "ink-in-a-cup-nursery-song.terms.p2"],
+      "speaker": "Ink-in-a-Cup",
+      "expression": "neutral",
+      "text": "The school grazes on the grazing floor, east of this buffer.\nRead three shardlings and the spore ray that shadows them, from close in. Then follow them to wherever they stop.\n\nTwo rules.\nKeep your heat under forty. Above it, the school turns to look at you, and then nobody is following anybody.\nAnd nothing dies in the Nursery while you follow. If anything does, the Accord's count starts over.",
+      "choices": [
+        {"id": "bye", "text": "Cold and quiet.", "next": null, "effects": []}
+      ]
+    },
+    "offer-again": {
+      "voice": "ink-in-a-cup-nursery-song.offer-again",
+      "speaker": "Ink-in-a-Cup",
+      "expression": "polite",
+      "text": "Captain. The schools are still keeping their secret. Will you follow one for the Accord?",
+      "choices": [
+        {"id": "go", "text": "I'll follow them.", "next": "terms", "effects": [{"type": "flag", "key": "side.nursery-song.accepted"}]},
+        {"id": "later", "text": "Not yet.", "next": null, "effects": []}
+      ]
+    },
+    "waiting": {
+      "voice": "ink-in-a-cup-nursery-song.waiting",
+      "speaker": "Ink-in-a-Cup",
+      "expression": "neutral",
+      "text": "The grazing floor, east of this buffer. Three shardlings and their spore ray, read from close in, then wherever they stop.\nHeat under forty. Nothing dies.",
+      "choices": [
+        {"id": "bye", "text": "Cold and quiet.", "next": null, "effects": []}
+      ]
+    },
+    "report": {
+      "voice": ["ink-in-a-cup-nursery-song.report", "ink-in-a-cup-nursery-song.report.p2", "ink-in-a-cup-nursery-song.report.p3"],
+      "speaker": "Ink-in-a-Cup",
+      "expression": "polite",
+      "text": "You found it. My colour is purple, captain, which Trade Basic has no word for. I will not try.\n\nA reef where the rays spawn, and the schools spawn under them. The rays guard both.\nNobody knew. Nobody had to shoot anything to learn it.\nThe Accord will write it down tonight: never taken, never cut.\n\nThe Accord pays in credits, and in kind. This plating was grown on our reef farms; it hardens against whatever keeps hitting it.\nMy colour says the thanks is real. You may check.",
+      "choices": [
+        {"id": "thanks", "text": "I'll check.", "next": null, "effects": [{"type": "flag", "key": "side.nursery-song.reported"}]}
+      ]
+    }
+  }
+}

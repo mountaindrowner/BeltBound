@@ -2365,6 +2365,314 @@
         }
       ],
       "rewardText": "6,000 Cr and a Quiet drive (a little faster and cooler)"
+    },
+    {
+      "id": "mission.ch4.empty-convoy",
+      "chapter": 4,
+      "code": "4.4",
+      "title": "The Empty Convoy",
+      "giver": "Pell Achterberg",
+      "summary": "Pell Achterberg's survey supply hauler came through Narrow Crossing on schedule, holds empty, manifests saying everything was delivered. Someone bought his whole stock before it left. Read the manifests, then follow the records: a test purchase at Helix Gate, or the crew that has the goods.",
+      "primary": false,
+      "start": "auto",
+      "requires": { "missions": ["mission.ch4.supply-line"], "flags": [] },
+      "minutes": [15, 25],
+      "startEffects": [
+        { "type": "flag", "key": "side.empty-convoy.lead" }
+      ],
+      "stages": [
+        {
+          "id": "offer",
+          "text": "Hear Pell Achterberg out",
+          "lead": true,
+          "objectives": [
+            { "id": "accept", "kind": "flag", "key": "side.empty-convoy.accepted", "at": "contact.achterberg-convoy", "text": "Hear Pell Achterberg in Narrow Crossing, by Crossing Customs", "short": "Hear Pell Achterberg" }
+          ]
+        },
+        {
+          "id": "inspect",
+          "text": "Read the empty convoy's manifests",
+          "objectives": [
+            { "id": "salvage", "kind": "salvage", "landmark": "landmark.crossing.empty-convoy", "text": "Salvage the hauler Paid in Full, north of Crossing Customs, for its manifests", "short": "Salvage Paid in Full" }
+          ],
+          "effects": [
+            { "type": "transmission", "dialogue": "dialogue.rook.empty-convoy-records" }
+          ]
+        },
+        {
+          "id": "records",
+          "text": "Follow the records to the buyer",
+          "routes": [
+            { "id": "ledgers", "text": "Ledgers: a test purchase at Helix Gate names the seller", "short": "Ledgers", "effects": [{ "type": "standDown", "encounter": "encounter.empty-convoy-buyers" }, { "type": "flag", "key": "side.empty-convoy.by-ledgers" }] },
+            { "id": "chase", "text": "Chase: catch the crew that has the goods", "short": "Chase", "effects": [{ "type": "flag", "key": "side.empty-convoy.by-chase" }] }
+          ],
+          "objectives": [
+            { "id": "ledgers-buy", "kind": "buy", "resource": "resource.alloy-plates", "units": 10, "station": "station.kepler.helix-gate", "route": "ledgers", "text": "Buy 10 alloy plates at Helix Gate (Helix alloy needs a permit or Helix's trust)", "short": "Buy 10 alloy plates" },
+            { "id": "ledgers-stamp", "kind": "flag", "key": "side.empty-convoy.traced", "at": "contact.achterberg-convoy", "route": "ledgers", "text": "Show the plates' lot stamp to Pell Achterberg in Narrow Crossing", "short": "Show Pell the stamp" },
+            { "id": "chase-win", "kind": "encounter", "encounter": "encounter.empty-convoy-buyers", "outcome": "won", "route": "chase", "text": "Beat Clean Receipt's crew behind the Toll Scree, west of Crossing Customs", "short": "Beat Clean Receipt" }
+          ]
+        },
+        {
+          "id": "report",
+          "text": "Report to Pell Achterberg",
+          "objectives": [
+            { "id": "report", "kind": "flag", "key": "side.empty-convoy.reported", "at": "contact.achterberg-convoy", "text": "Report to Pell Achterberg in Narrow Crossing", "short": "Report to Pell" }
+          ]
+        }
+      ],
+      "rewards": [
+        { "type": "credits", "amount": 7000 },
+        { "type": "reputation", "faction": "faction.helix-consortium", "amount": 5 },
+        { "type": "flag", "key": "tool.market-history" },
+        { "type": "flag", "key": "side.empty-convoy.done" }
+      ],
+      "rewardText": "7,000 Cr, Helix's thanks (standing) and Market history: the Market tab shows the last prices you saw at each station"
+    },
+    {
+      "id": "mission.ch4.two-flags",
+      "chapter": 4,
+      "code": "4.5",
+      "title": "One Rock, Two Flags",
+      "giver": "Zekk-of-Nine",
+      "summary": "Oriel Banda and Pell Achterberg planted claim flags on the same small rock, under the third filing west of the Crown, on the same morning. Zekk-of-Nine is delighted: a dispute of exactly two parties, each certain. Measure the rock, then settle it.",
+      "primary": false,
+      "start": "auto",
+      "requires": { "missions": ["mission.ch4.crownbreaker"], "flags": [] },
+      "minutes": [15, 25],
+      "startEffects": [
+        { "type": "flag", "key": "side.two-flags.lead" }
+      ],
+      "stages": [
+        {
+          "id": "offer",
+          "text": "Hear Zekk-of-Nine out",
+          "lead": true,
+          "objectives": [
+            { "id": "accept", "kind": "flag", "key": "side.two-flags.accepted", "at": "contact.zekk-two-flags", "text": "Hear Zekk-of-Nine at Ore Crown about the third filing", "short": "Hear Zekk-of-Nine" }
+          ]
+        },
+        {
+          "id": "measure",
+          "text": "Measure the rock",
+          "objectives": [
+            { "id": "scan", "kind": "flag", "key": "scanned.landmark.third-filing", "text": "DEEP SCAN the third filing, west of the Crown past the scree", "short": "Scan the third filing" }
+          ]
+        },
+        {
+          "id": "settle",
+          "text": "Settle the two flags",
+          "routes": [
+            { "id": "mediate", "text": "Mediate: the Union and Helix file the rock together", "short": "Mediate", "effects": [{ "type": "reputation", "faction": "faction.belt-union", "amount": 5 }, { "type": "reputation", "faction": "faction.helix-consortium", "amount": 5 }, { "type": "flag", "key": "side.two-flags.by-mediate" }] },
+            { "id": "stake", "text": "Stake: buy both filings for 12,000 Cr", "short": "Stake", "effects": [{ "type": "flag", "key": "side.two-flags.by-stake" }] }
+          ],
+          "objectives": [
+            { "id": "mediate", "kind": "flag", "key": "side.two-flags.mediated", "at": "contact.zekk-two-flags", "route": "mediate", "text": "Propose a joint filing to Zekk-of-Nine at Ore Crown", "short": "Mediate with Zekk" },
+            { "id": "stake", "kind": "flag", "key": "side.two-flags.staked", "at": "contact.zekk-two-flags", "route": "stake", "text": "Buy both filings through Zekk-of-Nine at Ore Crown (12,000 Cr)", "short": "Buy both filings" }
+          ]
+        }
+      ],
+      "rewards": [
+        { "type": "giveStorage", "resource": "resource.alloy-plates", "units": 40 },
+        { "type": "giveStorage", "resource": "resource.circuit", "units": 20 },
+        { "type": "giveStorage", "resource": "resource.shield-coil", "units": 4 },
+        { "type": "flag", "key": "side.two-flags.done" }
+      ],
+      "rewardText": "40 alloy plates, 20 circuits and 4 arc coils (to your first claim's storage)"
+    },
+    {
+      "id": "mission.ch5.cold-storage",
+      "chapter": 5,
+      "code": "5.4",
+      "title": "Cold Storage",
+      "giver": "Auntie Ool",
+      "summary": "The Choir's ice tender lost three pods of winter stock in the Tail Field, and when the tail turns it sweeps the field downstream. Auntie Ool asks you to bring them in first: ten minutes on a clock that runs only out in the field. Late is not a disaster.",
+      "primary": false,
+      "start": "auto",
+      "requires": { "missions": ["mission.ch5.tail-of-the-giant"], "flags": [] },
+      "minutes": [15, 25],
+      "startEffects": [
+        { "type": "flag", "key": "side.cold-storage.lead" }
+      ],
+      "stages": [
+        {
+          "id": "offer",
+          "text": "Hear Auntie Ool out",
+          "lead": true,
+          "objectives": [
+            { "id": "accept", "kind": "flag", "key": "side.cold-storage.accepted", "at": "contact.auntie-ool-cold", "text": "Hear Auntie Ool at Procession Watch (Comet Approach)", "short": "Hear Auntie Ool" }
+          ]
+        },
+        {
+          "id": "pods",
+          "text": "Bring in the winter stock",
+          "routes": [
+            { "id": "in-time", "text": "In time: all three pods to Procession Watch before the tail turns", "short": "In time", "effects": [{ "type": "credits", "amount": 8000 }, { "type": "transmission", "dialogue": "dialogue.auntie-ool.cold-storage-home" }, { "type": "expedition", "expedition": "expedition.pale.cold-storage", "action": "complete" }, { "type": "flag", "key": "side.cold-storage.by-in-time" }] },
+            { "id": "late", "text": "Late: the tail turned; tell Auntie Ool", "short": "Late", "effects": [{ "type": "credits", "amount": 3000 }, { "type": "expedition", "expedition": "expedition.pale.cold-storage", "action": "complete" }, { "type": "flag", "key": "side.cold-storage.by-late" }] }
+          ],
+          "objectives": [
+            { "id": "pod-a", "kind": "rescue", "landmark": "landmark.tail.cold-pod-a", "route": "in-time", "text": "Bring the Rime Veil pod (Tail Field, north-west) to Procession Watch", "short": "Rime Veil pod" },
+            { "id": "pod-b", "kind": "rescue", "landmark": "landmark.tail.cold-pod-b", "route": "in-time", "text": "Bring the Xenon Drifts pod (Tail Field, north-east) to Procession Watch", "short": "Xenon Drifts pod" },
+            { "id": "pod-c", "kind": "rescue", "landmark": "landmark.tail.cold-pod-c", "route": "in-time", "text": "Bring the Plume pod (Tail Field, south-west) to Procession Watch", "short": "Plume pod" },
+            { "id": "turned", "kind": "flag", "key": "side.cold-storage.late", "route": "late", "text": "Ten minutes pass in the Tail Field and the tail turns", "short": "The tail turns" },
+            { "id": "debrief", "kind": "flag", "key": "side.cold-storage.debrief", "at": "contact.auntie-ool-cold", "route": "late", "text": "Tell Auntie Ool at Procession Watch", "short": "Tell Auntie Ool" }
+          ]
+        }
+      ],
+      "rewards": [
+        { "type": "giveModule", "module": "module.defence.thermal-sink" },
+        { "type": "reputation", "faction": "faction.choir-of-routes", "amount": 5 },
+        { "type": "flag", "key": "side.cold-storage.done" }
+      ],
+      "rewardText": "A crystal damper and the Choir's thanks (standing); 8,000 Cr in time, 3,000 Cr late"
+    },
+    {
+      "id": "mission.ch5.long-tail",
+      "chapter": 5,
+      "code": "5.5",
+      "title": "The Long Tail",
+      "giver": "Rill",
+      "summary": "Rill keeps the Choir's song-list: every fragment that broke off the Procession, named for the verse it fell in. Three fell in the Tail Field this passage and were never tagged. Deep scan all three, then let Rill sing them in.",
+      "primary": false,
+      "start": "auto",
+      "requires": { "missions": ["mission.ch5.thousand-tons"], "flags": [] },
+      "minutes": [15, 25],
+      "startEffects": [
+        { "type": "flag", "key": "side.long-tail.lead" }
+      ],
+      "stages": [
+        {
+          "id": "offer",
+          "text": "Hear Rill out",
+          "lead": true,
+          "objectives": [
+            { "id": "accept", "kind": "flag", "key": "side.long-tail.accepted", "at": "contact.rill-long-tail", "text": "Hear Rill at Procession Watch (Comet Approach)", "short": "Hear Rill" }
+          ]
+        },
+        {
+          "id": "tag",
+          "text": "Tag three fragments",
+          "objectives": [
+            { "id": "a", "kind": "flag", "key": "scanned.landmark.tail.fragment-a", "text": "DEEP SCAN The Cold Bit, south of the Tail Field's middle, past Brief Optimism", "short": "Tag The Cold Bit" },
+            { "id": "b", "kind": "flag", "key": "scanned.landmark.tail.fragment-b", "text": "DEEP SCAN Everyone Claps Here, by the lost Choir buoy (Tail Field, far north-west)", "short": "Tag Everyone Claps Here" },
+            { "id": "c", "kind": "flag", "key": "scanned.landmark.tail.fragment-c", "text": "DEEP SCAN Key Change, in the Glitter Wake (Tail Field, south-east)", "short": "Tag Key Change" }
+          ]
+        },
+        {
+          "id": "sing",
+          "text": "Hear them sung in",
+          "objectives": [
+            { "id": "sung", "kind": "flag", "key": "side.long-tail.sung", "at": "contact.rill-long-tail", "text": "Hear Rill sing them in at Procession Watch", "short": "Hear the song" }
+          ]
+        }
+      ],
+      "rewards": [
+        { "type": "credits", "amount": 2000 },
+        { "type": "giveStorage", "resource": "resource.xenon-gas", "units": 30 },
+        { "type": "reputation", "faction": "faction.choir-of-routes", "amount": 5 },
+        { "type": "flag", "key": "side.long-tail.done" }
+      ],
+      "rewardText": "2,000 Cr, 30 xenon gas (to your first claim's storage) and the Choir's thanks (standing)"
+    },
+    {
+      "id": "mission.ch6.nursery-song",
+      "chapter": 6,
+      "code": "6.5",
+      "title": "Song of the Nursery",
+      "giver": "Ink-in-a-Cup",
+      "summary": "The Verdant Accord wants to know where the shardling schools go to spawn, without anyone shooting one to find out. Follow a school through the Nursery for Ink-in-a-Cup, reading it as it goes. Nothing may die in the Nursery while you follow, or the count starts over.",
+      "primary": false,
+      "start": "auto",
+      "requires": { "missions": ["mission.ch6.farwatch-distress"], "flags": [] },
+      "minutes": [15, 25],
+      "startEffects": [
+        { "type": "flag", "key": "side.nursery-song.lead" }
+      ],
+      "stages": [
+        {
+          "id": "offer",
+          "text": "Hear Ink-in-a-Cup out",
+          "lead": true,
+          "objectives": [
+            { "id": "accept", "kind": "flag", "key": "side.nursery-song.accepted", "at": "contact.ink-nursery-song", "text": "Hear Ink-in-a-Cup at the Accord buffer (Nursery, west)", "short": "Hear Ink-in-a-Cup" }
+          ]
+        },
+        {
+          "id": "follow",
+          "text": "Follow the school; nothing dies in the Nursery",
+          "forbid": "kills",
+          "objectives": [
+            { "id": "shardlings", "kind": "scanOrganism", "enemy": "enemy.fauna.shardling", "count": 3, "text": "SCAN three shardlings from the school on the grazing floor", "short": "Scan 3 shardlings" },
+            { "id": "ray", "kind": "scanOrganism", "enemy": "enemy.fauna.spore-ray", "count": 1, "text": "SCAN the spore ray that shadows the school", "short": "Scan the spore ray" },
+            { "id": "reef", "kind": "reach", "sector": "sector.nacre.nursery", "x": -910, "y": 1650, "radius": 300, "text": "Follow the school to where it spawns", "short": "Find where they spawn" }
+          ],
+          "effects": [
+            { "type": "flag", "key": "side.nursery-song.followed" }
+          ]
+        },
+        {
+          "id": "report",
+          "text": "Tell the Accord",
+          "objectives": [
+            { "id": "report", "kind": "flag", "key": "side.nursery-song.reported", "at": "contact.ink-nursery-song", "text": "Tell Ink-in-a-Cup what you found (Accord buffer)", "short": "Tell Ink-in-a-Cup" }
+          ]
+        }
+      ],
+      "rewards": [
+        { "type": "credits", "amount": 5000 },
+        { "type": "giveModule", "module": "module.defence.adaptive-plating" },
+        { "type": "reputation", "faction": "faction.verdant-accord", "amount": 10 },
+        { "type": "flag", "key": "side.nursery-song.done" }
+      ],
+      "rewardText": "5,000 Cr, adaptive plating and the Verdant Accord's thanks (standing)"
+    },
+    {
+      "id": "mission.ch6.collectors-eye",
+      "chapter": 6,
+      "code": "6.6",
+      "title": "The Collector's Eye",
+      "giver": "Prism-Under-Rain",
+      "summary": "Relic hunters stripped three specimen cases from the Silent Vault's causeway. Prism-Under-Rain wants the catalogue whole again: not to sell, to hear it whole. Bring her three relic specimens, from the hunters' cases or from Farwatch Lab's shelf.",
+      "primary": false,
+      "start": "auto",
+      "requires": { "missions": ["mission.ch6.silent-vault"], "flags": [] },
+      "minutes": [15, 30],
+      "startEffects": [
+        { "type": "flag", "key": "side.collectors-eye.lead" }
+      ],
+      "stages": [
+        {
+          "id": "offer",
+          "text": "Hear Prism-Under-Rain out",
+          "lead": true,
+          "objectives": [
+            { "id": "accept", "kind": "flag", "key": "side.collectors-eye.accepted", "at": "contact.prism-collector", "text": "Hear Prism-Under-Rain in the vault rubble (Silent Vault, south-west)", "short": "Hear Prism" }
+          ]
+        },
+        {
+          "id": "specimens",
+          "text": "Find three relic specimens",
+          "objectives": [
+            { "id": "carry", "kind": "carry", "resource": "resource.relic-specimen", "units": 3, "text": "Have 3 relic specimens in your hold (Farwatch Lab sells them)", "short": "Carry 3 specimens" },
+            { "id": "case-a", "kind": "salvage", "landmark": "landmark.vault.specimen-case-a", "optional": true, "text": "Salvage a specimen case by the toppled pylon (one specimen)", "short": "Salvage case one" },
+            { "id": "case-b", "kind": "salvage", "landmark": "landmark.vault.specimen-case-b", "optional": true, "text": "Salvage a second specimen case by the toppled pylon (one specimen)", "short": "Salvage case two" },
+            { "id": "case-c", "kind": "salvage", "landmark": "landmark.vault.specimen-case-c", "optional": true, "text": "Salvage a third specimen case by the toppled pylon (one specimen)", "short": "Salvage case three" },
+            { "id": "pylon", "kind": "flag", "key": "scanned.landmark.toppled-pylon", "optional": true, "text": "DEEP SCAN the toppled pylon, north of the Nave, where the hunters camp", "short": "Scan the toppled pylon" }
+          ]
+        },
+        {
+          "id": "catalogue",
+          "text": "Make the catalogue whole",
+          "objectives": [
+            { "id": "whole", "kind": "flag", "key": "side.collectors-eye.whole", "at": "contact.prism-collector", "text": "Give Prism-Under-Rain the three specimens", "short": "Give Prism the stones" }
+          ]
+        }
+      ],
+      "rewards": [
+        { "type": "credits", "amount": 6000 },
+        { "type": "giveModule", "module": "module.utility.relic-scanner" },
+        { "type": "flag", "key": "side.collectors-eye.done" }
+      ],
+      "rewardText": "6,000 Cr and the Collector's eye, a one-of-a-kind long-range relic scanner"
     }
-  ]
+]
 }

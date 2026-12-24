@@ -1,0 +1,98 @@
+{
+  "id": "dialogue.zekk.two-flags",
+  "start": "offer",
+  "repeat": "offer-again",
+  "entries": [{"flag": "side.two-flags.accepted", "node": "walking"}],
+  "nodes": {
+    "offer": {
+      "voice": ["zekk-two-flags.offer", "zekk-two-flags.offer.p2", "zekk-two-flags.offer.p3"],
+      "speaker": "Zekk-of-Nine",
+      "expression": "pleased",
+      "text": "Zekk-of-Nine, arbiter of the Mutual, retained again, by both parties, which is to say by nobody.\n\nWest of the Crown, past the scree, is a rock no bigger than a Mule. The third filing's old beacon stands on it. The company that filed it no longer exists, and this month the beacon went dark for a full day. Under both charters, that is a lapse.\n\nThe next morning Oriel Banda planted a Union flag on it, and Pell Achterberg planted a Helix survey flag on it.\nTwo parties. One rock. Each of them certain.\nI have been sent nothing so beautiful since the Crown.",
+      "choices": [
+        {"id": "walk", "text": "I'll walk it for you.", "next": "walk", "effects": [{"type": "flag", "key": "side.two-flags.accepted"}]},
+        {"id": "why", "text": "Why would Pell plant a flag?", "next": "why", "effects": []},
+        {"id": "later", "text": "Not now, Zekk.", "next": null, "effects": []}
+      ]
+    },
+    "why": {
+      "voice": ["zekk-two-flags.why", "zekk-two-flags.why.p2"],
+      "speaker": "Zekk-of-Nine",
+      "expression": "neutral",
+      "text": "He says the rock rings at a fourth pitch, which the Crown does not, and Helix procedure is to mark what you measure. He marked it with a flag.\n\nBanda says the Union files on every lapsed rock in Kepler, by charter. And that Helix will not be first again.\nNot by a day. Not by a minute.",
+      "choices": [
+        {"id": "walk", "text": "I'll walk it for you.", "next": "walk", "effects": [{"type": "flag", "key": "side.two-flags.accepted"}]},
+        {"id": "later", "text": "Not now, Zekk.", "next": null, "effects": []}
+      ]
+    },
+    "walk": {
+      "voice": "zekk-two-flags.walk",
+      "speaker": "Zekk-of-Nine",
+      "expression": "pleased",
+      "text": "[klik-vek]. Retained. I owe you a ruling; you owe me a walk.\nA [[DEEP SCAN]] of the third filing, from close in, measures the rock and reads both flags where they stand.",
+      "choices": [
+        {"id": "go", "text": "On my way.", "next": null, "effects": []},
+        {"id": "done", "text": "I've already scanned it.", "next": "count", "effects": [], "requires": [{"type": "flag", "key": "scanned.landmark.third-filing", "text": "Deep scan the third filing first (west of the Crown)"}]}
+      ]
+    },
+    "offer-again": {
+      "voice": "zekk-two-flags.offer-again",
+      "speaker": "Zekk-of-Nine",
+      "expression": "neutral",
+      "text": "The rock is still small, and both parties are still certain. Will you walk it?",
+      "choices": [
+        {"id": "walk", "text": "I'll walk it.", "next": "walk", "effects": [{"type": "flag", "key": "side.two-flags.accepted"}]},
+        {"id": "later", "text": "Not yet.", "next": null, "effects": []}
+      ]
+    },
+    "walking": {
+      "voice": "zekk-two-flags.walking",
+      "speaker": "Zekk-of-Nine",
+      "expression": "neutral",
+      "text": "The walker returns. Has the rock been measured?\nThe third filing, west of the Crown, past the scree. A [[DEEP SCAN]], from close in.",
+      "choices": [
+        {"id": "count", "text": "Measured. Here's the count.", "next": "count", "effects": [], "requires": [{"type": "flag", "key": "scanned.landmark.third-filing", "text": "Deep scan the third filing first (west of the Crown)"}]},
+        {"id": "bye", "text": "Still walking.", "next": null, "effects": []}
+      ]
+    },
+    "count": {
+      "voice": ["zekk-two-flags.count", "zekk-two-flags.count.p2"],
+      "speaker": "Zekk-of-Nine",
+      "expression": "solemn",
+      "text": "Then the ritual, short form.\nThe rock: one Mule long, a little less wide. Too small to build on.\nBanda's flag reads four seconds earlier than Pell's.\nBy the Helix clock, Pell's went in five seconds earlier than Banda's.\n\nThe difference is the Union's clock, which Helix says runs nine seconds slow. The Union says it is not slow. It is traditional.\nAnd each flag stands inside the other's claim, because the rock is not big enough for one.\nEach party right by its own clock. It is perfect.",
+      "choices": [
+        {"id": "mediate", "text": "Mediate. They file it together.", "next": "mediated", "effects": [{"type": "flag", "key": "side.two-flags.mediated"}], "requires": [{"type": "flag", "key": "scanned.landmark.third-filing", "text": "Deep scan the third filing first (west of the Crown)"}]},
+        {"id": "stake", "text": "I'll buy both filings.", "next": "stake", "effects": []},
+        {"id": "think", "text": "Let me think about it.", "next": null, "effects": []}
+      ]
+    },
+    "mediated": {
+      "voice": ["zekk-two-flags.mediated", "zekk-two-flags.mediated.p2"],
+      "speaker": "Zekk-of-Nine",
+      "expression": "pleased",
+      "text": "A joint filing. Both flags stay. The rock belongs to the Union and Helix equally, so neither can touch it without the other.\nBanda has agreed, through her teeth. Pell has agreed, and asked whether he may still measure it.\n[klik-vek-klik]. Both parties lose exactly half. Klykk arithmetic weeps.\n\nNow your fee, by Klykk arithmetic. Both parties paid me in equal thirds; the third third is the walker's.\nForty [[ALLOY PLATES]], twenty [[CIRCUITS]] and four [[ARC COILS]], to your first claim's storage. Build something bigger than this rock.",
+      "choices": [
+        {"id": "bye", "text": "A beautiful dispute.", "next": null, "effects": []}
+      ]
+    },
+    "stake": {
+      "voice": "zekk-two-flags.stake",
+      "speaker": "Zekk-of-Nine",
+      "expression": "neutral",
+      "text": "You would buy both filings. Twelve thousand credits, for a rock you cannot build on, from two people who will each tell you they were first.\nNobody has ever offered that. Not in my ledger, and my ledger is long.",
+      "choices": [
+        {"id": "pay", "text": "Pay it. (12,000 Cr)", "next": "staked", "effects": [{"type": "pay", "amount": 12000},{"type": "flag", "key": "side.two-flags.staked"}], "requires": [{"type": "credits", "amount": 12000},{"type": "flag", "key": "scanned.landmark.third-filing", "text": "Deep scan the third filing first (west of the Crown)"}]},
+        {"id": "back", "text": "On second thought.", "next": "count", "effects": []}
+      ]
+    },
+    "staked": {
+      "voice": ["zekk-two-flags.staked", "zekk-two-flags.staked.p2"],
+      "speaker": "Zekk-of-Nine",
+      "expression": "pleased",
+      "text": "[klik-vek]. Sold, twice, to one buyer. Banda has stamped it. Pell has asked if he may visit.\nThe rock is yours. It holds nothing, earns nothing and argues with nobody.\nI admire it very much. Klykk will tell this story at weddings.\n\nNow your fee, by Klykk arithmetic. Both parties paid me in equal thirds; the third third is the walker's.\nForty [[ALLOY PLATES]], twenty [[CIRCUITS]] and four [[ARC COILS]], to your first claim's storage. Build something bigger than this rock.",
+      "choices": [
+        {"id": "bye", "text": "Invite me to one.", "next": null, "effects": []}
+      ]
+    }
+  }
+}
