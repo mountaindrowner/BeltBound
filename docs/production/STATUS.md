@@ -2,6 +2,49 @@
 
 **Phase:** M4 well under way: chapters 1–5 of the campaign and six systems (Anchor, Cinder, the Drift, Kepler, Pale, Nacre) are built, with chapter 6's mechanics (fauna, the Glassmother, the Silent Vault) ready for its missions, with several claims, chapter 4's set pieces and combat depth (damage types, shields, armour, heat, subsystems, missiles, a 42-module catalogue) (M4-01, M4-02, M4-06…M4-09, M4-13); chapters 1–3 are played by touch in the e2e (M4-05, M4-10). M5 presentation done (title and story intro, PixelLab portraits for every speaker and the title key art, PixelLab music and sound effects with the synthesis as fallback, PIP's coached tutorial, living planets). M3 complete in engineering; quality passes under way (sound, game feel and a balance harness done; balance tuning awaits an owner decision). Every M3 engineering item on the masterplan list is built (two systems, salvage, boarding and capture, contracts, faction standing, active scanning, fleet orders, the language prototype). The M3 gate (masterplan: capture and recover, multiple career paths, saves at boundaries, two systems tested) needs human play, which has not happened. **All M2 engineering tickets are done**; the M2 gate (a 1–2 hour slice played by real people on real devices) is **not passed** because **no human has played any build**. The M0/M1 gates that need people and devices also remain open.
 
+## 2026-12-24 — M8-ENDGAME U2: the elective board, the run's HUD, liveries, price history and module plans (candidate)
+
+Owner, via the lead: "Yeah, let's go to the next portion that you think." Ticket U2 M8-ENDGAME-UI-BOARD of
+`docs/design/endgame-side-quests-2026-12.md` (§4.2, §4.3, §4.5, §3.7, §9, §10, wave A2). Branch `m8-endgame-ui-board`
+from the session branch (6b3f686). UI and read-only selectors only: no domain, content or save change.
+
+- **What is built:** Station > **Charter** (a new tab, shown only where a board lists electives: Dock Nine lists them
+  all, each other station its own; needs `charter.endgame`): the list, then the detail with a tier picker 1-5, the
+  option, the five conditions (the ones the elective does not offer greyed with W1's refusal), the facts
+  Place · Time · Danger · Pay · Recommended fit, the first-clear line and Start (with the pay it was priced at). A
+  running elective shows its conditions kept or broken and Abandon with W1's confirmation. **In flight**, a box under
+  the objective (`#elective-run`): tier, name, the open objective, the conditions (Low cost shows the spend against
+  the limit), Abandon with a confirm step; a broken condition is said once as a toast. **Hangar**: a livery picker on
+  each owned ship (locked ones with their lock; a ship parked elsewhere says so), sending `SetLivery`. **Market > Price
+  history** once The Empty Convoy's reward flag `tool.market-history` is set: every good you have seen, then each
+  station's paid, asked, stock and when. **Yard**: "Module plans" with each plan's bill and Queue (`QueueModule`), and
+  module jobs in their own row, "Building {module}" (they read "Restore: <module id>" before).
+- **E1b binding (a thin adapter):** E1b (branch `m8-endgame-electives`, 3a07f5b) finished while U2 was being built
+  and is not in U2's base, so `src/application/elective-views.ts` mirrors its contract in one place: the same content
+  fields (`content.electives`, `content.electiveRules` with `conditions` and `lowCostPerTier`), the same pay, refusal
+  order and codes, and the same board listing. Checked against E1b's own `electiveQuote` and `boardElectives` (its
+  tree extracted read-only): 37,632 choices in six states equal in credits, goods, first clear, bonus and refusal code.
+  **Start and Abandon are disabled** until E1b is in the branch (`ELECTIVE_COMMANDS_READY = false`): an unknown
+  command would reach `applyCommand` with no case. The merge edits are listed at the top of that file.
+- **Empty content:** shipped electives, liveries and module plans are all empty, so no Charter tab, no livery picker
+  and no module plans show today (captured). The filled states use test content (`tests/unit/elective-fixtures.ts`,
+  W1's words).
+- **Words:** W1's verbatim where it has them; the rest written for U2 and listed in DECISIONS (M8-ENDGAME U2) as
+  candidate, for the owner.
+- **Evidence:** `docs/testing/evidence/m8-endgame-ui-board/{phone-844x390,pc-1280x720}/` (ten shots each and
+  `capture-log.txt`, from `tools/qa/m8-endgame-ui-board-capture.ts`: the v38 finale save at Dock Nine with the test
+  content patched into the dev server's `bundled.ts` in the browser only). Every picture was looked at; the checks in
+  the log pass (pay 53,130 Cr shown and carried by Start, tier 5 forced by Maximum threat, SetLivery worn, the module
+  job's own row, no page errors). Browser emulation, not a device.
+- **Checks:** `npm run check` stages validate:repo, typecheck, lint, validate:content and art:compile pass; its test
+  stage ran on a loaded machine (load average about 23 from other sessions): 167 of 210 files passed, the 78 failures
+  were all timeouts, and the 43 files passed when run again (34 together, the last 9 each alone). `npm run build`
+  passes (the usual chunk-size warning). After the last code edits: validate:repo, typecheck, lint and U2's tests again.
+- **Unverified:** Start and Abandon end to end (they wait for E1b in the branch); the HUD's objective for a
+  tier-scaled stage (E1b's `electiveRunView`); the shipped electives' real numbers (B2); A1's livery look (text only
+  here); a device. On the phone the "broken" toast is cut by the toast box ("the ru…"); the box itself shows the
+  struck condition.
+
 ## 2026-12-24 — M8-SIDE-WORDS-1 (W2a): the words for six side quests, Anchor to the Drift (candidate, not wired)
 
 Owner, via the lead: "Yeah, let's go to the next portion that you think." Ticket W2a of
