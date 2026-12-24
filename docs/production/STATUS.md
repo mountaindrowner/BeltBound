@@ -2,6 +2,16 @@
 
 **Phase:** M4 well under way: chapters 1–5 of the campaign and six systems (Anchor, Cinder, the Drift, Kepler, Pale, Nacre) are built, with chapter 6's mechanics (fauna, the Glassmother, the Silent Vault) ready for its missions, with several claims, chapter 4's set pieces and combat depth (damage types, shields, armour, heat, subsystems, missiles, a 42-module catalogue) (M4-01, M4-02, M4-06…M4-09, M4-13); chapters 1–3 are played by touch in the e2e (M4-05, M4-10). M5 presentation done (title and story intro, PixelLab portraits for every speaker and the title key art, PixelLab music and sound effects with the synthesis as fallback, PIP's coached tutorial, living planets). M3 complete in engineering; quality passes under way (sound, game feel and a balance harness done; balance tuning awaits an owner decision). Every M3 engineering item on the masterplan list is built (two systems, salvage, boarding and capture, contracts, faction standing, active scanning, fleet orders, the language prototype). The M3 gate (masterplan: capture and recover, multiple career paths, saves at boundaries, two systems tested) needs human play, which has not happened. **All M2 engineering tickets are done**; the M2 gate (a 1–2 hour slice played by real people on real devices) is **not passed** because **no human has played any build**. The M0/M1 gates that need people and devices also remain open.
 
+## 2026-12-24 — Lead: M8-ENDGAME-POLISH-01 merged; Last Shift's Mara steps clear of the party; Play v90 and itch 0.27.0-play90 (candidate)
+
+POLISH-01 merged clean (all nine items). Full `npm run check` on the merged tip: 222 files, 2827 tests, all pass, no
+timeouts (chapter 5's "the wager lost" now about 13 s alone). Owner answers taken (suggested): "Ragline black" stays
+near-black with its slight indigo tint, no new palette ramp; the second Mara (`contact.mara-last-shift`, open on saves
+that never did Last Shift) steps clear of the party like Brrk's desk: moved from (309, 290) to (620, 300), the mirror of
+the desk, 163 units off the nearest rock, no rock moved; a new test in `tests/integration/endgame-polish.test.ts`
+keeps both givers over 400 units from every guest and off every rock. Polish capture re-run, ALL PASS at both sizes.
+Build passes; Play page and itch updated. Not verified: no human play, no device, no listening.
+
 ## 2026-12-24 — M8-ENDGAME-POLISH-01: Z1's endgame leftovers fixed (candidate)
 
 Branch `m8-endgame-polish-01` from the session branch at bee7429. All nine items of the NEXT row; details and the

@@ -219,7 +219,7 @@
           "leavesWith": "mara.drift"
         },
         {"id": "contact.mara-homecoming", "name": "Mara Venn · Second Opinion", "sprite": "hull.ragline.sifter", "x": -40, "y": 260, "heading": 4.4, "collisionRadius": 26, "talkRadius": 100, "dialogue": "dialogue.mara.homecoming", "species": ["species.human"], "appearsWith": "reach.decided", "leavesWith": "side.homecoming.party"},
-        {"id": "contact.mara-last-shift", "name": "Mara Venn · last shift", "sprite": "hull.ragline.sifter", "x": 309, "y": 290, "heading": 3.6, "collisionRadius": 26, "talkRadius": 100, "dialogue": "dialogue.mara.last-shift", "species": ["species.human"], "appearsWith": "side.last-shift.lead", "leavesWith": "side.last-shift.done"},
+        {"id": "contact.mara-last-shift", "name": "Mara Venn · last shift", "sprite": "hull.ragline.sifter", "x": 620, "y": 300, "heading": 3.6, "collisionRadius": 26, "talkRadius": 100, "dialogue": "dialogue.mara.last-shift", "species": ["species.human"], "appearsWith": "side.last-shift.lead", "leavesWith": "side.last-shift.done"},
         {"id": "contact.brrk-fortune", "name": "Brrk-of-Seven · fortunes desk", "sprite": "hull.klykk.vow", "x": -620, "y": 300, "heading": 0.4, "collisionRadius": 20, "talkRadius": 90, "dialogue": "dialogue.brrk.tiny-fortune", "species": ["species.klykk"], "appearsWith": "side.tiny-fortune.lead", "leavesWith": "side.tiny-fortune.done"},
         {
           "id": "contact.mara-party",

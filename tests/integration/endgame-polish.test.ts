@@ -150,3 +150,17 @@ describe('the cheaper hot paths give the same answers', () => {
     }
   });
 });
+
+describe('the Homecoming party keeps its circle clear (M8-ENDGAME-POLISH-01 follow-up)', () => {
+  it('the side-job givers that can be open during the party stand well clear of every guest and off every rock', () => {
+    const dock = content.sectors.get('sector.anchor.dock-nine')!;
+    const guests = dock.contacts.filter((c) => c.appearsWith === 'side.homecoming.party');
+    expect(guests.length).toBeGreaterThanOrEqual(8);
+    const rocks = generateSectorRocks(content, dock.id);
+    for (const id of ['contact.brrk-fortune', 'contact.mara-last-shift']) {
+      const g = dock.contacts.find((c) => c.id === id)!;
+      for (const guest of guests) expect(Math.hypot(g.x - guest.x, g.y - guest.y), `${id} beside ${guest.id}`).toBeGreaterThan(400);
+      for (const r of rocks) expect(Math.hypot(g.x - r.x, g.y - r.y) - r.radius, `${id} on ${r.id}`).toBeGreaterThan(g.collisionRadius + 60);
+    }
+  });
+});
