@@ -715,3 +715,15 @@ Chapter 8's places, made without PixelLab: recipes written by code generators an
 | `portrait.ship-ai.archivist-7.{neutral,answering}` (+ `.talk1`, `.talk2`) | 96×112, 13 colours | candidate | drawn by code (`tools/art/lib/machine-portrait.ts`): a graphite machine panel with a pale collar, sensor stubs and a lit lens; answering narrows the pupil and lights the bezel cells and lamps. Talk frames light the grille slits (44 and 68 px changed). No one speaks with it yet (T6) | owner: pending |
 
 Not made (optional owner-budget items in the plan's §3.4, none requested): a painted Archivist-7 portrait, a Gatewatch dock backdrop, item art for exotic matter and the phase matrix, Terminus region music. The fallbacks are in place: the code face, no backdrop, the plain icons, the sequencer theme `music.terminus`.
+
+## Endgame art: liveries, decals, home monuments, quest icons, party lights (M8-ENDGAME A1, 2026-12-24)
+
+Made without PixelLab: recipes and a decal script compiled by `npm run art:compile`, liveries as runtime ramp swaps. Review sheet [`art/review/endgame-candidates.png`](../../art/review/endgame-candidates.png) (1x, 2x and 4x); in-game evidence (phone and PC) in [`docs/testing/evidence/m8-endgame-art/`](../testing/evidence/m8-endgame-art/).
+
+| Asset | Size | State | Author's notes (not approval) | Owner decision |
+| --- | --- | --- | --- | --- |
+| `livery.founder`, `livery.ragline`, `livery.registry` | ramp swaps | candidate | founder turns grey and pale bodies white-pale and trim gold; ragline turns bodies rust and trim dark gunmetal; registry turns bodies sea-green and trim pale. Outlines, glass, lamps, engines and magic keep their colours. Every hull changes; two-tone hulls stay two-tone | owner: pending |
+| `decal.{industrial,collector,fleet,explorer,commerce}` (+ `.small`, `.tiny`) | 9, 7, 5 | candidate | a cog, a gem, an ensign, a compass star, a bell, each outlined; seated on flat plating of every hull (28 at 9 px, 6 smaller hulls at 7 or 5 px). Small at 1x on capital ships by design. The explorer star reads faintly on the registry livery | owner: pending |
+| `monument.{industrial,collector,fleet,explorer,commerce,founder-trophy}` | 26 to 38 wide, up to 46 tall | candidate | a crucible tower, a plinth, a mast with an ensign, a chart beacon with a split ring, a bell in a frame, a gold cup; each plinth carries a pair of small humstones (the R5 Magitech layer). The Collector carries your rarest hull at 1x on a pad east of the home rock, so with a capital ship it is large | owner: pending |
+| `icon.res.{miner-pod,bell-crate,winter-stock,relic-specimen}.16` | 16 | candidate | a pod with a porthole and a lamp, a crate with a bell stencil, an ice-pale crate with rime, a comet vial with a violet shard | owner: pending |
+| Dock Nine party lights | 3×3 lamps | candidate | six palette colours chasing along the booms, the arm, the pier and a garland on the bays' lip while Homecoming's party is on; small at 1x | owner: pending |
