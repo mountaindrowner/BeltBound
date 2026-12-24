@@ -31,7 +31,7 @@ describe('who flies like a ship', () => {
     const flown = [...content.enemies.values()].filter((d) => fliesLikeAShip(content, d)).map((d) => d.id).sort();
     // Red Meridian's flagships (M8-WORLD-RED) fly hulls: the Aegis a Helix Dominion, the Siege Ark a Union Forge Ark.
     // A Quiet Crossing's interceptor (M8-SIDE-EARLY-1) is the patrol corvette without its patrol.
-    expect(flown).toEqual(['enemy.helix.aegis', 'enemy.helix.crossing-corvette', 'enemy.helix.patrol-corvette', 'enemy.helix.shield-frigate', 'enemy.red-wake.breaker', 'enemy.red-wake.crownbreaker', 'enemy.red-wake.missile-raider', 'enemy.red-wake.runner', 'enemy.red-wake.siege-ark', 'enemy.red-wake.skirmisher', 'enemy.scavenger.gnat']);
+    expect(flown).toEqual(['enemy.helix.aegis', 'enemy.helix.crossing-corvette', 'enemy.helix.patrol-corvette', 'enemy.helix.shield-frigate', 'enemy.red-wake.breaker', 'enemy.red-wake.crownbreaker', 'enemy.red-wake.missile-raider', 'enemy.red-wake.oath-escort', 'enemy.red-wake.runner', 'enemy.red-wake.siege-ark', 'enemy.red-wake.skirmisher', 'enemy.scavenger.gnat']);
     for (const d of content.enemies.values()) {
       if (d.creature || d.construct) expect(fliesLikeAShip(content, d), d.id).toBe(false);
       else expect(flownHull(content, d)!.sprite, d.id).toBe(d.sprite);
@@ -43,7 +43,8 @@ describe('who flies like a ship', () => {
 
   it('side thrusters only with the equipment: the Shade-hulled runner; an enemy can carry its own; never a creature', () => {
     const strafers = [...content.enemies.values()].filter((d) => hostileThrusters(content, d) !== null).map((d) => d.id);
-    expect(strafers).toEqual(['enemy.red-wake.runner']);
+    // The runner, and Broken Oath's Fair Share (M8-ENDGAME B1), a runner's Shade under another crew.
+    expect(strafers).toEqual(['enemy.red-wake.runner', 'enemy.red-wake.oath-escort']);
     expect(hostileThrusters(content, RUNNER)).toEqual(hullOf(RUNNER).strafe);
     expect(hostileThrusters(content, SKIRMISHER)).toBeNull();
     const own = { kick: 90, cooldownSeconds: 4 };

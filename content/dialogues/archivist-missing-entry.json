@@ -1,0 +1,69 @@
+{
+  "id": "dialogue.archivist.missing-entry",
+  "start": "early",
+  "entries": [
+    { "flag": "side.ghost-gate.assembled", "node": "after" },
+    { "flag": "side.ghost-gate.answered", "node": "pieces" }
+  ],
+  "nodes": {
+    "early": {
+      "voice": "archivist-missing-entry.early",
+      "speaker": "Archivist-7",
+      "expression": "neutral",
+      "text": "Received. A reader at the second lens.\nThe record of the Broken Gate is complete but for one entry: its last operating cycle. It was never entered here.\nNo request concerning it has reached this lens.",
+      "choices": [
+        {"id": "bye", "text": "Noted.", "next": null, "effects": []}
+      ]
+    },
+    "pieces": {
+      "voice": ["archivist-missing-entry.pieces", "archivist-missing-entry.pieces.p2"],
+      "speaker": "Archivist-7",
+      "expression": "answering",
+      "text": "Received. The index number from the ring. Index plate eleven: the Broken Gate. Every cycle entered, but the last.\nThe last cycle was kept in three other places.\n\nOne: the First Camp's log. It was wiped. A wipe keeps its timings.\nTwo: the index plates in this Reading Room.\nThree: the first console in the Heart Chamber, which was kept beside the record.\nRead each with a [[DEEP SCAN]]. Bring them to this lens.",
+      "choices": [
+        {"id": "enter", "text": "Enter it in the record.", "next": "entered", "effects": [{"type": "flag", "key": "side.ghost-gate.entered"}, {"type": "flag", "key": "side.ghost-gate.assembled"}], "requires": [{"type": "flag", "key": "scanned.landmark.broken-gate.first-camp", "text": "The First Camp's log is not yet read"}, {"type": "flag", "key": "scanned.landmark.archive.reading-room", "text": "The Reading Room's plates are not yet read"}, {"type": "flag", "key": "scanned.landmark.heart.first-console", "text": "The first console is not yet read"}]},
+        {"id": "beside", "text": "Keep it beside the record.", "next": "kept", "effects": [{"type": "flag", "key": "side.ghost-gate.beside"}, {"type": "flag", "key": "side.ghost-gate.assembled"}], "requires": [{"type": "flag", "key": "scanned.landmark.broken-gate.first-camp", "text": "The First Camp's log is not yet read"}, {"type": "flag", "key": "scanned.landmark.archive.reading-room", "text": "The Reading Room's plates are not yet read"}, {"type": "flag", "key": "scanned.landmark.heart.first-console", "text": "The first console is not yet read"}]},
+        {"id": "difference", "text": "What's the difference?", "next": "difference", "effects": []},
+        {"id": "bye", "text": "I'll bring them.", "next": null, "effects": []}
+      ]
+    },
+    "difference": {
+      "voice": "archivist-missing-entry.difference",
+      "speaker": "Archivist-7",
+      "expression": "neutral",
+      "text": "Entered: authenticated, indexed, part of the record.\nBeside: kept next to the record, not authenticated, readable by anyone who asks.\nThe reading is the same. The shelf is different.",
+      "choices": [
+        {"id": "enter", "text": "Enter it in the record.", "next": "entered", "effects": [{"type": "flag", "key": "side.ghost-gate.entered"}, {"type": "flag", "key": "side.ghost-gate.assembled"}]},
+        {"id": "beside", "text": "Keep it beside the record.", "next": "kept", "effects": [{"type": "flag", "key": "side.ghost-gate.beside"}, {"type": "flag", "key": "side.ghost-gate.assembled"}]},
+        {"id": "bye", "text": "I'll bring the pieces.", "next": null, "effects": []}
+      ]
+    },
+    "entered": {
+      "voice": "archivist-missing-entry.entered",
+      "speaker": "Archivist-7",
+      "expression": "answering",
+      "text": "Entered. Index plate eleven is complete.\nThe entry follows, as it was kept. I will read it to you.",
+      "choices": [
+        {"id": "ok", "text": "Go on.", "next": null, "effects": []}
+      ]
+    },
+    "kept": {
+      "voice": "archivist-missing-entry.kept",
+      "speaker": "Archivist-7",
+      "expression": "answering",
+      "text": "Kept beside. Index plate eleven is complete in every place but one, and that place is marked.\nThe entry follows, as it was kept. I will read it to you.",
+      "choices": [
+        {"id": "ok", "text": "Go on.", "next": null, "effects": []}
+      ]
+    },
+    "after": {
+      "voice": "archivist-missing-entry.after",
+      "speaker": "Archivist-7",
+      "expression": "neutral",
+      "text": "Received. The entry is assembled. It is in your messages, and it is here.\nBoth copies are accurate.",
+      "choices": [
+        {"id": "bye", "text": "Thank you.", "next": null, "effects": []}
+      ]
+    }
+  }
+}

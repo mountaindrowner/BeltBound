@@ -1,0 +1,57 @@
+{
+  "id": "dialogue.sorrel.homecoming-party",
+  "start": "hello",
+  "entries": [
+    { "flag": "pledge.charter", "node": "pledged" },
+    { "flag": "side.name-on-hull.done", "node": "names" },
+    { "flag": "freeport.registered", "node": "registered" },
+    { "flag": "freeport.unpapered", "node": "unpapered" }
+  ],
+  "nodes": {
+    "hello": {
+      "voice": "sorrel-homecoming-party.hello",
+      "speaker": "Sorrel Vane",
+      "expression": "excited",
+      "text": "Sorrel Vane, off the desk. Dock Nine asked me to stamp the guest list.\nI said no. Then I stamped it anyway. Reflex.",
+      "choices": [
+        {"id": "bye", "text": "Thanks for coming, Sorrel.", "next": null, "effects": [{"type": "flag", "key": "side.homecoming.met-sorrel"}]}
+      ]
+    },
+    "pledged": {
+      "voice": "sorrel-homecoming-party.pledged",
+      "speaker": "Sorrel Vane",
+      "expression": "excited",
+      "text": "Sorrel Vane, off the desk. I brought the brass stamp anyway. It doesn't go anywhere without me.\nYou pledged to the charter, and the free captains still complain about you. Loudly. It's the highest honour they have.",
+      "choices": [
+        {"id": "bye", "text": "Tell them thanks.", "next": null, "effects": [{"type": "flag", "key": "side.homecoming.met-sorrel"}]}
+      ]
+    },
+    "names": {
+      "voice": "sorrel-homecoming-party.names",
+      "speaker": "Sorrel Vane",
+      "expression": "neutral",
+      "text": "Sorrel Vane, off the desk. You settled the names on that hull on Impound Row.\nOne fewer mystery in my ledger, captain. I'm pretending to be pleased.",
+      "choices": [
+        {"id": "bye", "text": "Thanks for coming, Sorrel.", "next": null, "effects": [{"type": "flag", "key": "side.homecoming.met-sorrel"}]}
+      ]
+    },
+    "registered": {
+      "voice": "sorrel-homecoming-party.registered",
+      "speaker": "Sorrel Vane",
+      "expression": "excited",
+      "text": "Sorrel Vane, off the desk. You were my newest entry once, captain.\nNow you've got a page to yourself. Two pages. I had to add a column.",
+      "choices": [
+        {"id": "bye", "text": "Thanks for coming, Sorrel.", "next": null, "effects": [{"type": "flag", "key": "side.homecoming.met-sorrel"}]}
+      ]
+    },
+    "unpapered": {
+      "voice": "sorrel-homecoming-party.unpapered",
+      "speaker": "Sorrel Vane",
+      "expression": "neutral",
+      "text": "Sorrel Vane, off the desk. You never registered with me, captain.\nThe ledger keeps a column for people who are not in it. Yours is the longest entry there.",
+      "choices": [
+        {"id": "bye", "text": "I'm honoured.", "next": null, "effects": [{"type": "flag", "key": "side.homecoming.met-sorrel"}]}
+      ]
+    }
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "id": "dialogue.dory.broken-oath-home",
+  "start": "home",
+  "entries": [
+    { "flag": "ending.open", "node": "home-open" },
+    { "flag": "ending.license", "node": "home-license" }
+  ],
+  "nodes": {
+    "home": {
+      "voice": "dory-broken-oath-home.home",
+      "speaker": "Dory Kask",
+      "expression": "relieved",
+      "text": "Dory Kask, on the Good Enough, which right now is.\nWater's in at Lantern Row. They're still drinking it out of cups, out of habit.\nThe Fair Share left their [[BOARDING POD]] clamped to my hull. It's in your locker. Call it rent.",
+      "choices": [
+        {"id": "bye", "text": "Fly safe, Dory.", "next": null, "effects": []}
+      ]
+    },
+    "home-open": {
+      "voice": "dory-broken-oath-home.home-open",
+      "speaker": "Dory Kask",
+      "expression": "relieved",
+      "text": "Dory Kask, on the Good Enough, which right now is.\nWater's in at Lantern Row. The public channel read out the Fair Share's names, twice. Their mothers called.\nThey left their [[BOARDING POD]] clamped to my hull. It's in your locker. Call it rent.",
+      "choices": [
+        {"id": "bye", "text": "Fly safe, Dory.", "next": null, "effects": []}
+      ]
+    },
+    "home-license": {
+      "voice": "dory-broken-oath-home.home-license",
+      "speaker": "Dory Kask",
+      "expression": "relieved",
+      "text": "Dory Kask, on the Good Enough, which right now is.\nA coalition checkpoint logged me home: one hauler, one load of water, no pirates. First form I've ever liked.\nThe Fair Share left their [[BOARDING POD]] clamped to my hull. It's in your locker. Call it rent.",
+      "choices": [
+        {"id": "bye", "text": "Fly safe, Dory.", "next": null, "effects": []}
+      ]
+    }
+  }
+}

@@ -106,6 +106,8 @@ const vaultsSchema = z.strictObject({
       look: z
         .strictObject({ seal: z.string().min(1), sealOpen: z.string().min(1), console: z.string().min(1) })
         .default({ seal: 'station.meridian.vault-seal', sealOpen: 'station.meridian.vault-seal.open', console: 'station.meridian.vault-console' }),
+      // M8-ENDGAME B1: sentries wake as the ship enters (default), or only after a surge (the ring's last handshake).
+      wake: z.enum(['enter', 'surge']).default('enter'),
     }),
   ).default([]),
 });
@@ -225,6 +227,7 @@ export function loadVaults(raw: unknown, enemies: ReadonlyMap<string, EnemyDef>,
       if (Math.hypot(c.x - v.door.x, c.y - v.door.y) < v.door.radius + 60) errors.push(`${v.id}/${c.id}: buried in the seal`);
     }
     if (Math.hypot(v.door.x - v.x, v.door.y - v.y) > v.radius) errors.push(`${v.id}: the seal is outside the vault`);
+    if (v.wake === 'surge' && v.sentries.length === 0) errors.push(`${v.id}: wakes its sentries on a surge but has none`);
     const sec = liveIn(v.id, v.system, v.sector, sectors, systems, errors);
     if (sec === null) continue;
     for (const p of [v, v.door, ...v.consoles, ...v.sentries]) if (!inside(sec, p.x, p.y, 60)) errors.push(`${v.id}: a point (${p.x}, ${p.y}) is outside ${v.sector}`);

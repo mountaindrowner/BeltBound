@@ -1717,6 +1717,139 @@ to these clips.
 | `prism-under-rain-collectors-eye.whole.p2` | Prism-Under-Rain | working | 10.76 s | 64 KB | -18.27 | -3.37 | `37470e642575` (new) | first take | 7.1% / 7.1% |
 | `prism-under-rain-collectors-eye.whole.p3` | Prism-Under-Rain | working | 13.27 s | 78 KB | -18.22 | -2.68 | `8d8fcd83a04b` (new) | first take | 18.4% / 18.4% |
 
+## The four late side jobs (M8-ENDGAME B1; 112 clips new, 7495 KB, 1269.0 s)
+
+Rendered 2026-12-24 with the same local Kokoro engine and casting as above (no paid or online service): every page of
+the twenty new dialogues of the late side jobs (Broken Oath: Dory Kask's call, desk and ledger line home, Captain
+Kade's ledger; Fleet of One: Ivo's call and line home, Vess Nine's tow; Ghost in the Gate: Rill's ghost watch, PIP's
+note, Archivist-7's missing entry and the ghost log; Homecoming: PIP at Hollow-17, Mara at the party, the seven guests)
+and the four new pages of Mara's homecoming offer, words verbatim from `narrative/passes/2026-12-24-endgame-late-words.md`.
+Each speaker in their cast voice; no new speaker, voice or effect. Longest clip 18.71 s.
+
+Word error: Whisper base.en (`tools/voice/asr-check.py`) against the words each recipe says (pronunciation marks
+removed), raw / with numbers matched (any number, in words or digits, counted as one token). Over all the clips as
+kept: raw median 6.6%, mean 7.4%; numbers matched median 5.5%, mean 6.7%. Four clips over about 30% on
+the first take (Tikk's `hello`, `debt` and `beam`, Rill's `answered`) and three whose transcript repeated a word three
+times, a possible loop (Vess's `breakers` and `towed`, Rill's `how`), were re-rendered on seeds 3 to 7 (`reseed` in
+`audio/voice/cast.json`) and the take with the lowest word error and no repeat kept, words unchanged; re-rendering each
+kept seed gave the same bytes. What is left is mostly the recogniser on names and alien speech: "Tikk-of-Two" as "Tick
+of two", Klykk as "click", "Kade" as "Cade", "PIP" as "Pip". Nobody has listened to these clips: candidate.
+
+| Clip | Speaker | Preset | Length | Size | LUFS | True peak | SHA-256 | Take | Word error |
+|---|---|---|---|---|---|---|---|---|---|
+| `dory-broken-oath-call.call` | Dory Kask | comms | 5.92 s | 35 KB | -18.08 | -4.26 | `cc519c7457eb` (new) | first take | 10% / 10% |
+| `dory-broken-oath-call.call.p2` | Dory Kask | comms | 10.49 s | 62 KB | -18.15 | -5.13 | `ba8d1f5ae98c` (new) | first take | 13.9% / 13.9% |
+| `dory-broken-oath-call.who` | Dory Kask | comms | 8.77 s | 52 KB | -18.14 | -4.6 | `b14eb6014702` (new) | first take | 13.8% / 13.8% |
+| `dory-broken-oath.offer` | Dory Kask | comms | 11.87 s | 70 KB | -18.01 | -4.99 | `f258ac639ba1` (new) | first take | 7.7% / 7.7% |
+| `dory-broken-oath.offer.p2` | Dory Kask | comms | 6.79 s | 40 KB | -18.19 | -5.14 | `b332a1ec80a4` (new) | first take | 4.2% / 4.2% |
+| `dory-broken-oath.why` | Dory Kask | comms | 11.14 s | 66 KB | -18.18 | -4.1 | `db88aab7aa40` (new) | first take | 0% / 0% |
+| `dory-broken-oath.taken` | Dory Kask | comms | 10.64 s | 63 KB | -18.22 | -3.55 | `2c027aa40a53` (new) | first take | 8.1% / 8.1% |
+| `dory-broken-oath.waiting` | Dory Kask | comms | 8.89 s | 53 KB | -18.19 | -4.66 | `dd9f4d647694` (new) | first take | 14.8% / 14.8% |
+| `dory-broken-oath.back-ledger` | Dory Kask | comms | 11.52 s | 68 KB | -18.2 | -3.99 | `184f8f7f0470` (new) | first take | 7.3% / 7.3% |
+| `dory-broken-oath.back-capture` | Dory Kask | comms | 10.29 s | 61 KB | -18.03 | -5.05 | `8508b2ed412f` (new) | first take | 5.3% / 5.3% |
+| `kade-broken-oath.early` | Captain Kade | comms | 10.71 s | 63 KB | -18.23 | -3.55 | `f812e5f6baa2` (new) | first take | 3.1% / 3.1% |
+| `kade-broken-oath.entry` | Captain Kade | comms | 11.12 s | 66 KB | -18.29 | -3.71 | `04c896756650` (new) | first take | 2.8% / 2.8% |
+| `kade-broken-oath.entry.p2` | Captain Kade | comms | 9.71 s | 57 KB | -18.24 | -4.63 | `62b7538d82b6` (new) | first take | 0% / 0% |
+| `kade-broken-oath.told` | Captain Kade | comms | 12.77 s | 75 KB | -18.03 | -3.62 | `d3146129aeac` (new) | first take | 2.6% / 2.6% |
+| `kade-broken-oath.ledger` | Captain Kade | comms | 9.34 s | 55 KB | -18.17 | -4.66 | `acaad45807f2` (new) | first take | 0% / 0% |
+| `kade-broken-oath.ledger.p2` | Captain Kade | comms | 9.89 s | 59 KB | -18.21 | -4.51 | `d74004ea1278` (new) | first take | 6.7% / 6.7% |
+| `kade-broken-oath.told-again` | Captain Kade | comms | 11.09 s | 66 KB | -18 | -3.24 | `529f7095ebb9` (new) | first take | 3.4% / 3.4% |
+| `kade-broken-oath.closing` | Captain Kade | comms | 7.37 s | 44 KB | -18.29 | -5.24 | `de7cabbcdc0f` (new) | first take | 0% / 0% |
+| `kade-broken-oath.closing.p2` | Captain Kade | comms | 9.79 s | 58 KB | -18.26 | -5.08 | `825b8ac4fd41` (new) | first take | 0% / 0% |
+| `kade-broken-oath.closed` | Captain Kade | comms | 10.89 s | 64 KB | -18.22 | -4.65 | `4e4bb475dda2` (new) | first take | 3.1% / 0% |
+| `kade-broken-oath.after-ledger` | Captain Kade | comms | 10.41 s | 62 KB | -18.24 | -3.89 | `daaace5df54f` (new) | first take | 0% / 0% |
+| `kade-broken-oath.after-capture` | Captain Kade | comms | 11.02 s | 65 KB | -18.26 | -4.06 | `94ec652a318d` (new) | first take | 0% / 0% |
+| `dory-broken-oath-home.home` | Dory Kask | comms | 12.34 s | 73 KB | -18.13 | -4.91 | `a426a6ca9f2e` (new) | first take | 11.6% / 11.6% |
+| `dory-broken-oath-home.home-open` | Dory Kask | comms | 13.41 s | 79 KB | -18.08 | -4.19 | `99aa920ce781` (new) | first take | 15.9% / 15.9% |
+| `dory-broken-oath-home.home-license` | Dory Kask | comms | 14.09 s | 83 KB | -18.17 | -4.09 | `4f3f020871f2` (new) | first take | 6.4% / 6.4% |
+| `ivo-fleet-of-one-call.call` | Ivo Serrat | comms | 12.81 s | 76 KB | -18.01 | -4.77 | `0d1523954c83` (new) | first take | 7.1% / 7.1% |
+| `ivo-fleet-of-one-call.call.p2` | Ivo Serrat | comms | 14.37 s | 85 KB | -18.01 | -4.13 | `6ed9e886cd89` (new) | first take | 6.7% / 4.4% |
+| `ivo-fleet-of-one-call.song` | Ivo Serrat | comms | 11.09 s | 66 KB | -17.98 | -4.85 | `352885a975c7` (new) | first take | 4% / 0% |
+| `vess-fleet-of-one.offer` | Vess Nine | working | 14.76 s | 87 KB | -18.29 | -2.39 | `7e0127ba5c29` (new) | first take | 21.6% / 16.2% |
+| `vess-fleet-of-one.offer.p2` | Vess Nine | working | 8.87 s | 52 KB | -18.27 | -2.52 | `3fb68291fdf7` (new) | first take | 24% / 24% |
+| `vess-fleet-of-one.breakers` | Vess Nine | working | 14.69 s | 87 KB | -18.22 | -2.61 | `d848ad2f88c3` (new) | reseed 5 | 11.1% / 11.1% |
+| `vess-fleet-of-one.parts` | Vess Nine | working | 15.72 s | 93 KB | -18.29 | -2.78 | `9576f00d7f44` (new) | first take | 8.1% / 8.1% |
+| `vess-fleet-of-one.patched` | Vess Nine | working | 13.91 s | 82 KB | -18.2 | -2.7 | `bfca0680b8ce` (new) | first take | 3% / 3% |
+| `vess-fleet-of-one.patched.p2` | Vess Nine | working | 9.02 s | 53 KB | -18.24 | -2.68 | `cc0eb0d9c80c` (new) | first take | 9.1% / 9.1% |
+| `vess-fleet-of-one.go-escort` | Vess Nine | working | 12.29 s | 72 KB | -18.23 | -2.33 | `7cc6d62ce9ac` (new) | first take | 9.4% / 9.4% |
+| `vess-fleet-of-one.go-writ` | Vess Nine | working | 11.87 s | 70 KB | -18.26 | -2.11 | `07c0a9656c3a` (new) | first take | 8% / 8% |
+| `vess-fleet-of-one.go-kade` | Vess Nine | working | 11.86 s | 70 KB | -18.25 | -3.22 | `bd69c336a85f` (new) | first take | 7.7% / 7.7% |
+| `vess-fleet-of-one.towed` | Vess Nine | working | 17.01 s | 100 KB | -18.29 | -2.29 | `53c08dbbb76d` (new) | reseed 4 | 2.2% / 0% |
+| `ivo-fleet-of-one-home.home` | Ivo Serrat | comms | 13.34 s | 79 KB | -17.94 | -5.07 | `d15a1ed22458` (new) | first take | 3% / 3% |
+| `ivo-fleet-of-one-home.home.p2` | Ivo Serrat | comms | 10.44 s | 62 KB | -18.01 | -3.89 | `19774a6657fd` (new) | first take | 6.9% / 6.9% |
+| `ivo-fleet-of-one-home.home-open` | Ivo Serrat | comms | 14.16 s | 84 KB | -17.98 | -4.78 | `0af3c2f074b4` (new) | first take | 2.9% / 0% |
+| `ivo-fleet-of-one-home.home-open.p2` | Ivo Serrat | comms | 10.44 s | 62 KB | -18.01 | -4.24 | `1ca743f8d6f9` (new) | first take | 13.8% / 13.8% |
+| `ivo-fleet-of-one-home.home-license` | Ivo Serrat | comms | 14.67 s | 87 KB | -17.97 | -5.33 | `bad776d21c41` (new) | first take | 2.5% / 2.5% |
+| `ivo-fleet-of-one-home.home-license.p2` | Ivo Serrat | comms | 10.44 s | 62 KB | -17.99 | -4.89 | `6cda4d581059` (new) | first take | 6.9% / 6.9% |
+| `rill-ghost-watch.offer` | Rill | working | 11.30 s | 67 KB | -18.16 | -3.02 | `a44ed130472e` (new) | first take | 18.8% / 18.8% |
+| `rill-ghost-watch.offer.p2` | Rill | working | 9.99 s | 59 KB | -18.02 | -3.18 | `9d74cfc1f7f4` (new) | first take | 17.2% / 17.2% |
+| `rill-ghost-watch.sing` | Rill | working | 10.99 s | 65 KB | -18.05 | -3.38 | `b05723a2789e` (new) | first take | 12.5% / 12.5% |
+| `rill-ghost-watch.how` | Rill | working | 15.22 s | 90 KB | -18.08 | -5 | `d1c8f2ba1142` (new) | reseed 3 | 15.2% / 15.2% |
+| `rill-ghost-watch.watch` | Rill | working | 11.19 s | 66 KB | -18.04 | -3.16 | `6ea9f382018f` (new) | first take | 3% / 3% |
+| `rill-ghost-watch.answered` | Rill | working | 9.75 s | 58 KB | -18.28 | -3.45 | `e9d14b32a9b7` (new) | reseed 7 | 19.2% / 19.2% |
+| `rill-ghost-watch.assembled` | Rill | working | 12.27 s | 72 KB | -18.12 | -2.71 | `6827a87ba946` (new) | first take | 16.7% / 16.7% |
+| `pip-ghost-answer.note` | PIP | intercom | 10.69 s | 63 KB | -18.16 | -4.04 | `1ba76cf88384` (new) | first take | 28.6% / 28.6% |
+| `pip-ghost-answer.note.p2` | PIP | intercom | 7.11 s | 42 KB | -17.89 | -4.98 | `a8713d121c9e` (new) | first take | 5.3% / 5.3% |
+| `archivist-missing-entry.early` | Archivist-7 | comms | 14.89 s | 88 KB | -18.1 | -4.5 | `d1c3f3434890` (new) | first take | 0% / 0% |
+| `archivist-missing-entry.pieces` | Archivist-7 | comms | 12.59 s | 74 KB | -18.09 | -4.84 | `404ca8dc0b3b` (new) | first take | 3.6% / 0% |
+| `archivist-missing-entry.pieces.p2` | Archivist-7 | comms | 17.32 s | 102 KB | -17.97 | -4.21 | `423d2cc34e0e` (new) | first take | 0% / 0% |
+| `archivist-missing-entry.difference` | Archivist-7 | comms | 13.77 s | 81 KB | -18.16 | -4.25 | `98671b2198d0` (new) | first take | 0% / 0% |
+| `archivist-missing-entry.entered` | Archivist-7 | comms | 7.79 s | 46 KB | -17.99 | -5.22 | `078228c1987f` (new) | first take | 10.5% / 5.3% |
+| `archivist-missing-entry.kept` | Archivist-7 | comms | 11.52 s | 68 KB | -18.1 | -4.8 | `f1d28a2ca2f6` (new) | first take | 3.3% / 0% |
+| `archivist-missing-entry.after` | Archivist-7 | comms | 7.96 s | 47 KB | -18.16 | -4.13 | `7afbe6a474c8` (new) | first take | 5.6% / 5.6% |
+| `archivist-ghost-log.open` | Archivist-7 | comms | 8.52 s | 50 KB | -18.1 | -4.91 | `afae95f7c836` (new) | first take | 0% / 0% |
+| `archivist-ghost-log.license` | Archivist-7 | comms | 8.46 s | 50 KB | -18.12 | -5.47 | `e989c8017850` (new) | first take | 0% / 0% |
+| `archivist-ghost-log.seal` | Archivist-7 | comms | 8.37 s | 50 KB | -17.97 | -4.84 | `da18e7cd3f57` (new) | first take | 0% / 0% |
+| `archivist-ghost-log.cycle` | Archivist-7 | comms | 10.77 s | 64 KB | -18.26 | -4.34 | `55c976dfeb90` (new) | first take | 0% / 0% |
+| `archivist-ghost-log.cycle.p2` | Archivist-7 | comms | 15.77 s | 93 KB | -18.12 | -4.16 | `77279263c748` (new) | first take | 0% / 0% |
+| `archivist-ghost-log.cycle.p3` | Archivist-7 | comms | 11.16 s | 66 KB | -18.14 | -4.98 | `91b70156ae04` (new) | first take | 0% / 0% |
+| `archivist-ghost-log.close` | Archivist-7 | comms | 10.99 s | 65 KB | -18.13 | -4.67 | `f366a6b206db` (new) | first take | 3.6% / 3.6% |
+| `archivist-ghost-log.pip` | PIP | intercom | 8.63 s | 51 KB | -18.23 | -2.37 | `eca90c9c18e2` (new) | first take | 10% / 10% |
+| `mara-homecoming.offer` | Mara Venn | comms | 10.47 s | 62 KB | -17.9 | -3.78 | `e9a7c592d28a` (new) | first take | 13.8% / 10.3% |
+| `mara-homecoming.offer.p2` | Mara Venn | comms | 13.81 s | 81 KB | -18.01 | -4.12 | `4f662c8df9e1` (new) | first take | 0% / 0% |
+| `mara-homecoming.board` | Mara Venn | comms | 18.71 s | 110 KB | -18 | -4.36 | `8db955082af3` (new) | first take | 10.4% / 2.2% |
+| `mara-homecoming.yes` | Mara Venn | comms | 7.44 s | 44 KB | -17.97 | -4.48 | `9af3431d099b` (new) | first take | 0% / 0% |
+| `mara-homecoming.progress` | Mara Venn | comms | 7.99 s | 47 KB | -18 | -3.29 | `86309f5bfcea` (new) | first take | 16.7% / 16.7% |
+| `pip-homecoming-hollow.note` | PIP | intercom | 9.34 s | 55 KB | -18.22 | -2.51 | `c18b9552642c` (new) | first take | 4.3% / 4.3% |
+| `pip-homecoming-hollow.note.p2` | PIP | intercom | 10.19 s | 60 KB | -18.15 | -2.2 | `be9065221d36` (new) | first take | 12% / 12% |
+| `mara-homecoming-party.toast` | Mara Venn | comms | 10.06 s | 60 KB | -18.26 | -4.49 | `2f511d0a2dd7` (new) | first take | 3.6% / 3.6% |
+| `mara-homecoming-party.toast-open` | Mara Venn | comms | 10.27 s | 61 KB | -17.98 | -3.37 | `ce58bb382f7e` (new) | first take | 9.4% / 9.4% |
+| `mara-homecoming-party.toast-license` | Mara Venn | comms | 11.34 s | 67 KB | -18.04 | -4.32 | `6ed95ea07ef3` (new) | first take | 7.1% / 7.1% |
+| `mara-homecoming-party.toast-seal` | Mara Venn | comms | 9.19 s | 54 KB | -18.2 | -3.99 | `a5bc54468e93` (new) | first take | 3.8% / 3.8% |
+| `mara-homecoming-party.glass` | Mara Venn | comms | 7.17 s | 43 KB | -17.99 | -4.49 | `6c48a5ebbbdf` (new) | first take | 5.6% / 5.6% |
+| `mara-homecoming-party.glass.p2` | Mara Venn | comms | 13.94 s | 82 KB | -17.99 | -4.29 | `c05dd5fbb04c` (new) | first take | 0% / 0% |
+| `mara-homecoming-party.after` | Mara Venn | comms | 12.16 s | 72 KB | -18.04 | -4.04 | `ae675dbd11a1` (new) | first take | 15.6% / 12.5% |
+| `brrk-homecoming-party.food` | Brrk-of-Seven | working | 12.59 s | 74 KB | -18.21 | -2.96 | `f56c2e33a972` (new) | first take | 14.7% / 3.2% |
+| `brrk-homecoming-party.shares` | Brrk-of-Seven | working | 13.45 s | 79 KB | -18.29 | -2.72 | `668fce7794ac` (new) | first take | 7.9% / 5.3% |
+| `brrk-homecoming-party.sandwich` | Brrk-of-Seven | working | 14.15 s | 83 KB | -18.23 | -2.75 | `fc6dcd2631ee` (new) | first take | 5% / 5% |
+| `brrk-homecoming-party.favour` | Brrk-of-Seven | working | 13.61 s | 80 KB | -18.35 | -3.57 | `9319811cb280` (new) | first take | 5% / 5% |
+| `ivo-homecoming-party.hello` | Ivo Serrat | comms | 13.12 s | 77 KB | -18.03 | -4.09 | `7ba8d42cd70c` (new) | first take | 12.5% / 12.5% |
+| `ivo-homecoming-party.vigil` | Ivo Serrat | comms | 14.31 s | 84 KB | -18.29 | -5.09 | `955ba0c9cdcf` (new) | first take | 10.8% / 10.8% |
+| `ivo-homecoming-party.capital` | Ivo Serrat | comms | 13.87 s | 82 KB | -17.99 | -5.09 | `7be2b379a925` (new) | first take | 5.7% / 5.7% |
+| `dory-homecoming-party.hello` | Dory Kask | comms | 8.96 s | 53 KB | -18.03 | -4.36 | `51e4f4bd8c41` (new) | first take | 3.4% / 3.4% |
+| `dory-homecoming-party.good-enough` | Dory Kask | comms | 11.44 s | 68 KB | -18.24 | -3.52 | `21f7be9ddf44` (new) | first take | 5.4% / 5.4% |
+| `dory-homecoming-party.row` | Dory Kask | comms | 8.31 s | 49 KB | -18.28 | -3.92 | `deb2d01f0b0e` (new) | first take | 7.7% / 7.7% |
+| `dory-homecoming-party.rim` | Dory Kask | comms | 11.39 s | 67 KB | -18.14 | -3.91 | `7f96ea92c889` (new) | first take | 2.9% / 0% |
+| `dory-homecoming-party.claimed` | Dory Kask | comms | 9.99 s | 59 KB | -18.17 | -4.26 | `acf5eee619f5` (new) | first take | 10.7% / 7.1% |
+| `tikk-homecoming-party.hello` | Tikk-of-Two | working | 9.65 s | 57 KB | -18.21 | -2.02 | `e41868fcaeb7` (new) | reseed 4 | 28.6% / 15.8% |
+| `tikk-homecoming-party.debt` | Tikk-of-Two | working | 13.67 s | 81 KB | -18.23 | -2.17 | `beac5f5e2fec` (new) | reseed 5 | 7.1% / 7.1% |
+| `tikk-homecoming-party.beam` | Tikk-of-Two | working | 15.83 s | 93 KB | -18.28 | -2.58 | `672a48f59b94` (new) | reseed 4 | 18.2% / 18.8% |
+| `tikk-homecoming-party.ember` | Tikk-of-Two | working | 12.05 s | 71 KB | -18.23 | -3.8 | `d954f44ce37c` (new) | first take | 9.1% / 9.1% |
+| `sorrel-homecoming-party.hello` | Sorrel Vane | working | 8.09 s | 48 KB | -18.03 | -3.34 | `4c16243f2266` (new) | first take | 21.7% / 21.7% |
+| `sorrel-homecoming-party.pledged` | Sorrel Vane | working | 12.81 s | 76 KB | -18.15 | -2.72 | `5021a9561d53` (new) | first take | 8.1% / 8.1% |
+| `sorrel-homecoming-party.names` | Sorrel Vane | working | 9.81 s | 58 KB | -17.9 | -3.53 | `8a78ccda790e` (new) | first take | 18.5% / 18.5% |
+| `sorrel-homecoming-party.registered` | Sorrel Vane | working | 8.75 s | 52 KB | -18.08 | -2.76 | `d9ef510b60f8` (new) | first take | 11.1% / 11.1% |
+| `sorrel-homecoming-party.unpapered` | Sorrel Vane | working | 9.86 s | 58 KB | -18.1 | -2.84 | `a63bc0ffe538` (new) | first take | 3.4% / 3.4% |
+| `quill-homecoming-party.hello` | Dr. Lian Quill | comms | 9.56 s | 57 KB | -18.14 | -4.6 | `5fb9e6042e2f` (new) | first take | 0% / 0% |
+| `quill-homecoming-party.calmed` | Dr. Lian Quill | comms | 13.47 s | 80 KB | -18.09 | -4.65 | `83b5f80ea12d` (new) | first take | 0% / 0% |
+| `quill-homecoming-party.hunted` | Dr. Lian Quill | comms | 12.77 s | 75 KB | -18.1 | -4.51 | `f1eb41feafc8` (new) | first take | 8.8% / 8.8% |
+| `quill-homecoming-party.glass-calmed` | Dr. Lian Quill | comms | 12.14 s | 72 KB | -18.16 | -4.23 | `e8fd3e3cc946` (new) | first take | 8.8% / 8.8% |
+| `quill-homecoming-party.glass-hunted` | Dr. Lian Quill | comms | 10.04 s | 59 KB | -18.03 | -4.61 | `75a781b3e07a` (new) | first take | 3.8% / 3.8% |
+| `kade-homecoming-party.uninvited` | Captain Kade | comms | 10.91 s | 64 KB | -18.27 | -4.37 | `7fd29e59ea6a` (new) | first take | 0% / 0% |
+| `kade-homecoming-party.ledger` | Captain Kade | comms | 10.77 s | 64 KB | -18.11 | -4.14 | `b703b7c858d1` (new) | first take | 0% / 0% |
+| `kade-homecoming-party.pledged` | Captain Kade | comms | 12.34 s | 73 KB | -18.27 | -4.18 | `9142f0885159` (new) | first take | 7.9% / 7.9% |
+| `kade-homecoming-party.captured` | Captain Kade | comms | 10.21 s | 60 KB | -18.05 | -4.39 | `2125484210d0` (new) | first take | 6.1% / 6.1% |
+
 ## Checks
 
 - Whisper base.en (ONNX, QA only; `tools/voice/asr-check.py`) transcribed a round-robin sample of 72 clips across all 22 named speakers: median word error 6.7%, mean 8.6% (11.9% counting one recogniser loop on an Auntie Ool clip whose words are there when transcribed in halves). Two Auntie Ool clips were re-rolled and her extra pitch wander removed after this check. Full transcripts: `docs/testing/evidence/m5-voice-03/asr.md`.

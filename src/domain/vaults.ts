@@ -134,12 +134,15 @@ export function sentryDown(state: GameState, enemy: EnemyState, how: 'emp' | 'de
 
 /**
  * Per tick, before combat: an armed vault's sentries stand at their slots while the ship is inside it (those not down),
- * and leave when it goes (docked, out of the vault) or the vault opens.
+ * and leave when it goes (docked, out of the vault) or the vault opens. A vault that wakes on a surge (`wake: 'surge'`)
+ * keeps them asleep until a wrong console has surged.
  */
 export function stepVaults(content: Content, state: GameState, events: GameEvent[]): GameState {
   let s = state;
   for (const { def, vault } of vaultsIn(content, state)) {
-    const inside = s.dockedAt === null && vault.status === 'armed' && Math.hypot(s.ship.x - def.x, s.ship.y - def.y) <= def.radius;
+    // A vault that wakes on a surge keeps its sentries asleep until the first wrong console (M8-ENDGAME B1).
+    const awake = def.wake === 'enter' || vault.surges > 0;
+    const inside = s.dockedAt === null && vault.status === 'armed' && awake && Math.hypot(s.ship.x - def.x, s.ship.y - def.y) <= def.radius;
     const group = (g: string | null): boolean => sentryOf(g)?.vault === def.id;
     if (!inside) {
       if (s.encounter.wing.some((e) => group(e.group))) s = withdrawGroup(s, group, events);

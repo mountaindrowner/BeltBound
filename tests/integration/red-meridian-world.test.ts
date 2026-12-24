@@ -114,6 +114,9 @@ describe('Red Meridian: the system, its sectors and gates', () => {
     const ambience = JSON.parse(JSON.stringify(raw.ambience)) as { entries: { location: string }[]; sounds: { sector: string }[]; radioPace: { sector: string }[] };
     const inRed = (where: string): boolean => where.includes('.red-meridian.');
     ambience.entries = ambience.entries.filter((e) => !inRed(e.location));
+    // Homecoming's party radio (M8-ENDGAME B1) remembers chapter 7 missions by name: those lines go with them.
+    const kept = new Set(missions.missions.map((m) => m.id));
+    ambience.entries = ambience.entries.filter((e) => ((e as { gate?: { missions?: string[] } }).gate?.missions ?? []).every((m) => kept.has(m)));
     ambience.sounds = ambience.sounds.filter((e) => !inRed(e.sector));
     ambience.radioPace = ambience.radioPace.filter((e) => !inRed(e.sector));
     const before = loadContent({ ...raw, sectors: old, systems, scenarios, missions, dialogues, expeditions, ambience } as typeof raw);

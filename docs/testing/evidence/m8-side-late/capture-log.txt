@@ -1,0 +1,14 @@
+PASS domain: the Fair Share is out at its anchorage
+PASS domain: the quiet tow is under way
+PASS domain: inside the ring's last handshake, no sentry awake
+PASS domain: the party is on and Homecoming waits on the toast
+PASS domain: Mara and seven guests out front (contact.mara-party, contact.brrk-party, contact.dory-party, contact.ivo-party, contact.tikk-party, contact.sorrel-party, contact.quill-party, contact.kade-party)
+== phone-844x390
+PASS phone-844x390: 85-2-party shows /Hear Mara's toast/
+  85-2-party: Bastion: hull 760/790 · arcshell 510/510 Cargo 8/125 Hear Mara's toast ↖ 300 DOCK NINE ANCHOR Dock Nine Fly closer · 290 DOCK PIP Why? Got it Pick a recipe: the refinery repeats it while it has ore and power.
+PASS phone-844x390: no page errors
+== pc-1280x720
+PASS pc-1280x720: 85-2-party shows /Hear Mara's toast/
+  85-2-party: Bastion: hull 760/790 · arcshell 510/510 Cargo 8/125 Hear Mara's toast ↖ 300 DOCK NINE ANCHOR Dock Nine Fly closer · 290 DOCK PIP Why? Got it Pick a recipe: the refinery repeats it while it has ore and power.
+PASS pc-1280x720: no page errors
+ALL PASS

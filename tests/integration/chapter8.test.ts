@@ -551,7 +551,9 @@ describe('chapter 8 content', () => {
     const at = (loc: string, kind: string) => entries.filter((e) => e.location === loc && e.kind === kind);
     expect(at(GATEWATCH, 'notice')).toHaveLength(4);
     expect(at(GATEWATCH, 'overheard')).toHaveLength(6);
-    expect(at(BROKEN, 'radio')).toHaveLength(5);
+    // Five of chapter 8's own, and three of Ghost in the Gate's (M8-ENDGAME B1, gated on its flags).
+    expect(at(BROKEN, 'radio').filter((e) => !e.id.includes('.ghost-'))).toHaveLength(5);
+    expect(at(BROKEN, 'radio').filter((e) => e.id.includes('.ghost-')).map((e) => e.id)).toEqual(['ambience.broken-gate.radio.ghost-ask', 'ambience.gatewatch.radio.ghost-chain', 'ambience.gatewatch.radio.ghost-quiet']);
     expect(at(ARCHIVE, 'radio')).toHaveLength(1);
     expect(at(HEART, 'radio')).toHaveLength(0);
     for (const e of entries.filter((x) => /^ambience\.(gatewatch|broken-gate|archive)\./.test(x.id))) {

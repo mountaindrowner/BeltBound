@@ -1,0 +1,37 @@
+{
+  "id": "dialogue.ivo.fleet-of-one-home",
+  "start": "home",
+  "entries": [
+    { "flag": "ending.open", "node": "home-open" },
+    { "flag": "ending.license", "node": "home-license" }
+  ],
+  "nodes": {
+    "home": {
+      "voice": ["ivo-fleet-of-one-home.home", "ivo-fleet-of-one-home.home.p2"],
+      "speaker": "Ivo Serrat",
+      "expression": "pleased",
+      "text": "Ivo. The Iron Vigil is restored and in your hangar. A Titan, whole, for the first time since the first rush.\nNobody's asked for a parade. Nobody's asked for anything. It's just home.\n\nVess's yard crew is yours for heavy recoveries: half the tow fee, a quarter off the parts and the time.\nI've put the kettle on. I found the kettle.",
+      "choices": [
+        {"id": "bye", "text": "Thanks, Ivo.", "next": null, "effects": []}
+      ]
+    },
+    "home-open": {
+      "voice": ["ivo-fleet-of-one-home.home-open", "ivo-fleet-of-one-home.home-open.p2"],
+      "speaker": "Ivo Serrat",
+      "expression": "pleased",
+      "text": "Ivo. The Iron Vigil is restored and in your hangar. A Titan, whole, for the first time since the first rush.\nIt'll be on the public channel by supper. Somebody's already singing all eleven verses.\n\nVess's yard crew is yours for heavy recoveries: half the tow fee, a quarter off the parts and the time.\nI've put the kettle on. I found the kettle.",
+      "choices": [
+        {"id": "bye", "text": "Thanks, Ivo.", "next": null, "effects": []}
+      ]
+    },
+    "home-license": {
+      "voice": ["ivo-fleet-of-one-home.home-license", "ivo-fleet-of-one-home.home-license.p2"],
+      "speaker": "Ivo Serrat",
+      "expression": "pleased",
+      "text": "Ivo. The Iron Vigil is restored and in your hangar. A Titan, whole, for the first time since the first rush.\nThe coalition wants it in a parade. I told them a Titan parades at about the speed of paperwork.\n\nVess's yard crew is yours for heavy recoveries: half the tow fee, a quarter off the parts and the time.\nI've put the kettle on. I found the kettle.",
+      "choices": [
+        {"id": "bye", "text": "Thanks, Ivo.", "next": null, "effects": []}
+      ]
+    }
+  }
+}

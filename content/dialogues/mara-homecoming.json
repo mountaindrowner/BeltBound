@@ -1,6 +1,10 @@
 {
   "id": "dialogue.mara.homecoming",
   "start": "home",
+  "entries": [
+    { "flag": "side.homecoming.accepted", "node": "progress" },
+    { "flag": "side.homecoming.lead", "node": "offer" }
+  ],
   "nodes": {
     "home": {
       "voice": "mara-homecoming.home",
@@ -9,6 +13,45 @@
       "text": "Venn. There you are, Kestrel. You look like someone who's been to the end of the map.\nWelcome home. The rock's still yours. The coffee here's still bad. Some things hold.",
       "choices": [
         { "id": "bye", "text": "Good to be home, Mara.", "next": null, "effects": [] }
+      ]
+    },
+    "offer": {
+      "voice": ["mara-homecoming.offer", "mara-homecoming.offer.p2"],
+      "speaker": "Mara Venn",
+      "expression": "wary",
+      "text": "Venn. Kestrel, Dock Nine wants to throw you a party. I told them you'd hate it.\nThey're doing it anyway. Nobody here listens to me. It's why I stay.\n\nBefore the party, go and look at Hollow-17. Your first deed came from there.\nThen put something on the founder's board, whatever you've built. Then come home, and I'll make a toast. I'm told it's traditional.",
+      "choices": [
+        {"id": "yes", "text": "Fine. A party.", "next": "yes", "effects": [{"type": "flag", "key": "side.homecoming.accepted"}]},
+        {"id": "board", "text": "Put what on the board?", "next": "board", "effects": []},
+        {"id": "bye", "text": "Not yet, Mara.", "next": null, "effects": []}
+      ]
+    },
+    "board": {
+      "voice": "mara-homecoming.board",
+      "speaker": "Mara Venn",
+      "expression": "neutral",
+      "text": "Dock Nine keeps a board for founders. Work, not speeches.\nA hundred [[ALLOY PLATES]] from your claims. Or five ships, two of them on fleet orders. Or twenty-five thousand profit on trade. Or six drones on your first rock.\nPick one. They'll argue about it either way.",
+      "choices": [
+        {"id": "yes", "text": "Fine. A party.", "next": "yes", "effects": [{"type": "flag", "key": "side.homecoming.accepted"}]},
+        {"id": "bye", "text": "Let me think about it.", "next": null, "effects": []}
+      ]
+    },
+    "yes": {
+      "voice": "mara-homecoming.yes",
+      "speaker": "Mara Venn",
+      "expression": "pleased",
+      "text": "Good. Hollow-17 first, out the Hollow Gate. Take your time.\nThey're still hanging lights. Badly.",
+      "choices": [
+        {"id": "bye", "text": "On my way.", "next": null, "effects": []}
+      ]
+    },
+    "progress": {
+      "voice": "mara-homecoming.progress",
+      "speaker": "Mara Venn",
+      "expression": "neutral",
+      "text": "Kestrel. Hollow-17, the board, then home.\nBrrk's in charge of food. I'm in charge of stopping Brrk.",
+      "choices": [
+        {"id": "bye", "text": "Good luck with that.", "next": null, "effects": []}
       ]
     }
   }
