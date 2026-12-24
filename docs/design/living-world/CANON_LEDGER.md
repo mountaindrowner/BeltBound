@@ -77,3 +77,18 @@ All twelve peoples (`content/species.json`), all thirteen factions and every nam
 ## 6. Gameplay-only record
 
 Ship as the RPG character (Creative Directions 0.3 §10): a design philosophy, kept apart from the story. No sentient ship, no class renames. Not part of this work.
+
+## 7. Side quests: Anchor, Cinder and the Drift (M8-SIDE-WORDS-1, words only)
+
+From `narrative/passes/2026-12-24-side-quests-1-words.md` (plan `docs/design/endgame-side-quests-2026-12.md` §3.1 to
+§3.6). All PROPOSED and public; none touches the mystery thread. Not built (C1).
+
+| Fact | Status | Tier | Where it shows |
+| --- | --- | --- | --- |
+| Agnes Tull, a Dock Nine miner who has worked the Shale Belt longer than Mara has flown, flies her last shift, ejects (she always does) and is brought home; she decides not to retire and runs the player's fleet mining orders. Named but never heard (no voice card) | PROPOSED | public | 1.4 Last Shift (Mara's lines, the lifepod landmark and item, the foreman specialist, a Dock Nine notice) |
+| First Shift / Last Shift (World Bible custom) shown in play: the crew fills a retiring miner's cab with small gifts; by the custom, a find on a last shift is that miner's gift to the dock's first-shift crews | PROPOSED (extends the package's custom) | public | 1.4 |
+| A Klykk fortune is a statement of what the universe owes the bearer and where to collect; Brrk reads his from the shipping logs ("This is not cheating. This is reading!"). No omen, no prophecy word | PROPOSED | public | 1.5 Tiny Fortune |
+| The Foundry's "two gauges" are the assay mast's Quor fork and the digital gauge beside it (`landmark.foundry.assay-mast`); two correct instruments that disagree are a dispute under Mutual practice and need a third party | PROPOSED | public | 2.4 A Better Beam |
+| The Foundry Exchange owed the Belt Union copper wire (windings lent when its pour line burned out its motors). Klykk prefer a debt paid by a third party: being square ends a relationship, owing keeps one | PROPOSED | public | 2.5 Debt of Steel; Ivo's transmission |
+| The impounded freighter on the Freeport's Impound Row is the Other Sock (later painted Fresh Start, then Not Stolen), built in one yard order with the Odd Socks in the Broken Armada; her owners are a hauling family out of Dock Nine (unnamed); her hold carried four hundred right boots to the Odd Socks' left ones | PROPOSED | public | 3.4 A Name on the Hull; a Freeport notice; livery "Odd Pair" |
+| Helix lists Quor bells as restricted "resonance equipment"; a Union survey crew at Crown Watch buys them to find seams by ear. Vess Nine never names her clients; this one pays in seed capsules | PROPOSED | public | 3.5 A Quiet Crossing |
