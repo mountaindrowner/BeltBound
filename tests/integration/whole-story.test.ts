@@ -18,8 +18,8 @@ import {
  * 7.2, 7.3, 8.1, 8.2 and 8.3 to an ending and home to the finale, by commands and fixed ticks only (the conventions of
  * campaign-helpers.ts: long hauls inside a sector put the ship at rest, the fight pilot repairs after a retreat, raiders
  * are held off). The route: the charter pledge, Brrk's shares for a Mothership, the relay's log, the pods, the truce
- * (chapter 7 without a shot); a Helix Bastion bought at the Ring for chapter 8's Guardian (the save's Jackal cannot
- * calm it) and fitted from the Jackal's modules and two shops; Auntie Ool's relay rented; the Guardian calmed; the
+ * (chapter 7 without a shot); the save's own Jackal through chapter 8, its spare ion cannon put on the main mount at
+ * the Ring (nothing bought); Auntie Ool's relay rented; the Guardian calmed; the
  * Heart stabilised; the council heard at Zekk's chair (his choice sends it); the licence (and, from the same moment,
  * the open Reach).
  *
@@ -44,7 +44,7 @@ const RAILGUN = 'module.weapon.railgun-mk1';
 const SINK = 'module.defence.thermal-sink';
 const SHIELD = 'module.defence.shield-booster';
 const ARMOUR = 'module.defence.armour-tile';
-const BASTION = 'hull.helix.bastion';
+const JACKAL = 'hull.ragline.jackal';
 
 /** Fit an owned, unfitted module of a kind to a slot of the flown ship (docked). */
 function install(s: GameState, slot: string, module: string): GameState {
@@ -54,25 +54,15 @@ function install(s: GameState, slot: string, module: string): GameState {
 }
 
 /**
- * Chapter 8's Guardian is balanced for a heavy hull (tests/unit/heart-guardian-fight.test.ts: a Specter); the save's
- * Jackal cannot calm it. At the Charter Ring, after 7.3's pay: the Jackal's modules taken out, a Helix Bastion bought
- * from the Ring's hangar and flown, and the calm fit put together from the Jackal's guns and defences, the save's spare
- * ion cannon and the Ring's shop (an autocannon and a shield booster); the second ion cannon is Gatewatch's.
+ * Chapter 8's Guardian with the save's own ship (M8-POLISH-01's balance pass; tests/integration/guardian-balance.test.ts):
+ * at the Charter Ring, docked, the spare ion cannon from the Jackal's locker goes on its empty main mount. Nothing is bought.
  */
-function refitted(s0: GameState, events: GameEvent[]): GameState {
+function refitted(s0: GameState): GameState {
   let s = s0;
   expect(s.dockedAt).toBe(RING);
-  for (const slot of Object.keys(s.fit)) s = must(content, s, { type: 'Uninstall', slot, expectedFitVersion: s.fitVersion });
-  const bought = act(s, { type: 'BuyHull', hull: BASTION });
-  events.push(...bought.events);
-  s = bought.state;
-  const bastion = s.hangar.find((h) => h.hullId === BASTION)!;
-  s = must(content, s, { type: 'SwitchShip', ship: bastion.id });
-  expect(s.hullId).toBe(BASTION);
-  for (const m of [AUTOCANNON, SHIELD]) s = must(content, s, { type: 'BuyModule', module: m });
-  for (const [slot, m] of [['weapon-1', ION], ['weapon-3', AUTOCANNON], ['weapon-4', AUTOCANNON], ['utility-1', SINK], ['utility-2', SHIELD], ['utility-3', ARMOUR], ['utility-4', SHIELD]] as const) s = install(s, slot, m);
-  // The railgun stays in the hold's locker (owned, unfitted).
-  expect(Object.values(s.modules)).toContain(RAILGUN);
+  expect(s.hullId).toBe(JACKAL);
+  s = install(s, 'extra-2', ION);
+  expect(Object.values(s.fit).map((i) => s.modules[i]).sort()).toEqual([AUTOCANNON, RAILGUN, ION, SINK, SHIELD, ARMOUR].sort());
   return s;
 }
 
@@ -145,7 +135,7 @@ function brokenGate(s0: GameState, events: GameEvent[]): GameState {
   let s = steps(content, s0, HOLD, 2, events);
   expect(stageOf(s, GATE_M)).toBe('arrive');
   s = readComms(s, { 'dialogue.auntie-ool.gatewatch-call': ['why', 'ok'] });
-  s = refitted(fuelled(dock(s, RING)), events);
+  s = refitted(fuelled(dock(s, RING)));
   s = go(s, BROKEN, events);
   s = dock(s);
   expect(stageOf(s, GATE_M)).toBe('survey');
@@ -174,10 +164,7 @@ function brokenGate(s0: GameState, events: GameEvent[]): GameState {
 
 /** 8.2 the calm way: the consoles in glyph order, the Guardian calmed, the Archive's caches, the Heart stabilised; the record read. */
 function heartChamber(s0: GameState, events: GameEvent[]): GameState {
-  // The second ion cannon of the calm fit, from Gatewatch's shop.
   let s = fuelled(dock(s0));
-  s = install(must(content, s, { type: 'BuyModule', module: ION }), 'weapon-2', ION);
-  expect(Object.values(s.fit).map((i) => s.modules[i]).sort()).toEqual([AUTOCANNON, AUTOCANNON, ION, ION, ARMOUR, SHIELD, SHIELD, SINK].sort());
   s = through(s, 'gate.broken.heart', events);
   s = talk(s, 'contact.prism-heart', ['guardian', 'bye'], events);
   s = powered(s, events);

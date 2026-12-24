@@ -1737,7 +1737,7 @@
       "name": "Guardian vane",
       "faction": "faction.meridian-legacy",
       "sprite": "creature.heart-guardian-vane",
-      "hull": 1400,
+      "hull": 1000,
       "shield": 0,
       "speed": 1,
       "collisionRadius": 22,
@@ -1775,7 +1775,7 @@
       "name": "Meridian emitter",
       "faction": "faction.meridian-legacy",
       "sprite": "station.meridian-emitter",
-      "hull": 6200,
+      "hull": 3600,
       "shield": 340,
       "speed": 1,
       "collisionRadius": 18,
@@ -1812,12 +1812,12 @@
       "name": "Heart Guardian",
       "faction": "faction.meridian-legacy",
       "sprite": "creature.heart-guardian",
-      "hull": 18000,
-      "shield": 1000,
+      "hull": 10000,
+      "shield": 800,
       "speed": 38,
       "collisionRadius": 70,
       "weapon": {
-        "dps": 3,
+        "dps": 2,
         "range": 320,
         "hullPermille": 1000,
         "shieldPermille": 1100,
@@ -1918,7 +1918,7 @@
             "y": -450
           }
         ],
-        "agitationPermille": 600,
+        "agitationPermille": 300,
         "reward": {
           "resource.phase-matrix": 3
         },
@@ -1933,7 +1933,7 @@
             "name": "Warden",
             "belowPermille": 1000,
             "weapon": {
-              "dps": 3,
+              "dps": 2,
               "range": 320,
               "hullPermille": 1000,
               "shieldPermille": 1100,
@@ -1956,7 +1956,7 @@
             "name": "Ward",
             "belowPermille": 650,
             "weapon": {
-              "dps": 4,
+              "dps": 3,
               "range": 260,
               "hullPermille": 1000,
               "shieldPermille": 1100,
@@ -1975,12 +1975,12 @@
             "regroupSeconds": 4,
             "escorts": {
               "enemy": "enemy.meridian.sentry",
-              "count": 2
+              "count": 1
             },
             "shieldWall": {
-              "strength": 400,
-              "downSeconds": 15,
-              "passPermille": 200
+              "strength": 250,
+              "downSeconds": 20,
+              "passPermille": 300
             }
           },
           {
@@ -1988,7 +1988,7 @@
             "name": "Unbound",
             "belowPermille": 300,
             "weapon": {
-              "dps": 6,
+              "dps": 5,
               "range": 200,
               "hullPermille": 1100,
               "shieldPermille": 900,

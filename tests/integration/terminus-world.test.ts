@@ -180,7 +180,8 @@ describe('the Heart Guardian: loader checks', () => {
     expect(g).toMatchObject({ creature: true, species: 'species.heart-guardian', faction: 'faction.meridian-legacy', sprite: 'creature.heart-guardian' });
     expect(g.boss!.phases.map((p) => [p.id, p.belowPermille])).toEqual([['warden', 1000], ['ward', 650], ['unbound', 300]]);
     expect(g.boss!.phases[1]!.shieldWall).not.toBeNull();
-    expect(g.boss!.phases[1]!.escorts).toEqual({ enemy: 'enemy.meridian.sentry', count: 2 });
+    // One sentry (the plan's two, until M8-POLISH-01's balance pass: two sentries re-launched on every return drove a medium hull off for good).
+    expect(g.boss!.phases[1]!.escorts).toEqual({ enemy: 'enemy.meridian.sentry', count: 1 });
     expect(g.boss!.phases[2]!.ram).not.toBeNull();
     expect(g.boss!.phases.every((p) => p.telegraph.length > 0 && p.banner !== null && !p.banner.includes(':'))).toBe(true);
     expect(g.parts!.enemy).toBe('enemy.meridian.guardian-vane');
@@ -191,7 +192,8 @@ describe('the Heart Guardian: loader checks', () => {
     expect(p.beacon).toBe('enemy.meridian.emitter');
     expect(p.beacons).toHaveLength(3);
     for (const b of p.beacons) expect(Math.max(Math.abs(b.x), Math.abs(b.y)), b.id).toBeLessThanOrEqual(1500);
-    expect([p.agitationPermille, p.resonanceSeconds]).toEqual([600, 4]);
+    // Agitation 300 per standing emitter (the plan's 600, until M8-POLISH-01's balance pass).
+    expect([p.agitationPermille, p.resonanceSeconds]).toEqual([300, 4]);
     expect(p.text).toBe('It goes still at your pitch. Then one note back, and the chamber is quiet.');
     expect(content.enemies.get('enemy.meridian.guardian-vane')).toMatchObject({ creature: true, boss: null, parts: null });
     expect(content.enemies.get('enemy.meridian.emitter')).toMatchObject({ construct: true, creature: false });

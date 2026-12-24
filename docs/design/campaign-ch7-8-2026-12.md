@@ -473,6 +473,11 @@ Masterplan 7.3: "Allies provide the minimum required strength; owning a dreadnou
 
 - The calm route's emitters are machines (shooting them is not lethal to a creature), as the Glassmother's beacons were.
   An ion EMP keeps one dark, as with the vault's sentries.
+- **As tuned (M8-POLISH-01, 2026-12-24; DECISIONS):** the owner's goal replaced "6–8 minutes": a reasonably fitted medium
+  hull hunts and calms it in roughly 5–9 minutes, a heavy or capital faster, a small ship not at all. Hull 10,000 (was
+  18,000), shield 800, arc lance 2/3/5 dps by phase, agitation 300 per emitter, the ward's wall 250 (down 20 s, 30%
+  through) and **one** sentry escort (the table's two re-launched on every return and drove a medium off for good); vanes
+  1,000, emitters 3,600. Measured in the real chamber by `tests/integration/guardian-balance.test.ts`.
 
 **Scenarios** (existing formats):
 
