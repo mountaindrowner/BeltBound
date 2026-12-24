@@ -1,0 +1,16 @@
+{
+  "id": "dialogue.ivo.debt-of-steel-thanks",
+  "start": "call",
+  "repeat": null,
+  "nodes": {
+    "call": {
+      "voice": ["ivo-debt-of-steel-thanks.call", "ivo-debt-of-steel-thanks.call.p2"],
+      "speaker": "Ivo Serrat",
+      "expression": "pleased",
+      "text": "Ivo Serrat, Belt Union claims office. The Foundry's wire just reached our books, paid by you. I've never filed that sentence before.\n\nThe Union's grateful in the usual way: a second [[REFINERY]] at your rock, free. It's on your rock's build list.\nNo fee, no plates, no form.\nI did the form.",
+      "choices": [
+        {"id": "ok", "text": "Thanks, Ivo.", "next": null, "effects": []}
+      ]
+    }
+  }
+}

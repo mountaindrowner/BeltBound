@@ -1,6 +1,7 @@
 {
   "note": "M8-ENDGAME E1a: liveries, titles, decals and monuments (docs/design/endgame-side-quests-2026-12.md §4.5; format in src/content/load.ts loadCosmetics; rules in src/domain/cosmetics.ts). livery.standard is every ship's own paint and is always unlocked, listed or not. Empty until tickets A1 and B2 fill it.",
   "liveries": [
+    {"id": "livery.registry", "name": "Odd Pair", "unlockedBy": "side.name-on-hull.done", "swaps": {"steel": "eidu-ribbon", "helix-gunmetal": "eidu-ribbon", "tessel-graphite": "eidu-ribbon", "varkuun-slate": "eidu-ribbon", "silicate-rock": "eidu-ribbon", "pelagi-coral": "eidu-ribbon", "morrow-dusk": "eidu-ribbon", "vela-alloy": "eidu-ribbon", "meridian-pale": "eidu-ribbon", "industrial-ochre": "vela-alloy", "ragline-rust": "vela-alloy", "klykk-brass": "vela-alloy", "quor-violet": "vela-alloy", "belt-rock": "vela-alloy", "organic-green": "vela-alloy"}},
     {
       "id": "livery.ragline",
       "name": "Ragline black",
@@ -44,13 +45,15 @@
         "belt-rock": "industrial-ochre",
         "organic-green": "industrial-ochre"
       }
-    }],
+    }
+  ],
   "titles": [
     {
       "id": "title.founder",
       "name": "Founder",
       "unlockedBy": "side.homecoming.done"
-    }],
+    }
+  ],
   "decals": [],
   "monuments": [
     {
@@ -59,5 +62,6 @@
       "sprite": "monument.founder-trophy",
       "unlockedBy": "side.homecoming.done",
       "slot": 5
-    }]
+    }
+  ]
 }

@@ -161,11 +161,14 @@ export function stepWorld(content: Content, state: GameState, input: FlightInput
     next = { ...next, asteroids: stepMeteoroids(next.asteroids, solid, null, 0, events).asteroids };
   }
 
-  // Passive scanner (masterplan: 600 units): landmarks are charted the first time they come in range.
+  // Passive scanner (masterplan: 600 units): landmarks are charted the first time they come in range. A scanner that
+  // reaches further (the Collector's eye, M8-ENDGAME C2) charts ruins out to its own range.
   if (next.dockedAt === null) {
+    let ruinReach: number | null = null;
     for (const l of presentLandmarks(sectorOf(content, next), next)) {
       if (next.flags[`seen.${l.id}`]) continue;
-      if (Math.hypot(next.ship.x - l.x, next.ship.y - l.y) <= SCANNER_RANGE) {
+      const d = Math.hypot(next.ship.x - l.x, next.ship.y - l.y);
+      if (d <= SCANNER_RANGE || (l.kind === 'ruin' && d <= (ruinReach ??= Math.max(SCANNER_RANGE, shipStats(content, next).scanRange)))) {
         next = { ...next, flags: { ...next.flags, [`seen.${l.id}`]: true } };
         events.push({ type: 'Discovered', landmark: l.id });
       }

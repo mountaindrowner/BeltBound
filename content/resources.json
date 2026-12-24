@@ -37,6 +37,10 @@
     {"id": "resource.capital-section", "name": "Capital sections", "referencePrice": 1100, "hardnessPermille": 1000, "protected": false, "kind": "processed", "asteroidSprite": "asteroid.ferrite"},
     {"id": "resource.lantern-pod", "name": "Lantern Row lifepod", "referencePrice": 1, "hardnessPermille": 1000, "protected": true, "kind": "processed", "asteroidSprite": "asteroid.ferrite"},
     {"id": "resource.exotic-matter", "name": "Exotic matter", "referencePrice": 180, "hardnessPermille": 300, "protected": false, "asteroidSprite": "asteroid.exotic", "kind": "raw"},
-    {"id": "resource.phase-matrix", "name": "Phase matrix", "referencePrice": 1700, "hardnessPermille": 1000, "protected": false, "asteroidSprite": "asteroid.exotic", "kind": "processed"}
+    {"id": "resource.phase-matrix", "name": "Phase matrix", "referencePrice": 1700, "hardnessPermille": 1000, "protected": false, "asteroidSprite": "asteroid.exotic", "kind": "processed"},
+    {"id": "resource.miner-pod", "name": "Agnes Tull's lifepod", "referencePrice": 1, "hardnessPermille": 1000, "protected": true, "kind": "processed", "asteroidSprite": "asteroid.ferrite"},
+    {"id": "resource.bell-crate", "name": "Quor bell crate", "referencePrice": 1, "hardnessPermille": 1000, "protected": true, "kind": "processed", "asteroidSprite": "asteroid.ferrite"},
+    {"id": "resource.winter-stock", "name": "Choir winter stock", "referencePrice": 1, "hardnessPermille": 1000, "protected": true, "kind": "processed", "asteroidSprite": "asteroid.ferrite"},
+    {"id": "resource.relic-specimen", "name": "Relic specimen", "referencePrice": 900, "hardnessPermille": 1000, "protected": false, "kind": "processed", "asteroidSprite": "asteroid.relic"}
   ]
 }

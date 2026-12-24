@@ -1,0 +1,77 @@
+{
+  "id": "dialogue.prism-under-rain.collectors-eye",
+  "start": "offer",
+  "repeat": "offer-again",
+  "entries": [{"flag": "side.collectors-eye.accepted", "node": "waiting"}],
+  "nodes": {
+    "offer": {
+      "voice": ["prism-under-rain-collectors-eye.offer", "prism-under-rain-collectors-eye.offer.p2"],
+      "speaker": "Prism-Under-Rain",
+      "expression": "listening",
+      "text": "Captain. Your hull rings lower than when we met. You have been somewhere loud.\nAlong the causeway there was a row of cases, each holding one stone, tuned. Played end to end, they made a scale.\n\nRelic hunters took three. Now the causeway plays a scale with holes in it.\nI hear the holes more than the notes.\nI do not want the stones to sell. I want to hear the scale whole. Once would do.",
+      "choices": [
+        {"id": "help", "text": "I'll find the three stones.", "next": "where", "effects": [{"type": "flag", "key": "side.collectors-eye.accepted"}]},
+        {"id": "why", "text": "Why does a scale matter?", "next": "why", "effects": []},
+        {"id": "later", "text": "Not now, Prism.", "next": null, "effects": []}
+      ]
+    },
+    "why": {
+      "voice": "prism-under-rain-collectors-eye.why",
+      "speaker": "Prism-Under-Rain",
+      "expression": "resonant",
+      "text": "Because a catalogue is a chord. Each case says what it is, and the row says what they were together.\nWith three gone, the row says something else. Something smaller.",
+      "choices": [
+        {"id": "help", "text": "I'll find the three stones.", "next": "where", "effects": [{"type": "flag", "key": "side.collectors-eye.accepted"}]},
+        {"id": "later", "text": "Not now, Prism.", "next": null, "effects": []}
+      ]
+    },
+    "where": {
+      "voice": ["prism-under-rain-collectors-eye.where", "prism-under-rain-collectors-eye.where.p2"],
+      "speaker": "Prism-Under-Rain",
+      "expression": "neutral",
+      "text": "Three [[RELIC SPECIMENS]].\nThe hunters keep the cases they took near the toppled pylon, north of the Nave. One stone in each. The hunters shoot first, and they whisper while they do it.\n\nOr Farwatch Lab sells three. A salvor sold them there last season, and Dr. Quill filed them under curiosities.\nWhen I told her where they came from, her pitch went very small. Her price did not.",
+      "choices": [
+        {"id": "bye", "text": "Three stones.", "next": null, "effects": []},
+        {"id": "pylon", "text": "Anything else out there?", "next": "pylon", "effects": []}
+      ]
+    },
+    "pylon": {
+      "voice": "prism-under-rain-collectors-eye.pylon",
+      "speaker": "Prism-Under-Rain",
+      "expression": "listening",
+      "text": "The toppled pylon itself. The hunters camp in its lee. Read it, and your scanner shows you their whole camp.\nI would read it myself. I mine rubble. I do not argue with guns.",
+      "choices": [
+        {"id": "bye", "text": "I'll read it.", "next": null, "effects": []}
+      ]
+    },
+    "offer-again": {
+      "voice": "prism-under-rain-collectors-eye.offer-again",
+      "speaker": "Prism-Under-Rain",
+      "expression": "listening",
+      "text": "The causeway still plays with holes in it. Will you find the three stones?",
+      "choices": [
+        {"id": "help", "text": "I'll find them.", "next": "where", "effects": [{"type": "flag", "key": "side.collectors-eye.accepted"}]},
+        {"id": "later", "text": "Not yet.", "next": null, "effects": []}
+      ]
+    },
+    "waiting": {
+      "voice": "prism-under-rain-collectors-eye.waiting",
+      "speaker": "Prism-Under-Rain",
+      "expression": "listening",
+      "text": "Three stones. The hunters' cases, near the toppled pylon north of the Nave, or Farwatch Lab's shelf, at Farwatch's price.\nI am listening for them.",
+      "choices": [
+        {"id": "give", "text": "Here are three specimens.", "next": "whole", "effects": [{"type": "takeCargo", "resource": "resource.relic-specimen", "units": 3},{"type": "flag", "key": "side.collectors-eye.whole"}], "requires": [{"type": "cargo", "resource": "resource.relic-specimen", "units": 3}]},
+        {"id": "bye", "text": "Still looking.", "next": null, "effects": []}
+      ]
+    },
+    "whole": {
+      "voice": ["prism-under-rain-collectors-eye.whole", "prism-under-rain-collectors-eye.whole.p2", "prism-under-rain-collectors-eye.whole.p3"],
+      "speaker": "Prism-Under-Rain",
+      "expression": "resonant",
+      "text": "Place them. …Listen.\n\nThere. The scale, end to end. No holes.\nIt has not sounded whole since before I came here. Your hull joined in, a little flat. That is allowed.\n\nTake this. I tuned a scanner head to the cases while I waited for you. It hears relic stone from much farther out than yours.\nI will not need it now. I can hear the causeway from here.",
+      "choices": [
+        {"id": "bye", "text": "Thank you, Prism.", "next": null, "effects": []}
+      ]
+    }
+  }
+}

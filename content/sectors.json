@@ -115,7 +115,8 @@
             "resource.alloy-plates": {
               "target": 100,
               "stock": 10
-            }
+            },
+            "resource.copper-wire": {"target": 80, "stock": 80}
           },
           "moduleShop": [
             "module.utility.cargo-rack",
@@ -204,6 +205,8 @@
           "leavesWith": "mara.drift"
         },
         {"id": "contact.mara-homecoming", "name": "Mara Venn · Second Opinion", "sprite": "hull.ragline.sifter", "x": -40, "y": 260, "heading": 4.4, "collisionRadius": 26, "talkRadius": 100, "dialogue": "dialogue.mara.homecoming", "species": ["species.human"], "appearsWith": "reach.decided", "leavesWith": "side.homecoming.party"},
+        {"id": "contact.mara-last-shift", "name": "Mara Venn · last shift", "sprite": "hull.ragline.sifter", "x": 309, "y": 290, "heading": 3.6, "collisionRadius": 26, "talkRadius": 100, "dialogue": "dialogue.mara.last-shift", "species": ["species.human"], "appearsWith": "side.last-shift.lead", "leavesWith": "side.last-shift.done"},
+        {"id": "contact.brrk-fortune", "name": "Brrk-of-Seven · fortunes desk", "sprite": "hull.klykk.vow", "x": -369, "y": 190, "heading": 0.4, "collisionRadius": 20, "talkRadius": 90, "dialogue": "dialogue.brrk.tiny-fortune", "species": ["species.klykk"], "appearsWith": "side.tiny-fortune.lead", "leavesWith": "side.tiny-fortune.done"},
         {
           "id": "contact.mara-party",
           "name": "Mara Venn · Second Opinion",
@@ -807,7 +810,8 @@
           "x": 4200,
           "y": 1300,
           "description": "A Union buoy where pilots hold for the Cinder Lane office. Waiting pilots scratch a stroke on it per wait: rows of five in human hands, rows of three in Klykk ones. Nobody has added them up."
-        }
+        },
+        {"id": "landmark.shale.last-shift-pod", "name": "Agnes Tull's lifepod", "kind": "wreck", "sprite": "station.lantern-pod", "rotation": 2.3, "x": 2400, "y": 1720, "collisionRadius": 0, "description": "A Union miner's lifepod, lantern lit, packed to the hatch with small gifts. The beacon is flat. The occupant is not: she is on the open channel, describing the rock.", "salvage": {"credits": 0, "cargo": {"resource.miner-pod": 1}}, "rescue": {"item": "resource.miner-pod", "station": "station.anchor.dock-nine"}, "showWith": "side.last-shift.lead"}
       ]
     },
     {
@@ -1091,7 +1095,8 @@
             "resource.alloy-plates": {
               "target": 120,
               "stock": 10
-            }
+            },
+            "resource.copper-wire": {"target": 80, "stock": 60}
           },
           "moduleShop": [
             "module.mining.laser-mk2",
@@ -1172,7 +1177,9 @@
           "dialogue": "dialogue.tikk.ember-run",
           "species": ["species.klykk"],
           "appearsWith": "ember.offered"
-        }
+        },
+        {"id": "contact.tikk-beam", "name": "Tikk-of-Two · beam bench", "sprite": "hull.klykk.vow", "x": 300, "y": 359, "heading": 4.2, "collisionRadius": 20, "talkRadius": 90, "dialogue": "dialogue.tikk.better-beam", "species": ["species.klykk"], "appearsWith": "side.better-beam.lead", "leavesWith": "side.better-beam.done"},
+        {"id": "contact.tikk-steel", "name": "Tikk-of-Two · Mutual debts", "sprite": "hull.klykk.vow", "x": 519, "y": 140, "heading": 3.4, "collisionRadius": 20, "talkRadius": 90, "dialogue": "dialogue.tikk.debt-of-steel", "species": ["species.klykk"], "appearsWith": "side.debt-of-steel.lead", "leavesWith": "side.debt-of-steel.done"}
       ],
       "fixedAsteroids": [],
       "claimSites": [],
@@ -2050,7 +2057,9 @@
           "dialogue": "dialogue.mara.no-captain",
           "species": ["species.human"],
           "appearsWith": "mara.drift"
-        }
+        },
+        {"id": "contact.sorrel-registry", "name": "Sorrel Vane · registry", "sprite": "hull.nimbri.rookery", "x": -479, "y": 200, "heading": 0.2, "collisionRadius": 24, "talkRadius": 100, "dialogue": "dialogue.sorrel.name-on-hull", "species": ["species.nimbri"], "appearsWith": "side.name-on-hull.lead", "leavesWith": "side.name-on-hull.done"},
+        {"id": "contact.vess-crossing", "name": "Vess Nine · consignments", "sprite": "hull.varkuun.palisade", "x": 540, "y": 90, "heading": 3.0, "collisionRadius": 28, "talkRadius": 110, "dialogue": "dialogue.vess.quiet-crossing", "species": ["species.varkuun"], "appearsWith": "side.quiet-crossing.lead", "leavesWith": "side.quiet-crossing.done"}
       ],
       "fixedAsteroids": [],
       "claimSites": [],
@@ -2949,6 +2958,21 @@
           "dialogue": "dialogue.varga.checkpoint",
           "species": ["species.human"],
           "appearsWith": "kepler.inspector"
+        },
+        {"id": "contact.varga-crossing", "name": "Inspector Ilse Varga · declarations", "sprite": "hull.helix.wasp", "x": -500, "y": 460, "heading": 0.4, "collisionRadius": 18, "talkRadius": 100, "dialogue": "dialogue.varga.quiet-crossing", "species": ["species.human"], "appearsWith": "side.quiet-crossing.lead", "leavesWith": "side.quiet-crossing.done"},
+        {
+          "id": "contact.achterberg-convoy",
+          "name": "Pell Achterberg · convoy inquiry",
+          "sprite": "hull.vela.lantern",
+          "x": 420,
+          "y": 560,
+          "heading": 5.2,
+          "collisionRadius": 20,
+          "talkRadius": 100,
+          "dialogue": "dialogue.achterberg.empty-convoy",
+          "appearsWith": "side.empty-convoy.lead",
+          "leavesWith": "side.empty-convoy.done",
+          "species": ["species.human"]
         }
       ],
       "fixedAsteroids": [],
@@ -3242,6 +3266,22 @@
           "x": 6400,
           "y": 2300,
           "description": "The corridor's far toll pylon, out past the Breakwater. It charges every ship that passes and has never collected once."
+        },
+        {
+          "id": "landmark.crossing.empty-convoy",
+          "name": "Hauler Paid in Full",
+          "kind": "wreck",
+          "sprite": "hull.union.mule",
+          "rotation": 2.2,
+          "x": 700,
+          "y": -1760,
+          "collisionRadius": 30,
+          "description": "A Helix survey supply hauler on autopilot, holds swept clean. Every crate on its manifest is signed for, delivered and gone.",
+          "salvage": {
+            "credits": 0,
+            "cargo": {}
+          },
+          "showWith": "side.empty-convoy.lead"
         }
       ]
     },
@@ -3755,7 +3795,8 @@
             "resource.fuel-cell": {
               "target": 80,
               "stock": 50
-            }
+            },
+            "resource.bell-crate": {"target": 4, "stock": 1}
           },
           "moduleShop": [
             "module.mining.laser-mk2",
@@ -3859,6 +3900,20 @@
           "species": ["species.human"],
           "appearsWith": "kepler.kade",
           "leavesWith": "kade.crown-gone"
+        },
+        {
+          "id": "contact.zekk-two-flags",
+          "name": "Zekk-of-Nine · the third filing",
+          "sprite": "hull.klykk.vow",
+          "x": 500,
+          "y": 780,
+          "heading": 4.9,
+          "collisionRadius": 22,
+          "talkRadius": 110,
+          "dialogue": "dialogue.zekk.two-flags",
+          "appearsWith": "side.two-flags.lead",
+          "leavesWith": "side.two-flags.done",
+          "species": ["species.klykk"]
         }
       ],
       "fixedAsteroids": [],
@@ -4303,6 +4358,34 @@
           "dialogue": "dialogue.rill.lane-beacon",
           "species": ["species.nimbri"],
           "appearsWith": "pale.rill"
+        },
+        {
+          "id": "contact.auntie-ool-cold",
+          "name": "Auntie Ool · winter stock",
+          "sprite": "hull.ool.jellyjar",
+          "x": -1360,
+          "y": 880,
+          "heading": 0.6,
+          "collisionRadius": 30,
+          "talkRadius": 120,
+          "dialogue": "dialogue.auntie-ool.cold-storage",
+          "appearsWith": "side.cold-storage.lead",
+          "leavesWith": "side.cold-storage.done",
+          "species": ["species.ool"]
+        },
+        {
+          "id": "contact.rill-long-tail",
+          "name": "Rill · the song-list",
+          "sprite": "hull.nimbri.rookery",
+          "x": 160,
+          "y": 900,
+          "heading": 5.6,
+          "collisionRadius": 26,
+          "talkRadius": 110,
+          "dialogue": "dialogue.rill.long-tail",
+          "appearsWith": "side.long-tail.lead",
+          "leavesWith": "side.long-tail.done",
+          "species": ["species.nimbri"]
         }
       ],
       "fixedAsteroids": [],
@@ -4875,6 +4958,114 @@
           "x": -6300,
           "y": -3300,
           "description": "A Choir buoy blown out of its route by the tail's weather. It still sings the route, a long way from it."
+        },
+        {
+          "id": "landmark.tail.cold-pod-a",
+          "name": "Winter stock pod",
+          "kind": "wreck",
+          "sprite": "station.lantern-pod",
+          "rotation": 0.8,
+          "x": -4040,
+          "y": -3230,
+          "collisionRadius": 0,
+          "description": "A Choir cargo pod adrift with its tow ring snapped. The label says LAMP CELLS AND TEA. It rattles when the tail gusts.",
+          "salvage": {
+            "credits": 0,
+            "cargo": {
+              "resource.winter-stock": 1
+            }
+          },
+          "rescue": {
+            "item": "resource.winter-stock",
+            "station": "station.pale.procession-watch"
+          },
+          "showWith": "side.cold-storage.out",
+          "hideWith": "side.cold-storage.late"
+        },
+        {
+          "id": "landmark.tail.cold-pod-b",
+          "name": "Winter stock pod",
+          "kind": "wreck",
+          "sprite": "station.lantern-pod",
+          "rotation": 3.9,
+          "x": 3240,
+          "y": -2560,
+          "collisionRadius": 0,
+          "description": "A Choir cargo pod trailing its tow line. Stencilled on the side: WOOL. WINTER. DO NOT STACK ON ICE.",
+          "salvage": {
+            "credits": 0,
+            "cargo": {
+              "resource.winter-stock": 1
+            }
+          },
+          "rescue": {
+            "item": "resource.winter-stock",
+            "station": "station.pale.procession-watch"
+          },
+          "showWith": "side.cold-storage.out",
+          "hideWith": "side.cold-storage.late"
+        },
+        {
+          "id": "landmark.tail.cold-pod-c",
+          "name": "Winter stock pod",
+          "kind": "wreck",
+          "sprite": "station.lantern-pod",
+          "rotation": 2.4,
+          "x": -1760,
+          "y": 2820,
+          "collisionRadius": 0,
+          "description": "A Choir cargo pod, frosted shut. Someone has knitted a cover for its beacon.",
+          "salvage": {
+            "credits": 0,
+            "cargo": {
+              "resource.winter-stock": 1
+            }
+          },
+          "rescue": {
+            "item": "resource.winter-stock",
+            "station": "station.pale.procession-watch"
+          },
+          "showWith": "side.cold-storage.out",
+          "hideWith": "side.cold-storage.late"
+        },
+        {
+          "id": "landmark.tail.fragment-a",
+          "name": "The Cold Bit",
+          "kind": "ruin",
+          "sprite": "asteroid.volatile.large",
+          "rotation": 1.1,
+          "x": -190,
+          "y": 3470,
+          "collisionRadius": 0,
+          "description": "A shelf of volatile ice the size of a hauler, calved off the Procession during verse nine. The Choir sings verse nine slowly. So did the ice.",
+          "salvage": null,
+          "showWith": "side.long-tail.lead"
+        },
+        {
+          "id": "landmark.tail.fragment-b",
+          "name": "Everyone Claps Here",
+          "kind": "ruin",
+          "sprite": "asteroid.volatile.large",
+          "rotation": 4.2,
+          "x": -5950,
+          "y": -3050,
+          "collisionRadius": 0,
+          "description": "A block of ice that broke away during verse fourteen, where the audience claps. It is still turning, as if it heard.",
+          "salvage": null,
+          "showWith": "side.long-tail.lead"
+        },
+        {
+          "id": "landmark.tail.fragment-c",
+          "name": "Key Change",
+          "kind": "ruin",
+          "sprite": "asteroid.volatile.large",
+          "rotation": 2.7,
+          "x": 4680,
+          "y": 2810,
+          "collisionRadius": 0,
+          "description": "A long blade of ice that sheared off on the key change in verse twenty-two. It catches the light a tone higher than the ice around it.",
+          "salvage": null,
+          "showWith": "side.long-tail.lead"
         }
       ]
     },
@@ -5298,6 +5489,10 @@
               "target": 60,
               "stock": 4
             },
+            "resource.relic-specimen": {
+              "target": 12,
+              "stock": 3
+            },
             "resource.bio-gel": {
               "target": 120,
               "stock": 220
@@ -5720,6 +5915,20 @@
           "species": [
             "species.pelagi"
           ]
+        },
+        {
+          "id": "contact.ink-nursery-song",
+          "name": "Ink-in-a-Cup · Accord survey",
+          "sprite": "hull.pelagi.cuttle",
+          "x": -4050,
+          "y": -1420,
+          "heading": 1.6,
+          "collisionRadius": 28,
+          "talkRadius": 120,
+          "dialogue": "dialogue.ink-in-a-cup.nursery-song",
+          "appearsWith": "side.nursery-song.lead",
+          "leavesWith": "side.nursery-song.done",
+          "species": ["species.pelagi"]
         }
       ],
       "fixedAsteroids": [],
@@ -6006,6 +6215,20 @@
           "species": [
             "species.quor"
           ]
+        },
+        {
+          "id": "contact.prism-collector",
+          "name": "Prism-Under-Rain · the causeway cases",
+          "sprite": "hull.quor.bell",
+          "x": -2870,
+          "y": 2520,
+          "heading": 0.8,
+          "collisionRadius": 22,
+          "talkRadius": 120,
+          "dialogue": "dialogue.prism-under-rain.collectors-eye",
+          "appearsWith": "side.collectors-eye.lead",
+          "leavesWith": "side.collectors-eye.done",
+          "species": ["species.quor"]
         }
       ],
       "fixedAsteroids": [],
@@ -6530,6 +6753,60 @@
           "x": 900,
           "y": -3600,
           "description": "A Meridian pylon lying far from the Nave, as if it walked out and lay down. Its seams are dark."
+        },
+        {
+          "id": "landmark.vault.specimen-case-a",
+          "name": "Specimen case",
+          "kind": "ruin",
+          "sprite": "station.archive-cache",
+          "rotation": 0.4,
+          "x": 620,
+          "y": -3350,
+          "collisionRadius": 0,
+          "description": "A Meridian specimen case pried off the causeway, its tuned stone still in the cradle. Scratched on the lid: a price, crossed out, and a lower price.",
+          "salvage": {
+            "credits": 0,
+            "cargo": {
+              "resource.relic-specimen": 1
+            }
+          },
+          "showWith": "side.collectors-eye.lead"
+        },
+        {
+          "id": "landmark.vault.specimen-case-b",
+          "name": "Specimen case",
+          "kind": "ruin",
+          "sprite": "station.archive-cache",
+          "rotation": 2.0,
+          "x": 1200,
+          "y": -3380,
+          "collisionRadius": 0,
+          "description": "A specimen case wedged into the rubble by the hunters' camp. Its stone hums when your scanner touches it.",
+          "salvage": {
+            "credits": 0,
+            "cargo": {
+              "resource.relic-specimen": 1
+            }
+          },
+          "showWith": "side.collectors-eye.lead"
+        },
+        {
+          "id": "landmark.vault.specimen-case-c",
+          "name": "Specimen case",
+          "kind": "ruin",
+          "sprite": "station.archive-cache",
+          "rotation": 3.6,
+          "x": 900,
+          "y": -3900,
+          "collisionRadius": 0,
+          "description": "A specimen case with its lid wired shut and a hunter's tag on it that says MINE, in three different hands.",
+          "salvage": {
+            "credits": 0,
+            "cargo": {
+              "resource.relic-specimen": 1
+            }
+          },
+          "showWith": "side.collectors-eye.lead"
         }
       ]
     },

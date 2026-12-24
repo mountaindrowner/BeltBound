@@ -1,6 +1,8 @@
 {
   "note": "M8-ENDGAME E1a: passive standing discounts unlocked by flags (docs/design/endgame-side-quests-2026-12.md §4.5; format in src/content/load.ts loadSpecialists; rules in src/domain/specialists.ts). Empty until ticket B2 fills it.",
   "specialists": [
+    {"id": "specialist.last-shift-foreman", "name": "Agnes Tull, mining foreman", "unlockedBy": "side.last-shift.done", "effects": [{"kind": "fleetMining", "permille": 1150, "hullClass": null}], "description": "Retired for most of an afternoon. Your fleet's mining orders bring 15% more, and every captain hears how."},
+    {"id": "specialist.registry-tow-desk", "name": "Freeport registry tow desk", "unlockedBy": "side.name-on-hull.done", "effects": [{"kind": "towFee", "permille": 500, "hullClass": null}], "description": "Sorrel Vane keeps your name in the column for captains who return ships. Compact tow fees are half price."},
     {
       "id": "specialist.vigil-yard-crew",
       "name": "Vess's yard crew",
@@ -23,5 +25,6 @@
         }
       ],
       "description": "Vess Nine's heavy-recovery crew. Heavy hulls tow for half the fee and restore with 25% fewer parts, in 25% less time."
-    }]
+    }
+  ]
 }

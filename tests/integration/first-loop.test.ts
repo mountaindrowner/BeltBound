@@ -43,10 +43,13 @@ describe('content', () => {
     // bio-gel, adaptive plates, relic cores, research samples and the Farwatch probe (quest cargo).
     // M6-FAUNA-MIMIC: lure ore, from a glintback's gut. Red Meridian (M8-WORLD-RED): tungsten ore, armour tiles, capital
     // sections and the Lantern Row lifepod (quest cargo). M8-WORLD-TERMINUS: exotic matter and the phase matrix.
-    expect(content.resources.size).toBe(32 + 4 + 2);
+    // M8-SIDE-EARLY-1: Agnes Tull's lifepod and the Quor bell crates (quest cargo). M8-ENDGAME C2: the Choir's winter
+    // stock (quest cargo) and relic specimens.
+    expect(content.resources.size).toBe(32 + 4 + 2 + 2 + 2);
     // M4-13: 18 standard modules, and three editions each of the six guns, the shield booster and the armour tile.
-    // M7-SIGILS-01: the four sigils load as modules. M8-WORLD-TERMINUS: the exotic cutter.
-    expect(content.modules.size).toBe(18 + 8 * 3 + 4 + 1);
+    // M7-SIGILS-01: the four sigils load as modules. M8-WORLD-TERMINUS: the exotic cutter. M8-SIDE-EARLY-1: three side
+    // quest rewards (Cargo rack Mk II, Foundry beam, Quiet drive). M8-ENDGAME C2: the Collector's eye.
+    expect(content.modules.size).toBe(18 + 8 * 3 + 4 + 1 + 3 + 1);
     // M7-STATION-PILOT: Dock Nine rebuilt as a port lifted the few generated rocks in its approaches out of the field.
     expect(s.asteroids.length + liftedRocks(content, sector.id).length).toBe(sector.fixedAsteroids.length + sector.field.count + sector.field.clusters.reduce((n, c) => n + c.count, 0));
     expect(liftedRocks(content, sector.id).length).toBeLessThanOrEqual(8);

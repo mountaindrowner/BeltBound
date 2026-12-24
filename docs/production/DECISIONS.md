@@ -2346,3 +2346,125 @@ Ticket U1 M8-ENDGAME-UI-JOURNAL of `docs/design/endgame-side-quests-2026-12.md` 
 - `tests/unit/charter-views.test.ts` 17/17; typecheck, lint, `validate:content` clean.
 - `node tools/qa/m8-endgame-ui-journal-capture.ts` (its own Vite dev server, headless Chromium, 844x390 touch at 3x and 1280x720): all 52 checks pass, no page errors; 28 pictures looked at. The phone's exhibition first cut long livery names ("Founder's col…"); it now wraps.
 - `npm run check`: validate:repo, typecheck, lint, validate:content and art:compile pass. The whole test run (`npx vitest run`, machine load average about 22 to 26 on 4 cores from other sessions) gave 178 of 210 files passing and 59 tests failing, all on `TestTimeoutError` (none an assertion). Each of the 32 failed files was then run alone and passes in full (583 tests). `npm run build` passes (the usual large-chunk warning).
+
+## 2026-12-24 — M8-ENDGAME C1 (M8-SIDE-EARLY-1): the six early side quests, as built (agent's choices, owner may overrule)
+
+Ticket C1 of `docs/design/endgame-side-quests-2026-12.md` (§3.1 to §3.6, wave C). Branch `m8-side-early-1` from the
+session branch (593addf). Words verbatim from `narrative/passes/2026-12-24-side-quests-1-words.md` (W2a; copied into
+the dialogue files by a one-off parser, so no line was retyped), with its plan changes: 24 copper wire for Debt of Steel,
+A Quiet Crossing delivered at Crown Watch, the seven new dialogue flags, Ivo's thanks when 2.5 completes, `hull.union.mule`.
+
+**Placement** (every new contact and the lifepod where no generated rock lies within the placer's own reach of it, so
+no rock moved; `tests/integration/side-quests-early-1.test.ts` checks each sector)
+- Givers beside their speaker's usual desk: Mara's last-shift desk (309, 290) and Brrk's fortunes desk (-369, 190) at
+  Dock Nine; Tikk's beam bench (300, 359) and Mutual debts desk (519, 140) at the Foundry Exchange; Sorrel's registry
+  (-479, 200) and Vess's consignments (540, 90) at the Freeport; Varga's declarations desk (-500, 460) by Crossing Customs.
+- Agnes Tull's lifepod at (2400, 1720) in the Shale Belt (`showWith` the lead). The words' directions were checked:
+  the Shale Gate is on Dock Nine's east side; Impound Row is north-west of the Freeport; the Odd Socks lie in the
+  north of the Armada; Crown Watch is through the Ore Crown Gate, north-east of Crossing Customs; the north vent is
+  `hazard.ember.vent-2`, the great vent `hazard.ember.vent-4`.
+- Tiny Fortune's survey nodes at (-3000, -700), (-1500, -1300), (100, -500), radius 200, leading east to the cluster
+  at (1400, 600) in the Shale Belt, the spot with the most ferrite ore in the belt (19 ferrite rocks within 450).
+- A Better Beam: the cool test is a 100-radius ring at (1300, -1700), whose nearest point is 200 from the north vent's
+  centre (heat radius 160), in the Ember Ring; the hot test a 240 ring at the great vent's centre (heat 320).
+
+**Rules and records**
+- Stage effects: `side.better-beam.tested` on the `hot` stage, `side.debt-of-steel.sourced` on the `source` stage;
+  completion sets `side.<key>.done` in each mission's rewards; route flags `side.<key>.by-<route>`.
+- Objective ids in A Better Beam are `cool-vent`, `cool-mine`, `hot-vent`, `hot-mine` (the loader wants ids unique in
+  a mission; the words' table keyed them by stage). The beam heads are fiction (the words: they "only count"), so any
+  mining laser does the test.
+- Debt of Steel's make route is `produce resource.copper-wire 24` at any claim (the refinery's 3 ore to 3 wire recipe,
+  "one copper ore a spool"); its reward's refinery is a build grant at the first claim (`grantBuilding`, built free
+  from the claim's menu), Ivo's thanks a transmission in the rewards.
+- Copper wire is now listed at Dock Nine (target 80, stock 80) and the Foundry Exchange (target 80, stock 60), and bell
+  crates at Crown Watch (target 4, stock 1: the Kepler market test wants every listing there buyable, so the survey
+  crew keeps one spare). No round trip pays: 24 wire bought at Dock Nine cost 760 Cr and sell at the exchange for 567.
+  Bell crates are worth a credit or two at Crown Watch, so buying the spare, or the four back after the delivery, does
+  nothing (the delivery stage opens only once the crossing is done, with Vess's four aboard). Old saves gain the
+  listings on load.
+- A Name on the Hull's buy route: the `giveHull` (the Mule at the Freeport, price 0, condition 350) rides on Sorrel's
+  two `buy` choices beside their `pay 9000` (dialogue-only effects), and the route's objective is the flag at her desk.
+- A Quiet Crossing: the run is armed by the offer stage's effects and stood down by the legal route's (`evasion stop`).
+  The run starts in a ring at (-3400, 2600), east of the Drift Lane mouth and about 480 off the straight line from the
+  gate to Crossing Customs (and to Varga's desk), so a captain going to Varga does not set it off; waypoints Short Weight's shadow (-1700, 2150),
+  Mid corridor (2900, -80), Crown approach (4500, -1760) and the Ore Crown Gate (4900, -2580). The words suggested
+  "Drift Lane mouth" and "Pylon gap": the mouth is where the start ring sits (a start has no name in the run format),
+  and no pylon lies on the route (the toll pylon is far to the north-west, the east pylon far to the south-east), so that name is not
+  used; "Mid corridor" and "Crown approach" are the manifest run's shipped names.
+- Its interceptors are four `enemy.helix.crossing-corvette` (at 10, 30, 50 and 65 s): the loader lets a set piece send
+  only ordinary raiders, not patrols, so this is a copy of the Helix patrol corvette without its patrol papers, with
+  the same name and description (no new words). A kill lowers Helix standing as any Helix kill does.
+- After a smuggle, Varga's desk opens at her idle line (a new entry `side.quiet-crossing.by-quiet → idle`), so she
+  offers no duty on crates already through; the contact still leaves with `side.quiet-crossing.done` (one `leavesWith`).
+- Modules (plan §5.2; rewards only, no shop sells them): Cargo rack Mk II, utility, power 0, 1,100 Cr, +32 hold, speed
+  -5% (the rack: +20, -5%); Foundry beam, mining, power 16, 1,500 Cr, rate 2,800, heat 4 a second (the Mk II: 3,000,
+  7); Quiet drive, utility, power 6, 1,600 Cr, speed +6%, cooling 4.
+- Specialists (W2a's names): Agnes Tull, mining foreman (`fleetMining` 1150, on `side.last-shift.done`); Freeport
+  registry tow desk (`towFee` 500, on `side.name-on-hull.done`). Livery `livery.registry` "Odd Pair" on
+  `side.name-on-hull.done`, swaps industrial ochre to coolant teal and hazard red to Quor violet: a placeholder for
+  A1, who owns the colour mapping. Appended as one block in each shared file.
+- Two new protected goods, `resource.miner-pod` (the rescue item) and `resource.bell-crate`, with hand-typed 16 px
+  icons (`art/recipes/icons/res-miner-pod-16.json`, `res-bell-crate-16.json`; candidate) and no painted item, like the
+  Lantern Row lifepod.
+
+**Tests outside the new file (each kept to its purpose; none loosened)**
+- Chapters 2 to 6 ended by asserting the active missions are exactly the next chapter's: side leads are active from
+  chapter 1 now, so they leave out the side jobs still standing as Leads, offered and not taken (`activeMain` in
+  `tests/integration/helpers.ts`, by the domain's `onLead`; chapter 6's own side mission 6.4 still counts).
+- E1a's three "nothing shipped uses it yet" guards now state what shipped content must be: every lead opens a side job
+  whose start effects set its `side.<key>.lead`; a landmark is hidden only until such a lead flag and never hidden
+  after; every specialist and livery unlock is a flag a mission sets (`missionFlags` in `tests/unit/endgame-helpers.ts`).
+  No shipped stage is pacifist yet, as before.
+- Counts and lists that each content ticket updates: resources (+2, `first-loop`), the flown hostiles
+  (`hostile-flight`), Dock Nine's ambience (+1, `cinder-life`, `world-05-life`), the Freeport's notices (+1), the
+  ambience order (`world-08-life`, the two notices after chapter 8's block).
+- The v29 save test (`sim.test.ts`) checks the three new listings join at their listed stock, as it does for the other
+  added markets.
+- `tests/unit/illustrations.test.ts`: the two quest goods named as showing their plain icon.
+- `tests/integration/helpers.ts` `withoutNewListings`: the three listings left out of old-save comparisons at their
+  own stations only; `tests/unit/save-migration-v39.test.ts` also compares remembered prices that way (the v38 save is
+  docked at Dock Nine, so the new wire listing joins what the player remembers there, by design of `withNewContent`).
+
+**Voices**
+- 89 clips, one per page, each speaker in their cast voice with local Kokoro (no paid or online service, no new
+  speaker); longest 22.78 s. Whisper base.en heard all 89: six first takes over about 30% or looping were re-seeded
+  (`reseed` in `audio/voice/cast.json`: Brrk's `again`, Sorrel's `reading` and `filed`, Tikk's `bring`, `verdict` and
+  `owe`), seeds 3 to 7 tried and the clearest kept. Final raw mean 12.5%, median 12.5% (numbers matched 10.8% / 9.7%),
+  none over 30%. Provenance and every clip's figures: `audio/provenance/voice.m5-voice-03.md`.
+
+**Not done here**
+- The livery's colours are A1's to finish; the icons are hand-typed candidates A1 may replace.
+- Nobody has played the quests through in the browser or listened to the clips; the capture is staged by commands.
+## 2026-12-24 — M8-ENDGAME C2: side quests 4.4 to 6.6 wired, as built (agent's choices, owner may overrule)
+
+Ticket C2 of `docs/design/endgame-side-quests-2026-12.md` (§3.7 to §3.12). Branch `m8-side-early-2` from the session
+branch (593addf). Words verbatim from `narrative/passes/2026-12-24-side-quests-2-words.md` (W2b), its ids adopted.
+
+| Topic | Choice | Why |
+|---|---|---|
+| 4.4 unlock | kept `mission.ch4.supply-line` as planned; the ledger route stays permit-gated and the words say so | the honest handling the words already carry; no cleaner in-scope fix (moving 4.4 after 4.3 is a plan change) |
+| 4.4 ledger objective | a required purchase: `buy resource.alloy-plates 10` at `station.kepler.helix-gate`, then the stamp at Pell | the objective text names Helix Gate, the plan calls it "a test purchase that names the seller", and only a Gate lot carries the Gate stamp; a carry objective would have counted Crown Watch's unrestricted plates and undone the permit line |
+| 4.4 cost of that | plates already aboard must be topped up with a Gate purchase; showing Crown Watch plates first sets `traced` (and lets Pell's report page play) before the purchase; the route then completes the moment ten are bought at the Gate | harmless (no reward early, the HUD keeps asking for the purchase); tested |
+| 4.4 the buyers | `encounter.empty-convoy-buyers` is one existing `enemy.scavenger.gnat` at (-3250, -2300), radius 450, behind the Toll Scree from Customs | fast enough for a chase, no new enemy, art or list change |
+| 4.4 repeat safety | the chase node pays once and `armEncounter` ignores an armed or resolved encounter; the ledger route stands the encounter down | asking Pell again (`chase-wait` → `again` → `go`) arms nothing; tested |
+| 5.4 clock | `expedition.pale.cold-storage` (Winter Stock): Tail Field only, launched at Procession Watch, manifest 3 free hold; events at 1 s (`side.cold-storage.out`, text "Bring in the winter stock", the stage's own words), 480 s (`side.cold-storage.warned`), 600 s (`side.cold-storage.late`) | the loader requires at least one effect per event, so the 480 s warning the words propose as text-only sets a harmless flag |
+| 5.4 pods | `showWith side.cold-storage.out` (not `.lead`), `hideWith side.cold-storage.late` | stricter than the ticket's `side.<key>.lead`: the pods cannot be fetched before the clock runs, which would empty the race |
+| 5.4 haul | the expedition's haul is the three pods: a rescue handed over at a haul station now counts as delivered (`noteExpeditionEvents`, one unit at its reference value) and the loader accepts a rescue item as a haul good where it is handed over; the HUD line and the Expedition tab say "brought in" for a haul of rescues | the third pod handed over stops the clock by itself; without it the HUD would have counted sales that can never happen |
+| 5.4 late | never fails: late = the turn flag, then Auntie's late page (`debrief`); 3,000 Cr; a pod still aboard is handed over at the next dock and pays nothing more | as the plan; tested |
+| 5.4 edge | three pods aboard before the turn but docked after it still pay in time | the in-time route only needs the three rescues |
+| 6.5 spore ray | its own nest `nest.nacre.nursery-ray` at the grazing floor's centre (one ray) | the loader caps a nest at six creatures and the grazing floor already has six; a separate nest keeps the crawlers and the school's slots as they were |
+| 6.5 reef | `reach` at (-910, 1650), radius 300, the Reef Wall's north face | "where the rays spawn"; open water there |
+| 6.5 pacifist | `forbid: kills`; the stage's sector is the Nursery (from the reach); a reset says "A kill in the Nursery: count restarts" (the words' toast) as a missions toast in `event-news.ts`, worded from the stage's sector | E1a left StageReset unworded; the per-visit scan rule means a reset player reads the school again on a fresh visit |
+| 6.6 | `resource.relic-specimen` (900 Cr reference) sold at Farwatch Lab (target 12, stock 3: about 1,530 Cr a stone, the premium); three cases (`station.archive-cache`) by the toppled pylon, one each | the plan's two ways |
+| 6.6 reward | `module.utility.relic-scanner` "Collector's eye": utility, unique, power 8, `scanRange` 1200; the passive scanner now charts **ruins** out to the fitted scan range when it is over 600 (`world-step.ts`) | the description promises ruins "far beyond a survey scanner's reach"; `scanRange` alone only reads rocks |
+| Givers | six new contacts, each near the same speaker's own contact (or by Customs for Pell), apart by more than both talk radii; appear with `side.<key>.lead`, leave with `side.<key>.done` | plan §9; two of one character are briefly on the map in four sectors, as the plan's table makes them |
+| Leads on old saves | tested on v37 (chapter 6 closed: all six) and v38; the v17 and v18 fixtures, named for chapters 4 and 5, hold no completed campaign mission (their names predate the campaign), so they show none | no chapter 4 or 5 save exists to test per chapter |
+| Rock checks | every new contact and landmark clears every generated rock by the generator's own margin; per-sector tests compare the six sectors' rocks with and without C2's places | `tests/integration/side-quests-early-2.test.ts` |
+| Shared lists | one block appended at the end of `missions.json`, `resources.json`, `modules.json`, `expeditions.json` (expeditions list), `fauna.json` (nests), `audio/voice/clean/index.json`; sector objects edited: Narrow Crossing, Ore Crown, Comet Approach, Tail Field, Nursery, Silent Vault, and Farwatch's market (one line) | plan §10 |
+| Not added | no specialists, cosmetics, ambience or enemies | none named for these quests |
+| New UI words (not in W2b) | the HUD expedition line "Winter Stock: 0/3 brought in" and the Expedition tab's "Brought in x/y" and "Handed over from your hold when you dock at Procession Watch." for a haul of rescues | the existing "units or Cr" wording would have promised sales; owner may reword |
+| Voices | 82 clips with local Kokoro in the cast voices (no new speaker); Whisper base.en; the ten clips over about 30% re-rendered on seeds 3 to 7 and the best take kept (nine moved; `reseed` in `audio/voice/cast.json`); three stay near or over 30% on every take (Prism's three-word `whole`, Prism's `waiting`, Auntie's `offer`), the recogniser on names and Auntie's pitch wander | as M8-POLISH-01; the words were not changed to suit the recogniser |
+| Pinned tests updated, not weakened | `tests/unit/stage-rules.test.ts`'s two "nothing shipped uses it" pins now state what ships (a lead only opens a side job at stage 0; a pacifist stage is never a lead or primary; landmark visibility only on `side.*` flags); `withoutNewListings` in `tests/integration/helpers.ts` adds Farwatch's relic specimens (an old save fills the new listing on load); resource and module counts, the awaiting-art list and the nest list gain C2's entries | each pin still fails on anything outside what C2 ships |
+| Merging into the session branch | a trial merge with the session branch at 86617de (E1b, A1, U1, U2), not kept: text conflicts only in `src/content/bundled.ts` (add `...SIDE_QUESTS_EARLY_2` after `...CHAPTER_EIGHT` in U1's line), `src/application/event-news.ts` (keep `StageReset: 'missions'` and U1's mastery line) and the four docs; then two of U1's pins in `tests/unit/charter-views.test.ts` need C2's leads: shipped content now offers leads (`offered` true, none started on the decoded save) and the test content lists 13 leads, codes 1.4, 1.5, 3.4, 4.4, 4.5, 5.4, 5.5, 6.5, 6.6, 7.4, 7.5, 8.4, 8.5. With those, the merged check passed but for four load timeouts that pass alone (magitech-r2, hangar, chapter 4's trade dock, ship-life) | the merge is the lead's; E1b's electives emit `StageReset` with an elective id, which the toast ignores (it only words missions) |
+| Capture | `tools/qa/m8-side-early-2-capture.ts`, ten shots a view from the v37 save driven by commands; the Nursery shot is taken from 240 (inside the ray's guard) so the small ray is in frame, and shows it roused | a shot from the 650 the reads need cannot frame it |
