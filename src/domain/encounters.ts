@@ -148,6 +148,27 @@ export function standDown(state: GameState, id: string, events: GameEvent[], out
   return resolveEncounter(s, id, outcome, events);
 }
 
+/**
+ * Take an armed encounter off the board with no outcome (M8-ENDGAME E1b: an elective's leftovers at a new run or its
+ * end): its record goes, and a ship of it already engaged leaves with its escorts. No flag is set.
+ */
+export function withdrawEncounter(state: GameState, id: string, events: GameEvent[]): GameState {
+  let s = state;
+  const enemy = s.encounter.enemy;
+  if (enemy !== null && enemy.encounter === id) {
+    events.push({ type: 'EnemyLeft', enemy: enemy.id, reason: 'broke-off' });
+    const escorts = s.encounter.wing.filter((e) => e.group === `escort:${enemy.id}`);
+    for (const e of escorts) events.push({ type: 'EnemyLeft', enemy: e.id, reason: 'broke-off' });
+    s = { ...s, boarding: null, combat: { ...s.combat, firing: false }, encounter: { ...s.encounter, enemy: null, wing: s.encounter.wing.filter((e) => e.group !== `escort:${enemy.id}`) } };
+    if (s.target === enemy.id || escorts.some((e) => e.id === s.target)) {
+      s = { ...s, target: null };
+      events.push({ type: 'TargetChanged', target: null });
+    }
+  }
+  if (!s.encounter.scripted.some((e) => e.id === id)) return s;
+  return { ...s, encounter: { ...s.encounter, scripted: s.encounter.scripted.filter((e) => e.id !== id) } };
+}
+
 // ---------- Prizes: hulls that join the fleet ----------
 
 /** Park a hull you now own at a station's hangar (capture, surrender, a towed wreck, a reward). The caller checks the berth. */

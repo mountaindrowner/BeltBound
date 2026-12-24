@@ -2,6 +2,37 @@
 
 **Phase:** M4 well under way: chapters 1–5 of the campaign and six systems (Anchor, Cinder, the Drift, Kepler, Pale, Nacre) are built, with chapter 6's mechanics (fauna, the Glassmother, the Silent Vault) ready for its missions, with several claims, chapter 4's set pieces and combat depth (damage types, shields, armour, heat, subsystems, missiles, a 42-module catalogue) (M4-01, M4-02, M4-06…M4-09, M4-13); chapters 1–3 are played by touch in the e2e (M4-05, M4-10). M5 presentation done (title and story intro, PixelLab portraits for every speaker and the title key art, PixelLab music and sound effects with the synthesis as fallback, PIP's coached tutorial, living planets). M3 complete in engineering; quality passes under way (sound, game feel and a balance harness done; balance tuning awaits an owner decision). Every M3 engineering item on the masterplan list is built (two systems, salvage, boarding and capture, contracts, faction standing, active scanning, fleet orders, the language prototype). The M3 gate (masterplan: capture and recover, multiple career paths, saves at boundaries, two systems tested) needs human play, which has not happened. **All M2 engineering tickets are done**; the M2 gate (a 1–2 hour slice played by real people on real devices) is **not passed** because **no human has played any build**. The M0/M1 gates that need people and devices also remain open.
 
+## 2026-12-24 — M8-ENDGAME E1b: the elective runtime (candidate, code only)
+
+Owner, via the lead: "Yeah, let's go to the next portion that you think." Ticket E1b of
+`docs/design/endgame-side-quests-2026-12.md` (§4.3, §9, §10, wave A2). Branch `m8-endgame-electives` from the session
+branch (6b3f686); not merged, not pushed. Code and an empty-but-valid `content/electives.json` only: no shipped
+elective exists until B2, so nothing a player sees changes. Choices and every file touched outside the ticket's list:
+DECISIONS 2026-12-24 (M8-ENDGAME E1b); U2's commands and selectors and B2's schema in the plan's §9 "as built (E1b)".
+
+- **What is real:** `src/domain/electives.ts`. `StartElective` (tier 1-5, option, conditions; docked at its board or
+  Dock Nine) resets only the elective's own pieces and flags and arms it; `AbandonElective` ends it anywhere; a tow ends
+  it as defeated; the last stage pays the tier's credits × pay permille × kept condition bonuses × first clear (once
+  per tier) × the ending's share, plus goods. Stages are judged by the mission machinery (split out of `missions.ts`
+  into `countStage`, `judgeStage`, `completeStage`) against the run's own progress, with haul targets × the tier.
+  Tier scaling touches only the run's own hostiles (its encounters and their escorts, its convoy ambushes, defence
+  waves, run interceptors, and raids in its sectors): tougher hulls, harder hits, extra escorts and raiders.
+  Conditions: fixed loadout (`fit-locked`), escort-only (`guns-locked`, its wing joins in its sectors), pacifist and
+  low-cost (break once, drop the bonus), max threat (tier 5). The loader refuses an elective that could touch the
+  story (a story piece, a flag outside its namespace, a paying effect, an unlisted piece).
+- **Verified:** `tsc`, `eslint .`, `validate:repo`, `validate:content` and `npm run build` pass. New tests
+  `tests/unit/electives.test.ts` (29) and `electives-content.test.ts` (7) pass: start, abandon, defeat and complete on
+  test electives of each kind (battle, haul, convoy, defence, run), scaling only on the run's hostiles (a story
+  encounter in the same sector unscaled; a tier 5 hostile takes less from the same fire), each condition kept and
+  broken, the reset keeping every story flag of the finale fixture, first clear once per tier, replayed ids, a save
+  mid-run round-trip and resume, the same seed and commands giving the same state, no change with no run, the quote
+  equal to the pay. `npm run check` ran on a machine at load 20-28 on 4 cores (other sessions): 44 of 2,674 tests
+  failed, 42 by timeout and 2 because the run read files mid-edit (both pass now). Every failing file was rerun alone:
+  all pass except one timeout each in `hangar`, `ship-life`, `magitech-r2` and `chapter2` (timeouts only; `hangar`'s
+  test passes alone by name and runs as fast as on the base commit, 3.4-3.6 s against 3.1-3.5 s, measured side by side).
+- **Not verified:** nothing is played or seen: there is no board or run HUD until U2 and no elective until B2; the
+  tier numbers are the plan's drafts, not balanced against the harness's recommended fits.
+
 ## 2026-12-24 — M8-SIDE-WORDS-1 (W2a): the words for six side quests, Anchor to the Drift (candidate, not wired)
 
 Owner, via the lead: "Yeah, let's go to the next portion that you think." Ticket W2a of

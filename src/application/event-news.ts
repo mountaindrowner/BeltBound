@@ -579,7 +579,9 @@ export class EventNews {
     const missionDone = events.find((e) => e.type === 'MissionCompleted');
     const call = events.find((e) => e.type === 'TransmissionQueued');
     // A required objective is the news when one finishes with an optional one (the vault opening, not its sentries).
-    const objectiveDef = (e: GameEvent) => (e.type === 'ObjectiveCompleted' ? content.missions.get(e.mission)?.stages.flatMap((x) => x.objectives).find((x) => x.id === e.objective) : undefined);
+    // An elective's objectives say the mission event with the elective's id (M8-ENDGAME E1b).
+    const stagesOf = (id: string) => content.missions.get(id)?.stages ?? content.electives.get(id)?.stages ?? [];
+    const objectiveDef = (e: GameEvent) => (e.type === 'ObjectiveCompleted' ? stagesOf(e.mission).flatMap((x) => x.objectives).find((x) => x.id === e.objective) : undefined);
     const finished = [...events].reverse().filter((e) => e.type === 'ObjectiveCompleted');
     const objective = finished.find((e) => objectiveDef(e)?.optional === false) ?? finished[0];
     if (missionDone && missionDone.type === 'MissionCompleted') {
@@ -589,7 +591,7 @@ export class EventNews {
     } else if (call && call.type === 'TransmissionQueued') {
       say(call, `Incoming transmission: ${speakerOf(call.dialogue)}. Tap COMMS.`, 3500, `Call from ${speakerOf(call.dialogue)}`, 'talk');
     } else if (objective && objective.type === 'ObjectiveCompleted') {
-      const o = content.missions.get(objective.mission)!.stages.flatMap((x) => x.objectives).find((x) => x.id === objective.objective);
+      const o = stagesOf(objective.mission).flatMap((x) => x.objectives).find((x) => x.id === objective.objective);
       if (o) say(objective, `Done: ${o.text}`, 2200, `Done · ${o.short ?? 'objective'}`, 'objective');
     }
     // Clue M3 (M7-WORLD-04): after Sorrel's call is announced, once a save (the stage completes once on any route).

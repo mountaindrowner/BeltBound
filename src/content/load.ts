@@ -15,7 +15,7 @@ import { berthProblems } from '../domain/docking.ts';
 import { insideNet } from '../domain/edge.ts';
 import { stageSectors } from '../domain/missions.ts';
 import { ASTEROID_KINDS } from '../domain/sector.ts';
-import { COACH_TARGETS, LESSON_CONDITIONS, MAX_CLAIM_SLOTS, type BandDef, type CosmeticsDef, type FaunaDef, type MasteryDef, type MasteryParamsDef, type ModulePlanDef, type SpecialistDef, type ExpeditionDef, type WingDef, type HullBillDef, type HullClass, type HullPlanDef, type ShipyardDef, type CombatRulesDef, type TypeTable, type BuildingDef, type Content, type Effect, type LessonDef, type MissionDef, type PortraitDef, type SupplyDef, type ContractTemplateDef, type FactionDef, type FleetDef, type FluencyRank, type LanguageDef, type UtteranceDef, type DroneDef, type EnemyDef, type ConvoyDef, type DefenceDef, type RunDef, type ScenariosDef, type SystemDef, type DialogueDef, type HullDef, type ModuleDef, type RecipeDef, type ResourceDef, type SectorDef, type SpeciesDef, type StationDef, type TutorialStepDef, type WeaponDef } from '../domain/content-types.ts';
+import { COACH_TARGETS, LESSON_CONDITIONS, MAX_CLAIM_SLOTS, type BandDef, type CosmeticsDef, type ElectiveDef, type ElectiveRulesDef, type FaunaDef, type MasteryDef, type MasteryParamsDef, type ModulePlanDef, type SpecialistDef, type ExpeditionDef, type WingDef, type HullBillDef, type HullClass, type HullPlanDef, type ShipyardDef, type CombatRulesDef, type TypeTable, type BuildingDef, type Content, type Effect, type LessonDef, type MissionDef, type PortraitDef, type SupplyDef, type ContractTemplateDef, type FactionDef, type FleetDef, type FluencyRank, type LanguageDef, type UtteranceDef, type DroneDef, type EnemyDef, type ConvoyDef, type DefenceDef, type RunDef, type ScenariosDef, type SystemDef, type DialogueDef, type HullDef, type ModuleDef, type RecipeDef, type ResourceDef, type SectorDef, type SpeciesDef, type StationDef, type TutorialStepDef, type WeaponDef } from '../domain/content-types.ts';
 
 /**
  * Parse and cross-check raw content JSON. Used at boot, by tests and by
@@ -561,6 +561,9 @@ const objectiveSchema = z.discriminatedUnion('kind', [
   z.strictObject({ ...objectiveBase, kind: z.literal('sentries'), vault: id('vault'), count: z.number().int().min(1).max(8) }),
 ]);
 const routeSchema = z.strictObject({ id: z.string().regex(/^[a-z0-9-]+$/), text: z.string().min(1).max(90), short: hudShort(ROUTE_SHORT_MAX), effects: z.array(effectSchema).default([]) });
+// `lead` and `forbid` (M8-ENDGAME E1a): a side job's offer stage, and a pacifist stage (rules in missionRuleProblems).
+// Electives (M8-ENDGAME E1b) use the same stage schema.
+const stageSchema = z.strictObject({ id: z.string().regex(/^[a-z0-9-]+$/), text: z.string().min(1).max(120), objectives: z.array(objectiveSchema).min(1).max(8), routes: z.array(routeSchema).max(4).default([]), effects: z.array(effectSchema).default([]), lead: z.boolean().default(false), forbid: z.literal('kills').nullable().default(null) });
 const missionSchema = z.strictObject({
   id: id('mission'),
   chapter: z.number().int().min(1).max(8),
@@ -573,8 +576,7 @@ const missionSchema = z.strictObject({
   requires: z.strictObject({ missions: z.array(id('mission')).default([]), flags: z.array(flagKey).default([]) }),
   minutes: z.tuple([z.number().int().min(1), z.number().int().min(1)]).refine(([a, b]) => a <= b, 'minutes must be [min, max]'),
   startEffects: z.array(effectSchema).default([]),
-  // `lead` and `forbid` (M8-ENDGAME E1a): a side job's offer stage, and a pacifist stage (rules in missionRuleProblems).
-  stages: z.array(z.strictObject({ id: z.string().regex(/^[a-z0-9-]+$/), text: z.string().min(1).max(120), objectives: z.array(objectiveSchema).min(1).max(8), routes: z.array(routeSchema).max(4).default([]), effects: z.array(effectSchema).default([]), lead: z.boolean().default(false), forbid: z.literal('kills').nullable().default(null) })).min(1).max(12),
+  stages: z.array(stageSchema).min(1).max(12),
   rewards: z.array(effectSchema),
   rewardText: z.string().min(1).max(160),
 });
@@ -741,6 +743,8 @@ export interface RawContent {
   readonly specialists?: unknown;
   /** content/cosmetics.json: liveries, titles, decals and monuments (M8-ENDGAME E1a; absent = none). */
   readonly cosmetics?: unknown;
+  /** content/electives.json: the elective events, their tier table and condition bonuses (M8-ENDGAME E1b; absent = none, draft tiers). */
+  readonly electives?: unknown;
 }
 
 /** People, creatures and growths (masterplan v1.1 §3 and §10): `sentient` is the flag; `form` must agree with it. */
@@ -961,6 +965,8 @@ export function loadContent(raw: RawContent): Content {
   const tutorialSteps: TutorialStepDef[] = tutorialRaw.steps;
   const lessons: LessonDef[] = tutorialRaw.lessons;
   const missions = index<MissionDef>('mission', z.strictObject({ missions: z.array(missionSchema) }).parse(raw.missions).missions, errors);
+  // Electives (M8-ENDGAME E1b): parsed here so their stages and effects go through the same checks as missions' below.
+  const electivesLoaded = parseElectives(raw.electives, errors);
   const supplies = index<SupplyDef>('supply', z.strictObject({ supplies: z.array(supplySchema) }).parse(raw.supplies).supplies, errors);
   const newGame = newGameSchema.parse(raw.newGame);
   const portraits = new Map<string, PortraitDef>();
@@ -1370,7 +1376,8 @@ export function loadContent(raw: RawContent): Content {
     }
   }
   const encounterObjectives: { where: string; id: string; outcome: string }[] = [];
-  for (const m of missions.values()) {
+  // An elective's stages and effects are checked as a mission's (its start and option effects as start effects).
+  for (const m of [...missions.values(), ...[...electivesLoaded.electives.values()].map(electiveAsMission)]) {
     checkEffects(`${m.id} start`, m.startEffects);
     checkEffects(`${m.id} rewards`, m.rewards);
     dialogueOnly(`${m.id} start`, m.startEffects);
@@ -1547,8 +1554,11 @@ export function loadContent(raw: RawContent): Content {
   const mastery = loadMastery(raw.mastery, sectors, fauna, errors);
   const specialists = loadSpecialists(raw.specialists, errors);
   const cosmetics = loadCosmetics(raw.cosmetics, errors);
+  for (const [i, t] of electivesLoaded.rules.tiers.entries()) for (const r of Object.keys(t.goods)) if (!resources.has(r)) errors.push(`electives: tier ${i + 1} pays unknown ${r}`);
+  if (electivesLoaded.rules.tiers.some((t, i) => i > 0 && t.credits < electivesLoaded.rules.tiers[i - 1]!.credits)) errors.push('electives: tier credits must not fall as the tier rises');
+  errors.push(...electiveProblems(electivesLoaded.electives, { missions, dialogues, expeditions, sectors, scenarios, vaults, wings, enemies, mastery }));
   if (errors.length > 0) throw new Error(`content validation failed:\n  ${errors.join('\n  ')}`);
-  return { resources, modules, hulls, sectors, dialogues, buildings, recipes, drones, enemies, contractTemplates, factions, fleet, languages, utterances, fluency, systems, systemLinks: systemsRaw.links, tutorialSteps, lessons, missions, supplies, newGame, portraits, scenarios, combat, bands, expeditions, wings, shipyard, species, fauna, vaults, monitors, pilot, randomEncounters, illustrations, sigils, ambience, mastery, specialists, cosmetics };
+  return { resources, modules, hulls, sectors, dialogues, buildings, recipes, drones, enemies, contractTemplates, factions, fleet, languages, utterances, fluency, systems, systemLinks: systemsRaw.links, tutorialSteps, lessons, missions, supplies, newGame, portraits, scenarios, combat, bands, expeditions, wings, shipyard, species, fauna, vaults, monitors, pilot, randomEncounters, illustrations, sigils, ambience, mastery, specialists, cosmetics, electives: electivesLoaded.electives, electiveRules: electivesLoaded.rules };
 }
 
 const shipyardSchema = z.strictObject({
@@ -2044,4 +2054,190 @@ function loadCosmetics(raw: unknown, errors: string[]): CosmeticsDef {
   const monuments = index('monument', parsed.monuments, errors);
   if (new Set(parsed.monuments.map((m) => m.slot)).size !== parsed.monuments.length) errors.push('cosmetics: two monuments share a slot');
   return { liveries, titles: index('title', parsed.titles, errors), decals: index('decal', parsed.decals, errors), monuments };
+}
+
+// ---------- M8-ENDGAME E1b (docs/design/endgame-side-quests-2026-12.md §4.3, §8.1, §9 "Code contracts") ----------
+
+const ELECTIVE_TAGS = ['battle', 'haul', 'defence', 'escort', 'run', 'rescue', 'pacifist-ok'] as const;
+const bonus = z.number().int().min(0).max(1000);
+const electiveTierSchema = z.strictObject({
+  hullPermille: z.number().int().min(1000).max(4000),
+  damagePermille: z.number().int().min(1000).max(4000),
+  escorts: z.number().int().min(0).max(3),
+  haulPermille: z.number().int().min(1000).max(5000),
+  credits: z.number().int().min(0).max(1_000_000),
+  goods: z.record(id('resource'), z.number().int().min(1).max(100)),
+});
+const pieceList = <P extends string>(prefix: P) => z.array(id(prefix)).max(8).default([]);
+const electiveSchema = z.strictObject({
+  id: id('elective'),
+  name: z.string().min(1).max(40),
+  summary: z.string().min(1).max(240),
+  boards: z.array(id('station')).min(1).max(3),
+  sectors: z.array(id('sector')).min(1).max(3),
+  tags: z.array(z.enum(ELECTIVE_TAGS)).min(1).max(ELECTIVE_TAGS.length),
+  requires: z.strictObject({ flags: z.array(flagKey).max(8).default([]), claims: z.number().int().min(0).max(MAX_CLAIM_SLOTS).default(0) }),
+  minutes: z.tuple([z.number().int().min(1), z.number().int().min(1)]).refine(([a, b]) => a <= b, 'minutes must be [min, max]'),
+  payPermille: z.number().int().min(800).max(1200),
+  recommended: z.array(z.strictObject({ hullClass: z.enum(['S', 'M', 'H', 'C']), dps: z.number().int().min(1).max(100_000) })).length(5),
+  options: z.array(z.strictObject({ id: z.string().regex(/^[a-z0-9-]+$/), label: z.string().min(1).max(40), requires: z.strictObject({ site: id('site').nullable().default(null) }).default({ site: null }), effects: z.record(z.string().regex(/^[a-z0-9-]+$/), z.array(effectSchema)).default({}) })).max(3).default([]),
+  wing: id('wing').nullable().default(null),
+  escort: id('enemy').nullable().default(null),
+  startEffects: z.array(effectSchema).default([]),
+  pieces: z.strictObject({ encounters: pieceList('encounter'), convoys: pieceList('convoy'), defences: pieceList('defence'), runs: pieceList('run'), vaults: pieceList('vault'), landmarks: pieceList('landmark') }),
+  stages: z.array(stageSchema).min(1).max(6),
+});
+const electivesFileSchema = z.strictObject({
+  note: z.string().optional(),
+  tiers: z.array(electiveTierSchema).length(5),
+  firstClearPermille: z.number().int().min(1000).max(3000),
+  conditions: z.strictObject({ 'max-threat': bonus, 'fixed-loadout': bonus, 'escort-only': bonus, pacifist: bonus, 'low-cost': bonus }),
+  lowCostPerTier: z.number().int().min(0).max(1_000_000),
+  electives: z.array(electiveSchema).max(16).default([]),
+});
+
+/** The plan's draft numbers (§4.3): what the rules are when content/electives.json is absent. */
+export const ELECTIVE_RULE_DEFAULTS: ElectiveRulesDef = {
+  tiers: [
+    { hullPermille: 1000, damagePermille: 1000, escorts: 0, haulPermille: 1000, credits: 8000, goods: { 'resource.exotic-matter': 2, 'resource.relic-core': 1 } },
+    { hullPermille: 1250, damagePermille: 1100, escorts: 1, haulPermille: 1500, credits: 14_000, goods: { 'resource.exotic-matter': 4, 'resource.relic-core': 2 } },
+    { hullPermille: 1500, damagePermille: 1250, escorts: 1, haulPermille: 2000, credits: 22_000, goods: { 'resource.exotic-matter': 6, 'resource.relic-core': 3, 'resource.phase-matrix': 1 } },
+    { hullPermille: 2000, damagePermille: 1500, escorts: 2, haulPermille: 2500, credits: 32_000, goods: { 'resource.exotic-matter': 9, 'resource.relic-core': 4, 'resource.phase-matrix': 1 } },
+    { hullPermille: 2500, damagePermille: 1800, escorts: 3, haulPermille: 3000, credits: 45_000, goods: { 'resource.exotic-matter': 12, 'resource.relic-core': 6, 'resource.phase-matrix': 2 } },
+  ],
+  firstClearPermille: 1500,
+  conditions: { 'max-threat': 0, 'fixed-loadout': 150, 'escort-only': 200, pacifist: 250, 'low-cost': 150 },
+  lowCostPerTier: 1000,
+};
+
+/** content/electives.json, parsed (cross-checks come later, in `electiveProblems` and the mission checks). Absent = none. */
+function parseElectives(raw: unknown, errors: string[]): { readonly electives: Map<string, ElectiveDef>; readonly rules: ElectiveRulesDef } {
+  if (raw === undefined) return { electives: new Map(), rules: ELECTIVE_RULE_DEFAULTS };
+  const parsed = electivesFileSchema.parse(raw);
+  const electives = index<ElectiveDef>('elective', parsed.electives as ElectiveDef[], errors);
+  return { electives, rules: { tiers: parsed.tiers, firstClearPermille: parsed.firstClearPermille, conditions: parsed.conditions, lowCostPerTier: parsed.lowCostPerTier } };
+}
+
+/** An elective seen as a mission, for the shared stage and effect checks: its start and option effects are its start effects. */
+function electiveAsMission(e: ElectiveDef): MissionDef {
+  const optionEffects = e.options.flatMap((o) => Object.values(o.effects).flat());
+  return { id: e.id, chapter: 8, code: '8.0', title: e.name, giver: 'Charter', summary: e.summary, primary: false, start: 'effect', requires: { missions: [], flags: [...e.requires.flags] }, minutes: e.minutes, startEffects: [...e.startEffects, ...optionEffects], stages: e.stages, rewards: [], rewardText: 'Charter pay' };
+}
+
+/** The effects an elective may carry: its own flags and pieces, its wing, a raid and a transmission (nothing that pays or grants). */
+const ELECTIVE_EFFECTS: ReadonlySet<Effect['type']> = new Set(['flag', 'encounter', 'standDown', 'convoy', 'defence', 'evasion', 'vault', 'wing', 'raid', 'transmission']);
+
+/** Set-piece ids an effect or objective names, by kind. */
+interface PieceRefs {
+  readonly encounters: Set<string>;
+  readonly convoys: Set<string>;
+  readonly defences: Set<string>;
+  readonly runs: Set<string>;
+  readonly vaults: Set<string>;
+  readonly landmarks: Set<string>;
+}
+const noRefs = (): PieceRefs => ({ encounters: new Set(), convoys: new Set(), defences: new Set(), runs: new Set(), vaults: new Set(), landmarks: new Set() });
+function effectRefs(refs: PieceRefs, effects: readonly Effect[]): void {
+  for (const e of effects) {
+    if (e.type === 'encounter') refs.encounters.add(e.id);
+    if (e.type === 'standDown') refs.encounters.add(e.encounter);
+    if (e.type === 'convoy') refs.convoys.add(e.convoy);
+    if (e.type === 'defence') refs.defences.add(e.defence);
+    if (e.type === 'evasion') refs.runs.add(e.run);
+    if (e.type === 'vault') refs.vaults.add(e.vault);
+  }
+}
+function stageRefs(refs: PieceRefs, stages: readonly MissionDef['stages'][number][]): void {
+  for (const st of stages) {
+    effectRefs(refs, st.effects);
+    for (const r of st.routes) effectRefs(refs, r.effects);
+    for (const o of st.objectives) {
+      if (o.kind === 'encounter' || o.kind === 'limbs' || o.kind === 'nodules' || o.kind === 'beacons') refs.encounters.add(o.encounter);
+      if (o.kind === 'convoy') refs.convoys.add(o.convoy);
+      if (o.kind === 'defend') refs.defences.add(o.defence);
+      if (o.kind === 'evade') refs.runs.add(o.run);
+      if (o.kind === 'vault' || o.kind === 'sentries') refs.vaults.add(o.vault);
+      if (o.kind === 'salvage' || o.kind === 'rescue') refs.landmarks.add(o.landmark);
+    }
+  }
+}
+const PIECE_KINDS = ['encounters', 'convoys', 'defences', 'runs', 'vaults', 'landmarks'] as const;
+
+/**
+ * Electives' own rules (§4.3, §8.1): real boards, sectors, wing, escort and pieces; every elective needs the charter;
+ * options with unique ids whose effects name this elective's stages and whose sites are claim sites; no lead stage. An
+ * elective acts only on itself: effects from the short list, flags inside its own `<elective id>.` namespace, and every
+ * piece it arms, stops or reads is listed in its `pieces`. And the reset rule: no piece is used by a mission, a
+ * dialogue or an expedition, and no listed landmark is a mastery relic site, so a new run never clears a story flag.
+ */
+function electiveProblems(electives: ReadonlyMap<string, ElectiveDef>, c: { missions: ReadonlyMap<string, MissionDef>; dialogues: ReadonlyMap<string, DialogueDef>; expeditions: ReadonlyMap<string, ExpeditionDef>; sectors: ReadonlyMap<string, SectorDef>; scenarios: ScenariosDef; vaults: ReadonlyMap<string, unknown>; wings: ReadonlyMap<string, WingDef>; enemies: ReadonlyMap<string, EnemyDef>; mastery: MasteryDef }): string[] {
+  const out: string[] = [];
+  if (electives.size === 0) return out;
+  const stations = new Set([...c.sectors.values()].flatMap((s) => s.stations.map((st) => st.id)));
+  const sites = new Set([...c.sectors.values()].flatMap((s) => s.claimSites.map((x) => x.id)));
+  const landmarks = new Set([...c.sectors.values()].flatMap((s) => s.landmarks.map((l) => l.id)));
+  const known: Record<(typeof PIECE_KINDS)[number], (id: string) => boolean> = {
+    encounters: () => true, // checked by the mission checks: some effect must arm each one
+    convoys: (x) => c.scenarios.convoys.has(x),
+    defences: (x) => c.scenarios.defences.has(x),
+    runs: (x) => c.scenarios.runs.has(x),
+    vaults: (x) => c.vaults.has(x),
+    landmarks: (x) => landmarks.has(x),
+  };
+  // What the story uses (missions, dialogues, expeditions): no elective may own any of it.
+  const story = noRefs();
+  for (const m of c.missions.values()) {
+    effectRefs(story, [...m.startEffects, ...m.rewards]);
+    stageRefs(story, m.stages);
+  }
+  for (const d of c.dialogues.values()) for (const n of Object.values(d.nodes)) for (const ch of n.choices) effectRefs(story, ch.effects);
+  for (const x of c.expeditions.values()) {
+    for (const ev of x.events) effectRefs(story, ev.effects);
+    for (const cp of x.haul.checkpoints) effectRefs(story, cp.effects);
+  }
+  for (const e of electives.values()) {
+    const where = e.id;
+    for (const b of e.boards) if (!stations.has(b)) out.push(`${where}: board ${b} is not a station`);
+    for (const sec of e.sectors) if (!c.sectors.has(sec)) out.push(`${where}: unknown ${sec}`);
+    if (new Set(e.tags).size !== e.tags.length) out.push(`${where}: a tag is listed twice`);
+    if (!e.requires.flags.includes('charter.endgame')) out.push(`${where}: an elective requires charter.endgame`);
+    if (e.wing !== null && !c.wings.has(e.wing)) out.push(`${where}: unknown ${e.wing}`);
+    if (e.escort !== null) {
+      const enemy = c.enemies.get(e.escort);
+      if (!enemy) out.push(`${where}: unknown escort ${e.escort}`);
+      else if (enemy.boss !== null) out.push(`${where}: a boss cannot fly as an escort`);
+    }
+    const stageIds = new Set(e.stages.map((st) => st.id));
+    if (stageIds.size !== e.stages.length) out.push(`${where}: duplicate stage id`);
+    for (const st of e.stages) if (st.lead) out.push(`${where}/${st.id}: an elective has no lead stage`);
+    const optionIds = new Set<string>();
+    for (const o of e.options) {
+      if (optionIds.has(o.id)) out.push(`${where}: duplicate option ${o.id}`);
+      optionIds.add(o.id);
+      if (o.requires.site !== null && !sites.has(o.requires.site)) out.push(`${where}/${o.id}: unknown claim site ${o.requires.site}`);
+      for (const stage of Object.keys(o.effects)) if (!stageIds.has(stage)) out.push(`${where}/${o.id}: effects for unknown stage ${stage}`);
+    }
+    if (e.options.length === 1) out.push(`${where}: a single option is not a choice`);
+    for (const kind of PIECE_KINDS) {
+      const listed = e.pieces[kind];
+      if (new Set(listed).size !== listed.length) out.push(`${where}: a piece is listed twice in ${kind}`);
+      for (const x of listed) {
+        if (!known[kind](x)) out.push(`${where}: unknown ${x}`);
+        if (story[kind].has(x)) out.push(`${where}: ${x} is used by the story; an elective resets only its own pieces`);
+      }
+    }
+    for (const l of e.pieces.landmarks) if (c.mastery.relicSites.includes(l)) out.push(`${where}: ${l} is a mastery relic site; an elective cannot reset its scan`);
+    // It acts only on itself.
+    const all = [...e.startEffects, ...e.options.flatMap((o) => Object.values(o.effects).flat()), ...e.stages.flatMap((st) => [...st.effects, ...st.routes.flatMap((r) => r.effects)])];
+    for (const ef of all) {
+      if (!ELECTIVE_EFFECTS.has(ef.type)) out.push(`${where}: ${ef.type} effects do not belong on an elective (its pay is the tier table)`);
+      if (ef.type === 'flag' && !ef.key.startsWith(`${e.id}.`)) out.push(`${where}: flag ${ef.key} is outside ${e.id}.*`);
+      if (ef.type === 'wing' && ef.wing !== e.wing) out.push(`${where}: names a wing that is not its own (${ef.wing})`);
+    }
+    const used = noRefs();
+    effectRefs(used, all);
+    stageRefs(used, e.stages);
+    for (const kind of PIECE_KINDS) for (const x of used[kind]) if (!e.pieces[kind].includes(x)) out.push(`${where}: ${x} is not listed in its pieces`);
+  }
+  return out;
 }

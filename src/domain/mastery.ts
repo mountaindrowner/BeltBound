@@ -39,10 +39,6 @@ export interface PartStatus {
   readonly need: number;
 }
 
-/** The elective tags E1b's content will carry (read structurally until it adds the typed map). */
-type ElectiveTags = ReadonlyMap<string, { readonly tags: readonly string[] }>;
-const electiveTags = (content: Content): ElectiveTags | undefined => (content as { readonly electives?: ElectiveTags }).electives;
-
 /** The system a colony's claim lies in. */
 function systemOfSite(content: Content, site: string): string | null {
   for (const sector of content.sectors.values()) if (sector.claimSites.some((c) => c.id === site)) return sector.system;
@@ -86,8 +82,8 @@ export function partStatus(content: Content, state: GameState, goal: MasteryGoal
     case 'hullsOwned':
       return of(Object.keys(state.legacy.hulls).filter((h) => content.hulls.has(h)).length, Math.ceil((content.hulls.size * p.permille) / 1000));
     case 'tierWin': {
-      const tags = electiveTags(content);
-      const won = Object.entries(state.electives.record).some(([id, r]) => r.wins > 0 && r.bestTier >= p.tier && (tags?.get(id)?.tags.includes(p.tag) ?? false));
+      // The elective's tags from content (M8-ENDGAME E1b's typed map).
+      const won = Object.entries(state.electives.record).some(([id, r]) => r.wins > 0 && r.bestTier >= p.tier && ((content.electives.get(id)?.tags as readonly string[] | undefined)?.includes(p.tag) ?? false));
       return of(won ? 1 : 0, 1);
     }
     case 'capitalRecovered': {
