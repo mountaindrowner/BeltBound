@@ -2468,3 +2468,34 @@ branch (593addf). Words verbatim from `narrative/passes/2026-12-24-side-quests-2
 | Pinned tests updated, not weakened | `tests/unit/stage-rules.test.ts`'s two "nothing shipped uses it" pins now state what ships (a lead only opens a side job at stage 0; a pacifist stage is never a lead or primary; landmark visibility only on `side.*` flags); `withoutNewListings` in `tests/integration/helpers.ts` adds Farwatch's relic specimens (an old save fills the new listing on load); resource and module counts, the awaiting-art list and the nest list gain C2's entries | each pin still fails on anything outside what C2 ships |
 | Merging into the session branch | a trial merge with the session branch at 86617de (E1b, A1, U1, U2), not kept: text conflicts only in `src/content/bundled.ts` (add `...SIDE_QUESTS_EARLY_2` after `...CHAPTER_EIGHT` in U1's line), `src/application/event-news.ts` (keep `StageReset: 'missions'` and U1's mastery line) and the four docs; then two of U1's pins in `tests/unit/charter-views.test.ts` need C2's leads: shipped content now offers leads (`offered` true, none started on the decoded save) and the test content lists 13 leads, codes 1.4, 1.5, 3.4, 4.4, 4.5, 5.4, 5.5, 6.5, 6.6, 7.4, 7.5, 8.4, 8.5. With those, the merged check passed but for four load timeouts that pass alone (magitech-r2, hangar, chapter 4's trade dock, ship-life) | the merge is the lead's; E1b's electives emit `StageReset` with an elective id, which the toast ignores (it only words missions) |
 | Capture | `tools/qa/m8-side-early-2-capture.ts`, ten shots a view from the v37 save driven by commands; the Nursery shot is taken from 240 (inside the ray's guard) so the small ray is in frame, and shows it roused | a shot from the 650 the reads need cannot frame it |
+
+## 2026-12-24 — M8-ENDGAME B2: the endgame content, as built (agent's choices, owner may overrule)
+
+Ticket B2 M8-ENDGAME-CONTENT of `docs/design/endgame-side-quests-2026-12.md` (§4.2 to §4.5, §5, §7, §9, §11). Branch `m8-endgame-content` from the session branch, with the session branch merged in twice (dd680ad after C1 and C2; cd255ab). Content, words in place (W1's, verbatim), 15 voice clips, a balance tool and tests; code only where content needed it (`ElectiveDef.board`/`lockedText`, the bulk contracts' unit cap, PIP's six news lines). All art is code-drawn (A1's); no PixelLab.
+
+**What ships**
+| Piece | Content |
+|---|---|
+| Electives (`content/electives.json`) | ten: The Maw Returns, The Procession Haul, Two Fronts, Range Trial, The Armada Run, Nursery Watch, Slag Blockade (shared), Survey Rescue (open), The Licensed Lane (licence), Quiet Survey (seal); each with W1's `board` line and, where locked, `lockedText` |
+| Their own pieces | convoys `sample-sled`, `crucible-run`, `licensed-lane`; defences `first-claim`, `crown-claim`, `forge-shelf`; runs `armada-run`, `quiet-survey` (`content/scenarios.json`); `vault.elective.quiet-survey`; wing `wing.charter.range-crew`; the Broken Gate's survey pods a, b, c (no rock moved: `tests/integration/endgame.test.ts`) |
+| Mastery (`content/mastery.json`) | the five goals with §4.4's numbers, six relic sites, six specimens |
+| Specialists | eight (C1's two, `vigil-yard-crew` for Fleet of One, one per mastery goal) |
+| Cosmetics | liveries standard, founder, ragline and C1's registry, each with A1's swaps (checked by `liveryProblems`); six titles; five decals; six monuments in A1's slots |
+| Legacy | modules `legacy-core`, `resonance-cutter`, `meridian-plating`, `lattice-booster` and their four yard plans; `recipe.exotic-condenser`; the Reliquary hull plan; the Archive's restore nodes (restore-1 to restore-5, restored, restored-last, restored-all) setting `legacy.restore-1` to `-5` |
+| Contracts | `contract.template.bulk-ore` and `bulk-refined` (volume high, 200 to 400 units; the loader caps a high-volume template's units at the biggest hold, others at 200) on four boards |
+| Words and voice | PIP's six news lines (`pipnews.charter-open`, `pipnews.mastery-<goal>`), the Charter Ring's elective notice; 15 clips, local Kokoro, provenance in `audio/provenance/voice.m5-voice-03.md` |
+
+**Balance (`tools/balance/electives.ts`)**: a pilot flies every elective, every route and option, at tier 1 on chapter 8's Specter fit and at tier 5 on a capital fit, from the v38 finale; travel between boards and sectors is estimated (gate distance over top speed × 1.2), a retreat to repair costs 2 minutes. Changes made from what it found:
+- **Tier table:** tier 4 hull/damage 2000/1500 → 1750/1350, tier 5 2500/1800 → 2000/1500 (at 2500/1800 the Leviathan lost Range Trial's Siege Ark on every try and took 31 minutes over the Aegis).
+- **Windows (`minutes`):** the low end is now the pilot's fastest clear of any route at tier 1 or 5 (it flies perfectly, so players take longer); the high end stays the plan's §7 draft. Most tier 1 clears are 2 to 10 minutes, under §7's 8 to 12; see Open below.
+- **Pieces:** the three escort convoys fly at 40, not 60; the Procession Haul sells 600 ice at tier 1, not 200 (1.7 minutes before); the sample sled's hull is 1,400, not 900, and its three ambushes spring at waypoints 3, 4 and 5, not 1, 3 and 4, so a pacifist escort (whose raiders never leave: a gnat never flees) can be won.
+- **Reference fits:** the haul flies miners (Vela Nomad; Tessel Mothership at tier 5); the two runs and the rescue fly tier 5 on the Specter with the restored lattice booster, Meridian plating and a thruster tune (`RUN_FIT`), because no capital can outrun an interceptor or thread the scorched field to the pods.
+
+**Deviations from the plan**
+- The Procession Haul has one objective and no routes; the Reliquary's extra is exotic matter 8 and relic core 1 (the 20% cap); the resonance cutter is size S; the Licensed Lane runs inside the Broken Gate; the survey pods are salvaged, not towed; Survey Rescue pays 800 permille.
+- Unlock flags that B1 will set (`side.homecoming.done`, `side.fleet-of-one.done`, `blueprint.plan.module.legacy-core` from Ghost in the Gate) are named before B1 lands; the cosmetics and specialists tests accept them only while B1's mission is absent (`reachableUnlocks`).
+- `tests/unit/m8-engine-rules.test.ts`'s test colony moved from `site.test` to the first claim's site: with goals shipped, the mastery step reads every colony's system.
+
+**Open (for the balance pass)**
+- Electives clear faster than §7's targets and pay above its tier 5 rate (2,000 to 2,500 Cr a minute): the pilot's tier 5 clears pay 54,000 to 93,150 in 1 to 22 minutes. Survey Rescue (about a minute) and Slag Blockade's break (about 2) are the shortest. Not cut here, because the pilot's minutes are a perfect pilot's; a human playtest should set the pieces' length or the tier credits.
+- The Procession Haul can be bought at Procession Watch and sold back (the only volatile-ice market with stock): the pilot mines instead.

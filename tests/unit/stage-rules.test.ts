@@ -152,12 +152,14 @@ describe('landmark visibility', () => {
     const there: GameState = { ...s0, dockedAt: null, docking: null, sectorId: sector.id, ship: { ...s0.ship, x: l.x, y: l.y + 20, vx: 0, vy: 0 }, credits: 50_000 };
     expect(applyCommand(c, there, cmd({ type: 'RecoverWreck', landmark: l.id }))).toMatchObject({ ok: false, code: 'unknown-landmark' });
     expect(applyCommand(c, { ...there, flags: { ...there.flags, 'test.show': true } }, cmd({ type: 'RecoverWreck', landmark: l.id })).ok).toBe(true);
-    // Shipped (M8-ENDGAME C1 and C2): only side jobs' own places come and go, on their own side.<key> flags; a place
-    // shown with a lead flag is shown with one a mission's start effects really set.
+    // Shipped (M8-ENDGAME C1 and C2): only side jobs' own places come and go, on their own side.<key> flags, or an
+    // elective's on its own <elective id>.* flags (B2: Survey Rescue's pods); a place shown with a lead flag is shown
+    // with one a mission's start effects really set.
     const leads = missionFlags(base);
+    const own = (f: string): boolean => /^side\.[a-z0-9-]+\./.test(f) || [...base.electives.keys()].some((e) => f.startsWith(`${e}.`));
     for (const sec of base.sectors.values()) {
       for (const x of sec.landmarks) {
-        for (const f of [x.showWith, x.hideWith]) if (f !== null) expect(f, x.id).toMatch(/^side\.[a-z0-9-]+\./);
+        for (const f of [x.showWith, x.hideWith]) if (f !== null) expect(own(f), `${x.id}: ${f}`).toBe(true);
         if (x.showWith !== null && x.showWith.endsWith('.lead')) expect(leads.has(x.showWith), x.id).toBe(true);
       }
     }
@@ -197,7 +199,9 @@ describe('HullManufactured.voucher', () => {
 
 describe('contract template volume', () => {
   it('is normal unless marked high; anything else is refused', () => {
-    for (const t of base.contractTemplates.values()) expect(t.volume).toBe('normal');
+    // Shipped: the two bulk templates (M8-ENDGAME B2) are high; every other is normal.
+    for (const t of base.contractTemplates.values()) expect(t.volume, t.id).toBe(t.id.startsWith('contract.template.bulk-') ? 'high' : 'normal');
+    expect([...base.contractTemplates.values()].filter((t) => t.volume === 'high').map((t) => t.id).sort()).toEqual(['contract.template.bulk-ore', 'contract.template.bulk-refined']);
     const r = raw();
     r.contracts.templates[0]!['volume'] = 'high';
     expect(loadContent(r).contractTemplates.get(r.contracts.templates[0]!['id'] as string)!.volume).toBe('high');

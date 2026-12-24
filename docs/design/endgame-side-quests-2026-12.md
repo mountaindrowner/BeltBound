@@ -940,6 +940,17 @@ counts as the expedition's haul, so the third pod stops the clock; the Nursery's
 `StageReset` has a toast, "A kill in the <sector>: count restarts"; the Collector's eye has `scanRange` 1200 and the
 passive scanner charts ruins out to a fitted scan range over 600. No specialists, cosmetics, ambience or enemies.
 
+**As built (B2, 2026-12-24; details in DECISIONS "M8-ENDGAME B2"):** the ids of the tables above, with these changes:
+the elective row adds `board` (W1's one line for the list) and `lockedText` (optional); the ten electives' pieces are
+their own copies (convoys `convoy.elective.{sample-sled,crucible-run,licensed-lane}`, defences
+`defence.elective.{first-claim,crown-claim,forge-shelf}`, runs `run.elective.{armada-run,quiet-survey}`,
+`vault.elective.quiet-survey`, `wing.charter.range-crew`, landmarks `landmark.broken-gate.survey-pod-{a,b,c}`); the
+tier table is tuned (tier 4 1750/1350, tier 5 2000/1500 hull/damage permille) and each `minutes` window's low end is the
+balance pilot's fastest clear (`tools/balance/electives.ts`); the Procession Haul sells 600 volatile ice at tier 1 with
+one objective; the Reliquary's extra is exotic matter 8 and relic core 1; the shipyard's `modules` list holds the four
+module plans; `legacy.restore-1` to `-5` are set by the Archive's `restore-<n>` nodes. Unlock flags still to come from
+B1: `side.homecoming.done`, `side.fleet-of-one.done`, `blueprint.plan.module.legacy-core`.
+
 ---
 
 ## 10. Tickets

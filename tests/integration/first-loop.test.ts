@@ -48,8 +48,9 @@ describe('content', () => {
     expect(content.resources.size).toBe(32 + 4 + 2 + 2 + 2);
     // M4-13: 18 standard modules, and three editions each of the six guns, the shield booster and the armour tile.
     // M7-SIGILS-01: the four sigils load as modules. M8-WORLD-TERMINUS: the exotic cutter. M8-SIDE-EARLY-1: three side
-    // quest rewards (Cargo rack Mk II, Foundry beam, Quiet drive). M8-ENDGAME C2: the Collector's eye.
-    expect(content.modules.size).toBe(18 + 8 * 3 + 4 + 1 + 3 + 1);
+    // quest rewards (Cargo rack Mk II, Foundry beam, Quiet drive). M8-ENDGAME C2: the Collector's eye. M8-ENDGAME B2: the
+    // four legacy modules (legacy core, resonance cutter, Meridian plating, lattice booster), made from yard plans.
+    expect(content.modules.size).toBe(18 + 8 * 3 + 4 + 1 + 3 + 1 + 4);
     // M7-STATION-PILOT: Dock Nine rebuilt as a port lifted the few generated rocks in its approaches out of the field.
     expect(s.asteroids.length + liftedRocks(content, sector.id).length).toBe(sector.fixedAsteroids.length + sector.field.count + sector.field.clusters.reduce((n, c) => n + c.count, 0));
     expect(liftedRocks(content, sector.id).length).toBeLessThanOrEqual(8);

@@ -20,6 +20,7 @@ import { visibleContacts } from '../../src/domain/world.ts';
 import { renderSkyFrame, type SkyBodySpec, type SkyGiantSpec, type SkyLeviathanSpec } from '../../src/render/sky-body.ts';
 import { ROCK_COLOUR } from '../../src/ui/map-draw.ts';
 import { bespokeProvenance, buildArt } from '../../tools/art/lib/build.ts';
+import { withoutEndgameIn } from './endgame-helpers.ts';
 import { assertInvariants, cmd, must, openWorld, rawContent, steps } from './helpers.ts';
 
 /**
@@ -173,7 +174,9 @@ describe('the Nacre system', () => {
     ambience.entries = ambience.entries.filter((e) => !inNacre(e.location));
     ambience.sounds = ambience.sounds.filter((p) => !inNacre(p.sector));
     ambience.radioPace = ambience.radioPace.filter((p) => !inNacre(p.sector));
-    const without = loadContent(raw as unknown as RawContent);
+    // The endgame's pieces in Nacre and Terminus (M8-ENDGAME B2: Nursery Watch's sled, the Broken Gate's lane and pods,
+    // the Heart Chamber's survey, three relic sites) go with them.
+    const without = loadContent(withoutEndgameIn(raw as unknown as RawContent, (id) => /^(sector|station)\.(nacre|terminus)\./.test(id)));
     for (const id of [APPROACH, TAIL, CORE]) expect(generateSectorRocks(content, id), id).toEqual(generateSectorRocks(without, id));
     for (const id of [TAIL, CORE]) expect(sector(id).field.clearings).toEqual(without.sectors.get(id)!.field.clearings);
     const roadstead = sector(APPROACH).field.clearings.find((c) => c.id === 'clearing.procession-roadstead')!;

@@ -186,3 +186,33 @@ export function flagsSet(content: Content): Set<string> {
   for (const e of content.electives.values()) walk([e.startEffects, e.stages, e.options]);
   return flags;
 }
+
+/**
+ * For the "adding X moved no rock" tests that load content without a system: the endgame's pieces that stand in the
+ * removed sectors go with them (M8-ENDGAME B2). Convoys, defences and runs in a gone sector are dropped; so is every
+ * elective that names a gone sector or station, or an id the remaining content no longer has (a landmark, claim site,
+ * piece, vault or wing); and the mastery relic sites that are no longer landmarks. Returns the patched parts.
+ */
+export function withoutEndgameIn<R extends object>(raw: R, gone: (sector: string) => boolean): R {
+  type Piece = { id: string; sector: string };
+  type Scen = { convoys: Piece[]; defences: Piece[]; runs: Piece[] };
+  const r = raw as unknown as { scenarios: Scen; electives: { electives: unknown[] }; mastery: { relicSites: string[] } };
+  const scenarios = JSON.parse(JSON.stringify(r.scenarios)) as Scen;
+  for (const k of ['convoys', 'defences', 'runs'] as const) scenarios[k] = scenarios[k].filter((p) => !gone(p.sector));
+  const rest = { ...(raw as object), scenarios, electives: null, mastery: null };
+  const present = new Set<string>();
+  const walk = (o: unknown): void => {
+    if (Array.isArray(o)) for (const x of o) walk(x);
+    else if (o !== null && typeof o === 'object') {
+      const rec = o as Record<string, unknown>;
+      if (typeof rec.id === 'string') present.add(rec.id);
+      for (const v of Object.values(rec)) walk(v);
+    }
+  };
+  walk(rest);
+  const REF = /"((?:sector|station|landmark|site|convoy|defence|run|vault|wing)\.[a-z0-9.-]+)"/g;
+  const kept = (e: unknown): boolean => [...JSON.stringify(e).matchAll(REF)].every(([, id]) => present.has(id!) && !gone(id!));
+  const electives = { ...r.electives, electives: r.electives.electives.filter(kept) };
+  const mastery = { ...r.mastery, relicSites: r.mastery.relicSites.filter((l) => present.has(l)) };
+  return { ...(raw as object), scenarios, electives, mastery } as unknown as R;
+}

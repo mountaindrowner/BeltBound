@@ -103,12 +103,13 @@ describe('phase D, Nacre: the words', () => {
     // Appended at the end, after the other phase D batches merged before it (M7-WORLD-05 to -07): Nacre's block closed the
     // list until the campaign appended its places after it, and only those follow: chapter 7's Red Meridian block
     // (M8-CAMPAIGN-CH7, 41), then chapter 8's (M8-CAMPAIGN T6b, 33: Terminus, the epilogue across the Reach, and the five
-    // Charter Ring and Den lines that wait on chapter 8's flags), then the early side quests' two notices (M8-SIDE-EARLY-1).
+    // Charter Ring and Den lines that wait on chapter 8's flags), then the early side quests' two notices (M8-SIDE-EARLY-1),
+    // then the Charter Ring's elective notice (M8-ENDGAME B2).
     const after = entries.slice(first + mine.length);
-    expect(after.length).toBe(41 + 33 + 2);
+    expect(after.length).toBe(41 + 33 + 2 + 1);
     expect(after.slice(0, 41).every((e) => /^(sector|station)\.red-meridian\./.test(e.location))).toBe(true);
     for (const e of after.slice(41, 41 + 33)) expect(e.id).toMatch(/^ambience\.(gatewatch|broken-gate|archive|epilogue|charter-ring|den)\./);
-    expect(after.slice(41 + 33).map((e) => e.id)).toEqual(['ambience.dock-nine.notice.last-shift', 'ambience.freeport.notice.other-sock']);
+    expect(after.slice(41 + 33).map((e) => e.id)).toEqual(['ambience.dock-nine.notice.last-shift', 'ambience.freeport.notice.other-sock', 'ambience.charter-ring.notice.elective-board']);
     expect(first + mine.length + after.length).toBe(ids.length);
     expect(ids.indexOf('ambience.glass-shoal.radio.quiet-again')).toBeLessThan(first);
   });

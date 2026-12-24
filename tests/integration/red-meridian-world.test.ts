@@ -10,6 +10,7 @@ import { buildQuote, planBill, withVoucher } from '../../src/domain/shipyard.ts'
 import type { GameEvent, GameState } from '../../src/domain/state.ts';
 import { enterSector, gateRoute, presentLandmarks } from '../../src/domain/world.ts';
 import { buildArt } from '../../tools/art/lib/build.ts';
+import { withoutEndgameIn } from './endgame-helpers.ts';
 import { assertInvariants, cmd, flyTo, must, openWorld, rawContent, steps } from './helpers.ts';
 
 /**
@@ -116,7 +117,8 @@ describe('Red Meridian: the system, its sectors and gates', () => {
     ambience.entries = ambience.entries.filter((e) => !inRed(e.location));
     ambience.sounds = ambience.sounds.filter((e) => !inRed(e.sector));
     ambience.radioPace = ambience.radioPace.filter((e) => !inRed(e.sector));
-    const before = loadContent({ ...raw, sectors: old, systems, scenarios, missions, dialogues, expeditions, ambience } as typeof raw);
+    // The endgame's pieces there (M8-ENDGAME B2: Range Trial, Two Fronts' shelf, the range crew) go with it.
+    const before = loadContent(withoutEndgameIn({ ...raw, sectors: old, systems, scenarios, missions, dialogues, expeditions, ambience } as typeof raw, (id) => /^(sector|station)\.red-meridian\./.test(id)));
     for (const id of before.sectors.keys()) expect(generateSectorRocks(content, id), id).toEqual(generateSectorRocks(before, id));
   });
 

@@ -313,17 +313,18 @@ describe('conditions', () => {
 describe('tier scaling touches only the run’s own hostiles', () => {
   const enemy = (encounter: string | null, group: string | null) => ({ encounter, group }) as Pick<EnemyState, 'encounter' | 'group'>;
   it('its encounter, its set pieces and raids in its sectors at tier 4; a story encounter in the same sector unscaled', () => {
+    // The shipped tier table (tuned by B2's balance pass: tier 4 1750/1350, tier 5 2000/1500).
     const s = undocked(start(base, DUEL, 4, 'near'));
-    expect(electiveScale(content, s, enemy(ENC, null))).toEqual({ hullPermille: 2000, damagePermille: 1500 });
+    expect(electiveScale(content, s, enemy(ENC, null))).toEqual({ hullPermille: 1750, damagePermille: 1350 });
     expect(electiveScale(content, s, enemy('encounter.marked-jackal', null))).toEqual({ hullPermille: 1000, damagePermille: 1000 });
-    expect(electiveScale(content, s, enemy(null, null))).toEqual({ hullPermille: 2000, damagePermille: 1500 }); // a raid here
+    expect(electiveScale(content, s, enemy(null, null))).toEqual({ hullPermille: 1750, damagePermille: 1350 }); // a raid here
     expect(electiveScale(content, { ...s, sectorId: KEPLER }, enemy(null, null))).toEqual({ hullPermille: 1000, damagePermille: 1000 });
     expect(electiveScale(content, s, enemy(null, 'convoy.kepler.crown-supply'.replace(/^/, 'convoy:')))).toEqual({ hullPermille: 1000, damagePermille: 1000 });
     expect(electiveScale(content, s, enemy(null, 'nest:nest.anchor.x'))).toEqual({ hullPermille: 1000, damagePermille: 1000 });
-    expect(electiveTaken(content, s, enemy(ENC, null), 1000)).toBe(500);
-    expect(electiveBlow(content, s, enemy(ENC, null), 100)).toBe(150);
+    expect(electiveTaken(content, s, enemy(ENC, null), 1000)).toBe(571); // 1000 × 1000 / 1750, rounded down
+    expect(electiveBlow(content, s, enemy(ENC, null), 100)).toBe(135);
     const w = content.enemies.get('enemy.red-wake.skirmisher')!.weapon;
-    expect(electiveWeapon(content, s, enemy(ENC, null), w).dps).toBe(Math.floor((w.dps * 1500) / 1000));
+    expect(electiveWeapon(content, s, enemy(ENC, null), w).dps).toBe(Math.floor((w.dps * 1350) / 1000));
     expect(electiveWeapon(content, s, enemy('encounter.marked-jackal', null), w)).toBe(w);
     const c = start(base, CONVOY, 3);
     expect(electiveScale(content, c, enemy(null, `convoy:${CONVOY_ID}`))).toEqual({ hullPermille: 1500, damagePermille: 1250 });
@@ -348,7 +349,7 @@ describe('tier scaling touches only the run’s own hostiles', () => {
     expect(escorts.every((e) => e.def === 'enemy.red-wake.skirmisher')).toBe(true);
     expect(electiveEscorts(content, t5, lead, content.enemies.get(lead.def)!, null)).toEqual({ count: 3, enemy: 'enemy.red-wake.skirmisher' });
     // Escorts of the run's encounter are the run's: scaled too.
-    expect(electiveScale(content, t5, escorts[0]!)).toEqual({ hullPermille: 2500, damagePermille: 1800 });
+    expect(electiveScale(content, t5, escorts[0]!)).toEqual({ hullPermille: 2000, damagePermille: 1500 });
   });
 
   it('player fire does less to a tier 5 hostile; it hits harder', () => {
