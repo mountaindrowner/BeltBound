@@ -136,6 +136,25 @@ export function stationCircles(st: Pick<StationDef, 'x' | 'y' | 'collisionRadius
   return [{ x: st.x, y: st.y, radius: st.collisionRadius }, ...st.hull.map((c) => ({ x: st.x + c.x, y: st.y + c.y, radius: c.r }))];
 }
 
+/**
+ * The nearest open spot to a ship that lies inside a station's solid parts, or null when it is clear of them (touching
+ * one is clear). Nothing in play puts a ship there: only a save from before that station was built out
+ * (M7-STATION-PILOT), where the walls would close it in for good.
+ */
+export function clearOfStation(st: Pick<StationDef, 'x' | 'y' | 'collisionRadius' | 'hull'>, x: number, y: number, radius: number): { x: number; y: number } | null {
+  const circles = stationCircles(st);
+  const free = (px: number, py: number, gap: number): boolean => circles.every((c) => Math.hypot(px - c.x, py - c.y) >= c.radius + radius + gap);
+  if (free(x, y, -4)) return null;
+  // Rings of points, nearest first; the hull is finite, so one of them is open.
+  for (let r = 10; ; r += 10)
+    for (let i = 0; i < 32; i++) {
+      const a = (i * Math.PI) / 16;
+      const px = Math.round(x + Math.sin(a) * r);
+      const py = Math.round(y + Math.cos(a) * r);
+      if (free(px, py, 12)) return { x: px, y: py };
+    }
+}
+
 /** How far a station's hull reaches from its centre (the farthest edge of any of its circles). */
 export function hullReach(st: Pick<StationDef, 'collisionRadius' | 'hull'>): number {
   return Math.max(st.collisionRadius, ...st.hull.map((c) => Math.hypot(c.x, c.y) + c.r));

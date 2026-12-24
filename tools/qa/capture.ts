@@ -23,6 +23,8 @@ import { chromium, type Browser, type BrowserContext, type CDPSession, type Loca
 import { decodeSave, encodeSave } from '../../src/application/save-codec.ts';
 import { bundledContent } from '../../src/content/bundled.ts';
 import { applyCommand, FUEL_CELL, type Command } from '../../src/domain/commands.ts';
+import type { StationDef } from '../../src/domain/content-types.ts';
+import { stationCircles } from '../../src/domain/docking.ts';
 import { quoteSell } from '../../src/domain/market.ts';
 import { engages } from '../../src/domain/patrols.ts';
 import { gateRoute } from '../../src/domain/world.ts';
@@ -511,6 +513,19 @@ async function monitorSettled(page: Page): Promise<void> {
   await page.waitForFunction(() => document.body.dataset['monitorFx'] === undefined, undefined, { timeout: 2000 }).catch(() => undefined);
 }
 
+/** Every game page now open: a step that throws leaves a picture of each and its last message (artifacts/, not evidence). */
+const openPages = new Set<Page>();
+async function lastPictures(): Promise<string> {
+  const out: string[] = [];
+  for (const page of openPages) {
+    const shot = join(ROOT, 'artifacts/qa', `failed-${Date.now()}-${out.length}.png`);
+    await page.screenshot({ path: shot, timeout: 5000 }).catch(() => undefined);
+    const toast = await page.evaluate(() => document.getElementById('toast')?.dataset['full'] ?? '').catch(() => '');
+    out.push(`${shot}${toast === '' ? '' : ` (last message "${toast}")`}`);
+  }
+  return out.length === 0 ? '' : `; pictures: ${out.join(', ')}`;
+}
+
 async function open(context: BrowserContext, query: string): Promise<{ page: Page; player: Player; errors: string[] }> {
   const page = await context.newPage();
   const errors: string[] = [];
@@ -525,6 +540,8 @@ async function open(context: BrowserContext, query: string): Promise<{ page: Pag
   });
   await page.goto(BASE + query);
   await page.waitForSelector('body[data-ready="true"]', { timeout: 20_000 });
+  openPages.add(page);
+  page.on('close', () => openPages.delete(page));
   // Automated runs skip the boot beat, title and story intro unless they ask for them (&intro=1).
   const front = await page.evaluate(() => document.body.dataset['front']);
   if (new URLSearchParams(query).get('intro') !== '1') check(front === undefined, `?e2e=1 should go straight to the game (front end: ${front})`);
@@ -628,7 +645,7 @@ function devChapterTwoDone(): GameState {
   if (!r.ok) throw new Error(r.detail);
   s = r.value.state;
   const done = ['mission.ch1.broken-contract', 'mission.ch1.empty-rock', 'mission.ch1.hollow-17', 'mission.ch2.more-hands', 'mission.ch2.ember-run', 'mission.ch2.second-seat'];
-  s = { ...s, credits: 6000, cargo: { [FUEL_CELL]: 3 }, ship: { ...s.ship, x: dock.x, y: dock.y + 95 }, modules: { ...s.modules, 'module-instance.80': 'module.utility.cargo-rack' }, fit: { ...s.fit, 'utility-1': 'module-instance.80' }, fitVersion: s.fitVersion + 1 };
+  s = { ...s, credits: 6000, cargo: { [FUEL_CELL]: 3 }, ship: { ...s.ship, x: dock.x + 145, y: dock.y + 245 }, modules: { ...s.modules, 'module-instance.80': 'module.utility.cargo-rack' }, fit: { ...s.fit, 'utility-1': 'module-instance.80' }, fitVersion: s.fitVersion + 1 };
   s = { ...s, flags: { ...s.flags, 'unlock.drift': true, 'seat.closed': true, 'mara.arrived': true, 'ember.paid': true }, missions: { active: {}, completed: done, pinned: null } };
   return stepWorld(content, s, { thrust: { x: 0, y: 0 }, brake: true }).state;
 }
@@ -733,7 +750,8 @@ function planRoute(state: Campaign, gx: number, gy: number): [number, number][] 
   const sector = content.sectors.get(state.sectorId)!;
   const solid = [
     ...state.asteroids.filter((a) => a.remaining > 0).map((a) => ({ x: a.x, y: a.y, r: a.radius + 26 })),
-    ...sector.stations.map((s) => ({ x: s.x, y: s.y, r: s.collisionRadius + 30 })),
+    // Every solid part of a station, its arms included (they were one circle until the stations were rebuilt).
+    ...sector.stations.flatMap((s) => stationCircles(s).map((c, i) => ({ x: c.x, y: c.y, r: c.radius + (i === 0 ? 30 : 22) }))),
     ...sector.contacts.map((c) => ({ x: c.x, y: c.y, r: c.collisionRadius + 26 })),
     ...sector.claimSites.map((c) => ({ x: c.x, y: c.y, r: c.collisionRadius + 30 })),
     ...sector.landmarks.filter((l) => l.collisionRadius > 0).map((l) => ({ x: l.x, y: l.y, r: l.collisionRadius + 30 })),
@@ -741,8 +759,15 @@ function planRoute(state: Campaign, gx: number, gy: number): [number, number][] 
   ];
   const sx = state.ship.x;
   const sy = state.ship.y;
-  // The start and the goal may sit inside a margin (beside a station, a contact): those obstacles do not count there.
-  const ends = solid.filter((o) => Math.hypot(o.x - sx, o.y - sy) > o.r && Math.hypot(o.x - gx, o.y - gy) > o.r);
+  // The start and the goal may sit inside a margin (beside a station, a contact): that margin shrinks to let them out,
+  // and only if no way is left does the obstacle not count at all.
+  const near = (o: { x: number; y: number }): number => Math.min(Math.hypot(o.x - sx, o.y - sy), Math.hypot(o.x - gx, o.y - gy));
+  const shrunk = solid.map((o) => ({ ...o, r: Math.min(o.r, near(o) - 0.5) }));
+  return routeRound(sector, shrunk, sx, sy, gx, gy) ?? routeRound(sector, solid.filter((o) => near(o) > o.r), sx, sy, gx, gy) ?? [[gx, gy]];
+}
+
+/** The way from one point to another round `ends` (planRoute), or null when there is none. */
+function routeRound(sector: { readonly halfWidth: number; readonly halfHeight: number }, ends: readonly { readonly x: number; readonly y: number; readonly r: number }[], sx: number, sy: number, gx: number, gy: number): [number, number][] | null {
   const lineClear = (ax: number, ay: number, bx: number, by: number): boolean => {
     const dx = bx - ax;
     const dy = by - ay;
@@ -824,7 +849,7 @@ function planRoute(state: Campaign, gx: number, gy: number): [number, number][] 
         }
       }
   }
-  if (from[goal] === -1) return [[gx, gy]];
+  if (from[goal] === -1) return null;
   const cells: [number, number][] = [];
   for (let c = goal; c !== start && c !== -1; c = from[c]!) cells.unshift(at(c));
   cells[cells.length - 1] = [gx, gy];
@@ -1383,7 +1408,9 @@ async function chapterTwo(page: Page, player: Player): Promise<void> {
   await page.locator(`button[data-hire="${burroId}"]`).tap();
   // M5-UI-02: the jobs show at once (ship, job, target): pick the job kind, then Assign on a target.
   await page.waitForSelector(`button[data-assign^="${burroId}|"]`);
-  check((await state()).credits === beforeHire.credits - fee, `a captain for the Burro should cost exactly ${fee} Cr`);
+  // A drone may sell a load in between: that income is counted apart, as for every purchase here.
+  const hired = await state();
+  check(hired.credits - salesBetween(beforeHire, hired) === beforeHire.credits - fee, `a captain for the Burro should cost exactly ${fee} Cr (credits ${beforeHire.credits} → ${hired.credits}, of which sales ${salesBetween(beforeHire, hired)})`);
   await page.locator('#panel [data-job-kind="mine"]').tap();
   const mine = page.locator(`button[data-assign^="${burroId}|"][data-assign*='"kind":"mine"']:not([disabled])`).first();
   await mine.waitFor();
@@ -1401,8 +1428,10 @@ async function chapterTwo(page: Page, player: Player): Promise<void> {
   await answerComms(page, ['now', 'ready'], '67-mara-first-shipment.png');
   s = await state();
   check(['mission.ch2.more-hands', EMBER, SEAT].every((m) => s.missions.completed.filter((x) => x === m).length === 1), `chapter 2 missions should each be complete once: ${s.missions.completed.join(', ')}`);
-  // Chapter 3 begins at once: Freeport Passage is pinned, the Drift lane is open, and Mara calls about it.
-  check(JSON.stringify(Object.keys(s.missions.active)) === JSON.stringify(['mission.ch3.freeport-passage']) && s.missions.pinned === 'mission.ch3.freeport-passage', `after chapter 2 only Freeport Passage should be open and pinned (active: ${Object.keys(s.missions.active).join(', ')})`);
+  // Chapter 3 begins at once: Freeport Passage is pinned, the Drift lane is open, and Mara calls about it. (Side jobs,
+  // added since, may be open beside it: of the main story, only this one.)
+  const story = storyOpen(s);
+  check(JSON.stringify(story) === JSON.stringify(['mission.ch3.freeport-passage']) && s.missions.pinned === 'mission.ch3.freeport-passage', `after chapter 2 only Freeport Passage of the main story should be open, and pinned (open: ${story.join(', ')}; pinned ${s.missions.pinned})`);
   check(s.flags['unlock.drift'] === true && s.comms.includes('dialogue.mara.drift-lane') && (await page.locator('#btn-comms').isVisible()), 'after chapter 2 the Drift lane should be open with Mara calling about it');
   const finalJournal = await journalShot(page, player, '68-chapter-two-journal.png', '2.3 Second Seat · done');
   check(finalJournal.includes('2.3 Second Seat · done'), 'the journal should list Second Seat as done');
@@ -1423,15 +1452,17 @@ async function say(page: Page, choices: readonly string[]): Promise<void> {
 
 /** Fly to a point in this sector along a planned route (see planRoute); 'scripted' when a story enemy turns up on the way. */
 async function travelTo(player: Player, x: number, y: number, distance = 30): Promise<'arrived' | 'scripted'> {
-  // After a tow (here or on the way) the ship is patched up, undocked and the route planned again from where it is.
-  for (let leg = 0; leg < 3; leg++) {
+  // After a tow (here or on the way) the ship is patched up, undocked and the route planned again from where it is. So
+  // it is after every leg: a stop is a little off its mark, and beside a station's arms that is enough to clip one.
+  for (let leg = 0; leg < 16; leg++) {
     await player.undockIfTowed();
-    const route = planRoute((await player.state()) as Campaign, x, y);
-    const via = route.length > 1 ? await player.travel(route.slice(0, -1), 45) : 'arrived';
-    if (via === 'scripted') return 'scripted';
-    if (via === 'towed') continue;
-    const end = await player.travel([[x, y]], distance);
-    if (end !== 'towed') return end;
+    const now = (await player.state()) as Campaign;
+    const route = planRoute(now, x, y);
+    const last = route.length === 1;
+    const next = route[0]!;
+    // Nearer than the usual 30 to a mark close by, or no leg would ever be flown to it.
+    const end = await player.travel([next], last ? distance : Math.min(30, Math.hypot(next[0] - now.ship.x, next[1] - now.ship.y) / 3));
+    if (end === 'scripted' || (last && end === 'arrived')) return end;
   }
   return 'arrived';
 }
@@ -1468,6 +1499,28 @@ async function dockAtDockNine(player: Player, dock: { readonly id: string; reado
   await player.act(dock.id, dock.x, dock.y, 'DOCK', [x, y, near]);
 }
 
+/**
+ * Where to stop to dock: clear of every solid part of the station, with its centre on the open screen (the view is
+ * about 135 units each way up and down), as near to the ship as that allows, and below it when it can be.
+ */
+function berthApproach(ship: { readonly x: number; readonly y: number }, st: StationDef): [number, number] {
+  const solid = stationCircles(st);
+  let best: { at: [number, number]; cost: number } | null = null;
+  for (let dy = -90; dy <= 100; dy += 10)
+    for (let dx = -200; dx <= 200; dx += 20) {
+      const x = st.x + dx;
+      const y = st.y + dy;
+      if (Math.hypot(dx, dy) > st.dockRadius - 40 || solid.some((c) => Math.hypot(c.x - x, c.y - y) < c.radius + 26)) continue;
+      // Far to one side, its centre would sit under the minimap or the status bars.
+      const cost = Math.hypot(ship.x - x, ship.y - y) + (dy < 40 ? 120 : 0) + Math.max(0, Math.abs(dx) - 130) * 5;
+      if (best === null || cost < best.cost) best = { at: [x, y], cost };
+    }
+  return best?.at ?? [st.x, st.y + Math.min(st.collisionRadius + 60, 85)];
+}
+
+/** The main story's open missions: side jobs, added since the campaign was first scripted, may be open beside them. */
+const storyOpen = (s: Campaign): string[] => Object.keys(s.missions.active).filter((m) => bundledContent().missions.get(m)!.primary);
+
 /** Dock at this sector's station by touch and wait for its sheet. */
 async function dockHere(page: Page, player: Player): Promise<void> {
   const st = bundledContent().sectors.get(((await player.state()) as Campaign).sectorId)!.stations[0]!;
@@ -1476,8 +1529,7 @@ async function dockHere(page: Page, player: Player): Promise<void> {
     await page.waitForSelector('#tab-trade');
     return;
   }
-  // Below it, near enough that its centre is still on screen (the view is about 135 units each way up and down).
-  await travelTo(player, st.x, st.y + Math.min(st.collisionRadius + 60, 85), 20);
+  await travelTo(player, ...berthApproach((await player.state()).ship, st), 15);
   // Stopped short of that point (something in the way): close in from this side until the station is on the open screen.
   for (let i = 0; i < 3 && !(await player.clearAt(st.x, st.y)); i++) {
     const s = (await player.state()) as Campaign;
@@ -1916,7 +1968,7 @@ async function chapterThree(context: BrowserContext, page0: Page, player0: Playe
   check(Object.values(s.modules).filter((m) => m === 'module.weapon.pulse-laser-mk1').length === lasers + 2, "Vess's yard should give exactly two pulse lasers");
   check(['licence.smelter', 'licence.chemical', 'unlock.kepler', 'kepler.filed'].every((f) => s.flags[f] === true), 'filing should grant both licences and Kepler');
   // Chapter 4 begins at once: Ore Crown Dispute is the only mission open.
-  check(s.missions.completed.filter((m) => m === ARMADA).length === 1 && JSON.stringify(Object.keys(s.missions.active)) === JSON.stringify(['mission.ch4.ore-crown-dispute']), `chapter 3 should be complete once with only chapter 4.1 open (active: ${Object.keys(s.missions.active).join(', ')})`);
+  check(s.missions.completed.filter((m) => m === ARMADA).length === 1 && JSON.stringify(storyOpen(s)) === JSON.stringify(['mission.ch4.ore-crown-dispute']), `chapter 3 should be complete once with only chapter 4.1 open (active: ${Object.keys(s.missions.active).join(', ')})`);
   await answerCall(page, player, 'dialogue.pip.licences', ['ok'], 'portrait.ship-ai.pip.neutral');
   const j33 = await journalShot(page, player, '107-chapter-three-journal.png', '3.3 Broken Armada · done');
   check(j33.includes('3.3 Broken Armada · done') && j33.includes('3.2 A Ship Without a Captain · done'), 'the journal should list chapter 3 as done');
@@ -2675,7 +2727,7 @@ async function chapterFourCeasefire(context: BrowserContext, page0: Page, player
   // Chapter 5 has begun (played elsewhere): Tail of the Giant is the only mission open and pinned, its two calls waiting.
   s = await state();
   const FIVE = 'mission.ch5.tail-of-the-giant';
-  check(JSON.stringify(Object.keys(s.missions.active)) === JSON.stringify([FIVE]) && s.missions.pinned === FIVE, `after chapter 4 only Tail of the Giant should be open and pinned (active: ${Object.keys(s.missions.active).join(', ')}, pinned ${s.missions.pinned})`);
+  check(JSON.stringify(storyOpen(s)) === JSON.stringify([FIVE]) && s.missions.pinned === FIVE, `after chapter 4 only Tail of the Giant should be open and pinned (active: ${Object.keys(s.missions.active).join(', ')}, pinned ${s.missions.pinned})`);
   check(JSON.stringify(s.comms) === JSON.stringify(['dialogue.rill.comet-news', 'dialogue.ivo.pale-call']) && (await page.locator('#btn-comms').isVisible()), `Rill's comet news and Ivo's Pale call should be waiting with COMMS lit (${s.comms.join(', ')})`);
   log.push(`chapter 4.3: Kade's call (he remembered being paid); saved from the menu, the page closed and reopened: credits, hold, missions, comms, flags, fit, hangar, standing, claim slots and colonies came back the same; Kade's terms on the commons; the Honest Weight's and the Quiet Tally's manifests recovered; Varga entered and sealed them; the corridor run; the hearing (Banda, Kade, Rook): a ceasefire; Mara's call; Ivo's authorization: exactly 10,000 Cr once, the shipyard authorization, unlock.pale, the Helix permit; Rook's permit note; PIP's wrap-up gives Pale's survey codes and says its lanes are open; chapter 5 begun (Tail of the Giant open and pinned, Rill's and Ivo's calls waiting)`);
   log.push(`chapter 4 damage after the reload: ${hitText(await readHits(page))}`);
@@ -3647,7 +3699,7 @@ try {
     // QA_ONLY=<pattern> repeats only the matching ones (never evidence).
     const only = process.env['QA_ONLY'];
     const scenario = async (name: string, run: () => Promise<void>): Promise<void> => {
-      if (only === undefined || new RegExp(only, 'i').test(name)) await run().catch((error: unknown) => failures.push(`${name}: ${where(error)}`));
+      if (only === undefined || new RegExp(only, 'i').test(name)) await run().catch(async (error: unknown) => failures.push(`${name}: ${where(error)}${await lastPictures()}`));
     };
     // ---------- PIP's coaching: mirrored controls, the Hints setting, a replay, the Lessons page ----------
     await scenario("PIP's coaching", async () => {
@@ -4307,7 +4359,7 @@ try {
   await context.close();
   await browser.close();
 } catch (error) {
-  failures.push(where(error));
+  failures.push(`${where(error)}${await lastPictures()}`);
 } finally {
   server.kill();
 }

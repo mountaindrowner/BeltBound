@@ -17,7 +17,8 @@ Owner: "Yes to both, build the Workshop and Hangar first". Built to the approved
 - **Found on the way and fixed:** the new style sheet's `.stage` also caught the Journal's stage line and covered the menu
   (renamed); PIP could speak twice at once in the Hangar (one waits now).
 - **Also fixed:** hiring a captain no longer jumps the Hangar back to the top; tapping MANAGE counts as learning PIP's
-  MANAGE lesson again; five background ticks too quiet to measure are a little louder.
+  MANAGE lesson again; five background ticks too quiet to measure are a little louder; a ship saved in flight where a
+  station's wall now stands (saves from before 2026-12-10) loads in the nearest open space instead of shut in.
 - **Checks:** typecheck, lint, repo and content checks, art compile: clean. Unit and integration: 2,880 tests; 2,879 passed
   in the full run and the last (`magitech-r2`, a slow file comparison) hit its 60 s limit on a busy machine and passed
   when run again. The menus' own browser check passes at six sizes; every hull was checked at three. The browser play-through

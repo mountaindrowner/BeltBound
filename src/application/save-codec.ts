@@ -3,6 +3,7 @@ import { MAX_CLAIM_SLOTS, type Content } from '../domain/content-types.ts';
 import { burnTicks, storageCapacity, storageUsed } from '../domain/colony.ts';
 import { routeBlocker } from '../domain/trade-dock.ts';
 import { SIM_HZ } from '../domain/clock.ts';
+import { clearOfStation } from '../domain/docking.ts';
 import { settleDocking } from '../domain/commands.ts';
 import { cargoUsed, fail, freshLegacy, HOSTILE_AT_REST, MAX_CREDITS, NO_ELECTIVES, NO_FAUNA, NO_INDUSTRY, NO_PILOT_FIRE, ok, STANDARD_LIVERY, type AsteroidState, type GameState, type Result } from '../domain/state.ts';
 import { evaluateFit } from '../domain/stats.ts';
@@ -1408,8 +1409,18 @@ function withNewContent(content: Content, state: GameState): GameState {
   const pilot = content.pilot.portraits.includes(state.pilot.portrait) ? state.pilot : { ...state.pilot, portrait: content.pilot.defaultPortrait };
   // A hostile this build no longer has leaves PIP's log (M6-SIM-01): the log only picks the sim's opponents.
   const hostileLog = state.hostileLog.every((id) => content.enemies.has(id)) ? state.hostileLog : state.hostileLog.filter((id) => content.enemies.has(id));
-  if (markets === state.markets && flags === state.flags && memory === state.marketMemory && tutorial === state.tutorial && encounter === state.encounter && pilot === state.pilot && hostileLog === state.hostileLog) return withoutLiftedRocks(content, state);
-  return withoutLiftedRocks(content, { ...state, markets, flags, marketMemory: memory, tutorial, encounter, pilot, hostileLog });
+  // A station built out since the save (M7-STATION-PILOT gave them solid arms) must not close a ship in: one saved in
+  // flight where a wall now stands comes back at rest in the nearest open space.
+  let ship = state.ship;
+  if (state.dockedAt === null && state.docking === null) {
+    const radius = content.hulls.get(state.hullId)?.collisionRadius ?? 0;
+    for (const st of content.sectors.get(state.sectorId)?.stations ?? []) {
+      const open = clearOfStation(st, ship.x, ship.y, radius);
+      if (open !== null) ship = { ...ship, x: open.x, y: open.y, vx: 0, vy: 0 };
+    }
+  }
+  if (ship === state.ship && markets === state.markets && flags === state.flags && memory === state.marketMemory && tutorial === state.tutorial && encounter === state.encounter && pilot === state.pilot && hostileLog === state.hostileLog) return withoutLiftedRocks(content, state);
+  return withoutLiftedRocks(content, { ...state, ship, markets, flags, marketMemory: memory, tutorial, encounter, pilot, hostileLog });
 }
 
 /**
