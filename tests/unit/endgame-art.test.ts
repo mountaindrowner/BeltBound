@@ -99,7 +99,8 @@ describe('liveries', () => {
     const state = createNewGame(content);
     expect(cosmeticsLook(content, state)).toEqual({ livery: STANDARD_LIVERY, swaps: {}, decal: null, decalSprite: null });
     const worn = cosmeticsLook(content, { ...state, livery: 'livery.ragline', pilot: { ...state.pilot, decal: 'decal.fleet' } } as GameState);
-    expect(worn.swaps).toBe(LIVERY_SWAPS['livery.ragline']);
+    // Content's swaps (B2 copied A1's table into content/cosmetics.json) are the table's, value for value.
+    expect(worn.swaps).toEqual(LIVERY_SWAPS['livery.ragline']);
     expect(worn.decalSprite).toBe('decal.fleet');
   });
 });

@@ -6,7 +6,7 @@ import type { Content, CosmeticsDef } from '../../src/domain/content-types.ts';
 import { standingMonuments } from '../../src/domain/cosmetics.ts';
 import { STANDARD_LIVERY, type GameState } from '../../src/domain/state.ts';
 import { cmd, rawContent } from '../integration/helpers.ts';
-import { atYard, finale, missionFlags, STATION } from './endgame-helpers.ts';
+import { atYard, finale, reachableUnlocks, STATION } from './endgame-helpers.ts';
 
 /**
  * Cosmetics (M8-ENDGAME E1a, src/domain/cosmetics.ts; plan §4.5): SetLivery, SetTitle and SetDecal refuse what is
@@ -112,8 +112,9 @@ describe('SetTitle and SetDecal', () => {
 
 describe('content/cosmetics.json', () => {
   it('the shipped file is valid and every unlock in it is a flag a mission sets; bad entries are refused by the loader', () => {
-    // Empty until the content tickets (M8-SIDE-EARLY-1 added the first livery); whatever ships must be reachable.
-    const set = missionFlags(base);
+    // Whatever ships must be reachable: a flag a mission sets, a mastery goal's own flag (src/domain/mastery.ts), or one
+    // of ticket B1's three side quests' flags while B1's mission is not in content yet (it sets them when it lands).
+    const set = reachableUnlocks(base);
     for (const group of [base.cosmetics.liveries, base.cosmetics.titles, base.cosmetics.decals, base.cosmetics.monuments]) for (const e of group.values()) if (e.unlockedBy !== null) expect(set.has(e.unlockedBy), e.id).toBe(true);
     const bad = (cosmetics: unknown): boolean => {
       try {

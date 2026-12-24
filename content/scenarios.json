@@ -112,7 +112,7 @@
         {
           "name": "Cold Comfort",
           "sprite": "hull.vela.lantern",
-          "hull": 900,
+          "hull": 1400,
           "shield": 300,
           "collisionRadius": 30
         }
@@ -147,7 +147,7 @@
           "y": -1800
         }
       ],
-      "speed": 60,
+      "speed": 40,
       "spacing": 60,
       "escortRadius": 600,
       "arriveRadius": 90,
@@ -158,7 +158,7 @@
             "enemy.scavenger.gnat",
             "enemy.red-wake.runner"
           ],
-          "atWaypoint": 1,
+          "atWaypoint": 3,
           "distance": 420
         },
         {
@@ -166,7 +166,7 @@
             "enemy.red-wake.skirmisher",
             "enemy.red-wake.skirmisher"
           ],
-          "atWaypoint": 3,
+          "atWaypoint": 4,
           "distance": 380
         },
         {
@@ -174,7 +174,7 @@
             "enemy.red-wake.runner",
             "enemy.red-wake.missile-raider"
           ],
-          "atWaypoint": 4,
+          "atWaypoint": 5,
           "distance": 400
         }
       ],
@@ -235,7 +235,7 @@
           "y": 1800
         }
       ],
-      "speed": 60,
+      "speed": 40,
       "spacing": 62,
       "escortRadius": 600,
       "arriveRadius": 80,
@@ -310,7 +310,7 @@
           "y": -3450
         }
       ],
-      "speed": 60,
+      "speed": 40,
       "spacing": 62,
       "escortRadius": 600,
       "arriveRadius": 80,

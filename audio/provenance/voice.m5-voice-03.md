@@ -1717,6 +1717,40 @@ to these clips.
 | `prism-under-rain-collectors-eye.whole.p2` | Prism-Under-Rain | working | 10.76 s | 64 KB | -18.27 | -3.37 | `37470e642575` (new) | first take | 7.1% / 7.1% |
 | `prism-under-rain-collectors-eye.whole.p3` | Prism-Under-Rain | working | 13.27 s | 78 KB | -18.22 | -2.68 | `8d8fcd83a04b` (new) | first take | 18.4% / 18.4% |
 
+## The endgame: the Archive's restores and PIP's six news lines (M8-ENDGAME B2; 15 clips new, 1321 KB, 223.9 s)
+
+Rendered 2026-12-24 with the same local Kokoro engine and casting as above (no paid or online service): the nine pages of
+the Archive's new restore nodes (`dialogue.archivist.archive`: `restore-1` to `restore-5`, `restored`, `restored-last`,
+`restored-all`) in Archivist-7's cast voice, and PIP's six endgame news lines (`pipnews.charter-open`,
+`pipnews.mastery-<goal>`, `src/application/event-news.ts` PIPNEWS_CHARTER_OPEN and PIPNEWS_MASTERY), words verbatim from
+`narrative/passes/2026-12-24-endgame-late-words.md`. No new speaker, voice or effect. Longest clip 17.59 s; every clip a
+first take.
+
+Word error: Whisper base.en (`tools/voice/asr-check.py`) against the words each recipe says, raw (numbers written as
+digits by the recogniser count as errors here: "twenty five relic fragments" heard as "25 relic fragments" is two). Over
+the 15 clips: median 11.5%, mean 10.5%, highest 23.1% (`archivist-archive.restore-2`, "hull plate" heard as
+"how plate"; `pipnews.mastery-explorer` 20.4%, "Explorer mastery" heard as "Explore a mastery", "Farwatch" as "Far
+Watch"). What is left is the recogniser on numbers, names and compounds ("Klykk" as "click", "Brrk" as "Burke", "relic
+cores" once as "relic calls"). Nobody has listened to these clips.
+
+| Clip | Speaker | Preset | Length | Size | LUFS | True peak dBTP | SHA-256 (first 12) | Take | Word error (raw) |
+|---|---|---|---|---|---|---|---|---|---|
+| `archivist-archive.restore-1` | Archivist-7 | comms | 13.09 s | 77 KB | -17.96 | -4.24 | `55f7837a83d4` (new) | first take | 0% |
+| `archivist-archive.restore-1.p2` | Archivist-7 | comms | 14.24 s | 84 KB | -18.12 | -4.93 | `c8d0ebabc573` (new) | first take | 6.9% |
+| `archivist-archive.restore-2` | Archivist-7 | comms | 15.12 s | 89 KB | -18.03 | -4.73 | `3de98662a5f4` (new) | first take | 23.1% |
+| `archivist-archive.restore-3` | Archivist-7 | comms | 15.12 s | 89 KB | -18.13 | -4.79 | `15017b46e95e` (new) | first take | 17.2% |
+| `archivist-archive.restore-4` | Archivist-7 | comms | 17.24 s | 102 KB | -18 | -5.33 | `2ebb22099da4` (new) | first take | 20.6% |
+| `archivist-archive.restore-5` | Archivist-7 | comms | 13.29 s | 78 KB | -18.1 | -3.85 | `d1304b0e112f` (new) | first take | 11.5% |
+| `archivist-archive.restored` | Archivist-7 | comms | 14.71 s | 87 KB | -18.16 | -4.26 | `9a05e39f062b` (new) | first take | 2.8% |
+| `archivist-archive.restored-last` | Archivist-7 | comms | 11.96 s | 71 KB | -18.11 | -4.91 | `c15cf8ad6530` (new) | first take | 0% |
+| `archivist-archive.restored-all` | Archivist-7 | comms | 9.56 s | 57 KB | -18.04 | -4.61 | `cb748f494306` (new) | first take | 0% |
+| `pipnews.charter-open` | PIP | intercom | 17.39 s | 102 KB | -18.1 | -2.28 | `2a465f7a991e` (new) | first take | 12.8% |
+| `pipnews.mastery-industrial` | PIP | intercom | 16.73 s | 99 KB | -17.98 | -2.72 | `a965bbbcf3bf` (new) | first take | 12.8% |
+| `pipnews.mastery-collector` | PIP | intercom | 15.56 s | 92 KB | -17.94 | -3.4 | `bb5465c6ddca` (new) | first take | 14.6% |
+| `pipnews.mastery-fleet` | PIP | intercom | 16.01 s | 94 KB | -18.16 | -2.65 | `04393a89d7ed` (new) | first take | 10% |
+| `pipnews.mastery-explorer` | PIP | intercom | 17.59 s | 104 KB | -18.16 | -2.27 | `4d8d25388c76` (new) | first take | 20.4% |
+| `pipnews.mastery-commerce` | PIP | intercom | 16.31 s | 96 KB | -18.04 | -3.23 | `2cbf0eaba2ff` (new) | first take | 4.3% |
+
 ## Checks
 
 - Whisper base.en (ONNX, QA only; `tools/voice/asr-check.py`) transcribed a round-robin sample of 72 clips across all 22 named speakers: median word error 6.7%, mean 8.6% (11.9% counting one recogniser loop on an Auntie Ool clip whose words are there when transcribed in halves). Two Auntie Ool clips were re-rolled and her extra pitch wander removed after this check. Full transcripts: `docs/testing/evidence/m5-voice-03/asr.md`.

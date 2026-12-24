@@ -121,13 +121,14 @@ describe('the legacy record', () => {
   });
 
   it('with no goals in content the record is the only change: no flags, no events', () => {
-    const s = createNewGame(base);
-    const { s: after, events } = step({ ...s, flags: { ...s.flags, [CHARTER_FLAG]: true } }, [{ type: 'Sold', station: 'x', resource: 'r', units: 1, credits: 10, fee: 0 }], true, s, base);
+    const none: Content = { ...base, mastery: { goals: [], relicSites: [], specimens: [] } };
+    const s = createNewGame(none);
+    const { s: after, events } = step({ ...s, flags: { ...s.flags, [CHARTER_FLAG]: true } }, [{ type: 'Sold', station: 'x', resource: 'r', units: 1, credits: 10, fee: 0 }], true, s, none);
     expect(after.legacy.turnover).toBe(10);
     expect(after.flags[SUMMARY_FLAG]).toBeUndefined();
     expect(events).toEqual([]);
     // And a step with nothing to record returns the very same state.
-    expect(stepMastery(base, s, s, [], true)).toBe(s);
+    expect(stepMastery(none, s, s, [], true)).toBe(s);
   });
 });
 
@@ -249,8 +250,15 @@ describe('latching and the charter', () => {
 });
 
 describe('content/mastery.json', () => {
-  it('the shipped file is empty and valid; the loader fills the draft numbers and refuses bad goals', () => {
-    expect(base.mastery).toEqual({ goals: [], relicSites: [], specimens: [] });
+  it('the shipped file holds the plan’s five goals (B2) and is valid; the loader fills the draft numbers and refuses bad goals', () => {
+    expect(base.mastery.goals.map((g) => [g.id, g.parts.map((p) => p.kind)])).toEqual([
+      ['mastery.industrial', ['throughput', 'capitalBuilt', 'supplyChain']],
+      ['mastery.collector', ['hullsKnown', 'hullsOwned', 'hullsOwned']],
+      ['mastery.fleet', ['tierWin', 'capitalRecovered', 'electiveWon']],
+      ['mastery.explorer', ['sectorsSurveyed', 'landmarksScanned', 'catalogue']],
+      ['mastery.commerce', ['highVolumeContract', 'profitableRoutes', 'turnover']],
+    ]);
+    expect([base.mastery.relicSites.length, base.mastery.specimens.length]).toEqual([6, 6]);
     const load = (mastery: unknown): Content => loadContent({ ...rawContent(), mastery });
     const bad = (mastery: unknown): boolean => {
       try {

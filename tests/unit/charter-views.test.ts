@@ -15,7 +15,7 @@ import { finale, FIXTURE } from './endgame-helpers.ts';
 
 /**
  * The endgame's Journal views (M8-ENDGAME U1, src/application/charter-views.ts; plan §2, §4.4, §4.5): each view from the
- * v38 finale fixture loaded into schema 39, first with the shipped (empty) endgame content, then with the test content
+ * v38 finale fixture loaded into schema 39, first with the shipped endgame content (B2), then with the test content
  * (tests/unit/charter-test-content.ts: the plan's ids and the passes' words). Leads' cap and order; the exhibition opens
  * on Homecoming's completion only; reading any view changes nothing (state hash), and the UI files send no command but
  * the Pilot card's SetTitle and SetDecal.
@@ -33,18 +33,21 @@ function testFinale(): GameState {
 }
 const parked = (id: string, hullId: string, livery: string): StoredShip => ({ id, hullId, name: id, fit: {}, fitVersion: 1, openedSpots: [], spotFees: {}, fireModes: {}, livery, hull: 1000, station: 'station.anchor.dock-nine', job: null });
 
-describe('with the shipped (empty) endgame content', () => {
+describe('with the shipped endgame content (M8-ENDGAME B2)', () => {
   const s = finale(shipped);
 
-  it('every section is empty and says so, and nothing breaks', () => {
+  it('every section lists what there is to earn, none of it earned yet, and nothing breaks', () => {
     expect(charterOpen(s)).toBe(true);
-    expect(masteryView(shipped, s)).toEqual({ goals: [], goalsDone: 0 });
-    expect(legacyView(shipped, s).filter((p) => p.kind === 'module')).toEqual([]);
+    const mastery = masteryView(shipped, s);
+    expect(mastery.goals.map((g) => [g.id, g.done, g.partsDone])).toEqual(['industrial', 'collector', 'fleet', 'explorer', 'commerce'].map((g) => [`mastery.${g}`, false, 0]));
+    expect(mastery.goalsDone).toBe(0);
+    // The Archive's five restores and the Broken Gate's legacy core: all listed, none restored on the save as decoded.
+    expect(legacyView(shipped, s).map((p) => [p.kind, p.name])).toEqual([['module', 'Legacy core plan'], ['module', 'Resonance cutter plan'], ['module', 'Meridian plating plan'], ['module', 'Lattice booster plan'], ['hull', 'Reliquary plan'], ['recipe', 'Exotic condenser plan']]);
     expect(electiveRecords(shipped, s)).toEqual([]);
-    // Shipped content now has side quests' specialists (M8-ENDGAME C1) but the finale save has earned none of them.
     expect(specialistsView(shipped, s)).toEqual({ heading: 'Specialists', active: [], toEarn: shipped.specialists.size });
+    expect(shipped.specialists.size).toBe(8);
     const looks = cosmeticsView(shipped, s);
-    expect([looks.title.empty, looks.decal.empty, looks.title.label, looks.decal.label, looks.titleName]).toEqual([true, true, 'Title: None', 'Decal: None', null]);
+    expect([looks.title.label, looks.decal.label, looks.titleName]).toEqual(['Title: None', 'Decal: None', null]);
     const leads = leadsView(shipped, s, false);
     // Shipped content offers leads now (the earlier side quests, M8-ENDGAME C1 and C2); none started on the save as decoded.
     expect([leads.offered, leads.total, leads.showAll]).toEqual([true, 0, null]);
@@ -136,7 +139,7 @@ describe('Journal > Charter', () => {
   it('lists the elective records, best tier and wins', () => {
     const s0 = testFinale();
     const s: GameState = { ...s0, electives: { ...s0.electives, record: { 'elective.anchor.two-fronts': { runs: 4, wins: 2, bestTier: 3, firstClears: [1, 3] }, 'elective.pale.maw-return': { runs: 1, wins: 0, bestTier: 0, firstClears: [] } } } };
-    expect(electiveRecords(test, s).map((r) => [r.name, r.line])).toEqual([['Two Fronts', 'Best tier 3 · 2 won of 4'], ['Maw Return', 'Not won yet · 0 won of 1']]);
+    expect(electiveRecords(test, s).map((r) => [r.name, r.line])).toEqual([['Two Fronts', 'Best tier 3 · 2 won of 4'], ['The Maw Returns', 'Not won yet · 0 won of 1']]);
   });
 });
 
@@ -215,7 +218,7 @@ describe('mastery toasts', () => {
     expect(masteryNews(test, s, { type: 'MasteryGoalDone', goal: 'mastery.commerce' })).toEqual({ text: 'Commerce mastery complete', short: 'Commerce mastery' });
     expect(masteryNews(test, s, { type: 'MasterySummary', parts: ['mastery.collector.known', 'mastery.commerce.turnover'] })).toEqual({ text: 'Mastery so far: 2 parts done', short: 'Mastery: 2 parts' });
     expect(masteryNews(test, s, { type: 'MasterySummary', parts: [] })).toBeNull();
-    expect(masteryNews(shipped, s, { type: 'MasteryGoalDone', goal: 'mastery.commerce' })).toBeNull();
+    expect(masteryNews(shipped, s, { type: 'MasteryGoalDone', goal: 'mastery.unknown' })).toBeNull();
     expect(masteryNews(test, s, { type: 'Docked', station: 'station.anchor.dock-nine' } as GameEvent)).toBeNull();
   });
 });

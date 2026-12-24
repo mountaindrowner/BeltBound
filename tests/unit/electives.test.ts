@@ -17,8 +17,8 @@ import { CONVOY, CONVOY_ID, DEFENCE, DEFENCE_ID, DUEL, ENC, HAUL, KEPLER, LANDMA
  * The elective runtime (M8-ENDGAME E1b, docs/design/endgame-side-quests-2026-12.md §4.3, §10 E1b): start, abandon,
  * defeat and complete on a test elective of each kind (battle, haul, convoy, defence, run); scaling only on the run's
  * own hostiles; each condition kept and broken; resets that never touch a story flag; first clear once per tier;
- * replayed ids; a save mid-run; the same seed and commands giving the same state. content/electives.json ships empty,
- * so the electives here are test content on the v38 finale fixture (licence ending, charter open, docked at Dock Nine).
+ * replayed ids; a save mid-run; the same seed and commands giving the same state. The electives here are test content
+ * (tests/unit/electives-helpers.ts, independent of the shipped ten), on the v38 finale fixture (licence ending, charter open, docked at Dock Nine).
  */
 const content: Content = loadContent(testRaw());
 const base = finale(content);
@@ -41,9 +41,9 @@ const HOLD = { thrust: { x: 0, y: 0 }, brake: true };
 const undocked = (s: GameState, x = 0, y = 400, sector = SECTOR): GameState => ({ ...s, sectorId: sector, dockedAt: null, docking: null, target: null, ship: { ...s.ship, x, y, vx: 0, vy: 0 }, encounter: { ...s.encounter, nextSpawnTick: null } });
 
 describe('content/electives.json', () => {
-  it('ships empty and valid with the plan’s draft tiers', () => {
+  it('ships the plan’s ten (B2) and valid with the plan’s draft tiers', () => {
     const real = loadContent(rawContent());
-    expect(real.electives.size).toBe(0);
+    expect([...real.electives.keys()]).toEqual(['elective.pale.maw-return', 'elective.pale.procession-haul', 'elective.anchor.two-fronts', 'elective.red-meridian.range-trial', 'elective.drift.armada-run', 'elective.nacre.nursery-watch', 'elective.cinder.slag-blockade', 'elective.terminus.survey-rescue', 'elective.terminus.licensed-lane', 'elective.terminus.quiet-survey']);
     expect(real.electiveRules.tiers.map((t) => t.credits)).toEqual([8000, 14_000, 22_000, 32_000, 45_000]);
     expect(real.electiveRules.firstClearPermille).toBe(1500);
     expect(real.electiveRules.conditions).toEqual({ 'max-threat': 0, 'fixed-loadout': 150, 'escort-only': 200, pacifist: 250, 'low-cost': 150 });
