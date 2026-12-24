@@ -74,6 +74,20 @@ All twelve peoples (`content/species.json`), all thirteen factions and every nam
 | Terminus: Gatewatch, the Broken Gate, the Archive, the Heart Chamber | `station.terminus.gatewatch`, `sector.terminus.broken-gate`, `sector.terminus.archive`, `sector.terminus.heart-chamber` | Bible 5.2 | planned cards (M8-WORDS, `places/gatewatch.md`, `broken-gate.md`, `archive.md`, `heart-chamber.md`); not built (T3, T6) |
 | Epilogue (Reach-wide) | lines at Dock Nine, Farwatch, Crown Watch, the Freeport, the Foundry Exchange, Procession Watch, Helix Gate | EP-01..03 | gated on `heart.provenance` and `ending.*` (M8-WORDS pass); not built (T6) |
 
+### Side quests in Kepler, Pale and Nacre (M8-SIDE-WORDS-2)
+
+Small facts created by the words in `narrative/passes/2026-12-24-side-quests-2-words.md` (quests 4.4 to 6.6). None
+touches the mystery thread; all are removable.
+
+| Fact | Where | Status | Source |
+| --- | --- | --- | --- |
+| Achterberg's survey stock was bought at Helix Gate on his own survey purchase code, which he had put on his beacon's broadcast; a resale crew calling itself Clean Receipt (registered, under its own name) sold it back to the Gate's market. Every Helix lot is stamped with its seller | Narrow Crossing, Helix Gate (4.4) | PROPOSED | `dialogue.achterberg.empty-convoy`, `dialogue.rook.empty-convoy-records` |
+| The third filing's beacon stands on a rock about one Mule long, too small to build on; its filing lapsed when the beacon went dark for a full day (the lapse rule Banda names at Crown Watch). The Union's clock and Helix's differ by nine seconds; the Union calls its clock traditional | Ore Crown (4.5) | PROPOSED | `dialogue.zekk.two-flags`; the defunct company is named only as "a company that no longer exists" (M4 untouched) |
+| The Choir's winter stock is lamp cells, tea and wool, mostly wool: the Choir knits through the passage. The Choir's ice tender is unnamed (not the Third Verse) | Comet Approach, Tail Field (5.4) | PROPOSED | `dialogue.auntie-ool.cold-storage` |
+| Rill keeps the Choir's song-list: every fragment that broke off the Procession is named for the verse the Choir was singing when it fell (406 names; the song has 112 verses) | Tail Field (5.5) | PROPOSED | `dialogue.rill.long-tail`; fragments The Cold Bit (verse nine), Everyone Claps Here (fourteen), Key Change (twenty-two) |
+| Shardling schools spawn on a reef where spore rays spawn, under the rays' guard; the Accord protects it (never taken, never cut). Accord adaptive plating is grown on its reef farms | Nursery (6.5) | PROPOSED | `dialogue.ink-in-a-cup.nursery-song`; consistent with the ray codex and Ink's "half the shoals hatched under her" |
+| The Silent Vault's causeway held a row of specimen cases, each one tuned stone; end to end they play a scale. Relic hunters took three; Farwatch Lab bought three from a salvor and filed them under curiosities | Silent Vault, Farwatch (6.6) | PROPOSED | `dialogue.prism-under-rain.collectors-eye` |
+
 ## 6. Gameplay-only record
 
 Ship as the RPG character (Creative Directions 0.3 §10): a design philosophy, kept apart from the story. No sentient ship, no class renames. Not part of this work.

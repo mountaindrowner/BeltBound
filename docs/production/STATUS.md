@@ -23,6 +23,30 @@ Owner, via the lead: "Yeah, let's go to the next portion that you think." Ticket
   or tests read changed; this worktree has no `node_modules`, and the disk had no room to install them).
 - **Not verified:** nothing is wired, rendered or seen in the game; fit in the real box waits for C1. Owner review of the
   lines and the departures pending.
+## 2026-12-24 — M8-SIDE-WORDS-2 (W2b): words for side quests 4.4 to 6.6 (candidate, words only)
+
+Owner, via the lead: "Yeah, let's go to the next portion that you think." Ticket W2b of
+`docs/design/endgame-side-quests-2026-12.md` (§3.7 to §3.12). Branch `m8-side-words-2` from the session branch
+(aa28f60); not merged, not pushed. Words only: no code, no content JSON, no voice render, no save change.
+
+- **What exists now:** `narrative/passes/2026-12-24-side-quests-2-words.md`, every text slot for The Empty Convoy (4.4),
+  One Rock, Two Flags (4.5), Cold Storage (5.4), The Long Tail (5.5), Song of the Nursery (6.5) and The Collector's Eye
+  (6.6): 8 dialogues (six givers, Rook's transmission, Auntie Ool's in-time thanks), 51 nodes, 82 pages and 82 voice
+  ids; mission titles, summaries, stages, objectives and routes with HUD shorts, reward texts, contact labels, ten
+  landmark names and descriptions, two resource names, the relic scanner's name and description, the expedition's
+  texts and a proposed stage-reset toast. Ambience: none (plan §5.3 lists none for these quests). Six PROPOSED rows in
+  `docs/design/living-world/CANON_LEDGER.md` §5. Choices in DECISIONS 2026-12-24 (M8-SIDE-WORDS-2).
+- **For the wiring ticket (C2):** the ledger route of 4.4 needs Helix's permit, which most players get only from 4.3's
+  rewards; the Nursery has no spore ray today (6.5 scans one); placements follow the direction words; guards against
+  flags set before acceptance. All in the pass's "For C2" list.
+- **Verified:** a one-off script (outside the repository) ran every node through the game's own `lintNarrativeText`
+  and `wordCount`, and checked voice ids, speakers and expressions against `content/portraits.json`, links, loader and
+  HUD limits, and the spoiler term list on all 312 player strings: no failure; a negative run with six planted faults
+  caught all. `npm run -s validate:repo` passes.
+- **Not verified:** `npm run check` and `npm run build` not run (no code or content changed; no `node_modules` in this
+  worktree). Nothing is wired, so nothing was seen on screen. Every line is candidate until the owner reads it. This
+  worktree uses a sparse checkout without `audio/` and the evidence images, because the disk was full when the branch
+  was made; no file was removed from the branch.
 
 ## 2026-12-24 — M8-ENDGAME-PLAN: the build plan for the side quests and the endgame (paper only)
 

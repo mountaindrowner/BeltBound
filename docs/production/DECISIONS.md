@@ -2108,3 +2108,40 @@ owner overrules.
 | Names that become canon | Agnes Tull (the miner, then the fleet foreman); the Other Sock (sister of the Odd Socks), painted Fresh Start and Not Stolen; livery `livery.registry` named "Odd Pair"; module names Cargo rack Mk II, Foundry beam, Quiet drive; specialist names "Agnes Tull, mining foreman" and "Freeport registry tow desk" | PROPOSED rows in `CANON_LEDGER.md` §7. W1 also lists specialist names; if both wrote these two, the lead keeps one pair |
 | Hull for A Name on the Hull | suggested `hull.union.mule` | her sister ship, the Odd Socks, is drawn as a Mule; C1 chooses (plan §3.5) |
 | Spoiler gate | every text held to chapter 1 (no term at all) | the spoiler test reads contact dialogues as chapter 1 until B1's extension; these quests never touch the mystery |
+## 2026-12-24 — M8-SIDE-WORDS-2: words for side quests 4.4 to 6.6 (agent's choices, owner may overrule)
+
+Ticket W2b of `docs/design/endgame-side-quests-2026-12.md`. Words: `narrative/passes/2026-12-24-side-quests-2-words.md`
+(candidate). These choices were made where the plan was silent; every id the plan names in §9 is used exactly.
+
+**New ids (proposed to the lead and C2)**
+- `dialogue.auntie-ool.cold-storage-home`, a one-node transmission sent by Cold Storage's `in-time` route: the giver
+  contact leaves with `side.cold-storage.done`, so without it the player who wins the race hears nothing while the late
+  player gets a debrief.
+- `side.nursery-song.followed`, set by the `follow` stage's effects, so Ink's report has a flag to open on;
+  `side.nursery-song.reported` names the desk flag the plan left unnamed.
+- `side.empty-convoy.chasing`, set by the chase choice, so Achterberg can repeat where the buyers are.
+- Objective ids in the mission tables (`accept`, `salvage`, `ledgers-buy`, `pod-a`, `case-a` and so on) are proposals.
+- Rook's `dialogue.rook.empty-convoy-records` is sent by the `inspect` stage's effects (the plan gave no moment).
+- A proposed expedition event at 480 s (text only) warns two minutes before the tail turns; a proposed toast for the
+  pacifist `StageReset` ("A kill in the Nursery: count restarts").
+
+**Story choices**
+- The Empty Convoy is a resale fraud on Achterberg's own survey code, which he had broadcast on his beacon (his card:
+  secrets printed on a beacon are not secrets). Not the Red Wake (chapter 4 already cleared them of one convoy) and not
+  a Helix clerk. The buyers are a registered reseller, Clean Receipt.
+- The ledger route is written honestly around Helix's restricted list: the test purchase needs a permit or Helix's
+  trust. During 4.3 most players hold neither (Rook's dialogue then sells no permit; 4.3's rewards grant it), so the
+  chase route is the open one until then. If the lead prefers, 4.4 can require 4.3 instead (plan change, not made).
+- One Rock, Two Flags: the third filing lapsed by the dark-for-a-day rule Banda names at Crown Watch; both flags are
+  right by their own clock (the Union's runs nine seconds slow by Helix's account, "traditional" by its own). The
+  defunct company is named only as "a company that no longer exists"; mystery thread M4 untouched.
+- Cold Storage: the winter stock is mostly wool (Auntie's scarf from chapter 5); pods in the Rime Veil, by the Xenon
+  Drifts and in the Plume; the tender is unnamed, not the Third Verse.
+- The Long Tail: fragments named for the Choir's verses (The Cold Bit, Everyone Claps Here, Key Change), placed past
+  Brief Optimism, by the lost Choir buoy and in the Glitter Wake.
+- Song of the Nursery: the schools spawn on a reef where spore rays spawn, under their guard; the Nursery has no spore
+  ray today, so C2 adds one with the school. Ink's words avoid "spawning reef", Quill's name for the reef near Farwatch.
+- The Collector's Eye: the specimens are tuned stones that together play a scale; the hunters' cases lie by the
+  toppled pylon; Farwatch Lab bought three from a salvor. The relic scanner's on-screen name: "Collector's eye".
+- Prism's chapter 8 line ("a coward with excellent hearing") is not reused in a chapter 6 side quest.
+- Ambience: none written, as plan §5.3 lists none for these six quests.
