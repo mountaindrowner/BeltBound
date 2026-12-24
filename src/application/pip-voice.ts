@@ -1,7 +1,7 @@
 import type { Content } from '../domain/content-types.ts';
 import { INTRO_BEATS } from '../render/intro-script.ts';
 import { fillBark, PIP_BARKS, type BarkMoment } from './combat-barks.ts';
-import { ARCHIVE_CLUE, ARMADA_CLUE, CALIBRATION, CHORD_NEWS, CINDER_CLUE, CROWN_CLUE, EDGE_RECALL, EDGE_WARNING, FIRST_SHIP_KEPT, GUARDIAN_NEWS, HEART_CLUE, HOLLOW_CLUE, NACRE_CLUE, PALE_CLUE, RELAY_CLUE, TUTORIAL_REPLAY_DONE } from './event-news.ts';
+import { ARCHIVE_CLUE, ARMADA_CLUE, CALIBRATION, CHORD_NEWS, CINDER_CLUE, CROWN_CLUE, EDGE_RECALL, EDGE_WARNING, FIRST_SHIP_KEPT, GUARDIAN_NEWS, HEART_CLUE, HOLLOW_CLUE, NACRE_CLUE, PALE_CLUE, PIPNEWS_CHARTER_OPEN, PIPNEWS_MASTERY, RELAY_CLUE, TUTORIAL_REPLAY_DONE } from './event-news.ts';
 import { SIM_PIP } from './sim-view.ts';
 import { withControlSide, CONTROL_SIDE_PLACEHOLDER } from './selectors.ts';
 import { plainText } from './text-layout.ts';
@@ -144,6 +144,9 @@ export function pipLines(content: Content): readonly PipLine[] {
   // The Quor chord field (M7-ALIEN-01): the first node, and the seam under the standing node.
   add('pipnews.chord-first-node', 'news', 'src/application/event-news.ts CHORD_NEWS.firstNode', CHORD_NEWS.firstNode);
   add('pipnews.chord-seam', 'news', 'src/application/event-news.ts CHORD_NEWS.seam', CHORD_NEWS.seam);
+  // The endgame (M8-ENDGAME B2): the charter opening and the five mastery goals.
+  add('pipnews.charter-open', 'news', 'src/application/event-news.ts PIPNEWS_CHARTER_OPEN.text', PIPNEWS_CHARTER_OPEN.text);
+  for (const [goal, line] of Object.entries(PIPNEWS_MASTERY)) add(`pipnews.${goal.replace('.', '-')}`, 'news', `src/application/event-news.ts PIPNEWS_MASTERY['${goal}'].text`, line.text);
   // The Workshop's battle sim (M6-SIM-01): the trial fit, a round's end, the first Hardest round.
   for (const [key, text] of Object.entries(SIM_PIP)) add(`pipnews.sim-${key}`, 'news', `src/application/sim-view.ts SIM_PIP.${key}`, text);
   // The story's last beat and his boot sequence (content/pilot.json; the two choices are the player's words, not his).

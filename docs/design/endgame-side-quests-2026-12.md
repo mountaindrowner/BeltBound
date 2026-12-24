@@ -958,6 +958,18 @@ choice, berth needed, with a "Not yet, Vess." exit) behind a new restore-stage o
 `content/specialists.json` and `content/cosmetics.json`; B2 may move them. Kade's giver flies a Jackal
 (`hull.ragline.jackal`), and Brrk stands twice at the party (his own contact has no `leavesWith`).
 
+**As built (B2, 2026-12-24; details in DECISIONS "M8-ENDGAME B2"):** the ids of the tables above, with these changes:
+the elective row adds `board` (W1's one line for the list) and `lockedText` (optional); the ten electives' pieces are
+their own copies (convoys `convoy.elective.{sample-sled,crucible-run,licensed-lane}`, defences
+`defence.elective.{first-claim,crown-claim,forge-shelf}`, runs `run.elective.{armada-run,quiet-survey}`,
+`vault.elective.quiet-survey`, `wing.charter.range-crew`, landmarks `landmark.broken-gate.survey-pod-{a,b,c}`); the
+tier table is tuned (tier 4 1750/1350, tier 5 2000/1500 hull/damage permille) and each `minutes` window's low end is the
+balance pilot's fastest clear (`tools/balance/electives.ts`); the Procession Haul sells 600 volatile ice at tier 1 with
+one objective; the Reliquary's extra is exotic matter 8 and relic core 1; the shipyard's `modules` list holds the four
+module plans; `legacy.restore-1` to `-5` are set by the Archive's `restore-<n>` nodes. B1's specialist, liveries, title
+and founder trophy are kept as B1 defined them (B2 filled the rest); Brrk's own Dock Nine contact now leaves with
+`side.homecoming.party` and is back once `side.homecoming.done` is set, so he stands once at the party.
+
 ---
 
 ## 10. Tickets

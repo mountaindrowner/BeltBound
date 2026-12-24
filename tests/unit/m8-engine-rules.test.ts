@@ -256,7 +256,8 @@ const withBuildings = (raw: Raw): void => {
 };
 const building = (def: string, socket: number): BuildingState => ({ id: `building.${socket + 1}`, def, socket, recipe: null, reserved: null, progress: 0, route: null, yard: null } as BuildingState);
 const withColony = (s: GameState, defs: readonly string[]): GameState => {
-  const colony: ColonyState = { id: 'colony.1', site: 'site.test', buildings: defs.map((d, i) => building(d, i)), storage: {}, grants: {}, nextBuilding: defs.length + 1, drones: [], nextDrone: 1 };
+  // A real site: the mastery step (filled by M8-ENDGAME B2) reads each colony's system.
+  const colony: ColonyState = { id: 'colony.1', site: 'site.anchor.first-claim', buildings: defs.map((d, i) => building(d, i)), storage: {}, grants: {}, nextBuilding: defs.length + 1, drones: [], nextDrone: 1 };
   return { ...s, colonies: [colony] };
 };
 

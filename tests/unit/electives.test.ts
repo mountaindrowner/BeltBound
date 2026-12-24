@@ -17,8 +17,8 @@ import { CONVOY, CONVOY_ID, DEFENCE, DEFENCE_ID, DUEL, ENC, HAUL, KEPLER, LANDMA
  * The elective runtime (M8-ENDGAME E1b, docs/design/endgame-side-quests-2026-12.md §4.3, §10 E1b): start, abandon,
  * defeat and complete on a test elective of each kind (battle, haul, convoy, defence, run); scaling only on the run's
  * own hostiles; each condition kept and broken; resets that never touch a story flag; first clear once per tier;
- * replayed ids; a save mid-run; the same seed and commands giving the same state. content/electives.json ships empty,
- * so the electives here are test content on the v38 finale fixture (licence ending, charter open, docked at Dock Nine).
+ * replayed ids; a save mid-run; the same seed and commands giving the same state. The electives here are test content
+ * (tests/unit/electives-helpers.ts, independent of the shipped ten), on the v38 finale fixture (licence ending, charter open, docked at Dock Nine).
  */
 const content: Content = loadContent(testRaw());
 const base = finale(content);
@@ -41,9 +41,9 @@ const HOLD = { thrust: { x: 0, y: 0 }, brake: true };
 const undocked = (s: GameState, x = 0, y = 400, sector = SECTOR): GameState => ({ ...s, sectorId: sector, dockedAt: null, docking: null, target: null, ship: { ...s.ship, x, y, vx: 0, vy: 0 }, encounter: { ...s.encounter, nextSpawnTick: null } });
 
 describe('content/electives.json', () => {
-  it('ships empty and valid with the plan’s draft tiers', () => {
+  it('ships the plan’s ten (B2) and valid with the plan’s draft tiers', () => {
     const real = loadContent(rawContent());
-    expect(real.electives.size).toBe(0);
+    expect([...real.electives.keys()]).toEqual(['elective.pale.maw-return', 'elective.pale.procession-haul', 'elective.anchor.two-fronts', 'elective.red-meridian.range-trial', 'elective.drift.armada-run', 'elective.nacre.nursery-watch', 'elective.cinder.slag-blockade', 'elective.terminus.survey-rescue', 'elective.terminus.licensed-lane', 'elective.terminus.quiet-survey']);
     expect(real.electiveRules.tiers.map((t) => t.credits)).toEqual([8000, 14_000, 22_000, 32_000, 45_000]);
     expect(real.electiveRules.firstClearPermille).toBe(1500);
     expect(real.electiveRules.conditions).toEqual({ 'max-threat': 0, 'fixed-loadout': 150, 'escort-only': 200, pacifist: 250, 'low-cost': 150 });
@@ -313,17 +313,18 @@ describe('conditions', () => {
 describe('tier scaling touches only the run’s own hostiles', () => {
   const enemy = (encounter: string | null, group: string | null) => ({ encounter, group }) as Pick<EnemyState, 'encounter' | 'group'>;
   it('its encounter, its set pieces and raids in its sectors at tier 4; a story encounter in the same sector unscaled', () => {
+    // The shipped tier table (tuned by B2's balance pass: tier 4 1750/1350, tier 5 2000/1500).
     const s = undocked(start(base, DUEL, 4, 'near'));
-    expect(electiveScale(content, s, enemy(ENC, null))).toEqual({ hullPermille: 2000, damagePermille: 1500 });
+    expect(electiveScale(content, s, enemy(ENC, null))).toEqual({ hullPermille: 1750, damagePermille: 1350 });
     expect(electiveScale(content, s, enemy('encounter.marked-jackal', null))).toEqual({ hullPermille: 1000, damagePermille: 1000 });
-    expect(electiveScale(content, s, enemy(null, null))).toEqual({ hullPermille: 2000, damagePermille: 1500 }); // a raid here
+    expect(electiveScale(content, s, enemy(null, null))).toEqual({ hullPermille: 1750, damagePermille: 1350 }); // a raid here
     expect(electiveScale(content, { ...s, sectorId: KEPLER }, enemy(null, null))).toEqual({ hullPermille: 1000, damagePermille: 1000 });
     expect(electiveScale(content, s, enemy(null, 'convoy.kepler.crown-supply'.replace(/^/, 'convoy:')))).toEqual({ hullPermille: 1000, damagePermille: 1000 });
     expect(electiveScale(content, s, enemy(null, 'nest:nest.anchor.x'))).toEqual({ hullPermille: 1000, damagePermille: 1000 });
-    expect(electiveTaken(content, s, enemy(ENC, null), 1000)).toBe(500);
-    expect(electiveBlow(content, s, enemy(ENC, null), 100)).toBe(150);
+    expect(electiveTaken(content, s, enemy(ENC, null), 1000)).toBe(571); // 1000 × 1000 / 1750, rounded down
+    expect(electiveBlow(content, s, enemy(ENC, null), 100)).toBe(135);
     const w = content.enemies.get('enemy.red-wake.skirmisher')!.weapon;
-    expect(electiveWeapon(content, s, enemy(ENC, null), w).dps).toBe(Math.floor((w.dps * 1500) / 1000));
+    expect(electiveWeapon(content, s, enemy(ENC, null), w).dps).toBe(Math.floor((w.dps * 1350) / 1000));
     expect(electiveWeapon(content, s, enemy('encounter.marked-jackal', null), w)).toBe(w);
     const c = start(base, CONVOY, 3);
     expect(electiveScale(content, c, enemy(null, `convoy:${CONVOY_ID}`))).toEqual({ hullPermille: 1500, damagePermille: 1250 });
@@ -348,7 +349,7 @@ describe('tier scaling touches only the run’s own hostiles', () => {
     expect(escorts.every((e) => e.def === 'enemy.red-wake.skirmisher')).toBe(true);
     expect(electiveEscorts(content, t5, lead, content.enemies.get(lead.def)!, null)).toEqual({ count: 3, enemy: 'enemy.red-wake.skirmisher' });
     // Escorts of the run's encounter are the run's: scaled too.
-    expect(electiveScale(content, t5, escorts[0]!)).toEqual({ hullPermille: 2500, damagePermille: 1800 });
+    expect(electiveScale(content, t5, escorts[0]!)).toEqual({ hullPermille: 2000, damagePermille: 1500 });
   });
 
   it('player fire does less to a tier 5 hostile; it hits harder', () => {

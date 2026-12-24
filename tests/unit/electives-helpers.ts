@@ -1,7 +1,7 @@
 import type { RawContent } from '../../src/content/load.ts';
 import { rawContent } from '../integration/helpers.ts';
 
-/** Test electives (M8-ENDGAME E1b): content/electives.json ships empty, so tests/unit/electives*.test.ts load these. */
+/** Test electives (M8-ENDGAME E1b): tests/unit/electives*.test.ts load these, independent of the shipped ten (tests/integration/endgame.test.ts plays those). */
 type Raw = RawContent & {
   electives: Record<string, unknown> & { electives: Record<string, unknown>[] };
   scenarios: { convoys: Record<string, unknown>[]; defences: Record<string, unknown>[]; runs: Record<string, unknown>[] };
@@ -22,7 +22,7 @@ export const RUN_ID = 'run.elective.test-run';
 export const WING = 'wing.elective.test-guard';
 export const LANDMARK = 'landmark.patience';
 
-const common = (id: string, extra: Record<string, unknown>) => ({ id, name: 'Test elective', summary: 'A test run.', boards: [STATION], sectors: [SECTOR], tags: ['battle'], requires: { flags: ['charter.endgame'], claims: 0 }, minutes: [5, 10], payPermille: 1000, recommended: Array.from({ length: 5 }, () => ({ hullClass: 'M', dps: 20 })), ...extra });
+const common = (id: string, extra: Record<string, unknown>) => ({ id, name: 'Test elective', summary: 'A test run.', board: 'A test run.', boards: [STATION], sectors: [SECTOR], tags: ['battle'], requires: { flags: ['charter.endgame'], claims: 0 }, minutes: [5, 10], payPermille: 1000, recommended: Array.from({ length: 5 }, () => ({ hullClass: 'M', dps: 20 })), ...extra });
 export const TEST_ELECTIVES: Record<string, unknown>[] = [
   common(DUEL, {
     tags: ['battle', 'pacifist-ok'],

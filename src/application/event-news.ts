@@ -291,6 +291,43 @@ export const HEART_CLUES = {
     delayMs: 1200,
   },
 } as const;
+/**
+ * The endgame (M8-ENDGAME B2; narrative/passes/2026-12-24-endgame-late-words.md "PIP's six news lines", plan §4.1 and
+ * §4.4): PIP's line when the charter opens, told with the one mastery summary (`MasterySummary`, sent once a save the
+ * first step `charter.endgame` is set, also on a save loaded past the charter), and one line per mastery goal, told
+ * with the goal's toast (`MasteryGoalDone`, once a goal). The rewards they name are content/specialists.json's and
+ * content/cosmetics.json's (tests/integration/endgame.test.ts keeps the numbers in step). Voiced (`pipnews.charter-open`,
+ * `pipnews.mastery-<goal>`).
+ */
+export const PIPNEWS_CHARTER_OPEN = {
+  text: 'The charter is open. Archivist-7 will restore damaged Meridian plans, for relic material. The [[CHARTER]] tab at the bigger ports lists elective work, in five tiers. The Journal now counts five kinds of mastery.\nI have already counted some of yours. I could not help it.',
+  short: 'PIP: the charter is open · logged',
+  delayMs: 4000,
+} as const;
+export const PIPNEWS_MASTERY = {
+  'mastery.industrial': {
+    text: 'Industrial mastery. Five straight minutes of a hundred finished goods a minute, a capital built with no voucher, and three systems hauling at once.\nYour yards assemble for ten percent less now. There is a crucible tower by the home rock. It is mostly for looking at.',
+    short: 'PIP: industrial mastery · logged',
+  },
+  'mastery.collector': {
+    text: 'Collector mastery. Every hull in the catalogue, owned at least once.\nThe brokers know your name: five percent off hulls at every hangar. There is a plinth by the home rock with your rarest hull on it.\nI dusted it. It does not need dusting. I dusted it.',
+    short: 'PIP: collector mastery · logged',
+  },
+  'mastery.fleet': {
+    text: 'Fleet mastery. A tier five battle won, a capital wreck brought home, and Two Fronts held.\nRepairs cost fifteen percent less. The crews say they like you.\nThere is a mast by the home rock with your ensign on it. It does not flap. There is no wind. I checked.',
+    short: 'PIP: fleet mastery · logged',
+  },
+  'mastery.explorer': {
+    text: 'Explorer mastery. A deep scan in every sector of all eight systems, six relic sites read, and six specimens in Farwatch\'s catalogue.\nFuel cells cost twenty percent less. There is a chart beacon by the home rock. It points at everywhere we have been.\nThat is all of it.',
+    short: 'PIP: explorer mastery · logged',
+  },
+  'mastery.commerce': {
+    text: 'Commerce mastery. A high-volume contract, three trade routes in profit at once, and a million credits of turnover.\nBrokerage fees are halved. The Klykk sent a ledger bell for the home rock.\nBrrk says it is not from him. His name is engraved on the base.',
+    short: 'PIP: commerce mastery · logged',
+  },
+} as const satisfies Record<string, { readonly text: string; readonly short: string }>;
+/** A mastery line follows its goal's toast by this long. */
+export const PIPNEWS_MASTERY_DELAY_MS = 2500;
 /** The plan's names for the three (§5.1): ARCHIVE_CLUE, GUARDIAN_NEWS and HEART_CLUE. */
 export const ARCHIVE_CLUE = HEART_CLUES.archive;
 export const GUARDIAN_NEWS = HEART_CLUES.guardian;
@@ -398,6 +435,10 @@ export class EventNews {
       // Mastery (M8-ENDGAME U1, plan §4.4): a part, a goal, or the one summary when the charter opens. PIP's voiced line is B2's.
       const mastery = masteryNews(content, state, e);
       if (mastery !== null) say(e, mastery.text, 3600, mastery.short, 'objective');
+      // PIP's endgame lines (M8-ENDGAME B2): the charter, once, with the summary; each goal, with its toast.
+      if (e.type === 'MasterySummary') pipSays(e, PIPNEWS_CHARTER_OPEN.text, 8000, PIPNEWS_CHARTER_OPEN.short, 'scan', PIPNEWS_CHARTER_OPEN.delayMs);
+      const goalLine = e.type === 'MasteryGoalDone' ? (PIPNEWS_MASTERY as Readonly<Record<string, { readonly text: string; readonly short: string }>>)[e.goal] : undefined;
+      if (goalLine !== undefined) pipSays(e, goalLine.text, 8000, goalLine.short, 'objective', PIPNEWS_MASTERY_DELAY_MS);
       // M6-HARDPOINTS-02 (narrative/passes/2026-12-05-extra-spots.md): the ship it was opened on, and the fee.
       if (e.type === 'ExtraSpotOpened') say(e, `Extra spot open on your ${e.ship === state.activeShipId ? state.shipName : (state.hangar.find((sh) => sh.id === e.ship)?.name ?? 'ship')} (${fmt(e.credits)} Cr)`, 2600, 'Extra spot open', 'workshop');
       if (e.type === 'Claimed') say(e, state.colonies.length > 1 ? `Claim registered: claim ${state.colonies.length} of ${state.claimSlots}. This rock is yours too.` : 'Claim registered. This rock is yours.');

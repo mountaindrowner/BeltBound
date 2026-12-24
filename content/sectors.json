@@ -188,7 +188,21 @@
           "collisionRadius": 20,
           "talkRadius": 90,
           "dialogue": "dialogue.brrk.first-contact",
-          "species": ["species.klykk"]
+          "species": ["species.klykk"],
+          "leavesWith": "side.homecoming.party"
+        },
+        {
+          "id": "contact.brrk-of-seven-home",
+          "name": "Brrk-of-Seven",
+          "sprite": "hull.klykk.vow",
+          "x": -230,
+          "y": 110,
+          "heading": 0.9,
+          "collisionRadius": 20,
+          "talkRadius": 90,
+          "dialogue": "dialogue.brrk.first-contact",
+          "species": ["species.klykk"],
+          "appearsWith": "side.homecoming.done"
         },
         {
           "id": "contact.mara-venn",
@@ -1135,7 +1149,9 @@
               "contract.template.ore-order",
               "contract.template.refined-order",
               "contract.template.bounty",
-              "contract.template.survey"
+              "contract.template.survey",
+              "contract.template.bulk-ore",
+              "contract.template.bulk-refined"
             ]
           },
           "language": "language.clicktrade",
@@ -2013,7 +2029,9 @@
               "contract.template.ore-order",
               "contract.template.refined-order",
               "contract.template.bounty",
-              "contract.template.survey"
+              "contract.template.survey",
+              "contract.template.bulk-ore",
+              "contract.template.bulk-refined"
             ]
           }
         }
@@ -3486,7 +3504,9 @@
               "contract.template.helix-volume",
               "contract.template.helix-alloy",
               "contract.template.helix-security",
-              "contract.template.helix-survey"
+              "contract.template.helix-survey",
+              "contract.template.bulk-ore",
+              "contract.template.bulk-refined"
             ]
           },
           "restricted": {
@@ -7132,7 +7152,9 @@
               "contract.template.ore-order",
               "contract.template.refined-order",
               "contract.template.bounty",
-              "contract.template.charter-war-supply"
+              "contract.template.charter-war-supply",
+              "contract.template.bulk-ore",
+              "contract.template.bulk-refined"
             ]
           },
           "restricted": {
@@ -9072,6 +9094,57 @@
           "collisionRadius": 0,
           "description": "A Choir route buoy on the way in from Nacre Lane.",
           "salvage": null
+        },
+        {
+          "id": "landmark.broken-gate.survey-pod-a",
+          "name": "Survey pod Fair Copy",
+          "kind": "wreck",
+          "sprite": "station.lantern-pod",
+          "rotation": 0.6,
+          "x": 2440,
+          "y": 1080,
+          "collisionRadius": 0,
+          "description": "An open-record survey pod, stalled in the scorched field with its crew aboard and its beacon on.",
+          "salvage": {
+            "credits": 0,
+            "cargo": {}
+          },
+          "showWith": "elective.terminus.survey-rescue.pods",
+          "hideWith": "elective.terminus.survey-rescue.out"
+        },
+        {
+          "id": "landmark.broken-gate.survey-pod-b",
+          "name": "Survey pod Second Draft",
+          "kind": "wreck",
+          "sprite": "station.lantern-pod",
+          "rotation": 2.2,
+          "x": 1500,
+          "y": 1560,
+          "collisionRadius": 0,
+          "description": "An open-record survey pod, stalled in the scorched field with its crew aboard and its beacon on.",
+          "salvage": {
+            "credits": 0,
+            "cargo": {}
+          },
+          "showWith": "elective.terminus.survey-rescue.pods",
+          "hideWith": "elective.terminus.survey-rescue.out"
+        },
+        {
+          "id": "landmark.broken-gate.survey-pod-c",
+          "name": "Survey pod Margin Note",
+          "kind": "wreck",
+          "sprite": "station.lantern-pod",
+          "rotation": 4.1,
+          "x": 1860,
+          "y": 2180,
+          "collisionRadius": 0,
+          "description": "An open-record survey pod, stalled in the scorched field with its crew aboard and its beacon on.",
+          "salvage": {
+            "credits": 0,
+            "cargo": {}
+          },
+          "showWith": "elective.terminus.survey-rescue.pods",
+          "hideWith": "elective.terminus.survey-rescue.out"
         }
       ]
     },

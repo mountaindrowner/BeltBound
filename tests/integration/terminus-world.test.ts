@@ -141,6 +141,8 @@ describe('the Terminus world loads and its gates link', () => {
       ['landmark.broken-gate.mast-south', 'station.meridian.vault-pylon'],
       ['landmark.broken-gate.first-camp', 'hull.vela.lantern'],
       ...[1, 2, 3, 4].map((n) => [`landmark.broken-gate.beacon-${n}`, 'station.choir-buoy']),
+      // Survey Rescue's three pods (M8-ENDGAME B2), shown only while that elective runs.
+      ...['a', 'b', 'c'].map((n) => [`landmark.broken-gate.survey-pod-${n}`, 'station.lantern-pod']),
     ]);
     expect(lm(ARCHIVE)).toEqual([
       ['landmark.archive.stacks', 'station.archive-stacks'],

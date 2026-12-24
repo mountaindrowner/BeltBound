@@ -229,6 +229,64 @@
         "console": "station.meridian.vault-console"
       },
       "wake": "surge"
+    },
+    {
+      "id": "vault.elective.quiet-survey",
+      "name": "the dark consoles",
+      "system": "system.terminus",
+      "sector": "sector.terminus.heart-chamber",
+      "x": -900,
+      "y": -2700,
+      "radius": 900,
+      "door": {
+        "name": "The sealed controls",
+        "x": -900,
+        "y": -2700,
+        "radius": 80
+      },
+      "consoles": [
+        {
+          "id": "low",
+          "name": "Low console",
+          "glyph": "Dark",
+          "x": -900,
+          "y": -2050
+        },
+        {
+          "id": "west",
+          "name": "West console",
+          "glyph": "Darker",
+          "x": -1550,
+          "y": -2700
+        },
+        {
+          "id": "high",
+          "name": "High console",
+          "glyph": "Darkest",
+          "x": -900,
+          "y": -3350
+        }
+      ],
+      "sequence": [
+        "low",
+        "west",
+        "high"
+      ],
+      "reach": 150,
+      "sentries": [
+        {
+          "enemy": "enemy.meridian.sentry",
+          "x": -480,
+          "y": -2450
+        },
+        {
+          "enemy": "enemy.meridian.sentry",
+          "x": -1250,
+          "y": -3050
+        }
+      ],
+      "surgeDamage": 50,
+      "description": "Three consoles left dark when the Heart was sealed. Read them in order by deep scan; a wrong one lights up, and the sentries come to see why."
     }
   ]
 }

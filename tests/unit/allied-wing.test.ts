@@ -88,9 +88,11 @@ function raiderAt(s: GameState, dx: number): EnemyState {
 }
 
 describe('the allied wing: content', () => {
-  it('loads from content/expeditions.json `wings`; the shipped content has chapter 7\'s four, one a pledge', () => {
-    expect([...shipped.wings.keys()]).toEqual(['wing.union.claim-guard', 'wing.helix.lance', 'wing.red-wake.prize-crews', 'wing.charter.free-captains']);
-    for (const w of shipped.wings.values()) expect([w.system, w.mission], w.id).toEqual(['system.red-meridian', 'mission.ch7.siege-line']);
+  it('loads from content/expeditions.json `wings`; the shipped content has chapter 7\'s four, one a pledge, and Range Trial\'s crew', () => {
+    expect([...shipped.wings.keys()]).toEqual(['wing.union.claim-guard', 'wing.helix.lance', 'wing.red-wake.prize-crews', 'wing.charter.free-captains', 'wing.charter.range-crew']);
+    for (const w of [...shipped.wings.values()].slice(0, 4)) expect([w.system, w.mission], w.id).toEqual(['system.red-meridian', 'mission.ch7.siege-line']);
+    // The elective's wing (M8-ENDGAME B2): no mission of its own, it joins Range Trial's escort-only runs in Red Meridian.
+    expect([shipped.wings.get('wing.charter.range-crew')!.system, shipped.wings.get('wing.charter.range-crew')!.mission]).toEqual(['system.red-meridian', null]);
     expect(content.wings.get(GUARD)).toMatchObject({ ships: 3, system: 'system.anchor', mission: MISSION, mount: { kind: 'turret' } });
     expect(content.wings.get(GLASS)!.mission).toBeNull();
   });

@@ -280,6 +280,26 @@
       "shield": 250,
       "collisionRadius": 34,
       "mount": { "kind": "turret", "turnDegreesPerSecond": 100 }
+    },
+    {
+      "id": "wing.charter.range-crew",
+      "name": "Charter range crew",
+      "faction": "faction.freeport-compact",
+      "sprite": "hull.vela.nomad",
+      "system": "system.red-meridian",
+      "mission": null,
+      "ships": 4,
+      "dps": 9,
+      "range": 300,
+      "damageType": "kinetic",
+      "coverPermille": 140,
+      "hull": 900,
+      "shield": 250,
+      "collisionRadius": 34,
+      "mount": {
+        "kind": "turret",
+        "turnDegreesPerSecond": 100
+      }
     }
   ]
 }

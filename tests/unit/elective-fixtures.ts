@@ -23,7 +23,7 @@ const stage = (id: string, text: string, objectives: readonly { id: string; text
     pacifist: false,
   }) as unknown as MissionStageDef;
 
-type TestElective = ElectiveDef & { readonly board: string; readonly lockedText?: string };
+type TestElective = ElectiveDef;
 const NO_PIECES: ElectiveDef['pieces'] = { encounters: [], convoys: [], defences: [], runs: [], vaults: [], landmarks: [] };
 
 const RECOMMENDED: ElectiveDef['recommended'] = [
@@ -35,7 +35,7 @@ const RECOMMENDED: ElectiveDef['recommended'] = [
 ];
 
 /** A test elective as written below: E1b's fields these runs do not use are added after. */
-type Written = Omit<TestElective, 'escort' | 'startEffects' | 'pieces' | 'options'> & { readonly options: readonly { readonly id: string; readonly label: string; readonly requires: { readonly site: string | null } }[] };
+type Written = Omit<TestElective, 'escort' | 'startEffects' | 'pieces' | 'options' | 'lockedText'> & { readonly lockedText?: string | null; readonly options: readonly { readonly id: string; readonly label: string; readonly requires: { readonly site: string | null } }[] };
 
 const ELECTIVES: readonly Written[] = [
   {
@@ -133,7 +133,7 @@ const ELECTIVES: readonly Written[] = [
 ];
 
 /** The five, with the fields E1b reads and these test runs do not use: no escort, no start effects, no set pieces. */
-export const TEST_ELECTIVES: readonly TestElective[] = ELECTIVES.map((d) => ({ ...d, escort: null, startEffects: [], pieces: NO_PIECES, options: d.options.map((o) => ({ ...o, effects: {} })) }));
+export const TEST_ELECTIVES: readonly TestElective[] = ELECTIVES.map((d) => ({ ...d, lockedText: d.lockedText ?? null, escort: null, startEffects: [], pieces: NO_PIECES, options: d.options.map((o) => ({ ...o, effects: {} })) }));
 
 /** §4.3's draft tiers, first clear 1500, condition bonuses. */
 export const TEST_RULES: ElectiveRulesDef = {

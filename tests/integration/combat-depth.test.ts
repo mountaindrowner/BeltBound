@@ -499,7 +499,8 @@ describe('the weapon catalogue, sizes, editions and where they are sold', () => 
 
   it('every module is sold somewhere or given by the story, and stations sell by chapter', () => {
     const sold = new Set([...content.sectors.values()].flatMap((s) => s.stations.flatMap((st) => st.moduleShop)));
-    const given = JSON.stringify([...content.missions.values()]) + JSON.stringify([...content.dialogues.values()]) + JSON.stringify(content.newGame);
+    // ...or made at your yard from a legacy plan (M8-ENDGAME B2, content/shipyard.json `modules`).
+    const given = JSON.stringify([...content.missions.values()]) + JSON.stringify([...content.dialogues.values()]) + JSON.stringify(content.newGame) + JSON.stringify([...content.shipyard.modules.values()]);
     for (const m of content.modules.keys()) expect(sold.has(m) || given.includes(`"${m}"`), `${m} has no source`).toBe(true);
     const shop = (station: string) => [...content.sectors.values()].flatMap((s) => s.stations).find((st) => st.id === station)!.moduleShop;
     // Chapter 1 basics at Dock Nine; specialty kit in chapter 2-3; advanced at Helix Gate in chapter 4.

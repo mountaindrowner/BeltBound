@@ -2,6 +2,12 @@
   "id": "dialogue.archivist.archive",
   "start": "meet",
   "entries": [
+    { "flag": "legacy.restore-5", "node": "restored-all" },
+    { "flag": "legacy.restore-4", "node": "restore-5" },
+    { "flag": "legacy.restore-3", "node": "restore-4" },
+    { "flag": "legacy.restore-2", "node": "restore-3" },
+    { "flag": "legacy.restore-1", "node": "restore-2" },
+    { "flag": "charter.endgame", "node": "restore-1" },
     { "flag": "heart.provenance", "node": "post" },
     { "flag": "archive.authenticated", "node": "after" }
   ],
@@ -64,6 +70,86 @@
       "text": "Received. The Heart's records are now entered here, beside the register. The index is complete to the point at which my instruments stopped.\nThe decision is at the Heart. I will lay out the choices there. I will not rank them.",
       "choices": [
         { "id": "bye", "text": "Understood.", "next": null, "effects": [] }
+      ]
+    },
+    "restore-1": {
+      "voice": ["archivist-archive.restore-1", "archivist-archive.restore-1.p2"],
+      "speaker": "Archivist-7",
+      "expression": "answering",
+      "text": "Received. The reader holds the charter. Five Meridian plans are kept here in damaged copies.\nA copy is repaired from what it was made of: relic material, and credits for the work.\n\nFirst: a resonance cutter. A mining head that cuts faster and cooler than the exotic cutter, and draws more power.\nRestoration: 20 [[RELIC FRAGMENTS]], 2 [[RELIC CORES]], 10,000 credits.",
+      "choices": [
+        {"id": "restore", "text": "Restore it. (20 fragments, 2 cores, 10,000 Cr)", "next": "restored", "requires": [{"type": "cargo", "resource": "resource.relic-fragment", "units": 20}, {"type": "cargo", "resource": "resource.relic-core", "units": 2}, {"type": "credits", "amount": 10000}], "effects": [{"type": "takeCargo", "resource": "resource.relic-fragment", "units": 20}, {"type": "takeCargo", "resource": "resource.relic-core", "units": 2}, {"type": "pay", "amount": 10000}, {"type": "blueprint", "plan": "plan.module.resonance-cutter"}, {"type": "flag", "key": "legacy.restore-1"}]},
+        {"id": "line", "text": "Tell me about the blank line again.", "next": "line", "effects": []},
+        {"id": "bye", "text": "Not yet.", "next": null, "effects": []}
+      ]
+    },
+    "restore-2": {
+      "voice": "archivist-archive.restore-2",
+      "speaker": "Archivist-7",
+      "expression": "answering",
+      "text": "Received. Second copy: Meridian plating. Hull plate that turns aside most energy fire, and very little kinetic.\nRestoration: 25 [[RELIC FRAGMENTS]], 3 [[RELIC CORES]], 15,000 credits.",
+      "choices": [
+        {"id": "restore", "text": "Restore it. (25 fragments, 3 cores, 15,000 Cr)", "next": "restored", "requires": [{"type": "cargo", "resource": "resource.relic-fragment", "units": 25}, {"type": "cargo", "resource": "resource.relic-core", "units": 3}, {"type": "credits", "amount": 15000}], "effects": [{"type": "takeCargo", "resource": "resource.relic-fragment", "units": 25}, {"type": "takeCargo", "resource": "resource.relic-core", "units": 3}, {"type": "pay", "amount": 15000}, {"type": "blueprint", "plan": "plan.module.meridian-plating"}, {"type": "flag", "key": "legacy.restore-2"}]},
+        {"id": "bye", "text": "Not yet.", "next": null, "effects": []}
+      ]
+    },
+    "restore-3": {
+      "voice": "archivist-archive.restore-3",
+      "speaker": "Archivist-7",
+      "expression": "answering",
+      "text": "Received. Third copy: a lattice booster. An arcshell booster that holds less than the common kind, and recovers far faster.\nRestoration: 30 [[RELIC FRAGMENTS]], 4 [[RELIC CORES]], 20,000 credits.",
+      "choices": [
+        {"id": "restore", "text": "Restore it. (30 fragments, 4 cores, 20,000 Cr)", "next": "restored", "requires": [{"type": "cargo", "resource": "resource.relic-fragment", "units": 30}, {"type": "cargo", "resource": "resource.relic-core", "units": 4}, {"type": "credits", "amount": 20000}], "effects": [{"type": "takeCargo", "resource": "resource.relic-fragment", "units": 30}, {"type": "takeCargo", "resource": "resource.relic-core", "units": 4}, {"type": "pay", "amount": 20000}, {"type": "blueprint", "plan": "plan.module.lattice-booster"}, {"type": "flag", "key": "legacy.restore-3"}]},
+        {"id": "bye", "text": "Not yet.", "next": null, "effects": []}
+      ]
+    },
+    "restore-4": {
+      "voice": "archivist-archive.restore-4",
+      "speaker": "Archivist-7",
+      "expression": "answering",
+      "text": "Received. Fourth copy: a recipe, not a part. Six relic fragments, two coolant and a power core make one [[EXOTIC MATTER]], in an advanced lab.\nRestoration: 35 [[RELIC FRAGMENTS]], 5 [[RELIC CORES]], 25,000 credits.",
+      "choices": [
+        {"id": "restore", "text": "Restore it. (35 fragments, 5 cores, 25,000 Cr)", "next": "restored", "requires": [{"type": "cargo", "resource": "resource.relic-fragment", "units": 35}, {"type": "cargo", "resource": "resource.relic-core", "units": 5}, {"type": "credits", "amount": 25000}], "effects": [{"type": "takeCargo", "resource": "resource.relic-fragment", "units": 35}, {"type": "takeCargo", "resource": "resource.relic-core", "units": 5}, {"type": "pay", "amount": 25000}, {"type": "blueprint", "plan": "plan.recipe.exotic-condenser"}, {"type": "flag", "key": "legacy.restore-4"}]},
+        {"id": "bye", "text": "Not yet.", "next": null, "effects": []}
+      ]
+    },
+    "restore-5": {
+      "voice": "archivist-archive.restore-5",
+      "speaker": "Archivist-7",
+      "expression": "answering",
+      "text": "Received. Fifth copy, and the last: the Reliquary. A Meridian science ship, built at your own yard.\nRestoration: 40 [[RELIC FRAGMENTS]], 6 [[RELIC CORES]], 30,000 credits.",
+      "choices": [
+        {"id": "restore", "text": "Restore it. (40 fragments, 6 cores, 30,000 Cr)", "next": "restored-last", "requires": [{"type": "cargo", "resource": "resource.relic-fragment", "units": 40}, {"type": "cargo", "resource": "resource.relic-core", "units": 6}, {"type": "credits", "amount": 30000}], "effects": [{"type": "takeCargo", "resource": "resource.relic-fragment", "units": 40}, {"type": "takeCargo", "resource": "resource.relic-core", "units": 6}, {"type": "pay", "amount": 30000}, {"type": "blueprint", "plan": "plan.hull.meridian.reliquary"}, {"type": "flag", "key": "legacy.restore-5"}]},
+        {"id": "bye", "text": "Not yet.", "next": null, "effects": []}
+      ]
+    },
+    "restored": {
+      "voice": "archivist-archive.restored",
+      "speaker": "Archivist-7",
+      "expression": "neutral",
+      "text": "Restored. The plan is yours, as often as your materials allow: parts and hulls at a [[SHIPYARD]] on your claims, recipes in an advanced lab.\nThe next copy is in worse condition. It will cost more.",
+      "choices": [
+        {"id": "bye", "text": "Understood.", "next": null, "effects": []}
+      ]
+    },
+    "restored-last": {
+      "voice": "archivist-archive.restored-last",
+      "speaker": "Archivist-7",
+      "expression": "neutral",
+      "text": "Restored. That was the last damaged copy.\nI have closed the index of damaged copies. It had five entries. It has none. I have kept it, beside the record.",
+      "choices": [
+        {"id": "bye", "text": "Thank you, Archivist.", "next": null, "effects": []}
+      ]
+    },
+    "restored-all": {
+      "voice": "archivist-archive.restored-all",
+      "speaker": "Archivist-7",
+      "expression": "neutral",
+      "text": "Received. The reader returns. All five plans are restored; the Archive holds no damaged copies.\nState your request.",
+      "choices": [
+        {"id": "line", "text": "Tell me about the blank line again.", "next": "line", "effects": []},
+        {"id": "what", "text": "What are you?", "next": "what", "effects": []},
+        {"id": "bye", "text": "Just visiting.", "next": null, "effects": []}
       ]
     }
   }

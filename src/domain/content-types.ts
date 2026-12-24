@@ -2257,6 +2257,10 @@ export interface ElectiveDef {
   readonly id: string;
   readonly name: string;
   readonly summary: string;
+  /** The board's one line under the name (M8-ENDGAME B2, W1's words; U2 reads it). */
+  readonly board: string;
+  /** Why it is not open yet, in plain words (null: the generic refusal is enough). */
+  readonly lockedText: string | null;
   /** Stations whose Charter tab lists it (Dock Nine lists every elective as well). */
   readonly boards: readonly string[];
   /** Where it happens: the pacifist condition, escort-only's locked guns and the run's raids are judged here. */

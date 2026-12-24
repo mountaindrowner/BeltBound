@@ -118,8 +118,8 @@ describe('QueueModule', () => {
 });
 
 describe('content/shipyard.json module plans', () => {
-  it('none ship yet; the loader refuses a bad plan', () => {
-    expect(base.shipyard.modules.size).toBe(0);
+  it('the four legacy plans ship (B2), each locked behind its blueprint flag; the loader refuses a bad plan', () => {
+    expect([...base.shipyard.modules.values()].map((p) => [p.id, p.module, p.requires?.flag])).toEqual(['legacy-core', 'resonance-cutter', 'meridian-plating', 'lattice-booster'].map((m) => [`plan.module.${m}`, base.shipyard.modules.get(`plan.module.${m}`)!.module, `blueprint.plan.module.${m}`]));
     const raw = rawContent() as ReturnType<typeof rawContent> & { shipyard: Record<string, unknown> };
     const bad = (modules: unknown[]): boolean => {
       try {

@@ -614,6 +614,159 @@
    "sha256": "9b3e949524a9f833ca88748f90b3a64ca57e5b586c735776391a998332db3ce8"
   },
   {
+   "id": "archivist-archive.restore-1",
+   "file": "archivist-archive.restore-1.mp3",
+   "preset": "comms",
+   "speaker": "archivist-7",
+   "recipe": "2d99eb82fa0a0d38f151bcd4ee5714a81f5763ba6db1062f6da3b10858a1eab2",
+   "engines": [
+    "kokoro:bm_george*0.6+bf_emma*0.4@0.88"
+   ],
+   "gainDb": -9.78,
+   "seconds": 13.09,
+   "peakDb": -4.37,
+   "lufs": -17.96,
+   "truePeakDb": -4.24,
+   "bytes": 79104,
+   "sha256": "55f7837a83d40c561d847c74d1e41cc62797ac7714ed45dd3943e2bfd4db2efd"
+  },
+  {
+   "id": "archivist-archive.restore-1.p2",
+   "file": "archivist-archive.restore-1.p2.mp3",
+   "preset": "comms",
+   "speaker": "archivist-7",
+   "recipe": "700fef0d6328e5092d061ff71f7ee90f842f32a6efaf68eace0cc90fc05df584",
+   "engines": [
+    "kokoro:bm_george*0.6+bf_emma*0.4@0.88"
+   ],
+   "gainDb": -10.28,
+   "seconds": 14.24,
+   "peakDb": -4.96,
+   "lufs": -18.12,
+   "truePeakDb": -4.93,
+   "bytes": 86016,
+   "sha256": "c8d0ebabc573005035bc5adb65da82f63b688544b184e53b4037163655c0e2db"
+  },
+  {
+   "id": "archivist-archive.restore-2",
+   "file": "archivist-archive.restore-2.mp3",
+   "preset": "comms",
+   "speaker": "archivist-7",
+   "recipe": "53466a0bc86ce9e8e9e748f4fa517299037d7dfda22368783649ac6cbd2b1270",
+   "engines": [
+    "kokoro:bm_george*0.6+bf_emma*0.4@0.88"
+   ],
+   "gainDb": -9.76,
+   "seconds": 15.115,
+   "peakDb": -4.76,
+   "lufs": -18.03,
+   "truePeakDb": -4.73,
+   "bytes": 91200,
+   "sha256": "3de98662a5f4c580e3498ddec90181457da51420515575d883b2c0f07092b760"
+  },
+  {
+   "id": "archivist-archive.restore-3",
+   "file": "archivist-archive.restore-3.mp3",
+   "preset": "comms",
+   "speaker": "archivist-7",
+   "recipe": "61bc1ba79b2a15f2ae84dcaee7b7a65a52a9bed79f20d0593f10145f64d67f63",
+   "engines": [
+    "kokoro:bm_george*0.6+bf_emma*0.4@0.88"
+   ],
+   "gainDb": -9.38,
+   "seconds": 15.115,
+   "peakDb": -4.81,
+   "lufs": -18.13,
+   "truePeakDb": -4.79,
+   "bytes": 91200,
+   "sha256": "15017b46e95ee816d2f78272c8ea5a8f0fc7da427e8a1005184e5702a291cdaa"
+  },
+  {
+   "id": "archivist-archive.restore-4",
+   "file": "archivist-archive.restore-4.mp3",
+   "preset": "comms",
+   "speaker": "archivist-7",
+   "recipe": "d51c93466468046b09b973aa4d5e198b15cba75a9555d4a214bccae28dbc6285",
+   "engines": [
+    "kokoro:bm_george*0.6+bf_emma*0.4@0.88"
+   ],
+   "gainDb": -10.45,
+   "seconds": 17.24,
+   "peakDb": -5.34,
+   "lufs": -18,
+   "truePeakDb": -5.33,
+   "bytes": 104016,
+   "sha256": "2ebb22099da41a1fe2b3e139533ced20be7ffd40aa74816341ee4df58510a0fd"
+  },
+  {
+   "id": "archivist-archive.restore-5",
+   "file": "archivist-archive.restore-5.mp3",
+   "preset": "comms",
+   "speaker": "archivist-7",
+   "recipe": "c5c40000e04780ef61750495d98c3713d2672467c6b7d982dd9b4ce7022690d9",
+   "engines": [
+    "kokoro:bm_george*0.6+bf_emma*0.4@0.88"
+   ],
+   "gainDb": -9.89,
+   "seconds": 13.29,
+   "peakDb": -3.86,
+   "lufs": -18.1,
+   "truePeakDb": -3.85,
+   "bytes": 80256,
+   "sha256": "d1304b0e112f959074ee40befa722a94cff16772fea714410bde870dcf0287dd"
+  },
+  {
+   "id": "archivist-archive.restored",
+   "file": "archivist-archive.restored.mp3",
+   "preset": "comms",
+   "speaker": "archivist-7",
+   "recipe": "e0dbc8f06daea9493cd3ca679603ab27fce24eace352dee06348c45fdb79a9d4",
+   "engines": [
+    "kokoro:bm_george*0.6+bf_emma*0.4@0.88"
+   ],
+   "gainDb": -9.51,
+   "seconds": 14.715,
+   "peakDb": -4.27,
+   "lufs": -18.16,
+   "truePeakDb": -4.26,
+   "bytes": 88896,
+   "sha256": "9a05e39f062b49244733d7199364e1db844581be499e76a1775daf47ba8744ec"
+  },
+  {
+   "id": "archivist-archive.restored-all",
+   "file": "archivist-archive.restored-all.mp3",
+   "preset": "comms",
+   "speaker": "archivist-7",
+   "recipe": "53ec7c95f2d45bc41524229d2916fb8a77c315a354bfcd97ba3a1783573eb073",
+   "engines": [
+    "kokoro:bm_george*0.6+bf_emma*0.4@0.88"
+   ],
+   "gainDb": -9.84,
+   "seconds": 9.565,
+   "peakDb": -4.65,
+   "lufs": -18.04,
+   "truePeakDb": -4.61,
+   "bytes": 57936,
+   "sha256": "cb748f49430625ecd339651d6518714fe0d838be74ea0948fc2e91e054fdd47f"
+  },
+  {
+   "id": "archivist-archive.restored-last",
+   "file": "archivist-archive.restored-last.mp3",
+   "preset": "comms",
+   "speaker": "archivist-7",
+   "recipe": "0b0a88073129d0ea5f8ebd63558b0bb84d585979900e13a61d99852bab0d3792",
+   "engines": [
+    "kokoro:bm_george*0.6+bf_emma*0.4@0.88"
+   ],
+   "gainDb": -9.98,
+   "seconds": 11.965,
+   "peakDb": -4.91,
+   "lufs": -18.11,
+   "truePeakDb": -4.91,
+   "bytes": 72336,
+   "sha256": "c15cf8ad65302f0885d0d8a84caed4b7e59a74e4dd41e94af31c77d3b009c962"
+  },
+  {
    "id": "archivist-archive.what",
    "file": "archivist-archive.what.mp3",
    "preset": "comms",
@@ -16617,6 +16770,23 @@
    "sha256": "a3d26f84e2e7f39921ae8a22b51abde4bd64042271afe8902862bd4b0c6653e7"
   },
   {
+   "id": "pipnews.charter-open",
+   "file": "pipnews.charter-open.mp3",
+   "preset": "intercom",
+   "speaker": "pip",
+   "recipe": "bf7e8600c4b160c3ffc30853706163d06dda8f4370e9ecd1e5e47307adbd5d4b",
+   "engines": [
+    "kokoro:am_puck*0.6+am_michael*0.4@1.02"
+   ],
+   "gainDb": 12.83,
+   "seconds": 17.385,
+   "peakDb": -2.33,
+   "lufs": -18.1,
+   "truePeakDb": -2.28,
+   "bytes": 104880,
+   "sha256": "2a465f7a991e3962569c2f0d587fa8b47ba2a34e75171174a96e8f256bd6ea8f"
+  },
+  {
    "id": "pipnews.chord-first-node",
    "file": "pipnews.chord-first-node.mp3",
    "preset": "intercom",
@@ -16887,6 +17057,91 @@
    "truePeakDb": -2.78,
    "bytes": 79680,
    "sha256": "fc0c728a8197d3cd8ca4209f410fae5b835537f45247c957eb33ca46baf869f5"
+  },
+  {
+   "id": "pipnews.mastery-collector",
+   "file": "pipnews.mastery-collector.mp3",
+   "preset": "intercom",
+   "speaker": "pip",
+   "recipe": "a77c0ff67fbe586fa4fadff84f85744f28ed33df5b35907e2a41651357d652f7",
+   "engines": [
+    "kokoro:am_puck*0.6+am_michael*0.4@1.02"
+   ],
+   "gainDb": 11.18,
+   "seconds": 15.56,
+   "peakDb": -3.42,
+   "lufs": -17.94,
+   "truePeakDb": -3.4,
+   "bytes": 93936,
+   "sha256": "bb5465c6ddca1170ee54dc99c0e7b71c3b0cbbad91ef88caaae0d4612539549a"
+  },
+  {
+   "id": "pipnews.mastery-commerce",
+   "file": "pipnews.mastery-commerce.mp3",
+   "preset": "intercom",
+   "speaker": "pip",
+   "recipe": "87f49a137745f33af8503ab5ca685e60450bb5d40e32a035913c6742a7e8892a",
+   "engines": [
+    "kokoro:am_puck*0.6+am_michael*0.4@1.02"
+   ],
+   "gainDb": 12.23,
+   "seconds": 16.31,
+   "peakDb": -3.3,
+   "lufs": -18.04,
+   "truePeakDb": -3.23,
+   "bytes": 98400,
+   "sha256": "2cbf0eaba2ffc0333ded02ccc70a5ffea3986de3a39c82bc31c27b755c55f5f1"
+  },
+  {
+   "id": "pipnews.mastery-explorer",
+   "file": "pipnews.mastery-explorer.mp3",
+   "preset": "intercom",
+   "speaker": "pip",
+   "recipe": "1e7bdeca1e4a7275b08d7619112235e26e7e81c754fc9ed02e83d9249deac0ef",
+   "engines": [
+    "kokoro:am_puck*0.6+am_michael*0.4@1.02"
+   ],
+   "gainDb": 15.67,
+   "seconds": 17.585,
+   "peakDb": -2.37,
+   "lufs": -18.16,
+   "truePeakDb": -2.27,
+   "bytes": 106032,
+   "sha256": "4d8d25388c7685e8ad390d7825435333781064cc4d3d1ea1135b96498381a3de"
+  },
+  {
+   "id": "pipnews.mastery-fleet",
+   "file": "pipnews.mastery-fleet.mp3",
+   "preset": "intercom",
+   "speaker": "pip",
+   "recipe": "8302bb8de43503aee0cf44c3f7dbdbeee777529bdd857487d91927ecb88a0332",
+   "engines": [
+    "kokoro:am_puck*0.6+am_michael*0.4@1.02"
+   ],
+   "gainDb": 13.5,
+   "seconds": 16.01,
+   "peakDb": -2.93,
+   "lufs": -18.16,
+   "truePeakDb": -2.65,
+   "bytes": 96672,
+   "sha256": "04393a89d7ed9a2191de99e201336d761ba8a2209a54587935d9490e444014c6"
+  },
+  {
+   "id": "pipnews.mastery-industrial",
+   "file": "pipnews.mastery-industrial.mp3",
+   "preset": "intercom",
+   "speaker": "pip",
+   "recipe": "af59bdbd63c5ef4ce990c4f99cdb794af970ccee4620247f402d35b19af66248",
+   "engines": [
+    "kokoro:am_puck*0.6+am_michael*0.4@1.02"
+   ],
+   "gainDb": 12.88,
+   "seconds": 16.735,
+   "peakDb": -2.8,
+   "lufs": -17.98,
+   "truePeakDb": -2.72,
+   "bytes": 100992,
+   "sha256": "a965bbbcf3bffb067579cec3e41def6d0dd11c9cfb6bda9c5e1beae90f2e4741"
   },
   {
    "id": "pipnews.nacre-creature-announce",

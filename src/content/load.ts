@@ -895,7 +895,10 @@ export function loadContent(raw: RawContent): Content {
   for (const sys of systems.values()) if (sys.core !== null && !resources.has(sys.core.resource)) errors.push(`${sys.id}: its core holds unknown ${sys.core.resource}`);
   for (const t of contractTemplates.values()) {
     if (t.kind === 'deliver') for (const r of t.resources) if (!resources.has(r)) errors.push(`${t.id}: unknown ${r}`);
-    if (t.kind === 'deliver' && t.units[1] > 200) errors.push(`${t.id}: more units than any hold carries`);
+    // A normal order fits an ordinary hold (200); a high-volume one (M8-ENDGAME B2, §5.2: 200-400 units) fits the
+    // biggest hold there is, so a capital hauler or a fleet's run can fill it.
+    const holdMax = t.volume === 'high' ? Math.max(...[...hulls.values()].map((h) => h.base.cargo)) : 200;
+    if (t.kind === 'deliver' && t.units[1] > holdMax) errors.push(`${t.id}: more units than any hold carries`);
     if (t.kind === 'bounty') for (const f of t.targets) if (!factions.has(f)) errors.push(`${t.id}: targets unknown ${f}`);
   }
   for (const e of enemies.values()) if (!factions.has(e.faction)) errors.push(`${e.id}: unknown ${e.faction}`);
@@ -2077,6 +2080,9 @@ const electiveSchema = z.strictObject({
   id: id('elective'),
   name: z.string().min(1).max(40),
   summary: z.string().min(1).max(240),
+  // M8-ENDGAME B2: the board's line and the plain-words reason it is not open yet (W1's words; U2 reads both).
+  board: z.string().min(1).max(90),
+  lockedText: z.string().min(1).max(120).nullable().default(null),
   boards: z.array(id('station')).min(1).max(3),
   sectors: z.array(id('sector')).min(1).max(3),
   tags: z.array(z.enum(ELECTIVE_TAGS)).min(1).max(ELECTIVE_TAGS.length),

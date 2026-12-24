@@ -31,8 +31,8 @@ import { TEST_ELECTIVES, TEST_PLANS, TEST_RULES, withU2TestContent } from './ele
 
 /**
  * Ticket U2's views (M8-ENDGAME-UI-BOARD, src/application/elective-views.ts): the Charter board and its preview, the
- * run's HUD box, the livery picker, the price history and the yard's module plans. Shipped content is empty for all of
- * them (B2 fills it), so the filled cases use tests/unit/elective-fixtures.ts on the v38 finale fixture (licence
+ * run's HUD box, the livery picker, the price history and the yard's module plans. Empty content (as shipped until B2)
+ * and the shipped content are checked once each; the filled cases use tests/unit/elective-fixtures.ts on the v38 finale fixture (licence
  * ending, docked at Dock Nine, one claim). Nothing a view does may change the state.
  */
 const shipped = bundledContent();
@@ -59,25 +59,39 @@ function deepFreeze<T>(o: T): T {
   return o;
 }
 
+/** Content with no electives, module plans or liveries (as shipped until B2): what a build without them shows. */
+const empty = { ...shipped, electives: new Map(), shipyard: { ...shipped.shipyard, modules: new Map() }, cosmetics: { ...shipped.cosmetics, liveries: new Map() } } as typeof shipped;
+
 describe('empty content (as shipped until B2)', () => {
-  it('shows no board, no module plans, only locked liveries; the history waits for its flag', () => {
-    const s = finale(shipped);
-    expect(electiveBoard(shipped, s)).toBeNull();
-    expect(electiveHud(shipped, s)).toBeNull();
-    // Shipped content has side quests' liveries now (M8-ENDGAME C1 and B1): the picker lists them, every one locked.
-    const picker = liveryPicker(shipped, s, s.activeShipId)!;
-    expect(picker.options.map((o) => o.id)).toEqual(['livery.standard', ...[...shipped.cosmetics.liveries.keys()].filter((id) => id !== 'livery.standard')]);
-    expect(picker.options.filter((o) => !o.on).every((o) => o.blocked !== null)).toBe(true);
-    const yard = atYard(shipped, s);
-    expect(modulePlans(shipped, yard, yard.colonies[0]!, yardOf(yard))).toEqual([]);
-    expect(priceHistory(shipped, s)).toBeNull();
-    expect(priceHistory(shipped, flagged(s, [HISTORY_FLAG]))).not.toBeNull();
+  it('shows no board, no livery picker, no module plans; the history waits for its flag', () => {
+    const s = finale(empty);
+    expect(electiveBoard(empty, s)).toBeNull();
+    expect(electiveHud(empty, s)).toBeNull();
+    expect(liveryPicker(empty, s, s.activeShipId)).toBeNull();
+    const yard = atYard(empty, s);
+    expect(modulePlans(empty, yard, yard.colonies[0]!, yardOf(yard))).toEqual([]);
+    expect(priceHistory(empty, s)).toBeNull();
+    expect(priceHistory(empty, flagged(s, [HISTORY_FLAG]))).not.toBeNull();
   });
 
   it('a run left in a save with no elective content shows no box (E1b ends it quietly), never throws', () => {
-    const s = finale(shipped);
+    const s = finale(empty);
     const run = { ...s, electives: { ...s.electives, active: { id: SLAG, tier: 2, option: null, conditions: [], broken: [], progress: { stage: 0, counts: {}, done: [], missed: [], startedTick: 0 }, startedTick: 0, spent: 0 } } };
-    expect(electiveHud(shipped, run)).toBeNull();
+    expect(electiveHud(empty, run)).toBeNull();
+  });
+});
+
+describe('the shipped content (M8-ENDGAME B2)', () => {
+  it('Dock Nine lists the ten less the two other endings\' own, the yard lists the four module plans, the picker the liveries', () => {
+    const s = finale(shipped);
+    const board = electiveBoard(shipped, s)!;
+    expect(board.rows.map((r) => r.id)).toEqual([...shipped.electives.keys()].filter((id) => id !== 'elective.terminus.survey-rescue' && id !== 'elective.terminus.quiet-survey'));
+    expect(board.rows.every((r) => r.board.length > 0)).toBe(true);
+    // Two Fronts needs a second claim: the plain-words reason is W1's.
+    expect(board.rows.find((r) => r.id === FRONTS)!.locked).toBe(shipped.electives.get(FRONTS)!.lockedText);
+    const yard = atYard(shipped, s);
+    expect(modulePlans(shipped, yard, yard.colonies[0]!, yardOf(yard)).map((p) => p.plan)).toEqual(['plan.module.legacy-core', 'plan.module.resonance-cutter', 'plan.module.meridian-plating', 'plan.module.lattice-booster']);
+    expect(liveryPicker(shipped, s, s.activeShipId)).not.toBeNull();
   });
 });
 
@@ -231,9 +245,10 @@ describe('the Hangar livery picker', () => {
     expect(v.options.map((o) => [o.id, o.name, o.on, o.blocked])).toEqual([
       // In content order: C1's registry, then B1's Ragline black and Founder's colours (M8-ENDGAME B1).
       ['livery.standard', 'Yard colours', true, null],
-      ['livery.registry', "First owner's colours", false, "That livery isn't unlocked yet."],
-      ['livery.ragline', 'Ragline black', false, "That livery isn't unlocked yet."],
+      // content/cosmetics.json's order (B2: A1's table, the registry livery C1 shipped last).
       ['livery.founder', "Founder's colours", false, "That livery isn't unlocked yet."],
+      ['livery.ragline', 'Ragline black', false, "That livery isn't unlocked yet."],
+      ['livery.registry', "First owner's colours", false, "That livery isn't unlocked yet."],
     ]);
     expect(v.note).toBeNull();
     // The picker's answer is the command's: refused while locked, done once unlocked.

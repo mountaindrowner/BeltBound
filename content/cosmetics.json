@@ -1,67 +1,32 @@
 {
-  "note": "M8-ENDGAME E1a: liveries, titles, decals and monuments (docs/design/endgame-side-quests-2026-12.md §4.5; format in src/content/load.ts loadCosmetics; rules in src/domain/cosmetics.ts). livery.standard is every ship's own paint and is always unlocked, listed or not. Empty until tickets A1 and B2 fill it. B1 block (M8-ENDGAME B1, until B2 defines them): livery.ragline and livery.founder, title.founder, and monument.founder-trophy (Homecoming's). The five mastery monuments are left to B2 with the mastery goals: content/mastery.json has none yet, so nothing could unlock them, and a shipped unlock must be reachable.",
+  "note": "M8-ENDGAME E1a, A1, B1 and B2: liveries, titles, decals and monuments (docs/design/endgame-side-quests-2026-12.md §4.5; format in src/content/load.ts loadCosmetics; rules in src/domain/cosmetics.ts). B1's block, kept as B1 defined it: livery.ragline and livery.founder (with A1's swaps), title.founder and monument.founder-trophy (Homecoming's, unlocked by side.homecoming.done). B2 filled the rest: the five mastery titles, decals and monuments, unlocked by the goal flags content/mastery.json sets. Ids, unlockedBy, swaps, sprites and slots are copied from A1's tables (src/render/livery.ts LIVERIES and LIVERY_SWAPS, src/render/decals.ts DECALS, src/render/monuments.ts MONUMENTS; tests/integration/endgame.test.ts keeps them equal and checks the swaps with liveryProblems); names are W1's (livery.registry W2a's). livery.standard is every ship's own paint and is always unlocked.",
   "liveries": [
-    {"id": "livery.registry", "name": "Odd Pair", "unlockedBy": "side.name-on-hull.done", "swaps": {"steel": "eidu-ribbon", "helix-gunmetal": "eidu-ribbon", "tessel-graphite": "eidu-ribbon", "varkuun-slate": "eidu-ribbon", "silicate-rock": "eidu-ribbon", "pelagi-coral": "eidu-ribbon", "morrow-dusk": "eidu-ribbon", "vela-alloy": "eidu-ribbon", "meridian-pale": "eidu-ribbon", "industrial-ochre": "vela-alloy", "ragline-rust": "vela-alloy", "klykk-brass": "vela-alloy", "quor-violet": "vela-alloy", "belt-rock": "vela-alloy", "organic-green": "vela-alloy"}},
-    {
-      "id": "livery.ragline",
-      "name": "Ragline black",
-      "unlockedBy": "side.broken-oath.done",
-      "swaps": {
-        "steel": "ragline-rust",
-        "helix-gunmetal": "ragline-rust",
-        "tessel-graphite": "ragline-rust",
-        "varkuun-slate": "ragline-rust",
-        "silicate-rock": "ragline-rust",
-        "pelagi-coral": "ragline-rust",
-        "morrow-dusk": "ragline-rust",
-        "vela-alloy": "ragline-rust",
-        "meridian-pale": "ragline-rust",
-        "industrial-ochre": "helix-gunmetal",
-        "ragline-rust": "helix-gunmetal",
-        "klykk-brass": "helix-gunmetal",
-        "quor-violet": "helix-gunmetal",
-        "belt-rock": "helix-gunmetal",
-        "organic-green": "helix-gunmetal"
-      }
-    },
-    {
-      "id": "livery.founder",
-      "name": "Founder's colours",
-      "unlockedBy": "side.homecoming.done",
-      "swaps": {
-        "steel": "vela-alloy",
-        "helix-gunmetal": "vela-alloy",
-        "tessel-graphite": "vela-alloy",
-        "varkuun-slate": "vela-alloy",
-        "silicate-rock": "vela-alloy",
-        "pelagi-coral": "vela-alloy",
-        "morrow-dusk": "vela-alloy",
-        "vela-alloy": "industrial-ochre",
-        "meridian-pale": "industrial-ochre",
-        "industrial-ochre": "industrial-ochre",
-        "ragline-rust": "industrial-ochre",
-        "klykk-brass": "industrial-ochre",
-        "quor-violet": "industrial-ochre",
-        "belt-rock": "industrial-ochre",
-        "organic-green": "industrial-ochre"
-      }
-    }
+    {"id": "livery.standard", "name": "Yard colours", "unlockedBy": null, "swaps": {}},
+    {"id": "livery.founder", "name": "Founder's colours", "unlockedBy": "side.homecoming.done", "swaps": {"steel": "vela-alloy", "helix-gunmetal": "vela-alloy", "tessel-graphite": "vela-alloy", "varkuun-slate": "vela-alloy", "silicate-rock": "vela-alloy", "pelagi-coral": "vela-alloy", "morrow-dusk": "vela-alloy", "vela-alloy": "industrial-ochre", "meridian-pale": "industrial-ochre", "industrial-ochre": "industrial-ochre", "ragline-rust": "industrial-ochre", "klykk-brass": "industrial-ochre", "quor-violet": "industrial-ochre", "belt-rock": "industrial-ochre", "organic-green": "industrial-ochre"}},
+    {"id": "livery.ragline", "name": "Ragline black", "unlockedBy": "side.broken-oath.done", "swaps": {"steel": "ragline-rust", "helix-gunmetal": "ragline-rust", "tessel-graphite": "ragline-rust", "varkuun-slate": "ragline-rust", "silicate-rock": "ragline-rust", "pelagi-coral": "ragline-rust", "morrow-dusk": "ragline-rust", "vela-alloy": "ragline-rust", "meridian-pale": "ragline-rust", "industrial-ochre": "helix-gunmetal", "ragline-rust": "helix-gunmetal", "klykk-brass": "helix-gunmetal", "quor-violet": "helix-gunmetal", "belt-rock": "helix-gunmetal", "organic-green": "helix-gunmetal"}},
+    {"id": "livery.registry", "name": "Odd Pair", "unlockedBy": "side.name-on-hull.done", "swaps": {"steel": "eidu-ribbon", "helix-gunmetal": "eidu-ribbon", "tessel-graphite": "eidu-ribbon", "varkuun-slate": "eidu-ribbon", "silicate-rock": "eidu-ribbon", "pelagi-coral": "eidu-ribbon", "morrow-dusk": "eidu-ribbon", "vela-alloy": "eidu-ribbon", "meridian-pale": "eidu-ribbon", "industrial-ochre": "vela-alloy", "ragline-rust": "vela-alloy", "klykk-brass": "vela-alloy", "quor-violet": "vela-alloy", "belt-rock": "vela-alloy", "organic-green": "vela-alloy"}}
   ],
   "titles": [
-    {
-      "id": "title.founder",
-      "name": "Founder",
-      "unlockedBy": "side.homecoming.done"
-    }
+    {"id": "title.industrial", "name": "Master of Works", "unlockedBy": "mastery.industrial"},
+    {"id": "title.collector", "name": "Keeper of Hulls", "unlockedBy": "mastery.collector"},
+    {"id": "title.fleet", "name": "Admiral of the Reach", "unlockedBy": "mastery.fleet"},
+    {"id": "title.explorer", "name": "Chartmaker", "unlockedBy": "mastery.explorer"},
+    {"id": "title.commerce", "name": "Honest Broker", "unlockedBy": "mastery.commerce"},
+    {"id": "title.founder", "name": "Founder", "unlockedBy": "side.homecoming.done"}
   ],
-  "decals": [],
+  "decals": [
+    {"id": "decal.industrial", "name": "Crucible", "sprite": "decal.industrial", "unlockedBy": "mastery.industrial"},
+    {"id": "decal.collector", "name": "Plinth", "sprite": "decal.collector", "unlockedBy": "mastery.collector"},
+    {"id": "decal.fleet", "name": "Ensign", "sprite": "decal.fleet", "unlockedBy": "mastery.fleet"},
+    {"id": "decal.explorer", "name": "Chart star", "sprite": "decal.explorer", "unlockedBy": "mastery.explorer"},
+    {"id": "decal.commerce", "name": "Ledger bell", "sprite": "decal.commerce", "unlockedBy": "mastery.commerce"}
+  ],
   "monuments": [
-    {
-      "id": "monument.founder-trophy",
-      "name": "Founder's trophy",
-      "sprite": "monument.founder-trophy",
-      "unlockedBy": "side.homecoming.done",
-      "slot": 5
-    }
+    {"id": "monument.industrial", "name": "Crucible tower", "sprite": "monument.industrial", "unlockedBy": "mastery.industrial", "slot": 0},
+    {"id": "monument.collector", "name": "Hull plinth", "sprite": "monument.collector", "unlockedBy": "mastery.collector", "slot": 1},
+    {"id": "monument.fleet", "name": "Ensign mast", "sprite": "monument.fleet", "unlockedBy": "mastery.fleet", "slot": 2},
+    {"id": "monument.explorer", "name": "Chart beacon", "sprite": "monument.explorer", "unlockedBy": "mastery.explorer", "slot": 3},
+    {"id": "monument.commerce", "name": "Ledger bell", "sprite": "monument.commerce", "unlockedBy": "mastery.commerce", "slot": 4},
+    {"id": "monument.founder-trophy", "name": "Founder's trophy", "sprite": "monument.founder-trophy", "unlockedBy": "side.homecoming.done", "slot": 5}
   ]
 }

@@ -119,3 +119,50 @@ describe('the Charter board to a run and back (U2 on E1b)', () => {
     expect(news).toContainEqual(expect.objectContaining({ text: `${content.modules.get('module.utility.survey-scanner')!.name} built. It's in your locker.`, category: 'trade', toast: true }));
   });
 });
+
+describe('the same flow on the shipped electives (M8-ENDGAME B2)', () => {
+  const shipped = bundledContent();
+  const go = (s: GameState, body: Parameters<typeof cmd>[0]) => {
+    const r = applyCommand(shipped, s, cmd(body));
+    if (!r.ok) throw new Error(`${r.code}: ${r.detail}`);
+    return { s: r.value.state, events: r.value.events };
+  };
+
+  it('the licence board lists its eight; each preview starts the run it shows, and the box names its first objective', () => {
+    const s = finale(shipped);
+    const board = electiveBoard(shipped, s)!;
+    expect(board.rows.length).toBe(8);
+    for (const row of board.rows) {
+      const def = shipped.electives.get(row.id)!;
+      if (def.requires.claims > s.colonies.length) continue;
+      const choice = { elective: row.id, tier: 1, option: def.options[0]?.id ?? null, conditions: [] };
+      const p = electivePreview(shipped, s, choice)!;
+      expect(p.blocked, row.id).toBeNull();
+      const out = go(s, startElectiveCommand(p.choice));
+      expect(out.s.electives.active, row.id).toMatchObject({ id: row.id, tier: 1 });
+      const hud = electiveHud(shipped, out.s)!;
+      expect(hud.name, row.id).toBe(def.name);
+      expect(def.stages[0]!.objectives.map((o) => o.short)).toContain(hud.objective);
+      // Abandoned at once: nothing paid.
+      const ended = go(out.s, abandonElectiveCommand());
+      expect(ended.s.credits, row.id).toBe(out.s.credits);
+    }
+  });
+
+  it('a Slag Blockade run won by its set piece pays the board’s Pay line', () => {
+    let s = finale(shipped);
+    const p = electivePreview(shipped, s, { elective: SLAG, tier: 2, option: null, conditions: [] })!;
+    s = go(s, startElectiveCommand(p.choice)).s;
+    const credits = s.credits;
+    // The toll line's encounter resolved as won (the flag its set piece sets when the breaker falls).
+    s = { ...s, flags: { ...s.flags, 'won.encounter.elective.slag-toll': true } };
+    let events: readonly GameEvent[] = [];
+    for (let i = 0; i < 3 && s.electives.active !== null; i++) {
+      const r = stepWorld(shipped, s, HOLD);
+      s = r.state;
+      events = [...events, ...r.events];
+    }
+    expect(events.find((e) => e.type === 'ElectiveCompleted')).toMatchObject({ elective: SLAG, tier: 2, credits: p.quote.credits, goods: p.quote.goods, firstClear: true });
+    expect(s.credits - credits).toBe(p.quote.credits);
+  });
+});
