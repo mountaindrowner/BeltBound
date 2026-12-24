@@ -310,7 +310,7 @@ describe('costs while holding', () => {
     const s0 = worldbreaker();
     const rock = lonely(s0, 'medium')[0]!;
     const st = content.sectors.get(CROWN)!.stations[0]!.id;
-    const parked = { id: 'ship.instance.9', hullId: 'hull.union.kestrel', name: 'Kestrel', fit: {}, fitVersion: 1, openedSpots: [], spotFees: {}, fireModes: {}, hull: 1000, station: st, job: null };
+    const parked = { id: 'ship.instance.9', hullId: 'hull.union.kestrel', name: 'Kestrel', fit: {}, fitVersion: 1, openedSpots: [], spotFees: {}, fireModes: {}, livery: 'livery.standard', hull: 1000, station: st, job: null };
     const s = docked({ ...grabbed(s0, rock), hangar: [parked] });
     expect(attempt(s, { type: 'SwitchShip', ship: parked.id })).toMatchObject({ ok: false, code: 'rock-held' });
   });
@@ -662,14 +662,14 @@ describe('save schema 35: the cradle', () => {
   };
 
   it('the schema is past 35 (36: hostile flight; 37: shots in flight; 38: the allied wing)', () => {
-    expect(SAVE_SCHEMA_VERSION).toBe(38);
+    expect(SAVE_SCHEMA_VERSION).toBe(39);
   });
 
   it('a v34 save loads with empty jaws, and the Worldbreaker in it can grab its boulder', () => {
     const text = readFileSync(FIXTURE, 'utf8').trim();
     expect((JSON.parse(text) as { schemaVersion: number }).schemaVersion).toBe(34);
     const s = load(text);
-    expect(s.schemaVersion).toBe(38);
+    expect(s.schemaVersion).toBe(39);
     expect(s.systems.cradle).toBeNull();
     expect(s.hullId).toBe(WB);
     assertInvariants(content, s);

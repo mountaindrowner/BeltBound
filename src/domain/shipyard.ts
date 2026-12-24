@@ -4,6 +4,7 @@ import { addUnits, hasUnits, siteOf, withColony } from './colony.ts';
 import type { Content, HullBillDef, HullClass, HullPlanDef } from './content-types.ts';
 import { parkHull } from './encounters.ts';
 import { portsOf } from './sanctum.ts';
+import { discounted, specialistPermille } from './specialists.ts';
 import type { BuildingState, ColonyState, GameEvent, GameState, VoucherState, YardJob } from './state.ts';
 
 /**
@@ -21,6 +22,11 @@ import type { BuildingState, ColonyState, GameEvent, GameState, VoucherState, Ya
  * every berth full a finished hull waits in the yard until one is free: it is never lost.
  *
  * Every rule here is shared by the commands and the colony sheet (src/application/selectors.ts).
+ *
+ * M8-ENDGAME E1a: a yard also makes modules from module plans (`moduleQuote`, kind `module`; the finished module joins
+ * the locker), and the specialists (src/domain/specialists.ts) take their share off assembly fees, restoration parts
+ * and restoration time. A restoration-time specialist gives the job a head start (its progress begins at the share
+ * saved), so a job's length stays a content rule and nothing new is saved.
  */
 
 export const yardJobId = (n: number): string => `yard-job.${n}`;
@@ -101,7 +107,8 @@ export function buildQuote(content: Content, state: GameState, colony: ColonySta
   if (!plan || content.shipyard.classes[content.hulls.get(plan.hull)!.class] === undefined) return null;
   const bill = planBill(content, plan);
   const voucher = voucherFor(content, state, plan);
-  const due = withVoucher(bill, voucher);
+  const paid = withVoucher(bill, voucher);
+  const due = { materials: paid.materials, credits: discounted(paid.credits, specialistPermille(content, state, 'assembly', bill.hullClass)) };
   const rows = lines(due.materials, colony.storage);
   const building = colony.buildings.find((b) => b.id === buildingId);
   const blocker =
@@ -126,10 +133,11 @@ export function restoreQuote(content: Content, state: GameState, colony: ColonyS
   if (base === undefined) return null;
   const r = content.shipyard.restoration;
   const share = r.rare.includes(hull.id) ? r.rarePermille : r.commonPermille;
+  const parts = specialistPermille(content, state, 'restoreParts', hull.class);
   const materials: Record<string, number> = {};
-  for (const [res, n] of Object.entries(base.materials)) materials[res] = Math.max(1, Math.ceil((n * share) / 1000));
+  for (const [res, n] of Object.entries(base.materials)) materials[res] = Math.max(1, discounted(Math.ceil((n * share) / 1000), parts));
   const credits = Math.ceil((base.credits * share) / 1000);
-  const seconds = Math.max(1, Math.ceil((base.seconds * r.secondsPermille) / 1000));
+  const seconds = Math.ceil(restoreTicks(content, hull.class, specialistPermille(content, state, 'restoreTime', hull.class)) / SIM_HZ);
   const rows = lines(materials, colony.storage);
   const building = colony.buildings.find((b) => b.id === buildingId);
   const station = yardStation(content, colony);
@@ -144,11 +152,14 @@ export function restoreQuote(content: Content, state: GameState, colony: ColonyS
   return { lines: rows, credits, seconds, voucher: null, blocker };
 }
 
-/** Put a quoted job in the yard's queue: materials out of storage and the fee out of credits, both held by the job. */
-export function queueJob(content: Content, state: GameState, colony: ColonyState, buildingId: string, job: Omit<YardJob, 'id' | 'progress' | 'station'>, events: GameEvent[]): GameState {
+/**
+ * Put a quoted job in the yard's queue: materials out of storage and the fee out of credits, both held by the job.
+ * `headStart`: active ticks already done (a restoration-time specialist's share, `restoreHeadStart`).
+ */
+export function queueJob(content: Content, state: GameState, colony: ColonyState, buildingId: string, job: Omit<YardJob, 'id' | 'progress' | 'station'>, events: GameEvent[], headStart = 0): GameState {
   const id = yardJobId(state.industry.nextJob);
   const station = yardStation(content, colony)!;
-  const full: YardJob = { ...job, id, progress: 0, station };
+  const full: YardJob = { ...job, id, progress: headStart, station };
   const buildings = colony.buildings.map((b) => (b.id === buildingId ? { ...b, yard: { jobs: [...(b.yard?.jobs ?? []), full] } } : b));
   const vouchers = job.voucher === null ? state.industry.vouchers : state.industry.vouchers.filter((v) => v.id !== job.voucher!.id);
   const next = withColony({ ...state, credits: state.credits - job.credits, industry: { ...state.industry, nextJob: state.industry.nextJob + 1, vouchers } }, { ...colony, buildings, storage: addUnits(colony.storage, job.reserved, -1) });
@@ -165,13 +176,46 @@ export function cancelJob(state: GameState, colony: ColonyState, building: Build
   return withColony({ ...state, credits: state.credits + job.credits, industry: { ...state.industry, vouchers } }, { ...colony, buildings, storage: addUnits(colony.storage, job.reserved, 1) });
 }
 
+/** Active ticks a restoration of a hull of this class takes, after a restoration-time specialist's share (1000 = none). */
+function restoreTicks(content: Content, hullClass: HullClass, timePermille: number): number {
+  const base = content.shipyard.classes[hullClass];
+  if (base === undefined) return SIM_HZ;
+  const full = Math.max(1, Math.ceil((base.seconds * content.shipyard.restoration.secondsPermille) / 1000)) * SIM_HZ;
+  return Math.max(SIM_HZ, discounted(full, timePermille));
+}
+
+/** The progress a restoration starts at: the ticks a restoration-time specialist saves (0 with none). */
+export function restoreHeadStart(content: Content, state: GameState, hullId: string): number {
+  const cls = content.hulls.get(hullId)!.class;
+  return restoreTicks(content, cls, 1000) - restoreTicks(content, cls, specialistPermille(content, state, 'restoreTime', cls));
+}
+
 /** Active ticks a job takes. */
 export function jobTicks(content: Content, job: YardJob): number {
+  if (job.kind === 'module') return (content.shipyard.modules.get(job.plan ?? '')?.seconds ?? 1) * SIM_HZ;
   const hull = content.hulls.get(job.hull)!;
   const base = content.shipyard.classes[hull.class];
   if (base === undefined) return 1;
   if (job.kind === 'build') return base.seconds * SIM_HZ;
-  return Math.max(1, Math.ceil((base.seconds * content.shipyard.restoration.secondsPermille) / 1000)) * SIM_HZ;
+  return restoreTicks(content, hull.class, 1000);
+}
+
+/**
+ * A module plan's bill at this yard (M8-ENDGAME E1a, §8.1): its materials from the claim's storage, its credits (after
+ * an assembly specialist) and its active seconds, behind its lock; and why it cannot be queued (or null).
+ */
+export function moduleQuote(content: Content, state: GameState, colony: ColonyState, buildingId: string, planId: string): YardQuote | null {
+  const plan = content.shipyard.modules.get(planId);
+  if (!plan) return null;
+  const credits = discounted(plan.credits, specialistPermille(content, state, 'assembly'));
+  const rows = lines(plan.materials, colony.storage);
+  const building = colony.buildings.find((b) => b.id === buildingId);
+  const blocker =
+    yardProblem(content, colony, building) ??
+    (plan.requires !== null && !state.flags[plan.requires.flag] ? plan.requires.lockedText : null) ??
+    (state.credits < credits ? `Needs ${credits.toLocaleString('en-US')} Cr for the work` : null) ??
+    (rows.some((l) => l.missing > 0) ? `Storage is short: ${rows.filter((l) => l.missing > 0).map((l) => `${l.missing} ${content.resources.get(l.resource)?.name.toLowerCase() ?? l.resource}`).join(', ')}` : null);
+  return { lines: rows, credits, seconds: plan.seconds, voucher: null, blocker };
 }
 
 /** The yard's first job still has work to do (it asks for power). */
@@ -195,6 +239,15 @@ export function stepYards(content: Content, state: GameState, events: GameEvent[
       const job = b.yard?.jobs[0];
       if (job === undefined || job.progress < jobTicks(content, job)) continue;
       const colony = s.colonies.find((c) => c.id === original.id)!;
+      if (job.kind === 'module') {
+        // A module plan's module joins the locker (`modules`, `nextInstance`); a module needs no berth.
+        const instance = `module-instance.${s.nextInstance}`;
+        const fresh = s.colonies.find((c) => c.id === colony.id)!;
+        const buildings = fresh.buildings.map((x) => (x.id === b.id ? { ...x, yard: { jobs: x.yard!.jobs.slice(1) } } : x));
+        s = withColony({ ...s, modules: { ...s.modules, [instance]: job.hull }, nextInstance: s.nextInstance + 1 }, { ...fresh, buildings });
+        events.push({ type: 'ModuleManufactured', site: colony.site, job: job.id, module: job.hull, instance });
+        continue;
+      }
       let ship: string;
       if (job.kind === 'build') {
         if (s.hangar.length + 1 >= MAX_SHIPS) continue;
@@ -212,7 +265,7 @@ export function stepYards(content: Content, state: GameState, events: GameEvent[
       s = withColony(s, { ...fresh, buildings });
       // `made.<ship>`: this ship came out of your yard (selling one sets `did.sell-made`, which 5.3's sell-or-keep reads).
       s = { ...s, flags: { ...s.flags, [`made.${ship}`]: true }, industry: { ...s.industry, built: s.industry.built + (job.kind === 'build' ? 1 : 0), restored: s.industry.restored + (job.kind === 'restore' ? 1 : 0) } };
-      events.push({ type: 'HullManufactured', site: colony.site, job: job.id, kind: job.kind, hull: job.hull, ship, station: job.station });
+      events.push({ type: 'HullManufactured', site: colony.site, job: job.id, kind: job.kind, hull: job.hull, ship, station: job.station, voucher: job.voucher?.id ?? null });
     }
   }
   return s;
@@ -230,7 +283,7 @@ export function contractQuote(content: Content, state: GameState, planId: string
   if (!plan || content.shipyard.classes[content.hulls.get(plan.hull)!.class] === undefined) return null;
   const voucher = voucherFor(content, state, plan);
   const due = withVoucher(planBill(content, plan), voucher);
-  const credits = Math.ceil((due.credits * feePermille) / 1000);
+  const credits = discounted(Math.ceil((due.credits * feePermille) / 1000), specialistPermille(content, state, 'assembly', content.hulls.get(plan.hull)!.class));
   const rows = lines(due.materials, state.cargo);
   const blocker =
     (plan.requires !== null && !state.flags[plan.requires.flag] ? plan.requires.lockedText : null) ??

@@ -2,6 +2,7 @@ import type { Content, StationDef } from './content-types.ts';
 import { buyMarkupPermille } from './endings.ts';
 import { quoteBuy, quoteSell } from './market.ts';
 import { stationBand, standingWith } from './reputation.ts';
+import { discounted, FUEL_CELL_RESOURCE, specialistPermille } from './specialists.ts';
 import type { GameState, MarketMemory } from './state.ts';
 
 /**
@@ -35,8 +36,11 @@ export interface TradeQuote {
   readonly stockAfter: number;
 }
 
-/** The brokerage this station charges you today, in permille, with the reduction that applies (if any). */
-export function brokerage(state: GameState, station: StationDef): { readonly permille: number; readonly reduction: string | null } {
+/**
+ * The brokerage this station charges you today, in permille, with the reduction that applies (if any). A brokerage
+ * specialist (M8-ENDGAME E1a, src/domain/specialists.ts) takes its share off the result.
+ */
+export function brokerage(content: Content, state: GameState, station: StationDef): { readonly permille: number; readonly reduction: string | null } {
   let permille = station.brokerage.permille;
   let reduction: string | null = null;
   for (const r of station.brokerage.reductions) {
@@ -46,7 +50,8 @@ export function brokerage(state: GameState, station: StationDef): { readonly per
     }
   }
   if (permille === 0) return { permille: 0, reduction };
-  return { permille: Math.min(MAX_FEE_PERMILLE, Math.ceil((permille * OPPOSITION_PERMILLE[stationBand(state, station)]) / 1000)), reduction };
+  const standing = Math.min(MAX_FEE_PERMILLE, Math.ceil((permille * OPPOSITION_PERMILLE[stationBand(state, station)]) / 1000));
+  return { permille: discounted(standing, specialistPermille(content, state, 'brokerage')), reduction };
 }
 
 const feeOn = (gross: number, permille: number): number => Math.min(Math.floor(gross / 2), Math.ceil((gross * permille) / 1000));
@@ -56,17 +61,21 @@ export function tradeSellQuote(content: Content, state: GameState, station: Stat
   const def = content.resources.get(resource)!;
   const entry = station.market[resource]!;
   const q = quoteSell(def, { target: entry.target, stock }, units);
-  const fee = feeOn(q.total, brokerage(state, station).permille);
+  const fee = feeOn(q.total, brokerage(content, state, station).permille);
   return { units: q.units, gross: q.total, fee, total: q.total - fee, stockAfter: q.stockAfter };
 }
 
-/** Buying up to `units` here (limited by stock), against the live stock or a remembered one, at the ending's markup (src/domain/endings.ts). */
+/**
+ * Buying up to `units` here (limited by stock), against the live stock or a remembered one, at the ending's markup
+ * (src/domain/endings.ts). Fuel cells take a fuel specialist's share off their price (M8-ENDGAME E1a).
+ */
 export function tradeBuyQuote(content: Content, state: GameState, station: StationDef, resource: string, units: number, stock = state.markets[station.id]?.stock[resource] ?? 0): TradeQuote {
   const def = content.resources.get(resource)!;
   const entry = station.market[resource]!;
   const q = quoteBuy(def, { target: entry.target, stock }, units, buyMarkupPermille(state));
-  const fee = feeOn(q.total, brokerage(state, station).permille);
-  return { units: q.units, gross: q.total, fee, total: q.total + fee, stockAfter: q.stockAfter };
+  const gross = resource === FUEL_CELL_RESOURCE ? discounted(q.total, specialistPermille(content, state, 'fuelPrice')) : q.total;
+  const fee = feeOn(gross, brokerage(content, state, station).permille);
+  return { units: q.units, gross, fee, total: gross + fee, stockAfter: q.stockAfter };
 }
 
 /**

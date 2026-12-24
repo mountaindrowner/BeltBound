@@ -57,9 +57,11 @@ export interface BuildingState {
  */
 export interface YardJob {
   readonly id: string;
-  readonly kind: 'build' | 'restore';
-  /** The plan built (build) or null (restore). */
+  /** `module` (M8-ENDGAME E1a, schema 39): a module made from a module plan (content/shipyard.json `modules`). */
+  readonly kind: 'build' | 'restore' | 'module';
+  /** The plan built (build: a hull plan; module: a module plan) or null (restore). */
   readonly plan: string | null;
+  /** What the job makes: the hull (build, restore), or for a module job the module definition id. */
   readonly hull: string;
   /** The parked ship being restored (restore) or null. */
   readonly ship: string | null;
@@ -711,6 +713,8 @@ export interface StoredShip {
   readonly spotFees: Readonly<Record<string, number>>;
   /** The pilot's fire mode choices for this ship's guns (M7-COMBAT-FIREMODES, src/domain/fire-modes.ts); {}: every default. Saved from schema 32. */
   readonly fireModes: FireModes;
+  /** The ship's livery (M8-ENDGAME E1a, schema 39; content/cosmetics.json, src/domain/cosmetics.ts); `livery.standard` is its own paint. */
+  readonly livery: string;
   /** Hull in milli-points; shields are always full after a stay in the hangar. */
   readonly hull: number;
   readonly station: string;
@@ -732,6 +736,11 @@ export interface FleetJob {
   readonly cargo: Readonly<Record<string, number>>;
   /** Finish this trip, then stand down. */
   readonly recalled: boolean;
+  /**
+   * Trade routes (M8-ENDGAME E1a, schema 39): credits from sales minus credits spent on purchases since the order was
+   * assigned (may be negative). 0 for mining and hauling. Commerce mastery reads it (src/domain/mastery.ts).
+   */
+  readonly profit: number;
 }
 
 /** One mission in progress: which stage, what has been counted, which objectives are latched done. */
@@ -770,10 +779,65 @@ export interface TutorialState {
 export interface PilotState {
   readonly name: string;
   readonly portrait: string;
+  /** A title shown on the pilot card (M8-ENDGAME E1a, schema 39; content/cosmetics.json `titles`), or none. Set only by SetTitle. */
+  readonly title: string | null;
+  /** A decal drawn on the flown ship (schema 39; content/cosmetics.json `decals`), or none. Set only by SetDecal. */
+  readonly decal: string | null;
+}
+
+/**
+ * How a hull first came to you (M8-ENDGAME E1a, schema 39): the Collection view's "first source" and the Collector
+ * goal's count. `before-v39`: owned when an older save was loaded (its first source was never recorded).
+ */
+export type HullSource = 'start' | 'bought' | 'built' | 'restored' | 'contracted' | 'captured' | 'recovered' | 'granted' | 'given' | 'before-v39';
+
+/**
+ * The legacy record (M8-ENDGAME E1a, schema 39; src/domain/mastery.ts): what the mastery goals count that no other state
+ * keeps. `turnover`: credits received for goods and contract pay, ever (capped at MAX_CREDITS). `throughput`: the
+ * current active minute (its first tick, the processed units finished in it so far) and how many minutes in a row
+ * before it reached the goal's threshold. `hulls`: every hull ever owned, once, with its first source.
+ */
+export interface LegacyState {
+  readonly turnover: number;
+  readonly throughput: { readonly minuteStartTick: number; readonly units: number; readonly streak: number };
+  readonly hulls: Readonly<Record<string, HullSource>>;
+}
+
+/** A challenge condition on an elective run (docs/design/endgame-side-quests-2026-12.md §4.3; rules in E1b). */
+export type ElectiveCondition = 'max-threat' | 'fixed-loadout' | 'escort-only' | 'pacifist' | 'low-cost';
+
+/**
+ * The elective being run (M8-ENDGAME, schema 39; runtime in src/domain/electives.ts, ticket E1b): its content id, tier
+ * 1 to 5, the option picked, the conditions taken and those broken, its own mission progress, when it began, and the
+ * credits spent during it (the low-cost condition).
+ */
+export interface ElectiveRun {
+  readonly id: string;
+  readonly tier: number;
+  readonly option: string | null;
+  readonly conditions: readonly ElectiveCondition[];
+  readonly broken: readonly ElectiveCondition[];
+  readonly progress: MissionProgress;
+  readonly startedTick: number;
+  readonly spent: number;
+}
+
+/** One elective's record: runs started, wins, the best tier won and the tiers whose first-clear bonus was paid. */
+export interface ElectiveRecord {
+  readonly runs: number;
+  readonly wins: number;
+  readonly bestTier: number;
+  readonly firstClears: readonly number[];
+}
+
+/** Electives (schema 39): the run under way, or null, and every elective's record by id. */
+export interface ElectivesState {
+  readonly active: ElectiveRun | null;
+  readonly record: Readonly<Record<string, ElectiveRecord>>;
 }
 
 export interface GameState {
-  readonly schemaVersion: 38;
+  readonly schemaVersion: 39;
   readonly contentVersion: string;
   /** Bumped by every accepted command; used to order saves. */
   readonly revision: number;
@@ -820,6 +884,8 @@ export interface GameState {
    * listed takes its mount's default. Saved from schema 32 (a v31 save without it is migrated with {}). Moves with the ship.
    */
   readonly fireModes: FireModes;
+  /** The flown ship's livery (M8-ENDGAME E1a, schema 39): moves with the ship to the hangar, like `openedSpots`. */
+  readonly livery: string;
   /** owned module instance id -> module definition id (fitted or in storage) */
   readonly modules: Readonly<Record<string, string>>;
   readonly nextInstance: number;
@@ -881,6 +947,10 @@ export interface GameState {
    * fought first. The Workshop's battle sim picks its opponents from it. Written only by stepWorld (`noteFought`).
    */
   readonly hostileLog: readonly string[];
+  /** The legacy record the mastery goals count (M8-ENDGAME E1a, schema 39; src/domain/mastery.ts). */
+  readonly legacy: LegacyState;
+  /** Elective events (M8-ENDGAME, schema 39): the run under way and each elective's record (filled by E1b). */
+  readonly electives: ElectivesState;
 
   /** Recently applied command ids, for idempotent replays. */
   readonly processedCommands: readonly string[];
@@ -1184,10 +1254,10 @@ export type GameEvent =
   | { readonly type: 'EscortCovered'; readonly ship: string; readonly damage: number }
   /** Escrow paid to the escorts on arrival (`paid`), and any returned to you (`refunded`). */
   | { readonly type: 'EscrowSettled'; readonly expedition: string; readonly paid: number; readonly refunded: number; readonly reason: 'delivered' | 'dismissed' | 'towed' | 'recalled' | 'wiped-out' }
-  | { readonly type: 'YardQueued'; readonly site: string; readonly building: string; readonly job: string; readonly kind: 'build' | 'restore'; readonly hull: string; readonly credits: number; readonly voucher: string | null }
+  | { readonly type: 'YardQueued'; readonly site: string; readonly building: string; readonly job: string; readonly kind: 'build' | 'restore' | 'module'; readonly hull: string; readonly credits: number; readonly voucher: string | null }
   | { readonly type: 'YardCancelled'; readonly site: string; readonly building: string; readonly job: string }
   /** A shipyard finished a hull and parked it (`ship`) at `station`. */
-  | { readonly type: 'HullManufactured'; readonly site: string; readonly job: string; readonly kind: 'build' | 'restore'; readonly hull: string; readonly ship: string; readonly station: string }
+  | { readonly type: 'HullManufactured'; readonly site: string; readonly job: string; readonly kind: 'build' | 'restore'; readonly hull: string; readonly ship: string; readonly station: string; readonly voucher: string | null }
   /** A hull built under contract at an allied yard (the `contractHull` effect): parked at `station`, the fee paid, any voucher spent. */
   | { readonly type: 'HullContracted'; readonly plan: string; readonly hull: string; readonly ship: string; readonly station: string; readonly credits: number; readonly voucher: string | null }
   | { readonly type: 'VoucherGranted'; readonly voucher: string }
@@ -1235,7 +1305,27 @@ export type GameEvent =
   /** A vault's sentry knocked out for good (EMP or destroyed). */
   | { readonly type: 'SentryDown'; readonly vault: string; readonly slot: number; readonly down: number; readonly of: number; readonly how: 'emp' | 'destroyed' }
   /** A console's place in the sequence read by a deep scan. */
-  | { readonly type: 'GlyphRevealed'; readonly vault: string; readonly console: string; readonly place: number };
+  | { readonly type: 'GlyphRevealed'; readonly vault: string; readonly console: string; readonly place: number }
+  // ---------- M8-ENDGAME (docs/design/endgame-side-quests-2026-12.md §9 "Code contracts") ----------
+  /** A pacifist stage (`forbid: 'kills'`) lost its counts and latches: a hostile was destroyed in its sectors (E1a). */
+  | { readonly type: 'StageReset'; readonly mission: string; readonly stage: string }
+  /** A mastery goal's part was met (E1a, src/domain/mastery.ts; only once `charter.endgame` is set). */
+  | { readonly type: 'MasteryPartDone'; readonly goal: string; readonly part: string }
+  /** A mastery goal's three parts are met (only once `charter.endgame` is set). */
+  | { readonly type: 'MasteryGoalDone'; readonly goal: string }
+  /** The charter opened: the parts met silently before it, once (`<goal>.<part>` ids). */
+  | { readonly type: 'MasterySummary'; readonly parts: readonly string[] }
+  /** A module plan's yard job finished: the module is in your locker (E1a, src/domain/shipyard.ts). */
+  | { readonly type: 'ModuleManufactured'; readonly site: string; readonly job: string; readonly module: string; readonly instance: string }
+  /** A ship's livery was set (E1a, src/domain/cosmetics.ts). */
+  | { readonly type: 'LiverySet'; readonly ship: string; readonly livery: string }
+  | { readonly type: 'TitleSet'; readonly title: string | null }
+  | { readonly type: 'DecalSet'; readonly decal: string | null }
+  /** Elective runs (the runtime is E1b's, src/domain/electives.ts; the shapes are fixed here so mastery can read them). */
+  | { readonly type: 'ElectiveStarted'; readonly elective: string; readonly tier: number; readonly option: string | null; readonly conditions: readonly ElectiveCondition[] }
+  | { readonly type: 'ElectiveConditionBroken'; readonly elective: string; readonly condition: ElectiveCondition }
+  | { readonly type: 'ElectiveCompleted'; readonly elective: string; readonly tier: number; readonly credits: number; readonly goods: Readonly<Record<string, number>>; readonly firstClear: boolean }
+  | { readonly type: 'ElectiveEnded'; readonly elective: string; readonly reason: 'abandoned' | 'defeated' };
 
 export type ScenarioKind = 'convoy' | 'defence' | 'run';
 
@@ -1261,6 +1351,17 @@ export const HOSTILE_AT_REST = Object.freeze({ vx: 0, vy: 0, spin: 0, throttle: 
 
 /** No shipyard work yet: no jobs, no vouchers, nothing built. */
 export const NO_INDUSTRY: IndustryState = Object.freeze({ nextJob: 1, vouchers: Object.freeze([]) as readonly VoucherState[], vouchersSeen: Object.freeze([]) as readonly string[], built: 0, restored: 0 });
+
+/** The ship's own paint (M8-ENDGAME E1a): every ship starts in it, and it is always unlocked. */
+export const STANDARD_LIVERY = 'livery.standard';
+
+/** No elective run and no records (M8-ENDGAME, schema 39). */
+export const NO_ELECTIVES: ElectivesState = Object.freeze({ active: null, record: Object.freeze({}) });
+
+/** A fresh legacy record at `tick` (M8-ENDGAME E1a): nothing sold, the throughput minute starting now, the given hulls. */
+export function freshLegacy(tick: number, hulls: Readonly<Record<string, HullSource>>): LegacyState {
+  return { turnover: 0, throughput: { minuteStartTick: tick, units: 0, streak: 0 }, hulls };
+}
 
 /** No nests touched, no vaults armed. */
 export const NO_FAUNA: FaunaState = Object.freeze({ nests: Object.freeze({}), beds: Object.freeze({}), moonHits: Object.freeze({}), dwell: null, latched: Object.freeze([]) as readonly number[] });

@@ -204,7 +204,7 @@ function chapterThreeDone(credits = 20_000): GameState {
   s = flyTo(content, s, home.x, home.y, home.manageRadius - 25);
   s = must(content, s, { type: 'Claim', site: HOME_SITE });
   const modules = { ...s.modules, 'module-instance.80': 'module.utility.cargo-rack', 'module-instance.81': AC, 'module-instance.82': PL, 'module-instance.83': ION };
-  const jackal: StoredShip = { id: 'ship.instance.3', hullId: 'hull.ragline.jackal', name: 'Jackal', fit: { 'weapon-1': 'module-instance.81', 'weapon-2': 'module-instance.82' }, fitVersion: 1, openedSpots: [], spotFees: {}, fireModes: {}, hull: 250_000, station: crownWatch.id, job: null };
+  const jackal: StoredShip = { id: 'ship.instance.3', hullId: 'hull.ragline.jackal', name: 'Jackal', fit: { 'weapon-1': 'module-instance.81', 'weapon-2': 'module-instance.82' }, fitVersion: 1, openedSpots: [], spotFees: {}, fireModes: {}, livery: 'livery.standard', hull: 250_000, station: crownWatch.id, job: null };
   s = { ...s, credits, modules, fit: { ...s.fit, 'utility-1': 'module-instance.80' }, fitVersion: s.fitVersion + 1, hangar: [jackal], nextShip: 4 };
   // Every flag chapters 1–3 reward (a save is filled in with them on load), and how 3.3 went.
   const rewarded = Object.fromEntries(CHAPTERS_1_3.flatMap((m) => content.missions.get(m)!.rewards.flatMap((e) => (e.type === 'flag' ? [[e.key, true] as const] : []))));
@@ -308,7 +308,7 @@ describe('chapter 4.1, Ore Crown Dispute', () => {
     s = readComms(s);
     // The Gate first this time: Rook's own costed version counts as hearing Helix.
     s = calm(go(s, GATE));
-    expect(brokerage(s, helixGate)).toEqual({ permille: 40, reduction: null });
+    expect(brokerage(content, s, helixGate)).toEqual({ permille: 40, reduction: null });
     s = talk(s, rook, ['crown', 'union', 'price', 'bye']);
     expect(s.flags['crown.helix-heard']).toBe(true);
     s = go(s, CROWN);
@@ -324,7 +324,7 @@ describe('chapter 4.1, Ore Crown Dispute', () => {
     s = talk(s, rook, ['buy', 'pay']);
     expect(s.credits).toBe(credits - 4500);
     expect(s.flags['helix.permit']).toBe(true);
-    expect(brokerage(s, helixGate)).toEqual({ permille: 10, reduction: 'Helix trade permit' });
+    expect(brokerage(content, s, helixGate)).toEqual({ permille: 10, reduction: 'Helix trade permit' });
     expect(s.missions.active[DISPUTE]!.stage).toBe(2);
     expect(s.comms).toEqual(['dialogue.banda.bought']);
     s = readComms(s, { 'dialogue.banda.bought': ['feelings', 'ok'] });

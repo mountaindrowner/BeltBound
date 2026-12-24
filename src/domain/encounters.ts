@@ -1,6 +1,6 @@
 import { SIM_HZ } from './clock.ts';
 import type { BossPhaseDef, Content, EncounterOutcome, EnemyDef, SectorDef, WeaponDef } from './content-types.ts';
-import { ENEMY_SYSTEMS, HOSTILE_AT_REST, type EnemyState, type GameEvent, type GameState, type ScriptedEncounter, type StoredShip } from './state.ts';
+import { ENEMY_SYSTEMS, HOSTILE_AT_REST, STANDARD_LIVERY, type EnemyState, type GameEvent, type GameState, type ScriptedEncounter, type StoredShip } from './state.ts';
 
 /**
  * Named enemies and scripted encounters (masterplan §9 boss roster and
@@ -156,7 +156,7 @@ export function parkHull(content: Content, state: GameState, hullId: string, hul
   const id = `ship.instance.${state.nextShip}`;
   const sameKind = 1 + state.hangar.filter((sh) => sh.hullId === prize.id).length + (state.hullId === prize.id ? 1 : 0);
   const hull = Math.max(1000, Math.min(prize.base.hull * 1000, hullMilli));
-  const stored: StoredShip = { id, hullId: prize.id, name: sameKind > 1 ? `${prize.name} ${sameKind}` : prize.name, fit: {}, fitVersion: 1, openedSpots: [], spotFees: {}, fireModes: {}, hull, station, job: null };
+  const stored: StoredShip = { id, hullId: prize.id, name: sameKind > 1 ? `${prize.name} ${sameKind}` : prize.name, fit: {}, fitVersion: 1, openedSpots: [], spotFees: {}, fireModes: {}, livery: STANDARD_LIVERY, hull, station, job: null };
   return { state: { ...state, hangar: [...state.hangar, stored], nextShip: state.nextShip + 1 }, ship: id };
 }
 

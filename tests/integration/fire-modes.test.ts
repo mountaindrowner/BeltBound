@@ -20,7 +20,7 @@ import { shipStats } from '../../src/domain/stats.ts';
 import { defaultSetup, NO_CHEATS, startTester, stepTester, testerBlocker } from '../../src/domain/tester.ts';
 import { enterSector } from '../../src/domain/world.ts';
 import { stepWorld } from '../../src/domain/world-step.ts';
-import { assertInvariants, cmd, flyTo, must, openWorld, withoutHostileFlight } from './helpers.ts';
+import { assertInvariants, cmd, flyTo, must, openWorld, withoutEndgameRecord, withoutHostileFlight } from './helpers.ts';
 
 /**
  * Fire modes (M7-COMBAT-FIREMODES; owner 2026-12-08: "Yea we need a separation of automatic firing weapons and manually
@@ -344,6 +344,8 @@ describe('fire modes: saves (required from schema 32)', () => {
     }
     // The allied wing (schema 38) was not written yet either.
     if (version !== undefined && version < 38) delete payload['alliedWing'];
+    // The endgame record (schema 39) was not written yet either.
+    if (version !== undefined && version < 39) withoutEndgameRecord(payload);
     const text = JSON.stringify(payload);
     return JSON.stringify({ ...envelope, schemaVersion: version ?? envelope.schemaVersion, payload: text, checksum: checksum(text) });
   };
@@ -367,7 +369,7 @@ describe('fire modes: saves (required from schema 32)', () => {
     expect(old.value.state.fireModes).toEqual({});
     // From schema 32 the field is required, on the flown ship and on every parked ship.
     expect(decodeSave(reseal(s, (p) => delete p['fireModes']), content)).toMatchObject({ ok: false, code: 'corrupt' });
-    const parked = { id: 'ship.9', hullId: BURRO, name: 'Burro', fit: {}, fitVersion: 1, openedSpots: [], spotFees: {}, fireModes: {}, hull: content.hulls.get(BURRO)!.base.hull * 1000, station: content.sectors.get('sector.anchor.dock-nine')!.stations[0]!.id, job: null };
+    const parked = { id: 'ship.9', hullId: BURRO, name: 'Burro', fit: {}, fitVersion: 1, openedSpots: [], spotFees: {}, fireModes: {}, livery: 'livery.standard', hull: content.hulls.get(BURRO)!.base.hull * 1000, station: content.sectors.get('sector.anchor.dock-nine')!.stations[0]!.id, job: null };
     const withParked: GameState = { ...s, hangar: [parked], nextShip: 10 };
     const dropParked = (p: Record<string, unknown>): void => { delete (p['hangar'] as Record<string, unknown>[])[0]!['fireModes']; };
     expect(decodeSave(reseal(withParked, dropParked), content).ok).toBe(false);
@@ -378,7 +380,7 @@ describe('fire modes: saves (required from schema 32)', () => {
 
   it('round-trips the flown ship\'s and a parked ship\'s modes; drops a mode for a slot the ship has not; refuses a bad mode', () => {
     let s = pilot(content, WASP, { 'weapon-4': AC }, { 'weapon-4': 'manual', 'weapon-1': 'auto' });
-    const parked = { id: 'ship.9', hullId: BURRO, name: 'Burro', fit: {}, fitVersion: 1, openedSpots: [], spotFees: {}, fireModes: { 'weapon-2': 'manual' } as FireModes, hull: content.hulls.get(BURRO)!.base.hull * 1000, station: content.sectors.get('sector.anchor.dock-nine')!.stations[0]!.id, job: null };
+    const parked = { id: 'ship.9', hullId: BURRO, name: 'Burro', fit: {}, fitVersion: 1, openedSpots: [], spotFees: {}, fireModes: { 'weapon-2': 'manual' } as FireModes, livery: 'livery.standard', hull: content.hulls.get(BURRO)!.base.hull * 1000, station: content.sectors.get('sector.anchor.dock-nine')!.stations[0]!.id, job: null };
     s = { ...s, hangar: [parked], nextShip: 10 };
     const d = decodeSave(encodeSave(s, 1, 0, content), content);
     if (!d.ok) throw new Error(d.detail);

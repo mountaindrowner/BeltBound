@@ -36,8 +36,8 @@ function edited(text: string, edit: (payload: Record<string, unknown>) => void, 
 }
 
 describe('save schema 38: the allied wing', () => {
-  it('the schema is 38', () => {
-    expect(SAVE_SCHEMA_VERSION).toBe(38);
+  it('the schema is 39 (38, then the endgame record)', () => {
+    expect(SAVE_SCHEMA_VERSION).toBe(39);
   });
 
   it('the v37 fixture (chapter six done at Farwatch) loads, gains `alliedWing: null`, and nothing else changes', () => {
@@ -47,13 +47,15 @@ describe('save schema 38: the allied wing', () => {
     expect(raw['alliedWing']).toBeUndefined();
     expect(raw['dockedAt']).toBe('station.nacre.farwatch-lab');
     const s = load(text);
-    expect(s.schemaVersion).toBe(38);
+    expect(s.schemaVersion).toBe(39);
     expect(s.alliedWing).toBeNull();
     // (Rocks are saved as changes since schema 24: the field's rocks are rebuilt on load, checked in rock-saves.test.ts.)
     const rebuilt = ['asteroids', 'sectorRocks', 'docking'];
     const rest = (x: Record<string, unknown>): Record<string, unknown> => Object.fromEntries(Object.entries(x).filter(([k]) => !rebuilt.includes(k)));
     // Goods and stations this build newly lists (Red Meridian, M8-WORLD-RED) join the loaded markets: left out here.
-    expect(rest({ ...s, schemaVersion: 37, alliedWing: undefined, markets: withoutNewListings(s.markets) })).toEqual(rest({ ...raw, alliedWing: undefined, markets: withoutNewListings(raw['markets']) }));
+    // Schema 39's fields (the endgame record, looks and fleet job profit) are checked in save-migration-v39.test.ts: left out here.
+    const v39 = { legacy: undefined, electives: undefined, livery: undefined, pilot: { name: s.pilot.name, portrait: s.pilot.portrait }, hangar: s.hangar.map((sh) => ({ ...sh, livery: undefined, job: sh.job === null ? null : { ...sh.job, profit: undefined } })) };
+    expect(rest({ ...s, ...v39, schemaVersion: 37, alliedWing: undefined, markets: withoutNewListings(s.markets) })).toEqual(rest({ ...raw, alliedWing: undefined, markets: withoutNewListings(raw['markets']) }));
     expect(load(encodeSave(s, 1, 0, content)).sectorRocks).toEqual(s.sectorRocks);
     expect(s.missions.completed).toEqual(expect.arrayContaining(['mission.ch6.farwatch-distress', 'mission.ch6.glassmother', 'mission.ch6.silent-vault']));
     assertInvariants(content, s);
@@ -92,13 +94,13 @@ describe('save schema 38: the allied wing', () => {
     expect(decodeSave(edited(v38, (p) => { p['alliedWing'] = { wing: 'wing.x', ships: [{ id: 'wing.x.ship-1', x: 0, y: 0, heading: 0, hull: 1, shield: 0, lastHitTick: 0 }], lost: 0, joinedTick: 0 }; }), content)).toMatchObject({ ok: false, detail: 'unknown wing wing.x' });
   });
 
-  it('every older fixture still loads into schema 38 with no wing', () => {
+  it('every older fixture still loads into schema 39 with no wing', () => {
     const names = readdirSync(FIXTURES).filter((n) => /^save-v\d+.*\.json$/.test(n));
     expect(names).toContain(V37);
     for (const name of names) {
       const d = decodeSave(fixture(name), content);
       if (!d.ok) continue; // fixtures written to be refused are checked in their own tests
-      expect(d.value.state.schemaVersion, name).toBe(38);
+      expect(d.value.state.schemaVersion, name).toBe(39);
       expect(d.value.state.alliedWing, name).toBeNull();
     }
   });

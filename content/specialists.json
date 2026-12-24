@@ -1,0 +1,4 @@
+{
+  "note": "M8-ENDGAME E1a: passive standing discounts unlocked by flags (docs/design/endgame-side-quests-2026-12.md §4.5; format in src/content/load.ts loadSpecialists; rules in src/domain/specialists.ts). Empty until ticket B2 fills it.",
+  "specialists": []
+}

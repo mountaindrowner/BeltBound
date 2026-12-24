@@ -200,7 +200,7 @@ function passageRegistered(): GameState {
   // The HUD and the marker point at Sorrel.
   expect(missionMarkers(content, s)).toContainEqual({ x: sorrel.x, y: sorrel.y, label: 'Talk to Sorrel Vane, the harbourmaster, outside the dock', kind: 'site' });
   // Before registering: 6% brokerage, with the registration named on the Trade tab.
-  expect(brokerage(s, freeport)).toEqual({ permille: 60, reduction: null });
+  expect(brokerage(content, s, freeport)).toEqual({ permille: 60, reduction: null });
   expect(selectTrade(content, s)!.brokerage!.note).toBe('Brokerage 6% on every trade here · Registered with the Compact: 2%');
 
   const credits = s.credits;
@@ -210,7 +210,7 @@ function passageRegistered(): GameState {
   expect(s.credits).toBe(credits - 300);
   expect(s.flags['freeport.registered']).toBe(true);
   expect(s.reputation[COMPACT]).toBe(5);
-  expect(brokerage(s, freeport)).toEqual({ permille: 20, reduction: 'Registered with the Compact' });
+  expect(brokerage(content, s, freeport)).toEqual({ permille: 20, reduction: 'Registered with the Compact' });
   // The route is chosen; the trade is what is left, counted in Cr.
   expect(selectHud(content, s).objective).toBe('Freeport Passage: Sell Freeport goods at another station for 600 Cr profit (0/600 Cr)');
   const journal = selectJournal(content, s).active.find((m) => m.id === PASSAGE)!;
@@ -281,7 +281,7 @@ describe('chapter 3.1, Freeport Passage', () => {
     s = { ...s, reputation: { ...s.reputation, [COMPACT]: -70 } };
     s = dock(s);
     // Hostile owners still trade (neutral baseline), at half again the brokerage.
-    expect(brokerage(s, freeport).permille).toBe(90);
+    expect(brokerage(content, s, freeport).permille).toBe(90);
     s = talk(s, sorrel, ['ways']);
     const view = selectDialogue(content, s)!;
     expect(view.choices.find((c) => c.id === 'register')!.locked).toBe('The Compact registers no one it is hostile to: make amends at the Freeport first');
@@ -316,7 +316,7 @@ describe('chapter 3.1, Freeport Passage', () => {
     // Making amends afterwards is always possible: the Compact deals with you again.
     s = dock(s);
     s = must(content, { ...s, credits: 20_000 }, { type: 'MakeAmends' });
-    expect(brokerage(s, freeport).permille).toBe(60);
+    expect(brokerage(content, s, freeport).permille).toBe(60);
     assertInvariants(content, s);
   });
 });
@@ -474,7 +474,7 @@ describe('chapter 3.2, A Ship Without a Captain', () => {
 
   it('full hangars: every way is refused with the fix named, Mara says how to make a berth, and selling one clears it', () => {
     let s = briefed();
-    const fleet: StoredShip[] = Array.from({ length: MAX_SHIPS - 1 }, (_, i) => ({ id: `ship.instance.${i + 40}`, hullId: 'hull.union.burro', name: `Burro ${i + 1}`, fit: {}, fitVersion: 1, openedSpots: [], spotFees: {}, fireModes: {}, hull: 170_000, station: freeport.id, job: null }));
+    const fleet: StoredShip[] = Array.from({ length: MAX_SHIPS - 1 }, (_, i) => ({ id: `ship.instance.${i + 40}`, hullId: 'hull.union.burro', name: `Burro ${i + 1}`, fit: {}, fitVersion: 1, openedSpots: [], spotFees: {}, fireModes: {}, livery: 'livery.standard', hull: 170_000, station: freeport.id, job: null }));
     s = { ...s, hangar: fleet };
     s = leave(s);
     s = through(s, 'gate.freeport.shoal');

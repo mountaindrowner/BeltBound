@@ -9,6 +9,7 @@ import { buyMarkupPermille } from './endings.ts';
 import { MAX_CREDITS, type FleetOrder, type GameEvent, type GameState, type StoredShip } from './state.ts';
 import { evaluateFit, type ShipStats } from './stats.ts';
 import { gateRoute } from './world.ts';
+import { boosted, specialistPermille } from './specialists.ts';
 
 /**
  * Fleet orders (masterplan v1.0 §7 "Fleet automation"). Parked ships with a
@@ -136,8 +137,8 @@ function planTrade(content: Content, state: GameState, ship: StoredShip, order: 
   const farEntry = far.station.market[order.resource]!;
   const homeStock = state.markets[station.id]?.stock[order.resource] ?? 0;
   const farStock = state.markets[far.station.id]?.stock[order.resource] ?? 0;
-  const feeHere = brokerage(state, station).permille;
-  const feeThere = brokerage(state, far.station).permille;
+  const feeHere = brokerage(content, state, station).permille;
+  const feeThere = brokerage(content, state, far.station).permille;
   const markup = buyMarkupPermille(state);
   let units = 0;
   let spent = 0;
@@ -188,7 +189,11 @@ export function planJob(content: Content, state: GameState, ship: StoredShip, or
     if (!(state.flags[`visited.${where.id}`] || where.id === home.id || where.id === state.sectorId || state.sectorRocks[where.id])) blocked = 'Chart the sector first';
     else if (!mineableIn(where).includes(order.resource)) blocked = `No ${resource.name.toLowerCase()} there`;
     else if (stats.miningRateMilli <= 0) blocked = 'Fit a mining laser first';
-    else workTicks = Math.ceil((units * 1000 * SIM_HZ) / stats.miningRateMilli);
+    else {
+      workTicks = Math.ceil((units * 1000 * SIM_HZ) / stats.miningRateMilli);
+      // A fleet mining specialist (M8-ENDGAME E1a) brings home more from the same trip.
+      units = boosted(units, specialistPermille(content, state, 'fleetMining'));
+    }
   } else {
     if (colony === null) blocked = 'You have no colony there';
     else {
@@ -283,6 +288,9 @@ export function stepFleet(content: Content, state: GameState, events: GameEvent[
   return s;
 }
 
+/** A route's running profit after `delta` credits, kept within ±MAX_CREDITS. */
+const withProfit = (profit: number, delta: number): number => Math.max(-MAX_CREDITS, Math.min(MAX_CREDITS, profit + delta));
+
 /** One tick of a trade-route loop: buy at home, fly out, sell, fly back (see the header). */
 function stepTradeRoute(content: Content, state: GameState, original: StoredShip, events: GameEvent[]): GameState {
   let s = state;
@@ -301,7 +309,8 @@ function stepTradeRoute(content: Content, state: GameState, original: StoredShip
     const market = s.markets[station.id]!;
     s = { ...s, credits: s.credits - quote.total, markets: { ...s.markets, [station.id]: { version: market.version + 1, stock: { ...market.stock, [order.resource]: quote.stockAfter } } } };
     events.push({ type: 'FleetBought', ship: ship.id, station: station.id, resource: order.resource, units: quote.units, credits: quote.total });
-    return put({ ...ship, job: { ...job, phase: 'outbound', ticks: 0, cargo: { [order.resource]: quote.units } } });
+    // `profit` (M8-ENDGAME E1a): a trade route's sales minus its purchases since it was assigned.
+    return put({ ...ship, job: { ...job, phase: 'outbound', ticks: 0, cargo: { [order.resource]: quote.units }, profit: withProfit(job.profit, -quote.total) } });
   }
   if (job.phase === 'outbound') return put({ ...ship, job: ticks >= plan.outTicks ? { ...job, phase: 'unloading', ticks: 0 } : { ...job, ticks } });
   if (job.phase === 'unloading') {
@@ -310,10 +319,12 @@ function stepTradeRoute(content: Content, state: GameState, original: StoredShip
     const market = s.markets[far.station.id]!;
     const stock = { ...market.stock };
     let credits = s.credits;
+    let sold = 0;
     for (const [id, units] of Object.entries(job.cargo)) {
       const quote = tradeSellQuote(content, s, far.station, id, units, stock[id] ?? 0);
       if (credits + quote.total > MAX_CREDITS) continue;
       credits += quote.total;
+      sold += quote.total;
       stock[id] = quote.stockAfter;
       events.push({ type: 'FleetSold', ship: ship.id, station: far.station.id, site: null, resource: id, units, credits: quote.total });
     }
@@ -321,7 +332,7 @@ function stepTradeRoute(content: Content, state: GameState, original: StoredShip
     const hullMax = content.hulls.get(ship.hullId)!.base.hull * 1000;
     const hull = Math.max(1000, ship.hull - Math.floor((hullMax * plan.wearPermille) / 1000));
     ship = { ...ship, hull };
-    return put({ ...ship, job: { ...job, phase: 'returning', ticks: 0, cargo: {} } });
+    return put({ ...ship, job: { ...job, phase: 'returning', ticks: 0, cargo: {}, profit: withProfit(job.profit, sold) } });
   }
   // Returning home: stand down if recalled or worn, else load again.
   if (ticks < plan.backTicks) return put({ ...ship, job: { ...job, ticks } });

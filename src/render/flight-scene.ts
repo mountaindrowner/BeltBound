@@ -5,7 +5,7 @@ import { alliesHere, bandShapes, creatureFrame, escortsHere, limbTurn, nacreMark
 import { sporesBurning } from '../domain/fauna.ts';
 import { guardingLimb } from '../domain/parts.ts';
 import { missionMarkers } from '../application/navigation.ts';
-import { visibleContacts } from '../domain/world.ts';
+import { landmarkShown, visibleContacts } from '../domain/world.ts';
 import { FixedStepAccumulator } from '../domain/clock.ts';
 import { machineStatus, powerReport, wantsPower } from '../domain/colony.ts';
 import { shieldCover, turretShots } from '../domain/defence.ts';
@@ -1115,8 +1115,8 @@ export class FlightScene extends Phaser.Scene {
       const img = this.landmarkSprites.get(l.id);
       if (!img) continue;
       const stripped = game.state.flags[`salvaged.${l.id}`] === true;
-      // A wreck towed home whole has left the sector.
-      img.setVisible(game.state.flags[`recovered.${l.id}`] !== true);
+      // A wreck towed home whole has left the sector; a landmark its flags hide is not there (M8-ENDGAME E1a).
+      img.setVisible(game.state.flags[`recovered.${l.id}`] !== true && landmarkShown(l, game.state));
       // A rescue (the stranded probe) is live hardware with its lamp still on, not a dead hull: drawn untinted.
       img.setTint(l.rescue !== null ? 0xffffff : l.kind === 'wreck' ? (stripped ? 0x4a4f5a : 0x7a808c) : stripped ? 0x6a6f7a : 0x9aa0ac);
     }
@@ -4450,7 +4450,7 @@ export class FlightScene extends Phaser.Scene {
     for (const sm of scenarioMarkers(game.content, state)) if (sm.kind === 'run-next' || sm.kind === 'run-start' || sm.kind === 'zone' || sm.kind === 'zone-armed') mark(sm.x, sm.y, 'chevron', sm.kind === 'zone' ? 0xef8269 : 0xc2f1da);
     if (target) mark(target.x, target.y, 'triangle', target.hostile ? 0xef8269 : OUR_MARKS.inReach);
     // Signals a pulse found but nobody has charted: a standing violet hint at the edge.
-    for (const l of sector.landmarks) if (l.id !== state.target && state.flags[`signal.${l.id}`] && !state.flags[`seen.${l.id}`]) mark(l.x, l.y, 'diamond', 0xb48ee0);
+    for (const l of sector.landmarks) if (l.id !== state.target && state.flags[`signal.${l.id}`] && !state.flags[`seen.${l.id}`] && landmarkShown(l, state)) mark(l.x, l.y, 'diamond', 0xb48ee0);
     // Active pulse: a ring sweeping out from the ship, then every return pinged for four seconds.
     if (this.pulseAge !== null) {
       this.pulseAge += delta / 1000;

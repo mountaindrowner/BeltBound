@@ -10,7 +10,7 @@ import { SeededRandom } from '../../src/domain/random.ts';
 import type { GameState } from '../../src/domain/state.ts';
 import { evaluateFit, flightProfile } from '../../src/domain/stats.ts';
 import { stepWorld } from '../../src/domain/world-step.ts';
-import { assertInvariants, must, openWorld, rawContent, withoutHostileFlight } from './helpers.ts';
+import { assertInvariants, must, openWorld, rawContent, withoutEndgameRecord, withoutHostileFlight } from './helpers.ts';
 
 /**
  * M7-FLIGHT-TURN (owner 2026-12-09: "turning is too much on a dime"): the nose's turn rate builds and eases (`spin`,
@@ -270,6 +270,8 @@ describe('saves (spin required from schema 32)', () => {
     }
     // The allied wing (schema 38) was not written yet either.
     if (version !== undefined && version < 38) delete payload['alliedWing'];
+    // The endgame record (schema 39) was not written yet either.
+    if (version !== undefined && version < 39) withoutEndgameRecord(payload);
     const text = JSON.stringify(payload);
     return JSON.stringify({ ...envelope, schemaVersion: version ?? envelope.schemaVersion, payload: text, checksum: checksum(text) });
   };

@@ -2,7 +2,7 @@ import { defaultPilot } from './pilot.ts';
 import type { Content } from './content-types.ts';
 import { SeededRandom } from './random.ts';
 import { ASTEROID_KINDS } from './sector.ts';
-import { NO_FAUNA, NO_INDUSTRY, QUIET_SYSTEMS, type AsteroidState, type GameState, type MarketState } from './state.ts';
+import { freshLegacy, NO_ELECTIVES, NO_FAUNA, NO_INDUSTRY, QUIET_SYSTEMS, STANDARD_LIVERY, type AsteroidState, type GameState, type MarketState } from './state.ts';
 
 /** Build the initial state from content. Deterministic for a given content set. */
 export function createNewGame(content: Content): GameState {
@@ -35,7 +35,7 @@ export function createNewGame(content: Content): GameState {
   const active = Object.fromEntries(opening.map((m) => [m.id, { stage: 0, counts: {}, done: [], missed: [], startedTick: 0 }]));
 
   return {
-    schemaVersion: 38,
+    schemaVersion: 39,
     contentVersion: def.contentVersion,
     revision: 0,
     tick: 0,
@@ -59,7 +59,7 @@ export function createNewGame(content: Content): GameState {
     scanner: { readyTick: 0, deep: null, knownRocks: [], organisms: [] },
     fit,
     fitVersion: 1,
-    openedSpots: [], spotFees: {}, fireModes: {},
+    openedSpots: [], spotFees: {}, fireModes: {}, livery: STANDARD_LIVERY,
     modules,
     nextInstance: next,
     cargo: {},
@@ -91,6 +91,9 @@ export function createNewGame(content: Content): GameState {
     docking: null,
     pilot: defaultPilot(content.pilot),
     hostileLog: [],
+    // The legacy record starts with the hull you begin in (M8-ENDGAME E1a, schema 39).
+    legacy: freshLegacy(0, { [def.hull]: 'start' }),
+    electives: NO_ELECTIVES,
     processedCommands: [],
   };
 }

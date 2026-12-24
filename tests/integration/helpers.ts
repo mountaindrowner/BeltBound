@@ -147,7 +147,7 @@ export function totalOre(content: Content, state: GameState, initial: GameState)
 export function rawContent(): RawContent {
   const read = (f: string): unknown => JSON.parse(readFileSync(`content/${f}`, 'utf8'));
   const dialogues = readdirSync('content/dialogues').filter((f) => f.endsWith('.json')).sort().map((f) => read(`dialogues/${f}`));
-  return { resources: read('resources.json'), modules: read('modules.json'), hulls: read('hulls.json'), sectors: read('sectors.json'), dialogues, buildings: read('buildings.json'), recipes: read('recipes.json'), drones: read('drones.json'), enemies: read('enemies.json'), contracts: read('contracts.json'), factions: read('factions.json'), fleet: read('fleet.json'), languages: read('languages.json'), systems: read('systems.json'), tutorial: read('tutorial.json'), missions: read('missions.json'), supplies: read('supplies.json'), newGame: read('new-game.json'), portraits: read('portraits.json'), scenarios: read('scenarios.json'), combat: read('combat.json'), expeditions: read('expeditions.json'), shipyard: read('shipyard.json'), species: read('species.json'), fauna: read('fauna.json'), vaults: read('vaults.json'), monitors: read('monitors.json'), pilot: read('pilot.json'), randomEncounters: read('random-encounters.json'), illustrations: read('illustrations.json'), hullArcs: read('hull-arcs.json'), hullTurning: read('hull-turning.json'), sigils: read('sigils.json'), ambience: read('ambience.json') };
+  return { resources: read('resources.json'), modules: read('modules.json'), hulls: read('hulls.json'), sectors: read('sectors.json'), dialogues, buildings: read('buildings.json'), recipes: read('recipes.json'), drones: read('drones.json'), enemies: read('enemies.json'), contracts: read('contracts.json'), factions: read('factions.json'), fleet: read('fleet.json'), languages: read('languages.json'), systems: read('systems.json'), tutorial: read('tutorial.json'), missions: read('missions.json'), supplies: read('supplies.json'), newGame: read('new-game.json'), portraits: read('portraits.json'), scenarios: read('scenarios.json'), combat: read('combat.json'), expeditions: read('expeditions.json'), shipyard: read('shipyard.json'), species: read('species.json'), fauna: read('fauna.json'), vaults: read('vaults.json'), monitors: read('monitors.json'), pilot: read('pilot.json'), randomEncounters: read('random-encounters.json'), illustrations: read('illustrations.json'), hullArcs: read('hull-arcs.json'), hullTurning: read('hull-turning.json'), sigils: read('sigils.json'), ambience: read('ambience.json'), mastery: read('mastery.json'), specialists: read('specialists.json'), cosmetics: read('cosmetics.json') };
 }
 
 /**
@@ -195,5 +195,20 @@ export function withoutHostileFlight(payload: Record<string, unknown>): void {
   for (const e of [encounter?.enemy ?? null, ...(encounter?.wing ?? [])]) {
     if (e === null) continue;
     for (const key of ['vx', 'vy', 'spin', 'throttle', 'strafe']) Reflect.deleteProperty(e, key);
+  }
+}
+
+/**
+ * Takes the schema-39 fields (M8-ENDGAME E1a: `legacy`, `electives`, `livery`, the pilot's `title` and `decal`, each
+ * parked ship's `livery` and each fleet job's `profit`) off a save payload, so a test can seal it as an older save.
+ */
+export function withoutEndgameRecord(payload: Record<string, unknown>): void {
+  for (const key of ['legacy', 'electives', 'livery']) Reflect.deleteProperty(payload, key);
+  const pilot = payload['pilot'] as Record<string, unknown> | undefined;
+  if (pilot !== undefined) for (const key of ['title', 'decal']) Reflect.deleteProperty(pilot, key);
+  for (const sh of (payload['hangar'] as Record<string, unknown>[] | undefined) ?? []) {
+    Reflect.deleteProperty(sh, 'livery');
+    const job = sh['job'] as Record<string, unknown> | null;
+    if (job !== null && job !== undefined) Reflect.deleteProperty(job, 'profit');
   }
 }

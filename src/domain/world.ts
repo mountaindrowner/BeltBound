@@ -212,9 +212,17 @@ export function routeLockText(content: Content, from: string, to: string, flags:
   return 'No open gate leads there.';
 }
 
-/** Landmarks still in the world: a wreck towed home whole has gone (its hull is in your hangar). */
+/**
+ * Is this landmark in the world by its visibility flags (M8-ENDGAME E1a): shown once `showWith` is set (if it has
+ * one), hidden once `hideWith` is set. A hidden landmark is not drawn, scanned, salvaged, rescued, targeted or counted.
+ */
+export function landmarkShown(landmark: LandmarkDef, state: GameState): boolean {
+  return (landmark.showWith === null || state.flags[landmark.showWith] === true) && (landmark.hideWith === null || state.flags[landmark.hideWith] !== true);
+}
+
+/** Landmarks still in the world: a wreck towed home whole has gone (its hull is in your hangar), and a hidden one is not there. */
 export function presentLandmarks(sector: SectorDef, state: GameState): readonly LandmarkDef[] {
-  return sector.landmarks.filter((l) => state.flags[`recovered.${l.id}`] !== true);
+  return sector.landmarks.filter((l) => state.flags[`recovered.${l.id}`] !== true && landmarkShown(l, state));
 }
 
 /** Contacts present in the world now: some characters only arrive with their mission. */

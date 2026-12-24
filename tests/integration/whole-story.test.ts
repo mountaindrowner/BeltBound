@@ -241,7 +241,7 @@ describe('the whole story: the chapter six save through chapters 7 and 8 to an e
     const loaded = load(readFileSync(V37, 'utf8').trim());
     expect(JSON.parse(readFileSync(V37, 'utf8')).schemaVersion).toBe(37);
     expect(loaded.schemaVersion).toBe(SAVE_SCHEMA_VERSION);
-    expect(SAVE_SCHEMA_VERSION).toBe(38);
+    expect(SAVE_SCHEMA_VERSION).toBe(39);
     assertInvariants(content, loaded);
 
     const events: GameEvent[] = [];

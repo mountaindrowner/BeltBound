@@ -145,6 +145,8 @@ export interface ModuleDef {
     readonly phase?: { readonly seconds: number; readonly cooldownSeconds: number; readonly heat: number } | undefined;
     /** A sigil (M7-SIGILS-01, content/sigils.json): a spell on a spell button, or an aura that is always on. Sigil sockets only. */
     readonly sigil?: SigilDef | undefined;
+    /** Adds to the hull's power budget (M8-ENDGAME E1a: the legacy core), 1 to 40. */
+    readonly powerBonus?: number | undefined;
   };
   readonly description: string;
 }
@@ -602,11 +604,13 @@ export interface FactionDef {
 
 /** A repeatable contract pattern (masterplan v1.0 "Repeatable contract system"). Briefs use {resource} {units} {station} {sector} {landmark} {count}. */
 /** `requires` (M8-ENGINE): a flag the template is offered only while it is set; null = always. */
+/** `volume` (M8-ENDGAME E1a): `high` marks a bulk job (the Commerce goal's `bulk` part); `normal` by default. */
+export type ContractVolume = 'normal' | 'high';
 export type ContractTemplateDef =
-  | { readonly id: string; readonly kind: 'deliver'; readonly name: string; readonly brief: string; readonly resources: readonly string[]; readonly units: Range; readonly payPermille: Range; readonly reputation: number; readonly requires: string | null }
+  | { readonly id: string; readonly kind: 'deliver'; readonly name: string; readonly brief: string; readonly resources: readonly string[]; readonly units: Range; readonly payPermille: Range; readonly reputation: number; readonly requires: string | null; readonly volume: ContractVolume }
   /** `targets`: the factions whose ships count (none listed: any ship not the issuer's own). */
-  | { readonly id: string; readonly kind: 'bounty'; readonly name: string; readonly brief: string; readonly count: Range; readonly payPerTarget: Range; readonly reputation: number; readonly targets: readonly string[]; readonly requires: string | null }
-  | { readonly id: string; readonly kind: 'survey'; readonly name: string; readonly brief: string; readonly pay: Range; readonly reputation: number; readonly requires: string | null };
+  | { readonly id: string; readonly kind: 'bounty'; readonly name: string; readonly brief: string; readonly count: Range; readonly payPerTarget: Range; readonly reputation: number; readonly targets: readonly string[]; readonly requires: string | null; readonly volume: ContractVolume }
+  | { readonly id: string; readonly kind: 'survey'; readonly name: string; readonly brief: string; readonly pay: Range; readonly reputation: number; readonly requires: string | null; readonly volume: ContractVolume };
 
 export interface ContactDef {
   readonly id: string;
@@ -1258,6 +1262,13 @@ export interface LandmarkDef {
    * one thing to a ship inside it. Absent (null) for ordinary landmarks.
    */
   readonly alienField: AlienFieldDef | null;
+  /**
+   * Visibility (M8-ENDGAME E1a, src/domain/world.ts `landmarkShown`): shown only once `showWith` is set, hidden once
+   * `hideWith` is set (null: no condition). A hidden landmark is not drawn, scanned, salvaged, rescued, targeted or
+   * counted by the Explorer goal.
+   */
+  readonly showWith: string | null;
+  readonly hideWith: string | null;
 }
 
 /**
@@ -1388,8 +1399,13 @@ export type Effect =
   | { readonly type: 'claimSlots'; readonly slots: number }
   /** Goods into the hold, as far as it has room. Dialogue only: the choice must require the space. */
   | { readonly type: 'giveCargo'; readonly resource: string; readonly units: number }
-  /** A bare hull parked at a station's hangar, for this price (0 = a gift). Dialogue only: the choice must require the credits and a free berth. */
-  | { readonly type: 'giveHull'; readonly hull: string; readonly station: string; readonly price: number }
+  /**
+   * A bare hull parked at a station's hangar, for this price (0 = a gift). Dialogue only: the choice must require the
+   * credits and a free berth. `conditionPermille` (M8-ENDGAME E1a, 100 to 1000, default 1000): the share of its hull it
+   * arrives with, so a gift can come damaged for a restore. The loader always fills it; optional so hand-built effects in
+   * tests and tools stay valid.
+   */
+  | { readonly type: 'giveHull'; readonly hull: string; readonly station: string; readonly price: number; readonly conditionPermille?: number | undefined }
   /** A reward hull parked at a station; if you already own one of that hull or have no free berth, its price in credits instead (masterplan 3.2). */
   | { readonly type: 'grantHull'; readonly hull: string; readonly station: string }
   /** Pay credits away (a bribe, a share, a fee). Dialogue only: the choice must require the credits. */
@@ -1587,6 +1603,16 @@ export interface MissionStageDef {
   readonly routes: readonly MissionRouteDef[];
   /** Applied once when the stage completes. */
   readonly effects: readonly Effect[];
+  /**
+   * A lead stage (M8-ENDGAME E1a): a side job offered, not yet taken. Only stage 0 of a non-primary mission whose one
+   * objective is a `flag` at a contact. While on it the mission is a Lead: never pinned by itself.
+   */
+  readonly lead: boolean;
+  /**
+   * A pacifist stage (M8-ENDGAME E1a): `kills` = a hostile destroyed in the stage's sectors while it is current clears
+   * its counts and latches (`StageReset`; src/domain/missions.ts `stageSectors`).
+   */
+  readonly forbid: 'kills' | null;
 }
 
 export interface MissionDef {
@@ -1978,6 +2004,19 @@ export interface HullBillDef {
   readonly seconds: number;
 }
 
+/**
+ * A module plan (M8-ENDGAME E1a, content/shipyard.json `modules`): a yard job at a claim's shipyard that makes one
+ * `module` from claim storage, credits and active seconds, behind a lock (a legacy blueprint's flag). As often as you like.
+ */
+export interface ModulePlanDef {
+  readonly id: string;
+  readonly module: string;
+  readonly materials: Readonly<Record<string, number>>;
+  readonly credits: number;
+  readonly seconds: number;
+  readonly requires: Lock | null;
+}
+
 /** A hull's build plan: its class bill plus its own extra materials (0–20% of the bill), behind a lock. */
 export interface HullPlanDef {
   readonly id: string;
@@ -1993,6 +2032,8 @@ export interface ShipyardDef {
   readonly restoration: { readonly belowPermille: number; readonly commonPermille: number; readonly rarePermille: number; readonly secondsPermille: number; readonly rare: readonly string[] };
   /** Opening extra spots at a station shipyard (M6-HARDPOINTS-02); null = no yard opens them. */
   readonly extraSpots: ExtraSpotRulesDef | null;
+  /** Module plans a claim's shipyard can build (M8-ENDGAME E1a; empty until the legacy blueprints, B2). */
+  readonly modules: ReadonlyMap<string, ModulePlanDef>;
 }
 
 /**
@@ -2158,6 +2199,116 @@ export interface Content {
   readonly sigils: SigilRulesDef;
   /** Ambient life by place (M7-WORLD-02, content/ambience.json; presentation only, absent = none). */
   readonly ambience: AmbienceDef;
+  /** The five mastery goals (M8-ENDGAME E1a, content/mastery.json; empty until B2 fills it). */
+  readonly mastery: MasteryDef;
+  /** Passive standing discounts unlocked by flags (content/specialists.json; src/domain/specialists.ts). */
+  readonly specialists: ReadonlyMap<string, SpecialistDef>;
+  /** Liveries, titles, decals and monuments (content/cosmetics.json; src/domain/cosmetics.ts). */
+  readonly cosmetics: CosmeticsDef;
+}
+
+// ---------- M8-ENDGAME E1a (docs/design/endgame-side-quests-2026-12.md §4.4, §4.5, §9 "Code contracts") ----------
+
+/** How a mastery part is measured (src/domain/mastery.ts `partStatus`). */
+export type MasteryPartKind =
+  | 'throughput' | 'capitalBuilt' | 'supplyChain' | 'hullsKnown' | 'hullsOwned' | 'tierWin' | 'capitalRecovered' | 'electiveWon'
+  | 'sectorsSurveyed' | 'landmarksScanned' | 'catalogue' | 'highVolumeContract' | 'profitableRoutes' | 'turnover';
+
+/**
+ * A part's numbers (only those its kind reads; the loader fills the rest with these defaults):
+ * `units` (throughput: processed units a minute, 100), `minutes` (throughput: minutes in a row, 5),
+ * `hullClass` (capitalBuilt, capitalRecovered: 'C'), `systems` (supplyChain: 3), `permille` (hullsOwned: share of the
+ * catalogue, 500 or 1000), `tier` and `tag` (tierWin: 5, 'battle'), `elective` (electiveWon), `count`
+ * (profitableRoutes: 3), `credits` (turnover: 1,000,000).
+ */
+export interface MasteryParamsDef {
+  readonly units: number;
+  readonly minutes: number;
+  readonly hullClass: HullClass;
+  readonly systems: number;
+  readonly permille: number;
+  readonly tier: number;
+  readonly tag: string;
+  readonly elective: string | null;
+  readonly count: number;
+  readonly credits: number;
+}
+
+export interface MasteryPartDef {
+  readonly id: string;
+  readonly kind: MasteryPartKind;
+  readonly params: MasteryParamsDef;
+}
+
+export interface MasteryGoalDef {
+  readonly id: string;
+  readonly name: string;
+  readonly parts: readonly MasteryPartDef[];
+}
+
+export interface MasteryDef {
+  readonly goals: readonly MasteryGoalDef[];
+  /** The six relic sites the Explorer goal's `landmarksScanned` part reads (landmark ids). */
+  readonly relicSites: readonly string[];
+  /** The six specimens the Explorer goal's `catalogue` part reads (Farwatch catalogue entry ids). */
+  readonly specimens: readonly string[];
+}
+
+/** Where a specialist's discount (or bonus) applies (src/domain/specialists.ts; read at nine sites). */
+export type SpecialistKind = 'fleetMining' | 'towFee' | 'restoreParts' | 'restoreTime' | 'assembly' | 'hullPrice' | 'repair' | 'fuelPrice' | 'brokerage';
+
+export interface SpecialistEffectDef {
+  readonly kind: SpecialistKind;
+  /** 500 to 1500: what the rule's number is multiplied by, in permille (a discount below 1000, a bonus above). */
+  readonly permille: number;
+  /** Only for hulls of this class (tow, restore, hull price); null for every hull. */
+  readonly hullClass: HullClass | null;
+}
+
+export interface SpecialistDef {
+  readonly id: string;
+  readonly name: string;
+  readonly unlockedBy: string;
+  readonly effects: readonly SpecialistEffectDef[];
+  readonly description: string;
+}
+
+export interface LiveryDef {
+  readonly id: string;
+  readonly name: string;
+  /** null: always unlocked. */
+  readonly unlockedBy: string | null;
+  /** Palette ramp to palette ramp, applied by the renderer (A1). */
+  readonly swaps: Readonly<Record<string, string>>;
+}
+
+export interface TitleDef {
+  readonly id: string;
+  readonly name: string;
+  readonly unlockedBy: string;
+}
+
+export interface DecalDef {
+  readonly id: string;
+  readonly name: string;
+  readonly sprite: string;
+  readonly unlockedBy: string;
+}
+
+export interface MonumentDef {
+  readonly id: string;
+  readonly name: string;
+  readonly sprite: string;
+  readonly unlockedBy: string;
+  /** Its place by the first claim's rock (0 to 5). */
+  readonly slot: number;
+}
+
+export interface CosmeticsDef {
+  readonly liveries: ReadonlyMap<string, LiveryDef>;
+  readonly titles: ReadonlyMap<string, TitleDef>;
+  readonly decals: ReadonlyMap<string, DecalDef>;
+  readonly monuments: ReadonlyMap<string, MonumentDef>;
 }
 
 /**

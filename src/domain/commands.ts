@@ -14,7 +14,8 @@ import type { ClaimSiteDef, Content, LandmarkDef, SectorDef, StationDef } from '
 import { droneBuyBlocker } from './drones.ts';
 import { arrivalAt, enterSector, gateOpen, laneFuel, presentLandmarks, visibleContacts } from './world.ts';
 import { applyEffects, choiceBlocker, openingNode, stepMissions } from './missions.ts';
-import { cargoUsed, fail, isQuantity, NO_PILOT_FIRE, NO_VOLLEY, type VolleySide, type ColonyState, type DroneTask, type FleetOrder, MAX_CREDITS, ok, type GameEvent, type GameState, type Result, type StoredShip, type TradeOrder } from './state.ts';
+import { cargoUsed, fail, isQuantity, NO_PILOT_FIRE, NO_VOLLEY, STANDARD_LIVERY, type VolleySide, type ColonyState, type DroneTask, type FleetOrder, MAX_CREDITS, ok, type GameEvent, type GameState, type Result, type StoredShip, type TradeOrder } from './state.ts';
+import { discounted, specialistPermille } from './specialists.ts';
 import { evaluateFit, shipStats, slotBlocker } from './stats.ts';
 import { openSpotQuote, shipHull, slotTakes, sortedSpots, spotRefund, spotShipById } from './extra-spots.ts';
 import { isFireMode, weaponSlotIds, withFireMode, type FireMode } from './fire-modes.ts';
@@ -29,7 +30,9 @@ import { hostileById, withdrawWing } from './hostiles.ts';
 import { convoyOfAlly } from './scenarios.ts';
 import { advanceTutorial, firstReplayStep, isLearned, lastTutorialStep, replayBlocker } from './tutorial.ts';
 import { dismissBlocker, dismissEscort, hireBlocker, hireEscort, launchBlocker, launchExpedition, noteExpeditionEvents, noteWingEvents } from './expeditions.ts';
-import { buildQuote, cancelJob, inYard, queueJob, restoreQuote } from './shipyard.ts';
+import { buildQuote, cancelJob, inYard, moduleQuote, queueJob, restoreHeadStart, restoreQuote } from './shipyard.ts';
+import { setDecal, setLivery, setTitle } from './cosmetics.ts';
+import { stepMastery } from './mastery.ts';
 import { lureBlocker, lureOf } from './lure.ts';
 import { sensorsFouled } from './fauna.ts';
 import { noduleAt } from './parts.ts';
@@ -158,6 +161,14 @@ export type Command =
    * flight: it is a control choice like the Aim setting (no power, stats, price or fit version changes).
    */
   | { readonly id: string; readonly type: 'SetGunFireMode'; readonly slot: string; readonly mode: FireMode }
+  /** Queue a module from a module plan at a shipyard of the colony in reach (M8-ENDGAME E1a): it joins the locker when done. */
+  | { readonly id: string; readonly type: 'QueueModule'; readonly building: string; readonly plan: string }
+  /** Paint a ship with an unlocked livery (M8-ENDGAME E1a, src/domain/cosmetics.ts): docked, the flown ship or one parked here. */
+  | { readonly id: string; readonly type: 'SetLivery'; readonly ship: string; readonly livery: string }
+  /** Show an earned title by the pilot's name, or none (M8-ENDGAME E1a). */
+  | { readonly id: string; readonly type: 'SetTitle'; readonly title: string | null }
+  /** Wear an unlocked hull decal, or none (M8-ENDGAME E1a). */
+  | { readonly id: string; readonly type: 'SetDecal'; readonly decal: string | null }
   /**
    * Rock capture (M7-WORLDBREAKER-02, src/domain/cradle.ts), on a hull with a grip: close the jaws on a whole rock in
    * reach, let the held rock go (lost, in open space), start or stop the jaw cutters grinding it into the hold, and sell
@@ -244,7 +255,9 @@ export function applyCommand(content: Content, state: GameState, command: Comman
   const withExpeditions = noteExpeditionEvents(content, committed, events);
   const withMissions = noteWingEvents(content, stepMissions(content, withExpeditions, events), events);
   const withTutorial = advanceTutorial(content, withMissions, events);
-  return ok({ state: withTutorial, events, duplicate: false });
+  // The legacy record and mastery latches (M8-ENDGAME E1a, src/domain/mastery.ts).
+  const withMastery = stepMastery(content, state, withTutorial, events, true);
+  return ok({ state: withMastery, events, duplicate: false });
 }
 
 type Exec = Result<{ state: GameState; events: GameEvent[] }>;
@@ -713,8 +726,42 @@ function execute(content: Content, state: GameState, command: Command): Exec {
       const reserved = Object.fromEntries(quote.lines.map((l) => [l.resource, l.need]));
       const hull = isBuild ? content.shipyard.plans.get(command.plan)!.hull : state.hangar.find((sh) => sh.id === command.ship)!.hullId;
       const events: GameEvent[] = [];
-      const next = queueJob(content, state, colony, command.building, { kind: isBuild ? 'build' : 'restore', plan: isBuild ? command.plan : null, hull, ship: isBuild ? null : command.ship, reserved, credits: quote.credits, voucher: quote.voucher }, events);
+      // A restoration-time specialist (M8-ENDGAME E1a) gives a restoration a head start.
+      const headStart = isBuild ? 0 : restoreHeadStart(content, state, hull);
+      const next = queueJob(content, state, colony, command.building, { kind: isBuild ? 'build' : 'restore', plan: isBuild ? command.plan : null, hull, ship: isBuild ? null : command.ship, reserved, credits: quote.credits, voucher: quote.voucher }, events, headStart);
       return done(next, ...events);
+    }
+
+    case 'QueueModule': {
+      if (state.colonies.length === 0) return fail('no-colony', 'claim a rock first');
+      const reach = colonyInReach(content, state);
+      if (!reach) return fail('out-of-range', 'fly to your rock to give the yard orders');
+      if (typeof command.building !== 'string' || typeof command.plan !== 'string') return fail('bad-command', 'what should the yard make?');
+      // Refusal names from the plan's contract table (docs/design/endgame-side-quests-2026-12.md §9).
+      const yardBuilding = reach.colony.buildings.find((b) => b.id === command.building);
+      if (!yardBuilding || content.buildings.get(yardBuilding.def)?.shipyard == null) return fail('yard-missing', 'no shipyard there');
+      const quote = moduleQuote(content, state, reach.colony, command.building, command.plan);
+      if (quote === null) return fail('plan-unknown', 'no such module plan');
+      if (quote.blocker !== null) return fail('yard-blocked', quote.blocker);
+      const plan = content.shipyard.modules.get(command.plan)!;
+      const reserved = Object.fromEntries(quote.lines.map((l) => [l.resource, l.need]));
+      const events: GameEvent[] = [];
+      return done(queueJob(content, state, reach.colony, command.building, { kind: 'module', plan: plan.id, hull: plan.module, ship: null, reserved, credits: quote.credits, voucher: null }, events), ...events);
+    }
+
+    case 'SetLivery': {
+      const r = setLivery(content, state, command.ship, command.livery);
+      return r.ok ? done(r.value.state, ...r.value.events) : r;
+    }
+
+    case 'SetTitle': {
+      const r = setTitle(content, state, command.title);
+      return r.ok ? done(r.value.state, ...r.value.events) : r;
+    }
+
+    case 'SetDecal': {
+      const r = setDecal(content, state, command.decal);
+      return r.ok ? done(r.value.state, ...r.value.events) : r;
     }
 
     case 'RouteVaultPower': {
@@ -829,7 +876,7 @@ function execute(content: Content, state: GameState, command: Command): Exec {
       const stats = shipStats(content, state);
       const missing = Math.ceil((stats.hullMax * 1000 - state.combat.hull) / 1000);
       if (missing <= 0) return fail('no-damage', 'the hull is already sound');
-      const perHull = repairPrice(state, station);
+      const perHull = repairPrice(content, state, station);
       const affordable = perHull === 0 ? missing : Math.min(missing, Math.floor(state.credits / perHull));
       if (affordable <= 0) return fail('insufficient-credits', `needs ${perHull} Cr per hull point`);
       const cost = affordable * perHull;
@@ -886,11 +933,11 @@ function execute(content: Content, state: GameState, command: Command): Exec {
       const restrictedHull = restrictedBlocker(content, state, station, hull.id);
       if (restrictedHull !== null) return fail('restricted', restrictedHull);
       if (state.hangar.length + 1 >= MAX_SHIPS) return fail('hangar-full', `you can own up to ${MAX_SHIPS} ships`);
-      const price = priceAt(state, station, hull.price);
+      const price = hullPrice(content, state, station, hull.id);
       if (price > state.credits) return fail('insufficient-credits', `needs ${price} Cr`);
       const id = `ship.instance.${state.nextShip}`;
       const sameKind = 1 + state.hangar.filter((sh) => sh.hullId === hull.id).length + (state.hullId === hull.id ? 1 : 0);
-      const stored = { id, hullId: hull.id, name: sameKind > 1 ? `${hull.name} ${sameKind}` : hull.name, fit: {}, fitVersion: 1, openedSpots: [], spotFees: {}, fireModes: {}, hull: hull.base.hull * 1000, station: station.id, job: null };
+      const stored = { id, hullId: hull.id, name: sameKind > 1 ? `${hull.name} ${sameKind}` : hull.name, fit: {}, fitVersion: 1, openedSpots: [], spotFees: {}, fireModes: {}, livery: STANDARD_LIVERY, hull: hull.base.hull * 1000, station: station.id, job: null };
       return done({ ...state, credits: state.credits - price, hangar: [...state.hangar, stored], nextShip: state.nextShip + 1 }, { type: 'HullBought', ship: id, hull: hull.id, credits: price });
     }
 
@@ -906,7 +953,7 @@ function execute(content: Content, state: GameState, command: Command): Exec {
       if (state.systems.cradle !== null) return fail('rock-held', 'cradle.rock-held');
       const targetStats = evaluateFit(content, target.hullId, Object.values(target.fit).map((i) => state.modules[i]!), Object.keys(target.fit), target.openedSpots);
       if (cargoUsed(state.cargo) > targetStats.cargoCapacity) return fail('cargo-over-capacity', `sell cargo first: the ${target.name} holds ${targetStats.cargoCapacity}`);
-      const parked: StoredShip = { id: state.activeShipId, hullId: state.hullId, name: state.shipName, fit: state.fit, fitVersion: state.fitVersion, openedSpots: state.openedSpots, spotFees: state.spotFees, fireModes: state.fireModes, hull: state.combat.hull, station: station.id, job: null };
+      const parked: StoredShip = { id: state.activeShipId, hullId: state.hullId, name: state.shipName, fit: state.fit, fitVersion: state.fitVersion, openedSpots: state.openedSpots, spotFees: state.spotFees, fireModes: state.fireModes, livery: state.livery, hull: state.combat.hull, station: station.id, job: null };
       const next: GameState = {
         ...state,
         activeShipId: target.id,
@@ -917,6 +964,7 @@ function execute(content: Content, state: GameState, command: Command): Exec {
         openedSpots: target.openedSpots,
         spotFees: target.spotFees,
         fireModes: target.fireModes,
+        livery: target.livery,
         hangar: state.hangar.map((sh) => (sh.id === target.id ? parked : sh)),
         combat: { hull: target.hull, shield: targetStats.shieldMax * 1000, lastHitTick: state.tick, firing: false },
         mining: { active: false, accumulator: 0 },
@@ -1040,7 +1088,7 @@ function execute(content: Content, state: GameState, command: Command): Exec {
       const blocker = assignBlocker(content, state, ship, order);
       if (blocker !== null) return fail('cannot-assign', blocker);
       // A trade route starts by loading at home; other jobs start by flying out.
-      const job = { order, phase: order.kind === 'trade' ? ('working' as const) : ('outbound' as const), ticks: 0, cargo: {}, recalled: false };
+      const job = { order, phase: order.kind === 'trade' ? ('working' as const) : ('outbound' as const), ticks: 0, cargo: {}, recalled: false, profit: 0 };
       return done({ ...state, hangar: state.hangar.map((sh) => (sh.id === ship.id ? { ...sh, job } : sh)) }, { type: 'JobAssigned', ship: ship.id, order });
     }
 
@@ -1193,9 +1241,10 @@ function execute(content: Content, state: GameState, command: Command): Exec {
       if (blocker !== null) return fail('cannot-recover', blocker);
       const tow = landmark.recover!;
       const hull = content.hulls.get(tow.hull)!;
-      const parked = parkHull(content, { ...state, credits: state.credits - tow.credits }, hull.id, hull.base.hull * tow.conditionPermille, tow.station);
+      const fee = towFee(content, state, landmark);
+      const parked = parkHull(content, { ...state, credits: state.credits - fee }, hull.id, hull.base.hull * tow.conditionPermille, tow.station);
       let next: GameState = { ...parked.state, flags: { ...parked.state.flags, [`recovered.${landmark.id}`]: true, [`seen.${landmark.id}`]: true, 'did.first-recovery': true } };
-      const events: GameEvent[] = [{ type: 'WreckRecovered', landmark: landmark.id, ship: parked.ship, hull: hull.id, station: tow.station, credits: tow.credits }];
+      const events: GameEvent[] = [{ type: 'WreckRecovered', landmark: landmark.id, ship: parked.ship, hull: hull.id, station: tow.station, credits: fee }];
       // The wreck has gone: anything aimed at it lets go.
       if (next.scanner.deep?.target === landmark.id) {
         events.push({ type: 'DeepScanBroken', target: landmark.id, reason: 'target' });
@@ -1213,8 +1262,8 @@ function execute(content: Content, state: GameState, command: Command): Exec {
       const name = checkPilotName(command.name);
       if (!name.ok) return name;
       if (state.pilot.name === name.value && state.pilot.portrait === command.portrait) return done(state);
-      const pilot = { name: name.value, portrait: command.portrait };
-      return done({ ...state, pilot }, { type: 'PilotSet', ...pilot });
+      const pilot = { ...state.pilot, name: name.value, portrait: command.portrait };
+      return done({ ...state, pilot }, { type: 'PilotSet', name: pilot.name, portrait: pilot.portrait });
     }
 
     case 'SetGunFireMode': {
@@ -1290,9 +1339,22 @@ function execute(content: Content, state: GameState, command: Command): Exec {
 }
 
 /** Shared by Install/Uninstall and by UI dry runs. */
-/** Credits per hull point repaired here today. */
-export function repairPrice(state: GameState, station: StationDef): number {
-  return station.repairPricePerHull === 0 ? 0 : priceAt(state, station, station.repairPricePerHull);
+/** Credits per hull point repaired here today (after a repair specialist, M8-ENDGAME E1a). */
+export function repairPrice(content: Content, state: GameState, station: StationDef): number {
+  return station.repairPricePerHull === 0 ? 0 : discounted(priceAt(state, station, station.repairPricePerHull), specialistPermille(content, state, 'repair'));
+}
+
+/** A hangar's price for a hull here today (after a hull-price specialist for its class, M8-ENDGAME E1a). BuyHull and the Hangar view share it. */
+export function hullPrice(content: Content, state: GameState, station: StationDef, hullId: string): number {
+  const hull = content.hulls.get(hullId)!;
+  return discounted(priceAt(state, station, hull.price), specialistPermille(content, state, 'hullPrice', hull.class));
+}
+
+/** A wreck's tow fee (after a tow specialist for the wreck's class, M8-ENDGAME E1a). RecoverWreck and the target card share it. */
+export function towFee(content: Content, state: GameState, landmark: LandmarkDef): number {
+  const tow = landmark.recover;
+  if (tow === null) return 0;
+  return discounted(tow.credits, specialistPermille(content, state, 'towFee', content.hulls.get(tow.hull)?.class ?? null));
 }
 
 /** What the broker pays for a parked hull: its share of the price, scaled by condition (never below half). */
@@ -1352,7 +1414,7 @@ export function recoverBlocker(content: Content, state: GameState, landmark: Lan
   if (state.dockedAt !== null) return 'Undock first';
   if (Math.hypot(state.ship.x - landmark.x, state.ship.y - landmark.y) > SALVAGE_RANGE + landmark.collisionRadius) return 'Fly closer to attach the tow';
   if (state.hangar.length + 1 >= MAX_SHIPS) return 'Your hangars are full: sell a ship';
-  if (state.credits < tow.credits) return `The tow costs ${tow.credits.toLocaleString('en-US')} Cr (you have ${state.credits.toLocaleString('en-US')})`;
-  void content;
+  const fee = towFee(content, state, landmark);
+  if (state.credits < fee) return `The tow costs ${fee.toLocaleString('en-US')} Cr (you have ${state.credits.toLocaleString('en-US')})`;
   return null;
 }
