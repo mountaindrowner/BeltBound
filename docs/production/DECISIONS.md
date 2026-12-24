@@ -2145,3 +2145,20 @@ Ticket W2b of `docs/design/endgame-side-quests-2026-12.md`. Words: `narrative/pa
   toppled pylon; Farwatch Lab bought three from a salvor. The relic scanner's on-screen name: "Collector's eye".
 - Prism's chapter 8 line ("a coward with excellent hearing") is not reused in a chapter 6 side quest.
 - Ambience: none written, as plan §5.3 lists none for these six quests.
+## 2026-12-24 — W1 M8-ENDGAME-WORDS: the late quests' and the endgame's words (agent's choices, owner may overrule)
+
+Owner, via the lead: "Yeah, let's go to the next portion that you think." The words are in `narrative/passes/2026-12-24-endgame-late-words.md` (candidate, nothing wired). The plan's §12 suggested answers are in use: all sixteen side quests, these four first; Ghost in the Gate may tell the Broken Gate's last cycle; art stays code-drawn, so no line needs a new picture.
+
+| Choice | Decision | Why |
+|---|---|---|
+| W1.1 Mara's toast | New `contact.mara-party` ("Mara Venn · Second Opinion", same place and sprite, appears with `side.homecoming.party`, never leaves) with new `dialogue.mara.homecoming-party` (entries: done, then each ending); `contact.mara-homecoming` gains `leavesWith: side.homecoming.party`; the toast objective is at `contact.mara-party` | an entry tests one flag; the toast needs the party and the ending. Fallback: a toast node in `mara.homecoming` with no ending line |
+| W1.2 Dory's ending line | New transmission `dialogue.dory.broken-oath-home`, sent by 7.4's rewards, entries `ending.open` and `ending.license`; its start node serves the seal and "no decision yet" | the same one-flag rule; the plan gives the seal "no change" |
+| W1.3 Endings in the ghost log and Ivo's call | The ghost log's ending line opens the log, not closes it; Ivo's `fleet-of-one-home` start node serves the seal and "no decision yet" | entries choose only the opening node |
+| W1.4 Archive restores | New flags `legacy.restore-1` to `legacy.restore-5`, set by each restore choice; six entries ahead of the existing two (eight of eight), the sixth an "all restored" node | to offer the next plan in order and a closing state |
+| W1.5 Kade at the party | Suggested: always, with an uninvited start node (and nodes for the ledger route, a Red Wake pledge, the capture) | a contact appears on one flag; the plan's "by-ledger or pledged" needs a new flag set by both |
+| W1.6 Ghost in the Gate's canon | Three sources read as one account; the keeper's hand is three orders ("Hold open. Hold open. Hold past tolerance."); the log states that the keeper and the ship's origin are not in the record; PIP leaves the transponder on. PROPOSED CANON_LEDGER row | owner question 2 within §2.3's limits; answers no M8 OPEN item |
+| W1.7 The ghost's vault | Console glyphs are the song's words (Ask, Ask again, Hold) on masts out of compass order | Rill's song becomes the solution; the deep scan reads which mast holds which word |
+| W1.8 One extra ambience line | `ambience.forge-graveyard.radio.target-gone` after the tow; the existing range line gains `notFlags: side.fleet-of-one.lead` | the payoff for the hulk's `hideWith`; B1 may drop it |
+| W1.9 UI words | Labels and refusals for Leads, the exhibition, the elective board, conditions, the Charter page, pilot pickers and module jobs are offered in the pass | U1's and U2's tests need worded refusals; saves a second words pass |
+| W1.10 W2a's overlap | Words for `specialist.last-shift-foreman`, `specialist.registry-tow-desk` and `livery.registry` are suggestions; W2a's win | those belong to W2a's quests |
+| W1.11 Coolant at the Charter Ring | Not decided here: the Ring's market has no coolant today; Kade's line and 7.4's objective sell it there. B1 adds coolant to the Ring's market or moves the objective and the two lines | reported, not worked around in the words |

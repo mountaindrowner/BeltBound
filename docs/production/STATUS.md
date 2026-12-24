@@ -47,6 +47,16 @@ Owner, via the lead: "Yeah, let's go to the next portion that you think." Ticket
   worktree). Nothing is wired, so nothing was seen on screen. Every line is candidate until the owner reads it. This
   worktree uses a sparse checkout without `audio/` and the evidence images, because the disk was full when the branch
   was made; no file was removed from the branch.
+## 2026-12-24 — W1 M8-ENDGAME-WORDS: the words for the four late side quests and the endgame (candidate, to the owner; nothing wired)
+
+Owner, via the lead: "Yeah, let's go to the next portion that you think." Branch `m8-endgame-words` from the session branch (aa28f60). Writing only: no code, content JSON or voice render. Pass: `narrative/passes/2026-12-24-endgame-late-words.md`. Choices in DECISIONS 2026-12-24 (W1).
+
+- **Late quests:** every line for Broken Oath (7.4), Fleet of One (7.5), Ghost in the Gate (8.4) and Homecoming (8.5): 22 dialogues and transmissions (seven party guests among them), 101 nodes, 121 pages, one voice id a page; mission, stage, objective, route, reward and requirement texts; the Fair Share, the two Vigil tows, the ring-echo vault, contact names; ending lines; the radio montage and the late places' ambience (18 entries).
+- **Ghost in the Gate** tells the Broken Gate's last cycle (owner question 2, suggested answer): the keeper held the gate open past tolerance for one late ship; the ship did not come; the gate failed while holding. Nothing about the keeper, the ship's origin, dates, Earth or why only one settlement lived. New PROPOSED row in `docs/design/living-world/CANON_LEDGER.md` §3.
+- **Endgame:** the Archive's five restores (and an "all restored" node), PIP's six news lines, ten electives' names, summaries, board lines and stage texts, elective pieces, tiers, conditions, refusals, mastery names and progress lines, titles, decals, monuments, eight specialists (two as suggestions to W2a), liveries, legacy module and plan copy, two contract templates, Charter, exhibition and Leads labels.
+- **New ids proposed for the lead:** `contact.mara-party` and `dialogue.mara.homecoming-party` (the toast by ending), `dialogue.dory.broken-oath-home` (Dory's ending line), flags `legacy.restore-1` to `-5`, one extra Forge Graveyard radio line; Kade suggested at the party always.
+- **Open for B1:** the Charter Ring market has no coolant today, which 7.4's ledger route sells there; the `hollow` stage visits the Hollow-17 habitat while clue M1 happened at the first claim (PIP's line is worded for both).
+- **Verified:** a one-off check over the pass (portraits, voice ids, box limits, no em dashes, `[[ ]]` balanced, pages of 50 words or fewer, the spoiler term list at each gate): failures none; a planted copy (em dash, "Earth", open `[[`, long page, long title) failed on all five. `npm run -s validate:repo` passes. Not run: `npm run check` and `npm run build` (words-only change; this worktree has no `node_modules`). Not seen on screen or heard: nothing is wired yet.
 
 ## 2026-12-24 — M8-ENDGAME-PLAN: the build plan for the side quests and the endgame (paper only)
 
