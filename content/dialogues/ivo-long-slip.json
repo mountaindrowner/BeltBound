@@ -16,7 +16,7 @@
       "voice": ["ivo-long-slip.meet", "ivo-long-slip.meet.p2"],
       "speaker": "Ivo Serrat",
       "expression": "pleased",
-      "text": "Ivo. Welcome to the Long Slip, the only capital berth this side of Helix Gate, and the only one with a kettle.\nThe Union's case is simple. Miners and haulers reopened this frontier. When the Heart's lanes open, they shouldn't be paying rent on them.\n\nPledge with us and the Union flies with you. The chest is 40 [[ALLOY PLATES]] sold at Crown Watch, and 8 [[ARC COILS]] to me, now.",
+      "text": "Ivo. Welcome to the Long Slip, the only capital berth this side of Helix Gate, and the only one with a kettle.\nThe Union's case is simple. Miners and haulers reopened this frontier. When the Heart's lanes open, they shouldn't be paying rent on them.\n\nPledge with us and the Union flies with you. The chest is 40 [[ALLOY PLATES]] sold at Crown Watch, and 8 [[ARC COILS]] to me, now.\nBuy the plates here at the Ring. Crown Watch can't spare forty of its own. That is why the chest goes there.",
       "choices": [
         {"id": "pledge", "text": "I pledge to the Union. (8 arc coils)", "next": "pledge-union", "effects": [{"type": "takeCargo", "resource": "resource.shield-coil", "units": 8}, {"type": "flag", "key": "pledge.union"}, {"type": "flag", "key": "war.pledged"}, {"type": "reputation", "faction": "faction.belt-union", "amount": 15}], "requires": [{"type": "cargo", "resource": "resource.shield-coil", "units": 8}]},
         {"id": "slip", "text": "What's the Long Slip?", "next": "slip", "effects": []},
