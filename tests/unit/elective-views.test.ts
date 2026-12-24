@@ -244,6 +244,7 @@ describe('the Hangar livery picker', () => {
     expect(v.heading).toBe('Livery: Yard colours');
     expect(v.options.map((o) => [o.id, o.name, o.on, o.blocked])).toEqual([
       ['livery.standard', 'Yard colours', true, null],
+      // content/cosmetics.json's order (B2: A1's table, the registry livery C1 shipped last).
       ['livery.founder', "Founder's colours", false, "That livery isn't unlocked yet."],
       ['livery.ragline', 'Ragline black', false, "That livery isn't unlocked yet."],
       ['livery.registry', "First owner's colours", false, "That livery isn't unlocked yet."],

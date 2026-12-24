@@ -2,6 +2,18 @@
 
 **Phase:** M4 well under way: chapters 1–5 of the campaign and six systems (Anchor, Cinder, the Drift, Kepler, Pale, Nacre) are built, with chapter 6's mechanics (fauna, the Glassmother, the Silent Vault) ready for its missions, with several claims, chapter 4's set pieces and combat depth (damage types, shields, armour, heat, subsystems, missiles, a 42-module catalogue) (M4-01, M4-02, M4-06…M4-09, M4-13); chapters 1–3 are played by touch in the e2e (M4-05, M4-10). M5 presentation done (title and story intro, PixelLab portraits for every speaker and the title key art, PixelLab music and sound effects with the synthesis as fallback, PIP's coached tutorial, living planets). M3 complete in engineering; quality passes under way (sound, game feel and a balance harness done; balance tuning awaits an owner decision). Every M3 engineering item on the masterplan list is built (two systems, salvage, boarding and capture, contracts, faction standing, active scanning, fleet orders, the language prototype). The M3 gate (masterplan: capture and recover, multiple career paths, saves at boundaries, two systems tested) needs human play, which has not happened. **All M2 engineering tickets are done**; the M2 gate (a 1–2 hour slice played by real people on real devices) is **not passed** because **no human has played any build**. The M0/M1 gates that need people and devices also remain open.
 
+## 2026-12-24 — Lead: wave C merged (C1, C2: the twelve earlier side quests); Play v86 and itch 0.27.0-play86 (candidate)
+
+C1 (1.4 to 3.5) and C2 (4.4 to 6.6) merged into the session branch with their 89 and 82 voice clips. Lead fixes at
+the merges: A1's miner-pod and bell-crate icons kept over C1's; `livery.registry` ("Odd Pair") carries A1's full swaps;
+monuments fall back to A1's table per list; C2's missions appended structurally after C1's (three-way checked by id;
+one glued module entry split); shared tests count both batches (charter-views leads 16, first-loop goods and modules,
+stage-rules lead and landmark rules, illustrations, elective-views' shipped livery). Full vitest at `--maxWorkers=2`:
+17 failures, 3 real (fixed: illustrations order, two livery-picker expectations), the rest timeouts that pass alone
+(chapter 5 wager and magitech-r2 pass alone, as before). Build passes. Play page updated (version 1798095333-c025;
+420 files; smoke test 0 errors, 0 bad requests, portraits as blob URLs); itch `0.27.0-play86` pushed. Not verified:
+no human play, nobody has listened to the clips, no device.
+
 ## 2026-12-24 — Lead: wave A2 merged (E1b, U1, U2 after A1); Play v85 and itch 0.27.0-play85 (candidate)
 
 A1 (art), E1b (electives runtime), U1 (Journal, Charter, exhibition) and U2 (elective board, run box, hangar
