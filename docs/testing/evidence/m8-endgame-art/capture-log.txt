@@ -1,0 +1,54 @@
+PASS the dev server is this tree's (/home/user/BeltBound/.claude/worktrees/agent-a5c9b99fdb7ef3737)
+== phone-844x390
+PASS phone-844x390: 0-kestrel-standard flies hull.union.kestrel in Dock Nine
+PASS phone-844x390: 0-kestrel-standard the livery preview leaves the state alone
+  0-kestrel-standard: hull.union.kestrel at 240,-760 crop {"x":381,"y":155,"width":80,"height":80}
+PASS phone-844x390: 1-kestrel-ragline-fleet flies hull.union.kestrel in Dock Nine
+PASS phone-844x390: 1-kestrel-ragline-fleet the livery preview leaves the state alone
+  1-kestrel-ragline-fleet: hull.union.kestrel at 240,-760&livery=livery.ragline&decal=decal.fleet crop {"x":381,"y":155,"width":80,"height":80}
+PASS phone-844x390: 2-specter-founder-industrial flies hull.helix.specter in Dock Nine
+PASS phone-844x390: 2-specter-founder-industrial the livery preview leaves the state alone
+  2-specter-founder-industrial: hull.helix.specter at 240,-760&livery=livery.founder&decal=decal.industrial crop {"x":362,"y":136,"width":118,"height":118}
+PASS phone-844x390: 3-kestrel-registry-explorer flies hull.union.kestrel in Dock Nine
+PASS phone-844x390: 3-kestrel-registry-explorer the livery preview leaves the state alone
+  3-kestrel-registry-explorer: hull.union.kestrel at 240,-760&livery=livery.registry&decal=decal.explorer crop {"x":381,"y":155,"width":80,"height":80}
+PASS phone-844x390: 4-monuments flies hull.helix.specter in Dock Nine
+PASS phone-844x390: 4-monuments the livery preview leaves the state alone
+  4-monuments: hull.helix.specter at 490,-460&livery=livery.founder&decal=decal.collector crop {"x":474,"y":8,"width":347,"height":347}
+PASS phone-844x390: 4b-collector flies hull.helix.specter in Dock Nine
+PASS phone-844x390: 4b-collector the livery preview leaves the state alone
+  4b-collector: hull.helix.specter at 990,-440 crop {"x":61,"y":0,"width":294,"height":294}
+PASS phone-844x390: 5-party-lights flies hull.union.kestrel in Dock Nine
+PASS phone-844x390: 5-party-lights the livery preview leaves the state alone
+  5-party-lights: hull.union.kestrel at 170,-50 crop {"x":34,"y":0,"width":320,"height":320}
+PASS phone-844x390: 5b-dock-nine-no-party flies hull.union.kestrel in Dock Nine
+PASS phone-844x390: 5b-dock-nine-no-party the livery preview leaves the state alone
+  5b-dock-nine-no-party: hull.union.kestrel at 170,-50 crop {"x":34,"y":0,"width":320,"height":320}
+PASS phone-844x390: no page errors
+== pc-1280x720
+PASS pc-1280x720: 0-kestrel-standard flies hull.union.kestrel in Dock Nine
+PASS pc-1280x720: 0-kestrel-standard the livery preview leaves the state alone
+  0-kestrel-standard: hull.union.kestrel at 240,-760 crop {"x":580,"y":300,"width":120,"height":120}
+PASS pc-1280x720: 1-kestrel-ragline-fleet flies hull.union.kestrel in Dock Nine
+PASS pc-1280x720: 1-kestrel-ragline-fleet the livery preview leaves the state alone
+  1-kestrel-ragline-fleet: hull.union.kestrel at 240,-760&livery=livery.ragline&decal=decal.fleet crop {"x":580,"y":300,"width":120,"height":120}
+PASS pc-1280x720: 2-specter-founder-industrial flies hull.helix.specter in Dock Nine
+PASS pc-1280x720: 2-specter-founder-industrial the livery preview leaves the state alone
+  2-specter-founder-industrial: hull.helix.specter at 240,-760&livery=livery.founder&decal=decal.industrial crop {"x":552,"y":272,"width":176,"height":176}
+PASS pc-1280x720: 3-kestrel-registry-explorer flies hull.union.kestrel in Dock Nine
+PASS pc-1280x720: 3-kestrel-registry-explorer the livery preview leaves the state alone
+  3-kestrel-registry-explorer: hull.union.kestrel at 240,-760&livery=livery.registry&decal=decal.explorer crop {"x":580,"y":300,"width":120,"height":120}
+PASS pc-1280x720: 4-monuments flies hull.helix.specter in Dock Nine
+PASS pc-1280x720: 4-monuments the livery preview leaves the state alone
+  4-monuments: hull.helix.specter at 490,-460&livery=livery.founder&decal=decal.collector crop {"x":720,"y":80,"width":520,"height":520}
+PASS pc-1280x720: 4b-collector flies hull.helix.specter in Dock Nine
+PASS pc-1280x720: 4b-collector the livery preview leaves the state alone
+  4b-collector: hull.helix.specter at 990,-440 crop {"x":100,"y":20,"width":440,"height":440}
+PASS pc-1280x720: 5-party-lights flies hull.union.kestrel in Dock Nine
+PASS pc-1280x720: 5-party-lights the livery preview leaves the state alone
+  5-party-lights: hull.union.kestrel at 170,-50 crop {"x":60,"y":0,"width":480,"height":480}
+PASS pc-1280x720: 5b-dock-nine-no-party flies hull.union.kestrel in Dock Nine
+PASS pc-1280x720: 5b-dock-nine-no-party the livery preview leaves the state alone
+  5b-dock-nine-no-party: hull.union.kestrel at 170,-50 crop {"x":60,"y":0,"width":480,"height":480}
+PASS pc-1280x720: no page errors
+ALL PASS

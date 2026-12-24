@@ -44,6 +44,63 @@ from the session branch (6b3f686). UI and read-only selectors only: no domain, c
   tier-scaled stage (E1b's `electiveRunView`); the shipped electives' real numbers (B2); A1's livery look (text only
   here); a device. On the phone the "broken" toast is cut by the toast box ("the ru…"); the box itself shows the
   struck condition.
+## 2026-12-24 — M8-ENDGAME E1b: the elective runtime (candidate, code only)
+
+Owner, via the lead: "Yeah, let's go to the next portion that you think." Ticket E1b of
+`docs/design/endgame-side-quests-2026-12.md` (§4.3, §9, §10, wave A2). Branch `m8-endgame-electives` from the session
+branch (6b3f686); not merged, not pushed. Code and an empty-but-valid `content/electives.json` only: no shipped
+elective exists until B2, so nothing a player sees changes. Choices and every file touched outside the ticket's list:
+DECISIONS 2026-12-24 (M8-ENDGAME E1b); U2's commands and selectors and B2's schema in the plan's §9 "as built (E1b)".
+
+- **What is real:** `src/domain/electives.ts`. `StartElective` (tier 1-5, option, conditions; docked at its board or
+  Dock Nine) resets only the elective's own pieces and flags and arms it; `AbandonElective` ends it anywhere; a tow ends
+  it as defeated; the last stage pays the tier's credits × pay permille × kept condition bonuses × first clear (once
+  per tier) × the ending's share, plus goods. Stages are judged by the mission machinery (split out of `missions.ts`
+  into `countStage`, `judgeStage`, `completeStage`) against the run's own progress, with haul targets × the tier.
+  Tier scaling touches only the run's own hostiles (its encounters and their escorts, its convoy ambushes, defence
+  waves, run interceptors, and raids in its sectors): tougher hulls, harder hits, extra escorts and raiders.
+  Conditions: fixed loadout (`fit-locked`), escort-only (`guns-locked`, its wing joins in its sectors), pacifist and
+  low-cost (break once, drop the bonus), max threat (tier 5). The loader refuses an elective that could touch the
+  story (a story piece, a flag outside its namespace, a paying effect, an unlisted piece).
+- **Verified:** `tsc`, `eslint .`, `validate:repo`, `validate:content` and `npm run build` pass. New tests
+  `tests/unit/electives.test.ts` (29) and `electives-content.test.ts` (7) pass: start, abandon, defeat and complete on
+  test electives of each kind (battle, haul, convoy, defence, run), scaling only on the run's hostiles (a story
+  encounter in the same sector unscaled; a tier 5 hostile takes less from the same fire), each condition kept and
+  broken, the reset keeping every story flag of the finale fixture, first clear once per tier, replayed ids, a save
+  mid-run round-trip and resume, the same seed and commands giving the same state, no change with no run, the quote
+  equal to the pay. `npm run check` ran on a machine at load 20-28 on 4 cores (other sessions): 44 of 2,674 tests
+  failed, 42 by timeout and 2 because the run read files mid-edit (both pass now). Every failing file was rerun alone:
+  all pass except one timeout each in `hangar`, `ship-life`, `magitech-r2` and `chapter2` (timeouts only; `hangar`'s
+  test passes alone by name and runs as fast as on the base commit, 3.4-3.6 s against 3.1-3.5 s, measured side by side).
+- **Not verified:** nothing is played or seen: there is no board or run HUD until U2 and no elective until B2; the
+  tier numbers are the plan's drafts, not balanced against the harness's recommended fits.
+## 2026-12-24 — M8-ENDGAME U1: the endgame's Journal, Fleet, Pilot and Codex screens and the ship exhibition (candidate)
+
+Owner, via the lead: "Yeah, let's go to the next portion that you think." Ticket U1 M8-ENDGAME-UI-JOURNAL of
+`docs/design/endgame-side-quests-2026-12.md` (§2, §4.4, §4.5, §9, §10). Branch `m8-endgame-ui-journal` from the session
+branch (6b3f686); not merged, not pushed. UI and read-only views only: no domain rule, content file or save change.
+
+- **Built:** Journal > Missions gains **Leads** (side jobs waiting on their lead stage: three shown, earliest chapter
+  first, "Show all leads (n)"; never pinned by themselves). Journal > **Charter** (shown once `charter.endgame` is set):
+  the five mastery goals with true numbers per part, a meter, done marks and their rewards; legacy plans; elective
+  records. Journal > Story gains **The homecoming** with Watch again. The **ship exhibition** ("Dock Nine's board": every
+  owned ship at one scale, its livery named) opens once, on `mission.ch8.homecoming`'s completion, and pauses the game.
+  The Pilot card shows the **title** and has title and decal pickers (locked ones say why; picking sends `SetTitle` or
+  `SetDecal`). Fleet > **Specialists** (who works for you, their effects in numbers, how many are still to earn). Codex >
+  Ships: owned hulls stay listed after a sale, duplicates grouped (×N), first source and liveries worn. Mastery toasts
+  (part, goal, the one-off summary). Views in `src/application/charter-views.ts`, pages in `src/ui/charter.ts` and
+  `src/ui/exhibition.ts`.
+- **Empty today:** the shipped mastery, specialists and cosmetics files are empty (B2, A1) and no side job is wired (B1,
+  C1), so the shipped game shows the Charter's three "nothing yet" notes and no Leads block. The filled screens were
+  checked with test content (`tests/unit/charter-test-content.ts`) served to the browser.
+- **Verified:** `tests/unit/charter-views.test.ts` (17: views from fixture states, Leads cap and order, a state hash
+  unchanged by every view, the exhibition opening on Homecoming's completion only, a source scan that the UI sends only
+  `SetTitle`/`SetDecal`); `tools/qa/m8-endgame-ui-journal-capture.ts` at 844x390 (touch, 3x) and 1280x720: all checks
+  pass (52 checks), no page errors; all 28 pictures looked at (`docs/testing/evidence/m8-endgame-ui-journal/`). Typecheck, lint and
+  `validate:content` clean; `npm run build` passes; `npm run check`: every step passes; in the full test run 59 tests timed
+  out under machine load (no assertion failed), and all 32 of those files pass when run alone (DECISIONS "M8-ENDGAME U1").
+- **Not verified:** real devices; the real Homecoming (B1), real mastery and cosmetics content (B2, A1); liveries and
+  decals are named in text, not drawn (A1). Labels the passes did not give are candidate (listed in DECISIONS).
 
 ## 2026-12-24 — M8-SIDE-WORDS-1 (W2a): the words for six side quests, Anchor to the Drift (candidate, not wired)
 
@@ -111,6 +168,19 @@ Ticket E1a of `docs/design/endgame-side-quests-2026-12.md`. Branch `m8-endgame-s
 - **Content:** `content/mastery.json`, `content/specialists.json`, `content/cosmetics.json`, empty and valid, with loader schemas.
 - **Verified:** new tests `save-migration-v39` (6), `mastery` (14), `specialists` (11), `module-yard` (6), `cosmetics` (6), `stage-rules` (11). `npm run check`: repo, types, lint, content and art clean; tests 208 of 209 files (2,636 of 2,638) passed, the two failures being `ship-life.test.ts` timing out at 5 s under load (known flaky; the file passes alone). `npm run build` passes.
 - **Not verified:** no browser capture (nothing visible changed); Homecoming's lead on load waits for B1's mission.
+## 2026-12-24 — M8-ENDGAME A1: liveries, decals, home monuments, quest icons and party lights (candidate)
+
+Ticket A1 of `docs/design/endgame-side-quests-2026-12.md`, art and render only. Branch `m8-endgame-art` from the session branch (aa28f60); not merged, not pushed, no Play build. No `src/domain` change; save schema stays 38. All art is code- or recipe-built by `npm run art:compile` (no PixelLab); all of it is candidate. Choices in DECISIONS 2026-12-24 (M8-ENDGAME A1); what other tickets rely on is in the plan's §9 "A1 as built".
+
+- **Liveries (3 plus standard):** founder (pale and gold), ragline (rust and gunmetal), registry (sea-green and pale), as ramp swaps the renderer applies to the flown ship's look and its ship-life parts, with the light data moved along so the star lights them properly. Outlines, glass, lamps, engines and magic are never repainted. The standard livery with no decal is the look itself.
+- **Decals (5, each in 9, 7 and 5 px cuts):** industrial cog, collector gem, fleet ensign, explorer compass star, commerce bell. A seat per hull for all 34 hulls (`art/recipes/decals/seats.json`, computed by `node tools/art/decal-seats.ts`): on flat plating, off kit anchors, lamps, gems and glow, the same on every module variant. The decal turns, poses and takes the light with the hull.
+- **Home monuments (6):** industrial crucible tower, collector plinth, fleet mast and ensign, explorer chart beacon, commerce bell, founder's trophy; on an arc below the home rock, the Collector on a pad east of it carrying your rarest owned hull at 1x. Each shows once its unlock flag is set.
+- **Quest icons (4):** miner pod, bell crate, winter stock, relic specimen.
+- **Party lights:** while Homecoming's party is on, Dock Nine's lamps, every other guide-chase lamp and a garland along the bays' lip burn in six festive colours; held lit under Reduce motion.
+- **Waits on others:** nothing is choosable in game until E1a (state and commands) and B2 (`content/cosmetics.json`) land; until then the renderer reads missing fields as "standard, no decal" and uses its own default tables. Captures use a render-only QA preview (`?e2e=1&livery=&decal=`).
+- **Verified:** typecheck, lint, `npm run -s validate:content`, `art:compile` (hashes promoted; only atlas page 1 changed, page 0 is byte-identical), `node tools/art/decal-seats.ts --check`, `tests/unit/endgame-art.test.ts` (12 tests: livery coverage and palette for every hull, variant and ship-life frame; every livery changes every hull; seats inside the mask and off kits for all 34; style gate, page and provenance for every new sprite; monuments clear of the rock and each other; party lights; render-only state hash). `npm run art:review` sheet `art/review/endgame-candidates.png` looked at at 1x, 2x and 4x. Full `npm run check`: repo, types, lint, content and art pass; tests 2594 of 2596 on the last run, the two failures 5 s timeouts on a loaded machine (`chapter2.test.ts`, `hangar.test.ts`) that pass alone; the run before also had `magitech-r5-world.test.ts` fail for real (monuments need the R5 World humstone layer; fixed, each plinth now has a pair). `npm run build` passes.
+- **Evidence:** `tools/qa/m8-endgame-art-capture.ts` (not `qa:capture`) to `docs/testing/evidence/m8-endgame-art/` at 844x390 touch and 1280x720: a Kestrel standard, Ragline with the fleet decal and registry with the explorer decal, a Specter in founder with the industrial decal, the monuments below the home rock, the Collector carrying a Specter, Dock Nine with and without the party; each with a crop round the subject. Every picture looked at.
+- **Not verified:** no one has picked a livery or decal through the game's own commands (they do not exist yet); no device run; the party lights are small at 1x (subtle by design, owner to judge); the explorer decal on the registry livery is teal on sea-green and reads faintly.
 
 ## 2026-12-24 — M8-ENDGAME-PLAN: the build plan for the side quests and the endgame (paper only)
 
@@ -122,6 +192,21 @@ Owner, via the lead: "Yeah, let's go to the next portion that you think." Branch
 - **Quota:** no PixelLab needed (at most eight optional painted images listed for the owner); about 330 local voice clips.
 - **Verified:** every id the paper says already exists was checked against `content/` by script; new ids are marked as new; formats checked by hand against `src/content/load.ts`. `npm run -s validate:repo` passes. Not run: `npm run check` (docs-only change; no test reads these docs, and this worktree has no `node_modules`).
 - **Owner:** three questions in the paper's §12; the suggested answers are used meanwhile.
+## 2026-12-24 — M8-POLISH-01: the Guardian for a medium hull, Ivo's war chest, clearer chapter 7 and 8 takes, a writing check and the handoff on screen (candidate)
+
+Polish after the chapter 7 and 8 merge. Branch `m8-polish-01` from the session branch (120361d); not merged, not pushed, no Play build. Save schema stays 38 (content and tools only). Choices in DECISIONS 2026-12-24 (M8-POLISH-01).
+
+- **The Heart Guardian (8.2) retuned for a medium hull.** Before, the chapter six Jackal never left the first phase in 16 minutes, by either route; the fight was tuned for a Specter. Content only (`content/enemies.json`): hull 18,000 → 10,000, shield 1,000 → 800, arc lance 3/4/6 → 2/3/5 dps per phase, agitation 600 → 300 per emitter, the ward's wall 400 for 15 s at 20% → 250 for 20 s at 30%, one sentry escort instead of two, vanes 1,400 → 1,000, emitters 6,200 → 3,600. Measured in the real Heart Chamber (core heat, three arcs, the real post) by the new `tests/integration/guardian-balance.test.ts` (minutes to win; hunt / calm):
+  - the save's own Jackal with its spare ion cannon on the main mount: fails / fails → 7.6 (one retreat) / 6.3; the Helix Tern: fails / 12.0 → 5.3 / 6.0; the Wasp hunt: fails → 6.7;
+  - the Specter: 6.5 / 7.3 → 3.3 / 4.9; the Mothership: 5.8 / 5.8 → 3.3 / 4.2;
+  - the Vela Needle wins neither inside 9 minutes (driven off again and again), so it stays a fight.
+  - A careless pilot who sits in the core's heat still loses the Jackal's hunt (the heat, 4 per second within 260, is unchanged). `whole-story.test.ts` now flies the save's Jackal to the calm instead of buying a Helix Bastion.
+- **Ivo's war chest (7.1, Union pledge).** His page sent the player to Crown Watch for 40 alloy plates; Crown Watch stocks 20. The words now say to buy them at the Charter Ring (stock 60) and why the chest goes to Crown Watch; the stock is unchanged, so no buy-and-sell at one counter. Clip re-rendered (15.3 s).
+- **Clearer takes:** the 18 chapter 7 and 8 clips Whisper heard worst (three of them looping) re-rendered with local Kokoro on new seeds (`cast.json` `reseed`), words unchanged. Number-matched word error, median 31.0% → 14.6%; the loops gone (Leviathan shares 272% → 14%, Sorrel's "pledged elsewhere" 343% → 17%, Vess's wreck names 168% → 5%). Raw mean 72.6% → 19.4%. Zekk's `filed` was tried too and kept its old take (no seed was better). Table in `audio/provenance/voice.m5-voice-03.md`.
+- **Writing check** (`narrative/passes/2026-12-24-polish-01-words.md`, narrative-writing skill, candidate): Gatewatch's Tie-ups 2 to 4 shared Tie-up 1's line word for word; each now says which rope it is, from the west, with its own wrong proverb from Ool (the lantern joke stays on Tie-up 1); the Charter Ring's war-supply brief, the relic brief, the checkpoint's PIP line (re-rendered, 8.8 s), the Heart arcs' description (three seconds' warning, two fixed gaps), the command center's name and locked text, and the chapter 8 shipyard and Meridian One texts now say which chapter's reward they are. No canon moved.
+- **On screen, after the merge:** `tools/qa/m8-campaign-ch8-capture.ts` now checks the 7.3 → 8.1 handoff in the game rules (the debrief sets `siege.debrief` and opens the coordinates page, 7.3 completes, `unlock.terminus` is given, 8.1 starts, Auntie Ool's call is queued) and shoots it, and flies the Jackal at the retuned Guardian for four simulated minutes (phase 1, hull 5,654). 21 shots at phone 844x390 (touch) and pc 1280x720 in `docs/testing/evidence/m8-polish-01/`, every one looked at: Zekk's Terminus page, the HUD saying "Dock at Gatewatch" with two calls waiting, PIP's "The Siege Line: logged", Ool's Gatewatch call, the chapter 8 shots as before, the Jackal at the Guardian with two limbs broken and the wall down. ALL PASS, no page errors.
+- **Verified:** typecheck, lint, `npm run validate:content`, `node tools/voice/pip-lines.ts --check` (237), `lines.ts --check`, `finale-lines.ts --check` (24) and `render.ts --list-stale` (empty); voice, cast, PIP, finale and narrative tests 63 of 63; chapter8, m8-engine-rules, red-meridian-world, terminus-world 61 of 61; full `npm run check` and `npm run build` (results below).
+- **Not verified:** nobody has listened to the 20 new clips or played the Guardian by hand; no real phone; the handoff is shown from saved states one step apart, not as one live run through the toast; the capture's pilot is a simple script. The owner has not read the changed words. Noted, not changed: the Den stocks 30 plates, under the Red Wake chest's 40. Why Mara's two takes sound alike on every new seed but unlike the T6b take is not known.
 
 ## 2026-12-23 — M8-CAMPAIGN merge: chapters 7 and 8 together, the whole story end to end (candidate)
 

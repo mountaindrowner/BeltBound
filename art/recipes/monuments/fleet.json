@@ -1,0 +1,148 @@
+{
+  "id": "monument.fleet",
+  "assetVersion": 1,
+  "kind": "station",
+  "approval": "candidate",
+  "description": "Fleet mastery monument: a steel mast with a yard and a red ensign with a pale stripe rippling from it, a red masthead lamp, on a steel plinth (M8-ENDGAME A1); candidate, code-drafted indexed template.",
+  "forward": "north",
+  "manufacturer": "union-works",
+  "atlasPage": 1,
+  "size": [
+    28,
+    46
+  ],
+  "pivot": [
+    14,
+    44
+  ],
+  "mirror": false,
+  "outline": {
+    "ramp": "space-navy",
+    "tone": 0
+  },
+  "legend": {
+    "A": {
+      "ramp": "hazard-red",
+      "tone": 4,
+      "shade": "flat"
+    },
+    "B": {
+      "ramp": "steel",
+      "tone": 3,
+      "shade": "flat"
+    },
+    "C": {
+      "ramp": "steel",
+      "tone": 1,
+      "shade": "flat"
+    },
+    "D": {
+      "ramp": "steel",
+      "tone": 2,
+      "shade": "flat"
+    },
+    "E": {
+      "ramp": "hazard-red",
+      "tone": 3,
+      "shade": "flat"
+    },
+    "F": {
+      "ramp": "hazard-red",
+      "tone": 1,
+      "shade": "flat"
+    },
+    "G": {
+      "ramp": "hazard-red",
+      "tone": 2,
+      "shade": "flat"
+    },
+    "H": {
+      "ramp": "vela-alloy",
+      "tone": 1,
+      "shade": "flat"
+    },
+    "I": {
+      "ramp": "vela-alloy",
+      "tone": 2,
+      "shade": "flat"
+    },
+    "J": {
+      "ramp": "vela-alloy",
+      "tone": 3,
+      "shade": "flat"
+    },
+    "K": {
+      "ramp": "steel",
+      "tone": 4,
+      "shade": "flat"
+    }
+  },
+  "rows": [
+    "............................",
+    "............................",
+    "............................",
+    ".............AA.............",
+    ".............AA.............",
+    ".............BC.............",
+    ".............BC.............",
+    ".............BC.............",
+    ".............BC.............",
+    "........BDDDDDDDDDDD........",
+    ".............BC.....EEE.....",
+    ".............BCE...EFGGE....",
+    ".............BCEEEEFFGGGEE..",
+    ".............BCEEGFFFGGGGG..",
+    ".............BCEEGFFFGGGGG..",
+    ".............BCEEGFFHIIIGG..",
+    ".............BCJEGFHHIIIII..",
+    ".............BCJJIHHFGGGII..",
+    ".............BCEJIHFFGGGGG..",
+    ".............BCEEGFFFFFFGG..",
+    ".............BCEEGFF....FF..",
+    ".............BCFEGF.........",
+    ".............BC.FFF.........",
+    ".............BC.............",
+    ".............BC.............",
+    ".............BC.............",
+    ".............BC.............",
+    ".............BC.............",
+    ".............BC.............",
+    ".............BC.............",
+    ".............BC.............",
+    ".............BC.............",
+    ".............BC.............",
+    ".............BC.............",
+    ".............BC.............",
+    "...........BDBCDD...........",
+    "...........DDDDDD...........",
+    "...........DDDDDC...........",
+    ".......KKKKKKKKKKKKKD.......",
+    ".......KBBBBBBBBBBBBD.......",
+    ".......BDDDDDDDDDDDDC.......",
+    ".......BDDDDDDDDDDDDC.......",
+    ".......BDDDDDDDDDDDDC.......",
+    ".......CCCCCCCCCCCCCC.......",
+    "............................",
+    "............................"
+  ],
+  "anchors": [],
+  "magitech": {
+    "magic": "violet",
+    "glint": true,
+    "clasp": "steel",
+    "note": "A pair of small humstones set in the plinth either side of its plate (R5 World: ours, so they glint).",
+    "features": [
+      {
+        "kind": "gem",
+        "at": [
+          9,
+          39
+        ],
+        "size": 3,
+        "cut": "diamond",
+        "clasp": "none",
+        "mirror": true
+      }
+    ]
+  }
+}

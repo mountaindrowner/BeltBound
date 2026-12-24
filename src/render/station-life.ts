@@ -375,6 +375,45 @@ const chaseAlong = (x: number, y0: number, y1: number, step: number): Offset[] =
   return out;
 };
 
+/**
+ * Party lights (M8-ENDGAME A1, docs/design/endgame-side-quests-2026-12.md §2.4, §6.1): while Homecoming's party is on
+ * (`side.homecoming.party` set, until `side.homecoming.done`: the guests have gone home), every lamp Dock Nine already has, its beacons, every other
+ * lamp of its guide chases and a garland along the bays' lip, burns in a run of festive palette colours that chases along
+ * each line. They are drawn
+ * after the port's own lamps, so they show over them. Reduce motion holds them all lit. Render only; the flag is read.
+ */
+export const PARTY_MARK = 'side.homecoming.party';
+export const PARTY_OVER = 'side.homecoming.done';
+/** Hazard red, ochre, teal, violet, green and brass, tone 3 or 4 (art/style/palette.json). */
+export const PARTY_COLOURS: readonly number[] = [0xef8269, 0xe2ad58, 0x74c5b3, 0x8fa0ff, 0xa8c56a, 0xf6e08e];
+export function partyLamps(lamps: readonly LampPart[], chases: readonly ChasePart[], garland: readonly Offset[] = []): LampPart[] {
+  const points = [...lamps.map((l) => l.at), ...chases.flatMap((c) => c.lamps.filter((_, i) => i % 2 === 0)), ...garland];
+  return points.map((at, i) => ({ at, seconds: 1.8, lit: 1, phase: (i % 6) / 6, colour: PARTY_COLOURS[i % PARTY_COLOURS.length]!, pattern: '110100', when: PARTY_MARK, unless: PARTY_OVER }));
+}
+
+const NINE_CHASES: ChasePart[] = [
+  // Down both booms of each bay, from the tips in to the lip.
+  { berth: 'berth.dock-nine.bay-one', lamps: [...chaseAlong(-96, 242, 220, -4)] },
+  { berth: 'berth.dock-nine.bay-one', lamps: [...chaseAlong(-6, 242, 220, -4)] },
+  { berth: 'berth.dock-nine.bay-two', lamps: [...chaseAlong(6, 242, 220, -4)] },
+  { berth: 'berth.dock-nine.bay-two', lamps: [...chaseAlong(96, 242, 220, -4)] },
+  // Along the arm's underside from its tip in, and down the pier's face from both ends to the middle.
+  { berth: 'berth.dock-nine.long-arm', lamps: Array.from({ length: 19 }, (_, i) => [256 - i * 6, D.arm.y1 + 1] as Offset) },
+  { berth: 'berth.dock-nine.breakwater', lamps: chaseAlong(D.pier.x0 - 1, D.pier.y0 + 4, -36, 6) },
+  { berth: 'berth.dock-nine.breakwater', lamps: chaseAlong(D.pier.x0 - 1, D.pier.y1 - 4, -24, -6) },
+];
+const NINE_LAMPS: LampPart[] = [
+  { at: [0, D.mast.y0 - 2], seconds: 1.6, lit: 0.25, phase: 0, colour: 0xef8269 },
+  { at: [D.arm.cab.x1 - 2, D.arm.cab.y0 + 2], seconds: 2.1, lit: 0.3, phase: 0.4, colour: 0xef8269 },
+  { at: [D.pier.x0 + 8, D.pier.y0 + 2], seconds: 2.4, lit: 0.3, phase: 0.2, colour: 0xef8269 },
+  { at: [D.pier.x0 + 8, D.pier.y1 - 3], seconds: 2.4, lit: 0.3, phase: 0.7, colour: 0xef8269 },
+  { at: [D.block.x0 + 2, D.lipY1 - 1], seconds: 1.2, lit: 0.5, phase: 0, colour: 0xe2ad58 },
+  { at: [D.block.x1 - 3, D.lipY1 - 1], seconds: 1.2, lit: 0.5, phase: 0.5, colour: 0xe2ad58 },
+];
+
+/** A garland strung along the bays' lip, between its two lamps (party lights only). */
+const NINE_GARLAND: Offset[] = Array.from({ length: 25 }, (_, i) => [D.block.x0 + 10 + i * 8, D.lipY1 - 1] as Offset);
+
 /** Dock Nine's moving parts. */
 export const DOCK_NINE_KIT: StationKit = {
   sprite: 'station.union.dock-nine-port',
@@ -384,27 +423,11 @@ export const DOCK_NINE_KIT: StationKit = {
     ...D.arm.clamps.map((x) => ({ berth: 'berth.dock-nine.long-arm', sprite: 'station.union.dock-nine-port.clamp', at: [x, D.arm.y1 + 1] as Offset, dir: Math.PI, rest: 3, reach: 30 })),
     ...D.pier.clamps.map((y) => ({ berth: 'berth.dock-nine.breakwater', sprite: 'station.union.dock-nine-port.clamp', at: [D.pier.x0 - 1, y] as Offset, dir: -Math.PI / 2, rest: 3, reach: 40 })),
   ],
-  chases: [
-    // Down both booms of each bay, from the tips in to the lip.
-    { berth: 'berth.dock-nine.bay-one', lamps: [...chaseAlong(-96, 242, 220, -4)] },
-    { berth: 'berth.dock-nine.bay-one', lamps: [...chaseAlong(-6, 242, 220, -4)] },
-    { berth: 'berth.dock-nine.bay-two', lamps: [...chaseAlong(6, 242, 220, -4)] },
-    { berth: 'berth.dock-nine.bay-two', lamps: [...chaseAlong(96, 242, 220, -4)] },
-    // Along the arm's underside from its tip in, and down the pier's face from both ends to the middle.
-    { berth: 'berth.dock-nine.long-arm', lamps: Array.from({ length: 19 }, (_, i) => [256 - i * 6, D.arm.y1 + 1] as Offset) },
-    { berth: 'berth.dock-nine.breakwater', lamps: chaseAlong(D.pier.x0 - 1, D.pier.y0 + 4, -36, 6) },
-    { berth: 'berth.dock-nine.breakwater', lamps: chaseAlong(D.pier.x0 - 1, D.pier.y1 - 4, -24, -6) },
-  ],
+  chases: NINE_CHASES,
   cranes: [{ bridge: 'station.union.dock-nine-port.crane', trolley: 'station.union.dock-nine-port.trolley', box: 'station.union.dock-nine-port.box', fromX: D.yard.x0 + 14, toX: D.yard.x1 - 14, y: D.yard.y0 - 3, topY: D.yard.y0 + 6, bottomY: D.yard.y1 - 12, seconds: 22 }],
   radars: [{ sprite: 'station.union.dock-nine-port.radar', at: D.radar, seconds: 6 }],
-  lamps: [
-    { at: [0, D.mast.y0 - 2], seconds: 1.6, lit: 0.25, phase: 0, colour: 0xef8269 },
-    { at: [D.arm.cab.x1 - 2, D.arm.cab.y0 + 2], seconds: 2.1, lit: 0.3, phase: 0.4, colour: 0xef8269 },
-    { at: [D.pier.x0 + 8, D.pier.y0 + 2], seconds: 2.4, lit: 0.3, phase: 0.2, colour: 0xef8269 },
-    { at: [D.pier.x0 + 8, D.pier.y1 - 3], seconds: 2.4, lit: 0.3, phase: 0.7, colour: 0xef8269 },
-    { at: [D.block.x0 + 2, D.lipY1 - 1], seconds: 1.2, lit: 0.5, phase: 0, colour: 0xe2ad58 },
-    { at: [D.block.x1 - 3, D.lipY1 - 1], seconds: 1.2, lit: 0.5, phase: 0.5, colour: 0xe2ad58 },
-  ],
+  // Its own lamps, then the party lights over them (M8-ENDGAME A1).
+  lamps: [...NINE_LAMPS, ...partyLamps(NINE_LAMPS, NINE_CHASES, NINE_GARLAND)],
 };
 
 export const STATION_KITS: Readonly<Record<string, StationKit>> = Object.freeze({

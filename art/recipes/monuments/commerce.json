@@ -1,0 +1,127 @@
+{
+  "id": "monument.commerce",
+  "assetVersion": 1,
+  "kind": "station",
+  "approval": "candidate",
+  "description": "Commerce mastery monument: a brass Klykk ledger bell, banded, hung from a gunmetal frame over a brass plinth with its tally plate (M8-ENDGAME A1); candidate, code-drafted indexed template.",
+  "forward": "north",
+  "manufacturer": "union-works",
+  "atlasPage": 1,
+  "size": [
+    34,
+    40
+  ],
+  "pivot": [
+    17,
+    38
+  ],
+  "mirror": false,
+  "outline": {
+    "ramp": "space-navy",
+    "tone": 0
+  },
+  "legend": {
+    "A": {
+      "ramp": "helix-gunmetal",
+      "tone": 4,
+      "shade": "flat"
+    },
+    "B": {
+      "ramp": "helix-gunmetal",
+      "tone": 3,
+      "shade": "flat"
+    },
+    "C": {
+      "ramp": "helix-gunmetal",
+      "tone": 2,
+      "shade": "flat"
+    },
+    "D": {
+      "ramp": "klykk-brass",
+      "tone": 4,
+      "shade": "flat"
+    },
+    "E": {
+      "ramp": "klykk-brass",
+      "tone": 3,
+      "shade": "flat"
+    },
+    "F": {
+      "ramp": "klykk-brass",
+      "tone": 2,
+      "shade": "flat"
+    },
+    "G": {
+      "ramp": "klykk-brass",
+      "tone": 1,
+      "shade": "flat"
+    },
+    "H": {
+      "ramp": "klykk-brass",
+      "tone": 0,
+      "shade": "flat"
+    }
+  },
+  "rows": [
+    "..................................",
+    "..................................",
+    "..................................",
+    "..................................",
+    "....AAAAAAAAAAAAAAAAAAAAAAAAAA....",
+    "....AAAAAAAAABBBBBBBBBBBCCCCCC....",
+    ".....AB.........BB.........AB.....",
+    ".....AB.........BB.........AB.....",
+    ".....AB.........BB.........AB.....",
+    ".....AB.......DEFFFG.......AB.....",
+    ".....AB......DEEFFFGG......AB.....",
+    ".....AB.....DEEEFFFFGG.....AB.....",
+    ".....AB....DEEEFFFFFGGG....AB.....",
+    ".....AB....DEEEFFFFFGGG....AB.....",
+    ".....AB....DEEEFFFFFGGG....AB.....",
+    ".....AB....DEEEFFFFFGGG....AB.....",
+    ".....AB...EFFFFGGGGGGHHH...AB.....",
+    ".....AB...DEEEEFFFFFFGGG...AB.....",
+    ".....AB...DEEEEFFFFFFGGG...AB.....",
+    ".....AB...DEEEEFFFFFFGGG...AB.....",
+    ".....AB..DEEEEEFFFFFFGGGG..AB.....",
+    ".....AB..DEEEEEFFFFFFGGGG..AB.....",
+    ".....AB..DEEEEEFFFFFFGGGG..AB.....",
+    ".....AB.EFFFFFGGGGGGGGHHHH.AB.....",
+    ".....AB.DEEEEEFFFFFFFFGGGG.AB.....",
+    ".....ABDEEEEEEFFFFFFFFGGGGGAB.....",
+    ".....ABDEEEEEEFFFFFFFFGGGGGAB.....",
+    ".....ABFFFFFGGGGGGGGGGGGGGGAB.....",
+    ".....AB.........FG.........AB.....",
+    ".....AB.........GG.........AB.....",
+    ".....AB....................AB.....",
+    ".....AB....................AB.....",
+    ".....AB....................AB.....",
+    "...DDABDDDDDDDDDDDDDDDDDDDDABDF...",
+    "...DEEEEEEEEEEEEEEEEEEEEEEEEEEF...",
+    "...EFFFFFFFFFFFFFFFFFFFFFFFFFFG...",
+    "...EFFFFFFFFFDDDDDDDDFFFFFFFFFG...",
+    "...EFFFFFFFFFDEEEEEEEFFFFFFFFFG...",
+    "...GGGGGGGGGGGGGGGGGGGGGGGGGGGG...",
+    ".................................."
+  ],
+  "anchors": [],
+  "magitech": {
+    "magic": "violet",
+    "glint": true,
+    "clasp": "steel",
+    "note": "A pair of small humstones set in the plinth either side of its plate (R5 World: ours, so they glint).",
+    "features": [
+      {
+        "kind": "gem",
+        "at": [
+          6,
+          35
+        ],
+        "size": 3,
+        "cut": "diamond",
+        "clasp": "none",
+        "mirror": true
+      }
+    ]
+  }
+}

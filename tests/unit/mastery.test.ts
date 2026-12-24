@@ -36,7 +36,8 @@ const content = {
   ...base,
   mastery: MASTERY,
   contractTemplates: new Map([...base.contractTemplates].map(([k, t]) => [k, k === HIGH ? { ...t, volume: 'high' as const } : t])),
-  electives: new Map([['elective.arena', { tags: ['battle'] }], ['elective.two-fronts', { tags: ['defence'] }]]),
+  // Only the tags matter to mastery (E1b's typed map; the rest of each elective is left out here).
+  electives: new Map([['elective.arena', { tags: ['battle'] }], ['elective.two-fronts', { tags: ['defence'] }]]) as unknown as Content['electives'],
 } as Content;
 const goal = (id: string) => MASTERY.goals.find((g) => g.id === id)!;
 const status = (s: GameState, g: string, p: string) => partStatus(content, s, goal(g), goal(g).parts.find((x) => x.id === p)!);

@@ -1,0 +1,14 @@
+{
+  "note": "M8-ENDGAME E1b: elective events (docs/design/endgame-side-quests-2026-12.md §4.3; format in src/content/load.ts electiveSchema; rules in src/domain/electives.ts). The tier table, first-clear bonus and condition bonuses are the plan's drafts; ticket B2 adds the ten electives and tunes the numbers.",
+  "tiers": [
+    { "hullPermille": 1000, "damagePermille": 1000, "escorts": 0, "haulPermille": 1000, "credits": 8000, "goods": { "resource.exotic-matter": 2, "resource.relic-core": 1 } },
+    { "hullPermille": 1250, "damagePermille": 1100, "escorts": 1, "haulPermille": 1500, "credits": 14000, "goods": { "resource.exotic-matter": 4, "resource.relic-core": 2 } },
+    { "hullPermille": 1500, "damagePermille": 1250, "escorts": 1, "haulPermille": 2000, "credits": 22000, "goods": { "resource.exotic-matter": 6, "resource.relic-core": 3, "resource.phase-matrix": 1 } },
+    { "hullPermille": 2000, "damagePermille": 1500, "escorts": 2, "haulPermille": 2500, "credits": 32000, "goods": { "resource.exotic-matter": 9, "resource.relic-core": 4, "resource.phase-matrix": 1 } },
+    { "hullPermille": 2500, "damagePermille": 1800, "escorts": 3, "haulPermille": 3000, "credits": 45000, "goods": { "resource.exotic-matter": 12, "resource.relic-core": 6, "resource.phase-matrix": 2 } }
+  ],
+  "firstClearPermille": 1500,
+  "conditions": { "max-threat": 0, "fixed-loadout": 150, "escort-only": 200, "pacifist": 250, "low-cost": 150 },
+  "lowCostPerTier": 1000,
+  "electives": []
+}

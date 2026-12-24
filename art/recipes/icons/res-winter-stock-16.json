@@ -1,0 +1,93 @@
+{
+  "id": "icon.res.winter-stock.16",
+  "assetVersion": 1,
+  "kind": "icon",
+  "approval": "candidate",
+  "description": "Goods icon 16x16, winter-stock: winter stock for the Procession, quest cargo: the cargo crate frosted over in ice tones, a rime cap on its lid and a teal seal on its strap (M8-ENDGAME A1, copied from cargo-16 and changed); candidate, hand-authored indexed template.",
+  "forward": "north",
+  "atlasPage": 1,
+  "size": [
+    16,
+    16
+  ],
+  "pivot": [
+    8,
+    8
+  ],
+  "mirror": false,
+  "outline": {
+    "ramp": "space-navy",
+    "tone": 0
+  },
+  "legend": {
+    "2": {
+      "ramp": "ice-rock",
+      "tone": 1,
+      "shade": "flat"
+    },
+    "3": {
+      "ramp": "ice-rock",
+      "tone": 2,
+      "shade": "flat"
+    },
+    "4": {
+      "ramp": "ice-rock",
+      "tone": 3,
+      "shade": "flat"
+    },
+    "5": {
+      "ramp": "ice-rock",
+      "tone": 4,
+      "shade": "flat"
+    },
+    "b": {
+      "ramp": "steel",
+      "tone": 1,
+      "shade": "flat"
+    },
+    "c": {
+      "ramp": "steel",
+      "tone": 2,
+      "shade": "flat"
+    },
+    "d": {
+      "ramp": "steel",
+      "tone": 3,
+      "shade": "flat"
+    },
+    "S": {
+      "ramp": "coolant-teal",
+      "tone": 3,
+      "shade": "flat"
+    },
+    "s": {
+      "ramp": "coolant-teal",
+      "tone": 1,
+      "shade": "flat"
+    },
+    "W": {
+      "ramp": "vela-alloy",
+      "tone": 4,
+      "shade": "flat"
+    }
+  },
+  "rows": [
+    "................",
+    "..W.W..W...W....",
+    ".dW5W55W55W55cc.",
+    ".d444444444445c.",
+    ".54444444444532.",
+    ".54444444445342.",
+    ".54444444453442.",
+    ".544444SSs34442.",
+    ".54444SSSs44442.",
+    ".54444sss444442.",
+    ".54445344444442.",
+    ".54453444444442.",
+    ".54534444444442.",
+    ".c534444444444b.",
+    ".cc2222222222bb.",
+    "................"
+  ],
+  "anchors": []
+}

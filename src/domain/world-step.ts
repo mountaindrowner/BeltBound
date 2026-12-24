@@ -1,4 +1,5 @@
 import { stepMastery } from './mastery.ts';
+import { stepElective } from './electives.ts';
 import { SIM_HZ } from './clock.ts';
 import { stepColony } from './colony.ts';
 import { stepBoarding } from './boarding.ts';
@@ -231,6 +232,8 @@ export function stepWorld(content: Content, state: GameState, input: FlightInput
   next = stepMissions(content, next, events);
   // The allied wing leaves with its mission, or outside its system (M8-ENGINE).
   next = noteWingEvents(content, next, events);
+  // The elective under way (M8-ENDGAME E1b, src/domain/electives.ts): after missions, before mastery reads its record.
+  next = stepElective(content, next, events, 0);
   next = advanceTutorial(content, next, events);
   // The legacy record and mastery latches (M8-ENDGAME E1a, src/domain/mastery.ts): online ticks feed throughput.
   next = stepMastery(content, state, next, events, true);

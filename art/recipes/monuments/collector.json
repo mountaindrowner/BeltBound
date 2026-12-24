@@ -1,0 +1,115 @@
+{
+  "id": "monument.collector",
+  "assetVersion": 1,
+  "kind": "station",
+  "approval": "candidate",
+  "description": "Collector mastery monument: a wide steel display plinth trimmed in Klykk brass with a brass plaque; your rarest owned hull stands on its deck at 1x (M8-ENDGAME A1); candidate, code-drafted indexed template.",
+  "forward": "north",
+  "manufacturer": "union-works",
+  "atlasPage": 1,
+  "size": [
+    38,
+    20
+  ],
+  "pivot": [
+    19,
+    18
+  ],
+  "mirror": false,
+  "outline": {
+    "ramp": "space-navy",
+    "tone": 0
+  },
+  "legend": {
+    "A": {
+      "ramp": "klykk-brass",
+      "tone": 3,
+      "shade": "flat"
+    },
+    "B": {
+      "ramp": "klykk-brass",
+      "tone": 4,
+      "shade": "flat"
+    },
+    "C": {
+      "ramp": "klykk-brass",
+      "tone": 2,
+      "shade": "flat"
+    },
+    "D": {
+      "ramp": "steel",
+      "tone": 4,
+      "shade": "flat"
+    },
+    "E": {
+      "ramp": "steel",
+      "tone": 3,
+      "shade": "flat"
+    },
+    "F": {
+      "ramp": "steel",
+      "tone": 2,
+      "shade": "flat"
+    },
+    "G": {
+      "ramp": "steel",
+      "tone": 1,
+      "shade": "flat"
+    },
+    "H": {
+      "ramp": "klykk-brass",
+      "tone": 1,
+      "shade": "flat"
+    }
+  },
+  "rows": [
+    "......................................",
+    "......................................",
+    "..ABBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBC..",
+    "..DEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEF..",
+    "..DEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEF..",
+    "..DEEEEEEEEEEEEEEEFFEEEEEEEEEEEEEEEF..",
+    "..DEEEEEEEEEEEEEEEFFEEEEEEEEEEEEEEEF..",
+    "..DEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEF..",
+    "..DEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEF..",
+    "..DAAAAAAAAAAAAAAAAAAAAAAAAAAACCCCCF..",
+    "..EFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFG..",
+    "..EFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFG..",
+    "..EAAAAAAAAACCCCCCCCCCCCCCCCHHHHHHHG..",
+    "..EHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHG..",
+    "..EFFFFFFFFFFFFFAAAAAAFFFFFFFFFFFFFG..",
+    "..EFFFFFFFFFFFFFACCCCCFFFFFFFFFFFFFG..",
+    "..GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG..",
+    "......................................",
+    "......................................",
+    "......................................"
+  ],
+  "anchors": [
+    {
+      "id": "stand",
+      "type": "utility",
+      "x": 0,
+      "y": -12,
+      "layer": 1
+    }
+  ],
+  "magitech": {
+    "magic": "violet",
+    "glint": true,
+    "clasp": "steel",
+    "note": "A pair of small humstones set in the plinth either side of its plate (R5 World: ours, so they glint).",
+    "features": [
+      {
+        "kind": "gem",
+        "at": [
+          6,
+          13
+        ],
+        "size": 3,
+        "cut": "diamond",
+        "clasp": "none",
+        "mirror": true
+      }
+    ]
+  }
+}

@@ -1453,6 +1453,54 @@ Whisper base.en (`tools/voice/asr-check.py`, scored against the words each recip
 | `finale.mara-ending-seal` | Mara Venn | comms | 7.01 s | 42 KB | -18.01 | -4.47 | `7bddc62d2d9a` (new) |
 | `finale.mara-closing` | Mara Venn | comms | 4.54 s | 27 KB | -18.02 | -3.54 | `a1e956344842` (new) |
 
+## Clearer takes and two changed lines (M8-POLISH-01; 20 clips re-rendered, 1323 KB, 223.9 s)
+
+Rendered 2026-12-24 with the same local Kokoro engine and casting as above (no paid or online service). Two kinds of
+change:
+
+- **Clearer takes (18 clips):** the clips Whisper heard worst in chapters 7 and 8, plus the Gatewatch and finale clips
+  the T6b record flagged. The words, voice, speed and effects are unchanged; only the glitch roll is re-seeded (`reseed`
+  in `audio/voice/cast.json`, which `tools/voice/lines.ts` and `tools/voice/finale-lines.ts` copy into each recipe's
+  `seed`). Seeds 3 to 7 were each rendered and heard by Whisper, and the take with the lowest word error was kept (the
+  original kept where it was best: `zekk-charter-ring.filed` is byte-identical to its T6b clip). Re-rendering the kept
+  seed gave the same bytes. Sorrel's "pledged elsewhere", Brrk's Leviathan shares and Vess's wreck names no longer make
+  the recogniser loop. No pronunciation spelling, sentence split or speed change was needed. Mara's two finale clips
+  came out alike for every seed from 3 to 7 and clearer than the T6b take (why the seed-less take differs is not
+  established; any seed gives the clearer one).
+- **Changed words (2 clips):** Ivo's war-chest page (`ivo-long-slip.meet.p2`, now says to buy the plates at the Ring)
+  and PIP's checkpoint line (`pipnews.coalition-checkpoint-announce`); `narrative/passes/2026-12-24-polish-01-words.md`.
+
+Word error: Whisper base.en (`tools/voice/asr-check.py`) against the words each recipe says, written raw / with numbers
+matched (Whisper writes "412" for "four hundred and twelve" and "1200" for "twelve hundred", which the raw score counts
+as up to four errors; the second figure collapses any number, in words or digits, to one token). One take each: a
+re-run of the recogniser on the same file gives the same text, but a different take can move a short clip by 10 points.
+Before, the 18 clips: raw mean 72.6% (three loops), median 36.8%; numbers matched, median 31.0%. After: raw mean
+19.4%, median 20.2%; numbers matched, mean 14.3%, median 14.6%. What is left is mostly the recogniser (Zekk's "[klik-vek]", "Oriel" heard as "Or you'll", "honour" as
+"honor"); the Ool meet pages still lose a word or two to her pitch wander ("Tents" heard as "10th").
+
+| Clip | Speaker | Preset | Length | Size | LUFS | True peak dBTP | SHA-256 (first 12) | Change | Word error before (raw / numbers matched) | After |
+|---|---|---|---|---|---|---|---|---|---|---|
+| `sorrel-charter.pledged-other` | Sorrel Vane | working | 9.95 s | 59 KB | -18.22 | -2.97 | `1ea15a854108` | reseed 3 | 343.5% / 343.5% | 17.4% / 17.4% |
+| `brrk-capital-shares.shares-forge-ark` | Brrk-of-Seven | working | 12.08 s | 71 KB | -18.19 | -3.67 | `b3d3ead3c05a` | reseed 3 | 41.9% / 30% | 32.3% / 16.7% |
+| `brrk-capital-shares.shares-leviathan` | Brrk-of-Seven | working | 11.82 s | 70 KB | -18.2 | -2.36 | `4d594465daea` | reseed 6 | 263.3% / 272.4% | 30% / 13.8% |
+| `brrk-capital-shares.shares-mothership` | Brrk-of-Seven | working | 11.78 s | 70 KB | -18.26 | -2.51 | `6a3cc871902d` | reseed 5 | 46.7% / 34.5% | 20% / 3.4% |
+| `brrk-capital-shares.shares-worldbreaker` | Brrk-of-Seven | working | 12.15 s | 72 KB | -18.26 | -2.3 | `3e376d776591` | reseed 3 | 50% / 37.9% | 30% / 13.8% |
+| `vess-graveyard.which` | Vess Nine | working | 17.64 s | 104 KB | -18.15 | -2.51 | `f50d3a970e9a` | reseed 5 | 167.6% / 167.6% | 5.4% / 5.4% |
+| `auntie-ool-gatewatch.meet` | Auntie Ool | working | 7.77 s | 46 KB | -18.21 | -3.12 | `4bcae821b715` | reseed 5 | 47.1% / 28.6% | 41.2% / 21.4% |
+| `auntie-ool-gatewatch.meet.p2` | Auntie Ool | working | 11.18 s | 66 KB | -18.19 | -3.11 | `4ab5a335173a` | reseed 3 | 30% / 30% | 23.3% / 23.3% |
+| `auntie-ool-gatewatch.meet.p3` | Auntie Ool | working | 10.32 s | 61 KB | -18.14 | -2.79 | `4711158a4691` | reseed 4 | 28% / 28% | 24% / 20% |
+| `auntie-ool-gatewatch.opinions` | Auntie Ool | working | 12.88 s | 76 KB | -18.19 | -2.66 | `c183ff90e06b` | reseed 3 | 46.9% / 46.9% | 3.1% / 3.1% |
+| `auntie-ool-gatewatch.renting` | Auntie Ool | working | 12.43 s | 73 KB | -18.21 | -2.97 | `8216af537b0a` | reseed 5 | 28.6% / 28.6% | 11.4% / 11.4% |
+| `finale.mara-crown-ceasefire` | Mara Venn | comms | 6.92 s | 41 KB | -17.99 | -5.05 | `7dbafe79e22f` | reseed 3 | 41.2% / 41.2% | 29.4% / 29.4% |
+| `finale.mara-ship-kept` | Mara Venn | comms | 4.94 s | 29 KB | -18.27 | -4.33 | `d0abc136941a` | reseed 3 | 30.8% / 30.8% | 15.4% / 15.4% |
+| `zekk-charter-ring.open.p2` | Zekk-of-Nine | working | 5.31 s | 32 KB | -18.24 | -2.15 | `e18fdaf29f1b` | reseed 5 | 31.2% / 31.3% | 12.5% / 12.5% |
+| `zekk-charter-ring.rules` | Zekk-of-Nine | working | 9.37 s | 55 KB | -18.19 | -3.15 | `64c90467b8aa` | reseed 5 | 26.9% / 26.9% | 3.8% / 3.8% |
+| `zekk-charter-ring.file` | Zekk-of-Nine | working | 13.41 s | 79 KB | -18.21 | -2.23 | `9bd45555fe4a` | reseed 3 | 32.4% / 32.4% | 20.6% / 20.6% |
+| `zekk-siege-call.relay` | Zekk-of-Nine | working | 17.84 s | 105 KB | -18.44 | -5.13 | `2c9aad6f7675` | reseed 6 | 22.4% / 20.8% | 20.4% / 16.7% |
+| `zekk-vote-call.call` | Zekk-of-Nine | working | 11.69 s | 69 KB | -18.36 | -2.65 | `d40c4d0d3e22` | reseed 6 | 28.1% / 25% | 9.4% / 9.4% |
+| `ivo-long-slip.meet.p2` | Ivo Serrat | comms | 15.62 s | 92 KB | -17.98 | -3.4 | `9b44af1d8259` | words changed (M8-POLISH-01 pass) | n/a (new words) | 18.8% / 14.6% |
+| `pipnews.coalition-checkpoint-announce` | PIP | intercom | 8.81 s | 52 KB | -18.04 | -2.78 | `4f7f1ec2df6a` | words changed (M8-POLISH-01 pass) | n/a (new words) | 4.2% / 4.2% |
+
 ## Checks
 
 - Whisper base.en (ONNX, QA only; `tools/voice/asr-check.py`) transcribed a round-robin sample of 72 clips across all 22 named speakers: median word error 6.7%, mean 8.6% (11.9% counting one recogniser loop on an Auntie Ool clip whose words are there when transcribed in halves). Two Auntie Ool clips were re-rolled and her extra pitch wander removed after this check. Full transcripts: `docs/testing/evidence/m5-voice-03/asr.md`.

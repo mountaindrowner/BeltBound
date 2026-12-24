@@ -318,15 +318,31 @@ export function finaleStoryTab(host: PanelHost, o: Extract<Open, { kind: 'menu' 
   return { id: 'journal-tab-story', icon: 'codex', label: 'Story', selected: o.sub === 'story', onClick: () => host.go({ kind: 'menu', tab: 'journal', sub: 'story' }) };
 }
 
-/** Journal > Story: the final scene, to watch again. */
-export function finaleStoryPage(host: PanelHost): HTMLElement {
+/** Another entry on Journal > Story (M8-ENDGAME U1: "The homecoming", src/ui/exhibition.ts). */
+export interface StoryEntry {
+  readonly key: string;
+  readonly label: string;
+  readonly sub: string;
+  readonly attrs: Record<string, string>;
+  readonly detail: () => HTMLElement;
+}
+
+/** Journal > Story: the final scene, to watch again, and any later entries (`more`, in order after it). */
+export function finaleStoryPage(host: PanelHost, more: readonly StoryEntry[] = []): HTMLElement {
   const { game } = host;
   const available = finaleReplayAvailable(game.state);
   const title = game.content.missions.get(FINALE_MISSION)?.title ?? 'The Future of the Reach';
   const key = 'story:finale';
-  const list = available ? [listRow({ key, icon: 'codex', label: title, sub: game.content.missions.get(FINALE_MISSION)?.code ?? '8.3', attrs: { 'data-story': 'finale' } }, host.pick([key]) === key, (k) => host.select(k))] : [];
-  const detail = available
-    ? detailPane({ icon: 'codex', title, kind: 'Story', actions: [btn('Watch again', 'objective', () => replay?.(), { id: 'btn-finale-replay' }, true)] })
-    : h('p', { class: 'note' }, 'Nothing here yet.');
+  const focus = host.pick([...(available ? [key] : []), ...more.map((m) => m.key)]);
+  const list = [
+    ...(available ? [listRow({ key, icon: 'codex', label: title, sub: game.content.missions.get(FINALE_MISSION)?.code ?? '8.3', attrs: { 'data-story': 'finale' } }, focus === key, (k) => host.select(k))] : []),
+    ...more.map((m) => listRow({ key: m.key, icon: 'codex', label: m.label, sub: m.sub, attrs: m.attrs }, focus === m.key, (k) => host.select(k))),
+  ];
+  const extra = more.find((m) => m.key === focus);
+  const detail = extra
+    ? extra.detail()
+    : available
+      ? detailPane({ icon: 'codex', title, kind: 'Story', actions: [btn('Watch again', 'objective', () => replay?.(), { id: 'btn-finale-replay' }, true)] })
+      : h('p', { class: 'note' }, 'Nothing here yet.');
   return listDetail(list, detail, host.showDetail, () => host.toList());
 }

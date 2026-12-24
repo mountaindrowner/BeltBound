@@ -4,6 +4,7 @@ import { applyHit, recharge } from './damage.ts';
 import { shieldCover } from './defence.ts';
 import { groupKey, launchWing, obstaclesOf, withdrawGroup } from './hostiles.ts';
 import { resolveCollisions } from './sector.ts';
+import { electiveExtras } from './electives.ts';
 import type { AllyState, ConvoyState, DefenceState, EnemyState, GameEvent, GameState, RunState, ScenarioKind, ScenarioOutcome } from './state.ts';
 
 /**
@@ -264,6 +265,11 @@ const hasGroup = (state: GameState, group: string): boolean => state.encounter.w
  * Advance every set piece one tick. Runs after combat (so this tick's hits and kills are in) and before
  * missions (so an outcome counts the same tick). Pure.
  */
+/** A wave's enemies with `extra` more, cycling its own list. */
+function withExtras(enemies: readonly string[], extra: number): readonly string[] {
+  return extra === 0 || enemies.length === 0 ? enemies : [...enemies, ...Array.from({ length: extra }, (_, k) => enemies[k % enemies.length]!)];
+}
+
 export function stepScenarios(content: Content, state: GameState, events: GameEvent[]): GameState {
   const sc = state.scenarios;
   if (sc.convoys.length === 0 && sc.defences.length === 0 && sc.runs.length === 0) return state;
@@ -356,12 +362,14 @@ function stepConvoy(content: Content, state: GameState, id: string, events: Game
     const goal = def.path[Math.min(front.leg, def.path.length - 1)]!;
     const len = Math.hypot(goal.x - front.x, goal.y - front.y) || 1;
     const side = { x: -(goal.y - front.y) / len, y: (goal.x - front.x) / len };
-    next.enemies.forEach((enemy, i) => {
+    // An elective's tier sends extra raiders with each ambush of its own convoys (M8-ENDGAME E1b), cycling the list.
+    const raiders = withExtras(next.enemies, electiveExtras(content, s, 'convoy', id));
+    raiders.forEach((enemy, i) => {
       const sign = i % 2 === 0 ? 1 : -1;
       const along = 40 * Math.floor(i / 2);
       s = launchWing(content, s, enemy, front.x + side.x * next.distance * sign + ((goal.x - front.x) / len) * along, front.y + side.y * next.distance * sign + ((goal.y - front.y) / len) * along, group, front.id, events);
     });
-    events.push({ type: 'WaveLaunched', kind: 'convoy', id, wave: convoy.ambush, raiders: next.enemies.length });
+    events.push({ type: 'WaveLaunched', kind: 'convoy', id, wave: convoy.ambush, raiders: raiders.length });
     convoy = { ...convoy, wave: convoy.ambush, ambush: convoy.ambush + 1 };
   }
 
@@ -423,11 +431,13 @@ function stepDefence(content: Content, state: GameState, id: string, events: Gam
 
   if (d.nextWaveTick !== null && s.tick >= d.nextWaveTick) {
     const wave = def.waves[d.wave]!;
-    wave.enemies.forEach((enemy, i) => {
+    // An elective's tier sends extra attackers with each wave at its own defences (M8-ENDGAME E1b).
+    const raiders = withExtras(wave.enemies, electiveExtras(content, s, 'defence', id));
+    raiders.forEach((enemy, i) => {
       const from = wave.from[i % wave.from.length]!;
       s = launchWing(content, s, enemy, from.x + 30 * Math.floor(i / wave.from.length), from.y, group, structureId(id), events);
     });
-    events.push({ type: 'WaveLaunched', kind: 'defence', id, wave: d.wave, raiders: wave.enemies.length });
+    events.push({ type: 'WaveLaunched', kind: 'defence', id, wave: d.wave, raiders: raiders.length });
     return withDefence(s, { ...d, nextWaveTick: null });
   }
 
@@ -481,8 +491,10 @@ function stepRun(content: Content, state: GameState, id: string, events: GameEve
   // Interceptors launch on their schedule.
   while (r.launched < def.interceptors.length && s.tick - r.startedTick >= def.interceptors[r.launched]!.delaySeconds * SIM_HZ) {
     const it = def.interceptors[r.launched]!;
-    s = launchWing(content, s, it.enemy, it.from.x, it.from.y, group, null, events);
-    events.push({ type: 'WaveLaunched', kind: 'run', id, wave: r.launched, raiders: 1 });
+    // An elective's tier sends extra interceptors with each one on its own runs (M8-ENDGAME E1b), beside it.
+    const extra = electiveExtras(content, s, 'run', id);
+    for (let k = 0; k <= extra; k++) s = launchWing(content, s, it.enemy, it.from.x + 30 * k, it.from.y, group, null, events);
+    events.push({ type: 'WaveLaunched', kind: 'run', id, wave: r.launched, raiders: 1 + extra });
     r = { ...r, launched: r.launched + 1 };
   }
 
