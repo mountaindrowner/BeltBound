@@ -13,7 +13,7 @@ import { HOSTILE_AT_REST, type GameEvent, type GameState } from '../../src/domai
 import { shipStats } from '../../src/domain/stats.ts';
 import { enterSector } from '../../src/domain/world.ts';
 import { stepWorld } from '../../src/domain/world-step.ts';
-import { assertInvariants, cmd, must, openWorld, withoutHostileFlight } from './helpers.ts';
+import { assertInvariants, cmd, must, openWorld, withoutEndgameRecord, withoutHostileFlight } from './helpers.ts';
 
 /**
  * Dodge through the telegraph (M7-COMBAT-FEEL, src/domain/dodge.ts): a hostile locks for the last 0.4 s of its 0.7 s
@@ -249,6 +249,8 @@ describe('in the fight', () => {
       }
       // The allied wing (schema 38) was not written yet either.
       if (version !== undefined && version < 38) delete (payload as unknown as Record<string, unknown>)['alliedWing'];
+      // The endgame record (schema 39) was not written yet either.
+      if (version !== undefined && version < 39) withoutEndgameRecord(payload as unknown as Record<string, unknown>);
       const text = JSON.stringify(payload);
       return JSON.stringify({ ...envelope, schemaVersion: version ?? envelope.schemaVersion, payload: text, checksum: checksum(text) });
     };

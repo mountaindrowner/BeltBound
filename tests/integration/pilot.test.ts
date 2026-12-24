@@ -61,14 +61,14 @@ describe('content/pilot.json', () => {
 
 describe('the SetPilot command', () => {
   it('a new game starts with the default pilot', () => {
-    expect(createNewGame(content).pilot).toEqual({ name: 'Kit Marrow', portrait: 'portrait.pilot.01' });
+    expect(createNewGame(content).pilot).toEqual({ name: 'Kit Marrow', portrait: 'portrait.pilot.01', title: null, decal: null });
   });
 
   it('sets a face and a canonical name, reports it, and changes nothing else', () => {
     const s = createNewGame(content);
     const r = set(s, 'p.1', '  Juno   Achebe ', 'portrait.pilot.07');
     if (!r.ok) throw new Error(r.detail);
-    expect(r.value.state.pilot).toEqual({ name: 'Juno Achebe', portrait: 'portrait.pilot.07' });
+    expect(r.value.state.pilot).toEqual({ name: 'Juno Achebe', portrait: 'portrait.pilot.07', title: null, decal: null });
     expect(r.value.events).toEqual([{ type: 'PilotSet', name: 'Juno Achebe', portrait: 'portrait.pilot.07' }]);
     expect({ ...r.value.state, pilot: s.pilot, revision: s.revision, processedCommands: s.processedCommands }).toEqual(s);
     assertInvariants(content, r.value.state);
@@ -157,12 +157,12 @@ describe('save schema 23: the pilot', () => {
     const d = decodeSave(text, content);
     if (!d.ok) throw new Error(`${d.code}: ${d.detail}`);
     const s = d.value.state;
-    expect(SAVE_SCHEMA_VERSION).toBe(38);
-    expect(s.schemaVersion).toBe(38);
-    expect(s.pilot).toEqual({ name: 'Kit Marrow', portrait: 'portrait.pilot.01' });
+    expect(SAVE_SCHEMA_VERSION).toBe(39);
+    expect(s.schemaVersion).toBe(39);
+    expect(s.pilot).toEqual({ name: 'Kit Marrow', portrait: 'portrait.pilot.01', title: null, decal: null });
     // Everything else is the v22 save as written.
     expect(s.ship.spin).toBe(0); // v32: at rest (a v22 save never held a turn rate)
-    expect({ ...s, docking: undefined, schemaVersion: 22, alliedWing: undefined, pilot: undefined, ship: { ...s.ship, spin: undefined }, fauna: (raw as Record<string, unknown>)['fauna'], systems: { ...s.systems, strafe: undefined, sigils: undefined, racks: undefined, pilotFire: undefined, volley: undefined, cradle: undefined, shots: undefined, nextShot: undefined }, openedSpots: undefined, spotFees: undefined, hostileLog: undefined, fireModes: undefined, hangar: s.hangar.map((sh) => ({ ...sh, openedSpots: undefined, spotFees: undefined, fireModes: undefined })), markets: withoutNewListings(s.markets) }).toEqual({ ...raw, pilot: undefined, asteroids: unlifted(raw) });
+    expect({ ...s, docking: undefined, schemaVersion: 22, alliedWing: undefined, legacy: undefined, electives: undefined, livery: undefined, pilot: undefined, ship: { ...s.ship, spin: undefined }, fauna: (raw as Record<string, unknown>)['fauna'], systems: { ...s.systems, strafe: undefined, sigils: undefined, racks: undefined, pilotFire: undefined, volley: undefined, cradle: undefined, shots: undefined, nextShot: undefined }, openedSpots: undefined, spotFees: undefined, hostileLog: undefined, fireModes: undefined, hangar: s.hangar.map((sh) => ({ ...sh, openedSpots: undefined, spotFees: undefined, fireModes: undefined, livery: undefined })), markets: withoutNewListings(s.markets) }).toEqual({ ...raw, pilot: undefined, asteroids: unlifted(raw) });
     assertInvariants(content, s);
     // It plays on: mining continues, the pilot can be renamed, and it saves at the latest schema.
     let t = s;
@@ -172,7 +172,7 @@ describe('save schema 23: the pilot', () => {
     if (!r.ok) throw new Error(r.detail);
     const again = decodeSave(encodeSave(r.value.state, 9, 2), content);
     if (!again.ok) throw new Error(again.detail);
-    expect(again.value.state.pilot).toEqual({ name: 'Noor Kessler', portrait: 'portrait.pilot.06' });
+    expect(again.value.state.pilot).toEqual({ name: 'Noor Kessler', portrait: 'portrait.pilot.06', title: null, decal: null });
   });
 
   it('refuses a save whose pilot is missing, malformed or breaks the name rule; a v22 save may not carry one', () => {
@@ -182,16 +182,16 @@ describe('save schema 23: the pilot', () => {
     expect(decodeSave(forge(s, (raw) => (raw['pilot'] = { name: 'Kit', portrait: 'portrait.pilot.01', pronoun: 'they' })), content)).toMatchObject({ ok: false, code: 'corrupt' });
     expect(decodeSave(forge(s, (raw) => (raw['pilot'] = { name: 'Kit', portrait: 'not a portrait' })), content)).toMatchObject({ ok: false, code: 'corrupt' });
     expect(decodeSave(forge(s, (raw) => (raw['pilot'] = { name: '', portrait: 'portrait.pilot.01' })), content)).toMatchObject({ ok: false, code: 'corrupt' });
-    expect(decodeSave(forge(s, (raw) => (raw['pilot'] = { name: 'Kit!', portrait: 'portrait.pilot.01' })), content)).toMatchObject({ ok: false, code: 'invalid' });
-    expect(decodeSave(forge(s, (raw) => (raw['pilot'] = { name: '  Kit', portrait: 'portrait.pilot.01' })), content)).toMatchObject({ ok: false, code: 'invalid' });
-    expect(decodeSave(forge(s, (raw) => (raw['pilot'] = { name: 'x'.repeat(17), portrait: 'portrait.pilot.01' })), content)).toMatchObject({ ok: false, code: 'invalid' });
+    expect(decodeSave(forge(s, (raw) => (raw['pilot'] = { name: 'Kit!', portrait: 'portrait.pilot.01', title: null, decal: null })), content)).toMatchObject({ ok: false, code: 'invalid' });
+    expect(decodeSave(forge(s, (raw) => (raw['pilot'] = { name: '  Kit', portrait: 'portrait.pilot.01', title: null, decal: null })), content)).toMatchObject({ ok: false, code: 'invalid' });
+    expect(decodeSave(forge(s, (raw) => (raw['pilot'] = { name: 'x'.repeat(17), portrait: 'portrait.pilot.01', title: null, decal: null })), content)).toMatchObject({ ok: false, code: 'invalid' });
     expect(decodeSave(forge(s, (raw) => (raw['schemaVersion'] = 22), 22), content)).toMatchObject({ ok: false, code: 'corrupt' });
   });
 
   it('a face this build no longer lists falls back to the default face; the name stays', () => {
     const s = createNewGame(content);
-    const d = decodeSave(forge(s, (raw) => (raw['pilot'] = { name: 'Juno Achebe', portrait: 'portrait.pilot.40' })), content);
+    const d = decodeSave(forge(s, (raw) => (raw['pilot'] = { name: 'Juno Achebe', portrait: 'portrait.pilot.40', title: null, decal: null })), content);
     if (!d.ok) throw new Error(d.detail);
-    expect(d.value.state.pilot).toEqual({ name: 'Juno Achebe', portrait: 'portrait.pilot.01' });
+    expect(d.value.state.pilot).toEqual({ name: 'Juno Achebe', portrait: 'portrait.pilot.01', title: null, decal: null });
   });
 });

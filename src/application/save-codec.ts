@@ -4,7 +4,7 @@ import { burnTicks, storageCapacity, storageUsed } from '../domain/colony.ts';
 import { routeBlocker } from '../domain/trade-dock.ts';
 import { SIM_HZ } from '../domain/clock.ts';
 import { settleDocking } from '../domain/commands.ts';
-import { cargoUsed, fail, HOSTILE_AT_REST, MAX_CREDITS, NO_FAUNA, NO_INDUSTRY, NO_PILOT_FIRE, ok, type AsteroidState, type GameState, type Result } from '../domain/state.ts';
+import { cargoUsed, fail, freshLegacy, HOSTILE_AT_REST, MAX_CREDITS, NO_ELECTIVES, NO_FAUNA, NO_INDUSTRY, NO_PILOT_FIRE, ok, STANDARD_LIVERY, type AsteroidState, type GameState, type Result } from '../domain/state.ts';
 import { evaluateFit } from '../domain/stats.ts';
 import { extraSpotPrice, keptSpots, listSpotFees, shipHull, slotTakes, sortedSpots } from '../domain/extra-spots.ts';
 import { keptFireModes, NO_FIRE_MODES, type FireModes } from '../domain/fire-modes.ts';
@@ -23,6 +23,7 @@ import { knocksLoose, MAX_DRIFT, MAX_DRIFT_SPEED } from '../domain/rocks.ts';
 import { MAX_SHOTS } from '../domain/shots.ts';
 import { generateSectorRocks, liftedRocks } from '../domain/new-game.ts';
 import { defaultPilot, isPilotName } from '../domain/pilot.ts';
+import { withKnownCosmetics } from '../domain/cosmetics.ts';
 import { falserockGroup, falserockPlan, MOON_ROCK } from '../domain/falserocks.ts';
 import { HOSTILE_LOG_MAX } from '../domain/hostile-log.ts';
 import { outcomeFlag } from '../domain/encounters.ts';
@@ -121,11 +122,17 @@ import { fitsJaws } from '../domain/cradle.ts';
  * 38 = the allied wing (M8-ENGINE, src/domain/expeditions.ts): `alliedWing`, the wing flying with you (its content id,
  *      the ships afloat in the escort ship model, ships lost, the tick it joined) or null. Required in 38. The v37 to
  *      v38 migration is the only filler: no wing (none existed before 38).
+ * 39 = the endgame record (M8-ENDGAME E1a, docs/design/endgame-side-quests-2026-12.md §8.3): `legacy` (turnover, the
+ *      throughput minute and streak, and each hull ever owned with how it came: src/domain/mastery.ts), `electives`
+ *      (the run in progress, or null, and the record per elective: E1b fills it), the pilot's `title` and `decal`
+ *      (or null), `livery` on the flown ship and on each parked ship, `profit` on each fleet job, and yard jobs of
+ *      kind `module`. The v38 to v39 migration fills: turnover 0, the throughput minute starting now with no streak,
+ *      every hull held now as `before-v39`, no elective run or record, no title or decal, the standard livery, profit 0.
  * A new state field bumps the schema, with a migration and a fixture (.claude/rules/domain.md); no more fields inside a
  * version without a bump.
  * Every shipped version keeps a migration and a fixture in tests/fixtures.
  */
-export const SAVE_SCHEMA_VERSION = 38;
+export const SAVE_SCHEMA_VERSION = 39;
 
 /** On-disk wrapper (masterplan §05.3). The checksum catches corruption, not tampering. */
 export interface SnapshotEnvelope {
@@ -713,7 +720,51 @@ const alliedWingSchema = z
   .strictObject({ wing: z.string().min(1).max(120), ships: z.array(escortShipSchema).min(1).max(4), lost: z.number().int().min(0).max(3), joinedTick: q })
   .refine((w) => w.ships.length + w.lost <= 4, 'a wing has at most four ships')
   .refine((w) => w.ships.every((sh) => sh.id.startsWith(`${w.wing}.ship-`)) && new Set(w.ships.map((sh) => sh.id)).size === w.ships.length, 'wing ships are its own, each once');
-const stateSchema = z.strictObject({ ...stateV37Shape, schemaVersion: z.literal(38), alliedWing: alliedWingSchema.nullable() });
+const stateV38Shape = { ...stateV37Shape, schemaVersion: z.literal(38), alliedWing: alliedWingSchema.nullable() };
+const stateV38Schema = z.strictObject(stateV38Shape);
+/**
+ * Schema 39 (M8-ENDGAME E1a): the legacy record, electives, the pilot's title and decal, liveries, fleet job profit and
+ * module yard jobs. Content checks (a livery, title or decal this build knows; module plans; hulls in the record) are
+ * in `decodeSave`, with unknown looks put back to the standard paint or none (src/domain/cosmetics.ts).
+ */
+const cosmeticId = (prefix: string) => z.string().regex(new RegExp(`^${prefix}\\.[a-z0-9]+([.-][a-z0-9]+)*$`));
+const hullSourceSchema = z.enum(['start', 'bought', 'built', 'restored', 'contracted', 'captured', 'recovered', 'granted', 'given', 'before-v39']);
+const legacySchema = z.strictObject({
+  turnover: q,
+  throughput: z.strictObject({ minuteStartTick: q, units: q, streak: q }),
+  hulls: z.record(z.string().min(1).max(120), hullSourceSchema).refine((h) => Object.keys(h).length <= 256, 'at most 256 hulls in the record'),
+});
+const electiveConditionSchema = z.enum(['max-threat', 'fixed-loadout', 'escort-only', 'pacifist', 'low-cost']);
+const electiveRunSchema = z
+  .strictObject({
+    id: z.string().regex(/^elective\.[a-z0-9]+([.-][a-z0-9]+)*$/),
+    tier: z.number().int().min(1).max(5),
+    option: z.string().min(1).max(120).nullable(),
+    conditions: z.array(electiveConditionSchema).max(5),
+    broken: z.array(electiveConditionSchema).max(5),
+    progress: missionProgress,
+    startedTick: q,
+    spent: q,
+  })
+  .refine((r) => new Set(r.conditions).size === r.conditions.length && r.broken.every((c) => r.conditions.includes(c)) && new Set(r.broken).size === r.broken.length, 'conditions once each; only chosen ones can break');
+const electiveRecordSchema = z
+  .strictObject({ runs: q, wins: q, bestTier: z.number().int().min(0).max(5), firstClears: z.array(z.number().int().min(1).max(5)).max(5) })
+  .refine((r) => r.wins <= r.runs && new Set(r.firstClears).size === r.firstClears.length && r.firstClears.every((t) => t <= r.bestTier) && (r.wins > 0) === (r.bestTier > 0), 'a record adds up');
+const electivesSchema = z.strictObject({ active: electiveRunSchema.nullable(), record: z.record(z.string().regex(/^elective\.[a-z0-9]+([.-][a-z0-9]+)*$/), electiveRecordSchema).refine((r) => Object.keys(r).length <= 64, 'at most 64 electives') });
+const yardJobV39Schema = z.strictObject({ ...yardJobSchema.shape, kind: z.enum(['build', 'restore', 'module']) });
+const buildingV39Schema = z.strictObject({ ...buildingV18Schema.shape, yard: z.strictObject({ jobs: z.array(yardJobV39Schema).max(6) }).nullable() });
+const colonyV39Schema = z.strictObject({ ...colonyV18Schema.shape, buildings: z.array(buildingV39Schema).max(64) });
+const profitSchema = z.number().int().min(-MAX_CREDITS).max(MAX_CREDITS);
+const stateSchema = z.strictObject({
+  ...stateV38Shape,
+  schemaVersion: z.literal(39),
+  livery: cosmeticId('livery'),
+  pilot: z.strictObject({ ...stateV38Shape.pilot.shape, title: cosmeticId('title').nullable(), decal: cosmeticId('decal').nullable() }),
+  hangar: z.array(z.strictObject({ ...stateV32Shape.hangar.element.shape, livery: cosmeticId('livery'), job: z.strictObject({ ...fleetJob.shape, order: fleetOrderV16, profit: profitSchema }).nullable() })).max(16),
+  colonies: z.array(colonyV39Schema).max(MAX_CLAIM_SLOTS),
+  legacy: legacySchema,
+  electives: electivesSchema,
+});
 
 /**
  * Deterministic migrations, oldest first. Each takes a validated older payload
@@ -836,7 +887,7 @@ function migrateV13toV14(v13: z.infer<typeof stateV13Schema>, content: Content):
   // The lesson rules read today's state shape: the one colony is shown to them as a one-element list.
   const colonies = v13.colony === null ? [] : [{ ...v13.colony, id: 'colony.1', buildings: v13.colony.buildings.map((b) => ({ ...b, route: null, yard: null })) }];
   // (The chapter 5 lessons read expeditions and the industry state, which v13 saves never had.)
-  const lessons = lessonsAlreadyLearned(content, { ...(v13 as unknown as GameState), schemaVersion: 38, openedSpots: [], spotFees: {}, hostileLog: [], colonies, tutorial, expeditions: [], alliedWing: null, industry: NO_INDUSTRY, fauna: NO_FAUNA, vaults: [], messageLog: [], edgeRecall: null, pilot: defaultPilot(content.pilot) });
+  const lessons = lessonsAlreadyLearned(content, { ...(v13 as unknown as GameState), schemaVersion: 39, openedSpots: [], spotFees: {}, hostileLog: [], colonies, tutorial, expeditions: [], alliedWing: null, industry: NO_INDUSTRY, fauna: NO_FAUNA, vaults: [], messageLog: [], edgeRecall: null, pilot: defaultPilot(content.pilot), livery: STANDARD_LIVERY, legacy: freshLegacy(0, {}), electives: NO_ELECTIVES });
   return { ...v13, schemaVersion: 14, tutorial: { ...tutorial, lessons } };
 }
 
@@ -1147,9 +1198,26 @@ function migrateV36toV37(v36: z.infer<typeof stateV36Schema>): z.infer<typeof st
   return { ...v36, schemaVersion: 37, systems: { ...v36.systems, shots: [], nextShot: 1 } };
 }
 
-function migrateV37toV38(v37: z.infer<typeof stateV37Schema>): z.infer<typeof stateSchema> {
+function migrateV37toV38(v37: z.infer<typeof stateV37Schema>): z.infer<typeof stateV38Schema> {
   // v38 (M8-ENGINE): the allied wing. No build before 38 had one: nobody flies with you. The only filler.
   return { ...v37, schemaVersion: 38, alliedWing: null };
+}
+
+function migrateV38toV39(v38: z.infer<typeof stateV38Schema>): z.infer<typeof stateSchema> {
+  // v39 (M8-ENDGAME E1a): the legacy record starts now (no turnover counted, a fresh throughput minute, every hull
+  // held now as `before-v39`); no elective was ever run; no title or decal; every ship in its standard paint; every
+  // fleet job's profit counted from now. Yard jobs are unchanged (kind `module` is new).
+  const hulls: Record<string, 'before-v39'> = {};
+  for (const h of [v38.hullId, ...v38.hangar.map((sh) => sh.hullId)]) hulls[h] = 'before-v39';
+  return {
+    ...v38,
+    schemaVersion: 39,
+    livery: 'livery.standard',
+    pilot: { ...v38.pilot, title: null, decal: null },
+    hangar: v38.hangar.map((sh) => ({ ...sh, livery: 'livery.standard', job: sh.job === null ? null : { ...sh.job, profit: 0 } })),
+    legacy: { turnover: 0, throughput: { minuteStartTick: v38.tick, units: 0, streak: 0 }, hulls },
+    electives: { active: null, record: {} },
+  };
 }
 
 /**
@@ -1235,7 +1303,7 @@ function expandRocks(content: Content, saved: z.infer<typeof stateSchema>): Resu
   });
 }
 
-const SCHEMAS = { 1: stateV1Schema, 2: stateV2Schema, 3: stateV3Schema, 4: stateV4Schema, 5: stateV5Schema, 6: stateV6Schema, 7: stateV7Schema, 8: stateV8Schema, 9: stateV9Schema, 10: stateV10Schema, 11: stateV11Schema, 12: stateV12Schema, 13: stateV13Schema, 14: stateV14Schema, 15: stateV15Schema, 16: stateV16Schema, 17: stateV17Schema, 18: stateV18Schema, 19: stateV19Schema, 20: stateV20Schema, 21: stateV21Schema, 22: stateV22Schema, 23: stateV23Schema, 24: stateV24Schema, 25: stateV25Schema, 26: stateV26Schema, 27: stateV27Schema, 28: stateV28Schema, 29: stateV29Schema, 30: stateV30Schema, 31: stateV31Schema, 32: stateV32Schema, 33: stateV33Schema, 34: stateV34Schema, 35: stateV35Schema, 36: stateV36Schema, 37: stateV37Schema, 38: stateSchema } as const;
+const SCHEMAS = { 1: stateV1Schema, 2: stateV2Schema, 3: stateV3Schema, 4: stateV4Schema, 5: stateV5Schema, 6: stateV6Schema, 7: stateV7Schema, 8: stateV8Schema, 9: stateV9Schema, 10: stateV10Schema, 11: stateV11Schema, 12: stateV12Schema, 13: stateV13Schema, 14: stateV14Schema, 15: stateV15Schema, 16: stateV16Schema, 17: stateV17Schema, 18: stateV18Schema, 19: stateV19Schema, 20: stateV20Schema, 21: stateV21Schema, 22: stateV22Schema, 23: stateV23Schema, 24: stateV24Schema, 25: stateV25Schema, 26: stateV26Schema, 27: stateV27Schema, 28: stateV28Schema, 29: stateV29Schema, 30: stateV30Schema, 31: stateV31Schema, 32: stateV32Schema, 33: stateV33Schema, 34: stateV34Schema, 35: stateV35Schema, 36: stateV36Schema, 37: stateV37Schema, 38: stateV38Schema, 39: stateSchema } as const;
 
 /** One migration step from version `from` to `from + 1`. The input has been validated against its own version's schema. */
 function migrateStep(from: number, s: unknown, savedAtUtcMs: number, content: Content): unknown {
@@ -1277,6 +1345,7 @@ function migrateStep(from: number, s: unknown, savedAtUtcMs: number, content: Co
     case 35: return migrateV35toV36(s as z.infer<typeof stateV35Schema>);
     case 36: return migrateV36toV37(s as z.infer<typeof stateV36Schema>);
     case 37: return migrateV37toV38(s as z.infer<typeof stateV37Schema>);
+    case 38: return migrateV38toV39(s as z.infer<typeof stateV38Schema>);
     default: throw new Error(`no migration from save schema ${from}`);
   }
 }
@@ -1424,7 +1493,8 @@ export function decodeSave(text: string, content: Content): Result<DecodedSave> 
   }
   for (let v = version; v < SAVE_SCHEMA_VERSION; v++) migrated = migrateStep(v, migrated, envelope.data.savedAtUtcMs, content);
   // No save holds a docking sequence (M7-STATION-PILOT: settled on save).
-  const state = withKeptSlots(content, withNewContent(content, { ...(migrated as GameState), docking: null }));
+  // A livery, title or decal this build does not know is put back to the standard paint or none (schema 39).
+  const state = withKnownCosmetics(content, withKeptSlots(content, withNewContent(content, { ...(migrated as GameState), docking: null })));
 
   const sector = content.sectors.get(state.sectorId);
   const hull = content.hulls.get(state.hullId);
@@ -1438,6 +1508,12 @@ export function decodeSave(text: string, content: Content): Result<DecodedSave> 
     if (!knocksLoose(a) || Math.hypot(a.x - a.loose.hx, a.y - a.loose.hy) > MAX_DRIFT + 1 || Math.hypot(a.loose.vx, a.loose.vy) > MAX_DRIFT_SPEED + 1) return fail('invalid', 'a loose rock is out of bounds');
   }
   if (state.edgeRecall !== null && state.edgeRecall > state.tick) return fail('invalid', 'the autopilot took the helm in the future');
+  // The endgame record (schema 39): a throughput minute that has started, a hull record of hulls this build knows,
+  // profit only on trade routes, and an elective run started no later than now.
+  if (state.legacy.throughput.minuteStartTick > state.tick) return fail('invalid', 'the throughput minute starts in the future');
+  for (const h of Object.keys(state.legacy.hulls)) if (!content.hulls.has(h)) return fail('unknown-content', `the hull record names unknown ${h}`);
+  if (state.hangar.some((sh) => sh.job !== null && sh.job.order.kind !== 'trade' && sh.job.profit !== 0)) return fail('invalid', 'profit on a job that is not a trade route');
+  if (state.electives.active !== null && state.electives.active.startedTick > state.tick) return fail('invalid', 'an elective run started in the future');
   // The cradle (schema 35): a known ore and sector, held by a hull whose jaws take its size, caught no later than now.
   const held = state.systems.cradle;
   if (held !== null) {
@@ -1708,6 +1784,14 @@ function checkExpeditionsAndYards(content: Content, state: GameState): string | 
       for (const j of b.yard.jobs) {
         if (jobIds.has(j.id) || Number(j.id.slice('yard-job.'.length)) >= state.industry.nextJob) return 'shipyard job ids are inconsistent';
         jobIds.add(j.id);
+        if (j.kind === 'module') {
+          // A module job (schema 39): a module plan this build knows, making its module; no ship.
+          const plan = j.plan === null ? undefined : content.shipyard.modules.get(j.plan);
+          if (!plan || plan.module !== j.hull || j.ship !== null || j.voucher !== null) return 'a module job names the wrong plan';
+          for (const r of Object.keys(j.reserved)) if (!content.resources.has(r)) return `unknown resource ${r}`;
+          if (j.progress > jobTicks(content, j)) return 'a shipyard job is past done';
+          continue;
+        }
         const hull = content.hulls.get(j.hull);
         if (!hull || content.shipyard.classes[hull.class] === undefined) return `unknown hull ${j.hull} in a shipyard`;
         if (j.kind === 'build' && (j.plan === null || content.shipyard.plans.get(j.plan)?.hull !== j.hull || j.ship !== null)) return 'a build job names the wrong plan';

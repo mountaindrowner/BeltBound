@@ -17,7 +17,7 @@ import type { BuildingState, ColonyState, GameEvent, GameState, StoredShip } fro
 const content = bundledContent();
 
 const building = (id: string, def: string, socket: number): BuildingState => ({ id, def, socket, recipe: null, reserved: null, progress: 0, route: null, yard: null });
-const stored = (id: string, hullId: string, name: string): StoredShip => ({ id, hullId, name, fit: {}, fitVersion: 0, openedSpots: [], spotFees: {}, fireModes: {}, hull: 100_000, station: 'station.anchor.dock-nine', job: null });
+const stored = (id: string, hullId: string, name: string): StoredShip => ({ id, hullId, name, fit: {}, fitVersion: 0, openedSpots: [], spotFees: {}, fireModes: {}, livery: 'livery.standard', hull: 100_000, station: 'station.anchor.dock-nine', job: null });
 
 /** A late save: 8.3 done, three claims (two built on), three ships parked (one a capital), some places charted and the open ending. */
 function lateState(): GameState {

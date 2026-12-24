@@ -13,8 +13,9 @@ import { arcsSpan, intersectArcs } from '../domain/arc-set.ts';
 import { pageCount } from '../application/text-layout.ts';
 import { berthProblems } from '../domain/docking.ts';
 import { insideNet } from '../domain/edge.ts';
+import { stageSectors } from '../domain/missions.ts';
 import { ASTEROID_KINDS } from '../domain/sector.ts';
-import { COACH_TARGETS, LESSON_CONDITIONS, MAX_CLAIM_SLOTS, type BandDef, type ExpeditionDef, type WingDef, type HullBillDef, type HullClass, type HullPlanDef, type ShipyardDef, type CombatRulesDef, type TypeTable, type BuildingDef, type Content, type Effect, type LessonDef, type MissionDef, type PortraitDef, type SupplyDef, type ContractTemplateDef, type FactionDef, type FleetDef, type FluencyRank, type LanguageDef, type UtteranceDef, type DroneDef, type EnemyDef, type ConvoyDef, type DefenceDef, type RunDef, type ScenariosDef, type SystemDef, type DialogueDef, type HullDef, type ModuleDef, type RecipeDef, type ResourceDef, type SectorDef, type SpeciesDef, type StationDef, type TutorialStepDef, type WeaponDef } from '../domain/content-types.ts';
+import { COACH_TARGETS, LESSON_CONDITIONS, MAX_CLAIM_SLOTS, type BandDef, type CosmeticsDef, type FaunaDef, type MasteryDef, type MasteryParamsDef, type ModulePlanDef, type SpecialistDef, type ExpeditionDef, type WingDef, type HullBillDef, type HullClass, type HullPlanDef, type ShipyardDef, type CombatRulesDef, type TypeTable, type BuildingDef, type Content, type Effect, type LessonDef, type MissionDef, type PortraitDef, type SupplyDef, type ContractTemplateDef, type FactionDef, type FleetDef, type FluencyRank, type LanguageDef, type UtteranceDef, type DroneDef, type EnemyDef, type ConvoyDef, type DefenceDef, type RunDef, type ScenariosDef, type SystemDef, type DialogueDef, type HullDef, type ModuleDef, type RecipeDef, type ResourceDef, type SectorDef, type SpeciesDef, type StationDef, type TutorialStepDef, type WeaponDef } from '../domain/content-types.ts';
 
 /**
  * Parse and cross-check raw content JSON. Used at boot, by tests and by
@@ -103,6 +104,8 @@ const moduleSchema = z.strictObject({
     pointDefence: z.strictObject({ range: z.number().int().min(20).max(400), everyTicks: z.number().int().min(3).max(120) }).optional(),
     cooling: z.number().int().min(1).max(60).optional(),
     phase: z.strictObject({ seconds: z.number().int().min(1).max(10), cooldownSeconds: z.number().int().min(5).max(120), heat: z.number().int().min(0).max(60) }).optional(),
+    // M8-ENDGAME E1a: adds to the hull's power budget (the legacy core).
+    powerBonus: z.number().int().min(1).max(40).optional(),
   }),
   description: z.string().min(1),
 });
@@ -214,6 +217,9 @@ const sectorSchema = z.strictObject({
         rescue: z.strictObject({ item: id('resource'), station: id('station') }).nullable().default(null),
         // M7-ALIEN-01: an alien field round the landmark (src/domain/alien-field.ts); the Quor chord field only so far.
         alienField: z.strictObject({ people: z.literal('quor'), beatSeconds: z.number().min(1).max(20), phase: z.number().min(0).max(1), reach: z.number().int().min(60).max(1200) }).nullable().default(null),
+        // M8-ENDGAME E1a: shown only once `showWith` is set, hidden once `hideWith` is set (src/domain/world.ts `landmarkShown`).
+        showWith: flagKey.nullable().default(null),
+        hideWith: flagKey.nullable().default(null),
       }),
     )
     .default([]),
@@ -487,7 +493,8 @@ const effectSchema = z.discriminatedUnion('type', [
   z.strictObject({ type: z.literal('giveDrone'), drone: id('drone'), site: id('site').nullable().default(null) }),
   z.strictObject({ type: z.literal('claimSlots'), slots: z.number().int().min(1).max(MAX_CLAIM_SLOTS) }),
   z.strictObject({ type: z.literal('giveCargo'), resource: id('resource'), units }),
-  z.strictObject({ type: z.literal('giveHull'), hull: id('hull'), station: id('station'), price: z.number().int().min(0).max(1_000_000) }),
+  // `conditionPermille` (M8-ENDGAME E1a): the share of its hull it arrives with (a damaged gift for a restore).
+  z.strictObject({ type: z.literal('giveHull'), hull: id('hull'), station: id('station'), price: z.number().int().min(0).max(1_000_000), conditionPermille: z.number().int().min(100).max(1000).default(1000) }),
   z.strictObject({ type: z.literal('grantHull'), hull: id('hull'), station: id('station') }),
   z.strictObject({ type: z.literal('pay'), amount: z.number().int().min(1).max(1_000_000) }),
   z.strictObject({ type: z.literal('encounter'), id: id('encounter'), enemy: id('enemy'), sector: id('sector'), x: z.number(), y: z.number(), radius: z.number().int().min(150).max(2000), hullPermille: z.number().int().min(100).max(1000).default(1000) }),
@@ -566,7 +573,8 @@ const missionSchema = z.strictObject({
   requires: z.strictObject({ missions: z.array(id('mission')).default([]), flags: z.array(flagKey).default([]) }),
   minutes: z.tuple([z.number().int().min(1), z.number().int().min(1)]).refine(([a, b]) => a <= b, 'minutes must be [min, max]'),
   startEffects: z.array(effectSchema).default([]),
-  stages: z.array(z.strictObject({ id: z.string().regex(/^[a-z0-9-]+$/), text: z.string().min(1).max(120), objectives: z.array(objectiveSchema).min(1).max(8), routes: z.array(routeSchema).max(4).default([]), effects: z.array(effectSchema).default([]) })).min(1).max(12),
+  // `lead` and `forbid` (M8-ENDGAME E1a): a side job's offer stage, and a pacifist stage (rules in missionRuleProblems).
+  stages: z.array(z.strictObject({ id: z.string().regex(/^[a-z0-9-]+$/), text: z.string().min(1).max(120), objectives: z.array(objectiveSchema).min(1).max(8), routes: z.array(routeSchema).max(4).default([]), effects: z.array(effectSchema).default([]), lead: z.boolean().default(false), forbid: z.literal('kills').nullable().default(null) })).min(1).max(12),
   rewards: z.array(effectSchema),
   rewardText: z.string().min(1).max(160),
 });
@@ -727,6 +735,12 @@ export interface RawContent {
   readonly sigils?: unknown;
   /** content/ambience.json: overheard talk, notices, radio and signature sounds by place (M7-WORLD-02; absent = none). */
   readonly ambience?: unknown;
+  /** content/mastery.json: the five mastery goals (M8-ENDGAME E1a; absent = none). */
+  readonly mastery?: unknown;
+  /** content/specialists.json: passive discounts unlocked by flags (M8-ENDGAME E1a; absent = none). */
+  readonly specialists?: unknown;
+  /** content/cosmetics.json: liveries, titles, decals and monuments (M8-ENDGAME E1a; absent = none). */
+  readonly cosmetics?: unknown;
 }
 
 /** People, creatures and growths (masterplan v1.1 §3 and §10): `sentient` is the flag; `form` must agree with it. */
@@ -737,7 +751,8 @@ const speciesSchema = z.strictObject({
 
 const range = z.tuple([z.number().int().min(1), z.number().int().min(1)]).refine(([a, b]) => a <= b, 'range must be [min, max]');
 /** `requires` (M8-ENGINE): the template is offered only while this flag is set. */
-const contractBase = { id: id('contract'), name: z.string().min(1).max(40), brief: z.string().min(1).max(240), reputation: z.number().int().min(0).max(25), requires: flagKey.nullable().default(null) };
+/** `volume` (M8-ENDGAME E1a): `high` marks a bulk job (the Commerce goal's `bulk` part). */
+const contractBase = { id: id('contract'), name: z.string().min(1).max(40), brief: z.string().min(1).max(240), reputation: z.number().int().min(0).max(25), requires: flagKey.nullable().default(null), volume: z.enum(['normal', 'high']).default('normal') };
 const contractSchema = z.discriminatedUnion('kind', [
   z.strictObject({ ...contractBase, kind: z.literal('deliver'), resources: z.array(id('resource')).min(1), units: range, payPermille: range }),
   z.strictObject({ ...contractBase, kind: z.literal('bounty'), count: range, payPerTarget: range, targets: z.array(id('faction')).max(6).default([]) }),
@@ -1526,8 +1541,14 @@ export function loadContent(raw: RawContent): Content {
   for (const [k, h] of hulls) hulls.set(k, withSockets(h, sigils, errors));
   // Allied wings (M8-ENGINE): the mission a wing ends with must exist.
   for (const w of wings.values()) if (w.mission !== null && !missions.has(w.mission)) errors.push(`${w.id}: leaves with unknown ${w.mission}`);
+  // M8-ENDGAME E1a: lead and pacifist stages, landmark visibility flags, module plans, mastery, specialists, cosmetics.
+  errors.push(...missionRuleProblems(missions, sectors));
+  errors.push(...modulePlanProblems(shipyard, modules, resources));
+  const mastery = loadMastery(raw.mastery, sectors, fauna, errors);
+  const specialists = loadSpecialists(raw.specialists, errors);
+  const cosmetics = loadCosmetics(raw.cosmetics, errors);
   if (errors.length > 0) throw new Error(`content validation failed:\n  ${errors.join('\n  ')}`);
-  return { resources, modules, hulls, sectors, dialogues, buildings, recipes, drones, enemies, contractTemplates, factions, fleet, languages, utterances, fluency, systems, systemLinks: systemsRaw.links, tutorialSteps, lessons, missions, supplies, newGame, portraits, scenarios, combat, bands, expeditions, wings, shipyard, species, fauna, vaults, monitors, pilot, randomEncounters, illustrations, sigils, ambience };
+  return { resources, modules, hulls, sectors, dialogues, buildings, recipes, drones, enemies, contractTemplates, factions, fleet, languages, utterances, fluency, systems, systemLinks: systemsRaw.links, tutorialSteps, lessons, missions, supplies, newGame, portraits, scenarios, combat, bands, expeditions, wings, shipyard, species, fauna, vaults, monitors, pilot, randomEncounters, illustrations, sigils, ambience, mastery, specialists, cosmetics };
 }
 
 const shipyardSchema = z.strictObject({
@@ -1540,6 +1561,11 @@ const shipyardSchema = z.strictObject({
   }),
   plans: z.array(z.strictObject({ id: id('plan'), hull: id('hull'), extra: z.record(id('resource'), z.number().int().min(1).max(200)).default({}), requires: lock })),
   restoration: z.strictObject({ belowPermille: z.number().int().min(100).max(1000), commonPermille: z.number().int().min(100).max(1000), rarePermille: z.number().int().min(100).max(1000), secondsPermille: z.number().int().min(100).max(1000), rare: z.array(id('hull')).default([]) }),
+  // Module plans (M8-ENDGAME E1a): a claim's shipyard makes one module from storage, credits and active seconds.
+  modules: z
+    .array(z.strictObject({ id: id('plan'), module: id('module'), materials: z.record(id('resource'), z.number().int().min(1).max(1000)), credits: quantity, seconds: z.number().int().min(10).max(3600), requires: lock }))
+    .max(32)
+    .default([]),
   extraSpots: z
     .strictObject({
       note: z.string().optional(),
@@ -1555,8 +1581,10 @@ const shipyardSchema = z.strictObject({
 
 /** content/shipyard.json: class bills and plans (masterplan §8 manufacturing). Absent = no plans at all. */
 function loadShipyard(raw: unknown, hulls: ReadonlyMap<string, HullDef>, resources: ReadonlyMap<string, ResourceDef>, modules: ReadonlyMap<string, ModuleDef>, errors: string[]): ShipyardDef {
-  if (raw === undefined) return { classes: {}, plans: new Map(), restoration: { belowPermille: 600, commonPermille: 400, rarePermille: 600, secondsPermille: 500, rare: [] }, extraSpots: null };
+  if (raw === undefined) return { classes: {}, plans: new Map(), restoration: { belowPermille: 600, commonPermille: 400, rarePermille: 600, secondsPermille: 500, rare: [] }, extraSpots: null, modules: new Map() };
   const parsed = shipyardSchema.parse(raw);
+  const modulePlans = index<ModulePlanDef>('plan', parsed.modules, errors);
+  for (const p of parsed.plans) if (modulePlans.has(p.id)) errors.push(`${p.id}: a hull plan and a module plan share the id`);
   const classes = parsed.classes as Partial<Record<HullClass, HullBillDef>>;
   const plans = index<HullPlanDef>('plan', parsed.plans, errors);
   const value = (bag: Readonly<Record<string, number>>): number => Object.entries(bag).reduce((n, [r, k]) => n + k * (resources.get(r)?.referencePrice ?? 0), 0);
@@ -1599,7 +1627,7 @@ function loadShipyard(raw: unknown, hulls: ReadonlyMap<string, HullDef>, resourc
     }
     extraSpots = x;
   }
-  return { classes, plans, restoration: parsed.restoration, extraSpots };
+  return { classes, plans, restoration: parsed.restoration, extraSpots, modules: modulePlans };
 }
 
 const manifestBase = { id: z.string().regex(/^[a-z0-9-]+$/), text: z.string().min(1).max(80), required: z.boolean() };
@@ -1882,4 +1910,138 @@ export function sanctumProblems(st: StationDef, speciesKnown: (id: string) => bo
   if (Object.keys(st.market).length > 0 || st.hangar.length > 0 || st.contracts !== null || st.repairPricePerHull !== 0 || st.language !== null || st.hail !== null || st.phrasebook !== null || st.restricted !== null || st.brokerPercent !== 0) out.push(`${st.id}: a sanctum has no market, hangar, ship broker, jobs, repairs, language or restricted list`);
   for (const m of st.moduleShop) if (slotTypeOf(m) !== 'sigil') out.push(`${st.id}: a sanctum sells only sigils (not ${m})`);
   return out;
+}
+
+// ---------- M8-ENDGAME E1a (docs/design/endgame-side-quests-2026-12.md §8.2, §9 "Code contracts") ----------
+
+/**
+ * Lead stages (§8.2): only stage 0 of a `primary: false` mission, with exactly one objective, a `flag` at a contact, and
+ * no routes. Pacifist stages (`forbid: 'kills'`): the stage must name its sectors (a `reach`, or a `flag` at a contact)
+ * and cannot also be a lead. Landmark visibility: `showWith` and `hideWith` differ.
+ */
+function missionRuleProblems(missions: ReadonlyMap<string, MissionDef>, sectors: ReadonlyMap<string, SectorDef>): string[] {
+  const out: string[] = [];
+  for (const m of missions.values()) {
+    m.stages.forEach((st, i) => {
+      const where = `${m.id}/${st.id}`;
+      if (st.lead) {
+        if (i !== 0) out.push(`${where}: only stage 0 can be a lead stage`);
+        if (m.primary) out.push(`${where}: a lead stage belongs to a side job (primary: false)`);
+        const only = st.objectives[0];
+        if (st.objectives.length !== 1 || only?.kind !== 'flag' || only.at === null) out.push(`${where}: a lead stage has exactly one flag objective at a contact`);
+        if (st.routes.length > 0) out.push(`${where}: a lead stage has no routes`);
+        if (st.forbid !== null) out.push(`${where}: a lead stage cannot be a pacifist stage`);
+      }
+      if (st.forbid === 'kills' && stageSectors(st, sectors).length === 0) out.push(`${where}: a pacifist stage names its sectors (a reach objective, or a flag at a contact)`);
+    });
+  }
+  for (const sec of sectors.values()) for (const l of sec.landmarks) if (l.showWith !== null && l.showWith === l.hideWith) out.push(`${l.id}: showWith and hideWith are the same flag`);
+  return out;
+}
+
+/** Module plans (§8.1): a real module and real materials, a positive bill. */
+function modulePlanProblems(shipyard: ShipyardDef, modules: ReadonlyMap<string, ModuleDef>, resources: ReadonlyMap<string, ResourceDef>): string[] {
+  const out: string[] = [];
+  const made = new Set<string>();
+  for (const p of shipyard.modules.values()) {
+    if (!modules.has(p.module)) out.push(`${p.id}: makes unknown ${p.module}`);
+    if (made.has(p.module)) out.push(`${p.id}: ${p.module} has two module plans`);
+    made.add(p.module);
+    if (Object.keys(p.materials).length === 0) out.push(`${p.id}: a module plan needs materials`);
+    for (const r of Object.keys(p.materials)) if (!resources.has(r)) out.push(`${p.id}: uses unknown ${r}`);
+  }
+  return out;
+}
+
+const MASTERY_KINDS = ['throughput', 'capitalBuilt', 'supplyChain', 'hullsKnown', 'hullsOwned', 'tierWin', 'capitalRecovered', 'electiveWon', 'sectorsSurveyed', 'landmarksScanned', 'catalogue', 'highVolumeContract', 'profitableRoutes', 'turnover'] as const;
+/** The draft numbers of §4.4: what a part's kind reads when the file leaves it out. */
+export const MASTERY_DEFAULTS: MasteryParamsDef = { units: 100, minutes: 5, hullClass: 'C', systems: 3, permille: 500, tier: 5, tag: 'battle', elective: null, count: 3, credits: 1_000_000 };
+const masteryParams = z
+  .strictObject({
+    units: z.number().int().min(1).max(10_000).optional(),
+    minutes: z.number().int().min(1).max(60).optional(),
+    hullClass: z.enum(['S', 'M', 'H', 'C']).optional(),
+    systems: z.number().int().min(1).max(8).optional(),
+    permille: z.number().int().min(1).max(1000).optional(),
+    tier: z.number().int().min(1).max(5).optional(),
+    tag: z.enum(['battle', 'haul', 'defence', 'escort', 'run', 'rescue', 'pacifist-ok']).optional(),
+    elective: id('elective').optional(),
+    count: z.number().int().min(1).max(16).optional(),
+    credits: z.number().int().min(1).max(1_000_000_000).optional(),
+  })
+  .default({});
+const masterySchema = z.strictObject({
+  note: z.string().optional(),
+  goals: z.array(z.strictObject({ id: id('mastery'), name: z.string().min(1).max(30), parts: z.array(z.strictObject({ id: z.string().regex(/^[a-z0-9-]+$/), kind: z.enum(MASTERY_KINDS), params: masteryParams })).length(3) })).max(5),
+  relicSites: z.array(id('landmark')).max(6).default([]),
+  specimens: z.array(id('codex')).max(6).default([]),
+});
+
+/** A part's params with the draft numbers filled in where the file leaves them out. */
+function withDefaults(given: Partial<Record<keyof MasteryParamsDef, unknown>>): MasteryParamsDef {
+  const kept = Object.fromEntries(Object.entries(given).filter(([, v]) => v !== undefined));
+  return { ...MASTERY_DEFAULTS, ...kept } as MasteryParamsDef;
+}
+
+/** content/mastery.json (§4.4): at most five goals of three parts each; every landmark and specimen it names exists. Absent = none. */
+function loadMastery(raw: unknown, sectors: ReadonlyMap<string, SectorDef>, fauna: FaunaDef, errors: string[]): MasteryDef {
+  if (raw === undefined) return { goals: [], relicSites: [], specimens: [] };
+  const parsed = masterySchema.parse(raw);
+  const goals = parsed.goals.map((g) => ({ id: g.id, name: g.name, parts: g.parts.map((p) => ({ id: p.id, kind: p.kind, params: withDefaults(p.params) })) }));
+  index('mastery goal', goals, errors);
+  for (const g of goals) {
+    if (new Set(g.parts.map((p) => p.id)).size !== g.parts.length) errors.push(`${g.id}: two parts share an id`);
+    for (const p of g.parts) if (p.kind === 'electiveWon' && p.params.elective === null) errors.push(`${g.id}/${p.id}: an electiveWon part names its elective`);
+  }
+  const landmarks = new Set([...sectors.values()].flatMap((s) => s.landmarks.map((l) => l.id)));
+  for (const l of parsed.relicSites) if (!landmarks.has(l)) errors.push(`mastery: relic site ${l} is not a landmark`);
+  for (const c of parsed.specimens) if (!fauna.catalogue.has(c)) errors.push(`mastery: specimen ${c} is not a catalogue entry`);
+  if (new Set(parsed.relicSites).size !== parsed.relicSites.length || new Set(parsed.specimens).size !== parsed.specimens.length) errors.push('mastery: a relic site or specimen is listed twice');
+  return { goals, relicSites: parsed.relicSites, specimens: parsed.specimens };
+}
+
+const SPECIALIST_KINDS = ['fleetMining', 'towFee', 'restoreParts', 'restoreTime', 'assembly', 'hullPrice', 'repair', 'fuelPrice', 'brokerage'] as const;
+const specialistsSchema = z.strictObject({
+  note: z.string().optional(),
+  specialists: z
+    .array(
+      z.strictObject({
+        id: id('specialist'),
+        name: z.string().min(1).max(40),
+        unlockedBy: flagKey,
+        effects: z.array(z.strictObject({ kind: z.enum(SPECIALIST_KINDS), permille: z.number().int().min(500).max(1500), hullClass: z.enum(['S', 'M', 'H', 'C']).nullable().default(null) })).min(1).max(3),
+        description: z.string().min(1).max(160),
+      }),
+    )
+    .max(16),
+});
+
+/** content/specialists.json (§4.5): at most sixteen, each one to three effects. Absent = none. */
+function loadSpecialists(raw: unknown, errors: string[]): Map<string, SpecialistDef> {
+  if (raw === undefined) return new Map();
+  return index<SpecialistDef>('specialist', specialistsSchema.parse(raw).specialists, errors);
+}
+
+const rampId = z.string().regex(/^[a-z0-9-]+$/);
+const cosmeticsSchema = z.strictObject({
+  note: z.string().optional(),
+  liveries: z.array(z.strictObject({ id: id('livery'), name: z.string().min(1).max(40), unlockedBy: flagKey.nullable(), swaps: z.record(rampId, rampId) })).max(16).default([]),
+  titles: z.array(z.strictObject({ id: id('title'), name: z.string().min(1).max(30), unlockedBy: flagKey })).max(16).default([]),
+  decals: z.array(z.strictObject({ id: id('decal'), name: z.string().min(1).max(40), sprite: z.string().min(1).max(120), unlockedBy: flagKey })).max(16).default([]),
+  monuments: z.array(z.strictObject({ id: id('monument'), name: z.string().min(1).max(40), sprite: z.string().min(1).max(120), unlockedBy: flagKey, slot: z.number().int().min(0).max(5) })).max(6).default([]),
+});
+
+/**
+ * content/cosmetics.json (§4.5). `livery.standard` (every ship's own paint) is always unlocked whether or not it is
+ * listed; listed, it has no lock and swaps nothing. Monuments each take their own slot. Absent = none.
+ */
+function loadCosmetics(raw: unknown, errors: string[]): CosmeticsDef {
+  if (raw === undefined) return { liveries: new Map(), titles: new Map(), decals: new Map(), monuments: new Map() };
+  const parsed = cosmeticsSchema.parse(raw);
+  const liveries = index('livery', parsed.liveries, errors);
+  const standard = liveries.get('livery.standard');
+  if (standard && (standard.unlockedBy !== null || Object.keys(standard.swaps).length > 0)) errors.push('livery.standard: the standard livery has no lock and swaps nothing');
+  const monuments = index('monument', parsed.monuments, errors);
+  if (new Set(parsed.monuments.map((m) => m.slot)).size !== parsed.monuments.length) errors.push('cosmetics: two monuments share a slot');
+  return { liveries, titles: index('title', parsed.titles, errors), decals: index('decal', parsed.decals, errors), monuments };
 }

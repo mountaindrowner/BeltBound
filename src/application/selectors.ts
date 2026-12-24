@@ -24,7 +24,7 @@ import { assignBlocker, captainFee, commandCost, commandPoints, commandUsed, has
 import { completionBlocker, dockedBoardStation, MAX_ACCEPTED } from '../domain/contracts.ts';
 import { BAND_NAMES, bandOf, contractRefusal, priceAt, priceChangePercent, restitutionCost, type Band } from '../domain/reputation.ts';
 import { SIM_HZ } from '../domain/clock.ts';
-import { checkFit, colonyInReach, FUEL_CELL, licenceBlocker, recoverBlocker, repairPrice, saleOffer, distanceToAsteroidSurface, JUMP_RANGE, miningBlocker, miningBlockerText, SALVAGE_RANGE, sectorOf } from '../domain/commands.ts';
+import { checkFit, colonyInReach, FUEL_CELL, hullPrice, licenceBlocker, recoverBlocker, repairPrice, towFee, saleOffer, distanceToAsteroidSurface, JUMP_RANGE, miningBlocker, miningBlockerText, SALVAGE_RANGE, sectorOf } from '../domain/commands.ts';
 import { contactReadings, enemyReading, organismReading, type SpeciesReading } from '../domain/species.ts';
 import type { ContactDef, Content, ConvoyDef, DialogueDef, Effect, HullRole, ModuleDef, ObjectiveDef, StationDef, TutorialStepDef } from '../domain/content-types.ts';
 import { berthFor, hullReach, stationCircles } from '../domain/docking.ts';
@@ -592,7 +592,8 @@ export function selectTarget(content: Content, state: GameState): TargetView | n
     if (towable) {
       const blocker = recoverBlocker(content, state, landmark);
       const where = stationName(content, tow.station);
-      towAction = { kind: 'recover', label: tow.credits > 0 ? `TOW · ${tow.credits.toLocaleString('en-US')} Cr` : 'TOW HOME', enabled: blocker === null, reason: blocker ?? `Tow the ${hullName} to ${where}${tow.credits > 0 ? ` for ${tow.credits.toLocaleString('en-US')} Cr` : ''}` };
+      const fee = towFee(content, state, landmark);
+      towAction = { kind: 'recover', label: fee > 0 ? `TOW · ${fee.toLocaleString('en-US')} Cr` : 'TOW HOME', enabled: blocker === null, reason: blocker ?? `Tow the ${hullName} to ${where}${fee > 0 ? ` for ${fee.toLocaleString('en-US')} Cr` : ''}` };
     }
     const charted = state.flags[`seen.${landmark.id}`] === true;
     const about = charted && detail !== landmark.description ? { about: landmark.description } : {};
@@ -768,7 +769,7 @@ export function selectTrade(content: Content, state: GameState): TradeView | nul
     }
     return { resource: id, name: def.name, held, stock: market.stock[id] ?? 0, unitSell: tradeSellQuote(content, state, station, id, 1).total, unitBuy: tradeBuyQuote(content, state, station, id, 1).total, sellAllTotal: sellAll, buyUnits: BUY_BATCH, buyTotal: buy.total, buyBlocked, fillUnits: fill.units, fillTotal: fill.total, known, run };
   });
-  const fee = brokerage(state, station);
+  const fee = brokerage(content, state, station);
   const cheaper = station.brokerage.reductions.filter((r) => r.permille < fee.permille && state.flags[r.flag] !== true);
   const brokerageView =
     fee.permille === 0 && station.brokerage.permille === 0
@@ -1071,7 +1072,7 @@ export function selectWorkshop(content: Content, state: GameState): WorkshopView
   });
   const lockedSpots = sanctum ? [] : spotQuotes(content, state, state.activeShipId).filter((q) => !q.opened).map((q): LockedSpotView => ({ spot: q.spot.id, place: SPOT_PLACE[q.spot.mount]!, takes: spotTakes(content, q.spot.mount, q.spot.size), price: q.price, blocked: q.blocker?.text ?? null, ship: state.activeShipId, fitVersion: state.fitVersion }));
   const missing = Math.ceil((stats.hullMax * 1000 - state.combat.hull) / 1000);
-  const price = repairPrice(state, station);
+  const price = repairPrice(content, state, station);
   const repair = missing > 0 && !sanctum ? { hull: Math.ceil(state.combat.hull / 1000), hullMax: stats.hullMax, cost: missing * price, affordableHull: price === 0 ? missing : Math.min(missing, Math.floor(state.credits / price)) } : null;
   return { fitVersion: state.fitVersion, basic: basicStats(stats, Math.ceil(state.combat.hull / 1000)), advanced: advancedStats(content, stats, state.hullId), repair, stats, credits: state.credits, slots, lockedSpots, priceNote: priceNote(content, state, station), sanctum, sigilPointer: content.sigils.pointers.find((p) => p.station === station.id) ?? null };
 }
@@ -1908,7 +1909,7 @@ export function selectHangar(content: Content, state: GameState): HangarView | n
   const locked = (id: string): number => (content.hulls.get(id)!.acquisition.kind === 'shop' ? 0 : 1);
   const forSale = [...station.hangar].sort((a, b) => order[content.hulls.get(a)!.role] - order[content.hulls.get(b)!.role] || locked(a) - locked(b) || content.hulls.get(a)!.price - content.hulls.get(b)!.price).map((id): HullOffer => {
     const h = content.hulls.get(id)!;
-    const price = priceAt(state, station, h.price);
+    const price = hullPrice(content, state, station, id);
     const blocked = h.acquisition.kind === 'capture' ? `Capture only: ${h.acquisition.how}` : h.acquisition.kind !== 'shop' ? `Not for sale: ${h.acquisition.how}` : restrictedBlocker(content, state, station, id) ?? (state.hangar.length + 1 >= 6 ? 'Your hangar is full' : price > state.credits ? `Needs ${price.toLocaleString('en-US')} Cr` : null);
     return { hull: id, role: h.role, className: CLASS_NAMES[h.class], name: h.name, manufacturer: h.manufacturer, description: h.description, summary: hullSummary(content, id), price, blocked };
   });

@@ -37,9 +37,9 @@ const hostiles = (s: GameState): EnemyState[] => [...(s.encounter.enemy === null
 const leadOf = (p: Record<string, unknown>): Record<string, unknown> => (p['encounter'] as { enemy: Record<string, unknown> }).enemy;
 
 describe('save schema 36: hostile flight', () => {
-  it('the schema is 38 (36, shots in flight, then the allied wing)', () => {
-    expect(SAVE_SCHEMA_VERSION).toBe(38);
-    expect(load(encodeSave(load(fixture(V35_FIGHT)), 1, 0, content)).schemaVersion).toBe(38);
+  it('the schema is 39 (36, shots in flight, the allied wing, then the endgame record)', () => {
+    expect(SAVE_SCHEMA_VERSION).toBe(39);
+    expect(load(encodeSave(load(fixture(V35_FIGHT)), 1, 0, content)).schemaVersion).toBe(39);
   });
 
   it('a v35 save mid-fight loads with every hostile at rest where it was, and nothing else changed', () => {
@@ -49,7 +49,7 @@ describe('save schema 36: hostile flight', () => {
     expect(raw.encounter.enemy).not.toBeNull();
     expect(raw.encounter.wing.map((e) => e.def)).toEqual(['enemy.red-wake.runner', 'enemy.red-wake.missile-raider']);
     const s = load(text);
-    expect(s.schemaVersion).toBe(38);
+    expect(s.schemaVersion).toBe(39);
     expect(s.encounter.enemy).toEqual({ ...raw.encounter.enemy, ...HOSTILE_AT_REST });
     expect(s.encounter.wing).toEqual(raw.encounter.wing.map((e) => ({ ...e, ...HOSTILE_AT_REST })));
     for (const k of ['tick', 'ship', 'combat', 'hullId', 'fit', 'rng', 'credits', 'sectorId'] as const) expect(s[k], k).toEqual(raw[k]);
@@ -95,7 +95,7 @@ describe('save schema 36: hostile flight', () => {
     for (let v = 1; v <= 35; v++) expect(versions.has(v), `a fixture for v${v}`).toBe(true);
     for (const file of files) {
       const s = load(fixture(file));
-      expect(s.schemaVersion, file).toBe(38);
+      expect(s.schemaVersion, file).toBe(39);
       for (const e of hostiles(s)) expect({ vx: e.vx, vy: e.vy, spin: e.spin, throttle: e.throttle, strafe: e.strafe }, `${file} ${e.id}`).toEqual(HOSTILE_AT_REST);
       assertInvariants(content, s);
       expect(load(encodeSave(s, 1, 0, content)), file).toEqual(s);

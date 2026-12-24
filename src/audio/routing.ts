@@ -277,6 +277,20 @@ export function cueForEvent(e: GameEvent): string | null {
     case 'RockCrushed':
       return null;
     case 'RockDelivered': return 'mining.rock-handover';
+    // M8-ENDGAME E1a: silent for now; the endgame's tickets (U1, U2, B2) give these their cues, toasts and PIP lines.
+    case 'StageReset':
+    case 'MasteryPartDone':
+    case 'MasteryGoalDone':
+    case 'MasterySummary':
+    case 'ModuleManufactured':
+    case 'LiverySet':
+    case 'TitleSet':
+    case 'DecalSet':
+    case 'ElectiveStarted':
+    case 'ElectiveConditionBroken':
+    case 'ElectiveCompleted':
+    case 'ElectiveEnded':
+      return null;
     default: {
       const unhandled: never = e;
       return unhandled;

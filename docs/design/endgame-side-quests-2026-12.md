@@ -862,6 +862,19 @@ Transmissions: `dialogue.dory.broken-oath-call`, `dialogue.ivo.fleet-of-one-call
 | Selectors | `src/application/charter-views.ts`: `masteryView(content, state)`, `legacyView(content, state)`, `electiveBoard(content, state, station)` (with `electiveQuote` shared with the command), `leadsView(content, state)`, `specialistsView`, `collectionView`, `cosmeticsView` |
 | Save | schema 39 as §8.3; migration v38 → v39; fixture `tests/fixtures/save-v38-finale-done-at-dock-nine.json` |
 
+**As built (E1a, 2026-12-24; details in DECISIONS "M8-ENDGAME E1a"):** schema 39 and every row of §8.2 are in. Where
+it differs from the tables above: `QueueModule` refuses `plan-unknown` and `yard-missing` as listed, and any other reason
+as `yard-blocked` with the quote's sentence; a module job keeps its module id in the job's `hull` field; a
+restoration-time specialist gives a restoration a head start (its progress starts at the time saved) rather than a
+shorter length; every mastery part latches its flag, and the one summary after the charter is marked by a new flag
+`mastery.summary`; turnover includes drone sales; `brokerage(content, state, station)` takes content first. For E1b:
+`ElectiveRun`, `ElectivesState`, the four elective events and `electiveRewardPermille(state, stream)` exist; mastery's
+`tierWin` reads `content.electives` tags structurally until E1b adds the typed map; `stepMastery` already runs after
+every command and world tick. For U1/U2: read progress with `partStatus(content, state, goal, part)` and
+`hullsKnown`, look blockers with `liveryBlocker`, `titleBlocker`, `decalBlocker`, a module plan's bill with
+`moduleQuote`, standing discounts with `activeSpecialists` and `specialistPermille`, monuments with
+`standingMonuments`. Deferred to B1: the migration test's check that Homecoming's lead appears on load.
+
 ---
 
 ## 10. Tickets

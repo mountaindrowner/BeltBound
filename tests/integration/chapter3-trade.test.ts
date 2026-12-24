@@ -129,7 +129,7 @@ describe('brokerage (Freeport fees, registration as a flag)', () => {
     const c = feeContent();
     let s = dockAt(c, { ...pilot(c), cargo: { [FERRITE]: 40 } }, DOCK);
     const dock = stationDef(c, DOCK);
-    expect(brokerage(s, dock)).toEqual({ permille: 60, reduction: null });
+    expect(brokerage(content, s, dock)).toEqual({ permille: 60, reduction: null });
     const view = selectTrade(c, s)!;
     expect(view.brokerage).toEqual({ percent: '6%', note: 'Brokerage 6% on every trade here · Registered hauler: 2%' });
     const q = tradeSellQuote(c, s, dock, FERRITE, 40);
@@ -144,13 +144,13 @@ describe('brokerage (Freeport fees, registration as a flag)', () => {
     expect(b.total).toBe(b.gross + Math.ceil((b.gross * 60) / 1000));
     // Registered: the lower rate, named.
     s = { ...s, flags: { ...s.flags, 'registered.test': true } };
-    expect(brokerage(s, dock)).toEqual({ permille: 20, reduction: 'Registered hauler' });
+    expect(brokerage(content, s, dock)).toEqual({ permille: 20, reduction: 'Registered hauler' });
     expect(selectTrade(c, s)!.brokerage!.note).toBe('Registered hauler: brokerage 2% on every trade here');
     // Opposition costs more: restricted +25%, hostile +50% (masterplan Freeport "higher brokerage fees").
-    expect(brokerage({ ...s, reputation: { 'faction.belt-union': -30 } }, dock).permille).toBe(25);
-    expect(brokerage({ ...s, reputation: { 'faction.belt-union': -80 } }, dock).permille).toBe(30);
+    expect(brokerage(content, { ...s, reputation: { 'faction.belt-union': -30 } }, dock).permille).toBe(25);
+    expect(brokerage(content, { ...s, reputation: { 'faction.belt-union': -80 } }, dock).permille).toBe(30);
     // No fee anywhere else, and none here in the shipped content.
-    expect(brokerage(s, stationDef(c, FOUNDRY)).permille).toBe(0);
+    expect(brokerage(content, s, stationDef(c, FOUNDRY)).permille).toBe(0);
     expect(selectTrade(content, dockAt(content, pilot(), DOCK))!.brokerage).toBeNull();
   });
 

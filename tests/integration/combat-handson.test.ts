@@ -18,7 +18,7 @@ import { shipStats } from '../../src/domain/stats.ts';
 import { lessonCondition } from '../../src/domain/tutorial.ts';
 import { enterSector } from '../../src/domain/world.ts';
 import { stepWorld } from '../../src/domain/world-step.ts';
-import { assertInvariants, cmd, must, openWorld, withoutHostileFlight } from './helpers.ts';
+import { assertInvariants, cmd, must, openWorld, withoutEndgameRecord, withoutHostileFlight } from './helpers.ts';
 
 /**
  * Hands-on combat (M7-COMBAT-HANDSON; owner, 2026-12-09: "the game is too much auto fire ... main guns should be able to
@@ -313,6 +313,8 @@ describe('hands-on: saves (required from schema 32)', () => {
     }
     // The allied wing (schema 38) was not written yet either.
     if (version !== undefined && version < 38) delete payload['alliedWing'];
+    // The endgame record (schema 39) was not written yet either.
+    if (version !== undefined && version < 39) withoutEndgameRecord(payload);
     const text = JSON.stringify(payload);
     return JSON.stringify({ ...envelope, schemaVersion: version ?? envelope.schemaVersion, payload: text, checksum: checksum(text) });
   };
@@ -330,7 +332,7 @@ describe('hands-on: saves (required from schema 32)', () => {
     const without = (p: Record<string, unknown>): void => { delete systemsOf(p)['racks']; delete systemsOf(p)['pilotFire']; };
     const old = decodeSave(reseal(s, without, 31), content);
     if (!old.ok) throw new Error(old.detail);
-    expect(old.value.state.schemaVersion).toBe(38);
+    expect(old.value.state.schemaVersion).toBe(39);
     expect(old.value.state.systems.racks).toEqual({});
     expect(old.value.state.systems.pilotFire).toEqual(NO_PILOT_FIRE);
     assertInvariants(content, old.value.state);

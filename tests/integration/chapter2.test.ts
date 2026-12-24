@@ -536,7 +536,7 @@ function onStage(base: GameState, mission: string, stage: number): GameState {
   return { ...base, missions: { ...base.missions, active: { [mission]: { stage, counts: {}, done: [], missed: [], startedTick: 0 } }, pinned: mission } };
 }
 
-const parkedPipit = (i: number) => ({ id: `ship.instance.${20 + i}`, hullId: 'hull.vela.pipit', name: 'Pipit', fit: {}, fitVersion: 1, openedSpots: [], spotFees: {}, fireModes: {}, hull: 95_000, station: dock.id, job: null });
+const parkedPipit = (i: number) => ({ id: `ship.instance.${20 + i}`, hullId: 'hull.vela.pipit', name: 'Pipit', fit: {}, fitVersion: 1, openedSpots: [], spotFees: {}, fireModes: {}, livery: 'livery.standard', hull: 95_000, station: dock.id, job: null });
 
 describe('chapter 2 objective kinds', () => {
   it('drones count only drones of the role that have a task', () => {
@@ -563,17 +563,17 @@ describe('chapter 2 objective kinds', () => {
   it('ships, captains and fleet jobs read the hangar: a captain on the flown ship or a hauling job does not count for a mining job', () => {
     let s = onStage(moreHands(), SEAT, 0);
     expect(stepMissions(content, s, []).missions.active[SEAT]!.stage).toBe(0);
-    const parked = { id: 'ship.instance.9', hullId: 'hull.union.burro', name: 'Burro', fit: {}, fitVersion: 1, openedSpots: [], spotFees: {}, fireModes: {}, hull: 170_000, station: dock.id, job: null };
+    const parked = { id: 'ship.instance.9', hullId: 'hull.union.burro', name: 'Burro', fit: {}, fitVersion: 1, openedSpots: [], spotFees: {}, fireModes: {}, livery: 'livery.standard', hull: 170_000, station: dock.id, job: null };
     s = stepMissions(content, { ...s, hangar: [parked] }, []);
     expect(s.missions.active[SEAT]!.stage).toBe(1);
     s = stepMissions(content, { ...s, flags: { ...s.flags, [`captain.${s.activeShipId}`]: true } }, []);
     expect(s.missions.active[SEAT]!.done).toEqual([]);
     s = stepMissions(content, { ...s, flags: { ...s.flags, 'captain.ship.instance.9': true } }, []);
     expect(s.missions.active[SEAT]!.done).toEqual(['hire']);
-    const hauling = { ...parked, job: { order: { kind: 'haul' as const, resource: PLATES, site: site.id }, phase: 'outbound' as const, ticks: 0, cargo: {}, recalled: false } };
+    const hauling = { ...parked, job: { order: { kind: 'haul' as const, resource: PLATES, site: site.id }, phase: 'outbound' as const, ticks: 0, cargo: {}, recalled: false, profit: 0 } };
     s = stepMissions(content, { ...s, hangar: [hauling] }, []);
     expect(s.missions.active[SEAT]!.stage).toBe(1);
-    const mining = { ...parked, job: { order: { kind: 'mine' as const, sector: dockNine.id, resource: FERRITE }, phase: 'outbound' as const, ticks: 0, cargo: {}, recalled: false } };
+    const mining = { ...parked, job: { order: { kind: 'mine' as const, sector: dockNine.id, resource: FERRITE }, phase: 'outbound' as const, ticks: 0, cargo: {}, recalled: false, profit: 0 } };
     s = stepMissions(content, { ...s, hangar: [mining] }, []);
     expect(s.missions.active[SEAT]!.stage).toBe(2);
     expect(missionMarkers(content, { ...s, sectorId: dockNine.id })).toEqual([{ x: dock.x, y: dock.y, label: 'Wait for its first load to sell', kind: 'site' }]);

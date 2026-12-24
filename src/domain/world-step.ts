@@ -1,3 +1,4 @@
+import { stepMastery } from './mastery.ts';
 import { SIM_HZ } from './clock.ts';
 import { stepColony } from './colony.ts';
 import { stepBoarding } from './boarding.ts';
@@ -231,6 +232,8 @@ export function stepWorld(content: Content, state: GameState, input: FlightInput
   // The allied wing leaves with its mission, or outside its system (M8-ENGINE).
   next = noteWingEvents(content, next, events);
   next = advanceTutorial(content, next, events);
+  // The legacy record and mastery latches (M8-ENDGAME E1a, src/domain/mastery.ts): online ticks feed throughput.
+  next = stepMastery(content, state, next, events, true);
   return { state: next, events };
 }
 

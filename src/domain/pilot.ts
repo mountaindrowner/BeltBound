@@ -39,8 +39,8 @@ export function isPilotName(name: unknown): boolean {
 }
 
 /** The pilot a new game starts with, and a save from before schema 23 gets. */
-export function defaultPilot(def: PilotDef): { readonly name: string; readonly portrait: string } {
-  return { name: def.defaultName, portrait: def.defaultPortrait };
+export function defaultPilot(def: PilotDef): { readonly name: string; readonly portrait: string; readonly title: null; readonly decal: null } {
+  return { name: def.defaultName, portrait: def.defaultPortrait, title: null, decal: null };
 }
 
 /** `{name}` in one of PIP's boot lines, filled in. */

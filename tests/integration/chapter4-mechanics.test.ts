@@ -748,7 +748,7 @@ describe('fleet trade routes (masterplan v1.0 §7 fleet order "trade route"; 4.2
     s = enterSector(shipped, s, sector.id, st.x, st.y + 40, 0, []);
     s = { ...s, credits, flags: { ...s.flags, 'unlock.kepler': true } };
     s = must(shipped, must(shipped, s, { type: 'Dock', station: st.id }), { type: 'SkipDocking' });
-    const ship: StoredShip = { id: 'ship.instance.9', hullId: 'hull.union.burro', name: 'Burro', fit: {}, fitVersion: 1, openedSpots: [], spotFees: {}, fireModes: {}, hull: 170_000, station: st.id, job: null };
+    const ship: StoredShip = { id: 'ship.instance.9', hullId: 'hull.union.burro', name: 'Burro', fit: {}, fitVersion: 1, openedSpots: [], spotFees: {}, fireModes: {}, livery: 'livery.standard', hull: 170_000, station: st.id, job: null };
     s = { ...s, hangar: [ship], nextShip: 10, flags: { ...s.flags, [`captain.${ship.id}`]: true } };
     return { s, ship };
   }

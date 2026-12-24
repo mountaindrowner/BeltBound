@@ -37,8 +37,8 @@ function edited(text: string, edit: (payload: Record<string, unknown>) => void):
 }
 
 describe('save schema 34: main mounts', () => {
-  it('the schema is 38 (34, the cradle, hostile flight, shots in flight, then the allied wing)', () => {
-    expect(SAVE_SCHEMA_VERSION).toBe(38);
+  it('the schema is 39 (34, the cradle, hostile flight, shots in flight, the allied wing, then the endgame record)', () => {
+    expect(SAVE_SCHEMA_VERSION).toBe(39);
   });
 
   it('a v33 save with promoted spots opened loads: those spots refunded in full, the rest kept, no gun moved', () => {
@@ -48,7 +48,7 @@ describe('save schema 34: main mounts', () => {
     expect(before.openedSpots).toEqual(['extra-1', 'extra-2']);
     expect(before.hangar[0]!.openedSpots).toEqual(['extra-1']);
     const s = load(text);
-    expect(s.schemaVersion).toBe(38);
+    expect(s.schemaVersion).toBe(39);
     // The Kestrel's port spot is still an extra spot; its turret spot extra-2 is now its main mount.
     expect(content.hulls.get('hull.union.kestrel')!.slots.find((x) => x.id === 'extra-2')?.mount).toBe('main');
     expect(s.openedSpots).toEqual(['extra-1']);
@@ -68,7 +68,7 @@ describe('save schema 34: main mounts', () => {
     assertInvariants(content, s);
     // Written again it is a current save, and reads back the same.
     const again = encodeSave(s, 1, 0, content);
-    expect((JSON.parse(again) as { schemaVersion: number }).schemaVersion).toBe(38);
+    expect((JSON.parse(again) as { schemaVersion: number }).schemaVersion).toBe(39);
     expect(load(again)).toEqual(s);
     let t = s;
     for (let i = 0; i < 15; i++) t = stepWorld(content, t, { thrust: { x: 0, y: 0 }, brake: true }).state;
@@ -104,7 +104,7 @@ describe('save schema 34: main mounts', () => {
     for (let v = 1; v <= 33; v++) expect(versions.has(v), `a fixture for v${v}`).toBe(true);
     for (const file of files) {
       const s = load(fixture(file));
-      expect(s.schemaVersion, file).toBe(38);
+      expect(s.schemaVersion, file).toBe(39);
       assertInvariants(content, s);
       expect(load(encodeSave(s, 1, 0, content)), file).toEqual(s);
     }

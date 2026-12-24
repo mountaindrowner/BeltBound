@@ -57,3 +57,19 @@ export function encounterWeightPermille(state: Pick<GameState, 'flags'>, entry: 
 export function raidIntervalPermille(state: Pick<GameState, 'flags'>, system: string): number {
   return endingOf(state) === 'seal' && SEALED_QUIET_SYSTEMS.includes(system) ? SEALED_RAID_INTERVAL : 1000;
 }
+
+/** An elective's reward stream (M8-ENDGAME E1a, docs/design/endgame-side-quests-2026-12.md §4.3). */
+export type ElectiveRewardStream = 'credits' | 'goods' | 'relic';
+
+/**
+ * An elective reward stream's share under the ending, permille: open Reach goods ×1.25 (salvage everywhere), the
+ * coalition's charter credits ×1.15 (the same 1,150 as contracts), a sealed Heart relic cores ×1.5 (research); 1,000
+ * otherwise. E1b's electives read it.
+ */
+export function electiveRewardPermille(state: Pick<GameState, 'flags'>, stream: ElectiveRewardStream): number {
+  const ending = endingOf(state);
+  if (ending === 'open' && stream === 'goods') return 1250;
+  if (ending === 'license' && stream === 'credits') return LICENSE_CONTRACT_PAY;
+  if (ending === 'seal' && stream === 'relic') return 1500;
+  return 1000;
+}

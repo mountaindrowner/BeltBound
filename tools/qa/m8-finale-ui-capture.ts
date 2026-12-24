@@ -101,7 +101,7 @@ function must(s: GameState, body: Record<string, unknown>): GameState {
 }
 
 const building = (id: string, def: string, socket: number): BuildingState => ({ id, def, socket, recipe: null, reserved: null, progress: 0, route: null, yard: null });
-const stored = (id: string, hullId: string, name: string): StoredShip => ({ id, hullId, name, fit: {}, fitVersion: 0, openedSpots: [], spotFees: {}, fireModes: {}, hull: content.hulls.get(hullId)!.base.hull * 1000, station: DOCK_NINE, job: null });
+const stored = (id: string, hullId: string, name: string): StoredShip => ({ id, hullId, name, fit: {}, fitVersion: 0, openedSpots: [], spotFees: {}, fireModes: {}, livery: 'livery.standard', hull: content.hulls.get(hullId)!.base.hull * 1000, station: DOCK_NINE, job: null });
 
 /** A late save beside Dock Nine: chapters 1 to 6 done, three ships parked (one a capital), the home rock built up, the open ending. */
 function lateState(eightThree: 'active' | 'done'): GameState {

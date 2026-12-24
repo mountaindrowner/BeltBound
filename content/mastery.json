@@ -1,0 +1,6 @@
+{
+  "note": "M8-ENDGAME E1a: the five mastery goals (docs/design/endgame-side-quests-2026-12.md §4.4; format in src/content/load.ts loadMastery). Empty until ticket B2 fills it: goals (at most five, three parts each), relicSites (six landmark ids) and specimens (six catalogue ids).",
+  "goals": [],
+  "relicSites": [],
+  "specimens": []
+}

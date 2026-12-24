@@ -53,6 +53,7 @@ s = {
       openedSpots: ['extra-1'],
       spotFees: { 'extra-1': 2400 },
       fireModes: {},
+      livery: 'livery.standard',
       hull: content.hulls.get(LANTERN)!.base.hull * 1000,
       station,
       job: null,

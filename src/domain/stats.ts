@@ -137,6 +137,8 @@ export function evaluateFit(content: Content, hullId: string, fittedModuleIds: r
   let phase: ShipStats['phase'] = null;
   let miningHeat = 0;
   let cooling = 0;
+  // A legacy core (M8-ENDGAME E1a, module effect `powerBonus`) adds to the hull's power budget.
+  let powerBonus = 0;
   const spells: FittedSigil<SpellSigilDef>[] = [];
   const auras: FittedSigil<AuraSigilDef>[] = [];
   fittedModuleIds.forEach((id, i) => {
@@ -170,6 +172,7 @@ export function evaluateFit(content: Content, hullId: string, fittedModuleIds: r
     if (e.pointDefence) pointDefence.push({ ...e.pointDefence });
     if (e.phase) phase = { ...e.phase };
     cooling += e.cooling ?? 0;
+    powerBonus += e.powerBonus ?? 0;
     if (e.sigil?.kind === 'spell') spells.push({ slot: slots[i] ?? `sigil-${spells.length + auras.length + 1}`, module: id, def: e.sigil });
     if (e.sigil?.kind === 'aura') auras.push({ slot: slots[i] ?? `sigil-${spells.length + auras.length + 1}`, module: id, def: e.sigil });
   });
@@ -192,7 +195,7 @@ export function evaluateFit(content: Content, hullId: string, fittedModuleIds: r
   const baseDelay = rules.shields.delaySeconds * SIM_HZ;
   return {
     cargoCapacity: Math.max(0, cargo),
-    powerBudget: hull.base.power,
+    powerBudget: hull.base.power + powerBonus,
     powerUsed,
     miningRateMilli: mining,
     speedPercent,

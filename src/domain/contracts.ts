@@ -4,6 +4,7 @@ import { contractPayPermille } from './endings.ts';
 import { SeededRandom } from './random.ts';
 import { boardBonus } from './reputation.ts';
 import type { ContractBoardState, ContractState, ContractTerms, GameEvent, GameState } from './state.ts';
+import { landmarkShown } from './world.ts';
 
 /**
  * Repeatable contracts (masterplan v1.0 "Repeatable contract system"). Each
@@ -82,7 +83,7 @@ function baseTerms(content: Content, state: GameState, station: StationDef, temp
     return { terms: { kind: 'bounty', sector: sector.id, count }, reward: roundTo(count * pick(rng, template.payPerTarget), 10) };
   }
   // Survey: only places the player has not charted, so the job is real work.
-  const options = systemSectors.flatMap((s) => s.landmarks.map((l) => ({ sector: s.id, landmark: l.id }))).filter((o) => !state.flags[`seen.${o.landmark}`] && !taken.some((t) => t.kind === 'survey' && t.landmark === o.landmark));
+  const options = systemSectors.flatMap((s) => s.landmarks.filter((l) => landmarkShown(l, state)).map((l) => ({ sector: s.id, landmark: l.id }))).filter((o) => !state.flags[`seen.${o.landmark}`] && !taken.some((t) => t.kind === 'survey' && t.landmark === o.landmark));
   if (options.length === 0) return null;
   const o = options[rng.nextInt(options.length)]!;
   // Further sectors pay more.

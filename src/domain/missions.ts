@@ -1,6 +1,6 @@
 import { MAX_SHIPS } from './boarding.ts';
 import { addUnits, colonyAt, firstColony, siteOf, storageCapacity, storageUsed, withColony } from './colony.ts';
-import type { ChoiceRequirement, Content, DialogueDef, Effect, MissionDef, MissionStageDef, ObjectiveDef } from './content-types.ts';
+import type { ChoiceRequirement, Content, DialogueDef, Effect, MissionDef, MissionStageDef, ObjectiveDef, SectorDef } from './content-types.ts';
 import { droneCapacity } from './drones.ts';
 import { armEncounter, encounterResolved, outcomeFlag, ownsHull, parkHull, standDown } from './encounters.ts';
 import { learnPhrase } from './language.ts';
@@ -144,7 +144,8 @@ export function applyEffects(content: Content, state: GameState, effects: readon
         // The choice requires the credits and a berth; this re-checks so the effect can never overdraw or overfill.
         if (s.hangar.length + 1 >= MAX_SHIPS || s.credits < effect.price) break;
         const hull = content.hulls.get(effect.hull)!;
-        const parked = parkHull(content, { ...s, credits: s.credits - effect.price }, hull.id, hull.base.hull * 1000, effect.station);
+        // `conditionPermille` (M8-ENDGAME E1a): a gift can arrive damaged, for a restore.
+        const parked = parkHull(content, { ...s, credits: s.credits - effect.price }, hull.id, hull.base.hull * (effect.conditionPermille ?? 1000), effect.station);
         s = parked.state;
         events.push({ type: 'HullGiven', ship: parked.ship, hull: hull.id, station: effect.station, credits: effect.price });
         break;
@@ -525,10 +526,17 @@ export function stepMissions(content: Content, state: GameState, events: GameEve
   let s = state;
 
   // Count this step's events into the stage each mission is on now.
+  const killed = stepEvents.some((e) => e.type === 'EnemyDestroyed');
   for (const id of Object.keys(s.missions.active).sort()) {
     const def = content.missions.get(id)!;
     const progress = s.missions.active[id]!;
     const stage = def.stages[progress.stage]!;
+    // A pacifist stage (M8-ENDGAME E1a): a hostile destroyed in its sectors while it is current starts it over.
+    if (stage.forbid === 'kills' && killed && inStageSectors(content, s, stage)) {
+      s = withProgress(s, id, { ...progress, counts: {}, done: [] });
+      events.push({ type: 'StageReset', mission: id, stage: stage.id });
+      continue;
+    }
     let counts = progress.counts;
     for (const objective of stage.objectives) {
       if (objective.kind === 'trade') {
@@ -557,6 +565,28 @@ export function stepMissions(content: Content, state: GameState, events: GameEve
     if (s === before) break;
   }
   return s;
+}
+
+/** The sectors a stage happens in: its `reach` objectives' sectors and the sectors of the contacts its `flag` objectives name. */
+export function stageSectors(stage: MissionStageDef, sectors: ReadonlyMap<string, SectorDef>): string[] {
+  const out = new Set<string>();
+  for (const o of stage.objectives) {
+    if (o.kind === 'reach') out.add(o.sector);
+    if (o.kind === 'flag' && o.at !== null) for (const sec of sectors.values()) if (sec.contacts.some((c) => c.id === o.at)) out.add(sec.id);
+  }
+  return [...out].sort();
+}
+
+/** Is the player in a pacifist stage's sectors (any sector when it names none)? */
+function inStageSectors(content: Content, state: GameState, stage: MissionStageDef): boolean {
+  const where = stageSectors(stage, content.sectors);
+  return where.length === 0 || where.includes(state.sectorId);
+}
+
+/** Is this mission on its lead stage (M8-ENDGAME E1a): offered, not yet taken? A Lead is never pinned by itself. */
+export function onLead(content: Content, state: GameState, id: string): boolean {
+  const progress = state.missions.active[id];
+  return progress !== undefined && content.missions.get(id)?.stages[progress.stage]?.lead === true;
 }
 
 function withProgress(state: GameState, id: string, progress: MissionProgress): GameState {
@@ -611,7 +641,9 @@ function advanceMission(content: Content, state: GameState, id: string, events: 
   // Mission complete: rewards once, by id.
   const { [id]: _finished, ...rest } = s.missions.active;
   void _finished;
-  const pinned = s.missions.pinned === id ? (Object.keys(rest).sort().find((m) => content.missions.get(m)!.primary) ?? Object.keys(rest).sort()[0] ?? null) : s.missions.pinned;
+  // The next pin: a primary mission, else any other that is not a Lead (a Lead waits to be taken; M8-ENDGAME E1a).
+  const pinnable = Object.keys(rest).sort().filter((m) => !onLead(content, s, m));
+  const pinned = s.missions.pinned === id ? (pinnable.find((m) => content.missions.get(m)!.primary) ?? pinnable[0] ?? null) : s.missions.pinned;
   s = { ...s, missions: { active: rest, completed: [...s.missions.completed, id], pinned } };
   events.push({ type: 'MissionCompleted', mission: id });
   if (pinned !== state.missions.pinned) events.push({ type: 'MissionPinned', mission: pinned });
