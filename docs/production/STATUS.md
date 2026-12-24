@@ -25,7 +25,8 @@ branch (6b3f686); not merged, not pushed. UI and read-only views only: no domain
   unchanged by every view, the exhibition opening on Homecoming's completion only, a source scan that the UI sends only
   `SetTitle`/`SetDecal`); `tools/qa/m8-endgame-ui-journal-capture.ts` at 844x390 (touch, 3x) and 1280x720: all checks
   pass (52 checks), no page errors; all 28 pictures looked at (`docs/testing/evidence/m8-endgame-ui-journal/`). Typecheck, lint and
-  `validate:content` clean; `npm run check` and `npm run build`: see DECISIONS "M8-ENDGAME U1".
+  `validate:content` clean; `npm run build` passes; `npm run check`: every step passes; in the full test run 59 tests timed
+  out under machine load (no assertion failed), and all 32 of those files pass when run alone (DECISIONS "M8-ENDGAME U1").
 - **Not verified:** real devices; the real Homecoming (B1), real mastery and cosmetics content (B2, A1); liveries and
   decals are named in text, not drawn (A1). Labels the passes did not give are candidate (listed in DECISIONS).
 

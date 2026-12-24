@@ -2226,3 +2226,4 @@ Ticket U1 M8-ENDGAME-UI-JOURNAL of `docs/design/endgame-side-quests-2026-12.md` 
 **Verification**
 - `tests/unit/charter-views.test.ts` 17/17; typecheck, lint, `validate:content` clean.
 - `node tools/qa/m8-endgame-ui-journal-capture.ts` (its own Vite dev server, headless Chromium, 844x390 touch at 3x and 1280x720): all 52 checks pass, no page errors; 28 pictures looked at. The phone's exhibition first cut long livery names ("Founder's col…"); it now wraps.
+- `npm run check`: validate:repo, typecheck, lint, validate:content and art:compile pass. The whole test run (`npx vitest run`, machine load average about 22 to 26 on 4 cores from other sessions) gave 178 of 210 files passing and 59 tests failing, all on `TestTimeoutError` (none an assertion). Each of the 32 failed files was then run alone and passes in full (591 tests). `npm run build` passes (the usual large-chunk warning).
