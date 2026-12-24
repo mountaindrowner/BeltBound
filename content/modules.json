@@ -209,6 +209,43 @@
       "description": "The Choir's cutter for exotic matter: a focus stone that holds its phase, twice the Mk I's rate on anything, and the only sensible way to cut the Heart's rock."
     },
     {
+      "id": "module.utility.cargo-rack-mk2",
+      "name": "Cargo rack Mk II",
+      "slotType": "utility",
+      "power": 0,
+      "price": 1100,
+      "effects": { "cargo": 32, "speedPercent": -5 },
+      "description": "A wider, braced cage for a small slot, with room for more than the bolt-on rack. Mutual stock: every strut is numbered, three times."
+    },
+    {
+      "id": "module.mining.foundry-beam",
+      "name": "Foundry beam",
+      "slotType": "mining",
+      "power": 16,
+      "price": 1500,
+      "effects": { "miningRateMilli": 2800, "heatPerSecond": 4 },
+      "description": "Tikk-of-Two's beam head for hot rock: less heat than the Mk II. Built to settle a dispute between two gauges, which it did."
+    },
+    {
+      "id": "module.utility.quiet-drive",
+      "name": "Quiet drive",
+      "slotType": "utility",
+      "power": 6,
+      "price": 1600,
+      "effects": { "speedPercent": 6, "cooling": 4 },
+      "description": "A retuned stock drive: a little quicker, a little cooler, and slower to catch the notice of anything that hunts by heat."
+    },
+    {
+      "id": "module.utility.relic-scanner",
+      "name": "Collector's eye",
+      "slotType": "utility",
+      "power": 8,
+      "price": 6000,
+      "unique": true,
+      "effects": { "scanRange": 1200 },
+      "description": "A scanner head Prism-Under-Rain tuned to the Silent Vault's specimen cases. It hears relic stone and old ruins from far beyond a survey scanner's reach. There is only one."
+    },
+    {
       "id": "module.utility.legacy-core",
       "name": "Legacy core",
       "slotType": "utility",

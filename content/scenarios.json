@@ -689,6 +689,87 @@
       "description": "The run along the standoff's flank to the command array (chapter 7.3): fly the gaps the relay's log shows while the flagship's pickets try to lock you down. A full lock turns you back to try again."
     },
     {
+      "id": "run.kepler.quiet-crossing",
+      "name": "the quiet crossing",
+      "sector": "sector.kepler.narrow-crossing",
+      "start": {
+        "x": -3400,
+        "y": 2600,
+        "radius": 170
+      },
+      "waypoints": [
+        {
+          "x": -1700,
+          "y": 2150,
+          "radius": 200,
+          "name": "Short Weight's shadow"
+        },
+        {
+          "x": 2900,
+          "y": -80,
+          "radius": 200,
+          "name": "Mid corridor"
+        },
+        {
+          "x": 4500,
+          "y": -1760,
+          "radius": 200,
+          "name": "Crown approach"
+        },
+        {
+          "x": 4900,
+          "y": -2580,
+          "radius": 170,
+          "name": "Ore Crown Gate"
+        }
+      ],
+      "requires": {
+        "flag": "side.quiet-crossing.accepted",
+        "label": "Vess's crates aboard",
+        "lockedText": "Take Vess Nine's four crates aboard first, at the Freeport"
+      },
+      "interceptors": [
+        {
+          "enemy": "enemy.helix.crossing-corvette",
+          "delaySeconds": 10,
+          "from": {
+            "x": -400,
+            "y": 900
+          }
+        },
+        {
+          "enemy": "enemy.helix.crossing-corvette",
+          "delaySeconds": 30,
+          "from": {
+            "x": 1200,
+            "y": 1500
+          }
+        },
+        {
+          "enemy": "enemy.helix.crossing-corvette",
+          "delaySeconds": 50,
+          "from": {
+            "x": 5600,
+            "y": 600
+          }
+        },
+        {
+          "enemy": "enemy.helix.crossing-corvette",
+          "delaySeconds": 65,
+          "from": {
+            "x": 3300,
+            "y": -2400
+          }
+        }
+      ],
+      "lock": {
+        "range": 170,
+        "perSecond": 70,
+        "decayPerSecond": 110
+      },
+      "description": "A Quiet Crossing's smuggle route (3.5): carry Vess Nine's bell crates from the Drift Lane gate to the Ore Crown Gate while Helix patrol corvettes try to lock on. A full lock turns you back to try again."
+    },
+    {
       "id": "run.elective.armada-run",
       "name": "the wreck lanes",
       "sector": "sector.drift.broken-armada",

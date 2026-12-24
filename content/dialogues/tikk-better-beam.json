@@ -1,0 +1,98 @@
+{
+  "id": "dialogue.tikk.better-beam",
+  "start": "offer",
+  "repeat": "again",
+  "entries": [
+    {"flag": "side.better-beam.tested", "node": "verdict"},
+    {"flag": "side.better-beam.accepted", "node": "testing"}
+  ],
+  "nodes": {
+    "offer": {
+      "voice": ["tikk-better-beam.offer", "tikk-better-beam.offer.p2", "tikk-better-beam.offer.p3"],
+      "speaker": "Tikk-of-Two",
+      "expression": "neutral",
+      "text": "Tikk-of-Two, beam bench. The crucible office is closed for counting.\nI have built two beam heads for the Ember Ring's heat. One cool and slow. One hot and fast.\n\nThe Foundry's two gauges disagree about which is better.\nThe old Quor fork on the assay mast prefers the cool head. It says the ore rings true.\nThe digital gauge prefers the hot head. It says there is more ore.\n\nBoth read correctly. That is the problem.\nIn the Mutual, two correct instruments are a dispute, and a dispute needs a third party.\nYou are the third party. Test both heads in the vents and tell me which you would fly.",
+      "choices": [
+        {"id": "test", "text": "I'll test them.", "next": "how", "effects": [{"type": "flag", "key": "side.better-beam.accepted"}]},
+        {"id": "why", "text": "Why not decide yourself?", "next": "why", "effects": []},
+        {"id": "later", "text": "Not now, Tikk.", "next": null, "effects": []}
+      ]
+    },
+    "why": {
+      "voice": "tikk-better-beam.why",
+      "speaker": "Tikk-of-Two",
+      "expression": "exasperated",
+      "text": "I built both. A Klykk who judges his own work has signed a contract with himself, and those never close.\nMy nephew offered to judge. He chose the one shaped like a sandwich.",
+      "choices": [
+        {"id": "test", "text": "I'll test them.", "next": "how", "effects": [{"type": "flag", "key": "side.better-beam.accepted"}]},
+        {"id": "later", "text": "Not now.", "next": null, "effects": []}
+      ]
+    },
+    "how": {
+      "voice": ["tikk-better-beam.how", "tikk-better-beam.how.p2"],
+      "speaker": "Tikk-of-Two",
+      "expression": "neutral",
+      "text": "Both heads ride on your laser's housing. They do not touch your aim. They only count.\nCool head first: by the north vent, outside the heat. Twenty [[COPPER ORE]].\nHot head second: inside the great vent's heat. Twenty more.\n\nCut in short runs. The copper will wait.\nThe vent will not.",
+      "choices": [
+        {"id": "go", "text": "North vent, then the great vent.", "next": null, "effects": []},
+        {"id": "bring", "text": "Anything I should bring?", "next": "bring", "effects": []}
+      ]
+    },
+    "bring": {
+      "voice": "tikk-better-beam.bring",
+      "speaker": "Tikk-of-Two",
+      "expression": "neutral",
+      "text": "[[COOLANT]].\nThe hot head is well named. I named it.",
+      "choices": [
+        {"id": "go", "text": "Coolant. Understood.", "next": null, "effects": []}
+      ]
+    },
+    "again": {
+      "voice": "tikk-better-beam.again",
+      "speaker": "Tikk-of-Two",
+      "expression": "neutral",
+      "text": "Two heads, two gauges, one dispute. I am still short one third party.",
+      "choices": [
+        {"id": "test", "text": "I'll test them.", "next": "how", "effects": [{"type": "flag", "key": "side.better-beam.accepted"}]},
+        {"id": "later", "text": "Not now.", "next": null, "effects": []}
+      ]
+    },
+    "testing": {
+      "voice": "tikk-better-beam.testing",
+      "speaker": "Tikk-of-Two",
+      "expression": "neutral",
+      "text": "The heads are still counting. The north vent, outside the heat, then inside the great vent's heat. Twenty [[COPPER ORE]] each.",
+      "choices": [
+        {"id": "go", "text": "Still cutting.", "next": null, "effects": []}
+      ]
+    },
+    "verdict": {
+      "voice": ["tikk-better-beam.verdict", "tikk-better-beam.verdict.p2"],
+      "speaker": "Tikk-of-Two",
+      "expression": "neutral",
+      "text": "Both heads have reported.\nCool: clean cuts, slow. The fork rang true.\nHot: more ore, faster. The gauge counted higher.\n\nYour verdict, third party. Which would you fly?",
+      "choices": [
+        {"id": "cool", "text": "The cool head. Slow and clean.", "next": "cool", "effects": [{"type": "flag", "key": "side.better-beam.verdict"}, {"type": "flag", "key": "side.better-beam.cool"}]},
+        {"id": "hot", "text": "The hot head. More ore, faster.", "next": "hot", "effects": [{"type": "flag", "key": "side.better-beam.verdict"}, {"type": "flag", "key": "side.better-beam.hot"}]}
+      ]
+    },
+    "cool": {
+      "voice": ["tikk-better-beam.cool", "tikk-better-beam.cool.p2"],
+      "speaker": "Tikk-of-Two",
+      "expression": "pleased",
+      "text": "Cool. The fork wins. The digital gauge has filed a complaint. I have counted it.\n\nYour [[FOUNDRY BEAM]]: the cool head, with the hot head's focus. It runs cooler than a Mk II.\nFee: two thousand five hundred.\nThe other verdict would have got you the same beam. The dispute, though, is closed. That is what I paid for.",
+      "choices": [
+        {"id": "klik", "text": "Klik-klik, Tikk.", "next": null, "effects": []}
+      ]
+    },
+    "hot": {
+      "voice": ["tikk-better-beam.hot", "tikk-better-beam.hot.p2"],
+      "speaker": "Tikk-of-Two",
+      "expression": "pleased",
+      "text": "Hot. The gauge wins. The fork has gone quiet, which for a fork is sulking.\n\nYour [[FOUNDRY BEAM]]: the hot head, in the cool head's housing. It runs cooler than a Mk II.\nFee: two thousand five hundred.\nIf the fork had won, I would have built the same beam. Do not tell the fork.",
+      "choices": [
+        {"id": "klik", "text": "Klik-klik, Tikk.", "next": null, "effects": []}
+      ]
+    }
+  }
+}

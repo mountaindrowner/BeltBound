@@ -1,0 +1,35 @@
+{
+  "id": "dialogue.rook.empty-convoy-records",
+  "start": "call",
+  "repeat": null,
+  "nodes": {
+    "call": {
+      "voice": ["rook-empty-convoy-records.call", "rook-empty-convoy-records.call.p2"],
+      "speaker": "Director Sable Rook",
+      "expression": "wry",
+      "text": "Captain, Sable Rook. You have salvaged a Consortium hauler. Normally I would invoice you. Today I will thank you instead. Enjoy the novelty.\n\nIts manifests are in order. That is the problem.\nForty crates of survey stock, ordered at Helix Gate on a survey purchase code, signed for at the dock and carried away. Then the hauler left on schedule, carrying nothing.",
+      "choices": [
+        {"id": "code", "text": "Whose code?", "next": "code", "effects": []}
+      ]
+    },
+    "code": {
+      "voice": ["rook-empty-convoy-records.code", "rook-empty-convoy-records.code.p2"],
+      "speaker": "Director Sable Rook",
+      "expression": "cold",
+      "text": "It belongs to my one surveyor of the second grade. He has explained how it happened. It took eleven minutes and a diagram.\n\nThe stock was then sold back to the Gate's own market. The Consortium has now paid for it twice.\nI would like to stop at twice.\nEvery Helix lot is stamped. Pell will tell you the rest. At length.",
+      "choices": [
+        {"id": "ok", "text": "I'll find who did it.", "next": null, "effects": []},
+        {"id": "permit", "text": "And if I have no permit?", "next": "permit", "effects": []}
+      ]
+    },
+    "permit": {
+      "voice": "rook-empty-convoy-records.permit",
+      "speaker": "Director Sable Rook",
+      "expression": "neutral",
+      "text": "Then the Gate will refuse you the alloy, politely, until you hold one or Helix trusts you.\nOr find the sellers. They are not hiding as well as they believe. Few people are.",
+      "choices": [
+        {"id": "ok", "text": "Understood, Director.", "next": null, "effects": []}
+      ]
+    }
+  }
+}

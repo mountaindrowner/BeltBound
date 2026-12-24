@@ -58,11 +58,12 @@ describe('save schema 39: the endgame record', () => {
     expect(s.hangar.map((sh) => sh.livery)).toEqual([STANDARD_LIVERY, STANDARD_LIVERY]);
     const working = s.hangar.find((sh) => sh.job !== null)!;
     expect(working.job!.profit).toBe(0);
-    // Everything else is as saved (rocks are rebuilt on load; newly listed goods join the markets).
+    // Everything else is as saved (rocks are rebuilt on load; newly listed goods join the markets, and, docked at the
+    // station that newly lists them, what is remembered of its prices).
     const rebuilt = ['asteroids', 'sectorRocks', 'docking'];
     const rest = (x: Record<string, unknown>): Record<string, unknown> => Object.fromEntries(Object.entries(x).filter(([k]) => !rebuilt.includes(k)));
-    const v38Shape = { ...s, schemaVersion: 38, legacy: undefined, electives: undefined, livery: undefined, pilot: { name: s.pilot.name, portrait: s.pilot.portrait }, hangar: s.hangar.map((sh) => ({ ...sh, livery: undefined, job: sh.job === null ? null : { ...sh.job, profit: undefined } })), markets: withoutNewListings(s.markets) };
-    expect(rest(v38Shape)).toEqual(rest({ ...raw, markets: withoutNewListings(raw['markets']) }));
+    const v38Shape = { ...s, schemaVersion: 38, legacy: undefined, electives: undefined, livery: undefined, pilot: { name: s.pilot.name, portrait: s.pilot.portrait }, hangar: s.hangar.map((sh) => ({ ...sh, livery: undefined, job: sh.job === null ? null : { ...sh.job, profit: undefined } })), markets: withoutNewListings(s.markets), marketMemory: withoutNewListings(s.marketMemory) };
+    expect(rest(v38Shape)).toEqual(rest({ ...raw, markets: withoutNewListings(raw['markets']), marketMemory: withoutNewListings(raw['marketMemory']) }));
     assertInvariants(content, s);
   });
 

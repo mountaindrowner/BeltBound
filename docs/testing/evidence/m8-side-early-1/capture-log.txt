@@ -1,0 +1,48 @@
+PASS domain: the chapter 6 save has all six quests as leads
+PASS domain: no lead is pinned
+PASS domain: the quiet crossing is running with a corvette out (running, waypoint 1, 1 out, lock 0)
+== phone-844x390
+PASS phone-844x390: 00-journal-leads shows /Last Shift/
+  00-journal-leads: Journal Missions Lessons Comms Messages 65,140 later The Vote of Captains Pinned 0/1 The Moon That Moves 6.4 0/1 Last Shift 1.4 0/1 Tiny Fortune 1.5 0/1 A Better Beam 2.4 0/1 Debt of Steel 2.5 0/1 A Name on the Hull 3.4 
+PASS phone-844x390: 14-1-pod shows /Find her pod|lifepod/
+  14-1-pod: Jackal: hull 107/280 · arcshell 150/150 Cargo 38/60 Find her pod → 224 SHALE BELT ANCHOR Agnes Tull's lifepod Fly closer · 154 SALVAGE PIP Why? Got it New space. Tap the minimap for this sector, the system and its gates;
+PASS phone-844x390: 14-2-home shows /Union/
+  14-2-home: Mara Venn By the custom, that seam's her last-shift gift. She meant it for the dock's first-shift crews. She also says it's yours now, and she means that too. Brrk's already been round. He's offered six thousand for the 
+PASS phone-844x390: 15-1-reading shows /TRANSLATOR/
+  15-1-reading: Brrk-of-Seven Klik! Your fortune. [TRANSLATOR: THE BEARER IS OWED ONE (1) DEBT BY THE UNIVERSE, PAYABLE IN FERRITE. COLLECTION ROUTE ATTACHED. THIS MODULE TRANSLATED IT FLAWLESSLY.] Continue 1/2 ▸
+PASS phone-844x390: 24-1-great-vent shows /great vent/i
+  24-1-great-vent: Jackal: hull 107/280 · arcshell 150/150 Cargo 38/60 Into the great vent ↑ 430 EMBER RING CINDER PIP Why? Got it Something out here is not on the chart. Tap SCAN to pulse for signals.
+PASS phone-844x390: 24-2-verdict shows /Tikk/
+  24-2-verdict: Tikk-of-Two Your verdict, third party. Which would you fly? The cool head. Slow and clean. The hot head. More ore, faster.
+PASS phone-844x390: 25-1-deliver shows /Tikk/
+  25-1-deliver: Tikk-of-Two Twenty-four spools. I counted them from here. Sell them at the exchange; the clerks have them marked for the Union. Then the debt is closed. Sold. Close the debt. Selling them now.
+PASS phone-844x390: 34-1-names shows /Other Sock|Odd Socks/
+  34-1-names: Sorrel Vane A yard does not name one ship Other Sock. It names two. Find her sister, and the claim proves itself. Or pay the fees she owes, nine thousand, and the ledger writes a fourth name. Yours. I found her sister: t
+PASS phone-844x390: 35-1-run shows /Run · lock/
+  35-1-run: Jackal: hull 107/280 · arcshell 150/150 Cargo 42/60 Run · lock 0% 2/4 ↗ 3.6k NARROW CROSSING KEPLER Helix patrol corvette Long range · 75% damage FIRE PIP Why? Got it Something out here is not on the chart. Tap SCAN to p
+PASS phone-844x390: 35-2-declare shows /3,000/
+  35-2-declare: Inspector Ilse Varga Resonance equipment is on the list because nobody at Helix could say what it does. The list is where things go when nobody can say. I can clear them. The duty is three thousand. Then they travel on m
+PASS phone-844x390: no page errors
+== pc-1280x720
+PASS pc-1280x720: 00-journal-leads shows /Last Shift/
+  00-journal-leads: Journal Missions Lessons Comms Messages 65,140 later The Vote of Captains Pinned 0/1 The Moon That Moves 6.4 0/1 Last Shift 1.4 0/1 Tiny Fortune 1.5 0/1 A Better Beam 2.4 0/1 Debt of Steel 2.5 0/1 A Name on the Hull 3.4 
+PASS pc-1280x720: 14-1-pod shows /Find her pod|lifepod/
+  14-1-pod: Jackal: hull 107/280 · arcshell 150/150 Cargo 38/60 Find her pod → 224 SHALE BELT ANCHOR Agnes Tull's lifepod Fly closer · 154 SALVAGE PIP Why? Got it New space. Tap the minimap for this sector, the system and its gates;
+PASS pc-1280x720: 14-2-home shows /Union/
+  14-2-home: Mara Venn By the custom, that seam's her last-shift gift. She meant it for the dock's first-shift crews. She also says it's yours now, and she means that too. Brrk's already been round. He's offered six thousand for the 
+PASS pc-1280x720: 15-1-reading shows /TRANSLATOR/
+  15-1-reading: Brrk-of-Seven Klik! Your fortune. [TRANSLATOR: THE BEARER IS OWED ONE (1) DEBT BY THE UNIVERSE, PAYABLE IN FERRITE. COLLECTION ROUTE ATTACHED. THIS MODULE TRANSLATED IT FLAWLESSLY.] Continue 1/2 ▸
+PASS pc-1280x720: 24-1-great-vent shows /great vent/i
+  24-1-great-vent: Jackal: hull 107/280 · arcshell 150/150 Cargo 38/60 Into the great vent ↑ 430 EMBER RING CINDER PIP Why? Got it Something out here is not on the chart. Tap SCAN to pulse for signals.
+PASS pc-1280x720: 24-2-verdict shows /Tikk/
+  24-2-verdict: Tikk-of-Two Your verdict, third party. Which would you fly? The cool head. Slow and clean. The hot head. More ore, faster.
+PASS pc-1280x720: 25-1-deliver shows /Tikk/
+  25-1-deliver: Tikk-of-Two Twenty-four spools. I counted them from here. Sell them at the exchange; the clerks have them marked for the Union. Then the debt is closed. Sold. Close the debt. Selling them now.
+PASS pc-1280x720: 34-1-names shows /Other Sock|Odd Socks/
+  34-1-names: Sorrel Vane A yard does not name one ship Other Sock. It names two. Find her sister, and the claim proves itself. Or pay the fees she owes, nine thousand, and the ledger writes a fourth name. Yours. I found her sister: t
+PASS pc-1280x720: 35-1-run shows /Run · lock/
+  35-1-run: Jackal: hull 107/280 · arcshell 150/150 Cargo 42/60 Run · lock 0% 2/4 ↗ 3.6k NARROW CROSSING KEPLER Helix patrol corvette Long range · 60% damage Point at it and click to fire AIM PIP Why? Got it Something out here is no
+PASS pc-1280x720: 35-2-declare shows /3,000/
+  35-2-declare: Inspector Ilse Varga Resonance equipment is on the list because nobody at Helix could say what it does. The list is where things go when nobody can say. I can clear them. The duty is three thousand. Then they travel on m
+PASS pc-1280x720: no page errors
+ALL PASS

@@ -1,0 +1,127 @@
+{
+  "id": "dialogue.achterberg.empty-convoy",
+  "start": "offer",
+  "repeat": "offer-again",
+  "entries": [{"flag": "side.empty-convoy.traced", "node": "report-ledgers"}, {"flag": "won.encounter.empty-convoy-buyers", "node": "report-chase"}, {"flag": "side.empty-convoy.chasing", "node": "chase-wait"}, {"flag": "salvaged.landmark.crossing.empty-convoy", "node": "records"}, {"flag": "side.empty-convoy.accepted", "node": "waiting"}],
+  "nodes": {
+    "offer": {
+      "voice": ["achterberg-empty-convoy.offer", "achterberg-empty-convoy.offer.p2"],
+      "speaker": "Pell Achterberg",
+      "expression": "eager",
+      "text": "Oh! Hello. Sorry. I'm waiting for my supplies.\nThey came. Sort of.\n\nThat hauler drifting north of Customs is my survey supply convoy. Helix calls anything that arrives on a schedule a convoy.\nIt arrived on schedule. The holds are empty, and the manifests say everything was delivered.\nDelivered to whom? I have no tripod. I have no biscuits.",
+      "choices": [
+        {"id": "accept", "text": "I'll salvage it and read the manifests.", "next": "accepted", "effects": [{"type": "flag", "key": "side.empty-convoy.accepted"}]},
+        {"id": "why", "text": "Who steals a surveyor's biscuits?", "next": "why", "effects": []},
+        {"id": "later", "text": "Not now, Pell.", "next": null, "effects": []}
+      ]
+    },
+    "why": {
+      "voice": "achterberg-empty-convoy.why",
+      "speaker": "Pell Achterberg",
+      "expression": "sheepish",
+      "text": "Nobody stole anything. That's the strange part.\nSomebody ordered my whole stock at Helix Gate, signed for it at the dock and took it away: tripods, sounding charges, alloy for the mounts, the biscuits.\nThen the hauler flew out empty, on time. Helix is very proud of the time.",
+      "choices": [
+        {"id": "accept", "text": "I'll read the manifests.", "next": "accepted", "effects": [{"type": "flag", "key": "side.empty-convoy.accepted"}]},
+        {"id": "later", "text": "Not now, Pell.", "next": null, "effects": []}
+      ]
+    },
+    "accepted": {
+      "voice": "achterberg-empty-convoy.accepted",
+      "speaker": "Pell Achterberg",
+      "expression": "eager",
+      "text": "Thank you! She's called Paid in Full, which feels a bit pointed now.\nNorth of Crossing Customs, by the Toll Tailings. Salvage her and the manifests come with you.\nRecords always say who. That's what I like about records.",
+      "choices": [
+        {"id": "bye", "text": "On my way.", "next": null, "effects": []}
+      ]
+    },
+    "offer-again": {
+      "voice": "achterberg-empty-convoy.offer-again",
+      "speaker": "Pell Achterberg",
+      "expression": "neutral",
+      "text": "Oh, you're back. The hauler's still out there: still empty, still on schedule.\nWill you read her manifests?",
+      "choices": [
+        {"id": "accept", "text": "I'll read them.", "next": "accepted", "effects": [{"type": "flag", "key": "side.empty-convoy.accepted"}]},
+        {"id": "later", "text": "Not yet.", "next": null, "effects": []}
+      ]
+    },
+    "waiting": {
+      "voice": "achterberg-empty-convoy.waiting",
+      "speaker": "Pell Achterberg",
+      "expression": "neutral",
+      "text": "Paid in Full is north of Customs, by the Toll Tailings. Salvage her and the manifests come with you.\nI've been measuring the corridor while I wait. It's narrower than the charts say. Nobody asked.",
+      "choices": [
+        {"id": "bye", "text": "On it.", "next": null, "effects": []}
+      ]
+    },
+    "records": {
+      "voice": ["achterberg-empty-convoy.records", "achterberg-empty-convoy.records.p2", "achterberg-empty-convoy.records.p3"],
+      "speaker": "Pell Achterberg",
+      "expression": "sheepish",
+      "text": "You read them? So did Director Rook. She called me. Her calls are always short. This one felt shorter.\n\nThe order was signed with my survey code. My code.\nI put it on my beacon's broadcast, so the supply office could find me.\n…Everyone could find me.\n\nTwo ways to the buyer.\nHelix stamps every lot. Buy any ten [[ALLOY PLATES]] at Helix Gate and the stamp names whoever sold them.\nOr the buyers themselves. Somebody's been selling tripods behind the Toll Scree all week.",
+      "choices": [
+        {"id": "ledgers", "text": "I'll buy a test lot at the Gate.", "next": "ledgers", "effects": [{"type": "flag", "key": "side.empty-convoy.accepted"}]},
+        {"id": "chase", "text": "I'll go after the buyers.", "next": "chase", "effects": [{"type": "flag", "key": "side.empty-convoy.accepted"}]},
+        {"id": "stamp", "text": "Here are ten plates. Read the stamp.", "next": "lots", "effects": [{"type": "flag", "key": "side.empty-convoy.accepted"}], "requires": [{"type": "cargo", "resource": "resource.alloy-plates", "units": 10}]},
+        {"id": "bye", "text": "Later, Pell.", "next": null, "effects": [{"type": "flag", "key": "side.empty-convoy.accepted"}]}
+      ]
+    },
+    "ledgers": {
+      "voice": "achterberg-empty-convoy.ledgers",
+      "speaker": "Pell Achterberg",
+      "expression": "neutral",
+      "text": "Any ten plates. Helix alloy is on the Gate's restricted list, so you need a trade permit, or Helix's trust.\nThen bring them here and I'll read the stamp. I read stamps for fun. I'm told that's unusual.",
+      "choices": [
+        {"id": "bye", "text": "Ten plates. Got it.", "next": null, "effects": []}
+      ]
+    },
+    "chase": {
+      "voice": "achterberg-empty-convoy.chase",
+      "speaker": "Pell Achterberg",
+      "expression": "eager",
+      "text": "A crew calling itself Clean Receipt. They're parked behind the Toll Scree, west of Customs, with what's left of my stock.\nThey signed for it, so they think it's theirs. It isn't. I looked it up.",
+      "choices": [
+        {"id": "go", "text": "Then I'll take it back.", "next": null, "effects": [{"type": "flag", "key": "side.empty-convoy.chasing"},{"type": "encounter", "id": "encounter.empty-convoy-buyers", "enemy": "enemy.scavenger.gnat", "sector": "sector.kepler.narrow-crossing", "x": -3250, "y": -2300, "radius": 450}]},
+        {"id": "ledgers", "text": "What about the stamps?", "next": "ledgers", "effects": []}
+      ]
+    },
+    "chase-wait": {
+      "voice": "achterberg-empty-convoy.chase-wait",
+      "speaker": "Pell Achterberg",
+      "expression": "sheepish",
+      "text": "Clean Receipt is behind the Toll Scree, west of Customs.\nIf you can, don't hit the tripods. They're calibrated.",
+      "choices": [
+        {"id": "stamp", "text": "Here are ten plates. Read the stamp.", "next": "lots", "effects": [], "requires": [{"type": "cargo", "resource": "resource.alloy-plates", "units": 10}]},
+        {"id": "again", "text": "I lost them. Where are they?", "next": "chase", "effects": []},
+        {"id": "ledgers", "text": "What about the stamps?", "next": "ledgers", "effects": []},
+        {"id": "bye", "text": "On my way.", "next": null, "effects": []}
+      ]
+    },
+    "lots": {
+      "voice": "achterberg-empty-convoy.lots",
+      "speaker": "Pell Achterberg",
+      "expression": "eager",
+      "text": "Lot stamp HX, Gate batch… there. Sold to the Gate's market four days ago by Clean Receipt, registered reseller.\nRegistered! They registered. Under their own name.\nThat's everything Director Rook needs. Can I file it?",
+      "choices": [
+        {"id": "file", "text": "File it.", "next": "report-ledgers", "effects": [{"type": "flag", "key": "side.empty-convoy.traced"}], "requires": [{"type": "cargo", "resource": "resource.alloy-plates", "units": 10}]}
+      ]
+    },
+    "report-ledgers": {
+      "voice": ["achterberg-empty-convoy.report-ledgers", "achterberg-empty-convoy.report-ledgers.p2"],
+      "speaker": "Pell Achterberg",
+      "expression": "eager",
+      "text": "Filed. Director Rook has the name, the Gate has stopped buying from it, and Clean Receipt has an invoice coming that I would not like to read.\n\nShe asked me to give you something: Helix's price log, opened to your [[MARKET]] tab. The last prices you saw, at every station.\nShe said anyone who reads a ledger like that should have one. I think it was a compliment. It was very short.",
+      "choices": [
+        {"id": "thanks", "text": "Tell her thanks.", "next": null, "effects": [{"type": "flag", "key": "side.empty-convoy.reported"}]}
+      ]
+    },
+    "report-chase": {
+      "voice": ["achterberg-empty-convoy.report-chase", "achterberg-empty-convoy.report-chase.p2"],
+      "speaker": "Pell Achterberg",
+      "expression": "eager",
+      "text": "You got it back! Most of it. The biscuits didn't make it, and one tripod is now a slightly different shape.\nClean Receipt won't be selling anything for a while, and Director Rook has its name.\n\nShe asked me to give you something: Helix's price log, opened to your [[MARKET]] tab. The last prices you saw, at every station.\nShe said anyone who reads a ledger like that should have one. I think it was a compliment. It was very short.",
+      "choices": [
+        {"id": "thanks", "text": "Tell her thanks.", "next": null, "effects": [{"type": "flag", "key": "side.empty-convoy.reported"}]}
+      ]
+    }
+  }
+}

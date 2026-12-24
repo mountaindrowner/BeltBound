@@ -16,7 +16,7 @@ import { shipStats } from '../../src/domain/stats.ts';
 import { stepWorld } from '../../src/domain/world-step.ts';
 import { enterSector, gateRoute, visibleContacts } from '../../src/domain/world.ts';
 import { boughtSpot, fightFlagship } from './encounter-helpers.ts';
-import { assertInvariants, cmd, flyTo, must, openWorld, rawContent, steps } from './helpers.ts';
+import { activeMain, assertInvariants, cmd, flyTo, must, openWorld, rawContent, steps } from './helpers.ts';
 import { lessonsDue } from '../../src/domain/tutorial.ts';
 
 /**
@@ -764,7 +764,8 @@ function chapterExit(s: GameState, how: 'keep' | 'sell', events: readonly GameEv
   const after = steps(content, calm(s), HOLD, 5 * SECOND);
   expect(after.missions.completed.filter((m) => m === ROCK)).toHaveLength(1);
   // Chapter 6 picks up at once (M4-17c): Dr. Quill's distress call from Farwatch, on the lane 5.3 opened.
-  expect(Object.keys(after.missions.active)).toEqual(['mission.ch6.farwatch-distress']);
+  expect(activeMain(content, after)).toEqual(['mission.ch6.farwatch-distress']);
+  for (const m of ['mission.ch4.empty-convoy', 'mission.ch4.two-flags', 'mission.ch5.cold-storage', 'mission.ch5.long-tail']) expect(after.missions.active[m]!.stage, m).toBe(0);
   expect(after.comms).toContain('dialogue.quill.distress-call');
   assertInvariants(content, after);
   return readComms(after);

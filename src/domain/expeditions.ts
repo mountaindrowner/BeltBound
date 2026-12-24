@@ -420,6 +420,14 @@ export function noteExpeditionEvents(content: Content, state: GameState, events:
     let haul = e.haul;
     let arrived = false;
     for (const x of step) {
+      // A rescue handed over at a haul station is delivered too (M8-ENDGAME C2: Cold Storage's pods are its haul).
+      if (x.type === 'Rescued' && def.haul.goods.includes(x.item) && at(x.station)) {
+        const value = content.resources.get(x.item)?.referencePrice ?? 0;
+        haul = { ...haul, units: haul.units + 1, value: haul.value + value };
+        events.push({ type: 'HaulDelivered', expedition: e.id, resource: x.item, units: 1, value });
+        arrived = true;
+        continue;
+      }
       if (x.type === 'Bought' && def.haul.goods.includes(x.resource) && at(x.station)) {
         haul = { ...haul, bought: addUnits(haul.bought, { [x.resource]: x.units }, 1) };
         continue;

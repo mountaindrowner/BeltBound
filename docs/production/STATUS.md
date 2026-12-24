@@ -2,6 +2,18 @@
 
 **Phase:** M4 well under way: chapters 1–5 of the campaign and six systems (Anchor, Cinder, the Drift, Kepler, Pale, Nacre) are built, with chapter 6's mechanics (fauna, the Glassmother, the Silent Vault) ready for its missions, with several claims, chapter 4's set pieces and combat depth (damage types, shields, armour, heat, subsystems, missiles, a 42-module catalogue) (M4-01, M4-02, M4-06…M4-09, M4-13); chapters 1–3 are played by touch in the e2e (M4-05, M4-10). M5 presentation done (title and story intro, PixelLab portraits for every speaker and the title key art, PixelLab music and sound effects with the synthesis as fallback, PIP's coached tutorial, living planets). M3 complete in engineering; quality passes under way (sound, game feel and a balance harness done; balance tuning awaits an owner decision). Every M3 engineering item on the masterplan list is built (two systems, salvage, boarding and capture, contracts, faction standing, active scanning, fleet orders, the language prototype). The M3 gate (masterplan: capture and recover, multiple career paths, saves at boundaries, two systems tested) needs human play, which has not happened. **All M2 engineering tickets are done**; the M2 gate (a 1–2 hour slice played by real people on real devices) is **not passed** because **no human has played any build**. The M0/M1 gates that need people and devices also remain open.
 
+## 2026-12-24 — Lead: wave A2 merged (E1b, U1, U2 after A1); Play v85 and itch 0.27.0-play85 (candidate)
+
+A1 (art), E1b (electives runtime), U1 (Journal, Charter, exhibition) and U2 (elective board, run box, hangar
+liveries, price history, module plans) are merged into the session branch. One lead fix at the A1 x E1a seam: an
+all-empty `content/cosmetics.json` counts as not filled, so A1's default tables stand in until B2 (`contentCosmetics`
+in `src/render/livery.ts`). Targeted tests after each merge pass (63 to 91 per batch); full `npm run check` under
+load average about 23 failed only by timeouts, and every failed file passed on a gentler rerun except the known
+`magitech-r2` 60 s timeout. Play page updated (version 1798091831-a8d5; 404 files; smoke test 0 errors, 0 bad
+requests, portraits load as blob URLs) and itch `0.27.0-play85` pushed. Shipped content has no electives, mastery
+goals, specialists or liveries yet (B2), so the new screens show their empty states in the game today. Not verified:
+no human play, no device. Wave B (B1 late quests, B2 endgame content) and wave C (C1, C2) running.
+
 ## 2026-12-24 — M8-ENDGAME U2: the elective board, the run's HUD, liveries, price history and module plans (candidate)
 
 Owner, via the lead: "Yeah, let's go to the next portion that you think." Ticket U2 M8-ENDGAME-UI-BOARD of
@@ -116,6 +128,70 @@ branch (6b3f686); not merged, not pushed. UI and read-only views only: no domain
   out under machine load (no assertion failed), and all 32 of those files pass when run alone (DECISIONS "M8-ENDGAME U1").
 - **Not verified:** real devices; the real Homecoming (B1), real mastery and cosmetics content (B2, A1); liveries and
   decals are named in text, not drawn (A1). Labels the passes did not give are candidate (listed in DECISIONS).
+
+## 2026-12-24 — M8-SIDE-EARLY-1 (C1): six side quests, Anchor to the Drift, wired and voiced (candidate)
+
+Owner, via the lead: "Yeah, let's go to the next portion that you think." Ticket C1 of
+`docs/design/endgame-side-quests-2026-12.md` (§3.1 to §3.6, wave C). Branch `m8-side-early-1` from the session branch
+(593addf); not merged, not pushed. Words verbatim from W2a's `narrative/passes/2026-12-24-side-quests-1-words.md`.
+
+- **What exists now:** Last Shift (1.4), Tiny Fortune (1.5), A Better Beam (2.4), Debt of Steel (2.5), A Name on the
+  Hull (3.4) and A Quiet Crossing (3.5), offered as Leads in the Journal from their chapter, on every route: logs to
+  the Union or coordinates to Brrk; a survey trail to a ferrite cluster; the cool vent or the great vent; wire made at
+  your claim or bought at Dock Nine; the sister ship found in the Armada or the 9,000 Cr fees (the Mule parked at the
+  Freeport); smuggled through four Helix corvettes or the 3,000 Cr duty. Rewards: three modules (Cargo rack Mk II,
+  Foundry beam, Quiet drive), two specialists, a livery, a refinery build grant, Ivo's thanks, two notices. Eight
+  dialogues, 89 voice clips (local Kokoro), two quest goods with icons, copper wire at Dock Nine and the Foundry
+  Exchange, bell crates sellable at Crown Watch. Old saves gain the leads on load; nothing moved a rock.
+- **Choices (DECISIONS 2026-12-24, M8-ENDGAME C1):** placements and the direction words checked against the map; the
+  run's waypoints (the start ring for "Drift Lane mouth", no "Pylon gap"); a non-patrol copy of the Helix corvette for
+  the run; Varga's idle line after a smuggle; the refinery as a build grant; the Mule on Sorrel's buy choices; the
+  livery colours a placeholder for A1; hand-typed icons.
+- **Verified:** `npm run check` (validate:repo, typecheck, lint, validate:content, art:compile, 211 test files, 2,661 tests) and
+  `npm run build` pass; `node tools/voice/lines.ts --check` and `node tools/voice/pip-lines.ts --check` up to date.
+  `tests/integration/side-quests-early-1.test.ts` (16 tests) plays every route by commands from the chapter 1 and
+  chapter 6 saves, checks old saves gain the leads unpinned, and that no rock moved in the five sectors touched.
+  Whisper heard all 89 clips: six first takes re-seeded, final raw word error mean 12.5%, median 12.5%, none over 30%,
+  longest clip 22.78 s (`audio/provenance/voice.m5-voice-03.md`). `node tools/qa/m8-side-early-1-capture.ts`: all
+  checks pass, 10 pictures at phone and PC sizes in `docs/testing/evidence/m8-side-early-1/`, each looked at (leads in
+  the Journal, the lifepod, Mara's two endings, Brrk's fortune, the great vent, Tikk's verdict and debt, Sorrel's
+  locked sister choice, the run with a corvette on it, Varga's duty). Sixteen older test files and two test helpers were
+  updated for the new content, each kept to its purpose (DECISIONS).
+- **Not verified:** nobody has played the quests through in the browser or listened to the clips (Whisper only);
+  the captures are staged from commands. The two new icons were looked at on a sheet at 1x and 4x, not in the game.
+  Owner review of the clips, icons and choices pending; all of it candidate.
+## 2026-12-24 — M8-ENDGAME C2 (M8-SIDE-EARLY-2): side quests 4.4 to 6.6 playable on every route, voiced (candidate)
+
+Owner, via the lead: "Yeah, let's go to the next portion that you think." Ticket C2 of
+`docs/design/endgame-side-quests-2026-12.md` (§3.7 to §3.12). Branch `m8-side-early-2` from the session branch
+(593addf); not merged, not pushed. Words verbatim from W2b (`narrative/passes/2026-12-24-side-quests-2-words.md`).
+
+- **What exists now:** The Empty Convoy (4.4: the ledger route by a Helix Gate purchase and Pell's stamp, or the chase
+  after Clean Receipt's crew), One Rock, Two Flags (4.5: measure the third filing, then mediate or stake), Cold Storage
+  (5.4: a ten-minute expedition clock in the Tail Field, three pods brought in on time or Auntie's late page; never
+  fails), The Long Tail (5.5: three fragments deep scanned, sung in at the Watch), Song of the Nursery (6.5: read three
+  shardlings and the new spore ray and find the reef with no kill; a kill starts the count over with a toast) and The
+  Collector's Eye (6.6: three specimen cases by the toppled pylon or Farwatch Lab's shelf; the Collector's eye charts
+  ruins out to 1,200). Each opens as a Lead once its chapter's mission is done (all six on the chapter 6 save). Eight
+  dialogues, 82 voice clips (local Kokoro, cast voices, longest 20.3 s; Whisper base.en word error, numbers matched, median 10.5%, mean 12.6%, after re-seeding the ten worst), six
+  givers and ten landmarks placed with no rock moved. Choices and deviations in DECISIONS 2026-12-24 (M8-ENDGAME C2).
+- **Verified:** `tests/integration/side-quests-early-2.test.ts` (22 tests) plays every route by commands from the v37
+  save, including the no-combat ones, Cold Storage late, the Nursery reset and a re-ask that re-arms nothing, and checks
+  every C2 sector's rocks against the content without C2's places. `npm run check` on this branch: 2,663 of 2,665
+  tests pass; the chapter 5 wager test timed out under load and passes alone; `menu-views` "every resource has its goods
+  icon" needs A1's icons for winter stock and relic specimens, which are on the session branch, not this branch's base.
+  A trial merge of the session branch (86617de, not kept) passed that test; it also needs U1's two Leads pins in
+  `tests/unit/charter-views.test.ts` moved to C2's six shipped leads (DECISIONS). `npm run build` passes. Chapters 4,
+  5 and 6, the v29 and v37 save checks and the stage-rule pins were updated to the leads C2 adds. Focused captures
+  `docs/testing/evidence/m8-side-early-2/{phone-844x390,pc-1280x720}/` (`node tools/qa/m8-side-early-2-capture.ts`),
+  each looked at: Pell's offer, the hauler Paid in Full beside the ship, the buyers' skiff engaged behind the Toll
+  Scree (it shows as a stock "Scavenger swarm skiff"; Clean Receipt is named only in the words), Zekk's count with
+  MEDIATE and STAKE, the Winter Stock clock line "0/3 brought in · 0:04 out" with a pod targeted, Auntie's late page,
+  The Cold Bit targeted, the new spore ray on the grazing floor (roused inside its guard: spores burning, scanner
+  fouled, which is why the reads are taken from 650 out), a specimen case, and Prism with GIVE.
+- **Not verified:** nobody has played these quests in the browser by hand or listened to the clips; no chapter 4 or 5
+  save exists, so the leads are tested only on the chapter 6 and finale saves; the StageReset toast is checked in the
+  rules, not captured; U2 (board UI) owns the Market history screen that 4.4's reward flag unlocks.
 
 ## 2026-12-24 — M8-SIDE-WORDS-1 (W2a): the words for six side quests, Anchor to the Drift (candidate, not wired)
 

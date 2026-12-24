@@ -1,0 +1,110 @@
+{
+  "id": "dialogue.sorrel.name-on-hull",
+  "start": "offer",
+  "repeat": "again",
+  "entries": [
+    {"flag": "side.name-on-hull.read", "node": "names"},
+    {"flag": "side.name-on-hull.accepted", "node": "reading"}
+  ],
+  "nodes": {
+    "offer": {
+      "voice": ["sorrel-name-on-hull.offer", "sorrel-name-on-hull.offer.p2", "sorrel-name-on-hull.offer.p3"],
+      "speaker": "Sorrel Vane",
+      "expression": "excited",
+      "text": "Captain. Registry office. Forgive the crest; I have a puzzle, and the crest likes puzzles more than I do.\n\nOn Impound Row there is a freighter with a name painted over three times. Three names. One hull.\n\nImpounded ships are sold for their fees. I cannot sell a ship when I do not know whose it is; the ledger needs a name to close the fees under.\nRead her names for me. Then we find out which one is hers.",
+      "choices": [
+        {"id": "take", "text": "I'll read them.", "next": "where", "effects": [{"type": "flag", "key": "side.name-on-hull.accepted"}]},
+        {"id": "why", "text": "Why not scrape the paint yourself?", "next": "why", "effects": []},
+        {"id": "later", "text": "Another time.", "next": null, "effects": []}
+      ]
+    },
+    "why": {
+      "voice": "sorrel-name-on-hull.why",
+      "speaker": "Sorrel Vane",
+      "expression": "disapproving",
+      "text": "Scraping is a form. Form S, in triplicate, signed by the owner. The owner is the question.\nThe Compact also frowns on harbourmasters in vacuum suits. I asked once. There is a form for that too.",
+      "choices": [
+        {"id": "take", "text": "I'll read them.", "next": "where", "effects": [{"type": "flag", "key": "side.name-on-hull.accepted"}]},
+        {"id": "later", "text": "Another time.", "next": null, "effects": []}
+      ]
+    },
+    "where": {
+      "voice": "sorrel-name-on-hull.where",
+      "speaker": "Sorrel Vane",
+      "expression": "neutral",
+      "text": "Impound Row is north-west of the harbour, chained nose to tail. She is the one with the most paint.\nA deep scan reads under it. Bring me whatever it reads.",
+      "choices": [
+        {"id": "go", "text": "On my way.", "next": null, "effects": []}
+      ]
+    },
+    "again": {
+      "voice": "sorrel-name-on-hull.again",
+      "speaker": "Sorrel Vane",
+      "expression": "neutral",
+      "text": "The freighter on Impound Row still has three names and no owner. The crest has not given up. Will you read them?",
+      "choices": [
+        {"id": "take", "text": "I'll read them.", "next": "where", "effects": [{"type": "flag", "key": "side.name-on-hull.accepted"}]},
+        {"id": "later", "text": "Another time.", "next": null, "effects": []}
+      ]
+    },
+    "reading": {
+      "voice": "sorrel-name-on-hull.reading",
+      "speaker": "Sorrel Vane",
+      "expression": "neutral",
+      "text": "Her names, captain? A deep scan on Impound Row, north-west of the harbour.",
+      "choices": [
+        {"id": "read", "text": "I have them. Here.", "next": "names", "effects": [{"type": "flag", "key": "side.name-on-hull.read"}], "requires": [{"type": "flag", "key": "scanned.landmark.impound-row", "text": "Deep scan the freighter on Impound Row first (north-west of the harbour)"}]},
+        {"id": "later", "text": "Not yet.", "next": null, "effects": []}
+      ]
+    },
+    "names": {
+      "voice": ["sorrel-name-on-hull.names", "sorrel-name-on-hull.names.p2"],
+      "speaker": "Sorrel Vane",
+      "expression": "excited",
+      "text": "Three names, newest first.\nNot Stolen. Painted by someone nervous.\nFresh Start. Painted by someone who meant it, once.\nOther Sock. The yard's own lettering, under everything.\n\nA yard does not name one ship Other Sock. It names two.\nFind her sister, and the claim proves itself.\nOr pay the fees she owes, nine thousand, and the ledger writes a fourth name. Yours.",
+      "choices": [
+        {"id": "claim", "text": "I found her sister: the Odd Socks.", "next": "matched", "effects": [], "requires": [{"type": "flag", "key": "scanned.landmark.odd-socks", "text": "Deep scan her sister ship first: the Odd Socks, in the Broken Armada"}]},
+        {"id": "sister", "text": "Where would her sister be?", "next": "sister", "effects": []},
+        {"id": "buy", "text": "I'll pay her fees and take her. (9,000 Cr)", "next": "bought", "effects": [{"type": "pay", "amount": 9000}, {"type": "flag", "key": "side.name-on-hull.bought"}, {"type": "giveHull", "hull": "hull.union.mule", "station": "station.drift.freeport", "price": 0, "conditionPermille": 350}], "requires": [{"type": "credits", "amount": 9000}, {"type": "berth"}]},
+        {"id": "later", "text": "Let me think.", "next": null, "effects": []}
+      ]
+    },
+    "sister": {
+      "voice": "sorrel-name-on-hull.sister",
+      "speaker": "Sorrel Vane",
+      "expression": "neutral",
+      "text": "The Armada's salvage charter lists a Union freighter called the Odd Socks. Same yard, by the lettering. The Compact never logged a sister.\nShe is in the north of the Armada. If a deep scan reads the same yard number on her, that is proof.",
+      "choices": [
+        {"id": "go", "text": "I'll scan her.", "next": null, "effects": []},
+        {"id": "buy", "text": "I'll pay her fees instead. (9,000 Cr)", "next": "bought", "effects": [{"type": "pay", "amount": 9000}, {"type": "flag", "key": "side.name-on-hull.bought"}, {"type": "giveHull", "hull": "hull.union.mule", "station": "station.drift.freeport", "price": 0, "conditionPermille": 350}], "requires": [{"type": "credits", "amount": 9000}, {"type": "berth"}]}
+      ]
+    },
+    "matched": {
+      "voice": ["sorrel-name-on-hull.matched", "sorrel-name-on-hull.matched.p2"],
+      "speaker": "Sorrel Vane",
+      "expression": "excited",
+      "text": "Same yard number. Same lettering. Odd Socks and Other Sock: one order, two hulls.\nOne went into the Armada. One went onto my row.\n\nThe yard's register names the owners: a hauling family out of Dock Nine. I have sent them a notice.\nThe crest has not gone down since.",
+      "choices": [
+        {"id": "file", "text": "File it.", "next": "filed", "effects": [{"type": "flag", "key": "side.name-on-hull.claimant"}]}
+      ]
+    },
+    "filed": {
+      "voice": ["sorrel-name-on-hull.filed", "sorrel-name-on-hull.filed.p2"],
+      "speaker": "Sorrel Vane",
+      "expression": "excited",
+      "text": "Filed. Stamped. The good stamp, captain.\n\nThe Compact pays four thousand credits for a hull returned to its owners, and the harbour office will hold your tows at half fee from now on.\nThe family has asked that their colours be registered to you as well, so the Sock's paint flies somewhere.",
+      "choices": [
+        {"id": "bye", "text": "Thank you, harbourmaster.", "next": null, "effects": []}
+      ]
+    },
+    "bought": {
+      "voice": ["sorrel-name-on-hull.bought", "sorrel-name-on-hull.bought.p2"],
+      "speaker": "Sorrel Vane",
+      "expression": "neutral",
+      "text": "Nine thousand, received. The fees are closed, and the ledger has a fourth name: yours.\nShe is in the Freeport [[HANGAR]], in poor condition. A shipyard can restore her.\n\nThe registry pays four thousand for a cleared berth on the row, and the harbour office will hold your tows at half fee.\nHer first owners' colours come with her.\nIf you repaint her, please use a smaller brush.",
+      "choices": [
+        {"id": "bye", "text": "Smaller brush. Understood.", "next": null, "effects": []}
+      ]
+    }
+  }
+}

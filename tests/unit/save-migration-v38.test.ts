@@ -55,7 +55,9 @@ describe('save schema 38: the allied wing', () => {
     // Goods and stations this build newly lists (Red Meridian, M8-WORLD-RED) join the loaded markets: left out here.
     // Schema 39's fields (the endgame record, looks and fleet job profit) are checked in save-migration-v39.test.ts: left out here.
     const v39 = { legacy: undefined, electives: undefined, livery: undefined, pilot: { name: s.pilot.name, portrait: s.pilot.portrait }, hangar: s.hangar.map((sh) => ({ ...sh, livery: undefined, job: sh.job === null ? null : { ...sh.job, profit: undefined } })) };
-    expect(rest({ ...s, ...v39, schemaVersion: 37, alliedWing: undefined, markets: withoutNewListings(s.markets) })).toEqual(rest({ ...raw, alliedWing: undefined, markets: withoutNewListings(raw['markets']) }));
+    // Docked at Farwatch Lab, the save remembers the Lab's market as loaded, so its memory gains the new listing too (M8-ENDGAME C2).
+    expect(s.marketMemory['station.nacre.farwatch-lab']?.stock['resource.relic-specimen']).toBe(3);
+    expect(rest({ ...s, ...v39, schemaVersion: 37, alliedWing: undefined, markets: withoutNewListings(s.markets), marketMemory: withoutNewListings(s.marketMemory) })).toEqual(rest({ ...raw, alliedWing: undefined, markets: withoutNewListings(raw['markets']), marketMemory: withoutNewListings(raw['marketMemory']) }));
     expect(load(encodeSave(s, 1, 0, content)).sectorRocks).toEqual(s.sectorRocks);
     expect(s.missions.completed).toEqual(expect.arrayContaining(['mission.ch6.farwatch-distress', 'mission.ch6.glassmother', 'mission.ch6.silent-vault']));
     assertInvariants(content, s);

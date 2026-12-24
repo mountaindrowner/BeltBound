@@ -1,0 +1,89 @@
+{
+  "id": "dialogue.tikk.debt-of-steel",
+  "start": "offer",
+  "repeat": "again",
+  "entries": [
+    {"flag": "side.debt-of-steel.settled", "node": "wait-count"},
+    {"flag": "side.debt-of-steel.sourced", "node": "deliver"},
+    {"flag": "side.debt-of-steel.accepted", "node": "sourcing"}
+  ],
+  "nodes": {
+    "offer": {
+      "voice": ["tikk-debt-of-steel.offer", "tikk-debt-of-steel.offer.p2", "tikk-debt-of-steel.offer.p3"],
+      "speaker": "Tikk-of-Two",
+      "expression": "neutral",
+      "text": "Tikk-of-Two, Mutual debts. Today I am the debts desk. Tomorrow I am the crucible office again. The crucible does not mind.\n\nThe Foundry owes the Belt Union twenty-four spools of [[COPPER WIRE]]. They lent us windings when our pour line burned out its motors.\n\nA Klykk debt is paid in kind. Wire for wire.\nThe Foundry could draw the wire itself. Then the Foundry and the Union would be square, and have nothing to say to each other ever again.\nI would rather you paid it.",
+      "choices": [
+        {"id": "take", "text": "I'll pay it.", "next": "how", "effects": [{"type": "flag", "key": "side.debt-of-steel.accepted"}]},
+        {"id": "owe", "text": "What happens if I do?", "next": "owe", "effects": []},
+        {"id": "later", "text": "Not now, Tikk.", "next": null, "effects": []}
+      ]
+    },
+    "owe": {
+      "voice": ["tikk-debt-of-steel.owe", "tikk-debt-of-steel.owe.p2"],
+      "speaker": "Tikk-of-Two",
+      "expression": "neutral",
+      "text": "Then the Union is square, and the Foundry owes you. Everyone still has someone to write to.\nThis is how Klykk stay friends.\n\nThe Foundry's column of people it owes is empty. It is a very clean column.\nI would like to spoil it.",
+      "choices": [
+        {"id": "take", "text": "Spoil it. I'll pay.", "next": "how", "effects": [{"type": "flag", "key": "side.debt-of-steel.accepted"}]},
+        {"id": "later", "text": "Not now.", "next": null, "effects": []}
+      ]
+    },
+    "how": {
+      "voice": ["tikk-debt-of-steel.how", "tikk-debt-of-steel.how.p2"],
+      "speaker": "Tikk-of-Two",
+      "expression": "neutral",
+      "text": "Twenty-four spools. Two ways.\nMake them: a [[REFINERY]] at your rock draws [[COPPER WIRE]] from [[COPPER ORE]], spool for ore.\nOr buy them at Dock Nine, if you would rather pay a Union price to pay the Union.\n\nThen sell them here, at the exchange. The clerks will mark them for the Union.\nThen tell me.",
+      "choices": [
+        {"id": "go", "text": "Twenty-four spools. On it.", "next": null, "effects": []}
+      ]
+    },
+    "again": {
+      "voice": "tikk-debt-of-steel.again",
+      "speaker": "Tikk-of-Two",
+      "expression": "neutral",
+      "text": "The Union's wire is still owed. Twenty-four spools of [[COPPER WIRE]]. The column is still clean.",
+      "choices": [
+        {"id": "take", "text": "I'll pay it.", "next": "how", "effects": [{"type": "flag", "key": "side.debt-of-steel.accepted"}]},
+        {"id": "later", "text": "Not now.", "next": null, "effects": []}
+      ]
+    },
+    "sourcing": {
+      "voice": "tikk-debt-of-steel.sourcing",
+      "speaker": "Tikk-of-Two",
+      "expression": "neutral",
+      "text": "Twenty-four spools of [[COPPER WIRE]]. Make them at your rock's [[REFINERY]], or buy them at Dock Nine.\nThen sell them here, and tell me.",
+      "choices": [
+        {"id": "go", "text": "Working on it.", "next": null, "effects": []}
+      ]
+    },
+    "deliver": {
+      "voice": "tikk-debt-of-steel.deliver",
+      "speaker": "Tikk-of-Two",
+      "expression": "pleased",
+      "text": "Twenty-four spools. I counted them from here.\nSell them at the exchange; the clerks have them marked for the Union. Then the debt is closed.",
+      "choices": [
+        {"id": "sold", "text": "Sold. Close the debt.", "next": "closed", "effects": [{"type": "flag", "key": "side.debt-of-steel.settled"}]},
+        {"id": "later", "text": "Selling them now.", "next": null, "effects": []}
+      ]
+    },
+    "closed": {
+      "voice": ["tikk-debt-of-steel.closed", "tikk-debt-of-steel.closed.p2"],
+      "speaker": "Tikk-of-Two",
+      "expression": "pleased",
+      "text": "Closed. The Union is square. The Foundry owes you. I have opened the column, and your name is the first line in it.\n\nFee: three thousand credits.\nIvo Serrat will call about the Union's side. The Union pays in kind as well. It pays in buildings.",
+      "choices": [
+        {"id": "klik", "text": "Klik-klik.", "next": null, "effects": []}
+      ]
+    },
+    "wait-count": {
+      "voice": "tikk-debt-of-steel.wait-count",
+      "speaker": "Tikk-of-Two",
+      "expression": "exasperated",
+      "text": "The ledger says closed. The exchange says it has counted no wire.\nOne of them is wrong, and the exchange does not make mistakes. Neither do I.\nSell the spools here.",
+      "choices": [
+        {"id": "go", "text": "Selling them now.", "next": null, "effects": []}
+      ]
+    }
+  }
+}

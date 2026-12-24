@@ -41,11 +41,13 @@ describe('with the shipped (empty) endgame content', () => {
     expect(masteryView(shipped, s)).toEqual({ goals: [], goalsDone: 0 });
     expect(legacyView(shipped, s).filter((p) => p.kind === 'module')).toEqual([]);
     expect(electiveRecords(shipped, s)).toEqual([]);
-    expect(specialistsView(shipped, s)).toEqual({ heading: 'Specialists', active: [], toEarn: 0 });
+    // Shipped content now has side quests' specialists (M8-ENDGAME C1) but the finale save has earned none of them.
+    expect(specialistsView(shipped, s)).toEqual({ heading: 'Specialists', active: [], toEarn: shipped.specialists.size });
     const looks = cosmeticsView(shipped, s);
     expect([looks.title.empty, looks.decal.empty, looks.title.label, looks.decal.label, looks.titleName]).toEqual([true, true, 'Title: None', 'Decal: None', null]);
     const leads = leadsView(shipped, s, false);
-    expect([leads.offered, leads.total, leads.showAll]).toEqual([false, 0, null]);
+    // Shipped content offers leads now (the earlier side quests, M8-ENDGAME C1 and C2); none started on the save as decoded.
+    expect([leads.offered, leads.total, leads.showAll]).toEqual([true, 0, null]);
   });
 
   it('the exhibition and the collection read the fixture: three ships in their yard colours, first sources from the record', () => {
@@ -72,12 +74,12 @@ describe('Leads', () => {
     expect(ids).not.toContain(s.missions.pinned);
     const few = leadsView(test, s, false);
     expect(few.offered).toBe(true);
-    expect(few.total).toBe(7);
+    expect(few.total).toBe(16); // the test leads, with C1's and C2's twelve shipped ones in place of 1.4, 1.5 and 3.4
     expect(few.shown).toHaveLength(LEADS_SHOWN);
-    expect(few.showAll).toBe('Show all leads (7)');
+    expect(few.showAll).toBe('Show all leads (16)');
     const all = leadsView(test, s, true);
     expect(all.showAll).toBeNull();
-    expect(all.shown.map((l) => l.code)).toEqual(['1.4', '1.5', '3.4', '7.4', '7.5', '8.4', '8.5']);
+    expect(all.shown.map((l) => l.code)).toEqual(['1.4', '1.5', '2.4', '2.5', '3.4', '3.5', '4.4', '4.5', '5.4', '5.5', '6.5', '6.6', '7.4', '7.5', '8.4', '8.5']);
     expect(few.shown.map((l) => l.id)).toEqual(all.shown.slice(0, 3).map((l) => l.id));
     expect([few.heading, few.empty]).toEqual(['Leads', 'No leads right now. Somebody will call.']);
   });

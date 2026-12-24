@@ -9,7 +9,7 @@ import { activeSpecialists, FUEL_CELL_RESOURCE, specialistPermille } from '../..
 import type { GameState } from '../../src/domain/state.ts';
 import { brokerage, tradeBuyQuote, tradeSellQuote } from '../../src/domain/trade.ts';
 import { cmd, rawContent } from '../integration/helpers.ts';
-import { atYard, finale, giveStorage, STATION, yardOf } from './endgame-helpers.ts';
+import { atYard, finale, giveStorage, missionFlags, STATION, yardOf } from './endgame-helpers.ts';
 
 /**
  * Specialists (M8-ENDGAME E1a, src/domain/specialists.ts; plan §4.5): each kind at its site, the quote a player is
@@ -168,8 +168,10 @@ describe('each specialist at its site: the quote is the charge', () => {
 });
 
 describe('content/specialists.json', () => {
-  it('the shipped file is empty and valid; bad entries are refused by the loader', () => {
-    expect(base.specialists.size).toBe(0);
+  it('the shipped file is valid and every specialist in it is unlocked by a flag a mission sets; bad entries are refused by the loader', () => {
+    // Empty until the content tickets (M8-SIDE-EARLY-1 added the first two); whatever ships must be reachable.
+    const set = missionFlags(base);
+    for (const sp of base.specialists.values()) expect(set.has(sp.unlockedBy), sp.id).toBe(true);
     const bad = (specialists: unknown): boolean => {
       try {
         loadContent({ ...rawContent(), specialists: { specialists } });

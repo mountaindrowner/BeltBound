@@ -1559,6 +1559,1120 @@
         { "type": "claimSlots", "slots": 3 }
       ],
       "rewardText": "20,000 Cr, the Worldbreaker and Meridian One plans and the endgame charter"
+    },
+    {
+      "id": "mission.ch1.last-shift",
+      "chapter": 1,
+      "code": "1.4",
+      "title": "Last Shift",
+      "giver": "Mara Venn",
+      "summary": "Agnes Tull, a Dock Nine miner, flew her last shift before retiring, and her beacon went quiet in the Shale Belt. Mara Venn wants her found. Find the pod, bring her home, and decide what becomes of the seam in her logs.",
+      "primary": false,
+      "start": "auto",
+      "requires": {
+        "missions": [
+          "mission.ch1.hollow-17"
+        ],
+        "flags": []
+      },
+      "minutes": [
+        15,
+        25
+      ],
+      "startEffects": [
+        {
+          "type": "flag",
+          "key": "side.last-shift.lead"
+        }
+      ],
+      "stages": [
+        {
+          "id": "offer",
+          "text": "Hear Mara out",
+          "lead": true,
+          "objectives": [
+            {
+              "id": "accept",
+              "kind": "flag",
+              "key": "side.last-shift.accepted",
+              "at": "contact.mara-last-shift",
+              "text": "Talk to Mara Venn at Dock Nine about Agnes Tull",
+              "short": "Talk to Mara"
+            }
+          ]
+        },
+        {
+          "id": "search",
+          "text": "Find her beacon",
+          "objectives": [
+            {
+              "id": "scan",
+              "kind": "flag",
+              "key": "scanned.landmark.shale.last-shift-pod",
+              "text": "Deep scan the Shale Belt where Agnes's beacon stopped (east, through the Shale Gate)",
+              "short": "Find her pod"
+            }
+          ]
+        },
+        {
+          "id": "rescue",
+          "text": "Bring her home",
+          "objectives": [
+            {
+              "id": "pod",
+              "kind": "rescue",
+              "landmark": "landmark.shale.last-shift-pod",
+              "text": "Salvage Agnes Tull's lifepod and dock with it at Dock Nine",
+              "short": "Bring Agnes home"
+            }
+          ]
+        },
+        {
+          "id": "logs",
+          "text": "Her last shift's logs",
+          "routes": [
+            {
+              "id": "return",
+              "text": "Give her logs to the Belt Union, for the first-shift crews",
+              "short": "Return",
+              "effects": [
+                {
+                  "type": "reputation",
+                  "faction": "faction.belt-union",
+                  "amount": 10
+                },
+                {
+                  "type": "flag",
+                  "key": "side.last-shift.by-return"
+                }
+              ]
+            },
+            {
+              "id": "sell",
+              "text": "Sell the seam's coordinates to Brrk-of-Seven for 6,000 Cr",
+              "short": "Sell",
+              "effects": [
+                {
+                  "type": "credits",
+                  "amount": 6000
+                },
+                {
+                  "type": "reputation",
+                  "faction": "faction.belt-union",
+                  "amount": -5
+                },
+                {
+                  "type": "flag",
+                  "key": "side.last-shift.by-sell"
+                }
+              ]
+            }
+          ],
+          "objectives": [
+            {
+              "id": "return",
+              "kind": "flag",
+              "key": "side.last-shift.logs-returned",
+              "at": "contact.mara-last-shift",
+              "route": "return",
+              "text": "Tell Mara Venn the logs go to the Union",
+              "short": "Return the logs"
+            },
+            {
+              "id": "sell",
+              "kind": "flag",
+              "key": "side.last-shift.logs-sold",
+              "at": "contact.mara-last-shift",
+              "route": "sell",
+              "text": "Tell Mara Venn to sell the coordinates to Brrk",
+              "short": "Sell to Brrk"
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "type": "credits",
+          "amount": 3000
+        },
+        {
+          "type": "flag",
+          "key": "side.last-shift.done"
+        }
+      ],
+      "rewardText": "3,000 Cr, and Agnes Tull runs your fleet's mining orders (15% more)"
+    },
+    {
+      "id": "mission.ch1.tiny-fortune",
+      "chapter": 1,
+      "code": "1.5",
+      "title": "Tiny Fortune",
+      "giver": "Brrk-of-Seven",
+      "summary": "Brrk-of-Seven has opened a fortunes desk. A Klykk fortune is a debt the universe owes you, payable in ferrite. Buy one, follow its signal through three survey nodes in the Shale Belt, and collect.",
+      "primary": false,
+      "start": "auto",
+      "requires": {
+        "missions": [
+          "mission.ch2.more-hands"
+        ],
+        "flags": []
+      },
+      "minutes": [
+        15,
+        25
+      ],
+      "startEffects": [
+        {
+          "type": "flag",
+          "key": "side.tiny-fortune.lead"
+        }
+      ],
+      "stages": [
+        {
+          "id": "offer",
+          "text": "Hear Brrk's offer",
+          "lead": true,
+          "objectives": [
+            {
+              "id": "accept",
+              "kind": "flag",
+              "key": "side.tiny-fortune.accepted",
+              "at": "contact.brrk-fortune",
+              "text": "Buy a fortune from Brrk-of-Seven at Dock Nine (200 Cr)",
+              "short": "Buy a fortune"
+            }
+          ]
+        },
+        {
+          "id": "trace",
+          "text": "Trace the signal",
+          "objectives": [
+            {
+              "id": "node-1",
+              "kind": "reach",
+              "sector": "sector.anchor.shale-belt",
+              "x": -3000,
+              "y": -700,
+              "radius": 200,
+              "text": "Follow the fortune's signal to the first survey node in the Shale Belt",
+              "short": "Survey node 1"
+            },
+            {
+              "id": "node-2",
+              "kind": "reach",
+              "sector": "sector.anchor.shale-belt",
+              "x": -1500,
+              "y": -1300,
+              "radius": 200,
+              "text": "Follow the signal to the second survey node",
+              "short": "Survey node 2"
+            },
+            {
+              "id": "node-3",
+              "kind": "reach",
+              "sector": "sector.anchor.shale-belt",
+              "x": 100,
+              "y": -500,
+              "radius": 200,
+              "text": "Follow the signal to the third survey node",
+              "short": "Survey node 3"
+            }
+          ]
+        },
+        {
+          "id": "collect",
+          "text": "Collect the fortune",
+          "objectives": [
+            {
+              "id": "cluster",
+              "kind": "reach",
+              "sector": "sector.anchor.shale-belt",
+              "x": 1400,
+              "y": 600,
+              "radius": 200,
+              "text": "Reach the ferrite-rich cluster at the end of the signal",
+              "short": "Reach the cluster"
+            },
+            {
+              "id": "mine",
+              "kind": "mine",
+              "resource": "resource.ferrite-ore",
+              "units": 60,
+              "text": "Mine 60 ferrite ore: the universe pays in ferrite",
+              "short": "Mine 60 ferrite ore"
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "type": "giveModule",
+          "module": "module.utility.cargo-rack-mk2"
+        },
+        {
+          "type": "flag",
+          "key": "side.tiny-fortune.done"
+        }
+      ],
+      "rewardText": "A Cargo rack Mk II, so you can carry the fortune"
+    },
+    {
+      "id": "mission.ch2.better-beam",
+      "chapter": 2,
+      "code": "2.4",
+      "title": "A Better Beam",
+      "giver": "Tikk-of-Two",
+      "summary": "Tikk-of-Two built two beam heads for the Ember Ring's heat, and the Foundry Exchange's two gauges disagree about which is better. Field-test both by the vents, then give Tikk your verdict.",
+      "primary": false,
+      "start": "auto",
+      "requires": {
+        "missions": [
+          "mission.ch2.ember-run"
+        ],
+        "flags": []
+      },
+      "minutes": [
+        15,
+        25
+      ],
+      "startEffects": [
+        {
+          "type": "flag",
+          "key": "side.better-beam.lead"
+        }
+      ],
+      "stages": [
+        {
+          "id": "offer",
+          "text": "Hear Tikk out",
+          "lead": true,
+          "objectives": [
+            {
+              "id": "accept",
+              "kind": "flag",
+              "key": "side.better-beam.accepted",
+              "at": "contact.tikk-beam",
+              "text": "Talk to Tikk-of-Two at the Foundry Exchange about his beam heads",
+              "short": "Talk to Tikk"
+            }
+          ]
+        },
+        {
+          "id": "cool",
+          "text": "Test the cool head",
+          "objectives": [
+            {
+              "id": "cool-vent",
+              "kind": "reach",
+              "sector": "sector.cinder.ember-ring",
+              "x": 1300,
+              "y": -1700,
+              "radius": 100,
+              "text": "Reach the north vent in the Ember Ring (stay outside its heat)",
+              "short": "Reach the north vent"
+            },
+            {
+              "id": "cool-mine",
+              "kind": "mine",
+              "resource": "resource.copper-ore",
+              "units": 20,
+              "text": "Mine 20 copper ore with the cool head",
+              "short": "Mine 20 copper ore"
+            }
+          ]
+        },
+        {
+          "id": "hot",
+          "text": "Test the hot head",
+          "effects": [
+            {
+              "type": "flag",
+              "key": "side.better-beam.tested"
+            }
+          ],
+          "objectives": [
+            {
+              "id": "hot-vent",
+              "kind": "reach",
+              "sector": "sector.cinder.ember-ring",
+              "x": 3600,
+              "y": 1800,
+              "radius": 240,
+              "text": "Fly into the great vent's heat in the Ember Ring",
+              "short": "Into the great vent"
+            },
+            {
+              "id": "hot-mine",
+              "kind": "mine",
+              "resource": "resource.copper-ore",
+              "units": 20,
+              "text": "Mine 20 copper ore with the hot head, in short runs",
+              "short": "Mine 20 copper ore"
+            }
+          ]
+        },
+        {
+          "id": "verdict",
+          "text": "Give Tikk your verdict",
+          "objectives": [
+            {
+              "id": "tell",
+              "kind": "flag",
+              "key": "side.better-beam.verdict",
+              "at": "contact.tikk-beam",
+              "text": "Tell Tikk-of-Two which head you would fly (Foundry Exchange)",
+              "short": "Give your verdict"
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "type": "credits",
+          "amount": 2500
+        },
+        {
+          "type": "giveModule",
+          "module": "module.mining.foundry-beam"
+        },
+        {
+          "type": "flag",
+          "key": "side.better-beam.done"
+        }
+      ],
+      "rewardText": "2,500 Cr and a Foundry beam (runs cooler than a Mk II)"
+    },
+    {
+      "id": "mission.ch2.debt-of-steel",
+      "chapter": 2,
+      "code": "2.5",
+      "title": "Debt of Steel",
+      "giver": "Tikk-of-Two",
+      "summary": "The Foundry Exchange owes the Belt Union copper wire for its pour line, and a Klykk debt is paid in kind. Tikk-of-Two would rather you paid it, so the Foundry owes you. Make or buy 24 spools and sell them at the exchange.",
+      "primary": false,
+      "start": "auto",
+      "requires": {
+        "missions": [
+          "mission.ch2.second-seat"
+        ],
+        "flags": []
+      },
+      "minutes": [
+        15,
+        30
+      ],
+      "startEffects": [
+        {
+          "type": "flag",
+          "key": "side.debt-of-steel.lead"
+        }
+      ],
+      "stages": [
+        {
+          "id": "offer",
+          "text": "Hear Tikk out",
+          "lead": true,
+          "objectives": [
+            {
+              "id": "accept",
+              "kind": "flag",
+              "key": "side.debt-of-steel.accepted",
+              "at": "contact.tikk-steel",
+              "text": "Talk to Tikk-of-Two at the Foundry Exchange about the Union's debt",
+              "short": "Talk to Tikk"
+            }
+          ]
+        },
+        {
+          "id": "source",
+          "text": "Source the wire",
+          "effects": [
+            {
+              "type": "flag",
+              "key": "side.debt-of-steel.sourced"
+            }
+          ],
+          "routes": [
+            {
+              "id": "make",
+              "text": "Make the wire at your rock's refinery",
+              "short": "Make",
+              "effects": [
+                {
+                  "type": "flag",
+                  "key": "side.debt-of-steel.by-make"
+                }
+              ]
+            },
+            {
+              "id": "buy",
+              "text": "Buy the wire at Dock Nine",
+              "short": "Buy",
+              "effects": [
+                {
+                  "type": "flag",
+                  "key": "side.debt-of-steel.by-buy"
+                }
+              ]
+            }
+          ],
+          "objectives": [
+            {
+              "id": "make",
+              "kind": "produce",
+              "resource": "resource.copper-wire",
+              "units": 24,
+              "route": "make",
+              "text": "Refine 24 copper wire at your rock (one copper ore a spool)",
+              "short": "Refine 24 copper wire"
+            },
+            {
+              "id": "buy",
+              "kind": "buy",
+              "resource": "resource.copper-wire",
+              "units": 24,
+              "station": "station.anchor.dock-nine",
+              "route": "buy",
+              "text": "Buy 24 copper wire at Dock Nine",
+              "short": "Buy 24 copper wire"
+            }
+          ]
+        },
+        {
+          "id": "deliver",
+          "text": "Pay the Union's debt",
+          "objectives": [
+            {
+              "id": "sell",
+              "kind": "sell",
+              "resource": "resource.copper-wire",
+              "units": 24,
+              "station": "station.cinder.foundry-exchange",
+              "via": "any",
+              "text": "Sell 24 copper wire at the Foundry Exchange, marked for the Union",
+              "short": "Sell 24 copper wire"
+            },
+            {
+              "id": "settle",
+              "kind": "flag",
+              "key": "side.debt-of-steel.settled",
+              "at": "contact.tikk-steel",
+              "text": "Tell Tikk-of-Two the debt is paid (Foundry Exchange)",
+              "short": "Close the debt"
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "type": "credits",
+          "amount": 3000
+        },
+        {
+          "type": "reputation",
+          "faction": "faction.belt-union",
+          "amount": 5
+        },
+        {
+          "type": "grantBuilding",
+          "building": "building.industry.refinery",
+          "site": null
+        },
+        {
+          "type": "transmission",
+          "dialogue": "dialogue.ivo.debt-of-steel-thanks"
+        },
+        {
+          "type": "flag",
+          "key": "side.debt-of-steel.done"
+        }
+      ],
+      "rewardText": "3,000 Cr, the Union's thanks (standing) and a free second refinery at your rock"
+    },
+    {
+      "id": "mission.ch3.name-on-hull",
+      "chapter": 3,
+      "code": "3.4",
+      "title": "A Name on the Hull",
+      "giver": "Sorrel Vane",
+      "summary": "On the Freeport's Impound Row, one freighter carries a name painted over three times. Sorrel Vane cannot release or sell it until someone proves whose it is. Read the names, then find its owners or pay its fees.",
+      "primary": false,
+      "start": "auto",
+      "requires": {
+        "missions": [
+          "mission.ch3.freeport-passage"
+        ],
+        "flags": []
+      },
+      "minutes": [
+        15,
+        30
+      ],
+      "startEffects": [
+        {
+          "type": "flag",
+          "key": "side.name-on-hull.lead"
+        }
+      ],
+      "stages": [
+        {
+          "id": "offer",
+          "text": "Hear Sorrel out",
+          "lead": true,
+          "objectives": [
+            {
+              "id": "accept",
+              "kind": "flag",
+              "key": "side.name-on-hull.accepted",
+              "at": "contact.sorrel-registry",
+              "text": "Talk to Sorrel Vane at the Freeport registry",
+              "short": "Talk to Sorrel"
+            }
+          ]
+        },
+        {
+          "id": "read",
+          "text": "Read the names",
+          "objectives": [
+            {
+              "id": "scan",
+              "kind": "flag",
+              "key": "scanned.landmark.impound-row",
+              "text": "Deep scan the freighter on Impound Row, north-west of the Freeport",
+              "short": "Scan Impound Row"
+            }
+          ]
+        },
+        {
+          "id": "claim",
+          "text": "Settle whose ship she is",
+          "routes": [
+            {
+              "id": "reunite",
+              "text": "Find her sister ship and prove the claim",
+              "short": "Reunite",
+              "effects": [
+                {
+                  "type": "reputation",
+                  "faction": "faction.freeport-compact",
+                  "amount": 10
+                },
+                {
+                  "type": "flag",
+                  "key": "side.name-on-hull.by-reunite"
+                }
+              ]
+            },
+            {
+              "id": "buy",
+              "text": "Pay the fees she owes and take her (9,000 Cr)",
+              "short": "Buy",
+              "effects": [
+                {
+                  "type": "flag",
+                  "key": "side.name-on-hull.by-buy"
+                }
+              ]
+            }
+          ],
+          "objectives": [
+            {
+              "id": "sister",
+              "kind": "flag",
+              "key": "scanned.landmark.odd-socks",
+              "route": "reunite",
+              "text": "Deep scan the Odd Socks, her sister ship, in the north of the Broken Armada",
+              "short": "Scan the Odd Socks"
+            },
+            {
+              "id": "file",
+              "kind": "flag",
+              "key": "side.name-on-hull.claimant",
+              "at": "contact.sorrel-registry",
+              "route": "reunite",
+              "text": "Bring the proof to Sorrel Vane at the Freeport registry",
+              "short": "File the claim"
+            },
+            {
+              "id": "fees",
+              "kind": "flag",
+              "key": "side.name-on-hull.bought",
+              "at": "contact.sorrel-registry",
+              "route": "buy",
+              "text": "Pay the 9,000 Cr in fees at Sorrel Vane's registry desk",
+              "short": "Pay the fees"
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "type": "credits",
+          "amount": 4000
+        },
+        {
+          "type": "flag",
+          "key": "side.name-on-hull.done"
+        }
+      ],
+      "rewardText": "4,000 Cr, half-price tows and the Odd Pair livery"
+    },
+    {
+      "id": "mission.ch3.quiet-crossing",
+      "chapter": 3,
+      "code": "3.5",
+      "title": "A Quiet Crossing",
+      "giver": "Vess Nine",
+      "summary": "Vess Nine has four crates of Quor bells for a Union survey crew at Crown Watch, and Helix restricts them as resonance equipment. Carry them through Narrow Crossing: quietly past the patrols, or legally on Inspector Varga's seal.",
+      "primary": false,
+      "start": "auto",
+      "requires": {
+        "missions": [
+          "mission.ch4.ore-crown-dispute"
+        ],
+        "flags": []
+      },
+      "minutes": [
+        15,
+        30
+      ],
+      "startEffects": [
+        {
+          "type": "flag",
+          "key": "side.quiet-crossing.lead"
+        }
+      ],
+      "stages": [
+        {
+          "id": "offer",
+          "text": "Hear Vess out",
+          "lead": true,
+          "objectives": [
+            {
+              "id": "accept",
+              "kind": "flag",
+              "key": "side.quiet-crossing.accepted",
+              "at": "contact.vess-crossing",
+              "text": "Take Vess Nine's four crates aboard at the Freeport (4 units of hold)",
+              "short": "Take the crates"
+            }
+          ],
+          "effects": [
+            {
+              "type": "evasion",
+              "run": "run.kepler.quiet-crossing",
+              "action": "arm"
+            }
+          ]
+        },
+        {
+          "id": "cross",
+          "text": "Get the bells through Narrow Crossing",
+          "routes": [
+            {
+              "id": "quiet",
+              "text": "Slip past the Helix patrols to the Ore Crown Gate",
+              "short": "Smuggle",
+              "effects": [
+                {
+                  "type": "reputation",
+                  "faction": "faction.freeport-compact",
+                  "amount": 5
+                },
+                {
+                  "type": "reputation",
+                  "faction": "faction.helix-consortium",
+                  "amount": -5
+                },
+                {
+                  "type": "flag",
+                  "key": "side.quiet-crossing.by-quiet"
+                }
+              ]
+            },
+            {
+              "id": "legal",
+              "text": "Clear the crates with Inspector Varga (3,000 Cr duty)",
+              "short": "Legal",
+              "effects": [
+                {
+                  "type": "evasion",
+                  "run": "run.kepler.quiet-crossing",
+                  "action": "stop"
+                },
+                {
+                  "type": "reputation",
+                  "faction": "faction.helix-consortium",
+                  "amount": 5
+                },
+                {
+                  "type": "flag",
+                  "key": "side.quiet-crossing.by-legal"
+                }
+              ]
+            }
+          ],
+          "objectives": [
+            {
+              "id": "run",
+              "kind": "evade",
+              "run": "run.kepler.quiet-crossing",
+              "outcome": "escaped",
+              "route": "quiet",
+              "text": "Run Narrow Crossing to the Ore Crown Gate without a corvette locking on",
+              "short": "Run the crossing"
+            },
+            {
+              "id": "clear",
+              "kind": "flag",
+              "key": "side.quiet-crossing.cleared",
+              "at": "contact.varga-crossing",
+              "route": "legal",
+              "text": "Pay the duty at Inspector Varga's declarations desk, Crossing Customs",
+              "short": "Clear with Varga"
+            }
+          ]
+        },
+        {
+          "id": "deliver",
+          "text": "Deliver the bells",
+          "objectives": [
+            {
+              "id": "sell",
+              "kind": "sell",
+              "resource": "resource.bell-crate",
+              "units": 4,
+              "station": "station.kepler.crown-watch",
+              "via": "hold",
+              "text": "Sell the 4 bell crates at Crown Watch, in Ore Crown",
+              "short": "Deliver to Crown Watch"
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "type": "credits",
+          "amount": 6000
+        },
+        {
+          "type": "giveModule",
+          "module": "module.utility.quiet-drive"
+        },
+        {
+          "type": "flag",
+          "key": "side.quiet-crossing.done"
+        }
+      ],
+      "rewardText": "6,000 Cr and a Quiet drive (a little faster and cooler)"
+    },
+    {
+      "id": "mission.ch4.empty-convoy",
+      "chapter": 4,
+      "code": "4.4",
+      "title": "The Empty Convoy",
+      "giver": "Pell Achterberg",
+      "summary": "Pell Achterberg's survey supply hauler came through Narrow Crossing on schedule, holds empty, manifests saying everything was delivered. Someone bought his whole stock before it left. Read the manifests, then follow the records: a test purchase at Helix Gate, or the crew that has the goods.",
+      "primary": false,
+      "start": "auto",
+      "requires": { "missions": ["mission.ch4.supply-line"], "flags": [] },
+      "minutes": [15, 25],
+      "startEffects": [
+        { "type": "flag", "key": "side.empty-convoy.lead" }
+      ],
+      "stages": [
+        {
+          "id": "offer",
+          "text": "Hear Pell Achterberg out",
+          "lead": true,
+          "objectives": [
+            { "id": "accept", "kind": "flag", "key": "side.empty-convoy.accepted", "at": "contact.achterberg-convoy", "text": "Hear Pell Achterberg in Narrow Crossing, by Crossing Customs", "short": "Hear Pell Achterberg" }
+          ]
+        },
+        {
+          "id": "inspect",
+          "text": "Read the empty convoy's manifests",
+          "objectives": [
+            { "id": "salvage", "kind": "salvage", "landmark": "landmark.crossing.empty-convoy", "text": "Salvage the hauler Paid in Full, north of Crossing Customs, for its manifests", "short": "Salvage Paid in Full" }
+          ],
+          "effects": [
+            { "type": "transmission", "dialogue": "dialogue.rook.empty-convoy-records" }
+          ]
+        },
+        {
+          "id": "records",
+          "text": "Follow the records to the buyer",
+          "routes": [
+            { "id": "ledgers", "text": "Ledgers: a test purchase at Helix Gate names the seller", "short": "Ledgers", "effects": [{ "type": "standDown", "encounter": "encounter.empty-convoy-buyers" }, { "type": "flag", "key": "side.empty-convoy.by-ledgers" }] },
+            { "id": "chase", "text": "Chase: catch the crew that has the goods", "short": "Chase", "effects": [{ "type": "flag", "key": "side.empty-convoy.by-chase" }] }
+          ],
+          "objectives": [
+            { "id": "ledgers-buy", "kind": "buy", "resource": "resource.alloy-plates", "units": 10, "station": "station.kepler.helix-gate", "route": "ledgers", "text": "Buy 10 alloy plates at Helix Gate (Helix alloy needs a permit or Helix's trust)", "short": "Buy 10 alloy plates" },
+            { "id": "ledgers-stamp", "kind": "flag", "key": "side.empty-convoy.traced", "at": "contact.achterberg-convoy", "route": "ledgers", "text": "Show the plates' lot stamp to Pell Achterberg in Narrow Crossing", "short": "Show Pell the stamp" },
+            { "id": "chase-win", "kind": "encounter", "encounter": "encounter.empty-convoy-buyers", "outcome": "won", "route": "chase", "text": "Beat Clean Receipt's crew behind the Toll Scree, west of Crossing Customs", "short": "Beat Clean Receipt" }
+          ]
+        },
+        {
+          "id": "report",
+          "text": "Report to Pell Achterberg",
+          "objectives": [
+            { "id": "report", "kind": "flag", "key": "side.empty-convoy.reported", "at": "contact.achterberg-convoy", "text": "Report to Pell Achterberg in Narrow Crossing", "short": "Report to Pell" }
+          ]
+        }
+      ],
+      "rewards": [
+        { "type": "credits", "amount": 7000 },
+        { "type": "reputation", "faction": "faction.helix-consortium", "amount": 5 },
+        { "type": "flag", "key": "tool.market-history" },
+        { "type": "flag", "key": "side.empty-convoy.done" }
+      ],
+      "rewardText": "7,000 Cr, Helix's thanks (standing) and Market history: the Market tab shows the last prices you saw at each station"
+    },
+    {
+      "id": "mission.ch4.two-flags",
+      "chapter": 4,
+      "code": "4.5",
+      "title": "One Rock, Two Flags",
+      "giver": "Zekk-of-Nine",
+      "summary": "Oriel Banda and Pell Achterberg planted claim flags on the same small rock, under the third filing west of the Crown, on the same morning. Zekk-of-Nine is delighted: a dispute of exactly two parties, each certain. Measure the rock, then settle it.",
+      "primary": false,
+      "start": "auto",
+      "requires": { "missions": ["mission.ch4.crownbreaker"], "flags": [] },
+      "minutes": [15, 25],
+      "startEffects": [
+        { "type": "flag", "key": "side.two-flags.lead" }
+      ],
+      "stages": [
+        {
+          "id": "offer",
+          "text": "Hear Zekk-of-Nine out",
+          "lead": true,
+          "objectives": [
+            { "id": "accept", "kind": "flag", "key": "side.two-flags.accepted", "at": "contact.zekk-two-flags", "text": "Hear Zekk-of-Nine at Ore Crown about the third filing", "short": "Hear Zekk-of-Nine" }
+          ]
+        },
+        {
+          "id": "measure",
+          "text": "Measure the rock",
+          "objectives": [
+            { "id": "scan", "kind": "flag", "key": "scanned.landmark.third-filing", "text": "DEEP SCAN the third filing, west of the Crown past the scree", "short": "Scan the third filing" }
+          ]
+        },
+        {
+          "id": "settle",
+          "text": "Settle the two flags",
+          "routes": [
+            { "id": "mediate", "text": "Mediate: the Union and Helix file the rock together", "short": "Mediate", "effects": [{ "type": "reputation", "faction": "faction.belt-union", "amount": 5 }, { "type": "reputation", "faction": "faction.helix-consortium", "amount": 5 }, { "type": "flag", "key": "side.two-flags.by-mediate" }] },
+            { "id": "stake", "text": "Stake: buy both filings for 12,000 Cr", "short": "Stake", "effects": [{ "type": "flag", "key": "side.two-flags.by-stake" }] }
+          ],
+          "objectives": [
+            { "id": "mediate", "kind": "flag", "key": "side.two-flags.mediated", "at": "contact.zekk-two-flags", "route": "mediate", "text": "Propose a joint filing to Zekk-of-Nine at Ore Crown", "short": "Mediate with Zekk" },
+            { "id": "stake", "kind": "flag", "key": "side.two-flags.staked", "at": "contact.zekk-two-flags", "route": "stake", "text": "Buy both filings through Zekk-of-Nine at Ore Crown (12,000 Cr)", "short": "Buy both filings" }
+          ]
+        }
+      ],
+      "rewards": [
+        { "type": "giveStorage", "resource": "resource.alloy-plates", "units": 40 },
+        { "type": "giveStorage", "resource": "resource.circuit", "units": 20 },
+        { "type": "giveStorage", "resource": "resource.shield-coil", "units": 4 },
+        { "type": "flag", "key": "side.two-flags.done" }
+      ],
+      "rewardText": "40 alloy plates, 20 circuits and 4 arc coils (to your first claim's storage)"
+    },
+    {
+      "id": "mission.ch5.cold-storage",
+      "chapter": 5,
+      "code": "5.4",
+      "title": "Cold Storage",
+      "giver": "Auntie Ool",
+      "summary": "The Choir's ice tender lost three pods of winter stock in the Tail Field, and when the tail turns it sweeps the field downstream. Auntie Ool asks you to bring them in first: ten minutes on a clock that runs only out in the field. Late is not a disaster.",
+      "primary": false,
+      "start": "auto",
+      "requires": { "missions": ["mission.ch5.tail-of-the-giant"], "flags": [] },
+      "minutes": [15, 25],
+      "startEffects": [
+        { "type": "flag", "key": "side.cold-storage.lead" }
+      ],
+      "stages": [
+        {
+          "id": "offer",
+          "text": "Hear Auntie Ool out",
+          "lead": true,
+          "objectives": [
+            { "id": "accept", "kind": "flag", "key": "side.cold-storage.accepted", "at": "contact.auntie-ool-cold", "text": "Hear Auntie Ool at Procession Watch (Comet Approach)", "short": "Hear Auntie Ool" }
+          ]
+        },
+        {
+          "id": "pods",
+          "text": "Bring in the winter stock",
+          "routes": [
+            { "id": "in-time", "text": "In time: all three pods to Procession Watch before the tail turns", "short": "In time", "effects": [{ "type": "credits", "amount": 8000 }, { "type": "transmission", "dialogue": "dialogue.auntie-ool.cold-storage-home" }, { "type": "expedition", "expedition": "expedition.pale.cold-storage", "action": "complete" }, { "type": "flag", "key": "side.cold-storage.by-in-time" }] },
+            { "id": "late", "text": "Late: the tail turned; tell Auntie Ool", "short": "Late", "effects": [{ "type": "credits", "amount": 3000 }, { "type": "expedition", "expedition": "expedition.pale.cold-storage", "action": "complete" }, { "type": "flag", "key": "side.cold-storage.by-late" }] }
+          ],
+          "objectives": [
+            { "id": "pod-a", "kind": "rescue", "landmark": "landmark.tail.cold-pod-a", "route": "in-time", "text": "Bring the Rime Veil pod (Tail Field, north-west) to Procession Watch", "short": "Rime Veil pod" },
+            { "id": "pod-b", "kind": "rescue", "landmark": "landmark.tail.cold-pod-b", "route": "in-time", "text": "Bring the Xenon Drifts pod (Tail Field, north-east) to Procession Watch", "short": "Xenon Drifts pod" },
+            { "id": "pod-c", "kind": "rescue", "landmark": "landmark.tail.cold-pod-c", "route": "in-time", "text": "Bring the Plume pod (Tail Field, south-west) to Procession Watch", "short": "Plume pod" },
+            { "id": "turned", "kind": "flag", "key": "side.cold-storage.late", "route": "late", "text": "Ten minutes pass in the Tail Field and the tail turns", "short": "The tail turns" },
+            { "id": "debrief", "kind": "flag", "key": "side.cold-storage.debrief", "at": "contact.auntie-ool-cold", "route": "late", "text": "Tell Auntie Ool at Procession Watch", "short": "Tell Auntie Ool" }
+          ]
+        }
+      ],
+      "rewards": [
+        { "type": "giveModule", "module": "module.defence.thermal-sink" },
+        { "type": "reputation", "faction": "faction.choir-of-routes", "amount": 5 },
+        { "type": "flag", "key": "side.cold-storage.done" }
+      ],
+      "rewardText": "A crystal damper and the Choir's thanks (standing); 8,000 Cr in time, 3,000 Cr late"
+    },
+    {
+      "id": "mission.ch5.long-tail",
+      "chapter": 5,
+      "code": "5.5",
+      "title": "The Long Tail",
+      "giver": "Rill",
+      "summary": "Rill keeps the Choir's song-list: every fragment that broke off the Procession, named for the verse it fell in. Three fell in the Tail Field this passage and were never tagged. Deep scan all three, then let Rill sing them in.",
+      "primary": false,
+      "start": "auto",
+      "requires": { "missions": ["mission.ch5.thousand-tons"], "flags": [] },
+      "minutes": [15, 25],
+      "startEffects": [
+        { "type": "flag", "key": "side.long-tail.lead" }
+      ],
+      "stages": [
+        {
+          "id": "offer",
+          "text": "Hear Rill out",
+          "lead": true,
+          "objectives": [
+            { "id": "accept", "kind": "flag", "key": "side.long-tail.accepted", "at": "contact.rill-long-tail", "text": "Hear Rill at Procession Watch (Comet Approach)", "short": "Hear Rill" }
+          ]
+        },
+        {
+          "id": "tag",
+          "text": "Tag three fragments",
+          "objectives": [
+            { "id": "a", "kind": "flag", "key": "scanned.landmark.tail.fragment-a", "text": "DEEP SCAN The Cold Bit, south of the Tail Field's middle, past Brief Optimism", "short": "Tag The Cold Bit" },
+            { "id": "b", "kind": "flag", "key": "scanned.landmark.tail.fragment-b", "text": "DEEP SCAN Everyone Claps Here, by the lost Choir buoy (Tail Field, far north-west)", "short": "Tag Everyone Claps Here" },
+            { "id": "c", "kind": "flag", "key": "scanned.landmark.tail.fragment-c", "text": "DEEP SCAN Key Change, in the Glitter Wake (Tail Field, south-east)", "short": "Tag Key Change" }
+          ]
+        },
+        {
+          "id": "sing",
+          "text": "Hear them sung in",
+          "objectives": [
+            { "id": "sung", "kind": "flag", "key": "side.long-tail.sung", "at": "contact.rill-long-tail", "text": "Hear Rill sing them in at Procession Watch", "short": "Hear the song" }
+          ]
+        }
+      ],
+      "rewards": [
+        { "type": "credits", "amount": 2000 },
+        { "type": "giveStorage", "resource": "resource.xenon-gas", "units": 30 },
+        { "type": "reputation", "faction": "faction.choir-of-routes", "amount": 5 },
+        { "type": "flag", "key": "side.long-tail.done" }
+      ],
+      "rewardText": "2,000 Cr, 30 xenon gas (to your first claim's storage) and the Choir's thanks (standing)"
+    },
+    {
+      "id": "mission.ch6.nursery-song",
+      "chapter": 6,
+      "code": "6.5",
+      "title": "Song of the Nursery",
+      "giver": "Ink-in-a-Cup",
+      "summary": "The Verdant Accord wants to know where the shardling schools go to spawn, without anyone shooting one to find out. Follow a school through the Nursery for Ink-in-a-Cup, reading it as it goes. Nothing may die in the Nursery while you follow, or the count starts over.",
+      "primary": false,
+      "start": "auto",
+      "requires": { "missions": ["mission.ch6.farwatch-distress"], "flags": [] },
+      "minutes": [15, 25],
+      "startEffects": [
+        { "type": "flag", "key": "side.nursery-song.lead" }
+      ],
+      "stages": [
+        {
+          "id": "offer",
+          "text": "Hear Ink-in-a-Cup out",
+          "lead": true,
+          "objectives": [
+            { "id": "accept", "kind": "flag", "key": "side.nursery-song.accepted", "at": "contact.ink-nursery-song", "text": "Hear Ink-in-a-Cup at the Accord buffer (Nursery, west)", "short": "Hear Ink-in-a-Cup" }
+          ]
+        },
+        {
+          "id": "follow",
+          "text": "Follow the school; nothing dies in the Nursery",
+          "forbid": "kills",
+          "objectives": [
+            { "id": "shardlings", "kind": "scanOrganism", "enemy": "enemy.fauna.shardling", "count": 3, "text": "SCAN three shardlings from the school on the grazing floor", "short": "Scan 3 shardlings" },
+            { "id": "ray", "kind": "scanOrganism", "enemy": "enemy.fauna.spore-ray", "count": 1, "text": "SCAN the spore ray that shadows the school", "short": "Scan the spore ray" },
+            { "id": "reef", "kind": "reach", "sector": "sector.nacre.nursery", "x": -910, "y": 1650, "radius": 300, "text": "Follow the school to where it spawns", "short": "Find where they spawn" }
+          ],
+          "effects": [
+            { "type": "flag", "key": "side.nursery-song.followed" }
+          ]
+        },
+        {
+          "id": "report",
+          "text": "Tell the Accord",
+          "objectives": [
+            { "id": "report", "kind": "flag", "key": "side.nursery-song.reported", "at": "contact.ink-nursery-song", "text": "Tell Ink-in-a-Cup what you found (Accord buffer)", "short": "Tell Ink-in-a-Cup" }
+          ]
+        }
+      ],
+      "rewards": [
+        { "type": "credits", "amount": 5000 },
+        { "type": "giveModule", "module": "module.defence.adaptive-plating" },
+        { "type": "reputation", "faction": "faction.verdant-accord", "amount": 10 },
+        { "type": "flag", "key": "side.nursery-song.done" }
+      ],
+      "rewardText": "5,000 Cr, adaptive plating and the Verdant Accord's thanks (standing)"
+    },
+    {
+      "id": "mission.ch6.collectors-eye",
+      "chapter": 6,
+      "code": "6.6",
+      "title": "The Collector's Eye",
+      "giver": "Prism-Under-Rain",
+      "summary": "Relic hunters stripped three specimen cases from the Silent Vault's causeway. Prism-Under-Rain wants the catalogue whole again: not to sell, to hear it whole. Bring her three relic specimens, from the hunters' cases or from Farwatch Lab's shelf.",
+      "primary": false,
+      "start": "auto",
+      "requires": { "missions": ["mission.ch6.silent-vault"], "flags": [] },
+      "minutes": [15, 30],
+      "startEffects": [
+        { "type": "flag", "key": "side.collectors-eye.lead" }
+      ],
+      "stages": [
+        {
+          "id": "offer",
+          "text": "Hear Prism-Under-Rain out",
+          "lead": true,
+          "objectives": [
+            { "id": "accept", "kind": "flag", "key": "side.collectors-eye.accepted", "at": "contact.prism-collector", "text": "Hear Prism-Under-Rain in the vault rubble (Silent Vault, south-west)", "short": "Hear Prism" }
+          ]
+        },
+        {
+          "id": "specimens",
+          "text": "Find three relic specimens",
+          "objectives": [
+            { "id": "carry", "kind": "carry", "resource": "resource.relic-specimen", "units": 3, "text": "Have 3 relic specimens in your hold (Farwatch Lab sells them)", "short": "Carry 3 specimens" },
+            { "id": "case-a", "kind": "salvage", "landmark": "landmark.vault.specimen-case-a", "optional": true, "text": "Salvage a specimen case by the toppled pylon (one specimen)", "short": "Salvage case one" },
+            { "id": "case-b", "kind": "salvage", "landmark": "landmark.vault.specimen-case-b", "optional": true, "text": "Salvage a second specimen case by the toppled pylon (one specimen)", "short": "Salvage case two" },
+            { "id": "case-c", "kind": "salvage", "landmark": "landmark.vault.specimen-case-c", "optional": true, "text": "Salvage a third specimen case by the toppled pylon (one specimen)", "short": "Salvage case three" },
+            { "id": "pylon", "kind": "flag", "key": "scanned.landmark.toppled-pylon", "optional": true, "text": "DEEP SCAN the toppled pylon, north of the Nave, where the hunters camp", "short": "Scan the toppled pylon" }
+          ]
+        },
+        {
+          "id": "catalogue",
+          "text": "Make the catalogue whole",
+          "objectives": [
+            { "id": "whole", "kind": "flag", "key": "side.collectors-eye.whole", "at": "contact.prism-collector", "text": "Give Prism-Under-Rain the three specimens", "short": "Give Prism the stones" }
+          ]
+        }
+      ],
+      "rewards": [
+        { "type": "credits", "amount": 6000 },
+        { "type": "giveModule", "module": "module.utility.relic-scanner" },
+        { "type": "flag", "key": "side.collectors-eye.done" }
+      ],
+      "rewardText": "6,000 Cr and the Collector's eye, a one-of-a-kind long-range relic scanner"
     }
-  ]
+]
 }
