@@ -14,9 +14,12 @@ import {
   type ElectiveChoice,
   type ElectiveHudView,
 } from '../application/elective-views.ts';
-import type { ElectiveCondition } from '../domain/state.ts';
+import { STANDARD_LIVERY, type ElectiveCondition } from '../domain/state.ts';
+import { liverySwaps, liveryTable, PALETTE_RAMPS, repaint, type LiveryTable } from '../render/livery.ts';
 import { resourceIcon } from '../application/menu-views.ts';
 import { h } from './dom.ts';
+import { spritePicture } from './hub.ts';
+import { drawSprite, hasSprite } from './icons.ts';
 import type { PanelHost } from './panels.ts';
 import { btn, confirmBtn, detailPane, facts, ico, listDetail, listHead, listRow, note, segmented, type Fact, type IconName } from './sheet.ts';
 import './electives.css';
@@ -25,7 +28,7 @@ import './electives.css';
  * Ticket U2's screens (M8-ENDGAME-UI-BOARD; docs/design/endgame-side-quests-2026-12.md §4.2, §4.3, §4.5, §3.7): the
  * Station > Charter board, the run's HUD box, the Hangar's livery picker, the Market's price history and the yard's
  * module plans. Every number is a view's from src/application/elective-views.ts; every button sends a command through
- * the game (or stays disabled while that command does not exist yet, see ELECTIVE_COMMANDS_READY).
+ * the game (StartElective, AbandonElective, SetLivery, QueueModule): refusals come back in W1's words.
  */
 
 const fmt = (n: number): string => n.toLocaleString('en-US');
@@ -46,7 +49,7 @@ function choiceOf(host: PanelHost, id: string): ElectiveChoice {
   return { elective: id, tier: Number(host.mem.get(`el.tier.${id}`) ?? 1), option: host.mem.get(`el.option.${id}`) ?? null, conditions: conds ? (conds.split(',') as ElectiveCondition[]) : [] };
 }
 
-export function charterPage(host: PanelHost): HTMLElement {
+export function electiveBoardPage(host: PanelHost): HTMLElement {
   const { game } = host;
   const board = electiveBoard(game.content, game.state);
   if (board === null) return note('');
@@ -68,7 +71,6 @@ function electiveDetail(host: PanelHost, id: string, running: boolean): HTMLElem
   const run = game.state.electives.active;
   if (running && run !== null) {
     // The run under way: its tier, its conditions kept or broken, and Abandon (nothing earned is lost).
-    const abandon = abandonElectiveCommand();
     return detailPane({
       icon: 'objective',
       title: p.name,
@@ -78,7 +80,7 @@ function electiveDetail(host: PanelHost, id: string, running: boolean): HTMLElem
         facts(run.conditions.map((c): Fact => ({ icon: run.broken.includes(c) ? 'warn' : 'objective', text: run.broken.includes(c) ? BOARD_WORDS.broken.replace('{condition}', p.conditions.find((x) => x.id === c)!.name) : p.conditions.find((x) => x.id === c)!.name, tone: run.broken.includes(c) ? 'warn' : 'good' }))),
         note(BOARD_WORDS.abandonConfirm),
       ],
-      actions: [confirmBtn(BOARD_WORDS.abandon, BOARD_WORDS.abandon, { id: 'btn-elective-abandon', ...(abandon === null ? { disabled: 'true' } : {}) }, () => { if (abandon !== null) host.run(worded(game.dispatch(abandon))); }, 'close')],
+      actions: [confirmBtn(BOARD_WORDS.abandon, BOARD_WORDS.abandon, { id: 'btn-elective-abandon' }, () => host.run(worded(game.dispatch(abandonElectiveCommand()))), 'close')],
       id: 'elective-detail',
     });
   }
@@ -126,7 +128,7 @@ function electiveDetail(host: PanelHost, id: string, running: boolean): HTMLElem
       p.firstClear !== null ? note(p.firstClear, 'good', 'elective-first-clear') : null,
       blocked !== null ? note(blocked, 'warn', 'elective-blocked') : null,
     ],
-    actions: [btn(BOARD_WORDS.start, 'objective', () => { if (start !== null) host.run(worded(game.dispatch(start))); }, { id: 'btn-elective-start', 'data-start': id, 'data-pay': String(p.quote.credits), disabled: blocked !== null || start === null }, true)],
+    actions: [btn(BOARD_WORDS.start, 'objective', () => host.run(worded(game.dispatch(start))), { id: 'btn-elective-start', 'data-start': id, 'data-pay': String(p.quote.credits), disabled: blocked !== null }, true)],
     id: 'elective-detail',
   });
 }
@@ -144,7 +146,7 @@ export function runBox(view: ElectiveHudView, armed: boolean, onAbandon: () => v
     h('b', { class: 'el-run-tier', 'aria-label': view.tierLabel }, view.tierShort),
     h('span', { class: 'el-run-name' }, view.name),
     view.objective ? h('span', { class: 'el-run-obj' }, view.objective) : null,
-    h('button', { type: 'button', class: 'el-run-abandon', id: 'btn-run-abandon', 'aria-expanded': String(armed), disabled: !view.canAbandon, click: () => onArm(!armed) }, BOARD_WORDS.abandon),
+    h('button', { type: 'button', class: 'el-run-abandon', id: 'btn-run-abandon', 'aria-expanded': String(armed), click: () => onArm(!armed) }, BOARD_WORDS.abandon),
   );
   const out: HTMLElement[] = [line];
   if (view.conditions.length > 0) {
@@ -165,9 +167,46 @@ export function liveryBlock(host: PanelHost, ship: string): HTMLElement | null {
     'div',
     { class: 'el-livery', 'data-livery-ship': ship },
     listHead(v.heading.toUpperCase()),
-    h('div', { class: 'chips', role: 'group', 'aria-label': v.heading }, ...v.options.map((o) => h('button', { type: 'button', 'aria-pressed': String(o.on), 'data-livery': o.id, disabled: o.blocked !== null && !o.on, title: o.blocked ?? o.name, click: () => { if (!o.on) host.run(worded(game.dispatch({ type: 'SetLivery', ship, livery: o.id }))); } }, o.blocked !== null && !o.on ? ico('lock') : null, o.name))),
+    h('div', { class: 'chips', role: 'group', 'aria-label': v.heading }, ...v.options.map((o) => h('button', { type: 'button', 'aria-pressed': String(o.on), 'data-livery': o.id, disabled: o.blocked !== null && !o.on, title: o.blocked ?? o.name, click: () => { if (!o.on) host.run(worded(game.dispatch({ type: 'SetLivery', ship, livery: o.id }))); } }, o.blocked !== null && !o.on ? ico('lock') : null, swatch(game.content, o.id), o.name))),
     v.note !== null ? note(v.note, 'warn') : null,
   );
+}
+
+/** The body and trim ramps a swatch shows (a hull's main plate and its accent; A1 sends them to different ramps). */
+const SWATCH_RAMPS = ['steel', 'industrial-ochre'] as const;
+
+/** A livery's two colours, body and trim (the middle tone of each ramp it paints them with): seen before it is worn. */
+function swatch(content: unknown, livery: string): HTMLElement {
+  const swaps = liverySwaps(content, livery);
+  const tone = (ramp: string): string => {
+    const r = PALETTE_RAMPS[swaps[ramp] ?? ramp] ?? PALETTE_RAMPS[ramp] ?? [];
+    return r[Math.floor(r.length / 2)] ?? 'transparent';
+  };
+  return h('span', { class: 'el-swatch', 'aria-hidden': 'true' }, ...SWATCH_RAMPS.map((r) => h('span', { style: `background:${tone(r)}` })));
+}
+
+/** A livery's colour lookups, made once each (A1's `liveryTable`). */
+const TABLES = new Map<string, LiveryTable>();
+
+/**
+ * The Hangar's picture of one of your ships in the livery it wears (A1's repaint over the drawn sprite, src/render/livery.ts):
+ * the standard paint, or a ship this build cannot draw, is the plain picture.
+ */
+export function liveryPicture(host: PanelHost, ship: string, sprite: string, box: number): HTMLElement {
+  const { game } = host;
+  const livery = liveryPicker(game.content, game.state, ship)?.current ?? STANDARD_LIVERY;
+  const swaps = livery === STANDARD_LIVERY ? {} : liverySwaps(game.content, livery);
+  if (Object.keys(swaps).length === 0 || !hasSprite(sprite)) return spritePicture(sprite, box, 'ship', 'ours');
+  const key = `${livery}|${JSON.stringify(swaps)}`;
+  const table = TABLES.get(key) ?? liveryTable(swaps);
+  TABLES.set(key, table);
+  const canvas = h('canvas', { class: 'sprite-pic', 'aria-hidden': 'true', 'data-livery-picture': livery });
+  drawSprite(canvas, sprite, box, 'ours', (ctx) => {
+    const img = ctx.getImageData(0, 0, canvas.width, canvas.height);
+    img.data.set(repaint(img.data, null, table).colour);
+    ctx.putImageData(img, 0, 0);
+  });
+  return canvas;
 }
 
 // ---------- Market: price history ----------

@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
   BOARD_WORDS,
-  ELECTIVE_COMMANDS_READY,
   ELECTIVE_CONDITIONS,
   electiveBoard,
   electiveHud,
@@ -11,7 +10,6 @@ import {
   liveryPicker,
   modulePlans,
   normaliseChoice,
-  offeredConditions,
   priceHistory,
   REFUSAL_WORDS,
   refusalText,
@@ -23,6 +21,7 @@ import { yardView } from '../../src/application/chapter5-views.ts';
 import { selectColony } from '../../src/application/selectors.ts';
 import { bundledContent } from '../../src/content/bundled.ts';
 import { applyCommand } from '../../src/domain/commands.ts';
+import { conditionsOffered, electiveQuote as e1bQuote } from '../../src/domain/electives.ts';
 import type { ElectiveCondition, GameState } from '../../src/domain/state.ts';
 import { moduleQuote } from '../../src/domain/shipyard.ts';
 import { knownPrices } from '../../src/domain/trade.ts';
@@ -72,10 +71,10 @@ describe('empty content (as shipped until B2)', () => {
     expect(priceHistory(shipped, flagged(s, [HISTORY_FLAG]))).not.toBeNull();
   });
 
-  it('a run left in a save with no elective content still shows its box by id, never throws', () => {
+  it('a run left in a save with no elective content shows no box (E1b ends it quietly), never throws', () => {
     const s = finale(shipped);
     const run = { ...s, electives: { ...s.electives, active: { id: SLAG, tier: 2, option: null, conditions: [], broken: [], progress: { stage: 0, counts: {}, done: [], missed: [], startedTick: 0 }, startedTick: 0, spent: 0 } } };
-    expect(electiveHud(shipped, run)).toMatchObject({ name: SLAG, tierShort: 'T2', objective: '' });
+    expect(electiveHud(shipped, run)).toBeNull();
   });
 });
 
@@ -103,7 +102,7 @@ describe('the Charter board (Station > Charter)', () => {
     let checked = 0;
     for (const def of TEST_ELECTIVES.filter((d) => d.id === SLAG || d.id === RANGE)) {
       for (const tier of [1, 2, 3, 4, 5]) {
-        for (const conditions of subsets(offeredConditions(def))) {
+        for (const conditions of subsets(conditionsOffered(def))) {
           const choice: ElectiveChoice = { elective: def.id, tier, option: def.options[0]?.id ?? null, conditions };
           const p = electivePreview(content, s, choice)!;
           // The preview's choice is the pickers' (max threat means tier 5); its pay is the quote of that very choice.
@@ -130,7 +129,7 @@ describe('the Charter board (Station > Charter)', () => {
     expect(electiveQuote(content, cleared, choice)).toMatchObject({ credits: 35_420, firstClear: false });
     const p = electivePreview(content, cleared, choice)!;
     expect(p.firstClear).toBeNull();
-    expect(p.record).toBe('Your record: 1 runs, 1 won · best tier 3');
+    expect(p.record).toBe('Your record: 1 run, 1 won · best tier 3');
     expect(electivePreview(content, s, choice)!.firstClear).toBe(BOARD_WORDS.firstClear);
     // Open Reach: goods ×1.25 (relic cores are their own stream); sealed: relic cores ×1.5. Goods round half up, as E1b's electivePay.
     const open = flagged(s, ['ending.open'], ['ending.license']);
@@ -169,7 +168,8 @@ describe('the Charter board (Station > Charter)', () => {
     const q = (choice: Partial<ElectiveChoice> & { elective: string }, st: GameState = s) => electiveQuote(content, st, { tier: 1, option: null, conditions: [], ...choice })!.blocker;
     expect(q({ elective: SLAG })).toBeNull();
     expect(q({ elective: FRONTS, option: 'crown' })).toEqual({ code: 'elective-locked', text: 'Not open yet: Needs two claims: your first, and the Ore Crown or the Forge Shelf' });
-    expect(q({ elective: SLAG, tier: 0 })).toEqual({ code: 'elective-tier', text: 'Choose a tier from 1 to 5.' });
+    // A tier off 1 to 5 has no quote (E1b's), and the board never offers one.
+    expect(electiveQuote(content, s, { elective: SLAG, tier: 0, option: null, conditions: [] })).toBeNull();
     // As E1b's electiveBlocker: Maximum threat off tier 5 is a condition refusal, checked after the conditions offered.
     expect(q({ elective: SLAG, tier: 3, conditions: ['max-threat'] })).toEqual({ code: 'elective-condition', text: 'Maximum threat runs at tier 5.' });
     expect(q({ elective: SLAG, tier: 3, conditions: ['max-threat'] }, { ...s, dockedAt: 'station.kepler.helix-gate' })).toEqual({ code: 'elective-locked', text: 'Not open yet: pick it at its station board or at Dock Nine' });
@@ -191,15 +191,13 @@ describe('the Charter board (Station > Charter)', () => {
     expect(refusalText('yard-blocked', 'Storage is short: 4 glass')).toBe('Storage is short: 4 glass');
   });
 
-  it('sends nothing until the elective commands exist (E1b), then the choice as StartElective', () => {
+  it('sends the choice as StartElective and Abandon as AbandonElective; the pay is E1b’s own quote', () => {
     const choice: ElectiveChoice = { elective: SLAG, tier: 2, option: null, conditions: ['low-cost'] };
-    if (ELECTIVE_COMMANDS_READY) {
-      expect(startElectiveCommand(choice)).toEqual({ type: 'StartElective', elective: SLAG, tier: 2, option: null, conditions: ['low-cost'] });
-      expect(abandonElectiveCommand()).toEqual({ type: 'AbandonElective' });
-    } else {
-      expect(startElectiveCommand(choice)).toBeNull();
-      expect(abandonElectiveCommand()).toBeNull();
-    }
+    expect(startElectiveCommand(choice)).toEqual({ type: 'StartElective', elective: SLAG, tier: 2, option: null, conditions: ['low-cost'] });
+    expect(abandonElectiveCommand()).toEqual({ type: 'AbandonElective' });
+    const s = atDockNine();
+    const mine = electiveQuote(content, s, choice)!;
+    expect(mine).toMatchObject({ ...e1bQuote(content, s, SLAG, 2, null, ['low-cost'])!, lowCostLimit: 2000 });
   });
 });
 
@@ -210,13 +208,14 @@ describe('the run HUD box', () => {
   };
   it('shows the tier, the objective and each condition kept or broken, with the broken line said once', () => {
     const v = electiveHud(content, running(['pacifist', 'low-cost'], ['pacifist']))!;
-    expect(v).toMatchObject({ name: 'Slag Blockade', tier: 3, tierShort: 'T3', tierLabel: 'Tier 3 · Harder', objective: 'Break the toll line', canAbandon: ELECTIVE_COMMANDS_READY });
+    expect(v).toMatchObject({ name: 'Slag Blockade', tier: 3, tierShort: 'T3', tierLabel: 'Tier 3 · Harder', objective: 'Break the toll line' });
     expect(v.conditions).toEqual([
       { id: 'pacifist', name: 'Pacifist', kept: false, note: null },
       { id: 'low-cost', name: 'Low cost', kept: true, note: '1,250 / 3,000 Cr' },
     ]);
     expect(v.brokenLines).toEqual([{ key: `${SLAG}@100:pacifist`, text: 'Pacifist broken. Its bonus is gone; the run goes on.' }]);
-    expect(electiveHud(content, running([], [], ['break']))!.objective).toBe('Slip the blockade');
+    // The leading route's objective done: the stage's own line (E1b's next objective is none).
+    expect(electiveHud(content, running([], [], ['break']))!.objective).toBe('Get the crucible shipment past the toll line');
     expect(electiveHud(content, finale(content))).toBeNull();
   });
 });
@@ -230,6 +229,7 @@ describe('the Hangar livery picker', () => {
       ['livery.standard', 'Yard colours', true, null],
       ['livery.founder', "Founder's colours", false, "That livery isn't unlocked yet."],
       ['livery.ragline', 'Ragline black', false, "That livery isn't unlocked yet."],
+      ['livery.registry', "First owner's colours", false, "That livery isn't unlocked yet."],
     ]);
     expect(v.note).toBeNull();
     // The picker's answer is the command's: refused while locked, done once unlocked.

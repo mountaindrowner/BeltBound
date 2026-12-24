@@ -20,7 +20,7 @@ import { portraitFull, portraitSmall } from './portraits.ts';
 import { btn, confirmBtn, detailPane, facts, ico, listDetail, listHead, listRow, note, picBox, segmented, twoPane, type Fact, type IconName } from './sheet.ts';
 import { markSigil, sigilForModule } from './sigils.ts';
 import { acceptStamp, contractRow, SELL_ALL_ROW, sellAllStamp, sellRow, sellStamp } from './stamp-book.ts';
-import { charterPage, historyButton, historyPage, historyShown, liveryBlock } from './electives.ts';
+import { electiveBoardPage, historyButton, historyPage, historyShown, liveryBlock, liveryPicture } from './electives.ts';
 
 /**
  * The station screens on the bottom-nav frame (M5-UI-02): Market, Workshop, Hangar, Jobs, Expedition (where
@@ -61,7 +61,7 @@ export function stationBody(host: PanelHost, tab: StationTab): { body: HTMLEleme
     case 'expedition':
       return { body: expeditionPage(host) };
     case 'charter':
-      return { body: charterPage(host) };
+      return { body: electiveBoardPage(host) };
     case 'people':
       return { body: selectSanctum(host.game.content, host.game.state) ? keeperPage(host) : peoplePage(host) };
   }
@@ -587,7 +587,7 @@ function hangarPage(host: PanelHost): HTMLElement {
   if (own) {
     const sale = own.brokerOffer;
     detail = detailPane({
-      picture: spritePicture(game.content.hulls.get(own.hull)!.sprite, picBox(96), 'ship', 'ours'),
+      picture: liveryPicture(host, own.id, game.content.hulls.get(own.hull)!.sprite, picBox(96)),
       title: own.name === own.hullName ? own.name : `${own.name} (${own.hullName})`,
       kind: `${maker(own.manufacturer)} · ${own.condition}`,
       text: own.summary,

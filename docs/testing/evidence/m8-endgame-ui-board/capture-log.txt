@@ -2,6 +2,7 @@
 PASS phone-844x390: Slag Blockade tier 3, Pacifist and Low cost pays the quote (53,130 Cr + exotic matter 6, relic core 3, phase matrix 1)
 PASS phone-844x390: Start carries the same pay
 PASS phone-844x390: the first-clear line shows
+PASS phone-844x390: Start is enabled (StartElective exists)
 PASS phone-844x390: a condition not offered says so
   01-board-slag: Dock Nine 151,247 ELECTIVE WORK Slag Blockade A toll line on the Foundry's road. Break it or slip it. Two Fronts Your first claim, then your second. Hold both. Range Trial Live fire. The targets shoot back. The Licensed Lane A coalition con
 PASS phone-844x390: Two Fronts says why it is not open
@@ -11,15 +12,23 @@ PASS phone-844x390: Maximum threat moves the pick to tier 5
 PASS phone-844x390: Range Trial tier 5, Aegis, Escort only pays the quote (83835)
   03-board-range-trial: Dock Nine 151,247 ELECTIVE WORK Slag Blockade A toll line on the Foundry's road. Break it or slip it. Two Fronts Your first claim, then your second. Hold both. Range Trial Live fire. The targets shoot back. The Licensed Lane A coalition con
 PASS phone-844x390: the run's box shows in flight
-PASS phone-844x390: the box names tier, elective and objective (T3 Slag Blockade Break the toll line Abandon Pacifist Low cost 1,250 / 3,000 Cr)
-PASS phone-844x390: Pacifist broken, Low cost kept
-PASS phone-844x390: the broken condition is said as a toast
-  04-run-hud: Bastion: hull 760/790 · arcshell 476/510 Cargo 8/125 Scan the moon T3 Slag Blockade Break the toll line Abandon Pacifist Low cost 1,250 / 3,000 Cr DOCK NINE ANCHOR Dock Nine Fly closer · 260 DOCK Pacifist broken. Its bonus is gone; the run 
-PASS phone-844x390: the running elective offers Abandon
-  05-board-running: Dock Nine 151,247 ELECTIVE WORK Slag Blockade A toll line on the Foundry's road. Break it or slip it. Running now Two Fronts Your first claim, then your second. Hold both. Range Trial Live fire. The targets shoot back. The Licensed Lane A c
+PASS phone-844x390: the box names tier, elective and objective (T1 Slag Blockade Break the toll line Abandon Pacifist Low cost 2,207 / 1,000 Cr)
+PASS phone-844x390: Low cost broken, Pacifist kept
+PASS phone-844x390: the broken condition is said as a toast, whole in its title
+  04-run-hud: Bastion: hull 760/790 · arcshell 479/510 Cargo 38/125 Scan the moon T1 Slag Blockade Break the toll line Abandon Pacifist Low cost 2,207 / 1,000 Cr DOCK NINE ANCHOR Dock Nine Fly closer · 260 DOCK Low cost broken
+PASS phone-844x390: Start is enabled
+PASS phone-844x390: after Start the running elective offers Abandon
+PASS phone-844x390: no second Start while it runs
+  05-board-started: Dock Nine 151,247 ELECTIVE WORK Slag Blockade A toll line on the Foundry's road. Break it or slip it. Running now Two Fronts Your first claim, then your second. Hold both. Range Trial Live fire. The targets shoot back. The Licensed Lane A c
+PASS phone-844x390: Start is enabled
+PASS phone-844x390: after Abandon, Start is back
+PASS phone-844x390: the record counts the abandoned run
+  05b-board-abandoned: Dock Nine 151,247 ELECTIVE WORK Slag Blockade A toll line on the Foundry's road. Break it or slip it. Two Fronts Your first claim, then your second. Hold both. Range Trial Live fire. The targets shoot back. The Licensed Lane A coalition con
 PASS phone-844x390: Ragline black is worn after the tap (SetLivery)
 PASS phone-844x390: the heading names the livery worn
 PASS phone-844x390: Founder's colours stay locked
+PASS phone-844x390: every livery shows its swatch
+PASS phone-844x390: the ship's picture is painted in Ragline black
   06-hangar-livery: Dock Nine 151,247 YOUR SHIPS · COMMAND 6/28 Bastion Bastion flying Mothership Mothership working Jackal Jackal FOR SALE All 31 Common 9 Industrial 9 Raider 3 Military 10 Kestrel Small common 2,000 Pipit Small common 3,200 Burro Small common
 PASS phone-844x390: a ship parked elsewhere cannot be repainted here, and says so
   07-hangar-livery-parked: Dock Nine 151,247 YOUR SHIPS · COMMAND 6/28 Bastion Bastion flying Mothership Mothership working Jackal Jackal FOR SALE All 31 Common 9 Industrial 9 Raider 3 Military 10 Kestrel Small common 2,000 Pipit Small common 3,200 Burro Small common
@@ -35,6 +44,7 @@ PASS phone-844x390: no page errors
 PASS pc-1280x720: Slag Blockade tier 3, Pacifist and Low cost pays the quote (53,130 Cr + exotic matter 6, relic core 3, phase matrix 1)
 PASS pc-1280x720: Start carries the same pay
 PASS pc-1280x720: the first-clear line shows
+PASS pc-1280x720: Start is enabled (StartElective exists)
 PASS pc-1280x720: a condition not offered says so
   01-board-slag: Dock Nine 151,247 ELECTIVE WORK Slag Blockade A toll line on the Foundry's road. Break it or slip it. Two Fronts Your first claim, then your second. Hold both. Range Trial Live fire. The targets shoot back. The Licensed Lane A coalition con
 PASS pc-1280x720: Two Fronts says why it is not open
@@ -44,23 +54,31 @@ PASS pc-1280x720: Maximum threat moves the pick to tier 5
 PASS pc-1280x720: Range Trial tier 5, Aegis, Escort only pays the quote (83835)
   03-board-range-trial: Dock Nine 151,247 ELECTIVE WORK Slag Blockade A toll line on the Foundry's road. Break it or slip it. Two Fronts Your first claim, then your second. Hold both. Range Trial Live fire. The targets shoot back. The Licensed Lane A coalition con
 PASS pc-1280x720: the run's box shows in flight
-PASS pc-1280x720: the box names tier, elective and objective (T3 Slag Blockade Break the toll line Abandon Pacifist Low cost 1,250 / 3,000 Cr)
-PASS pc-1280x720: Pacifist broken, Low cost kept
-PASS pc-1280x720: the broken condition is said as a toast
-  04-run-hud: Bastion: hull 760/790 · arcshell 476/510 Cargo 8/125 Scan the moon T3 Slag Blockade Break the toll line Abandon Pacifist Low cost 1,250 / 3,000 Cr DOCK NINE ANCHOR Dock Nine Fly closer · 260 DOCK Pacifist broken. Its bonus is gone; the run 
-PASS pc-1280x720: the running elective offers Abandon
-  05-board-running: Dock Nine 151,247 ELECTIVE WORK Slag Blockade A toll line on the Foundry's road. Break it or slip it. Running now Two Fronts Your first claim, then your second. Hold both. Range Trial Live fire. The targets shoot back. The Licensed Lane A c
+PASS pc-1280x720: the box names tier, elective and objective (T1 Slag Blockade Break the toll line Abandon Pacifist Low cost 2,207 / 1,000 Cr)
+PASS pc-1280x720: Low cost broken, Pacifist kept
+PASS pc-1280x720: the broken condition is said as a toast, whole in its title
+  04-run-hud: Bastion: hull 760/790 · arcshell 472/510 Cargo 38/125 Scan the moon T1 Slag Blockade Break the toll line Abandon Pacifist Low cost 2,207 / 1,000 Cr DOCK NINE ANCHOR Dock Nine Fly closer · 260 DOCK Low cost broken
+PASS pc-1280x720: Start is enabled
+PASS pc-1280x720: after Start the running elective offers Abandon
+PASS pc-1280x720: no second Start while it runs
+  05-board-started: Dock Nine 151,247 ELECTIVE WORK Slag Blockade A toll line on the Foundry's road. Break it or slip it. Running now Two Fronts Your first claim, then your second. Hold both. Range Trial Live fire. The targets shoot back. The Licensed Lane A c
+PASS pc-1280x720: Start is enabled
+PASS pc-1280x720: after Abandon, Start is back
+PASS pc-1280x720: the record counts the abandoned run
+  05b-board-abandoned: Dock Nine 151,247 ELECTIVE WORK Slag Blockade A toll line on the Foundry's road. Break it or slip it. Two Fronts Your first claim, then your second. Hold both. Range Trial Live fire. The targets shoot back. The Licensed Lane A coalition con
 PASS pc-1280x720: Ragline black is worn after the tap (SetLivery)
 PASS pc-1280x720: the heading names the livery worn
 PASS pc-1280x720: Founder's colours stay locked
+PASS pc-1280x720: every livery shows its swatch
+PASS pc-1280x720: the ship's picture is painted in Ragline black
   06-hangar-livery: Dock Nine 151,247 YOUR SHIPS · COMMAND 6/28 Bastion Bastion flying Mothership Mothership working Jackal Jackal FOR SALE All 31 Common 9 Industrial 9 Raider 3 Military 10 Kestrel Small common 2,000 Pipit Small common 3,200 Burro Small common
 PASS pc-1280x720: a ship parked elsewhere cannot be repainted here, and says so
   07-hangar-livery-parked: Dock Nine 151,247 YOUR SHIPS · COMMAND 6/28 Bastion Bastion flying Mothership Mothership working Jackal Jackal FOR SALE All 31 Common 9 Industrial 9 Raider 3 Military 10 Kestrel Small common 2,000 Pipit Small common 3,200 Burro Small common
 PASS pc-1280x720: the history lists 3 stations for the good
   08-market-history: Dock Nine 151,247 Back to the market PRICES YOU HAVE SEEN Alloy plates Last seen at 3 stations 77 Cr Arc coil Last seen at 1 station 368 Cr Armour tiles Last seen at 1 station 194 Cr Bio-gel Last seen at 1 station 59 Cr Biomass Last seen at
-PASS pc-1280x720: the module job has its own row (Building Survey scanner · 0% Working · 2:00 active time left Cancel · refund)
+PASS pc-1280x720: the module job has its own row (Building Survey scanner · 0% Working · 1:59 active time left Cancel · refund)
 PASS pc-1280x720: the locked plan says how to get it
-  09-yard-modules: Home rock Dock Nine · Claim 1 of 1 · licence 1/3 35/40 66/500 149,747 Shipyard Building Survey scanner · Working · 2:00 active time left Building Survey scanner · 0% Working · 2:00 active time left Cancel · refund Build plans: 0 ready of 24
+  09-yard-modules: Home rock Dock Nine · Claim 1 of 1 · licence 1/3 35/40 66/500 149,747 Shipyard Building Survey scanner · Working · 1:59 active time left Building Survey scanner · 0% Working · 1:59 active time left Cancel · refund Build plans: 0 ready of 24
 PASS pc-1280x720: no Charter tab with the shipped (empty) electives
   10-board-empty-content: Dock Nine 151,247 YOUR HOLD 8/125 Nothing to sell Fuel cell 7 Phase matrix 1 FOR SALE Ferrite ore stock 320 17 Cr Silicate stock 240 20 Cr Water ice stock 260 14 Cr Copper ore stock 150 26 Cr Ferrite plates stock 60 33 Cr Glass stock 50 41 
 PASS pc-1280x720: no page errors

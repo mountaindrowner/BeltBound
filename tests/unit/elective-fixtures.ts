@@ -1,12 +1,15 @@
-import type { Content, MissionStageDef, ModulePlanDef } from '../../src/domain/content-types.ts';
-import type { ElectiveDefLike, ElectiveRulesLike } from '../../src/application/elective-views.ts';
+import type { Content, ElectiveDef, ElectiveRulesDef, MissionStageDef, ModulePlanDef } from '../../src/domain/content-types.ts';
+import { LIVERIES } from '../../src/render/livery.ts';
 
 /**
  * Test content for ticket U2 (M8-ENDGAME-UI-BOARD): the shipped electives, cosmetics and module plans are empty until
  * B2, so the board, the livery picker and the yard's module rows are tested and captured with these. Names and lines are
- * W1's (narrative/passes/2026-12-24-endgame-late-words.md); the numbers are §4.3's draft tiers. The electives sit on
- * `content.electives` and `content.electiveRules`, the planned shapes src/application/elective-views.ts reads until E1b
- * types them. Used by tests/unit/elective-views.test.ts and tools/qa/m8-endgame-ui-board-capture.ts.
+ * W1's (narrative/passes/2026-12-24-endgame-late-words.md); the numbers are §4.3's draft tiers (the same as
+ * content/electives.json's draft today, kept here so B2's tuning does not move these tests). The electives are E1b's
+ * `ElectiveDef` with W1's two extra lines (`board`, `lockedText`, proposed for B2); their stages are flag objectives
+ * (`test.<objective>`) so a test can finish one. The liveries are A1's (src/render/livery.ts `LIVERIES`) with W1's
+ * names. Used by tests/unit/elective-views.test.ts, tests/unit/elective-board-flow.test.ts and
+ * tools/qa/m8-endgame-ui-board-capture.ts.
  */
 
 const stage = (id: string, text: string, objectives: readonly { id: string; text: string; short: string; route?: string }[], routes: readonly { id: string; text: string }[] = []): MissionStageDef =>
@@ -20,7 +23,10 @@ const stage = (id: string, text: string, objectives: readonly { id: string; text
     pacifist: false,
   }) as unknown as MissionStageDef;
 
-const RECOMMENDED: ElectiveDefLike['recommended'] = [
+type TestElective = ElectiveDef & { readonly board: string; readonly lockedText?: string };
+const NO_PIECES: ElectiveDef['pieces'] = { encounters: [], convoys: [], defences: [], runs: [], vaults: [], landmarks: [] };
+
+const RECOMMENDED: ElectiveDef['recommended'] = [
   { hullClass: 'M', dps: 40 },
   { hullClass: 'M', dps: 60 },
   { hullClass: 'H', dps: 90 },
@@ -28,7 +34,10 @@ const RECOMMENDED: ElectiveDefLike['recommended'] = [
   { hullClass: 'C', dps: 180 },
 ];
 
-export const TEST_ELECTIVES: readonly ElectiveDefLike[] = [
+/** A test elective as written below: E1b's fields these runs do not use are added after. */
+type Written = Omit<TestElective, 'escort' | 'startEffects' | 'pieces' | 'options'> & { readonly options: readonly { readonly id: string; readonly label: string; readonly requires: { readonly site: string | null } }[] };
+
+const ELECTIVES: readonly Written[] = [
   {
     id: 'elective.cinder.slag-blockade',
     name: 'Slag Blockade',
@@ -123,8 +132,11 @@ export const TEST_ELECTIVES: readonly ElectiveDefLike[] = [
   },
 ];
 
+/** The five, with the fields E1b reads and these test runs do not use: no escort, no start effects, no set pieces. */
+export const TEST_ELECTIVES: readonly TestElective[] = ELECTIVES.map((d) => ({ ...d, escort: null, startEffects: [], pieces: NO_PIECES, options: d.options.map((o) => ({ ...o, effects: {} })) }));
+
 /** §4.3's draft tiers, first clear 1500, condition bonuses. */
-export const TEST_RULES: ElectiveRulesLike = {
+export const TEST_RULES: ElectiveRulesDef = {
   tiers: [
     { hullPermille: 1000, damagePermille: 1000, escorts: 0, haulPermille: 1000, credits: 8000, goods: { 'resource.exotic-matter': 2, 'resource.relic-core': 1 } },
     { hullPermille: 1250, damagePermille: 1100, escorts: 1, haulPermille: 1500, credits: 14000, goods: { 'resource.exotic-matter': 4, 'resource.relic-core': 2 } },
@@ -142,11 +154,13 @@ export const TEST_PLANS: readonly ModulePlanDef[] = [
   { id: 'plan.module.test-thrusters', module: 'module.utility.thruster-tune', materials: { 'resource.ferrite-plates': 40 }, credits: 6000, seconds: 150, requires: { flag: 'blueprint.test-thrusters', lockedText: 'Restore this plan with Archivist-7 at the Archive (first damaged copy)' } },
 ];
 
-/** The base content with the test electives, tiers, three liveries and two module plans. */
+/** W1's livery names. */
+const LIVERY_NAMES: Readonly<Record<string, string>> = { 'livery.founder': "Founder's colours", 'livery.ragline': 'Ragline black', 'livery.registry': "First owner's colours" };
+
+/** The base content with the test electives, tiers, A1's three liveries and two module plans. */
 export function withU2TestContent(base: Content): Content {
   const liveries = new Map(base.cosmetics.liveries);
-  liveries.set('livery.founder', { id: 'livery.founder', name: "Founder's colours", unlockedBy: 'side.homecoming.done', swaps: {} });
-  liveries.set('livery.ragline', { id: 'livery.ragline', name: 'Ragline black', unlockedBy: 'side.broken-oath.done', swaps: {} });
+  for (const l of LIVERIES) if (l.id !== 'livery.standard') liveries.set(l.id, { id: l.id, name: LIVERY_NAMES[l.id]!, unlockedBy: l.unlockedBy, swaps: l.swaps });
   return {
     ...base,
     cosmetics: { ...base.cosmetics, liveries },

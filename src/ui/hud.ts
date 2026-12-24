@@ -430,14 +430,15 @@ export class Hud {
 
   /**
    * The elective run's box (M8-ENDGAME U2): tier, name, objective, conditions kept or broken, and Abandon asked twice.
-   * Redrawn only when it changes; a newly broken condition is also said once as a toast.
+   * Redrawn only when it changes; a newly broken condition is also said once as a toast: its first sentence ("Pacifist
+   * broken") as every toast's few words, the whole line in the toast's title and label, so a phone never cuts it short.
    */
   setElective(view: ElectiveHudView | null): void {
     if (view === null) this.electiveArmed = false;
     for (const b of view?.brokenLines ?? []) {
       if (this.electiveSaid.has(b.key)) continue;
       this.electiveSaid.add(b.key);
-      this.showToast(b.text, 3200, b.text, 'warn');
+      this.showToast(b.text, 3200, undefined, 'warn');
     }
     const key = view === null ? '' : `${JSON.stringify(view)}|${this.electiveArmed}`;
     if (key === this.electiveKey) return;

@@ -156,7 +156,7 @@ export function hasSprite(id: string): boolean {
  * smoothed; a sprite larger than the box is drawn at 1x and cropped round its middle). Returns false when there is no
  * such sprite.
  */
-export function drawSprite(canvas: HTMLCanvasElement, id: string, box: number, who: PictureMagic = 'own'): boolean {
+export function drawSprite(canvas: HTMLCanvasElement, id: string, box: number, who: PictureMagic = 'own', after?: (ctx: CanvasRenderingContext2D) => void): boolean {
   const f = atlas?.frames.get(id);
   const dpr = Math.max(1, Math.round(window.devicePixelRatio || 1));
   canvas.width = box * dpr;
@@ -177,6 +177,8 @@ export function drawSprite(canvas: HTMLCanvasElement, id: string, box: number, w
     drawMagic(ctx, id, who, 'far', ox, oy, k * dpr);
     ctx.drawImage(f.page.image, f.x, f.y, f.w, f.h, ox, oy, w, h);
     drawMagic(ctx, id, who, 'near', ox, oy, k * dpr);
+    // A last pass over the drawn pixels (the Hangar's livery repaint, M8-ENDGAME U2), once the sprite is on the canvas.
+    after?.(ctx);
   };
   if (f.page.image.complete) draw();
   else f.page.image.addEventListener('load', draw, { once: true });

@@ -6,44 +6,59 @@
 
 Owner, via the lead: "Yeah, let's go to the next portion that you think." Ticket U2 M8-ENDGAME-UI-BOARD of
 `docs/design/endgame-side-quests-2026-12.md` (§4.2, §4.3, §4.5, §3.7, §9, §10, wave A2). Branch `m8-endgame-ui-board`
-from the session branch (6b3f686). UI and read-only selectors only: no domain, content or save change.
+from the session branch (6b3f686), then the session branch merged in (E1b, A1, U1; fcbf6c1) and U2 bound to E1b. UI
+and read-only selectors only: no domain, content or save change.
 
 - **What is built:** Station > **Charter** (a new tab, shown only where a board lists electives: Dock Nine lists them
   all, each other station its own; needs `charter.endgame`): the list, then the detail with a tier picker 1-5, the
   option, the five conditions (the ones the elective does not offer greyed with W1's refusal), the facts
   Place · Time · Danger · Pay · Recommended fit, the first-clear line and Start (with the pay it was priced at). A
-  running elective shows its conditions kept or broken and Abandon with W1's confirmation. **In flight**, a box under
+  running elective shows its conditions kept or broken and Abandon with W1's confirmation. Start sends `StartElective`
+and Abandon `AbandonElective` (E1b's commands; refusals in W1's words). **In flight**, a box under
   the objective (`#elective-run`): tier, name, the open objective, the conditions (Low cost shows the spend against
   the limit), Abandon with a confirm step; a broken condition is said once as a toast. **Hangar**: a livery picker on
-  each owned ship (locked ones with their lock; a ship parked elsewhere says so), sending `SetLivery`. **Market > Price
+  each owned ship (locked ones with their lock; a ship parked elsewhere says so), sending `SetLivery`; each livery
+  shows a body-and-trim swatch, and the ship's picture is painted in the livery it wears (A1's `liverySwaps`,
+  `liveryTable` and `repaint` over the drawn sprite; content's swaps when it has them, else A1's defaults). **Market > Price
   history** once The Empty Convoy's reward flag `tool.market-history` is set: every good you have seen, then each
   station's paid, asked, stock and when. **Yard**: "Module plans" with each plan's bill and Queue (`QueueModule`), and
   module jobs in their own row, "Building {module}" (they read "Restore: <module id>" before).
-- **E1b binding (a thin adapter):** E1b (branch `m8-endgame-electives`, 3a07f5b) finished while U2 was being built
-  and is not in U2's base, so `src/application/elective-views.ts` mirrors its contract in one place: the same content
-  fields (`content.electives`, `content.electiveRules` with `conditions` and `lowCostPerTier`), the same pay, refusal
-  order and codes, and the same board listing. Checked against E1b's own `electiveQuote` and `boardElectives` (its
-  tree extracted read-only): 37,632 choices in six states equal in credits, goods, first clear, bonus and refusal code.
-  **Start and Abandon are disabled** until E1b is in the branch (`ELECTIVE_COMMANDS_READY = false`): an unknown
-  command would reach `applyCommand` with no case. The merge edits are listed at the top of that file.
+- **E1b binding:** `src/application/elective-views.ts` now calls E1b's functions and keeps no rule of its own: the
+  listing (`boardElectives`), the conditions offered (`conditionsOffered`), the quote and its refusal (`electiveQuote`)
+  and the run's box (`electiveRunView`), on the typed `content.electives` and `content.electiveRules`. U2's earlier
+  mirror of E1b (and its 37,632-choice cross-check) is deleted; what is left only puts E1b's refusals in W1's words.
+  The test electives are E1b's `ElectiveDef` with W1's two extra lines (`board`, `lockedText`, still a proposal for B2).
+- **Z1's two leftovers:** a finished module plan says "{module} built. It's in your locker." (W1's toast, in
+  `src/application/event-news.ts`); a fit-locked or guns-locked refusal reads W1's words in the Workshop (every panel
+  command through `host.run`) and on the flight controls (fire, charge, missiles, strafe, spells). The phone's cut-off
+  "broken" toast is fixed: the toast shows its first sentence ("Low cost broken") like every toast, the whole line in
+  its title and label.
 - **Empty content:** shipped electives, liveries and module plans are all empty, so no Charter tab, no livery picker
   and no module plans show today (captured). The filled states use test content (`tests/unit/elective-fixtures.ts`,
   W1's words).
 - **Words:** W1's verbatim where it has them; the rest written for U2 and listed in DECISIONS (M8-ENDGAME U2) as
   candidate, for the owner.
-- **Evidence:** `docs/testing/evidence/m8-endgame-ui-board/{phone-844x390,pc-1280x720}/` (ten shots each and
+- **End to end:** `tests/unit/elective-board-flow.test.ts`: the board's choice started by `StartElective`, the run's
+  box, Low cost broken by a real purchase (thirty fuel cells) and its line once, a second Start refused, Abandon with
+  nothing paid and the record counting the run; then a won run that pays exactly the board's Pay line and goods, the
+  first clear once. Plus the fixed-loadout refit refusal in W1's words and the module toast.
+- **Evidence:** `docs/testing/evidence/m8-endgame-ui-board/{phone-844x390,pc-1280x720}/` (eleven shots each and
   `capture-log.txt`, from `tools/qa/m8-endgame-ui-board-capture.ts`: the v38 finale save at Dock Nine with the test
-  content patched into the dev server's `bundled.ts` in the browser only). Every picture was looked at; the checks in
-  the log pass (pay 53,130 Cr shown and carried by Start, tier 5 forced by Maximum threat, SetLivery worn, the module
-  job's own row, no page errors). Browser emulation, not a device.
-- **Checks:** `npm run check` stages validate:repo, typecheck, lint, validate:content and art:compile pass; its test
-  stage ran on a loaded machine (load average about 23 from other sessions): 167 of 210 files passed, the 78 failures
-  were all timeouts, and the 43 files passed when run again (34 together, the last 9 each alone). `npm run build`
-  passes (the usual chunk-size warning). After the last code edits: validate:repo, typecheck, lint and U2's tests again.
-- **Unverified:** Start and Abandon end to end (they wait for E1b in the branch); the HUD's objective for a
-  tier-scaled stage (E1b's `electiveRunView`); the shipped electives' real numbers (B2); A1's livery look (text only
-  here); a device. On the phone the "broken" toast is cut by the toast box ("the ru…"); the box itself shows the
-  struck condition.
+  content patched into the dev server's `bundled.ts` in the browser only). Recaptured after the binding: Start is
+  enabled and tapped (05-board-started), Abandon tapped twice (05b-board-abandoned), the flight box from a run started
+  by the command with Low cost broken by a purchase (04-run-hud), the Hangar ship painted Ragline black with the
+  swatches (06). Every picture was looked at; the checks in the log pass (pay 53,130 Cr shown and carried by Start,
+  tier 5 forced by Maximum threat, SetLivery worn and painted, the module job's own row, no page errors). Browser
+  emulation, not a device.
+- **Checks (after the merge and binding):** every `npm run check` stage passes (validate:repo, typecheck, lint,
+  validate:content, art:compile, then the tests with `--maxWorkers=2` on the loaded machine: 216 files, 2,727 tests,
+  no timeouts); `npm run build` passes (the usual chunk-size warning). The capture's first rerun had two phone shots
+  time out waiting for the page to load (120 s, machine load); the next full run passed every check, and that is the
+  log kept.
+- **Unverified:** a tier-scaled stage's objective in the box with real electives (B2's content); the shipped
+  electives' real numbers (B2); the livery picture on a hull whose ramps A1's defaults do not cover (all 34 are named,
+  not each looked at); a device.
+
 ## 2026-12-24 — M8-ENDGAME E1b: the elective runtime (candidate, code only)
 
 Owner, via the lead: "Yeah, let's go to the next portion that you think." Ticket E1b of

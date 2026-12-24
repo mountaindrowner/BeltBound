@@ -225,3 +225,8 @@
 .el-history tr.here td {
   color: var(--teal-4);
 }
+
+/* A livery chip's swatch: its body and trim colours, seen before it is worn (M8-ENDGAME U2). */
+.el-swatch { display: inline-flex; gap: 1px; margin-right: 6px; vertical-align: middle; border: 1px solid var(--line, #2a3350); }
+.el-swatch > span { display: block; width: calc(8px * var(--hk, 1)); height: calc(12px * var(--hk, 1)); }
+button:disabled .el-swatch { opacity: 0.55; }

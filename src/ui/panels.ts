@@ -1,6 +1,7 @@
 import type { Game } from '../application/game.ts';
 import type { CoachContext } from '../application/coach.ts';
 import { selectColony, selectContracts, selectDialogue, selectExpeditions, selectHud, selectSanctum, selectTrade } from '../application/selectors.ts';
+import { refusalText } from '../application/elective-views.ts';
 import type { CodexTab } from '../application/menu-views.ts';
 import type { Course } from '../application/navigation.ts';
 import type { RegistrySprite } from '../render/asset-registry.ts';
@@ -29,6 +30,8 @@ import { stampCommand, stampCueDelay, StampBook, type StampedCommand } from './s
 /** A command's result as the panels read it. */
 export interface CommandResultLike {
   readonly ok: boolean;
+  /** The refusal's code, when known: W1's words for it replace the command's sentence (`refusalText`). */
+  readonly code?: string;
   readonly detail?: string;
 }
 
@@ -407,7 +410,7 @@ export class Panels implements PanelHost {
   }
 
   run(result: CommandResultLike): void {
-    if (!result.ok && result.detail) this.notify(result.detail);
+    if (!result.ok && result.detail) this.notify(result.code === undefined ? result.detail : refusalText(result.code, result.detail));
     this.sync();
   }
 

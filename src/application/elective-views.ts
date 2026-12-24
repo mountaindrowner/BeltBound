@@ -1,12 +1,12 @@
-import type { Content, HullClass, MissionStageDef } from '../domain/content-types.ts';
+import type { Content, ElectiveDef, HullClass } from '../domain/content-types.ts';
 import type { Game } from './game.ts';
 import { liveryKnown, setLivery } from '../domain/cosmetics.ts';
-import { electiveRewardPermille } from '../domain/endings.ts';
-import { CHARTER_FLAG } from '../domain/mastery.ts';
+import { boardElectives, CHARTER_HOME, conditionsOffered, ELECTIVE_CONDITIONS, electiveQuote as quoteRun, electiveRunView, type ElectiveBlocker, type ElectiveQuote as E1bQuote } from '../domain/electives.ts';
 import { moduleQuote } from '../domain/shipyard.ts';
 import { STANDARD_LIVERY, type ColonyState, type ElectiveCondition, type GameState } from '../domain/state.ts';
 import { shipStats } from '../domain/stats.ts';
 import { allStations, knownPrices } from '../domain/trade.ts';
+import { liveryName } from './charter-views.ts';
 import { seenAgo } from './selectors.ts';
 
 /**
@@ -21,77 +21,22 @@ import { seenAgo } from './selectors.ts';
  */
 
 // ---------------------------------------------------------------------------------------------------------------
-// E1b binding. The elective runtime (E1b, branch `m8-endgame-electives`, 3a07f5b) is not in this branch's base, so the
-// board mirrors its contract here, and only here: the same fields (`content.electives`, `content.electiveRules` with
-// `conditions` and `lowCostPerTier`), the same pay (`electivePay`: credits rounded down at each step, goods half up),
-// the same refusal order and codes (`electiveBlocker`) and the same listing (`boardElectives`). The merge edits:
-// - `electiveDefs`/`electiveRules`: read `content.electives`/`content.electiveRules` (typed there);
-// - `electiveQuote`/`choiceBlocker`/`offeredConditions`: call E1b's `electiveQuote` and `conditionsOffered` (the
-//   blocker's text then goes through `refusalText`, so W1's words stay);
-// - `electiveBoard`'s filter: E1b's `boardElectives`; `electiveHud`'s objective and limit: `electiveRunView`
-//   (`next`, `spendLimit`: its stage is the tier-scaled one);
-// - `ELECTIVE_COMMANDS_READY`: true (StartElective { id, elective, tier, option, conditions }, AbandonElective { id }).
-//   Until then no button sends them: an unknown command type is not a refusal in `applyCommand`.
+// E1b binding: every rule is E1b's (src/domain/electives.ts): the listing (`boardElectives`), the conditions offered
+// (`conditionsOffered`), the quote and its refusal (`electiveQuote`, the pay StartElective's win pays) and the run's
+// view (`electiveRunView`). This file only words them (W1's table) and lays them out.
 // ---------------------------------------------------------------------------------------------------------------
 
-/** Whether StartElective and AbandonElective exist (E1b). While false the board's Start and the HUD's Abandon are disabled. */
-export const ELECTIVE_COMMANDS_READY = false;
+export { ELECTIVE_CONDITIONS };
 
-/** The five conditions (§9, E1b), in the board's order. */
-export const ELECTIVE_CONDITIONS: readonly ElectiveCondition[] = ['max-threat', 'fixed-loadout', 'escort-only', 'pacifist', 'low-cost'];
+/** Dock Nine's board lists every elective (§4.1; E1b's `CHARTER_HOME`). */
+export const ALL_ELECTIVES_BOARD = CHARTER_HOME;
 
-/** One elective as §9's content contract has it (the fields the board reads). `board` and `lockedText` are optional proposals (DECISIONS U2). */
-export interface ElectiveDefLike {
-  readonly id: string;
-  readonly name: string;
-  readonly summary: string;
-  /** The board's one line (W1 wrote one per elective; not in §9's contract yet): the summary when absent. */
-  readonly board?: string | null;
-  /** Why it is not open yet, in words (W1 wrote Two Fronts'); a reason is composed when absent. */
-  readonly lockedText?: string | null;
-  readonly boards: readonly string[];
-  readonly sectors: readonly string[];
-  readonly tags: readonly string[];
-  readonly requires: { readonly flags: readonly string[]; readonly claims: number };
-  readonly minutes: readonly [number, number];
-  readonly payPermille: number;
-  readonly recommended: readonly { readonly hullClass: HullClass; readonly dps: number }[];
-  readonly options: readonly { readonly id: string; readonly label: string; readonly requires: { readonly site: string | null } }[];
-  readonly wing: string | null;
-  readonly stages: readonly MissionStageDef[];
-}
-
-/** One tier row (§9 "Elective tiers"). */
-export interface ElectiveTierLike {
-  readonly hullPermille: number;
-  readonly damagePermille: number;
-  readonly escorts: number;
-  readonly haulPermille: number;
-  readonly credits: number;
-  readonly goods: Readonly<Record<string, number>>;
-}
-
-/** The tier table, the first-clear share and the condition bonuses (§9 "Elective tiers"). */
-export interface ElectiveRulesLike {
-  readonly tiers: readonly ElectiveTierLike[];
-  readonly firstClearPermille: number;
-  /** Each condition's bonus on the credits, permille (E1b's `conditions`). */
-  readonly conditions: Readonly<Record<ElectiveCondition, number>>;
-  /** Low cost: the run may spend this many credits times the tier. */
-  readonly lowCostPerTier: number;
-}
-
-/** Electives in content, by id (read structurally, as src/domain/mastery.ts does, until E1b types the field). */
-export function electiveDefs(content: Content): readonly ElectiveDefLike[] {
-  const raw = (content as { readonly electives?: unknown }).electives;
-  return raw instanceof Map ? [...(raw as ReadonlyMap<string, ElectiveDefLike>).values()] : [];
-}
-
-/** The tier table (read structurally until E1b types it); null when content has none (then no elective is listed). */
-export function electiveRules(content: Content): ElectiveRulesLike | null {
-  const raw = (content as { readonly electiveRules?: ElectiveRulesLike }).electiveRules;
-  return raw !== undefined && Array.isArray(raw.tiers) && raw.tiers.length === 5 ? raw : null;
-}
+/**
+ * W1 wrote two lines per elective that §9's `ElectiveDef` has no field for yet: the board's one line (`board`) and
+ * why it is not open (`lockedText`, Two Fronts'). Read when content carries them (a proposal for B2, DECISIONS U2).
+ */
+type Worded = ElectiveDef & { readonly board?: string | null; readonly lockedText?: string | null };
+const worded = (def: ElectiveDef): Worded => def as Worded;
 
 /** What the player picks before a run (StartElective's fields without the id). */
 export interface ElectiveChoice {
@@ -101,96 +46,60 @@ export interface ElectiveChoice {
   readonly conditions: readonly ElectiveCondition[];
 }
 
-export type ElectiveRefusal = 'elective-busy' | 'elective-locked' | 'elective-tier' | 'elective-option' | 'elective-condition' | 'elective-none';
-
-export interface ElectiveQuote {
-  /** Credits on a win with every chosen condition kept. */
-  readonly credits: number;
-  readonly goods: Readonly<Record<string, number>>;
-  /** This tier's first clear (its bonus is in `credits`). */
-  readonly firstClear: boolean;
-  /** The kept conditions' bonuses together, permille. */
-  readonly bonusPermille: number;
-  /** The low-cost condition's spending limit at this tier. */
+/** E1b's quote with the low-cost limit at this tier and its refusal in W1's words. */
+export interface ElectiveQuote extends E1bQuote {
   readonly lowCostLimit: number;
-  readonly blocker: { readonly code: ElectiveRefusal; readonly text: string } | null;
-}
-
-/** The conditions this elective offers (§4.3 "Where offered"). */
-export function offeredConditions(def: ElectiveDefLike): readonly ElectiveCondition[] {
-  return ELECTIVE_CONDITIONS.filter((c) => (c === 'escort-only' ? def.wing !== null : c === 'pacifist' ? def.tags.includes('pacifist-ok') : true));
+  /** The refusal, worded (`text` is W1's sentence; `code` is E1b's). */
+  readonly blocker: ElectiveBlocker | null;
 }
 
 const claimed = (state: GameState, site: string): boolean => state.colonies.some((c) => c.site === site);
 
-/** Dock Nine's board lists every elective (§4.1; E1b's `CHARTER_HOME`). */
-export const ALL_ELECTIVES_BOARD = 'station.anchor.dock-nine';
-/** The resources the ending's relic share scales (E1b's `RELIC_GOODS`); every other good takes the goods share. */
-const RELIC_GOODS: readonly string[] = ['resource.relic-core'];
-
-/** Why an elective is not open (E1b's `electiveBlocker` order: the board, the flags, the claims), as the reason after "Not open yet: ", or null. */
-function lockReason(state: GameState, def: ElectiveDefLike): string | null {
-  // CANDIDATE words (U2), after W1's "Not open yet: {reason}".
-  if (state.dockedAt === null || (state.dockedAt !== ALL_ELECTIVES_BOARD && !def.boards.includes(state.dockedAt))) return 'pick it at its station board or at Dock Nine';
-  const flagsMissing = state.flags[CHARTER_FLAG] !== true || def.requires.flags.some((f) => state.flags[f] !== true);
+/** The reason after W1's "Not open yet: " for an `elective-locked` refusal (words only; E1b decided it). */
+function lockedWords(state: GameState, def: ElectiveDef, detail: string): string {
   const claimsShort = state.colonies.length < def.requires.claims;
-  if (!flagsMissing && !claimsShort) return null;
-  if (def.lockedText) return def.lockedText;
-  if (claimsShort && !flagsMissing) return `it needs ${def.requires.claims} claims, and you hold ${state.colonies.length}`;
-  return 'its part of the story is still ahead';
+  const flagsSet = def.requires.flags.every((f) => state.flags[f] === true);
+  // CANDIDATE words (U2). E1b's order: the board, the flags, the claims.
+  if (state.dockedAt === null || (state.dockedAt !== CHARTER_HOME && !def.boards.includes(state.dockedAt))) return 'pick it at its station board or at Dock Nine';
+  if (!flagsSet) return 'its part of the story is still ahead';
+  if (claimsShort) return worded(def).lockedText ?? `it needs ${def.requires.claims} claims, and you hold ${state.colonies.length}`;
+  return detail;
+}
+
+/** E1b's refusal in W1's words (the choice tells apart the three `elective-condition` cases). */
+function wordedBlocker(state: GameState, def: ElectiveDef, choice: ElectiveChoice, b: ElectiveBlocker | null): ElectiveBlocker | null {
+  if (b === null) return null;
+  if (b.code === 'elective-locked') return { code: b.code, text: REFUSAL_WORDS['elective-locked']!.replace('{reason}', lockedWords(state, def, b.text)) };
+  if (b.code === 'elective-condition') {
+    if (new Set(choice.conditions).size !== choice.conditions.length) return b;
+    const offered = conditionsOffered(def);
+    // CANDIDATE words (U2): the board moves the pick to tier 5 itself, so this shows only to a hand-made choice.
+    if (choice.conditions.every((c) => offered.includes(c)) && choice.conditions.includes('max-threat')) return { code: b.code, text: 'Maximum threat runs at tier 5.' };
+    return { code: b.code, text: REFUSAL_WORDS['elective-condition']! };
+  }
+  return { code: b.code, text: REFUSAL_WORDS[b.code] ?? b.text };
 }
 
 /**
- * The pay for a choice and why it cannot start (planned shape, §4.3; E1b's quote replaces it at the merge): the tier's
- * credits × the elective's `payPermille`, × (1000 + the chosen conditions' bonuses), × the first-clear share when this
- * tier has not been cleared, × the ending's credits share (`electiveRewardPermille`); goods: the tier's, relic cores ×
- * the relic share and the rest × the goods share. Every step rounds down.
+ * The pay for a choice and why it cannot start: E1b's `electiveQuote` (the pay a win with every condition kept
+ * gives), its refusal in W1's words, and the low-cost limit at this tier. Null for an unknown elective or a tier off
+ * 1 to 5 (the board never offers one).
  */
 export function electiveQuote(content: Content, state: GameState, choice: ElectiveChoice): ElectiveQuote | null {
-  const def = electiveDefs(content).find((d) => d.id === choice.elective);
-  const rules = electiveRules(content);
-  if (def === undefined || rules === null) return null;
-  const tierOk = Number.isSafeInteger(choice.tier) && choice.tier >= 1 && choice.tier <= 5;
-  const row = rules.tiers[(tierOk ? choice.tier : 1) - 1]!;
-  const bonus = choice.conditions.reduce((n, c) => n + (rules.conditions[c] ?? 0), 0);
-  const record = state.electives.record[def.id];
-  const firstClear = tierOk && !(record?.firstClears ?? []).includes(choice.tier);
-  let credits = Math.floor((row.credits * def.payPermille) / 1000);
-  credits = Math.floor((credits * (1000 + bonus)) / 1000);
-  if (firstClear) credits = Math.floor((credits * rules.firstClearPermille) / 1000);
-  credits = Math.floor((credits * electiveRewardPermille(state, 'credits')) / 1000);
-  const goods: Record<string, number> = {};
-  // Goods round half up (E1b's `electivePay`); credits round down at each step.
-  for (const [resource, units] of Object.entries(row.goods)) goods[resource] = Math.floor((units * electiveRewardPermille(state, RELIC_GOODS.includes(resource) ? 'relic' : 'goods') + 500) / 1000);
-  return { credits, goods, firstClear, bonusPermille: bonus, lowCostLimit: rules.lowCostPerTier * (tierOk ? choice.tier : 1), blocker: choiceBlocker(state, def, choice, tierOk) };
+  const def = content.electives.get(choice.elective);
+  const q = quoteRun(content, state, choice.elective, choice.tier, choice.option, choice.conditions);
+  if (def === undefined || q === null) return null;
+  return { ...q, lowCostLimit: content.electiveRules.lowCostPerTier * choice.tier, blocker: wordedBlocker(state, def, choice, q.blocker) };
 }
 
-/** Why a choice cannot start, in the order and with the codes of E1b's `electiveBlocker` (3a07f5b); W1's words. */
-function choiceBlocker(state: GameState, def: ElectiveDefLike, choice: ElectiveChoice, tierOk: boolean): ElectiveQuote['blocker'] {
-  if (state.electives.active !== null) return { code: 'elective-busy', text: REFUSAL_WORDS['elective-busy']! };
-  const reason = lockReason(state, def);
-  if (reason !== null) return { code: 'elective-locked', text: REFUSAL_WORDS['elective-locked']!.replace('{reason}', reason) };
-  if (!tierOk) return { code: 'elective-tier', text: REFUSAL_WORDS['elective-tier']! };
-  const option = def.options.find((o) => o.id === choice.option);
-  const optionBad = def.options.length === 0 ? choice.option !== null : option === undefined || (option.requires.site !== null && !claimed(state, option.requires.site));
-  if (optionBad) return { code: 'elective-option', text: REFUSAL_WORDS['elective-option']! };
-  const offered = offeredConditions(def);
-  const once = new Set(choice.conditions).size === choice.conditions.length;
-  if (!once || !choice.conditions.every((c) => offered.includes(c))) return { code: 'elective-condition', text: REFUSAL_WORDS['elective-condition']! };
-  // CANDIDATE words (U2): the board moves the pick to tier 5 itself, so this shows only to a hand-made choice.
-  if (choice.conditions.includes('max-threat') && choice.tier !== 5) return { code: 'elective-condition', text: 'Maximum threat runs at tier 5.' };
-  return null;
-}
-/** The command the board's Start sends (null until E1b's command exists). */
-export function startElectiveCommand(choice: ElectiveChoice): Parameters<Game['dispatch']>[0] | null {
-  if (!ELECTIVE_COMMANDS_READY) return null;
-  return { type: 'StartElective', elective: choice.elective, tier: choice.tier, option: choice.option, conditions: [...choice.conditions] } as unknown as Parameters<Game['dispatch']>[0];
+/** The command the board's Start sends. */
+export function startElectiveCommand(choice: ElectiveChoice): Parameters<Game['dispatch']>[0] {
+  return { type: 'StartElective', elective: choice.elective, tier: choice.tier, option: choice.option, conditions: [...choice.conditions] };
 }
 
-/** The command Abandon sends (null until E1b's command exists). */
-export function abandonElectiveCommand(): Parameters<Game['dispatch']>[0] | null {
-  if (!ELECTIVE_COMMANDS_READY) return null;
-  return { type: 'AbandonElective' } as unknown as Parameters<Game['dispatch']>[0];
+/** The command Abandon sends. */
+export function abandonElectiveCommand(): Parameters<Game['dispatch']>[0] {
+  return { type: 'AbandonElective' };
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -236,7 +145,7 @@ export const BOARD_WORDS = {
   conditionsHead: 'CONDITIONS',
   running: 'Running now',
   runningElsewhere: 'Another run is under way: {name}, tier {tier}.',
-  record: 'Your record: {runs} runs, {wins} won · best tier {best}',
+  record: 'Your record: {runs}, {wins} won · best tier {best}',
   recordNone: 'Your record: not run yet',
 } as const;
 
@@ -276,9 +185,7 @@ export interface ElectiveBoardView {
   readonly active: { readonly id: string; readonly name: string; readonly tier: number } | null;
 }
 
-/** An elective whose required flags include an ending not taken is not this save's (slot 8; §4.1 "exactly eight"). */
-
-function placeOf(content: Content, def: ElectiveDefLike): string {
+function placeOf(content: Content, def: ElectiveDef): string {
   const names = def.sectors.map((s) => content.sectors.get(s)).filter((s) => s !== undefined);
   const systemOf = (s: (typeof names)[number]): string => content.systems.get(s.system)?.name ?? s.system;
   const systems = new Set(names.map(systemOf));
@@ -293,16 +200,24 @@ function placeOf(content: Content, def: ElectiveDefLike): string {
  * Station hides its Charter tab.
  */
 export function electiveBoard(content: Content, state: GameState, station: string | null = state.dockedAt): ElectiveBoardView | null {
-  if (station === null || state.flags['charter.endgame'] !== true || electiveRules(content) === null) return null;
+  if (station === null || state.flags['charter.endgame'] !== true) return null;
   const at = allStations(content).find((s) => s.station.id === station)?.station;
   if (at === undefined) return null;
-  const defs = electiveDefs(content).filter((d) => (station === ALL_ELECTIVES_BOARD || d.boards.includes(station)) && d.requires.flags.every((f) => state.flags[f] === true));
+  // E1b's listing: every required flag set (an ending's own elective only on that ending), here or at Dock Nine.
+  const defs = boardElectives(content, state, station);
   if (defs.length === 0) return null;
   const active = state.electives.active;
-  const activeDef = active === null ? undefined : electiveDefs(content).find((d) => d.id === active.id);
+  const activeDef = active === null ? undefined : content.electives.get(active.id);
+  // A row is locked when E1b refuses it for a lock (not for the run under way): asked as if no run were under way.
+  const idle: GameState = { ...state, electives: { ...state.electives, active: null } };
+  const locked = (d: ElectiveDef): string | null => {
+    const c = normaliseChoice(state, d, { elective: d.id, tier: 1, option: null, conditions: [] });
+    const b = electiveQuote(content, idle, c)?.blocker ?? null;
+    return b?.code === 'elective-locked' ? lockedWords(idle, d, b.text) : null;
+  };
   return {
     station: at.name,
-    rows: defs.map((d) => ({ id: d.id, name: d.name, board: d.board ?? d.summary, summary: d.summary, place: placeOf(content, d), locked: lockReason(state, d), running: active?.id === d.id, bestTier: state.electives.record[d.id]?.bestTier ?? 0 })),
+    rows: defs.map((d) => ({ id: d.id, name: d.name, board: worded(d).board ?? d.summary, summary: d.summary, place: placeOf(content, d), locked: locked(d), running: active?.id === d.id, bestTier: state.electives.record[d.id]?.bestTier ?? 0 })),
     active: active === null ? null : { id: active.id, name: activeDef?.name ?? active.id, tier: active.tier },
   };
 }
@@ -334,8 +249,8 @@ export interface ElectivePreview {
  * Normalise a picked choice the way the pickers behave: Maximum threat means tier 5, a lower tier drops it; the first
  * option that is open is the default; conditions not offered here are dropped. Pure.
  */
-export function normaliseChoice(state: GameState, def: ElectiveDefLike, choice: ElectiveChoice): ElectiveChoice {
-  const offered = offeredConditions(def);
+export function normaliseChoice(state: GameState, def: ElectiveDef, choice: ElectiveChoice): ElectiveChoice {
+  const offered = conditionsOffered(def);
   let conditions = ELECTIVE_CONDITIONS.filter((c) => choice.conditions.includes(c) && offered.includes(c));
   let tier = Number.isSafeInteger(choice.tier) ? Math.min(5, Math.max(1, choice.tier)) : 1;
   if (conditions.includes('max-threat')) tier = 5;
@@ -346,13 +261,13 @@ export function normaliseChoice(state: GameState, def: ElectiveDefLike, choice: 
 
 /** The board's detail for one elective and the current choice: every number the run would pay, from `electiveQuote`. */
 export function electivePreview(content: Content, state: GameState, choice: ElectiveChoice): ElectivePreview | null {
-  const def = electiveDefs(content).find((d) => d.id === choice.elective);
-  const rules = electiveRules(content);
-  if (def === undefined || rules === null) return null;
+  const def = content.electives.get(choice.elective);
+  if (def === undefined) return null;
   const c = normaliseChoice(state, def, choice);
-  const quote = electiveQuote(content, state, c)!;
-  const row = rules.tiers[c.tier - 1]!;
-  const rec = def.recommended[c.tier - 1];
+  const quote = electiveQuote(content, state, c);
+  if (quote === null) return null;
+  const row = quote.tierRow;
+  const rec: ElectiveDef['recommended'][number] | undefined = quote.recommended;
   const stats = shipStats(content, state);
   const flown = content.hulls.get(state.hullId);
   const goods = Object.entries(quote.goods).filter(([, n]) => n > 0).map(([r, n]) => `${content.resources.get(r)?.name.toLowerCase() ?? r} ${n}`);
@@ -360,7 +275,7 @@ export function electivePreview(content: Content, state: GameState, choice: Elec
   const danger = `Enemy hulls ${times(row.hullPermille)} · damage ${times(row.damagePermille)}${row.escorts > 0 ? ` · ${row.escorts} extra escort${row.escorts === 1 ? '' : 's'} each fight` : ''}${def.tags.includes('haul') ? ` · haul ${times(row.haulPermille)}` : ''}`;
   const facts: ElectiveFact[] = [
     { label: 'Place', text: placeOf(content, def), tone: null },
-    { label: 'Time', text: `${def.minutes[0]} to ${def.minutes[1]} min`, tone: null },
+    { label: 'Time', text: `${quote.minutes[0]} to ${quote.minutes[1]} min`, tone: null },
     { label: 'Danger', text: danger, tone: c.tier >= 4 ? 'warn' : null },
     { label: 'Pay', text: `${fmt(quote.credits)} Cr${goods.length > 0 ? ` + ${goods.join(', ')}` : ''}`, tone: 'good' },
   ];
@@ -378,9 +293,9 @@ export function electivePreview(content: Content, state: GameState, choice: Elec
     tiers: BOARD_WORDS.tiers.map((label, i) => ({ tier: i + 1, label })),
     // CANDIDATE words (U2): an option whose claim you do not hold.
     options: def.options.map((o) => ({ id: o.id, label: o.label, blocked: o.requires.site !== null && !claimed(state, o.requires.site) ? `Needs your claim at ${siteName(content, o.requires.site)}` : null })),
-    conditions: ELECTIVE_CONDITIONS.map((id) => ({ id, name: CONDITION_WORDS[id].name, rule: CONDITION_WORDS[id].rule.replace('{limit}', fmt(quote.lowCostLimit)), offered: offeredConditions(def).includes(id), on: c.conditions.includes(id) })),
+    conditions: ELECTIVE_CONDITIONS.map((id) => ({ id, name: CONDITION_WORDS[id].name, rule: CONDITION_WORDS[id].rule.replace('{limit}', fmt(quote.lowCostLimit)), offered: quote.offered.includes(id), on: c.conditions.includes(id) })),
     firstClear: quote.firstClear ? BOARD_WORDS.firstClear : null,
-    record: record === undefined || record.runs === 0 ? BOARD_WORDS.recordNone : BOARD_WORDS.record.replace('{runs}', String(record.runs)).replace('{wins}', String(record.wins)).replace('{best}', record.bestTier > 0 ? String(record.bestTier) : 'none'),
+    record: record === undefined || record.runs === 0 ? BOARD_WORDS.recordNone : BOARD_WORDS.record.replace('{runs}', `${record.runs} run${record.runs === 1 ? '' : 's'}`).replace('{wins}', String(record.wins)).replace('{best}', record.bestTier > 0 ? String(record.bestTier) : 'none'),
     quote,
     blocked: quote.blocker?.text ?? null,
   };
@@ -409,28 +324,25 @@ export interface ElectiveHudView {
   readonly conditions: readonly { readonly id: ElectiveCondition; readonly name: string; readonly kept: boolean; readonly note: string | null }[];
   /** The once-only line for each broken condition (W1: "{condition} broken. Its bonus is gone; the run goes on."). */
   readonly brokenLines: readonly { readonly key: string; readonly text: string }[];
-  readonly canAbandon: boolean;
 }
 
 /** The run under way, for the flight HUD's box; null when no elective is running. */
 export function electiveHud(content: Content, state: GameState): ElectiveHudView | null {
-  const run = state.electives.active;
-  if (run === null) return null;
-  const def = electiveDefs(content).find((d) => d.id === run.id);
-  const stage: MissionStageDef | undefined = def?.stages[run.progress.stage];
-  const open = stage?.objectives.find((o) => !o.optional && !run.progress.done.includes(o.id));
-  const objective = open?.short ?? open?.text ?? stage?.text ?? '';
-  const limit = (electiveRules(content)?.lowCostPerTier ?? 1000) * run.tier;
+  // E1b's view: the stage as its tier sets it, the next objective, the low-cost limit (null: an unknown elective).
+  const view = electiveRunView(content, state);
+  if (view === null) return null;
+  const { def, run, stage, next } = view;
+  const objective = next?.short ?? next?.text ?? stage.text;
+  const limit = view.spendLimit ?? 0;
   return {
     id: run.id,
-    name: def?.name ?? run.id,
+    name: def.name,
     tier: run.tier,
     tierShort: `T${run.tier}`,
     tierLabel: BOARD_WORDS.tiers[run.tier - 1] ?? `Tier ${run.tier}`,
     objective,
     conditions: run.conditions.map((c) => ({ id: c, name: CONDITION_WORDS[c].name, kept: !run.broken.includes(c), note: c === 'low-cost' ? `${fmt(run.spent)} / ${fmt(limit)} Cr` : null })),
     brokenLines: run.broken.map((c) => ({ key: `${run.id}@${run.startedTick}:${c}`, text: BOARD_WORDS.broken.replace('{condition}', CONDITION_WORDS[c].name) })),
-    canAbandon: ELECTIVE_COMMANDS_READY,
   };
 }
 
@@ -447,10 +359,6 @@ export interface LiveryPickerView {
   /** Why this ship cannot be repainted here at all (parked at another station), or null. */
   readonly note: string | null;
 }
-
-/** W1's livery names for the four liveries; content's name wins when it lists one. */
-const LIVERY_WORDS: Readonly<Record<string, string>> = { 'livery.standard': 'Yard colours', 'livery.founder': "Founder's colours", 'livery.ragline': 'Ragline black', 'livery.registry': "First owner's colours" };
-const liveryName = (content: Content, id: string): string => content.cosmetics.liveries.get(id)?.name ?? LIVERY_WORDS[id] ?? id;
 
 /**
  * The livery picker for one of your ships while docked: the standard paint and every listed livery, each with the

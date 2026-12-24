@@ -53,7 +53,7 @@ export const EVENT_CATEGORY: Readonly<Partial<Record<GameEvent['type'], MessageC
   // Trade, credits and things given or bought.
   Sold: 'trade', ShipSold: 'trade', FleetSold: 'trade', DroneSold: 'trade', DockTraded: 'trade', CreditsPaid: 'trade', HullBought: 'trade',
   Repaired: 'trade', AmendsMade: 'trade', Salvaged: 'trade', RandomFindTaken: 'trade', HullGiven: 'trade', GoodsGiven: 'trade', ModuleGiven: 'trade', BuildingGranted: 'trade',
-  DroneGiven: 'trade', HullGranted: 'trade', EscrowSettled: 'trade', HullManufactured: 'trade', HullContracted: 'trade', FleetBought: 'trade', ModuleInstalled: 'trade', ExtraSpotOpened: 'trade',
+  DroneGiven: 'trade', HullGranted: 'trade', EscrowSettled: 'trade', HullManufactured: 'trade', ModuleManufactured: 'trade', HullContracted: 'trade', FleetBought: 'trade', ModuleInstalled: 'trade', ExtraSpotOpened: 'trade',
   // Combat: hostiles, boarding, bosses and their mechanics.
   EnemySpawned: 'combat', EnemyDestroyed: 'combat', EnemyLeft: 'combat', EnemyDisabled: 'combat', ShipDisabled: 'combat', PatrolProvoked: 'combat',
   BoardingStarted: 'combat', BoardingBroken: 'combat', BoardingRepelled: 'combat', ShipCaptured: 'combat', EnemySurrendered: 'combat', WreckRecovered: 'combat',
@@ -392,6 +392,8 @@ export class EventNews {
       const jaws = cradleToast(content, e, first);
       if (jaws !== null) say(e, jaws.text, jaws.ms, jaws.short, jaws.icon);
       if (e.type === 'ModuleInstalled') say(e, `${content.modules.get(e.module)!.name} fitted`);
+      // A module plan finished at a yard (M8-ENDGAME U2; W1's toast, narrative/passes/2026-12-24-endgame-late-words.md).
+      if (e.type === 'ModuleManufactured') say(e, `${content.modules.get(e.module)?.name ?? 'Module'} built. It's in your locker.`, 2600, undefined, 'workshop');
       // Mastery (M8-ENDGAME U1, plan §4.4): a part, a goal, or the one summary when the charter opens. PIP's voiced line is B2's.
       const mastery = masteryNews(content, state, e);
       if (mastery !== null) say(e, mastery.text, 3600, mastery.short, 'objective');
