@@ -88,6 +88,7 @@ describe('the router', () => {
       'mining.rock-break': 'medium',
       'ui.stamp': 'medium',
       'ui.lever': 'heavy',
+      'ui.fit': 'heavy',
     };
     expect(Object.fromEntries(Object.entries(HAPTIC_FOR_SOUND).map(([id, r]) => [id, r.cue]))).toEqual(expected);
     // Through the real adapter: each mapped sound gives its cue's pattern.

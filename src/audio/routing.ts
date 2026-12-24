@@ -369,13 +369,15 @@ export function rockCues(content: Content, state: GameState, events: readonly Ga
  */
 export const STAMP_CUE = 'ui.stamp';
 export const LEVER_CUE = 'ui.lever';
+/** A part slamming onto the ship in the Workshop (M6-UI-STATION; owner: "there should be an obvious sound effect"). */
+export const FIT_CUE = 'ui.fit';
 
 /** A physical control on the monitor. */
-export type MonitorControl = 'stamp' | 'lever';
+export type MonitorControl = 'stamp' | 'lever' | 'fit';
 
 /** The cue a monitor control plays. */
 export function cueForControl(control: MonitorControl): string {
-  return control === 'stamp' ? STAMP_CUE : LEVER_CUE;
+  return control === 'stamp' ? STAMP_CUE : control === 'fit' ? FIT_CUE : LEVER_CUE;
 }
 
 export function jumpCue(events: readonly GameEvent[]): string | null {
@@ -406,6 +408,7 @@ export const MIN_GAP_MS: Readonly<Record<string, number>> = {
   // A burst of fast sales stamps as fast as the finger: one thunk per landing, never two on one frame.
   'ui.stamp': 50,
   'ui.lever': 200,
+  'ui.fit': 200,
   // Hostile hits arrive every tick a gun connects: the surface they land on, spaced so a plasma lance's burn is a
   // run of hits, not a buzz (M7-COMBAT-OOMPH: every hit heard; was 650 and 450 ms when only some hits sounded).
   'combat.shield-resist': 300,

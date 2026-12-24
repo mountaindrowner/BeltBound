@@ -18,8 +18,6 @@ import { STANDARD_LIVERY, type ElectiveCondition } from '../domain/state.ts';
 import { liverySwaps, liveryTable, PALETTE_RAMPS, repaint, type LiveryTable } from '../render/livery.ts';
 import { resourceIcon } from '../application/menu-views.ts';
 import { h } from './dom.ts';
-import { spritePicture } from './hub.ts';
-import { drawSprite, hasSprite } from './icons.ts';
 import type { PanelHost } from './panels.ts';
 import { btn, confirmBtn, detailPane, facts, ico, listDetail, listHead, listRow, note, segmented, type Fact, type IconName } from './sheet.ts';
 import './electives.css';
@@ -187,20 +185,6 @@ function swatch(content: unknown, livery: string): HTMLElement {
 
 /** A livery's colour lookups, made once each (A1's `liveryTable`). */
 const TABLES = new Map<string, LiveryTable>();
-
-/**
- * The Hangar's picture of one of your ships in the livery it wears (A1's repaint over the drawn sprite, src/render/livery.ts):
- * the standard paint, or a ship this build cannot draw, is the plain picture.
- */
-export function liveryPicture(host: PanelHost, ship: string, sprite: string, box: number): HTMLElement {
-  const { game } = host;
-  const livery = liveryPicker(game.content, game.state, ship)?.current ?? STANDARD_LIVERY;
-  const pass = liveryPass(game.content, livery);
-  if (pass === null || !hasSprite(sprite)) return spritePicture(sprite, box, 'ship', 'ours');
-  const canvas = h('canvas', { class: 'sprite-pic', 'aria-hidden': 'true', 'data-livery-picture': livery });
-  drawSprite(canvas, sprite, box, 'ours', pass);
-  return canvas;
-}
 
 /**
  * The flown ship's livery and its repaint pass, read as the Hangar reads it (`liveryPicker`'s current): the Ship page's

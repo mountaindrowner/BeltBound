@@ -30,7 +30,8 @@ import { stepWorld } from '../../src/domain/world-step.ts';
 import { createNewGame } from '../../src/domain/new-game.ts';
 import { shipStats } from '../../src/domain/stats.ts';
 import { defenceLine } from '../../src/application/selectors.ts';
-import { INTRO_BEATS } from '../../src/render/intro-script.ts';
+import { STATION_WORDS } from '../../src/application/workshop-view.ts';
+import { captionsOf, INTRO_BEATS } from '../../src/render/intro-script.ts';
 import type { GameState } from '../../src/domain/state.ts';
 
 const ROOT = resolve(import.meta.dirname, '../..');
@@ -52,12 +53,24 @@ if (!existsSync(join(ROOT, 'dist/index.html'))) {
 mkdirSync(OUT, { recursive: true });
 mkdirSync(join(ROOT, 'artifacts/qa/hulls'), { recursive: true });
 
-const server = spawn(process.execPath, [join(ROOT, 'node_modules/vite/bin/vite.js'), 'preview', '--port', String(PORT), '--strictPort', '--host', '127.0.0.1'], { cwd: ROOT, stdio: 'ignore' });
+const server = spawn(process.execPath, [join(ROOT, 'node_modules/vite/bin/vite.js'), 'preview', '--port', String(PORT), '--strictPort', '--host', '127.0.0.1', ...(process.env['QA_PART'] === undefined ? [] : ['--bypass-lock'])], { cwd: ROOT, stdio: 'ignore' });
 const failures: string[] = [];
 const log: string[] = [];
 const check = (condition: boolean, message: string): void => {
   if (!condition) failures.push(message);
 };
+/** An error with the step of this file that raised it. */
+const where = (error: unknown): string => {
+  const at = error instanceof Error ? /capture\.ts:\d+/.exec(error.stack ?? '')?.[0] : undefined;
+  return `${at === undefined ? '' : `at ${at}: `}${String(error)}`;
+};
+/**
+ * QA_PART=front,campaign,scenarios,end runs only those parts (front: the title, story and audio; end: frame timing and
+ * the art review), so the parts can run side by side on their own ports or one can be repeated. All parts by default.
+ * (Vite serves one preview a project unless told that several are meant: --bypass-lock, passed only with QA_PART.)
+ */
+const PARTS = (process.env['QA_PART'] ?? 'front,campaign,scenarios,end').split(',');
+const part = (name: 'front' | 'campaign' | 'scenarios' | 'end'): boolean => PARTS.includes(name);
 
 /**
  * The lead-slot ship if it fights now. A Helix patrol that is only checking papers (Kepler, chapter 4) closes,
@@ -505,6 +518,11 @@ async function open(context: BrowserContext, query: string): Promise<{ page: Pag
   page.on('console', (m) => {
     if (m.type() === 'error') errors.push(m.text());
   });
+  // This pilot has one thumb and presses FIRE once, so it flies with the player's own "All automatic" aim setting. The
+  // default, Hands-on (hold FIRE), has its own tests and capture tools (M7-COMBAT-HANDSON).
+  await page.addInitScript(() => {
+    if (localStorage.getItem('beltborn.settings.aim-mode') === null) localStorage.setItem('beltborn.settings.aim-mode', 'auto');
+  });
   await page.goto(BASE + query);
   await page.waitForSelector('body[data-ready="true"]', { timeout: 20_000 });
   // Automated runs skip the boot beat, title and story intro unless they ask for them (&intro=1).
@@ -569,12 +587,15 @@ function preparedRaiderSave(): GameState {
   const owned = (def: string): string => Object.entries(s.modules).find(([, d]) => d === def)![0];
   run({ type: 'SkipTutorial' });
   run({ type: 'Dock', station: dock.id });
-  run({ type: 'Uninstall', slot: 'weapon-1', expectedFitVersion: s.fitVersion });
+  run({ type: 'SkipDocking' });
+  // Everything comes off first: the starting gun would wreck the prize, and the cutter's power goes to the pod.
+  for (const slot of Object.keys(s.fit)) run({ type: 'Uninstall', slot, expectedFitVersion: s.fitVersion });
   run({ type: 'BuyModule', module: 'module.weapon.ion-cannon-mk1' });
   run({ type: 'Install', slot: 'weapon-1', instance: owned('module.weapon.ion-cannon-mk1'), expectedFitVersion: s.fitVersion });
   run({ type: 'BuyModule', module: 'module.utility.boarding-pod' });
   run({ type: 'Install', slot: 'utility-1', instance: owned('module.utility.boarding-pod'), expectedFitVersion: s.fitVersion });
   run({ type: 'Undock' });
+  run({ type: 'SkipDocking' });
   return { ...s, target: null, ship: { ...s.ship, x: 1040, y: 520 }, encounter: { ...s.encounter, nextSpawnTick: s.tick + 30 } };
 }
 
@@ -628,7 +649,7 @@ function preparedDockedSave(credits: number): GameState {
   const dock = content.sectors.get('sector.anchor.dock-nine')!.stations[0]!;
   let s: GameState = pastChapterOneGates(createNewGame(content));
   s = { ...s, credits, ship: { ...s.ship, x: dock.x, y: dock.y + 90 } };
-  for (const [i, body] of [{ type: 'SkipTutorial' }, { type: 'Dock', station: dock.id }].entries()) {
+  for (const [i, body] of [{ type: 'SkipTutorial' }, { type: 'Dock', station: dock.id }, { type: 'SkipDocking' }].entries()) {
     const r = applyCommand(content, s, { ...body, id: `prep.d${i}` } as Command);
     if (!r.ok) throw new Error(r.detail);
     s = r.value.state;
@@ -929,6 +950,13 @@ async function hubPage(page: Page, rail: string): Promise<void> {
 
 /** M5-UI-02: focus a row of the open list (its detail shows that item's buttons). */
 async function focusRow(page: Page, key: string): Promise<void> {
+  // M6-UI-STATION: the Hangar shows your ships or the yard's; PIP's offer after a purchase takes the row until answered.
+  if (key.startsWith('own:') || key.startsWith('hull:')) {
+    const later = page.locator('#panel [data-later]');
+    if (await later.isVisible().catch(() => false)) await later.tap();
+    const list = page.locator(`#panel [data-list="${key.startsWith('own:') ? 'mine' : 'sale'}"]`);
+    if ((await list.getAttribute('aria-pressed').catch(() => null)) === 'false') await list.tap();
+  }
   await page.locator(`#panel [data-row="${key}"]`).first().tap();
 }
 
@@ -944,7 +972,7 @@ async function marketAction(page: Page, kind: 'buy' | 'fill' | 'sell', resource:
   return page.locator(`button[data-${kind}="${resource}"]`);
 }
 
-/** M5-UI-02: the Workshop: tap the socket, then the module; return its Fit button (data-module, data-slot, same label). */
+/** The Workshop (M6-UI-STATION): tap the spot, then the part in its tray; return its Buy & fit button (data-module, data-slot). */
 async function workshopOffer(page: Page, module: string, slot: string): Promise<ReturnType<Page['locator']>> {
   await page.locator(`#panel [data-socket="${slot}"]`).tap();
   await page.locator(`#panel [data-offer="${module}"][data-offer-slot="${slot}"]`).tap();
@@ -1042,6 +1070,9 @@ async function coachOn(page: Page, id: string, target: string, timeout = 4000): 
     check(false, `PIP should coach "${id}" on ${target}, got ${got}`);
     return;
   }
+  // The Workshop's tray slides in for a fifth of a second: measure once it stands still (M6-UI-STATION).
+  await page.waitForFunction(() => Array.from(document.querySelectorAll('#panel .ws-tray')).every((n) => n.getAnimations().every((a) => a.playState !== 'running')), undefined, { timeout: 2000 }).catch(() => undefined);
+  await page.waitForTimeout(80);
   const g = await page.evaluate((t) => {
     type R = { l: number; t: number; r: number; b: number };
     const rect = (n: Element | null): R | null => {
@@ -1060,7 +1091,7 @@ async function coachOn(page: Page, id: string, target: string, timeout = 4000): 
       // A card docked on a sheet (not PIP's chip opened by the player) covers no button, row, price chip or ship
       // picture; each is clipped to its list's visible area first, so rows scrolled out of view do not count.
       docked: document.getElementById('coach')?.dataset['place'] === 'sheet',
-      covered: Array.from(document.querySelectorAll('#panel button, #panel .li, #panel .job-row, #panel .fr-chip, #panel .ship-fig')).flatMap((n) => {
+      covered: Array.from(document.querySelectorAll('#panel button, #panel .li, #panel .job-row, #panel .fr-chip, #panel .ship-fig, #panel .stage-hold, #panel .ws-stats .st, #panel .hg-tile')).flatMap((n) => {
         const r = rect(n);
         const c = rect(n.closest('.ld-list, .ld-detail, .scroll, .fr-body'));
         const v = r && c ? { l: Math.max(r.l, c.l), t: Math.max(r.t, c.t), r: Math.min(r.r, c.r), b: Math.min(r.b, c.b) } : r;
@@ -1148,8 +1179,7 @@ async function chapterTwo(page: Page, player: Player): Promise<void> {
   check((await objectiveOf(page)) === 'More Than One Pair of Hands: Wait for a cargo drone to sell its first load', `the HUD should say to wait for the delivery, got "${await objectiveOf(page)}"`);
   // Wait at Dock Nine, where raiders cannot reach, and shop for the Ember Run meanwhile: fuel for the lane both ways, coolant for whoever needs it.
   const handsDone = await watchMission(page, HANDS);
-  await player.travel([[dock.x, dock.y + 95]], 20);
-  await player.act(dock.id, dock.x, dock.y, 'DOCK', [dock.x, dock.y, dock.dockRadius - 40]);
+  await dockAtDockNine(player, dock);
   await page.waitForSelector('#tab-trade');
   for (const [resource, taps] of [['resource.fuel-cell', 1], ['resource.coolant', 2]] as const) {
     for (let i = 0; i < taps; i++) {
@@ -1328,8 +1358,7 @@ async function chapterTwo(page: Page, player: Player): Promise<void> {
   check((await objectiveOf(page)) === 'Second Seat: Hire a captain for your parked ship (Hangar)', `HUD: ${await objectiveOf(page)}`);
   const burroId = burro!.id;
   const kestrelId = s.activeShipId;
-  await player.travel([[dock.x, dock.y + 95]], 20);
-  await player.act(dock.id, dock.x, dock.y, 'DOCK', [dock.x, dock.y, dock.dockRadius - 40]);
+  await dockAtDockNine(player, dock);
   await page.waitForSelector('#tab-hangar');
   // She comes bare: fly her for a moment, bolt Mara's spare Mk II laser on, then back into the Kestrel.
   await page.locator('#tab-hangar').tap();
@@ -1338,7 +1367,7 @@ async function chapterTwo(page: Page, player: Player): Promise<void> {
   await page.waitForFunction((id) => (window as unknown as { beltbornState: () => { activeShipId: string } }).beltbornState().activeShipId === id, burroId, { timeout: 3000 });
   await page.locator('#tab-workshop').tap();
   const laser = await workshopOffer(page, 'module.mining.laser-mk2', 'mining-1');
-  check(((await laser.textContent()) ?? '') === 'Fit (owned)', `Mara's spare laser should be offered as owned, got "${await laser.textContent()}"`);
+  check(((await laser.textContent()) ?? '') === STATION_WORDS.fit, `Mara's spare laser should be offered as owned, got "${await laser.textContent()}"`);
   const beforeFit = await state();
   await laser.tap();
   await page.waitForFunction(() => Object.keys((window as unknown as { beltbornState: () => { fit: Record<string, string> } }).beltbornState().fit).includes('mining-1'), undefined, { timeout: 3000 });
@@ -1424,9 +1453,29 @@ async function flyToSector(page: Page, player: Player, sector: string): Promise<
   check(((await player.state()) as Campaign).sectorId === sector, `should have reached ${sector}`);
 }
 
+/**
+ * Dock Nine's berths (their doors stay shut until you dock) stand between the open space south of it and its hall, so a
+ * pilot goes up their east side: from there the hall is on screen, to be tapped. [x, y, distance].
+ */
+const besideDockNine = (dock: { readonly x: number; readonly y: number }): readonly [number, number, number] => [dock.x + 120, dock.y + 85, 15];
+const DOCK_NINE = 'station.anchor.dock-nine';
+
+/** Fly up beside Dock Nine's berths and dock there. */
+async function dockAtDockNine(player: Player, dock: { readonly id: string; readonly x: number; readonly y: number }): Promise<void> {
+  const [x, y, near] = besideDockNine(dock);
+  if ((await player.state()).ship.y > dock.y + 150) await player.travel([[dock.x + 145, dock.y + 245]], 25);
+  await player.travel([[x, y]], near);
+  await player.act(dock.id, dock.x, dock.y, 'DOCK', [x, y, near]);
+}
+
 /** Dock at this sector's station by touch and wait for its sheet. */
 async function dockHere(page: Page, player: Player): Promise<void> {
   const st = bundledContent().sectors.get(((await player.state()) as Campaign).sectorId)!.stations[0]!;
+  if (st.id === DOCK_NINE) {
+    await dockAtDockNine(player, st);
+    await page.waitForSelector('#tab-trade');
+    return;
+  }
   // Below it, near enough that its centre is still on screen (the view is about 135 units each way up and down).
   await travelTo(player, st.x, st.y + Math.min(st.collisionRadius + 60, 85), 20);
   // Stopped short of that point (something in the way): close in from this side until the station is on the open screen.
@@ -1700,7 +1749,7 @@ async function chapterThree(context: BrowserContext, page0: Page, player0: Playe
   await dockHere(page, player);
   await page.locator('#tab-workshop').tap();
   const ion = await workshopOffer(page, 'module.weapon.ion-cannon-mk1', 'weapon-1');
-  check(((await ion.textContent()) ?? '') === 'Fit (owned)', `the loaned ion cannon should be offered as owned, got "${await ion.textContent()}"`);
+  check(((await ion.textContent()) ?? '') === STATION_WORDS.fit, `the loaned ion cannon should be offered as owned, got "${await ion.textContent()}"`);
   const beforeIon = await state();
   await ion.tap();
   await page.waitForFunction(() => {
@@ -2106,7 +2155,7 @@ async function fitOwned(page: Page, player: Player, module: string, slot: string
   await page.locator('#tab-workshop').tap();
   const button = await workshopOffer(page, module, slot);
   const label = (await button.textContent()) ?? '';
-  check(label === 'Fit (owned)', `${module} should be offered for ${slot} as owned, got "${label}"`);
+  check(label === STATION_WORDS.fit, `${module} should be offered for ${slot} as owned, got "${label}"`);
   const before = (await player.state()) as Campaign;
   await button.tap();
   await page.waitForFunction(([m, sl]) => {
@@ -2658,7 +2707,7 @@ function jackalAtCrownWatch(crownSave: string): { text: string; jackal: string; 
   if (guns.length < 2) throw new Error(`the pilot should have spare guns for the Jackal (spare: ${spare.map((x) => x[1]).join(', ')})`);
   const fit = Object.fromEntries(guns.map(([inst], i) => [`weapon-${i + 1}`, inst]));
   const prepared: GameState = { ...state, hangar: state.hangar.map((h) => (h.id === jackal.id ? { ...h, station: crownWatch.id, fit, fitVersion: h.fitVersion + 1 } : h)) };
-  return { text: encodeSave(prepared, 1000, Date.now()), jackal: jackal.id, guns: guns.map((g) => g[1]) };
+  return { text: encodeSave(prepared, 1000, Date.now(), bundledContent()), jackal: jackal.id, guns: guns.map((g) => g[1]) };
 }
 
 /** Dock at Crown Watch, Hangar → Fly this ship (the Jackal), the Workshop's Repair (it came out of the Shoal beaten), out. */
@@ -2920,7 +2969,7 @@ async function crownbreakerFight(browser: Browser, crownSave: string): Promise<v
     const at: GameState = { ...back.value.state, encounter: { ...back.value.state.encounter, scripted: back.value.state.encounter.scripted.map((e) => (e.id === ENCOUNTER ? { ...e, phase, hullPermille } : e)) } };
     allErrors.push(...errors);
     await page.close();
-    ({ page, player, errors } = await pageFromSave(fresh, encodeSave(at, 1000, Date.now())));
+    ({ page, player, errors } = await pageFromSave(fresh, encodeSave(at, 1000, Date.now(), bundledContent())));
     await travelTo(player, kade.x - 330, kade.y + 60, 30);
     await page.waitForFunction((b) => (window as unknown as { beltbornState: () => { encounter: { enemy: { def: string } | null } } }).beltbornState().encounter.enemy?.def === b, BOSS, { timeout: 15_000 }).catch(() => undefined);
     const again = boss(await state());
@@ -3051,7 +3100,7 @@ try {
   }
   if (process.env['QA_FROM'] === 'chapter3') {
     const first = await open(context, '?e2e=1');
-    await injectSave(first.page, encodeSave(devChapterTwoDone(), 1000, Date.now()));
+    await injectSave(first.page, encodeSave(devChapterTwoDone(), 1000, Date.now(), bundledContent()));
     await first.page.close();
     const { page, player, errors } = await open(context, '?e2e=1');
     await startHitLog(page);
@@ -3063,7 +3112,7 @@ try {
 
   // ---------- Title, menu and story intro (?e2e=1&intro=1): first launch → New game → the whole story → PIP's hand-off;
   // a save → Continue → back to the title → New game over it → Skip ----------
-  {
+  if (part('front')) {
     const fresh = await browser.newContext({ viewport: VIEW, deviceScaleFactor: 3, hasTouch: true, isMobile: true });
     const content = bundledContent();
     const sectionStart = Date.now();
@@ -3146,7 +3195,7 @@ try {
     check(errors.length === 0, `title/intro console errors: ${errors.join(' | ')}`);
 
     // A save on the device: Continue shows it; back to the title from the pause menu; New game over it, skipped.
-    await injectSave(page, encodeSave({ ...createNewGame(content), credits: 4321, tick: 30 * 60 * 12 }, 50, Date.now() - 5 * 60_000));
+    await injectSave(page, encodeSave({ ...createNewGame(content), credits: 4321, tick: 30 * 60 * 12 }, 50, Date.now() - 5 * 60_000, bundledContent()));
     await page.close();
     const second = await open(fresh, '?e2e=1&intro=1');
     await frontIs(second.page, 'press');
@@ -3169,8 +3218,11 @@ try {
     await second.page.locator('#title-new-confirm').tap();
     await frontIs(second.page, 'intro');
     await second.page.waitForTimeout(1500);
-    await tapScreen(second.page); // finish the line
-    await tapScreen(second.page); // next beat
+    // One tap finishes a caption's line, the next brings the next caption, then the next beat (one caption at a time).
+    for (let i = 0; i < 2 * captionsOf(INTRO_BEATS[0]!.text).length && (await second.page.evaluate(() => document.body.dataset['introBeat'])) === '0'; i++) {
+      await tapScreen(second.page);
+      await second.page.waitForTimeout(150);
+    }
     await second.page.waitForFunction(() => document.body.dataset['introBeat'] === '1', undefined, { timeout: 5000 });
     s = await second.player.state();
     check(s.credits === 4321 && s.tick === parked, 'intro: the old game must stay untouched (and asleep) until the new one begins');
@@ -3187,7 +3239,7 @@ try {
   }
 
   // ---------- Audio: mastering check of every cue and music layer, and unlock on first touch ----------
-  {
+  if (part('front')) {
     const fresh = await browser.newContext({ viewport: VIEW, deviceScaleFactor: 1, hasTouch: true, isMobile: true });
     const { page, player, errors } = await open(fresh, '?e2e=1');
     type Stat = { id: string; group: string; source: 'synth' | 'sample'; seconds: number; peakDb: number; rmsDb: number; seam?: { correlation: number; jumpRatio: number } };
@@ -3243,6 +3295,7 @@ try {
   // The prepared-save scenarios below do not depend on it, each has its own browser context, and the campaign is
   // mostly long flights: run the two side by side. Performance and the art review run alone afterwards.
   const campaign = (async (): Promise<void> => {
+    if (!part('campaign')) return;
     const { page, player, errors } = await open(context, '?e2e=1');
     const tutorial = (): Promise<string | undefined> => page.evaluate(() => document.body.dataset['tutorial']);
     const canvas = await page.locator('#game canvas').evaluate((c: HTMLCanvasElement) => ({ w: c.width, h: c.height, cssH: c.getBoundingClientRect().height, dpr: devicePixelRatio }));
@@ -3589,8 +3642,15 @@ try {
   const scenarios = (async (): Promise<void> => {
     // Their log lines follow the campaign's rather than interleaving with it.
     const log = scenarioLog;
+    if (!part('scenarios')) return;
+    // Each is a prepared save in its own browser context: one that fails is reported, and the rest still run.
+    // QA_ONLY=<pattern> repeats only the matching ones (never evidence).
+    const only = process.env['QA_ONLY'];
+    const scenario = async (name: string, run: () => Promise<void>): Promise<void> => {
+      if (only === undefined || new RegExp(only, 'i').test(name)) await run().catch((error: unknown) => failures.push(`${name}: ${where(error)}`));
+    };
     // ---------- PIP's coaching: mirrored controls, the Hints setting, a replay, the Lessons page ----------
-    {
+    await scenario("PIP's coaching", async () => {
       const fresh = await browser.newContext({ viewport: VIEW, deviceScaleFactor: 2, hasTouch: true, isMobile: true });
       await fresh.addInitScript(() => localStorage.setItem('beltborn.settings.mirror-controls', '1'));
       const { page, player, errors } = await open(fresh, '?e2e=1');
@@ -3639,10 +3699,10 @@ try {
       check(errors.length === 0, `coaching console errors: ${errors.join(' | ')}`);
       log.push('coaching: mirrored drag hint on the right; Hints off hides the card and keeps the strip; a replay after skipping coaches without changing progress and can be ended; "Got it" puts a lesson away; the journal lists lessons to read again');
       await fresh.close();
-    }
+    });
 
     // ---------- M4-12: edge markers clear of the HUD (minimap, top buttons, status), also mirrored at the Largest text ----------
-    {
+    await scenario('M4-12', async () => {
       // West of Dock Nine: the station, the claim, Brrk and Shale Gate all lie off the top-right corner or under the minimap's edge.
       for (const [name, mirror, size] of [['110-hud-markers.png', '0', 'normal'], ['111-hud-markers-mirrored-largest.png', '1', 'largest']] as const) {
         const fresh = await browser.newContext({ viewport: VIEW, deviceScaleFactor: 3, hasTouch: true, isMobile: true });
@@ -3651,7 +3711,7 @@ try {
           localStorage.setItem('beltborn.settings.text-size', t!);
         }, [mirror, size] as const);
         const first = await open(fresh, '?e2e=1');
-        await injectSave(first.page, encodeSave(preparedOpenSpaceSave(-1300, 690), 1000, Date.now()));
+        await injectSave(first.page, encodeSave(preparedOpenSpaceSave(-1300, 690), 1000, Date.now(), bundledContent()));
         await first.page.close();
         const { page, player, errors } = await open(fresh, '?e2e=1');
         await page.waitForTimeout(800);
@@ -3662,14 +3722,14 @@ try {
         log.push(`HUD (${size}${mirror === '1' ? ', mirrored' : ''}): ${n} edge markers drawn, none under the minimap, buttons or status boxes`);
         await fresh.close();
       }
-    }
+    });
 
     // ---------- Colony automation and offline credit, from a prepared save ----------
-    {
+    await scenario('Colony automation and offline credit, from a prepared save', async () => {
       const prepared = preparedColonySave();
       const fresh = await browser.newContext({ viewport: VIEW, deviceScaleFactor: 3, hasTouch: true, isMobile: true });
       const first = await open(fresh, '?e2e=1');
-      await injectSave(first.page, encodeSave(prepared, 1000, Date.now() - 10 * 60 * 1000));
+      await injectSave(first.page, encodeSave(prepared, 1000, Date.now() - 10 * 60 * 1000, bundledContent()));
       await first.page.close();
       const { page, player, errors } = await open(fresh, '?e2e=1');
       const toast = (await page.locator('#toast').getAttribute('data-full')) ?? '';
@@ -3719,13 +3779,13 @@ try {
       log.push(`drones: miner reached its rock and the cargo drone sold plates at Dock Nine (+${s.credits - credits0} Cr)`);
       check(errors.length === 0, `colony automation console errors: ${errors.join(' | ')}`);
       await fresh.close();
-    }
+    });
 
     // ---------- First pirate, from a prepared save ----------
-    {
+    await scenario('First pirate, from a prepared save', async () => {
       const fresh = await browser.newContext({ viewport: VIEW, deviceScaleFactor: 3, hasTouch: true, isMobile: true });
       const first = await open(fresh, '?e2e=1');
-      await injectSave(first.page, encodeSave(preparedPirateSave(), 1000, Date.now()));
+      await injectSave(first.page, encodeSave(preparedPirateSave(), 1000, Date.now(), bundledContent()));
       await first.page.close();
       const { page, player, errors } = await open(fresh, '?e2e=1');
       await page.waitForFunction(() => (window as unknown as { beltbornState: () => { encounter: { enemy: unknown } } }).beltbornState().encounter.enemy !== null, undefined, { timeout: 10_000 });
@@ -3745,15 +3805,15 @@ try {
       log.push(`first pirate: auto-selected, fought with FIRE and the stick, destroyed for +350 Cr; Kestrel finished at hull ${Math.ceil(after.combat.hull / 1000)}, shield ${Math.ceil(after.combat.shield / 1000)}`);
       check(errors.length === 0, `combat console errors: ${errors.join(' | ')}`);
       await fresh.close();
-    }
+    });
 
     // ---------- Taking a ship: ion cannon, boarding pod, capture, broker ----------
-    {
+    await scenario('Taking a ship', async () => {
       type EnemyProbe = { x: number; y: number; shield: number; disabledUntilTick: number } | null;
       type RaidProbe = Probe & { tick: number; encounter: { enemy: EnemyProbe }; hangar: { id: string; hullId: string; hull: number }[]; reputation: Record<string, number>; boarding: unknown };
       const fresh = await browser.newContext({ viewport: VIEW, deviceScaleFactor: 3, hasTouch: true, isMobile: true });
       const first = await open(fresh, '?e2e=1');
-      await injectSave(first.page, encodeSave(preparedRaiderSave(), 1000, Date.now()));
+      await injectSave(first.page, encodeSave(preparedRaiderSave(), 1000, Date.now(), bundledContent()));
       await first.page.close();
       const { page, player, errors } = await open(fresh, '?e2e=1');
       await page.waitForFunction(() => (window as unknown as { beltbornState: () => { encounter: { enemy: unknown } } }).beltbornState().encounter.enemy !== null, undefined, { timeout: 10_000 });
@@ -3799,10 +3859,7 @@ try {
       log.push(`capture: ion cannon disabled the skirmisher, BOARD held for five seconds, a Jackal (hull ${Math.ceil(won.hangar[0]!.hull / 1000)}/250) went to Dock Nine's hangar; Red Wake reputation -10`);
       // Home to the broker.
       const dock = bundledContent().sectors.get('sector.anchor.dock-nine')!.stations[0]!;
-      await player.flyTo(dock.x, dock.y + 70, 25);
-      await player.tapWorld(dock.x, dock.y);
-      check(((await page.locator('#btn-action').getAttribute('data-label')) ?? '') === 'DOCK', 'the station should offer DOCK');
-      await page.locator('#btn-action').tap();
+      await dockAtDockNine(player, dock);
       await page.waitForSelector('#tab-hangar');
       await page.locator('#tab-hangar').tap();
       await focusRow(page, `own:${won.hangar[0]!.id}`);
@@ -3819,24 +3876,29 @@ try {
       log.push(`broker: sold the captured Jackal at Dock Nine for ${offer} Cr after a confirm tap`);
       check(errors.length === 0, `capture console errors: ${errors.join(' | ')}`);
       await fresh.close();
-    }
+    });
 
     // ---------- Contracts: the Dock Nine board ----------
-    {
+    await scenario('Contracts', async () => {
       // Boards are deterministic: find the first delivery on a fresh board and stock the hold for it.
       const content = bundledContent();
       const dock = content.sectors.get('sector.anchor.dock-nine')!.stations[0]!;
       const probe = applyCommand(content, preparedDockedSave(1000), { type: 'Undock', id: 'prep.c0' } as Command);
       if (!probe.ok) throw new Error(probe.detail);
-      const redock = applyCommand(content, { ...probe.value.state, contracts: { boards: {}, accepted: [], nextSerial: 1, completed: {} } }, { type: 'Dock', station: dock.id, id: 'prep.c1' } as Command);
+      const out = applyCommand(content, probe.value.state, { type: 'SkipDocking', id: 'prep.c0b' } as Command);
+      if (!out.ok) throw new Error(out.detail);
+      const redock = applyCommand(content, { ...out.value.state, contracts: { boards: {}, accepted: [], nextSerial: 1, completed: {} } }, { type: 'Dock', station: dock.id, id: 'prep.c1' } as Command);
       if (!redock.ok) throw new Error(redock.detail);
-      const offer = redock.value.state.contracts.boards[dock.id]!.offers.find((c) => c.terms.kind === 'deliver');
+      // The board is dealt when the ship is berthed.
+      const berthed = applyCommand(content, redock.value.state, { type: 'SkipDocking', id: 'prep.c1b' } as Command);
+      if (!berthed.ok) throw new Error(berthed.detail);
+      const offer = berthed.value.state.contracts.boards[dock.id]!.offers.find((c) => c.terms.kind === 'deliver');
       check(offer !== undefined && offer.terms.kind === 'deliver', 'a fresh Dock Nine board should offer a delivery');
       const terms = offer!.terms as { resource: string; units: number };
-      const save = { ...redock.value.state, cargo: { [terms.resource]: terms.units } };
+      const save = { ...berthed.value.state, cargo: { [terms.resource]: terms.units } };
       const fresh = await browser.newContext({ viewport: VIEW, deviceScaleFactor: 3, hasTouch: true, isMobile: true });
       const first = await open(fresh, '?e2e=1');
-      await injectSave(first.page, encodeSave(save, 1000, Date.now()));
+      await injectSave(first.page, encodeSave(save, 1000, Date.now(), bundledContent()));
       await first.page.close();
       const { page, player, errors } = await open(fresh, '?e2e=1');
       await page.waitForSelector('#tab-contracts');
@@ -3863,14 +3925,14 @@ try {
       log.push(`contracts: took a ${offer!.reward} Cr delivery of ${terms.units} ${terms.resource.replace('resource.', '')} from the Dock Nine board and handed it in (+${offer!.reputation} Union standing); a second job shows on the HUD as "${objective}"`);
       check(errors.length === 0, `contract console errors: ${errors.join(' | ')}`);
       await fresh.close();
-    }
+    });
 
     // ---------- Standing: a hostile Union, restitution, the standing sheet ----------
-    {
+    await scenario('Standing', async () => {
       const hostile = { ...preparedDockedSave(4000), reputation: { 'faction.belt-union': -70, 'faction.red-wake': -40, 'faction.klykk-mutual': 5 } };
       const fresh = await browser.newContext({ viewport: VIEW, deviceScaleFactor: 3, hasTouch: true, isMobile: true });
       const first = await open(fresh, '?e2e=1');
-      await injectSave(first.page, encodeSave(hostile, 1000, Date.now()));
+      await injectSave(first.page, encodeSave(hostile, 1000, Date.now(), bundledContent()));
       await first.page.close();
       const { page, player, errors } = await open(fresh, '?e2e=1');
       await page.waitForSelector('#tab-contracts');
@@ -3895,14 +3957,14 @@ try {
       log.push('standing: a hostile Union charged +25% and refused work; Make amends cost exactly 1,840 Cr and brought it back to neutral; the standing sheet lists the Union, Klykk Mutual, Red Wake and the scavengers');
       check(errors.length === 0, `standing console errors: ${errors.join(' | ')}`);
       await fresh.close();
-    }
+    });
 
     // ---------- Scanning: pulse, a signal on the map, deep scan ----------
-    {
+    await scenario('Scanning', async () => {
       const patience = bundledContent().sectors.get('sector.anchor.dock-nine')!.landmarks.find((l) => l.id === 'landmark.patience')!;
       const fresh = await browser.newContext({ viewport: VIEW, deviceScaleFactor: 3, hasTouch: true, isMobile: true });
       const first = await open(fresh, '?e2e=1');
-      await injectSave(first.page, encodeSave(preparedOpenSpaceSave(patience.x + 1000, patience.y), 1000, Date.now()));
+      await injectSave(first.page, encodeSave(preparedOpenSpaceSave(patience.x + 1000, patience.y), 1000, Date.now(), bundledContent()));
       await first.page.close();
       const { page, player, errors } = await open(fresh, '?e2e=1');
       await page.waitForTimeout(400);
@@ -3928,10 +3990,10 @@ try {
       log.push(`scanning: a pulse found the Patience 1,000 units out as an unknown wreck signal; targeted from the map, a two-second deep scan charted it and showed "${detail}"`);
       check(errors.length === 0, `scanner console errors: ${errors.join(' | ')}`);
       await fresh.close();
-    }
+    });
 
     // ---------- Fleet: a captain, a remote haul, the first trip's sale ----------
-    {
+    await scenario('Fleet', async () => {
       // The v9 fixture (a Pipit with a cargo rack parked, 30 plates in the colony), migrated and docked.
       const content = bundledContent();
       const dock = content.sectors.get('sector.anchor.dock-nine')!.stations[0]!;
@@ -3941,7 +4003,7 @@ try {
       if (!docked.ok) throw new Error(docked.detail);
       const fresh = await browser.newContext({ viewport: VIEW, deviceScaleFactor: 3, hasTouch: true, isMobile: true });
       const first = await open(fresh, '?e2e=1');
-      await injectSave(first.page, encodeSave(docked.value.state, 1000, Date.now()));
+      await injectSave(first.page, encodeSave(docked.value.state, 1000, Date.now(), bundledContent()));
       await first.page.close();
       const { page, player, errors } = await open(fresh, '?e2e=1');
       await page.waitForSelector('#tab-hangar');
@@ -3950,6 +4012,8 @@ try {
       await page.locator('button[data-hire="ship.instance.2"]').tap();
       // M5-UI-02: the jobs show at once, the best job's kind first.
       await page.waitForSelector('button[data-assign^="ship.instance.2|"]');
+      // The panel stays where the captain was hired, so the jobs are in view (M6-UI-STATION: it once jumped to the top).
+      check(await page.evaluate(() => (document.querySelector('.hg-facts')?.scrollTop ?? 0) > 0), 'hiring a captain should leave the Hangar at the jobs, not at the top of the ship');
       await player.shot('42-fleet-jobs.png');
       const assign = page.locator('button[data-assign^="ship.instance.2|"]:not([disabled])').first();
       const order = ((await assign.getAttribute('data-assign')) ?? '').split('|')[1] ?? '';
@@ -3967,15 +4031,15 @@ try {
       log.push(`fleet: hired a captain for the Pipit (500 Cr), assigned it to haul colony plates from the Hangar's job list; its first trip sold 30 plates for +${after.credits - credits} Cr`);
       check(errors.length === 0, `fleet console errors: ${errors.join(' | ')}`);
       await fresh.close();
-    }
+    });
 
     // ---------- Cinder: the lane, the Foundry Exchange, a heat vent ----------
-    {
+    await scenario('Cinder', async () => {
       const content = bundledContent();
       const lane = content.sectors.get('sector.anchor.shale-belt')!.gates.find((g) => g.id === 'gate.shale.cinder-lane')!;
       const fresh = await browser.newContext({ viewport: VIEW, deviceScaleFactor: 3, hasTouch: true, isMobile: true });
       const first = await open(fresh, '?e2e=1');
-      await injectSave(first.page, encodeSave(preparedInSector('sector.anchor.shale-belt', lane.x - 150, lane.y, 2), 1000, Date.now()));
+      await injectSave(first.page, encodeSave(preparedInSector('sector.anchor.shale-belt', lane.x - 150, lane.y, 2), 1000, Date.now(), bundledContent()));
       await first.page.close();
       const { page, player, errors } = await open(fresh, '?e2e=1');
       await page.waitForTimeout(400);
@@ -3989,7 +4053,9 @@ try {
       const there = await player.state();
       check((there.cargo['resource.fuel-cell'] ?? 0) === 1, 'the lane should burn exactly one fuel cell');
       const station = content.sectors.get('sector.cinder.foundry-exchange')!.stations[0]!;
-      await player.flyTo(station.x, station.y + 95, 20);
+      // Round the long arm's landing pads, which lie between the lane and the hall, to the open space south of it.
+      await player.flyTo(there.ship.x, station.y + 290, 30);
+      await player.flyTo(station.x, station.y + 290, 30);
       await player.shot('45-foundry-exchange.png');
       // M5-HUD-01: no worded Map button; the minimap opens the map, and its System tab the system chart.
       await page.locator('#minimap').tap();
@@ -4006,7 +4072,7 @@ try {
       const vent = content.sectors.get('sector.cinder.ember-ring')!.hazards[0]!;
       const ctx2 = await browser.newContext({ viewport: VIEW, deviceScaleFactor: 3, hasTouch: true, isMobile: true });
       const first2 = await open(ctx2, '?e2e=1');
-      await injectSave(first2.page, encodeSave(preparedInSector('sector.cinder.ember-ring', vent.x - vent.radius - 120, vent.y, 1), 1000, Date.now()));
+      await injectSave(first2.page, encodeSave(preparedInSector('sector.cinder.ember-ring', vent.x - vent.radius - 120, vent.y, 1), 1000, Date.now(), bundledContent()));
       await first2.page.close();
       const b = await open(ctx2, '?e2e=1');
       await b.page.waitForTimeout(400);
@@ -4019,16 +4085,16 @@ try {
       log.push(`cinder: flying into an Ember Ring heat vent burned the shield from ${Math.ceil(before.combat.shield / 1000)} to ${Math.ceil(burned.combat.shield / 1000)}`);
       check(b.errors.length === 0, `vent console errors: ${b.errors.join(' | ')}`);
       await ctx2.close();
-    }
+    });
 
     // ---------- Language: the Klykk hail, a primer, the codex ----------
-    {
+    await scenario('Language', async () => {
       const content = bundledContent();
       const decoded = decodeSave(readFileSync(join(ROOT, 'tests/fixtures/save-v10-docked-in-cinder.json'), 'utf8').trim(), content);
       if (!decoded.ok) throw new Error(decoded.detail);
       const fresh = await browser.newContext({ viewport: VIEW, deviceScaleFactor: 3, hasTouch: true, isMobile: true });
       const first = await open(fresh, '?e2e=1');
-      await injectSave(first.page, encodeSave({ ...decoded.value.state, credits: 3000 }, 1000, Date.now()));
+      await injectSave(first.page, encodeSave({ ...decoded.value.state, credits: 3000 }, 1000, Date.now(), bundledContent()));
       await first.page.close();
       const { page, player, errors } = await open(fresh, '?e2e=1');
       await page.waitForSelector('#tab-contracts');
@@ -4054,13 +4120,13 @@ try {
       log.push('language: the Foundry Exchange hailed in Clicktrade ("Clicks in pairs. A greeting, probably."); a 400 Cr primer took the pilot to conversational and the hail now reads "Hello. This is the exchange. We have offers."; the codex lists four phrases with hints for the rest');
       check(errors.length === 0, `language console errors: ${errors.join(' | ')}`);
       await fresh.close();
-    }
+    });
 
     // ---------- A second ship: buy, fit and fly the Needle, then reload ----------
-    {
+    await scenario('A second ship', async () => {
       const fresh = await browser.newContext({ viewport: VIEW, deviceScaleFactor: 3, hasTouch: true, isMobile: true });
       const first = await open(fresh, '?e2e=1');
-      await injectSave(first.page, encodeSave(preparedDockedSave(7000), 1000, Date.now()));
+      await injectSave(first.page, encodeSave(preparedDockedSave(7000), 1000, Date.now(), bundledContent()));
       await first.page.close();
       const { page, player, errors } = await open(fresh, '?e2e=1');
       await page.waitForSelector('#tab-hangar');
@@ -4088,13 +4154,13 @@ try {
       log.push('second ship: bought the Needle, flew it, fitted a pulse laser; the Kestrel kept its fit in the hangar; the fleet survived a reload');
       check([...errors, ...again.errors].length === 0, `hangar console errors: ${[...errors, ...again.errors].join(' | ')}`);
       await fresh.close();
-    }
+    });
 
     // ---------- Travel: map, course, gate jump, discovery, salvage ----------
-    {
+    await scenario('Travel', async () => {
       const fresh = await browser.newContext({ viewport: VIEW, deviceScaleFactor: 3, hasTouch: true, isMobile: true });
       const first = await open(fresh, '?e2e=1');
-      await injectSave(first.page, encodeSave(preparedOpenSpaceSave(2400, 400), 1000, Date.now()));
+      await injectSave(first.page, encodeSave(preparedOpenSpaceSave(2400, 400), 1000, Date.now(), bundledContent()));
       await first.page.close();
       const { page, player, errors } = await open(fresh, '?e2e=1');
       await page.waitForTimeout(400);
@@ -4147,16 +4213,16 @@ try {
       log.push('exploration: the scanner charted a wreck in Shale Belt; SALVAGE paid 220 Cr and 8 copper ore once');
       check(errors.length === 0, `travel console errors: ${errors.join(' | ')}`);
       await fresh.close();
-    }
+    });
   })();
-  for (const result of await Promise.allSettled([campaign, scenarios])) if (result.status === 'rejected') failures.push(String(result.reason));
+  for (const result of await Promise.allSettled([campaign, scenarios])) if (result.status === 'rejected') failures.push(where(result.reason));
   log.push(...scenarioLog);
   // A section that failed part-way leaves its page running; close everything so the frame timing below runs alone.
   for (const page of context.pages()) await page.close();
   for (const other of browser.contexts()) if (other !== context) await other.close();
 
   // ---------- Performance: frame timing in the densest field and among vents, cold load ----------
-  {
+  if (part('end')) {
     type Timing = { n: number; sim: number[]; update: number[]; render: number[]; interval: number[]; heap: number | null };
     const timing = async (page: Page, since = 0): Promise<Timing> => (await page.evaluate((k) => (window as unknown as { beltbornTiming: (since: number) => unknown }).beltbornTiming(k), since)) as Timing;
     const q = (xs: number[], p: number): number => [...xs].sort((a, b) => a - b)[Math.min(xs.length - 1, Math.floor(p * xs.length))] ?? NaN;
@@ -4165,7 +4231,7 @@ try {
     for (const [label, sector, x, y] of [['Shale Belt, centre of The Shale (40 rocks in 700 units, the densest field)', 'sector.anchor.shale-belt', 200, 300], ['Ember Ring, the Ember Seam between two heat vents', 'sector.cinder.ember-ring', 900, -700]] as const) {
       const fresh = await browser.newContext({ viewport: VIEW, deviceScaleFactor: 3, hasTouch: true, isMobile: true });
       const first = await open(fresh, '?e2e=1');
-      await injectSave(first.page, encodeSave(preparedInSector(sector, x, y, 1), 1000, Date.now()));
+      await injectSave(first.page, encodeSave(preparedInSector(sector, x, y, 1), 1000, Date.now(), bundledContent()));
       await first.page.close();
       const coldStart = Date.now();
       const { page, player, errors } = await open(fresh, '?e2e=1');
@@ -4212,7 +4278,7 @@ try {
   }
 
   // ---------- Art review: fly every candidate hull ----------
-  {
+  if (part('end')) {
     const fresh = await browser.newContext({ viewport: VIEW, deviceScaleFactor: 3, hasTouch: true, isMobile: true });
     const { page, player, errors } = await open(fresh, '?e2e=1&review=1');
     const cdp = await fresh.newCDPSession(page);
@@ -4241,7 +4307,7 @@ try {
   await context.close();
   await browser.close();
 } catch (error) {
-  failures.push(String(error));
+  failures.push(where(error));
 } finally {
   server.kill();
 }

@@ -2584,3 +2584,28 @@ runtime ramp swap of the palette's own ramps).
 **Findings, not changed**
 - `contact.mara-last-shift` (309, 290) is out on the v38 save (Last Shift's lead is open there), so a second Mara stands south-east of the party and of her home spot: the same kind of thing as item 5, outside this ticket's list.
 - The title's Continue on a post-Homecoming save shows "Charter work" while the HUD's objective still shows 6.4's "Scan the moon" (pinned): the pin is the player's.
+
+## 2026-12-24 — M6-UI-STATION, first half: the Workshop and Hangar, as built (owner's two answers; the rest agent's choices, owner may overrule)
+
+**Owner, on the mock-up (`docs/design/station-menus/mockup.html`): "Yes to both, build the Workshop and Hangar first".**
+So: (1) the mock-up's look and way of working is approved for the real game, Workshop and Hangar first, then Market,
+Jobs and People; (2) people can be talked to while docked, from the People screen (built with that screen, not yet).
+
+Presentation only: the same commands, quotes and refusals as before, no save change (schema 39), no new art.
+
+| Topic | As built |
+|---|---|
+| Where the menu sits | on a PC (1200×700 and up) a centred monitor with the station's own dock lit round it: lamps flicker, a welder sparks, a hauler drone climbs past (none of it under Reduce motion; a plain dock wall at stations with no painted scene: Gatewatch, the Den, the Charter Ring and others). On phones and tablets the monitor fills the screen, with the tabs down the side (the other side when controls are mirrored). All five station screens get the frame; only the Workshop and Hangar have their new insides |
+| The Workshop | the ship is the screen, drawn as flight seats it, guns and cutters included (it was the bare hull, which is why a new gun "looked the same"). Tap a spot on the ship or in the row under it; one tray slides in with the parts for that spot. A chosen part shows on the ship before it is bought, and the six numbers show what it does. One button buys and fits |
+| Feedback | the part flies to its spot, a new heavy clunk (`ui.fit`, synthesised) with a strong buzz, a light sweep, and a stamp: FITTED for guns and cutters, INSTALLED for parts inside. Undo last fit stays |
+| Refusals | the button itself says why ("420 Cr short", "Needs 6 more power"). Pressed anyway it shakes, buzzes, turns the credits red and puts the reason in a red message over the ship |
+| The Hangar | a showroom: one ship big, what it is for in two or three words, "Can't mine" in red where true, guns, cutters and cargo in three tiles, bars with a gold mark for the ship you fly. Yours and For sale are two lists of cards |
+| A new ship | PIP takes the row of cards at once: his lesson line word for word (so his voice clip fits), Fly it now or Later. PIP's other cards wait while he talks there |
+| Standing rule kept (M6-UI-MOBILE-03) | the six numbers, the part's name and Buy & fit stay on screen without scrolling; every target 44 px or more |
+| Big ships with many spots | when more than nine markers crowd the hull, padlocked ones show only in the row under it |
+| Sigils at the Freeport | the broker's "they went to the Ninth" line shows when a sigil socket is opened there, not on the bay all the time |
+| Words | candidate: `narrative/passes/2026-12-24-station-menus.md` |
+| Lists keep their place | the redraw after each command remembers scroll by name (`data-scroll`), so hiring a captain leaves the Hangar at the jobs and the parts tray does not jump |
+| Five background ticks raised | the play-through's audio check called five ambience cues silent (`ambient.beacon-click`, `dark-tick`, `dice-rattle`, `lantern-tick`, `page-tick`); their gains went up until it could measure them. Still quiet, not judged by ear |
+| The browser play-through brought up to date (`tools/qa/capture.ts`) | it had not run since docking sequences, one-at-a-time intro captions, Hands-on aim and the rebuilt stations. Prepared saves now finish docking; routes go round the stations' solid arms; its one-thumbed pilot flies with the player's own "All automatic" aim setting, because it presses FIRE once and the default asks for a held button. No check was removed or loosened; one was added (the Hangar stays at the jobs after a hire). `QA_PART` and `QA_ONLY` run parts side by side or repeat a scenario, and one scenario's failure no longer hides the rest |
+| PIP's "press MANAGE" lesson | tapping MANAGE counts as learning it again. The flight buttons have acted on the finger lifting since Hands-on fire, and MANAGE opens its sheet over itself, so the click the lesson listened for never came and PIP kept asking until something was built |

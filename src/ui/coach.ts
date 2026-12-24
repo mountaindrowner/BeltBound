@@ -125,15 +125,21 @@ export class Coach {
     });
     this.end.addEventListener('click', () => deps.onEndReplay());
     // Tapping the very thing a lesson points at counts as having seen it (only where nothing else would say so).
+    const seen = (at: Element | null): void => {
+      const card = this.shown;
+      if (at === null || !card || card.kind !== 'lesson' || card.point.kind !== 'element' || !card.point.ack || !this.element) return;
+      // The thing itself, not the tab that reveals it (the Codex rail button on the way to Factions), and matched by
+      // its selector rather than the node last found, which a page redraw may already have replaced (M6-FIX-01).
+      if (card.point.selectors.some((s) => at.closest(s) !== null)) deps.onDismiss(card.id);
+    };
+    document.addEventListener('click', (e) => seen(e.target instanceof Element ? e.target : null), { capture: true });
+    // The flight's action buttons act as the finger lifts, before any click (and MANAGE opens a sheet over itself, so
+    // no click ever comes): the finger lifting on one is its tap.
     document.addEventListener(
-      'click',
+      'pointerup',
       (e) => {
-        const card = this.shown;
-        if (!card || card.kind !== 'lesson' || card.point.kind !== 'element' || !card.point.ack || !this.element) return;
-        // The thing itself, not the tab that reveals it (the Codex rail button on the way to Factions), and matched by
-        // its selector rather than the node last found, which a page redraw may already have replaced (M6-FIX-01).
-        const point = card.point;
-        if (e.target instanceof Element && point.selectors.some((s) => e.target instanceof Element && e.target.closest(s) !== null)) deps.onDismiss(card.id);
+        const at = document.elementFromPoint(e.clientX, e.clientY);
+        if (at?.closest('#action-cluster')) seen(at);
       },
       { capture: true },
     );
@@ -170,7 +176,8 @@ export class Coach {
     let card: CoachCard | null = null;
     let element: Element | null = null;
     if (this.success) card = this.success.card;
-    else {
+    // PIP is already talking on the sheet (the Hangar, right after you buy a ship): one PIP at a time.
+    else if (document.querySelector('#panel .hg-pip') === null) {
       for (const c of cards) {
         if (c.kind === 'lesson' && now < this.quietUntil) continue;
         const found = c.point.kind === 'element' ? this.find(c.point.selectors) : null;
@@ -297,12 +304,12 @@ export class Coach {
         // Only when it is not wholly in view already (M6-UI-MOBILE-02: a taller Workshop detail with the stats under
         // it was scrolled to centre its button, hiding the module's name above).
         const box = rectOf(element);
-        const view = rectOf(element.closest('.ld-list, .ld-detail, .scroll, .body'));
+        const view = rectOf(element.closest(`${SCROLLERS}, .body`));
         const whole = box !== null && box.top >= Math.max(0, view?.top ?? 0) && box.bottom <= Math.min(window.innerHeight, view?.bottom ?? Infinity) && box.left >= 0 && box.right <= window.innerWidth;
         if (!whole) element.scrollIntoView({ block: 'center', inline: 'nearest' });
       }
       // Inside a scrolling panel, the frame stops at the panel's edge like the rows do.
-      const clip = rectOf(element.closest('.ld-list, .ld-detail, .scroll, .body'));
+      const clip = rectOf(element.closest(`${SCROLLERS}, .body`));
       const within = (x: Rect): Rect => (clip ? { left: Math.max(x.left, clip.left), top: Math.max(x.top, clip.top), right: Math.min(x.right, clip.right), bottom: Math.min(x.bottom, clip.bottom) } : x);
       const r = within(rectOf(element)!);
       // On a sheet the frame stops at the sheet's screen, never reaching onto its bezel (M6-UI-MOBILE-02: the colony
@@ -600,8 +607,11 @@ function unfoldHeads(): void {
   for (const head of Array.from(document.querySelectorAll('.fr-head.pip-strip'))) head.classList.remove('pip-strip');
 }
 
+/** The panels' scrolling parts: what is scrolled out of one is not on screen. */
+const SCROLLERS = '.ld-list, .ld-detail, .scroll, .ws-chips, .hg-cars';
+
 /** Things drawn as a box (a frame or a fill), covered whole rather than by their words. */
-const BOXED = '.ship-fig, .meter, .fr-bottom, .fr-chip, .stats6 > *, .li, .job-row, .advice-box, .card, .dt-pic, .seg, .repair, details';
+const BOXED = '.ship-fig, .stage-hold, .ws-stats .st, .hg-tile, .meter, .fr-bottom, .fr-chip, .stats6 > *, .li, .job-row, .advice-box, .card, .dt-pic, .seg, .repair, details';
 
 /**
  * What a card on a sheet must not cover: every word (the text itself, measured tightly), button, picture, meter and
@@ -625,7 +635,7 @@ function sheetBlocks(panel: HTMLElement, target: Rect | null): Rect[] {
       r = b.width > 0 && b.height > 0 ? { left: b.left, top: b.top, right: b.right, bottom: b.bottom } : null;
     }
     if (!r) continue;
-    const scroller = el.closest('.ld-list, .ld-detail, .scroll, .fr-body');
+    const scroller = el.closest(`${SCROLLERS}, .fr-body`);
     if (scroller) {
       if (!clipOf.has(scroller)) clipOf.set(scroller, rectOf(scroller));
       const c = clipOf.get(scroller);

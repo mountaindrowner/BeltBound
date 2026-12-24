@@ -274,7 +274,7 @@ describe('the Workshop and PIP', () => {
     expect(lessonsDue(content, s).map((l) => l.id)).toContain('lesson.extra-spots');
     const card = selectCoach(content, { ...s, tutorial: { ...s.tutorial, lessons: content.lessons.map((l) => l.id).filter((id) => id !== 'lesson.extra-spots') } }, ctx())[0]!;
     expect(card.id).toBe('lesson.extra-spots');
-    expect(card.point).toEqual({ kind: 'element', selectors: ['button[data-open-spot]:not([disabled])', 'button[data-extra-spot]', '#ws-spots-note'], lit: true, ack: false });
+    expect(card.point).toEqual({ kind: 'element', selectors: ['button[data-open-spot]:not([disabled])', 'button[data-extra-spot]'], lit: true, ack: false });
     expect(lessonsDue(content, { ...s, dockedAt: null }).map((l) => l.id)).not.toContain('lesson.extra-spots');
     const customs = { ...s, sectorId: 'sector.kepler.narrow-crossing', dockedAt: 'station.kepler.crossing-customs' };
     expect(lessonsDue(content, customs).map((l) => l.id)).not.toContain('lesson.extra-spots');

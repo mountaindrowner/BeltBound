@@ -1,0 +1,1408 @@
+/* ---------------------------------------------------------------------------------------------------------------
+ * The docked station (M6-UI-STATION; the owner approved docs/design/station-menus/mockup.html on 2026-12-24).
+ * On a PC the station's screen is a monitor in the middle of its dock, tabs along its foot, the dock bright and a
+ * little alive round it. Everywhere else the screen is the whole display and the tabs are a labelled rail. The Workshop
+ * (src/ui/workshop.ts) and the Hangar (src/ui/hangar.ts) are bays with the ship standing in them; panels slide over
+ * their edges and away again. Sizes are in em, so the text-size setting and the PC sizes scale them together. Colours
+ * are the monitor theme's (src/ui/monitor.css maps them), so each station's screen keeps its own look.
+ * ------------------------------------------------------------------------------------------------------------- */
+
+/* ---- The dock behind (a PC only) ---- */
+.dock-scene {
+  display: none;
+  z-index: 0;
+  background: #05070d;
+}
+
+.dock-scene.bare {
+  background: repeating-linear-gradient(90deg, #0000 0 118px, #0006 118px 121px, #ffffff0a 121px 123px), repeating-linear-gradient(0deg, #0000 0 86px, #0005 86px 89px, #ffffff08 89px 91px), linear-gradient(#1b2436, #0d1320);
+}
+
+.dock-art {
+  position: absolute;
+  left: 50%;
+  top: 55%;
+  translate: -50% -55%;
+}
+
+.dock-scene.bare .dock-art {
+  display: none;
+}
+
+.dock-art > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+
+.dock-light,
+.dock-spark,
+.dock-drone {
+  position: absolute;
+  pointer-events: none;
+}
+
+.dock-light {
+  background: radial-gradient(ellipse, var(--lit) 0 30%, transparent 72%);
+  mix-blend-mode: soft-light;
+  opacity: 0.55;
+}
+
+.dock-light.tube {
+  background: var(--lit);
+}
+
+.dock-light.lantern,
+.dock-light.pulse {
+  mix-blend-mode: screen;
+  opacity: 0.35;
+}
+
+.dock-light.blink {
+  mix-blend-mode: screen;
+  opacity: 0.5;
+}
+
+.dock-spark {
+  width: 6px;
+  height: 6px;
+  opacity: 0;
+  background: #fff;
+  box-shadow: 8px 6px #ffe1a0, -7px 9px #ffe1a0, 4px 14px #e2ad58, -12px 3px #fff;
+}
+
+/* A hauler drone climbs the gap beside the monitor, wherever the window's size puts that gap. */
+.dock-drone {
+  top: 100%;
+  right: 5.5vw;
+  translate: 50%;
+  image-rendering: pixelated;
+}
+
+@media (min-width: 1200px) and (min-height: 700px) {
+  .dock-scene {
+    display: block;
+  }
+
+  /* The monitor's place in the dock. The frame, its glass (.mon-fx) and the room round them share these. */
+  #panel.station[data-monitor] {
+    --dk-t: 6.4vh;
+    --dk-x: 11vw;
+    --dk-b: 6.2vh;
+    padding: var(--dk-t) var(--dk-x) var(--dk-b);
+    box-sizing: border-box;
+  }
+
+  #panel.station[data-monitor] > .mon-fx {
+    top: var(--dk-t);
+    left: var(--dk-x);
+    right: var(--dk-x);
+    bottom: var(--dk-b);
+  }
+
+  #panel.station[data-monitor] > .frame {
+    z-index: 1;
+    box-shadow: 0 0 0 4px #0b0f18, 0 14px 0 6px #0009, 0 0 60px 10px #000a;
+  }
+
+  /* The dock is outside the screen now, so the screen behind a list is plain. */
+  #panel.station .fr-body > .dock-backdrop {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  body:not(.reduce-motion) .dock-scene:not(.still) .dock-light.tube { animation: dock-tube 7s steps(1) infinite; }
+  body:not(.reduce-motion) .dock-scene:not(.still) .dock-light.lantern { animation: dock-lantern 5.3s steps(1) infinite; }
+  body:not(.reduce-motion) .dock-scene:not(.still) .dock-light.blink { animation: dock-blink 2.6s steps(1) infinite; }
+  body:not(.reduce-motion) .dock-scene:not(.still) .dock-light.pulse { animation: dock-pulse 6s steps(8) infinite alternate; }
+  body:not(.reduce-motion) .dock-scene:not(.still) .dock-spark { animation: dock-spark 3.1s steps(1) infinite; }
+  body:not(.reduce-motion) .dock-scene:not(.still) .dock-drone { animation: dock-drone 17s linear infinite; }
+}
+
+@keyframes dock-tube { 0%, 61%, 66%, 100% { opacity: 0.55; } 62%, 65% { opacity: 0; } 64% { opacity: 0.85; } }
+@keyframes dock-lantern { 0%, 100% { opacity: 0.35; } 22% { opacity: 0.48; } 31% { opacity: 0.3; } 58% { opacity: 0.44; } 74% { opacity: 0.26; } }
+@keyframes dock-blink { 0%, 100% { opacity: 0.5; } 55% { opacity: 0; } }
+@keyframes dock-pulse { from { opacity: 0.12; } to { opacity: 0.5; } }
+@keyframes dock-spark { 0% { opacity: 0; } 40% { opacity: 1; } 42% { opacity: 0; } 45% { opacity: 1; transform: translate(3px, -2px); } 48% { opacity: 0; } 52% { opacity: 1; } 53% { opacity: 0; } }
+@keyframes dock-drone { 0%, 15% { transform: translateY(0); } 100% { transform: translateY(-125vh); } }
+
+/* ---- The tabs: a labelled rail beside the screen, or along its foot on a PC ---- */
+.station-frame .fr-bottom-item {
+  font-size: 0.82em;
+}
+
+.station-frame .fr-bottom-item[aria-selected='true'] {
+  color: var(--gold);
+  background: var(--navy-2);
+}
+
+@media not all and (min-width: 1200px) and (min-height: 700px) {
+  /* A phone's Hangar: every number of the glance on screen at once. */
+  .hangar .hg-tile {
+    grid-template-columns: auto auto;
+    justify-content: center;
+    align-items: center;
+    column-gap: 3px;
+    padding: 3px 1px 5px;
+  }
+
+  .hangar .hg-tile > .ico { margin: 0; }
+  :root[data-text-size='largest'] .hg-facts { padding-block: 3px; }
+  :root[data-text-size='largest'] .hg-facts h3 { font-size: 1.2em; }
+  :root[data-text-size='largest'] .hg-role { margin-bottom: 2px; }
+  :root[data-text-size='largest'] .hg-vs { margin-top: 3px; gap: 0; }
+  .hangar .hg-tile > span { grid-column: 1 / -1; }
+
+  .frame.station-frame.with-bottom {
+    --dock-rail: max(68px, 5.3em);
+    grid-template-columns: var(--dock-rail) minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+
+  .station-frame > .fr-head {
+    min-height: 44px;
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+
+  .station-frame > .fr-body {
+    grid-column: 2;
+    grid-row: 2;
+  }
+
+  #stage .station-frame > .fr-bottom {
+    grid-column: 1;
+    grid-row: 2;
+    flex-direction: column;
+    border-top: 0;
+    border-right: 1px solid var(--line);
+    overflow-y: auto;
+    scrollbar-width: none;
+  }
+
+  .station-frame .fr-bottom-item {
+    flex: 1 0 44px;
+    min-height: 44px;
+    gap: 1px;
+    padding: 0 1px;
+  }
+
+  .station-frame .fr-bottom-item[aria-selected='true']::before {
+    left: 0;
+    right: auto;
+    top: 0;
+    bottom: 0;
+    width: 4px;
+    height: auto;
+  }
+
+  /* Eight places (a yard with expeditions, after the charter) take the whole height, beside the header. */
+  .station-frame:has(> .fr-bottom > :nth-child(8)) > .fr-bottom {
+    grid-row: 1 / -1;
+  }
+
+  .station-frame:has(> .fr-bottom > :nth-child(8)) > .fr-head {
+    grid-column: 2;
+  }
+
+  #stage.mirrored .frame.station-frame.with-bottom {
+    grid-template-columns: minmax(0, 1fr) var(--dock-rail);
+  }
+
+  #stage.mirrored .station-frame > .fr-body {
+    grid-column: 1;
+  }
+
+  #stage.mirrored .station-frame > .fr-bottom {
+    grid-column: 2;
+    border-right: 0;
+    border-left: 1px solid var(--line);
+  }
+
+  #stage.mirrored .station-frame:has(> .fr-bottom > :nth-child(8)) > .fr-head {
+    grid-column: 1;
+  }
+
+  #stage.mirrored .station-frame .fr-bottom-item[aria-selected='true']::before {
+    left: auto;
+    right: 0;
+  }
+}
+
+/* ---- The bay: a lit floor with the ship on its pad ---- */
+.bay {
+  position: relative;
+  --tray-w: min(24.4em, 48%);
+  height: 100%;
+  overflow: clip;
+  background: var(--navy-0) radial-gradient(ellipse 58% 64% at 50% 46%, color-mix(in srgb, var(--navy-2) 78%, #5f86b0) 0, color-mix(in srgb, var(--navy-2) 62%, var(--navy-0)) 58%, var(--navy-0) 100%);
+}
+
+.bay::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(0deg, #ffffff0b 0 2px, transparent 2px 44px), repeating-linear-gradient(90deg, #ffffff0b 0 2px, transparent 2px 44px);
+}
+
+.ship-bay {
+  position: absolute;
+  inset: 0;
+}
+
+.stage-pad {
+  position: absolute;
+  box-sizing: border-box;
+  border: 3px dashed color-mix(in srgb, var(--ochre-4) 34%, transparent);
+  border-radius: 6px;
+}
+
+.stage-hold {
+  position: absolute;
+}
+
+.stage-ship,
+.stage-ghost {
+  position: absolute;
+  left: 0;
+  top: 0;
+  image-rendering: pixelated;
+}
+
+.stage-ghost {
+  animation: part-blink 0.9s steps(1) infinite;
+}
+
+.stage-fly {
+  position: absolute;
+  z-index: 5;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+
+@keyframes part-blink { 0% { opacity: 1; } 60% { opacity: 0.35; } }
+
+/* A spot on the ship: corner brackets round the gun, so the gun itself is never covered. */
+.frame .mk {
+  position: absolute;
+  z-index: 2;
+  width: 44px;
+  min-width: 44px;
+  height: 44px;
+  padding: 0;
+  translate: -50% -50%;
+  display: grid;
+  place-items: center;
+  background: transparent;
+  border: 0;
+}
+
+.frame .mk[hidden],
+.mk-lead[hidden] {
+  display: none;
+}
+
+.mk > span {
+  --c: var(--teal-3);
+  display: block;
+  width: 34px;
+  height: 34px;
+  background:
+    linear-gradient(var(--c), var(--c)) 0 0 / 9px 2px,
+    linear-gradient(var(--c), var(--c)) 0 0 / 2px 9px,
+    linear-gradient(var(--c), var(--c)) 100% 0 / 9px 2px,
+    linear-gradient(var(--c), var(--c)) 100% 0 / 2px 9px,
+    linear-gradient(var(--c), var(--c)) 0 100% / 9px 2px,
+    linear-gradient(var(--c), var(--c)) 0 100% / 2px 9px,
+    linear-gradient(var(--c), var(--c)) 100% 100% / 9px 2px,
+    linear-gradient(var(--c), var(--c)) 100% 100% / 2px 9px;
+  background-repeat: no-repeat;
+}
+
+.mk.on > span {
+  --c: var(--gold);
+  outline: 2px solid color-mix(in srgb, var(--gold) 40%, transparent);
+  outline-offset: 3px;
+}
+
+.mk.empty:not(.prev) > span,
+.mk.locked > span {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 2px dashed var(--gold);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--navy-0) 68%, transparent);
+  color: var(--gold);
+}
+
+.mk.empty:not(.prev) > span::after {
+  content: '+';
+  font: bold 18px / 1 ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+}
+
+.mk.locked > span {
+  border: 2px dotted var(--steel-3);
+}
+
+.frame .mk > .ico {
+  position: absolute;
+  margin: 0;
+}
+
+.mk-lead {
+  position: absolute;
+  z-index: 1;
+  height: 2px;
+  transform-origin: 0 50%;
+  background: color-mix(in srgb, var(--teal-3) 60%, transparent);
+}
+
+/* ---- The Workshop's numbers ---- */
+.ws-stats {
+  position: absolute;
+  z-index: 3;
+  left: 10px;
+  top: 8px;
+  width: 9.3em;
+  display: grid;
+  gap: 4px;
+}
+
+.ws-stats .st {
+  font-size: 0.92em;
+  line-height: 1.15;
+}
+
+.ws-stats .st p {
+  margin: 0;
+  display: flex;
+  justify-content: space-between;
+  gap: 4px;
+  white-space: nowrap;
+}
+
+.ws-stats .st span {
+  color: var(--steel-3);
+}
+
+.ws-stats .st s {
+  text-decoration: none;
+  font-weight: normal;
+}
+
+.ws-stats .st u {
+  position: relative;
+  display: block;
+  height: 6px;
+  margin-top: 2px;
+  background: #0009;
+  text-decoration: none;
+}
+
+.ws-stats .st u > i,
+.ws-stats .st u > em {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  background: var(--teal-3);
+}
+
+.ws-stats .st u > em {
+  background: var(--teal-4);
+}
+
+.ws-stats .st.dn u > em {
+  background: var(--red-3);
+}
+
+.ws-stats .st.up b {
+  color: var(--teal-4);
+}
+
+.ws-stats .st.dn b {
+  color: var(--red-3);
+}
+
+.ws-stats .st small {
+  display: block;
+  font-size: 0.84em;
+  color: var(--steel-3);
+}
+
+.frame .ws-numbers {
+  justify-self: start;
+  padding: 0 8px 0 0;
+  border: 0;
+  background: transparent;
+  color: var(--teal-3);
+  font-size: 0.88em;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* ---- The spots along the bottom ---- */
+.ws-chips {
+  position: absolute;
+  z-index: 3;
+  left: 8px;
+  right: 8px;
+  bottom: 6px;
+  display: flex;
+  gap: 5px;
+  justify-content: safe center;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 4px 2px;
+}
+
+.frame .ws-chip {
+  position: relative;
+  flex: none;
+  width: 46px;
+  min-width: 46px;
+  height: 46px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  background: var(--navy-1);
+  border: 2px solid var(--navy-2);
+  border-radius: 6px;
+}
+
+.frame .ws-chip.filled {
+  border-color: var(--teal-3);
+}
+
+.frame .ws-chip.empty {
+  border-style: dashed;
+  border-color: var(--ochre-4);
+}
+
+.frame .ws-chip.empty .ico {
+  margin: 0;
+  opacity: 0.55;
+}
+
+.frame .ws-chip.empty::after {
+  content: '+';
+  position: absolute;
+  right: 3px;
+  top: 0;
+  color: var(--ochre-4);
+  font-weight: bold;
+  line-height: 1.1;
+}
+
+.frame .ws-chip.locked {
+  border-style: dotted;
+  border-color: var(--steel-3);
+}
+
+.frame .ws-chip .ico {
+  margin: 0;
+}
+
+.frame .ws-chip.on {
+  border-color: var(--gold);
+  background: var(--navy-2);
+  box-shadow: 0 0 0 2px var(--gold);
+}
+
+/* With the tray out the row ends where the tray begins. */
+.bay.traying > .ws-chips {
+  right: calc(var(--tray-w) + 6px);
+}
+
+.ws-chips > .sep {
+  flex: none;
+  width: 2px;
+  margin: 6px 1px;
+  background: var(--navy-2);
+}
+
+.part-pic {
+  display: block;
+  image-rendering: pixelated;
+}
+
+.sigil-pic {
+  display: block;
+  width: 27px;
+  height: 27px;
+  background: var(--magic-3);
+  -webkit-mask: var(--sigil-mask) center / 100% 100% no-repeat;
+  mask: var(--sigil-mask) center / 100% 100% no-repeat;
+}
+
+/* ---- With the tray away: whose ship, and the two buttons over the chips ---- */
+.ws-name {
+  position: absolute;
+  z-index: 2;
+  right: 12px;
+  top: 8px;
+  max-width: 11.5em;
+  text-align: right;
+}
+
+.ws-name > b {
+  display: block;
+  font-size: 1.25em;
+  line-height: 1.15;
+  color: var(--steel-4);
+}
+
+.ws-name > span {
+  font-size: 0.92em;
+  color: var(--steel-3);
+}
+
+.ws-name .note {
+  margin: 6px 0 0;
+  font-size: 0.85em;
+}
+
+.ws-foot {
+  position: absolute;
+  z-index: 3;
+  right: 10px;
+  bottom: 64px;
+  max-width: 10.4em;
+  display: grid;
+  gap: 6px;
+  justify-items: end;
+}
+
+/* ---- Buttons ---- */
+.frame .ws-go {
+  flex: 1 1 auto;
+  min-height: 46px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 7px;
+  background: var(--teal-3);
+  color: #06120f;
+  font-weight: 800;
+  font-size: 1.1em;
+  letter-spacing: 0;
+  text-shadow: none;
+  box-shadow: inset 0 -4px #0003;
+}
+
+.frame .ws-go:active {
+  transform: translateY(2px);
+  box-shadow: none;
+}
+
+.frame .ws-go:disabled {
+  background: var(--navy-2);
+  color: var(--steel-3);
+  box-shadow: none;
+}
+
+.frame .ws-go.warn {
+  background: var(--ochre-4);
+  color: #1c1204;
+}
+
+/* Refused, and loud about it: red, with what is short on the button; it can still be pressed to hear why. */
+.frame .ws-go.no,
+.frame .ws-alt.no {
+  background: #5d1f22;
+  color: #ffd6cd;
+  border-color: var(--red-3);
+  box-shadow: inset 0 0 0 2px var(--red-3);
+}
+
+.frame .ws-alt {
+  min-height: 46px;
+  padding: 0 12px;
+  border: 2px solid var(--navy-2);
+  border-radius: 7px;
+  background: var(--navy-1);
+  color: var(--steel-4);
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+.frame .ws-alt.wide {
+  flex: 1 1 auto;
+}
+
+.frame .ws-go .ico,
+.frame .ws-alt .ico {
+  margin-right: 6px;
+}
+
+.frame .ws-go .ico {
+  filter: brightness(0.25);
+}
+
+.frame .ws-go.no .ico {
+  filter: none;
+}
+
+.frame .ws-repair {
+  min-height: 44px;
+  padding: 0 6px;
+  font-size: 0.92em;
+  line-height: 1.15;
+  background: var(--ochre-4);
+  color: #1c1204;
+}
+
+.frame .ws-sim {
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: 0 2px;
+  align-content: center;
+  align-items: center;
+  justify-content: center;
+  line-height: 1.15;
+}
+
+.frame .ws-sim:disabled {
+  color: var(--steel-3);
+  background: color-mix(in srgb, var(--navy-1) 80%, transparent);
+}
+
+.ws-sim > .ico { justify-self: end; }
+.ws-sim > span { justify-self: start; }
+
+.ws-sim > small {
+  grid-column: 1 / -1;
+  font-weight: normal;
+  font-size: 0.8em;
+}
+
+.ws-row {
+  display: flex;
+  gap: 6px;
+}
+
+/* ---- The tray: slides in over the bay's edge ---- */
+.ws-tray {
+  position: absolute;
+  z-index: 4;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  width: var(--tray-w);
+  display: flex;
+  flex-direction: column;
+  background: var(--navy-1);
+  border-left: 3px solid var(--teal-3);
+}
+
+.ws-tray.slide {
+  animation: tray-in 0.2s steps(6);
+}
+
+@keyframes tray-in { from { transform: translateX(100%); } }
+
+.ws-tray > header {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 0 0 12px;
+  border-bottom: 2px solid var(--navy-2);
+}
+
+.ws-tray > header > b {
+  flex: 1;
+  font-size: 1.12em;
+  line-height: 1.15;
+}
+
+.frame .ws-x {
+  width: 46px;
+  min-width: 46px;
+  height: 44px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border: 0;
+  background: transparent;
+}
+
+.frame .ws-x .ico {
+  margin: 0;
+}
+
+.ws-parts {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 6px;
+  display: grid;
+  gap: 5px;
+  align-content: start;
+  grid-auto-rows: max-content;
+  scrollbar-width: thin;
+  scrollbar-color: var(--navy-3) transparent;
+}
+
+.frame .ws-part {
+  display: grid;
+  grid-template-columns: 50px minmax(0, 1fr) auto;
+  gap: 9px;
+  align-items: center;
+  width: 100%;
+  min-height: 52px;
+  padding: 3px 10px 3px 4px;
+  text-align: left;
+  letter-spacing: 0;
+  background: var(--navy-0);
+  border: 2px solid transparent;
+  border-radius: 6px;
+  color: var(--steel-4);
+}
+
+.frame .ws-part.on {
+  border-color: var(--gold);
+  background: var(--navy-2);
+}
+
+.ws-pic {
+  height: 42px;
+  display: grid;
+  place-items: center;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--navy-2) 80%, #4b6b91);
+}
+
+.frame .ws-pic .ico {
+  margin: 0;
+}
+
+.ws-words {
+  min-width: 0;
+}
+
+.ws-words > b,
+.ws-words > small {
+  display: block;
+  line-height: 1.2;
+}
+
+.ws-words > small {
+  font-size: 0.88em;
+  color: var(--teal-4);
+}
+
+/* A row says its part in two lines at most; the chosen part's whole line is over the button. */
+.ws-words > small {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+.ws-words > small.bad {
+  color: var(--red-3);
+}
+
+.ws-part > em {
+  font-style: normal;
+  font-weight: bold;
+  color: var(--gold);
+}
+
+.ws-part > em.own {
+  font-size: 0.85em;
+  color: var(--teal-4);
+}
+
+.ws-part > em.dear {
+  color: var(--red-3);
+}
+
+.ws-part.dim {
+  opacity: 0.6;
+}
+
+.ws-more,
+.ws-words-only {
+  padding: 0 8px 4px;
+  font-size: 0.92em;
+  color: var(--steel-3);
+}
+
+.frame .ws-more > summary {
+  min-height: 44px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--teal-3);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.ws-more p,
+.ws-words-only p {
+  margin: 2px 0 6px;
+}
+
+.ws-more .chg {
+  color: var(--teal-4);
+}
+
+.ws-words-only {
+  padding-top: 6px;
+  color: var(--steel-4);
+}
+
+.ws-words-only .dim {
+  color: var(--steel-3);
+}
+
+.ws-tray .note {
+  margin: 0;
+}
+
+.ws-all {
+  margin: 0;
+  padding: 4px 8px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 5px 12px;
+  font-size: 0.95em;
+}
+
+.ws-all dt {
+  color: var(--steel-3);
+}
+
+.ws-all dd {
+  margin: 0;
+  text-align: right;
+}
+
+.ws-act {
+  flex: none;
+  display: grid;
+  gap: 6px;
+  padding: 7px;
+  border-top: 2px solid var(--navy-2);
+}
+
+.ws-act > p {
+  margin: 0 4px;
+  font-size: 0.92em;
+  line-height: 1.35;
+  color: var(--steel-3);
+}
+
+.ws-act > p:empty {
+  display: none;
+}
+
+/* ---- Saying no, and the moment a part goes on ---- */
+.bay-say {
+  position: absolute;
+  z-index: 6;
+  left: calc(9.3em + 22px);
+  top: 8px;
+  max-width: 24em;
+  margin: 0;
+  padding: 8px 14px;
+  border: 2px solid var(--teal-3);
+  border-radius: 7px;
+  background: var(--navy-0);
+  color: var(--steel-4);
+  pointer-events: none;
+  animation: say-in 3.4s forwards;
+}
+
+.bay-say.bad {
+  border-color: var(--red-3);
+  background: #5d1f22;
+  color: #fff;
+  font-weight: bold;
+}
+
+/* With the tray out the message keeps to the ship's side of it. */
+.bay.traying > .bay-say {
+  max-width: max(11em, calc(100% - var(--tray-w) - 9.3em - 56px));
+}
+
+@keyframes say-in { 0% { opacity: 0; } 5%, 88% { opacity: 1; } 100% { opacity: 0; } }
+
+.fit-stamp {
+  position: absolute;
+  z-index: 6;
+  padding: 3px 12px;
+  border: 4px solid var(--teal-4);
+  color: var(--teal-4);
+  background: color-mix(in srgb, var(--navy-0) 88%, transparent);
+  font-weight: 900;
+  font-size: 1.7em;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  transform: translate(-50%, -50%) rotate(-7deg);
+  pointer-events: none;
+  animation: fit-stamp 1.5s steps(12) forwards;
+}
+
+@keyframes fit-stamp {
+  0% { opacity: 0; transform: translate(-50%, -50%) rotate(-7deg) scale(2); }
+  12%, 78% { opacity: 1; transform: translate(-50%, -50%) rotate(-7deg) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -50%) rotate(-7deg) scale(1); }
+}
+
+.fit-bit {
+  position: absolute;
+  z-index: 5;
+  width: 5px;
+  height: 5px;
+  pointer-events: none;
+}
+
+.frame.thunk {
+  animation: fit-thunk 0.26s steps(4);
+}
+
+@keyframes fit-thunk { 25% { translate: -5px 4px; } 50% { translate: 4px -2px; } 75% { translate: -2px 1px; } }
+
+.frame .ws-chip.just {
+  animation: chip-pop 0.5s;
+}
+
+@keyframes chip-pop { 30% { scale: 1.3; } }
+
+.frame button.shake,
+#credits-chip.short {
+  animation: say-no 0.4s;
+}
+
+#credits-chip.short {
+  background: #5d1f22;
+  border-color: var(--red-3);
+  color: #fff;
+}
+
+@keyframes say-no { 20% { transform: translateX(-7px); } 40% { transform: translateX(7px); } 60% { transform: translateX(-5px); } 80% { transform: translateX(4px); } }
+
+/* ---- The Hangar ---- */
+.hangar {
+  height: 100%;
+  display: grid;
+  grid-template: minmax(0, 1fr) auto / minmax(0, 1fr) min(23em, 46%);
+}
+
+.hg-tools {
+  position: absolute;
+  z-index: 2;
+  left: 8px;
+  right: 8px;
+  top: 6px;
+}
+
+.hg-tools > p {
+  margin: 0 0 4px;
+  font-size: 0.92em;
+  color: var(--steel-3);
+}
+
+.hg-tools > .note {
+  color: var(--red-3);
+}
+
+.hg-filters {
+  display: flex;
+  gap: 5px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.frame .hg-filters button {
+  flex: 1 0 auto;
+  min-width: 44px;
+  padding: 0 8px;
+  font-size: 0.88em;
+  letter-spacing: 0;
+  background: color-mix(in srgb, var(--navy-1) 85%, transparent);
+  border: 1px solid var(--navy-2);
+  color: var(--steel-3);
+}
+
+.frame .hg-filters button[aria-pressed='true'] {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+
+.hg-info {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--navy-1);
+  border-left: 2px solid var(--navy-2);
+}
+
+.hg-facts {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 6px 12px;
+  scrollbar-width: none;
+}
+
+.hg-facts h3 {
+  margin: 0;
+  font-size: 1.45em;
+  line-height: 1.1;
+  color: var(--gold);
+}
+
+.hg-role {
+  margin: 1px 0 6px;
+  font-size: 1em;
+  color: var(--teal-4);
+}
+
+.hg-tiles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.hg-tile {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  padding: 5px 2px;
+  text-align: center;
+  font-size: 0.84em;
+  line-height: 1.15;
+  background: var(--navy-0);
+  border-radius: 6px;
+}
+
+.hg-tile > b {
+  font-size: 1.4em;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.hg-tile.none > b,
+.hg-tile.none > span {
+  color: var(--red-3);
+}
+
+.hg-vs {
+  margin-top: 6px;
+  display: grid;
+  gap: 2px;
+  font-size: 0.92em;
+  line-height: 1.25;
+}
+
+.hg-vs > div {
+  display: grid;
+  grid-template-columns: 5.2em minmax(0, 1fr) 6.6em;
+  gap: 6px;
+  align-items: center;
+}
+
+.hg-vs u {
+  position: relative;
+  height: 9px;
+  background: #0009;
+  text-decoration: none;
+}
+
+.hg-vs u > i {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  background: var(--teal-3);
+}
+
+.hg-vs u > em {
+  position: absolute;
+  top: -2px;
+  bottom: -2px;
+  width: 3px;
+  background: var(--gold);
+}
+
+.hg-vs b {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.hg-vs b.good > small { color: var(--teal-4); }
+.hg-vs b.bad > small { color: var(--red-3); }
+
+.hg-key {
+  margin: 0;
+  font-size: 0.88em;
+  color: var(--steel-3);
+}
+
+.hg-more {
+  margin-top: 14px;
+  padding-top: 8px;
+  border-top: 2px solid var(--navy-2);
+  display: grid;
+  gap: 8px;
+}
+
+.hg-more > * {
+  margin: 0;
+}
+
+/* The paint chips are targets like any other. */
+.frame .hg-more .el-livery .chips button {
+  min-height: 44px;
+}
+
+.hg-cond {
+  color: var(--steel-3);
+  font-size: 0.92em;
+}
+
+.hg-act {
+  flex: none;
+  padding: 6px 8px 8px;
+  border-top: 2px solid var(--navy-2);
+}
+
+.hg-strip {
+  grid-column: 1 / -1;
+  height: 90px;
+  display: flex;
+  min-width: 0;
+  background: var(--navy-1);
+  border-top: 2px solid var(--navy-2);
+}
+
+.hg-seg {
+  flex: none;
+  width: 7.8em;
+  display: grid;
+  border-right: 2px solid var(--navy-2);
+}
+
+.frame .hg-seg button {
+  min-height: 44px;
+  padding: 0 4px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--steel-3);
+  font-weight: bold;
+  letter-spacing: 0;
+}
+
+.frame .hg-seg button[aria-pressed='true'] {
+  background: var(--navy-2);
+  color: var(--gold);
+}
+
+.hg-cars {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  gap: 5px;
+  padding: 5px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.frame .hg-car {
+  position: relative;
+  flex: none;
+  min-width: 92px;
+  padding: 2px 4px 3px;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  justify-items: center;
+  align-items: center;
+  overflow: hidden;
+  background: var(--navy-0);
+  border: 2px solid var(--navy-2);
+  border-radius: 6px;
+  letter-spacing: 0;
+  color: var(--steel-4);
+}
+
+.frame .hg-car.on {
+  border-color: var(--gold);
+}
+
+/* A capital ship is bigger than its card at one screen pixel to one of its own: its middle shows, never a squashed one. */
+.hg-thumb {
+  position: relative;
+  align-self: stretch;
+  display: grid;
+  place-items: center;
+  place-content: center;
+  min-height: 0;
+  max-width: 124px;
+  overflow: hidden;
+}
+
+.hg-tag {
+  display: grid;
+  justify-items: center;
+  font-size: 0.84em;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+
+.hg-tag > b {
+  font-weight: normal;
+}
+
+.hg-tag > em {
+  font-style: normal;
+  color: var(--gold);
+}
+
+.hg-tag > em.dear {
+  color: var(--steel-3);
+}
+
+.frame .hg-tag .ico {
+  margin: 0 3px 0 0;
+  zoom: 0.75;
+}
+
+.hg-car > i {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  font: bold 0.76em / 1.4 ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  background: var(--steel-3);
+  color: #06120f;
+}
+
+.hg-car > i.fly {
+  background: var(--teal-3);
+}
+
+/* PIP with the ship you just bought. */
+.hg-pip {
+  align-items: center;
+  gap: 12px;
+  padding: 0 12px;
+  background: color-mix(in srgb, var(--navy-1) 70%, #14504a);
+  border-top: 3px solid var(--teal-3);
+  animation: pip-in 0.25s steps(6);
+}
+
+@keyframes pip-in { from { transform: translateX(-100%); } }
+
+.hg-pip > p {
+  flex: 1;
+  margin: 0;
+  font-size: 1.12em;
+  line-height: 1.3;
+}
+
+.frame .hg-pip > .ws-go {
+  flex: none;
+}
+
+.hangar .bay-say {
+  left: 12px;
+  top: 54px;
+}
+
+/* ---- Mirrored controls: the numbers on the right, the tray and the facts on the left ---- */
+#stage.mirrored .ws-stats { left: auto; right: 10px; }
+#stage.mirrored .ws-name { right: auto; left: 12px; text-align: left; }
+#stage.mirrored .ws-foot { right: auto; left: 10px; justify-items: start; }
+#stage.mirrored .ws-tray { right: auto; left: 0; border-left: 0; border-right: 3px solid var(--teal-3); }
+#stage.mirrored .bay.traying > .ws-chips { right: 8px; left: calc(var(--tray-w) + 6px); }
+#stage.mirrored .ws-tray.slide { animation-name: tray-in-left; }
+@keyframes tray-in-left { from { transform: translateX(-100%); } }
+#stage.mirrored .bay.ws > .bay-say { left: auto; right: calc(9.3em + 22px); }
+#stage.mirrored .hangar { grid-template-columns: min(23em, 46%) minmax(0, 1fr); }
+#stage.mirrored .hg-info { order: -1; border-left: 0; border-right: 2px solid var(--navy-2); }
+
+/* ---- A PC's sizes ---- */
+@media (min-width: 1200px) and (min-height: 700px) {
+  .station-frame > .fr-head { min-height: 52px; }
+  .station-frame .fr-title h2 { font-size: 1.3em; }
+  .station-frame #credits-chip { font-size: 1.05em; }
+  .station-frame .fr-bottom-item { min-height: 72px; font-size: 0.95em; }
+  .station-frame .fr-bottom-item .ico { zoom: 1.25; }
+
+  .ws-stats { left: 18px; top: 16px; width: 11.6em; gap: 10px; }
+  .ws-stats .st { font-size: 1em; }
+  .ws-stats .st u { height: 8px; }
+  #stage.mirrored .ws-stats { left: auto; right: 18px; }
+  .ws-name { right: 18px; top: 14px; max-width: 16em; }
+  .ws-name > b { font-size: 1.6em; }
+  .ws-foot { right: 16px; bottom: 96px; max-width: 15em; }
+  .ws-chips { bottom: 12px; gap: 9px; }
+  .frame .ws-chip { width: 64px; min-width: 64px; height: 60px; }
+  .sigil-pic { width: 36px; height: 36px; }
+  .frame .mk { width: 48px; min-width: 48px; height: 48px; }
+  .mk > span { width: 42px; height: 42px; }
+  .bay { --tray-w: min(27em, 46%); }
+  .ws-tray > header { min-height: 52px; }
+  .frame .ws-part { grid-template-columns: 62px minmax(0, 1fr) auto; min-height: 66px; }
+  .ws-pic { height: 56px; }
+  .ws-act { padding: 12px; }
+  .frame .ws-go { min-height: 54px; font-size: 1.2em; }
+  .frame .ws-alt { min-height: 50px; }
+  .frame .ws-repair { min-height: 46px; font-size: 1em; }
+  .fit-stamp { font-size: 2.1em; }
+  .bay-say { left: calc(11.6em + 34px); top: 16px; }
+  #stage.mirrored .bay.ws > .bay-say { right: calc(11.6em + 34px); }
+
+  .hangar { grid-template-columns: minmax(0, 1fr) min(26em, 42%); }
+  #stage.mirrored .hangar { grid-template-columns: min(26em, 42%) minmax(0, 1fr); }
+  .hg-strip { height: clamp(108px, 14.5vh, 150px); }
+  .hg-seg { width: 10em; }
+  .hg-facts { padding: clamp(8px, 1.4vh, 18px) 20px; }
+  .hg-facts h3 { font-size: 1.6em; }
+  .hg-role { font-size: 1.1em; margin-bottom: clamp(5px, 1vh, 12px); }
+  .hg-tile { padding: clamp(5px, 0.9vh, 11px) 4px; font-size: 0.92em; }
+  .hg-tile > b { font-size: 1.45em; }
+  .hg-vs { gap: clamp(4px, 0.8vh, 10px); margin-top: clamp(7px, 1.3vh, 14px); font-size: 1em; }
+  .hg-act { padding: clamp(7px, 1.2vh, 12px) 16px; }
+  .frame .hg-car { min-width: 134px; padding: 4px 6px 5px; }
+  .hg-tag { font-size: 0.95em; }
+  .hg-pip { padding: 0 20px; gap: 20px; }
+  .hg-pip > p { font-size: 1.35em; }
+}
+
+/* Reduce motion: the message, the stamp and the blinking part stay readable, nothing slides, shakes or throws sparks. */
+body.reduce-motion .ws-tray.slide,
+body.reduce-motion .hg-pip,
+body.reduce-motion .frame.thunk,
+body.reduce-motion .frame button.shake,
+body.reduce-motion #credits-chip.short,
+body.reduce-motion .stage-ghost,
+body.reduce-motion .fit-stamp,
+body.reduce-motion .bay-say,
+body.reduce-motion .ws-chip.just {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ws-tray.slide,
+  .hg-pip,
+  .frame.thunk,
+  .frame button.shake,
+  #credits-chip.short,
+  .stage-ghost,
+  .fit-stamp,
+  .bay-say,
+  .ws-chip.just {
+    animation: none;
+  }
+}

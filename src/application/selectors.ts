@@ -802,6 +802,8 @@ export interface ModuleOffer {
   /** What it costs here today (after the owner's standing), for modules still to buy. */
   readonly price: number;
   readonly blocked: string | null;
+  /** What is short when `blocked`, for the loud refusal (M6-UI-STATION): credits, power, room in the hold, or a rule. */
+  readonly short: { readonly kind: 'credits' | 'power' | 'hold' | 'rule'; readonly by: number } | null;
 }
 
 export interface SlotView {
@@ -1052,15 +1054,27 @@ export function selectWorkshop(content: Content, state: GameState): WorkshopView
       const after = evaluateFit(content, state.hullId, trialIds, [...Object.keys(without), slot.id], state.openedSpots);
       // Size and one-per-ship first: the same rule the Install command applies (masterplan "explain the reason").
       let blocked: string | null = slotBlocker(content, state.hullId, slot.id, module.id, Object.fromEntries(Object.entries(without).map(([s, i]) => [s, state.modules[i]!])), state.openedSpots);
+      let short: ModuleOffer['short'] = blocked === null ? null : { kind: 'rule', by: 0 };
       if (blocked !== null) {
         // the reason stands
-      } else if (after.powerUsed > after.powerBudget) blocked = `Power deficit: needs ${after.powerUsed}/${after.powerBudget}`;
-      else if (cargoUsed(state.cargo) > after.cargoCapacity) blocked = 'Hold would overflow';
+      } else if (after.powerUsed > after.powerBudget) {
+        blocked = `Power deficit: needs ${after.powerUsed}/${after.powerBudget}`;
+        short = { kind: 'power', by: after.powerUsed - after.powerBudget };
+      } else if (cargoUsed(state.cargo) > after.cargoCapacity) {
+        blocked = 'Hold would overflow';
+        short = { kind: 'hold', by: cargoUsed(state.cargo) - after.cargoCapacity };
+      }
       const price = priceAt(state, station, module.price);
-      if (blocked === null && instance === null) blocked = restrictedBlocker(content, state, station, module.id);
-      if (blocked === null && instance === null && price > state.credits) blocked = `Needs ${price} Cr`;
+      if (blocked === null && instance === null) {
+        blocked = restrictedBlocker(content, state, station, module.id);
+        if (blocked !== null) short = { kind: 'rule', by: 0 };
+      }
+      if (blocked === null && instance === null && price > state.credits) {
+        blocked = `Needs ${price} Cr`;
+        short = { kind: 'credits', by: price - state.credits };
+      }
       const { delta, rest } = describeDelta(stats, after);
-      offers.push({ module, instance, line: module.description, effects: describeEffects(content, module), delta, deltaRest: rest, basic: basicStatsAfter(stats, after, state.combat.hull), price, blocked });
+      offers.push({ module, instance, line: module.description, effects: describeEffects(content, module), delta, deltaRest: rest, basic: basicStatsAfter(stats, after, state.combat.hull), price, blocked, short });
     };
     for (const [instance, defId] of spare) consider(content.modules.get(defId)!, instance);
     for (const id of station.moduleShop) consider(content.modules.get(id)!, null);

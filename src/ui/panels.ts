@@ -10,7 +10,9 @@ import { pagePlainText, plainText } from '../application/text-layout.ts';
 import { el, h } from './dom.ts';
 import { hubBody, HUB_TABS, hubTabs, type HubTab } from './hub.ts';
 import { monitorFor, MonitorScreen } from './monitor.ts';
-import { dockBackdrop, fitDockBackdrop } from './dock-backdrop.ts';
+import { dockBackdrop, dockScene, fitDockBackdrop } from './dock-backdrop.ts';
+import { leaveHangar } from './hangar.ts';
+import { closeWorkshopTray } from './workshop.ts';
 import { IllustrationBook, speakerSpecies } from './illustrations.ts';
 import { portraitFull, type PortraitBook } from './portraits.ts';
 import { deliveryWindowMs, type VoiceState } from './speaking.ts';
@@ -203,6 +205,8 @@ export class Panels implements PanelHost {
   readonly stamps = new StampBook();
   /** The system's Reduce motion, asked once (M7-PHYS-03-STAMP). */
   private reduceQuery: MediaQueryList | null = null;
+  /** The dock round the station's monitor (`dockLayer`), and what it was made for. */
+  private dock: { readonly key: string; readonly el: HTMLElement } | null = null;
   private pressing = false;
   private afterRender: (() => void)[] = [];
   /** The hub's last tab (masterplan §06.2: restore position when returning). */
@@ -366,6 +370,11 @@ export class Panels implements PanelHost {
   back(): boolean {
     const o = this.open;
     if (o.kind === 'none' || o.kind === 'dialogue') return false;
+    if (o.kind === 'station' && o.tab === 'workshop' && closeWorkshopTray(this.mem)) {
+      this.setFocus(null);
+      this.render();
+      return true;
+    }
     if (this.showDetail && !twoPane()) {
       this.toList();
       return true;
@@ -396,7 +405,15 @@ export class Panels implements PanelHost {
 
   private goto(open: Open, focus: string | null = null): void {
     const prev = this.open;
-    if (prev.kind === 'station' && prev.tab === 'workshop' && !(open.kind === 'station' && open.tab === 'workshop')) this.lastFit = null;
+    const shop = (x: Open): boolean => x.kind === 'station' && x.tab === 'workshop';
+    if (shop(prev) && !shop(open)) this.lastFit = null;
+    // Each visit starts on the ship (M6-UI-STATION): the tray and the showroom's own state are not kept, except the
+    // practice fight's card, which opens its tray itself (`showSimCard`).
+    if (shop(open) && !shop(prev)) {
+      if (focus !== 'sim:card') closeWorkshopTray(this.mem);
+      this.mem.delete('ws.shown');
+    }
+    if (prev.kind === 'station' && prev.tab === 'hangar' && !(open.kind === 'station' && open.tab === 'hangar')) leaveHangar(this.mem);
     if (open.kind === 'menu') {
       this.hubTab = open.tab;
       this.hubSub.set(open.tab, open.sub);
@@ -507,9 +524,14 @@ export class Panels implements PanelHost {
     // The stamp's ink lasts while this page is on screen (M7-PHYS-03-STAMP).
     this.stamps.enter(JSON.stringify(this.open));
     const scrolls = [...this.root.querySelectorAll('.ld-list, .ld-detail, .scroll')].map((n) => n.scrollTop);
+    // Parts that name their own place (`data-scroll`, M6-UI-STATION) keep it by name, both ways; a new name starts at 0.
+    const named = new Map([...this.root.querySelectorAll<HTMLElement>('[data-scroll]')].map((n) => [n.dataset['scroll']!, { left: n.scrollLeft, top: n.scrollTop }]));
     this.screen.beforeRender(this.open.kind !== 'none');
-    // Everything but the monitor's glass layer, which stays put so its animations run on through redraws.
-    for (const n of [...this.root.childNodes]) if (n !== this.screen.fx) n.remove();
+    // Everything but the monitor's glass layer and the dock behind it, which stay put so their animations run on
+    // through redraws.
+    const dock = this.open.kind === 'station' ? this.dockLayer() : null;
+    for (const n of [...this.root.childNodes]) if (n !== this.screen.fx && n !== dock) n.remove();
+    if (dock !== null && !dock.isConnected) this.root.prepend(dock);
     const put = (node: HTMLElement): void => {
       this.root.insertBefore(node, this.screen.fx);
     };
@@ -530,6 +552,11 @@ export class Panels implements PanelHost {
     [...this.root.querySelectorAll('.ld-list, .ld-detail, .scroll')].forEach((n, i) => {
       if (scrolls[i] !== undefined) n.scrollTop = scrolls[i]!;
     });
+    for (const n of this.root.querySelectorAll<HTMLElement>('[data-scroll]')) {
+      const at = named.get(n.dataset['scroll']!);
+      n.scrollLeft = at?.left ?? 0;
+      n.scrollTop = at?.top ?? 0;
+    }
     const work = this.afterRender;
     this.afterRender = [];
     for (const fn of work) fn();
@@ -562,6 +589,21 @@ export class Panels implements PanelHost {
     });
   }
 
+  /** The dock round a PC's station monitor (M6-UI-STATION, src/ui/dock-backdrop.ts), kept while you stay docked here. */
+  private dockLayer(): HTMLElement {
+    const art = this.art.backdrop(this.game.state.dockedAt);
+    const key = `${art?.id ?? ''}|${this.still()}`;
+    if (this.dock?.key !== key) {
+      const el = dockScene(art, this.still());
+      this.dock = { key, el };
+      if (art !== null) this.after(() => fitDockBackdrop(el, art));
+    } else if (!this.dock.el.isConnected && art !== null) {
+      const { el } = this.dock;
+      this.after(() => fitDockBackdrop(el, art));
+    }
+    return this.dock.el;
+  }
+
   private station(tab: StationTab): HTMLElement {
     const { game } = this;
     const trade = selectTrade(game.content, game.state);
@@ -584,8 +626,9 @@ export class Panels implements PanelHost {
     });
     const undock = sheet.querySelector<HTMLButtonElement>('#btn-undock');
     if (undock) fitLever(undock, () => this.pullLever(undock));
-    // The station's own interior behind the screen's body (M6-ART-WORLD), under a scrim; none when the art is missing.
-    const backdrop = this.art.backdrop(game.state.dockedAt);
+    // The station's own interior behind the screen's body (M6-ART-WORLD), under a scrim; none when the art is missing,
+    // nor behind the Workshop's and the Hangar's bays, which fill the body (M6-UI-STATION).
+    const backdrop = tab === 'workshop' || tab === 'hangar' ? null : this.art.backdrop(game.state.dockedAt);
     const body = sheet.querySelector<HTMLElement>('.fr-body');
     if (backdrop && body) {
       const layer = dockBackdrop(backdrop, this.menu.reducedMotion());

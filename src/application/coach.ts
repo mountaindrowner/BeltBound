@@ -60,13 +60,24 @@ function actionButton(view: TargetView | null, kinds: readonly ContextAction['ki
 /** The selected target's main action, when it is this kind and can be pressed now. */
 const ready = (view: TargetView | null, id: string, kind: ContextAction['kind']): boolean => view !== null && view.id === id && view.action.kind === kind && view.action.kind !== 'none' && view.action.enabled;
 
-/** The module the workshop would suggest first: something for an empty slot that it can fit now, a bigger hold first, then the cheapest. */
-function suggestedModule(content: Content, state: GameState): string[] {
+/** The fits the Workshop could make now for an empty spot, best first: a bigger hold, then the cheapest. */
+function suggestions(content: Content, state: GameState): { readonly slot: string; readonly module: string }[] {
   const view = selectWorkshop(content, state);
   if (!view) return [];
   const offers = view.slots.filter((s) => s.fitted === null).flatMap((s) => s.offers.filter((o) => o.blocked === null).map((o) => ({ slot: s.slot, o })));
   offers.sort((a, b) => (b.o.module.effects.cargo ?? 0) - (a.o.module.effects.cargo ?? 0) || a.o.price - b.o.price);
-  return offers.map(({ slot, o }) => `button[data-module="${o.module.id}"][data-slot="${slot}"]:not([disabled])`);
+  return offers.map(({ slot, o }) => ({ slot, module: o.module.id }));
+}
+
+/** The one the Workshop opens on while the first lesson asks for a fit (M6-UI-STATION, src/ui/workshop.ts). */
+export function suggestedFit(content: Content, state: GameState): { readonly slot: string; readonly module: string } | null {
+  return suggestions(content, state)[0] ?? null;
+}
+
+/** Its button, else (with that spot's tray shut) the spot's own button. */
+function suggestedModule(content: Content, state: GameState): string[] {
+  const all = suggestions(content, state);
+  return [...all.map((s) => `button[data-module="${s.module}"][data-slot="${s.slot}"]:not([disabled])`), ...all.slice(0, 1).map((s) => `button[data-socket="${s.slot}"]`)];
 }
 
 /** Resolve a content target name against the state and the screen; null when it cannot be shown here. */
@@ -214,9 +225,9 @@ export function coachPoint(content: Content, state: GameState, ctx: CoachContext
       return flight ? el('#ship-alert') : null;
     case 'yard':
       return viaManage(el(['#btn-yard-plans', '[data-yard]']));
-    // M6-HARDPOINTS-02: the Workshop's locked sockets (or the Open button once one is picked).
+    // M6-HARDPOINTS-02: the Workshop's locked spots (or the Open button once one is picked).
     case 'extra-spot':
-      return tab('workshop', el(['button[data-open-spot]:not([disabled])', 'button[data-extra-spot]', '#ws-spots-note'], false, true));
+      return tab('workshop', el(['button[data-open-spot]:not([disabled])', 'button[data-extra-spot]'], false, true));
     // M6-SIM-01: the Workshop's SIM button.
     case 'sim':
       return tab('workshop', el('#btn-sim:not([disabled])'));

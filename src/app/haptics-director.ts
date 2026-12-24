@@ -22,7 +22,7 @@ export interface HapticRoute {
 /**
  * Sound cue id to tap. Ids from other tickets in flight are listed now (they tap once their sound exists; until then
  * the id is never played, so nothing happens): `mining.seam-crack`, `mining.rock-break` (rocks that crack, proposal 1)
- * and `ui.stamp`, `ui.lever` (the monitor's stamp and lever, proposal 3).
+ * and `ui.stamp`, `ui.lever`, `ui.fit` (the monitor's stamp and lever, proposal 3; a part slamming onto the ship).
  */
 export const HAPTIC_FOR_SOUND: Readonly<Record<string, HapticRoute>> = {
   // Docking: the clamps lock (`DockingPhase` lock). The dock's own thunk (`Docked`) half a second later shares the
@@ -42,6 +42,8 @@ export const HAPTIC_FOR_SOUND: Readonly<Record<string, HapticRoute>> = {
   'mining.rock-break': { cue: 'medium', gapMs: 400 },
   'ui.stamp': { cue: 'medium', gapMs: 300 },
   'ui.lever': { cue: 'heavy', gapMs: 400 },
+  // A part slams onto the ship in the Workshop (M6-UI-STATION).
+  'ui.fit': { cue: 'heavy', gapMs: 400 },
 };
 
 /** A HUD button's tap (a `tap` control such as MINE or DOCK, `src/ui/press.ts`): a selection tick, the menus' limit. */

@@ -1,5 +1,6 @@
 import type { HudIcon } from '../application/selectors.ts';
 import { magicLook, magicSheet, SIGNATURE, type MagicSheet, type RegistryMagic } from '../render/ship-magic.ts';
+import type { ShipPicture } from '../render/ship-picture.ts';
 
 /**
  * HUD icons (M5-HUD-01): the pipeline icon sprites (`icon.hud.<name>.16|24`, art/recipes/icons) drawn straight out of
@@ -214,4 +215,65 @@ export function drawSpriteScaled(canvas: HTMLCanvasElement, id: string, w: numbe
   if (f.page.image.complete) draw();
   else f.page.image.addEventListener('load', draw, { once: true });
   return true;
+}
+
+/** What `drawShipParts` draws of a ship: everything, everything but one slot's part, or that part alone. */
+export type ShipShow = { readonly kind: 'all' } | { readonly kind: 'without'; readonly slot: string } | { readonly kind: 'only'; readonly slot: string };
+
+/**
+ * A ship with what is fitted on it (M6-UI-STATION, src/render/ship-picture.ts), drawn into a canvas at exactly `scale`
+ * device pixels per sprite pixel: `pad` sprite pixels round the hull leave room for guns that overhang it. In flight's
+ * order: the magic piece's far half, the hull (then `after`, a livery's repaint, on the hull alone: guns keep their own
+ * paint, as in flight), deck kits, the magic's near half, cutters and guns. Returns false when the atlas lacks the hull.
+ */
+export function drawShipParts(canvas: HTMLCanvasElement, ship: ShipPicture, scale: number, dpr: number, pad: number, show: ShipShow = { kind: 'all' }, who: PictureMagic = 'ours', after?: (ctx: CanvasRenderingContext2D) => void): boolean {
+  const hull = atlas?.frames.get(ship.hull);
+  canvas.width = (ship.size[0] + 2 * pad) * scale;
+  canvas.height = (ship.size[1] + 2 * pad) * scale;
+  canvas.style.width = `${canvas.width / dpr}px`;
+  canvas.style.height = `${canvas.height / dpr}px`;
+  const ctx = canvas.getContext('2d');
+  if (!ctx || !atlas || !hull) return false;
+  ctx.imageSmoothingEnabled = false;
+  const parts = ship.parts.filter((p) => (show.kind === 'all' ? true : show.kind === 'only' ? p.slot === show.slot : p.slot !== show.slot)).flatMap((p) => {
+    const f = atlas!.frames.get(p.sprite);
+    return f ? [{ p, f }] : [];
+  });
+  const ox = pad * scale;
+  const oy = pad * scale;
+  const draw = (): void => {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    const part = ({ p, f }: (typeof parts)[number]): void => {
+      ctx.drawImage(f.page.image, f.x, f.y, f.w, f.h, ox + (ship.pivot[0] + p.x) * scale, oy + (ship.pivot[1] + p.y) * scale, f.w * scale, f.h * scale);
+    };
+    if (show.kind !== 'only') {
+      drawMagic(ctx, ship.hull, who, 'far', ox, oy, scale);
+      ctx.drawImage(hull.page.image, hull.x, hull.y, hull.w, hull.h, ox, oy, hull.w * scale, hull.h * scale);
+      after?.(ctx);
+    }
+    for (const q of parts) if (q.p.layer === 'deck') part(q);
+    if (show.kind !== 'only') drawMagic(ctx, ship.hull, who, 'near', ox, oy, scale);
+    for (const q of parts) if (q.p.layer === 'gun') part(q);
+  };
+  // The atlas has several pages (M7-STATION-05): wait for every page this ship is on.
+  const waiting = [...new Set([hull.page.image, ...parts.map((q) => q.f.page.image)])].filter((i) => !i.complete);
+  if (waiting.length === 0) draw();
+  else {
+    let left = waiting.length;
+    for (const image of waiting) image.addEventListener('load', () => { if (--left === 0) draw(); }, { once: true });
+  }
+  return true;
+}
+
+/** Draw one sprite alone into a canvas its own size, `scale` device pixels per sprite pixel (a part's picture, a part in the air). */
+export function drawPart(canvas: HTMLCanvasElement, id: string, scale: number, dpr: number): boolean {
+  const f = atlas?.frames.get(id);
+  if (!f) return false;
+  return drawSpriteScaled(canvas, id, (f.w * scale) / dpr, (f.h * scale) / dpr, scale, dpr, 'ours');
+}
+
+/** A sprite's size in the atlas (sprite pixels), or null when it has none. */
+export function spriteSize(id: string): readonly [number, number] | null {
+  const f = atlas?.frames.get(id);
+  return f ? [f.w, f.h] : null;
 }

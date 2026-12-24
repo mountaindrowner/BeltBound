@@ -2,6 +2,33 @@
 
 **Phase:** M4 well under way: chapters 1–5 of the campaign and six systems (Anchor, Cinder, the Drift, Kepler, Pale, Nacre) are built, with chapter 6's mechanics (fauna, the Glassmother, the Silent Vault) ready for its missions, with several claims, chapter 4's set pieces and combat depth (damage types, shields, armour, heat, subsystems, missiles, a 42-module catalogue) (M4-01, M4-02, M4-06…M4-09, M4-13); chapters 1–3 are played by touch in the e2e (M4-05, M4-10). M5 presentation done (title and story intro, PixelLab portraits for every speaker and the title key art, PixelLab music and sound effects with the synthesis as fallback, PIP's coached tutorial, living planets). M3 complete in engineering; quality passes under way (sound, game feel and a balance harness done; balance tuning awaits an owner decision). Every M3 engineering item on the masterplan list is built (two systems, salvage, boarding and capture, contracts, faction standing, active scanning, fleet orders, the language prototype). The M3 gate (masterplan: capture and recover, multiple career paths, saves at boundaries, two systems tested) needs human play, which has not happened. **All M2 engineering tickets are done**; the M2 gate (a 1–2 hour slice played by real people on real devices) is **not passed** because **no human has played any build**. The M0/M1 gates that need people and devices also remain open.
 
+## 2026-12-24 — Lead: M6-UI-STATION, the new Workshop and Hangar are in the game (candidate)
+
+Owner: "Yes to both, build the Workshop and Hangar first". Built to the approved mock-up; choices in DECISIONS
+"M6-UI-STATION, first half". Presentation only: same commands and prices, no save change, no new art, one synthesised cue.
+
+- **Frame:** on a PC a centred monitor with the station's dock lit and moving a little round it; on a phone the monitor
+  fills the screen with the tabs down the side. Market, Jobs and People have the frame, their insides are unchanged.
+- **Workshop:** the ship big, with its guns and cutters on it for the first time; tap a spot, a tray of parts slides in;
+  the chosen part shows on the ship and in the six numbers before you buy; one Buy & fit button; the part flies on with a
+  heavy clunk, a buzz and a FITTED stamp. Refusals say why on the button and in a red message.
+- **Hangar:** a showroom: what each ship is for, guns, cutters and cargo at a glance, bars against the ship you fly;
+  after buying, PIP offers "Fly it now".
+- **Found on the way and fixed:** the new style sheet's `.stage` also caught the Journal's stage line and covered the menu
+  (renamed); PIP could speak twice at once in the Hangar (one waits now).
+- **Also fixed:** hiring a captain no longer jumps the Hangar back to the top; tapping MANAGE counts as learning PIP's
+  MANAGE lesson again; five background ticks too quiet to measure are a little louder.
+- **Checks:** typecheck, lint, repo and content checks, art compile: clean. Unit and integration: 2,880 tests; 2,879 passed
+  in the full run and the last (`magitech-r2`, a slow file comparison) hit its 60 s limit on a busy machine and passed
+  when run again. The menus' own browser check passes at six sizes; every hull was checked at three. The browser play-through
+  (`tools/qa/capture.ts`) had gone stale and was brought up to date: title, story and audio pass, and so do all thirteen
+  prepared scenarios (each in its latest run, not all in one go). Campaign part: running when this was committed; result in the next entry.
+- **Not verified:** a real phone, the clunk and buzz by ear and hand, any human play. On hulls with tiny side mounts a new
+  gun is only a few pixels of change (the Jackal's side gun is about six pixels).
+
+Older per-ticket capture tools that press the old Workshop's controls (`tools/qa/mobile-layout-capture.ts`,
+`tools/qa/m7-sanctum-01-capture.ts` and others) were not updated; they are not part of CI.
+
 ## 2026-12-24 — Lead: M6-UI-STATION mock-up for the owner (nothing in the game changed)
 
 Owner picked station menus and the Workshop next. `docs/design/station-menus/mockup.html` is one self-contained page: the
