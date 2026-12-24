@@ -84,6 +84,9 @@ import { rippleWard, sunseedOf } from '../domain/sigils.ts';
 import { bubbleAxes, impactSize, patternFor, rimPoint } from './shield-look.ts';
 import { hostileDrive, hostileLifeCues, hostileLifeMemory, type HostileLifeMemory } from './hostile-life.ts';
 import { fliesLikeAShip } from '../domain/hostile-flight.ts';
+import { cosmeticsLook, ShipDresser } from './livery.ts';
+import { MonumentLayer } from './monuments.ts';
+import { decalSeat } from './decals.ts';
 import { BreakPool, ChipPool, crackable, crackIndex, crackLength, crackOrder, crackStage, drawCrack, rockBreakEvents, rockFrame, rockTones, seamHash, seamLayout, type PixelSink, type RockBreakEvent, type RockFrame, type RockTones, type SeamLayout } from './rock-break.ts';
 
 /** Pixels of sky-body rendering per frame, shared by every living body in the sector (see docs/testing/evidence/performance.md). */
@@ -262,6 +265,9 @@ export class FlightScene extends Phaser.Scene {
   /** Engine and damage looks (M6-SHIP-FX-01, src/render/ship-fx-layer.ts): the player's ship and each hostile's. */
   private fx!: ShipFxLayer;
   private playerFx: ShipFx | null = null;
+  /** M8-ENDGAME A1: the flown ship's livery and decal (src/render/livery.ts) and the home monuments (src/render/monuments.ts). */
+  private dresser!: ShipDresser;
+  private monuments!: MonumentLayer;
   private readonly hostileFx = new Map<string, DrivenFx>();
   /**
    * M7-SHIP-LIFE-POLISH: each hostile's ship life memory (its shield last frame, the refill hold), the hostiles that
@@ -768,6 +774,11 @@ export class FlightScene extends Phaser.Scene {
       const gl = this.lightPipe && this.textures.exists(key) ? this.textures.get(key).source[0]!.glTexture : null;
       if (gl) this.lightPipe!.sources.delete(gl);
     };
+    // M8-ENDGAME A1: liveried and decalled looks are lit like composed poses; the monuments stand under the ship.
+    this.dresser = new ShipDresser(this);
+    this.dresser.litTexture = (key, light) => this.fx.litTexture?.(key, light);
+    this.dresser.unlitTexture = (key) => this.fx.unlitTexture?.(key);
+    this.monuments = new MonumentLayer(this, this.deps.registry.sprites);
     // Engine wakes (Magitech R1) drift under the hulls: just below the ship, so every hull added later draws over them.
     this.children.moveBelow(this.fx.wake as Phaser.GameObjects.GameObject, this.ship as Phaser.GameObjects.GameObject);
     // Ward ripples' far side (Magitech R1b) passes behind every hull: just under the ship, above its wake.
@@ -3626,6 +3637,8 @@ export class FlightScene extends Phaser.Scene {
     // from rest or the stick goes to full (the engines' own rule; the camera is not involved), brake ports while
     // braking, the damage look by hull share.
     this.fx.clear();
+    // M8-ENDGAME A1: the home monuments beside the first claim, as the flags say (made again only when that changes).
+    this.monuments.sync(game.content, state, this.ship);
     if (!paused) this.fxClock += delta;
     for (const s of this.sanctums) s.frame(this.fxClock, this.deps.reducedMotion());
     if (this.playerFx) {
@@ -3657,7 +3670,10 @@ export class FlightScene extends Phaser.Scene {
         alpha: phased ? 0.45 : 1,
         life: this.playerLifeCues(paused, docked, delta),
       });
-      applyLook(this.ship, this.playerFx.texture);
+      // M8-ENDGAME A1: the look in the ship's livery with its decal (the look itself when it wears neither); render only.
+      const seat = decalSeat(state.hullId);
+      const seatShift = seat === null ? { dx: 0, dy: 0 } : this.playerFx.mountShift(seat.x + seat.size / 2, seat.y + seat.size / 2);
+      applyLook(this.ship, this.dresser.look(this.playerFx.texture, cosmeticsLook(game.content, state), state.hullId, seatShift));
       const knock = this.playerFx.offset;
       if (knock.x !== 0 || knock.y !== 0) this.ship.setPosition(sx + knock.x, sy + knock.y);
       this.drawHeldRock(sx + knock.x, sy + knock.y, heading, shown, paused, delta);

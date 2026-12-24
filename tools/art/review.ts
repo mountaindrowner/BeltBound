@@ -9,6 +9,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { buildArt, REPO_ROOT } from './lib/build.ts';
+import { endgameSheet } from './decal-seats.ts';
 import { drawText, textWidth } from './lib/pixel-font.ts';
 import { Raster } from './lib/raster.ts';
 
@@ -173,8 +174,13 @@ if (portraitIds.length > 0) {
   writeFileSync(join(REPO_ROOT, 'art/review/portrait-candidates.png'), portraitSheet.toPng());
 }
 
+// M8-ENDGAME A1: liveries, decals on their seats, monuments and the quest icons (tools/art/decal-seats.ts).
+const endgame = endgameSheet(build);
+writeFileSync(join(REPO_ROOT, 'art/review/endgame-candidates.png'), endgame.sheet.toPng());
+
 const outDir = join(REPO_ROOT, 'artifacts/art-review');
 mkdirSync(outDir, { recursive: true });
+writeFileSync(join(outDir, 'endgame-candidates@2x.png'), endgame.big.toPng());
 writeFileSync(join(outDir, 'm0-candidates@3x.png'), sheet.scaled(3).toPng());
 writeFileSync(join(outDir, 'fleet-candidates@2x.png'), fleetSheet.scaled(2).toPng());
 writeFileSync(join(outDir, 'ship-catalogue@2x.png'), catSheet.scaled(2).toPng());

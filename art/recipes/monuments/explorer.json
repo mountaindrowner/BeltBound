@@ -1,0 +1,146 @@
+{
+  "id": "monument.explorer",
+  "assetVersion": 1,
+  "kind": "station",
+  "approval": "candidate",
+  "description": "Explorer mastery monument: a pale tapering chart beacon with a teal lamp, a measured ring with ticks round it (far half behind, near half in front), on a pale plinth (M8-ENDGAME A1); candidate, code-drafted indexed template.",
+  "forward": "north",
+  "manufacturer": "union-works",
+  "atlasPage": 1,
+  "size": [
+    28,
+    44
+  ],
+  "pivot": [
+    14,
+    42
+  ],
+  "mirror": false,
+  "outline": {
+    "ramp": "space-navy",
+    "tone": 0
+  },
+  "legend": {
+    "A": {
+      "ramp": "steel",
+      "tone": 2,
+      "shade": "flat"
+    },
+    "B": {
+      "ramp": "coolant-teal",
+      "tone": 3,
+      "shade": "flat"
+    },
+    "C": {
+      "ramp": "coolant-teal",
+      "tone": 4,
+      "shade": "flat"
+    },
+    "D": {
+      "ramp": "coolant-teal",
+      "tone": 2,
+      "shade": "flat"
+    },
+    "E": {
+      "ramp": "steel",
+      "tone": 3,
+      "shade": "flat"
+    },
+    "F": {
+      "ramp": "vela-alloy",
+      "tone": 3,
+      "shade": "flat"
+    },
+    "G": {
+      "ramp": "vela-alloy",
+      "tone": 1,
+      "shade": "flat"
+    },
+    "H": {
+      "ramp": "vela-alloy",
+      "tone": 0,
+      "shade": "flat"
+    },
+    "I": {
+      "ramp": "vela-alloy",
+      "tone": 2,
+      "shade": "flat"
+    },
+    "J": {
+      "ramp": "coolant-teal",
+      "tone": 1,
+      "shade": "flat"
+    },
+    "K": {
+      "ramp": "vela-alloy",
+      "tone": 4,
+      "shade": "flat"
+    }
+  },
+  "rows": [
+    "............................",
+    "............................",
+    "............AAAA............",
+    "............................",
+    "............BBBB............",
+    "...........BBCCDD...........",
+    "...........BCCCCD...........",
+    "...........BBCCDD...........",
+    "............DDDD............",
+    "...........EAAAAA...........",
+    "............FGGH............",
+    "............FGGH............",
+    "............FGGH............",
+    "............FGGH............",
+    "............FGGH............",
+    "............FBGH............",
+    "............FGGH............",
+    "...........FIGGGH...........",
+    "......JJJJJFIGGGHJJJJJ......",
+    "...JJJ.....FIGGGH.....JJJ...",
+    "...J.......FIBGGH.......J...",
+    "...B.......FIGGGH.......BB..",
+    "...CBB.....FIGGGH.....BCB...",
+    "......BCBBBCBBBCBBBCBB......",
+    "..........FIIGGGHH..........",
+    "..........FIIBGGHH..........",
+    "..........FIIGGGHH..........",
+    "..........FIIGGGHH..........",
+    "..........FIIGGGHH..........",
+    "..........FIIGGGHH..........",
+    "..........FIIBGGHH..........",
+    ".........FIIIGGGGHH.........",
+    ".........FIIIGGGGHH.........",
+    ".........FIIIGGGGHH.........",
+    ".........FIIIGGGGHH.........",
+    ".........FIIIGGGGHH.........",
+    ".....KKKKFIIIGGGGHHKKKI.....",
+    ".....KFFFFFFFFFFFFFFFFI.....",
+    ".....FIIIIIIIIIIIIIIIIG.....",
+    ".....FIIIIIIIIIIIIIIIIG.....",
+    ".....FIIIIIIIIIIIIIIIIG.....",
+    ".....GGGGGGGGGGGGGGGGGG.....",
+    "............................",
+    "............................"
+  ],
+  "anchors": [],
+  "magitech": {
+    "magic": "violet",
+    "glint": true,
+    "clasp": "steel",
+    "note": "A pair of small humstones set in the plinth either side of its plate (R5 World: ours, so they glint).",
+    "features": [
+      {
+        "kind": "gem",
+        "at": [
+          8,
+          38
+        ],
+        "size": 3,
+        "cut": "diamond",
+        "clasp": "none",
+        "mirror": true
+      }
+    ]
+  }
+}

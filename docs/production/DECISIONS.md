@@ -2211,3 +2211,30 @@ Owner's goal for the Guardian (as given with the ticket): a reasonably fitted me
 | Mara's takes | `mara-crown-ceasefire` and `mara-ship-kept` sound alike on every seed 3 to 7 and unlike T6b's seed-less take | not explained; kept the best (29% and 15%) |
 | Words | the pass `narrative/passes/2026-12-24-polish-01-words.md`: three Gatewatch tie-up hails, two contract briefs, the checkpoint's PIP line (re-rendered, 8.8 s, Whisper 4.2%), the Heart arcs' description, "command center" spelling, the chapter 8 shipyard and Meridian One texts | all candidate; no canon or ledger row moved |
 | Handoff capture | `tools/qa/m8-campaign-ch8-capture.ts` checks the 7.3 → 8.1 handoff in the rules and shoots it from saved states one step apart (debrief page, the HUD after it, PIP's note, Ool's call); `QA_OUT` sets the output folder | a live run through 7.3's standoff in the browser is minutes of scripted flight; the rules check proves the same transition. Evidence `docs/testing/evidence/m8-polish-01/` |
+## 2026-12-24 — M8-ENDGAME A1: liveries, decals, monuments, icons and party lights as built (agent's choices, owner may overrule)
+
+Ticket A1 of `docs/design/endgame-side-quests-2026-12.md` (§4.4, §4.5, §6.1, §10), branch `m8-endgame-art`. Art and render only; no `src/domain` change, the save schema stays 38. Everything is code- or recipe-built by `npm run art:compile`; no PixelLab or other generator. All of it is candidate.
+
+**Where the art lives**
+- Monuments are `station`-kind recipes in a new recipe folder `art/recipes/monuments/` (lit like stations, at most 48 px, ids `monument.<name>`, checked by the build). Decals are drawn by a script, `tools/art/decals.ts`, like the bespoke creatures, with a provenance file per decal. Decals, monuments and the four icons all go on atlas page 1, so page 0 (`sprites.png`, its light data and frames) does not move.
+- Each decal comes in three cuts, 9, 7 and 5 px (`decal.<goal>`, `.small`, `.tiny`). Slim and small hulls have no flat 9 px patch of plating clear of their kits, so the seat file stores the cut that fits. The planner's rules: the box and a 1 px ring round it are hull; no utility or mining anchor or slot point within 2 px; no lamp (emission anchor), gem (magic ramps) or glowing pixel (a glow ramp's top tone) under it; every module variant paints those pixels the same; inside the ship-life core where any box of that cut can be (else anywhere, with the decal moving with its part). Outline-coloured panel lines inside the box are allowed. Result: 28 hulls at 9 px, Burro, Lantern and Reliquary at 7, Needle, Pipit and Gnat at 5.
+
+**Liveries**
+- A livery is a ramp-to-ramp swap applied by the renderer to the flown ship's look (atlas frame, pose frame, composed ship-life pose or damage look), never a compiled sheet per livery (plan E12). Its light data moves with it (each pixel's slot code goes to the same tone of the new ramp), so the sector's star lights it in whole steps along its new ramp.
+- Kept by every livery: space-navy (outlines and dark panels), the glow ramps (glass, lamps, engines), coolant-teal, hazard-red and the magic ramps. A swap maps only between ramps of the same length. All 15 body ramps the 34 hulls use are named in each livery, so every livery changes every hull; commonly paired ramps go to different targets so two-tone hulls stay two-tone.
+- Founder: grey and pale bodies to vela-alloy, coloured trim to industrial-ochre (Dock Nine's pale hulls and gold). Ragline: bodies to ragline-rust, trim to dark helix-gunmetal. Registry: bodies to eidu-ribbon sea-green, trim to vela-alloy.
+- The standard livery with no decal is the look itself (no copy, no cost), so nothing changes for a player before E1a and B2 land. Dressed looks are cached (at most 96, least recently shown dropped) and removed on scene shutdown.
+
+**The seam to E1a and B2**
+- The renderer reads `state.livery`, `state.pilot.decal`, `state.flags` and `state.legacy.hulls` structurally (missing fields read as the standard livery, no decal and the flown and hangar hulls), and `content.cosmetics` when it exists (array or Map); until then its own tables (`LIVERIES`, `DECALS`, `MONUMENTS`) stand in. B2 copies those tables into `content/cosmetics.json`. Recorded in the plan's §9 "A1 as built".
+- `art/style/palette.json` and `art/recipes/decals/seats.json` are imported into `src/render` as JSON (like `src/content/bundled.ts` imports content), so the game and the art tools read the same palette and seats.
+- A QA preview, `?e2e=1&livery=<id>&decal=<id>`, shows a livery and a decal without a save, so the capture can show them before schema 39. It is ignored without `e2e=1` and never written to the state.
+
+**Monuments**
+- Slots 0 and 2 to 5 stand on a shallow arc below the home rock (44 px apart, clear of the rock and its sockets). The plan's Collector shows "your rarest owned hull at 1x", and the rarest is often a capital ship hundreds of pixels long, so slot 1 is a pad east of the rock, sized to the hull it carries, with the hull at 1x resting on the plinth's `stand` anchor. Rarest: largest class (C, H, M, S), then highest price, then id.
+
+**Party lights**
+- While `side.homecoming.party` is set and `side.homecoming.done` is not, every Dock Nine lamp, every other lamp of its guide chases and a garland of 25 along the bays' lip burn in six palette colours (hazard red, ochre, teal, violet, green, brass) with phase-offset chase patterns; Reduce motion holds them lit. The port's own lamps are unchanged.
+
+**Review**
+- `npm run art:review` also writes `art/review/endgame-candidates.png`: the four liveries on three hulls of each class and on the Kestrel's ship-life parts, at 1x, 2x and 4x; every decal cut; every hull with a decal on its seat; the monuments and the Collector carrying a hull; the icons beside the icons they were drawn from.

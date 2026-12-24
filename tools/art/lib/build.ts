@@ -10,6 +10,7 @@ import { generateLanesTile, generateOrbitalWorks } from './orbital-works.ts';
 import { generateSanctumGlimpse } from './sanctum-glimpse.ts';
 import { drawNinthInterior } from './scene-ninth.ts';
 import { archivistImages } from './machine-portrait.ts';
+import { decalOfCut, drawDecals } from '../decals.ts';
 import { generateOpalTile, generateShardTile } from './comet-sky.ts';
 import { generateMonolithHorizon, generateReefHorizon, generateRibbonTile, generateSporeTile } from './nacre-sky.ts';
 import { skyWindow, type SkyBodySpec } from '../../../src/render/sky-body.ts';
@@ -258,7 +259,8 @@ export function buildArt(): ArtBuild {
   const palette = Palette.load(join(ART_ROOT, 'style/palette.json'));
 
   const recipes = new Map<string, SpriteRecipe>();
-  for (const dir of ['hulls', 'kits', 'fx', 'stations', 'buildings', 'drones', 'creatures', 'icons']) {
+  // `monuments` (M8-ENDGAME A1): the home monuments are station-kind recipes (lit like a station) on atlas page 1.
+  for (const dir of ['hulls', 'kits', 'fx', 'stations', 'buildings', 'drones', 'creatures', 'icons', 'monuments']) {
     for (const file of listJson(join(ART_ROOT, 'recipes', dir))) {
       const parsed = spriteRecipeSchema.safeParse(readJson(file));
       if (!parsed.success) {
@@ -267,9 +269,11 @@ export function buildArt(): ArtBuild {
       }
       const recipe = parsed.data;
       if (recipes.has(recipe.id)) errors.push(`duplicate recipe id ${recipe.id}`);
-      const expectedKind = dir === 'hulls' ? 'hull' : dir === 'kits' ? 'kit' : dir === 'stations' ? 'station' : dir === 'buildings' ? 'building' : dir === 'drones' ? 'drone' : dir === 'creatures' ? 'creature' : dir === 'icons' ? 'icon' : 'fx';
+      const expectedKind = dir === 'hulls' ? 'hull' : dir === 'kits' ? 'kit' : dir === 'stations' || dir === 'monuments' ? 'station' : dir === 'buildings' ? 'building' : dir === 'drones' ? 'drone' : dir === 'creatures' ? 'creature' : dir === 'icons' ? 'icon' : 'fx';
       if (recipe.kind !== expectedKind) errors.push(`${recipe.id}: kind ${recipe.kind} does not belong in recipes/${dir}`);
       errors.push(...validateRecipe(recipe, palette));
+      if (dir === 'monuments' && !/^monument\.[a-z0-9-]+$/.test(recipe.id)) errors.push(`${recipe.id}: a recipe in recipes/monuments is monument.<name>`);
+      if (dir === 'monuments' && (recipe.size[0] > MONUMENT_MAX || recipe.size[1] > MONUMENT_MAX)) errors.push(`${recipe.id}: a monument is at most ${MONUMENT_MAX} px`);
       recipes.set(recipe.id, recipe);
     }
   }
@@ -322,6 +326,7 @@ export function buildArt(): ArtBuild {
     if (spec.atlasPage !== undefined) rockPages.set(spec.id, spec.atlasPage);
     add({ id: spec.id, raster: generateAsteroid(spec, palette), pivot: [spec.size / 2, spec.size / 2], anchors: [] }, asteroidFile.approval);
   }
+  const decalIds = addScriptDecals(palette, errors, sprites);
   const pixellabSprites = addBespokeCreatures(errors, sprites);
   const clips = addCreatureClips(errors, sprites);
   for (const frames of clips.values()) for (const ids of Object.values(frames)) for (const id of ids) pixellabSprites.add(id);
@@ -336,7 +341,7 @@ export function buildArt(): ArtBuild {
   // Atlas pages (M7-STATION-05): the first page was nearly full (2025 of 2048 rows), so a recipe may put its sprite on a
   // later page (`atlasPage`). Page 0 is every sprite without one, packed exactly as before, so `sprites.png`, its light
   // data and its frames do not move; page n is `sprites-n.png` with its own light data and frame data laid out alike.
-  const pageOf = (id: string): number => recipes.get(id)?.atlasPage ?? rockPages.get(id) ?? 0;
+  const pageOf = (id: string): number => recipes.get(id)?.atlasPage ?? rockPages.get(id) ?? (decalIds.has(id) ? SCRIPT_DECALS.page : 0);
   const grouped = groupAtlasPages([...sprites.values()], (s) => pageOf(s.id));
   errors.push(...grouped.errors);
   const pageIds = grouped.pages.map((list) => list.map((s) => s.id));
@@ -779,6 +784,35 @@ function compilePaintedMotion(palette: Palette, errors: string[], images: Map<st
       scenes[id] = { file, width: raster.width, height: raster.height, source: base.source, approval: base.approval, hash: hashes[id]! };
     }
   }
+}
+
+/** The largest a home monument may be (M8-ENDGAME A1, docs/design/endgame-side-quests-2026-12.md §6.1: at most 48 px). */
+const MONUMENT_MAX = 48;
+
+/**
+ * Decals drawn by a tracked deterministic script (M8-ENDGAME A1, tools/art/decals.ts; the machine portrait's pattern):
+ * atlas sprites on page 1 (page 0 does not move), at most 9 x 9 (each in 9, 7 and 5 px cuts), palette colours and hard alpha (the atlas gates check
+ * both), a transparent background, and a provenance record per decal whose tool is the script.
+ */
+export const SCRIPT_DECALS = { tool: 'tools/art/decals.ts', page: 1, max: 9 } as const;
+
+function addScriptDecals(palette: Palette, errors: string[], sprites: Map<string, CompiledSprite & { approval: 'candidate' | 'approved' }>): Set<string> {
+  const ids = new Set<string>();
+  for (const [id, raster] of drawDecals(palette)) {
+    if (!/^decal\.[a-z0-9-]+(\.(small|tiny))?$/.test(id)) errors.push(`${id}: not a decal.<name>[.small|.tiny] id`);
+    if (raster.width > SCRIPT_DECALS.max || raster.height > SCRIPT_DECALS.max) errors.push(`${id}: ${raster.width}x${raster.height}, a decal is at most ${SCRIPT_DECALS.max} x ${SCRIPT_DECALS.max}`);
+    let clear = 0;
+    for (let i = 3; i < raster.data.length; i += 4) if (raster.data[i] === 0) clear++;
+    if (clear === 0) errors.push(`${id}: no transparent background`);
+    // A decal's 7 and 5 px cuts share its record (art/provenance/decal.<name>.md).
+    const provenance = bespokeProvenance(decalOfCut(id));
+    if (!provenance) errors.push(`${id}: no provenance record art/provenance/${decalOfCut(id)}.md with "- Tool:" and "- Approval:" lines`);
+    else if (!provenance.tool.includes(SCRIPT_DECALS.tool)) errors.push(`${id}: provenance tool should name ${SCRIPT_DECALS.tool} (says ${provenance.tool})`);
+    if (sprites.has(id)) errors.push(`duplicate sprite id ${id}`);
+    sprites.set(id, { id, raster, pivot: [Math.floor(raster.width / 2), Math.floor(raster.height / 2)], anchors: [], approval: provenance?.approval ?? 'candidate' });
+    ids.add(id);
+  }
+  return ids;
 }
 
 /** Bespoke creature sprites (M5-ART-03): `creature.<name>` or `creature.<name>.<state>`, 32-192 px (masterplan §07.2), at most 32 colours. */

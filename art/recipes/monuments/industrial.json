@@ -1,0 +1,149 @@
+{
+  "id": "monument.industrial",
+  "assetVersion": 1,
+  "kind": "station",
+  "approval": "candidate",
+  "description": "Industrial mastery monument: a small crucible tower, a steel stack banded in ochre under a crucible whose pour glows, a drip falling from its spout, on a steel plinth (M8-ENDGAME A1); candidate, code-drafted indexed template.",
+  "forward": "north",
+  "manufacturer": "union-works",
+  "atlasPage": 1,
+  "size": [
+    26,
+    42
+  ],
+  "pivot": [
+    13,
+    40
+  ],
+  "mirror": false,
+  "outline": {
+    "ramp": "space-navy",
+    "tone": 0
+  },
+  "legend": {
+    "A": {
+      "ramp": "industrial-ochre",
+      "tone": 1,
+      "shade": "flat"
+    },
+    "B": {
+      "ramp": "industrial-ochre",
+      "tone": 4,
+      "shade": "flat"
+    },
+    "C": {
+      "ramp": "exhaust",
+      "tone": 3,
+      "shade": "flat"
+    },
+    "D": {
+      "ramp": "exhaust",
+      "tone": 2,
+      "shade": "flat"
+    },
+    "E": {
+      "ramp": "exhaust",
+      "tone": 1,
+      "shade": "flat"
+    },
+    "F": {
+      "ramp": "industrial-ochre",
+      "tone": 3,
+      "shade": "flat"
+    },
+    "G": {
+      "ramp": "industrial-ochre",
+      "tone": 2,
+      "shade": "flat"
+    },
+    "H": {
+      "ramp": "steel",
+      "tone": 4,
+      "shade": "flat"
+    },
+    "I": {
+      "ramp": "steel",
+      "tone": 1,
+      "shade": "flat"
+    },
+    "J": {
+      "ramp": "steel",
+      "tone": 3,
+      "shade": "flat"
+    },
+    "K": {
+      "ramp": "steel",
+      "tone": 2,
+      "shade": "flat"
+    },
+    "L": {
+      "ramp": "space-navy",
+      "tone": 2,
+      "shade": "flat"
+    }
+  },
+  "rows": [
+    "..........................",
+    "..........................",
+    "..........................",
+    "..........................",
+    ".........AAAAAAA..........",
+    "......BAACCCDDDEEAA.......",
+    ".....FACCCCCDDDEEEEA......",
+    "......AACCCCDDDEEEAA......",
+    "....GGBFAAAAAAAAAAAA......",
+    "....D.BFFFFGGGGGGAAA......",
+    "......BFFFFGGGGGGAAA......",
+    "....E..BFFFGGGGGAAA.......",
+    "........BFFFGGGGAA........",
+    "........HBFFGGGAAI........",
+    "........HJJJKKKKII........",
+    "........HJJJKKKKIIKI......",
+    "........HJJJKKKKIIKI......",
+    "........BFFFGGGGAAKI......",
+    "........BFFFGGGGAAII......",
+    "........HJJJKKKKIIKI......",
+    "........HJJJKKKKIIKI......",
+    "........HJJJLDKKIIKI......",
+    "........HJJJLEKKIIKI......",
+    "........HJJJLKKKIIKI......",
+    "........HJJJLKKKIIKI......",
+    "........HJJJKKKKIIKI......",
+    "........HJJJKKKKIIKI......",
+    "........BFFFGGGGAAKI......",
+    "........BFFFGGGGAAII......",
+    "........HJJJKKKKIIKI......",
+    "........HJJJKKKKIIKI......",
+    "........HJJJKKKKIIKI......",
+    "........HJJJKKKKIIKI......",
+    "...HHHHHHJJJKKKKIIKIHHK...",
+    "...HJJJJJJJJJJJJJJJJJJK...",
+    "...HJJJJJJJJJJJJJJJJJJK...",
+    "...JKKKKKFFFFFFFFKKKKKI...",
+    "...JKKKKKGGGGGGGGKKKKKI...",
+    "...JKKKKKKKKKKKKKKKKKKI...",
+    "...IIIIIIIIIIIIIIIIIIII...",
+    "..........................",
+    ".........................."
+  ],
+  "anchors": [],
+  "magitech": {
+    "magic": "violet",
+    "glint": true,
+    "clasp": "steel",
+    "note": "A pair of small humstones set in the plinth either side of its plate (R5 World: ours, so they glint).",
+    "features": [
+      {
+        "kind": "gem",
+        "at": [
+          5,
+          35
+        ],
+        "size": 3,
+        "cut": "diamond",
+        "clasp": "none",
+        "mirror": true
+      }
+    ]
+  }
+}

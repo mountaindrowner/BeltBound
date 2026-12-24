@@ -1,0 +1,209 @@
+{
+  "note": "Decal seats (M8-ENDGAME A1), written by `node tools/art/decal-seats.ts` from the compiled hull sprites; never hand-edited. Per hull: the decal cut that fits (size 9, 7 or 5 px) and its box's top-left pixel edge relative to the hull sprite's pivot (x right, y toward the stern), on its base sprite. Painted by src/render/decals.ts.",
+  "seats": {
+    "hull.union.kestrel": {
+      "sprite": "ship.kestrel.base",
+      "size": 9,
+      "x": 6,
+      "y": -2
+    },
+    "hull.vela.needle": {
+      "sprite": "hull.vela.needle",
+      "size": 5,
+      "x": -2,
+      "y": 13
+    },
+    "hull.ragline.jackal": {
+      "sprite": "hull.ragline.jackal",
+      "size": 9,
+      "x": -8,
+      "y": -17
+    },
+    "hull.vela.pipit": {
+      "sprite": "hull.vela.pipit",
+      "size": 5,
+      "x": 6,
+      "y": 5
+    },
+    "hull.union.burro": {
+      "sprite": "hull.union.burro",
+      "size": 7,
+      "x": -4,
+      "y": -6
+    },
+    "hull.union.mole": {
+      "sprite": "hull.union.mole",
+      "size": 9,
+      "x": 2,
+      "y": -17
+    },
+    "hull.vela.lantern": {
+      "sprite": "hull.vela.lantern",
+      "size": 7,
+      "x": -4,
+      "y": 10
+    },
+    "hull.union.mule": {
+      "sprite": "hull.union.mule",
+      "size": 9,
+      "x": -5,
+      "y": 18
+    },
+    "hull.ragline.sifter": {
+      "sprite": "hull.ragline.sifter",
+      "size": 9,
+      "x": -11,
+      "y": -20
+    },
+    "hull.union.dredger": {
+      "sprite": "hull.union.dredger",
+      "size": 9,
+      "x": -12,
+      "y": 31
+    },
+    "hull.klykk.atlas": {
+      "sprite": "hull.klykk.atlas",
+      "size": 9,
+      "x": -13,
+      "y": -6
+    },
+    "hull.tessel.osprey": {
+      "sprite": "hull.tessel.osprey",
+      "size": 9,
+      "x": -3,
+      "y": -11
+    },
+    "hull.union.hammerhead": {
+      "sprite": "hull.union.hammerhead",
+      "size": 9,
+      "x": -5,
+      "y": 33
+    },
+    "hull.glubbi.hearth": {
+      "sprite": "hull.glubbi.hearth",
+      "size": 9,
+      "x": -5,
+      "y": 41
+    },
+    "hull.union.titan": {
+      "sprite": "hull.union.titan",
+      "size": 9,
+      "x": -5,
+      "y": -11
+    },
+    "hull.ragline.shade": {
+      "sprite": "hull.ragline.shade",
+      "size": 9,
+      "x": -5,
+      "y": -14
+    },
+    "hull.helix.wasp": {
+      "sprite": "hull.helix.wasp",
+      "size": 9,
+      "x": -5,
+      "y": 4
+    },
+    "hull.helix.tern": {
+      "sprite": "hull.helix.tern",
+      "size": 9,
+      "x": -6,
+      "y": 14
+    },
+    "hull.klykk.vow": {
+      "sprite": "hull.klykk.vow",
+      "size": 9,
+      "x": -12,
+      "y": 3
+    },
+    "hull.helix.specter": {
+      "sprite": "hull.helix.specter",
+      "size": 9,
+      "x": -12,
+      "y": -8
+    },
+    "hull.pelagi.manta": {
+      "sprite": "hull.pelagi.manta",
+      "size": 9,
+      "x": -5,
+      "y": -21
+    },
+    "hull.helix.bastion": {
+      "sprite": "hull.helix.bastion",
+      "size": 9,
+      "x": -21,
+      "y": 26
+    },
+    "hull.vela.nomad": {
+      "sprite": "hull.vela.nomad",
+      "size": 9,
+      "x": -7,
+      "y": -19
+    },
+    "hull.ragline.chimera": {
+      "sprite": "hull.ragline.chimera",
+      "size": 9,
+      "x": -8,
+      "y": 2
+    },
+    "hull.meridian.reliquary": {
+      "sprite": "hull.meridian.reliquary",
+      "size": 7,
+      "x": -4,
+      "y": -50
+    },
+    "hull.helix.leviathan": {
+      "sprite": "hull.helix.leviathan",
+      "size": 9,
+      "x": -20,
+      "y": 9
+    },
+    "hull.union.forge-ark": {
+      "sprite": "hull.union.forge-ark",
+      "size": 9,
+      "x": -5,
+      "y": 9
+    },
+    "hull.tessel.mothership": {
+      "sprite": "hull.tessel.mothership",
+      "size": 9,
+      "x": -23,
+      "y": 64
+    },
+    "hull.helix.dominion": {
+      "sprite": "hull.helix.dominion",
+      "size": 9,
+      "x": -5,
+      "y": -14
+    },
+    "hull.union.worldbreaker": {
+      "sprite": "hull.union.worldbreaker",
+      "size": 9,
+      "x": -5,
+      "y": 96
+    },
+    "hull.meridian.meridian-one": {
+      "sprite": "hull.meridian.meridian-one",
+      "size": 9,
+      "x": -5,
+      "y": 108
+    },
+    "hull.ragline.gnat": {
+      "sprite": "hull.ragline.gnat",
+      "size": 5,
+      "x": 1,
+      "y": -10
+    },
+    "hull.morrow.murmur": {
+      "sprite": "hull.morrow.murmur",
+      "size": 9,
+      "x": -7,
+      "y": 2
+    },
+    "hull.quor.bell": {
+      "sprite": "hull.quor.bell",
+      "size": 9,
+      "x": -12,
+      "y": -9
+    }
+  }
+}
