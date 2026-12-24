@@ -940,6 +940,24 @@ counts as the expedition's haul, so the third pod stops the clock; the Nursery's
 `StageReset` has a toast, "A kill in the <sector>: count restarts"; the Collector's eye has `scanRange` 1200 and the
 passive scanner charts ruins out to a fitted scan range over 600. No specialists, cosmetics, ambience or enemies.
 
+**As built (B1, 2026-12-24; details in DECISIONS "M8-ENDGAME B1"):** §2.1 to §2.4 are wired with W1's words and ids,
+every route by commands (`tests/integration/side-quests-late.test.ts`), Ghost in the Gate and Homecoming in
+`whole-story.test.ts`. Where it differs from the tables above: a new encounter outcome `taken` (captured or
+surrendered) is Broken Oath's capture route, so a wreck does not finish it and the ledger stays open; that route gives
+back +10 Red Wake standing, which offsets what boarding (-10) or terms (-4) cost, so taking a disowned crew's Shade costs
+nothing; a defeat at the escort and the prize go to the Den (the sector's home port), not the Charter Ring. A vault can
+wake its sentries only on a surge (`wake: 'surge'`, new): the ring's last handshake, so Ghost in the Gate has no fight
+when the consoles are woken in order. Fleet of One: the parts are taken by the patch stage (a carry stage must not lose
+its cargo inside its own choice); the tow choices set `side.fleet-of-one.under-tow`, which hides the range hulk (not
+`towed`, so no second Titan sits beside the moving one); the writ is not repeatable (it pays), the escort and Kade's
+word are, and a lost tow forms again by itself; the Iron Vigil is handed over by Vess's `towed` node (a `giveHull`
+choice, berth needed, with a "Not yet, Vess." exit) behind a new restore-stage objective `handover`; the tow path runs
+(-1700,-700) (-2720,-920) (-3680,-1400) (-4920,-2440) (-5760,-2760) (-6000,-2880) clear of the rocks. Specialist
+`specialist.vigil-yard-crew`, liveries `livery.ragline` and `livery.founder`, title `title.founder` and
+`monument.founder-trophy` (the mastery monuments wait for B2 and the mastery goals) are in clearly marked B1 blocks of
+`content/specialists.json` and `content/cosmetics.json`; B2 may move them. Kade's giver flies a Jackal
+(`hull.ragline.jackal`), and Brrk stands twice at the party (his own contact has no `leavesWith`).
+
 ---
 
 ## 10. Tickets

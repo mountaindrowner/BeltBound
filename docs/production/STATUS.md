@@ -2,6 +2,43 @@
 
 **Phase:** M4 well under way: chapters 1–5 of the campaign and six systems (Anchor, Cinder, the Drift, Kepler, Pale, Nacre) are built, with chapter 6's mechanics (fauna, the Glassmother, the Silent Vault) ready for its missions, with several claims, chapter 4's set pieces and combat depth (damage types, shields, armour, heat, subsystems, missiles, a 42-module catalogue) (M4-01, M4-02, M4-06…M4-09, M4-13); chapters 1–3 are played by touch in the e2e (M4-05, M4-10). M5 presentation done (title and story intro, PixelLab portraits for every speaker and the title key art, PixelLab music and sound effects with the synthesis as fallback, PIP's coached tutorial, living planets). M3 complete in engineering; quality passes under way (sound, game feel and a balance harness done; balance tuning awaits an owner decision). Every M3 engineering item on the masterplan list is built (two systems, salvage, boarding and capture, contracts, faction standing, active scanning, fleet orders, the language prototype). The M3 gate (masterplan: capture and recover, multiple career paths, saves at boundaries, two systems tested) needs human play, which has not happened. **All M2 engineering tickets are done**; the M2 gate (a 1–2 hour slice played by real people on real devices) is **not passed** because **no human has played any build**. The M0/M1 gates that need people and devices also remain open.
 
+## 2026-12-24 — M8-ENDGAME B1 (M8-SIDE-LATE): the four late side jobs playable on every route, voiced (candidate)
+
+Ticket B1 of `docs/design/endgame-side-quests-2026-12.md` (§2, §6, §8.2). Branch `m8-side-late` from the session
+branch, with C1 and C2 merged in (dd680ad); not merged into the session branch, not pushed. Words verbatim from W1
+(`narrative/passes/2026-12-24-endgame-late-words.md`), its plan changes adopted.
+
+- **What exists now:** Broken Oath (7.4, Dory Kask at the Siege Line: Kade's ledger, 60 coolant sold at the Charter
+  Ring and no shot fired, or the track to the Fair Share's anchorage and the Shade captured or taken on terms; a wreck
+  does not settle it), Fleet of One (7.5, Vess Nine at the range: patch the Iron Vigil, then tow it with cover through
+  two ambushes, pay the Den's 8,000 Cr salvage writ for a quiet tow, or call in Kade's debt after Broken Oath; restore
+  it at any shipyard; the Vigil yard crew joins), Ghost in the Gate (8.4, Rill's ghost watch after the ring lights:
+  the three mast consoles in handshake order with no sentry woken, three pieces read for Archivist-7, the ghost log
+  heard; it says only that the keeper held the gate open past safety for one late ship that never arrived) and
+  Homecoming (8.5, Mara after the finale: Hollow-17, one showcase by works, fleet, trade or home, the party at Dock
+  Nine with seven guests, the toast; the exhibition opens on completion; 10,000 Cr, the founder's livery, title and
+  trophy). New engine pieces: the encounter outcome `taken` and a vault that wakes on a surge. Twenty dialogues and
+  four new pages of Mara's offer, 112 voice clips (local Kokoro, cast voices, longest 18.7 s; Whisper base.en word
+  error, numbers matched, median 5.5%, mean 6.7%, none over 30% after re-seeding seven), 17 ambience lines. Choices
+  and deviations in DECISIONS 2026-12-24 (M8-ENDGAME B1).
+- **Verified:** `tests/integration/side-quests-late.test.ts` (12 tests) plays every route by commands from the v38
+  save, including the no-combat ones, the defeat at the escort (the encounter stays armed, the save round-trips) and
+  a lost tow forming again, checks the endings change only lines and checks every B1 sector's rocks against the
+  content without B1's places; `tests/unit/side-late-engine.test.ts` (5) the new outcome and wake, with the loader's
+  refusals. `whole-story.test.ts` plays Ghost in the Gate between 8.1 and 8.2 and Homecoming after the finale on the
+  licence route. The spoiler gate reads a contact that appears with a mission's start flag at that mission's point,
+  and failed on a planted Earth line in Rill's offer before the plant was removed. The v39 migration test sees the
+  Homecoming lead on load. Full suite (`vitest run --maxWorkers=2`, 220 files): 2,786 of 2,787 passed; the one failure, the shipped cosmetics unlock check, caught the five mastery monuments B1 had copied in (nothing unlocks them yet); they were taken out and that file, `endgame-art` and the other cosmetics tests then passed (71 tests). Typecheck, lint, `validate:content`, both voice line checks and `npm run build` pass. Focused captures `docs/testing/evidence/m8-side-late/{phone-844x390,pc-1280x720}/`
+  (`node tools/qa/m8-side-late-capture.ts`, 12 shots a view), each looked at: Dory's desk, Kade's ledger with the
+  coolant, the Fair Share targeted at its anchorage, Vess's three ways with Kade's word locked, the Iron Vigil under
+  tow beside the ship, Rill's watch, the East mast console with POWER, Archivist-7's three pieces, Mara's offer, Dock
+  Nine with the party on, the toast and Dock Nine's board after DRINK.
+- **Not verified:** nobody has played these jobs in the browser by hand or listened to the clips; the guests at the
+  party are checked in the domain, and in the capture they read as ships round the port, not as people; no chapter 7
+  save exists, so Broken Oath and Fleet of One leads are checked on the v38 save and in the whole story; the
+  specialist, liveries, title and trophy sit in B1 blocks until B2; the five mastery monuments are not shipped
+  (no mastery goals yet), so the founder's trophy stands alone at the first claim.
+
 ## 2026-12-24 — Lead: wave A2 merged (E1b, U1, U2 after A1); Play v85 and itch 0.27.0-play85 (candidate)
 
 A1 (art), E1b (electives runtime), U1 (Journal, Charter, exhibition) and U2 (elective board, run box, hangar

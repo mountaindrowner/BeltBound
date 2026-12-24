@@ -81,6 +81,21 @@ describe('save schema 39: the endgame record', () => {
     expect(load(again)).toEqual(s);
   });
 
+  it('the late side jobs\' Leads appear on the migrated save\'s first tick: Homecoming at Dock Nine and the other three (E1a deferral, M8-ENDGAME B1)', () => {
+    let s = load(fixture());
+    for (const m of ['mission.ch7.broken-oath', 'mission.ch7.fleet-of-one', 'mission.ch8.ghost-in-the-gate', 'mission.ch8.homecoming']) expect(s.missions.active[m], m).toBeUndefined();
+    s = stepWorld(content, s, HOLD).state;
+    for (const m of ['mission.ch7.broken-oath', 'mission.ch7.fleet-of-one', 'mission.ch8.ghost-in-the-gate', 'mission.ch8.homecoming']) {
+      const def = content.missions.get(m)!;
+      expect(def.stages[s.missions.active[m]!.stage]!.lead, m).toBe(true);
+    }
+    expect(s.flags['side.homecoming.lead']).toBe(true);
+    // Mara stands at Dock Nine with the offer, where the save is docked; nobody has pinned it.
+    expect(s.missions.pinned).not.toBe('mission.ch8.homecoming');
+    assertInvariants(content, s);
+    expect(load(encodeSave(s, 2, 0, content))).toEqual(s);
+  });
+
   it('a v38 save that already holds a schema 39 field is refused (strict shapes), and a v39 save missing one is refused', () => {
     const v39 = encodeSave(load(fixture()), 1, 0, content);
     expect(decodeSave(edited(v39, () => {}, 38), content)).toMatchObject({ ok: false, code: 'corrupt' });

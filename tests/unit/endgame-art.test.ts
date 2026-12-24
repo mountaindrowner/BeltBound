@@ -99,7 +99,8 @@ describe('liveries', () => {
     const state = createNewGame(content);
     expect(cosmeticsLook(content, state)).toEqual({ livery: STANDARD_LIVERY, swaps: {}, decal: null, decalSprite: null });
     const worn = cosmeticsLook(content, { ...state, livery: 'livery.ragline', pilot: { ...state.pilot, decal: 'decal.fleet' } } as GameState);
-    expect(worn.swaps).toBe(LIVERY_SWAPS['livery.ragline']);
+    // Shipped content's Ragline black (M8-ENDGAME B1) carries A1's swaps exactly.
+    expect(worn.swaps).toEqual(LIVERY_SWAPS['livery.ragline']);
     expect(worn.decalSprite).toBe('decal.fleet');
   });
 });
@@ -189,8 +190,13 @@ describe('monuments and icons', () => {
     expect(monumentsShown(content, home)).toEqual([]);
     const all = { ...home, flags: { ...home.flags, ...Object.fromEntries(MONUMENTS.map((m) => [m.unlockedBy, true])) }, hangar: [{ hullId: 'hull.union.worldbreaker' }] } as unknown as GameState;
     expect(rarestHull(content, all)).toBe('hull.union.worldbreaker');
-    const shown = monumentsShown(content, all, registry());
+    // The six as A1 lays them out, with the content's monuments list empty so the art's own table stands in (shipped
+    // content holds only B1's founder's trophy until B2 brings the mastery goals and their monuments).
+    const artOnly = { ...content, cosmetics: { ...content.cosmetics, monuments: new Map() } } as typeof content;
+    const shown = monumentsShown(artOnly, all, registry());
     expect(shown.map((m) => m.id)).toEqual(MONUMENTS.map((m) => m.id));
+    const trophy = monumentsShown(content, all, registry());
+    expect(trophy.map((m) => [m.id, m.x, m.y])).toEqual(shown.filter((m) => m.id === 'monument.founder-trophy').map((m) => [m.id, m.x, m.y]));
     const site = content.sectors.get('sector.anchor.dock-nine')!.claimSites.find((s) => s.id === 'site.anchor.first-claim')!;
     // Boxes of every monument (and the Collector's hull) clear of the rock's collision circle and of each other.
     const boxes = shown.flatMap((m) => {

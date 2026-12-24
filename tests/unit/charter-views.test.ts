@@ -44,7 +44,8 @@ describe('with the shipped (empty) endgame content', () => {
     // Shipped content now has side quests' specialists (M8-ENDGAME C1) but the finale save has earned none of them.
     expect(specialistsView(shipped, s)).toEqual({ heading: 'Specialists', active: [], toEarn: shipped.specialists.size });
     const looks = cosmeticsView(shipped, s);
-    expect([looks.title.empty, looks.decal.empty, looks.title.label, looks.decal.label, looks.titleName]).toEqual([true, true, 'Title: None', 'Decal: None', null]);
+    // Shipped content has Homecoming's title (M8-ENDGAME B1) but no decal yet; the save wears neither.
+    expect([looks.title.empty, looks.decal.empty, looks.title.label, looks.decal.label, looks.titleName]).toEqual([false, true, 'Title: None', 'Decal: None', null]);
     const leads = leadsView(shipped, s, false);
     // Shipped content offers leads now (the earlier side quests, M8-ENDGAME C1 and C2); none started on the save as decoded.
     expect([leads.offered, leads.total, leads.showAll]).toEqual([true, 0, null]);
@@ -191,12 +192,14 @@ describe('Homecoming and the exhibition', () => {
     expect(exhibitionOpensOn([])).toBe(false);
   });
 
-  it('completing the stand-in Homecoming by docking says MissionCompleted once; Story offers it from then on', () => {
+  it('completing Homecoming (the shipped mission, M8-ENDGAME B1: the toast drunk) says MissionCompleted once; Story offers it from then on', () => {
     let s = testFinale();
     expect(homecomingReplayAvailable(s)).toBe(false);
-    s = { ...s, missions: { ...s.missions, active: { ...s.missions.active, 'mission.ch8.homecoming': { ...s.missions.active['mission.ch8.homecoming']!, stage: 1 } } } };
-    const events: GameEvent[] = [{ type: 'Docked', station: 'station.anchor.dock-nine' } as GameEvent];
+    const toast = test.missions.get('mission.ch8.homecoming')!.stages.findIndex((st) => st.id === 'toast');
+    s = { ...s, flags: { ...s.flags, 'side.homecoming.toast': true }, missions: { ...s.missions, active: { ...s.missions.active, 'mission.ch8.homecoming': { ...s.missions.active['mission.ch8.homecoming']!, stage: toast } } } };
+    const events: GameEvent[] = [];
     const after = stepMissions(test, s, events);
+    expect(events.filter((e) => e.type === 'MissionCompleted')).toEqual([{ type: 'MissionCompleted', mission: 'mission.ch8.homecoming' }]);
     expect(exhibitionOpensOn(events)).toBe(true);
     expect(homecomingReplayAvailable(after)).toBe(true);
   });

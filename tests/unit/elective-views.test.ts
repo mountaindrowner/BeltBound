@@ -60,11 +60,14 @@ function deepFreeze<T>(o: T): T {
 }
 
 describe('empty content (as shipped until B2)', () => {
-  it('shows no board, no livery picker, no module plans; the history waits for its flag', () => {
+  it('shows no board, no module plans, only locked liveries; the history waits for its flag', () => {
     const s = finale(shipped);
     expect(electiveBoard(shipped, s)).toBeNull();
     expect(electiveHud(shipped, s)).toBeNull();
-    expect(liveryPicker(shipped, s, s.activeShipId)).toBeNull();
+    // Shipped content has side quests' liveries now (M8-ENDGAME C1 and B1): the picker lists them, every one locked.
+    const picker = liveryPicker(shipped, s, s.activeShipId)!;
+    expect(picker.options.map((o) => o.id)).toEqual(['livery.standard', ...[...shipped.cosmetics.liveries.keys()].filter((id) => id !== 'livery.standard')]);
+    expect(picker.options.filter((o) => !o.on).every((o) => o.blocked !== null)).toBe(true);
     const yard = atYard(shipped, s);
     expect(modulePlans(shipped, yard, yard.colonies[0]!, yardOf(yard))).toEqual([]);
     expect(priceHistory(shipped, s)).toBeNull();
@@ -226,10 +229,11 @@ describe('the Hangar livery picker', () => {
     const v = liveryPicker(content, s, s.activeShipId)!;
     expect(v.heading).toBe('Livery: Yard colours');
     expect(v.options.map((o) => [o.id, o.name, o.on, o.blocked])).toEqual([
+      // In content order: C1's registry, then B1's Ragline black and Founder's colours (M8-ENDGAME B1).
       ['livery.standard', 'Yard colours', true, null],
-      ['livery.founder', "Founder's colours", false, "That livery isn't unlocked yet."],
-      ['livery.ragline', 'Ragline black', false, "That livery isn't unlocked yet."],
       ['livery.registry', "First owner's colours", false, "That livery isn't unlocked yet."],
+      ['livery.ragline', 'Ragline black', false, "That livery isn't unlocked yet."],
+      ['livery.founder', "Founder's colours", false, "That livery isn't unlocked yet."],
     ]);
     expect(v.note).toBeNull();
     // The picker's answer is the command's: refused while locked, done once unlocked.

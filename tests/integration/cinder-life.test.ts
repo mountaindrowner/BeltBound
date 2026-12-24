@@ -93,8 +93,9 @@ describe('Cinder ambience', () => {
     for (const id of shown) expect(id.startsWith('ambience.cinder.radio.'), id).toBe(true);
     expect(new Set(at(DOCK_NINE).map((e) => e.id.split('.')[1]))).toEqual(new Set(['dock-nine']));
     // 15, and since M8-SIDE-EARLY-1 Last Shift's notice (gated on that side quest, not the radio).
-    expect(at(DOCK_NINE).length).toBe(15 + 1);
-    expect(at(DOCK_NINE_SECTOR).length).toBe(5);
+    // M8-ENDGAME B1: Homecoming's two notices (the party, the founders' board) and its nine party radio lines, gated on its flags.
+    expect(at(DOCK_NINE).length).toBe(15 + 1 + 2);
+    expect(at(DOCK_NINE_SECTOR).length).toBe(5 + 9);
     expect(content.ambience.sounds.get(DOCK_NINE_SECTOR)).toEqual({ sector: DOCK_NINE_SECTOR, cues: ['ambient.latch', 'ambient.cargo-motor', 'ambient.vent-sigh'], gapSeconds: [14, 40], level: 0.55 });
   });
 });

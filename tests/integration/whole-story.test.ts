@@ -1,15 +1,17 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { finaleOpensOn, finaleReplayAvailable, finaleView, retrospectiveLines } from '../../src/application/finale.ts';
+import { exhibitionOpensOn } from '../../src/application/charter-views.ts';
 import { encodeSave, SAVE_SCHEMA_VERSION } from '../../src/application/save-codec.ts';
 import { bundledContent } from '../../src/content/bundled.ts';
 import { bundledFinale } from '../../src/content/finale.ts';
 import { endingOf } from '../../src/domain/endings.ts';
+import { onLead } from '../../src/domain/missions.ts';
 import type { GameEvent, GameState } from '../../src/domain/state.ts';
 import { assertInvariants, must, steps } from './helpers.ts';
 import {
   act, at, buy, chosen, commission, CORE, debriefed, dock, DOCK_NINE, evacuated, expectCiviliansSafe, expectRelayRead, FUEL, go, HOLD, landmark, load, mustered,
-  PLATES, PLEDGE, powered, PROMISE, readComms, RING, run, scanLandmark, sell, SIEGE, SIEGE_M, soothe, stabilised, stageOf, started, talk, through, toward, V37, VOTE, voteHeard,
+  PLATES, PLEDGE, powered, PROMISE, readComms, RING, run, say, scanLandmark, sell, SIEGE, SIEGE_M, soothe, stabilised, stageOf, started, stocked, talk, through, toward, V37, VOTE, voteHeard,
 } from './campaign-helpers.ts';
 
 /**
@@ -21,7 +23,8 @@ import {
  * (chapter 7 without a shot); the save's own Jackal through chapter 8, its spare ion cannon put on the main mount at
  * the Ring (nothing bought); Auntie Ool's relay rented; the Guardian calmed; the
  * Heart stabilised; the council heard at Zekk's chair (his choice sends it); the licence (and, from the same moment,
- * the open Reach).
+ * the open Reach). The late side jobs ride along (M8-ENDGAME B1): 7.4 and 7.5 wait as Leads after 7.3, Ghost in the Gate
+ * (8.4) is played between 8.1 and 8.2 without a fight, and Homecoming (8.5) after the finale on the licence route.
  *
  * Every mission's credits arrive when it completes, the invariants hold at every chapter's turn, and the save
  * round-trips after 7.3, after 8.2, at the decision and at the end. chapter7.test.ts, chapter8.test.ts and endings.test.ts cover the other routes.
@@ -32,6 +35,12 @@ const finale = bundledFinale(content);
 const GATE_M = 'mission.ch8.broken-gate';
 const HEART_M = 'mission.ch8.heart-chamber';
 const FUTURE_M = 'mission.ch8.future-of-the-reach';
+const OATH_M = 'mission.ch7.broken-oath';
+const VIGIL_M = 'mission.ch7.fleet-of-one';
+const GHOST_M = 'mission.ch8.ghost-in-the-gate';
+const HOME_M = 'mission.ch8.homecoming';
+const ECHO = 'vault.terminus.ring-echo';
+const HOLLOW = 'sector.anchor.hollow-17';
 const BROKEN = 'sector.terminus.broken-gate';
 const ARCHIVE = 'sector.terminus.archive';
 const HEART = 'sector.terminus.heart-chamber';
@@ -162,6 +171,71 @@ function brokenGate(s0: GameState, events: GameEvent[]): GameState {
   return readComms(s, { 'dialogue.prism-under-rain.heart-call': ['what', 'ok'] });
 }
 
+/**
+ * 8.4 Ghost in the Gate between 8.1 and 8.2 (M8-ENDGAME B1), the way without a fight: Rill's watch taken, the ring's last
+ * handshake woken in its order (no surge, so no sentry), the three pieces read at the First Camp, the Reading Room and the
+ * Heart's first console, the entry rebuilt with Archivist-7, the last cycle heard. Back at the Broken Gate after.
+ */
+function ghostInTheGate(s0: GameState, events: GameEvent[]): GameState {
+  let s = steps(content, s0, HOLD, 1, events);
+  expect(stageOf(s, GHOST_M)).toBe('offer');
+  s = steps(content, talk(s, 'contact.rill-ghost', ['take', 'bye'], events), HOLD, 1, events);
+  expect(stageOf(s, GHOST_M)).toBe('answer');
+  const echo = content.vaults.get(ECHO)!;
+  for (const id of echo.sequence) {
+    const c = echo.consoles.find((x) => x.id === id)!;
+    s = steps(content, act(at(s, c.x, c.y + 60), { type: 'RouteVaultPower', vault: ECHO, console: id }).state, HOLD, 1, events);
+  }
+  expect(s.flags[`opened.${ECHO}`]).toBe(true);
+  s = readComms(s);
+  expect(stageOf(s, GHOST_M)).toBe('pieces');
+  s = scanLandmark(s, 'landmark.broken-gate.first-camp');
+  s = scanLandmark(go(fuelled(dock(s)), ARCHIVE, events), 'landmark.archive.reading-room');
+  s = scanLandmark(go(s, HEART, events), 'landmark.heart.first-console');
+  s = steps(content, go(s, ARCHIVE, events), HOLD, 1, events);
+  expect(stageOf(s, GHOST_M)).toBe('assemble');
+  s = steps(content, talk(s, 'contact.archivist-7-ghost', ['enter', 'ok'], events), HOLD, 1, events);
+  expect(stageOf(s, GHOST_M)).toBe('hear');
+  expect(s.comms).toEqual(['dialogue.archivist.ghost-log']);
+  s = completes(s, GHOST_M, (x, e) => {
+    let t = must(content, x, { type: 'OpenComms' });
+    for (const choice of ['more', 'heard']) t = say(t, choice, e);
+    return steps(content, t, HOLD, 1, e);
+  }, events);
+  expect(s.flags['side.ghost-gate.done']).toBe(true);
+  return go(s, BROKEN, events);
+}
+
+/**
+ * 8.5 Homecoming after the finale on the licence route: Mara's offer, Hollow-17, the fleet on the board (five ships,
+ * two of them on orders), home to the party at Dock Nine and the toast. The exhibition opens on its completion.
+ */
+function homecoming(s0: GameState, events: GameEvent[]): GameState {
+  let s = steps(content, s0, HOLD, 1, events);
+  expect(stageOf(s, HOME_M)).toBe('offer');
+  s = steps(content, talk(dock(s), 'contact.mara-homecoming', ['yes', 'bye'], events), HOLD, 1, events);
+  expect(stageOf(s, HOME_M)).toBe('hollow');
+  s = readComms(at(go(s, HOLLOW, events), 0, 120));
+  expect(stageOf(s, HOME_M)).toBe('showcase');
+  s = fuelled(dock(go(s, DOCK_NINE, events)));
+  // The fleet: bought at Dock Nine up to five ships; captains hired and orders given (haul plates from home) up to two.
+  const site = s.colonies[0]!.site;
+  while (s.hangar.length + 1 < 5) s = must(content, s, { type: 'BuyHull', hull: 'hull.union.kestrel' });
+  for (const ship of s.hangar.filter((x) => x.job === null).slice(0, Math.max(0, 2 - s.hangar.filter((x) => x.job !== null).length))) {
+    if (s.flags[`captain.${ship.id}`] !== true) s = must(content, s, { type: 'HireCaptain', ship: ship.id });
+    s = stocked(s, site, [{ resource: 'resource.ferrite-plates', missing: 20 }]);
+    s = must(content, s, { type: 'AssignJob', ship: ship.id, order: { kind: 'haul', resource: 'resource.ferrite-plates', site } });
+  }
+  s = steps(content, s, HOLD, 2, events);
+  expect(stageOf(s, HOME_M)).toBe('toast');
+  expect(s.flags['side.homecoming.party']).toBe(true);
+  const end: GameEvent[] = [];
+  s = completes(s, HOME_M, (x, e) => steps(content, talk(x, 'contact.mara-party', ['ready', 'drink'], e), HOLD, 1, e), end, 1000);
+  events.push(...end);
+  expect(exhibitionOpensOn(end)).toBe(true);
+  return s;
+}
+
 /** 8.2 the calm way: the consoles in glyph order, the Guardian calmed, the Archive's caches, the Heart stabilised; the record read. */
 function heartChamber(s0: GameState, events: GameEvent[]): GameState {
   let s = fuelled(dock(s0));
@@ -224,7 +298,7 @@ function endsWith(s0: GameState, ending: 'open' | 'license' | 'seal', events: Ga
 }
 
 describe('the whole story: the chapter six save through chapters 7 and 8 to an ending', () => {
-  it('v37 save (schema 38 on load) -> 7.1 -> 7.2 -> 7.3 -> 8.1 -> 8.2 -> 8.3 -> the licence and home: the finale reads that ending; the open Reach from the same decision', { timeout: 180_000 }, () => {
+  it('v37 save (schema 38 on load) -> 7.1 -> 7.2 -> 7.3 -> 8.1 -> 8.4 -> 8.2 -> 8.3 -> the licence and home -> 8.5: the finale reads that ending; the open Reach from the same decision', { timeout: 300_000 }, () => {
     const loaded = load(readFileSync(V37, 'utf8').trim());
     expect(JSON.parse(readFileSync(V37, 'utf8')).schemaVersion).toBe(37);
     expect(loaded.schemaVersion).toBe(SAVE_SCHEMA_VERSION);
@@ -237,8 +311,14 @@ describe('the whole story: the chapter six save through chapters 7 and 8 to an e
     const shots = ['ShotLanded', 'ShotMissed', 'HostileHit', 'ShipHit', 'EnemySpawned', 'EnemyDestroyed', 'EncounterEngaged', 'MissileLaunched', 'VolleyFired', 'WingShipLost'];
     expect(events.filter((e) => shots.includes(e.type))).toEqual([]);
     roundTrips(s);
+    // 7.3 done: the two chapter 7 side jobs wait as Leads (M8-ENDGAME B1), never pinned.
+    for (const m of [OATH_M, VIGIL_M]) {
+      expect(stageOf(steps(content, s, HOLD, 1), m), m).toBe('offer');
+      expect(onLead(content, steps(content, s, HOLD, 1), m), m).toBe(true);
+    }
 
     s = brokenGate(s, events);
+    s = ghostInTheGate(s, events);
     s = heartChamber(s, events);
     roundTrips(s);
     s = council(s, events);
@@ -258,9 +338,11 @@ describe('the whole story: the chapter six save through chapters 7 and 8 to an e
     expect(requires('war-end')).toContain('siege.by-truce');
     expect(requires('ending')).toContain('ending.license');
     expect(requires('heart').join()).toMatch(/calmed/);
-    // Every mission of chapters 7 and 8 completed exactly once, in order.
+    // After the finale, Homecoming (8.5) at Dock Nine: the party, the toast, the exhibition.
+    s = homecoming(s, events);
+    // Every mission of chapters 7 and 8 completed exactly once, in order (Ghost in the Gate between 8.1 and 8.2).
     const done = events.flatMap((e) => (e.type === 'MissionCompleted' ? [e.mission] : []));
-    expect(done).toEqual([VOTE, PROMISE, SIEGE_M, GATE_M, HEART_M, FUTURE_M]);
+    expect(done).toEqual([VOTE, PROMISE, SIEGE_M, GATE_M, GHOST_M, HEART_M, FUTURE_M, HOME_M]);
     roundTrips(s);
 
     // The same decision taken the other way: the open Reach, home, its own finale words.

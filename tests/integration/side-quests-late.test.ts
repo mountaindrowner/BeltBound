@@ -69,11 +69,12 @@ const shown = (s: GameState, id: string): boolean => {
   const c = contact(id);
   return visibleContacts(sector(c.sector), s).some((x) => x.id === id);
 };
-const hostileShots = (events: readonly GameEvent[]) => events.filter((e) => e.type === 'EnemyDestroyed' || e.type === 'ShipCaptured' || e.type === 'EnemySurrendered');
+/** Any sign of a fight: a shot either way, a hostile out, one beaten. */
+const FIGHT = new Set(['ShotLanded', 'ShotMissed', 'HostileHit', 'ShipHit', 'EnemySpawned', 'EncounterEngaged', 'MissileLaunched', 'VolleyFired', 'EnemyDestroyed', 'ShipCaptured', 'EnemySurrendered']);
+const hostileShots = (events: readonly GameEvent[]) => events.filter((e) => FIGHT.has(e.type));
 const ending = (s: GameState, which: 'open' | 'license' | 'seal'): GameState => {
-  const flags = { ...s.flags };
-  for (const e of ['open', 'license', 'seal']) delete flags[`ending.${e}`];
-  return { ...s, flags: { ...flags, [`ending.${which}`]: true } };
+  const flags = Object.fromEntries(Object.entries(s.flags).filter(([k]) => !k.startsWith('ending.')));
+  return { ...s, flags: { ...flags, [`ending.${which}`]: true as const } };
 };
 
 /** Open the next waiting transmission and say what node it opened at; then read it out (first choices). */
@@ -373,7 +374,7 @@ describe('7.5 Fleet of One', () => {
     const open = must(content, at(go(s, GRAVE), vess.x - 60, vess.y), { type: 'Talk', contact: vess.id });
     expect(open.dialogue!.node).toBe('patched');
     expect(() => act(open, { type: 'ResolveChoice', dialogue: open.dialogue!.id, node: 'patched', choice: 'kade' })).toThrow(/choice-locked/);
-    const settled = { ...open, flags: { ...open.flags, 'side.broken-oath.done': true } };
+    const settled = { ...open, flags: { ...open.flags, 'side.broken-oath.done': true as const } };
     const r = act(settled, { type: 'ResolveChoice', dialogue: open.dialogue!.id, node: 'patched', choice: 'kade' });
     expect(r.state.scenarios.convoys.map((c) => c.id)).toEqual(['convoy.red-meridian.vigil-tow-quiet']);
     expect(r.state.credits).toBe(open.credits);
@@ -510,7 +511,7 @@ describe('8.5 Homecoming', () => {
   it('the party has no fight and no clock: leaving before the toast keeps the guests waiting', () => {
     let s = readComms(v38());
     s = talk(s, 'contact.mara-homecoming', ['yes', 'bye']);
-    const party = { ...steps(content, s, HOLD, 1), flags: { ...s.flags, 'side.homecoming.party': true } };
+    const party = { ...steps(content, s, HOLD, 1), flags: { ...s.flags, 'side.homecoming.party': true as const } };
     const later = run(leave(party), 2 * MINUTE);
     for (const c of B1_CONTACTS[DOCK_NINE]!) expect(shown(later, c), c).toBe(true);
   });
