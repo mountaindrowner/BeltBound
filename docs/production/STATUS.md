@@ -2,6 +2,31 @@
 
 **Phase:** M4 well under way: chapters 1–5 of the campaign and six systems (Anchor, Cinder, the Drift, Kepler, Pale, Nacre) are built, with chapter 6's mechanics (fauna, the Glassmother, the Silent Vault) ready for its missions, with several claims, chapter 4's set pieces and combat depth (damage types, shields, armour, heat, subsystems, missiles, a 42-module catalogue) (M4-01, M4-02, M4-06…M4-09, M4-13); chapters 1–3 are played by touch in the e2e (M4-05, M4-10). M5 presentation done (title and story intro, PixelLab portraits for every speaker and the title key art, PixelLab music and sound effects with the synthesis as fallback, PIP's coached tutorial, living planets). M3 complete in engineering; quality passes under way (sound, game feel and a balance harness done; balance tuning awaits an owner decision). Every M3 engineering item on the masterplan list is built (two systems, salvage, boarding and capture, contracts, faction standing, active scanning, fleet orders, the language prototype). The M3 gate (masterplan: capture and recover, multiple career paths, saves at boundaries, two systems tested) needs human play, which has not happened. **All M2 engineering tickets are done**; the M2 gate (a 1–2 hour slice played by real people on real devices) is **not passed** because **no human has played any build**. The M0/M1 gates that need people and devices also remain open.
 
+## 2026-12-24 — M8-SIDE-WORDS-2 (W2b): words for side quests 4.4 to 6.6 (candidate, words only)
+
+Owner, via the lead: "Yeah, let's go to the next portion that you think." Ticket W2b of
+`docs/design/endgame-side-quests-2026-12.md` (§3.7 to §3.12). Branch `m8-side-words-2` from the session branch
+(aa28f60); not merged, not pushed. Words only: no code, no content JSON, no voice render, no save change.
+
+- **What exists now:** `narrative/passes/2026-12-24-side-quests-2-words.md`, every text slot for The Empty Convoy (4.4),
+  One Rock, Two Flags (4.5), Cold Storage (5.4), The Long Tail (5.5), Song of the Nursery (6.5) and The Collector's Eye
+  (6.6): 8 dialogues (six givers, Rook's transmission, Auntie Ool's in-time thanks), 51 nodes, 82 pages and 82 voice
+  ids; mission titles, summaries, stages, objectives and routes with HUD shorts, reward texts, contact labels, ten
+  landmark names and descriptions, two resource names, the relic scanner's name and description, the expedition's
+  texts and a proposed stage-reset toast. Ambience: none (plan §5.3 lists none for these quests). Six PROPOSED rows in
+  `docs/design/living-world/CANON_LEDGER.md` §5. Choices in DECISIONS 2026-12-24 (M8-SIDE-WORDS-2).
+- **For the wiring ticket (C2):** the ledger route of 4.4 needs Helix's permit, which most players get only from 4.3's
+  rewards; the Nursery has no spore ray today (6.5 scans one); placements follow the direction words; guards against
+  flags set before acceptance. All in the pass's "For C2" list.
+- **Verified:** a one-off script (outside the repository) ran every node through the game's own `lintNarrativeText`
+  and `wordCount`, and checked voice ids, speakers and expressions against `content/portraits.json`, links, loader and
+  HUD limits, and the spoiler term list on all 312 player strings: no failure; a negative run with six planted faults
+  caught all. `npm run -s validate:repo` passes.
+- **Not verified:** `npm run check` and `npm run build` not run (no code or content changed; no `node_modules` in this
+  worktree). Nothing is wired, so nothing was seen on screen. Every line is candidate until the owner reads it. This
+  worktree uses a sparse checkout without `audio/` and the evidence images, because the disk was full when the branch
+  was made; no file was removed from the branch.
+
 ## 2026-12-24 — M8-ENDGAME-PLAN: the build plan for the side quests and the endgame (paper only)
 
 Owner, via the lead: "Yeah, let's go to the next portion that you think." Branch `m8-endgame-plan` from the session branch (120361d). Paper only: no game code, content, art or save change (the save schema stays 38). Plan: `docs/design/endgame-side-quests-2026-12.md`. Decisions E1 to E16 in DECISIONS 2026-12-24.
