@@ -1,0 +1,137 @@
+{
+  "id": "monument.founder-trophy",
+  "assetVersion": 1,
+  "kind": "station",
+  "approval": "candidate",
+  "description": "Founder's trophy: a gold two-handled cup with a star on its bowl, on a dark gunmetal plinth with an ochre plaque (M8-ENDGAME A1, Homecoming); candidate, code-drafted indexed template.",
+  "forward": "north",
+  "manufacturer": "union-works",
+  "atlasPage": 1,
+  "size": [
+    30,
+    40
+  ],
+  "pivot": [
+    15,
+    38
+  ],
+  "mirror": false,
+  "outline": {
+    "ramp": "space-navy",
+    "tone": 0
+  },
+  "legend": {
+    "A": {
+      "ramp": "industrial-ochre",
+      "tone": 4,
+      "shade": "flat"
+    },
+    "B": {
+      "ramp": "industrial-ochre",
+      "tone": 3,
+      "shade": "flat"
+    },
+    "C": {
+      "ramp": "industrial-ochre",
+      "tone": 1,
+      "shade": "flat"
+    },
+    "D": {
+      "ramp": "industrial-ochre",
+      "tone": 0,
+      "shade": "flat"
+    },
+    "E": {
+      "ramp": "industrial-ochre",
+      "tone": 2,
+      "shade": "flat"
+    },
+    "F": {
+      "ramp": "klykk-brass",
+      "tone": 4,
+      "shade": "flat"
+    },
+    "G": {
+      "ramp": "helix-gunmetal",
+      "tone": 4,
+      "shade": "flat"
+    },
+    "H": {
+      "ramp": "helix-gunmetal",
+      "tone": 2,
+      "shade": "flat"
+    },
+    "I": {
+      "ramp": "helix-gunmetal",
+      "tone": 3,
+      "shade": "flat"
+    },
+    "J": {
+      "ramp": "helix-gunmetal",
+      "tone": 1,
+      "shade": "flat"
+    }
+  },
+  "rows": [
+    "..............................",
+    "..............................",
+    "..............................",
+    "..............................",
+    "......AAAABBBBBBBBBBBBBB......",
+    "......CCDDDDDCCCCCCCCCCC......",
+    "......CCDDDDDCCCCCCCCCCC......",
+    "......ABCCCCCCCCCCCCCCCC......",
+    ".....AABBBBBEEEEEEEECCCCE.....",
+    "....B.ABBBBBEEEEEEEECCCC.C....",
+    "....B.ABBBBFEEEEEEEECCCC.C....",
+    "....B.ABBBFFFEEEEEEECCCC.C....",
+    "....B.ABBBBFEEEEEEEECCCC.C....",
+    "....B..ABBBBBEEEEEECCCC..C....",
+    "....B...ABBBBEEEEEECCC...C....",
+    "....B....ABBBEEEEECCC....C....",
+    "....B....ABBBEEEEECCC....C....",
+    ".....EE...ABBBEEEECC...EE.....",
+    "...........ABBEEECC...........",
+    "............ABEEEC............",
+    "............ABEEEC............",
+    ".............AEEC.............",
+    ".............AEEC.............",
+    ".............AEEC.............",
+    ".............AEEC.............",
+    ".............AEEC.............",
+    ".............AEEC.............",
+    ".........ABBBEEEEECCC.........",
+    ".........ABBBEEEEECCC.........",
+    ".........ABBBEEEEECCC.........",
+    ".....GGGGGGGGGGGGGGGGGGGH.....",
+    ".....GIIIIIIIIIIIIIIIIIIH.....",
+    ".....IHHHHHHHHHHHHHHHHHHJ.....",
+    ".....IHHHHHABBBBBBBHHHHHJ.....",
+    ".....IHHHHHBBBBBBBBHHHHHJ.....",
+    ".....IHHHHHBEEEEEEEHHHHHJ.....",
+    ".....IHHHHHHHHHHHHHHHHHHJ.....",
+    ".....JJJJJJJJJJJJJJJJJJJJ.....",
+    "..............................",
+    ".............................."
+  ],
+  "anchors": [],
+  "magitech": {
+    "magic": "violet",
+    "glint": true,
+    "clasp": "steel",
+    "note": "A pair of small humstones set in the plinth either side of its plate (R5 World: ours, so they glint).",
+    "features": [
+      {
+        "kind": "gem",
+        "at": [
+          7,
+          33
+        ],
+        "size": 3,
+        "cut": "diamond",
+        "clasp": "none",
+        "mirror": true
+      }
+    ]
+  }
+}

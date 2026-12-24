@@ -1,0 +1,93 @@
+{
+  "id": "icon.res.bell-crate.16",
+  "assetVersion": 1,
+  "kind": "icon",
+  "approval": "candidate",
+  "description": "Goods icon 16x16, bell-crate: a crate of Choir bells, quest cargo: the cargo crate with a bell stencilled dark on its face, a brass glint on the bell's shoulder, and steel corner brackets (M8-ENDGAME A1, copied from cargo-16 and changed); candidate, hand-authored indexed template.",
+  "forward": "north",
+  "atlasPage": 1,
+  "size": [
+    16,
+    16
+  ],
+  "pivot": [
+    8,
+    8
+  ],
+  "mirror": false,
+  "outline": {
+    "ramp": "space-navy",
+    "tone": 0
+  },
+  "legend": {
+    "2": {
+      "ramp": "industrial-ochre",
+      "tone": 1,
+      "shade": "flat"
+    },
+    "3": {
+      "ramp": "industrial-ochre",
+      "tone": 2,
+      "shade": "flat"
+    },
+    "4": {
+      "ramp": "industrial-ochre",
+      "tone": 3,
+      "shade": "flat"
+    },
+    "5": {
+      "ramp": "industrial-ochre",
+      "tone": 4,
+      "shade": "flat"
+    },
+    "b": {
+      "ramp": "steel",
+      "tone": 1,
+      "shade": "flat"
+    },
+    "c": {
+      "ramp": "steel",
+      "tone": 2,
+      "shade": "flat"
+    },
+    "d": {
+      "ramp": "steel",
+      "tone": 3,
+      "shade": "flat"
+    },
+    "k": {
+      "ramp": "space-navy",
+      "tone": 1,
+      "shade": "flat"
+    },
+    "K": {
+      "ramp": "space-navy",
+      "tone": 2,
+      "shade": "flat"
+    },
+    "Y": {
+      "ramp": "klykk-brass",
+      "tone": 4,
+      "shade": "flat"
+    }
+  },
+  "rows": [
+    "................",
+    ".dd5555555555cc.",
+    ".d444444444445c.",
+    ".54444444444442.",
+    ".54444KK4444442.",
+    ".5444YkkK444442.",
+    ".5444Kkkk444442.",
+    ".5444Kkkk444442.",
+    ".544Kkkkkk44442.",
+    ".54Kkkkkkkk4442.",
+    ".54444444444442.",
+    ".544444kk444442.",
+    ".53333333333332.",
+    ".c444444444444b.",
+    ".cc2222222222bb.",
+    "................"
+  ],
+  "anchors": []
+}
