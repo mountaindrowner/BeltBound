@@ -2091,3 +2091,20 @@ Owner, via the lead: "Yeah, let's go to the next portion that you think." The pl
 - **E11, E12:** mastery rewards are titles, decals, standing discounts (through new `content/specialists.json`) and code-drawn home monuments, never combat power. Liveries are runtime ramp swaps of compiled sprites.
 - **E16:** one save bump, 38 to 39: the legacy record (turnover, throughput, hulls owned and their source), electives, pilot title and decal, ship liveries, trade-route profit; fixture from the whole-story route.
 - No PixelLab: everything is code- or recipe-drawn; at most eight optional painted images are listed for the owner (question 3), each with a working fallback.
+
+## 2026-12-24 — M8-SIDE-WORDS-1 (W2a): the words for side quests 1.4 to 3.5 (agent's choices, owner may overrule)
+
+Owner, via the lead: "Yeah, let's go to the next portion that you think." Ticket W2a of
+`docs/design/endgame-side-quests-2026-12.md`; words in `narrative/passes/2026-12-24-side-quests-1-words.md`, candidate,
+nothing wired. Choices made where the plan was silent or could not work as written; C1 wires them unless the lead or the
+owner overrules.
+
+| Topic | Choice | Why |
+|---|---|---|
+| Debt of Steel's goods | **24 copper wire** (`resource.copper-wire`) in place of 12 circuits (`resource.circuit`) in the `source` and `deliver` objectives; C1 adds copper wire to Dock Nine's market for the `buy` route | a chapter 2 player can neither make circuits (assembler licence at 5.1) nor buy them (only Farwatch Lab, the Den and Gatewatch sell them); copper wire is refinery work from chapter 1, and 24 × 23 is about 12 × 47 at reference prices. If circuits are kept, seven lines change (listed in the pass) |
+| A Quiet Crossing's delivery | sell the 4 bell crates at **Crown Watch** (`station.kepler.crown-watch`), not Crossing Customs; the smuggle run ends at the Ore Crown Gate | smuggling past Helix corvettes and then selling at the Helix customs post contradicts itself; Crown Watch is "the far side of Narrow Crossing" and a Union buyer fits a Helix restriction |
+| New dialogue flags | `side.last-shift.logs-returned`, `side.last-shift.logs-sold` (route objectives); `side.better-beam.tested` (the `hot` stage's effects); `side.better-beam.cool`, `.hot` (flavour beside `.verdict`); `side.debt-of-steel.sourced` (the `source` stage's effects); `side.name-on-hull.read` (the choice that reports the names) | plan §9 allows per-quest `side.<key>.<word>` flags; dialogue entries read flags only, and none of these changes an objective, reward or route |
+| Ivo's `dialogue.ivo.debt-of-steel-thanks` | sent when 2.5 completes | the plan named the id, not the moment; the Union's refinery credit is part of the rewards |
+| Names that become canon | Agnes Tull (the miner, then the fleet foreman); the Other Sock (sister of the Odd Socks), painted Fresh Start and Not Stolen; livery `livery.registry` named "Odd Pair"; module names Cargo rack Mk II, Foundry beam, Quiet drive; specialist names "Agnes Tull, mining foreman" and "Freeport registry tow desk" | PROPOSED rows in `CANON_LEDGER.md` §7. W1 also lists specialist names; if both wrote these two, the lead keeps one pair |
+| Hull for A Name on the Hull | suggested `hull.union.mule` | her sister ship, the Odd Socks, is drawn as a Mule; C1 chooses (plan §3.5) |
+| Spoiler gate | every text held to chapter 1 (no term at all) | the spoiler test reads contact dialogues as chapter 1 until B1's extension; these quests never touch the mystery |

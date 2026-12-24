@@ -2,6 +2,28 @@
 
 **Phase:** M4 well under way: chapters 1–5 of the campaign and six systems (Anchor, Cinder, the Drift, Kepler, Pale, Nacre) are built, with chapter 6's mechanics (fauna, the Glassmother, the Silent Vault) ready for its missions, with several claims, chapter 4's set pieces and combat depth (damage types, shields, armour, heat, subsystems, missiles, a 42-module catalogue) (M4-01, M4-02, M4-06…M4-09, M4-13); chapters 1–3 are played by touch in the e2e (M4-05, M4-10). M5 presentation done (title and story intro, PixelLab portraits for every speaker and the title key art, PixelLab music and sound effects with the synthesis as fallback, PIP's coached tutorial, living planets). M3 complete in engineering; quality passes under way (sound, game feel and a balance harness done; balance tuning awaits an owner decision). Every M3 engineering item on the masterplan list is built (two systems, salvage, boarding and capture, contracts, faction standing, active scanning, fleet orders, the language prototype). The M3 gate (masterplan: capture and recover, multiple career paths, saves at boundaries, two systems tested) needs human play, which has not happened. **All M2 engineering tickets are done**; the M2 gate (a 1–2 hour slice played by real people on real devices) is **not passed** because **no human has played any build**. The M0/M1 gates that need people and devices also remain open.
 
+## 2026-12-24 — M8-SIDE-WORDS-1 (W2a): the words for six side quests, Anchor to the Drift (candidate, not wired)
+
+Owner, via the lead: "Yeah, let's go to the next portion that you think." Ticket W2a of
+`docs/design/endgame-side-quests-2026-12.md` (§3.1 to §3.6, wave A). Branch `m8-side-words-1` from the session branch
+(aa28f60). Writing only: no code, content, voice or save change. Words: `narrative/passes/2026-12-24-side-quests-1-words.md`.
+
+- **What the words are:** every line for Last Shift (Mara, a Dock Nine miner missing on her last shift), Tiny Fortune
+  (Brrk's fortunes desk and the translator), A Better Beam and Debt of Steel (Tikk), A Name on the Hull (Sorrel's
+  freighter with three names) and A Quiet Crossing (Vess and Varga): 8 dialogues (one an Ivo transmission), 56 nodes,
+  89 pages and 89 voice ids, 97 choices; all mission, stage, objective, route and reward texts; landmark, item, module,
+  specialist, livery and run words; the two notices plan §5.3 lists. 46 jokes listed and kept.
+- **Departures (DECISIONS 2026-12-24, M8-SIDE-WORDS-1):** Debt of Steel uses 24 copper wire, because circuits cannot be
+  made or bought in chapter 2; A Quiet Crossing delivers at Crown Watch, because smuggling past Helix to sell at the
+  Helix customs post contradicts itself; seven new per-quest dialogue flags. PROPOSED canon in `CANON_LEDGER.md` §7.
+- **Verified:** a one-off script (outside the repository) ran every line through the game's own text lint and word
+  count and checked pages against voice ids, speakers and expressions against `content/portraits.json`, links, loader
+  limits, HUD short rules, dashes and the spoiler test's term list: no failures; a planted negative copy failed on every
+  fault. `npm run -s validate:repo` passes. Not run: `npm run check` and `npm run build` (words only, no file the build
+  or tests read changed; this worktree has no `node_modules`, and the disk had no room to install them).
+- **Not verified:** nothing is wired, rendered or seen in the game; fit in the real box waits for C1. Owner review of the
+  lines and the departures pending.
+
 ## 2026-12-24 — M8-ENDGAME-PLAN: the build plan for the side quests and the endgame (paper only)
 
 Owner, via the lead: "Yeah, let's go to the next portion that you think." Branch `m8-endgame-plan` from the session branch (120361d). Paper only: no game code, content, art or save change (the save schema stays 38). Plan: `docs/design/endgame-side-quests-2026-12.md`. Decisions E1 to E16 in DECISIONS 2026-12-24.
