@@ -150,3 +150,32 @@ export function pilotEditor(art: PilotArt, def: PilotDef, pilot: { readonly name
   });
   return h('div', { class: 'pilot-editor', id: 'pilot-editor' }, h('div', { class: 'pilot-pick' }, preview, grid), field.el, h('div', { class: 'btns' }, h('button', { type: 'button', id: 'pilot-cancel', click: onCancel }, 'Cancel'), save));
 }
+
+/** One choice in a look picker (M8-ENDGAME U1): a title or decal, or None (id null); locked ones say why. */
+export interface LookChoice {
+  readonly id: string | null;
+  readonly name: string;
+  readonly locked: string | null;
+  readonly current: boolean;
+}
+
+/**
+ * The Pilot card's title or decal picker (M8-ENDGAME U1; plan §4.4): a radio group of 44 px rows, None first, locked
+ * ones disabled with the pass's refusal under their name, and Done. A tap hands the choice to the caller, which
+ * dispatches SetTitle or SetDecal (the command checks again); nothing changes before that.
+ */
+export function lookPicker(kind: 'title' | 'decal', label: string, choices: readonly LookChoice[], onPick: (id: string | null) => void, onDone: () => void): HTMLElement {
+  const group = h(
+    'div',
+    { class: 'look-list', role: 'radiogroup', 'aria-label': label },
+    ...choices.map((c) =>
+      h(
+        'button',
+        { type: 'button', role: 'radio', class: `look-choice${c.locked ? ' locked' : ''}`, 'data-look': `${kind}:${c.id ?? 'none'}`, 'aria-checked': String(c.current), disabled: c.locked !== null, title: c.locked ?? '', click: () => onPick(c.id) },
+        h('span', { class: 'look-mark', 'aria-hidden': 'true' }, c.current ? '●' : c.locked ? '×' : '○'),
+        h('span', { class: 'look-name' }, c.name, c.locked ? h('small', { class: 'warn' }, c.locked) : null),
+      ),
+    ),
+  );
+  return h('div', { class: 'pilot-looks', id: `pilot-${kind}-picker` }, h('div', { class: 'pilot-label' }, label), group, h('div', { class: 'btns' }, h('button', { type: 'button', id: `pilot-${kind}-done`, click: onDone }, 'Done')));
+}
