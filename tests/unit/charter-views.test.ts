@@ -207,10 +207,11 @@ describe('Homecoming and the exhibition', () => {
     expect(homecomingReplayAvailable(after)).toBe(true);
   });
 
-  it('names the livery each ship wears', () => {
+  it('names the livery each ship wears, and gives the board its id to paint it in (Z1)', () => {
     const s0 = withFlags(testFinale(), 'side.homecoming.done');
     const s: GameState = { ...s0, livery: 'livery.founder', hangar: s0.hangar.map((sh, i) => (i === 0 ? { ...sh, livery: 'livery.founder' } : sh)) };
     expect(exhibitionView(test, s).ships.map((x) => x.liveryLabel)).toEqual(["Livery: Founder's colours", "Livery: Founder's colours", 'Livery: Yard colours']);
+    expect(exhibitionView(test, s).ships.map((x) => x.liveryId)).toEqual(['livery.founder', 'livery.founder', 'livery.standard']);
   });
 });
 

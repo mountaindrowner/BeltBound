@@ -4,6 +4,7 @@ import type { Content } from '../domain/content-types.ts';
 import type { GameEvent } from '../domain/state.ts';
 import { h } from './dom.ts';
 import type { StoryEntry } from './finale.ts';
+import { liveryPass } from './electives.ts';
 import { drawSpriteScaled, icon } from './icons.ts';
 import type { PanelHost } from './panels.ts';
 import { btn, detailPane } from './sheet.ts';
@@ -16,8 +17,8 @@ import './exhibition.css';
  * party closes it. Watched again from Journal > Story ("The homecoming"). It reads the state and changes nothing: no
  * command; main.ts pauses the game under it as under the finale.
  *
- * The livery is named, not drawn here: painting a hull in its livery is A1's renderer (src/render/livery.ts); until it
- * lands every ship shows its yard colours with the livery's name under it.
+ * Each ship is painted in the livery it wears (M8-ENDGAME Z1): A1's repaint over the drawn sprite (src/render/livery.ts,
+ * through the Hangar's `liveryPass`), with the livery's name under it.
  */
 
 export interface ExhibitionDeps {
@@ -56,8 +57,8 @@ export class ExhibitionOverlay {
   }
 
   /** QA: the board as shown (ship ids and livery labels), or null when closed. */
-  get shown(): { readonly ships: readonly { readonly id: string; readonly livery: string }[] } | null {
-    return this.isOpen && this.view ? { ships: this.view.ships.map((s) => ({ id: s.id, livery: s.liveryLabel })) } : null;
+  get shown(): { readonly ships: readonly { readonly id: string; readonly livery: string; readonly paint: string }[] } | null {
+    return this.isOpen && this.view ? { ships: this.view.ships.map((s) => ({ id: s.id, livery: s.liveryLabel, paint: s.liveryId })) } : null;
   }
 
   /** Show the board for the game as it is now (read once). */
@@ -96,8 +97,8 @@ export class ExhibitionOverlay {
     const row = h('ol', { class: 'fn-ships ex-ships' });
     view.ships.forEach((ship, i) => {
       const size = this.deps.spriteSize(ship.sprite);
-      const canvas = h('canvas', { class: 'fn-ship-art', 'aria-hidden': 'true' });
-      if (size) drawSpriteScaled(canvas, ship.sprite, (size[0] * k) / dpr, (size[1] * k) / dpr, k, dpr, 'ours');
+      const canvas = h('canvas', { class: 'fn-ship-art', 'aria-hidden': 'true', 'data-livery-picture': ship.liveryId });
+      if (size) drawSpriteScaled(canvas, ship.sprite, (size[0] * k) / dpr, (size[1] * k) / dpr, k, dpr, 'ours', liveryPass(this.deps.content, ship.liveryId) ?? undefined);
       row.append(
         h(
           'li',

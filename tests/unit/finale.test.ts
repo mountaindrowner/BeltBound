@@ -118,6 +118,13 @@ describe('finaleStats', () => {
     expect(view.rows.map((r) => r.key)).toEqual(['credits', 'ships', 'claims', 'buildings', 'missions', 'charted', 'codex']);
     expect(view.rows[0]!.value).toBe('123,456 Cr');
   });
+
+  it("leads the numbers with the pilot's title when one is worn (M8-ENDGAME, plan §4.4: a finale watched again after Homecoming)", () => {
+    const late = lateState();
+    const view = finaleView(content, finale, { ...late, pilot: { ...late.pilot, title: 'title.founder' } });
+    expect(view.rows.map((r) => r.key)).toEqual(['title', 'credits', 'ships', 'claims', 'buildings', 'missions', 'charted', 'codex']);
+    expect(view.rows[0]).toEqual({ key: 'title', label: 'Title', value: 'Founder' });
+  });
 });
 
 describe('retrospectiveLines', () => {

@@ -130,7 +130,7 @@ describe('the SetPilot command', () => {
   it('shows on the title summary', () => {
     const r = set(createNewGame(content), 'p.1', 'Zofia Král', 'portrait.pilot.09');
     if (!r.ok) throw new Error(r.detail);
-    expect(selectSaveSummary(content, r.value.state, null, 0).pilot).toEqual({ name: 'Zofia Král', portrait: 'portrait.pilot.09' });
+    expect(selectSaveSummary(content, r.value.state, null, 0).pilot).toEqual({ name: 'Zofia Král', portrait: 'portrait.pilot.09', title: null });
   });
 });
 

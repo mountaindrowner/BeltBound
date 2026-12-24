@@ -19,7 +19,7 @@ import { bossPhase, enemyRhythm, enemyWeapon } from '../domain/encounters.ts';
 import { hostileById, hostiles } from '../domain/hostiles.ts';
 import { aimPoint, defenceCentre, RUN_LOCK_FULL } from '../domain/scenarios.ts';
 import type { MissPass } from '../domain/accuracy.ts';
-import { cargoUsed, type AsteroidState, type EnemyState } from '../domain/state.ts';
+import { cargoUsed, type AsteroidState, type EnemyState, type GameState } from '../domain/state.ts';
 import { kitPlacements, seatedKit, tracerStyle, weaponMounts, type KitPart, type SeatedKit } from './weapon-mounts.ts';
 import { HOSTILE_BOLT_EVERY, HOSTILE_CORE, hostileGunAnchor, MAGIC_SHOT_LOOKS, missileDrawPoint, missileLaunchTick, missKey, muzzleOffset, shotScale, SIDE_LOOKS } from './weapon-fx.ts';
 import { drawBolt, drawBoltShadow, drawFlash, drawMissile } from './weapon-draw.ts';
@@ -53,7 +53,7 @@ import type { AssetRegistry, RegistryBackground, RegistrySprite } from './asset-
 import { edgeMarkerPoint, type Rect } from './edge-markers.ts';
 import { lerp, lerpAngle, LOGICAL_HEIGHT, quantizeHeading, rotateAnchor } from './pixel-math.ts';
 import { advanceSkyClock, driftOffset, SkyBody, SkyScheduler, type SkyClock, type SkyDrift } from './sky-body.ts';
-import { BIG_SHIP_VIEW, bigShipZoom, DOCK_VIEW, dockViewTarget, ease, pushOffset, REST_RIG, SPEED_EFFECTS_ENABLED, stepCamera, type CameraRig } from './flight-camera.ts';
+import { BIG_SHIP_VIEW, bigShipZoom, DOCK_VIEW, dockViewTarget, ease, gatheringViewTarget, pushOffset, REST_RIG, SPEED_EFFECTS_ENABLED, stepCamera, type CameraRig } from './flight-camera.ts';
 import { applyLook, flierShipMagic, ShipFx, ShipFxLayer, shipMagic } from './ship-fx-layer.ts';
 import type { LifeCues } from './ship-life.ts';
 import { hostileMagic, MAGIC_VIOLET, OUR_MARKS, PRISM, type MagicKind } from './magic-palette.ts';
@@ -3626,11 +3626,14 @@ export class FlightScene extends Phaser.Scene {
       const aim = port ? dockCameraOffset(this.stationRigs.find((r) => r.station.id === seq.station)?.rig.kit, seq.berth.id) : ([0, 0] as const);
       const berthAt = port ? { x: seq.berth.x + aim[0], y: seq.berth.y + aim[1] } : mooredAtPort ? { x: ship.x, y: ship.y } : null;
       const length = this.shipMeta ? Math.max(this.shipMeta.size[0], this.shipMeta.size[1]) : 32;
-      const want = dockViewTarget({ x, y }, berthAt, !port && mooredAtPort, length, LOGICAL_HEIGHT);
+      // The gathering view (M8-ENDGAME Z1): Dock Nine's party framed, lights and guests, while the ship is among them.
+      const gathering = port || mooredAtPort ? null : this.gatheringTarget(state, { x, y }, restHalf.w * 2);
+      const want = gathering ?? dockViewTarget({ x, y }, berthAt, !port && mooredAtPort, length, LOGICAL_HEIGHT);
       const dt = Math.min(100, delta) / 1000;
       this.dockFrame = this.deps.reducedMotion() ? want : { share: ease(this.dockFrame.share, want.share, DOCK_VIEW.rate, dt), zoom: ease(this.dockFrame.zoom, want.zoom, DOCK_VIEW.rate, dt) };
       if (Math.abs(this.dockFrame.zoom - want.zoom) < 0.002) this.dockFrame = { ...this.dockFrame, zoom: want.zoom };
       if (berthAt !== null) this.dockBerth = berthAt;
+      else if (gathering !== null) this.dockBerth = gathering.at;
       this.deps.zoomView(Math.min(this.rig.zoom, this.bigZoom, this.dockFrame.zoom));
     }
     // Engines (M6-SHIP-FX-01): plumes by the hull's engine profile, a short flare in the plume when thrust starts
@@ -4057,6 +4060,21 @@ export class FlightScene extends Phaser.Scene {
       bumpPower: ev.bumpPower,
       flinchFrom: paused ? null : ev.flinchFrom,
     };
+  }
+
+  /**
+   * The gathering view's target (M8-ENDGAME Z1, src/render/flight-camera.ts `gatheringViewTarget`): the first station
+   * kit in this sector whose gathering is on (its flag set, its end flag not) with the ship near it. Read-only.
+   */
+  private gatheringTarget(state: GameState, ship: { readonly x: number; readonly y: number }, restWidth: number): ReturnType<typeof gatheringViewTarget> {
+    for (const { rig, station } of this.stationRigs) {
+      const g = rig.kit.gathering;
+      if (g === undefined || state.flags[g.when] !== true || state.flags[g.unless] === true) continue;
+      const box = { x0: station.x + g.x0, y0: station.y + g.y0, x1: station.x + g.x1, y1: station.y + g.y1, near: g.near };
+      const want = gatheringViewTarget(ship, box, restWidth, LOGICAL_HEIGHT);
+      if (want !== null) return want;
+    }
+    return null;
   }
 
   /**

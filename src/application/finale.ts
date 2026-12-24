@@ -3,6 +3,7 @@ import type { Content } from '../domain/content-types.ts';
 import { endingOf } from '../domain/endings.ts';
 import type { GameEvent, GameState } from '../domain/state.ts';
 import { selectCodexBook, shipSprite } from './menu-views.ts';
+import { pilotTitleName } from './save-summary.ts';
 
 /**
  * The final scene (M8-FINALE-UI, docs/design/campaign-ch7-8-2026-12.md §4.3), the pure half: what it shows, read from
@@ -174,7 +175,10 @@ function rockCard(content: Content, finale: FinaleContent, state: GameState): Fi
 /** Everything the scene shows, for this state. */
 export function finaleView(content: Content, finale: FinaleContent, state: GameState): FinaleView {
   const stats = finaleStats(content, state);
+  // The pilot's title first, when one is worn (M8-ENDGAME, plan §4.4; a finale watched again after Homecoming).
+  const title = pilotTitleName(content, state);
   const rows: FinaleStatRow[] = [
+    ...(title === null ? [] : [{ key: 'title', label: 'Title', value: title }]),
     { key: 'credits', label: 'Credits', value: `${fmt(stats.credits)} Cr` },
     { key: 'ships', label: 'Ships', value: stats.capitals > 0 ? `${fmt(stats.ships)} (${fmt(stats.capitals)} capital${stats.capitals === 1 ? '' : 's'})` : fmt(stats.ships) },
     { key: 'claims', label: 'Claims', value: `${fmt(stats.claims)} (${fmt(stats.colonies)} built on)` },

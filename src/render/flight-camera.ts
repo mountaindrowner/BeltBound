@@ -100,6 +100,30 @@ export function dockViewTarget(ship: { readonly x: number; readonly y: number },
   return { share: DOCK_VIEW.share, zoom: Math.max(DOCK_VIEW.zoomMin, Math.min(1, (DOCK_VIEW.fill * restHeight) / span)) };
 }
 
+/**
+ * The gathering view (M8-ENDGAME Z1, Dock Nine's Homecoming party): while the ship is within `near` of a station kit's
+ * gathering box (world units) and no docking runs, the view centres `share` of the way from the ship to the box's
+ * centre and widens (whole canvas steps, never wider than `zoomMin`) until the box and the ship fit in `fill` of the
+ * view. Eased at DOCK_VIEW's rate; at once under Reduce motion.
+ */
+export const GATHERING_VIEW = { share: 0.9, fill: 0.96, zoomMin: 0.65 } as const;
+
+/** The gathering view's target: the point it aims at, the share of the way there and the zoom, or null when away. */
+export function gatheringViewTarget(ship: { readonly x: number; readonly y: number }, box: { readonly x0: number; readonly y0: number; readonly x1: number; readonly y1: number; readonly near: number } | null, restWidth: number, restHeight: number): { at: { x: number; y: number }; share: number; zoom: number } | null {
+  if (box === null || !(restHeight > 0) || !(restWidth > 0) || !Number.isFinite(ship.x) || !Number.isFinite(ship.y)) return null;
+  const dx = Math.max(box.x0 - ship.x, 0, ship.x - box.x1);
+  const dy = Math.max(box.y0 - ship.y, 0, ship.y - box.y1);
+  if (Math.hypot(dx, dy) > box.near) return null;
+  const at = { x: (box.x0 + box.x1) / 2, y: (box.y0 + box.y1) / 2 };
+  // The view's centre and what it must hold: the box, and the ship where the view leaves it.
+  const cx = ship.x + (at.x - ship.x) * GATHERING_VIEW.share;
+  const cy = ship.y + (at.y - ship.y) * GATHERING_VIEW.share;
+  const halfW = Math.max(box.x1 - cx, cx - box.x0, Math.abs(ship.x - cx) + 40);
+  const halfH = Math.max(box.y1 - cy, cy - box.y0, Math.abs(ship.y - cy) + 40);
+  const zoom = Math.min(1, (GATHERING_VIEW.fill * restWidth) / (2 * halfW), (GATHERING_VIEW.fill * restHeight) / (2 * halfH));
+  return { at, share: GATHERING_VIEW.share, zoom: Math.max(GATHERING_VIEW.zoomMin, zoom) };
+}
+
 /** What the canvas resize allows: the speed widening's steps, as wide as either the speed or the big-ship view asks. */
 export const VIEW_TUNING: CameraTuning = { ...CAMERA_TUNING, zoomMin: Math.min(CAMERA_TUNING.zoomMin, BIG_SHIP_VIEW.enabled ? BIG_SHIP_VIEW.zoomMin : 1) };
 

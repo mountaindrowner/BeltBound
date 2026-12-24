@@ -282,6 +282,23 @@ export interface StationKit {
   readonly walkers?: readonly WalkerPart[];
   /** The docking view's aim moved off a berth (station-local units added to the berth point while a sequence runs). */
   readonly dockCamera?: readonly { readonly berth: string; readonly offset: Offset }[];
+  /**
+   * A gathering the flight view frames while `when` is set and `unless` is not (M8-ENDGAME Z1, Dock Nine's Homecoming
+   * party): a station-local box (`x0`..`x1`, `y0`..`y1`) the view widens to hold and centres on while the ship is
+   * within `near` of it. Render only; the flags are read.
+   */
+  readonly gathering?: GatheringPart;
+}
+
+/** See `StationKit.gathering`. */
+export interface GatheringPart {
+  readonly x0: number;
+  readonly y0: number;
+  readonly x1: number;
+  readonly y1: number;
+  readonly near: number;
+  readonly when: string;
+  readonly unless: string;
 }
 
 /** A mooring line from a spar's tip to the nose of the hull tied up at its berth (M7-STATION-03, the Freeport). */
@@ -428,6 +445,10 @@ export const DOCK_NINE_KIT: StationKit = {
   radars: [{ sprite: 'station.union.dock-nine-port.radar', at: D.radar, seconds: 6 }],
   // Its own lamps, then the party lights over them (M8-ENDGAME A1).
   lamps: [...NINE_LAMPS, ...partyLamps(NINE_LAMPS, NINE_CHASES, NINE_GARLAND)],
+  // The party (M8-ENDGAME Z1): the garland on the lip down to the guests' horseshoe below the bays (content/sectors.json
+  // `contact.*-party`), held in one view while the ship is among them. The box reaches well above the lip so the lights
+  // sit below the HUD's top cards on a phone, not under them.
+  gathering: { x0: -250, y0: D.lipY1 - 160, x1: 150, y1: 530, near: 180, when: PARTY_MARK, unless: PARTY_OVER },
 };
 
 export const STATION_KITS: Readonly<Record<string, StationKit>> = Object.freeze({

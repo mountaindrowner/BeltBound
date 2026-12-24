@@ -8,6 +8,8 @@ import { surrenderBlocker } from '../../src/domain/boarding.ts';
 import { liveryBlocker, standingMonuments, titleBlocker } from '../../src/domain/cosmetics.ts';
 import type { FlightInput } from '../../src/domain/flight.ts';
 import { onLead, openingNode } from '../../src/domain/missions.ts';
+import { gatheringViewTarget } from '../../src/render/flight-camera.ts';
+import { DOCK_NINE as DOCK_NINE_PORT, DOCK_NINE_KIT } from '../../src/render/station-life.ts';
 import { generateSectorRocks } from '../../src/domain/new-game.ts';
 import { restoreQuote } from '../../src/domain/shipyard.ts';
 import { specialistPermille } from '../../src/domain/specialists.ts';
@@ -18,7 +20,7 @@ import { presentLandmarks, visibleContacts } from '../../src/domain/world.ts';
 import { PARTY_MARK, PARTY_OVER } from '../../src/render/station-life.ts';
 import { assertInvariants, flyTo, must, rawContent, steps } from './helpers.ts';
 import {
-  act, at, buy, calm, contact, CORE, dockAt, FUEL, DOCK_NINE, go, GRAVE, HOLD, leave, load, MINUTE, R, readComms, repaired, RING, run, scanLandmark, SECOND, sector, sell, stageOf, stocked, talk, toward,
+  act, at, buy, calm, contact, CORE, dockAt, FUEL, DOCK_NINE, go, GRAVE, HOLD, leave, load, MINUTE, R, readComms, repaired, RING, run, say, scanLandmark, SECOND, sector, sell, stageOf, stocked, talk, toward,
 } from './campaign-helpers.ts';
 
 /**
@@ -50,6 +52,26 @@ const COOLANT = R('coolant');
 const TILES = R('armour-tile');
 const SENTRY = 'enemy.meridian.sentry';
 const GUESTS = ['brrk', 'ivo', 'dory', 'tikk', 'sorrel', 'quill'] as const;
+/** The open middle of the Homecoming party, below Dock Nine's bays (M8-ENDGAME Z1). */
+const PARTY = { x: 0, y: 70 } as const;
+/**
+ * At rest a talking distance from a guest, as a pilot would come: from the party's middle side, turned as little as
+ * needed to keep the flown hull clear of the other guests and the rocks.
+ */
+function beside(s: GameState, id: string): GameState {
+  const c = contact(id);
+  const r = c.talkRadius - 15;
+  const toward = Math.atan2(PARTY.y - c.y, PARTY.x - c.x);
+  const hull = content.hulls.get(s.hullId)!.collisionRadius;
+  const others = sector(c.sector).contacts.filter((o) => o.id !== id && o.id.endsWith('-party'));
+  for (const turn of [0, 0.3, -0.3, 0.6, -0.6, 0.9, -0.9, 1.2, -1.2, 1.5, -1.5]) {
+    const x = c.x + Math.cos(toward + turn) * r;
+    const y = c.y + Math.sin(toward + turn) * r;
+    const clear = others.every((o) => Math.hypot(o.x - x, o.y - y) > o.collisionRadius + hull + 6) && s.asteroids.every((a) => Math.hypot(a.x - x, a.y - y) > a.radius + hull + 6);
+    if (clear) return at(s, x, y);
+  }
+  throw new Error(`no clear spot to talk to ${id}`);
+}
 const B1_CONTACTS: Record<string, readonly string[]> = {
   'sector.red-meridian.siege-line': ['contact.dory-oath'],
   [DEN]: ['contact.kade-oath'],
@@ -100,6 +122,34 @@ describe('the four late leads', () => {
     for (const c of B1_CONTACTS[DOCK_NINE]!) expect(shown(s, c), c).toBe(false);
     expect(openingNode(content.dialogues.get('dialogue.mara.homecoming')!, s)).toBe('offer');
     assertInvariants(content, s);
+  });
+
+  it('the party reads as a party (Z1): every guest in a horseshoe round an open middle below the bays, the lights in the same view', () => {
+    const dock = sector(DOCK_NINE);
+    const st = dock.stations.find((x) => x.id === DOCK)!;
+    const party = B1_CONTACTS[DOCK_NINE]!.map((id) => dock.contacts.find((c) => c.id === id)!);
+    const lip = st.y + DOCK_NINE_PORT.lipY1;
+    // The gathering view (src/render/flight-camera.ts) holds the kit's box from the garland on the lip down: every guest's
+    // hull inside it, and the middle in it, so a ship among the guests has the lights and all of them in one view.
+    const g = DOCK_NINE_KIT.gathering!;
+    const box = { x0: st.x + g.x0, y0: st.y + g.y0, x1: st.x + g.x1, y1: st.y + g.y1 };
+    expect(box.y0).toBeLessThan(lip);
+    expect(gatheringViewTarget(PARTY, { ...box, near: g.near }, 480, 270)).not.toBeNull();
+    for (const c of party) {
+      expect(c.x - c.collisionRadius, c.id).toBeGreaterThanOrEqual(box.x0);
+      expect(c.x + c.collisionRadius, c.id).toBeLessThanOrEqual(box.x1);
+      expect(c.y + c.collisionRadius, c.id).toBeLessThanOrEqual(box.y1);
+      expect(c.y, c.id).toBeGreaterThan(lip);
+      // Gathered, not scattered: every guest within 230 of the middle, and the middle open (a medium hull and room).
+      expect(Math.hypot(c.x - PARTY.x, c.y - PARTY.y), c.id).toBeLessThanOrEqual(230);
+      expect(Math.hypot(c.x - PARTY.x, c.y - PARTY.y) - c.collisionRadius, c.id).toBeGreaterThanOrEqual(60);
+      // Room between guests for their hulls as drawn (the largest party sprite is 128 pixels, Kade's Chimera).
+      for (const o of party) if (o !== c) expect(Math.hypot(c.x - o.x, c.y - o.y), `${c.id} ${o.id}`).toBeGreaterThan(70);
+      // Clear of every way out: a medium hull at a bay's mouth, a heavy one (radius 58) all the way south of the Long Arm's.
+      for (const b of st.berths.filter((x) => x.kind === 'hangar')) expect(Math.hypot(c.x - (st.x + b.mouthX), c.y - (st.y + b.mouthY)), `${b.id} ${c.id}`).toBeGreaterThan(c.collisionRadius + 32);
+      const arm = st.berths.find((x) => x.id === 'berth.dock-nine.long-arm')!;
+      expect(Math.abs(c.x - (st.x + arm.mouthX)), `long arm ${c.id}`).toBeGreaterThan(c.collisionRadius + 58);
+    }
   });
 
   it('every new giver and guest stands where no rock ever stood: each sector\'s seeded field is the same without them', () => {
@@ -484,8 +534,12 @@ describe('8.5 Homecoming', () => {
     expect(openingNode(content.dialogues.get('dialogue.quill.homecoming-party')!, s)).toBe('calmed');
     expect(openingNode(content.dialogues.get('dialogue.sorrel.homecoming-party')!, s)).toBe('pledged');
     expect(openingNode(content.dialogues.get('dialogue.kade.homecoming-party')!, s)).toBe('uninvited');
-    for (const g of GUESTS) s = talk(s, `contact.${g}-party`, ['bye'], events);
-    s = talk(s, 'contact.kade-party', ['bye'], events);
+    // Each guest from the party's open middle side of them (Z1 gathered them in a horseshoe below the bays).
+    for (const g of [...GUESTS, 'kade']) {
+      s = must(content, beside(s, `contact.${g}-party`), { type: 'Talk', contact: `contact.${g}-party` });
+      s = say(s, 'bye', events);
+      expect(s.dialogue, g).toBeNull();
+    }
     s = steps(content, s, HOLD, 1, events);
     for (const g of GUESTS) expect(s.missions.active[HOME]!.done).toContain(`met-${g}`);
     const credits = s.credits;
