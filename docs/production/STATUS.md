@@ -2,6 +2,18 @@
 
 **Phase:** M4 well under way: chapters 1–5 of the campaign and six systems (Anchor, Cinder, the Drift, Kepler, Pale, Nacre) are built, with chapter 6's mechanics (fauna, the Glassmother, the Silent Vault) ready for its missions, with several claims, chapter 4's set pieces and combat depth (damage types, shields, armour, heat, subsystems, missiles, a 42-module catalogue) (M4-01, M4-02, M4-06…M4-09, M4-13); chapters 1–3 are played by touch in the e2e (M4-05, M4-10). M5 presentation done (title and story intro, PixelLab portraits for every speaker and the title key art, PixelLab music and sound effects with the synthesis as fallback, PIP's coached tutorial, living planets). M3 complete in engineering; quality passes under way (sound, game feel and a balance harness done; balance tuning awaits an owner decision). Every M3 engineering item on the masterplan list is built (two systems, salvage, boarding and capture, contracts, faction standing, active scanning, fleet orders, the language prototype). The M3 gate (masterplan: capture and recover, multiple career paths, saves at boundaries, two systems tested) needs human play, which has not happened. **All M2 engineering tickets are done**; the M2 gate (a 1–2 hour slice played by real people on real devices) is **not passed** because **no human has played any build**. The M0/M1 gates that need people and devices also remain open.
 
+## 2026-12-24 — Lead: wave A2 merged (E1b, U1, U2 after A1); Play v85 and itch 0.27.0-play85 (candidate)
+
+A1 (art), E1b (electives runtime), U1 (Journal, Charter, exhibition) and U2 (elective board, run box, hangar
+liveries, price history, module plans) are merged into the session branch. One lead fix at the A1 x E1a seam: an
+all-empty `content/cosmetics.json` counts as not filled, so A1's default tables stand in until B2 (`contentCosmetics`
+in `src/render/livery.ts`). Targeted tests after each merge pass (63 to 91 per batch); full `npm run check` under
+load average about 23 failed only by timeouts, and every failed file passed on a gentler rerun except the known
+`magitech-r2` 60 s timeout. Play page updated (version 1798091831-a8d5; 404 files; smoke test 0 errors, 0 bad
+requests, portraits load as blob URLs) and itch `0.27.0-play85` pushed. Shipped content has no electives, mastery
+goals, specialists or liveries yet (B2), so the new screens show their empty states in the game today. Not verified:
+no human play, no device. Wave B (B1 late quests, B2 endgame content) and wave C (C1, C2) running.
+
 ## 2026-12-24 — M8-ENDGAME U2: the elective board, the run's HUD, liveries, price history and module plans (candidate)
 
 Owner, via the lead: "Yeah, let's go to the next portion that you think." Ticket U2 M8-ENDGAME-UI-BOARD of
