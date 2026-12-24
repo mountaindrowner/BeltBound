@@ -2066,3 +2066,28 @@ Owner, 2026-12-23: "keep going, finish it". Ticket T6 of `docs/design/campaign-c
 | Shared test drivers | `tests/integration/campaign-helpers.ts` holds chapter 7's drivers (from `chapter7.test.ts`) and chapter 8's scan, console, Guardian, cache and stabilise drivers (from `chapter8.test.ts`); both tests import them unchanged; `commission` now also reports the module purchase and the captain's fee as events | `whole-story.test.ts` reuses them |
 | Whole-story route | the charter route through chapter 7 (no shot), then at the Charter Ring a Helix Bastion (72,000 Cr) fitted as chapter 8's calm fit from the Jackal's modules, the save's spare ion cannon, the Ring's shop and Gatewatch's; 8.1 by rent, 8.2 by the calm, 8.3 to the licence (and the open Reach from the same decision) | the save's Jackal (two guns) could not calm the Guardian in 16 minutes, tried with its own fit and with two ion cannons; the Guardian is balanced for a Specter-class fit (`heart-guardian-fight.test.ts`). For the balance pass: a player who reaches 8.2 in a medium hull meets a wall; the Ring sells the Bastion and Dock Nine the Specter |
 | Phase matrices on the calm route | the calm's own reward (the Guardian's `pacify.reward`, 3 phase matrices, T3) covers the stabilise, so that run needs no Archive cache; the test takes the caches only when short (the hunt route) | as designed; recorded because `chapter8.test.ts`'s calm run takes the caches anyway |
+
+## 2026-12-24 — M8-ENDGAME-PLAN: side quests and the endgame, the build plan (agent's choices, owner may overrule)
+
+Owner, via the lead: "Yeah, let's go to the next portion that you think." The plan is `docs/design/endgame-side-quests-2026-12.md` (ticket T7 of the chapter 7 and 8 plan); it is paper only, and the save schema stays 38 until ticket E1a. These choices were made where the sources were silent or in conflict. Each stands unless the owner overrules it (alternatives in the paper's §14).
+
+**Scope**
+- **E1:** all sixteen masterplan side quests are planned (Part II §12.4 and v1.1 §7 require them; the chapter 7 and 8 plan's T7 block named only four). The four late ones, Broken Oath, Fleet of One, Ghost in the Gate and Homecoming, and the endgame are planned at full depth and built first; the twelve earlier ones at card depth, built in wave C. Owner question 1 confirms the order.
+- **E13:** v1.1 §10's homecoming celebration, radio montage and ship exhibition (masterplan scope not built by the finale) are folded into Homecoming.
+- v1.0 §2's mastery tracks (NEXT M4-03) are a different system from §12's mastery goals and stay out; so do v1.1's 60 extra scenarios and 12 event patterns, and a general reset of every unique site.
+
+**Side quests**
+- **E2:** every side quest starts by itself into a lead stage (new stage field `lead`), listed under Leads in the Journal (three shown by default) and never pinned automatically. Each giver has its own quest contact appearing with `side.<key>.lead`, so no existing dialogue (several are at the 8-entry cap) or voice clip changes. Homecoming extends `dialogue.mara.homecoming`.
+- **E3:** no new speakers; every line is spoken by carded, voiced cast. Broken Oath adds a Dory contact at the Siege Line because her Lantern Row contact has left.
+- **E14:** Ghost in the Gate's log tells the Broken Gate's last cycle (its keeper held it open for one late ship that never arrived) and answers no OPEN item; owner question 2.
+- **E15:** Fleet of One's "heavy hull recovery discount" is a standing specialist (half tow fees, 25% fewer parts and less time for heavy restorations). The Iron Vigil (the range hulk) is towed in damaged (`giveHull.conditionPermille`) and restored at your yard.
+- Only the four late quests change with the ending, and only in their lines.
+
+**Endgame**
+- **E4:** electives reuse the mission stage machinery with their own progress slot; tiers 1 to 5 are chosen before entry; §12's challenge runs (maximum threat, fixed loadout, escort-only, pacifist, low-cost) are conditions on electives, each adding pay; a broken condition drops only its bonus.
+- **E5, E6:** eight electives a save (seven shared, one per ending in Terminus); endings shape elective rewards in `src/domain/endings.ts` (open goods ×1.25, license credits ×1.15, seal relic cores ×1.5).
+- **E7, E8:** six legacy blueprints that can be built forever: five restored at Archivist-7 in order for rising relic costs, the sixth (the legacy core) from Ghost in the Gate. Module plans are built at your yard (new `QueueModule`).
+- **E9, E10:** mastery counts from the update in any chapter (toasts start with the charter). Collector counts the hulls in content (34; half is 17). The six relic sites are Meridian ruins off the main path (deep scans); the six specimens are the non-boss Farwatch entries.
+- **E11, E12:** mastery rewards are titles, decals, standing discounts (through new `content/specialists.json`) and code-drawn home monuments, never combat power. Liveries are runtime ramp swaps of compiled sprites.
+- **E16:** one save bump, 38 to 39: the legacy record (turnover, throughput, hulls owned and their source), electives, pilot title and decal, ship liveries, trade-route profit; fixture from the whole-story route.
+- No PixelLab: everything is code- or recipe-drawn; at most eight optional painted images are listed for the owner (question 3), each with a working fallback.
