@@ -629,8 +629,10 @@ describe('chapter 5.2, A Thousand Tons', () => {
   });
 
   // Hours of hauling simulated in the doubled Pale sectors (M6-WORLD-SCALE: twice the flying, four times the rocks per
-  // tick): 5-12 s alone where it took 1.5-3 s before, so its own timeout, the assertions unchanged.
-  it('the wager lost: seventy minutes of the clock pass short of 800; Mara is paid (or owed), and nothing is paid twice', { timeout: 30_000 }, () => {
+  // tick): 5-12 s alone where it took 1.5-3 s before, so its own timeout, the assertions unchanged. With the mastery step
+  // (M8-ENDGAME) it reached 26 s alone and 35 s in the full run; M8-ENDGAME-POLISH-01 made the tick cheaper (about 13 s
+  // alone) and gave it 60 s, the budget the other long simulations have, so a loaded machine does not fail it.
+  it('the wager lost: seventy minutes of the clock pass short of 800; Mara is paid (or owed), and nothing is paid twice', { timeout: 60_000 }, () => {
     let s = tonsStarted(chapterFourDone('ceasefire', 'mule'), 'alone');
     s = haulTrip(s, VOLATILE);
     s = readComms(s, { 'dialogue.mara.rival-hauler': ['bet', 'ok'] });

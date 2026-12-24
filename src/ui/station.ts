@@ -20,7 +20,7 @@ import { portraitFull, portraitSmall } from './portraits.ts';
 import { btn, confirmBtn, detailPane, facts, ico, listDetail, listHead, listRow, note, picBox, segmented, twoPane, type Fact, type IconName } from './sheet.ts';
 import { markSigil, sigilForModule } from './sigils.ts';
 import { acceptStamp, contractRow, SELL_ALL_ROW, sellAllStamp, sellRow, sellStamp } from './stamp-book.ts';
-import { electiveBoardPage, historyButton, historyPage, historyShown, liveryBlock, liveryPicture } from './electives.ts';
+import { electiveBoardPage, flownLivery, historyButton, historyPage, historyShown, liveryBlock, liveryPicture } from './electives.ts';
 
 /**
  * The station screens on the bottom-nav frame (M5-UI-02): Market, Workshop, Hangar, Jobs, Expedition (where
@@ -232,7 +232,7 @@ function workshopPage(host: PanelHost): HTMLElement {
     ...view.lockedSpots.map((s) => ({ slot: s.spot, type: 'weapon', label: s.price === null ? SPOT_WORDS.socket : `${SPOT_WORDS.socket}, ${fmt(s.price)} Cr`, selected: !simMode && s.spot === locked?.spot, filled: false, locked: true, onClick: () => setSocket(s.spot) })),
   ];
   // M6-UI-MOBILE-01: the ship fills its column (the largest), its sockets beside it with leaders to their anchors.
-  const fig = shipCallout(host, game.state.hullId, Object.values(game.state.fit).map((i) => game.state.modules[i]!), sockets);
+  const fig = shipCallout(host, game.state.hullId, Object.values(game.state.fit).map((i) => game.state.modules[i]!), sockets, flownLivery(host));
   const left: (HTMLElement | null)[] = [];
   if (view.priceNote) left.push(note(view.priceNote, 'warn', 'price-note'));
   // A Workshop that no longer sells sigils says where they went (M7-SANCTUM-01: the Freeport's brokers point to the Ninth).

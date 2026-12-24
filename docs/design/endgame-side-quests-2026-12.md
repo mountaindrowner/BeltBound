@@ -825,6 +825,7 @@ lead before merging (the chapter 7 and 8 rule).
 | `contact.mara-homecoming` (exists) | Mara Venn | `sector.anchor.dock-nine` | `dialogue.mara.homecoming` (extended) | B1 |
 | `contact.brrk-party`, `contact.ivo-party`, `contact.dory-party`, `contact.tikk-party`, `contact.sorrel-party`, `contact.quill-party`, `contact.kade-party` | as named | `sector.anchor.dock-nine` | `dialogue.<speaker>.homecoming-party` | B1 |
 | `contact.archivist-7` (exists) | Archivist-7 | `sector.terminus.archive` | `dialogue.archivist.archive` (gains the restore nodes) | B2 |
+| `contact.mara-home` | Mara Venn (back at `contact.mara-homecoming`'s spot after the toast; `contact.mara-party` now leaves with `side.homecoming.done` like the guests; `contact.brrk-fortune` moved to (−620, 300), clear of the party) | `sector.anchor.dock-nine` | `dialogue.mara.homecoming-party` (its `after` node) | M8-ENDGAME-POLISH-01 |
 
 Transmissions: `dialogue.dory.broken-oath-call`, `dialogue.ivo.fleet-of-one-call`, `dialogue.ivo.fleet-of-one-home`,
 `dialogue.pip.ghost-answer`, `dialogue.archivist.ghost-log`, `dialogue.pip.homecoming-hollow` (B1);

@@ -72,6 +72,23 @@ function beside(s: GameState, id: string): GameState {
   }
   throw new Error(`no clear spot to talk to ${id}`);
 }
+/**
+ * Half the diagonal of each party sprite as compiled (public/assets/sprites.json, from the tracked recipes): the most a
+ * hull reaches from its centre at any heading.
+ */
+const DRAWN: Record<string, readonly [number, number]> = {
+  'hull.ragline.sifter': [58, 74],
+  'hull.ragline.chimera': [96, 128],
+  'hull.klykk.vow': [68, 78],
+  'hull.union.burro': [40, 44],
+  'hull.union.mole': [60, 64],
+  'hull.nimbri.rookery': [64, 56],
+  'hull.vela.lantern': [48, 68],
+};
+/** Mara at Dock Nine before, at and after the party: never two of her on the map. */
+const MARAS = ['contact.mara-homecoming', 'contact.mara-party', 'contact.mara-home'] as const;
+const drawnRadius = (sprite: string): number => Math.hypot(...DRAWN[sprite]!) / 2;
+
 const B1_CONTACTS: Record<string, readonly string[]> = {
   'sector.red-meridian.siege-line': ['contact.dory-oath'],
   [DEN]: ['contact.kade-oath'],
@@ -149,11 +166,35 @@ describe('the four late leads', () => {
       for (const b of st.berths.filter((x) => x.kind === 'hangar')) expect(Math.hypot(c.x - (st.x + b.mouthX), c.y - (st.y + b.mouthY)), `${b.id} ${c.id}`).toBeGreaterThan(c.collisionRadius + 32);
       const arm = st.berths.find((x) => x.id === 'berth.dock-nine.long-arm')!;
       expect(Math.abs(c.x - (st.x + arm.mouthX)), `long arm ${c.id}`).toBeGreaterThan(c.collisionRadius + 58);
+      // Each hull as drawn (any heading: half its sprite's diagonal) inside the box, so no guest is cut at the view's edge
+      // (M8-ENDGAME-POLISH-01: on a phone Kade's and Mara's sterns were cut off).
+      const r = drawnRadius(c.sprite);
+      expect(c.x - r, `${c.id} drawn`).toBeGreaterThanOrEqual(box.x0);
+      expect(c.x + r, `${c.id} drawn`).toBeLessThanOrEqual(box.x1);
+      expect(c.y + r, `${c.id} drawn`).toBeLessThanOrEqual(box.y1);
     }
   });
 
+  it('Brrk\'s fortunes desk, open while the lead is, stands clear of the party, the bays, the Long Arm and the breakwater (M8-ENDGAME-POLISH-01)', () => {
+    const dock = sector(DOCK_NINE);
+    const st = dock.stations.find((x) => x.id === DOCK)!;
+    const desk = dock.contacts.find((c) => c.id === 'contact.brrk-fortune')!;
+    const r = drawnRadius(desk.sprite);
+    const g = DOCK_NINE_KIT.gathering!;
+    // Not a guest standing just outside the circle: wholly outside the party's box, with room for a hull between.
+    expect(desk.x + r + 60, 'clear of the party box').toBeLessThan(st.x + g.x0);
+    for (const b of st.berths) expect(Math.hypot(desk.x - (st.x + b.mouthX), desk.y - (st.y + b.mouthY)), b.id).toBeGreaterThan(desk.collisionRadius + 120);
+    for (const c of dock.contacts.filter((x) => x.id !== desk.id && x.appearsWith !== 'side.homecoming.party')) expect(Math.hypot(desk.x - c.x, desk.y - c.y), c.id).toBeGreaterThan(desk.collisionRadius + c.collisionRadius + 40);
+    // Never among the rocks: the field is seeded round it (the "no rock moved" check is in side-quests-early-1).
+    for (const a of generateSectorRocks(content, DOCK_NINE)) expect(Math.hypot(desk.x - a.x, desk.y - a.y), a.id).toBeGreaterThan(desk.collisionRadius + a.radius + 20);
+    // Open while the lead is open, gone once the job is done.
+    expect(desk.appearsWith).toBe('side.tiny-fortune.lead');
+    expect(desk.leavesWith).toBe('side.tiny-fortune.done');
+  });
+
   it('every new giver and guest stands where no rock ever stood: each sector\'s seeded field is the same without them', () => {
-    for (const [sec, ids] of Object.entries(B1_CONTACTS)) {
+    // Mara back home after the party (M8-ENDGAME-POLISH-01) stands where she offered the job, on the same field.
+    for (const [sec, ids] of Object.entries({ ...B1_CONTACTS, [DOCK_NINE]: [...B1_CONTACTS[DOCK_NINE]!, 'contact.mara-home'] })) {
       const raw = rawContent() as unknown as { sectors: { sectors: { id: string; contacts: { id: string }[] }[] }; missions: { missions: { stages: { objectives: { at?: string | null }[] }[] }[] } };
       const def = raw.sectors.sectors.find((x) => x.id === sec)!;
       def.contacts = def.contacts.filter((c) => !ids.includes(c.id));
@@ -530,6 +571,8 @@ describe('8.5 Homecoming', () => {
     expect(s.flags[PARTY_OVER]).toBeUndefined();
     for (const c of B1_CONTACTS[DOCK_NINE]!) expect(shown(s, c), c).toBe(true);
     expect(shown(s, 'contact.mara-homecoming')).toBe(false);
+    // One Mara at a time: at the party she is the host.
+    expect(MARAS.filter((c) => shown(s, c))).toEqual(['contact.mara-party']);
     // Every guest remembers something real: the save's own flags pick their lines.
     expect(openingNode(content.dialogues.get('dialogue.quill.homecoming-party')!, s)).toBe('calmed');
     expect(openingNode(content.dialogues.get('dialogue.sorrel.homecoming-party')!, s)).toBe('pledged');
@@ -553,7 +596,12 @@ describe('8.5 Homecoming', () => {
     expect(s.credits).toBeGreaterThanOrEqual(credits + 10_000);
     expect(s.flags[PARTY_OVER]).toBe(true);
     for (const g of [...GUESTS, 'kade']) expect(shown(s, `contact.${g}-party`), g).toBe(false);
-    expect(shown(s, 'contact.mara-party')).toBe(true);
+    // Mara leaves the party like every guest (M8-ENDGAME-POLISH-01) and is back where she offered the job, her
+    // after-party line on the same dialogue.
+    expect(shown(s, 'contact.mara-party')).toBe(false);
+    expect(shown(s, 'contact.mara-home')).toBe(true);
+    expect(MARAS.filter((c) => shown(s, c))).toEqual(['contact.mara-home']);
+    expect(content.sectors.get(DOCK_NINE)!.contacts.find((c) => c.id === 'contact.mara-home')!.dialogue).toBe('dialogue.mara.homecoming-party');
     expect(openingNode(content.dialogues.get('dialogue.mara.homecoming-party')!, s)).toBe('after');
     expect(liveryBlocker(content, s, 'livery.founder')).toBeNull();
     expect(titleBlocker(content, s, 'title.founder')).toBeNull();

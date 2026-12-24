@@ -2,6 +2,36 @@
 
 **Phase:** M4 well under way: chapters 1–5 of the campaign and six systems (Anchor, Cinder, the Drift, Kepler, Pale, Nacre) are built, with chapter 6's mechanics (fauna, the Glassmother, the Silent Vault) ready for its missions, with several claims, chapter 4's set pieces and combat depth (damage types, shields, armour, heat, subsystems, missiles, a 42-module catalogue) (M4-01, M4-02, M4-06…M4-09, M4-13); chapters 1–3 are played by touch in the e2e (M4-05, M4-10). M5 presentation done (title and story intro, PixelLab portraits for every speaker and the title key art, PixelLab music and sound effects with the synthesis as fallback, PIP's coached tutorial, living planets). M3 complete in engineering; quality passes under way (sound, game feel and a balance harness done; balance tuning awaits an owner decision). Every M3 engineering item on the masterplan list is built (two systems, salvage, boarding and capture, contracts, faction standing, active scanning, fleet orders, the language prototype). The M3 gate (masterplan: capture and recover, multiple career paths, saves at boundaries, two systems tested) needs human play, which has not happened. **All M2 engineering tickets are done**; the M2 gate (a 1–2 hour slice played by real people on real devices) is **not passed** because **no human has played any build**. The M0/M1 gates that need people and devices also remain open.
 
+## 2026-12-24 — M8-ENDGAME-POLISH-01: Z1's endgame leftovers fixed (candidate)
+
+Branch `m8-endgame-polish-01` from the session branch at bee7429. All nine items of the NEXT row; details and the
+choices made in DECISIONS "M8-ENDGAME-POLISH-01". Everything here is candidate until the owner plays it.
+
+- **Procession Haul:** the board's Recommended fit now starts "Needs a mining hull that can cut ice" (new optional
+  elective `fitNote`; words only, no rule change).
+- **Ragline black:** new swaps in `content/cosmetics.json` (and A1's table): near-black gunmetal hulls, a gunmetal hull
+  like the Bastion goes to morrow dusk, charcoal trim. Tested darker on every hull. It has a slight indigo cast.
+- **Ship page and Workshop** draw the flown ship in its livery (the Hangar's repaint pass).
+- **Party on a phone:** the gathering box now fits the widest view, every guest's sprite inside it, and the view keeps
+  the ship in frame. Kade and Mara are whole at 844x390 and 1280x720.
+- **Brrk's fortunes desk** stands clear west of the party (−620, 300), off the bays, exits and rocks.
+- **Mara** leaves the party with the guests after the toast and is back at her own spot (`contact.mara-home`, her
+  existing after-party line).
+- **Continue** on a finale or post-Homecoming save says "Charter work", or the elective run in hand.
+- **Run still frame:** the spawns were already clear; the balance pilot sat on the convoy. It now keeps station clear of
+  every freighter (tested at tier 1 on every escort elective). The Licensed Lane's fourth waypoint moved 100 north: an
+  escorted convoy could wedge on a loose rock there. `docs/balance/endgame.md` regenerated.
+- **Chapter 5 "the wager lost":** the tick is cheaper with the same answers (mastery lookups cached, two hot loops). The
+  test takes about 13 s alone instead of 26 s, and has a 60 s budget. Assertions unchanged.
+- **New words (CANDIDATE, narrative quick pass, no speaker):** "Needs a mining hull that can cut ice", "Charter work",
+  "{name}, tier {tier}". No em dashes; the claim checked against content (goods bought during a run do not count).
+- **Checks:** `npm run check` (222 files, 2827 tests, all pass, no timeouts) and `npm run build` pass. Capture with
+  `tools/qa/m8-endgame-polish-01-capture.ts` (phone 844x390 and PC 1280x720, all checks pass), pictures in
+  `docs/testing/evidence/m8-endgame-polish-01/`, each looked at.
+- **Found, not changed:** a second Mara (`contact.mara-last-shift`, Last Shift's lead open on the v38 save) stands
+  south-east of the party.
+- **Not verified:** no human play, no device, no listening.
+
 ## 2026-12-24 — Lead: Z1 merged (endgame integration); M8-ENDGAME ticket set complete; Play v89 and itch 0.27.0-play89 (candidate)
 
 Z1 M8-ENDGAME-INTEGRATION merged after B2; only the STATUS entry conflicted (kept both). Full `npm run check` on the

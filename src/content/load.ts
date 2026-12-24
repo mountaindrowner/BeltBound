@@ -2083,6 +2083,8 @@ const electiveSchema = z.strictObject({
   // M8-ENDGAME B2: the board's line and the plain-words reason it is not open yet (W1's words; U2 reads both).
   board: z.string().min(1).max(90),
   lockedText: z.string().min(1).max(120).nullable().default(null),
+  // M8-ENDGAME-POLISH-01: what the recommended fit needs that its hull class and damage do not say (words only, no rule).
+  fitNote: z.string().min(1).max(90).nullable().default(null),
   boards: z.array(id('station')).min(1).max(3),
   sectors: z.array(id('sector')).min(1).max(3),
   tags: z.array(z.enum(ELECTIVE_TAGS)).min(1).max(ELECTIVE_TAGS.length),

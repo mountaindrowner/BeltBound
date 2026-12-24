@@ -9,7 +9,7 @@ import { enemyIntent } from '../../src/domain/combat.ts';
 import { enemyWeapon } from '../../src/domain/encounters.ts';
 import { hostiles } from '../../src/domain/hostiles.ts';
 import { lureOf } from '../../src/domain/lure.ts';
-import { defenceCentre } from '../../src/domain/scenarios.ts';
+import { allyDef, defenceCentre } from '../../src/domain/scenarios.ts';
 import { aim } from '../../src/domain/sim.ts';
 import { cargoUsed, type ElectiveCondition, type EnemyState, type GameEvent, type GameState } from '../../src/domain/state.ts';
 import { evaluateFit, shipStats } from '../../src/domain/stats.ts';
@@ -200,12 +200,20 @@ export interface TrialResult {
   readonly kills: number;
   readonly credits: number;
   readonly pacifistKept: boolean;
+  /**
+   * The closest the pilot's hull came to a convoy freighter's on station (no raider out), edge to edge (world units;
+   * null with no convoy in the run): above 0 means the escort never sat on a freighter (M8-ENDGAME-POLISH-01).
+   */
+  readonly allyGap: number | null;
   readonly state: GameState;
   readonly events: readonly GameEvent[];
 }
 
+/** Air the escort keeps between its hull and the convoy's, edge to edge, on station (world units). */
+export const ESCORT_CLEARANCE = 30;
+
 /** Steer toward a point round the rocks and stations in the way (a short look ahead, a push off each). */
-export function steer(content: Content, s: GameState, x: number, y: number, stop = 20): FlightInput {
+export function steer(content: Content, s: GameState, x: number, y: number, stop = 20, others: readonly { readonly x: number; readonly y: number; readonly radius: number }[] = []): FlightInput {
   const dx = x - s.ship.x;
   const dy = y - s.ship.y;
   const d = Math.hypot(dx, dy);
@@ -236,6 +244,8 @@ export function steer(content: Content, s: GameState, x: number, y: number, stop
   };
   for (const a of s.asteroids) if (a.remaining > 0 && Math.abs(a.x - s.ship.x) < 700 && Math.abs(a.y - s.ship.y) < 700) push(a.x, a.y, a.radius);
   for (const st of content.sectors.get(s.sectorId)!.stations) push(st.x, st.y, st.collisionRadius);
+  // Ships to keep off as well (an escorted convoy's column).
+  for (const o of others) push(o.x, o.y, o.radius);
   const n = Math.hypot(ax, ay) || 1;
   return { thrust: { x: ax / n, y: ay / n }, brake: false };
 }
@@ -284,7 +294,7 @@ export function playElective(content: Content, start: GameState, trial: Trial): 
     }
   };
   /** Fight: the threat nearest the guarded point (or the ship), never one already running. */
-  const fight = (guard: { readonly x: number; readonly y: number } | null, prefer: (e: EnemyState) => boolean = () => false): FlightInput | null => {
+  const fight = (guard: { readonly x: number; readonly y: number } | null, prefer: (e: EnemyState) => boolean = () => false, keepOff: readonly { readonly x: number; readonly y: number; readonly radius: number }[] = []): FlightInput | null => {
     const near = guard ?? s.ship;
     const all = hostiles(s).filter((e) => e.mode !== 'flee' && dist(e, near) < 1400);
     if (all.length === 0 || pacifist) return null;
@@ -313,7 +323,7 @@ export function playElective(content: Content, start: GameState, trial: Trial): 
     }
     const d = dist(target, s.ship);
     const reach = shipStats(content, s).weaponMinRange - 15;
-    return d > reach ? steer(content, s, target.x, target.y, reach) : aim(target.x - s.ship.x, target.y - s.ship.y);
+    return d > reach ? steer(content, s, target.x, target.y, reach, keepOff) : aim(target.x - s.ship.x, target.y - s.ship.y);
   };
   /** While flying somewhere, fire at whatever is in reach (turrets turn on their own; the stick stays on the course). */
   const fireOnTheWay = (): void => {
@@ -361,16 +371,28 @@ export function playElective(content: Content, start: GameState, trial: Trial): 
         const convoy = s.scenarios.convoys.find((c) => c.id === o.convoy);
         if (!convoy) return HOLD;
         const lead = convoy.ships.find((x) => !x.arrived) ?? convoy.ships[0]!;
+        // The freighters' hulls, kept off on the way in, in a fight and on station (M8-ENDGAME-POLISH-01).
+        const column = convoy.ships.map((x) => ({ x: x.x, y: x.y, radius: allyDef(cdef, x.id)?.collisionRadius ?? 0 }));
         // Clear each ambush (the next one waits until it is gone): the convoy holds while its escort is off its lead.
         const raiders = hostiles(s).filter((e) => e.mode !== 'flee' && dist(e, lead) < 900);
         if (raiders.length > 0) {
-          const f = fight(lead, (e) => e.group === `convoy:${o.convoy}`);
+          const f = fight(lead, (e) => e.group === `convoy:${o.convoy}`, column);
           if (f !== null) return f;
         }
         fireOnTheWay();
+        // Station-keeping on the path ahead of the lead, far enough ahead that the lead never drives into the escort, and
+        // round the column on the way in (M8-ENDGAME-POLISH-01: a point 90 ahead with a 50 stop let the convoy run through
+        // the escort, the hulls drawn over each other, and the escort's hull knocked loose rocks off the convoy's road).
         const goal = cdef.path[Math.min(lead.leg, cdef.path.length - 1)]!;
         const len = dist(goal, lead) || 1;
-        return steer(content, s, lead.x + ((goal.x - lead.x) / len) * 90, lead.y + ((goal.y - lead.y) / len) * 90, 50);
+        const clear = Math.max(...cdef.ships.map((x) => x.collisionRadius)) + content.hulls.get(s.hullId)!.collisionRadius + ESCORT_CLEARANCE;
+        const ux = (goal.x - lead.x) / len;
+        const uy = (goal.y - lead.y) / len;
+        // On the last leg the road ahead ends among the freighters already in: off the lead's port beam instead.
+        if (lead.leg >= cdef.path.length - 1) return steer(content, s, lead.x + uy * clear, lead.y - ux * clear, 25, column);
+        // A slow hull (a capital) needs more road to get going again before the lead reaches it.
+        const ahead = clear + Math.max(120, 3 * cdef.speed + (240 * cdef.speed) / Math.max(1, shipStats(content, s).maxSpeed));
+        return steer(content, s, lead.x + ux * ahead, lead.y + uy * ahead, 25, column);
       }
       case 'evade': {
         const rdef = content.scenarios.runs.get(o.run)!;
@@ -479,6 +501,20 @@ export function playElective(content: Content, start: GameState, trial: Trial): 
     credits = end.type === 'ElectiveCompleted' ? end.credits : 0;
     return true;
   };
+  let allyGap: number | null = null;
+  const noteAllyGap = (): void => {
+    // On station only: with raiders out the pilot fights where the fight is, as a player does.
+    if (hostiles(s).length > 0) return;
+    const mine = content.hulls.get(s.hullId)!.collisionRadius;
+    for (const c of s.scenarios.convoys) {
+      const cdef = content.scenarios.convoys.get(c.id)!;
+      if (cdef.sector !== s.sectorId || s.dockedAt !== null) continue;
+      for (const ship of c.ships) {
+        const gap = dist(ship, s.ship) - mine - (allyDef(cdef, ship.id)?.collisionRadius ?? 0);
+        allyGap = allyGap === null ? gap : Math.min(allyGap, gap);
+      }
+    }
+  };
   let mark = { x: s.ship.x, y: s.ship.y };
   let stuck = 0;
   let wedged = 0;
@@ -551,6 +587,7 @@ export function playElective(content: Content, start: GameState, trial: Trial): 
       events.push(...out.events);
     }
     ticks++;
+    noteAllyGap();
     if (ended()) break;
   }
   void stats0;
@@ -560,7 +597,7 @@ export function playElective(content: Content, start: GameState, trial: Trial): 
   const flownMinutes = ticks / MINUTE;
   const travelMinutes = travel / 60;
   void creditsBefore;
-  return { won, reason, routes, flownMinutes, travelMinutes, retreats, minutes: flownMinutes + travelMinutes, kills, credits, pacifistKept, state: s, events };
+  return { won, reason, routes, flownMinutes, travelMinutes, retreats, minutes: flownMinutes + travelMinutes, kills, credits, pacifistKept, allyGap, state: s, events };
 }
 
 /** The trials the balance run flies for an elective at a tier: one per route or option. */

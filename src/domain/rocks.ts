@@ -95,7 +95,9 @@ export function stepMeteoroids<T extends ShipState>(asteroids: readonly Asteroid
     rocks ??= asteroids.slice();
     rocks[i] = a;
   };
-  for (const [i, a] of asteroids.entries()) {
+  // Index loops: this runs over every rock of the sector twice a tick.
+  for (let i = 0; i < asteroids.length; i++) {
+    const a = asteroids[i]!;
     if (a.loose === undefined) continue;
     put(i, a.remaining > 0 ? drift(a, solid) : settled(a));
   }
@@ -103,7 +105,8 @@ export function stepMeteoroids<T extends ShipState>(asteroids: readonly Asteroid
   if (ship !== null) {
     let s: T = ship;
     const list: readonly AsteroidState[] = rocks ?? asteroids;
-    for (const [i, a] of list.entries()) {
+    for (let i = 0; i < list.length; i++) {
+      const a = list[i]!;
       if (!knocksLoose(a) || a.remaining <= 0) continue;
       const touch = a.radius + shipRadius;
       const dx = a.x - s.x;

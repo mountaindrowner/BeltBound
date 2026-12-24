@@ -12,6 +12,7 @@ import { drawSprite, drawSpriteScaled, hasSprite, type PictureMagic } from './ic
 import { drawReach, drawSector, drawSystem, ROCK_COLOUR } from './map-draw.ts';
 import { finaleStoryPage, finaleStoryTab } from './finale.ts';
 import { charterPage, charterTab, collectionFacts, collectionRows, fleetTabs, journalLeads, leadRows, pilotLooks, pilotTitle, specialistsPage } from './charter.ts';
+import { flownLivery } from './electives.ts';
 import { homecomingStoryEntries } from './exhibition.ts';
 import type { Open, PanelHost } from './panels.ts';
 import { pilotEditor, pilotFace } from './pilot.ts';
@@ -151,10 +152,11 @@ const SVG_NS = 'http://www.w3.org/2000/svg';
  * sockets than rows uses a second, staggered lane. Laid out when the column is measured and again when it resizes.
  * Tapping a socket only selects it. Also the hub's Ship page (M6-UI-MOBILE-02).
  */
-export function shipCallout(host: PanelHost, hullId: string, fitted: readonly string[], sockets: readonly SocketMark[]): HTMLElement {
+export function shipCallout(host: PanelHost, hullId: string, fitted: readonly string[], sockets: readonly SocketMark[], paint: { readonly livery: string; readonly pass: ((ctx: CanvasRenderingContext2D) => void) | null } | null = null): HTMLElement {
   const id = shipSprite(host.game.content, hullId, fitted);
   const meta = host.sprite(id);
-  const canvas = h('canvas', { class: 'sprite-pic', 'aria-hidden': 'true' }) as HTMLCanvasElement;
+  // The flown ship in the livery it wears (M8-ENDGAME-POLISH-01): the Hangar's repaint as the last pass, render only.
+  const canvas = h('canvas', { class: 'sprite-pic', 'aria-hidden': 'true', ...(paint === null ? {} : { 'data-livery-picture': paint.livery }) }) as HTMLCanvasElement;
   const svg = document.createElementNS(SVG_NS, 'svg');
   svg.setAttribute('class', 'leaders');
   svg.setAttribute('aria-hidden', 'true');
@@ -202,7 +204,7 @@ export function shipCallout(host: PanelHost, hullId: string, fitted: readonly st
     // The hull at the largest whole device scale that fits between the socket columns.
     const scale = Math.max(1, Math.min(CALLOUT.maxScale * dpr, Math.floor(Math.min(((W - 2 * margin) * dpr) / sw, ((H - 12) * dpr) / sh))));
     const k = scale / dpr;
-    if (!fallback) drawSpriteScaled(canvas, id, W, H, scale, dpr, 'ours');
+    if (!fallback) drawSpriteScaled(canvas, id, W, H, scale, dpr, 'ours', paint?.pass ?? undefined);
     canvas.dataset['scale'] = `${scale}`;
     canvas.dataset['dpr'] = `${dpr}`;
     const ox = Math.round((W * dpr - sw * scale) / 2) / dpr;
@@ -547,7 +549,7 @@ function shipPage(host: PanelHost): HTMLElement {
   const socket = view.sockets.find((s) => s.slot === focus) ?? null;
   // M6-UI-MOBILE-02 (owner: "Yes" to the Workshop's figure here): the ship as large as its column allows at a whole
   // device scale, its sockets beside it with leader lines. Tapping a socket only shows what is fitted there.
-  const fig = shipCallout(host, view.hullId, view.fitted, view.sockets.map((s) => ({ slot: s.slot, type: s.type, label: s.module ?? 'empty', selected: s.slot === focus, filled: s.module !== null, onClick: () => { host.mem.set('ship.socket', s.slot); host.rerender(); } })));
+  const fig = shipCallout(host, view.hullId, view.fitted, view.sockets.map((s) => ({ slot: s.slot, type: s.type, label: s.module ?? 'empty', selected: s.slot === focus, filled: s.module !== null, onClick: () => { host.mem.set('ship.socket', s.slot); host.rerender(); } })), flownLivery(host));
   const bar = (iconName: IconName, share: number, tone: 'hull' | 'shield' | 'heat' | 'dim', text: string, id?: string): HTMLElement => h('div', { class: 'stat-bar', id }, ico(iconName), meter(share, tone, true), h('span', {}, text));
   const bars = h(
     'div',

@@ -67,6 +67,8 @@ export function resolveCollisions<T extends ShipState>(ship: T, shipRadius: numb
     const dx = x - a.x;
     const dy = y - a.y;
     const minDist = a.radius + shipRadius;
+    // Clear on either axis is clear (the hypotenuse is never shorter than a side): no square root for far rocks.
+    if (Math.abs(dx) >= minDist || Math.abs(dy) >= minDist) continue;
     const dist = Math.hypot(dx, dy);
     if (dist >= minDist) continue;
     const nx = dist > 1e-6 ? dx / dist : 0;

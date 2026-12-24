@@ -281,7 +281,9 @@ export function electivePreview(content: Content, state: GameState, choice: Elec
   ];
   if (rec !== undefined) {
     const short = flown !== undefined && (CLASS_ORDER.indexOf(flown.class) < CLASS_ORDER.indexOf(rec.hullClass) || stats.sustainedDps < rec.dps);
-    facts.push({ label: 'Recommended fit', text: `A ${CLASS_WORDS[rec.hullClass]} hull, ${fmt(rec.dps)} sustained damage · yours: ${flown ? CLASS_WORDS[flown.class] : '?'}, ${fmt(Math.floor(stats.sustainedDps))}`, tone: short ? 'warn' : null });
+    // An elective's own note goes first (M8-ENDGAME-POLISH-01: the Procession Haul needs a hull that can cut ice).
+    const need = def.fitNote ? `${def.fitNote} · ` : '';
+    facts.push({ label: 'Recommended fit', text: `${need}A ${CLASS_WORDS[rec.hullClass]} hull, ${fmt(rec.dps)} sustained damage · yours: ${flown ? CLASS_WORDS[flown.class] : '?'}, ${fmt(Math.floor(stats.sustainedDps))}`, tone: short ? 'warn' : null });
   }
   const record = state.electives.record[def.id];
   return {
