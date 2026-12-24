@@ -1,0 +1,57 @@
+{
+  "id": "dialogue.dory.homecoming-party",
+  "start": "hello",
+  "entries": [
+    { "flag": "side.broken-oath.done", "node": "good-enough" },
+    { "flag": "siege.civilians-safe", "node": "row" },
+    { "flag": "dory.rescued", "node": "rim" },
+    { "flag": "dory.claimed", "node": "claimed" }
+  ],
+  "nodes": {
+    "hello": {
+      "voice": "dory-homecoming-party.hello",
+      "speaker": "Dory Kask",
+      "expression": "wry",
+      "text": "Dory Kask. Somebody said there was a party for the captain who's been everywhere. I came for the soup.\nThere's always soup at a dock party. Is there soup?",
+      "choices": [
+        {"id": "bye", "text": "There's soup.", "next": null, "effects": [{"type": "flag", "key": "side.homecoming.met-dory"}]}
+      ]
+    },
+    "good-enough": {
+      "voice": "dory-homecoming-party.good-enough",
+      "speaker": "Dory Kask",
+      "expression": "relieved",
+      "text": "Dory Kask, on the Good Enough, which tonight is very good. I flew her here myself.\nYou got her back from the Fair Share. Lantern Row still talks about it. They talk about everything, but mostly that.",
+      "choices": [
+        {"id": "bye", "text": "Glad you came, Dory.", "next": null, "effects": [{"type": "flag", "key": "side.homecoming.met-dory"}]}
+      ]
+    },
+    "row": {
+      "voice": "dory-homecoming-party.row",
+      "speaker": "Dory Kask",
+      "expression": "wry",
+      "text": "Dory. Lantern Row's back, lights and all. Somebody's hung a lantern on the dock with your name on it.\nJust a lantern. Don't make it weird.",
+      "choices": [
+        {"id": "bye", "text": "I won't.", "next": null, "effects": [{"type": "flag", "key": "side.homecoming.met-dory"}]}
+      ]
+    },
+    "rim": {
+      "voice": "dory-homecoming-party.rim",
+      "speaker": "Dory Kask",
+      "expression": "relieved",
+      "text": "Dory. You stopped for me on the vent rim at Cinder, with ten coolant and no reason to.\nI've told that story at every dock between here and Red Meridian. It gets colder every time.",
+      "choices": [
+        {"id": "bye", "text": "Glad you came, Dory.", "next": null, "effects": [{"type": "flag", "key": "side.homecoming.met-dory"}]}
+      ]
+    },
+    "claimed": {
+      "voice": "dory-homecoming-party.claimed",
+      "speaker": "Dory Kask",
+      "expression": "wry",
+      "text": "Dory. You took my ore pod on the vent rim at Cinder. Salvage law, fair and square.\nThirty copper, lightly toasted. I've forgiven you. I'm still telling everyone.",
+      "choices": [
+        {"id": "bye", "text": "That's fair.", "next": null, "effects": [{"type": "flag", "key": "side.homecoming.met-dory"}]}
+      ]
+    }
+  }
+}

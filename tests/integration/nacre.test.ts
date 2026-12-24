@@ -172,6 +172,9 @@ describe('the Nacre system', () => {
     // Terminus's (M8-CAMPAIGN T6b) go with its sectors.
     const inNacre = (id: string): boolean => /^(sector|station)\.(nacre|terminus)\./.test(id);
     ambience.entries = ambience.entries.filter((e) => !inNacre(e.location));
+    // Homecoming's party radio (M8-ENDGAME B1) remembers chapter 6 and 8 missions by name: those lines go with them.
+    const kept = new Set(missions.missions.map((m) => m.id));
+    ambience.entries = ambience.entries.filter((e) => ((e as { gate?: { missions?: string[] } }).gate?.missions ?? []).every((m) => kept.has(m)));
     ambience.sounds = ambience.sounds.filter((p) => !inNacre(p.sector));
     ambience.radioPace = ambience.radioPace.filter((p) => !inNacre(p.sector));
     // The endgame's pieces in Nacre and Terminus (M8-ENDGAME B2: Nursery Watch's sled, the Broken Gate's lane and pods,

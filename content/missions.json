@@ -2673,6 +2673,282 @@
         { "type": "flag", "key": "side.collectors-eye.done" }
       ],
       "rewardText": "6,000 Cr and the Collector's eye, a one-of-a-kind long-range relic scanner"
+    },
+    {
+      "id": "mission.ch7.broken-oath",
+      "chapter": 7,
+      "code": "7.4",
+      "title": "Broken Oath",
+      "giver": "Dory Kask",
+      "summary": "At the vote Kade swore that no Red Wake crew would touch Lantern Row. Then his prize crew, the Fair Share, took Dory Kask's water hauler. Kade won't shoot his own crew in his own house. Settle it for him: close his ledger, or take their Shade.",
+      "primary": false,
+      "start": "auto",
+      "requires": {"missions": ["mission.ch7.siege-line"], "flags": []},
+      "minutes": [20, 35],
+      "startEffects": [
+        {"type": "flag", "key": "side.broken-oath.lead"},
+        {"type": "transmission", "dialogue": "dialogue.dory.broken-oath-call"}
+      ],
+      "stages": [
+        {
+          "id": "offer",
+          "text": "Hear Dory out",
+          "lead": true,
+          "objectives": [
+            {"id": "accept", "kind": "flag", "key": "side.broken-oath.accepted", "at": "contact.dory-oath", "text": "Hear Dory Kask out at the Lantern Row desk (Siege Line, by the Charter Ring)", "short": "Hear Dory out"}
+          ]
+        },
+        {
+          "id": "find",
+          "text": "Find the Good Enough",
+          "routes": [
+            {"id": "ask", "text": "Ask Kade where his crew is anchored", "short": "Ask Kade", "effects": []},
+            {"id": "track", "text": "Track the Fair Share yourself", "short": "Track", "effects": []}
+          ],
+          "objectives": [
+            {"id": "told", "kind": "flag", "key": "side.broken-oath.told", "at": "contact.kade-oath", "route": "ask", "text": "Ask Captain Kade where the Fair Share is anchored (the ledger, at the Den)", "short": "Ask Kade"},
+            {"id": "anchorage", "kind": "reach", "sector": "sector.red-meridian.red-wake-den", "x": 3600, "y": -1000, "radius": 500, "route": "track", "text": "Find the Fair Share's anchorage, outside the Den's clamp", "short": "Find the anchorage"}
+          ],
+          "effects": [{"type": "encounter", "id": "encounter.oath-escort", "enemy": "enemy.red-wake.oath-escort", "sector": "sector.red-meridian.red-wake-den", "x": 3600, "y": -1000, "radius": 600, "hullPermille": 1000}]
+        },
+        {
+          "id": "settle",
+          "text": "Settle the broken oath",
+          "routes": [
+            {"id": "ledger", "text": "Close the entry on Kade's ledger", "short": "Ledger", "effects": [{"type": "standDown", "encounter": "encounter.oath-escort"}, {"type": "reputation", "faction": "faction.red-wake", "amount": 10}, {"type": "flag", "key": "side.broken-oath.by-ledger"}]},
+            {"id": "capture", "text": "Take the Fair Share's Shade", "short": "Capture", "effects": [{"type": "reputation", "faction": "faction.red-wake", "amount": 10}, {"type": "flag", "key": "side.broken-oath.by-capture"}]}
+          ],
+          "objectives": [
+            {"id": "coolant", "kind": "sell", "resource": "resource.coolant", "units": 60, "station": "station.red-meridian.charter-ring", "via": "any", "route": "ledger", "text": "Sell 60 coolant at the Charter Ring: water for Lantern Row", "short": "Sell 60 coolant"},
+            {"id": "close", "kind": "flag", "key": "side.broken-oath.ledger-closed", "at": "contact.kade-oath", "route": "ledger", "text": "Tell Kade the Row has its coolant (the ledger, at the Den)", "short": "Tell Kade"},
+            {"id": "capture", "kind": "encounter", "encounter": "encounter.oath-escort", "outcome": "taken", "route": "capture", "text": "Make the Fair Share surrender, or board their Shade", "short": "Capture the Fair Share"}
+          ]
+        },
+        {
+          "id": "return",
+          "text": "Bring the Good Enough home",
+          "objectives": [
+            {"id": "dory", "kind": "flag", "key": "side.broken-oath.returned", "at": "contact.dory-oath", "text": "Tell Dory her ship is back (Lantern Row desk, by the Charter Ring)", "short": "Talk to Dory"}
+          ]
+        }
+      ],
+      "rewards": [
+        {"type": "credits", "amount": 12000},
+        {"type": "giveModule", "module": "module.utility.boarding-pod"},
+        {"type": "reputation", "faction": "faction.belt-union", "amount": 5},
+        {"type": "flag", "key": "side.broken-oath.done"},
+        {"type": "transmission", "dialogue": "dialogue.dory.broken-oath-home"}
+      ],
+      "rewardText": "12,000 Cr, a Ragline boarding pod and the Ragline livery"
+    },
+    {
+      "id": "mission.ch7.fleet-of-one",
+      "chapter": 7,
+      "code": "7.5",
+      "title": "Fleet of One",
+      "giver": "Vess Nine",
+      "summary": "The range hulk in the Forge Graveyard is the Iron Vigil, the Titan that held the Siege Line alone in the first rush. A Union clerk wrote it off as a target. Ivo wants it home. Vess wants the commission. The Red Wake's breakers want its armour.",
+      "primary": false,
+      "start": "auto",
+      "requires": {"missions": ["mission.ch7.siege-line"], "flags": []},
+      "minutes": [25, 40],
+      "startEffects": [
+        {"type": "flag", "key": "side.fleet-of-one.lead"},
+        {"type": "transmission", "dialogue": "dialogue.ivo.fleet-of-one-call"}
+      ],
+      "stages": [
+        {
+          "id": "offer",
+          "text": "Hear Vess out",
+          "lead": true,
+          "objectives": [
+            {"id": "accept", "kind": "flag", "key": "side.fleet-of-one.accepted", "at": "contact.vess-vigil", "text": "Talk to Vess Nine beside the old Union range (Forge Graveyard)", "short": "Talk to Vess"}
+          ]
+        },
+        {
+          "id": "survey",
+          "text": "Read the range hulk",
+          "objectives": [
+            {"id": "scan", "kind": "flag", "key": "scanned.landmark.graveyard.range-hulk", "text": "DEEP SCAN the range hulk on the old Union range (Forge Graveyard)", "short": "Scan the range hulk"}
+          ]
+        },
+        {
+          "id": "patch",
+          "text": "Make it fit to tow",
+          "objectives": [
+            {"id": "tiles", "kind": "carry", "resource": "resource.armour-tile", "units": 12, "text": "Carry 12 armour tiles (the Charter Ring sells them)", "short": "Carry 12 armour tiles"},
+            {"id": "cores", "kind": "carry", "resource": "resource.power-core", "units": 4, "text": "Carry 4 power cores (the Charter Ring sells them)", "short": "Carry 4 power cores"},
+            {"id": "vess", "kind": "flag", "key": "side.fleet-of-one.patched", "at": "contact.vess-vigil", "text": "Give Vess the parts, beside the range", "short": "Give Vess the parts"}
+          ],
+          "effects": [{"type": "takeCargo", "resource": "resource.armour-tile", "units": 12}, {"type": "takeCargo", "resource": "resource.power-core", "units": 4}]
+        },
+        {
+          "id": "tow",
+          "text": "Bring the Iron Vigil out",
+          "routes": [
+            {"id": "escort", "text": "Fly cover for the tow", "short": "Escort", "effects": [{"type": "flag", "key": "side.fleet-of-one.towed"}, {"type": "flag", "key": "side.fleet-of-one.by-escort"}]},
+            {"id": "quiet", "text": "Tow it under the Den's writ, or Kade's word", "short": "Writ", "effects": [{"type": "flag", "key": "side.fleet-of-one.towed"}, {"type": "flag", "key": "side.fleet-of-one.by-quiet"}]}
+          ],
+          "objectives": [
+            {"id": "escort", "kind": "convoy", "convoy": "convoy.red-meridian.vigil-tow", "outcome": "arrived", "minSurvivors": 1, "route": "escort", "text": "Escort the Iron Vigil's tow to the Siege Line Gate; the tugs must get through", "short": "Escort the tow"},
+            {"id": "quiet", "kind": "convoy", "convoy": "convoy.red-meridian.vigil-tow-quiet", "outcome": "arrived", "minSurvivors": 1, "route": "quiet", "text": "Fly alongside the quiet tow to the Siege Line Gate", "short": "Fly with the tow"}
+          ]
+        },
+        {
+          "id": "restore",
+          "text": "Restore the Iron Vigil",
+          "objectives": [
+            {"id": "handover", "kind": "flag", "key": "side.fleet-of-one.handed-over", "at": "contact.vess-vigil", "text": "Talk to Vess Nine beside the range: she signs the Iron Vigil over to you", "short": "Talk to Vess"},
+            {"id": "yard", "kind": "manufacture", "hull": "hull.union.titan", "via": "restore", "count": 1, "text": "Restore the Iron Vigil at a shipyard on one of your claims", "short": "Restore the Iron Vigil"}
+          ],
+          "effects": [{"type": "transmission", "dialogue": "dialogue.ivo.fleet-of-one-home"}]
+        }
+      ],
+      "rewards": [
+        {"type": "credits", "amount": 18000},
+        {"type": "flag", "key": "side.fleet-of-one.done"}
+      ],
+      "rewardText": "18,000 Cr, the Iron Vigil and Vess's yard crew for heavy recoveries"
+    },
+    {
+      "id": "mission.ch8.ghost-in-the-gate",
+      "chapter": 8,
+      "code": "8.4",
+      "title": "Ghost in the Gate",
+      "giver": "Rill",
+      "summary": "Since the ring lit, Rill's beacon chain has caught a handshake from its dead side every few minutes: a gate asking for a ship. Archivist-7 says the Broken Gate's record is missing one entry, its last cycle. Answer the ghost, find the pieces and rebuild the entry.",
+      "primary": false,
+      "start": "auto",
+      "requires": {"missions": ["mission.ch8.broken-gate"], "flags": []},
+      "minutes": [20, 35],
+      "startEffects": [
+        {"type": "flag", "key": "side.ghost-gate.lead"}
+      ],
+      "stages": [
+        {
+          "id": "offer",
+          "text": "Hear Rill out",
+          "lead": true,
+          "objectives": [
+            {"id": "accept", "kind": "flag", "key": "side.ghost-gate.accepted", "at": "contact.rill-ghost", "text": "Talk to Rill by the beacon chain (Broken Gate)", "short": "Talk to Rill"}
+          ],
+          "effects": [{"type": "vault", "vault": "vault.terminus.ring-echo", "action": "arm"}]
+        },
+        {
+          "id": "answer",
+          "text": "Answer the ghost",
+          "objectives": [
+            {"id": "vault", "kind": "vault", "vault": "vault.terminus.ring-echo", "text": "Wake the three mast consoles in the handshake's order (DEEP SCAN reads each glyph)", "short": "Answer the ghost"}
+          ],
+          "effects": [{"type": "flag", "key": "side.ghost-gate.answered"}, {"type": "transmission", "dialogue": "dialogue.pip.ghost-answer"}]
+        },
+        {
+          "id": "pieces",
+          "text": "Find the missing pieces",
+          "objectives": [
+            {"id": "camp", "kind": "flag", "key": "scanned.landmark.broken-gate.first-camp", "text": "DEEP SCAN the First Camp, south-west of Gatewatch", "short": "Scan the First Camp"},
+            {"id": "plates", "kind": "flag", "key": "scanned.landmark.archive.reading-room", "text": "DEEP SCAN the index plates in the Archive's Reading Room", "short": "Scan the index plates"},
+            {"id": "console", "kind": "flag", "key": "scanned.landmark.heart.first-console", "text": "DEEP SCAN the first console, by the Heart's north stabiliser", "short": "Scan the first console"}
+          ]
+        },
+        {
+          "id": "assemble",
+          "text": "Rebuild the entry",
+          "objectives": [
+            {"id": "archivist", "kind": "flag", "key": "side.ghost-gate.assembled", "at": "contact.archivist-7-ghost", "text": "Bring the pieces to Archivist-7 at the Reading Room's lens (the Archive)", "short": "Rebuild the entry"}
+          ],
+          "effects": [{"type": "transmission", "dialogue": "dialogue.archivist.ghost-log"}]
+        },
+        {
+          "id": "hear",
+          "text": "Hear the last cycle",
+          "objectives": [
+            {"id": "log", "kind": "flag", "key": "side.ghost-gate.heard", "text": "Hear the Broken Gate's last cycle (Journal, Messages)", "short": "Hear the last cycle"}
+          ]
+        }
+      ],
+      "rewards": [
+        {"type": "credits", "amount": 15000},
+        {"type": "blueprint", "plan": "plan.module.legacy-core"},
+        {"type": "flag", "key": "side.ghost-gate.done"}
+      ],
+      "rewardText": "15,000 Cr and the legacy core plan"
+    },
+    {
+      "id": "mission.ch8.homecoming",
+      "chapter": 8,
+      "code": "8.5",
+      "title": "Homecoming",
+      "giver": "Mara Venn",
+      "summary": "Dock Nine wants to throw you a party. Mara told them you'd hate it. They're doing it anyway. Go back to Hollow-17, put something you built on the founder's board, then come home to Dock Nine for Mara's toast.",
+      "primary": false,
+      "start": "auto",
+      "requires": {"missions": ["mission.ch8.future-of-the-reach"], "flags": []},
+      "minutes": [20, 40],
+      "startEffects": [
+        {"type": "flag", "key": "side.homecoming.lead"}
+      ],
+      "stages": [
+        {
+          "id": "offer",
+          "text": "Hear Mara out",
+          "lead": true,
+          "objectives": [
+            {"id": "accept", "kind": "flag", "key": "side.homecoming.accepted", "at": "contact.mara-homecoming", "text": "Talk to Mara Venn at Dock Nine", "short": "Talk to Mara"}
+          ]
+        },
+        {
+          "id": "hollow",
+          "text": "Go back to Hollow-17",
+          "objectives": [
+            {"id": "reach", "kind": "reach", "sector": "sector.anchor.hollow-17", "x": 0, "y": 0, "radius": 400, "text": "Fly to the Hollow-17 habitat, through the Hollow Gate from Dock Nine", "short": "Visit Hollow-17"}
+          ],
+          "effects": [{"type": "transmission", "dialogue": "dialogue.pip.homecoming-hollow"}]
+        },
+        {
+          "id": "showcase",
+          "text": "Show the Reach what you built",
+          "routes": [
+            {"id": "works", "text": "Make alloy plates at your claims", "short": "Works", "effects": []},
+            {"id": "fleet", "text": "Run a fleet", "short": "Fleet", "effects": []},
+            {"id": "trade", "text": "Turn a profit on trade", "short": "Trade", "effects": []},
+            {"id": "home", "text": "Fill your first claim with drones", "short": "Home", "effects": []}
+          ],
+          "objectives": [
+            {"id": "alloy", "kind": "produce", "resource": "resource.alloy-plates", "units": 100, "route": "works", "text": "Produce 100 alloy plates at any of your claims", "short": "Make 100 alloy plates"},
+            {"id": "ships", "kind": "ships", "count": 5, "route": "fleet", "text": "Own five ships", "short": "Own five ships"},
+            {"id": "orders", "kind": "fleetJob", "order": null, "count": 2, "route": "fleet", "text": "Put two ships on fleet orders (Hangar)", "short": "Two ships on orders"},
+            {"id": "profit", "kind": "trade", "resource": null, "profit": 25000, "route": "trade", "text": "Make 25,000 Cr profit on trade, in any goods", "short": "Make 25,000 Cr profit"},
+            {"id": "drones", "kind": "drones", "role": null, "count": 6, "site": "site.anchor.first-claim", "route": "home", "text": "Keep six drones working at your first claim", "short": "Six drones at home"}
+          ]
+        },
+        {
+          "id": "party",
+          "text": "Come home to Dock Nine",
+          "objectives": [
+            {"id": "dock", "kind": "dock", "station": "station.anchor.dock-nine", "text": "Dock at Dock Nine", "short": "Dock at Dock Nine"}
+          ],
+          "effects": [{"type": "flag", "key": "side.homecoming.party"}]
+        },
+        {
+          "id": "toast",
+          "text": "The founder's toast",
+          "objectives": [
+            {"id": "toast", "kind": "flag", "key": "side.homecoming.toast", "at": "contact.mara-party", "text": "Hear Mara's toast at the party (Dock Nine)", "short": "Hear Mara's toast"},
+            {"id": "met-brrk", "kind": "flag", "key": "side.homecoming.met-brrk", "at": "contact.brrk-party", "optional": true, "text": "Say hello to Brrk-of-Seven at the party", "short": "Say hello to Brrk"},
+            {"id": "met-ivo", "kind": "flag", "key": "side.homecoming.met-ivo", "at": "contact.ivo-party", "optional": true, "text": "Say hello to Ivo Serrat at the party", "short": "Say hello to Ivo"},
+            {"id": "met-dory", "kind": "flag", "key": "side.homecoming.met-dory", "at": "contact.dory-party", "optional": true, "text": "Say hello to Dory Kask at the party", "short": "Say hello to Dory"},
+            {"id": "met-tikk", "kind": "flag", "key": "side.homecoming.met-tikk", "at": "contact.tikk-party", "optional": true, "text": "Say hello to Tikk-of-Two at the party", "short": "Say hello to Tikk"},
+            {"id": "met-sorrel", "kind": "flag", "key": "side.homecoming.met-sorrel", "at": "contact.sorrel-party", "optional": true, "text": "Say hello to Sorrel Vane at the party", "short": "Say hello to Sorrel"},
+            {"id": "met-quill", "kind": "flag", "key": "side.homecoming.met-quill", "at": "contact.quill-party", "optional": true, "text": "Say hello to Dr. Quill at the party", "short": "Say hello to Dr. Quill"}
+          ]
+        }
+      ],
+      "rewards": [
+        {"type": "credits", "amount": 10000},
+        {"type": "flag", "key": "side.homecoming.done"}
+      ],
+      "rewardText": "The founder's livery, a title and a trophy at your first claim"
     }
 ]
 }

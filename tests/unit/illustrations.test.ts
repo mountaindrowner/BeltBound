@@ -27,13 +27,13 @@ describe('content/illustrations.json', () => {
     // these wait; anything else without art still fails.
     // M8-ENDGAME C2: the side quests' two goods (plan docs/design/endgame-side-quests-2026-12.md §3.9, §3.12: their icons are
     // A1's art) show the plain icon until that art lands.
-    const AWAITING_BUDGET = { stations: ['station.terminus.gatewatch'], resources: ['resource.exotic-matter', 'resource.phase-matrix'] };
-    const SIDE_GOODS_C2 = ['resource.winter-stock', 'resource.relic-specimen'];
+    const AWAITING_BUDGET = { stations: ['station.terminus.gatewatch'], resources: ['resource.exotic-matter', 'resource.phase-matrix'], sideQuest: ['resource.winter-stock', 'resource.relic-specimen'] };
     expect(stations.filter((s) => !ill.dockBackdrops.has(s))).toEqual([...UNPAINTED_STATIONS, ...AWAITING_BUDGET.stations]);
     // M8-SIDE-EARLY-1: the early side quests' cargo (Agnes Tull's lifepod, Vess's bell crates) shows its plain icon, as
     // the Lantern Row lifepod does; no painted item is planned for either (plan §3.1, §3.6).
     const QUEST_CARGO = ['resource.miner-pod', 'resource.bell-crate'];
-    expect([...content.resources.keys()].filter((r) => !ill.items.has(r))).toEqual([...UNPAINTED_GOODS, ...AWAITING_BUDGET.resources, ...QUEST_CARGO, ...SIDE_GOODS_C2]);
+    // In content order: C1's two goods were appended before C2's (the C1 and C2 merge).
+    expect([...content.resources.keys()].filter((r) => !ill.items.has(r))).toEqual([...UNPAINTED_GOODS, ...AWAITING_BUDGET.resources, ...QUEST_CARGO, ...AWAITING_BUDGET.sideQuest]);
     const peoples = [...content.species.values()].filter((s) => s.form === 'people' && s.id !== 'species.ship-ai').map((s) => s.id);
     expect(peoples.filter((s) => !ill.plates.has(s))).toEqual([]);
     expect(ill.plates.size).toBe(12);

@@ -243,6 +243,7 @@ describe('the Hangar livery picker', () => {
     const v = liveryPicker(content, s, s.activeShipId)!;
     expect(v.heading).toBe('Livery: Yard colours');
     expect(v.options.map((o) => [o.id, o.name, o.on, o.blocked])).toEqual([
+      // In content order: C1's registry, then B1's Ragline black and Founder's colours (M8-ENDGAME B1).
       ['livery.standard', 'Yard colours', true, null],
       // content/cosmetics.json's order (B2: A1's table, the registry livery C1 shipped last).
       ['livery.founder', "Founder's colours", false, "That livery isn't unlocked yet."],

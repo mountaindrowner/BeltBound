@@ -1,0 +1,47 @@
+{
+  "id": "dialogue.brrk.homecoming-party",
+  "start": "food",
+  "entries": [
+    { "flag": "capital.shares-bought", "node": "shares" },
+    { "flag": "brrk.shared-sandwich", "node": "sandwich" },
+    { "flag": "brrk.helped-free", "node": "favour" }
+  ],
+  "nodes": {
+    "food": {
+      "voice": "brrk-homecoming-party.food",
+      "speaker": "Brrk-of-Seven",
+      "expression": "pleased",
+      "text": "Klik! Contractor! On the first day you charged me two hundred and fifty credits, and the ledger balanced, and nobody owed anybody.\nTonight I owe you a party. A debt, at last! Have a sandwich.",
+      "choices": [
+        {"id": "bye", "text": "Thanks, Brrk.", "next": null, "effects": [{"type": "flag", "key": "side.homecoming.met-brrk"}]}
+      ]
+    },
+    "shares": {
+      "voice": "brrk-homecoming-party.shares",
+      "speaker": "Brrk-of-Seven",
+      "expression": "pleased",
+      "text": "Contractor! You bought all twelve of my shares, and I have framed the receipt. It hangs beside the ledger, above the sandwich press.\nI have catered this party at cost. At COST. I may need to sit down.",
+      "choices": [
+        {"id": "bye", "text": "Sit down, Brrk.", "next": null, "effects": [{"type": "flag", "key": "side.homecoming.met-brrk"}]}
+      ]
+    },
+    "sandwich": {
+      "voice": "brrk-homecoming-party.sandwich",
+      "speaker": "Brrk-of-Seven",
+      "expression": "pleased",
+      "text": "Contractor! On the first day you took half a sandwich for cutting me loose. I wrote it down three times, once per arm.\nTonight every sandwich here is the other half. The ledger is BALANCED. …It is a little lonely.",
+      "choices": [
+        {"id": "bye", "text": "I'll owe you one.", "next": null, "effects": [{"type": "flag", "key": "side.homecoming.met-brrk"}]}
+      ]
+    },
+    "favour": {
+      "voice": "brrk-homecoming-party.favour",
+      "speaker": "Brrk-of-Seven",
+      "expression": "pleased",
+      "text": "Contractor! You cut me loose for nothing on the first day, and I still owe you an ENORMOUS favour.\nI am not paying it tonight. A favour that size is a friendship. Have a sandwich. That is not payment either.",
+      "choices": [
+        {"id": "bye", "text": "Thanks, Brrk.", "next": null, "effects": [{"type": "flag", "key": "side.homecoming.met-brrk"}]}
+      ]
+    }
+  }
+}

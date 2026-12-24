@@ -92,8 +92,9 @@ describe('phase D batch 1: the words', () => {
 
   it('leaves the three pilots exactly as they were', () => {
     // 15, and since M8-SIDE-EARLY-1 Last Shift's notice.
-    expect(at('station.anchor.dock-nine').length).toBe(15 + 1);
-    expect(at('sector.anchor.dock-nine').length).toBe(5);
+    // M8-ENDGAME B1: Homecoming's two notices (the party, the founders' board) and its nine party radio lines, gated on its flags.
+    expect(at('station.anchor.dock-nine').length).toBe(15 + 1 + 2);
+    expect(at('sector.anchor.dock-nine').length).toBe(5 + 9);
     expect(entries.filter((e) => e.id.startsWith('ambience.cinder.')).length).toBe(22);
     expect(entries.filter((e) => e.id.startsWith('ambience.armada.')).map((e) => e.location)).toEqual(Array(5).fill('sector.drift.broken-armada'));
     expect(content.ambience.radioQuiet.get('sector.drift.broken-armada')).toBe(3);

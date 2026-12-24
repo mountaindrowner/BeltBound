@@ -1,0 +1,25 @@
+{
+  "id": "dialogue.ivo.fleet-of-one-call",
+  "start": "call",
+  "nodes": {
+    "call": {
+      "voice": ["ivo-fleet-of-one-call.call", "ivo-fleet-of-one-call.call.p2"],
+      "speaker": "Ivo Serrat",
+      "expression": "pleased",
+      "text": "Ivo Serrat, Belt Union claims office. Today, also the Union's sentimental department.\nThat range hulk on the old gun range in the Forge Graveyard? It's the Iron Vigil.\n\nA Titan that held the Siege Line by itself in the first rush. The fleet of one. There's a song.\nSome clerk parked it on the range and wrote it off. I want it home. Vess Nine is at the range. She wants the commission.",
+      "choices": [
+        {"id": "ok", "text": "I'll go and see Vess.", "next": null, "effects": []},
+        {"id": "song", "text": "How does the song go?", "next": "song", "effects": []}
+      ]
+    },
+    "song": {
+      "voice": "ivo-fleet-of-one-call.song",
+      "speaker": "Ivo Serrat",
+      "expression": "wary",
+      "text": "Eleven verses. It rhymes \"Vigil\" with \"vigil\". The miners love it.\nIt held because a Titan doesn't move unless somebody asks it nicely. Nobody asked.",
+      "choices": [
+        {"id": "ok", "text": "I'll go and see Vess.", "next": null, "effects": []}
+      ]
+    }
+  }
+}

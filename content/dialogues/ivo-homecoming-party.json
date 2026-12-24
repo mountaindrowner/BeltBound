@@ -1,0 +1,37 @@
+{
+  "id": "dialogue.ivo.homecoming-party",
+  "start": "hello",
+  "entries": [
+    { "flag": "side.fleet-of-one.done", "node": "vigil" },
+    { "flag": "capital.chosen", "node": "capital" }
+  ],
+  "nodes": {
+    "hello": {
+      "voice": "ivo-homecoming-party.hello",
+      "speaker": "Ivo Serrat",
+      "expression": "pleased",
+      "text": "Ivo, off duty, which I'm told means no clipboard. I brought one anyway.\nI registered your first rock. A filing's paperwork. A working rock's a result. You've got a lot of results.",
+      "choices": [
+        {"id": "bye", "text": "Good to see you, Ivo.", "next": null, "effects": [{"type": "flag", "key": "side.homecoming.met-ivo"}]}
+      ]
+    },
+    "vigil": {
+      "voice": "ivo-homecoming-party.vigil",
+      "speaker": "Ivo Serrat",
+      "expression": "pleased",
+      "text": "Ivo, off duty, which I'm told means no clipboard. I brought one anyway.\nThe Iron Vigil's home and whole. The miners sang all eleven verses at the Long Slip. I didn't cry. It was the kettle. Steam.",
+      "choices": [
+        {"id": "bye", "text": "Of course it was.", "next": null, "effects": [{"type": "flag", "key": "side.homecoming.met-ivo"}]}
+      ]
+    },
+    "capital": {
+      "voice": "ivo-homecoming-party.capital",
+      "speaker": "Ivo Serrat",
+      "expression": "pleased",
+      "text": "Ivo, off duty, which I'm told means no clipboard. I brought one anyway.\nYour capital's still the biggest thing I ever built out of other people's parts. I tell everyone. Mostly people who didn't ask.",
+      "choices": [
+        {"id": "bye", "text": "Good to see you, Ivo.", "next": null, "effects": [{"type": "flag", "key": "side.homecoming.met-ivo"}]}
+      ]
+    }
+  }
+}

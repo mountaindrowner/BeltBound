@@ -104,6 +104,121 @@
       "description": "Three Lantern Row ships carrying the habitat's people to the Charter Ring. They keep moving while you stay close; Red Wake raiders wait on the way and go for the slowest first."
     },
     {
+      "id": "convoy.red-meridian.vigil-tow",
+      "name": "the Iron Vigil's tow",
+      "sector": "sector.red-meridian.forge-graveyard",
+      "faction": "faction.belt-union",
+      "ships": [
+        {
+          "name": "Iron Vigil",
+          "sprite": "hull.union.titan",
+          "hull": 9000,
+          "shield": 0,
+          "collisionRadius": 80
+        }
+      ],
+      "path": [
+        {
+          "x": -1700,
+          "y": -700
+        },
+        {
+          "x": -2720,
+          "y": -920
+        },
+        {
+          "x": -3680,
+          "y": -1400
+        },
+        {
+          "x": -4920,
+          "y": -2440
+        },
+        {
+          "x": -5760,
+          "y": -2760
+        },
+        {
+          "x": -6000,
+          "y": -2880
+        }
+      ],
+      "speed": 45,
+      "spacing": 120,
+      "escortRadius": 650,
+      "arriveRadius": 120,
+      "aggroSeconds": 6,
+      "ambushes": [
+        {
+          "enemies": [
+            "enemy.red-wake.skirmisher",
+            "enemy.red-wake.skirmisher",
+            "enemy.red-wake.runner"
+          ],
+          "atWaypoint": 1,
+          "distance": 420
+        },
+        {
+          "enemies": [
+            "enemy.scavenger.gnat",
+            "enemy.scavenger.gnat",
+            "enemy.scavenger.gnat"
+          ],
+          "atWaypoint": 3,
+          "distance": 380
+        }
+      ],
+      "description": "The Iron Vigil under Vess Nine's tugs, from the old Union range to the Siege Line Gate. It cannot fight or hurry. Red Wake breakers want its armour and wait twice on the way."
+    },
+    {
+      "id": "convoy.red-meridian.vigil-tow-quiet",
+      "name": "the Iron Vigil's quiet tow",
+      "sector": "sector.red-meridian.forge-graveyard",
+      "faction": "faction.belt-union",
+      "ships": [
+        {
+          "name": "Iron Vigil",
+          "sprite": "hull.union.titan",
+          "hull": 9000,
+          "shield": 0,
+          "collisionRadius": 80
+        }
+      ],
+      "path": [
+        {
+          "x": -1700,
+          "y": -700
+        },
+        {
+          "x": -2720,
+          "y": -920
+        },
+        {
+          "x": -3680,
+          "y": -1400
+        },
+        {
+          "x": -4920,
+          "y": -2440
+        },
+        {
+          "x": -5760,
+          "y": -2760
+        },
+        {
+          "x": -6000,
+          "y": -2880
+        }
+      ],
+      "speed": 45,
+      "spacing": 120,
+      "escortRadius": 650,
+      "arriveRadius": 120,
+      "aggroSeconds": 6,
+      "ambushes": [],
+      "description": "The same tow under a salvage writ or Kade's word. The breakers watch it go by and do nothing, which they hate. Fly alongside to the Siege Line Gate."
+    },
+    {
       "id": "convoy.elective.sample-sled",
       "name": "Farwatch's sample sled",
       "sector": "sector.nacre.nursery",

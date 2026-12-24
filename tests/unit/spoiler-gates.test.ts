@@ -188,6 +188,34 @@ function missionTexts(missions: readonly RawMission[]): Text[] {
  * The earliest chapter a dialogue can be heard in: the first mission (part) that names it, else chapter 1. A dialogue
  * no mission names but a contact opens that appears only with a reveal point's flag reads at that point.
  */
+/**
+ * A flag set only by missions' start effects (a side job's lead flag, M8-ENDGAME B1): the earliest chapter one of those
+ * missions can start at (its chapter, and no earlier than any reveal point it starts after). A contact that appears with
+ * it reads there, not at chapter 1: Ghost in the Gate's givers read at chapter 8, after M7 and before M8.
+ */
+function leadChapters(missions: readonly RawMission[], after: ReadonlyMap<string, readonly RevealPoint[]>): Map<string, number> {
+  const out = new Map<string, number>();
+  const elsewhere = new Set<string>();
+  const flagsIn = (v: unknown, found: string[] = []): string[] => {
+    if (Array.isArray(v)) for (const x of v) flagsIn(x, found);
+    else if (v !== null && typeof v === 'object') {
+      const o = v as Record<string, unknown>;
+      if (o['type'] === 'flag' && typeof o['key'] === 'string') found.push(o['key']);
+      for (const x of Object.values(o)) flagsIn(x, found);
+    }
+    return found;
+  };
+  for (const m of missions) {
+    const { startEffects, ...rest } = m;
+    for (const f of flagsIn(rest)) elsewhere.add(f);
+    const floor = Math.max(m.chapter, ...(after.get(m.id) ?? []).map((r) => r.chapter));
+    for (const f of flagsIn(startEffects)) out.set(f, Math.min(out.get(f) ?? Infinity, floor));
+  }
+  for (const d of readdirSync('content/dialogues').filter((x) => x.endsWith('.json'))) for (const f of flagsIn(JSON.parse(readFileSync(`content/dialogues/${d}`, 'utf8')))) elsewhere.add(f);
+  for (const f of elsewhere) out.delete(f);
+  return out;
+}
+
 function dialogueChapters(missions: readonly RawMission[] = rawMissions(), contacts: readonly RawContact[] = rawContacts()): Map<string, number> {
   const out = new Map<string, number>();
   const after = startsAfter(missions);
@@ -198,9 +226,11 @@ function dialogueChapters(missions: readonly RawMission[] = rawMissions(), conta
     }
   }
   const byContact = new Map<string, number>();
+  const leads = leadChapters(missions, after);
   for (const c of contacts) {
     const point = REVEAL_POINTS.find((r) => r.flag === c.appearsWith);
-    byContact.set(c.dialogue, Math.min(byContact.get(c.dialogue) ?? Infinity, point ? point.chapter : 1));
+    const chapter = point ? point.chapter : (c.appearsWith ? leads.get(c.appearsWith) : undefined) ?? 1;
+    byContact.set(c.dialogue, Math.min(byContact.get(c.dialogue) ?? Infinity, chapter));
   }
   for (const [d, chapter] of byContact) if (!out.has(d) && chapter > 1) out.set(d, chapter);
   return out;
@@ -403,7 +433,7 @@ describe('spoiler gates', () => {
     // Every way through 8.2 passes the stage (no route skips it), and 8.3 starts only after 8.2: past the point.
     const missions = rawMissions();
     const after = startsAfter(missions);
-    expect([...after].filter(([, points]) => points.includes(M8_POINT)).map(([id]) => id)).toEqual(['mission.ch8.future-of-the-reach']);
+    expect([...after].filter(([, points]) => points.includes(M8_POINT)).map(([id]) => id)).toEqual(['mission.ch8.future-of-the-reach', 'mission.ch8.homecoming']);
     // 8.1 starts after 7.3 (M7), so it reads at 8, never earlier.
     expect(after.get('mission.ch8.broken-gate')!.map((r) => r.name)).toEqual(['M7']);
     const chapterOf = new Map(playerTexts().map((x) => [x.where, x.chapter]));
@@ -419,6 +449,9 @@ describe('spoiler gates', () => {
     const dialogue = dialogueChapters();
     for (const d of ['dialogue.archivist.heart-record', 'dialogue.pip.chapter-eight-two', 'dialogue.pip.ending-open', 'dialogue.pip.ending-license', 'dialogue.pip.ending-seal', 'dialogue.pip.heart-decision']) expect(dialogue.get(d), d).toBe(M8);
     for (const d of ['dialogue.auntie-ool.gatewatch-call', 'dialogue.pip.ring-alive', 'dialogue.pip.chapter-eight-one', 'dialogue.prism-under-rain.heart-call']) expect(dialogue.get(d), d).toBe(8);
+    // Ghost in the Gate (8.4, between 8.1 and 8.2): its givers appear with its lead flag, set only by its start effects,
+    // so they read at its point (chapter 8, after M7 and before M8), as do the transmissions its stages send.
+    for (const d of ['dialogue.rill.ghost-watch', 'dialogue.archivist.missing-entry', 'dialogue.pip.ghost-answer', 'dialogue.archivist.ghost-log']) expect(dialogue.get(d), d).toBe(8);
     // The shipped words use the reveal: the record and clue M8 name Earth, and nothing before the point does.
     const earth = SPOILER_TERMS.find((term) => term.name === 'Earth')!;
     const naming = playerTexts().filter((x) => earth.pattern.test(x.text));

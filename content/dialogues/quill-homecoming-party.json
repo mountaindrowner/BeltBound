@@ -1,0 +1,57 @@
+{
+  "id": "dialogue.quill.homecoming-party",
+  "start": "hello",
+  "entries": [
+    { "flag": "guardian.calmed", "node": "calmed" },
+    { "flag": "guardian.hunted", "node": "hunted" },
+    { "flag": "glass.calmed", "node": "glass-calmed" },
+    { "flag": "glass.hunted", "node": "glass-hunted" }
+  ],
+  "nodes": {
+    "hello": {
+      "voice": "quill-homecoming-party.hello",
+      "speaker": "Dr. Lian Quill",
+      "expression": "neutral",
+      "text": "Dr. Quill. I was told there would be a quiet corner. There is not.\nI am studying the party instead. It is a very loud ecosystem.",
+      "choices": [
+        {"id": "bye", "text": "Glad you came, doctor.", "next": null, "effects": [{"type": "flag", "key": "side.homecoming.met-quill"}]}
+      ]
+    },
+    "calmed": {
+      "voice": "quill-homecoming-party.calmed",
+      "speaker": "Dr. Lian Quill",
+      "expression": "fascinated",
+      "text": "Dr. Quill. I came for an hour. I have stayed for three.\nYou calmed the Guardian with a scanner and patience, captain. I have written that sentence in two papers. Both reviewers asked if it was a misprint.",
+      "choices": [
+        {"id": "bye", "text": "It wasn't.", "next": null, "effects": [{"type": "flag", "key": "side.homecoming.met-quill"}]}
+      ]
+    },
+    "hunted": {
+      "voice": "quill-homecoming-party.hunted",
+      "speaker": "Dr. Lian Quill",
+      "expression": "grave",
+      "text": "Dr. Quill. I came for an hour.\nThe Guardian is in Farwatch's catalogue now, with every reading we took. You ended it cleanly, captain. I have written that down too. Both things are true.",
+      "choices": [
+        {"id": "bye", "text": "Thank you, doctor.", "next": null, "effects": [{"type": "flag", "key": "side.homecoming.met-quill"}]}
+      ]
+    },
+    "glass-calmed": {
+      "voice": "quill-homecoming-party.glass-calmed",
+      "speaker": "Dr. Lian Quill",
+      "expression": "fascinated",
+      "text": "Dr. Quill. The Nursery has been quiet since you calmed the Glassmother.\nInk-in-a-Cup sends her regards, in a colour I have no word for. I measured it. It is mostly gratitude.",
+      "choices": [
+        {"id": "bye", "text": "Give her mine.", "next": null, "effects": [{"type": "flag", "key": "side.homecoming.met-quill"}]}
+      ]
+    },
+    "glass-hunted": {
+      "voice": "quill-homecoming-party.glass-hunted",
+      "speaker": "Dr. Lian Quill",
+      "expression": "grave",
+      "text": "Dr. Quill. Farwatch still plays the Glassmother's song, once a season. I thought you should know.\nThe record is complete, captain. I made sure of that.",
+      "choices": [
+        {"id": "bye", "text": "Thank you, doctor.", "next": null, "effects": [{"type": "flag", "key": "side.homecoming.met-quill"}]}
+      ]
+    }
+  }
+}

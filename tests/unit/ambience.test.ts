@@ -56,7 +56,12 @@ describe('ambience content', () => {
     expect(content.ambience.sounds.get(SECTOR)!.cues.length).toBeGreaterThan(0);
     // Dock Nine is mostly ordinary life: most of it is public and ungated. (The Armada's radio is gated on purpose: an
     // expedition has to be there to talk.)
-    const dockNine = [...content.ambience.entries.values()].filter((e) => e.location === SECTOR || e.location === DOCK);
+    // Side jobs' lines (M8-SIDE-EARLY-1's notice, M8-ENDGAME B1's Homecoming party) are gated on their own flags by
+    // design and only play while that job runs: the share is of the port's everyday life.
+    const all = [...content.ambience.entries.values()].filter((e) => e.location === SECTOR || e.location === DOCK);
+    const sideJob = (e: (typeof all)[number]): boolean => [...e.gate.flags, ...e.gate.notFlags].some((f) => f.startsWith('side.'));
+    expect(all.filter(sideJob).length).toBeLessThanOrEqual(12);
+    const dockNine = all.filter((e) => !sideJob(e));
     const open = dockNine.filter((e) => e.gate.missions.length === 0 && e.gate.flags.length === 0);
     expect(open.length / dockNine.length).toBeGreaterThan(0.6);
     // Dock Nine keeps the default radio pace.

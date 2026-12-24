@@ -1,0 +1,47 @@
+{
+  "id": "dialogue.kade.homecoming-party",
+  "start": "uninvited",
+  "entries": [
+    { "flag": "side.broken-oath.by-ledger", "node": "ledger" },
+    { "flag": "pledge.red-wake", "node": "pledged" },
+    { "flag": "side.broken-oath.by-capture", "node": "captured" }
+  ],
+  "nodes": {
+    "uninvited": {
+      "voice": "kade-homecoming-party.uninvited",
+      "speaker": "Captain Kade",
+      "expression": "neutral",
+      "text": "Contractor. I was not invited. Nobody invites me. It saves them the trouble of being refused.\nI came anyway. I keep my costs low, and the drinks here are free.",
+      "choices": [
+        {"id": "bye", "text": "Behave, Kade.", "next": null, "effects": []}
+      ]
+    },
+    "ledger": {
+      "voice": "kade-homecoming-party.ledger",
+      "speaker": "Captain Kade",
+      "expression": "pleased",
+      "text": "Contractor. You closed an entry on my ledger without a shot, so I came to your party.\nI brought a gift. It is an invoice, marked paid. I do not give many of those.",
+      "choices": [
+        {"id": "bye", "text": "I'll frame it.", "next": null, "effects": []}
+      ]
+    },
+    "pledged": {
+      "voice": "kade-homecoming-party.pledged",
+      "speaker": "Captain Kade",
+      "expression": "pleased",
+      "text": "Contractor. You flew Wake colours in the war. My crews still drink to it, when someone else is buying.\nI am a guest tonight. The house rule applies: no shooting at a party. I checked with Mara Venn.",
+      "choices": [
+        {"id": "bye", "text": "Good to see you, Kade.", "next": null, "effects": []}
+      ]
+    },
+    "captured": {
+      "voice": "kade-homecoming-party.captured",
+      "speaker": "Captain Kade",
+      "expression": "neutral",
+      "text": "Contractor. You took the Fair Share's Shade. It was not mine. I said so.\nI am here to say so again, in person, with a drink. I am not angry. I have checked.",
+      "choices": [
+        {"id": "bye", "text": "Cheers, Kade.", "next": null, "effects": []}
+      ]
+    }
+  }
+}

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { bundledContent } from '../../src/content/bundled.ts';
 import { boardElectives, CHARTER_HOME, electiveBlocker } from '../../src/domain/electives.ts';
 import { generateSectorRocks } from '../../src/domain/new-game.ts';
+import { visibleContacts } from '../../src/domain/world.ts';
 import { goalFlag, stepMastery } from '../../src/domain/mastery.ts';
 import type { Content } from '../../src/domain/content-types.ts';
 import type { GameEvent, GameState } from '../../src/domain/state.ts';
@@ -39,7 +40,6 @@ import { assertInvariants, must } from './helpers.ts';
  */
 const content = bundledContent();
 const finale = finaleSave(content);
-const B1_FLAGS = ['side.broken-oath.done', 'side.fleet-of-one.done', 'side.homecoming.done', 'blueprint.plan.module.legacy-core'];
 
 describe('the shipped electives', () => {
   it('ten: seven shared and one per ending (slot 8), each with its board line and every piece its own', () => {
@@ -89,7 +89,7 @@ describe('the shipped electives', () => {
     for (const sp of content.specialists.values()) asked.push([sp.id, sp.unlockedBy]);
     for (const group of [content.cosmetics.liveries, content.cosmetics.titles, content.cosmetics.decals, content.cosmetics.monuments]) for (const c of group.values()) if (c.unlockedBy !== null) asked.push([c.id, c.unlockedBy]);
     const goals = new Set(content.mastery.goals.map((g) => goalFlag(g.id)));
-    for (const [who, f] of asked) expect(set.has(f) || goals.has(f) || B1_FLAGS.includes(f), `${who} asks for ${f}`).toBe(true);
+    for (const [who, f] of asked) expect(set.has(f) || goals.has(f), `${who} asks for ${f}`).toBe(true);
     // The restores and the bulk contracts are offered under every ending: nothing in them names an ending.
     expect(JSON.stringify(content.dialogues.get('dialogue.archivist.archive')!.nodes)).not.toMatch(/ending\./);
   });
@@ -233,5 +233,18 @@ describe('the Broken Gate survey pods (a sector that gained landmarks)', () => {
     const without: Content = { ...content, sectors: new Map([...content.sectors, [id, { ...sector, landmarks: sector.landmarks.filter((l) => !l.id.startsWith(POD)) }]]) };
     expect(without.sectors.get(id)!.landmarks.length).toBe(sector.landmarks.length - 3);
     expect(generateSectorRocks(content, id)).toEqual(generateSectorRocks(without, id));
+  });
+});
+
+describe('Brrk-of-Seven at the Homecoming party (B1 follow-up)', () => {
+  it('his own Dock Nine contact leaves for the party and is back once it is over, so he stands there once', () => {
+    const dock = content.sectors.get('sector.anchor.dock-nine')!;
+    const brrks = (flags: Record<string, true>) => visibleContacts(dock, { flags } as unknown as GameState).filter((c) => c.name.startsWith('Brrk-of-Seven')).map((c) => c.id);
+    expect(brrks({})).toEqual(['contact.brrk-of-seven']);
+    expect(brrks({ 'side.homecoming.party': true })).toEqual(['contact.brrk-party']);
+    expect(brrks({ 'side.homecoming.party': true, 'side.homecoming.done': true })).toEqual(['contact.brrk-of-seven-home']);
+    const home = dock.contacts.find((c) => c.id === 'contact.brrk-of-seven-home')!;
+    const own = dock.contacts.find((c) => c.id === 'contact.brrk-of-seven')!;
+    expect({ ...home, id: own.id, appearsWith: null, leavesWith: null }).toEqual({ ...own, appearsWith: null, leavesWith: null });
   });
 });

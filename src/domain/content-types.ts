@@ -981,6 +981,11 @@ export interface VaultDef {
   readonly description: string;
   /** The sprites of the seal (shut and open) and of each console (M8-WORLD-RED; a Meridian vault's by default). */
   readonly look: { readonly seal: string; readonly sealOpen: string; readonly console: string };
+  /**
+   * When its sentries wake (M8-ENDGAME B1): 'enter', as the ship comes inside (every vault before), or 'surge', only
+   * once a wrong console has surged; a pilot who wakes the consoles in order meets no sentry at all.
+   */
+  readonly wake: 'enter' | 'surge';
 }
 
 export interface EnemyDefenceDef {
@@ -1511,8 +1516,11 @@ export type ObjectiveKind =
   | { readonly kind: 'dock'; readonly station: string }
   /** Hulls taken since the stage began: by capture, by surrender or by towing a wreck home (null = any way). */
   | { readonly kind: 'acquire'; readonly hull: string | null; readonly via: 'capture' | 'surrender' | 'recover' | null; readonly count: number }
-  /** A scripted encounter's outcome: 'won' is any of destroyed, captured or surrendered; 'ended' is any outcome at all (fought or decoyed). */
-  | { readonly kind: 'encounter'; readonly encounter: string; readonly outcome: EncounterOutcome | 'won' | 'ended' }
+  /**
+   * A scripted encounter's outcome: 'won' is any of destroyed, captured or surrendered; 'ended' is any outcome at all
+   * (fought or decoyed); 'taken' (M8-ENDGAME B1) is its ship taken, by boarding or by its crew's surrender.
+   */
+  | { readonly kind: 'encounter'; readonly encounter: string; readonly outcome: EncounterOutcome | 'won' | 'ended' | 'taken' }
   | { readonly kind: 'mine'; readonly resource: string | null; readonly units: number }
   | { readonly kind: 'reach'; readonly sector: string; readonly x: number; readonly y: number; readonly radius: number }
   /** Live, not latched: the goods must be in the hold when the stage completes. */

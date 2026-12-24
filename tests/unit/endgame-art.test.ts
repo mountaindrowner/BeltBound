@@ -190,8 +190,13 @@ describe('monuments and icons', () => {
     expect(monumentsShown(content, home)).toEqual([]);
     const all = { ...home, flags: { ...home.flags, ...Object.fromEntries(MONUMENTS.map((m) => [m.unlockedBy, true])) }, hangar: [{ hullId: 'hull.union.worldbreaker' }] } as unknown as GameState;
     expect(rarestHull(content, all)).toBe('hull.union.worldbreaker');
+    // The six as A1 lays them out: the shipped list (B1's founder's trophy, B2's five mastery monuments) places them
+    // exactly where the art's own table does (the content's list emptied, so the table stands in).
+    const artOnly = { ...content, cosmetics: { ...content.cosmetics, monuments: new Map() } } as typeof content;
+    const table = monumentsShown(artOnly, all, registry());
+    expect(table.map((m) => m.id)).toEqual(MONUMENTS.map((m) => m.id));
     const shown = monumentsShown(content, all, registry());
-    expect(shown.map((m) => m.id)).toEqual(MONUMENTS.map((m) => m.id));
+    expect([...shown].map((m) => [m.id, m.x, m.y]).sort()).toEqual([...table].map((m) => [m.id, m.x, m.y]).sort());
     const site = content.sectors.get('sector.anchor.dock-nine')!.claimSites.find((s) => s.id === 'site.anchor.first-claim')!;
     // Boxes of every monument (and the Collector's hull) clear of the rock's collision circle and of each other.
     const boxes = shown.flatMap((m) => {

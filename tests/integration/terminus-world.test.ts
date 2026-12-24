@@ -53,8 +53,9 @@ describe('the Terminus world loads and its gates link', () => {
       expect(sec.system, id).toBe('system.terminus');
       expect(sec.miningRange, id).toBe(70);
       expect(sec.edge, id).toEqual({ depth: 400, opensWith: null });
-      // Contacts arrived with chapter 8 (M8-CAMPAIGN T6b): the Broken Gate's camp, the Archive's keeper, the Heart's.
-      expect(sec.contacts.map((c) => c.id).sort(), id).toEqual(({ [BROKEN]: ['contact.auntie-ool-gate', 'contact.quill-gate', 'contact.rill-gate'], [ARCHIVE]: ['contact.archivist-7'], [HEART]: ['contact.archivist-7-heart', 'contact.prism-heart'] } as Record<string, string[]>)[id]);
+      // Contacts arrived with chapter 8 (M8-CAMPAIGN T6b): the Broken Gate's camp, the Archive's keeper, the Heart's; and
+      // Ghost in the Gate's two givers (M8-ENDGAME B1), Rill's watch and Archivist-7's missing entry.
+      expect(sec.contacts.map((c) => c.id).sort(), id).toEqual(({ [BROKEN]: ['contact.auntie-ool-gate', 'contact.quill-gate', 'contact.rill-gate', 'contact.rill-ghost'], [ARCHIVE]: ['contact.archivist-7', 'contact.archivist-7-ghost'], [HEART]: ['contact.archivist-7-heart', 'contact.prism-heart'] } as Record<string, string[]>)[id]);
       expect(generateSectorRocks(content, id).length, id).toBeGreaterThan(100);
     }
     expect(content.sectors.get(BROKEN)!.stations.map((s) => s.id)).toEqual([GW]);
