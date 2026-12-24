@@ -1,0 +1,25 @@
+{
+  "id": "dialogue.dory.broken-oath-call",
+  "start": "call",
+  "nodes": {
+    "call": {
+      "voice": ["dory-broken-oath-call.call", "dory-broken-oath-call.call.p2"],
+      "speaker": "Dory Kask",
+      "expression": "wry",
+      "text": "Dory Kask, from a desk at the Charter Ring, which is where you end up when somebody takes your ship.\n\nAt the vote, Kade swore on the Den's ledger that no Red Wake crew would touch Lantern Row.\nThen one of his prize crews took the Good Enough. With the Row's water still in her tanks.",
+      "choices": [
+        {"id": "ok", "text": "On my way.", "next": null, "effects": []},
+        {"id": "who", "text": "Which crew?", "next": "who", "effects": []}
+      ]
+    },
+    "who": {
+      "voice": "dory-broken-oath-call.who",
+      "speaker": "Dory Kask",
+      "expression": "wry",
+      "text": "They call themselves the Fair Share. Four of them and a Shade.\nThe name's the only honest thing about them.\nI'm at the Lantern Row desk, by the Ring.",
+      "choices": [
+        {"id": "ok", "text": "On my way.", "next": null, "effects": []}
+      ]
+    }
+  }
+}

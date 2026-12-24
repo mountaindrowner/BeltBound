@@ -1,0 +1,15 @@
+{
+  "id": "dialogue.pip.ghost-answer",
+  "start": "note",
+  "nodes": {
+    "note": {
+      "voice": ["pip-ghost-answer.note", "pip-ghost-answer.note.p2"],
+      "speaker": "PIP",
+      "expression": "thinking",
+      "text": "Handshake answered. All three masts, in order. The ghost has stopped asking.\nIt sent one thing back: an index number, with a mark on it. Entry incomplete. Held.\n\nThe number is the Archive's. Archivist-7 will know what is missing.\nI would also like to know. Professionally.",
+      "choices": [
+        {"id": "ok", "text": "To the Archive.", "next": null, "effects": []}
+      ]
+    }
+  }
+}

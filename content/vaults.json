@@ -165,6 +165,70 @@
       ],
       "surgeDamage": 50,
       "description": "The Heart's three stabilisers must be woken in the right order to open the core's seal. Each one's glyph, read by a deep scan, says where it falls."
+    },
+    {
+      "id": "vault.terminus.ring-echo",
+      "name": "the ring's last handshake",
+      "system": "system.terminus",
+      "sector": "sector.terminus.broken-gate",
+      "x": 4700,
+      "y": 300,
+      "radius": 2900,
+      "door": {
+        "name": "The ring's dead side",
+        "x": 5750,
+        "y": -650,
+        "radius": 60
+      },
+      "consoles": [
+        {
+          "id": "east",
+          "name": "East mast console",
+          "glyph": "Ask",
+          "x": 5550,
+          "y": 1150
+        },
+        {
+          "id": "south",
+          "name": "South mast console",
+          "glyph": "Ask again",
+          "x": 4050,
+          "y": 2350
+        },
+        {
+          "id": "north",
+          "name": "North mast console",
+          "glyph": "Hold",
+          "x": 4400,
+          "y": -2000
+        }
+      ],
+      "sequence": [
+        "east",
+        "south",
+        "north"
+      ],
+      "reach": 150,
+      "sentries": [
+        {
+          "enemy": "enemy.meridian.sentry",
+          "x": 4900,
+          "y": 1500
+        },
+        {
+          "enemy": "enemy.meridian.sentry",
+          "x": 4300,
+          "y": -1200
+        }
+      ],
+      "surgeDamage": 40,
+      "description": "Three consoles at the feet of the Broken Gate's masts. Wake them in the order the handshake asks; a deep scan reads each glyph. A wrong console surges and wakes two sentries.",
+      "look": {
+        "seal": "station.meridian.vault-seal",
+        "sealOpen": "station.meridian.vault-seal.open",
+        "console": "station.meridian.vault-console"
+      },
+      "wake": "surge"
     }
   ]
 }

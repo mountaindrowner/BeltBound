@@ -1,4 +1,27 @@
 {
   "note": "M8-ENDGAME E1a: passive standing discounts unlocked by flags (docs/design/endgame-side-quests-2026-12.md §4.5; format in src/content/load.ts loadSpecialists; rules in src/domain/specialists.ts). Empty until ticket B2 fills it.",
-  "specialists": []
+  "specialists": [
+    {
+      "id": "specialist.vigil-yard-crew",
+      "name": "Vess's yard crew",
+      "unlockedBy": "side.fleet-of-one.done",
+      "effects": [
+        {
+          "kind": "towFee",
+          "permille": 500,
+          "hullClass": "H"
+        },
+        {
+          "kind": "restoreParts",
+          "permille": 750,
+          "hullClass": "H"
+        },
+        {
+          "kind": "restoreTime",
+          "permille": 750,
+          "hullClass": "H"
+        }
+      ],
+      "description": "Vess Nine's heavy-recovery crew. Heavy hulls tow for half the fee and restore with 25% fewer parts, in 25% less time."
+    }]
 }

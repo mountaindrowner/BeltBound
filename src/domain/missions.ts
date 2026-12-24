@@ -2,7 +2,7 @@ import { MAX_SHIPS } from './boarding.ts';
 import { addUnits, colonyAt, firstColony, siteOf, storageCapacity, storageUsed, withColony } from './colony.ts';
 import type { ChoiceRequirement, Content, DialogueDef, Effect, MissionDef, MissionStageDef, ObjectiveDef, SectorDef } from './content-types.ts';
 import { droneCapacity } from './drones.ts';
-import { armEncounter, encounterResolved, outcomeFlag, ownsHull, parkHull, standDown } from './encounters.ts';
+import { armEncounter, encounterResolved, encounterTaken, outcomeFlag, ownsHull, parkHull, standDown } from './encounters.ts';
 import { learnPhrase } from './language.ts';
 import { changeReputation, standingWith } from './reputation.ts';
 import { cargoUsed, MAX_CREDITS, type ColonyState, type GameEvent, type GameState, type MissionProgress } from './state.ts';
@@ -312,7 +312,7 @@ function liveStatus(content: Content, state: GameState, objective: ObjectiveDef,
     case 'acquire':
       return tally(counted, objective.count);
     case 'encounter':
-      return { done: objective.outcome === 'ended' ? encounterResolved(state, objective.encounter) : state.flags[outcomeFlag(objective.outcome, objective.encounter)] === true, have: null, need: null };
+      return { done: objective.outcome === 'ended' ? encounterResolved(state, objective.encounter) : objective.outcome === 'taken' ? encounterTaken(state, objective.encounter) : state.flags[outcomeFlag(objective.outcome, objective.encounter)] === true, have: null, need: null };
     case 'destroy':
       return { done: counted >= objective.count, have: Math.min(counted, objective.count), need: objective.count };
     case 'reach':

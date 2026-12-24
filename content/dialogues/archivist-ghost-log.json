@@ -1,0 +1,67 @@
+{
+  "id": "dialogue.archivist.ghost-log",
+  "start": "cycle",
+  "entries": [
+    { "flag": "ending.open", "node": "open" },
+    { "flag": "ending.license", "node": "license" },
+    { "flag": "ending.seal", "node": "seal" }
+  ],
+  "nodes": {
+    "open": {
+      "voice": "archivist-ghost-log.open",
+      "speaker": "Archivist-7",
+      "expression": "answering",
+      "text": "Received. Under the open record, this entry will also be read on the public channels.\nIt is read here first.",
+      "choices": [
+        {"id": "go", "text": "Read it.", "next": "cycle", "effects": []}
+      ]
+    },
+    "license": {
+      "voice": "archivist-ghost-log.license",
+      "speaker": "Archivist-7",
+      "expression": "answering",
+      "text": "Received. Under the charter, a copy of this entry is filed with the coalition desk.\nIt is read here first.",
+      "choices": [
+        {"id": "go", "text": "Read it.", "next": "cycle", "effects": []}
+      ]
+    },
+    "seal": {
+      "voice": "archivist-ghost-log.seal",
+      "speaker": "Archivist-7",
+      "expression": "answering",
+      "text": "Received. This entry is kept with the sealed controls. Sealed is not unreadable.\nIt is read here first.",
+      "choices": [
+        {"id": "go", "text": "Read it.", "next": "cycle", "effects": []}
+      ]
+    },
+    "cycle": {
+      "voice": ["archivist-ghost-log.cycle", "archivist-ghost-log.cycle.p2", "archivist-ghost-log.cycle.p3"],
+      "speaker": "Archivist-7",
+      "expression": "answering",
+      "text": "The Broken Gate. Last operating cycle. Three sources, one account.\nOne: the handshake. A gate requesting a ship. Repeated until today.\n\nTwo: the index. One vessel inbound, logged as expected. Then logged as late. Its designation is not entered.\nThree: the first console, in the keeper's hand. Hold open. Hold open. Hold past tolerance.\n\nThe ship did not arrive.\nThe gate failed while holding.\nThat is the whole entry. The keeper is not identified. Where the ship came from is not in the record.",
+      "choices": [
+        {"id": "more", "text": "That's all of it?", "next": "close", "effects": []},
+        {"id": "heard", "text": "Thank you, Archivist.", "next": null, "effects": [{"type": "flag", "key": "side.ghost-gate.heard"}]}
+      ]
+    },
+    "close": {
+      "voice": "archivist-ghost-log.close",
+      "speaker": "Archivist-7",
+      "expression": "neutral",
+      "text": "That is all of it. The ring has its last entry. It will not ask again.\nYou were catalogued provisionally, under visitors. I have moved you to readers.",
+      "choices": [
+        {"id": "heard", "text": "Thank you, Archivist.", "next": null, "effects": [{"type": "flag", "key": "side.ghost-gate.heard"}]},
+        {"id": "pip", "text": "PIP?", "next": "pip", "effects": []}
+      ]
+    },
+    "pip": {
+      "voice": "archivist-ghost-log.pip",
+      "speaker": "PIP",
+      "expression": "neutral",
+      "text": "Logged. Tolerance: exceeded. Margin: not entered. Ship: late.\nI have left our transponder on. No reason. It costs very little.",
+      "choices": [
+        {"id": "heard", "text": "Leave it on.", "next": null, "effects": [{"type": "flag", "key": "side.ghost-gate.heard"}]}
+      ]
+    }
+  }
+}

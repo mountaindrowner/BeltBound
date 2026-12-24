@@ -1,0 +1,70 @@
+{
+  "id": "dialogue.mara.homecoming-party",
+  "start": "toast",
+  "entries": [
+    { "flag": "side.homecoming.done", "node": "after" },
+    { "flag": "ending.open", "node": "toast-open" },
+    { "flag": "ending.license", "node": "toast-license" },
+    { "flag": "ending.seal", "node": "toast-seal" }
+  ],
+  "nodes": {
+    "toast": {
+      "voice": "mara-homecoming-party.toast",
+      "speaker": "Mara Venn",
+      "expression": "pleased",
+      "text": "Venn. You came. Everybody's here, and they've all got a story about you. Most of them are true.\nTalk to people. When you're ready, I'll make the toast.",
+      "choices": [
+        {"id": "ready", "text": "I'm ready.", "next": "glass", "effects": []},
+        {"id": "later", "text": "Give me a minute.", "next": null, "effects": []}
+      ]
+    },
+    "toast-open": {
+      "voice": "mara-homecoming-party.toast-open",
+      "speaker": "Mara Venn",
+      "expression": "pleased",
+      "text": "Venn. You came. Half the Reach is on the channel since you opened it up, and the other half's at this bar.\nTalk to people. When you're ready, I'll make the toast.",
+      "choices": [
+        {"id": "ready", "text": "I'm ready.", "next": "glass", "effects": []},
+        {"id": "later", "text": "Give me a minute.", "next": null, "effects": []}
+      ]
+    },
+    "toast-license": {
+      "voice": "mara-homecoming-party.toast-license",
+      "speaker": "Mara Venn",
+      "expression": "pleased",
+      "text": "Venn. You came. There's a coalition inspector at the door checking charter numbers. Brrk sold him a sandwich.\nTalk to people. When you're ready, I'll make the toast.",
+      "choices": [
+        {"id": "ready", "text": "I'm ready.", "next": "glass", "effects": []},
+        {"id": "later", "text": "Give me a minute.", "next": null, "effects": []}
+      ]
+    },
+    "toast-seal": {
+      "voice": "mara-homecoming-party.toast-seal",
+      "speaker": "Mara Venn",
+      "expression": "pleased",
+      "text": "Venn. You came. It's been quiet out there since the Heart was sealed. Not in here.\nTalk to people. When you're ready, I'll make the toast.",
+      "choices": [
+        {"id": "ready", "text": "I'm ready.", "next": "glass", "effects": []},
+        {"id": "later", "text": "Give me a minute.", "next": null, "effects": []}
+      ]
+    },
+    "glass": {
+      "voice": ["mara-homecoming-party.glass", "mara-homecoming-party.glass.p2"],
+      "speaker": "Mara Venn",
+      "expression": "pleased",
+      "text": "Right. Quiet. Brrk, put the ledger down.\nTo the captain who came out here to register a rock.\n\nThey found a dead claim and made it pay. They kept the lanes open for people like me. They've got more ships than I've ever owned, and they still answer when I call.\nThat's the toast. Drink. The coffee counts.",
+      "choices": [
+        {"id": "drink", "text": "To Dock Nine.", "next": null, "effects": [{"type": "flag", "key": "side.homecoming.toast"}]}
+      ]
+    },
+    "after": {
+      "voice": "mara-homecoming-party.after",
+      "speaker": "Mara Venn",
+      "expression": "neutral",
+      "text": "Venn. Party's over. Brrk's still eating.\nThe founder's colours are yours, and Dock Nine put a trophy by your first rock. Don't let it go to your head. It's a small trophy.",
+      "choices": [
+        {"id": "bye", "text": "Thanks, Mara.", "next": null, "effects": []}
+      ]
+    }
+  }
+}

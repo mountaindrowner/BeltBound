@@ -203,7 +203,134 @@
           "appearsWith": "mara.arrived",
           "leavesWith": "mara.drift"
         },
-        {"id": "contact.mara-homecoming", "name": "Mara Venn · Second Opinion", "sprite": "hull.ragline.sifter", "x": -40, "y": 260, "heading": 4.4, "collisionRadius": 26, "talkRadius": 100, "dialogue": "dialogue.mara.homecoming", "species": ["species.human"], "appearsWith": "reach.decided"}
+        {"id": "contact.mara-homecoming", "name": "Mara Venn · Second Opinion", "sprite": "hull.ragline.sifter", "x": -40, "y": 260, "heading": 4.4, "collisionRadius": 26, "talkRadius": 100, "dialogue": "dialogue.mara.homecoming", "species": ["species.human"], "appearsWith": "reach.decided", "leavesWith": "side.homecoming.party"},
+        {
+          "id": "contact.mara-party",
+          "name": "Mara Venn · Second Opinion",
+          "sprite": "hull.ragline.sifter",
+          "x": -40,
+          "y": 260,
+          "heading": 4.4,
+          "collisionRadius": 26,
+          "talkRadius": 100,
+          "dialogue": "dialogue.mara.homecoming-party",
+          "species": [
+            "species.human"
+          ],
+          "appearsWith": "side.homecoming.party"
+        },
+        {
+          "id": "contact.brrk-party",
+          "name": "Brrk-of-Seven · the party",
+          "sprite": "hull.klykk.vow",
+          "x": 100,
+          "y": 380,
+          "heading": 3.6,
+          "collisionRadius": 20,
+          "talkRadius": 90,
+          "dialogue": "dialogue.brrk.homecoming-party",
+          "species": [
+            "species.klykk"
+          ],
+          "appearsWith": "side.homecoming.party",
+          "leavesWith": "side.homecoming.done"
+        },
+        {
+          "id": "contact.dory-party",
+          "name": "Dory Kask · the party",
+          "sprite": "hull.union.burro",
+          "x": -60,
+          "y": 470,
+          "heading": 5.2,
+          "collisionRadius": 24,
+          "talkRadius": 100,
+          "dialogue": "dialogue.dory.homecoming-party",
+          "species": [
+            "species.human"
+          ],
+          "appearsWith": "side.homecoming.party",
+          "leavesWith": "side.homecoming.done"
+        },
+        {
+          "id": "contact.ivo-party",
+          "name": "Ivo Serrat · the party",
+          "sprite": "hull.union.mole",
+          "x": 160,
+          "y": 500,
+          "heading": 4.0,
+          "collisionRadius": 22,
+          "talkRadius": 100,
+          "dialogue": "dialogue.ivo.homecoming-party",
+          "species": [
+            "species.human"
+          ],
+          "appearsWith": "side.homecoming.party",
+          "leavesWith": "side.homecoming.done"
+        },
+        {
+          "id": "contact.tikk-party",
+          "name": "Tikk-of-Two · the party",
+          "sprite": "hull.klykk.vow",
+          "x": 280,
+          "y": 430,
+          "heading": 3.9,
+          "collisionRadius": 20,
+          "talkRadius": 90,
+          "dialogue": "dialogue.tikk.homecoming-party",
+          "species": [
+            "species.klykk"
+          ],
+          "appearsWith": "side.homecoming.party",
+          "leavesWith": "side.homecoming.done"
+        },
+        {
+          "id": "contact.sorrel-party",
+          "name": "Sorrel Vane · the party",
+          "sprite": "hull.nimbri.rookery",
+          "x": 330,
+          "y": 300,
+          "heading": 3.3,
+          "collisionRadius": 24,
+          "talkRadius": 100,
+          "dialogue": "dialogue.sorrel.homecoming-party",
+          "species": [
+            "species.nimbri"
+          ],
+          "appearsWith": "side.homecoming.party",
+          "leavesWith": "side.homecoming.done"
+        },
+        {
+          "id": "contact.quill-party",
+          "name": "Dr. Lian Quill · the party",
+          "sprite": "hull.vela.lantern",
+          "x": 60,
+          "y": 640,
+          "heading": 4.8,
+          "collisionRadius": 26,
+          "talkRadius": 120,
+          "dialogue": "dialogue.quill.homecoming-party",
+          "species": [
+            "species.human"
+          ],
+          "appearsWith": "side.homecoming.party",
+          "leavesWith": "side.homecoming.done"
+        },
+        {
+          "id": "contact.kade-party",
+          "name": "Captain Kade · the party",
+          "sprite": "hull.ragline.chimera",
+          "x": 500,
+          "y": 220,
+          "heading": 3.4,
+          "collisionRadius": 48,
+          "talkRadius": 130,
+          "dialogue": "dialogue.kade.homecoming-party",
+          "species": [
+            "species.human"
+          ],
+          "appearsWith": "side.homecoming.party",
+          "leavesWith": "side.homecoming.done"
+        }
       ],
       "fixedAsteroids": [
         {
@@ -6693,6 +6820,10 @@
             "resource.alloy-plates": {
               "target": 300,
               "stock": 60
+            },
+            "resource.coolant": {
+              "target": 200,
+              "stock": 20
             }
           },
           "moduleShop": [
@@ -6864,6 +6995,22 @@
           "species": [
             "species.human"
           ]
+        },
+        {
+          "id": "contact.dory-oath",
+          "name": "Dory Kask · Lantern Row desk",
+          "sprite": "hull.union.burro",
+          "x": -2000,
+          "y": 800,
+          "heading": -1.2,
+          "collisionRadius": 24,
+          "talkRadius": 100,
+          "dialogue": "dialogue.dory.broken-oath",
+          "species": [
+            "species.human"
+          ],
+          "appearsWith": "side.broken-oath.lead",
+          "leavesWith": "side.broken-oath.done"
         }
       ],
       "fixedAsteroids": [],
@@ -7470,6 +7617,22 @@
           "species": [
             "species.human"
           ]
+        },
+        {
+          "id": "contact.kade-oath",
+          "name": "Captain Kade · the ledger",
+          "sprite": "hull.ragline.jackal",
+          "x": 1700,
+          "y": -1000,
+          "heading": 2.4,
+          "collisionRadius": 22,
+          "talkRadius": 110,
+          "dialogue": "dialogue.kade.broken-oath",
+          "species": [
+            "species.human"
+          ],
+          "appearsWith": "side.broken-oath.lead",
+          "leavesWith": "side.broken-oath.done"
         }
       ],
       "fixedAsteroids": [],
@@ -7665,6 +7828,22 @@
           "species": [
             "species.varkuun"
           ]
+        },
+        {
+          "id": "contact.vess-vigil",
+          "name": "Vess Nine · the Vigil job",
+          "sprite": "hull.varkuun.palisade",
+          "x": -1900,
+          "y": -450,
+          "heading": 2.2,
+          "collisionRadius": 28,
+          "talkRadius": 110,
+          "dialogue": "dialogue.vess.fleet-of-one",
+          "species": [
+            "species.varkuun"
+          ],
+          "appearsWith": "side.fleet-of-one.lead",
+          "leavesWith": "side.fleet-of-one.done"
         }
       ],
       "fixedAsteroids": [],
@@ -7994,6 +8173,7 @@
           "x": -1700,
           "y": -700,
           "collisionRadius": 0,
+          "hideWith": "side.fleet-of-one.under-tow",
           "description": "A Titan the old Union gun range used as a target. It is more hole than hull, but the armour tiles that held are good, and its tungsten ballast is all there.",
           "salvage": {
             "credits": 0,
@@ -8338,7 +8518,23 @@
       "contacts": [
         {"id": "contact.auntie-ool-gate", "name": "Auntie Ool · Choir navigator", "sprite": "hull.ool.jellyjar", "x": -1950, "y": -300, "heading": 0.6, "collisionRadius": 30, "talkRadius": 120, "dialogue": "dialogue.auntie-ool.gatewatch", "species": ["species.ool"], "appearsWith": "unlock.terminus"},
         {"id": "contact.rill-gate", "name": "Rill · beacon keeper", "sprite": "hull.nimbri.rookery", "x": -2250, "y": -60, "heading": 5.6, "collisionRadius": 26, "talkRadius": 110, "dialogue": "dialogue.rill.gate-beacons", "species": ["species.nimbri"], "appearsWith": "unlock.terminus"},
-        {"id": "contact.quill-gate", "name": "Dr. Lian Quill · field desk", "sprite": "hull.vela.lantern", "x": -1250, "y": -950, "heading": 2.4, "collisionRadius": 26, "talkRadius": 120, "dialogue": "dialogue.quill.field-desk", "species": ["species.human"], "appearsWith": "archive.authenticated"}
+        {"id": "contact.quill-gate", "name": "Dr. Lian Quill · field desk", "sprite": "hull.vela.lantern", "x": -1250, "y": -950, "heading": 2.4, "collisionRadius": 26, "talkRadius": 120, "dialogue": "dialogue.quill.field-desk", "species": ["species.human"], "appearsWith": "archive.authenticated"},
+        {
+          "id": "contact.rill-ghost",
+          "name": "Rill · the ghost watch",
+          "sprite": "hull.nimbri.rookery",
+          "x": -3600,
+          "y": 800,
+          "heading": 1.4,
+          "collisionRadius": 26,
+          "talkRadius": 110,
+          "dialogue": "dialogue.rill.ghost-watch",
+          "species": [
+            "species.nimbri"
+          ],
+          "appearsWith": "side.ghost-gate.lead",
+          "leavesWith": "side.ghost-gate.done"
+        }
       ],
       "fixedAsteroids": [],
       "claimSites": [],
@@ -8624,7 +8820,23 @@
       "threatNote": "None charted. The Archive is very quiet.",
       "stations": [],
       "contacts": [
-        {"id": "contact.archivist-7", "name": "Archivist-7 · the Archive", "sprite": "station.meridian-archivist", "x": 0, "y": 380, "heading": 0, "collisionRadius": 24, "talkRadius": 140, "dialogue": "dialogue.archivist.archive", "species": ["species.ship-ai"], "appearsWith": "unlock.terminus"}
+        {"id": "contact.archivist-7", "name": "Archivist-7 · the Archive", "sprite": "station.meridian-archivist", "x": 0, "y": 380, "heading": 0, "collisionRadius": 24, "talkRadius": 140, "dialogue": "dialogue.archivist.archive", "species": ["species.ship-ai"], "appearsWith": "unlock.terminus"},
+        {
+          "id": "contact.archivist-7-ghost",
+          "name": "Archivist-7 · the missing entry",
+          "sprite": "station.meridian-archivist",
+          "x": 700,
+          "y": 1400,
+          "heading": 0,
+          "collisionRadius": 24,
+          "talkRadius": 140,
+          "dialogue": "dialogue.archivist.missing-entry",
+          "species": [
+            "species.ship-ai"
+          ],
+          "appearsWith": "side.ghost-gate.lead",
+          "leavesWith": "side.ghost-gate.done"
+        }
       ],
       "fixedAsteroids": [],
       "claimSites": [],

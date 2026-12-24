@@ -86,6 +86,11 @@ export function encounterResolved(state: GameState, id: string): boolean {
   return (['destroyed', 'captured', 'surrendered', 'stood-down', 'decoyed', 'pacified'] as const).some((o) => state.flags[outcomeFlag(o, id)] === true);
 }
 
+/** Its ship taken (M8-ENDGAME B1, the `taken` outcome): boarded, or given up by its crew on terms. */
+export function encounterTaken(state: GameState, id: string): boolean {
+  return state.flags[outcomeFlag('captured', id)] === true || state.flags[outcomeFlag('surrendered', id)] === true;
+}
+
 /** Arm a scripted encounter (the `encounter` effect). Re-arming one that is armed or resolved changes nothing. */
 export function armEncounter(state: GameState, e: Omit<ScriptedEncounter, 'phase'>, events: GameEvent[]): GameState {
   if (encounterResolved(state, e.id) || state.encounter.scripted.some((x) => x.id === e.id)) return state;

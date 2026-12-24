@@ -1,0 +1,68 @@
+{
+  "id": "dialogue.dory.broken-oath",
+  "start": "offer",
+  "entries": [
+    { "flag": "side.broken-oath.by-capture", "node": "back-capture" },
+    { "flag": "side.broken-oath.by-ledger", "node": "back-ledger" },
+    { "flag": "side.broken-oath.accepted", "node": "waiting" }
+  ],
+  "nodes": {
+    "offer": {
+      "voice": ["dory-broken-oath.offer", "dory-broken-oath.offer.p2"],
+      "speaker": "Dory Kask",
+      "expression": "wry",
+      "text": "Dory. Welcome to my desk. It's a crate. The Mutual says it's a desk.\nThe Good Enough was running water out to the Row when the Fair Share came alongside. A Red Wake prize crew, inside Kade's own oath.\n\nThey let me off at the Ring. Very polite. Kept the ship.\nKade will know where they are. Or you can track them yourself.",
+      "choices": [
+        {"id": "take", "text": "I'll get your ship back.", "next": "taken", "effects": [{"type": "flag", "key": "side.broken-oath.accepted"}]},
+        {"id": "why", "text": "Why not ask Kade yourself?", "next": "why", "effects": []},
+        {"id": "bye", "text": "Not right now.", "next": null, "effects": []}
+      ]
+    },
+    "why": {
+      "voice": "dory-broken-oath.why",
+      "speaker": "Dory Kask",
+      "expression": "neutral",
+      "text": "I did. He listened, very politely, and wrote something down.\nHe won't shoot his own crew in his own house. He'd like somebody else to settle it. Then his books balance and his hands stay clean.",
+      "choices": [
+        {"id": "take", "text": "I'll settle it.", "next": "taken", "effects": [{"type": "flag", "key": "side.broken-oath.accepted"}]},
+        {"id": "bye", "text": "Let me think.", "next": null, "effects": []}
+      ]
+    },
+    "taken": {
+      "voice": "dory-broken-oath.taken",
+      "speaker": "Dory Kask",
+      "expression": "relieved",
+      "text": "Thanks. Kade keeps his ledger at the Den. Ask him where they're anchored. He'll tell you, if he still likes you.\nIf he doesn't, they're outside his clamp, where his house rule stops. Go and find them.",
+      "choices": [
+        {"id": "bye", "text": "On it.", "next": null, "effects": []}
+      ]
+    },
+    "waiting": {
+      "voice": "dory-broken-oath.waiting",
+      "speaker": "Dory Kask",
+      "expression": "wry",
+      "text": "Still a crate. Still a desk.\nKade's at the Den, and the Fair Share's somewhere outside his clamp.\nLantern Row has started counting its water in cups.",
+      "choices": [
+        {"id": "bye", "text": "Hang on.", "next": null, "effects": []}
+      ]
+    },
+    "back-ledger": {
+      "voice": "dory-broken-oath.back-ledger",
+      "speaker": "Dory Kask",
+      "expression": "relieved",
+      "text": "The Fair Share handed her back. No shots. Just Kade closing a page, and the Row getting its coolant.\nShe's tied up at the Ring, a little emptier and a lot more mine. Say the word and I'll take her home.",
+      "choices": [
+        {"id": "home", "text": "Take her home, Dory.", "next": null, "effects": [{"type": "flag", "key": "side.broken-oath.returned"}]}
+      ]
+    },
+    "back-capture": {
+      "voice": "dory-broken-oath.back-capture",
+      "speaker": "Dory Kask",
+      "expression": "relieved",
+      "text": "You took the Shade. The Fair Share's crew are walking home, and Kade says they're not his, so it's a long walk.\nThe Good Enough's tied up at the Ring. Say the word and I'll take her home.",
+      "choices": [
+        {"id": "home", "text": "Take her home, Dory.", "next": null, "effects": [{"type": "flag", "key": "side.broken-oath.returned"}]}
+      ]
+    }
+  }
+}

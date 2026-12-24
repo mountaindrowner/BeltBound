@@ -1,7 +1,63 @@
 {
   "note": "M8-ENDGAME E1a: liveries, titles, decals and monuments (docs/design/endgame-side-quests-2026-12.md §4.5; format in src/content/load.ts loadCosmetics; rules in src/domain/cosmetics.ts). livery.standard is every ship's own paint and is always unlocked, listed or not. Empty until tickets A1 and B2 fill it.",
-  "liveries": [],
-  "titles": [],
+  "liveries": [
+    {
+      "id": "livery.ragline",
+      "name": "Ragline black",
+      "unlockedBy": "side.broken-oath.done",
+      "swaps": {
+        "steel": "ragline-rust",
+        "helix-gunmetal": "ragline-rust",
+        "tessel-graphite": "ragline-rust",
+        "varkuun-slate": "ragline-rust",
+        "silicate-rock": "ragline-rust",
+        "pelagi-coral": "ragline-rust",
+        "morrow-dusk": "ragline-rust",
+        "vela-alloy": "ragline-rust",
+        "meridian-pale": "ragline-rust",
+        "industrial-ochre": "helix-gunmetal",
+        "ragline-rust": "helix-gunmetal",
+        "klykk-brass": "helix-gunmetal",
+        "quor-violet": "helix-gunmetal",
+        "belt-rock": "helix-gunmetal",
+        "organic-green": "helix-gunmetal"
+      }
+    },
+    {
+      "id": "livery.founder",
+      "name": "Founder's colours",
+      "unlockedBy": "side.homecoming.done",
+      "swaps": {
+        "steel": "vela-alloy",
+        "helix-gunmetal": "vela-alloy",
+        "tessel-graphite": "vela-alloy",
+        "varkuun-slate": "vela-alloy",
+        "silicate-rock": "vela-alloy",
+        "pelagi-coral": "vela-alloy",
+        "morrow-dusk": "vela-alloy",
+        "vela-alloy": "industrial-ochre",
+        "meridian-pale": "industrial-ochre",
+        "industrial-ochre": "industrial-ochre",
+        "ragline-rust": "industrial-ochre",
+        "klykk-brass": "industrial-ochre",
+        "quor-violet": "industrial-ochre",
+        "belt-rock": "industrial-ochre",
+        "organic-green": "industrial-ochre"
+      }
+    }],
+  "titles": [
+    {
+      "id": "title.founder",
+      "name": "Founder",
+      "unlockedBy": "side.homecoming.done"
+    }],
   "decals": [],
-  "monuments": []
+  "monuments": [
+    {
+      "id": "monument.founder-trophy",
+      "name": "Founder's trophy",
+      "sprite": "monument.founder-trophy",
+      "unlockedBy": "side.homecoming.done",
+      "slot": 5
+    }]
 }

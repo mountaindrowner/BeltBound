@@ -1,0 +1,15 @@
+{
+  "id": "dialogue.pip.homecoming-hollow",
+  "start": "note",
+  "nodes": {
+    "note": {
+      "voice": ["pip-homecoming-hollow.note", "pip-homecoming-hollow.note.p2"],
+      "speaker": "PIP",
+      "expression": "thinking",
+      "text": "Hollow-17. The survey crew's habitat. Their deed became your first claim.\nThe logs still end mid-shift. The airlocks are still open.\n\nOne reading. The core's [[HUMSTONE]] went a semitone sharp a second before we arrived. As on the first day.\nCalibration. I still call it calibration.",
+      "choices": [
+        {"id": "ok", "text": "Thanks, PIP.", "next": null, "effects": []}
+      ]
+    }
+  }
+}

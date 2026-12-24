@@ -1,0 +1,47 @@
+{
+  "id": "dialogue.tikk.homecoming-party",
+  "start": "hello",
+  "entries": [
+    { "flag": "side.debt-of-steel.done", "node": "debt" },
+    { "flag": "side.better-beam.done", "node": "beam" },
+    { "flag": "ember.paid", "node": "ember" }
+  ],
+  "nodes": {
+    "hello": {
+      "voice": "tikk-homecoming-party.hello",
+      "speaker": "Tikk-of-Two",
+      "expression": "neutral",
+      "text": "Tikk-of-Two. There are forty-one guests. I counted.\nMy nephew counted forty-four. He counted the sandwiches as guests.",
+      "choices": [
+        {"id": "bye", "text": "Good to see you, Tikk.", "next": null, "effects": [{"type": "flag", "key": "side.homecoming.met-tikk"}]}
+      ]
+    },
+    "debt": {
+      "voice": "tikk-homecoming-party.debt",
+      "speaker": "Tikk-of-Two",
+      "expression": "neutral",
+      "text": "Tikk-of-Two. You paid the Foundry's debt of steel, so the Foundry owes you, so I came.\nKlykk attend parties by arithmetic. My nephew attends by appetite.",
+      "choices": [
+        {"id": "bye", "text": "Good to see you, Tikk.", "next": null, "effects": [{"type": "flag", "key": "side.homecoming.met-tikk"}]}
+      ]
+    },
+    "beam": {
+      "voice": "tikk-homecoming-party.beam",
+      "speaker": "Tikk-of-Two",
+      "expression": "neutral",
+      "text": "Tikk-of-Two. You field-tested my two beam heads. The Foundry's two gauges still disagree about them.\nI have counted the disagreements. Thirty-eight. I expect more. It is a healthy office.",
+      "choices": [
+        {"id": "bye", "text": "Keep counting.", "next": null, "effects": [{"type": "flag", "key": "side.homecoming.met-tikk"}]}
+      ]
+    },
+    "ember": {
+      "voice": "tikk-homecoming-party.ember",
+      "speaker": "Tikk-of-Two",
+      "expression": "pleased",
+      "text": "Tikk-of-Two. Your name is still in the good column. It is there twice now. I wrote it again by accident.\nI have left it. My nephew is still not in it.",
+      "choices": [
+        {"id": "bye", "text": "Good to see you, Tikk.", "next": null, "effects": [{"type": "flag", "key": "side.homecoming.met-tikk"}]}
+      ]
+    }
+  }
+}

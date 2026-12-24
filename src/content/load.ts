@@ -530,7 +530,7 @@ const objectiveSchema = z.discriminatedUnion('kind', [
   z.strictObject({ ...objectiveBase, kind: z.literal('trade'), resource: id('resource').nullable(), from: id('station').nullable().default(null), to: id('station').nullable().default(null), profit: z.number().int().min(1).max(1_000_000) }),
   z.strictObject({ ...objectiveBase, kind: z.literal('dock'), station: id('station') }),
   z.strictObject({ ...objectiveBase, kind: z.literal('acquire'), hull: id('hull').nullable().default(null), via: z.enum(['capture', 'surrender', 'recover']).nullable().default(null), count: z.number().int().min(1).max(5) }),
-  z.strictObject({ ...objectiveBase, kind: z.literal('encounter'), encounter: id('encounter'), outcome: z.enum(['won', 'ended', 'destroyed', 'captured', 'surrendered', 'stood-down', 'decoyed', 'pacified']) }),
+  z.strictObject({ ...objectiveBase, kind: z.literal('encounter'), encounter: id('encounter'), outcome: z.enum(['won', 'ended', 'taken', 'destroyed', 'captured', 'surrendered', 'stood-down', 'decoyed', 'pacified']) }),
   z.strictObject({ ...objectiveBase, kind: z.literal('mine'), resource: id('resource').nullable(), units }),
   z.strictObject({ ...objectiveBase, kind: z.literal('reach'), sector: id('sector'), x: z.number(), y: z.number(), radius: z.number().positive().max(2000) }),
   z.strictObject({ ...objectiveBase, kind: z.literal('carry'), resource: id('resource'), units }),
@@ -1486,6 +1486,8 @@ export function loadContent(raw: RawContent): Content {
       for (const id of encounterEnemies.get(o.id) ?? [e.enemy]) {
         const enemy = enemies.get(id);
         if (o.outcome === 'surrendered' && enemy && enemy.surrender === null) errors.push(`${o.where}: ${id} never surrenders`);
+        // Taken by boarding or by surrender (M8-ENDGAME B1): a ship that leaves no hull to take can never be taken.
+        if (o.outcome === 'taken' && enemy && enemy.captureHull === null) errors.push(`${o.where}: ${id} leaves no hull to take`);
       }
     }
   }

@@ -1,0 +1,100 @@
+{
+  "id": "dialogue.kade.broken-oath",
+  "start": "early",
+  "entries": [
+    { "flag": "side.broken-oath.by-capture", "node": "after-capture" },
+    { "flag": "side.broken-oath.by-ledger", "node": "after-ledger" },
+    { "flag": "side.broken-oath.ledger-closed", "node": "closed" },
+    { "flag": "side.broken-oath.told", "node": "told-again" },
+    { "flag": "side.broken-oath.accepted", "node": "entry" }
+  ],
+  "nodes": {
+    "early": {
+      "voice": "kade-broken-oath.early",
+      "speaker": "Captain Kade",
+      "expression": "neutral",
+      "text": "Contractor. You have the look of someone on their way to Dory Kask.\nOne entry in my ledger is open. Hear her first. Then come back, and we will discuss my books.",
+      "choices": [
+        {"id": "bye", "text": "Later, Kade.", "next": null, "effects": []}
+      ]
+    },
+    "entry": {
+      "voice": ["kade-broken-oath.entry", "kade-broken-oath.entry.p2"],
+      "speaker": "Captain Kade",
+      "expression": "stern",
+      "text": "Contractor. At the vote I swore on this ledger that no Red Wake crew would touch Lantern Row. The Fair Share touched it.\nThey are not my crew. They are an entry I have not closed.\n\nI will not shoot a crew in my own house. The house rule binds me first.\nSo. You can close the entry for me… or you can close the crew.",
+      "choices": [
+        {"id": "where", "text": "Where are they anchored?", "next": "told", "effects": [{"type": "flag", "key": "side.broken-oath.told"}], "requires": [{"type": "standing", "faction": "faction.red-wake", "min": -20, "text": "Kade will not hear a captain who shot his crews this week"}]},
+        {"id": "ledger", "text": "How do I close the entry?", "next": "ledger", "effects": []},
+        {"id": "close", "text": "The Row has its coolant. Close it.", "next": "closing", "effects": [{"type": "flag", "key": "side.broken-oath.ledger-closed"}]},
+        {"id": "bye", "text": "I'll find them myself.", "next": null, "effects": []}
+      ]
+    },
+    "told": {
+      "voice": "kade-broken-oath.told",
+      "speaker": "Captain Kade",
+      "expression": "neutral",
+      "text": "Outside my clamp, where my rule stops and theirs begins. They are sitting on Dory's hauler and calling it profit.\nTheir Shade has surrender terms. They are very proud of them. Make them use them, or board it.",
+      "choices": [
+        {"id": "ledger", "text": "Or I close the entry. How?", "next": "ledger", "effects": []},
+        {"id": "bye", "text": "I'll go and see them.", "next": null, "effects": []}
+      ]
+    },
+    "ledger": {
+      "voice": ["kade-broken-oath.ledger", "kade-broken-oath.ledger.p2"],
+      "speaker": "Captain Kade",
+      "expression": "neutral",
+      "text": "Lantern Row lost a hauler's worth of water. Sell 60 [[COOLANT]] at the Charter Ring, for the Row. Then tell me, and I close the entry.\n\nThe Fair Share will hand the hauler back, because I tell them to, and they would still like a share of something.\nNo shots. The Row drinks. My books balance.",
+      "choices": [
+        {"id": "where", "text": "And if I'd rather find them?", "next": "told", "effects": [{"type": "flag", "key": "side.broken-oath.told"}], "requires": [{"type": "standing", "faction": "faction.red-wake", "min": -20, "text": "Kade will not hear a captain who shot his crews this week"}]},
+        {"id": "bye", "text": "Sixty coolant. Back soon.", "next": null, "effects": []}
+      ]
+    },
+    "told-again": {
+      "voice": "kade-broken-oath.told-again",
+      "speaker": "Captain Kade",
+      "expression": "neutral",
+      "text": "Contractor. Outside my clamp: a Shade with surrender terms, and Dory's hauler.\nOr sixty [[COOLANT]] for the Row, sold at the Ring, and I close the entry. Either balances.",
+      "choices": [
+        {"id": "close", "text": "The Row has its coolant. Close it.", "next": "closing", "effects": [{"type": "flag", "key": "side.broken-oath.ledger-closed"}]},
+        {"id": "bye", "text": "I'm working on it.", "next": null, "effects": []}
+      ]
+    },
+    "closing": {
+      "voice": ["kade-broken-oath.closing", "kade-broken-oath.closing.p2"],
+      "speaker": "Captain Kade",
+      "expression": "pleased",
+      "text": "Sold, or about to be. I will take your word. It goes in the book either way, and the book has a long memory.\n\nOnce the Row has its coolant, the Fair Share hands back the hauler. I have told them.\nI am not angry. Anger is a cost, and today mine is very low.",
+      "choices": [
+        {"id": "bye", "text": "Pleasure doing business.", "next": null, "effects": []}
+      ]
+    },
+    "closed": {
+      "voice": "kade-broken-oath.closed",
+      "speaker": "Captain Kade",
+      "expression": "neutral",
+      "text": "The entry is closed. When the Row has its sixty [[COOLANT]], the Fair Share hands back the hauler.\nI have told them twice. Once was for them. Twice is for my records.",
+      "choices": [
+        {"id": "bye", "text": "Understood.", "next": null, "effects": []}
+      ]
+    },
+    "after-ledger": {
+      "voice": "kade-broken-oath.after-ledger",
+      "speaker": "Captain Kade",
+      "expression": "pleased",
+      "text": "Contractor. The Row has its water, and my ledger has no loss on it. You have saved me the price of a crew.\nI do not say thank you. I write it down. It is written.",
+      "choices": [
+        {"id": "bye", "text": "I'll take it.", "next": null, "effects": []}
+      ]
+    },
+    "after-capture": {
+      "voice": "kade-broken-oath.after-capture",
+      "speaker": "Captain Kade",
+      "expression": "rueful",
+      "text": "Contractor. You took the Fair Share. They were not mine. I said so, and it is in the book.\nIt still cost me a Shade I was not using. I have entered it as a donation.",
+      "choices": [
+        {"id": "bye", "text": "Generous of you.", "next": null, "effects": []}
+      ]
+    }
+  }
+}

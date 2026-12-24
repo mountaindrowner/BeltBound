@@ -1,0 +1,91 @@
+{
+  "id": "dialogue.vess.fleet-of-one",
+  "start": "offer",
+  "entries": [
+    { "flag": "side.fleet-of-one.towed", "node": "towed" },
+    { "flag": "side.fleet-of-one.patched", "node": "patched" },
+    { "flag": "side.fleet-of-one.accepted", "node": "parts" }
+  ],
+  "nodes": {
+    "offer": {
+      "voice": ["vess-fleet-of-one.offer", "vess-fleet-of-one.offer.p2"],
+      "speaker": "Vess Nine",
+      "expression": "neutral",
+      "text": "Vess Nine. Ivo calls it the Iron Vigil. The range called it target nine. The Red Wake's breakers call it armour, by the tile.\nI call it a commission, and I would like it before they do.\n\nFirst, read it with a [[DEEP SCAN]], so we know what still holds. Then I patch it fit to tow, and we bring it out.",
+      "choices": [
+        {"id": "take", "text": "Let's bring it out.", "next": "parts", "effects": [{"type": "flag", "key": "side.fleet-of-one.accepted"}]},
+        {"id": "breakers", "text": "The Red Wake want it?", "next": "breakers", "effects": []},
+        {"id": "bye", "text": "Later.", "next": null, "effects": []}
+      ]
+    },
+    "breakers": {
+      "voice": "vess-fleet-of-one.breakers",
+      "speaker": "Vess Nine",
+      "expression": "neutral",
+      "text": "Kade's breakers want the plate. Good plate. Every practice round the Union ever fired bounced off it.\nThey will not shoot me at the range. They might shoot the tow. That is why you are coming.",
+      "choices": [
+        {"id": "take", "text": "Then I'm coming.", "next": "parts", "effects": [{"type": "flag", "key": "side.fleet-of-one.accepted"}]},
+        {"id": "bye", "text": "Let me think.", "next": null, "effects": []}
+      ]
+    },
+    "parts": {
+      "voice": "vess-fleet-of-one.parts",
+      "speaker": "Vess Nine",
+      "expression": "neutral",
+      "text": "Scan it, if you have not. Then bring me 12 [[ARMOUR TILES]] and 4 [[POWER CORES]]. The Charter Ring sells both.\nTiles for the holes it is proudest of. Cores so its own clamps hold the tow.",
+      "choices": [
+        {"id": "give", "text": "Here are the parts.", "next": "patched", "effects": [{"type": "flag", "key": "side.fleet-of-one.patched"}], "requires": [{"type": "cargo", "resource": "resource.armour-tile", "units": 12}, {"type": "cargo", "resource": "resource.power-core", "units": 4}]},
+        {"id": "bye", "text": "I'll bring them.", "next": null, "effects": []}
+      ]
+    },
+    "patched": {
+      "voice": ["vess-fleet-of-one.patched", "vess-fleet-of-one.patched.p2"],
+      "speaker": "Vess Nine",
+      "expression": "pleased",
+      "text": "Patched. It will float behind a tug. Today, for a Titan, that is heroic.\nIf a tow goes wrong, the tugs come back here. So does the Vigil. Titans are hard to lose.\n\nThe tow runs from the range to the Siege Line Gate, slowly. The breakers know the way too.\nChoose how it travels.",
+      "choices": [
+        {"id": "escort", "text": "Tow it now. I'll fly cover.", "next": "go-escort", "effects": [{"type": "convoy", "convoy": "convoy.red-meridian.vigil-tow", "action": "start"}, {"type": "flag", "key": "side.fleet-of-one.under-tow"}], "repeatable": true},
+        {"id": "writ", "text": "Pay the Den's salvage writ. (8,000 Cr)", "next": "go-writ", "effects": [{"type": "pay", "amount": 8000}, {"type": "convoy", "convoy": "convoy.red-meridian.vigil-tow-quiet", "action": "start"}, {"type": "flag", "key": "side.fleet-of-one.under-tow"}], "requires": [{"type": "credits", "amount": 8000}]},
+        {"id": "kade", "text": "Kade owes me one.", "next": "go-kade", "effects": [{"type": "convoy", "convoy": "convoy.red-meridian.vigil-tow-quiet", "action": "start"}, {"type": "flag", "key": "side.fleet-of-one.under-tow"}], "requires": [{"type": "flag", "key": "side.broken-oath.done", "text": "Kade owes you nothing yet"}], "repeatable": true},
+        {"id": "later", "text": "Not yet.", "next": null, "effects": []}
+      ]
+    },
+    "go-escort": {
+      "voice": "vess-fleet-of-one.go-escort",
+      "speaker": "Vess Nine",
+      "expression": "neutral",
+      "text": "The tugs are moving. Two places on the way where I would wait, if I were a breaker, and I was once.\nKeep them off the tow. The Vigil has enough holes.",
+      "choices": [
+        {"id": "bye", "text": "Flying cover.", "next": null, "effects": []}
+      ]
+    },
+    "go-writ": {
+      "voice": "vess-fleet-of-one.go-writ",
+      "speaker": "Vess Nine",
+      "expression": "neutral",
+      "text": "The writ is filed. The breakers will watch it go past and do nothing, which they hate.\nFly alongside anyway. Paper stops most people. Most.",
+      "choices": [
+        {"id": "bye", "text": "Flying alongside.", "next": null, "effects": []}
+      ]
+    },
+    "go-kade": {
+      "voice": "vess-fleet-of-one.go-kade",
+      "speaker": "Vess Nine",
+      "expression": "neutral",
+      "text": "Kade sent his breakers one word. I did not hear it. They have gone very quiet.\nFly alongside anyway. Quiet is not the same as asleep.",
+      "choices": [
+        {"id": "bye", "text": "Flying alongside.", "next": null, "effects": []}
+      ]
+    },
+    "towed": {
+      "voice": "vess-fleet-of-one.towed",
+      "speaker": "Vess Nine",
+      "expression": "fond",
+      "text": "It is out. Ivo cried on the channel. He says it was static.\nIt is at the Charter Ring now, at forty in the hundred. Restore it at a [[SHIPYARD]] on any of your claims. Mind the price. It is still cheaper than a Titan.",
+      "choices": [
+        {"id": "bye", "text": "Thanks, Vess.", "next": null, "effects": [{"type": "giveHull", "hull": "hull.union.titan", "station": "station.red-meridian.charter-ring", "price": 0, "conditionPermille": 400}, {"type": "flag", "key": "side.fleet-of-one.handed-over"}], "requires": [{"type": "berth"}]},
+        {"id": "later", "text": "Not yet, Vess.", "next": null, "effects": []}
+      ]
+    }
+  }
+}

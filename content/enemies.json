@@ -2022,6 +2022,55 @@
           "ion": 300
         }
       }
+    },
+    {
+      "id": "enemy.red-wake.oath-escort",
+      "name": "Fair Share",
+      "faction": "faction.red-wake",
+      "sprite": "hull.ragline.shade",
+      "hull": 300,
+      "shield": 140,
+      "speed": 105,
+      "collisionRadius": 18,
+      "weapon": {
+        "dps": 14,
+        "range": 170,
+        "hullPermille": 1100,
+        "shieldPermille": 900,
+        "disablePermille": 0,
+        "type": "energy",
+        "accuracyPermille": 750
+      },
+      "mount": {
+        "kind": "fixed",
+        "turnDegreesPerSecond": 160
+      },
+      "bounty": 0,
+      "fleeBelowPercent": 0,
+      "fleeSpeedPercent": 90,
+      "description": "A Ragline Shade crewed by four Red Wake prize hands, sitting on a stolen Lantern Row water hauler. They have surrender terms and are proud of them.",
+      "captureHull": "hull.ragline.shade",
+      "security": 100,
+      "surrender": {
+        "credits": 3000
+      },
+      "defence": {
+        "armourPermille": 50,
+        "shieldResist": {
+          "energy": 100
+        },
+        "hullResist": {}
+      },
+      "kits": [
+        {
+          "anchor": "utility-1",
+          "kit": "kit.module.shield-emitter"
+        },
+        {
+          "anchor": "weapon-2",
+          "kit": "kit.module.pulse-laser"
+        }
+      ]
     }
   ]
 }
