@@ -95,6 +95,32 @@ describe('liveries', () => {
     }
   });
 
+  it('Ragline black reads black: every hull\'s repainted body darker than its yard colours, and dark overall (M8-ENDGAME-POLISH-01)', () => {
+    const table = liveryTable(LIVERY_SWAPS['livery.ragline']!);
+    const luma = (c: number): number => 0.2126 * ((c >> 16) & 255) + 0.7152 * ((c >> 8) & 255) + 0.0722 * (c & 255);
+    for (const hull of hulls) {
+      const base = build.sprites.get(hull.sprite)!.raster.data;
+      const out = repaint(base, null, table).colour;
+      let before = 0;
+      let after = 0;
+      let n = 0;
+      for (let i = 0; i < base.length; i += 4) {
+        if (base[i + 3] === 0) continue;
+        const c = (base[i]! << 16) | (base[i + 1]! << 8) | base[i + 2]!;
+        if (KEPT_RAMPS.has(rampOf(c)!)) continue;
+        before += luma(c);
+        after += luma((out[i]! << 16) | (out[i + 1]! << 8) | out[i + 2]!);
+        n++;
+      }
+      if (n === 0) continue;
+      // At least 15% darker than the yard's paint (a hull already gunmetal goes to morrow dusk), unless the yard's paint
+      // is black already (the Morrow Murmur, mostly morrow dusk: it goes to gunmetal so it still changes); and dark
+      // overall: the painted body averages under 100 of 255 (near-black ramps, the trim and highlights in charcoal).
+      if (before / n >= 60) expect(after / n, `${hull.id} darker`).toBeLessThan((before / n) * 0.85);
+      expect(after / n, `${hull.id} dark`).toBeLessThan(100);
+    }
+  });
+
   it('the standard livery with no decal is the look itself', () => {
     const state = createNewGame(content);
     expect(cosmeticsLook(content, state)).toEqual({ livery: STANDARD_LIVERY, swaps: {}, decal: null, decalSprite: null });

@@ -34,8 +34,9 @@ export const KEPT_RAMPS: ReadonlySet<string> = new Set(['space-navy', 'coolant-t
  * `swaps`, and the renderer then reads content's). Every body ramp a hull uses is named, so each livery changes every
  * hull in the catalogue; commonly paired ramps go to different targets so two-tone hulls stay two-tone.
  * - founder (Homecoming): Dock Nine's pale hulls and gold trim.
- * - ragline (Broken Oath): Ragline black, charcoal hulls (tessel graphite) with near-black gunmetal trim; the two dark
- *   ramps swap with each other, so a hull already in them still changes (M8-ENDGAME-POLISH-01: it read rust red before).
+ * - ragline (Broken Oath): Ragline black, near-black gunmetal hulls (a gunmetal hull goes darker still, to morrow
+ *   dusk) with charcoal trim and highlights (tessel graphite; the pale Meridian hulls go to it too, as white is in both
+ *   pale ramps) (M8-ENDGAME-POLISH-01: it read rust red, then grey).
  * - registry (A Name on the Hull): the hull's first owner's sea-green with pale trim.
  */
 export const LIVERY_SWAPS: Readonly<Record<string, Readonly<Record<string, string>>>> = {
@@ -57,21 +58,21 @@ export const LIVERY_SWAPS: Readonly<Record<string, Readonly<Record<string, strin
     'organic-green': 'industrial-ochre',
   },
   'livery.ragline': {
-    steel: 'tessel-graphite',
-    'helix-gunmetal': 'tessel-graphite',
+    steel: 'helix-gunmetal',
+    'helix-gunmetal': 'morrow-dusk',
     'tessel-graphite': 'helix-gunmetal',
-    'varkuun-slate': 'tessel-graphite',
-    'silicate-rock': 'tessel-graphite',
-    'pelagi-coral': 'tessel-graphite',
-    'morrow-dusk': 'tessel-graphite',
+    'varkuun-slate': 'helix-gunmetal',
+    'silicate-rock': 'helix-gunmetal',
+    'pelagi-coral': 'helix-gunmetal',
+    'morrow-dusk': 'helix-gunmetal',
     'vela-alloy': 'tessel-graphite',
     'meridian-pale': 'tessel-graphite',
-    'industrial-ochre': 'helix-gunmetal',
-    'ragline-rust': 'helix-gunmetal',
-    'klykk-brass': 'helix-gunmetal',
-    'quor-violet': 'helix-gunmetal',
-    'belt-rock': 'helix-gunmetal',
-    'organic-green': 'helix-gunmetal',
+    'industrial-ochre': 'tessel-graphite',
+    'ragline-rust': 'tessel-graphite',
+    'klykk-brass': 'tessel-graphite',
+    'quor-violet': 'tessel-graphite',
+    'belt-rock': 'tessel-graphite',
+    'organic-green': 'tessel-graphite',
   },
   'livery.registry': {
     steel: 'eidu-ribbon',

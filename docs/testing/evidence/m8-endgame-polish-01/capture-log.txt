@@ -1,0 +1,52 @@
+server: vite pid 21450 on http://127.0.0.1:4410/
+PASS the server on http://127.0.0.1:4410/ is this worktree's (pid 21450)
+QA shortcuts: the showcase plates in storage (party), the unlock flags for liveries not earned on this route (03, 04, 09), the Tiny Fortune lead flag on the party save (06)
+== phone-844x390
+PASS phone-844x390: the Procession Haul's fit line says it needs a mining hull (Needs a mining hull that can cut ice · A heavy hull, 80 sustained damage · yours: heavy, 50)
+  01-board-haul: Dock Nine 153,247 ELECTIVE WORK The Maw Returns The Maw is back. It remembers you. The Procession Haul The comet's in. Ice by the shipload, raiders included. Two Fronts Your first claim, then your second. Hold both. Range Trial Live fire. T
+PASS phone-844x390: the run's box is on the HUD
+PASS phone-844x390: the escort's hull is clear of every freighter's (closest 70 units edge to edge)
+  02-run: Bastion: hull 760/790 · arcshell 510/510 Cargo 4/125 Escort the convoy 3/3 ↘ 232 T1 The Licensed Lane Escort the convoy Abandon BROKEN GATE TERMINUS
+PASS phone-844x390: the Ship page draws the ship in its livery (livery.ragline)
+  03-ship-page-ragline: Ship Paused 153,247 later Bastion Heavy military · Helix Forge PILOT Kit Marrow Founder Edit Title: Founder Decal: None Hull 760/790 Arcshell 481/510 Heat 0 Hold 8/125 Tap a socket to see what is fitted. Fitting happens at a station’s Works
+PASS phone-844x390: the Workshop draws the ship in its livery (livery.ragline)
+  04-workshop-ragline: Dock Nine 153,247 Hull 760/790 Repair hull · −60 SIM Hull 760/790 Arcshell 510 Damage 50/s→74/s 51/s held Speed 94% Cargo 125 Power 68/180→91/180 WEAPON-5 · weapon Railgun Mk I owned Autocannon Mk I 600 Pulse laser Mk I 850 Ion cannon Mk I 
+PASS phone-844x390: Mara and the seven guests are out (8)
+  05-party: Bastion: hull 760/790 · arcshell 510/510 Cargo 8/125 Hear Mara's toast ↙ 361 Dock Nine Cleared for The Long Arm Cleared for The Long Arm DOCK
+  05b-party-middle: Bastion: hull 760/790 · arcshell 510/510 Cargo 8/125 Hear Mara's toast ↓ 110 Dock Nine Cleared for The Long Arm Cleared for The Long Arm DOCK
+PASS phone-844x390: the fortunes desk is open beside the party
+  06-fortune-desk: Bastion: hull 760/790 · arcshell 510/510 Cargo 8/125 Scan the moon Dock Nine Fly closer · 337 DOCK
+  06b-party-with-fortune: Bastion: hull 760/790 · arcshell 510/510 Cargo 8/125 Hear Mara's toast ↓ 110 Dock Nine Cleared for The Long Arm Cleared for The Long Arm DOCK
+PASS phone-844x390: every guest has gone home, Mara's party self too
+PASS phone-844x390: Mara is back at her own spot
+  07-after-toast: Bastion: hull 760/790 · arcshell 510/510 Cargo 8/125 Scan the moon Dock Nine Fly closer · 12 DOCK
+PASS phone-844x390: Continue names the endgame (CONTINUE Kit Marrow · Founder Bastion · 153,247 Cr Charter work · Dock Nine, Anchor Played 14 min · Saved 4 min ago)
+  08-title-continue: Hull 0 · Arcshell 0 Cargo 0/0 Dock Nine 153,247 YOUR HOLD 8/125 Nothing to sell Fuel cell 7 Phase matrix 1 FOR SALE Ferrite ore stock 320 17 Cr Silicate stock 240 20 Cr Water ice stock 260 14 Cr Copper ore stock 150 26 Cr Ferrite plates sto
+PASS phone-844x390: the flown ship wears Ragline black
+  09-livery-ragline: Bastion: hull 760/790 · arcshell 510/510 Cargo 8/125 Scan the moon DOCK NINE ANCHOR Dock Nine Fly closer · 442 DOCK
+PASS phone-844x390: no page errors
+== pc-1280x720
+PASS pc-1280x720: the Procession Haul's fit line says it needs a mining hull (Needs a mining hull that can cut ice · A heavy hull, 80 sustained damage · yours: heavy, 50)
+  01-board-haul: Dock Nine 153,247 ELECTIVE WORK The Maw Returns The Maw is back. It remembers you. The Procession Haul The comet's in. Ice by the shipload, raiders included. Two Fronts Your first claim, then your second. Hold both. Range Trial Live fire. T
+PASS pc-1280x720: the run's box is on the HUD
+PASS pc-1280x720: the escort's hull is clear of every freighter's (closest 70 units edge to edge)
+  02-run: Bastion: hull 760/790 · arcshell 510/510 Cargo 4/125 Escort the convoy 3/3 ↘ 232 T1 The Licensed Lane Escort the convoy Abandon BROKEN GATE TERMINUS
+PASS pc-1280x720: the Ship page draws the ship in its livery (livery.ragline)
+  03-ship-page-ragline: Ship Paused 153,247 later Bastion Heavy military · Helix Forge PILOT Kit Marrow Founder Edit Title: Founder Decal: None Hull 760/790 Arcshell 481/510 Heat 0 Hold 8/125 Tap a socket to see what is fitted. Fitting happens at a station’s Works
+PASS pc-1280x720: the Workshop draws the ship in its livery (livery.ragline)
+  04-workshop-ragline: Dock Nine 153,247 Hull 760/790 Repair hull · −60 SIM Hull 760/790 Arcshell 510 Damage 50/s→74/s 51/s held Speed 94% Cargo 125 Power 68/180→91/180 WEAPON-5 · weapon Railgun Mk I owned Autocannon Mk I 600 Pulse laser Mk I 850 Ion cannon Mk I 
+PASS pc-1280x720: Mara and the seven guests are out (8)
+  05-party: Bastion: hull 760/790 · arcshell 510/510 Cargo 8/125 Hear Mara's toast ↙ 361 Dock Nine Cleared for The Long Arm Cleared for The Long Arm DOCK
+  05b-party-middle: Bastion: hull 760/790 · arcshell 510/510 Cargo 8/125 Hear Mara's toast ↓ 110 Dock Nine Cleared for The Long Arm Cleared for The Long Arm DOCK
+PASS pc-1280x720: the fortunes desk is open beside the party
+  06-fortune-desk: Bastion: hull 760/790 · arcshell 510/510 Cargo 8/125 Scan the moon Dock Nine Fly closer · 337 DOCK
+  06b-party-with-fortune: Bastion: hull 760/790 · arcshell 510/510 Cargo 8/125 Hear Mara's toast ↓ 110 Dock Nine Cleared for The Long Arm Cleared for The Long Arm DOCK
+PASS pc-1280x720: every guest has gone home, Mara's party self too
+PASS pc-1280x720: Mara is back at her own spot
+  07-after-toast: Bastion: hull 760/790 · arcshell 510/510 Cargo 8/125 Scan the moon Dock Nine Fly closer · 12 DOCK
+PASS pc-1280x720: Continue names the endgame (CONTINUE Kit Marrow · Founder Bastion · 153,247 Cr Charter work · Dock Nine, Anchor Played 14 min · Saved 4 min ago)
+  08-title-continue: Hull 0 · Arcshell 0 Cargo 0/0 Dock Nine 153,247 YOUR HOLD 8/125 Nothing to sell Fuel cell 7 Phase matrix 1 FOR SALE Ferrite ore stock 320 17 Cr Silicate stock 240 20 Cr Water ice stock 260 14 Cr Copper ore stock 150 26 Cr Ferrite plates sto
+PASS pc-1280x720: the flown ship wears Ragline black
+  09-livery-ragline: Bastion: hull 760/790 · arcshell 510/510 Cargo 8/125 Scan the moon DOCK NINE ANCHOR Dock Nine Fly closer · 442 DOCK
+PASS pc-1280x720: no page errors
+ALL PASS

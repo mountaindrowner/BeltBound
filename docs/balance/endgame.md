@@ -23,18 +23,18 @@ the board's quote (licence and first clear in). Game time only: it says nothing 
 | Range Trial | 2 | aegis | won | 11.4 (8.1+3.3) | 6-18 | 24,150 | 2,109 | 4 exotic-matter, 2 relic-core | 1 | 1 |
 | The Armada Run | 1 | - | won | 6.8 (5.9+0.9) | 3-16 | 12,420 | 1,813 | 2 exotic-matter, 1 relic-core | 8 | 0 |
 | The Armada Run | 2 | - | timeout | 32.9 (32.0+0.9) | 3-16 ! | - | - | - | 0 | 0 |
-| Nursery Watch | 1 | - | won | 6.4 (5.1+1.3) | 5-16 | 13,800 | 2,160 | 2 exotic-matter, 1 relic-core | 4 | 0 |
-| Nursery Watch | 2 | - | won | 6.5 (5.2+1.3) | 5-16 | 24,150 | 3,738 | 4 exotic-matter, 2 relic-core | 8 | 0 |
+| Nursery Watch | 1 | - | won | 6.4 (5.1+1.3) | 5-16 | 13,800 | 2,159 | 2 exotic-matter, 1 relic-core | 6 | 0 |
+| Nursery Watch | 2 | - | won | 6.4 (5.1+1.3) | 5-16 | 24,150 | 3,778 | 4 exotic-matter, 2 relic-core | 8 | 0 |
 | Slag Blockade | 1 | break | won | 2.9 (2.0+0.9) | 1-16 | 13,800 | 4,745 | 2 exotic-matter, 1 relic-core | 1 | 0 |
-| Slag Blockade | 1 | slip | won | 6.3 (5.4+0.9) | 1-16 | 13,800 | 2,184 | 2 exotic-matter, 1 relic-core | 3 | 0 |
+| Slag Blockade | 1 | slip | won | 6.3 (5.4+0.9) | 1-16 | 13,800 | 2,183 | 2 exotic-matter, 1 relic-core | 4 | 0 |
 | Slag Blockade | 2 | break | won | 3.5 (2.6+0.9) | 1-16 | 24,150 | 6,915 | 4 exotic-matter, 2 relic-core | 2 | 0 |
-| Slag Blockade | 2 | slip | won | 6.3 (5.4+0.9) | 1-16 | 24,150 | 3,822 | 4 exotic-matter, 2 relic-core | 4 | 0 |
-| The Licensed Lane | 1 | - | won | 5.9 (5.9+0.0) | 4-16 | 13,800 | 2,352 | 2 exotic-matter, 1 relic-core | 7 | 0 |
-| The Licensed Lane | 2 | - | won | 6.5 (6.5+0.0) | 4-16 | 24,150 | 3,698 | 4 exotic-matter, 2 relic-core | 7 | 0 |
+| Slag Blockade | 2 | slip | won | 6.3 (5.4+0.9) | 1-16 | 24,150 | 3,820 | 4 exotic-matter, 2 relic-core | 5 | 0 |
+| The Licensed Lane | 1 | - | won | 6.4 (6.4+0.0) | 4-16 | 13,800 | 2,155 | 2 exotic-matter, 1 relic-core | 7 | 0 |
+| The Licensed Lane | 2 | - | won | 7.4 (7.4+0.0) | 4-16 | 24,150 | 3,265 | 4 exotic-matter, 2 relic-core | 10 | 0 |
 
 ## Against the targets (§7)
 
 - Tier 1 with the save's own ship: 6 of 8 electives won by at least one route; best route of each in the 8-12 minute target: 1 of 6. Electives no route wins: The Procession Haul, Two Fronts.
-- Tier 1 earning rate (best route of each, first clears in): 2,115 Cr per active minute (the tier 5 target, for scale: 2,000-2,500).
+- Tier 1 earning rate (best route of each, first clears in): 2,086 Cr per active minute (the tier 5 target, for scale: 2,000-2,500).
 - The first restore costs 10,000 Cr, 20 fragments and 2 relic cores: the tier 1 best routes together leave 6 relic cores at the claim; fragments are bought (Gatewatch, Farwatch).
 - Owner answer kept (Z1): elective pay stays as tuned; the pieces get lengthened after a human playtest, not before.
