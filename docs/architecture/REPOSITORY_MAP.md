@@ -134,6 +134,7 @@ node_modules/                     [G,L]
 - `art/pixellab/clean/icons/`, `art/pixellab/manifest-m5-art-05.json`, `art/provenance/pixellab-m5-art-05.md` [T] PixelLab icon candidates (not compiled)
 - `docs/testing/evidence/m5-art-05/` [R]
 - `docs/design/menu-system.md` [T] the menu system plan (M5-UI-02)
+- `docs/design/station-menus/mockup.html` [T] station menus and Workshop mock-up (M6-UI-STATION, a design page, not the game): Workshop, Hangar, Market, Jobs and People at phone and PC size, built from game sprites and Dock Nine data
 - `src/ui/map-labels.ts` [T] sector chart label placement (no overlaps; pure)
 - `src/application/hud-views.ts` [T] flight HUD views (objective chip, boss bar, target chip, info panel); `src/ui/icons.ts`, `src/ui/target-info.ts`, `src/ui/flight-hud.css` [T] the redesigned flight HUD (M5-HUD-01)
 - `docs/testing/evidence/{m5-hud-01,m4-21}/` [R]
