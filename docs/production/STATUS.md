@@ -2,6 +2,17 @@
 
 **Phase:** M4 well under way: chapters 1–5 of the campaign and six systems (Anchor, Cinder, the Drift, Kepler, Pale, Nacre) are built, with chapter 6's mechanics (fauna, the Glassmother, the Silent Vault) ready for its missions, with several claims, chapter 4's set pieces and combat depth (damage types, shields, armour, heat, subsystems, missiles, a 42-module catalogue) (M4-01, M4-02, M4-06…M4-09, M4-13); chapters 1–3 are played by touch in the e2e (M4-05, M4-10). M5 presentation done (title and story intro, PixelLab portraits for every speaker and the title key art, PixelLab music and sound effects with the synthesis as fallback, PIP's coached tutorial, living planets). M3 complete in engineering; quality passes under way (sound, game feel and a balance harness done; balance tuning awaits an owner decision). Every M3 engineering item on the masterplan list is built (two systems, salvage, boarding and capture, contracts, faction standing, active scanning, fleet orders, the language prototype). The M3 gate (masterplan: capture and recover, multiple career paths, saves at boundaries, two systems tested) needs human play, which has not happened. **All M2 engineering tickets are done**; the M2 gate (a 1–2 hour slice played by real people on real devices) is **not passed** because **no human has played any build**. The M0/M1 gates that need people and devices also remain open.
 
+## 2026-12-24 — Lead: Z1 merged (endgame integration); M8-ENDGAME ticket set complete; Play v89 and itch 0.27.0-play89 (candidate)
+
+Z1 M8-ENDGAME-INTEGRATION merged after B2; only the STATUS entry conflicted (kept both). Full `npm run check` on the
+merged tip: 221 files, 2816 of 2817 tests pass; the one failure is chapter 5's "the wager lost" over its 30 s limit
+(35 s under the full run, 26 s alone, already that slow before Z1); it passes alone. Build passes. Play page updated
+(version 1798109666-a9e1; only the game script changed; smoke 0 errors, 0 bad requests); itch `0.27.0-play89` pushed.
+Every M8-ENDGAME ticket (E1a, W1, W2a, W2b, A1, E1b, U1, U2, B1, B2, C1, C2, Z1) is merged. Owner answers taken
+(suggested): the Procession Haul's recommended fit names a mining hull, no rule change; "Ragline black" gets truly
+black swaps. Both go into M8-ENDGAME-POLISH-01 with Z1's other visible leftovers. Not verified: no human play of the
+endgame, no device, no listening.
+
 ## 2026-12-24 — Lead: B2 merged (endgame content); full check green; Play v88 and itch 0.27.0-play88 (candidate)
 
 B2 M8-ENDGAME-CONTENT (ten electives, 5 mastery goals, 8 specialists, 4 liveries, 6 titles, 5 decals, 6 monuments,
