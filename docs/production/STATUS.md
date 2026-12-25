@@ -17,9 +17,10 @@ second half". On the Play page and itch as play92. All five station screens now 
   menus' own browser check: all five screens, six sizes, no problems (one PC measurement caught a tray mid-slide on the busy machine
   and passed when run again). Browser play-through (`tools/qa/capture.ts`): all thirteen prepared scenarios
   pass in one go; chapter 3 passes from start to finish, for the first time since the stations were rebuilt.
-  A run from the title screen passed chapters 1 and 2, then failed in chapter 3 because the
-  script did not expect PIP's chance call about a glintback (a script gap, not a game fault). The script now answers all
-  three such calls; the run of chapters 1 to 4 was started again. Chapter 4 is unverified on this build until it ends.
+  Chapters 1 to 3 then passed in one unbroken run (4,047 s with the first
+  mission of chapter 4). Chapter 4 stopped there on two assumptions of the script, both now corrected: it read the
+  second page of PIP's plan for a word on the first, and it hung a laser beside the ion cannon, which the ship has no
+  power for (the Workshop refuses, rightly). Chapter 4 is running again from that run's save: unverified until it ends.
 - **Not verified:** a real phone, any human play. Seven goods have no picture and show a small icon.
 
 The older per-ticket capture tools (`m7-phys-stamp-capture.ts`, `m7-world-0x-capture.ts`) had their selectors updated for

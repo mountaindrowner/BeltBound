@@ -2393,9 +2393,11 @@ async function chapterFour(context: BrowserContext, page0: Page, player0: Player
   check(s.missions.completed.filter((m) => m === DISPUTE).length === 1 && s.missions.active[SUPPLY] !== undefined, '4.1 should be done once and 4.2 open');
   check(JSON.stringify(storyCalls(s)) === JSON.stringify(['dialogue.pip.second-claim', 'dialogue.ivo.supply-call']), `PIP's plan and Ivo's call should be waiting (${s.comms.join(', ')})`);
   await openCall(page, player, 'dialogue.pip.second-claim', 'plan', 'portrait.ship-ai.pip.neutral');
+  // The plan runs over two pages: how to stake the rock is on the first, the reply on the last.
+  const told = await page.waitForFunction(() => document.querySelector('#panel')?.textContent?.includes('CLAIM') === true, undefined, { timeout: 3000 }).then(() => true, () => false);
+  check(told, "PIP's second-claim plan should say how to stake the rock");
   await toChoice(page, 'button[data-choice="ok"]');
   await portraitShown(page, '#panel .speaker', 'portrait.ship-ai.pip.thinking', 96);
-  check(((await page.locator('#panel').textContent()) ?? '').includes('CLAIM'), "PIP's second-claim plan should say how to stake the rock");
   await player.shot('120-pip-second-claim.png');
   await answer(page, ['ok']);
   await answerCall(page, player, 'dialogue.ivo.supply-call', ['licences', 'ok'], 'portrait.human.ivo.neutral');
@@ -2446,12 +2448,16 @@ async function chapterFour(context: BrowserContext, page0: Page, player0: Player
     repairNote = `"${label}"`;
   }
   const was = await state();
-  const gunDef = was.modules[was.fit['weapon-1'] ?? ''];
-  if (gunDef !== 'module.weapon.pulse-laser-mk1') await fitOwned(page, player, 'module.weapon.pulse-laser-mk1', 'weapon-1');
+  // The corridor wants two guns, and the ion cannon leaves no power for a second: the laser takes its place, the autocannon the free spot.
+  const gunIn = (st: Kepler, gun: string): string | undefined => Object.keys(st.fit).find((slot) => st.modules[st.fit[slot] ?? ''] === gun);
+  const ionSlot = gunIn(was, 'module.weapon.ion-cannon-mk1') ?? 'weapon-1';
+  const gunDef = was.modules[was.fit[ionSlot] ?? ''];
+  if (gunIn(was, 'module.weapon.pulse-laser-mk1') === undefined) await fitOwned(page, player, 'module.weapon.pulse-laser-mk1', ionSlot);
+  if (gunIn(await state(), 'module.weapon.autocannon-mk1') === undefined && was.fit['weapon-1'] === undefined) await fitOwned(page, player, 'module.weapon.autocannon-mk1', 'weapon-1');
   await page.locator('#tab-workshop').tap();
   const statsText = ((await page.locator('#ship-stats').textContent()) ?? '').replace(/\s+/g, ' ').trim();
   await player.shot('121-workshop-pulse-laser.png');
-  log.push(`chapter 4.2: Ivo's contract (the convoy formed at Customs); at Helix Gate bought forty ferrite plates by touch for exactly ${paidPlates} Cr; repaired (${repairNote}); fitted a spare pulse laser for the corridor (was ${gunDef ?? 'none'}; workshop: "${statsText.slice(0, 200)}")`);
+  log.push(`chapter 4.2: Ivo's contract (the convoy formed at Customs); at Helix Gate bought forty ferrite plates by touch for exactly ${paidPlates} Cr; repaired (${repairNote}); fitted a spare pulse laser for the corridor (was ${gunDef ?? 'none'}) with the autocannon beside it ( workshop: "${statsText.slice(0, 200)}")`);
   await undock(page);
   // To Crossing Customs, where the convoy waits for its escort.
   await flyToSector(page, player, CROSSING);
