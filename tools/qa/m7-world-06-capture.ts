@@ -192,12 +192,12 @@ async function helixGate(browser: Browser, v: View, dir: string, errors: string[
   check(after.messageLog.filter((m) => m.text === full).length === 1, `${v.name}: the hail is in the saved message log once`);
   await page.waitForSelector('#tab-people', { timeout: 10_000 });
   await press(page, v, '#tab-people');
-  await page.waitForSelector('.board-notice', { timeout: 5_000 });
-  const words = await page.evaluate(() => [...document.querySelectorAll('.board-notice, .card.overheard')].map((n) => (n as HTMLElement).innerText.replace(/\s+/g, ' ').trim()));
+  await page.waitForSelector('[data-notice]', { timeout: 5_000 });
+  const words = await page.evaluate(() => [...document.querySelectorAll('[data-notice], [data-overheard]')].map((n) => (n as HTMLElement).innerText.replace(/\s+/g, ' ').trim()));
   say(`  board: ${JSON.stringify(words)}`);
   const mine = [...content.ambience.entries.values()].filter((e) => e.id.startsWith('ambience.helix-gate.') && e.kind !== 'radio').map((e) => e.lines.at(-1)!.text.slice(0, 30));
   check(words.length === 3 && words.every((w) => mine.some((m) => w.includes(m))), `${v.name}: Helix Gate's board shows two of its notices and one of its exchanges`);
-  await page.locator('.card.overheard').last().scrollIntoViewIfNeeded().catch(() => undefined);
+  await page.locator('[data-overheard]').last().scrollIntoViewIfNeeded().catch(() => undefined);
   await page.waitForTimeout(300);
   await page.screenshot({ path: join(dir, 'helix-board.png') });
   await ctx.close();

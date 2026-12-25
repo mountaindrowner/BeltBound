@@ -172,7 +172,7 @@ function counter(host: PanelHost, focus: string | null, quoteVersion: number, ro
 
   const line = h('span', { class: 'mk-line', 'aria-live': 'polite' });
   const range = h('input', { type: 'range', class: 'mk-range', min: '1', max: String(Math.max(1, v.max)), step: '1', value: String(v.units), 'aria-label': W.howMany, 'data-range': focus, disabled: v.max <= 1 }) as HTMLInputElement;
-  const go: HTMLButtonElement = btn('', side === 'sell' ? 'credits' : 'cargo', () => act(), { class: `ws-go mk-go${v.refusal === null ? '' : ' no'}`, [side === 'sell' ? 'data-sell' : 'data-buy']: resource, ...(v.refusal === null ? {} : { 'aria-disabled': 'true' }) });
+  const go: HTMLButtonElement = btn('', 'credits', () => act(), { class: `ws-go mk-go${v.refusal === null ? '' : ' no'}`, [side === 'sell' ? 'data-sell' : 'data-buy']: resource, ...(v.refusal === null ? {} : { 'aria-disabled': 'true' }) });
   const less = btn('−', null, () => step(-1), { class: 'ws-alt mk-step', 'data-step': 'less', 'aria-label': W.less });
   const more = btn('+', null, () => step(1), { class: 'ws-alt mk-step', 'data-step': 'more', 'aria-label': W.more });
   const top = btn(side === 'sell' ? W.all : W.fill, null, () => set(v.max), { class: 'ws-alt mk-top', 'data-qty': side === 'sell' ? 'all' : 'fill' });

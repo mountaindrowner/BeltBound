@@ -1568,8 +1568,26 @@ async function talkTo(page: Page, player: Player, contactId: string): Promise<vo
   await page.waitForSelector('#panel .speaker');
 }
 
+/** Calls no story step sends: they come by chance on the way (content/fauna.json: pebble mites on the hull). */
+const CHANCE_CALLS: Readonly<Record<string, readonly string[]>> = { 'dialogue.pip.pebble-mites': ['ok'] };
+
+/** Take any chance call waiting ahead of the one the story sends next. */
+async function chanceCalls(page: Page, player: Player): Promise<void> {
+  for (;;) {
+    const next = ((await player.state()) as Campaign).comms[0];
+    const choices = next === undefined ? undefined : CHANCE_CALLS[next];
+    if (next === undefined || choices === undefined) return;
+    log.push(`a chance call on the way: ${next}`);
+    await page.locator('#btn-comms').waitFor({ state: 'visible', timeout: 3000 });
+    await page.locator('#btn-comms').tap();
+    await answer(page, choices);
+    await page.waitForFunction((id) => (window as unknown as { beltbornState: () => { comms: string[] } }).beltbornState().comms[0] !== id, next, { timeout: 3000 });
+  }
+}
+
 /** The comms queue's first call is `id`: answer it choice by choice (checking the caller's portrait, if given). */
 async function answerCall(page: Page, player: Player, id: string, choices: readonly string[], portrait?: string, shot?: string): Promise<void> {
+  await chanceCalls(page, player);
   const s = (await player.state()) as Campaign;
   check(s.comms[0] === id, `the next call should be ${id}, comms: ${s.comms.join(', ')}`);
   const lit = await page.locator('#btn-comms').waitFor({ state: 'visible', timeout: 3000 }).then(() => true, () => false);
@@ -1583,6 +1601,7 @@ async function answerCall(page: Page, player: Player, id: string, choices: reado
 
 /** Like answerCall, but only the first choice is tapped and the conversation is left open (for a look at the next lines). */
 async function openCall(page: Page, player: Player, id: string, first: string, portrait?: string, shot?: string, read?: () => Promise<void>): Promise<void> {
+  await chanceCalls(page, player);
   const s = (await player.state()) as Campaign;
   check(s.comms[0] === id, `the next call should be ${id}, comms: ${s.comms.join(', ')}`);
   const lit = await page.locator('#btn-comms').waitFor({ state: 'visible', timeout: 3000 }).then(() => true, () => false);

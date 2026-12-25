@@ -1728,6 +1728,9 @@
 
 .mk-shelf > header button:has(> .two) {
   display: flex;
+  height: auto;
+  min-height: max(46px, 3.2em);
+  padding-block: 6px;
   align-items: center;
   justify-content: center;
   gap: 8px;

@@ -2,6 +2,27 @@
 
 **Phase:** M4 well under way: chapters 1–5 of the campaign and six systems (Anchor, Cinder, the Drift, Kepler, Pale, Nacre) are built, with chapter 6's mechanics (fauna, the Glassmother, the Silent Vault) ready for its missions, with several claims, chapter 4's set pieces and combat depth (damage types, shields, armour, heat, subsystems, missiles, a 42-module catalogue) (M4-01, M4-02, M4-06…M4-09, M4-13); chapters 1–3 are played by touch in the e2e (M4-05, M4-10). M5 presentation done (title and story intro, PixelLab portraits for every speaker and the title key art, PixelLab music and sound effects with the synthesis as fallback, PIP's coached tutorial, living planets). M3 complete in engineering; quality passes under way (sound, game feel and a balance harness done; balance tuning awaits an owner decision). Every M3 engineering item on the masterplan list is built (two systems, salvage, boarding and capture, contracts, faction standing, active scanning, fleet orders, the language prototype). The M3 gate (masterplan: capture and recover, multiple career paths, saves at boundaries, two systems tested) needs human play, which has not happened. **All M2 engineering tickets are done**; the M2 gate (a 1–2 hour slice played by real people on real devices) is **not passed** because **no human has played any build**. The M0/M1 gates that need people and devices also remain open.
 
+## 2026-12-25 — Lead: M6-UI-STATION, the new Market, Jobs and People are in the game (candidate)
+
+Owner: "keep building, do Market, Jobs and People". Built to the approved mock-up; choices in DECISIONS "M6-UI-STATION,
+second half". All five station screens now have their new insides. No save change, no new art, same prices.
+
+- **Market:** your hold and the station's goods as two shelves of crates, one counter with a slider and the exact sum,
+  a Best run button, refusals that say why.
+- **Jobs:** a board of paper slips that keep their places; a taken one keeps the port's stamp and shows progress.
+- **People:** faces first, whoever a job wants at the head. **Rule change, approved with the mock-up:** you can talk to
+  anyone at the station from your berth; the six who are out in the sector still need flying to.
+- **Old saves:** the fix for ships shut inside a rebuilt station (`b5ddf0d`) goes out with this build.
+- **Checks:** typecheck, lint, repo check: clean. Unit and integration, run in four parts: 2,896 pass in 225 files, none timed out. The
+  menus' own browser check: all five screens, six sizes, no problems (one PC measurement caught a tray mid-slide on the busy machine
+  and passed when run again). Browser play-through (`tools/qa/capture.ts`): all thirteen prepared scenarios
+  pass in one go; chapter 3 passes through the trade run, the captured Jackal and the Breaker; the rest of
+  it and chapter 4 were running when this was written.
+- **Not verified:** a real phone, any human play. Seven goods have no picture and show a small icon.
+
+The older per-ticket capture tools (`m7-phys-stamp-capture.ts`, `m7-world-0x-capture.ts`) had their selectors updated for
+the new pages and were not re-run. They are not part of CI.
+
 ## 2026-12-24 — Lead: M6-UI-STATION, the new Workshop and Hangar are in the game (candidate)
 
 Owner: "Yes to both, build the Workshop and Hangar first". Built to the approved mock-up; choices in DECISIONS
