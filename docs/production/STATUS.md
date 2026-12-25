@@ -5,7 +5,7 @@
 ## 2026-12-25 — Lead: M6-UI-STATION, the new Market, Jobs and People are in the game (candidate)
 
 Owner: "keep building, do Market, Jobs and People". Built to the approved mock-up; choices in DECISIONS "M6-UI-STATION,
-second half". All five station screens now have their new insides. No save change, no new art, same prices.
+second half". On the Play page and itch as play92. All five station screens now have their new insides. No save change, no new art, same prices.
 
 - **Market:** your hold and the station's goods as two shelves of crates, one counter with a slider and the exact sum,
   a Best run button, refusals that say why.
