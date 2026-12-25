@@ -1034,8 +1034,28 @@ async function replyButton(page: Page, selector: string): Promise<Locator> {
   return page.locator(selector);
 }
 
+/** Calls no story step sends: PIP's first word on each creature that hides as a rock (content/fauna.json), met by chance on the way. */
+const CHANCE_CALLS: ReadonlySet<string> = new Set([bundledContent().fauna.falserocks].flatMap((f) => (f === null ? [] : [f.lurker.transmission, f.mites.transmission, ...(f.moon === null ? [] : [f.moon.transmission])])));
+
+/** The waiting calls the story sent, without the chance ones among them. */
+const storyCalls = (s: { readonly comms: readonly string[] }): string[] => s.comms.filter((id) => !CHANCE_CALLS.has(id));
+
+/** Take any chance call waiting ahead of the one the story sends next. */
+async function chanceCalls(page: Page): Promise<void> {
+  for (;;) {
+    const next = await page.evaluate(() => (window as unknown as { beltbornState: () => { comms: string[] } }).beltbornState().comms[0]);
+    if (next === undefined || !CHANCE_CALLS.has(next)) return;
+    log.push(`a chance call on the way: ${next}`);
+    await page.locator('#btn-comms').waitFor({ state: 'visible', timeout: 3000 });
+    await page.locator('#btn-comms').tap();
+    await answer(page, ['ok']);
+    await page.waitForFunction((id) => (window as unknown as { beltbornState: () => { comms: string[] } }).beltbornState().comms[0] !== id, next, { timeout: 3000 });
+  }
+}
+
 /** Answer a waiting transmission from the flight screen, choice by choice. */
 async function answerComms(page: Page, choices: readonly string[], shot?: string): Promise<void> {
+  await chanceCalls(page);
   // The HUD lights the button on its next frame after a panel closes.
   const lit = await page.locator('#btn-comms').waitFor({ state: 'visible', timeout: 3000 }).then(() => true, () => false);
   check(lit, `COMMS should be lit for a waiting call (answering ${choices.join(' → ')})`);
@@ -1240,7 +1260,7 @@ async function chapterTwo(page: Page, player: Player): Promise<void> {
   await page.locator('#btn-undock').tap();
   await page.waitForSelector('#panel', { state: 'hidden' });
   let s = await state();
-  check(JSON.stringify(s.comms.slice(0, 2)) === JSON.stringify(['dialogue.ivo.drones-working', 'dialogue.brrk.ember-run']), `Ivo and Brrk should be calling, got ${s.comms.join(', ')}`);
+  check(JSON.stringify(storyCalls(s).slice(0, 2)) === JSON.stringify(['dialogue.ivo.drones-working', 'dialogue.brrk.ember-run']), `Ivo and Brrk should be calling, got ${s.comms.join(', ')}`);
   check(s.missions.completed.filter((m) => m === HANDS).length === 1 && s.missions.active[EMBER] !== undefined, '2.1 should be done once and the Ember Run open');
   await answerComms(page, ['next', 'brrk']);
   // Brrk opens by how he was paid in chapter 1: the main flow helped him for free.
@@ -1568,26 +1588,9 @@ async function talkTo(page: Page, player: Player, contactId: string): Promise<vo
   await page.waitForSelector('#panel .speaker');
 }
 
-/** Calls no story step sends: they come by chance on the way (content/fauna.json: pebble mites on the hull). */
-const CHANCE_CALLS: Readonly<Record<string, readonly string[]>> = { 'dialogue.pip.pebble-mites': ['ok'] };
-
-/** Take any chance call waiting ahead of the one the story sends next. */
-async function chanceCalls(page: Page, player: Player): Promise<void> {
-  for (;;) {
-    const next = ((await player.state()) as Campaign).comms[0];
-    const choices = next === undefined ? undefined : CHANCE_CALLS[next];
-    if (next === undefined || choices === undefined) return;
-    log.push(`a chance call on the way: ${next}`);
-    await page.locator('#btn-comms').waitFor({ state: 'visible', timeout: 3000 });
-    await page.locator('#btn-comms').tap();
-    await answer(page, choices);
-    await page.waitForFunction((id) => (window as unknown as { beltbornState: () => { comms: string[] } }).beltbornState().comms[0] !== id, next, { timeout: 3000 });
-  }
-}
-
 /** The comms queue's first call is `id`: answer it choice by choice (checking the caller's portrait, if given). */
 async function answerCall(page: Page, player: Player, id: string, choices: readonly string[], portrait?: string, shot?: string): Promise<void> {
-  await chanceCalls(page, player);
+  await chanceCalls(page);
   const s = (await player.state()) as Campaign;
   check(s.comms[0] === id, `the next call should be ${id}, comms: ${s.comms.join(', ')}`);
   const lit = await page.locator('#btn-comms').waitFor({ state: 'visible', timeout: 3000 }).then(() => true, () => false);
@@ -1601,7 +1604,7 @@ async function answerCall(page: Page, player: Player, id: string, choices: reado
 
 /** Like answerCall, but only the first choice is tapped and the conversation is left open (for a look at the next lines). */
 async function openCall(page: Page, player: Player, id: string, first: string, portrait?: string, shot?: string, read?: () => Promise<void>): Promise<void> {
-  await chanceCalls(page, player);
+  await chanceCalls(page);
   const s = (await player.state()) as Campaign;
   check(s.comms[0] === id, `the next call should be ${id}, comms: ${s.comms.join(', ')}`);
   const lit = await page.locator('#btn-comms').waitFor({ state: 'visible', timeout: 3000 }).then(() => true, () => false);
@@ -2388,7 +2391,7 @@ async function chapterFour(context: BrowserContext, page0: Page, player0: Player
   s = await state();
   check(s.flags['deed.ore-crown'] === true && s.claimSlots === 2, `the deed and a claim licence for two rocks (claim slots ${s.claimSlots})`);
   check(s.missions.completed.filter((m) => m === DISPUTE).length === 1 && s.missions.active[SUPPLY] !== undefined, '4.1 should be done once and 4.2 open');
-  check(JSON.stringify(s.comms) === JSON.stringify(['dialogue.pip.second-claim', 'dialogue.ivo.supply-call']), `PIP's plan and Ivo's call should be waiting (${s.comms.join(', ')})`);
+  check(JSON.stringify(storyCalls(s)) === JSON.stringify(['dialogue.pip.second-claim', 'dialogue.ivo.supply-call']), `PIP's plan and Ivo's call should be waiting (${s.comms.join(', ')})`);
   await openCall(page, player, 'dialogue.pip.second-claim', 'plan', 'portrait.ship-ai.pip.neutral');
   await toChoice(page, 'button[data-choice="ok"]');
   await portraitShown(page, '#panel .speaker', 'portrait.ship-ai.pip.thinking', 96);
@@ -2543,7 +2546,7 @@ async function chapterFour(context: BrowserContext, page0: Page, player0: Player
   check((s.colonies.find((c) => c.site === home.site)?.grants['building.logistics.trade-dock'] ?? 0) === docks + 1, 'the trade dock kit should go to the home claim (Ore Crown is not staked)');
   check(s.flags['licence.shield-array'] === true, 'Banda should hand over the shield array plan');
   check(s.missions.completed.filter((m) => m === SUPPLY).length === 1 && s.missions.active[CROWNBREAKER] !== undefined, '4.2 should be done once and 4.3 open');
-  check(JSON.stringify(s.comms) === JSON.stringify(['dialogue.kade.crown-call']), `Kade's call should be waiting (${s.comms.join(', ')})`);
+  check(JSON.stringify(storyCalls(s)) === JSON.stringify(['dialogue.kade.crown-call']), `Kade's call should be waiting (${s.comms.join(', ')})`);
   log.push(`chapter 4.2: the forty plates sold by hand at Crown Watch for exactly ${plateSale} Cr; Banda's call; reported: exactly 8,000 Cr once, a free trade dock at the home claim, the shield array plan`);
 
   // ---------- 4.3 Crownbreaker: Kade's call; a save and reload; the ceasefire: manifests, Varga's seal, the corridor run, the hearing ----------
@@ -2714,7 +2717,7 @@ async function chapterFourCeasefire(context: BrowserContext, page0: Page, player
   check(/^RUN the Crown corridor: .+ \(\d\/4\) · \d+ away · LOCK \d+%$/.test(runHud), `during the run the strip should show the waypoint, distance and lock: "${runHud}"`);
   log.push(`chapter 4.3: the Crown corridor run by touch in ${Math.round((s.tick - runStart) / 30)} s of game time: caught ${caught} time(s), towed ${towed} time(s), peak lock ${Math.round(peakLock / 10)}% ("${runHud}"); repairs at Customs: ${repairs.join('; ')}; damage on the run: ${hitText(await readHits(page, runStart))}`);
   // The hearing: Banda, Kade and Rook on one channel.
-  check(JSON.stringify(s.comms) === JSON.stringify(['dialogue.kade.hearing', 'dialogue.mara.crownbreaker']), `the hearing and Mara's call should be waiting (${s.comms.join(', ')})`);
+  check(JSON.stringify(storyCalls(s)) === JSON.stringify(['dialogue.kade.hearing', 'dialogue.mara.crownbreaker']), `the hearing and Mara's call should be waiting (${s.comms.join(', ')})`);
   await openCall(page, player, 'dialogue.kade.hearing', 'listen', 'portrait.human.banda.neutral', '130-hearing-banda.png');
   await toChoice(page, 'button[data-choice="listen"]');
   await portraitShown(page, '#panel .speaker', 'portrait.human.kade.stern', 96);
@@ -2742,7 +2745,7 @@ async function chapterFourCeasefire(context: BrowserContext, page0: Page, player
   check(['shipyard.authorization', 'unlock.pale', 'helix.permit', 'crown.secure', 'kade.crown-gone'].every((f) => s.flags[f] === true) && s.claimSlots === 2, `the authorization, Pale's survey codes and the Helix permit (claim slots ${s.claimSlots})`);
   check(s.missions.completed.filter((m) => m === CROWNBREAKER).length === 1 && [DISPUTE, SUPPLY, CROWNBREAKER].every((m) => s.missions.completed.includes(m)), 'chapter 4 should be complete, each mission once');
   // Chapter 5 follows at once: Rill's comet news and Ivo's Pale call queue behind Rook's note and PIP's wrap-up.
-  check(JSON.stringify(s.comms) === JSON.stringify(['dialogue.rook.permit', 'dialogue.pip.chapter-four', 'dialogue.rill.comet-news', 'dialogue.ivo.pale-call']), `Rook's permit note, PIP's wrap-up, then chapter 5's two calls should be waiting (${s.comms.join(', ')})`);
+  check(JSON.stringify(storyCalls(s)) === JSON.stringify(['dialogue.rook.permit', 'dialogue.pip.chapter-four', 'dialogue.rill.comet-news', 'dialogue.ivo.pale-call']), `Rook's permit note, PIP's wrap-up, then chapter 5's two calls should be waiting (${s.comms.join(', ')})`);
   await answerCall(page, player, 'dialogue.rook.permit', ['ok'], 'portrait.human.rook.neutral');
   // Pale is built elsewhere (M5 work in parallel): only its survey codes and PIP's word for them here.
   let pipNote = '';
@@ -2759,7 +2762,7 @@ async function chapterFourCeasefire(context: BrowserContext, page0: Page, player
   s = await state();
   const FIVE = 'mission.ch5.tail-of-the-giant';
   check(JSON.stringify(storyOpen(s)) === JSON.stringify([FIVE]) && s.missions.pinned === FIVE, `after chapter 4 only Tail of the Giant should be open and pinned (active: ${Object.keys(s.missions.active).join(', ')}, pinned ${s.missions.pinned})`);
-  check(JSON.stringify(s.comms) === JSON.stringify(['dialogue.rill.comet-news', 'dialogue.ivo.pale-call']) && (await page.locator('#btn-comms').isVisible()), `Rill's comet news and Ivo's Pale call should be waiting with COMMS lit (${s.comms.join(', ')})`);
+  check(JSON.stringify(storyCalls(s)) === JSON.stringify(['dialogue.rill.comet-news', 'dialogue.ivo.pale-call']) && (await page.locator('#btn-comms').isVisible()), `Rill's comet news and Ivo's Pale call should be waiting with COMMS lit (${s.comms.join(', ')})`);
   log.push(`chapter 4.3: Kade's call (he remembered being paid); saved from the menu, the page closed and reopened: credits, hold, missions, comms, flags, fit, hangar, standing, claim slots and colonies came back the same; Kade's terms on the commons; the Honest Weight's and the Quiet Tally's manifests recovered; Varga entered and sealed them; the corridor run; the hearing (Banda, Kade, Rook): a ceasefire; Mara's call; Ivo's authorization: exactly 10,000 Cr once, the shipyard authorization, unlock.pale, the Helix permit; Rook's permit note; PIP's wrap-up gives Pale's survey codes and says its lanes are open; chapter 5 begun (Tail of the Giant open and pinned, Rill's and Ivo's calls waiting)`);
   log.push(`chapter 4 damage after the reload: ${hitText(await readHits(page))}`);
   log.push(`chapter 4 by touch took ${Math.round((Date.now() - started4) / 1000)} s; ${raidersSoFar + player.raiders} raider(s) driven off on the way; towed ${towsSoFar + player.towed} time(s) before a flight; PIP's lesson cards put away where a tap had to go: ${[...lessonsSoFar, ...player.lessons].join(', ') || 'none'}; world taps held back because a HUD control was on the point: ${player.blockedTaps.join(', ') || 'none'}`);
@@ -3179,6 +3182,16 @@ try {
     const end = await chapterFourCeasefire(context, page, player, browser, text, Date.now(), 0, []);
     check([...errors, ...end.errors].length === 0, `console errors in chapter 4.3: ${[...errors, ...end.errors].join(' | ')}`);
     await end.page.close();
+    break run;
+  }
+  // QA_FROM=chapter2-end: chapters 3 and 4 on, from the save the last full run left where chapter 2 ended (artifacts/qa).
+  if (process.env['QA_FROM'] === 'chapter2-end') {
+    const { page, player, errors } = await pageFromSave(context, readFileSync(join(ROOT, 'artifacts/qa/chapter2-end.save'), 'utf8'));
+    await startHitLog(page);
+    const three = await chapterThree(context, page, player, browser);
+    const four = await chapterFour(context, three.page, three.player, browser);
+    check([...errors, ...three.errors, ...four.errors].length === 0, `console errors in chapters 3 and 4: ${[...errors, ...three.errors, ...four.errors].join(' | ')}`);
+    await four.page.close();
     break run;
   }
   if (process.env['QA_FROM'] === 'chapter3') {
@@ -3706,11 +3719,15 @@ try {
       check(reg.flags['unlock.cinder'] === true, 'registering the claim should open the Cinder lane');
       check(reg.missions.completed.filter((m) => m === 'mission.ch1.hollow-17').length === 1 && reg.credits === hollow.after.credits, 'Hollow-17 should complete and pay once');
       check(reg.missions.pinned === 'mission.ch2.more-hands' && reg.missions.active['mission.ch2.more-hands'] !== undefined, `2.1 should start and be pinned, got ${reg.missions.pinned}`);
-      check(JSON.stringify(reg.comms) === JSON.stringify(['dialogue.ivo.drone-bay']) && (await pg.locator('#btn-comms').isVisible()), `Ivo's drone-bay call should be waiting, got ${reg.comms.join(', ')}`);
+      check(JSON.stringify(storyCalls(reg)) === JSON.stringify(['dialogue.ivo.drone-bay']) && (await pg.locator('#btn-comms').isVisible()), `Ivo's drone-bay call should be waiting, got ${reg.comms.join(', ')}`);
       check((reg.colonies[0]!.grants['building.industry.drone-bay'] ?? 0) === 1, 'the Union should grant one drone bay');
       log.push(`chapter 1.3 finished: the refinery made twelve plates, Ivo's registration call answered over COMMS; exactly 900 Cr and 20 plates once, the Cinder lane open, 2.1 pinned with Ivo's drone-bay call waiting`);
       await chapterTwo(pg, pl);
       check([...errors, ...again.errors].length === 0, `console errors in chapters 1–2: ${[...errors, ...again.errors].join(' | ')}`);
+      // Where chapter 2 left off, kept for the QA_FROM=chapter2-end shortcut (artifacts/, never evidence).
+      writeFileSync(join(ROOT, 'artifacts/qa/chapter2-end.save'), await savedText(pg, pl));
+      await pg.locator('#btn-resume').tap();
+      await pg.waitForSelector('#panel', { state: 'hidden' });
       // Chapter 3 goes on from here, same save; it reloads the page in the middle and ends on the new one.
       const three = await chapterThree(context, pg, pl, browser);
       check(three.errors.length === 0, `console errors in chapter 3: ${three.errors.join(' | ')}`);
