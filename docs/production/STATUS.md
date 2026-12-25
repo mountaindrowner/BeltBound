@@ -16,8 +16,8 @@ second half". On the Play page and itch as play92. All five station screens now 
 - **Checks:** typecheck, lint, repo check: clean. Unit and integration, run in four parts: 2,896 pass in 225 files, none timed out. The
   menus' own browser check: all five screens, six sizes, no problems (one PC measurement caught a tray mid-slide on the busy machine
   and passed when run again). Browser play-through (`tools/qa/capture.ts`): all thirteen prepared scenarios
-  pass in one go; chapter 3 passes through the trade run, the captured Jackal and the Breaker; the rest of
-  it and chapter 4 were running when this was written.
+  pass in one go; chapter 3 passes from start to finish, for the first time since the stations were rebuilt.
+  A run from the title screen on into chapter 4 was going when this was written; result in the next entry.
 - **Not verified:** a real phone, any human play. Seven goods have no picture and show a small icon.
 
 The older per-ticket capture tools (`m7-phys-stamp-capture.ts`, `m7-world-0x-capture.ts`) had their selectors updated for
