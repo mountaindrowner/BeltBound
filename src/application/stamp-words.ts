@@ -30,6 +30,11 @@ export const STAMP_WORDS: Readonly<Record<'default' | string, Readonly<Record<St
   'faction.klykk-mutual': { sell: 'SETTLED', accept: 'OWED' },
 };
 
+/** A port's own pair, by whose port it is (a job's slip keeps the stamp of the board it came from). */
+export function stampWordsOf(faction: string): Readonly<Record<StampKind, string>> {
+  return STAMP_WORDS[faction] ?? STAMP_WORDS['default']!;
+}
+
 /** Hours and minutes of play on the ship's clock ("04:12"; past 99 hours it keeps counting). */
 export function stampClock(tick: number): string {
   const minutes = Math.max(0, Math.floor(tick / SIM_HZ / 60));
@@ -39,6 +44,6 @@ export function stampClock(tick: number): string {
 /** The stamp for `kind` at the docked station (the plain stamp when not docked or the station is unknown). */
 export function stampWords(content: Content, state: GameState, kind: StampKind): StampWords {
   const station = state.dockedAt === null ? undefined : sectorOf(content, state).stations.find((s) => s.id === state.dockedAt);
-  const set = (station && STAMP_WORDS[station.faction]) ?? STAMP_WORDS['default']!;
+  const set = stampWordsOf(station?.faction ?? 'default');
   return { word: set[kind], line: stampClock(state.tick) };
 }

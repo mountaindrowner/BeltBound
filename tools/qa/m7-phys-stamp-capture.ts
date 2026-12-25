@@ -265,16 +265,24 @@ interface Measures {
 
 const inside = (inner: Rect | null, outer: Rect | null): boolean => inner !== null && outer !== null && inner.left >= outer.left - 0.5 && inner.right <= outer.right + 0.5 && inner.top >= outer.top - 0.5 && inner.bottom <= outer.bottom + 0.5;
 
+/** The counter's slider at one (M6-UI-STATION): the Sell button then sells one, and stays at one between sales. */
+const one = (page: Page): Promise<void> =>
+  page.evaluate(() => {
+    const range = document.querySelector<HTMLInputElement>('.mk-range')!;
+    range.value = '1';
+    range.dispatchEvent(new Event('input'));
+  });
+
 async function sceneSell(browser: Browser, base: string, v: View, dir: string, m: Measures, errors: string[]): Promise<void> {
   const { state, goods } = docked();
   const ctx = await context(browser, v);
   const page = await openWith(ctx, base, state, false, errors);
   const row = `[data-row="sell:${FERRITE}"]`;
   await press(page, v, row);
-  await press(page, v, '[data-qty="one"]');
-  await page.waitForSelector(`[data-sell-one="${FERRITE}"]`);
+  await one(page);
+  await page.waitForSelector(`[data-sell="${FERRITE}"]`);
   const before = await probe(page);
-  await press(page, v, `[data-sell-one="${FERRITE}"]`);
+  await press(page, v, `[data-sell="${FERRITE}"]`);
   await freezeAt(page, 0);
   const after = await probe(page);
   m.commands['sell-one'] = `ferrite ${before.cargo[FERRITE]} -> ${after.cargo[FERRITE]}, credits ${before.credits} -> ${after.credits}, commands +${after.processed - before.processed}`;
@@ -285,7 +293,7 @@ async function sceneSell(browser: Browser, base: string, v: View, dir: string, m
   m.sellRow.inside = inside(m.sellRow.ink, m.sellRow.row);
   check(m.sellRow.inside, `${v.name}: the ink sits inside the hold row`);
   // Several sales: two more on ferrite (three marks), a good sold to its last unit (its stamped line stays).
-  for (let i = 0; i < 2; i++) await press(page, v, `[data-sell-one="${FERRITE}"]`);
+  for (let i = 0; i < 2; i++) await press(page, v, `[data-sell="${FERRITE}"]`);
   await press(page, v, `[data-row="sell:${goods[1]}"]`);
   await press(page, v, '[data-qty="all"]');
   await press(page, v, `[data-sell="${goods[1]}"]`);
@@ -318,9 +326,9 @@ async function sceneRefused(browser: Browser, base: string, v: View, m: Measures
   const ctx = await context(browser, v);
   const page = await openWith(ctx, base, state, false, errors);
   await press(page, v, `[data-row="sell:${FERRITE}"]`);
-  await press(page, v, '[data-qty="one"]');
+  await one(page);
   const result = await page.evaluate((f) => {
-    const stale = document.querySelector<HTMLButtonElement>(`[data-sell-one="${f}"]`)!;
+    const stale = document.querySelector<HTMLButtonElement>(`[data-sell="${f}"]`)!;
     document.querySelector<HTMLButtonElement>('#btn-sell-all')!.click();
     // The stale button is no longer in the page, but its handler still sends its old command (old quote version).
     stale.click();
@@ -336,7 +344,6 @@ async function sceneContract(browser: Browser, base: string, v: View, dir: strin
   const ctx = await context(browser, v);
   const page = await openWith(ctx, base, state, false, errors);
   await press(page, v, '#tab-contracts');
-  await press(page, v, '[data-row^="o:"]');
   const id = await page.getAttribute('[data-accept]', 'data-accept');
   const before = await probe(page);
   await press(page, v, `[data-accept="${id}"]`);
@@ -436,9 +443,9 @@ async function sceneKeyboard(browser: Browser, base: string, v: View, m: Measure
   const ctx = await context(browser, v);
   const page = await openWith(ctx, base, state, false, errors);
   await press(page, v, `[data-row="sell:${FERRITE}"]`);
-  await press(page, v, '[data-qty="one"]');
+  await one(page);
   const before = await probe(page);
-  await page.focus(`[data-sell-one="${FERRITE}"]`);
+  await page.focus(`[data-sell="${FERRITE}"]`);
   await page.keyboard.press('Enter');
   const after = await probe(page);
   m.keyboard.sellEnter = after.cargo[FERRITE] === before.cargo[FERRITE]! - 1 && (await page.locator(`[data-row="sell:${FERRITE}"] .ink`).count()) === 1;
@@ -455,8 +462,8 @@ async function sceneStill(browser: Browser, base: string, v: View, dir: string, 
   const ctx = await context(browser, v);
   const page = await openWith(ctx, base, state, true, errors);
   await press(page, v, `[data-row="sell:${FERRITE}"]`);
-  await press(page, v, '[data-qty="one"]');
-  await press(page, v, `[data-sell-one="${FERRITE}"]`);
+  await one(page);
+  await press(page, v, `[data-sell="${FERRITE}"]`);
   const look = await page.evaluate((f) => {
     const ink = document.querySelector<HTMLElement>(`[data-row="sell:${f}"] .ink`);
     return { ink: ink !== null && getComputedStyle(ink).visibility === 'visible', head: document.querySelectorAll('.stamp-head').length, moving: ink?.classList.contains('falling') ?? true };
@@ -491,15 +498,14 @@ async function sceneKlykk(browser: Browser, base: string, v: View, dir: string, 
   const ctx = await context(browser, v);
   const page = await openWith(ctx, base, s, false, errors);
   await press(page, v, `[data-row="sell:${good}"]`);
-  await press(page, v, '[data-qty="one"]');
-  await press(page, v, `[data-sell-one="${good}"]`);
+  await one(page);
+  await press(page, v, `[data-sell="${good}"]`);
   await finishAll(page);
   const sold = await page.locator(`[data-row="sell:${good}"] .ink b`).textContent();
   await page.screenshot({ path: join(dir, 'klykk-settled.png') });
   let owed: string | null = null;
   if (selectContracts(content, s)!.offers.length > 0) {
     await press(page, v, '#tab-contracts');
-    await press(page, v, '[data-row^="o:"]');
     const id = await page.getAttribute('[data-accept]', 'data-accept');
     await press(page, v, `[data-accept="${id}"]`);
     await finishAll(page);
@@ -516,14 +522,14 @@ async function burst(browser: Browser, base: string, v: View, errors: string[]):
   const ctx = await context(browser, v);
   const page = await openWith(ctx, base, state, false, errors);
   await press(page, v, `[data-row="sell:${FERRITE}"]`);
-  await press(page, v, '[data-qty="one"]');
+  await one(page);
   // Warm up the page (first-redraw costs) with two sales, then time twenty.
-  for (let i = 0; i < 2; i++) await page.click(`[data-sell-one="${FERRITE}"]`);
+  for (let i = 0; i < 2; i++) await page.click(`[data-sell="${FERRITE}"]`);
   const timed = await page.evaluate((f) => {
     const perTap: number[] = [];
     const start = performance.now();
     for (let i = 0; i < 20; i++) {
-      const b = document.querySelector<HTMLButtonElement>(`[data-sell-one="${f}"]`)!;
+      const b = document.querySelector<HTMLButtonElement>(`[data-sell="${f}"]`)!;
       const t0 = performance.now();
       b.click();
       perTap.push(performance.now() - t0);
@@ -533,7 +539,7 @@ async function burst(browser: Browser, base: string, v: View, errors: string[]):
   const mid = await probe(page);
   // Then real input: six taps as fast as the browser takes them.
   const t0 = Date.now();
-  for (let i = 0; i < 6; i++) await press(page, v, `[data-sell-one="${FERRITE}"]`);
+  for (let i = 0; i < 6; i++) await press(page, v, `[data-sell="${FERRITE}"]`);
   const wallMs = Date.now() - t0;
   const end = await probe(page);
   await ctx.close();

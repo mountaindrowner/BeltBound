@@ -229,3 +229,14 @@ export function presentLandmarks(sector: SectorDef, state: GameState): readonly 
 export function visibleContacts(sector: SectorDef, state: GameState): readonly ContactDef[] {
   return sector.contacts.filter((c) => (c.appearsWith === null || state.flags[c.appearsWith] === true) && (c.leavesWith === null || state.flags[c.leavesWith] !== true));
 }
+
+/**
+ * How far from a station's centre someone still counts as being at the dock (owner, 2026-12-24: talking to people while
+ * docked). Everyone who keeps a desk, a berth or a barge at a station is within this; the ones a story sends you out to
+ * find are more than twice as far (tests/integration/docked-talk.test.ts holds the gap).
+ */
+export const DOCK_TALK_RANGE = 1000;
+
+export function atTheDock(station: Pick<StationDef, 'x' | 'y'>, contact: Pick<ContactDef, 'x' | 'y'>): boolean {
+  return Math.hypot(station.x - contact.x, station.y - contact.y) <= DOCK_TALK_RANGE;
+}

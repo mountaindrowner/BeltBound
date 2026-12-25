@@ -12,6 +12,8 @@ import { hubBody, HUB_TABS, hubTabs, type HubTab } from './hub.ts';
 import { monitorFor, MonitorScreen } from './monitor.ts';
 import { dockBackdrop, dockScene, fitDockBackdrop } from './dock-backdrop.ts';
 import { leaveHangar } from './hangar.ts';
+import { leaveJobs } from './jobs.ts';
+import { leaveMarket } from './market.ts';
 import { closeWorkshopTray } from './workshop.ts';
 import { IllustrationBook, speakerSpecies } from './illustrations.ts';
 import { portraitFull, type PortraitBook } from './portraits.ts';
@@ -202,6 +204,8 @@ export class Panels implements PanelHost {
   showDetail = false;
   readonly mem = new Map<string, string>();
   lastFit: PanelHost['lastFit'] = null;
+  /** The station page a conversation was opened from, to come back to (M6-UI-STATION). */
+  private talkedFrom: StationTab | null = null;
   readonly stamps = new StampBook();
   /** The system's Reduce motion, asked once (M7-PHYS-03-STAMP). */
   private reduceQuery: MediaQueryList | null = null;
@@ -294,6 +298,7 @@ export class Panels implements PanelHost {
     }
     if (state.dialogue !== null) {
       if (this.open.kind !== 'dialogue') this.dialogueShow = 'none';
+      if (this.open.kind === 'station') this.talkedFrom = this.open.tab;
       this.open = { kind: 'dialogue' };
     } else if (this.open.kind === 'dialogue') {
       this.open = { kind: 'none' };
@@ -303,12 +308,18 @@ export class Panels implements PanelHost {
     if (this.open.kind === 'colony' && selectColony(this.game.content, state)?.inReach !== true) this.open = { kind: 'none' };
     if (this.open.kind !== 'menu' && this.open.kind !== 'dialogue' && this.open.kind !== 'colony') {
       if (state.dockedAt !== null) {
-        if (this.open.kind !== 'station') this.goto({ kind: 'station', tab: this.dockedSanctum() ? 'workshop' : 'trade' });
+        // A conversation held from your berth ends where it began, on the People page (M6-UI-STATION).
+        if (this.open.kind !== 'station') this.goto({ kind: 'station', tab: this.dockedSanctum() ? 'workshop' : (this.talkedFrom ?? 'trade') });
         else if (this.dockedSanctum() && !SANCTUM_TABS.some((t) => t.tab === (this.open as { tab: StationTab }).tab)) this.goto({ kind: 'station', tab: 'workshop' });
       } else if (this.open.kind === 'station') {
+        // Cast off: what the pages were in the middle of is not kept for the next dock.
         this.open = { kind: 'none' };
         this.lastFit = null;
+        leaveHangar(this.mem);
+        leaveMarket(this.mem);
+        leaveJobs(this.mem);
       }
+      this.talkedFrom = null;
     }
     if (this.open.kind === 'station' && this.open.tab === 'expedition' && selectExpeditions(this.game.content, state).length === 0) this.goto({ kind: 'station', tab: 'trade' });
     if (this.open.kind === 'station' && this.open.tab === 'charter' && !charterTabShown(this)) this.goto({ kind: 'station', tab: 'trade' });
@@ -413,7 +424,10 @@ export class Panels implements PanelHost {
       if (focus !== 'sim:card') closeWorkshopTray(this.mem);
       this.mem.delete('ws.shown');
     }
-    if (prev.kind === 'station' && prev.tab === 'hangar' && !(open.kind === 'station' && open.tab === 'hangar')) leaveHangar(this.mem);
+    const left = (tab: StationTab): boolean => prev.kind === 'station' && prev.tab === tab && !(open.kind === 'station' && open.tab === tab);
+    if (left('hangar')) leaveHangar(this.mem);
+    if (left('trade')) leaveMarket(this.mem);
+    if (left('contracts')) leaveJobs(this.mem);
     if (open.kind === 'menu') {
       this.hubTab = open.tab;
       this.hubSub.set(open.tab, open.sub);
@@ -513,7 +527,7 @@ export class Panels implements PanelHost {
     if (o.kind === 'station') {
       const module = /data-module="([^"]+)"\]\[data-slot="([^"]+)"/.exec(selector);
       if (module) return o.tab === 'workshop' ? `[data-offer="${module[1]}"][data-offer-slot="${module[2]}"], [data-socket="${module[2]}"]` : '#tab-workshop';
-      if (selector.includes('data-accept')) return '[data-row^="o:"]';
+      if (selector.includes('data-accept')) return '[data-offer-contract]';
       if (selector.includes('data-hire') || selector.includes('data-fly')) return '[data-row^="own:"]:not([data-active])';
     }
     if (o.kind === 'menu' && selector === '#btn-standing') return '#btn-codex';
@@ -627,8 +641,8 @@ export class Panels implements PanelHost {
     const undock = sheet.querySelector<HTMLButtonElement>('#btn-undock');
     if (undock) fitLever(undock, () => this.pullLever(undock));
     // The station's own interior behind the screen's body (M6-ART-WORLD), under a scrim; none when the art is missing,
-    // nor behind the Workshop's and the Hangar's bays, which fill the body (M6-UI-STATION).
-    const backdrop = tab === 'workshop' || tab === 'hangar' ? null : this.art.backdrop(game.state.dockedAt);
+    // nor behind the pages that fill the body with a place of their own (M6-UI-STATION).
+    const backdrop = tab === 'expedition' || tab === 'charter' ? this.art.backdrop(game.state.dockedAt) : null;
     const body = sheet.querySelector<HTMLElement>('.fr-body');
     if (backdrop && body) {
       const layer = dockBackdrop(backdrop, this.menu.reducedMotion());

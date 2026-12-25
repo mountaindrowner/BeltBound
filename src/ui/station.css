@@ -1319,6 +1319,895 @@
   top: 54px;
 }
 
+/* ------------------------------------------------------------------------------------------------------------------
+ * Market, Jobs and People (src/ui/market.ts, jobs.ts, people.ts): a trade counter between two shelves of crates, a cork
+ * board of paper slips, and a card for everyone here.
+ * ---------------------------------------------------------------------------------------------------------------- */
+.dock-page {
+  position: relative;
+  height: 100%;
+  min-height: 0;
+  box-sizing: border-box;
+}
+
+.dock-page h3,
+.dock-page p {
+  margin: 0;
+}
+
+.dock-page > .bay-say {
+  left: 50%;
+  top: 8px;
+  max-width: min(30em, 80%);
+  transform: translateX(-50%);
+}
+
+/* A good's picture, one screen pixel to one of its own. The box is smaller than the picture's empty edges. */
+.mk-pic {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 54px;
+  height: 58px;
+}
+
+.mk-pic > img {
+  display: block;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+
+.mk-pic.none .ico {
+  zoom: 2;
+}
+
+/* ---- The Market ---- */
+.dock-page.market {
+  display: grid;
+  grid-template: minmax(0, 1fr) auto / minmax(0, 1fr) minmax(0, 1fr);
+}
+
+.mk-shelf {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.mk-shelf.hold {
+  border-right: 2px solid var(--navy-2);
+  background: color-mix(in srgb, var(--navy-0) 72%, var(--teal-1, #0b2a30));
+}
+
+.mk-shelf > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 48px;
+  padding: 2px 8px 2px 12px;
+}
+
+.mk-shelf > header > div {
+  display: grid;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.mk-shelf > header small {
+  color: var(--steel-3);
+}
+
+.frame .mk-all,
+.frame .mk-run {
+  flex: 0 1 auto;
+  min-height: 44px;
+  min-width: 0;
+  padding: 0 10px;
+  font-size: 0.95em;
+}
+
+.mk-crates {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(6.4em, 1fr));
+  grid-auto-rows: max-content;
+  gap: 6px;
+  align-content: start;
+  padding: 2px 8px 8px 12px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--navy-3) transparent;
+}
+
+.frame .mk-crate {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+  min-width: 0;
+  padding: 3px 2px 4px;
+  border: 2px solid var(--navy-2);
+  border-radius: 6px;
+  background: var(--navy-1);
+  color: var(--steel-4);
+  font-size: 0.86em;
+  line-height: 1.2;
+  letter-spacing: 0;
+  text-align: center;
+  text-shadow: none;
+}
+
+.frame .mk-crate.on {
+  border-color: var(--gold);
+  background: var(--navy-2);
+}
+
+.frame .mk-crate.dim > .mk-pic,
+.frame .mk-crate.dim > .mk-name {
+  opacity: 0.5;
+}
+
+.mk-name {
+  flex: 1;
+  display: grid;
+  align-items: center;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
+
+.mk-crate > em {
+  font-style: normal;
+  font-weight: 700;
+  color: var(--gold);
+}
+
+.mk-crate.dim > em {
+  color: var(--steel-3);
+  font-weight: normal;
+}
+
+.mk-n {
+  position: absolute;
+  z-index: 1;
+  right: 3px;
+  top: 3px;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 1px 6px;
+  border-radius: 9px;
+  background: var(--navy-0);
+  color: #fff;
+  font-weight: 700;
+}
+
+.mk-n.stock {
+  color: var(--steel-3);
+  font-weight: normal;
+}
+
+.mk-n > .ico {
+  zoom: 0.75;
+}
+
+.mk-best {
+  position: absolute;
+  z-index: 1;
+  left: 3px;
+  top: 3px;
+  padding: 2px 3px;
+  border-radius: 4px;
+  background: var(--navy-0);
+  line-height: 0;
+}
+
+/* "No ore" at the left of the button, the stamp at its right. */
+.frame .mk-all.inked > .ink-layer .ink {
+  right: calc(8px - var(--ink-dx, 0px));
+}
+
+/* The ink lands across the crate's middle. */
+.frame .mk-crate > .ink-layer .ink {
+  top: calc(16px + var(--ink-dy, 0px));
+  right: auto;
+  left: calc(50% - 30px + var(--ink-dx, 0px));
+}
+
+.mk-gone {
+  border-style: dashed;
+  background: transparent;
+}
+
+.mk-gone > .mk-pic {
+  opacity: 0.3;
+}
+
+.mk-crate.just {
+  animation: chip-pop 0.5s;
+}
+
+.mk-empty,
+.mk-notes,
+.mk-rock {
+  grid-column: 1 / -1;
+}
+
+.mk-empty {
+  padding: 18px 4px;
+  color: var(--steel-3);
+}
+
+.mk-notes {
+  display: grid;
+  gap: 5px;
+  padding-top: 4px;
+  font-size: 0.92em;
+}
+
+.mk-rock {
+  display: grid;
+  gap: 5px;
+  padding: 8px 10px;
+  border: 2px solid var(--ochre-4);
+  border-radius: 6px;
+  background: var(--navy-1);
+}
+
+/* The counter: planks, with the brass edge toward you. */
+.mk-counter {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) minmax(10.5em, auto);
+  align-items: center;
+  gap: 4px 14px;
+  min-height: 104px;
+  box-sizing: border-box;
+  padding: 6px 12px 6px 14px;
+  border-top: 3px solid #b9853f;
+  background: repeating-linear-gradient(0deg, #241c1a 0 25px, #17110f 25px 27px);
+}
+
+.mk-counter > .mk-pic {
+  width: 68px;
+  height: 66px;
+}
+
+.mk-what {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 12px;
+}
+
+.mk-what > h3 {
+  font-size: 1.16em;
+  color: var(--gold);
+}
+
+.mk-line {
+  color: #cfc0ae;
+}
+
+.mk-line.warn {
+  color: var(--red-4, #ffb3a4);
+}
+
+.mk-slide {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.frame .mk-step,
+.frame .mk-top {
+  flex: none;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 8px;
+  font-size: 1.05em;
+  background: #3a2c24;
+  border-color: #6b4e33;
+  color: #f3e6cf;
+}
+
+.frame .mk-step {
+  font-size: 1.4em;
+  line-height: 1;
+}
+
+.frame .mk-step:disabled,
+.frame .mk-top:disabled {
+  background: #3a2c24;
+  border-color: #6b4e33;
+  color: #f3e6cf;
+  opacity: 0.45;
+}
+
+/* The message stands on the counter's edge, clear of the shelf buttons and the counter's own words. */
+.mk-counter {
+  position: relative;
+}
+
+.mk-counter > .bay-say {
+  top: auto;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  max-width: min(30em, 80%);
+  width: max-content;
+  transform: translateX(-50%);
+}
+
+.frame .mk-all {
+  min-width: 11.4em;
+  justify-content: flex-start;
+  text-align: left;
+}
+
+.mk-range {
+  --at: 100%;
+  flex: 1;
+  min-width: 60px;
+  height: 44px;
+  margin: 0;
+  appearance: none;
+  background: none;
+  cursor: pointer;
+  touch-action: none;
+}
+
+.mk-range::-webkit-slider-runnable-track {
+  height: 12px;
+  border: 2px solid #0c0807;
+  background: linear-gradient(90deg, #d49a4a 0 var(--at), #4a3626 var(--at));
+}
+
+.mk-range::-moz-range-track {
+  height: 8px;
+  border: 2px solid #0c0807;
+  background: linear-gradient(90deg, #d49a4a 0 var(--at), #4a3626 var(--at));
+}
+
+.mk-range::-webkit-slider-thumb {
+  appearance: none;
+  width: 26px;
+  height: 32px;
+  margin-top: -12px;
+  border: 2px solid #0c0807;
+  border-radius: 3px;
+  background: linear-gradient(90deg, #0000 0 9px, #8a5a24 9px 13px, #0000 13px), #f0c67e;
+}
+
+.mk-range::-moz-range-thumb {
+  width: 22px;
+  height: 28px;
+  border: 2px solid #0c0807;
+  border-radius: 3px;
+  background: linear-gradient(90deg, #0000 0 9px, #8a5a24 9px 13px, #0000 13px), #f0c67e;
+}
+
+.mk-range:disabled {
+  opacity: 0.4;
+}
+
+.mk-range:focus-visible {
+  outline: 2px solid var(--gold);
+}
+
+.mk-deal > .facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1px 16px;
+  margin: 0;
+  padding: 0;
+  color: #d9cbb8;
+  font-size: 0.86em;
+  line-height: 1.25;
+}
+
+.mk-deal > .facts > li.good {
+  color: #f0c67e;
+}
+
+/* Little room: what a full hold would earn says enough about the other port. */
+:root[data-text-size='largest'] .mk-deal > .facts > [data-run] ~ [data-known] {
+  display: none;
+}
+
+@media (max-width: 760px) {
+  .mk-deal > .facts > [data-run] ~ [data-known] {
+    display: none;
+  }
+}
+
+.mk-deal > .facts:empty {
+  display: none;
+}
+
+.mk-shelf > header button:has(> .two) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.market .two {
+  display: grid;
+  text-align: left;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.mk-shelf .two > small {
+  color: inherit;
+}
+
+.frame .mk-go {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 62px;
+}
+
+.mk-go small {
+  font-size: 0.95em;
+  font-weight: 700;
+}
+
+/* ---- Jobs: cork, paper, pins ---- */
+.jb {
+  display: flex;
+  flex-direction: column;
+  background-color: #3a2a1c;
+  background-image: radial-gradient(#0002 1px, transparent 1.6px), radial-gradient(#ffffff0b 1px, transparent 1.6px);
+  background-size: 9px 9px, 13px 13px;
+  box-shadow: inset 0 0 0 5px #6b4a22;
+}
+
+.jb-sign {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 14px;
+  margin: 5px 5px 0;
+  padding: 3px 12px;
+  min-height: 28px;
+  box-sizing: border-box;
+  background: #4a3319;
+  color: #f0dfbd;
+  font-size: 0.92em;
+}
+
+.jb-standing {
+  color: #cdb68e;
+}
+
+.jb-standing.bad,
+.jb-clause.warn {
+  color: #ffb3a4;
+}
+
+.jb-clause.good {
+  color: #a9e2c8;
+}
+
+.jb-hail {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.jb-hail .hail-tokens {
+  margin: 0;
+}
+
+.frame .jb-sign > .ws-alt {
+  min-height: 44px;
+  margin-left: auto;
+}
+
+.jb-board {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11.4em, 1fr));
+  box-sizing: border-box;
+  width: 100%;
+  /* `--n` slips: no slip wider than a hand's paper, and few of them hang in the middle. */
+  max-width: calc(var(--n, 9) * 19em);
+  margin: 0 auto;
+  grid-auto-rows: minmax(min-content, max-content);
+  align-content: safe center;
+  gap: 16px 14px;
+  padding: 13px 16px 11px;
+  scrollbar-width: thin;
+  scrollbar-color: #8a6a3a transparent;
+}
+
+/* The paper is drawn behind the words and hangs a little crooked; the words and the picture stay square, so they stay
+   sharp. */
+.slip {
+  position: relative;
+  z-index: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 11px 9px;
+  color: #2a2018;
+}
+
+.slip::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: #efe2c4;
+  box-shadow: 3px 4px #0005;
+  transform: rotate(-0.8deg);
+}
+
+.slip:nth-child(even)::before {
+  transform: rotate(0.9deg);
+}
+
+.slip:nth-child(3n)::before {
+  background: #f2e8d2;
+  transform: rotate(0.4deg);
+}
+
+.slip::after {
+  content: '';
+  position: absolute;
+  left: calc(50% - 6px);
+  top: -6px;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: #c33f38;
+  box-shadow: inset -3px -3px #7d2224, 1px 3px #0004;
+}
+
+.slip.taken::after {
+  background: #3f9c86;
+  box-shadow: inset -3px -3px #1f5a4d, 1px 3px #0004;
+}
+
+.slip.note-slip::before {
+  background: #cfe0e6;
+}
+
+.slip-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.88em;
+  line-height: 1.2;
+}
+
+.slip-top > span:last-child {
+  display: grid;
+}
+
+.slip-top > .mk-pic {
+  background: #2a3850;
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.slip-top > .mk-pic {
+  height: 52px;
+}
+
+.slip > h3 {
+  font-size: 1.08em;
+  line-height: 1.15;
+  color: #2a2018;
+  letter-spacing: 0;
+}
+
+.slip-text {
+  font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-size: 0.94em;
+  line-height: 1.3;
+}
+
+.slip-foot {
+  margin-top: auto;
+  display: grid;
+  gap: 5px;
+}
+
+.slip small {
+  font-size: 0.86em;
+  color: #5b4a36;
+}
+
+.slip-pay {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 8px;
+}
+
+.slip-pay > b {
+  font-size: 1.4em;
+  color: #7a3d08;
+}
+
+.slip-acts {
+  display: flex;
+  gap: 6px;
+}
+
+.frame .slip-go,
+.frame .slip-back,
+.frame .slip-tear {
+  min-height: 44px;
+  box-sizing: border-box;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 4px;
+  letter-spacing: 0;
+  text-shadow: none;
+}
+
+.frame .slip-go {
+  flex: 1;
+  background: #2c5c52;
+  color: #fff;
+  font-weight: 800;
+}
+
+.frame .slip-go:disabled {
+  background: #cdbf9f;
+  color: #6b5a42;
+}
+
+.frame .slip-go.no {
+  background: #7d2f2c;
+  color: #ffe3dc;
+}
+
+.frame .slip-back {
+  flex: 1;
+  background: transparent;
+  border: 2px solid #a18c68;
+  color: #4a3a26;
+}
+
+.frame .slip-back.warn {
+  background: #7d2f2c;
+  border-color: #7d2f2c;
+  color: #fff;
+}
+
+.frame .slip-tear {
+  flex: none;
+  width: 44px;
+  min-width: 44px;
+  padding: 0;
+  background: transparent;
+  border: 2px solid #cbb78f;
+}
+
+.slip-tear > .ico {
+  margin: 0;
+  filter: brightness(0.35);
+}
+
+.slip-tear > span:last-child:empty {
+  display: none;
+}
+
+.slip-progress {
+  display: grid;
+  gap: 2px;
+}
+
+.slip-progress .meter {
+  background: #cbb78f;
+}
+
+/* The stamp on a job you have taken: bigger than a row's, red ink, over the words and under the buttons. */
+.frame .slip > .ink-layer .ink {
+  top: calc(34% + var(--ink-dy, 0px));
+  left: calc(50% - 62px + var(--ink-dx, 0px));
+  right: auto;
+  width: 124px;
+  height: auto;
+  padding: 3px 0;
+  border: 4px solid #b22f2c;
+  background: none;
+  color: #b22f2c;
+  opacity: 0.8;
+  rotate: -9deg;
+}
+
+.slip > .ink-layer .ink > b {
+  font-size: 24px;
+  line-height: 26px;
+}
+
+.slip > .ink-layer .ink > small {
+  display: none;
+}
+
+.slip > .ink-layer .stamp-head {
+  left: 18px;
+  top: -4px;
+}
+
+.jb-bare {
+  grid-column: 1 / -1;
+  color: #cdb68e;
+  text-align: center;
+}
+
+.slip.pinned {
+  animation: slip-pin 0.24s steps(4);
+}
+
+@keyframes slip-pin { from { transform: translateY(-14px); opacity: 0; } }
+
+/* ---- People: faces ---- */
+.pp {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 10px 12px;
+  overflow-y: auto;
+  background: color-mix(in srgb, var(--navy-0) 80%, var(--teal-1, #0b2a30));
+  scrollbar-width: thin;
+  scrollbar-color: var(--navy-3) transparent;
+}
+
+.pp-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20em), 1fr));
+  gap: 10px;
+}
+
+.pp-cards {
+  flex: none;
+}
+
+.pp-card {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 12px;
+  padding: 9px;
+  border: 2px solid var(--navy-3);
+  border-radius: 8px;
+  background: var(--navy-1);
+}
+
+.pp-card.wanted {
+  border-color: var(--gold);
+}
+
+.pp-card.away {
+  background: transparent;
+  border-style: dashed;
+}
+
+.pp-card > .portrait-frame {
+  align-self: center;
+  border: 0;
+  border-radius: 4px;
+  background: linear-gradient(var(--navy-2), var(--navy-0));
+}
+
+.pp-words {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  min-width: 0;
+}
+
+.pp-words > h3 {
+  font-size: 1.16em;
+  line-height: 1.15;
+  color: var(--gold);
+}
+
+.pp-who,
+.pp-spoken {
+  color: var(--steel-3);
+  font-size: 0.92em;
+}
+
+.pp-job {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--gold);
+  font-size: 0.92em;
+}
+
+.pp-new {
+  padding: 1px 8px;
+  border-radius: 3px;
+  background: var(--red-3);
+  color: #2a0b08;
+  font-size: 0.86em;
+}
+
+.frame .pp-words > button,
+.frame .pp-words > button.ws-alt.wide {
+  align-self: stretch;
+  flex: none;
+  max-width: 24em;
+  margin-top: auto;
+}
+
+.pp-head {
+  font-size: 1em;
+  color: var(--steel-3);
+}
+
+.pp-none {
+  color: var(--steel-3);
+  padding: 14px 4px;
+}
+
+.pp-papers {
+  flex: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14em), 1fr));
+  gap: 10px;
+}
+
+.pp-paper {
+  padding: 7px 11px;
+  background: #efe2c4;
+  color: #2a2018;
+  font: 0.92em/1.35 system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+
+.pp-paper.overheard {
+  background: transparent;
+  border-left: 3px solid var(--navy-3);
+  color: var(--steel-4);
+}
+
+.pp-paper small {
+  color: #5b4a36;
+}
+
+.pp-paper.overheard small,
+.pp-paper.overheard b {
+  color: var(--steel-3);
+  font-weight: normal;
+}
+
+.pp-says {
+  font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  line-height: 1.4;
+}
+
+.pp.keeper {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+}
+
+.pp-card.place {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* One face to a page: twice the size, where the words leave room for it. */
+@media (min-width: 760px) {
+  :root:not([data-text-size='largest']) .pp.keeper .portrait-frame,
+  :root:not([data-text-size='largest']) .pp.keeper .portrait-img {
+    width: 192px;
+    height: 224px;
+  }
+}
+
 /* ---- Mirrored controls: the numbers on the right, the tray and the facts on the left ---- */
 #stage.mirrored .ws-stats { left: auto; right: 10px; }
 #stage.mirrored .ws-name { right: auto; left: 12px; text-align: left; }
@@ -1330,6 +2219,9 @@
 #stage.mirrored .bay.ws > .bay-say { left: auto; right: calc(9.3em + 22px); }
 #stage.mirrored .hangar { grid-template-columns: min(23em, 46%) minmax(0, 1fr); }
 #stage.mirrored .hg-info { order: -1; border-left: 0; border-right: 2px solid var(--navy-2); }
+#stage.mirrored .mk-counter { grid-template-columns: minmax(10.5em, auto) minmax(0, 1fr) auto; }
+#stage.mirrored .mk-counter > .mk-go { order: -1; }
+#stage.mirrored .mk-counter > .mk-pic { order: 1; }
 
 /* ---- A PC's sizes ---- */
 @media (min-width: 1200px) and (min-height: 700px) {
@@ -1378,6 +2270,53 @@
   .hg-tag { font-size: 0.95em; }
   .hg-pip { padding: 0 20px; gap: 20px; }
   .hg-pip > p { font-size: 1.35em; }
+
+  .mk-shelf > header { min-height: 62px; padding: 6px 14px 6px 18px; }
+  .mk-shelf > header b { font-size: 1.15em; }
+  .mk-crates { grid-template-columns: repeat(auto-fill, minmax(7.6em, 1fr)); gap: 9px; padding: 2px 14px 14px 18px; }
+  .frame .mk-crate { padding: 8px 4px 8px; font-size: 0.95em; }
+  .mk-pic { width: 68px; height: 64px; }
+  .mk-counter { grid-template-columns: auto minmax(0, 1fr) minmax(15em, auto); min-height: 150px; gap: 6px 24px; padding: 10px 24px; }
+  .mk-counter > .mk-pic { width: 128px; height: 124px; }
+  .mk-counter > .mk-pic > img { width: 128px; height: 128px; }
+  .mk-what > h3 { font-size: 1.4em; }
+  .frame .mk-go { min-height: 78px; }
+  #stage.mirrored .mk-counter { grid-template-columns: minmax(15em, auto) minmax(0, 1fr) auto; }
+
+  .jb-sign { margin: 8px 8px 0; padding: 8px 20px; font-size: 1em; }
+  .jb-board { grid-template-columns: repeat(auto-fit, minmax(13.5em, 1fr)); gap: 30px 24px; padding: clamp(18px, 3vh, 40px) 30px clamp(14px, 2.6vh, 34px); }
+  .slip { gap: clamp(5px, 0.9vh, 12px); padding: clamp(14px, 2.2vh, 26px) 18px clamp(11px, 1.6vh, 18px); }
+  .frame .slip > .ink-layer .ink { width: 164px; left: calc(50% - 82px + var(--ink-dx, 0px)); border-width: 5px; }
+  .slip > .ink-layer .ink > b { font-size: 34px; line-height: 36px; }
+  .slip > .ink-layer .stamp-head { left: 28px; }
+  .slip > h3 { font-size: 1.3em; }
+  .slip-pay > b { font-size: 1.7em; line-height: 1.1; }
+  .frame .slip-go, .frame .slip-back, .frame .slip-tear { min-height: 50px; }
+
+  .pp { gap: 18px; padding: 22px; }
+  .pp-cards, .pp-papers { gap: 18px; }
+  .pp-cards { grid-template-columns: repeat(auto-fit, minmax(min(100%, 24em), 1fr)); }
+  .pp-card { gap: 20px; padding: 16px; }
+  .pp-card > .portrait-frame, .pp-card > .portrait-frame > .portrait-img { width: 192px; height: 224px; }
+  .pp-words { gap: 8px; }
+  .pp-words > h3 { font-size: 1.4em; }
+  .pp-paper { padding: 12px 16px; }
+}
+
+/* A desktop monitor: goods and faces at the next whole scale. */
+@media (min-width: 1500px) and (min-height: 850px) {
+  .mk-crates { grid-template-columns: repeat(auto-fill, minmax(9.4em, 1fr)); }
+  .mk-crate > .mk-pic { width: 128px; height: 118px; }
+  .mk-crate > .mk-pic > img { width: 128px; height: 128px; }
+  .mk-crate > .mk-pic.none .ico { zoom: 4; }
+  .frame .mk-crate > .ink-layer .ink { top: calc(46px + var(--ink-dy, 0px)); }
+  .jb-board { font-size: 1.16em; }
+  .pp { font-size: 1.1em; }
+  .pp-cards:not(:has(> :nth-child(3))) .portrait-frame,
+  .pp-cards:not(:has(> :nth-child(3))) .portrait-img,
+  :root:not([data-text-size='largest']) .pp.keeper .portrait-frame,
+  :root:not([data-text-size='largest']) .pp.keeper .portrait-img { width: 288px; height: 336px; }
+  .pp.keeper { grid-template-rows: max-content; }
 }
 
 /* Reduce motion: the message, the stamp and the blinking part stay readable, nothing slides, shakes or throws sparks. */
@@ -1389,7 +2328,9 @@ body.reduce-motion #credits-chip.short,
 body.reduce-motion .stage-ghost,
 body.reduce-motion .fit-stamp,
 body.reduce-motion .bay-say,
-body.reduce-motion .ws-chip.just {
+body.reduce-motion .ws-chip.just,
+body.reduce-motion .mk-crate.just,
+body.reduce-motion .slip.pinned {
   animation: none;
 }
 
@@ -1402,7 +2343,9 @@ body.reduce-motion .ws-chip.just {
   .stage-ghost,
   .fit-stamp,
   .bay-say,
-  .ws-chip.just {
+  .ws-chip.just,
+  .mk-crate.just,
+  .slip.pinned {
     animation: none;
   }
 }

@@ -18,6 +18,7 @@ import { encodeSave } from '../../src/application/save-codec.ts';
 import { bundledContent } from '../../src/content/bundled.ts';
 import { applyCommand, type Command } from '../../src/domain/commands.ts';
 import { createNewGame } from '../../src/domain/new-game.ts';
+import { enterSector } from '../../src/domain/world.ts';
 import type { GameState } from '../../src/domain/state.ts';
 
 const ROOT = resolve(import.meta.dirname, '../..');
@@ -71,6 +72,23 @@ function dockedInJackal(credits: number): GameState {
   return { ...s, credits, hostileLog: ['enemy.scavenger.gnat'], tutorial: { ...s.tutorial, lessons: content.lessons.map((l) => l.id) } };
 }
 
+/** Docked at the first station of a sector, with these flags set (who is about), this in the hold and this much money. */
+function dockedIn(sector: string, o: { readonly credits: number; readonly cargo?: Readonly<Record<string, number>>; readonly flags?: GameState['flags']; readonly standing?: Readonly<Record<string, number>> }): GameState {
+  let s = must(createNewGame(content), { type: 'SkipTutorial' });
+  // Prices remembered from two other ports, so the counter has something to compare with.
+  const seen = [...content.sectors.values()].flatMap((x) => x.stations).filter((x) => ['station.drift.freeport', 'station.pale.procession-watch'].includes(x.id));
+  s = { ...s, marketMemory: Object.fromEntries(seen.map((x) => [x.id, { tick: 0, stock: s.markets[x.id]!.stock }])), flags: { ...s.flags, ...o.flags }, reputation: { ...s.reputation, ...o.standing } };
+  const def = content.sectors.get(sector)!;
+  const dock = def.stations[0]!;
+  if (s.sectorId !== sector) s = enterSector(content, s, sector, dock.x, dock.y + dock.dockRadius - 20, 0, []);
+  s = { ...s, ship: { ...s.ship, x: dock.x, y: dock.y + dock.dockRadius - 20, vx: 0, vy: 0 } };
+  s = must(must(s, { type: 'Dock', station: dock.id }), { type: 'SkipDocking' });
+  return { ...s, credits: o.credits, cargo: { ...o.cargo }, tutorial: { ...s.tutorial, lessons: content.lessons.map((l) => l.id) } };
+}
+
+/** Everyone who ever comes to a sector, all there at once: the People page at its fullest. */
+const everyone = (sector: string): GameState['flags'] => Object.fromEntries(content.sectors.get(sector)!.contacts.flatMap((c) => (c.appearsWith === null ? [] : [[c.appearsWith, true as const]])));
+
 const log: string[] = [];
 const problems: string[] = [];
 
@@ -104,7 +122,7 @@ async function open(context: BrowserContext, view: View, save: string, errors: s
   });
   await page.goto(`${BASE}?e2e=1`);
   await page.waitForSelector('body[data-ready="true"]', { timeout: 40_000 });
-  await page.waitForSelector('#tab-workshop');
+  await page.waitForSelector('#btn-undock');
   // The monitor's boot is over.
   await page.waitForTimeout(900);
   return page;
@@ -138,7 +156,7 @@ async function measure(page: Page, view: View, step: string, need: readonly stri
       const r = vis(n);
       if (r !== null && (r.width < 43.5 || r.height < 43.5)) out.push(`button "${(n.textContent || n.getAttribute('aria-label') || '').trim().slice(0, 20)}" is ${Math.round(r.width)}x${Math.round(r.height)}`);
     }
-    for (const n of Array.from(document.querySelectorAll('.ws-go, .ws-alt, .st p, .hg-role, .hg-tile b, .hg-vs b, .ws-part b, .fr-bottom-item .lbl, .hg-tag b, .ws-name b'))) {
+    for (const n of Array.from(document.querySelectorAll('.ws-go, .ws-alt, .st p, .hg-role, .hg-tile b, .hg-vs b, .ws-part b, .fr-bottom-item .lbl, .hg-tag b, .ws-name b, .mk-crate em, .mk-n, .mk-shelf > header b, .mk-shelf > header small, .slip h3, .slip-go, .slip-back, .slip-pay b, .pp-card h3, .pp-words > button'))) {
       if (vis(n) !== null && n.scrollWidth > n.clientWidth + 1 && getComputedStyle(n).display !== 'inline') out.push(`text does not fit: "${(n.textContent ?? '').slice(0, 30)}" ${n.scrollWidth}>${n.clientWidth}`);
     }
     if (document.documentElement.scrollWidth > innerWidth) out.push('the page scrolls sideways');
@@ -151,6 +169,196 @@ async function measure(page: Page, view: View, step: string, need: readonly stri
 const expect = (view: View, step: string, ok: boolean, what: string): void => {
   if (!ok) problems.push(`${view.name} ${step}: ${what}`);
 };
+
+type Tools = { readonly page: Page; readonly tap: (sel: string, force?: boolean) => Promise<void>; readonly shot: (name: string) => Promise<void> };
+
+/** One save, opened docked, and what to do with it. Anything thrown is a problem with its own picture. */
+async function visit(browser: Browser, view: View, name: string, start: GameState, act: (t: Tools) => Promise<void>): Promise<void> {
+  const errors: string[] = [];
+  const context = await browser.newContext({ viewport: { width: view.width, height: view.height }, deviceScaleFactor: view.dpr, hasTouch: view.touch, isMobile: view.touch });
+  const page = await open(context, view, encodeSave(start, 1000, Date.now(), content), errors);
+  const tap = async (sel: string, force = false): Promise<void> => {
+    const at = page.locator(sel).first();
+    if (view.touch) await at.tap({ force });
+    else await at.click({ force });
+  };
+  const shot = async (n: string): Promise<void> => {
+    await page.screenshot({ path: join(OUT, `${view.name}-${n}.png`) });
+  };
+  try {
+    await act({ page, tap, shot });
+  } catch (e) {
+    problems.push(`${view.name} ${name}: ${e instanceof Error ? e.message.split('\n').slice(0, 3).join(' ') : String(e)}`);
+    await shot(`error-${name}`).catch(() => undefined);
+  }
+  for (const e of errors) problems.push(`${view.name} ${name}: console: ${e}`);
+  await context.close();
+}
+
+/** Market, Jobs and People: the counter worked by taps and by the slider, a slip taken and handed in, a talk at the berth. */
+async function runCounter(browser: Browser, view: View): Promise<void> {
+  const nine = 'sector.anchor.dock-nine';
+  const start = dockedIn(nine, { credits: 900, cargo: { 'resource.ferrite-ore': 23, 'resource.silicate': 8, 'resource.copper-ore': 5, 'resource.relic-core': 1 }, flags: { ...everyone(nine), 'dialogue.done.dialogue.brrk.first-contact': true } });
+  const market = visit(browser, view, 'market', start, async ({ page, tap, shot }) => {
+    const COUNTER = ['.mk-go', '.mk-range', '.mk-top', '#btn-sell-all', '[data-step="less"]'];
+    await measure(page, view, 'market', COUNTER);
+    await shot('20-market');
+    // The slider, by the keyboard and by a drag; then one less, one more.
+    const units = async (): Promise<number> => Number(await page.locator('.mk-go').getAttribute('data-units'));
+    const box = (await page.locator('.mk-range').boundingBox())!;
+    await page.mouse.move(box.x + box.width - 14, box.y + box.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(box.x + box.width * 0.5, box.y + box.height / 2, { steps: 6 });
+    await page.mouse.up();
+    const half = await units();
+    expect(view, 'slider', half > 8 && half < 16, `a drag to the middle of 23 should be about 12, is ${half}`);
+    await tap('[data-step="more"]');
+    await tap('[data-step="more"]');
+    await tap('[data-step="less"]');
+    expect(view, 'slider', (await units()) === half + 1, `two more and one less should be ${half + 1}, is ${await units()}`);
+    const said = (await page.locator('.mk-go small').textContent())!;
+    const before = await stateOf(page);
+    await tap('.mk-go');
+    await page.waitForTimeout(60);
+    await shot('21-stamp-falling');
+    await page.waitForTimeout(500);
+    const after = await stateOf(page);
+    expect(view, 'sell', `+${(after.credits - before.credits).toLocaleString('en-US')} Cr` === said, `the button said ${said}, the sale paid ${after.credits - before.credits}`);
+    expect(view, 'sell', (after.cargo['resource.ferrite-ore'] ?? 0) === 23 - half - 1, 'the ore should have left the hold');
+    await measure(page, view, 'sold some', COUNTER);
+    await shot('22-sold-some');
+    await tap('[data-hold="resource.relic-core"]');
+    await measure(page, view, 'one of a thing', ['.mk-go']);
+    await shot('23-protected');
+    // Buying: a crate from the station's side, filled, then the best run.
+    await tap('[data-goods="resource.fuel-cell"]');
+    await measure(page, view, 'buying', ['.mk-go', '.mk-top', '.mk-counter .facts, .mk-line']);
+    await shot('24-buying');
+    const poor = await stateOf(page);
+    await tap('.mk-go');
+    await page.waitForTimeout(200);
+    const richer = await stateOf(page);
+    expect(view, 'buy', (richer.cargo['resource.fuel-cell'] ?? 0) - (poor.cargo['resource.fuel-cell'] ?? 0) === 5, 'five fuel cells should be aboard');
+    await shot('25-bought');
+    await tap('#btn-sell-all');
+    await page.waitForTimeout(500);
+    await measure(page, view, 'sold all', ['.mk-go']);
+    await shot('28-sold-all');
+
+    // Jobs, at the same dock.
+    await tap('#tab-contracts');
+    await page.waitForTimeout(200);
+    await measure(page, view, 'jobs', ['.jb-sign']);
+    await shot('30-jobs');
+    const offers = await page.locator('[data-offer-contract]').evaluateAll((all) => all.map((n) => n.getAttribute('data-offer-contract')));
+    const places = async (): Promise<(string | null)[]> => page.locator('.slip[data-row]').evaluateAll((all) => all.map((n) => n.getAttribute('data-row')));
+    const hung = await places();
+    await tap(`button[data-accept="${offers[1]}"]`);
+    await page.waitForTimeout(60);
+    await shot('31-taking');
+    await page.waitForTimeout(500);
+    expect(view, 'take', (await stateOf(page)).contracts.accepted.length === 1, 'one job should be taken');
+    expect(view, 'take', JSON.stringify(await places()) === JSON.stringify(hung), 'the slips should hang where they did');
+    await page.locator(`[data-abandon="${offers[1]}"]`).scrollIntoViewIfNeeded();
+    await measure(page, view, 'taken', [`[data-abandon="${offers[1]}"]`]);
+    await shot('32-taken');
+    await tap(`[data-decline="${offers[0]}"]`);
+    await page.waitForTimeout(300);
+    await shot('33-turned-down');
+    await tap(`[data-abandon="${offers[1]}"]`);
+    await shot('34-hand-back');
+    await tap(`[data-abandon="${offers[1]}"]`);
+    await page.waitForTimeout(200);
+    expect(view, 'hand back', (await stateOf(page)).contracts.accepted.length === 0, 'the job should be handed back');
+
+    // People: talk at the berth, and come back to the same page.
+    await tap('#tab-people');
+    await page.waitForTimeout(200);
+    await measure(page, view, 'people, a crowd', ['.pp']);
+    await shot('40-people-crowd');
+    const who = (await page.locator('[data-talk]').first().getAttribute('data-talk'))!;
+    await tap(`[data-talk="${who}"]`);
+    await page.waitForTimeout(700);
+    const talking = await stateOf(page);
+    expect(view, 'talk', talking.dialogue !== null && talking.dockedAt !== null, `${who} should be talking, still docked`);
+    await shot('41-talking');
+    for (let i = 0; i < 40 && (await stateOf(page)).dialogue !== null; i++) {
+      await tap((await page.locator('.dlg-continue').count()) > 0 ? '.dlg-continue' : '.choices button:not([disabled])', true);
+      await page.waitForTimeout(80);
+    }
+    await page.waitForTimeout(300);
+    expect(view, 'talk', (await page.locator('.pp').count()) === 1, 'the talk should end back on the People page');
+    await shot('42-back');
+  });
+  // The first dock: two people, as a new player meets it, with a job ready to hand in.
+  let first = dockedIn(nine, { credits: 900, cargo: {} });
+  const job = first.contracts.boards['station.anchor.dock-nine']!.offers.find((c) => c.terms.kind === 'deliver')!;
+  first = must(first, { type: 'AcceptContract', contract: job.id });
+  if (job.terms.kind === 'deliver') first = { ...first, cargo: { [job.terms.resource]: job.terms.units } };
+  await Promise.all([market, visit(browser, view, 'first', first, async ({ page, tap, shot }) => {
+    await tap('#tab-people');
+    await page.waitForTimeout(200);
+    await measure(page, view, 'people', ['.pp-card', '[data-talk]']);
+    await shot('43-people-first');
+    await tap('#tab-contracts');
+    await page.waitForTimeout(200);
+    await measure(page, view, 'job ready', ['[data-complete]']);
+    await shot('35-ready');
+    const before = (await stateOf(page)).credits;
+    await tap('[data-complete]');
+    await page.waitForTimeout(200);
+    expect(view, 'hand in', (await stateOf(page)).credits > before, 'handing in should pay');
+    await shot('36-handed-in');
+  })]);
+  const free = [...content.sectors.values()].find((x) => x.stations.some((st) => st.id === 'station.drift.freeport'))!;
+  const ring = 'sector.red-meridian.siege-line';
+  const run = visit(browser, view, 'run', dockedIn(free.id, { credits: 1500 }), async ({ page, tap, shot }) => {
+    // The best run you know: one tap puts it on the counter, as many as you can take. Again, with no money left: refused.
+    await tap('#btn-best-run');
+    await page.waitForTimeout(150);
+    await measure(page, view, 'best run', ['.mk-go', '.mk-crate.on']);
+    await shot('26-best-run');
+    const want = Number(await page.locator('.mk-go').getAttribute('data-units'));
+    await tap('.mk-go');
+    await page.waitForTimeout(300);
+    const s = await stateOf(page);
+    const got = Object.values(s.cargo).reduce((a, b) => a + b, 0);
+    expect(view, 'best run', want > 5 && got === want, `the button said ${want}, ${got} came aboard`);
+    await tap('.mk-go', true);
+    await page.waitForTimeout(250);
+    expect(view, 'refused trade', (await page.locator('.bay-say.bad').count()) === 1, 'a refused trade should say why');
+    await measure(page, view, 'refused trade', ['.mk-go', '.mk-what']);
+    await shot('27-refused-trade');
+  });
+  const crowd = visit(browser, view, 'ring', dockedIn(ring, { credits: 40, flags: everyone(ring) }), async ({ page, tap, shot }) => {
+    await shot('29-empty-hold');
+    await tap('#tab-people');
+    await page.waitForTimeout(200);
+    await measure(page, view, 'people, someone away', ['.pp']);
+    await page.locator('[data-person-go]').scrollIntoViewIfNeeded();
+    await shot('44-people-away');
+  });
+  const cinder = 'sector.cinder.foundry-exchange';
+  await Promise.all([crowd, run]);
+  const slips = visit(browser, view, 'cinder', dockedIn(cinder, { credits: 5000, cargo: { 'resource.copper-ore': 4 }, standing: { 'faction.klykk-mutual': -40 } }), async ({ page, tap, shot }) => {
+    await tap('#tab-contracts');
+    await page.waitForTimeout(200);
+    await measure(page, view, 'jobs refused', ['#hail', '#btn-amends']);
+    await shot('37-jobs-refused');
+    await tap('#btn-amends');
+    await page.waitForTimeout(200);
+    await page.locator('#btn-phrasebook').scrollIntoViewIfNeeded();
+    await measure(page, view, 'jobs, a phrasebook', ['#hail', '#btn-phrasebook']);
+    await shot('38-phrasebook');
+  });
+  const ninth = [...content.sectors.values()].find((x) => x.stations.some((st) => st.sanctum))!;
+  await Promise.all([slips, visit(browser, view, 'ninth', dockedIn(ninth.id, { credits: 5000 }), async ({ page, tap, shot }) => {
+    await tap('#tab-keeper');
+    await page.waitForTimeout(200);
+    await measure(page, view, 'keeper', ['#btn-keeper-sigils']);
+    await shot('45-keeper');
+  })]);
+}
 
 async function run(browser: Browser, view: View): Promise<void> {
   const errors: string[] = [];
@@ -301,16 +509,19 @@ async function waitForServer(server: ReturnType<typeof spawn>): Promise<void> {
   throw new Error(`vite preview did not start on ${BASE}`);
 }
 
-const wanted = process.argv.slice(2);
+// "bays" is the Workshop and the Hangar, "counter" the Market, Jobs and People; neither named: both.
+const args = process.argv.slice(2);
+const sets = [...(args.includes('counter') ? [] : [run]), ...(args.includes('bays') ? [] : [runCounter])];
+const wanted = args.filter((a) => a !== 'bays' && a !== 'counter');
 const views = wanted.length === 0 ? VIEWS : VIEWS.filter((v) => wanted.includes(v.name));
 const server = DEV === undefined ? spawn(process.execPath, [join(ROOT, 'node_modules/vite/bin/vite.js'), 'preview', '--host', '127.0.0.1', '--port', String(PORT), '--strictPort'], { cwd: ROOT, stdio: 'ignore' }) : null;
 try {
   if (server !== null) await waitForServer(server);
   const browser = await chromium.launch();
-  // Two at a time: each view is its own browser context.
-  const queue = [...views];
-  await Promise.all([0, 1].map(async () => {
-    for (let v = queue.shift(); v !== undefined; v = queue.shift()) await run(browser, v);
+  // Three at a time: each view is its own browser context.
+  const queue = views.flatMap((view) => sets.map((set) => ({ view, set })));
+  await Promise.all([0, 1, 2].map(async () => {
+    for (let v = queue.shift(); v !== undefined; v = queue.shift()) await v.set(browser, v.view);
   }));
   await browser.close();
 } finally {

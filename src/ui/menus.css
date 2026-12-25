@@ -1406,43 +1406,7 @@
   color: var(--navy-0);
 }
 
-/* The port board on the People tab (M7-WORLD-02): printed notices, and one exchange overheard on the dock. Plain cards in
-   the list column: no buttons, nothing to focus, never over the trade controls. Text sizes follow the Text size setting. */
-.board-notice {
-  border-style: dashed;
-}
-
-.board-notice .board-title {
-  font-size: 0.86em;
-  letter-spacing: 0.08em;
-  color: var(--ochre-4);
-  text-transform: uppercase;
-}
-
-.board-notice .board-text {
-  line-height: 1.35;
-}
-
-.overheard {
-  border-color: transparent;
-  background: rgb(8 13 25 / 45%);
-}
-
-.overheard p {
-  margin: 0;
-  line-height: 1.35;
-}
-
-.overheard p b {
-  font-weight: normal;
-  color: var(--steel-3);
-}
-
 /* ---- Station: market and workshop ---- */
-.ld.market {
-  grid-template-columns: minmax(200px, 1fr) minmax(200px, 1fr) minmax(0, 1.25fr);
-}
-
 /* The Workshop's ship fills its column's height; the stats follow below it. */
 .ship-fig.callout {
   width: 100%;
@@ -1840,10 +1804,6 @@ body:not(.reduce-motion) .dialogue-frame .dlg-next {
   grid-template-columns: minmax(0, 1fr) minmax(220px, 300px);
 }
 
-#stage.mirrored .ld.market {
-  grid-template-columns: minmax(0, 1.25fr) minmax(200px, 1fr) minmax(200px, 1fr);
-}
-
 #stage.mirrored .ld.cargo {
   grid-template-columns: minmax(0, 1fr) minmax(240px, 330px);
 }
@@ -1855,10 +1815,8 @@ body:not(.reduce-motion) .dialogue-frame .dlg-next {
 /* ---- Single pane: narrow screens and the Largest text size; the detail replaces the list ---- */
 @media (max-width: 699px) {
   .ld,
-  .ld.market,
   .ld.cargo,
   #stage.mirrored .ld,
-  #stage.mirrored .ld.market,
   #stage.mirrored .ld.cargo {
     grid-template-columns: minmax(0, 1fr);
     grid-auto-flow: row;
@@ -1897,10 +1855,6 @@ body:not(.reduce-motion) .dialogue-frame .dlg-next {
   :root[data-text-size='largest'] .ld,
   :root[data-text-size='largest'] #stage.mirrored .ld {
     grid-template-columns: minmax(0, 1fr);
-  }
-
-  :root[data-text-size='largest'] .ld.market:not(.show-detail) {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   }
 
   :root[data-text-size='largest'] .ld:not(.show-detail) > .ld-detail,

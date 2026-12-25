@@ -333,9 +333,10 @@ function stampWord(stage: Stage, word: string): void {
 
 // ---------- Saying no, loudly ----------
 
-/** A message beside the stats (red when it is a refusal), for about three seconds. */
+/** A message on the page (beside a bay's stats; red when it is a refusal), for about three seconds. */
 export function say(page: ParentNode, text: string, bad = false): void {
-  const bay = page.querySelector<HTMLElement>('.bay') ?? (page instanceof HTMLElement && page.matches('.bay') ? page : null);
+  const place = '.bay, .dock-page';
+  const bay = page.querySelector<HTMLElement>('.mk-counter') ?? page.querySelector<HTMLElement>(place) ?? (page instanceof HTMLElement && page.matches(place) ? page : null);
   if (bay === null) return;
   bay.querySelector('.bay-say')?.remove();
   const line = h('p', { class: `bay-say${bad ? ' bad' : ''}`, role: bad ? 'alert' : 'status' }, text);
@@ -343,7 +344,7 @@ export function say(page: ParentNode, text: string, bad = false): void {
   window.setTimeout(() => line.remove(), 3400);
 }
 
-const again = (el: Element | null, name: string): void => {
+export const again = (el: Element | null, name: string): void => {
   if (!(el instanceof HTMLElement)) return;
   el.classList.remove(name);
   void el.offsetWidth;

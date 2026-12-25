@@ -12,7 +12,7 @@ import { addUnits, buildBlocker, buildingCost, claimBlocker, colonyAt, storageCa
 import { routeBlocker } from './trade-dock.ts';
 import type { ClaimSiteDef, Content, LandmarkDef, SectorDef, StationDef } from './content-types.ts';
 import { droneBuyBlocker } from './drones.ts';
-import { arrivalAt, enterSector, gateOpen, laneFuel, presentLandmarks, visibleContacts } from './world.ts';
+import { arrivalAt, atTheDock, enterSector, gateOpen, laneFuel, presentLandmarks, visibleContacts } from './world.ts';
 import { applyEffects, choiceBlocker, openingNode, stepMissions } from './missions.ts';
 import { cargoUsed, type ElectiveCondition, fail, isQuantity, NO_PILOT_FIRE, NO_VOLLEY, STANDARD_LIVERY, type VolleySide, type ColonyState, type DroneTask, type FleetOrder, MAX_CREDITS, ok, type GameEvent, type GameState, type Result, type StoredShip, type TradeOrder } from './state.ts';
 import { discounted, specialistPermille } from './specialists.ts';
@@ -561,10 +561,11 @@ function execute(content: Content, state: GameState, command: Command): Exec {
     }
 
     case 'Talk': {
-      if (state.dockedAt !== null) return fail('docked', 'undock first');
       const contact = visibleContacts(sector, state).find((c) => c.id === command.contact);
       if (!contact) return fail('unknown-contact', `no contact ${command.contact}`);
-      if (Math.hypot(state.ship.x - contact.x, state.ship.y - contact.y) > contact.talkRadius) return fail('out-of-range', 'fly closer to talk');
+      // From your berth: anyone at this dock (owner, 2026-12-24). In flight: beside their ship, as ever.
+      const berth = state.dockedAt === null ? null : sector.stations.find((s) => s.id === state.dockedAt);
+      if (berth === null ? Math.hypot(state.ship.x - contact.x, state.ship.y - contact.y) > contact.talkRadius : berth === undefined || !atTheDock(berth, contact)) return fail('out-of-range', berth === null ? 'fly closer to talk' : 'They are not at this dock. Undock and fly to them.');
       const dialogue = content.dialogues.get(contact.dialogue);
       if (!dialogue) return fail('unknown-dialogue', `missing dialogue ${contact.dialogue}`);
       const node = openingNode(dialogue, state);

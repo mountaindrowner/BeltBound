@@ -696,7 +696,7 @@ export interface TradeView {
   /** The fee here, when there is one, and how to lower it. */
   readonly brokerage: { readonly percent: string; readonly note: string } | null;
   /** The most profitable full-hold run from here you know of, or null. */
-  readonly bestRun: { readonly resource: string; readonly text: string } | null;
+  readonly bestRun: { readonly resource: string; readonly text: string; readonly profit: number } | null;
   /** How many other stations you remember prices from. */
   readonly stationsKnown: number;
 }
@@ -780,7 +780,7 @@ export function selectTrade(content: Content, state: GameState): TradeView | nul
         };
   const stationsKnown = Object.keys(state.marketMemory).filter((id) => id !== station.id).length;
   const bestRun = best as { resource: string; profit: number; text: string } | null;
-  return { station: station.name, credits: state.credits, quoteVersion: market.version, rows, sellEverythingUnits: allUnits, sellEverythingTotal: allTotal, cargoCapacity: stats.cargoCapacity, cargoFree: space, brokerage: brokerageView, bestRun: bestRun === null ? null : { resource: bestRun.resource, text: bestRun.text }, stationsKnown };
+  return { station: station.name, credits: state.credits, quoteVersion: market.version, rows, sellEverythingUnits: allUnits, sellEverythingTotal: allTotal, cargoCapacity: stats.cargoCapacity, cargoFree: space, brokerage: brokerageView, bestRun: bestRun === null ? null : { resource: bestRun.resource, text: bestRun.text, profit: bestRun.profit }, stationsKnown };
 }
 
 export interface ModuleOffer {
@@ -1960,6 +1960,15 @@ export interface ContractView {
   readonly progress: string;
   /** Why it cannot be handed in now; null when it can. Offers: why it cannot be accepted. */
   readonly blocked: string | null;
+  /** The slip on the board (M6-UI-STATION): what sort of work, where, the job in a few words, and the good it wants. */
+  readonly kind: 'deliver' | 'bounty' | 'survey';
+  readonly place: string;
+  readonly headline: string;
+  readonly resource: string | null;
+  /** How far along, 0..1. */
+  readonly share: number;
+  /** Whose board it came from (the stamp's house words). */
+  readonly faction: string;
 }
 
 export interface ContractsView {
@@ -2009,7 +2018,9 @@ function contractView(content: Content, state: GameState, c: ContractState, offe
   const blocked = offer ? (contractRefusal(content, state, station) ?? (state.contracts.accepted.length >= MAX_ACCEPTED ? `You hold ${MAX_ACCEPTED} contracts already` : null)) : completionBlocker(content, state, c);
   const bonus = Math.floor((c.reward * clauseBonusPermille(content, state, station)) / 1000);
   const pay = bonus > 0 ? `${(c.reward + bonus).toLocaleString('en-US')} Cr (incl. +${bonus} clause)` : `${c.reward.toLocaleString('en-US')} Cr`;
-  return { id: c.id, title: template.name, brief, reward: c.reward + bonus, rewardText: `${pay} · +${c.reputation} ${factionName(content, stationFaction(content, c.station))}`, progress, blocked };
+  const headline = t.kind === 'deliver' ? `${t.units} ${resource}` : t.kind === 'bounty' ? `${template.name}: ${t.count} ${t.count === 1 ? 'ship' : 'ships'}` : `Chart ${landmark}`;
+  const share = t.kind === 'deliver' ? Math.min(1, (state.cargo[t.resource] ?? 0) / t.units) : t.kind === 'bounty' ? Math.min(1, c.progress / t.count) : state.flags[`seen.${t.landmark}`] ? 1 : 0;
+  return { id: c.id, title: template.name, brief, reward: c.reward + bonus, rewardText: `${pay} · +${c.reputation} ${factionName(content, stationFaction(content, c.station))}`, progress, blocked, kind: t.kind, place: t.kind === 'deliver' ? stationName(content, c.station) : sector, headline, resource: t.kind === 'deliver' ? t.resource : null, share, faction: stationFaction(content, c.station) };
 }
 
 function stationFaction(content: Content, id: string): string {

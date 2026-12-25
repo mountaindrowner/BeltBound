@@ -2610,3 +2610,24 @@ Presentation only: the same commands, quotes and refusals as before, no save cha
 | The browser play-through brought up to date (`tools/qa/capture.ts`) | it had not run since docking sequences, one-at-a-time intro captions, Hands-on aim and the rebuilt stations. Prepared saves now finish docking; routes go round the stations' solid arms; its one-thumbed pilot flies with the player's own "All automatic" aim setting, because it presses FIRE once and the default asks for a held button. No check was removed or loosened; one was added (the Hangar stays at the jobs after a hire). `QA_PART` and `QA_ONLY` run parts side by side or repeat a scenario, and one scenario's failure no longer hides the rest |
 | PIP's "press MANAGE" lesson | tapping MANAGE counts as learning it again. The flight buttons have acted on the finger lifting since Hands-on fire, and MANAGE opens its sheet over itself, so the click the lesson listened for never came and PIP kept asking until something was built |
 | Old saves inside a rebuilt station (found by the play-through) | stations got solid arms on 2026-12-10 (M7-STATION-PILOT). A save made in flight before that, where a wall now stands, closed the ship in with no way out. On load such a ship is now put at rest in the nearest open space (`clearOfStation` in `src/domain/docking.ts`, applied by the save codec's repair step). Nothing else in the save changes; schema stays 39 |
+
+## 2026-12-25 — M6-UI-STATION, second half: Market, Jobs and People, as built (agent's choices, owner may overrule)
+
+**Owner: "keep building, do Market, Jobs and People".** The look and way of working were approved with the mock-up
+(`docs/design/station-menus/mockup.html`); talking to people while docked was approved there too, and is the one rule
+that changed. No save change (schema 39), no new art, same prices and quotes.
+
+| Topic | As built |
+|---|---|
+| **Talking while docked (rule change)** | from your berth you can talk to anyone within 1,000 units of the station (`DOCK_TALK_RANGE`, `atTheDock` in `src/domain/world.ts`, used by the `Talk` command). That is all 47 people who keep a desk, a berth or a barge at a station (the farthest is 968 away). The six a story sends you out to find in a sector with a station are over 2,400 away and still need flying to; their card says "Undock & fly over" and sets you on your way. In flight nothing changed: you come alongside |
+| A fight or a run agreed at the desk | waits until you undock (the Achterberg convoy, Inspector Varga's crossing, Banda's siege: `tests/integration/docked-talk.test.ts`) |
+| After a talk | you are back on the page you opened it from |
+| The Market | your hold on one shelf, the station's goods on the other, as crates with a picture, a price and a count. Tap one and it goes on the counter: a slider with −, + and All or Fill, and one button with the exact sum. It starts at everything you hold when selling, and at five when buying |
+| Refusals | as in the Workshop: the button says why (Hold full, Sold out, Not enough credits), and pressed it shakes and says the rest in red |
+| Best run | a button that puts that good on the counter; the counter shows what a full hold would earn, only when it pays |
+| The Jobs board | a cork board of paper slips: sort of work, where, the job in a few words, the pay. Slips keep their places when you take one, and a new one hangs where the old one was. A taken slip keeps the port's stamp and shows how far along it is. A finished job cannot be handed back by mistake |
+| The People page | faces first, whoever a job wants at the head with the job's own words; NEW on those you never spoke to. Notices and gossip sit under them. The Ninth's keeper has the same look |
+| Pictures | goods and faces only at whole sizes. Seven goods have no picture yet and show their small icon: relic specimen, exotic matter, bell crate, tungsten ore, capital sections, phase matrix, armour tiles |
+| PIP's first-talk lesson | unchanged (it teaches flying up to someone); talking to Brrk from the People page completes it too |
+| Words | candidate: `narrative/passes/2026-12-25-dock-pages.md` |
+| The scripted chapter 3 run | the pirate it had to disable was destroyed because the scripted pilot hung Mara's ion cannon beside its autocannon, which wrecked the prize. Mara says to fit it in place of something; the script now does. The game is unchanged |

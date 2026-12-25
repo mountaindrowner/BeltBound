@@ -986,15 +986,25 @@ async function focusRow(page: Page, key: string): Promise<void> {
 }
 
 /**
- * M5-UI-02: the Market shows one good's quote and one action at a time. Focus its row (your hold to sell, the
- * station's goods to buy) and the quantity (Buy 5, Fill, or Sell all), and return that action's button: the same
- * data-buy / data-fill / data-sell button with the same exact label as before.
+ * The Market's counter (M6-UI-STATION): tap a good's crate (your hold to sell, the station's goods to buy), set how many
+ * by the counter's own buttons (five, as many as fit, or all held), and return the one button that does it. Its words are
+ * exact: "Buy 5" over "−328 Cr".
  */
 async function marketAction(page: Page, kind: 'buy' | 'fill' | 'sell', resource: string): Promise<ReturnType<Page['locator']>> {
   await focusRow(page, `${kind === 'sell' ? 'sell' : 'buy'}:${resource}`);
-  const qty = page.locator(`#panel [data-qty="${kind === 'fill' ? 'fill' : kind === 'buy' ? 'batch' : 'all'}"]`);
-  if ((await qty.count()) > 0 && (await qty.getAttribute('aria-pressed')) !== 'true' && !(await qty.isDisabled())) await qty.tap();
-  return page.locator(`button[data-${kind}="${resource}"]`);
+  const button = page.locator(`button[data-${kind === 'sell' ? 'sell' : 'buy'}="${resource}"]`);
+  const units = async (): Promise<number> => Number(await button.getAttribute('data-units'));
+  if (kind === 'buy') {
+    for (let i = 0; i < 300 && (await units()) !== 5; i++) {
+      const step = page.locator(`#panel [data-step="${(await units()) > 5 ? 'less' : 'more'}"]`);
+      if (await step.isDisabled()) break;
+      await step.tap();
+    }
+  } else {
+    const top = page.locator(`#panel [data-qty="${kind === 'fill' ? 'fill' : 'all'}"]`);
+    if (!(await top.isDisabled())) await top.tap();
+  }
+  return button;
 }
 
 /** The Workshop (M6-UI-STATION): tap the spot, then the part in its tray; return its Buy & fit button (data-module, data-slot). */
@@ -1735,7 +1745,7 @@ async function chapterThree(context: BrowserContext, page0: Page, player0: Playe
     }
     const fill = await marketAction(page, 'fill', resource);
     const fillLabel = (await fill.textContent()) ?? '';
-    const [, units, cost] = fillLabel.match(/^Fill (\d+) · −([\d,]+)$/) ?? [];
+    const [, units, cost] = fillLabel.match(/^Buy (\d+)−([\d,]+) Cr$/) ?? [];
     const beforeBuy = await state();
     await fill.tap();
     await page.waitForFunction(([r, n]) => ((window as unknown as { beltbornState: () => { cargo: Record<string, number> } }).beltbornState().cargo[r as string] ?? 0) === n, [resource, (beforeBuy.cargo[resource] ?? 0) + Number(units)] as const, { timeout: 3000 });
@@ -1747,7 +1757,7 @@ async function chapterThree(context: BrowserContext, page0: Page, player0: Playe
     await dockHere(page, player);
     const sell = await marketAction(page, 'sell', resource);
     const sellLabel = (await sell.textContent()) ?? '';
-    const sale = Number(sellLabel.match(/\+([\d,]+)$/)?.[1]?.replace(/,/g, ''));
+    const sale = Number(sellLabel.match(/\+([\d,]+) Cr$/)?.[1]?.replace(/,/g, ''));
     const beforeSale = await state();
     await sell.tap();
     await page.waitForFunction((r) => ((window as unknown as { beltbornState: () => { cargo: Record<string, number> } }).beltbornState().cargo[r] ?? 0) === 0, resource, { timeout: 3000 });
@@ -1800,14 +1810,16 @@ async function chapterThree(context: BrowserContext, page0: Page, player0: Playe
   check((await objectiveOf(page)) === 'A Ship Without a Captain: Board the Jackal, or take its surrender, or tow the Dazzle instead', `HUD after Mara: ${await objectiveOf(page)}`);
   await dockHere(page, player);
   await page.locator('#tab-workshop').tap();
-  const ion = await workshopOffer(page, 'module.weapon.ion-cannon-mk1', 'weapon-1');
+  // In the autocannon's place: beside it, the autocannon wrecks the prize before the ion cannon can stop its engines.
+  const gun = Object.entries((await state()).fit).find(([, i]) => (s.modules[i] ?? '').startsWith('module.weapon.autocannon'))?.[0] ?? 'weapon-1';
+  const ion = await workshopOffer(page, 'module.weapon.ion-cannon-mk1', gun);
   check(((await ion.textContent()) ?? '') === STATION_WORDS.fit, `the loaned ion cannon should be offered as owned, got "${await ion.textContent()}"`);
   const beforeIon = await state();
   await ion.tap();
-  await page.waitForFunction(() => {
+  await page.waitForFunction((slot) => {
     const st = (window as unknown as { beltbornState: () => { fit: Record<string, string>; modules: Record<string, string> } }).beltbornState();
-    return st.modules[st.fit['weapon-1'] ?? ''] === 'module.weapon.ion-cannon-mk1';
-  }, undefined, { timeout: 3000 });
+    return st.modules[st.fit[slot] ?? ''] === 'module.weapon.ion-cannon-mk1';
+  }, gun, { timeout: 3000 });
   check((await state()).credits - salesBetween(beforeIon, await state()) === beforeIon.credits, 'fitting the loaned cannon should cost nothing');
   await undock(page);
   await flyToSector(page, player, 'sector.drift.glass-shoal');
@@ -2390,7 +2402,7 @@ async function chapterFour(context: BrowserContext, page0: Page, player0: Player
     const was = await state();
     const buyPlates = await marketAction(page, 'buy', PLATES);
     const label = (await buyPlates.textContent()) ?? '';
-    const cost = Number(label.match(/^Buy 5 · −([\d,]+)$/)?.[1]?.replace(/,/g, ''));
+    const cost = Number(label.match(/^Buy 5−([\d,]+) Cr$/)?.[1]?.replace(/,/g, ''));
     await buyPlates.tap();
     await page.waitForFunction(([r, n]) => ((window as unknown as { beltbornState: () => { cargo: Record<string, number> } }).beltbornState().cargo[r as string] ?? 0) === n, [PLATES, (was.cargo[PLATES] ?? 0) + 5] as const, { timeout: 3000 });
     const now = await state();
@@ -2489,7 +2501,7 @@ async function chapterFour(context: BrowserContext, page0: Page, player0: Player
   await dockHere(page, player);
   const sellPlates = await marketAction(page, 'sell', PLATES);
   const plateLabel = (await sellPlates.textContent()) ?? '';
-  const plateSale = Number(plateLabel.match(/\+([\d,]+)$/)?.[1]?.replace(/,/g, ''));
+  const plateSale = Number(plateLabel.match(/\+([\d,]+) Cr$/)?.[1]?.replace(/,/g, ''));
   const beforePlates = await state();
   await sellPlates.tap();
   await page.waitForFunction((r) => ((window as unknown as { beltbornState: () => { cargo: Record<string, number> } }).beltbornState().cargo[r] ?? 0) === 0, PLATES, { timeout: 3000 });
@@ -3401,7 +3413,7 @@ try {
     log.push(`mined and hauled ${held} units`);
     await player.shot('04-docked-trade.png');
     const label = (await page.locator('#btn-sell-all').textContent()) ?? '';
-    const quoted = Number(label.match(/for ([\d,]+) Cr/)?.[1]?.replace(/,/g, ''));
+    const quoted = Number(label.match(/\+([\d,]+) Cr/)?.[1]?.replace(/,/g, ''));
     await page.locator('#btn-sell-all').tap();
     await page.waitForFunction(() => Number(document.body.dataset['cargo']) === 0);
     s = await player.state();
@@ -3956,7 +3968,6 @@ try {
       await page.waitForSelector('#tab-contracts');
       await page.locator('#tab-contracts').tap();
       await player.shot('34-jobs-board.png');
-      await focusRow(page, `o:${offer!.id}`);
       await page.locator(`button[data-accept="${offer!.id}"]`).tap();
       const credits = (await player.state()).credits;
       await page.locator(`button[data-complete="${offer!.id}"]`).tap();

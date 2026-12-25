@@ -1,19 +1,13 @@
-import { resourceIcon } from '../application/menu-views.ts';
-import { CRADLE_WORDS, rockSaleView } from '../application/cradle-hud.ts';
-import { selectSectorMap } from '../application/navigation.ts';
-import { selectCargo } from '../application/menu-views.ts';
-import { selectContracts, selectExpeditions, selectSanctum, selectTrade, type ContractView, type TradeRow } from '../application/selectors.ts';
-import { contactReadings } from '../domain/species.ts';
-import { hangarPage } from './hangar.ts';
-import { workshopPage } from './workshop.ts';
+import { selectExpeditions, selectSanctum } from '../application/selectors.ts';
 import { h } from './dom.ts';
+import { electiveBoardPage } from './electives.ts';
+import { hangarPage } from './hangar.ts';
+import { jobsPage } from './jobs.ts';
+import { marketPage } from './market.ts';
 import type { PanelHost } from './panels.ts';
-import { glyphText, itemPicture } from './art-pictures.ts';
-import { PORT_BOARD_WORDS, type ChatterLevel, type PortBoardView } from '../application/ambience.ts';
-import { portraitFull, portraitSmall } from './portraits.ts';
-import { btn, confirmBtn, detailPane, facts, ico, listDetail, listHead, listRow, note, segmented, twoPane, type Fact, type IconName } from './sheet.ts';
-import { acceptStamp, contractRow, SELL_ALL_ROW, sellAllStamp, sellRow, sellStamp } from './stamp-book.ts';
-import { electiveBoardPage, historyButton, historyPage, historyShown } from './electives.ts';
+import { keeperPage, peoplePage } from './people.ts';
+import { btn, ico, listHead, note, segmented } from './sheet.ts';
+import { workshopPage } from './workshop.ts';
 
 /**
  * The station screens on the bottom-nav frame (M5-UI-02): Market, Workshop, Hangar, Jobs, Expedition (where
@@ -26,20 +20,10 @@ export type StationTab = 'trade' | 'workshop' | 'hangar' | 'contracts' | 'expedi
 
 const fmt = (n: number): string => n.toLocaleString('en-US');
 
-/**
- * Where the detail replaces the list (a narrow screen, or the Largest text size), the stamp lands on the detail's title
- * instead, so it is seen; side by side, the list row carries it alone (M7-PHYS-03-STAMP).
- */
-function inkTitle(host: PanelHost, detail: HTMLElement, key: string): void {
-  if (twoPane()) return;
-  const head = detail.querySelector<HTMLElement>('.dt-head');
-  if (head) host.ink(head, key);
-}
-
 export function stationBody(host: PanelHost, tab: StationTab): { body: HTMLElement; chips?: HTMLElement[]; sub?: string | null } {
   switch (tab) {
     case 'trade':
-      return marketPage(host);
+      return { body: marketPage(host) };
     case 'workshop': {
       // At a sigil sanctum (M7-SANCTUM-01) this is the Sigils tab: the same Workshop, sigil sockets only.
       const sanctum = selectSanctum(host.game.content, host.game.state);
@@ -56,153 +40,6 @@ export function stationBody(host: PanelHost, tab: StationTab): { body: HTMLEleme
     case 'people':
       return { body: selectSanctum(host.game.content, host.game.state) ? keeperPage(host) : peoplePage(host) };
   }
-}
-
-// ---------- Market ----------
-
-/**
- * Your hold and the station's goods side by side; the focused good's detail has one quote and one action with a
- * quantity (sell one or all; buy five or fill the hold), each the selector's exact total.
- */
-function marketPage(host: PanelHost): { body: HTMLElement; chips?: HTMLElement[]; sub?: string | null } {
-  const { game } = host;
-  // The price history (4.4's reward, M8-ENDGAME U2): the last prices seen at every station, in place of the goods.
-  if (host.mem.get('market.view') === 'history' && historyShown(host)) return { body: historyPage(host) };
-  const view = selectTrade(game.content, game.state)!;
-  const cargo = selectCargo(game.content, game.state);
-  const rowOf = (r: string): TradeRow | undefined => view.rows.find((x) => x.resource === r);
-  const keys = [...cargo.items.map((i) => `sell:${i.resource}`), ...view.rows.map((r) => `buy:${r.resource}`)];
-  const focus = host.pick(keys);
-  const hold: HTMLElement[] = [
-    listHead(`YOUR HOLD ${cargo.used}/${cargo.capacity}`),
-    // Selling stamps the manifest (M7-PHYS-03-STAMP): the same command, the ink only when it went through.
-    host.ink(btn(view.sellEverythingUnits === 0 ? 'Nothing to sell' : `Sell all ore: ${view.sellEverythingUnits} for ${fmt(view.sellEverythingTotal)} Cr`, 'credits', () => host.stamp(sellAllStamp(view.quoteVersion)), { id: 'btn-sell-all', class: 'primary wide', disabled: view.sellEverythingUnits === 0 }), SELL_ALL_ROW),
-  ];
-  // A rock in the jaws (M7-WORLDBREAKER-03): sold whole at this market's own Sell quote, its core's goods to the hold.
-  const rock = rockSaleView(game.content, game.state);
-  if (rock !== null) {
-    hold.unshift(
-      listHead(CRADLE_WORDS.jawsHead),
-      h('p', { class: 'note', id: 'rock-sale-line' }, rock.line),
-      ...(rock.core !== null ? [note(rock.core, 'good', 'rock-sale-core')] : []),
-      btn(rock.label, 'credits', () => host.run(game.dispatch({ type: 'SellRock', quoteVersion: rock.quoteVersion })), { id: 'btn-sell-rock', class: 'primary wide', disabled: !rock.enabled, title: rock.blocked ?? '', 'data-rock-sale': String(rock.quoteVersion) }),
-      ...(rock.blocked !== null ? [note(rock.blocked, 'warn', 'rock-sale-blocked')] : []),
-    );
-  }
-  if (cargo.items.length === 0) hold.push(note('The hold is empty.'));
-  for (const i of cargo.items) {
-    const r = rowOf(i.resource);
-    hold.push(host.ink(listRow({ key: `sell:${i.resource}`, icon: i.icon as IconName, label: i.name, badge: String(i.units), lock: i.protected, dim: r === undefined, attrs: { 'data-hold': i.resource } }, focus === `sell:${i.resource}`, (k) => host.select(k)), sellRow(i.resource)));
-  }
-  // A good sold to the last unit leaves its stamped line on the manifest until the page changes (decoration only: not a
-  // button, and hidden from screen readers, so the list reads exactly as before; the credits and hold say what changed).
-  for (const key of host.stamps.keys()) {
-    const resource = key.startsWith('sell:') ? key.slice('sell:'.length) : null;
-    if (resource === null || cargo.items.some((i) => i.resource === resource)) continue;
-    const name = game.content.resources.get(resource)?.name ?? resource;
-    hold.push(host.ink(h('div', { class: 'li dim li-receipt', 'aria-hidden': 'true', 'data-receipt': resource }, ico(resourceIcon(resource) as IconName), h('span', { class: 'grow' }, h('span', { class: 'li-label' }, name))), key));
-  }
-  const goods: HTMLElement[] = [listHead('FOR SALE')];
-  for (const r of view.rows) goods.push(listRow({ key: `buy:${r.resource}`, icon: resourceIcon(r.resource) as IconName, label: r.name, sub: `stock ${r.stock}`, badge: `${fmt(r.unitBuy)} Cr`, attrs: { 'data-goods': r.resource } }, focus === `buy:${r.resource}`, (k) => host.select(k)));
-  // What you have learned about other markets (masterplan 3.1: learn spreads and cargo limits), and the fee here.
-  if (view.brokerage) goods.push(note(view.brokerage.note, '', 'trade-brokerage'));
-  if (historyShown(host)) goods.push(historyButton(host));
-  goods.push(h('p', { class: view.bestRun ? 'note good' : 'note', id: 'trade-best-run' }, view.bestRun ? `Best run you know from here: ${view.bestRun.text}.` : view.stationsKnown === 0 ? 'Dock at other stations to learn their prices: each one you visit is remembered here.' : `No profitable run from here at the prices you remember (${view.stationsKnown} other station${view.stationsKnown === 1 ? '' : 's'} known).`));
-
-  let detail: HTMLElement = detailPane({ icon: 'market', title: view.station, text: 'Tap a good in your hold to sell it, or one for sale to buy it.' });
-  if (focus !== null) {
-    const [side, resource] = focus.split(':') as ['sell' | 'buy', string];
-    const r = rowOf(resource);
-    const name = game.content.resources.get(resource)!.name;
-    const held = game.state.cargo[resource] ?? 0;
-    const known: Fact[] = r?.known ? [{ icon: 'station', text: `${r.known.station}: paid ${r.known.unitSell}, asked ${r.known.unitBuy} · seen ${r.known.seen}${r.known.lanes > 0 ? `, ${r.known.lanes} lane${r.known.lanes === 1 ? '' : 's'} away` : ''}`, attrs: { 'data-known': resource } }] : [];
-    const run: Fact[] = r?.run ? [{ icon: 'objective', text: `Full hold of ${r.run.units}: −${fmt(r.run.cost)} here, +${fmt(r.run.sale)} at ${r.run.station}: ${r.run.profit >= 0 ? '+' : '−'}${fmt(Math.abs(r.run.profit))} Cr`, tone: r.run.profit > 0 ? 'good' : 'warn', attrs: { 'data-run': resource } }] : [];
-    if (side === 'sell') {
-      const qty = host.mem.get('market.sell') === 'one' ? 'one' : 'all';
-      const body: HTMLElement[] = [];
-      let action: HTMLElement | null = null;
-      if (!r) body.push(note('Not bought here.', 'warn'));
-      else {
-        body.push(segmented('Quantity', [{ key: 'one', text: '1', disabled: held < 1, attrs: { 'data-qty': 'one' } }, { key: 'all', text: `All ${held}`, attrs: { 'data-qty': 'all' } }], qty, (k) => { host.mem.set('market.sell', k); host.rerender(); }));
-        action =
-          qty === 'one'
-            ? btn(`Sell 1 · +${fmt(r.unitSell)}`, 'credits', () => host.stamp(sellStamp(resource, 1, view.quoteVersion)), { 'data-sell-one': resource, disabled: held === 0 }, true)
-            : btn(held === 0 ? 'Sell' : `Sell ${held} · +${fmt(r.sellAllTotal)}`, 'credits', () => host.stamp(sellStamp(resource, held, view.quoteVersion)), { 'data-sell': resource, disabled: held === 0 }, true);
-      }
-      const protectedNote = game.content.resources.get(resource)!.protected ? [{ icon: 'lock' as const, text: 'Protected: Sell all never takes it' }] : [];
-      detail = detailPane({
-        icon: resourceIcon(resource) as IconName,
-        picture: itemPicture(host.art, resource, name),
-        title: name,
-        kind: r ? `You have ${held} · they pay ${fmt(r.unitSell)} Cr each · stock ${r.stock}` : `You have ${held}`,
-        body: [...body, facts([...protectedNote, ...known])],
-        actions: [action],
-      });
-      inkTitle(host, detail, sellRow(resource));
-    } else if (r) {
-      const qty = host.mem.get('market.buy') === 'fill' ? 'fill' : 'batch';
-      const action =
-        qty === 'fill'
-          ? btn(r.fillUnits <= r.buyUnits ? 'Fill hold' : `Fill ${r.fillUnits} · −${fmt(r.fillTotal)}`, 'cargo', () => host.run(game.dispatch({ type: 'Buy', resource, units: r.fillUnits, quoteVersion: view.quoteVersion })), { 'data-fill': resource, disabled: r.fillUnits <= r.buyUnits, title: 'Buy as many as the hold, the stock and your credits allow' }, true)
-          : btn(r.buyBlocked ?? `Buy ${r.buyUnits} · −${fmt(r.buyTotal)}`, 'cargo', () => host.run(game.dispatch({ type: 'Buy', resource, units: r.buyUnits, quoteVersion: view.quoteVersion })), { 'data-buy': resource, disabled: r.buyBlocked !== null, title: r.buyBlocked ?? '' }, true);
-      detail = detailPane({
-        icon: resourceIcon(resource) as IconName,
-        picture: itemPicture(host.art, resource, name),
-        title: name,
-        kind: `They ask ${fmt(r.unitBuy)} Cr each · stock ${r.stock} · you hold ${r.held}`,
-        body: [segmented('Quantity', [{ key: 'batch', text: String(r.buyUnits), attrs: { 'data-qty': 'batch' } }, { key: 'fill', text: 'Fill', disabled: r.fillUnits <= r.buyUnits, attrs: { 'data-qty': 'fill' } }], qty, (k) => { host.mem.set('market.buy', k); host.rerender(); }), facts([...known, ...run])],
-        actions: [action],
-      });
-    }
-  }
-  const body = h('div', { class: `ld market${host.showDetail ? ' show-detail' : ''}` }, h('div', { class: 'ld-list' }, ...hold), h('div', { class: 'ld-list goods' }, ...goods), h('div', { class: 'ld-detail' }, h('button', { type: 'button', class: 'ld-back', click: () => host.toList() }, ico('back'), h('span', {}, 'List')), detail));
-  return { body };
-}
-
-// ---------- Jobs ----------
-
-function jobsPage(host: PanelHost): HTMLElement {
-  const { game } = host;
-  const view = selectContracts(game.content, game.state)!;
-  const keys = [...view.accepted.map((c) => `c:${c.id}`), ...view.offers.map((c) => `o:${c.id}`)];
-  const focus = host.pick(keys);
-  const list: HTMLElement[] = [];
-  if (view.hail) {
-    const t = view.hail;
-    const font = host.art.languageFont(t.language.id);
-    list.push(h('div', { class: 'card', id: 'hail' }, h('div', { class: 'hail-tokens' }, ...t.tokens.map((tok) => Object.assign(glyphText(font, tok.glyphs, `[${tok.glyphs}]`, tok.known ? 'known' : ''), { title: tok.meaning ?? 'unknown phrase' }))), h('div', { class: 'sub' }, `“${t.text}”`), h('div', { class: 'sub' }, `${t.language.name} · translated at your level: ${t.rank}`)));
-  }
-  if (view.phrasebook) {
-    const b = view.phrasebook;
-    list.push(h('div', { class: 'card' }, h('div', {}, ico('language'), ` ${b.name}`), h('div', { class: 'sub' }, `Teaches ${b.teaches}`), b.blocked ? h('div', { class: 'sub warn' }, b.blocked) : null, btn(`Buy · −${fmt(b.price)}`, 'credits', () => host.run(game.dispatch({ type: 'BuyPhrasebook' })), { id: 'btn-phrasebook', disabled: b.blocked !== null })));
-  }
-  list.push(listHead(`YOURS ${view.accepted.length}`));
-  if (view.accepted.length === 0) list.push(note('None yet. Take one from the board; they never expire.'));
-  for (const c of view.accepted) list.push(host.ink(listRow({ key: `c:${c.id}`, icon: 'jobs', label: c.title, sub: c.progress, badge: c.blocked === null ? 'ready' : fmt(c.reward), badgeTone: c.blocked === null ? 'good' : null, attrs: { 'data-contract': c.id } }, focus === `c:${c.id}`, (k) => host.select(k)), contractRow(c.id)));
-  list.push(h('div', { class: 'li-head' }, h('span', {}, `${view.station.toUpperCase()} BOARD · ${view.band} (${view.standing > 0 ? '+' : ''}${view.standing})`), view.amends === null ? null : btn(`Make amends · −${fmt(view.amends)}`, 'faction', () => host.run(game.dispatch({ type: 'MakeAmends' })), { id: 'btn-amends', disabled: view.amends > game.state.credits })));
-  if (view.refusal) list.push(note(view.refusal, 'warn'));
-  if (view.clause) list.push(note(view.clause, view.clause.startsWith('Favour clause') ? 'good' : ''));
-  if (view.offers.length === 0) list.push(note('The board is empty for now. Come back later.'));
-  for (const c of view.offers) list.push(listRow({ key: `o:${c.id}`, icon: 'jobs', label: c.title, badge: fmt(c.reward), dim: c.blocked !== null, attrs: { 'data-offer-contract': c.id } }, focus === `o:${c.id}`, (k) => host.select(k)));
-  const yours = view.accepted.find((c) => `c:${c.id}` === focus);
-  const offer = view.offers.find((c) => `o:${c.id}` === focus);
-  const contract = (c: ContractView, progress: boolean, actions: (HTMLElement | null)[]): HTMLElement =>
-    detailPane({ icon: 'jobs', title: c.title, kind: c.rewardText, text: c.brief, body: [progress ? facts([{ icon: 'objective', text: c.blocked === null ? `${c.progress} · ready to hand in` : `${c.progress} · ${c.blocked}`, tone: c.blocked === null ? 'good' : null }]) : c.blocked ? note(c.blocked, 'warn') : null], actions });
-  let detail = detailPane({ icon: 'jobs', title: 'Jobs', text: `${view.faction}: ${view.band} (${view.standing > 0 ? '+' : ''}${view.standing}). New jobs come in as you take or decline them, and when you come back after a while. Abandoning costs 2 standing with the issuer.` });
-  if (yours) {
-    detail = contract(yours, true, [
-      btn(`Hand in · +${fmt(yours.reward)}`, 'credits', () => host.run(game.dispatch({ type: 'CompleteContract', contract: yours.id })), { 'data-complete': yours.id, disabled: yours.blocked !== null }, true),
-      confirmBtn('Abandon', 'Confirm abandon', { 'data-abandon': yours.id }, () => host.run(game.dispatch({ type: 'AbandonContract', contract: yours.id })), 'close'),
-    ]);
-    inkTitle(host, detail, contractRow(yours.id));
-  } else if (offer) {
-    detail = contract(offer, false, [
-      // Taking a job stamps it (M7-PHYS-03-STAMP): the same command; the ink follows the job to YOURS.
-      btn('Accept', 'objective', () => host.stamp(acceptStamp(offer.id), (r) => { if (r.ok) host.setFocus(`c:${offer.id}`); }), { 'data-accept': offer.id, disabled: offer.blocked !== null }, true),
-      btn('Decline', 'close', () => host.run(game.dispatch({ type: 'DeclineContract', contract: offer.id })), { 'data-decline': offer.id }),
-    ]);
-  }
-  return listDetail(list, detail, host.showDetail, () => host.toList());
 }
 
 // ---------- Expedition ----------
@@ -236,107 +73,4 @@ function expeditionPage(host: PanelHost): HTMLElement {
   );
   if (all.length > 1) body.prepend(segmented('Expedition', all.map((e) => ({ key: e.id, text: e.name })), x.id, (k) => { host.mem.set('exp.id', k); host.rerender(); }));
   return body;
-}
-
-// ---------- People ----------
-
-/**
- * A sigil sanctum's Keeper tab (M7-SANCTUM-01): the keeper, their greeting and word at the bench, what is for sale and
- * the place itself, with the keeper's portrait. Text only (the keeper has no voice yet); the Sigils tab does the selling with
- * the Workshop commands.
- */
-function keeperPage(host: PanelHost): HTMLElement {
-  const { game } = host;
-  const view = selectSanctum(game.content, game.state)!;
-  const focus = host.pick(['keeper', 'place']);
-  const face = host.portraits.art(view.keeper) !== null;
-  const list: HTMLElement[] = [
-    listHead('THE KEEPER'),
-    // M7-ART-01b: the keeper's face (content/portraits.json) where one is mapped, as on the People tab.
-    listRow({ key: 'keeper', icon: face ? portraitSmall(host.portraits, view.keeper, null, '') : 'person', label: view.keeper, sub: view.role, attrs: { 'data-keeper': view.keeper } }, focus === 'keeper', (k) => host.select(k)),
-    listHead('THE PLACE'),
-    listRow({ key: 'place', icon: 'station', label: view.station, sub: 'Sigil sanctum' }, focus === 'place', (k) => host.select(k)),
-  ];
-  const detail =
-    focus === 'place'
-      ? detailPane({ icon: 'station', title: view.station, kind: 'Sigil sanctum', text: view.about, body: [facts([{ icon: 'workshop', text: `Sells: ${view.stock.join(', ')}` }])] })
-      : detailPane({
-          picture: face ? portraitFull(host.portraits, view.keeper, null) : null,
-          icon: face ? null : 'person',
-          title: view.keeper,
-          // "Quor tuner" already says who the keeper is; a role without the species gets it added.
-          kind: view.species && !view.role.includes(view.species) ? `${view.role} · ${view.species}` : view.role,
-          text: `“${view.bench}”`,
-          body: [facts([{ icon: 'talk', text: `At the dock: “${view.hail}”` }, { icon: 'workshop', text: 'Sigils are bought and fitted on the Sigils tab.' }])],
-          actions: [btn('Sigils', 'workshop', () => host.go({ kind: 'station', tab: 'workshop' }), { id: 'btn-keeper-sigils' }, true)],
-        });
-  return listDetail(list, detail, host.showDetail, () => host.toList());
-}
-
-const capital = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1);
-
-/**
- * The port board (M7-WORLD-02, src/application/ambience.ts): this visit's notices and, unless Ambient chatter is off,
- * one exchange overheard on the dock, labelled as overheard. Cards in the list column, not rows: nothing to tap, nothing
- * that takes the focus, and the same words whether or not the player looks.
- */
-function portBoardCards(board: PortBoardView, chatter: ChatterLevel): HTMLElement[] {
-  const out: HTMLElement[] = [listHead(PORT_BOARD_WORDS.head)];
-  if (board.notices.length === 0) out.push(note(PORT_BOARD_WORDS.empty));
-  for (const n of board.notices) out.push(h('div', { class: 'card board-notice', 'data-notice': n.id }, h('div', { class: 'board-title' }, n.title), h('div', { class: 'board-text' }, n.text), h('div', { class: 'sub' }, capital(n.by))));
-  if (board.overheard !== null && chatter !== 'off') {
-    out.push(
-      listHead(PORT_BOARD_WORDS.overheardHead),
-      h('div', { class: 'card overheard', 'data-overheard': board.overheard.id, 'aria-label': `${PORT_BOARD_WORDS.overheardNote} ${board.overheard.lines.map((l) => `${capital(l.role)}: ${l.text}`).join(' ')}` }, ...board.overheard.lines.map((l) => h('p', {}, h('b', {}, `${capital(l.role)}: `), l.text)), h('div', { class: 'sub' }, PORT_BOARD_WORDS.overheardNote)),
-    );
-  }
-  return out;
-}
-
-/**
- * The people of this sector (M5-UI-02 People tab): who they are and whether you have spoken. A conversation is
- * started in flight with TALK (the Talk command refuses while docked); Undock & go sets the course to them.
- */
-function peoplePage(host: PanelHost): HTMLElement {
-  const { game } = host;
-  const sector = game.content.sectors.get(game.state.sectorId)!;
-  const places = selectSectorMap(game.content, game.state).places.filter((p) => p.kind === 'contact');
-  const contacts = places.map((p) => ({ place: p, def: sector.contacts.find((c) => c.id === p.id) })).filter((c) => c.def !== undefined);
-  const focus = host.pick(contacts.map((c) => c.place.id));
-  const speaker = (dialogue: string): string => {
-    const d = game.content.dialogues.get(dialogue);
-    return d ? d.nodes[d.start]!.speaker : '';
-  };
-  const list: HTMLElement[] = [listHead('IN THIS SECTOR')];
-  if (contacts.length === 0) list.push(note('Nobody to talk to in this sector right now.'));
-  for (const c of contacts) {
-    const who = speaker(c.def!.dialogue);
-    const heard = game.state.flags[`dialogue.done.${c.def!.dialogue}`] === true;
-    list.push(listRow({ key: c.place.id, icon: portraitSmall(host.portraits, who, null, ''), label: c.place.name, sub: contactReadings(game.content, c.def!).map((r) => r.name).join(', '), badge: heard ? 'spoken' : 'new', badgeTone: heard ? null : 'gold', attrs: { 'data-person': c.place.id } }, focus === c.place.id, (k) => host.select(k)));
-  }
-  const board = host.menu.portBoard?.() ?? null;
-  if (board !== null) list.push(...portBoardCards(board, host.menu.chatter?.level() ?? 'normal'));
-  const c = contacts.find((x) => x.place.id === focus);
-  let detail = detailPane({ icon: 'people', title: 'People', text: 'Contacts in this sector. Talk to them in flight: fly close and tap TALK.' });
-  if (c) {
-    const who = speaker(c.def!.dialogue);
-    const readings = contactReadings(game.content, c.def!);
-    detail = detailPane({
-      picture: host.portraits.art(who) !== null ? portraitFull(host.portraits, who, null) : null,
-      icon: host.portraits.art(who) !== null ? null : 'person',
-      title: c.place.name,
-      kind: readings.map((r) => `${r.label} · ${r.name}`).join(' · ') || 'Contact',
-      text: c.place.note,
-      body: [facts([...readings.map((r): Fact => ({ icon: 'scan', text: r.text })), { icon: 'talk', text: 'Undock, fly close and tap TALK to speak with them.' }])],
-      actions: [btn('Undock & go', 'undock', () => {
-        const r = game.dispatch({ type: 'Undock' });
-        if (r.ok) {
-          host.nav.setCourse({ sector: game.state.sectorId, x: c.place.x, y: c.place.y, label: c.place.name });
-          host.notify(`Course set: ${c.place.name}`);
-        }
-        host.run(r);
-      }, { 'data-person-go': c.place.id }, true)],
-    });
-  }
-  return listDetail(list, detail, host.showDetail, () => host.toList());
 }
